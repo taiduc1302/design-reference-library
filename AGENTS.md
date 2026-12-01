@@ -29,6 +29,10 @@ The research inventory in `catalog/chanmeng666-opportunity-matrix.json` and its 
 
 For GIS, IFC, 4D/5D, geometry-linked timelines and photo review, consult [the full 14-repository source audit](docs/DCHANTLOS_FULL_SOURCE_AUDIT_2026-11-20.md) and [machine-readable DCH-01–DCH-13 candidate matrix](catalog/dchantlos-opportunity-matrix.json) **before** the initial [4D/5D overview](docs/DCHANTLOS_CONSTRUCTION_VISUALIZATION_RESEARCH_2026-11-20.md). The audit contains a dated 2026-11-22 upstream photo-analysis delta. These are **RESEARCH_LEAD** only. Do not copy from repositories lacking verified reuse rights; real photos, model weights and Esri media require separate authorization. Do not infer engineered quantities, actual installed progress, paid amounts, per-object IDS failures, BCF object IDs, or safe work from rendered views or precomputed AI labels. No active priority or permission to install SDKs is created by this reference.
 
+### Apple-inspired design references (source review, not adoption)
+
+Consult [the Apple design system source review](docs/APPLE_DESIGN_SYSTEM_RESEARCH_2026-11-30.md) and the six pinned entries in `catalog/references.json`. Use iOS 27 as the primary web reference, iOS 26 as a comparison and dark-mode regression lesson. Prefer the existing original component kit and semantic tokens. Apple Catalog and Smart Coder have unresolved license evidence and are reference-only; do not copy their code or prose, install their tooling or bundle Apple-owned assets. No source review grants permission to install third-party dependencies or override project approval gates.
+
 ## Operating contract
 
 - Start with the user's audience, tasks, success criteria, available data, and required output medium.
