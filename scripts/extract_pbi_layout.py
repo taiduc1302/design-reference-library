@@ -22,7 +22,7 @@ import json
 import subprocess
 from pathlib import Path
 
-KEEP_VC_OBJECTS = ('background', 'border', 'dropShadow', 'padding', 'title', 'visualHeader', 'general')
+KEEP_VC_OBJECTS = ('background', 'border', 'dropShadow', 'padding', 'title', 'subTitle', 'divider', 'spacing', 'visualHeader', 'general')
 KEEP_OBJECTS = ('fill', 'line', 'shape', 'outline', 'text', 'icon', 'rotation', 'general', 'lineStyles', 'dataPoint',
                 'categoryAxis', 'valueAxis', 'labels', 'legend', 'markers', 'seriesLabels', 'items', 'header',
                 'image', 'columnHeaders', 'values', 'grid', 'imageScaling', 'layout', 'value', 'selection',

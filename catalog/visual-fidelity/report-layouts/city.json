@@ -110,6 +110,21 @@
         "fontSize": 11.0
        }
       ],
+      "spacing": [
+       {
+        "verticalSpacing": 10.0
+       }
+      ],
+      "divider": [
+       {
+        "show": false,
+        "color": {
+         "themeColor": 0,
+         "percent": -0.1
+        },
+        "width": 1.0
+       }
+      ],
       "background": [
        {
         "show": false,
@@ -400,6 +415,34 @@
         "left": 16.0,
         "bottom": 0.0,
         "right": 20.0
+       }
+      ],
+      "subTitle": [
+       {
+        "show": true,
+        "text": {
+         "measure": "Page 1 - Bar Chart - Subtitle"
+        },
+        "titleWrap": true,
+        "fontSize": 8.0,
+        "fontColor": {
+         "themeColor": 0,
+         "percent": -0.6
+        }
+       }
+      ],
+      "spacing": [
+       {
+        "verticalSpacing": 6.0,
+        "customizeSpacing": true,
+        "spaceBelowSubTitle": 10.0,
+        "spaceBelowTitle": 4.0,
+        "spaceBelowTitleArea": 10.0
+       }
+      ],
+      "divider": [
+       {
+        "show": false
        }
       ],
       "background": [
@@ -758,6 +801,19 @@
         "italic": false
        }
       ],
+      "subTitle": [
+       {
+        "fontSize": "12",
+        "fontFamily": "Calibri"
+       }
+      ],
+      "spacing": [
+       {
+        "customizeSpacing": true,
+        "spaceBelowTitle": 8.0,
+        "spaceBelowSubTitle": 4.0
+       }
+      ],
       "background": [
        {
         "show": false,
@@ -776,6 +832,12 @@
       "visualHeader": [
        {
         "show": false
+       }
+      ],
+      "divider": [
+       {
+        "show": true,
+        "color": "#3B4A61"
        }
       ],
       "general": [
@@ -1388,6 +1450,17 @@
         "show": true
        }
       ],
+      "subTitle": [
+       {
+        "show": true,
+        "text": {
+         "measure": "Header - Subtitle II"
+        },
+        "titleWrap": true,
+        "fontColor": "#666666",
+        "fontSize": 8.0
+       }
+      ],
       "padding": [
        {
         "left": 5.0,
@@ -1399,6 +1472,13 @@
       "background": [
        {
         "show": false
+       }
+      ],
+      "spacing": [
+       {
+        "verticalSpacing": 5.0,
+        "customizeSpacing": true,
+        "spaceBelowSubTitle": 10.0
        }
       ],
       "general": [
@@ -3268,6 +3348,34 @@
         "right": 16.0
        }
       ],
+      "subTitle": [
+       {
+        "show": true,
+        "text": {
+         "measure": "Page 1 - Table - Subtitle"
+        },
+        "titleWrap": true,
+        "fontSize": 8.0,
+        "fontColor": {
+         "themeColor": 0,
+         "percent": -0.6
+        }
+       }
+      ],
+      "spacing": [
+       {
+        "verticalSpacing": 6.0,
+        "customizeSpacing": true,
+        "spaceBelowSubTitle": 10.0,
+        "spaceBelowTitle": 10.0,
+        "spaceBelowTitleArea": 10.0
+       }
+      ],
+      "divider": [
+       {
+        "show": false
+       }
+      ],
       "background": [
        {
         "show": false
@@ -4267,6 +4375,34 @@
         "left": 16.0,
         "bottom": 0.0,
         "right": 16.0
+       }
+      ],
+      "subTitle": [
+       {
+        "show": true,
+        "text": {
+         "measure": "Page 1 - Line Chart - Subtitle"
+        },
+        "titleWrap": true,
+        "fontSize": 8.0,
+        "fontColor": {
+         "themeColor": 0,
+         "percent": -0.6
+        }
+       }
+      ],
+      "spacing": [
+       {
+        "verticalSpacing": 6.0,
+        "customizeSpacing": true,
+        "spaceBelowSubTitle": 10.0,
+        "spaceBelowTitle": 4.0,
+        "spaceBelowTitleArea": 10.0
+       }
+      ],
+      "divider": [
+       {
+        "show": false
        }
       ],
       "background": [
@@ -5968,6 +6104,19 @@
         "italic": false
        }
       ],
+      "subTitle": [
+       {
+        "fontSize": "12",
+        "fontFamily": "Calibri"
+       }
+      ],
+      "spacing": [
+       {
+        "customizeSpacing": true,
+        "spaceBelowTitle": 8.0,
+        "spaceBelowSubTitle": 4.0
+       }
+      ],
       "background": [
        {
         "show": false,
@@ -5986,6 +6135,12 @@
       "visualHeader": [
        {
         "show": false
+       }
+      ],
+      "divider": [
+       {
+        "show": true,
+        "color": "#3B4A61"
        }
       ]
      },
@@ -10161,6 +10316,19 @@
         "italic": false
        }
       ],
+      "subTitle": [
+       {
+        "fontSize": "12",
+        "fontFamily": "Calibri"
+       }
+      ],
+      "spacing": [
+       {
+        "customizeSpacing": true,
+        "spaceBelowTitle": 8.0,
+        "spaceBelowSubTitle": 4.0
+       }
+      ],
       "background": [
        {
         "show": false,
@@ -10179,6 +10347,12 @@
       "visualHeader": [
        {
         "show": false
+       }
+      ],
+      "divider": [
+       {
+        "show": true,
+        "color": "#3B4A61"
        }
       ]
      },
@@ -10685,6 +10859,39 @@
         "right": 5.0
        }
       ],
+      "subTitle": [
+       {
+        "show": true,
+        "text": {
+         "measure": "Subtitle - Livability"
+        },
+        "titleWrap": true,
+        "fontSize": 9.0,
+        "fontColor": {
+         "themeColor": 0,
+         "percent": -0.6
+        },
+        "alignment": "center"
+       }
+      ],
+      "spacing": [
+       {
+        "verticalSpacing": 6.0,
+        "customizeSpacing": true,
+        "spaceBelowSubTitle": 10.0,
+        "spaceBelowTitle": 4.0,
+        "spaceBelowTitleArea": 10.0
+       }
+      ],
+      "divider": [
+       {
+        "show": true,
+        "color": {
+         "themeColor": 0,
+         "percent": -0.1
+        }
+       }
+      ],
       "background": [
        {
         "show": false
@@ -10943,6 +11150,39 @@
         "left": 5.0,
         "bottom": 5.0,
         "right": 5.0
+       }
+      ],
+      "subTitle": [
+       {
+        "show": true,
+        "text": {
+         "measure": "Subtitle - Housing"
+        },
+        "titleWrap": true,
+        "fontSize": 9.0,
+        "fontColor": {
+         "themeColor": 0,
+         "percent": -0.6
+        },
+        "alignment": "center"
+       }
+      ],
+      "spacing": [
+       {
+        "verticalSpacing": 6.0,
+        "customizeSpacing": true,
+        "spaceBelowSubTitle": 10.0,
+        "spaceBelowTitle": 4.0,
+        "spaceBelowTitleArea": 10.0
+       }
+      ],
+      "divider": [
+       {
+        "show": true,
+        "color": {
+         "themeColor": 0,
+         "percent": -0.1
+        }
        }
       ],
       "background": [
@@ -11204,6 +11444,39 @@
         "right": 5.0
        }
       ],
+      "subTitle": [
+       {
+        "show": true,
+        "text": {
+         "measure": "Subtitle - Transit"
+        },
+        "titleWrap": true,
+        "fontSize": 9.0,
+        "fontColor": {
+         "themeColor": 0,
+         "percent": -0.6
+        },
+        "alignment": "center"
+       }
+      ],
+      "spacing": [
+       {
+        "verticalSpacing": 6.0,
+        "customizeSpacing": true,
+        "spaceBelowSubTitle": 10.0,
+        "spaceBelowTitle": 4.0,
+        "spaceBelowTitleArea": 10.0
+       }
+      ],
+      "divider": [
+       {
+        "show": true,
+        "color": {
+         "themeColor": 0,
+         "percent": -0.1
+        }
+       }
+      ],
       "background": [
        {
         "show": false
@@ -11459,6 +11732,39 @@
         "left": 5.0,
         "bottom": 5.0,
         "right": 5.0
+       }
+      ],
+      "subTitle": [
+       {
+        "show": true,
+        "text": {
+         "measure": "Subtitle - Emissions"
+        },
+        "titleWrap": true,
+        "fontSize": 9.0,
+        "fontColor": {
+         "themeColor": 0,
+         "percent": -0.6
+        },
+        "alignment": "center"
+       }
+      ],
+      "spacing": [
+       {
+        "verticalSpacing": 6.0,
+        "customizeSpacing": true,
+        "spaceBelowSubTitle": 10.0,
+        "spaceBelowTitle": 4.0,
+        "spaceBelowTitleArea": 10.0
+       }
+      ],
+      "divider": [
+       {
+        "show": true,
+        "color": {
+         "themeColor": 0,
+         "percent": -0.1
+        }
        }
       ],
       "background": [
@@ -11722,6 +12028,39 @@
         "left": 5.0,
         "bottom": 5.0,
         "right": 5.0
+       }
+      ],
+      "subTitle": [
+       {
+        "show": true,
+        "text": {
+         "measure": "Subtitle - Green Space"
+        },
+        "titleWrap": true,
+        "fontSize": 9.0,
+        "fontColor": {
+         "themeColor": 0,
+         "percent": -0.6
+        },
+        "alignment": "center"
+       }
+      ],
+      "spacing": [
+       {
+        "verticalSpacing": 6.0,
+        "customizeSpacing": true,
+        "spaceBelowSubTitle": 10.0,
+        "spaceBelowTitle": 4.0,
+        "spaceBelowTitleArea": 10.0
+       }
+      ],
+      "divider": [
+       {
+        "show": true,
+        "color": {
+         "themeColor": 0,
+         "percent": -0.1
+        }
        }
       ],
       "background": [
@@ -15193,6 +15532,19 @@
         "italic": false
        }
       ],
+      "subTitle": [
+       {
+        "fontSize": "12",
+        "fontFamily": "Calibri"
+       }
+      ],
+      "spacing": [
+       {
+        "customizeSpacing": true,
+        "spaceBelowTitle": 8.0,
+        "spaceBelowSubTitle": 4.0
+       }
+      ],
       "background": [
        {
         "show": false,
@@ -15211,6 +15563,12 @@
       "visualHeader": [
        {
         "show": false
+       }
+      ],
+      "divider": [
+       {
+        "show": true,
+        "color": "#3B4A61"
        }
       ]
      },
@@ -15678,6 +16036,35 @@
         "right": 20.0
        }
       ],
+      "subTitle": [
+       {
+        "show": true,
+        "text": {
+         "measure": "Page 2 - Temporal Analysis - Subtitle"
+        },
+        "titleWrap": true,
+        "fontSize": 8.0,
+        "fontColor": {
+         "themeColor": 0,
+         "percent": -0.6
+        },
+        "italic": true
+       }
+      ],
+      "spacing": [
+       {
+        "verticalSpacing": 6.0,
+        "customizeSpacing": true,
+        "spaceBelowSubTitle": 3.0,
+        "spaceBelowTitle": 4.0,
+        "spaceBelowTitleArea": 10.0
+       }
+      ],
+      "divider": [
+       {
+        "show": false
+       }
+      ],
       "background": [
        {
         "show": false
@@ -15856,6 +16243,35 @@
         "right": 20.0
        }
       ],
+      "subTitle": [
+       {
+        "show": true,
+        "text": {
+         "measure": "Page 2 - Housing Affordability - Subtitle"
+        },
+        "titleWrap": true,
+        "fontSize": 8.0,
+        "fontColor": {
+         "themeColor": 0,
+         "percent": -0.6
+        },
+        "italic": true
+       }
+      ],
+      "spacing": [
+       {
+        "verticalSpacing": 6.0,
+        "customizeSpacing": true,
+        "spaceBelowSubTitle": 6.0,
+        "spaceBelowTitle": 4.0,
+        "spaceBelowTitleArea": 10.0
+       }
+      ],
+      "divider": [
+       {
+        "show": false
+       }
+      ],
       "background": [
        {
         "show": false
@@ -16031,6 +16447,35 @@
         "left": 20.0,
         "bottom": 6.0,
         "right": 20.0
+       }
+      ],
+      "subTitle": [
+       {
+        "show": true,
+        "text": {
+         "measure": "Page 2 - Transit Quality - Subtitle"
+        },
+        "titleWrap": true,
+        "fontSize": 8.0,
+        "fontColor": {
+         "themeColor": 0,
+         "percent": -0.6
+        },
+        "italic": true
+       }
+      ],
+      "spacing": [
+       {
+        "verticalSpacing": 6.0,
+        "customizeSpacing": true,
+        "spaceBelowSubTitle": 4.0,
+        "spaceBelowTitle": 4.0,
+        "spaceBelowTitleArea": 10.0
+       }
+      ],
+      "divider": [
+       {
+        "show": false
        }
       ],
       "background": [
@@ -16211,6 +16656,35 @@
         "right": 20.0
        }
       ],
+      "subTitle": [
+       {
+        "show": true,
+        "text": {
+         "measure": "Page 2 - Emissions - Subtitle"
+        },
+        "titleWrap": true,
+        "fontSize": 8.0,
+        "fontColor": {
+         "themeColor": 0,
+         "percent": -0.6
+        },
+        "italic": true
+       }
+      ],
+      "spacing": [
+       {
+        "verticalSpacing": 6.0,
+        "customizeSpacing": true,
+        "spaceBelowSubTitle": 5.0,
+        "spaceBelowTitle": 4.0,
+        "spaceBelowTitleArea": 10.0
+       }
+      ],
+      "divider": [
+       {
+        "show": false
+       }
+      ],
       "background": [
        {
         "show": false
@@ -16387,6 +16861,35 @@
         "left": 20.0,
         "bottom": 6.0,
         "right": 20.0
+       }
+      ],
+      "subTitle": [
+       {
+        "show": true,
+        "text": {
+         "measure": "Page 2 - Green Space - Subtitle"
+        },
+        "titleWrap": true,
+        "fontSize": 8.0,
+        "fontColor": {
+         "themeColor": 0,
+         "percent": -0.6
+        },
+        "italic": true
+       }
+      ],
+      "spacing": [
+       {
+        "verticalSpacing": 6.0,
+        "customizeSpacing": true,
+        "spaceBelowSubTitle": 5.0,
+        "spaceBelowTitle": 4.0,
+        "spaceBelowTitleArea": 10.0
+       }
+      ],
+      "divider": [
+       {
+        "show": false
        }
       ],
       "background": [
@@ -19934,6 +20437,19 @@
         "italic": false
        }
       ],
+      "subTitle": [
+       {
+        "fontSize": "12",
+        "fontFamily": "Calibri"
+       }
+      ],
+      "spacing": [
+       {
+        "customizeSpacing": true,
+        "spaceBelowTitle": 8.0,
+        "spaceBelowSubTitle": 4.0
+       }
+      ],
       "background": [
        {
         "show": false,
@@ -19952,6 +20468,12 @@
       "visualHeader": [
        {
         "show": false
+       }
+      ],
+      "divider": [
+       {
+        "show": true,
+        "color": "#3B4A61"
        }
       ]
      },
@@ -20294,6 +20816,34 @@
         "left": 16.0,
         "bottom": 16.0,
         "right": 16.0
+       }
+      ],
+      "subTitle": [
+       {
+        "show": false,
+        "text": {
+         "measure": "Page 1 - Table - Subtitle"
+        },
+        "titleWrap": true,
+        "fontSize": 8.0,
+        "fontColor": {
+         "themeColor": 0,
+         "percent": -0.6
+        }
+       }
+      ],
+      "spacing": [
+       {
+        "verticalSpacing": 6.0,
+        "customizeSpacing": true,
+        "spaceBelowSubTitle": 10.0,
+        "spaceBelowTitle": 10.0,
+        "spaceBelowTitleArea": 10.0
+       }
+      ],
+      "divider": [
+       {
+        "show": false
        }
       ],
       "background": [
