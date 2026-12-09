@@ -100,7 +100,9 @@ test('every dynamic value is escaped and no network URL is emitted', () => {
   for (const page of PAGES) {
     const html = renderPeachesPage({ ...BASE, data, page, country: page === 'Trade' ? `${evil}'"` : null });
     assert.ok(!html.includes('<img src=x'), page);
-    assert.ok(!/https?:\/\/(?!www\.w3\.org)/.test(html), `${page} must not reference the network`);
+    // no fetched resource from the network (attribution links to the source repository are plain anchors)
+    assert.ok(!/(src|poster|srcset)=['"]https?:|url\(['"]?https?:|<link|<script/i.test(html), `${page} must not load from the network`);
+    assert.ok([...html.matchAll(/https?:\/\/[^'" )]+/g)].every((m) => /^https:\/\/(www\.w3\.org|github\.com\/gusbavia\/the-world-of-peaches)/.test(m[0])), `${page} links only to the source`);
   }
   assert.equal(esc(`a'"<>&`), 'a&#39;&quot;&lt;&gt;&amp;');
   assert.ok(!renderTileMap([{ name: evil, continent: 'Asia', value: 1 }]).includes('<img'));
@@ -128,4 +130,19 @@ test('page assembly follows the report layout', () => {
   assert.match(renderVisual('metric', { ...BASE, metric: 'Trade Balance' }), /data-value='Trade Balance' aria-checked='true'/);
   assert.match(frameSvg('Trade'), />Who Trades</);
   assert.equal(regionOptions(model).filter((o) => o.level === 0).length, 5);
+});
+
+test('Production, Tabular View and Welcome reproduce the replica figures', () => {
+  const strip = (h) => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  const kpi2 = strip(renderVisual('kpi2', { ...BASE, page: 'Production' }));
+  for (const s of ['17.6M tonnes', '27.9M t', '+2.6% vs 2023', '1.6M ha', '-0.7% vs 2023', '17.8 t/ha', '+3.3% vs 2023', '2.3%']) assert.ok(kpi2.includes(s), s);
+  const waffle = strip(renderVisual('waffle', { ...BASE, page: 'Production' }));
+  for (const s of ['63.2%', '4.9%', '4.2%', '17.6M of 27.9M tonnes']) assert.ok(waffle.includes(s), s);
+  const tab = computePage({ ...BASE, page: 'Tabular View' }).tabular;
+  assert.equal(tab.totalCountries, 79);
+  assert.match(renderVisual('cover', { ...BASE, page: 'Welcome' }), /Peach/);
+  for (const page of ['Production', 'Tabular View', 'Welcome']) {
+    const L = LAYOUTS[page];
+    assert.ok(Object.values(L).every((b) => Number.isFinite(b.x) && Number.isFinite(b.z) && typeof b.src === 'string'), page);
+  }
 });

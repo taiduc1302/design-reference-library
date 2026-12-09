@@ -228,9 +228,11 @@ def _num(v):
 
 
 def split_scoped(src: str):
-    """Top-level VAR definitions and RETURN expression, ignoring VAR/RETURN nested in parentheses."""
+    """Top-level VAR definitions and RETURN expression, ignoring VAR/RETURN nested in parentheses.
+    A definition that itself starts with VAR (``VAR a = VAR x = ... RETURN ...``) is one nested block: its inner
+    VARs are skipped and the next top-level RETURN closes it."""
     toks = tokenize(src)
-    depth, defs, ret_at, cur, i = 0, {}, None, None, 0
+    depth, defs, ret_at, cur, nest, first, i = 0, {}, None, None, 0, -1, 0
     while i < len(toks):
         kind, text, start, end = toks[i]
         if text in ('(', '{'):
@@ -238,6 +240,15 @@ def split_scoped(src: str):
         elif text in (')', '}'):
             depth -= 1
         elif depth == 0 and kind == 'name' and text.upper() in ('VAR', 'RETURN'):
+            if text.upper() == 'VAR' and cur is not None and (i == first or nest > 0):
+                if i == first:
+                    nest = 1
+                i += 3
+                continue
+            if text.upper() == 'RETURN' and nest > 0:
+                nest -= 1
+                i += 1
+                continue
             if cur is not None:
                 defs[cur[0]] = src[cur[1]:start].strip()
                 cur = None
@@ -247,6 +258,7 @@ def split_scoped(src: str):
             if i + 2 < len(toks) and toks[i + 2][1] == '=':
                 cur = (toks[i + 1][1], toks[i + 2][3])
                 i += 3
+                first = i
                 continue
         i += 1
     if cur is not None:

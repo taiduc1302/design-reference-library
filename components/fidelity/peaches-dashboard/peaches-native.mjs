@@ -39,6 +39,8 @@ const PANELS = {
 
 /** Page background (everything the raster wireframe paints), 1280 x 720. */
 export function frameSvg(page, { credit = ['Design by Gus Bavia', 'the-world-of-peaches · MIT'], idPrefix = 'wopd' } = {}) {
+  // 000_Welcome has no background image, only the page colour #F5F5F4
+  if (page === 'Welcome') return "<svg class='wopd__frame' viewBox='0 0 1280 720' width='1280' height='720' aria-hidden='true' focusable='false'><rect width='1280' height='720' fill='#F5F5F4'/></svg>";
   const g = SIDEBAR_GRADIENT;
   const [title, subtitle] = PAGE_HEADERS[page] ?? ['', ''];
   const navY = { Welcome: 152, Overview: 193, Production: 234, Trade: 275, 'Tabular View': 316 };

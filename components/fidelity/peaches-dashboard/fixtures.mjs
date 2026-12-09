@@ -146,6 +146,7 @@ export const STATES = Object.freeze({
   country: { ...BASE, continent: 'Europe', country: 'Marisol', metric: 'Export Value', tradeFlow: 'Import' },
   importFlow: { ...BASE, tradeFlow: 'Import', prodMetric: 'Harvested' },
   yieldTable: { ...BASE, prodMetric: 'Yield', viewMode: 'Table', year: 2023 },
+  yieldWaffle: { ...BASE, prodMetric: 'Yield' },
   longLabels: {
     ...BASE,
     data: buildDataset({ names: { Calvera: 'The Federated Lowland Provinces of Calvera', Veloria: 'United Commonwealth of Veloria and the Outer Isles', Nordhaven: 'Nordhaven-Kesselberg Customs Union' } }),

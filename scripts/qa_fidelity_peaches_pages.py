@@ -126,8 +126,6 @@ HARNESS = """<!DOCTYPE html><html><head><meta charset='utf-8'>
 <link rel='stylesheet' href='/components/fidelity/peaches-kpi-row/peaches-kpi-row.css'>
 <link rel='stylesheet' href='/components/fidelity/peaches-trade-tower/peaches-trade-tower.css'>
 <link rel='stylesheet' href='{dir}/peaches-dashboard.css'>
-<link rel='stylesheet' href='{dir}/peaches-trade.css'>
-<link rel='stylesheet' href='{dir}/peaches-production.css'>
 <style>html,body{{margin:0;background:#fff;overflow:hidden}} body{{width:1280px}}</style></head><body>
 <div id='t'></div>
 <script type='module'>
