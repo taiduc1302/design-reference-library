@@ -1,0 +1,4846 @@
+{
+  "schema_version": 1,
+  "generator": "scripts/build_design_systems.py",
+  "checked_on": "2026-12-09",
+  "policy": "Author values are kept exactly. Contrast failures are reported, never silently fixed; opt-in accessible variants are labelled.",
+  "systems": {
+    "city": {
+      "title": "City Sustainability Scorecard",
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "url": "https://github.com/gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "license": "MIT",
+      "kind": "derived",
+      "css_file": "components/fidelity/design-systems/city.css",
+      "css_prefix": "--city-",
+      "modes": [
+        "light-content",
+        "dark-navigation"
+      ],
+      "derivation": "No author theme file (SharedResources/BaseThemes/CY25SU11.json is Microsoft's base theme and is not used). Values are literal colours from dax/** HTML measures, src/Report/sections/*/visualContainers/*/config.json formatting and the author page backgrounds src/StaticResources/RegisteredResources/Page_*.svg. Role names are an editorial assignment from where each value is used; usage counts are computed by this script.",
+      "tokens": [
+        {
+          "group": "surface",
+          "name": "canvas",
+          "value": "#F7F7F9",
+          "status": "derived",
+          "role": "Page canvas behind the cards (content area of every page background)",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+              "line": 6
+            },
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_28484639000939793.svg",
+              "line": 6
+            },
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_307821296436392078.svg",
+              "line": 6
+            },
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_45182024128923196.svg",
+              "line": 6
+            },
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_6040743503529796055.svg",
+              "line": 6
+            }
+          ],
+          "usage": {
+            "count": 5,
+            "files": 5,
+            "locations": [
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+                "line": 6
+              },
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_28484639000939793.svg",
+                "line": 6
+              },
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_307821296436392078.svg",
+                "line": 6
+              },
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_45182024128923196.svg",
+                "line": 6
+              },
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_6040743503529796055.svg",
+                "line": 6
+              }
+            ],
+            "by_area": {
+              "svg": {
+                "count": 5,
+                "files": 5
+              }
+            }
+          },
+          "css": "--city-canvas",
+          "note": "Fill of the content-area <path> in each Page_*.svg; equals the pixel colour sampled from docs/screenshots/executive-summary.png"
+        },
+        {
+          "group": "surface",
+          "name": "frame",
+          "value": "#EFEDED",
+          "status": "derived",
+          "role": "Outer frame of the 1280x720 page (rounded corners, radius 32)",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+              "line": 3
+            },
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_28484639000939793.svg",
+              "line": 3
+            },
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_307821296436392078.svg",
+              "line": 3
+            },
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_45182024128923196.svg",
+              "line": 3
+            },
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_6040743503529796055.svg",
+              "line": 3
+            }
+          ],
+          "usage": {
+            "count": 5,
+            "files": 5,
+            "locations": [
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+                "line": 3
+              },
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_28484639000939793.svg",
+                "line": 3
+              },
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_307821296436392078.svg",
+                "line": 3
+              },
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_45182024128923196.svg",
+                "line": 3
+              },
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_6040743503529796055.svg",
+                "line": 3
+              }
+            ],
+            "by_area": {
+              "svg": {
+                "count": 5,
+                "files": 5
+              }
+            }
+          },
+          "css": "--city-frame"
+        },
+        {
+          "group": "surface",
+          "name": "surface",
+          "value": "#FFFFFF",
+          "status": "derived",
+          "role": "Cards, header pill, tooltip background",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+              "line": 7
+            },
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+              "line": 8
+            },
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+              "line": 9
+            },
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+              "line": 10
+            },
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+              "line": 11
+            },
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+              "line": 12
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+              "line": 15
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+              "line": 32
+            }
+          ],
+          "usage": {
+            "count": 199,
+            "files": 64,
+            "locations": [
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+                "line": 7
+              },
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+                "line": 8
+              },
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+                "line": 9
+              },
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+                "line": 10
+              },
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+                "line": 11
+              },
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+                "line": 12
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+                "line": 15
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+                "line": 32
+              }
+            ],
+            "by_area": {
+              "svg": {
+                "count": 53,
+                "files": 5
+              },
+              "dax": {
+                "count": 136,
+                "files": 54
+              },
+              "config": {
+                "count": 10,
+                "files": 5
+              }
+            }
+          },
+          "css": "--city-surface",
+          "note": "Counted as #FFF/#FFFFFF and the keyword white"
+        },
+        {
+          "group": "surface",
+          "name": "surface-tint",
+          "value": "#F7F7F9",
+          "status": "derived",
+          "role": "Table/column formatting background inside visuals",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "src/Report/sections/005_10 Year Overview/visualContainers/14000_Historical Performance Data/config.json",
+              "line": 625
+            },
+            {
+              "repo": "city",
+              "path": "src/Report/sections/005_10 Year Overview/visualContainers/14000_Historical Performance Data/config.json",
+              "line": 685
+            },
+            {
+              "repo": "city",
+              "path": "src/Report/sections/005_10 Year Overview/visualContainers/14000_Historical Performance Data/config.json",
+              "line": 703
+            },
+            {
+              "repo": "city",
+              "path": "src/Report/sections/005_10 Year Overview/visualContainers/14000_Historical Performance Data/config.json",
+              "line": 756
+            },
+            {
+              "repo": "city",
+              "path": "src/Report/sections/005_10 Year Overview/visualContainers/14000_Historical Performance Data/config.json",
+              "line": 767
+            },
+            {
+              "repo": "city",
+              "path": "src/Report/sections/005_10 Year Overview/visualContainers/14000_Historical Performance Data/config.json",
+              "line": 799
+            }
+          ],
+          "usage": {
+            "count": 12,
+            "files": 1,
+            "locations": [
+              {
+                "path": "src/Report/sections/005_10 Year Overview/visualContainers/14000_Historical Performance Data/config.json",
+                "line": 625
+              },
+              {
+                "path": "src/Report/sections/005_10 Year Overview/visualContainers/14000_Historical Performance Data/config.json",
+                "line": 685
+              },
+              {
+                "path": "src/Report/sections/005_10 Year Overview/visualContainers/14000_Historical Performance Data/config.json",
+                "line": 703
+              },
+              {
+                "path": "src/Report/sections/005_10 Year Overview/visualContainers/14000_Historical Performance Data/config.json",
+                "line": 756
+              },
+              {
+                "path": "src/Report/sections/005_10 Year Overview/visualContainers/14000_Historical Performance Data/config.json",
+                "line": 767
+              },
+              {
+                "path": "src/Report/sections/005_10 Year Overview/visualContainers/14000_Historical Performance Data/config.json",
+                "line": 799
+              }
+            ],
+            "by_area": {
+              "config": {
+                "count": 12,
+                "files": 1
+              }
+            }
+          },
+          "css": "--city-surface-tint",
+          "note": "Same value as canvas, used as columnFormatting.backColor"
+        },
+        {
+          "group": "border",
+          "name": "border-card",
+          "value": "#F5F5F5",
+          "status": "derived",
+          "role": "Card outline (2 px) on the page backgrounds",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+              "line": 8
+            },
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+              "line": 9
+            },
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+              "line": 10
+            },
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+              "line": 11
+            },
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+              "line": 13
+            },
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+              "line": 14
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Emissions-HTML.dax",
+              "line": 67
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Green-Space-HTML.dax",
+              "line": 67
+            }
+          ],
+          "usage": {
+            "count": 37,
+            "files": 10,
+            "locations": [
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+                "line": 8
+              },
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+                "line": 9
+              },
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+                "line": 10
+              },
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+                "line": 11
+              },
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+                "line": 13
+              },
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+                "line": 14
+              },
+              {
+                "path": "dax/05-html-cards/Card-Rank---Emissions-HTML.dax",
+                "line": 67
+              },
+              {
+                "path": "dax/05-html-cards/Card-Rank---Green-Space-HTML.dax",
+                "line": 67
+              }
+            ],
+            "by_area": {
+              "svg": {
+                "count": 32,
+                "files": 5
+              },
+              "dax": {
+                "count": 5,
+                "files": 5
+              }
+            }
+          },
+          "css": "--city-border-card"
+        },
+        {
+          "group": "border",
+          "name": "divider",
+          "value": "#F0F0F0",
+          "status": "derived",
+          "role": "Rule between the KPI value and the benchmark rows inside cards",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Emissions-HTML.dax",
+              "line": 56
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Green-Space-HTML.dax",
+              "line": 56
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Housing-HTML.dax",
+              "line": 56
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Livability-HTML.dax",
+              "line": 56
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Transit-HTML.dax",
+              "line": 56
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Page-1---Card---Livability-HTML.dax",
+              "line": 43
+            }
+          ],
+          "usage": {
+            "count": 18,
+            "files": 17,
+            "locations": [
+              {
+                "path": "dax/05-html-cards/Card-Rank---Emissions-HTML.dax",
+                "line": 56
+              },
+              {
+                "path": "dax/05-html-cards/Card-Rank---Green-Space-HTML.dax",
+                "line": 56
+              },
+              {
+                "path": "dax/05-html-cards/Card-Rank---Housing-HTML.dax",
+                "line": 56
+              },
+              {
+                "path": "dax/05-html-cards/Card-Rank---Livability-HTML.dax",
+                "line": 56
+              },
+              {
+                "path": "dax/05-html-cards/Card-Rank---Transit-HTML.dax",
+                "line": 56
+              },
+              {
+                "path": "dax/05-html-cards/Page-1---Card---Livability-HTML.dax",
+                "line": 43
+              }
+            ],
+            "by_area": {
+              "dax": {
+                "count": 18,
+                "files": 17
+              }
+            }
+          },
+          "css": "--city-divider"
+        },
+        {
+          "group": "border",
+          "name": "border",
+          "value": "#E4E4E7",
+          "status": "derived",
+          "role": "Visual border colour in the report (vcObjects.border)",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "src/Report/sections/001_Executive Summary/visualContainers/21001_Choose a Page/config.json",
+              "line": 862
+            },
+            {
+              "repo": "city",
+              "path": "src/Report/sections/002_Performance/visualContainers/21001_Choose a Page/config.json",
+              "line": 862
+            },
+            {
+              "repo": "city",
+              "path": "src/Report/sections/003_Ranking/visualContainers/20001_Choose a Page/config.json",
+              "line": 862
+            },
+            {
+              "repo": "city",
+              "path": "src/Report/sections/004_Temporal Analysis/visualContainers/20000_Choose a Page/config.json",
+              "line": 862
+            },
+            {
+              "repo": "city",
+              "path": "src/Report/sections/005_10 Year Overview/visualContainers/17001_Choose a Page/config.json",
+              "line": 862
+            }
+          ],
+          "usage": {
+            "count": 5,
+            "files": 5,
+            "locations": [
+              {
+                "path": "src/Report/sections/001_Executive Summary/visualContainers/21001_Choose a Page/config.json",
+                "line": 862
+              },
+              {
+                "path": "src/Report/sections/002_Performance/visualContainers/21001_Choose a Page/config.json",
+                "line": 862
+              },
+              {
+                "path": "src/Report/sections/003_Ranking/visualContainers/20001_Choose a Page/config.json",
+                "line": 862
+              },
+              {
+                "path": "src/Report/sections/004_Temporal Analysis/visualContainers/20000_Choose a Page/config.json",
+                "line": 862
+              },
+              {
+                "path": "src/Report/sections/005_10 Year Overview/visualContainers/17001_Choose a Page/config.json",
+                "line": 862
+              }
+            ],
+            "by_area": {
+              "config": {
+                "count": 5,
+                "files": 5
+              }
+            }
+          },
+          "css": "--city-border",
+          "note": "Report border colour; most visuals keep border.show = false"
+        },
+        {
+          "group": "border",
+          "name": "separator",
+          "value": "#CBD5E1",
+          "status": "derived",
+          "role": "Bullet separators in page headers",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/10-temporal-analysis/Page-4---Header---10-Year-Overview.dax",
+              "line": 28
+            },
+            {
+              "repo": "city",
+              "path": "dax/10-temporal-analysis/Page-4---Header---Temporal-Analysis.dax",
+              "line": 28
+            },
+            {
+              "repo": "city",
+              "path": "dax/12-titles-and-text/Page-1---Header---Title-and-Context.dax",
+              "line": 38
+            },
+            {
+              "repo": "city",
+              "path": "dax/12-titles-and-text/Page-1---Header---Title-and-Context.dax",
+              "line": 41
+            },
+            {
+              "repo": "city",
+              "path": "dax/12-titles-and-text/Page-2---Header---Title-and-Context.dax",
+              "line": 28
+            },
+            {
+              "repo": "city",
+              "path": "dax/12-titles-and-text/Page-3---Header---Title-and-Context.dax",
+              "line": 28
+            }
+          ],
+          "usage": {
+            "count": 6,
+            "files": 5,
+            "locations": [
+              {
+                "path": "dax/10-temporal-analysis/Page-4---Header---10-Year-Overview.dax",
+                "line": 28
+              },
+              {
+                "path": "dax/10-temporal-analysis/Page-4---Header---Temporal-Analysis.dax",
+                "line": 28
+              },
+              {
+                "path": "dax/12-titles-and-text/Page-1---Header---Title-and-Context.dax",
+                "line": 38
+              },
+              {
+                "path": "dax/12-titles-and-text/Page-1---Header---Title-and-Context.dax",
+                "line": 41
+              },
+              {
+                "path": "dax/12-titles-and-text/Page-2---Header---Title-and-Context.dax",
+                "line": 28
+              },
+              {
+                "path": "dax/12-titles-and-text/Page-3---Header---Title-and-Context.dax",
+                "line": 28
+              }
+            ],
+            "by_area": {
+              "dax": {
+                "count": 6,
+                "files": 5
+              }
+            }
+          },
+          "css": "--city-separator"
+        },
+        {
+          "group": "text",
+          "name": "heading",
+          "value": "#0A1628",
+          "status": "derived",
+          "role": "Page title in the HTML header (22 px / 600)",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+              "line": 7
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+              "line": 7
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+              "line": 7
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---04-Metric-Selection.dax",
+              "line": 7
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---05-Visualization-Modes.dax",
+              "line": 7
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---05-Visualization-Modes.dax",
+              "line": 48
+            }
+          ],
+          "usage": {
+            "count": 56,
+            "files": 37,
+            "locations": [
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+                "line": 7
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+                "line": 7
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+                "line": 7
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---04-Metric-Selection.dax",
+                "line": 7
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---05-Visualization-Modes.dax",
+                "line": 7
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---05-Visualization-Modes.dax",
+                "line": 48
+              }
+            ],
+            "by_area": {
+              "dax": {
+                "count": 56,
+                "files": 37
+              }
+            }
+          },
+          "css": "--city-heading",
+          "note": "Same navy as the dark panels (nav-bg)"
+        },
+        {
+          "group": "text",
+          "name": "text-primary",
+          "value": "#1A1A1A",
+          "status": "derived",
+          "role": "KPI values (25 px / 700)",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Page-1---Card---Livability-HTML.dax",
+              "line": 35
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Page-1---Card---Rank-HTML.dax",
+              "line": 37
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Page-1---Card---Strongest-Dimension-HTML.dax",
+              "line": 88
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Page-1---Card---Weakest-Dimension-HTML.dax",
+              "line": 88
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Page-2---Card---Emissions-HTML.dax",
+              "line": 137
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Page-2---Card---Green-Space-HTML.dax",
+              "line": 137
+            }
+          ],
+          "usage": {
+            "count": 22,
+            "files": 15,
+            "locations": [
+              {
+                "path": "dax/05-html-cards/Page-1---Card---Livability-HTML.dax",
+                "line": 35
+              },
+              {
+                "path": "dax/05-html-cards/Page-1---Card---Rank-HTML.dax",
+                "line": 37
+              },
+              {
+                "path": "dax/05-html-cards/Page-1---Card---Strongest-Dimension-HTML.dax",
+                "line": 88
+              },
+              {
+                "path": "dax/05-html-cards/Page-1---Card---Weakest-Dimension-HTML.dax",
+                "line": 88
+              },
+              {
+                "path": "dax/05-html-cards/Page-2---Card---Emissions-HTML.dax",
+                "line": 137
+              },
+              {
+                "path": "dax/05-html-cards/Page-2---Card---Green-Space-HTML.dax",
+                "line": 137
+              }
+            ],
+            "by_area": {
+              "dax": {
+                "count": 22,
+                "files": 15
+              }
+            }
+          },
+          "css": "--city-text-primary"
+        },
+        {
+          "group": "text",
+          "name": "text-strong",
+          "value": "#333333",
+          "status": "derived",
+          "role": "Benchmark values inside cards (13 px / 600)",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Emissions-HTML.dax",
+              "line": 59
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Green-Space-HTML.dax",
+              "line": 59
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Housing-HTML.dax",
+              "line": 59
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Livability-HTML.dax",
+              "line": 59
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Transit-HTML.dax",
+              "line": 59
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Page-1---Card---Livability-HTML.dax",
+              "line": 46
+            }
+          ],
+          "usage": {
+            "count": 13,
+            "files": 11,
+            "locations": [
+              {
+                "path": "dax/05-html-cards/Card-Rank---Emissions-HTML.dax",
+                "line": 59
+              },
+              {
+                "path": "dax/05-html-cards/Card-Rank---Green-Space-HTML.dax",
+                "line": 59
+              },
+              {
+                "path": "dax/05-html-cards/Card-Rank---Housing-HTML.dax",
+                "line": 59
+              },
+              {
+                "path": "dax/05-html-cards/Card-Rank---Livability-HTML.dax",
+                "line": 59
+              },
+              {
+                "path": "dax/05-html-cards/Card-Rank---Transit-HTML.dax",
+                "line": 59
+              },
+              {
+                "path": "dax/05-html-cards/Page-1---Card---Livability-HTML.dax",
+                "line": 46
+              }
+            ],
+            "by_area": {
+              "dax": {
+                "count": 13,
+                "files": 11
+              }
+            }
+          },
+          "css": "--city-text-strong"
+        },
+        {
+          "group": "text",
+          "name": "text-secondary",
+          "value": "#666666",
+          "status": "derived",
+          "role": "Card labels; neutral trend colour",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Emissions-HTML.dax",
+              "line": 52
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Green-Space-HTML.dax",
+              "line": 52
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Housing-HTML.dax",
+              "line": 52
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Livability-HTML.dax",
+              "line": 52
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Transit-HTML.dax",
+              "line": 52
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Page-1---Card---Livability-HTML.dax",
+              "line": 39
+            }
+          ],
+          "usage": {
+            "count": 35,
+            "files": 25,
+            "locations": [
+              {
+                "path": "dax/05-html-cards/Card-Rank---Emissions-HTML.dax",
+                "line": 52
+              },
+              {
+                "path": "dax/05-html-cards/Card-Rank---Green-Space-HTML.dax",
+                "line": 52
+              },
+              {
+                "path": "dax/05-html-cards/Card-Rank---Housing-HTML.dax",
+                "line": 52
+              },
+              {
+                "path": "dax/05-html-cards/Card-Rank---Livability-HTML.dax",
+                "line": 52
+              },
+              {
+                "path": "dax/05-html-cards/Card-Rank---Transit-HTML.dax",
+                "line": 52
+              },
+              {
+                "path": "dax/05-html-cards/Page-1---Card---Livability-HTML.dax",
+                "line": 39
+              }
+            ],
+            "by_area": {
+              "dax": {
+                "count": 35,
+                "files": 25
+              }
+            }
+          },
+          "css": "--city-text-secondary"
+        },
+        {
+          "group": "text",
+          "name": "text-context",
+          "value": "#64748B",
+          "status": "derived",
+          "role": "Header context line (City / Metric / Year labels)",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/10-temporal-analysis/Page-4---Header---10-Year-Overview.dax",
+              "line": 23
+            },
+            {
+              "repo": "city",
+              "path": "dax/10-temporal-analysis/Page-4---Header---10-Year-Overview.dax",
+              "line": 26
+            },
+            {
+              "repo": "city",
+              "path": "dax/10-temporal-analysis/Page-4---Header---10-Year-Overview.dax",
+              "line": 29
+            },
+            {
+              "repo": "city",
+              "path": "dax/10-temporal-analysis/Page-4---Header---Temporal-Analysis.dax",
+              "line": 23
+            },
+            {
+              "repo": "city",
+              "path": "dax/10-temporal-analysis/Page-4---Header---Temporal-Analysis.dax",
+              "line": 26
+            },
+            {
+              "repo": "city",
+              "path": "dax/10-temporal-analysis/Page-4---Header---Temporal-Analysis.dax",
+              "line": 29
+            }
+          ],
+          "usage": {
+            "count": 16,
+            "files": 5,
+            "locations": [
+              {
+                "path": "dax/10-temporal-analysis/Page-4---Header---10-Year-Overview.dax",
+                "line": 23
+              },
+              {
+                "path": "dax/10-temporal-analysis/Page-4---Header---10-Year-Overview.dax",
+                "line": 26
+              },
+              {
+                "path": "dax/10-temporal-analysis/Page-4---Header---10-Year-Overview.dax",
+                "line": 29
+              },
+              {
+                "path": "dax/10-temporal-analysis/Page-4---Header---Temporal-Analysis.dax",
+                "line": 23
+              },
+              {
+                "path": "dax/10-temporal-analysis/Page-4---Header---Temporal-Analysis.dax",
+                "line": 26
+              },
+              {
+                "path": "dax/10-temporal-analysis/Page-4---Header---Temporal-Analysis.dax",
+                "line": 29
+              }
+            ],
+            "by_area": {
+              "dax": {
+                "count": 16,
+                "files": 5
+              }
+            }
+          },
+          "css": "--city-text-context"
+        },
+        {
+          "group": "text",
+          "name": "text-muted",
+          "value": "#999999",
+          "status": "derived",
+          "role": "Uppercase captions, icon strokes",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Emissions-HTML.dax",
+              "line": 58
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Emissions-HTML.dax",
+              "line": 64
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Emissions-HTML.dax",
+              "line": 69
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Emissions-HTML.dax",
+              "line": 79
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Green-Space-HTML.dax",
+              "line": 58
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Green-Space-HTML.dax",
+              "line": 64
+            }
+          ],
+          "usage": {
+            "count": 43,
+            "files": 22,
+            "locations": [
+              {
+                "path": "dax/05-html-cards/Card-Rank---Emissions-HTML.dax",
+                "line": 58
+              },
+              {
+                "path": "dax/05-html-cards/Card-Rank---Emissions-HTML.dax",
+                "line": 64
+              },
+              {
+                "path": "dax/05-html-cards/Card-Rank---Emissions-HTML.dax",
+                "line": 69
+              },
+              {
+                "path": "dax/05-html-cards/Card-Rank---Emissions-HTML.dax",
+                "line": 79
+              },
+              {
+                "path": "dax/05-html-cards/Card-Rank---Green-Space-HTML.dax",
+                "line": 58
+              },
+              {
+                "path": "dax/05-html-cards/Card-Rank---Green-Space-HTML.dax",
+                "line": 64
+              }
+            ],
+            "by_area": {
+              "dax": {
+                "count": 43,
+                "files": 22
+              }
+            }
+          },
+          "css": "--city-text-muted"
+        },
+        {
+          "group": "accent",
+          "name": "accent",
+          "value": "#0066CC",
+          "status": "derived",
+          "role": "Brand blue: icons, selected bar, positive gap, tooltip overlay",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-3---03-City-Highlight.dax",
+              "line": 40
+            },
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+              "line": 71
+            },
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+              "line": 73
+            },
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+              "line": 74
+            },
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+              "line": 78
+            },
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Page-2---Notifications-Panel.dax",
+              "line": 130
+            }
+          ],
+          "usage": {
+            "count": 91,
+            "files": 31,
+            "locations": [
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-3---03-City-Highlight.dax",
+                "line": 40
+              },
+              {
+                "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+                "line": 71
+              },
+              {
+                "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+                "line": 73
+              },
+              {
+                "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+                "line": 74
+              },
+              {
+                "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+                "line": 78
+              },
+              {
+                "path": "dax/04-html-panels/Page-2---Notifications-Panel.dax",
+                "line": 130
+              }
+            ],
+            "by_area": {
+              "dax": {
+                "count": 91,
+                "files": 31
+              }
+            }
+          },
+          "css": "--city-accent"
+        },
+        {
+          "group": "accent",
+          "name": "accent-strong",
+          "value": "#1565C0",
+          "status": "derived",
+          "role": "Text on the top-3 positive pill",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/09-ranking/Page-1---Ranking-Display-Gap.dax",
+              "line": 34
+            },
+            {
+              "repo": "city",
+              "path": "dax/09-ranking/Page-1---Ranking-YoY-Display.dax",
+              "line": 35
+            },
+            {
+              "repo": "city",
+              "path": "dax/10-temporal-analysis/Page-4---Affordability-YoY-Pill.dax",
+              "line": 43
+            },
+            {
+              "repo": "city",
+              "path": "dax/10-temporal-analysis/Page-4---Emissions-YoY-Pill.dax",
+              "line": 44
+            },
+            {
+              "repo": "city",
+              "path": "dax/10-temporal-analysis/Page-4---Green-Space-YoY-Pill.dax",
+              "line": 43
+            },
+            {
+              "repo": "city",
+              "path": "dax/10-temporal-analysis/Page-4---Livability-YoY-Pill.dax",
+              "line": 44
+            }
+          ],
+          "usage": {
+            "count": 7,
+            "files": 7,
+            "locations": [
+              {
+                "path": "dax/09-ranking/Page-1---Ranking-Display-Gap.dax",
+                "line": 34
+              },
+              {
+                "path": "dax/09-ranking/Page-1---Ranking-YoY-Display.dax",
+                "line": 35
+              },
+              {
+                "path": "dax/10-temporal-analysis/Page-4---Affordability-YoY-Pill.dax",
+                "line": 43
+              },
+              {
+                "path": "dax/10-temporal-analysis/Page-4---Emissions-YoY-Pill.dax",
+                "line": 44
+              },
+              {
+                "path": "dax/10-temporal-analysis/Page-4---Green-Space-YoY-Pill.dax",
+                "line": 43
+              },
+              {
+                "path": "dax/10-temporal-analysis/Page-4---Livability-YoY-Pill.dax",
+                "line": 44
+              }
+            ],
+            "by_area": {
+              "dax": {
+                "count": 7,
+                "files": 7
+              }
+            }
+          },
+          "css": "--city-accent-strong"
+        },
+        {
+          "group": "accent",
+          "name": "accent-soft",
+          "value": "#E3F2FD",
+          "status": "derived",
+          "role": "Top-3 positive pill background",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/09-ranking/Page-1---Ranking-Display-Gap.dax",
+              "line": 29
+            },
+            {
+              "repo": "city",
+              "path": "dax/09-ranking/Page-1---Ranking-YoY-Display.dax",
+              "line": 30
+            },
+            {
+              "repo": "city",
+              "path": "dax/10-temporal-analysis/Page-4---Affordability-YoY-Pill.dax",
+              "line": 37
+            },
+            {
+              "repo": "city",
+              "path": "dax/10-temporal-analysis/Page-4---Emissions-YoY-Pill.dax",
+              "line": 38
+            },
+            {
+              "repo": "city",
+              "path": "dax/10-temporal-analysis/Page-4---Green-Space-YoY-Pill.dax",
+              "line": 37
+            },
+            {
+              "repo": "city",
+              "path": "dax/10-temporal-analysis/Page-4---Livability-YoY-Pill.dax",
+              "line": 38
+            }
+          ],
+          "usage": {
+            "count": 7,
+            "files": 7,
+            "locations": [
+              {
+                "path": "dax/09-ranking/Page-1---Ranking-Display-Gap.dax",
+                "line": 29
+              },
+              {
+                "path": "dax/09-ranking/Page-1---Ranking-YoY-Display.dax",
+                "line": 30
+              },
+              {
+                "path": "dax/10-temporal-analysis/Page-4---Affordability-YoY-Pill.dax",
+                "line": 37
+              },
+              {
+                "path": "dax/10-temporal-analysis/Page-4---Emissions-YoY-Pill.dax",
+                "line": 38
+              },
+              {
+                "path": "dax/10-temporal-analysis/Page-4---Green-Space-YoY-Pill.dax",
+                "line": 37
+              },
+              {
+                "path": "dax/10-temporal-analysis/Page-4---Livability-YoY-Pill.dax",
+                "line": 38
+              }
+            ],
+            "by_area": {
+              "dax": {
+                "count": 7,
+                "files": 7
+              }
+            }
+          },
+          "css": "--city-accent-soft"
+        },
+        {
+          "group": "status",
+          "name": "positive",
+          "value": "#4A9B9B",
+          "status": "derived",
+          "role": "Trend \"improving\" (Page-2 colour measures); tutorial accent",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+              "line": 8
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+              "line": 21
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+              "line": 59
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+              "line": 8
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+              "line": 21
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+              "line": 44
+            },
+            {
+              "repo": "city",
+              "path": "src/Report/sections/001_Executive Summary/visualContainers/02000_shape (2aab4)/config.json",
+              "line": 61
+            },
+            {
+              "repo": "city",
+              "path": "src/Report/sections/001_Executive Summary/visualContainers/02000_shape (ce0cf)/config.json",
+              "line": 61
+            }
+          ],
+          "usage": {
+            "count": 145,
+            "files": 59,
+            "locations": [
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+                "line": 8
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+                "line": 21
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+                "line": 59
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+                "line": 8
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+                "line": 21
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+                "line": 44
+              },
+              {
+                "path": "src/Report/sections/001_Executive Summary/visualContainers/02000_shape (2aab4)/config.json",
+                "line": 61
+              },
+              {
+                "path": "src/Report/sections/001_Executive Summary/visualContainers/02000_shape (ce0cf)/config.json",
+                "line": 61
+              }
+            ],
+            "by_area": {
+              "dax": {
+                "count": 120,
+                "files": 34
+              },
+              "config": {
+                "count": 25,
+                "files": 25
+              }
+            }
+          },
+          "css": "--city-positive"
+        },
+        {
+          "group": "status",
+          "name": "positive-strong",
+          "value": "#357B7B",
+          "status": "derived",
+          "role": "Outline of the teal step markers",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "src/Report/sections/001_Executive Summary/visualContainers/02000_shape (2aab4)/config.json",
+              "line": 81
+            },
+            {
+              "repo": "city",
+              "path": "src/Report/sections/001_Executive Summary/visualContainers/02000_shape (ce0cf)/config.json",
+              "line": 81
+            },
+            {
+              "repo": "city",
+              "path": "src/Report/sections/001_Executive Summary/visualContainers/03000_shape (5f1d8)/config.json",
+              "line": 81
+            },
+            {
+              "repo": "city",
+              "path": "src/Report/sections/001_Executive Summary/visualContainers/03000_shape (ae7c8)/config.json",
+              "line": 81
+            },
+            {
+              "repo": "city",
+              "path": "src/Report/sections/001_Executive Summary/visualContainers/03000_shape (c1347)/config.json",
+              "line": 81
+            },
+            {
+              "repo": "city",
+              "path": "src/Report/sections/002_Performance/visualContainers/02000_shape (37da0)/config.json",
+              "line": 81
+            }
+          ],
+          "usage": {
+            "count": 29,
+            "files": 29,
+            "locations": [
+              {
+                "path": "src/Report/sections/001_Executive Summary/visualContainers/02000_shape (2aab4)/config.json",
+                "line": 81
+              },
+              {
+                "path": "src/Report/sections/001_Executive Summary/visualContainers/02000_shape (ce0cf)/config.json",
+                "line": 81
+              },
+              {
+                "path": "src/Report/sections/001_Executive Summary/visualContainers/03000_shape (5f1d8)/config.json",
+                "line": 81
+              },
+              {
+                "path": "src/Report/sections/001_Executive Summary/visualContainers/03000_shape (ae7c8)/config.json",
+                "line": 81
+              },
+              {
+                "path": "src/Report/sections/001_Executive Summary/visualContainers/03000_shape (c1347)/config.json",
+                "line": 81
+              },
+              {
+                "path": "src/Report/sections/002_Performance/visualContainers/02000_shape (37da0)/config.json",
+                "line": 81
+              }
+            ],
+            "by_area": {
+              "config": {
+                "count": 29,
+                "files": 29
+              }
+            }
+          },
+          "css": "--city-positive-strong"
+        },
+        {
+          "group": "status",
+          "name": "negative",
+          "value": "#C75B5B",
+          "status": "derived",
+          "role": "Trend \"declining\"; negative gap",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Emissions-HTML.dax",
+              "line": 69
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Green-Space-HTML.dax",
+              "line": 69
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Housing-HTML.dax",
+              "line": 69
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Livability-HTML.dax",
+              "line": 69
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Transit-HTML.dax",
+              "line": 69
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Page-1---Card---Livability-HTML.dax",
+              "line": 50
+            }
+          ],
+          "usage": {
+            "count": 22,
+            "files": 20,
+            "locations": [
+              {
+                "path": "dax/05-html-cards/Card-Rank---Emissions-HTML.dax",
+                "line": 69
+              },
+              {
+                "path": "dax/05-html-cards/Card-Rank---Green-Space-HTML.dax",
+                "line": 69
+              },
+              {
+                "path": "dax/05-html-cards/Card-Rank---Housing-HTML.dax",
+                "line": 69
+              },
+              {
+                "path": "dax/05-html-cards/Card-Rank---Livability-HTML.dax",
+                "line": 69
+              },
+              {
+                "path": "dax/05-html-cards/Card-Rank---Transit-HTML.dax",
+                "line": 69
+              },
+              {
+                "path": "dax/05-html-cards/Page-1---Card---Livability-HTML.dax",
+                "line": 50
+              }
+            ],
+            "by_area": {
+              "dax": {
+                "count": 22,
+                "files": 20
+              }
+            }
+          },
+          "css": "--city-negative"
+        },
+        {
+          "group": "status",
+          "name": "negative-strong",
+          "value": "#C62828",
+          "status": "derived",
+          "role": "Text on the top-3 negative pill; below-benchmark headers",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/06-html-visuals/Page-1---Bar-Chart---HTML-Header-V2.dax",
+              "line": 46
+            },
+            {
+              "repo": "city",
+              "path": "dax/06-html-visuals/Page-1---Bar-Chart---HTML-Header-V2.dax",
+              "line": 48
+            },
+            {
+              "repo": "city",
+              "path": "dax/06-html-visuals/Page-1---Line-Chart---HTML-Header-V2.dax",
+              "line": 29
+            },
+            {
+              "repo": "city",
+              "path": "dax/06-html-visuals/Page-1---Line-Chart---HTML-Header-V2.dax",
+              "line": 31
+            },
+            {
+              "repo": "city",
+              "path": "dax/09-ranking/Page-1---Ranking-Display-Gap.dax",
+              "line": 35
+            },
+            {
+              "repo": "city",
+              "path": "dax/09-ranking/Page-1---Ranking-YoY-Display.dax",
+              "line": 36
+            }
+          ],
+          "usage": {
+            "count": 11,
+            "files": 9,
+            "locations": [
+              {
+                "path": "dax/06-html-visuals/Page-1---Bar-Chart---HTML-Header-V2.dax",
+                "line": 46
+              },
+              {
+                "path": "dax/06-html-visuals/Page-1---Bar-Chart---HTML-Header-V2.dax",
+                "line": 48
+              },
+              {
+                "path": "dax/06-html-visuals/Page-1---Line-Chart---HTML-Header-V2.dax",
+                "line": 29
+              },
+              {
+                "path": "dax/06-html-visuals/Page-1---Line-Chart---HTML-Header-V2.dax",
+                "line": 31
+              },
+              {
+                "path": "dax/09-ranking/Page-1---Ranking-Display-Gap.dax",
+                "line": 35
+              },
+              {
+                "path": "dax/09-ranking/Page-1---Ranking-YoY-Display.dax",
+                "line": 36
+              }
+            ],
+            "by_area": {
+              "dax": {
+                "count": 11,
+                "files": 9
+              }
+            }
+          },
+          "css": "--city-negative-strong"
+        },
+        {
+          "group": "status",
+          "name": "negative-soft",
+          "value": "#FFEBEE",
+          "status": "derived",
+          "role": "Top-3 negative pill background",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/09-ranking/Page-1---Ranking-Display-Gap.dax",
+              "line": 30
+            },
+            {
+              "repo": "city",
+              "path": "dax/09-ranking/Page-1---Ranking-YoY-Display.dax",
+              "line": 31
+            },
+            {
+              "repo": "city",
+              "path": "dax/10-temporal-analysis/Page-4---Affordability-YoY-Pill.dax",
+              "line": 38
+            },
+            {
+              "repo": "city",
+              "path": "dax/10-temporal-analysis/Page-4---Emissions-YoY-Pill.dax",
+              "line": 39
+            },
+            {
+              "repo": "city",
+              "path": "dax/10-temporal-analysis/Page-4---Green-Space-YoY-Pill.dax",
+              "line": 38
+            },
+            {
+              "repo": "city",
+              "path": "dax/10-temporal-analysis/Page-4---Livability-YoY-Pill.dax",
+              "line": 39
+            }
+          ],
+          "usage": {
+            "count": 7,
+            "files": 7,
+            "locations": [
+              {
+                "path": "dax/09-ranking/Page-1---Ranking-Display-Gap.dax",
+                "line": 30
+              },
+              {
+                "path": "dax/09-ranking/Page-1---Ranking-YoY-Display.dax",
+                "line": 31
+              },
+              {
+                "path": "dax/10-temporal-analysis/Page-4---Affordability-YoY-Pill.dax",
+                "line": 38
+              },
+              {
+                "path": "dax/10-temporal-analysis/Page-4---Emissions-YoY-Pill.dax",
+                "line": 39
+              },
+              {
+                "path": "dax/10-temporal-analysis/Page-4---Green-Space-YoY-Pill.dax",
+                "line": 38
+              },
+              {
+                "path": "dax/10-temporal-analysis/Page-4---Livability-YoY-Pill.dax",
+                "line": 39
+              }
+            ],
+            "by_area": {
+              "dax": {
+                "count": 7,
+                "files": 7
+              }
+            }
+          },
+          "css": "--city-negative-soft"
+        },
+        {
+          "group": "status",
+          "name": "warning",
+          "value": "#E67E22",
+          "status": "derived",
+          "role": "Warning text in tutorial summaries (light surface)",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-2---07-Complete.dax",
+              "line": 69
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-3---06-Complete.dax",
+              "line": 69
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-4---07-Complete.dax",
+              "line": 69
+            }
+          ],
+          "usage": {
+            "count": 3,
+            "files": 3,
+            "locations": [
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-2---07-Complete.dax",
+                "line": 69
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-3---06-Complete.dax",
+                "line": 69
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-4---07-Complete.dax",
+                "line": 69
+              }
+            ],
+            "by_area": {
+              "dax": {
+                "count": 3,
+                "files": 3
+              }
+            }
+          },
+          "css": "--city-warning",
+          "note": "Rare: 3 uses"
+        },
+        {
+          "group": "chart",
+          "name": "chart-inactive",
+          "value": "#E0E0E0",
+          "status": "derived",
+          "role": "Bars of non-selected cities (Bar-Chart-Color measures)",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/06-html-visuals/Page-2---City-Performance-Radar-Elegant-HTML.dax",
+              "line": 100
+            },
+            {
+              "repo": "city",
+              "path": "dax/11-colours-and-icons/Bar-Chart-Color---Emissions.dax",
+              "line": 12
+            },
+            {
+              "repo": "city",
+              "path": "dax/11-colours-and-icons/Bar-Chart-Color---Green-Space.dax",
+              "line": 12
+            },
+            {
+              "repo": "city",
+              "path": "dax/11-colours-and-icons/Bar-Chart-Color---Housing.dax",
+              "line": 12
+            },
+            {
+              "repo": "city",
+              "path": "dax/11-colours-and-icons/Bar-Chart-Color---Livability.dax",
+              "line": 12
+            },
+            {
+              "repo": "city",
+              "path": "dax/11-colours-and-icons/Bar-Chart-Color---Transit.dax",
+              "line": 12
+            }
+          ],
+          "usage": {
+            "count": 6,
+            "files": 6,
+            "locations": [
+              {
+                "path": "dax/06-html-visuals/Page-2---City-Performance-Radar-Elegant-HTML.dax",
+                "line": 100
+              },
+              {
+                "path": "dax/11-colours-and-icons/Bar-Chart-Color---Emissions.dax",
+                "line": 12
+              },
+              {
+                "path": "dax/11-colours-and-icons/Bar-Chart-Color---Green-Space.dax",
+                "line": 12
+              },
+              {
+                "path": "dax/11-colours-and-icons/Bar-Chart-Color---Housing.dax",
+                "line": 12
+              },
+              {
+                "path": "dax/11-colours-and-icons/Bar-Chart-Color---Livability.dax",
+                "line": 12
+              },
+              {
+                "path": "dax/11-colours-and-icons/Bar-Chart-Color---Transit.dax",
+                "line": 12
+              }
+            ],
+            "by_area": {
+              "dax": {
+                "count": 6,
+                "files": 6
+              }
+            }
+          },
+          "css": "--city-chart-inactive"
+        },
+        {
+          "group": "chart",
+          "name": "chart-line",
+          "value": "#1874CA",
+          "status": "derived",
+          "role": "Selected-city line in the trend chart",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "src/Report/sections/001_Executive Summary/visualContainers/07000_lineChart (20caf)/config.json",
+              "line": 319
+            },
+            {
+              "repo": "city",
+              "path": "src/Report/sections/001_Executive Summary/visualContainers/07000_lineChart (20caf)/config.json",
+              "line": 603
+            },
+            {
+              "repo": "city",
+              "path": "src/Report/sections/001_Executive Summary/visualContainers/07000_lineChart (20caf)/config.json",
+              "line": 621
+            }
+          ],
+          "usage": {
+            "count": 3,
+            "files": 1,
+            "locations": [
+              {
+                "path": "src/Report/sections/001_Executive Summary/visualContainers/07000_lineChart (20caf)/config.json",
+                "line": 319
+              },
+              {
+                "path": "src/Report/sections/001_Executive Summary/visualContainers/07000_lineChart (20caf)/config.json",
+                "line": 603
+              },
+              {
+                "path": "src/Report/sections/001_Executive Summary/visualContainers/07000_lineChart (20caf)/config.json",
+                "line": 621
+              }
+            ],
+            "by_area": {
+              "config": {
+                "count": 3,
+                "files": 1
+              }
+            }
+          },
+          "css": "--city-chart-line"
+        },
+        {
+          "group": "chart",
+          "name": "chart-benchmark",
+          "value": "#B0BEC5",
+          "status": "derived",
+          "role": "Benchmark series in the trend chart",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "src/Report/sections/001_Executive Summary/visualContainers/07000_lineChart (20caf)/config.json",
+              "line": 301
+            }
+          ],
+          "usage": {
+            "count": 1,
+            "files": 1,
+            "locations": [
+              {
+                "path": "src/Report/sections/001_Executive Summary/visualContainers/07000_lineChart (20caf)/config.json",
+                "line": 301
+              }
+            ],
+            "by_area": {
+              "config": {
+                "count": 1,
+                "files": 1
+              }
+            }
+          },
+          "css": "--city-chart-benchmark"
+        },
+        {
+          "group": "chart",
+          "name": "gridline",
+          "value": "#C8C6C4",
+          "status": "derived",
+          "role": "Value-axis gridlines",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "src/Report/sections/001_Executive Summary/visualContainers/07000_lineChart (20caf)/config.json",
+              "line": 394
+            },
+            {
+              "repo": "city",
+              "path": "src/Report/sections/001_Executive Summary/visualContainers/10000_clusteredColumnChart (7cc4e)/config.json",
+              "line": 279
+            },
+            {
+              "repo": "city",
+              "path": "src/Report/sections/003_Ranking/visualContainers/01000_Green Space Bar Chart/config.json",
+              "line": 271
+            },
+            {
+              "repo": "city",
+              "path": "src/Report/sections/003_Ranking/visualContainers/04000_Emissions Bar Chart/config.json",
+              "line": 284
+            },
+            {
+              "repo": "city",
+              "path": "src/Report/sections/003_Ranking/visualContainers/07000_Transit Bar Chart/config.json",
+              "line": 271
+            },
+            {
+              "repo": "city",
+              "path": "src/Report/sections/003_Ranking/visualContainers/10000_Affordability Bar Chart/config.json",
+              "line": 270
+            }
+          ],
+          "usage": {
+            "count": 12,
+            "files": 12,
+            "locations": [
+              {
+                "path": "src/Report/sections/001_Executive Summary/visualContainers/07000_lineChart (20caf)/config.json",
+                "line": 394
+              },
+              {
+                "path": "src/Report/sections/001_Executive Summary/visualContainers/10000_clusteredColumnChart (7cc4e)/config.json",
+                "line": 279
+              },
+              {
+                "path": "src/Report/sections/003_Ranking/visualContainers/01000_Green Space Bar Chart/config.json",
+                "line": 271
+              },
+              {
+                "path": "src/Report/sections/003_Ranking/visualContainers/04000_Emissions Bar Chart/config.json",
+                "line": 284
+              },
+              {
+                "path": "src/Report/sections/003_Ranking/visualContainers/07000_Transit Bar Chart/config.json",
+                "line": 271
+              },
+              {
+                "path": "src/Report/sections/003_Ranking/visualContainers/10000_Affordability Bar Chart/config.json",
+                "line": 270
+              }
+            ],
+            "by_area": {
+              "config": {
+                "count": 12,
+                "files": 12
+              }
+            }
+          },
+          "css": "--city-gridline"
+        },
+        {
+          "group": "chart",
+          "name": "axis-label",
+          "value": "#B3B3B3",
+          "status": "derived",
+          "role": "Value-axis labels",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "src/Report/sections/004_Temporal Analysis/visualContainers/09000_lineChart (6cd26)/config.json",
+              "line": 323
+            },
+            {
+              "repo": "city",
+              "path": "src/Report/sections/004_Temporal Analysis/visualContainers/10000_lineChart (2ec97)/config.json",
+              "line": 323
+            },
+            {
+              "repo": "city",
+              "path": "src/Report/sections/004_Temporal Analysis/visualContainers/11000_lineChart (fa5e9)/config.json",
+              "line": 323
+            },
+            {
+              "repo": "city",
+              "path": "src/Report/sections/004_Temporal Analysis/visualContainers/12000_lineChart (962ff)/config.json",
+              "line": 330
+            },
+            {
+              "repo": "city",
+              "path": "src/Report/sections/004_Temporal Analysis/visualContainers/13000_lineChart (12016)/config.json",
+              "line": 422
+            }
+          ],
+          "usage": {
+            "count": 5,
+            "files": 5,
+            "locations": [
+              {
+                "path": "src/Report/sections/004_Temporal Analysis/visualContainers/09000_lineChart (6cd26)/config.json",
+                "line": 323
+              },
+              {
+                "path": "src/Report/sections/004_Temporal Analysis/visualContainers/10000_lineChart (2ec97)/config.json",
+                "line": 323
+              },
+              {
+                "path": "src/Report/sections/004_Temporal Analysis/visualContainers/11000_lineChart (fa5e9)/config.json",
+                "line": 323
+              },
+              {
+                "path": "src/Report/sections/004_Temporal Analysis/visualContainers/12000_lineChart (962ff)/config.json",
+                "line": 330
+              },
+              {
+                "path": "src/Report/sections/004_Temporal Analysis/visualContainers/13000_lineChart (12016)/config.json",
+                "line": 422
+              }
+            ],
+            "by_area": {
+              "config": {
+                "count": 5,
+                "files": 5
+              }
+            }
+          },
+          "css": "--city-axis-label"
+        },
+        {
+          "group": "nav",
+          "name": "nav-bg",
+          "value": "#0A1628",
+          "status": "derived",
+          "role": "Dark panels: tutorial, filter and notification panels (gradient start)",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+              "line": 7
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+              "line": 7
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+              "line": 7
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---04-Metric-Selection.dax",
+              "line": 7
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---05-Visualization-Modes.dax",
+              "line": 7
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---05-Visualization-Modes.dax",
+              "line": 48
+            }
+          ],
+          "usage": {
+            "count": 56,
+            "files": 37,
+            "locations": [
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+                "line": 7
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+                "line": 7
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+                "line": 7
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---04-Metric-Selection.dax",
+                "line": 7
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---05-Visualization-Modes.dax",
+                "line": 7
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---05-Visualization-Modes.dax",
+                "line": 48
+              }
+            ],
+            "by_area": {
+              "dax": {
+                "count": 56,
+                "files": 37
+              }
+            }
+          },
+          "css": "--city-nav-bg",
+          "note": "The real sidebar is a black rect plus a photo at 77 % opacity (Page_*.svg); the photo is not vendored, so the panel navy stands in"
+        },
+        {
+          "group": "nav",
+          "name": "nav-bg-raised",
+          "value": "#1A2942",
+          "status": "derived",
+          "role": "Dark panel gradient end / raised surface",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+              "line": 7
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+              "line": 7
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+              "line": 7
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---04-Metric-Selection.dax",
+              "line": 7
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---05-Visualization-Modes.dax",
+              "line": 7
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---06-Navigation.dax",
+              "line": 7
+            }
+          ],
+          "usage": {
+            "count": 26,
+            "files": 26,
+            "locations": [
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+                "line": 7
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+                "line": 7
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+                "line": 7
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---04-Metric-Selection.dax",
+                "line": 7
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---05-Visualization-Modes.dax",
+                "line": 7
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---06-Navigation.dax",
+                "line": 7
+              }
+            ],
+            "by_area": {
+              "dax": {
+                "count": 26,
+                "files": 26
+              }
+            }
+          },
+          "css": "--city-nav-bg-raised"
+        },
+        {
+          "group": "nav",
+          "name": "nav-bg-deep",
+          "value": "#0F1C2E",
+          "status": "derived",
+          "role": "Notification panel gradient start",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+              "line": 51
+            },
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Page-2---Notifications-Panel.dax",
+              "line": 123
+            },
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Page-4---10-Year-Insights-Panel.dax",
+              "line": 114
+            }
+          ],
+          "usage": {
+            "count": 3,
+            "files": 3,
+            "locations": [
+              {
+                "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+                "line": 51
+              },
+              {
+                "path": "dax/04-html-panels/Page-2---Notifications-Panel.dax",
+                "line": 123
+              },
+              {
+                "path": "dax/04-html-panels/Page-4---10-Year-Insights-Panel.dax",
+                "line": 114
+              }
+            ],
+            "by_area": {
+              "dax": {
+                "count": 3,
+                "files": 3
+              }
+            }
+          },
+          "css": "--city-nav-bg-deep"
+        },
+        {
+          "group": "nav",
+          "name": "nav-backdrop",
+          "value": "#002F49",
+          "status": "derived",
+          "role": "Full-page \"Background Filter\" shape behind open panels (53 % transparency)",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "src/Report/sections/001_Executive Summary/visualContainers/00000_Background Filter (123d2)/config.json",
+              "line": 75
+            },
+            {
+              "repo": "city",
+              "path": "src/Report/sections/001_Executive Summary/visualContainers/00000_Background Filter (3a71c)/config.json",
+              "line": 75
+            },
+            {
+              "repo": "city",
+              "path": "src/Report/sections/001_Executive Summary/visualContainers/00000_Background Filter (72b24)/config.json",
+              "line": 75
+            },
+            {
+              "repo": "city",
+              "path": "src/Report/sections/001_Executive Summary/visualContainers/00000_Background Filter (80cd5)/config.json",
+              "line": 75
+            },
+            {
+              "repo": "city",
+              "path": "src/Report/sections/001_Executive Summary/visualContainers/00000_Background Filter (b6c5d)/config.json",
+              "line": 75
+            },
+            {
+              "repo": "city",
+              "path": "src/Report/sections/001_Executive Summary/visualContainers/00000_Background Filter (c6e3e)/config.json",
+              "line": 75
+            }
+          ],
+          "usage": {
+            "count": 40,
+            "files": 40,
+            "locations": [
+              {
+                "path": "src/Report/sections/001_Executive Summary/visualContainers/00000_Background Filter (123d2)/config.json",
+                "line": 75
+              },
+              {
+                "path": "src/Report/sections/001_Executive Summary/visualContainers/00000_Background Filter (3a71c)/config.json",
+                "line": 75
+              },
+              {
+                "path": "src/Report/sections/001_Executive Summary/visualContainers/00000_Background Filter (72b24)/config.json",
+                "line": 75
+              },
+              {
+                "path": "src/Report/sections/001_Executive Summary/visualContainers/00000_Background Filter (80cd5)/config.json",
+                "line": 75
+              },
+              {
+                "path": "src/Report/sections/001_Executive Summary/visualContainers/00000_Background Filter (b6c5d)/config.json",
+                "line": 75
+              },
+              {
+                "path": "src/Report/sections/001_Executive Summary/visualContainers/00000_Background Filter (c6e3e)/config.json",
+                "line": 75
+              }
+            ],
+            "by_area": {
+              "config": {
+                "count": 40,
+                "files": 40
+              }
+            }
+          },
+          "css": "--city-nav-backdrop"
+        },
+        {
+          "group": "nav",
+          "name": "nav-text",
+          "value": "#FFFFFF",
+          "status": "derived",
+          "role": "Text on dark panels",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+              "line": 15
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+              "line": 32
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+              "line": 15
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+              "line": 32
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+              "line": 49
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+              "line": 52
+            }
+          ],
+          "usage": {
+            "count": 136,
+            "files": 54,
+            "locations": [
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+                "line": 15
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+                "line": 32
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+                "line": 15
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+                "line": 32
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+                "line": 49
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+                "line": 52
+              }
+            ],
+            "by_area": {
+              "dax": {
+                "count": 136,
+                "files": 54
+              }
+            }
+          },
+          "css": "--city-nav-text"
+        },
+        {
+          "group": "nav",
+          "name": "nav-text-secondary",
+          "value": "#B8C5D6",
+          "status": "derived",
+          "role": "Body text on dark panels",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+              "line": 38
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+              "line": 38
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+              "line": 38
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+              "line": 50
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+              "line": 54
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+              "line": 58
+            }
+          ],
+          "usage": {
+            "count": 40,
+            "files": 23,
+            "locations": [
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+                "line": 38
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+                "line": 38
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+                "line": 38
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+                "line": 50
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+                "line": 54
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+                "line": 58
+              }
+            ],
+            "by_area": {
+              "dax": {
+                "count": 40,
+                "files": 23
+              }
+            }
+          },
+          "css": "--city-nav-text-secondary"
+        },
+        {
+          "group": "nav",
+          "name": "nav-text-muted",
+          "value": "#8A9AB0",
+          "status": "derived",
+          "role": "Captions on dark panels",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+              "line": 59
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---07-Complete.dax",
+              "line": 66
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-2---07-Complete.dax",
+              "line": 81
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-3---02-Filters.dax",
+              "line": 59
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-3---06-Complete.dax",
+              "line": 81
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-4---07-Complete.dax",
+              "line": 81
+            }
+          ],
+          "usage": {
+            "count": 6,
+            "files": 6,
+            "locations": [
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+                "line": 59
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---07-Complete.dax",
+                "line": 66
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-2---07-Complete.dax",
+                "line": 81
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-3---02-Filters.dax",
+                "line": 59
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-3---06-Complete.dax",
+                "line": 81
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-4---07-Complete.dax",
+                "line": 81
+              }
+            ],
+            "by_area": {
+              "dax": {
+                "count": 6,
+                "files": 6
+              }
+            }
+          },
+          "css": "--city-nav-text-muted"
+        },
+        {
+          "group": "nav",
+          "name": "nav-text-label",
+          "value": "#7D92A8",
+          "status": "derived",
+          "role": "Small uppercase labels on dark peak cards",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/14-helpers/Page-4---Affordability-Peak-Card.dax",
+              "line": 40
+            },
+            {
+              "repo": "city",
+              "path": "dax/14-helpers/Page-4---Affordability-Peak-Card.dax",
+              "line": 44
+            },
+            {
+              "repo": "city",
+              "path": "dax/14-helpers/Page-4---Affordability-Peak-Card.dax",
+              "line": 48
+            },
+            {
+              "repo": "city",
+              "path": "dax/14-helpers/Page-4---Emissions-Peak-Card.dax",
+              "line": 43
+            },
+            {
+              "repo": "city",
+              "path": "dax/14-helpers/Page-4---Emissions-Peak-Card.dax",
+              "line": 47
+            },
+            {
+              "repo": "city",
+              "path": "dax/14-helpers/Page-4---Emissions-Peak-Card.dax",
+              "line": 51
+            }
+          ],
+          "usage": {
+            "count": 15,
+            "files": 5,
+            "locations": [
+              {
+                "path": "dax/14-helpers/Page-4---Affordability-Peak-Card.dax",
+                "line": 40
+              },
+              {
+                "path": "dax/14-helpers/Page-4---Affordability-Peak-Card.dax",
+                "line": 44
+              },
+              {
+                "path": "dax/14-helpers/Page-4---Affordability-Peak-Card.dax",
+                "line": 48
+              },
+              {
+                "path": "dax/14-helpers/Page-4---Emissions-Peak-Card.dax",
+                "line": 43
+              },
+              {
+                "path": "dax/14-helpers/Page-4---Emissions-Peak-Card.dax",
+                "line": 47
+              },
+              {
+                "path": "dax/14-helpers/Page-4---Emissions-Peak-Card.dax",
+                "line": 51
+              }
+            ],
+            "by_area": {
+              "dax": {
+                "count": 15,
+                "files": 5
+              }
+            }
+          },
+          "css": "--city-nav-text-label"
+        },
+        {
+          "group": "nav",
+          "name": "nav-divider",
+          "value": "#3B4A61",
+          "status": "derived",
+          "role": "Divider under \"Choose a Page\" in the page navigator",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "src/Report/sections/001_Executive Summary/visualContainers/21001_Choose a Page/config.json",
+              "line": 952
+            },
+            {
+              "repo": "city",
+              "path": "src/Report/sections/002_Performance/visualContainers/21001_Choose a Page/config.json",
+              "line": 952
+            },
+            {
+              "repo": "city",
+              "path": "src/Report/sections/003_Ranking/visualContainers/20001_Choose a Page/config.json",
+              "line": 952
+            },
+            {
+              "repo": "city",
+              "path": "src/Report/sections/004_Temporal Analysis/visualContainers/20000_Choose a Page/config.json",
+              "line": 952
+            },
+            {
+              "repo": "city",
+              "path": "src/Report/sections/005_10 Year Overview/visualContainers/17001_Choose a Page/config.json",
+              "line": 952
+            }
+          ],
+          "usage": {
+            "count": 5,
+            "files": 5,
+            "locations": [
+              {
+                "path": "src/Report/sections/001_Executive Summary/visualContainers/21001_Choose a Page/config.json",
+                "line": 952
+              },
+              {
+                "path": "src/Report/sections/002_Performance/visualContainers/21001_Choose a Page/config.json",
+                "line": 952
+              },
+              {
+                "path": "src/Report/sections/003_Ranking/visualContainers/20001_Choose a Page/config.json",
+                "line": 952
+              },
+              {
+                "path": "src/Report/sections/004_Temporal Analysis/visualContainers/20000_Choose a Page/config.json",
+                "line": 952
+              },
+              {
+                "path": "src/Report/sections/005_10 Year Overview/visualContainers/17001_Choose a Page/config.json",
+                "line": 952
+              }
+            ],
+            "by_area": {
+              "config": {
+                "count": 5,
+                "files": 5
+              }
+            }
+          },
+          "css": "--city-nav-divider"
+        },
+        {
+          "group": "nav",
+          "name": "nav-accent",
+          "value": "#66B2FF",
+          "status": "derived",
+          "role": "Positive/accent figures on dark panels",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Filter-Panel---Complete.dax",
+              "line": 33
+            },
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Filter-Panel---Complete.dax",
+              "line": 80
+            },
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+              "line": 68
+            },
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+              "line": 68
+            },
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+              "line": 68
+            },
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+              "line": 68
+            }
+          ],
+          "usage": {
+            "count": 20,
+            "files": 4,
+            "locations": [
+              {
+                "path": "dax/04-html-panels/Filter-Panel---Complete.dax",
+                "line": 33
+              },
+              {
+                "path": "dax/04-html-panels/Filter-Panel---Complete.dax",
+                "line": 80
+              },
+              {
+                "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+                "line": 68
+              },
+              {
+                "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+                "line": 68
+              },
+              {
+                "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+                "line": 68
+              },
+              {
+                "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+                "line": 68
+              }
+            ],
+            "by_area": {
+              "dax": {
+                "count": 20,
+                "files": 4
+              }
+            }
+          },
+          "css": "--city-nav-accent"
+        },
+        {
+          "group": "nav",
+          "name": "nav-negative",
+          "value": "#FF6B6B",
+          "status": "derived",
+          "role": "Negative figures on dark panels",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+              "line": 58
+            },
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+              "line": 66
+            },
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+              "line": 66
+            },
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+              "line": 66
+            },
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+              "line": 66
+            },
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Page-2---Notifications-Panel.dax",
+              "line": 163
+            }
+          ],
+          "usage": {
+            "count": 13,
+            "files": 3,
+            "locations": [
+              {
+                "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+                "line": 58
+              },
+              {
+                "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+                "line": 66
+              },
+              {
+                "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+                "line": 66
+              },
+              {
+                "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+                "line": 66
+              },
+              {
+                "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+                "line": 66
+              },
+              {
+                "path": "dax/04-html-panels/Page-2---Notifications-Panel.dax",
+                "line": 163
+              }
+            ],
+            "by_area": {
+              "dax": {
+                "count": 13,
+                "files": 3
+              }
+            }
+          },
+          "css": "--city-nav-negative"
+        },
+        {
+          "group": "nav",
+          "name": "nav-warning",
+          "value": "#FFB74D",
+          "status": "derived",
+          "role": "Warning figures on dark panels",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Filter-Panel---Complete.dax",
+              "line": 51
+            },
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Filter-Panel---Complete.dax",
+              "line": 86
+            },
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+              "line": 67
+            },
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+              "line": 67
+            },
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+              "line": 67
+            },
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+              "line": 67
+            }
+          ],
+          "usage": {
+            "count": 12,
+            "files": 4,
+            "locations": [
+              {
+                "path": "dax/04-html-panels/Filter-Panel---Complete.dax",
+                "line": 51
+              },
+              {
+                "path": "dax/04-html-panels/Filter-Panel---Complete.dax",
+                "line": 86
+              },
+              {
+                "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+                "line": 67
+              },
+              {
+                "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+                "line": 67
+              },
+              {
+                "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+                "line": 67
+              },
+              {
+                "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+                "line": 67
+              }
+            ],
+            "by_area": {
+              "dax": {
+                "count": 12,
+                "files": 4
+              }
+            }
+          },
+          "css": "--city-nav-warning"
+        },
+        {
+          "group": "radius",
+          "name": "radius-card",
+          "value": "15px",
+          "status": "derived",
+          "role": "Card rectangles in the page backgrounds",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+              "line": 9
+            },
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+              "line": 10
+            },
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+              "line": 11
+            },
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+              "line": 13
+            },
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+              "line": 14
+            },
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+              "line": 16
+            }
+          ],
+          "usage": {
+            "count": 27,
+            "files": 5,
+            "locations": [
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+                "line": 9
+              },
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+                "line": 10
+              },
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+                "line": 11
+              },
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+                "line": 13
+              },
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+                "line": 14
+              },
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+                "line": 16
+              }
+            ]
+          },
+          "css": "--city-radius-card"
+        },
+        {
+          "group": "radius",
+          "name": "radius-page",
+          "value": "32px",
+          "status": "derived",
+          "role": "Page frame and content area corners",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+              "line": 3
+            },
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+              "line": 28
+            },
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_28484639000939793.svg",
+              "line": 3
+            },
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_28484639000939793.svg",
+              "line": 32
+            },
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_307821296436392078.svg",
+              "line": 3
+            },
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_307821296436392078.svg",
+              "line": 26
+            }
+          ],
+          "usage": {
+            "count": 10,
+            "files": 5,
+            "locations": [
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+                "line": 3
+              },
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+                "line": 28
+              },
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_28484639000939793.svg",
+                "line": 3
+              },
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_28484639000939793.svg",
+                "line": 32
+              },
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_307821296436392078.svg",
+                "line": 3
+              },
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_307821296436392078.svg",
+                "line": 26
+              }
+            ]
+          },
+          "css": "--city-radius-page"
+        },
+        {
+          "group": "radius",
+          "name": "radius-pill",
+          "value": "32.5px",
+          "status": "derived",
+          "role": "Page header pill",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+              "line": 8
+            },
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_28484639000939793.svg",
+              "line": 8
+            },
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_307821296436392078.svg",
+              "line": 8
+            },
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_45182024128923196.svg",
+              "line": 8
+            },
+            {
+              "repo": "city",
+              "path": "src/StaticResources/RegisteredResources/Page_6040743503529796055.svg",
+              "line": 7
+            }
+          ],
+          "usage": {
+            "count": 5,
+            "files": 5,
+            "locations": [
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+                "line": 8
+              },
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_28484639000939793.svg",
+                "line": 8
+              },
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_307821296436392078.svg",
+                "line": 8
+              },
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_45182024128923196.svg",
+                "line": 8
+              },
+              {
+                "path": "src/StaticResources/RegisteredResources/Page_6040743503529796055.svg",
+                "line": 7
+              }
+            ]
+          },
+          "css": "--city-radius-pill"
+        },
+        {
+          "group": "radius",
+          "name": "radius-inner",
+          "value": "10px",
+          "status": "derived",
+          "role": "HTML card container (Page-1 cards)",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+              "line": 58
+            },
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Page-2---Notifications-Panel.dax",
+              "line": 130
+            },
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Page-4---10-Year-Insights-Panel.dax",
+              "line": 121
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Emissions-HTML.dax",
+              "line": 20
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Green-Space-HTML.dax",
+              "line": 20
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Housing-HTML.dax",
+              "line": 20
+            }
+          ],
+          "usage": {
+            "count": 18,
+            "files": 18,
+            "locations": [
+              {
+                "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+                "line": 58
+              },
+              {
+                "path": "dax/04-html-panels/Page-2---Notifications-Panel.dax",
+                "line": 130
+              },
+              {
+                "path": "dax/04-html-panels/Page-4---10-Year-Insights-Panel.dax",
+                "line": 121
+              },
+              {
+                "path": "dax/05-html-cards/Card-Rank---Emissions-HTML.dax",
+                "line": 20
+              },
+              {
+                "path": "dax/05-html-cards/Card-Rank---Green-Space-HTML.dax",
+                "line": 20
+              },
+              {
+                "path": "dax/05-html-cards/Card-Rank---Housing-HTML.dax",
+                "line": 20
+              }
+            ]
+          },
+          "css": "--city-radius-inner"
+        },
+        {
+          "group": "radius",
+          "name": "radius-md",
+          "value": "8px",
+          "status": "derived",
+          "role": "border-radius 8px in dax",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+              "line": 66
+            },
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+              "line": 67
+            },
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+              "line": 68
+            },
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+              "line": 71
+            },
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Page-2---Notifications-Panel.dax",
+              "line": 139
+            },
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Page-2---Notifications-Panel.dax",
+              "line": 163
+            }
+          ],
+          "usage": {
+            "count": 18,
+            "files": 9,
+            "locations": [
+              {
+                "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+                "line": 66
+              },
+              {
+                "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+                "line": 67
+              },
+              {
+                "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+                "line": 68
+              },
+              {
+                "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+                "line": 71
+              },
+              {
+                "path": "dax/04-html-panels/Page-2---Notifications-Panel.dax",
+                "line": 139
+              },
+              {
+                "path": "dax/04-html-panels/Page-2---Notifications-Panel.dax",
+                "line": 163
+              }
+            ]
+          },
+          "css": "--city-radius-md"
+        },
+        {
+          "group": "radius",
+          "name": "radius-sm",
+          "value": "6px",
+          "status": "derived",
+          "role": "border-radius 6px in dax",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+              "line": 9
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+              "line": 9
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+              "line": 9
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---04-Metric-Selection.dax",
+              "line": 9
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---05-Visualization-Modes.dax",
+              "line": 9
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---06-Navigation.dax",
+              "line": 9
+            }
+          ],
+          "usage": {
+            "count": 24,
+            "files": 24,
+            "locations": [
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+                "line": 9
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+                "line": 9
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+                "line": 9
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---04-Metric-Selection.dax",
+                "line": 9
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---05-Visualization-Modes.dax",
+                "line": 9
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---06-Navigation.dax",
+                "line": 9
+              }
+            ]
+          },
+          "css": "--city-radius-sm"
+        },
+        {
+          "group": "radius",
+          "name": "radius-xs",
+          "value": "4px",
+          "status": "derived",
+          "role": "border-radius 4px in dax",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+              "line": 48
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+              "line": 52
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+              "line": 56
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+              "line": 60
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+              "line": 69
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---04-Metric-Selection.dax",
+              "line": 48
+            }
+          ],
+          "usage": {
+            "count": 26,
+            "files": 13,
+            "locations": [
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+                "line": 48
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+                "line": 52
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+                "line": 56
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+                "line": 60
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+                "line": 69
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---04-Metric-Selection.dax",
+                "line": 48
+              }
+            ]
+          },
+          "css": "--city-radius-xs"
+        },
+        {
+          "group": "radius",
+          "name": "radius-hairline",
+          "value": "2px",
+          "status": "derived",
+          "role": "Most frequent radius (bars, pills inside dark panels)",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+              "line": 54
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+              "line": 60
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+              "line": 70
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+              "line": 76
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+              "line": 83
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+              "line": 89
+            }
+          ],
+          "usage": {
+            "count": 46,
+            "files": 23,
+            "locations": [
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+                "line": 54
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+                "line": 60
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+                "line": 70
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+                "line": 76
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+                "line": 83
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+                "line": 89
+              }
+            ]
+          },
+          "css": "--city-radius-hairline"
+        },
+        {
+          "group": "shadow",
+          "name": "shadow-panel",
+          "value": "0 6px 24px rgba(0, 0, 0, 0.3)",
+          "status": "derived",
+          "role": "Dark slide-in panels",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+              "line": 13
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+              "line": 13
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+              "line": 13
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---04-Metric-Selection.dax",
+              "line": 13
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---05-Visualization-Modes.dax",
+              "line": 13
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---06-Navigation.dax",
+              "line": 13
+            }
+          ],
+          "usage": {
+            "count": 23,
+            "files": 23,
+            "locations": [
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+                "line": 13
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+                "line": 13
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+                "line": 13
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---04-Metric-Selection.dax",
+                "line": 13
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---05-Visualization-Modes.dax",
+                "line": 13
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---06-Navigation.dax",
+                "line": 13
+              }
+            ]
+          },
+          "css": "--city-shadow-panel"
+        },
+        {
+          "group": "shadow",
+          "name": "shadow-accent",
+          "value": "0 2px 4px rgba(0, 102, 204, 0.3)",
+          "status": "derived",
+          "role": "Selected accent chips",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Page-2---Notifications-Panel.dax",
+              "line": 130
+            },
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Page-4---10-Year-Insights-Panel.dax",
+              "line": 121
+            }
+          ],
+          "usage": {
+            "count": 2,
+            "files": 2,
+            "locations": [
+              {
+                "path": "dax/04-html-panels/Page-2---Notifications-Panel.dax",
+                "line": 130
+              },
+              {
+                "path": "dax/04-html-panels/Page-4---10-Year-Insights-Panel.dax",
+                "line": 121
+              }
+            ]
+          },
+          "css": "--city-shadow-accent"
+        },
+        {
+          "group": "font",
+          "name": "font",
+          "value": "'Segoe UI', system-ui, sans-serif",
+          "status": "derived",
+          "role": "All HTML measures (Segoe UI first in 35 declarations, system-ui first in 23)",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+              "line": 14
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+              "line": 14
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+              "line": 14
+            },
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Filter-Panel---Complete.dax",
+              "line": 11
+            },
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+              "line": 51
+            }
+          ],
+          "usage": {
+            "count": 58,
+            "files": 58,
+            "locations": [
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+                "line": 14
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+                "line": 14
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+                "line": 14
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---04-Metric-Selection.dax",
+                "line": 14
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---05-Visualization-Modes.dax",
+                "line": 14
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---06-Navigation.dax",
+                "line": 14
+              },
+              {
+                "path": "dax/04-html-panels/Filter-Panel---Complete.dax",
+                "line": 11
+              },
+              {
+                "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+                "line": 51
+              }
+            ]
+          },
+          "css": "--city-font",
+          "note": "Segoe UI is a Windows system font (not vendored); other platforms fall back to system-ui"
+        },
+        {
+          "group": "type",
+          "name": "text-2xs",
+          "value": "8px",
+          "status": "derived",
+          "role": "font-size 8px",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Filter-Panel---Complete.dax",
+              "line": 94
+            },
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+              "line": 66
+            },
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+              "line": 67
+            }
+          ],
+          "usage": {
+            "count": 50,
+            "files": 14,
+            "locations": [
+              {
+                "path": "dax/04-html-panels/Filter-Panel---Complete.dax",
+                "line": 94
+              },
+              {
+                "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+                "line": 66
+              },
+              {
+                "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+                "line": 67
+              },
+              {
+                "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+                "line": 68
+              },
+              {
+                "path": "dax/04-html-panels/Page-2---Notifications-Panel.dax",
+                "line": 145
+              },
+              {
+                "path": "dax/04-html-panels/Page-2---Notifications-Panel.dax",
+                "line": 169
+              }
+            ]
+          },
+          "css": "--city-text-2xs"
+        },
+        {
+          "group": "type",
+          "name": "text-xs",
+          "value": "9px",
+          "status": "derived",
+          "role": "font-size 9px",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+              "line": 19
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+              "line": 19
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+              "line": 19
+            }
+          ],
+          "usage": {
+            "count": 77,
+            "files": 37,
+            "locations": [
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+                "line": 19
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+                "line": 19
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+                "line": 19
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+                "line": 50
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+                "line": 54
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+                "line": 58
+              }
+            ]
+          },
+          "css": "--city-text-xs"
+        },
+        {
+          "group": "type",
+          "name": "text-sm",
+          "value": "10px",
+          "status": "derived",
+          "role": "font-size 10px",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+              "line": 58
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+              "line": 49
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+              "line": 53
+            }
+          ],
+          "usage": {
+            "count": 66,
+            "files": 29,
+            "locations": [
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+                "line": 58
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+                "line": 49
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+                "line": 53
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+                "line": 57
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+                "line": 61
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+                "line": 70
+              }
+            ]
+          },
+          "css": "--city-text-sm"
+        },
+        {
+          "group": "type",
+          "name": "text-base",
+          "value": "11px",
+          "status": "derived",
+          "role": "font-size 11px",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+              "line": 49
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+              "line": 52
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---04-Metric-Selection.dax",
+              "line": 67
+            }
+          ],
+          "usage": {
+            "count": 54,
+            "files": 32,
+            "locations": [
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+                "line": 49
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+                "line": 52
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---04-Metric-Selection.dax",
+                "line": 67
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---05-Visualization-Modes.dax",
+                "line": 54
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---05-Visualization-Modes.dax",
+                "line": 61
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---05-Visualization-Modes.dax",
+                "line": 68
+              }
+            ]
+          },
+          "css": "--city-text-base"
+        },
+        {
+          "group": "type",
+          "name": "text-md",
+          "value": "12px",
+          "status": "derived",
+          "role": "font-size 12px",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+              "line": 36
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+              "line": 36
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+              "line": 36
+            }
+          ],
+          "usage": {
+            "count": 53,
+            "files": 43,
+            "locations": [
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+                "line": 36
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+                "line": 36
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+                "line": 36
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---04-Metric-Selection.dax",
+                "line": 36
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---05-Visualization-Modes.dax",
+                "line": 36
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---06-Navigation.dax",
+                "line": 36
+              }
+            ]
+          },
+          "css": "--city-text-md"
+        },
+        {
+          "group": "type",
+          "name": "text-lg",
+          "value": "13px",
+          "status": "derived",
+          "role": "font-size 13px",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Emissions-HTML.dax",
+              "line": 59
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Green-Space-HTML.dax",
+              "line": 59
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Housing-HTML.dax",
+              "line": 59
+            }
+          ],
+          "usage": {
+            "count": 25,
+            "files": 16,
+            "locations": [
+              {
+                "path": "dax/05-html-cards/Card-Rank---Emissions-HTML.dax",
+                "line": 59
+              },
+              {
+                "path": "dax/05-html-cards/Card-Rank---Green-Space-HTML.dax",
+                "line": 59
+              },
+              {
+                "path": "dax/05-html-cards/Card-Rank---Housing-HTML.dax",
+                "line": 59
+              },
+              {
+                "path": "dax/05-html-cards/Card-Rank---Livability-HTML.dax",
+                "line": 59
+              },
+              {
+                "path": "dax/05-html-cards/Card-Rank---Transit-HTML.dax",
+                "line": 59
+              },
+              {
+                "path": "dax/05-html-cards/Page-1---Card---Livability-HTML.dax",
+                "line": 46
+              }
+            ]
+          },
+          "css": "--city-text-lg"
+        },
+        {
+          "group": "type",
+          "name": "text-xl",
+          "value": "17px",
+          "status": "derived",
+          "role": "font-size 17px",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+              "line": 28
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---07-Complete.dax",
+              "line": 28
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-2---01-Welcome.dax",
+              "line": 28
+            }
+          ],
+          "usage": {
+            "count": 23,
+            "files": 20,
+            "locations": [
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+                "line": 28
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---07-Complete.dax",
+                "line": 28
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-2---01-Welcome.dax",
+                "line": 28
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-2---02-Radar-Chart.dax",
+                "line": 28
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-2---03-Performance-Insight.dax",
+                "line": 28
+              },
+              {
+                "path": "dax/02-tutorial-walkthrough/Tutorial-Page-2---04-Performance-Cards.dax",
+                "line": 28
+              }
+            ]
+          },
+          "css": "--city-text-xl"
+        },
+        {
+          "group": "type",
+          "name": "text-2xl",
+          "value": "22px",
+          "status": "derived",
+          "role": "font-size 22px",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/10-temporal-analysis/Page-4---Header---10-Year-Overview.dax",
+              "line": 16
+            },
+            {
+              "repo": "city",
+              "path": "dax/10-temporal-analysis/Page-4---Header---Temporal-Analysis.dax",
+              "line": 16
+            },
+            {
+              "repo": "city",
+              "path": "dax/12-titles-and-text/Page-1---Header---Title-and-Context.dax",
+              "line": 26
+            }
+          ],
+          "usage": {
+            "count": 5,
+            "files": 5,
+            "locations": [
+              {
+                "path": "dax/10-temporal-analysis/Page-4---Header---10-Year-Overview.dax",
+                "line": 16
+              },
+              {
+                "path": "dax/10-temporal-analysis/Page-4---Header---Temporal-Analysis.dax",
+                "line": 16
+              },
+              {
+                "path": "dax/12-titles-and-text/Page-1---Header---Title-and-Context.dax",
+                "line": 26
+              },
+              {
+                "path": "dax/12-titles-and-text/Page-2---Header---Title-and-Context.dax",
+                "line": 16
+              },
+              {
+                "path": "dax/12-titles-and-text/Page-3---Header---Title-and-Context.dax",
+                "line": 16
+              }
+            ]
+          },
+          "css": "--city-text-2xl"
+        },
+        {
+          "group": "type",
+          "name": "text-3xl",
+          "value": "25px",
+          "status": "derived",
+          "role": "font-size 25px",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Page-1---Card---Livability-HTML.dax",
+              "line": 35
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Page-1---Card---Rank-HTML.dax",
+              "line": 37
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Page-2---Card---Emissions-HTML.dax",
+              "line": 137
+            }
+          ],
+          "usage": {
+            "count": 8,
+            "files": 8,
+            "locations": [
+              {
+                "path": "dax/05-html-cards/Page-1---Card---Livability-HTML.dax",
+                "line": 35
+              },
+              {
+                "path": "dax/05-html-cards/Page-1---Card---Rank-HTML.dax",
+                "line": 37
+              },
+              {
+                "path": "dax/05-html-cards/Page-2---Card---Emissions-HTML.dax",
+                "line": 137
+              },
+              {
+                "path": "dax/05-html-cards/Page-2---Card---Green-Space-HTML.dax",
+                "line": 137
+              },
+              {
+                "path": "dax/05-html-cards/Page-2---Card---Housing-Affordability-HTML.dax",
+                "line": 139
+              },
+              {
+                "path": "dax/05-html-cards/Page-2---Card---Livability-HTML.dax",
+                "line": 144
+              }
+            ]
+          },
+          "css": "--city-text-3xl"
+        },
+        {
+          "group": "type",
+          "name": "text-display",
+          "value": "42px",
+          "status": "derived",
+          "role": "font-size 42px",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Emissions-HTML.dax",
+              "line": 48
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Green-Space-HTML.dax",
+              "line": 48
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Housing-HTML.dax",
+              "line": 48
+            }
+          ],
+          "usage": {
+            "count": 5,
+            "files": 5,
+            "locations": [
+              {
+                "path": "dax/05-html-cards/Card-Rank---Emissions-HTML.dax",
+                "line": 48
+              },
+              {
+                "path": "dax/05-html-cards/Card-Rank---Green-Space-HTML.dax",
+                "line": 48
+              },
+              {
+                "path": "dax/05-html-cards/Card-Rank---Housing-HTML.dax",
+                "line": 48
+              },
+              {
+                "path": "dax/05-html-cards/Card-Rank---Livability-HTML.dax",
+                "line": 48
+              },
+              {
+                "path": "dax/05-html-cards/Card-Rank---Transit-HTML.dax",
+                "line": 48
+              }
+            ]
+          },
+          "css": "--city-text-display"
+        },
+        {
+          "group": "chart",
+          "name": "chart-1",
+          "value": "#0066CC",
+          "status": "choice",
+          "role": "Chart series 1 = accent",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-3---03-City-Highlight.dax",
+              "line": 40
+            },
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+              "line": 71
+            }
+          ],
+          "css": "--city-chart-1",
+          "note": "Alias of --city-accent: the report colours series by highlight (selected vs others), not by a categorical palette"
+        },
+        {
+          "group": "chart",
+          "name": "chart-2",
+          "value": "#4A9B9B",
+          "status": "choice",
+          "role": "Chart series 2 = positive",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+              "line": 8
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+              "line": 21
+            }
+          ],
+          "css": "--city-chart-2",
+          "note": "Alias of --city-positive: the report colours series by highlight (selected vs others), not by a categorical palette"
+        },
+        {
+          "group": "chart",
+          "name": "chart-3",
+          "value": "#C75B5B",
+          "status": "choice",
+          "role": "Chart series 3 = negative",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Emissions-HTML.dax",
+              "line": 69
+            },
+            {
+              "repo": "city",
+              "path": "dax/05-html-cards/Card-Rank---Green-Space-HTML.dax",
+              "line": 69
+            }
+          ],
+          "css": "--city-chart-3",
+          "note": "Alias of --city-negative: the report colours series by highlight (selected vs others), not by a categorical palette"
+        },
+        {
+          "group": "chart",
+          "name": "chart-4",
+          "value": "#E67E22",
+          "status": "choice",
+          "role": "Chart series 4 = warning",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-2---07-Complete.dax",
+              "line": 69
+            },
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-3---06-Complete.dax",
+              "line": 69
+            }
+          ],
+          "css": "--city-chart-4",
+          "note": "Alias of --city-warning: the report colours series by highlight (selected vs others), not by a categorical palette"
+        },
+        {
+          "group": "chart",
+          "name": "chart-5",
+          "value": "#B0BEC5",
+          "status": "choice",
+          "role": "Chart series 5 = chart-benchmark",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "src/Report/sections/001_Executive Summary/visualContainers/07000_lineChart (20caf)/config.json",
+              "line": 301
+            }
+          ],
+          "css": "--city-chart-5",
+          "note": "Alias of --city-chart-benchmark: the report colours series by highlight (selected vs others), not by a categorical palette"
+        },
+        {
+          "group": "chart",
+          "name": "chart-6",
+          "value": "#E0E0E0",
+          "status": "choice",
+          "role": "Chart series 6 = chart-inactive",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/06-html-visuals/Page-2---City-Performance-Radar-Elegant-HTML.dax",
+              "line": 100
+            },
+            {
+              "repo": "city",
+              "path": "dax/11-colours-and-icons/Bar-Chart-Color---Emissions.dax",
+              "line": 12
+            }
+          ],
+          "css": "--city-chart-6",
+          "note": "Alias of --city-chart-inactive: the report colours series by highlight (selected vs others), not by a categorical palette"
+        },
+        {
+          "group": "focus",
+          "name": "focus",
+          "value": "#0066CC",
+          "status": "choice",
+          "role": "Focus ring on light content",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/02-tutorial-walkthrough/Tutorial-Page-3---03-City-Highlight.dax",
+              "line": 40
+            }
+          ],
+          "css": "--city-focus",
+          "note": "No focus style in the source; accent reused (contrast checked below)"
+        },
+        {
+          "group": "focus",
+          "name": "nav-focus",
+          "value": "#66B2FF",
+          "status": "choice",
+          "role": "Focus ring on dark navigation",
+          "sources": [
+            {
+              "repo": "city",
+              "path": "dax/04-html-panels/Filter-Panel---Complete.dax",
+              "line": 33
+            }
+          ],
+          "css": "--city-nav-focus",
+          "note": "No focus style in the source; nav-accent reused"
+        }
+      ],
+      "contrast": [
+        {
+          "fg": "heading",
+          "bg": "canvas",
+          "fg_value": "#0A1628",
+          "bg_value": "#F7F7F9",
+          "kind": "large",
+          "ratio": 16.94,
+          "threshold": 3.0,
+          "pass": true
+        },
+        {
+          "fg": "heading",
+          "bg": "surface",
+          "fg_value": "#0A1628",
+          "bg_value": "#FFFFFF",
+          "kind": "large",
+          "ratio": 18.12,
+          "threshold": 3.0,
+          "pass": true
+        },
+        {
+          "fg": "text-primary",
+          "bg": "surface",
+          "fg_value": "#1A1A1A",
+          "bg_value": "#FFFFFF",
+          "kind": "text",
+          "ratio": 17.4,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "fg": "text-strong",
+          "bg": "surface",
+          "fg_value": "#333333",
+          "bg_value": "#FFFFFF",
+          "kind": "text",
+          "ratio": 12.63,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "fg": "text-secondary",
+          "bg": "surface",
+          "fg_value": "#666666",
+          "bg_value": "#FFFFFF",
+          "kind": "text",
+          "ratio": 5.74,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "fg": "text-secondary",
+          "bg": "canvas",
+          "fg_value": "#666666",
+          "bg_value": "#F7F7F9",
+          "kind": "text",
+          "ratio": 5.36,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "fg": "text-context",
+          "bg": "surface",
+          "fg_value": "#64748B",
+          "bg_value": "#FFFFFF",
+          "kind": "text",
+          "ratio": 4.75,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "fg": "text-muted",
+          "bg": "surface",
+          "fg_value": "#999999",
+          "bg_value": "#FFFFFF",
+          "kind": "text",
+          "ratio": 2.84,
+          "threshold": 4.5,
+          "pass": false
+        },
+        {
+          "fg": "text-muted",
+          "bg": "canvas",
+          "fg_value": "#999999",
+          "bg_value": "#F7F7F9",
+          "kind": "text",
+          "ratio": 2.66,
+          "threshold": 4.5,
+          "pass": false
+        },
+        {
+          "fg": "accent",
+          "bg": "surface",
+          "fg_value": "#0066CC",
+          "bg_value": "#FFFFFF",
+          "kind": "text",
+          "ratio": 5.56,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "fg": "accent-strong",
+          "bg": "accent-soft",
+          "fg_value": "#1565C0",
+          "bg_value": "#E3F2FD",
+          "kind": "text",
+          "ratio": 5.03,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "fg": "positive",
+          "bg": "surface",
+          "fg_value": "#4A9B9B",
+          "bg_value": "#FFFFFF",
+          "kind": "text",
+          "ratio": 3.25,
+          "threshold": 4.5,
+          "pass": false
+        },
+        {
+          "fg": "negative",
+          "bg": "surface",
+          "fg_value": "#C75B5B",
+          "bg_value": "#FFFFFF",
+          "kind": "text",
+          "ratio": 4.13,
+          "threshold": 4.5,
+          "pass": false
+        },
+        {
+          "fg": "negative-strong",
+          "bg": "negative-soft",
+          "fg_value": "#C62828",
+          "bg_value": "#FFEBEE",
+          "kind": "text",
+          "ratio": 4.91,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "fg": "warning",
+          "bg": "surface",
+          "fg_value": "#E67E22",
+          "bg_value": "#FFFFFF",
+          "kind": "text",
+          "ratio": 2.84,
+          "threshold": 4.5,
+          "pass": false
+        },
+        {
+          "fg": "border-card",
+          "bg": "surface",
+          "fg_value": "#F5F5F5",
+          "bg_value": "#FFFFFF",
+          "kind": "graphic",
+          "ratio": 1.09,
+          "threshold": 3.0,
+          "pass": false
+        },
+        {
+          "fg": "border-card",
+          "bg": "canvas",
+          "fg_value": "#F5F5F5",
+          "bg_value": "#F7F7F9",
+          "kind": "graphic",
+          "ratio": 1.01,
+          "threshold": 3.0,
+          "pass": false
+        },
+        {
+          "fg": "divider",
+          "bg": "surface",
+          "fg_value": "#F0F0F0",
+          "bg_value": "#FFFFFF",
+          "kind": "graphic",
+          "ratio": 1.13,
+          "threshold": 3.0,
+          "pass": false
+        },
+        {
+          "fg": "chart-1",
+          "bg": "surface",
+          "fg_value": "#0066CC",
+          "bg_value": "#FFFFFF",
+          "kind": "graphic",
+          "ratio": 5.56,
+          "threshold": 3.0,
+          "pass": true
+        },
+        {
+          "fg": "chart-2",
+          "bg": "surface",
+          "fg_value": "#4A9B9B",
+          "bg_value": "#FFFFFF",
+          "kind": "graphic",
+          "ratio": 3.25,
+          "threshold": 3.0,
+          "pass": true
+        },
+        {
+          "fg": "chart-3",
+          "bg": "surface",
+          "fg_value": "#C75B5B",
+          "bg_value": "#FFFFFF",
+          "kind": "graphic",
+          "ratio": 4.13,
+          "threshold": 3.0,
+          "pass": true
+        },
+        {
+          "fg": "chart-4",
+          "bg": "surface",
+          "fg_value": "#E67E22",
+          "bg_value": "#FFFFFF",
+          "kind": "graphic",
+          "ratio": 2.84,
+          "threshold": 3.0,
+          "pass": false
+        },
+        {
+          "fg": "chart-5",
+          "bg": "surface",
+          "fg_value": "#B0BEC5",
+          "bg_value": "#FFFFFF",
+          "kind": "graphic",
+          "ratio": 1.9,
+          "threshold": 3.0,
+          "pass": false
+        },
+        {
+          "fg": "chart-6",
+          "bg": "surface",
+          "fg_value": "#E0E0E0",
+          "bg_value": "#FFFFFF",
+          "kind": "graphic",
+          "ratio": 1.32,
+          "threshold": 3.0,
+          "pass": false
+        },
+        {
+          "fg": "chart-line",
+          "bg": "surface",
+          "fg_value": "#1874CA",
+          "bg_value": "#FFFFFF",
+          "kind": "graphic",
+          "ratio": 4.78,
+          "threshold": 3.0,
+          "pass": true
+        },
+        {
+          "fg": "gridline",
+          "bg": "surface",
+          "fg_value": "#C8C6C4",
+          "bg_value": "#FFFFFF",
+          "kind": "graphic",
+          "ratio": 1.7,
+          "threshold": 3.0,
+          "pass": false
+        },
+        {
+          "fg": "focus",
+          "bg": "canvas",
+          "fg_value": "#0066CC",
+          "bg_value": "#F7F7F9",
+          "kind": "graphic",
+          "ratio": 5.2,
+          "threshold": 3.0,
+          "pass": true
+        },
+        {
+          "fg": "focus",
+          "bg": "surface",
+          "fg_value": "#0066CC",
+          "bg_value": "#FFFFFF",
+          "kind": "graphic",
+          "ratio": 5.56,
+          "threshold": 3.0,
+          "pass": true
+        },
+        {
+          "fg": "nav-text",
+          "bg": "nav-bg",
+          "fg_value": "#FFFFFF",
+          "bg_value": "#0A1628",
+          "kind": "text",
+          "ratio": 18.12,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "fg": "nav-text-secondary",
+          "bg": "nav-bg",
+          "fg_value": "#B8C5D6",
+          "bg_value": "#0A1628",
+          "kind": "text",
+          "ratio": 10.35,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "fg": "nav-text-muted",
+          "bg": "nav-bg",
+          "fg_value": "#8A9AB0",
+          "bg_value": "#0A1628",
+          "kind": "text",
+          "ratio": 6.32,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "fg": "nav-text-label",
+          "bg": "nav-bg",
+          "fg_value": "#7D92A8",
+          "bg_value": "#0A1628",
+          "kind": "text",
+          "ratio": 5.65,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "fg": "nav-text-secondary",
+          "bg": "nav-bg-raised",
+          "fg_value": "#B8C5D6",
+          "bg_value": "#1A2942",
+          "kind": "text",
+          "ratio": 8.33,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "fg": "nav-accent",
+          "bg": "nav-bg",
+          "fg_value": "#66B2FF",
+          "bg_value": "#0A1628",
+          "kind": "text",
+          "ratio": 8.09,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "fg": "nav-negative",
+          "bg": "nav-bg",
+          "fg_value": "#FF6B6B",
+          "bg_value": "#0A1628",
+          "kind": "text",
+          "ratio": 6.53,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "fg": "nav-warning",
+          "bg": "nav-bg",
+          "fg_value": "#FFB74D",
+          "bg_value": "#0A1628",
+          "kind": "text",
+          "ratio": 10.47,
+          "threshold": 4.5,
+          "pass": true
+        },
+        {
+          "fg": "nav-divider",
+          "bg": "nav-bg",
+          "fg_value": "#3B4A61",
+          "bg_value": "#0A1628",
+          "kind": "graphic",
+          "ratio": 2.01,
+          "threshold": 3.0,
+          "pass": false
+        },
+        {
+          "fg": "nav-focus",
+          "bg": "nav-bg",
+          "fg_value": "#66B2FF",
+          "bg_value": "#0A1628",
+          "kind": "graphic",
+          "ratio": 8.09,
+          "threshold": 3.0,
+          "pass": true
+        }
+      ],
+      "accessible_variant": [
+        {
+          "name": "text-muted",
+          "css": "--city-text-muted",
+          "author_value": "#999999",
+          "accessible_value": "#717171",
+          "target": 4.5,
+          "against": [
+            "#F7F7F9",
+            "#FFFFFF"
+          ],
+          "ratio_after": 4.56
+        },
+        {
+          "name": "positive",
+          "css": "--city-positive",
+          "author_value": "#4A9B9B",
+          "accessible_value": "#3E8181",
+          "target": 4.5,
+          "against": [
+            "#FFFFFF"
+          ],
+          "ratio_after": 4.5
+        },
+        {
+          "name": "negative",
+          "css": "--city-negative",
+          "author_value": "#C75B5B",
+          "accessible_value": "#C45151",
+          "target": 4.5,
+          "against": [
+            "#FFFFFF"
+          ],
+          "ratio_after": 4.52
+        },
+        {
+          "name": "warning",
+          "css": "--city-warning",
+          "author_value": "#E67E22",
+          "accessible_value": "#B45F14",
+          "target": 4.5,
+          "against": [
+            "#FFFFFF"
+          ],
+          "ratio_after": 4.57
+        },
+        {
+          "name": "chart-4",
+          "css": "--city-chart-4",
+          "author_value": "#E67E22",
+          "accessible_value": "#E2771A",
+          "target": 3.0,
+          "against": [
+            "#FFFFFF"
+          ],
+          "ratio_after": 3.04
+        },
+        {
+          "name": "chart-5",
+          "css": "--city-chart-5",
+          "author_value": "#B0BEC5",
+          "accessible_value": "#8298A4",
+          "target": 3.0,
+          "against": [
+            "#FFFFFF"
+          ],
+          "ratio_after": 3.01
+        }
+      ]
+    }
+  }
+}
