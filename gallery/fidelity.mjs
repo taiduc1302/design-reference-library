@@ -1,0 +1,139 @@
+import { entryProblems, groupByFidelity, cropBackground, safeHref } from './fidelity-model.mjs';
+
+const CATALOG = '../catalog/visual-fidelity/patterns.json';
+const el = (tag, text, cls) => { const x = document.createElement(tag); if (text !== undefined) x.textContent = text; if (cls) x.className = cls; return x; };
+const link = (label, value) => { const href = safeHref(value); if (!href) return el('span', label); const a = el('a', label); a.href = href; return a; };
+const pill = (text, kind) => { const p = el('span', text, 'pill'); p.dataset.state = text; if (kind) p.dataset.kind = kind; return p; };
+
+/** Live adaptations by catalog id. Each returns a DOM node. */
+const LIVE = {
+  async 'peaches-kpi-row'() {
+    const [{ mountPeachesKpiRow }, { BASE_INPUT }] = await Promise.all([
+      import('../components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs'),
+      import('../components/fidelity/peaches-kpi-row/fixtures.mjs'),
+    ]);
+    const host = el('div', undefined, 'live-host');
+    mountPeachesKpiRow(host, BASE_INPUT, { idPrefix: 'gallery-wop' });
+    return host;
+  },
+};
+
+function figure(title, body, caption) {
+  const fig = el('figure', undefined, 'panel');
+  fig.append(el('figcaption', title, 'panel-title'), body);
+  if (caption) fig.append(el('p', caption, 'panel-note'));
+  return fig;
+}
+
+function originalPreview(entry) {
+  const preview = entry.original_preview;
+  const box = el('div', undefined, 'crop');
+  const geometry = cropBackground(preview.image_px, preview.crop_box_px);
+  box.style.aspectRatio = geometry.aspectRatio;
+  const button = el('button', 'Load author screenshot from GitHub (pinned commit)', 'load');
+  button.type = 'button';
+  button.addEventListener('click', () => {
+    const url = safeHref(preview.url);
+    if (!url) return;
+    box.setAttribute('role', 'img');
+    box.setAttribute('aria-label', `${entry.name}: author's published screenshot, cropped`);
+    Object.assign(box.style, { backgroundImage: `url("${url}")`, backgroundSize: geometry.backgroundSize, backgroundPosition: geometry.backgroundPosition });
+    button.remove();
+  });
+  box.append(button);
+  return figure("Author's published preview", box, preview.note);
+}
+
+function evidenceImage(title, path, alt, caption) {
+  const img = el('img');
+  img.src = safeHref(path) ?? '';
+  img.alt = alt;
+  img.loading = 'lazy';
+  return figure(title, img, caption);
+}
+
+async function renderPort(entry) {
+  const card = el('article', undefined, 'port');
+  card.setAttribute('aria-labelledby', `port-${entry.id}`);
+  const head = el('header', undefined, 'port-head');
+  const h = el('h2', entry.name); h.id = `port-${entry.id}`;
+  const pills = el('p', undefined, 'pills');
+  pills.append(pill(entry.fidelity_status), pill(`QA: ${entry.qa_status}`, 'qa'), pill(`Review: ${entry.reviewer_verdict}`, 'review'));
+  head.append(el('p', entry.vf_item, 'eyebrow'), h, pills);
+
+  const s = entry.source;
+  const src = el('p', undefined, 'source');
+  src.append('Source: ', link(`${s.repository} @ ${s.commit.slice(0, 7)}`, `https://github.com/${s.repository}/tree/${s.commit}`), ` · ${s.license} · ${s.copyright} · `);
+  s.paths.forEach((path, i) => { if (i) src.append(', '); src.append(link(path.split('/').pop(), `https://github.com/${s.repository}/blob/${s.commit}/${path}`)); });
+
+  const panels = el('div', undefined, 'panels');
+  panels.append(originalPreview(entry));
+  if (entry.evidence.upstream_render) panels.append(evidenceImage('Upstream markup, synthetic data', entry.evidence.upstream_render, `${entry.name}: upstream markup rendered with synthetic data`, entry.upstream_reconstruction?.method));
+  const liveFactory = LIVE[entry.id];
+  if (liveFactory) {
+    try { panels.append(figure('Adaptation (live)', await liveFactory(), 'Hover, focus or tap a tile for its explanation.')); }
+    catch (error) { panels.append(figure('Adaptation (live)', el('p', `Could not load the live component: ${error.message}`, 'error'))); }
+  }
+
+  const details = el('div', undefined, 'details');
+  const cmp = el('details'); cmp.append(el('summary', 'Comparison by dimension'));
+  const dl = el('dl', undefined, 'cmp');
+  for (const [k, v] of Object.entries(entry.comparison)) { const row = el('div'); row.append(el('dt', k.replace('_', ' ')), el('dd', v)); dl.append(row); }
+  cmp.append(dl);
+
+  const dev = el('details'); dev.append(el('summary', `Deviations (${entry.deviations.length}; ${entry.deviations.filter((d) => d.material).length} material)`));
+  const table = el('table'); const thead = el('thead'); const tr = el('tr');
+  for (const t of ['ID', 'Material', 'Change', 'Reason', 'Reviewer']) tr.append(el('th', t));
+  thead.append(tr); table.append(thead);
+  const tbody = el('tbody');
+  for (const d of entry.deviations) { const row = el('tr'); for (const v of [d.id, d.material ? 'Yes' : 'No', d.summary, d.reason, d.reviewer_acceptance]) row.append(el('td', v)); tbody.append(row); }
+  table.append(tbody); dev.append(table);
+
+  const ev = el('details'); ev.append(el('summary', 'Evidence, observations and checks not run'));
+  const evList = el('ul');
+  for (const path of [entry.evidence.report, ...entry.evidence.paired_images, ...entry.evidence.viewport_images]) { const li = el('li'); li.append(link(path.split('/').pop(), path)); evList.append(li); }
+  ev.append(el('p', entry.evidence.image_layout), evList, el('h3', 'Source observations'));
+  const obs = el('ul'); for (const o of entry.source_observations ?? []) obs.append(el('li', o)); ev.append(obs, el('h3', 'NOT_RUN'));
+  const nr = el('ul'); for (const n of entry.not_run) nr.append(el('li', n)); ev.append(nr);
+
+  const actions = el('p', undefined, 'actions');
+  actions.append(link('Open demo', entry.adaptation.demo), ' · ', link('Provenance (SOURCE.md)', entry.adaptation.provenance), ' · ', link('Licence copy', s.license_copy));
+  details.append(cmp, dev, ev, actions);
+  card.append(head, src, panels, details);
+  return card;
+}
+
+async function load() {
+  const status = document.getElementById('status');
+  try {
+    const res = await fetch(CATALOG, { cache: 'no-cache' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const catalog = await res.json();
+    const problems = catalog.entries.flatMap(entryProblems);
+    if (problems.length) {
+      const box = document.getElementById('errors');
+      box.hidden = false;
+      box.textContent = `Catalog problems: ${problems.join('; ')}`;
+    }
+    const groups = groupByFidelity(catalog.entries);
+    const ports = document.getElementById('ports');
+    for (const state of ['SOURCE_FAITHFUL', 'SOURCE_ADAPTATION_PENDING', 'ORIGINAL_CONCEPT']) {
+      for (const entry of groups.get(state)) ports.append(await renderPort(entry));
+    }
+    const legacy = document.getElementById('legacy');
+    for (const entry of groups.get('LEGACY_GENERIC')) {
+      const li = el('li');
+      li.append(link(entry.name, entry.adaptation.demo), ' ', pill('LEGACY_GENERIC'), ' ', el('span', entry.note, 'muted'));
+      legacy.append(li);
+    }
+    const sourceCount = catalog.entries.length - groups.get('LEGACY_GENERIC').length;
+    status.textContent = `${sourceCount} source-based pattern(s), ${groups.get('LEGACY_GENERIC').length} legacy demo(s) · catalog updated ${catalog.updated_on}`;
+  } catch (error) {
+    status.textContent = 'Catalog unavailable.';
+    const box = document.getElementById('errors');
+    box.hidden = false;
+    box.textContent = `Could not load ${CATALOG} (${error.message}). Serve the repository over HTTP: python -m http.server 8765`;
+  }
+}
+
+load();
