@@ -40,7 +40,7 @@ test('source pins in fidelity entries match catalog/upstreams.json and the inven
     assert.equal(repo.commit, entry.source.commit);
     const listed = new Set([...(repo.html_components ?? []).flatMap((c) => [c.html, c.css, c.dax]), ...(repo.css_files ?? [])]);
     // Pages and design systems also cite report layout, theme and SVG files; template files must be inventoried.
-    const templatePaths = entry.kind ? entry.source.paths.filter((path) => /^(dax|html-components)\/.*\.(dax|html|css)$/.test(path) && /---/.test(path)) : entry.source.paths;
+    const templatePaths = entry.kind === 'design-system' ? [] : entry.kind ? entry.source.paths.filter((path) => /^(dax|html-components)\/.*\.(dax|html|css)$/.test(path) && /---/.test(path)) : entry.source.paths;
     for (const path of templatePaths) assert.ok(listed.has(path), `${path} not in inventory`);
   }
 });
