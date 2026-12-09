@@ -21,3 +21,18 @@
   font-style: normal;
   font-display: swap;
 }
+
+/*
+ * Instrument Sans (c) 2022 The Instrument Sans Project Authors - OFL-InstrumentSans.txt
+ * Source: google/fonts@1179807583d55291a13604e30b6affd988d08bb4
+ * ofl/instrumentsans/InstrumentSans[wdth,wght].ttf, Latin subset, wdth pinned to 100,
+ * wght 400-700 (the range the Assisted Report page requests). Roman only: the page
+ * renders no italic. Built with scripts/build_fidelity_font_instrument_sans.py.
+ */
+@font-face {
+  font-family: 'Instrument Sans';
+  src: url('./instrument-sans-latin-400-700.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
