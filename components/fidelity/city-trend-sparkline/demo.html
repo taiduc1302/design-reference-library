@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>City Overall Trend Sparkline - source adaptation (VF-04)</title>
+<link rel="stylesheet" href="../city-shared/demo.css">
+<link rel="stylesheet" href="./city-trend-sparkline.css">
+</head>
+<body>
+<main class="stage">
+  <h1>Overall trend sparkline</h1>
+  <p class="sub">Source adaptation of the Page-4 overall trend sparkline from <em>City Sustainability Scorecard</em> by Gus Bavia &middot; synthetic data</p>
+  <div class="grid" id="tables" style="--cell: 230px"></div>
+  <p class="note">Each row draws the overall score (mean of livability, affordability, transit, 100 − emissions and green space) from 2015 up to that row's year; red marks the lowest year, blue the highest.
+  The line draws itself and the dots fade in, as in the source; with reduced motion the final picture is shown at once.
+  The table is demo chrome (the report uses a native Power BI table). All names and values are fictional.
+  Source: <a href="https://github.com/gusbavia/city-sustainability-scorecard/blob/87020be37c73b8b5e34c91407919987e55e75780/dax/06-html-visuals/Page-4---Overall-Trend-Sparkline.dax">gusbavia/city-sustainability-scorecard @ 87020be</a> (MIT). Provenance and deviations: <a href="./SOURCE.md">SOURCE.md</a>.</p>
+</main>
+<script type="module">
+  import { mountSparkline, computeSparklineModel } from './city-trend-sparkline.mjs';
+  import { SPARK_ROWS, SPARK_STATES } from './fixtures.mjs';
+  const card = (title, rows) => {
+    const box = Object.assign(document.createElement('section'), { className: 'demo-card' });
+    box.append(Object.assign(document.createElement('h3'), { textContent: title }));
+    const table = Object.assign(document.createElement('table'), { className: 'demo-table' });
+    table.innerHTML = '<thead><tr><th scope="col">Year</th><th scope="col">Overall</th><th scope="col">Trend</th></tr></thead><tbody></tbody>';
+    for (const input of rows) {
+      const m = computeSparklineModel(input);
+      const tr = document.createElement('tr');
+      const cell = document.createElement('td');
+      const score = m.visible ? m.rows.at(-1).score.toFixed(1) : '–';
+      tr.append(Object.assign(document.createElement('td'), { textContent: String(input.year) }), Object.assign(document.createElement('td'), { textContent: score }), cell);
+      table.tBodies[0].append(tr);
+      mountSparkline(cell, input);
+    }
+    box.append(table);
+    document.querySelector('#tables').append(box);
+  };
+  card('Larkhaven (fictional)', SPARK_ROWS);
+  card('Other states', [SPARK_STATES.declining, SPARK_STATES.spacedName, SPARK_STATES.flat, SPARK_STATES.noCity]);
+  document.body.dataset.ready = '1';
+</script>
+</body>
+</html>
