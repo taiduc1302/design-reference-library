@@ -51,7 +51,8 @@ export function daxText(value) {
   return String(Number(value.toPrecision(15)));
 }
 
-export const divide = (a, b, alt = BLANK) => (isBlank(a) || isBlank(b) || b === 0 ? alt : a / b);
+/** DIVIDE: a BLANK numerator gives BLANK; a BLANK or zero denominator gives the alternate result. */
+export const divide = (a, b, alt = BLANK) => (isBlank(a) ? BLANK : isBlank(b) || b === 0 ? alt : a / b);
 /** DAX subtraction: BLANK behaves as 0 unless both operands are BLANK. */
 export const subtract = (a, b) => (isBlank(a) && isBlank(b) ? BLANK : (isBlank(a) ? 0 : a) - (isBlank(b) ? 0 : b));
 

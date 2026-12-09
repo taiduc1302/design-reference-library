@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formatDax, daxText, denseRankDesc, smartAxis, executiveSummaryMeasures, trendMeasures, compareMeasures, rankingMeasures, barChartColor, subtract } from '../fidelity/city-dashboard/city-data.mjs';
+import { divide, formatDax, daxText, denseRankDesc, smartAxis, executiveSummaryMeasures, trendMeasures, compareMeasures, rankingMeasures, barChartColor, subtract } from '../fidelity/city-dashboard/city-data.mjs';
 import { renderPageHeader, renderDimensionCard, renderLivabilityCard, renderLineHeader, escapeHtml } from '../fidelity/city-dashboard/city-page-html.mjs';
 import { monotonePath, labelIndexes, renderLineChart } from '../fidelity/city-dashboard/city-native.mjs';
 import { renderExecutiveSummary, EXEC_LAYOUT, TILE_ORDERS } from '../fidelity/city-dashboard/city-dashboard.mjs';
@@ -16,6 +16,9 @@ test('formatDax follows DAX FORMAT sections and rounding', () => {
   assert.equal(daxText(0.1 + 0.2), '0.3');
   assert.equal(subtract(null, 4), -4);
   assert.equal(subtract(null, null), null);
+  assert.equal(divide(null, 5, 0), null);
+  assert.equal(divide(5, null, 0), 0);
+  assert.equal(divide(5, 0), null);
 });
 
 test('replica fixture reproduces the figures on the author screenshot', () => {

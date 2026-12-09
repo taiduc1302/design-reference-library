@@ -271,7 +271,9 @@ class DaxEval:
         if f == 'DIVIDE':
             x, y = self.ev(a[0]), self.ev(a[1])
             alt = self.ev(a[2]) if len(a) > 2 else BLANK
-            return alt if x is BLANK or y is BLANK or _num(y) == 0 else _num(x) / _num(y)
+            if x is BLANK:
+                return BLANK  # DAX: a BLANK numerator gives BLANK
+            return alt if y is BLANK or _num(y) == 0 else _num(x) / _num(y)
         if f == 'IFERROR':
             try:
                 return self.ev(a[0])
