@@ -76,9 +76,10 @@ def split_top(text: str, sep: str):
 
 class DaxStrings:
     def __init__(self, source: str, values: dict):
-        body, ret = re.split(r'^\s*RETURN\s*$', source, maxsplit=1, flags=re.MULTILINE)
-        body = '\n'.join(line for line in body.splitlines() if not line.strip().startswith(('//', '--')))
-        pieces = re.split(r'\bVAR\s+(_\w+)\s*=\s*', body)
+        source = '\n'.join(line for line in source.splitlines() if not line.strip().startswith(('//', '--')))
+        split = re.split(r'^\s*RETURN\b', source, maxsplit=1, flags=re.MULTILINE)
+        body, ret = split if len(split) == 2 else ('', source)  # City measures are often one bare expression
+        pieces = re.split(r'\bVAR\s+(\w+)\s*=\s*', body)
         self.defs = {pieces[i]: pieces[i + 1].strip() for i in range(1, len(pieces), 2)}
         self.ret = ret.strip()
         self.values = values  # exact identifiers or exact expression text -> value
@@ -93,7 +94,7 @@ class DaxStrings:
             return ''.join(str(self.eval(p)) for p in parts)
         if expr.startswith('"') and expr.endswith('"'):
             return expr[1:-1].replace('""', '"')
-        if re.fullmatch(r'_\w+', expr):
+        if re.fullmatch(r'\w+', expr) and expr in self.defs:
             if expr not in self.cache:
                 if expr not in self.defs:
                     raise KeyError(f'no value or definition for {expr}')
