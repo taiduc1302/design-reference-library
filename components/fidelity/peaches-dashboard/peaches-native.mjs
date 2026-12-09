@@ -9,6 +9,12 @@ import { EMBLEM, NAV_ICONS, CALENDAR_ICON, PIN_ICON, SIDEBAR_GRADIENT } from './
 import { CONTINENTS } from './peaches-data.mjs';
 
 export const PAGES = Object.freeze(['Welcome', 'Overview', 'Production', 'Trade', 'Tabular View']);
+/** Layout entries shared by the four report pages: { key: [x, y, w, h, container folder] } -> abs boxes (z from the folder). */
+export function sharedLayout(entries) {
+  const out = {};
+  for (const [key, [x, y, w, h, src]] of Object.entries(entries)) out[key] = { x, y, w, h, z: Number(src.slice(0, 5)), src };
+  return out;
+}
 export const PAGE_HEADERS = Object.freeze({
   Overview: ['The World of Peaches', 'Production · Trade · Global Insights'],
   Production: ['Who Grows', 'Volume · Area · Yield by Country'],

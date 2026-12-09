@@ -3,10 +3,12 @@
 // Geometry: src/Report/sections/{000_Welcome,001_Overview,002_Production,003_Trade,004_Tabular View}/visualContainers/*
 //   (catalog/visual-fidelity/report-layouts/peaches.json, `abs` boxes and z order); page backgrounds redrawn (peaches-native.mjs).
 // Each page is a 1280 x 720 canvas scaled to its container; below 1000 px it reflows into a stack (SOURCE.md D4).
-import { createModel, context, overviewKpiInput, overviewTrend, continentalShare, overviewMapValues, P1_METRICS } from './peaches-data.mjs';
-import { renderTrendChart, renderContinentalShare, buildTrendSvg, trendTooltip, esc } from './peaches-measures.mjs';
-import { frameSvg, renderPageNavigator, renderDropdownSlicer, renderButtonSlicer, renderHowToRead, renderTileMap, yearOptions, regionOptions, PAGES } from './peaches-native.mjs';
-import { renderPeachesKpiRow } from '../peaches-kpi-row/peaches-kpi-row.mjs';
+import { createModel, context, P1_METRICS, P2_METRICS } from './peaches-data.mjs';
+import { trendTooltip, esc } from './peaches-measures.mjs';
+import { frameSvg, renderPageNavigator, renderDropdownSlicer, renderHowToRead, yearOptions, regionOptions, PAGES } from './peaches-native.mjs';
+import { OVERVIEW } from './peaches-page-overview.mjs';
+import { TRADE } from './peaches-page-trade.mjs';
+import { PRODUCTION, TABULAR, WELCOME } from './peaches-page-production.mjs';
 
 export const SOURCE = Object.freeze({
   repository: 'gusbavia/the-world-of-peaches',
@@ -18,39 +20,30 @@ export const SOURCE = Object.freeze({
 });
 export { PAGES };
 
-// Absolute boxes from report-layouts/peaches.json. Keys name the visual; `src` is the visual container folder.
-const SHARED = (sec) => ({
-  nav: { x: 10.91, y: 132.27, w: 217.27, h: 210, z: 10000, src: `${sec}: pageNavigator` },
-  howto: { x: 11.08, y: 497.54, w: 217.85, h: 183.69, z: 7000, src: `${sec}: image (How to Read)` },
-  year: { x: 952, y: 53, w: 113, h: 43, z: 0, src: `${sec}: slicer Year.Year` },
-  region: { x: 1087, y: 53, w: 163, h: 43, z: 1000, src: `${sec}: slicer Countries.Continent/Country` },
-});
-export const LAYOUTS = Object.freeze({
-  Overview: {
-    ...SHARED('001_Overview'),
-    nav: { x: 10.91, y: 132.27, w: 217.27, h: 210, z: 10000, src: '10000_pageNavigator (e7a85)' },
-    howto: { x: 11.08, y: 497.54, w: 217.85, h: 183.69, z: 7000, src: '07000_image (e1dda)' },
-    year: { x: 952, y: 53, w: 113, h: 43, z: 0, src: '06000_slicer (a64cf)' },
-    region: { x: 1087, y: 53, w: 163, h: 43, z: 1000, src: '05000_slicer (3820d)' },
-    trend: { x: 280, y: 381.11, w: 565.56, h: 300, z: 2000, src: '03000_htmlContent… (c77b3) Page 1 - 002 Overview Trend Chart' },
-    metric: { x: 515.08, y: 418.15, w: 319.38, h: 36.92, z: 3000, src: '02000_advancedSlicerVisual (c12ef) Page 1 - Metrics Slicer' },
-    share: { x: 875, y: 373, w: 375, h: 296, z: 4000, src: '01000_htmlContent… (ad44f) Page 1 - 003 Continental Share' },
-    map: { x: 883.38, y: 497.54, w: 359.08, h: 186.46, z: 5000, src: '00000_shapeMap (728d0) Page 1 - 004 Map Value' },
-    kpi: { x: 272.22, y: 141.11, w: 977.78, h: 210, z: 6000, src: '04000_htmlContent… (7fd3a) Page 1 - 001 KPI Row' },
-  },
-});
+/**
+ * Page modules. Contract: { name, layout: { key: { x, y, w, h, z, src } }, compute(model, ctx, state) -> JSON-serialisable
+ * values, visuals: { key: (m, state, idPrefix) => html }, afterRender?(root, m, state, idPrefix), bind?(target, api) -> unbind }.
+ * `layout` keys nav / howto / year / region are the shared native visuals; every other key must have a renderer.
+ */
+export const PAGE_MODULES = Object.freeze(Object.fromEntries([OVERVIEW, TRADE, PRODUCTION, TABULAR, WELCOME].filter(Boolean).map((m) => [m.name, m])));
+/** Absolute boxes per page (report-layouts/peaches.json). */
+export const LAYOUTS = Object.freeze(Object.fromEntries(Object.values(PAGE_MODULES).map((m) => [m.name, m.layout])));
 
 const box = (b) => `style='--x:${b.x};--y:${b.y};--w:${b.w};--h:${b.h};--z:${b.z ?? 0}'`;
 const visual = (key, b, html, attrs = '') => `<div class='wopd-v' data-visual='${key}' ${box(b)}${attrs}>${html}</div>`;
+const SHARED_KEYS = ['nav', 'howto', 'year', 'region'];
 
 /** Normalised page state. */
 export function normaliseState(input = {}) {
-  if (!input.data) throw new TypeError('input.data is required (see fixtures.mjs buildDataset)');
+  if (!input || !input.data) throw new TypeError('input.data is required (see fixtures.mjs buildDataset)');
   const page = PAGES.includes(input.page) ? input.page : 'Overview';
+  const year = Number.isFinite(input.year) ? input.year : null;
   return {
-    ...input, page,
+    ...input, page, year,
+    continent: typeof input.continent === 'string' && input.continent ? input.continent : null,
+    country: typeof input.country === 'string' && input.country ? input.country : null,
     metric: P1_METRICS.includes(input.metric) ? input.metric : 'Production',
-    prodMetric: ['Production', 'Harvested', 'Yield'].includes(input.prodMetric) ? input.prodMetric : 'Production',
+    prodMetric: P2_METRICS.includes(input.prodMetric) ? input.prodMetric : 'Production',
     viewMode: input.viewMode === 'Table' ? 'Table' : 'Waffle',
     tradeFlow: input.tradeFlow === 'Import' ? 'Import' : 'Export',
   };
@@ -61,48 +54,50 @@ export function modelFor(data) {
   if (!modelCache.has(data)) modelCache.set(data, createModel(data));
   return modelCache.get(data);
 }
-
-/** Everything the Overview page computes (for QA and static export). */
-export function computeOverview(input) {
-  const s = normaliseState(input);
+function pageModel(s) {
+  const mod = PAGE_MODULES[s.page];
   const model = modelFor(s.data);
   const ctx = context(model, s);
-  return {
-    state: s, ctx,
-    kpi: overviewKpiInput(model, ctx, s.metric, { sourceLabel: s.sourceLabel, heroImageUrl: s.heroImageUrl }),
-    trend: overviewTrend(model, ctx, s.metric),
-    share: continentalShare(model, ctx, s.metric),
-    map: overviewMapValues(model, ctx, s.metric),
-  };
+  return { mod, model, ctx, m: mod?.compute ? mod.compute(model, ctx, s) : {} };
+}
+const plainCtx = ({ set, ...rest }) => rest;
+/** JSON-serialisable model of one page (QA: the DAX reconstruction is fed from these values). */
+export function computePage(input) {
+  const s = normaliseState(input);
+  const { ctx, m, mod } = pageModel(s);
+  if (!mod) return null;
+  return JSON.parse(JSON.stringify({ state: { ...s, data: undefined }, ctx: plainCtx(ctx), ...m }));
+}
+/** One visual of a page as HTML (QA harness, static export). */
+export function renderVisual(key, input, { idPrefix = 'wopd' } = {}) {
+  const s = normaliseState(input);
+  const { mod, m } = pageModel(s);
+  const fn = mod?.visuals?.[key];
+  if (!fn) throw new RangeError(`unknown visual ${key} on page ${s.page}`);
+  return fn(m, s, idPrefix);
+}
+/** Draw the script-built charts of a rendered page or visual at their real size. */
+export function drawCharts(root, input, { idPrefix = 'wopd' } = {}) {
+  const s = normaliseState(input);
+  const { mod, m } = pageModel(s);
+  mod?.afterRender?.(root, m, s, idPrefix);
 }
 
 function slicers(s, model, L, idp) {
   const region = s.country ? `n:${s.country}` : s.continent ? `c:${s.continent}` : null;
-  return visual('year', L.year, renderDropdownSlicer({ id: `${idp}-year`, label: 'Year', field: 'year', options: yearOptions(model.years), selected: s.year ?? model.years[model.years.length - 1] })) +
-    visual('region', L.region, renderDropdownSlicer({ id: `${idp}-region`, label: 'Region', field: 'region', options: regionOptions(model), selected: region }));
+  return (L.year ? visual('year', L.year, renderDropdownSlicer({ id: `${idp}-year`, label: 'Year', field: 'year', options: yearOptions(model.years), selected: s.year ?? model.years[model.years.length - 1] })) : '') +
+    (L.region ? visual('region', L.region, renderDropdownSlicer({ id: `${idp}-region`, label: 'Region', field: 'region', options: regionOptions(model), selected: region })) : '');
 }
-
-function renderOverview(s, idp) {
-  const m = computeOverview(s);
-  const L = LAYOUTS.Overview;
-  const model = modelFor(s.data);
-  return visual('trend', L.trend, renderTrendChart(m.trend, { idPrefix: `${idp}-tc` })) +
-    visual('metric', L.metric, renderButtonSlicer({ label: 'Metric', field: 'metric', selected: s.metric, items: P1_METRICS.map((v) => ({ value: v, label: v })) })) +
-    visual('share', L.share, renderContinentalShare(m.share)) +
-    visual('map', L.map, renderTileMap(m.map, { label: `${s.metric} by country, ${m.ctx.year} (tile map placeholder)` })) +
-    visual('kpi', L.kpi, renderPeachesKpiRow(m.kpi, { idPrefix: `${idp}-kpi` })) +
-    slicers(s, model, L, idp);
-}
-
-const RENDERERS = { Overview: renderOverview };
 
 let counter = 0;
 /** One report page as an HTML string. `input` = { data, page, year, continent, country, metric, prodMetric, viewMode, tradeFlow, ... }. */
 export function renderPeachesPage(input, { idPrefix } = {}) {
   const s = normaliseState(input);
   const idp = idPrefix ?? `wopd${++counter}`;
-  const L = LAYOUTS[s.page] ?? LAYOUTS.Overview;
-  const body = (RENDERERS[s.page] ?? renderOverview)(s, idp);
+  const { mod, model, m } = pageModel(s);
+  const L = mod?.layout ?? {};
+  const keys = Object.keys(L).filter((k) => !SHARED_KEYS.includes(k)).sort((a, b) => (L[a].z ?? 0) - (L[b].z ?? 0));
+  const body = keys.map((k) => visual(k, L[k], mod.visuals[k](m, s, idp))).join('') + slicers(s, model, L, idp);
   return `<div class='wopd' data-page='${esc(s.page)}' data-layout='canvas'>` +
     `<div class='wopd__stage'><div class='wopd__canvas'>${frameSvg(s.page, { idPrefix: idp, credit: s.credit })}` +
     (L.nav ? visual('nav', L.nav, renderPageNavigator(s.page)) : '') +
@@ -125,18 +120,17 @@ export function mountPeachesDashboard(target, input, options = {}) {
     if (!root) return;
     const w = root.clientWidth;
     const layout = w >= 1000 ? 'canvas' : 'stack';
-    if (root.dataset.layout !== layout) { root.dataset.layout = layout; drawCharts(); }
+    if (root.dataset.layout !== layout) { root.dataset.layout = layout; drawPageCharts(); }
+    else if (layout === 'stack' && target.querySelector("[data-chart='trend']")?.offsetWidth !== drawnWidth) drawPageCharts();
     root.style.setProperty('--wopd-k', String(Math.min(w / 1280, 1.5)));
   }
-  function drawCharts() {
+  let drawnWidth = 0;
+  let unbind = null;
+  function drawPageCharts() {
+    drawCharts(target, state, { idPrefix: idp });
     const el = target.querySelector("[data-chart='trend']");
-    if (!el) { trendMeta = null; return; }
-    const t = computeOverview(state).trend;
-    const W = el.offsetWidth || 566; const H = el.offsetHeight || 191;
-    const { svg, meta } = buildTrendSvg(t, W, H, { idPrefix: `${idp}-tc` });
-    el.querySelector('svg')?.remove();
-    el.insertAdjacentHTML('beforeend', svg);
-    trendMeta = meta;
+    trendMeta = el?.__meta ?? null;
+    drawnWidth = el?.offsetWidth ?? 0;
   }
   function render() {
     const active = document.activeElement;
@@ -148,7 +142,9 @@ export function mountPeachesDashboard(target, input, options = {}) {
     const root = target.querySelector('.wopd');
     root.dataset.layout = '';
     fit();
-    if (root.dataset.layout === 'canvas') drawCharts();
+    if (root.dataset.layout === 'canvas') drawPageCharts();
+    unbind?.();
+    unbind = PAGE_MODULES[state.page]?.bind?.(target, { getState: () => state, setState: set }) ?? null;
     if (focusKey && focusSel) target.querySelector(`[data-visual='${focusKey}'] ${focusSel}`)?.focus();
   }
   const set = (patch) => { state = normaliseState({ ...state, ...patch }); render(); options.onChange?.(state); };
@@ -272,6 +268,7 @@ export function mountPeachesDashboard(target, input, options = {}) {
     get state() { return state; },
     destroy() {
       ro?.disconnect();
+      unbind?.();
       target.removeEventListener('click', onClick); target.removeEventListener('pointerup', onPointerUp); target.removeEventListener('keydown', onKey);
       target.removeEventListener('mouseover', onOver); target.removeEventListener('mouseout', onOut);
       target.ownerDocument.removeEventListener('click', onDocClick);
