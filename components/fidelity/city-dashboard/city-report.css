@@ -16,6 +16,12 @@
 .cty-sr { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; white-space: nowrap !important; }
 .cty[data-report-page] .cty__canvas { background: transparent; }
 
+/* ---------------------------------------------------------------- visual containers (vcObjects) */
+.cty-v[data-pad='5'] { padding: 5px; width: calc(var(--w) * 1px - 10px); height: calc(var(--h) * 1px - 10px); }
+/* Performance cards: padding 0, 1 px white border, radius 12. 10 Year insight cards: padding 0, #F1F1F1 border, radius 9, white background. */
+.cty-v[data-visual^='dc-'] { box-sizing: border-box; border: 1px solid #fff; border-radius: 12px; }
+.cty-v[data-visual^='pk-'] { box-sizing: border-box; border: 1px solid #F1F1F1; border-radius: 9px; background: #fff; }
+
 /* ---------------------------------------------------------------- Temporal Analysis line charts */
 .cty-tc { position: relative; display: block; width: 100%; height: 100%; }
 .cty-tc__head { position: absolute; left: 20px; right: 20px; top: 14px; display: block; }
@@ -60,7 +66,6 @@
 .cty-bc__bar { position: absolute; left: 0; top: 50%; box-sizing: border-box; width: calc(var(--p) * 100%); height: calc((1 - var(--inner)) * 100%); min-height: 3px; transform: translateY(-50%);
   background: color-mix(in srgb, var(--fill) 54%, transparent); border: 1px solid var(--fill); }
 .cty-bc__val { position: absolute; top: 50%; left: calc(var(--p) * 100% + 4px); transform: translateY(-50%); color: #605E5C; white-space: nowrap; }
-.cty-bc__row[data-selected='true'] .cty-bc__cat { font-weight: 700; }
 .cty-bc__empty { padding: 12px; color: #666666; font-size: 12px; }
 
 /* ---------------------------------------------------------------- 10 Year Overview: Historical Performance Data */
@@ -103,7 +108,7 @@
 /* ---------------------------------------------------------------- Welcome cover (measure <style>, prefixed) */
 .cty-v[data-visual='cover'] { font-size: 16px; line-height: 1.5; }
 .cty-wc h1 { margin: 0; font: inherit; outline: none; }
-.cty-wc__btn { width: 190px; padding: 12px 0; display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 8px; background: rgba(255,255,255,0.05); color: white; font-size: 13px; letter-spacing: 0.4px; cursor: pointer; transition: all 0.3s ease; border: 1px solid rgba(255,255,255,0.07); font-family: inherit; line-height: 1.5; }
+.cty-wc__btn { box-sizing: border-box; /* MEASURED: 190 px including the border on home.png */ width: 190px; padding: 12px 0; display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 8px; background: rgba(255,255,255,0.05); color: white; font-size: 13px; letter-spacing: 0.4px; cursor: pointer; transition: all 0.3s ease; border: 1px solid rgba(255,255,255,0.07); font-family: inherit; line-height: 1.5; }
 .cty-wc__icon { display: block; width: 16px; height: 16px; opacity: 0.7; flex: none; }
 .cty-wc__btn:hover, .cty-wc__btn:focus-visible { background: rgba(0,170,255,0.12); border-color: rgba(0,170,255,0.3); transform: translateY(-2px); }
 /* The author's keyframes; their 4.8–6.2 s delays waited for the intro video, which is not carried (DW1). */
@@ -119,6 +124,7 @@
   .cty[data-report-page] .cty-v { height: calc(var(--h) * 1px); margin: 0 12px; }
   .cty[data-report-page] .cty-v[data-visual='nav'], .cty[data-report-page] .cty-v[data-visual='header'] { height: auto; margin: 0; }
   .cty[data-report-page] .cty-v[data-visual='tutorial'] { height: 40px; }
+  .cty[data-report-page] .cty-v[data-pad='5'] { width: auto; height: calc(var(--h) * 1px - 10px); }
   .cty[data-report-page] .cty-v[data-visual='filter'], .cty[data-report-page] .cty-v[data-visual='bell'],
   .cty[data-report-page] .cty-v[data-visual='back'] { display: block; order: -1; grid-column: span 1; height: 36px; width: 36px; margin: 0 12px; justify-self: start; }
   .cty[data-report-page] .cty-v[data-visual='bell'] { justify-self: end; }
@@ -156,6 +162,7 @@
   .cty-panel .cty-v { position: absolute; left: calc((var(--x) - var(--ox, 0)) * 1px); top: calc(var(--y) * 1px); width: calc(var(--w) * 1px); height: calc(var(--h) * 1px); margin: 0; grid-column: auto; order: 0; }
   .cty-panel[data-panel='filter'] { --ox: 192.5; }
   .cty-panel[data-panel='notifications'] .cty-v:not([data-visual='dim']) { left: auto; right: calc((1280 - var(--x) - var(--w)) * 1px); }
+  .cty-panel .cty-v[data-pad='5'] { width: calc(var(--w) * 1px - 10px); height: calc(var(--h) * 1px - 10px); }
   .cty-panel .cty-v[data-visual='dim'] { left: 0; top: 0; width: 100%; height: 100%; }
 }
 @container (max-width: 520px) {

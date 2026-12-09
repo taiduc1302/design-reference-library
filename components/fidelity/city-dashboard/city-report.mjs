@@ -51,7 +51,7 @@ export const REPORT_LAYOUT = {
     filter: { ...SHELL.filter, z: 3000, src: '19000_Filter Icon' },
     bell: { ...SHELL.bell, z: 4000, src: '18000_Notifications Icon' },
     tutorial: { ...SHELL.tutorial, z: 1000, src: '21000_Button Tutorial' },
-    insight: { x: 238, y: 98.89, w: 471.11, h: 210, z: 5000, src: '17000_Insight Card' },
+    insight: { x: 238, y: 98.89, w: 471.11, h: 210, z: 5000, pad: 5, src: '17000_Insight Card' },
     radar: { x: 215, y: 201, w: 515, h: 508, z: 6000, src: '16000_Spider Chart' },
     overall: { x: 749, y: 99, w: 222, h: 191, z: 7000, src: '15000_Overall Baseline Card' },
     livability: { x: 1004, y: 99, w: 224, h: 191, z: 7500, src: '14500_Livability Score Card' },
@@ -63,21 +63,21 @@ export const REPORT_LAYOUT = {
   },
   Ranking: {
     ...SHELL,
-    livabilityIcon: { x: 238, y: 113, w: 180, h: 39.23, z: 6000, src: '14000_Livability Icon' },
+    livabilityIcon: { x: 238, y: 113, w: 180, h: 39.23, z: 6000, pad: 5, src: '14000_Livability Icon' },
     livabilityBars: { x: 238, y: 148, w: 180, h: 362, z: 7000, src: '13000_Livability Bar Chart' },
-    livabilityRank: { x: 237.78, y: 505.67, w: 180, h: 186, z: 8000, src: '12000_Livability Card Rank' },
-    affordabilityIcon: { x: 440.31, y: 113.43, w: 180, h: 38.89, z: 9000, src: '11000_Affordability Icon' },
+    livabilityRank: { x: 237.78, y: 505.67, w: 180, h: 186, z: 8000, pad: 5, src: '12000_Livability Card Rank' },
+    affordabilityIcon: { x: 440.31, y: 113.43, w: 180, h: 38.89, z: 9000, pad: 5, src: '11000_Affordability Icon' },
     affordabilityBars: { x: 440, y: 148, w: 180, h: 362, z: 10000, src: '10000_Affordability Bar Chart' },
-    affordabilityRank: { x: 439.78, y: 505.67, w: 180, h: 184, z: 11000, src: '09000_Affordability Card Rank' },
-    transitIcon: { x: 644.75, y: 113.43, w: 180, h: 38.89, z: 12000, src: '08000_Transit Icon' },
+    affordabilityRank: { x: 439.78, y: 505.67, w: 180, h: 184, z: 11000, pad: 5, src: '09000_Affordability Card Rank' },
+    transitIcon: { x: 644.75, y: 113.43, w: 180, h: 38.89, z: 12000, pad: 5, src: '08000_Transit Icon' },
     transitBars: { x: 644, y: 148, w: 180, h: 362, z: 13000, src: '07000_Transit Bar Chart' },
-    transitRank: { x: 639.78, y: 505.67, w: 180, h: 184, z: 14000, src: '06000_Transit Card Rank' },
-    emissionsIcon: { x: 845.86, y: 113.43, w: 180, h: 38.89, z: 15000, src: '05000_Emissions Icon' },
+    transitRank: { x: 639.78, y: 505.67, w: 180, h: 184, z: 14000, pad: 5, src: '06000_Transit Card Rank' },
+    emissionsIcon: { x: 845.86, y: 113.43, w: 180, h: 38.89, z: 15000, pad: 5, src: '05000_Emissions Icon' },
     emissionsBars: { x: 845.56, y: 148, w: 180, h: 362, z: 16000, src: '04000_Emissions Bar Chart' },
-    emissionsRank: { x: 845.78, y: 505.67, w: 180, h: 184, z: 16500, src: '03000_Emissions Card Rank' },
-    greenSpaceIcon: { x: 1051.42, y: 113.43, w: 180, h: 38.89, z: 16750, src: '02000_Green Space Icon' },
+    emissionsRank: { x: 845.78, y: 505.67, w: 180, h: 184, z: 16500, pad: 5, src: '03000_Emissions Card Rank' },
+    greenSpaceIcon: { x: 1051.42, y: 113.43, w: 180, h: 38.89, z: 16750, pad: 5, src: '02000_Green Space Icon' },
     greenSpaceBars: { x: 1050, y: 148, w: 180, h: 362, z: 16875, src: '01000_Green Space Bar Chart' },
-    greenSpaceRank: { x: 1050.78, y: 505.67, w: 180, h: 184, z: 16937, src: '00000_Green Space Card Rank' },
+    greenSpaceRank: { x: 1050.78, y: 505.67, w: 180, h: 184, z: 16937, pad: 5, src: '00000_Green Space Card Rank' },
   },
   'Temporal Analysis': {
     ...SHELL,
@@ -113,7 +113,7 @@ export const PANEL_LAYOUT = {
   filter: {
     dim: { x: 438.12, y: 0, w: 842.5, h: 720, src: 'Background Filter (#002F49, 53 % transparency)' },
     backdrop: { x: 192.5, y: 0, w: 246.25, h: 720, src: 'image (Navigation Menu Background: #002D48 at 30 % transparency, left radius 35)' },
-    panel: { x: 204.17, y: 0, w: 234.44, h: 720, src: 'htmlContent [Filter Panel - Complete]' },
+    panel: { x: 204.17, y: 0, w: 234.44, h: 720, pad: 5, src: 'htmlContent [Filter Panel - Complete]' },
     city: { x: 222.5, y: 144.44, w: 183.33, h: 43.33, src: 'slicer City Lookup.City' },
     year: { x: 222.5, y: 243.33, w: 183, h: 43, src: 'slicer City Metrics.Year' },
     close: { x: 386.15, y: 26.15, w: 30, h: 30.77, src: 'actionButton (close)' },
@@ -158,7 +158,8 @@ ${EMBLEM}
 
 // ---------------------------------------------------------------- assembly helpers
 const box = (b) => `style='--x:${b.x};--y:${b.y};--w:${b.w};--h:${b.h};--z:${b.z ?? 0}'`;
-const visual = (key, b, html, attrs = '') => `<div class='cty-v' data-visual='${key}' ${box(b)}${attrs}>${html}</div>`;
+// `pad`: the HTML Content visual's padding (5 px on every side not set in vcObjects — VF-05 finding).
+const visual = (key, b, html, attrs = '') => `<div class='cty-v' data-visual='${key}' ${box(b)}${b.pad ? ` data-pad='${b.pad}'` : ''}${attrs}>${html}</div>`;
 const safe = (fn, fallback = '') => { try { return fn(); } catch { return fallback; } };
 
 /** Year filter seen by a page. The Temporal Analysis and 10 Year Overview pages show the whole period
@@ -170,7 +171,7 @@ function shell(page, L, state, { hrefFor, headerTitle, headerYear }) {
   return visual('navIcons', L.navIcons, renderNavIcons(activeNav)) +
     visual('nav', L.nav, renderPageNavigator(activeNav, { hrefFor })) +
     (L.tutorial ? visual('tutorial', L.tutorial, renderTutorialButton()) : '') +
-    visual('header', L.header, renderPageHeader({ title: headerTitle, city: state.city, year: headerYear ?? dataYears(state.data).at(-1) }), " role='banner'") +
+    visual('header', L.header, renderPageHeader({ title: headerTitle, city: state.city, year: headerYear ?? null }), " role='banner'") +
     (L.filter ? visual('filter', L.filter, `<button type='button' class='cty-ico' data-action='filter' aria-haspopup='dialog' aria-label='Filters: choose a city or year'>${FILTER_ICON}</button>`) : '') +
     (L.bell ? visual('bell', L.bell, `<button type='button' class='cty-ico' data-action='notifications' aria-haspopup='dialog' aria-label='Notifications'>${BELL_ICON}</button>`) : '');
 }

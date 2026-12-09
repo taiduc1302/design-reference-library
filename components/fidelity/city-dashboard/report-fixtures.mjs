@@ -65,6 +65,12 @@ export function buildSeriesDataset({ city = SELECTED, citySeries = REPLICA_CITY,
   return { cities, rows };
 }
 
+/** The replica series reversed in time: every trend flips, the overall score turns negative. */
+export const TEMPORAL_DECLINING = {
+  data: buildSeriesDataset({ citySeries: Object.fromEntries(Object.entries(REPLICA_CITY).map(([k, v]) => [k, [...v].reverse()])) }),
+  city: SELECTED, year: null, page: 'Temporal Analysis', decimal: '.',
+};
+
 export const TEMPORAL_REPLICA = { data: buildSeriesDataset(), city: SELECTED, year: null, page: 'Temporal Analysis', axes: REPLICA_AXES, decimal: '.' };
 
 /** Report states: every page with the BASE data (2024, Copperton), plus edge cases. */
@@ -77,6 +83,7 @@ export const REPORT_STATES = {
   temporal: { ...REPORT_BASE, page: 'Temporal Analysis' },
   overview: { ...REPORT_BASE, page: '10 Year Overview' },
   temporalReplica: TEMPORAL_REPLICA,
+  temporalDeclining: TEMPORAL_DECLINING,
   performanceAllCities: { ...REPORT_BASE, page: 'Performance', city: null },
   rankingAllCities: { ...REPORT_BASE, page: 'Ranking', city: null },
   temporalAllCities: { ...REPORT_BASE, page: 'Temporal Analysis', city: null },
