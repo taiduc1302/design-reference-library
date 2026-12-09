@@ -25,12 +25,12 @@ const icon = (d, extra = '') => `<svg viewBox='0 0 24 24' width='18' height='18'
 export const NAV_ICONS = {
   Welcome: icon("<rect x='3' y='3' width='7' height='9' rx='1.5'/><rect x='14' y='3' width='7' height='5' rx='1.5'/><rect x='14' y='12' width='7' height='9' rx='1.5'/><rect x='3' y='16' width='7' height='5' rx='1.5'/>"),
   Overview: icon("<circle cx='12' cy='12' r='9.5'/><path d='M2.5 12h19'/><path d='M12 2.5c2.6 2.7 3.9 5.9 3.9 9.5s-1.3 6.8-3.9 9.5c-2.6-2.7-3.9-5.9-3.9-9.5s1.3-6.8 3.9-9.5z'/>"),
-  Production: icon("<path d='M4 21 20 5'/><path d='M8.5 16.5c-2.2.4-3.9-.2-4.5-1.6 1.6-.9 3.4-.9 5 .1'/><path d='M8.5 16.5c-.4-2.2.2-3.9 1.6-4.5.9 1.6.9 3.4-.1 5'/><path d='M12 13c-2.2.4-3.9-.2-4.5-1.6 1.6-.9 3.4-.9 5 .1'/><path d='M12 13c-.4-2.2.2-3.9 1.6-4.5.9 1.6.9 3.4-.1 5'/><path d='M15.5 9.5c-2.2.4-3.9-.2-4.5-1.6 1.6-.9 3.4-.9 5 .1'/><path d='M15.5 9.5c-.4-2.2.2-3.9 1.6-4.5.9 1.6.9 3.4-.1 5'/>"),
+  Production: icon("<path d='M3 21 13.5 10.5'/><path d='M9.2 14.8 6.9 12.5a3 3 0 0 1 0-4.2l.5-.5 2.3 2.3a3 3 0 0 1 0 4.2z'/><path d='M9.2 14.8l2.3 2.3a3 3 0 0 0 4.2 0l.5-.5-2.3-2.3a3 3 0 0 0-4.2 0z'/><path d='M12.6 11.4 10.3 9.1a3 3 0 0 1 0-4.2l.5-.5 2.3 2.3a3 3 0 0 1 0 4.2z'/><path d='M12.6 11.4l2.3 2.3a3 3 0 0 0 4.2 0l.5-.5-2.3-2.3a3 3 0 0 0-4.2 0z'/><path d='M15.4 8.6c-.2-2.3.9-4.3 2.9-5.1.6 2.2-.4 4.3-2.4 5.4z'/><path d='M15.4 8.6c2.3.2 4.3-.9 5.1-2.9-2.2-.6-4.3.4-5.4 2.4z'/>"),
   Trade: icon("<path d='M20 8H4'/><path d='m8 4-4 4 4 4'/><path d='M4 16h16'/><path d='m16 12 4 4-4 4'/>"),
   'Tabular View': icon("<rect x='3' y='3' width='18' height='18' rx='2'/><path d='M3 9h18'/><path d='M3 15h18'/><path d='M12 3v18'/>"),
 };
-export const CALENDAR_ICON = "<svg viewBox='0 0 24 24' width='12' height='12' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><rect x='3.5' y='5' width='17' height='15.5' rx='2'/><path d='M3.5 10h17'/><path d='M8 3v4'/><path d='M16 3v4'/></svg>";
-export const PIN_ICON = "<svg viewBox='0 0 24 24' width='12' height='12' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><path d='M12 21.5s-7-6.2-7-11.8a7 7 0 0 1 14 0c0 5.6-7 11.8-7 11.8z'/><circle cx='12' cy='9.7' r='2.4'/></svg>";
+export const CALENDAR_ICON = "<svg viewBox='0 0 24 24' width='13' height='13' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><rect x='3.5' y='5' width='17' height='15.5' rx='2'/><path d='M3.5 10h17'/><path d='M8 3v4'/><path d='M16 3v4'/></svg>";
+export const PIN_ICON = "<svg viewBox='0 0 24 24' width='13' height='13' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true' focusable='false'><path d='M12 21.5s-7-6.2-7-11.8a7 7 0 0 1 14 0c0 5.6-7 11.8-7 11.8z'/><circle cx='12' cy='9.7' r='2.4'/></svg>";
 
 /** Sidebar backdrop: one linear gradient fitted to colours sampled from the page backgrounds (mean error 4/255). */
 export const SIDEBAR_GRADIENT = Object.freeze({

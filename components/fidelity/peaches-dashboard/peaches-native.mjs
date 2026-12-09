@@ -48,12 +48,12 @@ export function frameSvg(page, { credit = ['Design by Gus Bavia', 'the-world-of-
     const color = on ? '#FFFFFF' : p === 'Welcome' ? '#8C7B6B' : '#A09080';
     return (on ? `<rect x='12' y='${y - 19}' width='216' height='39' rx='10' fill='#C96A3A'/>` : '') +
       `<g transform='translate(28 ${y - 9})' color='${color}'>${NAV_ICONS[p]}</g>` +
-      `<text x='58' y='${y + 4.6}' font-family='Jost, system-ui, sans-serif' font-size='13.4' font-weight='${on ? 500 : 400}' fill='${color}'>${esc(p)}</text>`;
+      `<text x='58' y='${y + 4.6}' font-family='Jost, system-ui, sans-serif' font-size='13' font-weight='${on ? 500 : 400}' fill='${color}'>${esc(p)}</text>`;
   }).join('');
   const panels = (PANELS[page] ?? []).map(([x, y, w, h, f]) => `<rect x='${x}' y='${y}' width='${w}' height='${h}' rx='12' fill='${f}'/>`).join('');
   const header = page === 'Welcome' ? '' :
-    `<text x='272' y='60.4' font-family='"Cormorant Garamond", Georgia, serif' font-size='30.4' font-weight='700' fill='#3D2F28'>${esc(title)}</text>` +
-    `<text x='272.4' y='84.6' font-family='Jost, system-ui, sans-serif' font-size='13.2' font-weight='400' fill='#6B5D52'>${esc(subtitle)}</text>` +
+    `<text x='272' y='60.4' font-family='"Cormorant Garamond", Georgia, serif' font-size='32' font-weight='700' fill='#3D2F28'>${esc(title)}</text>` +
+    `<text x='272.4' y='84.6' font-family='Jost, system-ui, sans-serif' font-size='12.9' font-weight='400' fill='#6B5D52'>${esc(subtitle)}</text>` +
     `<g transform='translate(956 38)' color='#3D2F28'>${CALENDAR_ICON}</g><text x='973' y='48.6' font-family='Jost, system-ui, sans-serif' font-size='11.4' font-weight='400' fill='#3D2F28'>Year</text>` +
     `<g transform='translate(1088 38)' color='#3D2F28'>${PIN_ICON}</g><text x='1105' y='48.6' font-family='Jost, system-ui, sans-serif' font-size='11.4' font-weight='400' fill='#3D2F28'>Region</text>` +
     `<rect x='272' y='114' width='976' height='3' rx='1.5' fill='url(#${idPrefix}-rule)'/>`;
@@ -67,7 +67,7 @@ export function frameSvg(page, { credit = ['Design by Gus Bavia', 'the-world-of-
 ${EMBLEM}
 ${nav}
 <text x='119' y='654.2' text-anchor='middle' font-family='Jost, system-ui, sans-serif' font-size='10.6' font-weight='400' letter-spacing='1.6' fill='#6B5D52'>${esc(credit[0] ?? '')}</text>
-<text x='119' y='670' text-anchor='middle' font-family='Jost, system-ui, sans-serif' font-size='10.2' font-weight='400' fill='#C96A3A'>${esc(credit[1] ?? '')}</text>
+<text x='119' y='670' text-anchor='middle' font-family='Jost, system-ui, sans-serif' font-size='10.2' font-weight='300' fill='#C96A3A'>${esc(credit[1] ?? '')}</text>
 ${header}
 ${panels}
 <rect x='0.5' y='0.5' width='1279' height='719' fill='none' stroke='#E8E0D6'/>
