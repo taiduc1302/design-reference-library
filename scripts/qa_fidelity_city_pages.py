@@ -99,7 +99,7 @@ if (visual) {{
     ranking: D.rankingMeasuresPage(input.data, {{ city: input.city ?? null, year: input.year ?? null }}) }};
 }} else {{
   const extra = q.get('text') ? {{ welcomeText: JSON.parse(q.get('text')) }} : {{}};
-  window.__handle = mountCityReport(document.querySelector('#t'), {{ ...input, ...extra }}, {{ animate: q.get('animate') === '1', coverArt: q.get('art') === '0' ? '' : undefined }});
+  window.__handle = mountCityReport(document.querySelector('#t'), {{ ...input, ...extra }}, {{ animate: q.get('animate') === '1' ? undefined : false, coverArt: q.get('art') === '0' ? '' : undefined }});
 }}
 document.body.dataset.ready = '1';
 </script></body></html>"""
@@ -237,7 +237,8 @@ def main():
 
             # ---- 1b. HTML measures (pixel diffs, DPR 2)
             def upstream_page(html, w, h, pad, bg='#fff'):
-                return (f"<!DOCTYPE html><html><head><meta charset='utf-8'><style>html,body{{margin:0;background:{bg};overflow:hidden}}</style></head>"
+                # Power BI's HTML Content visual uses border-box sizing (MEASURED on temporal-analysis.png and home.png, SOURCE.md N7).
+                return (f"<!DOCTYPE html><html><head><meta charset='utf-8'><style>html,body{{margin:0;background:{bg};overflow:hidden}} *,*::before,*::after{{box-sizing:border-box}}</style></head>"
                         f"<body><div style='position:relative;width:{w}px;height:{h}px;overflow:hidden;font-size:16px;line-height:1.5;box-sizing:border-box;padding:{pad}'>{html}</div></body></html>")
 
             def html_pair(name, html, visual, state, w, h, pad, bg='#fff', motion='reduce', wait=600, extra=''):

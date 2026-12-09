@@ -56,7 +56,7 @@ export const TEMPORAL_CHART = {
   ref: { width: 464, height: 174 },
   // MEASURED on temporal-analysis.png (visual-relative px):
   titleTop: 14, titleLeft: 20, subtitleGap: 4, plotTop: 66, plotBottom: 142.5, bandLeft: 14.7, bandRight: 424.5,
-  gridLeft: 19, valueLabelX: 430, viewTop: 56, categoryLabelY: 151.5, markerRadius: 3.5, dash: '5 3',
+  gridLeft: 19, valueLabelX: 430, viewTop: 56, categoryLabelY: 154, markerRadius: 3.5, dash: '5 3',
   colors: { city: '#0A1628', bench: '#B3B3B3', grid: '#C8C6C4', value: '#B3B3B3', category: '#605E5C', subtitle: '#666666' },
   benchOpacity: { default: 0.74, transit: 0.77 },
   subtitleSpacing: { livability: 3, affordability: 6, transit: 4, emissions: 5, greenSpace: 5 },

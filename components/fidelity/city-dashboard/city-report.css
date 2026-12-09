@@ -36,6 +36,9 @@
 .cty-tc__dot { fill: #0A1628; }
 
 /* ---------------------------------------------------------------- Overall Performance card (measure <style>, prefixed) */
+/* Power BI's HTML Content visual lays its measures out with border-box sizing: the card's 60 % column includes its
+   20 px padding and the Welcome buttons' 190 px include their border (MEASURED on temporal-analysis.png and home.png). */
+.cty-ov, .cty-ov *, .cty-wc, .cty-wc * { box-sizing: border-box; }
 .cty-disclose { display: block; position: relative; width: 100%; height: 100%; outline: none; border-radius: 12px; }
 .cty-disclose:focus-visible { box-shadow: 0 0 0 2px #04A8D1 inset; }
 .cty-ov__content { transition: all 0.5s cubic-bezier(0.165, 0.84, 0.44, 1); }
@@ -108,7 +111,7 @@
 /* ---------------------------------------------------------------- Welcome cover (measure <style>, prefixed) */
 .cty-v[data-visual='cover'] { font-size: 16px; line-height: 1.5; }
 .cty-wc h1 { margin: 0; font: inherit; outline: none; }
-.cty-wc__btn { box-sizing: border-box; /* MEASURED: 190 px including the border on home.png */ width: 190px; padding: 12px 0; display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 8px; background: rgba(255,255,255,0.05); color: white; font-size: 13px; letter-spacing: 0.4px; cursor: pointer; transition: all 0.3s ease; border: 1px solid rgba(255,255,255,0.07); font-family: inherit; line-height: 1.5; }
+.cty-wc__btn { width: 190px; padding: 12px 0; display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 8px; background: rgba(255,255,255,0.05); color: white; font-size: 13px; letter-spacing: 0.4px; cursor: pointer; transition: all 0.3s ease; border: 1px solid rgba(255,255,255,0.07); font-family: inherit; line-height: 1.5; }
 .cty-wc__icon { display: block; width: 16px; height: 16px; opacity: 0.7; flex: none; }
 .cty-wc__btn:hover, .cty-wc__btn:focus-visible { background: rgba(0,170,255,0.12); border-color: rgba(0,170,255,0.3); transform: translateY(-2px); }
 /* The author's keyframes; their 4.8–6.2 s delays waited for the intro video, which is not carried (DW1). */
@@ -159,11 +162,11 @@
   .cty-wc__btn { width: calc(50% - 5px); min-width: 0; }
   .cty[data-report-page='Welcome'] .cty-v[data-visual='link'] { padding: 12px; display: flex; justify-content: center; height: 54px; }
   /* Panels keep their canvas geometry, anchored to the left (filter) or right (notifications) edge. */
-  .cty-panel .cty-v { position: absolute; left: calc((var(--x) - var(--ox, 0)) * 1px); top: calc(var(--y) * 1px); width: calc(var(--w) * 1px); height: calc(var(--h) * 1px); margin: 0; grid-column: auto; order: 0; }
+  .cty .cty-panel .cty-v { position: absolute; left: calc((var(--x) - var(--ox, 0)) * 1px); top: calc(var(--y) * 1px); width: calc(var(--w) * 1px); height: calc(var(--h) * 1px); margin: 0; grid-column: auto; order: 0; }
   .cty-panel[data-panel='filter'] { --ox: 192.5; }
-  .cty-panel[data-panel='notifications'] .cty-v:not([data-visual='dim']) { left: auto; right: calc((1280 - var(--x) - var(--w)) * 1px); }
-  .cty-panel .cty-v[data-pad='5'] { width: calc(var(--w) * 1px - 10px); height: calc(var(--h) * 1px - 10px); }
-  .cty-panel .cty-v[data-visual='dim'] { left: 0; top: 0; width: 100%; height: 100%; }
+  .cty .cty-panel[data-panel='notifications'] .cty-v:not([data-visual='dim']) { left: auto; right: calc((1280 - var(--x) - var(--w)) * 1px); }
+  .cty .cty-panel .cty-v[data-pad='5'] { width: calc(var(--w) * 1px - 10px); height: calc(var(--h) * 1px - 10px); }
+  .cty .cty-panel .cty-v[data-visual='dim'] { left: 0; right: auto; top: 0; width: 100%; height: 100%; }
 }
 @container (max-width: 520px) {
   .cty[data-report-page] .cty-v:is([data-visual^='dc-'], [data-visual^='pk-']) { grid-column: span 2; }
