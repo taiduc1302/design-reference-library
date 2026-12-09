@@ -379,10 +379,14 @@ def main():
         if EVIDENCE.exists():
             shutil.rmtree(EVIDENCE)
         EVIDENCE.mkdir(parents=True)
-        keep = [f.name for f in OUT.glob('*.png') if f.name.startswith(('page-', 'frame-', 'demo-')) and '@2x' not in f.name and 'hostile' not in f.name and 'plain' not in f.name]
+        keep = [f.name for f in OUT.glob('*.png') if f.name.startswith(('page-', 'frame-')) and '@2x' not in f.name and 'hostile' not in f.name and 'plain' not in f.name]
+        keep += [f.name for f in OUT.glob('demo-*.png') if f.name.endswith('-390.png') or f.name in ('demo-overview-1440.png', 'demo-overview-768.png')]
         keep += [f'{side}-{k}-base.png' for k in MEASURES for side in ('upstream', 'adaptation') if (OUT / f'{side}-{k}-base.png').exists()]
         for name in sorted(set(keep)):
-            Image.open(OUT / name).convert('RGB').quantize(colors=256).save(EVIDENCE / name, optimize=True)
+            im = Image.open(OUT / name).convert('RGB')
+            if name.startswith(('upstream-', 'adaptation-')) and im.width > 1200:  # illustrative copy; statistics come from the full renders
+                im = im.resize((im.width // 2, im.height // 2), Image.LANCZOS)
+            im.quantize(colors=256).save(EVIDENCE / name, optimize=True)
         shutil.copy(OUT / 'report.json', EVIDENCE / 'report.json')
     print(f'{len(fail)} failure(s)')
     for f in fail:

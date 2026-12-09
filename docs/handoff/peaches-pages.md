@@ -49,7 +49,14 @@ and in the commands paragraph: `Peaches pages QA: python scripts/qa_fidelity_pea
 
 ## 5. `docs/VISUAL_FIDELITY_ROADMAP.md` - checkpoint text
 
-See the checkpoint block in the final section of this file (filled after the last QA run).
+```
+## Checkpoint (2026-12-09) — branch `vf/05-peaches-pages` (local, not pushed)
+- **VF-05 Peaches done (pending owner review):** `components/fidelity/peaches-dashboard/` — Overview, Trade, Production, Tabular View and Welcome as page templates at their report geometry (abs boxes + z from report-layouts/peaches.json), page frame redrawn from the background rasters, sidebar navigator, Year and Continent/Country dropdown slicers, metric / trade-flow / production / view slicers, every HTML measure on those pages ported from DAX (KPI row and tower reused), fictional 79-country dataset with a REPLICA state matching the author screenshots. Shape maps replaced by a tile-map placeholder (world-countries*.json has no licence/provenance).
+- **Tests run:** `node --test components/tests/fidelity-peaches-dashboard.test.mjs` (8 pass); `npm test` (97 pass) and the three validators; `python scripts/qa_fidelity_peaches_pages.py --upstream <clone> --evidence` → 0 failures: 63/72 measure pairs 0.00 % (rest: KPI source label, long-label wrapping — documented), pages vs author screenshots 2.46 / 2.02 / 2.78 % (Overview / Trade / Production, masked), frames vs page backgrounds ≤ 0.23 %, 17 behaviour checks, hostile CSS 0.0 %, 40 viewport checks. Evidence `docs/evidence/vf-05-peaches/`.
+- **NOT_RUN:** owner verdict; Firefox/Safari; screen readers; Power BI rendering; tutorial overlays; Tabular View / Welcome vs screenshot (none published); City QA rerun after the additive dax_eval.py changes (unchanged path by inspection).
+- **Material deviations awaiting decision:** D1 (media → original art), D2 (shape maps → tile map), D4 (stacked layout < 1000 px), D13 (Welcome cover branding/media replaced).
+- **Next action:** merge the shared-file additions in `docs/handoff/peaches-pages.md`; owner review of the four material deviations.
+```
 
 ## 6. `THIRD_PARTY_NOTICES.md` - row for the adapted-code table
 

@@ -78,8 +78,46 @@
 
 ## Evidence
 
-Filled in by the last QA run — see [`docs/evidence/vf-05-peaches/report.json`](../../../docs/evidence/vf-05-peaches/report.json).
+2026-12-09, Chromium 151.0.7922.34 (Playwright, headless), Windows 11; 0 failures. Command: `python scripts/qa_fidelity_peaches_pages.py --upstream <checkout at the pin> --evidence` → [`docs/evidence/vf-05-peaches/`](../../../docs/evidence/vf-05-peaches/) ([`report.json`](../../../docs/evidence/vf-05-peaches/report.json)). Measure registry: the script itself (Overview, Trade) and `scripts/qa_peaches_pages_registry.py` (Production, Tabular View, Welcome).
+
+| Check | Result (computed) |
+|---|---|
+| 12 HTML measures rebuilt from the pinned DAX by `scripts/dax_eval.py` (scoped) — the KPI row and tower through their own VF-03 / VF-04 reconstructions — each in 2–7 states (base, other metric / flow / view, continent, single country, long labels, sparse years), DPR 2 | 0.00 % in 63 of 72 pairs: trend, continental share (7 states); trade insight, bar chart, map header (6); production KPI row, waffle, volume efficiency (7 incl. Harvested / Yield / Table); tabular view (4); Welcome cover (2). KPI row 0.15 % (source label `SYNTH`, D11), 2.37 % long labels (component D6); tower 0.00 % except import flow 2.42 % and long labels 10.33 % (component D5: the leader name wraps inside the card) — all within the recorded limits |
+| Page vs author screenshot (REPLICA state, 1280 × 720, screenshot resampled at 4.0021 px per canvas px, offset searched ±1 px in 0.25 px steps, threshold 40, placeholder art and own nav icons masked) | Overview 2.46 %, Trade 2.02 %, Production 2.78 % (offsets −3.14/−1.06, −1.14/−0.81, −0.89/−1.06 canvas px) |
+| Frame vs page background raster (frame only, DPR 2 → 1×, emblem and nav icons masked) | Overview 0.23 %, Production 0.19 %, Trade 0.18 %, Tabular View 0.21 % |
+| Navigator (4 pages), metric buttons (click + arrows, focus follows), Year dropdown by keyboard (ArrowDown, Enter, Esc), Region dropdown by mouse, trend tooltip (hover, End, Esc), KPI focus reveal, tap toggle | 17 checks PASS |
+| Hostile host CSS (`div{padding}`, `button{…}`, `svg{width:100%}`, `*{box-sizing:content-box}` …), four pages | 0.0 % change on all four pages |
+| Demo at 1440 / 1024 / 768 / 390 / 320 × reduced motion × four pages | 40 / 40 PASS: no horizontal overflow, no clipped visual, no page error, no running animation under reduced motion |
+| Requests outside the local server / console errors | none / none |
+| Forced colours | screenshot only (`page-forced-colors.png`) |
+
+Residual page differences are text rasterisation (Power BI vs Chromium glyph positions of ~1 px, KPI values in the author's Jost build — KPI row N3), the fictional names and figures that differ from the screenshot (e.g. "Calvera" for the top producer), the Production KPI row in Segoe UI on the screenshot (N6), the mid-crossfade waffle (N7) and the trade insight / tower flag art. Evidence images are this repository's renders; heat maps are drawn on the adaptation; the author's screenshots and backgrounds are not re-published.
+
+Node: `node --test components/tests/fidelity-peaches-dashboard.test.mjs`.
 
 ## NOT_RUN
 
-Owner visual verdict; Firefox and Safari; screen readers; Power BI Desktop / Service rendering; tutorial overlays.
+Owner visual verdict; Firefox and Safari; screen readers; Power BI Desktop / Service rendering; tutorial overlays; page-vs-screenshot for Tabular View and Welcome (no author screenshot); Welcome in the recorded viewport sweep (probed during development only); the City page QA after the additive `dax_eval.py` changes (its FORMAT patterns use no `#` or `,`, so its non-scoped path is unchanged by inspection).
+
+## Use
+
+```html
+<link rel="stylesheet" href="/components/fidelity/fonts/fonts.css">
+<link rel="stylesheet" href="/components/fidelity/peaches-kpi-row/peaches-kpi-row.css">
+<link rel="stylesheet" href="/components/fidelity/peaches-trade-tower/peaches-trade-tower.css">
+<link rel="stylesheet" href="/components/fidelity/peaches-dashboard/peaches-dashboard.css">
+<div id="report"></div>
+<script type="module">
+  import { mountPeachesDashboard } from '/components/fidelity/peaches-dashboard/peaches-dashboard.mjs';
+  import { buildDataset } from '/components/fidelity/peaches-dashboard/fixtures.mjs';
+  const view = mountPeachesDashboard(document.querySelector('#report'), { data: buildDataset(), page: 'Overview', year: 2024 }, {
+    onChange: (state) => {},            // page, year, continent, country, metric, prodMetric, viewMode, tradeFlow
+    onAction: (action, page) => {},     // 'page' | 'tutorial' | ...
+  });
+  // view.update({ page: 'Trade', tradeFlow: 'Import' }); view.destroy();
+</script>
+```
+
+`renderPeachesPage(input)` returns the static HTML of one page (charts that read their size are drawn by `drawCharts(root, input)` after insertion). Bring your own `data` in the FAOSTAT shape; pass licensed media through `heroImageUrl`, `insightArt` and `countries[].flagUrl`.
+
+**Do not** use it for a different report without re-deriving the layout (the geometry is the author's canvas), hot-link the author's photos, flags or map file, present the fictional fixtures as real figures, or label a deployment `SOURCE_FAITHFUL` / `ADOPTED` without the owner's verdict and project QA. Keep the MIT notice with any copy.
