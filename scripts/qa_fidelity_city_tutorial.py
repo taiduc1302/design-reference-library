@@ -19,6 +19,8 @@ Evidence produced:
    targetsFor marking, 24 px hit areas, reduced motion, forced colours, hostile host CSS, widths
    1440/1024/768/390/320 x motion (no horizontal overflow, sheet inside the viewport), no console errors, no
    non-local requests.
+5. Attachment to the City page shell (components/fidelity/city-dashboard, used read-only): its Tutorial button opens
+   the overlay over its canvas, the step-2 arrow lands next to its filter icon, Esc returns focus; sheet at 768 px.
 
 Usage:
     python scripts/qa_fidelity_city_tutorial.py --upstream PATH/to/city-sustainability-scorecard [--evidence]
@@ -73,10 +75,37 @@ window.__h = mountTutorial(document.querySelector('#t'), {{ page: q.get('page'),
 document.body.dataset.ready = '1';
 </script></body></html>"""
 
+SHELL = """<!DOCTYPE html><html><head><meta charset='utf-8'>
+<link rel='stylesheet' href='/components/fidelity/city-dashboard/city-dashboard.css'>
+<link rel='stylesheet' href='{dir}/city-tutorial.css'>
+<style>html,body{{margin:0;background:#fff}} .shell{{position:relative;width:min(100%,1920px)}}
+.tut-host{{position:absolute;left:0;top:0;width:100%;aspect-ratio:16/9;pointer-events:none}}</style></head><body>
+<div class='shell'><div id='dash'></div><div class='tut-host' id='tut'></div></div>
+<script type='module'>
+// Attachment as described in docs/handoff/city-tutorial.md: the shell is used read-only.
+import {{ mountExecutiveSummary }} from '/components/fidelity/city-dashboard/city-dashboard.mjs';
+import {{ BASE }} from '/components/fidelity/city-dashboard/fixtures.mjs';
+import {{ mountTutorial }} from '{dir}/city-tutorial.mjs';
+const SHELL_TARGETS = {{ 'filter-icon': 'filter', 'kpi-cards': 'livability', 'metric-tiles': 'tiles', 'view-toggle': 'toggle', 'page-navigator': 'nav' }};
+const dash = document.querySelector('#dash'), host = document.querySelector('#tut');
+let tutorial = null;
+mountExecutiveSummary(dash, BASE, {{ onAction(action) {{
+  if (action !== 'tutorial' || tutorial?.isOpen) return;
+  tutorial = mountTutorial(host, {{ page: 'executive-summary', trigger: dash.querySelector("[data-action='tutorial']"),
+    targetsFor: (s) => (s.target ? dash.querySelector(`[data-visual='${{SHELL_TARGETS[s.target.key]}}']`) : null) }});
+  window.__t = tutorial;
+}} }});
+document.body.dataset.ready = '1';
+</script></body></html>"""
+
 
 # ---------------------------------------------------------------- layout (independent of the JS)
 def decode_svg(url: str) -> str:
     return urllib.parse.unquote(url.split(',', 1)[1])
+
+
+def hover_url(visual) -> str:
+    return next(e['sourceUrl'] for e in visual['objects']['image'] if e.get('_selector', {}).get('id') == 'hover')
 
 
 def button_kind(visual) -> tuple[str, str]:
@@ -115,12 +144,12 @@ def layout_steps():
                     s['arrow_style'] = (k['objects']['shape'][0]['tileShape'], k['objects']['fill'][0]['fillColor'], k['objects']['outline'][0]['lineColor'])
                 elif k['type'] == 'image':
                     kind, url = button_kind(k)
-                    s['buttons'][kind] = {'box': b + [k['z']], 'url': url, 'id': k['id']}
+                    s['buttons'][kind] = {'box': b + [k['z']], 'url': url, 'hover': hover_url(k), 'id': k['id']}
                 elif k['type'] == 'group':
                     for c in [v for v in vis if v.get('parent') == k['id']]:
                         kind, url = button_kind(c)
                         ca = c['abs']
-                        s['buttons'][kind] = {'box': [round(ca['x'], 2), round(ca['y'], 2), round(ca['width'], 2), round(ca['height'], 2), k['z']], 'url': url, 'id': c['id']}
+                        s['buttons'][kind] = {'box': [round(ca['x'], 2), round(ca['y'], 2), round(ca['width'], 2), round(ca['height'], 2), k['z']], 'url': url, 'hover': hover_url(c), 'id': c['id']}
             steps.append(s)
         pages[key] = {'section': page['folder'], 'section_id': page['id'], 'steps': steps}
     return pages
@@ -309,6 +338,7 @@ def main():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
     (OUT / 'harness.html').write_text(HARNESS.format(dir=DIR, hostile=HOSTILE), encoding='utf-8')
+    (OUT / 'shell.html').write_text(SHELL.format(dir=DIR), encoding='utf-8')
     harness = '/.qa-output/vf-04-city-tutorial/harness.html'
 
     layout = layout_steps()
@@ -506,10 +536,15 @@ def main():
             page.keyboard.press('Enter')
             s = page.evaluate(state)
             check('Back opens step 2', s['step'] == 2 and s['active'] == 'back', str(s))
-            hidden = page.evaluate("() => getComputedStyle(document.querySelector(\".ctu-btn[data-kind='back']\")).opacity")
             page.mouse.move(5, 5)
             hidden = page.evaluate("() => { document.activeElement.blur(); return getComputedStyle(document.querySelector(\".ctu-btn[data-kind='back']\")).opacity; }")
             check('Back is invisible in the canvas without keyboard focus', hidden == '0', hidden)
+            page.hover(".ctu-btn[data-kind='next']")
+            imgs = page.evaluate("""() => [...document.querySelectorAll(".ctu-btn[data-kind='next'] img")].map((i) => [getComputedStyle(i).display, i.getAttribute('src')])""")
+            want = layout['temporal-analysis']['steps'][1]['buttons']['next']
+            check('hover swaps to the report hover art (sourceUrl selector "hover")', [d for d, _ in imgs] == ['none', 'block'] and imgs[0][1] == want['url'] and imgs[1][1] == want['hover'],
+                  str([d for d, _ in imgs]))
+            page.mouse.move(5, 5)
             marked = page.evaluate("() => [...document.querySelectorAll('[data-tutorial-target]')].map((e) => e.dataset.key + ':' + e.dataset.tutorialTarget)")
             check('targetsFor marks the step target', marked == ['filter-icon:filter-icon'], str(marked))
             # hit areas: 24 px targets without changing the drawing
@@ -631,6 +666,37 @@ def main():
                             page.keyboard.press('Tab')
                         check('sheet: Tab cycles Back, Close, Next', order == ['back', 'close', 'next', 'back'], str(order))
                     page.close()
+
+            # ---- 5. attached to the City page shell (Executive Summary, components/fidelity/city-dashboard, read-only)
+            for width in (1280, 768):
+                page = browser.new_page(viewport={'width': width, 'height': 860}, reduced_motion='reduce')
+                errs = []
+                page.on('pageerror', lambda e: errs.append(str(e)))
+                page.on('console', lambda msg: errs.append(msg.text) if msg.type == 'error' else None)
+                page.goto(f'{base}/.qa-output/vf-04-city-tutorial/shell.html', wait_until='networkidle')
+                page.wait_for_selector('body[data-ready="1"]')
+                page.click("[data-action='tutorial']")
+                page.wait_for_selector('.ctu')
+                layout_ = page.evaluate("() => document.querySelector('.ctu').dataset.layout")
+                if width == 1280:
+                    page.keyboard.press('ArrowRight')
+                    fit = page.evaluate("""() => {
+                        const t = document.querySelector("[data-tutorial-target]"), a = document.querySelector('.ctu-arrow');
+                        const r = t.getBoundingClientRect(), ar = a.getBoundingClientRect();
+                        return { target: t.dataset.visual + ':' + t.dataset.tutorialTarget, dx: Math.round(r.left - ar.right), dy: Math.round(ar.top - r.bottom) };
+                    }""")
+                    page.screenshot(path=str(OUT / 'shell-1280-step2.png'))
+                    # the arrow (pointing up-right) sits just below-left of the filter icon it explains
+                    check('shell 1280: Tutorial button opens the canvas overlay; step 2 arrow points at the shell filter icon',
+                          layout_ == 'canvas' and fit['target'] == 'filter:filter-icon' and -10 <= fit['dx'] <= 20 and -10 <= fit['dy'] <= 40, str(fit))
+                else:
+                    page.screenshot(path=str(OUT / 'shell-768-step1.png'))
+                    over = page.evaluate('() => document.scrollingElement.scrollWidth - innerWidth')
+                    check('shell 768: the stacked shell gets the bottom sheet', layout_ == 'sheet' and over <= 0, f'{layout_}, overflow {over}')
+                page.keyboard.press('Escape')
+                back = page.evaluate("() => ({ open: !!document.querySelector('.ctu'), focus: document.activeElement.dataset.action || document.activeElement.tagName })")
+                check(f'shell {width}: Esc closes and returns focus to the shell Tutorial button', back == {'open': False, 'focus': 'tutorial'} and not errs, f'{back} {errs[:2]}')
+                page.close()
             browser.close()
     finally:
         server.shutdown()
@@ -644,7 +710,7 @@ def main():
         keep = ['compare-card-executive-summary-2.png', 'compare-card-executive-summary-3.png', 'compare-card-executive-summary-5.png',
                 'compare-card-executive-summary-6.png', 'compare-card-performance-7.png', 'compare-card-temporal-analysis-3.png',
                 'compare-composition-temporal-analysis-3.png', 'crop-adaptation.png', 'crop-diff-map.png', 'forced-colors.png',
-                'demo-1440.png', 'demo-768.png', 'demo-390.png', 'demo-320.png']
+                'demo-1440.png', 'demo-768.png', 'demo-390.png', 'demo-320.png', 'shell-1280-step2.png', 'shell-768-step1.png']
         for name in keep:
             img = Image.open(OUT / name).convert('RGB')
             if name.startswith('compare-composition') or name == 'crop-adaptation.png' or name == 'forced-colors.png':
