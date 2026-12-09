@@ -44,6 +44,15 @@ const LIVE = {
     host.append(frame);
     return host;
   },
+  async 'city-report-pages'() {
+    const [{ mountCityReport }, { REPORT_STATES }] = await Promise.all([
+      import('../components/fidelity/city-dashboard/city-report.mjs'),
+      import('../components/fidelity/city-dashboard/report-fixtures.mjs'),
+    ]);
+    const host = el('div', undefined, 'live-host live-host--wide');
+    mountCityReport(host, REPORT_STATES.temporal);
+    return host;
+  },
   async 'city-peak-card'() {
     const [{ mountPeakCard }, { BASE_PEAK_CARDS }] = await Promise.all([
       import('../components/fidelity/city-peak-card/city-peak-card.mjs'), import('../components/fidelity/city-peak-card/fixtures.mjs')]);

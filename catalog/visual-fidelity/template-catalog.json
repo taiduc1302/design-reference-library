@@ -34,7 +34,7 @@
       "P2": 6,
       "P3": 36
     },
-    "ported": 37,
+    "ported": 49,
     "p1_without_source_risks": 41
   },
   "templates": [
@@ -123,7 +123,10 @@
       "dax_bytes": 1031,
       "external_hosts": [],
       "source_risks": [],
-      "port": null
+      "port": {
+        "id": "city-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/city-sustainability-scorecard",
@@ -138,7 +141,10 @@
       "dax_bytes": 1028,
       "external_hosts": [],
       "source_risks": [],
-      "port": null
+      "port": {
+        "id": "city-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/city-sustainability-scorecard",
@@ -153,7 +159,10 @@
       "dax_bytes": 987,
       "external_hosts": [],
       "source_risks": [],
-      "port": null
+      "port": {
+        "id": "city-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/city-sustainability-scorecard",
@@ -168,7 +177,10 @@
       "dax_bytes": 989,
       "external_hosts": [],
       "source_risks": [],
-      "port": null
+      "port": {
+        "id": "city-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/the-world-of-peaches",
@@ -288,7 +300,10 @@
       "dax_bytes": 4920,
       "external_hosts": [],
       "source_risks": [],
-      "port": null
+      "port": {
+        "id": "city-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/city-sustainability-scorecard",
@@ -557,7 +572,10 @@
       "dax_bytes": 7462,
       "external_hosts": [],
       "source_risks": [],
-      "port": null
+      "port": {
+        "id": "city-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/city-sustainability-scorecard",
@@ -1464,7 +1482,10 @@
         "rights-unclear media/icons: replace with original art or caller input",
         "video element: media not cleared"
       ],
-      "port": null
+      "port": {
+        "id": "city-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/the-world-of-peaches",
@@ -1523,7 +1544,10 @@
       "dax_bytes": 595,
       "external_hosts": [],
       "source_risks": [],
-      "port": null
+      "port": {
+        "id": "city-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/city-sustainability-scorecard",
@@ -1538,7 +1562,10 @@
       "dax_bytes": 490,
       "external_hosts": [],
       "source_risks": [],
-      "port": null
+      "port": {
+        "id": "city-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/city-sustainability-scorecard",
@@ -1553,7 +1580,10 @@
       "dax_bytes": 545,
       "external_hosts": [],
       "source_risks": [],
-      "port": null
+      "port": {
+        "id": "city-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/city-sustainability-scorecard",
@@ -1568,7 +1598,10 @@
       "dax_bytes": 635,
       "external_hosts": [],
       "source_risks": [],
-      "port": null
+      "port": {
+        "id": "city-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/city-sustainability-scorecard",
@@ -1583,7 +1616,10 @@
       "dax_bytes": 739,
       "external_hosts": [],
       "source_risks": [],
-      "port": null
+      "port": {
+        "id": "city-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     }
   ]
 }
