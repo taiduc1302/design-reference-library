@@ -100,3 +100,96 @@ test('peak card: invalid input throws instead of rendering blanks', () => {
   assert.throws(() => computePeakCardModel({ dimension: 'transit', city: 'X', series: [{ year: 2020, value: 1 }, { year: 2020, value: 2 }] }), /two rows/);
   assert.throws(() => computePeakCardModel({ dimension: 'transit', city: '', series: [{ year: 2020, value: 1 }] }), TypeError);
 });
+
+// ---------------------------------------------------------------- YoY pill
+import { computeYoyPillModel, renderYoyPill, renderYoyPillImage, yoyPillSvg, SOURCE as PILL_SOURCE } from '../fidelity/city-yoy-pill/city-yoy-pill.mjs';
+import { PILL_ROWS, PILL_STATES } from '../fidelity/city-yoy-pill/fixtures.mjs';
+
+test('yoy pill: sizes and paths', () => {
+  assert.equal(PILL_SOURCE.paths.length, 5);
+  assert.deepEqual({ ...PILL_SOURCE.referenceSize }, { width: 76, height: 22 });
+});
+
+test('yoy pill: top three rises are blue, top three falls red, first year grey dash', () => {
+  const states = PILL_ROWS.livability.map((r) => computeYoyPillModel(r).state);
+  assert.deepEqual(states, ['none', 'bad', 'neutral', 'good', 'neutral', 'bad', 'bad', 'good', 'neutral', 'good']);
+  const first = computeYoyPillModel(PILL_STATES.first);
+  assert.deepEqual([first.FormattedValue, first._BgColor, first._TextColor], ['—', 'transparent', '#9E9E9E']);
+  const good = computeYoyPillModel(PILL_STATES.good);
+  assert.deepEqual([good.FormattedValue, good._BgColor, good._TextColor], ['+1.5', '#E3F2FD', '#1565C0']);
+  const neutral = computeYoyPillModel(PILL_STATES.neutral);
+  assert.deepEqual([neutral._BgColor, neutral._TextColor], ['transparent', '#424242']);
+});
+
+test('yoy pill: emissions invert the ranking (a fall is good)', () => {
+  assert.equal(computeYoyPillModel(PILL_STATES.emissionsGood).state, 'good');
+  assert.equal(computeYoyPillModel(PILL_STATES.emissionsBad).state, 'bad');
+  assert.equal(computeYoyPillModel(PILL_STATES.emissionsGood).FormattedValue, '-3.8');
+});
+
+test('yoy pill: TOPN ties widen the top three', () => {
+  const series = [2015, 2016, 2017, 2018, 2019, 2020].map((year, i) => ({ year, value: [0, 2, 4, 6, 8, 9][i] }));
+  // changes: +2 +2 +2 +2 +1 → the four tied +2 changes are all "top 3"
+  const states = [2016, 2017, 2018, 2019, 2020].map((year) => computeYoyPillModel({ dimension: 'transit', series, year }).state);
+  assert.deepEqual(states, ['good', 'good', 'good', 'good', 'neutral']);
+});
+
+test('yoy pill: published DAX evaluation mode highlights every year (N1)', () => {
+  assert.equal(computeYoyPillModel(PILL_STATES.allYears).state, 'good');
+  assert.equal(computeYoyPillModel(PILL_STATES.allYearsEmissions).state, 'bad');
+  assert.equal(computeYoyPillModel({ ...PILL_STATES.first, highlight: 'all-years' }).state, 'none');
+  assert.throws(() => computeYoyPillModel({ ...PILL_STATES.good, highlight: 'top5' }), RangeError);
+});
+
+test('yoy pill: SVG keeps the measure markup; data URI is encoded; img is labelled', () => {
+  const svg = yoyPillSvg(PILL_STATES.bad);
+  assert.match(svg, /<rect x='0' y='0' width='90' height='28' rx='14' fill='#FFEBEE'\/>/);
+  assert.match(svg, /font-family='Segoe UI,system-ui,sans-serif' font-size='14' font-weight='600' letter-spacing='-0.01em' fill='#C62828'>-2.9<\/text>/);
+  assert.equal(decodeURIComponent(renderYoyPill(PILL_STATES.bad).slice('data:image/svg+xml;utf8,'.length)), svg);
+  assert.ok(!renderYoyPill(PILL_STATES.bad).includes('#'));
+  assert.match(renderYoyPillImage(PILL_STATES.bad), /alt="2020: -2.9 vs 2019, among the three worst changes"/);
+  assert.throws(() => computeYoyPillModel({ ...PILL_STATES.good, year: 2030 }), /no row for 2030/);
+});
+
+// ---------------------------------------------------------------- trend sparkline
+import { computeSparklineModel, sparklineSvg, renderSparkline, renderSparklineImage, SOURCE as SPARK_SOURCE } from '../fidelity/city-trend-sparkline/city-trend-sparkline.mjs';
+import { SPARK_STATES } from '../fidelity/city-trend-sparkline/fixtures.mjs';
+
+test('sparkline: points follow 5 + INT(74 * t) and 24 - (4 + INT(16 * s))', () => {
+  assert.deepEqual({ ...SPARK_SOURCE.referenceSize }, { width: 76, height: 22 });
+  const m = computeSparklineModel(SPARK_STATES.third);
+  assert.equal(m.Points, '5,4 42,20 79,5');
+  assert.deepEqual([m.LowYear, m.PeakYear, m.LastX], [2016, 2015, 79]);
+  const full = computeSparklineModel(SPARK_STATES.full);
+  assert.equal(full.rows.map((r) => r.x).join(','), '5,13,21,29,37,46,54,62,70,79');
+  assert.equal(full.GradID, 'gradBaseLarkhaven2024');
+});
+
+test('sparkline: overall score inverts emissions', () => {
+  const m = computeSparklineModel(SPARK_STATES.first);
+  const s = SPARK_STATES.first.series;
+  assert.equal(m.rows[0].score, (s.livability[0].value + s.affordability[0].value + s.transit[0].value + (100 - s.emissions[0].value) + s.greenSpace[0].value) / 5);
+});
+
+test('sparkline: edge cases (first year, flat series, names, blank)', () => {
+  const first = computeSparklineModel(SPARK_STATES.first);
+  assert.equal(first.Points, '5,20');
+  assert.equal(first.showBullets, false);
+  assert.ok(!sparklineSvg(SPARK_STATES.first).includes('<circle'));
+  const flat = computeSparklineModel(SPARK_STATES.flat);
+  assert.ok(flat.rows.every((r) => r.y === 4));
+  assert.deepEqual([flat.LowYear, flat.PeakYear], [2015, 2024]);
+  assert.equal(computeSparklineModel(SPARK_STATES.spacedName).GradID, 'gradBasePortElmVale2022');
+  assert.equal(computeSparklineModel({ ...SPARK_STATES.full, city: 'A<b>"x' }).GradID, 'gradBaseAbx2024');
+  assert.equal(renderSparkline(SPARK_STATES.noCity), '');
+  assert.equal(renderSparklineImage({ ...SPARK_STATES.full, year: 2014 }), '');
+});
+
+test('sparkline: reduced-motion variant drops SMIL and dash offset', () => {
+  const animated = sparklineSvg(SPARK_STATES.full);
+  const still = sparklineSvg(SPARK_STATES.full, { animate: false });
+  assert.equal((animated.match(/<animate /g) ?? []).length, 4);
+  assert.ok(!still.includes('<animate') && !still.includes('stroke-dashoffset'));
+  assert.ok(!renderSparkline(SPARK_STATES.full).includes('#'));
+  assert.match(renderSparklineImage(SPARK_STATES.full), /alt="Overall score 2015–2024: low in 2016, peak in 2024"/);
+});

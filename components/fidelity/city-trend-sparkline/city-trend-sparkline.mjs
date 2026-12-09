@@ -1,0 +1,132 @@
+/**
+ * City Overall Trend Sparkline - source adaptation (VF-04).
+ *
+ * Adapted from "City Sustainability Scorecard" by Gus Bavia (MIT License,
+ * Copyright (c) 2026 Gus Bavia): gusbavia/city-sustainability-scorecard at
+ * 87020be37c73b8b5e34c91407919987e55e75780, measure "Page 4 - Overall Trend
+ * Sparkline" (dax/06-html-visuals/Page-4---Overall-Trend-Sparkline.dax): an SVG
+ * data URI for the last image column of the "Historical Performance Data" table.
+ * Each row draws the city's overall score from 2015 up to that row's year.
+ */
+import { CITY_SOURCE, CITY_DIMENSIONS, escapeHtml, escapeXml, requireText, requireYear, svgDataUri, daxInt, yearSeries, replaceWithHtml } from '../city-shared/city-shared.mjs';
+
+export const SOURCE = Object.freeze({
+  ...CITY_SOURCE,
+  paths: Object.freeze(['dax/06-html-visuals/Page-4---Overall-Trend-Sparkline.dax']),
+  /** viewBox 0 0 84 28; shown at the table's image size 76 x 22. */
+  intrinsicSize: Object.freeze({ width: 84, height: 28 }),
+  referenceSize: Object.freeze({ width: 76, height: 22 }),
+});
+
+/**
+ * @param {object} input
+ * @param {string|null} input.city  SELECTEDVALUE('City Lookup'[City]); null → no image (BLANK())
+ * @param {number} input.year  the row's year (CurrentYear); before startYear → no image
+ * @param {{livability, affordability, transit, emissions, greenSpace}} input.series  yearly series per dimension
+ * @param {number} [input.startYear=2015]  XMinYear, hard-coded 2015 in the source
+ */
+export function computeSparklineModel(input) {
+  if (!input || typeof input !== 'object') throw new TypeError('input must be an object');
+  const CurrentCity = input.city == null ? null : requireText(input.city, 'city');
+  const CurrentYear = requireYear(input.year, 'year');
+  const XMinYear = input.startYear === undefined ? 2015 : requireYear(input.startYear, 'startYear');
+  const dims = Object.fromEntries(CITY_DIMENSIONS.map((d) => [d, yearSeries(input.series?.[d], `series.${d}`)]));
+  const visible = CurrentCity !== null && CurrentYear >= XMinYear;
+  if (!visible) return { visible, CurrentCity, CurrentYear };
+
+  // FILTER(ALL(Year), Year >= 2015 && Year <= CurrentYear): every year present in the data.
+  const years = [...new Set(CITY_DIMENSIONS.flatMap((d) => dims[d].map((r) => r.year)))]
+    .filter((y) => y >= XMinYear && y <= CurrentYear).sort((a, b) => a - b);
+  if (years.length === 0) throw new RangeError('series has no year in the sparkline range');
+  // A missing value is BLANK, which DAX arithmetic treats as 0 (so a missing emissions year adds 100).
+  const at = (d, y) => dims[d].find((r) => r.year === y)?.value ?? 0;
+  const span = CurrentYear - XMinYear;
+  const SparklineTable = years.map((year) => ({
+    year,
+    score: (at('livability', year) + at('affordability', year) + at('transit', year) + (100 - at('emissions', year)) + at('greenSpace', year)) / 5,
+    // DIVIDE(..., 0) is BLANK and 74 * BLANK stays BLANK, so the single 2015 point sits at x = 5.
+    x: 5 + (span === 0 ? 0 : daxInt(74 * ((year - XMinYear) / span))),
+  }));
+  const YMinValue = Math.min(...SparklineTable.map((r) => r.score));
+  const YMaxValue = Math.max(...SparklineTable.map((r) => r.score));
+  const SafeRange = YMaxValue - YMinValue === 0 ? 1 : YMaxValue - YMinValue;
+  const rows = SparklineTable.map((r) => ({ ...r, y: 4 + daxInt(16 * ((r.score - YMinValue) / SafeRange)) }));
+  const Points = rows.map((r) => `${r.x},${24 - r.y}`).join(' ');
+  const LastX = Math.max(...rows.map((r) => r.x));
+  const LowYear = Math.min(...rows.filter((r) => r.score === YMinValue).map((r) => r.year));
+  const PeakYear = Math.max(...rows.filter((r) => r.score === YMaxValue).map((r) => r.year));
+  const low = rows.find((r) => r.year === LowYear);
+  const peak = rows.find((r) => r.year === PeakYear);
+  return {
+    visible, CurrentCity, CurrentYear, XMinYear, rows, YMinValue, YMaxValue, Points, LastX,
+    LowYear, LowX: low.x, LowY: 24 - low.y, PeakYear, PeakX: peak.x, PeakY: 24 - peak.y,
+    // Source: "gradBase" & SUBSTITUTE(SUBSTITUTE(city, " ", ""), "-", "") & year; other characters
+    // that are unsafe in an XML id / url(#…) are also dropped here (D2).
+    GradID: 'gradBase' + CurrentCity.replace(/[ -]/g, '').replace(/[^A-Za-z0-9_.]/g, '') + CurrentYear,
+    showBullets: CurrentYear > XMinYear,
+  };
+}
+
+/**
+ * SVG_Raw of the measure. `animate: false` drops the SMIL <animate> elements and
+ * draws the end state (used for prefers-reduced-motion; D3).
+ */
+export function sparklineSvg(input, { animate = true } = {}) {
+  const m = computeSparklineModel(input);
+  if (!m.visible) return '';
+  const x = escapeXml;
+  const anim = (s) => (animate ? s : '');
+  const bullet = (cx, cy, fill) => `<circle cx='${cx}' cy='${cy}' r='3' fill='${fill}' stroke='white' stroke-width='1.5'>`
+    + anim("<animate attributeName='opacity' from='0' to='1' dur='0.5s' begin='1s' fill='freeze' />") + '</circle>';
+  return "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 28'>"
+    + '<defs>'
+    + `<linearGradient id='${x(m.GradID)}' x1='0' y1='0' x2='0' y2='24' gradientUnits='userSpaceOnUse'>`
+    + "<stop stop-color='#0066CC' offset='0' />"
+    + "<stop stop-color='transparent' offset='1' />"
+    + '</linearGradient>'
+    + '</defs>'
+    + `<polyline fill='url(#${x(m.GradID)})' fill-opacity='0.18' `
+    + "stroke='none' "
+    + `points='0 24 ${m.Points} ${m.LastX} 24'>`
+    + anim("<animate attributeName='fill-opacity' from='0' to='0.18' dur='0.5s' begin='1s' fill='freeze' />")
+    + '</polyline>'
+    + "<polyline fill='none' "
+    + "stroke='#B8B8B8' stroke-width='0.9' stroke-linecap='round' stroke-linejoin='round' "
+    + `points='${m.Points}' `
+    + (animate ? "stroke-dasharray='500' stroke-dashoffset='500'>" : '>')
+    + anim("<animate attributeName='stroke-dashoffset' from='500' to='0' dur='1.2s' begin='0s' fill='freeze' />")
+    + '</polyline>'
+    + (m.showBullets ? bullet(m.LowX, m.LowY, '#C75B5B') + bullet(m.PeakX, m.PeakY, '#0066CC') : '')
+    + '</svg>';
+}
+
+/** The measure's return value (encoded data URI, D1), or '' where the measure returns BLANK(). */
+export function renderSparkline(input, options) {
+  const svg = sparklineSvg(input, options);
+  return svg ? svgDataUri(svg) : '';
+}
+
+export function sparklineLabel(input) {
+  const m = computeSparklineModel(input);
+  if (!m.visible) return '';
+  return m.showBullets
+    ? `Overall score ${m.XMinYear}–${m.CurrentYear}: low in ${m.LowYear}, peak in ${m.PeakYear}`
+    : `Overall score ${m.CurrentYear}: one year of data`;
+}
+
+export function renderSparklineImage(input, options) {
+  const uri = renderSparkline(input, options);
+  return uri ? `<img class="cts" src="${escapeHtml(uri)}" alt="${escapeHtml(sparklineLabel(input))}" width="76" height="22" decoding="sync">` : '';
+}
+
+/** Mount an <img>; follows prefers-reduced-motion (no SMIL animation when reduced). */
+export function mountSparkline(target, input, options = {}) {
+  if (!target || typeof target.replaceChildren !== 'function') throw new TypeError('target must be a DOM element');
+  const media = target.ownerDocument.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)');
+  let current = input;
+  const render = (data) => { current = data; replaceWithHtml(target, renderSparklineImage(data, { animate: options.animate ?? !media?.matches })); };
+  const onChange = () => render(current);
+  render(input);
+  media?.addEventListener?.('change', onChange);
+  return { update: render, destroy() { media?.removeEventListener?.('change', onChange); target.replaceChildren(); } };
+}

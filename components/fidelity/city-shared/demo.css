@@ -10,3 +10,8 @@ figcaption { font-size: 12px; color: #3A4A5A; margin: 0 0 6px; }
 .host { background: #FFFFFF; border: 1px solid #F1F1F1; border-radius: 9px; overflow: hidden; }
 .note { margin-top: 28px; font-size: 13px; line-height: 1.6; color: #3A4A5A; max-width: 760px; }
 .note a { color: #0058B0; }
+.demo-card { background: #FFFFFF; border: 1px solid #F1F1F1; border-radius: 9px; padding: 10px 12px; min-width: 0; }
+.demo-card h3 { font-size: 12px; font-weight: 600; margin: 0 0 6px; color: #0A1628; }
+.demo-table { border-collapse: collapse; font-size: 11px; color: #3A4A5A; }
+.demo-table th { font-size: 10px; font-weight: 600; text-align: left; padding: 2px 8px 4px 0; }
+.demo-table td { padding: 2px 8px 2px 0; vertical-align: middle; }

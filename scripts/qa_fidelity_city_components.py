@@ -37,6 +37,43 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from qa_fidelity_peaches_kpi import DaxStrings, compare, serve, ROOT  # noqa: E402
 
 PIN = '87020be37c73b8b5e34c91407919987e55e75780'
+
+
+def strip_trailing_comments(text: str) -> str:
+    """Remove '// ...' comments that follow code on a line (outside DAX string literals)."""
+    out, quote, i = [], False, 0
+    while i < len(text):
+        ch = text[i]
+        if ch == '"':
+            quote = not quote
+        elif not quote and text.startswith('//', i):
+            j = text.find('\n', i)
+            i = len(text) if j < 0 else j
+            continue
+        out.append(ch)
+        i += 1
+    return ''.join(out)
+
+
+class CityDax(DaxStrings):
+    """DaxStrings for measures whose VARs contain nested VAR ... RETURN blocks (ADDCOLUMNS
+    expressions): the measure's own RETURN is the last one that starts a line at column 0."""
+
+    def __init__(self, source: str, values: dict):
+        source = '\n'.join(line for line in source.splitlines() if not line.strip().startswith(('//', '--')))
+        source = strip_trailing_comments(source)
+        last = None
+        for last in re.finditer(r'^RETURN\b', source, flags=re.MULTILINE):
+            pass
+        if last is None:
+            super().__init__(source, values)
+            return
+        body, ret = source[:last.start()], source[last.end():]
+        pieces = re.split(r'(?:^|\s)VAR\s+(\w+)\s*=\s*', body)
+        self.defs = {pieces[i]: pieces[i + 1].strip() for i in range(1, len(pieces), 2)}
+        self.ret = ret.strip()
+        self.values = values
+        self.cache = {}
 OUT = ROOT / '.qa-output' / 'vf-04-city'
 EVIDENCE = ROOT / 'docs' / 'evidence' / 'vf-04-city'
 FIX = '/components/fidelity'
@@ -86,6 +123,88 @@ def peak_values(m: dict):
 PEAK_DAX = {'livability': 'Livability', 'affordability': 'Affordability', 'transit': 'Transit', 'emissions': 'Emissions', 'greenSpace': 'Green-Space'}
 PEAK_SUFFIX = {'livability': 'liv', 'affordability': 'aff', 'transit': 'tra', 'emissions': 'emi', 'greenSpace': 'grn'}
 
+def img_body(uri: str, w: int, h: int):
+    assert '"' not in uri
+    return f'<img src="{uri}" width="{w}" height="{h}" style="display:block" alt="">'
+
+
+def pill_values(m: dict):
+    """Page-4 YoY Pill: the three VARs SVGOutput reads."""
+    return {'_BgColor': m['_BgColor'], '_TextColor': m['_TextColor'], 'FormattedValue': m['FormattedValue']}
+
+
+def pill_reconstruct(dax: str, m: dict, inp: dict, size=(76, 22)):
+    uri = CityDax(dax, pill_values(m)).render()
+    # Substitution (explicit): the measure writes '#' raw inside a data URI, which a browser reads as the
+    # fragment start (the image would not load, see pill_raw_check); '#' -> '%23' as the sparkline measure does.
+    return img_body(uri.replace('#', '%23'), *size)
+
+
+PILL_DAX = {'livability': 'Livability', 'affordability': 'Affordability', 'transit': 'Transit', 'emissions': 'Emissions', 'greenSpace': 'Green-Space'}
+
+
+def spark_values(m: dict):
+    """Page-4 Overall Trend Sparkline: every VAR SVGImageURL reads, by exact expression text."""
+    if not m['visible']:
+        return {'NOT(ISBLANK(CurrentCity)) && CurrentYear >= 2015': False, 'BLANK()': ''}
+    return {'NOT(ISBLANK(CurrentCity)) && CurrentYear >= 2015': True, 'BLANK()': '', 'CurrentYear > 2015': m['showBullets'],
+            'GradID': m['GradID'], 'Points': m['Points'], 'LastX': str(m['LastX']),
+            'LowX': str(m['LowX']), 'LowY': str(m['LowY']), 'PeakX': str(m['PeakX']), 'PeakY': str(m['PeakY'])}
+
+
+def spark_reconstruct(dax: str, m: dict, inp: dict, size=(76, 22)):
+    uri = CityDax(dax, spark_values(m)).render()
+    return img_body(uri, *size) if uri else ''
+
+
+def intrinsic_check(key, reconstruct, states, size):
+    """Compare upstream and adaptation SVGs at their intrinsic canvas size as well (no table scaling)."""
+    def run(browser, base, up, report):
+        spec = SPECS[key]
+        out = OUT / key
+        for set_name, i in states:
+            got = browser.new_page()
+            got.goto(f'{base}/.qa-output/vf-04-city/{key}/harness.html?c={key}&set=__none__&i=0')
+            entry = got.evaluate(f"""async () => {{ const f = await import('{spec['fixtures']}'); const m = await import('{spec['module']}');
+                const v = '{set_name}'.split('.').reduce((o, k) => o[k], f); const inp = Array.isArray(v) ? v[{i}] : v;
+                return {{ input: inp, model: m['{spec['model']}'](inp), uri: m['{spec['uri']}'](inp) }}; }}""")
+            got.close()
+            dax_text = (up / spec['dax'](entry['input'])).read_text(encoding='utf-8')
+            name = f"{set_name.split('.')[-1]}-{i}-intrinsic"
+            (out / f'upstream-{name}.html').write_text(UPSTREAM_PAGE.format(body=reconstruct(dax_text, entry['model'], entry['input'], size)), encoding='utf-8')
+            (out / f'adaptation-{name}.html').write_text(UPSTREAM_PAGE.format(body=img_body(entry['uri'].replace('"', '%22'), *size)), encoding='utf-8')
+            shots = {}
+            for side in ('upstream', 'adaptation'):
+                page = browser.new_page(viewport={'width': size[0], 'height': size[1]}, device_scale_factor=4)
+                page.goto(f'{base}/.qa-output/vf-04-city/{key}/{side}-{name}.html', wait_until='networkidle')
+                page.wait_for_timeout(spec.get('settle', 300))
+                shots[side] = out / f'{side}-{name}.png'
+                page.screenshot(path=str(shots[side]))
+                page.close()
+            stats = compare(shots['upstream'], shots['adaptation'], out / f'compare-{name}.png')
+            report['components'][-1]['pairs'].append({'state': name, 'limit': 0.01, **stats})
+            if stats['changed_pixel_ratio'] > 0.01:
+                report['failures'].append(f'{key}/{name}: {stats["changed_pixel_ratio"]:.2%} of pixels differ')
+            print(f'{key:16s} {name:34s} changed={stats["changed_pixel_ratio"]:.4f} mean={stats["mean_abs_diff"]}')
+    return run
+
+
+def pill_raw_check(browser, base, up, report):
+    """Observation N2: does the measure's raw (unencoded '#') data URI load in Chromium?"""
+    dax = (up / 'dax/10-temporal-analysis/Page-4---Livability-YoY-Pill.dax').read_text(encoding='utf-8')
+    raw = CityDax(dax, {'_BgColor': '#E3F2FD', '_TextColor': '#1565C0', 'FormattedValue': '+1.5'}).render()
+    page = browser.new_page()
+    page.set_content(f'<img id="r" src="{raw}"><img id="e" src="{raw.replace("#", "%23")}">')
+    page.wait_for_timeout(300)
+    loaded = page.evaluate("[document.querySelector('#r').naturalWidth, document.querySelector('#e').naturalWidth]")
+    page.close()
+    report['observations'].append({'component': 'yoy-pill', 'check': 'raw measure data URI with unencoded #',
+                                   'raw_natural_width': loaded[0], 'encoded_natural_width': loaded[1]})
+    print(f'yoy-pill         raw data URI natural width={loaded[0]} (encoded: {loaded[1]})')
+
+
+
+
 SPECS = {
     'peak-card': {
         'module': f'{FIX}/city-peak-card/city-peak-card.mjs', 'fixtures': f'{FIX}/city-peak-card/fixtures.mjs',
@@ -103,7 +222,106 @@ SPECS = {
         'demo_box': '.cpk',
         'evidence': ['base-0', 'base-3', 'base-4', 'declining-1', 'ties-0', 'wideValues-1', 'base-0-hover', 'base-4-focus', 'base-4-hostile-hover'],
     },
+    'yoy-pill': {
+        'module': f'{FIX}/city-yoy-pill/city-yoy-pill.mjs', 'fixtures': f'{FIX}/city-yoy-pill/fixtures.mjs',
+        'css': [f'{FIX}/city-yoy-pill/city-yoy-pill.css'], 'mount': 'mountYoyPill', 'model': 'computeYoyPillModel', 'uri': 'renderYoyPill',
+        'pick': 'list', 'size': (76, 22), 'dpr': 4, 'demo': f'{FIX}/city-yoy-pill/demo.html',
+        'dax': lambda inp: f"dax/10-temporal-analysis/Page-4---{PILL_DAX[inp['dimension']]}-YoY-Pill.dax",
+        'reconstruct': pill_reconstruct,
+        'states': [(f'PILL_STATES.{k}', 0, None) for k in ('first', 'good', 'bad', 'neutral', 'emissionsGood', 'emissionsBad', 'negativeZero', 'allYears', 'allYearsEmissions', 'wide')]
+                  + [(f'PILL_ROWS.{d}', i, None) for d in ('affordability', 'transit', 'greenSpace') for i in (1, 5)] + [('PILL_STATES.good', 0, 'hostile')],
+        'demo_box': '.demo-card', 'demo_inner': 'img, td, th',
+        'evidence': ['good-0', 'bad-0', 'neutral-0', 'first-0', 'emissionsGood-0', 'wide-0', 'good-0-intrinsic', 'emissionsBad-0-intrinsic'],
+    },
+    'trend-sparkline': {
+        'module': f'{FIX}/city-trend-sparkline/city-trend-sparkline.mjs', 'fixtures': f'{FIX}/city-trend-sparkline/fixtures.mjs',
+        'css': [f'{FIX}/city-trend-sparkline/city-trend-sparkline.css'], 'mount': 'mountSparkline', 'model': 'computeSparklineModel', 'uri': 'renderSparkline',
+        'pick': 'list', 'size': (76, 22), 'dpr': 4, 'settle': 2500, 'demo': f'{FIX}/city-trend-sparkline/demo.html',
+        'dax': lambda inp: 'dax/06-html-visuals/Page-4---Overall-Trend-Sparkline.dax',
+        'reconstruct': spark_reconstruct,
+        'states': [(f'SPARK_STATES.{k}', 0, None) for k in ('full', 'first', 'third', 'declining', 'spacedName', 'flat', 'noCity')]
+                  + [('SPARK_ROWS', i, None) for i in (1, 4, 6)] + [('SPARK_STATES.full', 0, 'hostile')],
+        'demo_box': '.demo-card', 'demo_inner': 'img, td, th',
+        'reduce_check': "[...document.querySelectorAll('img.cts')].every((i) => !decodeURIComponent(i.src).includes('<animate'))",
+        'evidence': ['full-0', 'declining-0', 'third-0', 'first-0', 'full-0-intrinsic', 'declining-0-intrinsic'],
+    },
 }
+SPECS['yoy-pill']['extra'] = [intrinsic_check('yoy-pill', pill_reconstruct, [('PILL_STATES.good', 0), ('PILL_STATES.emissionsBad', 0), ('PILL_STATES.first', 0), ('PILL_STATES.wide', 0)], (90, 28)), pill_raw_check]
+SPECS['trend-sparkline']['extra'] = [intrinsic_check('trend-sparkline', spark_reconstruct, [('SPARK_STATES.full', 0), ('SPARK_STATES.declining', 0), ('SPARK_STATES.first', 0)], (84, 28))]
+
+
+def insights_values(m: dict):
+    """Page 4 - 10-Year Insights Panel: every VAR / condition the RETURN reads, by exact expression text."""
+    v = m['vars']
+    f = v['fmt']
+    return {
+        'TotalAlerts = 0': v['TotalAlerts'] == 0, 'TotalAlerts > 1': v['TotalAlerts'] > 1, 'TotalAlerts': str(v['TotalAlerts']),
+        'CurrentCity': v['CurrentCity'], 'StartYear': str(v['StartYear']), 'EndYear': str(v['EndYear']),
+        'HasAlert1': v['HasAlert1'], 'HasAlert2': v['HasAlert2'], 'HasAlert3': v['HasAlert3'],
+        'AlertColor': v['AlertColor'], 'AlertLabel': v['AlertLabel'], 'IsGoodChange': v['IsGoodChange'],
+        'BiggestTransformer': v['BiggestTransformer'],
+        'BiggestTransformer = "Housing" || BiggestTransformer = "Emissions"': v['BiggestTransformer'] in ('Housing', 'Emissions'),
+        'BiggestTransformerValue < 0': v['BiggestTransformerValue'] < 0, 'BiggestTransformerValue >= 0': v['BiggestTransformerValue'] >= 0,
+        'FORMAT(ABS(BiggestTransformerValue), "0.0")': f['moverAbs'],
+        'BaselineChange >= 0': v['BaselineChange'] >= 0, 'FORMAT(ABS(BaselineChange), "0.0")': f['baselineAbs'],
+        'MostVolatile': v['MostVolatile'], 'FORMAT(MaxRange, "0.0")': f['maxRange'], 'FORMAT(BaselineChange, "+0.0;-0.0")': f['baselineSigned'],
+    }
+
+
+def complete_values(m: dict):
+    """Notifications Panel - Complete."""
+    v = m['vars']
+    f = v['fmt']
+    a = lambda k: v[k]['city'] if v[k] else ''
+    return {
+        'TotalAlerts = 0': v['TotalAlerts'] == 0, 'TotalAlerts > 1': v['TotalAlerts'] > 1, 'TotalAlerts': str(v['TotalAlerts']),
+        'CurrentYear': str(v['CurrentYear']),
+        'HasAlert1': bool(v['Alert1']), 'HasAlert2': bool(v['Alert2']), 'HasAlert3': bool(v['Alert3']),
+        'Alert1City': a('Alert1'), 'Alert2City': a('Alert2'), 'Alert3City': a('Alert3'),
+        'FORMAT(Alert1Value, "0.0")': f['a1Value'], 'FORMAT(Alert1Current, "0.0")': f['a1Current'],
+        'FORMAT(Alert2Value, "0.0")': f['a2Value'], 'FORMAT(Alert3Current, "0.0")': f['a3Current'],
+    }
+
+
+def page2_values(m: dict):
+    """Page 2 - Notifications Panel."""
+    v = m['vars']
+    f = v['fmt']
+    return {
+        'TotalAlerts = 0': v['TotalAlerts'] == 0, 'TotalAlerts > 1': v['TotalAlerts'] > 1, 'TotalAlerts': str(v['TotalAlerts']),
+        'CurrentCity': v['CurrentCity'], 'CurrentYear': str(v['CurrentYear']), 'PrevYear': str(v['PrevYear']),
+        'HasAlert1': v['HasAlert1'], 'HasAlert2': v['HasAlert2'], 'HasAlert3': v['HasAlert3'],
+        'AlertColor': v['AlertColor'], 'AlertLabel': v['AlertLabel'], 'AlertVerb': v['AlertVerb'], 'IsGoodChange': v['IsGoodChange'],
+        'BiggestMover': v['BiggestMover'],
+        'BiggestMover = "Housing" || BiggestMover = "Emissions"': v['BiggestMover'] in ('Housing', 'Emissions'),
+        'BiggestMoverValue < 0': v['BiggestMoverValue'] < 0, 'BiggestMoverValue >= 0': v['BiggestMoverValue'] >= 0,
+        'FORMAT(ABS(BiggestMoverValue), "0.0")': f['moverAbs'],
+        'BaselineChange >= 0': v['BaselineChange'] >= 0, 'FORMAT(ABS(BaselineChange), "0.0")': f['baselineAbs'], 'FORMAT(BaselineScore, "0.0")': f['baselineScore'],
+        'StrongestDimension': v['StrongestDimension'], 'FORMAT(MaxScore, "0.0")': f['maxScore'],
+        'WeakestDimension': v['WeakestDimension'], 'FORMAT(MinScore, "0.0")': f['minScore'],
+    }
+
+
+def panel_spec(mount, model, dax, values, sets, demo=False):
+    spec = {
+        'module': f'{FIX}/city-notifications-panel/city-notifications-panel.mjs', 'fixtures': f'{FIX}/city-notifications-panel/fixtures.mjs',
+        'css': [f'{FIX}/city-notifications-panel/city-notifications-panel.css'], 'mount': mount, 'model': model, 'pick': 'list',
+        'size': (280, 720), 'settle': 1800, 'dax': lambda inp: dax, 'values': values,
+        'states': [(s, 0, None) for s in sets] + [(sets[0], 0, 'hostile')],
+        'demo_box': '.cnp-panel', 'demo_inner': '.cnp-card, .cnp-h, .cnp-sub > *, .cnp-title, .cnp-text',
+        'evidence': [f"{s.split('.')[-1]}-0" for s in sets[:2]] + [f"{sets[0].split('.')[-1]}-0-hostile"],
+    }
+    if demo:
+        spec['demo'] = f'{FIX}/city-notifications-panel/demo.html'
+    return spec
+
+
+SPECS['insights-panel'] = panel_spec('mountInsightsPanel', 'computeInsightsPanelModel', 'dax/04-html-panels/Page-4---10-Year-Insights-Panel.dax', insights_values,
+                                     ['INSIGHTS_STATES.base', 'INSIGHTS_STATES.three', 'INSIGHTS_STATES.allCities', 'INSIGHTS_STATES.longName'], demo=True)
+SPECS['notifications-complete'] = panel_spec('mountNotificationsComplete', 'computeNotificationsModel', 'dax/04-html-panels/Notifications-Panel---Complete.dax', complete_values,
+                                             ['COMPLETE_STATES.base', 'COMPLETE_STATES.oneAlert', 'COMPLETE_STATES.longNames'])
+SPECS['notifications-page2'] = panel_spec('mountPage2Notifications', 'computePage2NotificationsModel', 'dax/04-html-panels/Page-2---Notifications-Panel.dax', page2_values,
+                                          ['PAGE2_STATES.base', 'PAGE2_STATES.declining', 'PAGE2_STATES.allCities'])
 
 
 # ------------------------------------------------------------------ runner
@@ -136,7 +354,7 @@ def run_component(key, spec, browser, base, up: Path, report):
         entry = inputs[set_name][i]
         dax_path = spec['dax'](entry['input'])
         dax_text = (up / dax_path).read_text(encoding='utf-8')
-        body = spec.get('reconstruct', lambda d, m, inp: DaxStrings(d, spec['values'](m)).render())(dax_text, entry['model'], entry['input'])
+        body = spec.get('reconstruct', lambda d, m, inp: CityDax(d, spec['values'](m)).render())(dax_text, entry['model'], entry['input'])
         assert 'https://' not in body.replace('http://www.w3.org', ''), f'{key}/{name}: reconstruction references an external URL'
         src = out / f'upstream-{name}.html'
         src.write_text(UPSTREAM_PAGE.format(body=body), encoding='utf-8')
@@ -144,7 +362,7 @@ def run_component(key, spec, browser, base, up: Path, report):
         shots = {}
         for side, url in (('upstream', f'{base}/.qa-output/vf-04-city/{key}/{src.name}'),
                           ('adaptation', f'{base}/.qa-output/vf-04-city/{key}/harness.html?{query}')):
-            page = browser.new_page(viewport={'width': w, 'height': h}, device_scale_factor=2)
+            page = browser.new_page(viewport={'width': w, 'height': h}, device_scale_factor=spec.get('dpr', 2))
             page.goto(url, wait_until='networkidle')
             if side == 'adaptation':
                 page.wait_for_selector('body[data-ready="1"]')
@@ -209,7 +427,11 @@ def run_demo(key, spec, browser, base, report):
                 result['escape_dismisses'] = not page.evaluate(spec['focus_check'][1])
             result['transitions'] = page.evaluate("""(sel) => [...document.querySelectorAll(sel + ', ' + sel + ' *')]
                 .map((el) => getComputedStyle(el)).filter((s) => parseFloat(s.transitionDuration) > 0 || (s.animationName !== 'none' && parseFloat(s.animationDuration) > 0)).length""", spec['demo_box'])
+            if spec.get('reduce_check'):
+                result['reduce_check'] = page.evaluate(spec['reduce_check'])
             problems = []
+            if scheme == 'reduce' and spec.get('reduce_check') and not result['reduce_check']:
+                problems.append('component still animates under reduced motion')
             if result['page_overflow_x'] > 0:
                 problems.append('horizontal page overflow')
             if result['content_overflow']:
@@ -266,7 +488,7 @@ def main():
     server, base = serve()
     report = {'upstream': {'repository': 'gusbavia/city-sustainability-scorecard', 'commit': PIN},
               'method': 'DAX RETURN string evaluated with the adaptation model values; both rendered at the visual container size, DPR 2; changed = share of pixels whose max channel difference > 24.',
-              'components': [], 'viewports': [], 'failures': []}
+              'components': [], 'viewports': [], 'observations': [], 'failures': []}
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True)
