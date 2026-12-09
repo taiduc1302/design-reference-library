@@ -64,6 +64,24 @@ test('committed evidence reports no QA failures and near-identical baseline pixe
   assert.deepEqual(report.viewports.map((v) => v.width).filter((w, i, a) => a.indexOf(w) === i), [1440, 1024, 768, 390, 320]);
 });
 
+test('every source-based entry has a QA report without failures', () => {
+  for (const entry of catalog.entries.filter((e) => e.fidelity_status !== 'LEGACY_GENERIC')) {
+    const report = read(entry.evidence.report);
+    assert.deepEqual(report.failures, [], entry.id);
+    assert.equal(report.upstream.commit, entry.source.commit, entry.id);
+    assert.ok(entry.source.paths.includes(report.upstream.path), `${entry.id}: report path not in source paths`);
+  }
+});
+
+test('template catalog covers all 91 templates and links ports', () => {
+  const tc = read('catalog/visual-fidelity/template-catalog.json');
+  assert.equal(tc.templates.length, 91);
+  const ported = tc.templates.filter((t) => t.port).map((t) => t.port.id).sort();
+  const sourceIds = catalog.entries.filter((e) => e.fidelity_status !== 'LEGACY_GENERIC').map((e) => e.id).sort();
+  assert.deepEqual(ported, sourceIds);
+  for (const t of tc.templates) assert.ok(['P1', 'P2', 'P3'].includes(t.priority));
+});
+
 test('inventory records README claims, licences and rights-sensitive hosts', () => {
   assert.equal(inventory.repositories.length, 4);
   for (const repo of inventory.repositories) {

@@ -52,12 +52,16 @@ function roundHalfAway(value, decimals) {
   return Math.sign(value) * rounded;
 }
 
-/** FORMAT(x, "0.0") / "0" / "0.#" / "#,##0" equivalents. */
+/** FORMAT(x, "0.0") / "0" / "0.#" / "0.##" / "#,##0" equivalents. */
 export function formatFixed(value, pattern) {
   if (!Number.isFinite(value)) return '–';
   if (pattern === '#,##0') {
     const r = roundHalfAway(value, 0);
     return (Object.is(r, -0) || r === 0 ? 0 : r).toLocaleString('en-US', { maximumFractionDigits: 0 });
+  }
+  if (pattern === '0.##') {
+    const r2 = roundHalfAway(value, 2);
+    return r2 === 0 ? '0' : String(Number(r2.toFixed(2))); // DAX keeps a trailing "." for whole numbers (D7)
   }
   const decimals = pattern === '0' ? 0 : 1;
   const r = roundHalfAway(value, decimals);

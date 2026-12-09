@@ -53,6 +53,10 @@ Every Peaches and City template carries its full working source in `dax/` (the `
 
 Theme files: Peaches `Peach.Theme…json` (palette starts `#C96A3A, #E8906A, #D4892A, #3D2F28, #8C7B6B, #6B8F5E …`) plus Microsoft base themes `CY26SU02`/`CY25SU11`; these feed VF-07.
 
+## VF-04 classification
+
+`python scripts/catalog_templates.py` turns the inventory into [`template-catalog.json`](../catalog/visual-fidelity/template-catalog.json): all 91 templates with category, pattern family, priority, source paths, per-template external hosts and source risks (rights-unclear media, Google Fonts, inline script, video) and port status. Result on 2026-12-09: 49 P1 (41 without source risks), 6 P2, 36 P3 (27 tutorial steps, 6 icons, 2 media covers, 1 test); 2 ported (`Page-1---001---KPI-Row`, `Page-3---005---KPI-Trade-Tower`).
+
 ## Candidate order for VF-04 (from the inventory)
 
 1. Peaches: `Page-3---005---KPI-Trade-Tower`, `Page-2---000---KPI-Row`, `Page-1---002---Overview-Trend-Chart`, `Page-1---003---Continental-Share`, `Page-3---002---Trade-Bar-Chart`, `Page-2---001---Production-Waffle`, `Page-4---001---Tabular-View`.

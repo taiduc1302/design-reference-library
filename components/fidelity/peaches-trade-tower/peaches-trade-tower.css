@@ -1,0 +1,100 @@
+/*
+ * Peaches KPI Trade Tower - source adaptation (VF-04)
+ *
+ * Adapted from "The World of Peaches" by Gus Bavia (MIT License,
+ * Copyright (c) 2026 Gus Bavia), gusbavia/the-world-of-peaches at
+ * 0692068e53acf75550c0290824f0fc0aa6090a8a: dax/Page-3---005---KPI-Trade-Tower.dax
+ * (the <style> block and inline styles of the RETURN string).
+ *
+ * Every source px value is `calc(N * var(--u))`; --u = 1px at the reference
+ * width of 198 CSS px (measured in docs/screenshots/trade.png), up to 1.6px.
+ *
+ * Font: the source stack is `Jost, system-ui, sans-serif`, but the measure never
+ * loads Jost, so the published report renders in the system UI font (Segoe UI
+ * on Windows). The default reproduces the published look; set
+ * --wtt-font: 'Jost', system-ui, sans-serif to use the declared stack (D2).
+ */
+.wtt {
+  --wtt-heading: #3D2F28;
+  --wtt-label: #6B5D52;
+  --wtt-muted: #98989D;
+  --wtt-accent: #C96A3A;
+  --wtt-divider: #F0EBE4;
+  --wtt-bg-warm: #F5EFE6;
+  --wtt-low: #C62828;
+  --wtt-font: system-ui, 'Segoe UI', sans-serif;
+  container-type: inline-size;
+  display: block;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--wtt-font);
+  line-height: normal;
+  text-align: left;
+}
+.wtt[data-flow="import"] { --wtt-accent: #D4A86A; --wtt-bg-warm: #F5F0E6; }
+.wtt *, .wtt *::before, .wtt *::after { box-sizing: border-box; margin: 0; padding: 0; line-height: inherit; }
+.wtt img { border: 0; max-width: none; }
+.wtt ol { list-style: none; }
+
+@keyframes wtt-fade-in { 0% { opacity: 0; } 100% { opacity: 1; } }
+
+.wtt .wtt-tower {
+  --u: min(calc(100cqw / 198), 1.6px);
+  width: calc(198 * var(--u));
+  height: calc(551 * var(--u));
+  background: #FFF;
+  border-radius: calc(16 * var(--u));
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.wtt .wtt-row { background: transparent; border: 0; position: relative; padding: 0 calc(24 * var(--u)); display: flex; flex-direction: column; gap: calc(4 * var(--u)); flex: 1; justify-content: center; animation: wtt-fade-in 0.5s ease both; }
+.wtt .wtt-row:nth-child(1) { animation-delay: 0.05s; }
+.wtt .wtt-row:nth-child(2) { animation-delay: 0.15s; }
+.wtt .wtt-row:nth-child(3) { animation-delay: 0.25s; }
+.wtt .wtt-row + .wtt-row { border-top: 1px solid var(--wtt-divider); }
+.wtt .wtt-lbl { font-size: calc(10 * var(--u)); font-weight: 500; letter-spacing: calc(2.5 * var(--u)); text-transform: uppercase; color: var(--wtt-label); display: flex; align-items: center; gap: calc(6 * var(--u)); }
+.wtt .wtt-val { font-size: calc(28 * var(--u)); font-weight: 300; color: var(--wtt-heading); line-height: 1; letter-spacing: calc(-0.5 * var(--u)); display: flex; align-items: center; min-width: 0; overflow-wrap: anywhere; }
+.wtt .wtt-dlt { display: flex; align-items: center; gap: calc(5 * var(--u)); margin-top: calc(1 * var(--u)); }
+.wtt .wtt-dlt span { font-size: calc(11 * var(--u)); font-weight: 500; color: var(--wtt-accent); }
+.wtt .wtt-tip { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--wtt-bg-warm); padding: 0 calc(24 * var(--u)); display: flex; flex-direction: column; justify-content: center; opacity: 0; transition: opacity 0.3s ease; pointer-events: none; }
+.wtt .wtt-row:hover .wtt-tip,
+.wtt .wtt-row:focus-visible .wtt-tip,
+.wtt .wtt-row[data-explain="true"] .wtt-tip { opacity: 1; pointer-events: auto; }
+.wtt .wtt-row:focus-visible { outline: 2px solid var(--wtt-accent); outline-offset: -2px; }
+.wtt .wtt-tip-lbl { font-size: calc(9 * var(--u)); font-weight: 500; letter-spacing: calc(2 * var(--u)); text-transform: uppercase; color: var(--wtt-accent); margin-bottom: calc(4 * var(--u)); }
+.wtt .wtt-tip-txt { font-size: calc(11 * var(--u)); font-weight: 300; line-height: 1.5; color: #6B5D52; }
+
+.wtt .wtt-gap-head { display: flex; justify-content: space-between; margin-bottom: calc(2 * var(--u)); }
+.wtt .wtt-gap-head span { font-size: calc(8 * var(--u)); font-weight: 500; letter-spacing: calc(1 * var(--u)); color: var(--wtt-muted); }
+.wtt .wtt-gap { display: flex; align-items: center; padding: calc(2 * var(--u)) 0; font-size: calc(10 * var(--u)); }
+.wtt .wtt-gap-name { flex: 1; font-weight: 400; color: var(--wtt-heading); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wtt .wtt-gap-share { font-weight: 500; color: var(--wtt-muted); width: calc(36 * var(--u)); text-align: right; flex: none; }
+.wtt .wtt-gap-rate { font-weight: 600; color: var(--wtt-accent); width: calc(36 * var(--u)); text-align: right; flex: none; }
+.wtt .wtt-gap-rate[data-low="true"] { color: var(--wtt-low); }
+
+.wtt .wtt-flag { display: inline-block; flex: none; width: calc(24 * var(--u)); height: calc(15 * var(--u)); margin-left: calc(8 * var(--u)); border-radius: calc(3 * var(--u)); object-fit: cover; vertical-align: middle; }
+/* Icons stay shrinkable flex items, as in the source (the clock icon narrows when the delta text wraps). */
+.wtt .wtt-i12 { width: calc(12 * var(--u)); height: calc(12 * var(--u)); }
+.wtt .wtt-i14 { width: calc(14 * var(--u)); height: calc(14 * var(--u)); }
+
+.wtt .wtt-ref { border-top: 1px solid var(--wtt-divider); padding: calc(8 * var(--u)) calc(24 * var(--u)) calc(12 * var(--u)) calc(24 * var(--u)); animation: wtt-fade-in 0.5s ease 0.35s both; }
+.wtt .wtt-ref-title { font-size: calc(8 * var(--u)); font-weight: 500; letter-spacing: calc(2 * var(--u)); text-transform: uppercase; color: var(--wtt-muted); margin-bottom: calc(6 * var(--u)); }
+.wtt .wtt-rank { display: flex; align-items: center; justify-content: space-between; padding: calc(3 * var(--u)) 0; }
+.wtt .wtt-rank-pos { font-size: calc(10 * var(--u)); font-weight: 600; color: var(--wtt-accent); width: calc(16 * var(--u)); flex: none; }
+.wtt .wtt-rank-name { font-size: calc(10 * var(--u)); font-weight: 400; color: var(--wtt-heading); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wtt .wtt-rank-val { font-size: calc(10 * var(--u)); font-weight: 500; color: var(--wtt-muted); }
+.wtt .wtt-rank-pct { font-size: calc(9 * var(--u)); font-weight: 400; color: var(--wtt-muted); margin-left: calc(6 * var(--u)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .wtt .wtt-row, .wtt .wtt-ref { animation: none; }
+  .wtt .wtt-tip { transition: none; }
+}
+@media (forced-colors: active) {
+  .wtt .wtt-tower { border: 1px solid CanvasText; }
+  .wtt .wtt-tip { background: Canvas; }
+  .wtt .wtt-tip-txt, .wtt .wtt-tip-lbl { color: CanvasText; }
+}

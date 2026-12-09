@@ -16,6 +16,15 @@ const LIVE = {
     mountPeachesKpiRow(host, BASE_INPUT, { idPrefix: 'gallery-wop' });
     return host;
   },
+  async 'peaches-trade-tower'() {
+    const [{ mountTradeTower }, { BASE_TOWER }] = await Promise.all([
+      import('../components/fidelity/peaches-trade-tower/peaches-trade-tower.mjs'),
+      import('../components/fidelity/peaches-trade-tower/fixtures.mjs'),
+    ]);
+    const host = el('div', undefined, 'live-host live-host--narrow');
+    mountTradeTower(host, BASE_TOWER, { idPrefix: 'gallery-wtt' });
+    return host;
+  },
 };
 
 function figure(title, body, caption) {

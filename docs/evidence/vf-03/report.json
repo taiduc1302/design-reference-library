@@ -400,9 +400,9 @@
   "gallery": [
     {
       "width": 1440,
-      "status_text": "1 source-based pattern(s), 8 legacy demo(s) \u00b7 catalog updated 2026-12-09",
+      "status_text": "2 source-based pattern(s), 8 legacy demo(s) \u00b7 catalog updated 2026-12-09",
       "catalog_errors_visible": false,
-      "ports": 1,
+      "ports": 2,
       "legacy_items": 8,
       "page_overflow_x": 0,
       "external_requests_before_click": [],
@@ -410,9 +410,9 @@
     },
     {
       "width": 390,
-      "status_text": "1 source-based pattern(s), 8 legacy demo(s) \u00b7 catalog updated 2026-12-09",
+      "status_text": "2 source-based pattern(s), 8 legacy demo(s) \u00b7 catalog updated 2026-12-09",
       "catalog_errors_visible": false,
-      "ports": 1,
+      "ports": 2,
       "legacy_items": 8,
       "page_overflow_x": 0,
       "external_requests_before_click": [],

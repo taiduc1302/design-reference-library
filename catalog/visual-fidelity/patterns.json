@@ -33,14 +33,25 @@
       "original_preview": {
         "kind": "AUTHOR_PUBLISHED_SCREENSHOT",
         "url": "https://raw.githubusercontent.com/gusbavia/the-world-of-peaches/0692068e53acf75550c0290824f0fc0aa6090a8a/docs/screenshots/overview.png",
-        "image_px": [5104, 2872],
-        "crop_box_px": [1073, 562, 4988, 1398],
+        "image_px": [
+          5104,
+          2872
+        ],
+        "crop_box_px": [
+          1073,
+          562,
+          4988,
+          1398
+        ],
         "vendored": false,
         "note": "Not copied into this repository: it shows the upstream hero photograph, whose rights are not stated. The gallery loads it from the pinned URL only when the reader asks."
       },
       "upstream_reconstruction": {
         "method": "The pinned DAX RETURN string is evaluated by scripts/qa_fidelity_peaches_kpi.py with the same synthetic values as the adaptation. Substitutions: Google Fonts link -> vendored OFL fonts; CDN photo and flag URLs -> the original placeholder art.",
-        "size_css_px": [982, 210]
+        "size_css_px": [
+          982,
+          210
+        ]
       },
       "adaptation": {
         "entrypoint": "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
@@ -49,7 +60,11 @@
         "demo": "components/fidelity/peaches-kpi-row/demo.html",
         "fixtures": "components/fidelity/peaches-kpi-row/fixtures.mjs",
         "provenance": "components/fidelity/peaches-kpi-row/SOURCE.md",
-        "exports": ["renderPeachesKpiRow", "mountPeachesKpiRow", "computeKpiRowModel"]
+        "exports": [
+          "renderPeachesKpiRow",
+          "mountPeachesKpiRow",
+          "computeKpiRowModel"
+        ]
       },
       "evidence": {
         "report": "docs/evidence/vf-03/report.json",
@@ -85,15 +100,69 @@
         "motion": "Source 0.35 s opacity fade; removed under prefers-reduced-motion."
       },
       "deviations": [
-        {"id": "D1", "material": true, "summary": "Upstream hero photograph and flag images replaced by original placeholder art; caller may pass own https/data URLs.", "reason": "Media rights not stated; CDN hot-linking is a network dependency.", "reviewer_acceptance": "PENDING"},
-        {"id": "D2", "material": false, "summary": "Google Fonts <link> replaced by vendored OFL woff2 subsets (same families, same weight availability).", "reason": "No network dependencies.", "reviewer_acceptance": "PENDING"},
-        {"id": "D3", "material": false, "summary": "Inline styles moved to prefixed classes (wop-*) with identical declarations; px values written as N * --u.", "reason": "Reusable, overridable by media/container queries, scales like a Power BI canvas.", "reviewer_acceptance": "PENDING"},
-        {"id": "D4", "material": false, "summary": "Tiles are focusable groups; explanation also shown on keyboard focus and touch tap; Esc closes; visible focus ring; cursor no longer a pointer.", "reason": "Hover-only disclosure excludes keyboard and touch users.", "reviewer_acceptance": "PENDING"},
-        {"id": "D5", "material": true, "summary": "Responsive layouts not present in source: <=900 px container -> hero on top + 3 cards; <=560 px -> single column with 1.15x unit.", "reason": "Source is a fixed 982 x 210 Power BI visual.", "reviewer_acceptance": "PENDING"},
-        {"id": "D6", "material": false, "summary": "Long leader names end with an ellipsis and values do not wrap; source wraps and can push the footer out of the card.", "reason": "Upstream reconstruction clips '$1.0B' with long names (see compare-longLabels-production.png).", "reviewer_acceptance": "PENDING"},
-        {"id": "D7", "material": false, "summary": "FORMAT(x, \"0.#\") on whole numbers prints '3' instead of the DAX/VB output '3.'.", "reason": "Trailing separator reads as a defect.", "reviewer_acceptance": "PENDING"},
-        {"id": "D8", "material": false, "summary": "Data-source footer text ('FAOSTAT' literal in source) is an input (sourceLabel); domain noun in the explanatory copy ('peach') is an input (subject).", "reason": "Synthetic data must not claim a real source.", "reviewer_acceptance": "PENDING"},
-        {"id": "D9", "material": false, "summary": "Semantic elements (section, article, h3, p) replace divs; screen-reader-only direction words added after deltas.", "reason": "Accessible structure; visual output unchanged at reference size.", "reviewer_acceptance": "PENDING"}
+        {
+          "id": "D1",
+          "material": true,
+          "summary": "Upstream hero photograph and flag images replaced by original placeholder art; caller may pass own https/data URLs.",
+          "reason": "Media rights not stated; CDN hot-linking is a network dependency.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D2",
+          "material": false,
+          "summary": "Google Fonts <link> replaced by vendored OFL woff2 subsets (same families, same weight availability).",
+          "reason": "No network dependencies.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D3",
+          "material": false,
+          "summary": "Inline styles moved to prefixed classes (wop-*) with identical declarations; px values written as N * --u.",
+          "reason": "Reusable, overridable by media/container queries, scales like a Power BI canvas.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D4",
+          "material": false,
+          "summary": "Tiles are focusable groups; explanation also shown on keyboard focus and touch tap; Esc closes; visible focus ring; cursor no longer a pointer.",
+          "reason": "Hover-only disclosure excludes keyboard and touch users.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D5",
+          "material": true,
+          "summary": "Responsive layouts not present in source: <=900 px container -> hero on top + 3 cards; <=560 px -> single column with 1.15x unit.",
+          "reason": "Source is a fixed 982 x 210 Power BI visual.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D6",
+          "material": false,
+          "summary": "Long leader names end with an ellipsis and values do not wrap; source wraps and can push the footer out of the card.",
+          "reason": "Upstream reconstruction clips '$1.0B' with long names (see compare-longLabels-production.png).",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D7",
+          "material": false,
+          "summary": "FORMAT(x, \"0.#\") on whole numbers prints '3' instead of the DAX/VB output '3.'.",
+          "reason": "Trailing separator reads as a defect.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D8",
+          "material": false,
+          "summary": "Data-source footer text ('FAOSTAT' literal in source) is an input (sourceLabel); domain noun in the explanatory copy ('peach') is an input (subject).",
+          "reason": "Synthetic data must not claim a real source.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D9",
+          "material": false,
+          "summary": "Semantic elements (section, article, h3, p) replace divs; screen-reader-only direction words added after deltas.",
+          "reason": "Accessible structure; visual output unchanged at reference size.",
+          "reviewer_acceptance": "PENDING"
+        }
       ],
       "source_observations": [
         "N1: HOW TO READ title (#C96A3A on #F5EFE6, 9 px) has contrast 3.28:1 (computed), below WCAG AA 4.5:1 for small text. Kept for fidelity; override --wop-acc if AA is required.",
@@ -108,13 +177,255 @@
         "Project-specific adoption QA"
       ]
     },
-    {"id": "status-badge", "name": "Status Badge", "vf_item": "VF-02", "fidelity_status": "LEGACY_GENERIC", "qa_status": "VISUALLY_CHECKED", "adaptation": {"entrypoint": "components/src/components.mjs", "demo": "components/demo/index.html"}, "note": "Original v0.2 component; functional reference only."},
-    {"id": "sparkline", "name": "Accessible Sparkline", "vf_item": "VF-02", "fidelity_status": "LEGACY_GENERIC", "qa_status": "VISUALLY_CHECKED", "adaptation": {"entrypoint": "components/src/components.mjs", "demo": "components/demo/index.html"}, "note": "Original v0.2 component; functional reference only."},
-    {"id": "kpi-card", "name": "Contextual KPI Card", "vf_item": "VF-02", "fidelity_status": "LEGACY_GENERIC", "qa_status": "VISUALLY_CHECKED", "adaptation": {"entrypoint": "components/src/components.mjs", "demo": "components/demo/index.html"}, "note": "Original v0.2 component; superseded for visual work by peaches-kpi-row."},
-    {"id": "decision-callout", "name": "Decision Callout", "vf_item": "VF-02", "fidelity_status": "LEGACY_GENERIC", "qa_status": "VISUALLY_CHECKED", "adaptation": {"entrypoint": "components/src/components.mjs", "demo": "components/demo/index.html"}, "note": "Original v0.2 component; functional reference only."},
-    {"id": "data-table", "name": "Searchable Data Table", "vf_item": "VF-02", "fidelity_status": "LEGACY_GENERIC", "qa_status": "VISUALLY_CHECKED", "adaptation": {"entrypoint": "components/src/components.mjs", "demo": "components/demo/index.html"}, "note": "Original v0.2 component; functional reference only."},
-    {"id": "pattern-dashboard", "name": "Decision-first dashboard (pattern)", "vf_item": "VF-02", "fidelity_status": "LEGACY_GENERIC", "qa_status": "PROTOTYPED", "adaptation": {"demo": "patterns/dashboard/index.html"}, "note": "Original starter page; not a port of any upstream report."},
-    {"id": "pattern-website", "name": "Editorial product page (pattern)", "vf_item": "VF-02", "fidelity_status": "LEGACY_GENERIC", "qa_status": "PROTOTYPED", "adaptation": {"demo": "patterns/website/index.html"}, "note": "Original starter page."},
-    {"id": "pattern-presentations", "name": "Technical briefing (pattern)", "vf_item": "VF-02", "fidelity_status": "LEGACY_GENERIC", "qa_status": "PROTOTYPED", "adaptation": {"demo": "patterns/presentations/index.html"}, "note": "Original starter page; VF-06 will replace it with an Assisted Report adaptation."}
+    {
+      "id": "peaches-trade-tower",
+      "name": "Peaches KPI Trade Tower (penetration, untapped producers, top trader, ranking)",
+      "vf_item": "VF-04",
+      "fidelity_status": "SOURCE_ADAPTATION_PENDING",
+      "qa_status": "VISUALLY_CHECKED",
+      "reviewer_verdict": "PENDING_OWNER_REVIEW",
+      "source": {
+        "repository": "gusbavia/the-world-of-peaches",
+        "commit": "0692068e53acf75550c0290824f0fc0aa6090a8a",
+        "paths": [
+          "dax/Page-3---005---KPI-Trade-Tower.dax",
+          "html-components/Page-3---005---KPI-Trade-Tower.html",
+          "html-components/css/Page-3---005---KPI-Trade-Tower.css"
+        ],
+        "license": "MIT",
+        "copyright": "Copyright (c) 2026 Gus Bavia",
+        "license_copy": "components/fidelity/peaches-trade-tower/LICENSE-the-world-of-peaches.txt"
+      },
+      "original_preview": {
+        "kind": "AUTHOR_PUBLISHED_SCREENSHOT",
+        "url": "https://raw.githubusercontent.com/gusbavia/the-world-of-peaches/0692068e53acf75550c0290824f0fc0aa6090a8a/docs/screenshots/trade.png",
+        "image_px": [
+          5112,
+          2868
+        ],
+        "crop_box_px": [
+          4211,
+          555,
+          5000,
+          2756
+        ],
+        "vendored": false,
+        "note": "Not copied into this repository (author screenshot with third-party photography elsewhere on the page). Loaded from the pinned URL only when the reader asks."
+      },
+      "upstream_reconstruction": {
+        "method": "The pinned DAX RETURN string is evaluated by scripts/qa_fidelity_peaches_tower.py with the same synthetic values as the adaptation. No substitutions were needed: the measure has no external assets or font link.",
+        "size_css_px": [
+          198,
+          551
+        ]
+      },
+      "adaptation": {
+        "entrypoint": "components/fidelity/peaches-trade-tower/peaches-trade-tower.mjs",
+        "style": "components/fidelity/peaches-trade-tower/peaches-trade-tower.css",
+        "demo": "components/fidelity/peaches-trade-tower/demo.html",
+        "fixtures": "components/fidelity/peaches-trade-tower/fixtures.mjs",
+        "provenance": "components/fidelity/peaches-trade-tower/SOURCE.md",
+        "exports": [
+          "renderTradeTower",
+          "mountTradeTower",
+          "computeTowerModel"
+        ]
+      },
+      "evidence": {
+        "report": "docs/evidence/vf-04-tower/report.json",
+        "upstream_render": "docs/evidence/vf-04-tower/upstream-base.png",
+        "adaptation_render": "docs/evidence/vf-04-tower/adaptation-base.png",
+        "paired_images": [
+          "docs/evidence/vf-04-tower/compare-base.png",
+          "docs/evidence/vf-04-tower/compare-importFlow.png",
+          "docs/evidence/vf-04-tower/compare-singleCountry.png",
+          "docs/evidence/vf-04-tower/compare-base-row1.png",
+          "docs/evidence/vf-04-tower/compare-base-row3.png",
+          "docs/evidence/vf-04-tower/compare-base-hostile.png",
+          "docs/evidence/vf-04-tower/compare-longLabels.png"
+        ],
+        "viewport_images": [
+          "docs/evidence/vf-04-tower/demo-1440.png",
+          "docs/evidence/vf-04-tower/demo-390.png",
+          "docs/evidence/vf-04-tower/demo-320.png"
+        ],
+        "image_layout": "Each compare-*.png stacks: upstream reconstruction (top), adaptation (middle), difference map (bottom; red = pixel channel difference > 24)."
+      },
+      "comparison": {
+        "typography": "Same sizes, weights, tracking and line-heights; system UI font as in the published report (the measure never loads Jost).",
+        "composition": "Three flex:1 rows plus ranking footer in a 198 x 551 card, 16 px radius, 24 px side padding.",
+        "hierarchy": "Unchanged: tracked uppercase labels, light 28 px values, accent delta lines, muted ranking.",
+        "spacing": "All paddings and gaps from source.",
+        "palette": "Source constants as --wtt-* properties; import flow switches accent and tip background as in the DAX.",
+        "data_density": "Same: 4 producer rows, 3 ranking rows, same number formats.",
+        "chart_style": "Not applicable (tabular rows; no chart).",
+        "interaction": "Row hover tips as source; added keyboard focus and touch tap (D4).",
+        "motion": "Source staggered 0.5 s fade-in and 0.3 s tip fade; removed under prefers-reduced-motion."
+      },
+      "deviations": [
+        {
+          "id": "D1",
+          "material": false,
+          "summary": "Real-country CSS flags not ported; optional caller flagUrl in the source flag box.",
+          "reason": "Data-specific; fictional demo countries have no flag upstream either.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D2",
+          "material": false,
+          "summary": "Font stack leads with system-ui (override --wtt-font).",
+          "reason": "Matches the published render; source never loads Jost.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D3",
+          "material": false,
+          "summary": "Inline styles to wtt-* classes; px as N * --u, aspect kept, max 1.6x.",
+          "reason": "Reusable and scalable.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D4",
+          "material": false,
+          "summary": "Focusable rows, focus/tap tips, Esc, focus outline, reduced motion.",
+          "reason": "Hover-only disclosure.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D5",
+          "material": false,
+          "summary": "Long names truncate (producers, ranking) or wrap (top value).",
+          "reason": "Source overflows the card.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D6",
+          "material": false,
+          "summary": "box-shadow omitted.",
+          "reason": "Clipped and invisible in the published report.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D7",
+          "material": false,
+          "summary": "Semantic elements instead of divs.",
+          "reason": "Accessibility; identical pixels.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D8",
+          "material": false,
+          "summary": "Typed input; fewer than 4 producers or 3 ranked traders throws.",
+          "reason": "Never invent rows.",
+          "reviewer_acceptance": "PENDING"
+        }
+      ],
+      "source_observations": [
+        "N1: In single-country mode the ranking repeats the selection when it is #1 or #2 (source behaviour, kept).",
+        "N2: The Untapped export rate uses export quantities also in import mode (kept).",
+        "N3: Contrast below WCAG AA for small text: #98989D on white 2.87:1, #C96A3A 3.75:1, #D4A86A 2.19:1 (computed). Override the --wtt-* colours where AA is required."
+      ],
+      "not_run": [
+        "Reviewer/owner visual verdict (required for SOURCE_FAITHFUL)",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "macOS/Linux system-font rendering",
+        "Power BI rendering of the adaptation",
+        "Project-specific adoption QA"
+      ]
+    },
+    {
+      "id": "status-badge",
+      "name": "Status Badge",
+      "vf_item": "VF-02",
+      "fidelity_status": "LEGACY_GENERIC",
+      "qa_status": "VISUALLY_CHECKED",
+      "adaptation": {
+        "entrypoint": "components/src/components.mjs",
+        "demo": "components/demo/index.html"
+      },
+      "note": "Original v0.2 component; functional reference only."
+    },
+    {
+      "id": "sparkline",
+      "name": "Accessible Sparkline",
+      "vf_item": "VF-02",
+      "fidelity_status": "LEGACY_GENERIC",
+      "qa_status": "VISUALLY_CHECKED",
+      "adaptation": {
+        "entrypoint": "components/src/components.mjs",
+        "demo": "components/demo/index.html"
+      },
+      "note": "Original v0.2 component; functional reference only."
+    },
+    {
+      "id": "kpi-card",
+      "name": "Contextual KPI Card",
+      "vf_item": "VF-02",
+      "fidelity_status": "LEGACY_GENERIC",
+      "qa_status": "VISUALLY_CHECKED",
+      "adaptation": {
+        "entrypoint": "components/src/components.mjs",
+        "demo": "components/demo/index.html"
+      },
+      "note": "Original v0.2 component; superseded for visual work by peaches-kpi-row."
+    },
+    {
+      "id": "decision-callout",
+      "name": "Decision Callout",
+      "vf_item": "VF-02",
+      "fidelity_status": "LEGACY_GENERIC",
+      "qa_status": "VISUALLY_CHECKED",
+      "adaptation": {
+        "entrypoint": "components/src/components.mjs",
+        "demo": "components/demo/index.html"
+      },
+      "note": "Original v0.2 component; functional reference only."
+    },
+    {
+      "id": "data-table",
+      "name": "Searchable Data Table",
+      "vf_item": "VF-02",
+      "fidelity_status": "LEGACY_GENERIC",
+      "qa_status": "VISUALLY_CHECKED",
+      "adaptation": {
+        "entrypoint": "components/src/components.mjs",
+        "demo": "components/demo/index.html"
+      },
+      "note": "Original v0.2 component; functional reference only."
+    },
+    {
+      "id": "pattern-dashboard",
+      "name": "Decision-first dashboard (pattern)",
+      "vf_item": "VF-02",
+      "fidelity_status": "LEGACY_GENERIC",
+      "qa_status": "PROTOTYPED",
+      "adaptation": {
+        "demo": "patterns/dashboard/index.html"
+      },
+      "note": "Original starter page; not a port of any upstream report."
+    },
+    {
+      "id": "pattern-website",
+      "name": "Editorial product page (pattern)",
+      "vf_item": "VF-02",
+      "fidelity_status": "LEGACY_GENERIC",
+      "qa_status": "PROTOTYPED",
+      "adaptation": {
+        "demo": "patterns/website/index.html"
+      },
+      "note": "Original starter page."
+    },
+    {
+      "id": "pattern-presentations",
+      "name": "Technical briefing (pattern)",
+      "vf_item": "VF-02",
+      "fidelity_status": "LEGACY_GENERIC",
+      "qa_status": "PROTOTYPED",
+      "adaptation": {
+        "demo": "patterns/presentations/index.html"
+      },
+      "note": "Original starter page; VF-06 will replace it with an Assisted Report adaptation."
+    }
   ]
 }

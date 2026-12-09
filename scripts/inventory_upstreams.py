@@ -125,11 +125,19 @@ def html_components(repo: Path, files: list[str]):
         css = f'html-components/css/{name}.css'
         text = (repo / rel).read_text(encoding='utf-8', errors='replace')
         dax = next((f for f in files if f.startswith('dax/') and Path(f).stem == name), None)
+        source_text = (repo / dax).read_text(encoding='utf-8', errors='replace') if dax else text
+        hosts = sorted({u.split('/')[2].split(':')[0].lower() for u in URL_RE.findall(source_text)} - {'www.w3.org'})
         out.append({
             'name': name,
             'html': rel,
             'css': css if css in files else None,
             'dax': dax,
+            'dax_bytes': (repo / dax).stat().st_size if dax else None,
+            'external_hosts': hosts,
+            'uses_svg': '<svg' in source_text,
+            'uses_img': '<img' in source_text,
+            'uses_video': '<video' in source_text,
+            'uses_script': '<script' in source_text,
             'dax_markers': text.count('<!--{DAX}-->'),
             'bytes': (repo / rel).stat().st_size,
             'is_tutorial': 'tutorial' in name.lower(),

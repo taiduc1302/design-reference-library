@@ -31,8 +31,9 @@ Open `http://localhost:8765/gallery/fidelity.html`: each pattern shows the autho
 | Pattern | Source | Fidelity | QA |
 |---|---|---|---|
 | [Peaches KPI Row](components/fidelity/peaches-kpi-row/SOURCE.md) | gusbavia/the-world-of-peaches @ `0692068`, `dax/Page-1---001---KPI-Row.dax` (MIT) | `SOURCE_ADAPTATION_PENDING` | `VISUALLY_CHECKED` (Chromium; [evidence](docs/evidence/vf-03/)) |
+| [Peaches KPI Trade Tower](components/fidelity/peaches-trade-tower/SOURCE.md) | same pin, `dax/Page-3---005---KPI-Trade-Tower.dax` (MIT) | `SOURCE_ADAPTATION_PENDING` | `VISUALLY_CHECKED` (Chromium; [evidence](docs/evidence/vf-04-tower/)) |
 
-Records: [`catalog/visual-fidelity/patterns.json`](catalog/visual-fidelity/patterns.json) (fidelity states), [`catalog/visual-fidelity/upstream-inventory.json`](catalog/visual-fidelity/upstream-inventory.json) and [VF-01 inventory notes](docs/VISUAL_FIDELITY_INVENTORY.md). Browser QA: `python scripts/qa_fidelity_peaches_kpi.py --upstream <clone at the pin>`.
+Records: [`catalog/visual-fidelity/patterns.json`](catalog/visual-fidelity/patterns.json) (fidelity states), [`catalog/visual-fidelity/upstream-inventory.json`](catalog/visual-fidelity/upstream-inventory.json) [VF-01 inventory notes](docs/VISUAL_FIDELITY_INVENTORY.md) and the VF-04 classification of all 91 templates in [`template-catalog.json`](catalog/visual-fidelity/template-catalog.json). Browser QA: `python scripts/qa_fidelity_peaches_kpi.py --upstream <clone at the pin>`.
 
 ## Start with an appropriate reference
 
