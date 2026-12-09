@@ -820,7 +820,7 @@
         {
           "id": "D9",
           "material": false,
-          "summary": "Filter/notification panels and the other pages are wired in city-report-pages (city-report.mjs); tutorials not yet.",
+          "summary": "Filter/notification panels and the other pages are wired in city-report-pages (city-report.mjs); the tutorial walkthrough attaches through city-report-tutorial.mjs.",
           "reason": "Separate measures (VF-04 City components).",
           "reviewer_acceptance": "PENDING"
         }
@@ -1048,8 +1048,8 @@
         "Firefox and Safari",
         "Screen readers",
         "Power BI rendering of Performance, Ranking, 10 Year Overview (no author screenshot)",
-        "Tutorial overlays",
-        "Non-Windows fallback fonts"
+        "Non-Windows fallback fonts",
+        "Tutorial wiring is checked by scripts/qa_fidelity_city_report_tutorial.py (behaviour only; step pixels are covered by city-tutorial)"
       ]
     },
     {

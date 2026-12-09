@@ -6,11 +6,14 @@
 <title>City Sustainability Scorecard — report pages (source adaptation)</title>
 <link rel="stylesheet" href="city-dashboard.css">
 <link rel="stylesheet" href="city-report.css">
+<link rel="stylesheet" href="../city-tutorial/city-tutorial.css">
 <style>
   body { margin: 0; background: #E9E9EC; font: 14px/1.5 system-ui, sans-serif; color: #1a1a1a; }
   .demo-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 12px 16px; }
   .demo-bar label { display: flex; gap: 6px; align-items: center; }
   .demo-wrap { padding: 0 16px 24px; }
+  .demo-shell { position: relative; width: min(100%, 1920px); }
+  #tutorial-host { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 16 / 9; pointer-events: none; }
   .demo-note { padding: 0 16px 16px; max-width: 70ch; font-size: 13px; color: #444; }
 </style>
 </head>
@@ -19,8 +22,8 @@
   <strong>City Scorecard · report</strong>
   <label>State <select id="state"></select></label>
 </div>
-<main class="demo-wrap"><div id="report"></div></main>
-<p class="demo-note">Source adaptation of <a href="https://github.com/gusbavia/city-sustainability-scorecard">gusbavia/city-sustainability-scorecard</a> (MIT) at 87020be. Synthetic data; placeholder art replaces the author's photographs, video and the event logo. Use the page navigator, the filter and bell icons (Esc closes), hover, focus or tap the cards.</p>
+<main class="demo-wrap"><div class="demo-shell"><div id="report"></div><div id="tutorial-host"></div></div></main>
+<p class="demo-note">Source adaptation of <a href="https://github.com/gusbavia/city-sustainability-scorecard">gusbavia/city-sustainability-scorecard</a> (MIT) at 87020be. Synthetic data; placeholder art replaces the author's photographs, video and the event logo. Use the page navigator, the filter and bell icons (Esc closes), the Tutorial button (step-by-step walkthrough; arrow keys, Esc), hover, focus or tap the cards.</p>
 <script type="module" src="report-demo.mjs"></script>
 </body>
 </html>

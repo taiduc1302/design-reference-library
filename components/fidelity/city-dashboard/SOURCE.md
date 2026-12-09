@@ -36,7 +36,7 @@
 | D6 | No | Measure `<style>` blocks scoped under `.cty`; `body{overflow:hidden!important}` dropped | Power BI isolates each visual; one page would otherwise share `.card-content`, `.tooltip-overlay` |
 | D7 | No | Line chart data labels use `.` by default (`decimal` option, `,` in the replica) | The author's screenshot was taken in a comma-decimal locale; the HTML measures use `.` |
 | D8 | No | Data-label selection at `labelDensity 20` is approximated as first, last and local extremes; native chart geometry (plot insets, label offsets, legend) is MEASURED on the screenshot | Power BI's label-collision algorithm is not public |
-| D9 | No | Filter and notification panels, tutorial overlays and the Welcome page are not on this page yet (the buttons emit `onAction`) | Separate measures (`Filter-Panel---Complete`, `Notifications-Panel---Complete`, `Tutorial-*`) — see VF-04 City components |
+| D9 | No | On the standalone Executive Summary mount the filter, notification and Tutorial buttons only emit `onAction`; the full report (`city-report.mjs`) wires the panels, and `city-report-tutorial.mjs` attaches the tutorial walkthrough (`../city-tutorial/`) to the Tutorial button of every page | Separate measures; the tutorial host must be a sibling of the report target |
 
 ## Observations (kept as source behaviour)
 
