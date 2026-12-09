@@ -34,7 +34,7 @@
       "P2": 6,
       "P3": 36
     },
-    "ported": 59,
+    "ported": 82,
     "p1_without_source_risks": 41
   },
   "templates": [
@@ -1095,7 +1095,10 @@
       "dax_bytes": 1665,
       "external_hosts": [],
       "source_risks": [],
-      "port": null
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/city-sustainability-scorecard",
@@ -1110,7 +1113,10 @@
       "dax_bytes": 2770,
       "external_hosts": [],
       "source_risks": [],
-      "port": null
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/city-sustainability-scorecard",
@@ -1125,7 +1131,10 @@
       "dax_bytes": 3305,
       "external_hosts": [],
       "source_risks": [],
-      "port": null
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/city-sustainability-scorecard",
@@ -1140,7 +1149,10 @@
       "dax_bytes": 2940,
       "external_hosts": [],
       "source_risks": [],
-      "port": null
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/city-sustainability-scorecard",
@@ -1155,7 +1167,10 @@
       "dax_bytes": 3119,
       "external_hosts": [],
       "source_risks": [],
-      "port": null
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/city-sustainability-scorecard",
@@ -1170,7 +1185,10 @@
       "dax_bytes": 3041,
       "external_hosts": [],
       "source_risks": [],
-      "port": null
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/city-sustainability-scorecard",
@@ -1185,7 +1203,10 @@
       "dax_bytes": 2474,
       "external_hosts": [],
       "source_risks": [],
-      "port": null
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/city-sustainability-scorecard",
@@ -1200,7 +1221,10 @@
       "dax_bytes": 1689,
       "external_hosts": [],
       "source_risks": [],
-      "port": null
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/city-sustainability-scorecard",
@@ -1215,7 +1239,10 @@
       "dax_bytes": 1724,
       "external_hosts": [],
       "source_risks": [],
-      "port": null
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/city-sustainability-scorecard",
@@ -1230,7 +1257,10 @@
       "dax_bytes": 1725,
       "external_hosts": [],
       "source_risks": [],
-      "port": null
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/city-sustainability-scorecard",
@@ -1245,7 +1275,10 @@
       "dax_bytes": 1710,
       "external_hosts": [],
       "source_risks": [],
-      "port": null
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/city-sustainability-scorecard",
@@ -1260,7 +1293,10 @@
       "dax_bytes": 4039,
       "external_hosts": [],
       "source_risks": [],
-      "port": null
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/city-sustainability-scorecard",
@@ -1275,7 +1311,10 @@
       "dax_bytes": 1749,
       "external_hosts": [],
       "source_risks": [],
-      "port": null
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/city-sustainability-scorecard",
@@ -1290,7 +1329,10 @@
       "dax_bytes": 2772,
       "external_hosts": [],
       "source_risks": [],
-      "port": null
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/city-sustainability-scorecard",
@@ -1305,7 +1347,10 @@
       "dax_bytes": 1809,
       "external_hosts": [],
       "source_risks": [],
-      "port": null
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/city-sustainability-scorecard",
@@ -1320,7 +1365,10 @@
       "dax_bytes": 1815,
       "external_hosts": [],
       "source_risks": [],
-      "port": null
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/city-sustainability-scorecard",
@@ -1335,7 +1383,10 @@
       "dax_bytes": 1782,
       "external_hosts": [],
       "source_risks": [],
-      "port": null
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/city-sustainability-scorecard",
@@ -1350,7 +1401,10 @@
       "dax_bytes": 4069,
       "external_hosts": [],
       "source_risks": [],
-      "port": null
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/city-sustainability-scorecard",
@@ -1365,7 +1419,10 @@
       "dax_bytes": 1744,
       "external_hosts": [],
       "source_risks": [],
-      "port": null
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/city-sustainability-scorecard",
@@ -1380,7 +1437,10 @@
       "dax_bytes": 1731,
       "external_hosts": [],
       "source_risks": [],
-      "port": null
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/city-sustainability-scorecard",
@@ -1395,7 +1455,10 @@
       "dax_bytes": 1775,
       "external_hosts": [],
       "source_risks": [],
-      "port": null
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/city-sustainability-scorecard",
@@ -1410,7 +1473,10 @@
       "dax_bytes": 1800,
       "external_hosts": [],
       "source_risks": [],
-      "port": null
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/city-sustainability-scorecard",
@@ -1425,7 +1491,10 @@
       "dax_bytes": 4086,
       "external_hosts": [],
       "source_risks": [],
-      "port": null
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/the-world-of-peaches",

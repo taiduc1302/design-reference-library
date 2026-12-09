@@ -62,6 +62,32 @@ const LIVE = {
     mountCityReport(host, REPORT_STATES.temporal);
     return host;
   },
+  async 'city-tutorial'() {
+    const [{ mountTutorial }, { placeholderRegions }] = await Promise.all([
+      import('../components/fidelity/city-tutorial/city-tutorial.mjs'), import('../components/fidelity/city-tutorial/fixtures.mjs')]);
+    const wrap = el('div', undefined, 'live-host');
+    wrap.style.cssText = 'position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:#F3F5F8';
+    const page = el('div');
+    page.style.cssText = 'position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0';
+    for (const r of placeholderRegions('temporal-analysis')) {
+      const box = el('div', r.label);
+      box.style.cssText = `position:absolute;left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;box-sizing:border-box;border:1px dashed #B8C3CF;border-radius:10px;background:#E9EDF2;font:500 13px/1.3 system-ui,sans-serif;color:#4D5D6E;padding:8px`;
+      page.append(box);
+    }
+    const host = el('div');
+    host.style.cssText = 'position:absolute;inset:0;pointer-events:none';
+    wrap.append(page, host);
+    const button = el('button', 'Open tutorial', 'live-button');
+    button.type = 'button';
+    let handle = null;
+    const open = (step = 1, focus = true) => { handle?.destroy(); handle = mountTutorial(host, { page: 'temporal-analysis', step, trigger: button, layout: 'auto', focus }); };
+    button.addEventListener('click', () => open());
+    new ResizeObserver(() => { page.style.transform = `scale(${wrap.clientWidth / 1280})`; }).observe(wrap);
+    queueMicrotask(() => open(3, false)); // shown at step 3 (the author screenshot's step) without taking focus
+    const outer = el('div');
+    outer.append(button, wrap);
+    return outer;
+  },
   async 'with-without-toggle'() {
     const [{ mountWithWithoutToggle }, { BASE_INPUT }] = await Promise.all([
       import('../components/concepts/with-without-toggle/with-without-toggle.mjs'),
