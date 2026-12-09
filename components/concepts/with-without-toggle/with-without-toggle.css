@@ -1,0 +1,338 @@
+/*
+ * With / without comparison toggle - ORIGINAL_CONCEPT (MIT, this repository).
+ *
+ * Original design: palette, type scale, layout, motion and figures are this
+ * library's own; nothing was copied from the site where the pattern idea was
+ * observed (see NOTES.md). Every rule is scoped under .wwt; the root resets
+ * below keep common host-page CSS from leaking in. System font stack only.
+ *
+ * Data colours (--wwt-series-*) passed the dataviz palette validator
+ * (lightness band, chroma floor, CVD and normal-vision separation, >= 3:1 on
+ * the white figure card) on 2026-12-09.
+ */
+.wwt {
+  --wwt-ink: #171a23;
+  --wwt-ink-2: #454b59;
+  --wwt-ink-3: #5a606e;
+  --wwt-line: #d3d7df;
+  --wwt-card: #ffffff;
+  --wwt-panel-without: #f3f1ec;
+  --wwt-panel-with: #e8ecfb;
+  --wwt-glow: #dfe4ff;
+  --wwt-thumb-without: #3a3e4c;
+  --wwt-thumb-with: #4338ca;
+  --wwt-on-thumb: #ffffff;
+  --wwt-focus: #4338ca;
+  --wwt-series-1: #c27c0e;
+  --wwt-series-2: #4f46e5;
+  --wwt-series-3: #0d9488;
+  --wwt-track-empty: #eceef3;
+  --wwt-dot: #4b5160;
+  --wwt-dot-closed: #8a909c;
+  --wwt-ease-out: cubic-bezier(0.16, 0.84, 0.3, 1);
+  --wwt-ease-spring: cubic-bezier(0.3, 1.3, 0.5, 1);
+  --wwt-dur-reveal: 720ms;
+  --wwt-dur-reveal-without: 520ms; /* the "without" surface spreads a little faster */
+  --wwt-dur-thumb: 380ms;
+  container: wwt / inline-size;
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--wwt-ink);
+  font: 400 16px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-variant-numeric: normal;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-transform: none;
+  text-align: left;
+  text-indent: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Root resets: doubled class so `.host *` style rules cannot win on order alone. */
+.wwt.wwt *,
+.wwt.wwt *::before,
+.wwt.wwt *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  word-spacing: inherit;
+  line-height: inherit;
+  text-transform: inherit;
+  text-align: inherit;
+  text-indent: 0;
+  text-decoration: none;
+  text-shadow: none;
+  color: inherit;
+  float: none;
+  min-width: 0;
+  box-shadow: none;
+  outline: none;
+}
+
+/* ---------------------------------------------------------------- header */
+.wwt .wwt-head { display: grid; gap: 6px; max-width: 46rem; }
+.wwt .wwt-eyebrow { font-size: 12px; line-height: 1.4; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--wwt-ink-3); }
+.wwt .wwt-title { font-size: clamp(22px, 2.4cqi + 12px, 34px); line-height: 1.15; font-weight: 650; letter-spacing: -0.015em; color: var(--wwt-ink); text-wrap: balance; }
+.wwt .wwt-intro { font-size: 15.5px; line-height: 1.55; color: var(--wwt-ink-2); max-width: 40rem; }
+
+/* ---------------------------------------------------------------- switch (two-option radio group) */
+.wwt .wwt-controls { display: block; margin-top: 18px; }
+.wwt .wwt-switch { display: block; min-inline-size: 0; inline-size: min(100%, 32rem); }
+.wwt .wwt-track {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--wwt-card);
+  box-shadow: inset 0 0 0 1px var(--wwt-line), 0 1px 2px rgba(23, 26, 35, 0.06);
+}
+.wwt .wwt-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: 999px;
+  background: var(--wwt-thumb-without);
+  box-shadow: 0 1px 2px rgba(23, 26, 35, 0.25), 0 6px 14px -6px rgba(23, 26, 35, 0.45);
+  transition: transform var(--wwt-dur-thumb) var(--wwt-ease-spring), background-color 300ms ease;
+}
+.wwt[data-state='with'] .wwt-thumb { transform: translateX(100%); background: var(--wwt-thumb-with); }
+.wwt .wwt-opt {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 15px;
+  line-height: 1.25;
+  font-weight: 560;
+  text-align: center;
+  color: var(--wwt-ink-2);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 220ms ease 60ms;
+}
+.wwt[data-state='without'] .wwt-opt[data-side='without'],
+.wwt[data-state='with'] .wwt-opt[data-side='with'] { color: var(--wwt-on-thumb); font-weight: 640; }
+.wwt .wwt-opt-text { position: relative; display: block; }
+.wwt .wwt-radio {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.wwt .wwt-ring { position: absolute; inset: 0; border-radius: 999px; pointer-events: none; }
+.wwt .wwt-radio:focus-visible ~ .wwt-ring { outline: 2px solid var(--wwt-focus); outline-offset: 3px; }
+.wwt .wwt-switch--static .wwt-opt { cursor: default; }
+.wwt .wwt-static-note { margin-top: 8px; font-size: 13px; line-height: 1.45; color: var(--wwt-ink-3); }
+
+/* ---------------------------------------------------------------- panel and wash */
+.wwt .wwt-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-top: 16px;
+  padding: clamp(16px, 3cqi, 32px);
+  border-radius: 22px;
+  background: var(--wwt-panel-without);
+  box-shadow: inset 0 0 0 1px rgba(23, 26, 35, 0.07);
+}
+/*
+ * State surfaces: the surface of the chosen state spreads from the option the
+ * reader picked as a growing circle (on top); the previous surface stays
+ * underneath and is cleared once it is covered.
+ */
+.wwt .wwt-wash {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  display: block;
+  pointer-events: none;
+  clip-path: circle(0px at var(--wwt-ox, 75%) var(--wwt-oy, 0px));
+  transition: clip-path 0s linear var(--wwt-dur-reveal);
+}
+.wwt .wwt-wash[data-for='without'] { background: var(--wwt-panel-without); }
+.wwt .wwt-wash[data-for='with'] { background: radial-gradient(circle at var(--wwt-gx, 75%) var(--wwt-gy, 0px), var(--wwt-glow) 0, var(--wwt-panel-with) 420px); }
+.wwt[data-state='without'] .wwt-wash[data-for='without'],
+.wwt[data-state='with'] .wwt-wash[data-for='with'] {
+  z-index: -1;
+  clip-path: circle(var(--wwt-r, 3000px) at var(--wwt-ox, 75%) var(--wwt-oy, 0px));
+  transition: clip-path var(--wwt-dur-reveal) var(--wwt-ease-out);
+}
+.wwt[data-state='without'] .wwt-wash[data-for='without'] { transition-duration: var(--wwt-dur-reveal-without); }
+.wwt .wwt-body { display: grid; gap: 20px; }
+@container wwt (min-width: 760px) {
+  .wwt .wwt-body { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+  .wwt[data-figures='no'] .wwt-body { grid-template-columns: minmax(0, 1fr); }
+}
+.wwt .wwt-story { display: grid; gap: 18px; align-content: start; }
+
+/* Both variants share one grid cell, so the panel never changes height when the state flips. */
+.wwt .wwt-stack { display: grid; }
+.wwt .wwt-stack > .wwt-variant { grid-area: 1 / 1; }
+.wwt .wwt-variant {
+  display: block;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  transition: opacity 180ms ease, transform 240ms ease, visibility 0s linear 240ms;
+}
+.wwt[data-state='without'] .wwt-variant[data-for='without'],
+.wwt[data-state='with'] .wwt-variant[data-for='with'] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 280ms ease 120ms, transform 420ms var(--wwt-ease-out) 120ms, visibility 0s linear 0s;
+}
+.wwt .wwt-headline { font-size: clamp(19px, 1.4cqi + 13px, 26px); line-height: 1.2; font-weight: 650; letter-spacing: -0.01em; color: var(--wwt-ink); text-wrap: balance; }
+.wwt .wwt-summary { margin-top: 8px; font-size: 15.5px; line-height: 1.55; color: var(--wwt-ink-2); max-width: 38rem; }
+
+/* ---------------------------------------------------------------- stat tiles */
+.wwt .wwt-metrics { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@container wwt (min-width: 420px) {
+  .wwt .wwt-metrics:not([data-count='1']) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.wwt .wwt-metric {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--wwt-card);
+  box-shadow: 0 0 0 1px rgba(23, 26, 35, 0.06), 0 1px 2px rgba(23, 26, 35, 0.05);
+}
+.wwt .wwt-metric-label { display: block; font-size: 13px; line-height: 1.35; font-weight: 500; color: var(--wwt-ink-2); }
+.wwt .wwt-metric-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  align-self: end;
+  font-size: clamp(28px, 2.2cqi + 18px, 40px);
+  line-height: 1.05;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--wwt-ink);
+}
+.wwt .wwt-unit { margin-left: 0.25em; font-size: 0.45em; line-height: 1.2; font-weight: 600; letter-spacing: 0; color: var(--wwt-ink-2); }
+.wwt .wwt-unit[data-tight] { margin-left: 0.04em; font-size: 0.6em; }
+.wwt[data-animating] .wwt-num { font-variant-numeric: tabular-nums; }
+.wwt .wwt-metric-delta { display: block; font-size: 13px; line-height: 1.35; font-weight: 500; color: var(--wwt-ink-3); }
+
+/* ---------------------------------------------------------------- figures */
+.wwt .wwt-figures { display: grid; gap: 12px; align-content: start; }
+.wwt .wwt-fig {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--wwt-card);
+  box-shadow: 0 0 0 1px rgba(23, 26, 35, 0.06), 0 1px 2px rgba(23, 26, 35, 0.05);
+}
+.wwt .wwt-fig-cap { display: block; font-size: 13.5px; line-height: 1.35; font-weight: 620; color: var(--wwt-ink); }
+.wwt .wwt-bar { display: block; height: 28px; border-radius: 6px; overflow: hidden; background: var(--wwt-track-empty); }
+.wwt .wwt-bar-svg { display: block; width: 100%; height: 100%; max-width: none; overflow: hidden; }
+.wwt .wwt-seg[data-slot='1'] { fill: var(--wwt-series-1); }
+.wwt .wwt-seg[data-slot='2'] { fill: var(--wwt-series-2); }
+.wwt .wwt-seg[data-slot='3'] { fill: var(--wwt-series-3); }
+.wwt .wwt-gap { stroke: var(--wwt-card); stroke-width: 2px; fill: none; }
+.wwt .wwt-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; font-size: 13px; line-height: 1.35; color: var(--wwt-ink-2); }
+.wwt .wwt-legend-item { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; list-style: none; }
+.wwt .wwt-swatch { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 3px; }
+.wwt .wwt-swatch[data-slot='1'] { background: var(--wwt-series-1); }
+.wwt .wwt-swatch[data-slot='2'] { background: var(--wwt-series-2); }
+.wwt .wwt-swatch[data-slot='3'] { background: var(--wwt-series-3); }
+.wwt .wwt-legend-val { font-weight: 650; color: var(--wwt-ink); white-space: nowrap; }
+
+.wwt .wwt-dots-row { display: flex; align-items: center; gap: 14px; }
+.wwt .wwt-dots-count { flex: none; font-size: 30px; line-height: 1; font-weight: 650; letter-spacing: -0.02em; color: var(--wwt-ink); white-space: nowrap; }
+.wwt .wwt-dots-of { font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--wwt-ink-3); }
+.wwt .wwt-dots { display: flex; flex-wrap: wrap; gap: 6px; }
+.wwt .wwt-dot {
+  display: inline-block;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--wwt-dot);
+  transition: background-color 220ms ease, box-shadow 220ms ease, transform 360ms var(--wwt-ease-spring);
+}
+.wwt .wwt-dot[data-open='false'] { background: transparent; box-shadow: inset 0 0 0 2px var(--wwt-dot-closed); transform: scale(0.78); }
+.wwt .wwt-dots-key { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12.5px; line-height: 1.4; color: var(--wwt-ink-3); }
+.wwt .wwt-key { display: inline-flex; align-items: center; gap: 6px; }
+.wwt .wwt-key .wwt-dot { width: 10px; height: 10px; transition: none; }
+
+.wwt .wwt-footnote { margin-top: 12px; font-size: 12.5px; line-height: 1.45; color: var(--wwt-ink-3); }
+.wwt .wwt-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- motion gates */
+/* Mounting never animates: transitions start after the first frame (data-ready). */
+.wwt:not([data-ready]) .wwt-thumb,
+.wwt:not([data-ready]) .wwt-opt,
+.wwt:not([data-ready]) .wwt-wash,
+.wwt:not([data-ready]) .wwt-variant,
+.wwt:not([data-ready]) .wwt-dot { transition: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wwt .wwt-thumb,
+  .wwt .wwt-opt,
+  .wwt .wwt-wash,
+  .wwt .wwt-variant,
+  .wwt .wwt-dot { transition: none; }
+  .wwt .wwt-variant { transform: none; }
+}
+
+/* ---------------------------------------------------------------- forced colours (Windows High Contrast) */
+@media (forced-colors: active) {
+  .wwt .wwt-wash { display: none; }
+  .wwt .wwt-panel,
+  .wwt .wwt-metric,
+  .wwt .wwt-fig { border: 1px solid CanvasText; }
+  .wwt .wwt-track { border: 1px solid CanvasText; }
+  .wwt .wwt-thumb { forced-color-adjust: none; background: Highlight; box-shadow: none; }
+  .wwt .wwt-opt { forced-color-adjust: none; color: CanvasText; }
+  .wwt[data-state='without'] .wwt-opt[data-side='without'],
+  .wwt[data-state='with'] .wwt-opt[data-side='with'] { color: HighlightText; text-decoration: underline; text-underline-offset: 3px; }
+  .wwt .wwt-radio:focus-visible ~ .wwt-ring { outline: 2px solid CanvasText; }
+  .wwt .wwt-bar { forced-color-adjust: none; background: Canvas; border: 1px solid CanvasText; }
+  .wwt .wwt-seg { forced-color-adjust: none; }
+  .wwt .wwt-seg[data-slot='1'] { fill: Highlight; }
+  .wwt .wwt-seg[data-slot='2'] { fill: CanvasText; }
+  .wwt .wwt-seg[data-slot='3'] { fill: GrayText; }
+  .wwt .wwt-gap { stroke: Canvas; }
+  .wwt .wwt-swatch { forced-color-adjust: none; border: 1px solid CanvasText; }
+  .wwt .wwt-swatch[data-slot='1'] { background: Highlight; }
+  .wwt .wwt-swatch[data-slot='2'] { background: CanvasText; }
+  .wwt .wwt-swatch[data-slot='3'] { background: GrayText; }
+  .wwt .wwt-dot { forced-color-adjust: none; background: CanvasText; }
+  .wwt .wwt-dot[data-open='false'] { background: Canvas; box-shadow: inset 0 0 0 2px CanvasText; }
+}
