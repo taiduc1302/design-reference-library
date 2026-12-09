@@ -25,6 +25,15 @@ const LIVE = {
     mountTradeTower(host, BASE_TOWER, { idPrefix: 'gallery-wtt' });
     return host;
   },
+  async 'city-executive-summary'() {
+    const [{ mountExecutiveSummary }, { BASE }] = await Promise.all([
+      import('../components/fidelity/city-dashboard/city-dashboard.mjs'),
+      import('../components/fidelity/city-dashboard/fixtures.mjs'),
+    ]);
+    const host = el('div', undefined, 'live-host live-host--wide');
+    mountExecutiveSummary(host, BASE);
+    return host;
+  },
 };
 
 function figure(title, body, caption) {

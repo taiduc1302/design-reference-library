@@ -1,0 +1,2250 @@
+{
+ "schema": "pbi-layout/1",
+ "report": "peaches",
+ "commit": "0692068e53acf75550c0290824f0fc0aa6090a8a",
+ "source": "src/Report/sections/*/{section.json,config.json,visualContainers/*/config.json}",
+ "note": "Geometry in canvas px. abs = absolute box (children of groups are stored relative to the group upstream).",
+ "pages": [
+  {
+   "folder": "000_Welcome",
+   "name": "Welcome",
+   "id": "bf329f520d1dc78892b7",
+   "ordinal": 0,
+   "width": 1280,
+   "height": 720,
+   "pageObjects": {
+    "background": [
+     {
+      "image": {
+       "name": "",
+       "url": ""
+      },
+      "color": "#F5F5F4"
+     }
+    ],
+    "outspace": [
+     {
+      "color": {
+       "themeColor": 0,
+       "percent": 0
+      }
+     }
+    ]
+   },
+   "visuals": [
+    {
+     "id": "cbde72e3c0570a0c6dc5",
+     "folder": "00000_htmlContent443BE3AD55E043BF878BED274D3A6855 (cbde7)",
+     "title": "htmlContent443BE3AD55E043BF878BED274D3A6855 (cbde7)",
+     "type": "htmlContent443BE3AD55E043BF878BED274D3A6855",
+     "parent": null,
+     "hiddenByDefault": false,
+     "rel": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 1280.0,
+      "height": 627.78
+     },
+     "z": 0,
+     "tabOrder": null,
+     "fields": [
+      "_Measures.Page 0 - 001 - Cover HTML"
+     ],
+     "vcObjects": {
+      "visualHeader": [
+       {
+        "show": false
+       }
+      ]
+     },
+     "objects": {},
+     "abs": {
+      "x": 0.0,
+      "y": 0.0,
+      "width": 1280.0,
+      "height": 627.78
+     },
+     "effectiveHidden": false
+    },
+    {
+     "id": "59ae52b8c24b94eb9684",
+     "folder": "01000_image (59ae5)",
+     "title": "image (59ae5)",
+     "type": "image",
+     "parent": null,
+     "hiddenByDefault": false,
+     "rel": {
+      "x": 1046.67,
+      "y": 643.33,
+      "width": 202.22,
+      "height": 61.11
+     },
+     "z": 1000,
+     "tabOrder": 1000,
+     "fields": [],
+     "vcObjects": {
+      "padding": [
+       {
+        "left": 0.0,
+        "right": 0.0
+       }
+      ]
+     },
+     "objects": {
+      "image": [
+       {
+        "sourceType": "imageData",
+        "sourceField": {
+         "measure": "Page 0 - 002.1 - Explore Button Hover"
+        },
+        "_selector": {
+         "id": "press"
+        }
+       },
+       {
+        "sourceFile": {
+         "name": "",
+         "url": ""
+        },
+        "sourceType": "imageData",
+        "sourceField": {
+         "measure": "Page 0 - 002 - Explore Button"
+        },
+        "_selector": {
+         "id": "default"
+        }
+       }
+      ]
+     },
+     "abs": {
+      "x": 1046.67,
+      "y": 643.33,
+      "width": 202.22,
+      "height": 61.11
+     },
+     "effectiveHidden": false
+    },
+    {
+     "id": "f77c35d4713f1a539f3b",
+     "folder": "02000_image (f77c3)",
+     "title": "image (f77c3)",
+     "type": "image",
+     "parent": null,
+     "hiddenByDefault": false,
+     "rel": {
+      "x": 33.76,
+      "y": 656.88,
+      "width": 154.0,
+      "height": 34.0
+     },
+     "z": 2000,
+     "tabOrder": 2000,
+     "fields": [],
+     "vcObjects": {},
+     "objects": {
+      "image": [
+       {
+        "sourceType": "imageData",
+        "sourceField": {
+         "measure": "Page 0 - 005"
+        },
+        "_selector": {
+         "id": "press"
+        }
+       },
+       {
+        "sourceType": "imageData",
+        "sourceField": {
+         "measure": "Page 0 - 005"
+        },
+        "_selector": {
+         "id": "default"
+        }
+       },
+       {
+        "sourceType": "imageData",
+        "sourceField": {
+         "measure": "Page 0 - 005.1"
+        },
+        "_selector": {
+         "id": "hover"
+        }
+       }
+      ]
+     },
+     "abs": {
+      "x": 33.76,
+      "y": 656.88,
+      "width": 154.0,
+      "height": 34.0
+     },
+     "effectiveHidden": false
+    },
+    {
+     "id": "1868afa7bbed88c2e406",
+     "folder": "03000_image (1868a)",
+     "title": "image (1868a)",
+     "type": "image",
+     "parent": null,
+     "hiddenByDefault": false,
+     "rel": {
+      "x": 205.34,
+      "y": 657.01,
+      "width": 153.75,
+      "height": 33.75
+     },
+     "z": 3000,
+     "tabOrder": 3000,
+     "fields": [],
+     "vcObjects": {},
+     "objects": {
+      "image": [
+       {
+        "sourceType": "imageData",
+        "sourceField": {
+         "measure": "Page 0 - 006"
+        },
+        "_selector": {
+         "id": "press"
+        }
+       },
+       {
+        "sourceType": "imageData",
+        "sourceField": {
+         "measure": "Page 0 - 006"
+        },
+        "_selector": {
+         "id": "default"
+        }
+       },
+       {
+        "sourceType": "imageData",
+        "sourceField": {
+         "measure": "Page 0 - 006.1"
+        },
+        "_selector": {
+         "id": "hover"
+        }
+       }
+      ]
+     },
+     "abs": {
+      "x": 205.34,
+      "y": 657.01,
+      "width": 153.75,
+      "height": 33.75
+     },
+     "effectiveHidden": false
+    }
+   ]
+  },
+  {
+   "folder": "001_Overview",
+   "name": "Overview",
+   "id": "76618377bb1c39ab0298",
+   "ordinal": 1,
+   "width": 1280,
+   "height": 720,
+   "pageObjects": {
+    "background": [
+     {
+      "image": {
+       "name": "Page 1 v2 · Sidebar Suggestion.png",
+       "url": {
+        "resource": "Page_1_v2___Sidebar_Suggestion8981481583374826.png"
+       },
+       "scaling": "Fit"
+      }
+     }
+    ],
+    "outspace": [
+     {
+      "color": {
+       "themeColor": 0,
+       "percent": 0
+      }
+     }
+    ]
+   },
+   "visuals": [
+    {
+     "id": "a64cf51b01477035a27a",
+     "folder": "06000_slicer (a64cf)",
+     "title": "slicer (a64cf)",
+     "type": "slicer",
+     "parent": null,
+     "hiddenByDefault": false,
+     "rel": {
+      "x": 952.0,
+      "y": 53.0,
+      "width": 113.0,
+      "height": 43.0
+     },
+     "z": 0,
+     "tabOrder": 6000,
+     "fields": [
+      "Year.Year"
+     ],
+     "vcObjects": {
+      "visualHeader": [
+       {
+        "show": false
+       }
+      ]
+     },
+     "objects": {
+      "general": [
+       {
+        "filter": {
+         "filter": {
+          "Version": 2,
+          "From": [
+           {
+            "Name": "y",
+            "Entity": "Year",
+            "Type": 0
+           }
+          ],
+          "Where": [
+           {
+            "Condition": {
+             "In": {
+              "Expressions": [
+               {
+                "dataBound": true
+               }
+              ],
+              "Values": [
+               [
+                2024
+               ]
+              ]
+             }
+            }
+           }
+          ]
+         }
+        }
+       }
+      ]
+     },
+     "abs": {
+      "x": 952.0,
+      "y": 53.0,
+      "width": 113.0,
+      "height": 43.0
+     },
+     "effectiveHidden": false
+    },
+    {
+     "id": "3820d007922080029d68",
+     "folder": "05000_slicer (3820d)",
+     "title": "slicer (3820d)",
+     "type": "slicer",
+     "parent": null,
+     "hiddenByDefault": false,
+     "rel": {
+      "x": 1087.0,
+      "y": 53.0,
+      "width": 163.0,
+      "height": 43.0
+     },
+     "z": 1000,
+     "tabOrder": 5000,
+     "fields": [
+      "Countries.Continent",
+      "Countries.Country"
+     ],
+     "vcObjects": {
+      "visualHeader": [
+       {
+        "show": false
+       }
+      ]
+     },
+     "objects": {
+      "general": [
+       {}
+      ]
+     },
+     "abs": {
+      "x": 1087.0,
+      "y": 53.0,
+      "width": 163.0,
+      "height": 43.0
+     },
+     "effectiveHidden": false
+    },
+    {
+     "id": "c77b351b00d8619b8047",
+     "folder": "03000_htmlContent443BE3AD55E043BF878BED274D3A6855 (c77b3)",
+     "title": "htmlContent443BE3AD55E043BF878BED274D3A6855 (c77b3)",
+     "type": "htmlContent443BE3AD55E043BF878BED274D3A6855",
+     "parent": null,
+     "hiddenByDefault": false,
+     "rel": {
+      "x": 280.0,
+      "y": 381.11,
+      "width": 565.56,
+      "height": 300.0
+     },
+     "z": 2000,
+     "tabOrder": 3000,
+     "fields": [
+      "_Measures.Page 1 - 005 - Overview Trend Chart HTML"
+     ],
+     "vcObjects": {
+      "visualHeader": [
+       {
+        "show": false
+       }
+      ]
+     },
+     "objects": {},
+     "abs": {
+      "x": 280.0,
+      "y": 381.11,
+      "width": 565.56,
+      "height": 300.0
+     },
+     "effectiveHidden": false
+    },
+    {
+     "id": "c12ef148d1d090e14e64",
+     "folder": "02000_advancedSlicerVisual (c12ef)",
+     "title": "advancedSlicerVisual (c12ef)",
+     "type": "advancedSlicerVisual",
+     "parent": null,
+     "hiddenByDefault": false,
+     "rel": {
+      "x": 515.08,
+      "y": 418.15,
+      "width": 319.38,
+      "height": 36.92
+     },
+     "z": 3000,
+     "tabOrder": 2000,
+     "fields": [
+      "Page 1 - Metrics Slicer.Metric"
+     ],
+     "vcObjects": {},
+     "objects": {
+      "general": [
+       {
+        "filter": {
+         "filter": {
+          "Version": 2,
+          "From": [
+           {
+            "Name": "p",
+            "Entity": "Page 1 - Metrics Slicer",
+            "Type": 0
+           }
+          ],
+          "Where": [
+           {
+            "Condition": {
+             "In": {
+              "Expressions": [
+               {
+                "dataBound": true
+               }
+              ],
+              "Values": [
+               [
+                "Production"
+               ]
+              ]
+             }
+            }
+           }
+          ]
+         }
+        }
+       }
+      ]
+     },
+     "abs": {
+      "x": 515.08,
+      "y": 418.15,
+      "width": 319.38,
+      "height": 36.92
+     },
+     "effectiveHidden": false
+    },
+    {
+     "id": "ad44f4fcb304d5a9e0c0",
+     "folder": "01000_htmlContent443BE3AD55E043BF878BED274D3A6855 (ad44f)",
+     "title": "htmlContent443BE3AD55E043BF878BED274D3A6855 (ad44f)",
+     "type": "htmlContent443BE3AD55E043BF878BED274D3A6855",
+     "parent": null,
+     "hiddenByDefault": false,
+     "rel": {
+      "x": 875.0,
+      "y": 373.0,
+      "width": 375.0,
+      "height": 296.0
+     },
+     "z": 4000,
+     "tabOrder": 1000,
+     "fields": [
+      "_Measures.Page 1 - 006 - Continental Share HTML"
+     ],
+     "vcObjects": {
+      "visualHeader": [
+       {
+        "show": false
+       }
+      ]
+     },
+     "objects": {},
+     "abs": {
+      "x": 875.0,
+      "y": 373.0,
+      "width": 375.0,
+      "height": 296.0
+     },
+     "effectiveHidden": false
+    },
+    {
+     "id": "728d071ce7580700c712",
+     "folder": "00000_shapeMap (728d0)",
+     "title": "shapeMap (728d0)",
+     "type": "shapeMap",
+     "parent": null,
+     "hiddenByDefault": false,
+     "rel": {
+      "x": 883.38,
+      "y": 497.54,
+      "width": 359.08,
+      "height": 186.46
+     },
+     "z": 5000,
+     "tabOrder": null,
+     "fields": [
+      "Countries.Country",
+      "_Measures.Page 1 - Map Value"
+     ],
+     "vcObjects": {
+      "visualHeader": [
+       {
+        "show": false
+       }
+      ]
+     },
+     "objects": {
+      "shape": [
+       {
+        "map": {
+         "geoJson": {
+          "type": "packaged",
+          "name": "world-countries.json",
+          "content": {
+           "resource": "world-countries6605264845516694.json"
+          }
+         }
+        },
+        "projectionEnum": "albersUsa"
+       }
+      ],
+      "dataPoint": [
+       {
+        "fillRule": {
+         "linearGradient3": {
+          "min": {
+           "color": "#695C50"
+          },
+          "mid": {
+           "color": "#eda688"
+          },
+          "max": {
+           "color": "maxColor"
+          },
+          "nullColoringStrategy": {
+           "strategy": "asZero"
+          }
+         }
+        }
+       },
+       {
+        "fill": "#D5CEC7",
+        "_selector": {}
+       },
+       {
+        "fill": "#D5CEC7",
+        "_selector": {}
+       },
+       {
+        "fill": "#D5CEC7",
+        "_selector": {}
+       },
+       {
+        "fill": {
+         "themeColor": 4,
+         "percent": 0
+        },
+        "_selector": {}
+       },
+       {
+        "fill": {
+         "themeColor": 2,
+         "percent": 0
+        },
+        "_selector": {}
+       }
+      ],
+      "legend": [
+       {
+        "labelColor": {
+         "themeColor": 0,
+         "percent": 0
+        },
+        "show": false
+       }
+      ]
+     },
+     "abs": {
+      "x": 883.38,
+      "y": 497.54,
+      "width": 359.08,
+      "height": 186.46
+     },
+     "effectiveHidden": false
+    },
+    {
+     "id": "7fd3a059058d710d17ad",
+     "folder": "04000_htmlContent443BE3AD55E043BF878BED274D3A6855 (7fd3a)",
+     "title": "htmlContent443BE3AD55E043BF878BED274D3A6855 (7fd3a)",
+     "type": "htmlContent443BE3AD55E043BF878BED274D3A6855",
+     "parent": null,
+     "hiddenByDefault": false,
+     "rel": {
+      "x": 272.22,
+      "y": 141.11,
+      "width": 977.78,
+      "height": 210.0
+     },
+     "z": 6000,
+     "tabOrder": 4000,
+     "fields": [
+      "_Measures.Page 1 - 000 - KPI Row HTML"
+     ],
+     "vcObjects": {
+      "background": [
+       {
+        "show": true,
+        "color": {
+         "themeColor": 2,
+         "percent": 0
+        },
+        "transparency": 100.0
+       }
+      ],
+      "visualHeader": [
+       {
+        "show": false
+       }
+      ]
+     },
+     "objects": {},
+     "abs": {
+      "x": 272.22,
+      "y": 141.11,
+      "width": 977.78,
+      "height": 210.0
+     },
+     "effectiveHidden": false
+    },
+    {
+     "id": "e1dda2e941368874e57e",
+     "folder": "07000_image (e1dda)",
+     "title": "image (e1dda)",
+     "type": "image",
+     "parent": null,
+     "hiddenByDefault": false,
+     "rel": {
+      "x": 11.08,
+      "y": 497.54,
+      "width": 217.85,
+      "height": 183.69
+     },
+     "z": 7000,
+     "tabOrder": 7000,
+     "fields": [],
+     "vcObjects": {},
+     "objects": {
+      "image": [
+       {
+        "sourceType": "imageData",
+        "sourceField": {
+         "measure": "Page 0 - 003.1 - How to Read Hover"
+        },
+        "_selector": {
+         "id": "press"
+        }
+       }
+      ]
+     },
+     "abs": {
+      "x": 11.08,
+      "y": 497.54,
+      "width": 217.85,
+      "height": 183.69
+     },
+     "effectiveHidden": false
+    },
+    {
+     "id": "e7a8513f5ac6a376db6e",
+     "folder": "10000_pageNavigator (e7a85)",
+     "title": "pageNavigator (e7a85)",
+     "type": "pageNavigator",
+     "parent": null,
+     "hiddenByDefault": false,
+     "rel": {
+      "x": 10.91,
+      "y": 132.27,
+      "width": 217.27,
+      "height": 210.0
+     },
+     "z": 10000,
+     "tabOrder": 10000,
+     "fields": [],
+     "vcObjects": {},
+     "objects": {
+      "text": [
+       {
+        "show": false
+       }
+      ],
+      "shape": [
+       {
+        "roundEdge": 10,
+        "_selector": {
+         "id": "default"
+        }
+       }
+      ]
+     },
+     "abs": {
+      "x": 10.91,
+      "y": 132.27,
+      "width": 217.27,
+      "height": 210.0
+     },
+     "effectiveHidden": false
+    },
+    {
+     "id": "bedbc8653d2f62109c37",
+     "folder": "08000_htmlContent443BE3AD55E043BF878BED274D3A6855 (bedbc)",
+     "title": "htmlContent443BE3AD55E043BF878BED274D3A6855 (bedbc)",
+     "type": "htmlContent443BE3AD55E043BF878BED274D3A6855",
+     "parent": null,
+     "hiddenByDefault": true,
+     "rel": {
+      "x": 239.41,
+      "y": 121.48,
+      "width": 1011.72,
+      "height": 598.52
+     },
+     "z": 8000,
+     "tabOrder": 8000,
+     "fields": [
+      "_Measures.Page 1 - Tutorial Guide"
+     ],
+     "vcObjects": {
+      "visualHeader": [
+       {
+        "show": false
+       }
+      ]
+     },
+     "objects": {},
+     "abs": {
+      "x": 239.41,
+      "y": 121.48,
+      "width": 1011.72,
+      "height": 598.52
+     },
+     "effectiveHidden": true
+    },
+    {
+     "id": "3751e68f054826f759df",
+     "folder": "09000_image (3751e)",
+     "title": "image (3751e)",
+     "type": "image",
+     "parent": null,
+     "hiddenByDefault": true,
+     "rel": {
+      "x": 1155.0,
+      "y": 186.0,
+      "width": 22.0,
+      "height": 21.0
+     },
+     "z": 9000,
+     "tabOrder": 9000,
+     "fields": [],
+     "vcObjects": {},
+     "objects": {
+      "image": [
+       {
+        "sourceType": "imageData",
+        "sourceField": {
+         "measure": "Page 0 - 004.1 - Close Icon Hover SVG"
+        },
+        "_selector": {
+         "id": "press"
+        }
+       }
+      ]
+     },
+     "abs": {
+      "x": 1155.0,
+      "y": 186.0,
+      "width": 22.0,
+      "height": 21.0
+     },
+     "effectiveHidden": true
+    }
+   ]
+  },
+  {
+   "folder": "002_Production",
+   "name": "Production",
+   "id": "1a0f03b7c1071466b045",
+   "ordinal": 2,
+   "width": 1280,
+   "height": 720,
+   "pageObjects": {
+    "background": [
+     {
+      "image": {
+       "name": "Page 2 · Who Produces.png",
+       "url": {
+        "resource": "Page_2___Who_Produces8162400129884718.png"
+       },
+       "scaling": "Fit"
+      },
+      "color": {
+       "themeColor": 0,
+       "percent": 0
+      }
+     }
+    ]
+   },
+   "visuals": [
+    {
+     "id": "0e3d3cb8a1ada546bd06",
+     "folder": "06000_slicer (0e3d3)",
+     "title": "slicer (0e3d3)",
+     "type": "slicer",
+     "parent": null,
+     "hiddenByDefault": false,
+     "rel": {
+      "x": 952.0,
+      "y": 53.0,
+      "width": 113.0,
+      "height": 43.0
+     },
+     "z": 0,
+     "tabOrder": 6000,
+     "fields": [
+      "Year.Year"
+     ],
+     "vcObjects": {
+      "visualHeader": [
+       {
+        "show": false
+       }
+      ]
+     },
+     "objects": {
+      "general": [
+       {
+        "filter": {
+         "filter": {
+          "Version": 2,
+          "From": [
+           {
+            "Name": "y",
+            "Entity": "Year",
+            "Type": 0
+           }
+          ],
+          "Where": [
+           {
+            "Condition": {
+             "In": {
+              "Expressions": [
+               {
+                "dataBound": true
+               }
+              ],
+              "Values": [
+               [
+                2024
+               ]
+              ]
+             }
+            }
+           }
+          ]
+         }
+        }
+       }
+      ]
+     },
+     "abs": {
+      "x": 952.0,
+      "y": 53.0,
+      "width": 113.0,
+      "height": 43.0
+     },
+     "effectiveHidden": false
+    },
+    {
+     "id": "b29af90e654e2030379d",
+     "folder": "05000_slicer (b29af)",
+     "title": "slicer (b29af)",
+     "type": "slicer",
+     "parent": null,
+     "hiddenByDefault": false,
+     "rel": {
+      "x": 1087.0,
+      "y": 53.0,
+      "width": 163.0,
+      "height": 43.0
+     },
+     "z": 1000,
+     "tabOrder": 5000,
+     "fields": [
+      "Countries.Continent",
+      "Countries.Country"
+     ],
+     "vcObjects": {
+      "visualHeader": [
+       {
+        "show": false
+       }
+      ]
+     },
+     "objects": {
+      "general": [
+       {}
+      ]
+     },
+     "abs": {
+      "x": 1087.0,
+      "y": 53.0,
+      "width": 163.0,
+      "height": 43.0
+     },
+     "effectiveHidden": false
+    },
+    {
+     "id": "3c678ce8c0510b0e087c",
+     "folder": "04000_htmlContent443BE3AD55E043BF878BED274D3A6855 (3c678)",
+     "title": "htmlContent443BE3AD55E043BF878BED274D3A6855 (3c678)",
+     "type": "htmlContent443BE3AD55E043BF878BED274D3A6855",
+     "parent": null,
+     "hiddenByDefault": false,
+     "rel": {
+      "x": 272.0,
+      "y": 135.0,
+      "width": 978.0,
+      "height": 198.0
+     },
+     "z": 2000,
+     "tabOrder": 4000,
+     "fields": [
+      "_Measures.Page 2 - 000 - KPI Row HTML"
+     ],
+     "vcObjects": {
+      "visualHeader": [
+       {
+        "show": false
+       }
+      ]
+     },
+     "objects": {},
+     "abs": {
+      "x": 272.0,
+      "y": 135.0,
+      "width": 978.0,
+      "height": 198.0
+     },
+     "effectiveHidden": false
+    },
+    {
+     "id": "942b8960d5a064ccda01",
+     "folder": "03000_htmlContent443BE3AD55E043BF878BED274D3A6855 (942b8)",
+     "title": "htmlContent443BE3AD55E043BF878BED274D3A6855 (942b8)",
+     "type": "htmlContent443BE3AD55E043BF878BED274D3A6855",
+     "parent": null,
+     "hiddenByDefault": false,
+     "rel": {
+      "x": 272.31,
+      "y": 351.69,
+      "width": 577.85,
+      "height": 338.77
+     },
+     "z": 3000,
+     "tabOrder": 3000,
+     "fields": [
+      "_Measures.Page 2 - 006 - Production Waffle HTML"
+     ],
+     "vcObjects": {
+      "visualHeader": [
+       {
+        "show": false
+       }
+      ]
+     },
+     "objects": {},
+     "abs": {
+      "x": 272.31,
+      "y": 351.69,
+      "width": 577.85,
+      "height": 338.77
+     },
+     "effectiveHidden": false
+    },
+    {
+     "id": "cd0a61cc614b00d725ed",
+     "folder": "00000_htmlContent443BE3AD55E043BF878BED274D3A6855 (cd0a6)",
+     "title": "htmlContent443BE3AD55E043BF878BED274D3A6855 (cd0a6)",
+     "type": "htmlContent443BE3AD55E043BF878BED274D3A6855",
+     "parent": null,
+     "hiddenByDefault": false,
+     "rel": {
+      "x": 868.57,
+      "y": 351.43,
+      "width": 381.43,
+      "height": 337.0
+     },
+     "z": 4000,
+     "tabOrder": null,
+     "fields": [
+      "_Measures.Page 2 - 007 - Volume Efficiency HTML"
+     ],
+     "vcObjects": {
+      "visualHeader": [
+       {
+        "show": false
+       }
+      ]
+     },
+     "objects": {},
+     "abs": {
+      "x": 868.57,
+      "y": 351.43,
+      "width": 381.43,
+      "height": 337.0
+     },
+     "effectiveHidden": false
+    },
+    {
+     "id": "36dc7ae6825d46340b02",
+     "folder": "01000_advancedSlicerVisual (36dc7)",
+     "title": "advancedSlicerVisual (36dc7)",
+     "type": "advancedSlicerVisual",
+     "parent": null,
+     "hiddenByDefault": false,
+     "rel": {
+      "x": 571.47,
+      "y": 393.31,
+      "width": 219.59,
+      "height": 35.31
+     },
+     "z": 5000,
+     "tabOrder": 1000,
+     "fields": [
+      "Page 2 - Production Slicer.Metric"
+     ],
+     "vcObjects": {},
+     "objects": {
+      "general": [
+       {
+        "filter": {
+         "filter": {
+          "Version": 2,
+          "From": [
+           {
+            "Name": "p",
+            "Entity": "Page 2 - Production Slicer",
+            "Type": 0
+           }
+          ],
+          "Where": [
+           {
+            "Condition": {
+             "In": {
+              "Expressions": [
+               {
+                "dataBound": true
+               }
+              ],
+              "Values": [
+               [
+                "Production"
+               ]
+              ]
+             }
+            }
+           }
+          ]
+         }
+        }
+       }
+      ]
+     },
+     "abs": {
+      "x": 571.47,
+      "y": 393.31,
+      "width": 219.59,
+      "height": 35.31
+     },
+     "effectiveHidden": false
+    },
+    {
+     "id": "1714e22c32bc05cec256",
+     "folder": "02000_advancedSlicerVisual (1714e)",
+     "title": "advancedSlicerVisual (1714e)",
+     "type": "advancedSlicerVisual",
+     "parent": null,
+     "hiddenByDefault": false,
+     "rel": {
+      "x": 501.23,
+      "y": 393.23,
+      "width": 66.46,
+      "height": 35.08
+     },
+     "z": 6000,
+     "tabOrder": 2000,
+     "fields": [
+      "Page 2 - View Mode Slicer.Icon"
+     ],
+     "vcObjects": {},
+     "objects": {
+      "general": [
+       {
+        "filter": {
+         "filter": {
+          "Version": 2,
+          "From": [
+           {
+            "Name": "p",
+            "Entity": "Page 2 - View Mode Slicer",
+            "Type": 0
+           }
+          ],
+          "Where": [
+           {
+            "Condition": {
+             "In": {
+              "Expressions": [
+               {
+                "dataBound": true
+               }
+              ],
+              "Values": [
+               [
+                "⊞"
+               ]
+              ]
+             }
+            }
+           }
+          ]
+         }
+        }
+       }
+      ]
+     },
+     "abs": {
+      "x": 501.23,
+      "y": 393.23,
+      "width": 66.46,
+      "height": 35.08
+     },
+     "effectiveHidden": false
+    },
+    {
+     "id": "63fad8245e72da1ccd63",
+     "folder": "07000_image (63fad)",
+     "title": "image (63fad)",
+     "type": "image",
+     "parent": null,
+     "hiddenByDefault": false,
+     "rel": {
+      "x": 11.08,
+      "y": 497.54,
+      "width": 217.85,
+      "height": 183.69
+     },
+     "z": 7000,
+     "tabOrder": 7000,
+     "fields": [],
+     "vcObjects": {},
+     "objects": {
+      "image": [
+       {
+        "sourceType": "imageData",
+        "sourceField": {
+         "measure": "Page 0 - 003.1 - How to Read Hover"
+        },
+        "_selector": {
+         "id": "press"
+        }
+       }
+      ]
+     },
+     "abs": {
+      "x": 11.08,
+      "y": 497.54,
+      "width": 217.85,
+      "height": 183.69
+     },
+     "effectiveHidden": false
+    },
+    {
+     "id": "f4a44df326584312bc1a",
+     "folder": "10000_pageNavigator (f4a44)",
+     "title": "pageNavigator (f4a44)",
+     "type": "pageNavigator",
+     "parent": null,
+     "hiddenByDefault": false,
+     "rel": {
+      "x": 11.0,
+      "y": 129.0,
+      "width": 217.0,
+      "height": 213.0
+     },
+     "z": 10000,
+     "tabOrder": 10000,
+     "fields": [],
+     "vcObjects": {},
+     "objects": {
+      "text": [
+       {
+        "show": false
+       }
+      ],
+      "shape": [
+       {
+        "roundEdge": 10,
+        "_selector": {
+         "id": "default"
+        }
+       }
+      ]
+     },
+     "abs": {
+      "x": 11.0,
+      "y": 129.0,
+      "width": 217.0,
+      "height": 213.0
+     },
+     "effectiveHidden": false
+    },
+    {
+     "id": "05eede21ebca0a79fbee",
+     "folder": "08000_htmlContent443BE3AD55E043BF878BED274D3A6855 (05eed)",
+     "title": "htmlContent443BE3AD55E043BF878BED274D3A6855 (05eed)",
+     "type": "htmlContent443BE3AD55E043BF878BED274D3A6855",
+     "parent": null,
+     "hiddenByDefault": true,
+     "rel": {
+      "x": 241.0,
+      "y": 122.0,
+      "width": 1010.0,
+      "height": 598.0
+     },
+     "z": 8000,
+     "tabOrder": 8000,
+     "fields": [
+      "_Measures.Page 2 - Tutorial Guide"
+     ],
+     "vcObjects": {
+      "visualHeader": [
+       {
+        "show": false
+       }
+      ]
+     },
+     "objects": {},
+     "abs": {
+      "x": 241.0,
+      "y": 122.0,
+      "width": 1010.0,
+      "height": 598.0
+     },
+     "effectiveHidden": true
+    },
+    {
+     "id": "e6727a4618d12d20dd73",
+     "folder": "09000_image (e6727)",
+     "title": "image (e6727)",
+     "type": "image",
+     "parent": null,
+     "hiddenByDefault": true,
+     "rel": {
+      "x": 1172.22,
+      "y": 186.67,
+      "width": 21.11,
+      "height": 21.11
+     },
+     "z": 9000,
+     "tabOrder": 9000,
+     "fields": [],
+     "vcObjects": {},
+     "objects": {
+      "image": [
+       {
+        "sourceType": "imageData",
+        "sourceField": {
+         "measure": "Page 0 - 004.1 - Close Icon Hover SVG"
+        },
+        "_selector": {
+         "id": "press"
+        }
+       }
+      ]
+     },
+     "abs": {
+      "x": 1172.22,
+      "y": 186.67,
+      "width": 21.11,
+      "height": 21.11
+     },
+     "effectiveHidden": true
+    }
+   ]
+  },
+  {
+   "folder": "003_Trade",
+   "name": "Trade",
+   "id": "e49e0630a14b529ca493",
+   "ordinal": 3,
+   "width": 1280,
+   "height": 720,
+   "pageObjects": {
+    "background": [
+     {
+      "image": {
+       "name": "Page 3 · Who Trades.png",
+       "url": {
+        "resource": "Page_3___Who_Trades04287433794245088.png"
+       },
+       "scaling": "Fit"
+      }
+     }
+    ]
+   },
+   "visuals": [
+    {
+     "id": "c5f880e91203a62360d0",
+     "folder": "00000_slicer (c5f88)",
+     "title": "slicer (c5f88)",
+     "type": "slicer",
+     "parent": null,
+     "hiddenByDefault": false,
+     "rel": {
+      "x": 952.5,
+      "y": 52.5,
+      "width": 112.5,
+      "height": 42.5
+     },
+     "z": 0,
+     "tabOrder": null,
+     "fields": [
+      "Year.Year"
+     ],
+     "vcObjects": {
+      "visualHeader": [
+       {
+        "show": false
+       }
+      ]
+     },
+     "objects": {
+      "general": [
+       {
+        "filter": {
+         "filter": {
+          "Version": 2,
+          "From": [
+           {
+            "Name": "y",
+            "Entity": "Year",
+            "Type": 0
+           }
+          ],
+          "Where": [
+           {
+            "Condition": {
+             "In": {
+              "Expressions": [
+               {
+                "dataBound": true
+               }
+              ],
+              "Values": [
+               [
+                2024
+               ]
+              ]
+             }
+            }
+           }
+          ]
+         }
+        }
+       }
+      ]
+     },
+     "abs": {
+      "x": 952.5,
+      "y": 52.5,
+      "width": 112.5,
+      "height": 42.5
+     },
+     "effectiveHidden": false
+    },
+    {
+     "id": "5e97a5691a38c58085d3",
+     "folder": "01000_slicer (5e97a)",
+     "title": "slicer (5e97a)",
+     "type": "slicer",
+     "parent": null,
+     "hiddenByDefault": false,
+     "rel": {
+      "x": 1087.0,
+      "y": 53.0,
+      "width": 163.0,
+      "height": 43.0
+     },
+     "z": 1000,
+     "tabOrder": 1000,
+     "fields": [
+      "Countries.Continent",
+      "Countries.Country"
+     ],
+     "vcObjects": {
+      "visualHeader": [
+       {
+        "show": false
+       }
+      ]
+     },
+     "objects": {
+      "general": [
+       {}
+      ]
+     },
+     "abs": {
+      "x": 1087.0,
+      "y": 53.0,
+      "width": 163.0,
+      "height": 43.0
+     },
+     "effectiveHidden": false
+    },
+    {
+     "id": "be0942b011a1eed0b403",
+     "folder": "02000_htmlContent443BE3AD55E043BF878BED274D3A6855 (be094)",
+     "title": "htmlContent443BE3AD55E043BF878BED274D3A6855 (be094)",
+     "type": "htmlContent443BE3AD55E043BF878BED274D3A6855",
+     "parent": null,
+     "hiddenByDefault": false,
+     "rel": {
+      "x": 1053.57,
+      "y": 139.62,
+      "width": 197.1,
+      "height": 550.25
+     },
+     "z": 2000,
+     "tabOrder": 2000,
+     "fields": [
+      "_Measures.Page 3 - 005 - KPI Trade Tower HTML"
+     ],
+     "vcObjects": {
+      "visualHeader": [
+       {
+        "show": false
+       }
+      ]
+     },
+     "objects": {},
+     "abs": {
+      "x": 1053.57,
+      "y": 139.62,
+      "width": 197.1,
+      "height": 550.25
+     },
+     "effectiveHidden": false
+    },
+    {
+     "id": "b26e68d9db897e470156",
+     "folder": "03000_htmlContent443BE3AD55E043BF878BED274D3A6855 (b26e6)",
+     "title": "htmlContent443BE3AD55E043BF878BED274D3A6855 (b26e6)",
+     "type": "htmlContent443BE3AD55E043BF878BED274D3A6855",
+     "parent": null,
+     "hiddenByDefault": false,
+     "rel": {
+      "x": 571.0,
+      "y": 438.0,
+      "width": 469.0,
+      "height": 252.0
+     },
+     "z": 3000,
+     "tabOrder": 3000,
+     "fields": [
+      "_Measures.Page 3 - 003 - Map Header HTML"
+     ],
+     "vcObjects": {
+      "visualHeader": [
+       {
+        "show": false
+       }
+      ]
+     },
+     "objects": {},
+     "abs": {
+      "x": 571.0,
+      "y": 438.0,
+      "width": 469.0,
+      "height": 252.0
+     },
+     "effectiveHidden": false
+    },
+    {
+     "id": "bdd5dfbb18c06b372515",
+     "folder": "04000_htmlContent443BE3AD55E043BF878BED274D3A6855 (bdd5d)",
+     "title": "htmlContent443BE3AD55E043BF878BED274D3A6855 (bdd5d)",
+     "type": "htmlContent443BE3AD55E043BF878BED274D3A6855",
+     "parent": null,
+     "hiddenByDefault": false,
+     "rel": {
+      "x": 571.0,
+      "y": 141.0,
+      "width": 469.0,
+      "height": 284.0
+     },
+     "z": 4000,
+     "tabOrder": 4000,
+     "fields": [
+      "_Measures.Page 3 - 002.1 - Trade Bar Chart HTML"
+     ],
+     "vcObjects": {
+      "visualHeader": [
+       {
+        "show": false
+       }
+      ]
+     },
+     "objects": {},
+     "abs": {
+      "x": 571.0,
+      "y": 141.0,
+      "width": 469.0,
+      "height": 284.0
+     },
+     "effectiveHidden": false
+    },
+    {
+     "id": "7322f1fb74520d86bb46",
+     "folder": "05000_htmlContent443BE3AD55E043BF878BED274D3A6855 (7322f)",
+     "title": "htmlContent443BE3AD55E043BF878BED274D3A6855 (7322f)",
+     "type": "htmlContent443BE3AD55E043BF878BED274D3A6855",
+     "parent": null,
+     "hiddenByDefault": false,
+     "rel": {
+      "x": 272.5,
+      "y": 140.0,
+      "width": 282.5,
+      "height": 550.0
+     },
+     "z": 5000,
+     "tabOrder": 5000,
+     "fields": [
+      "_Measures.Page 3 - 001 - Trade Insight HTML"
+     ],
+     "vcObjects": {
+      "visualHeader": [
+       {
+        "show": false
+       }
+      ]
+     },
+     "objects": {},
+     "abs": {
+      "x": 272.5,
+      "y": 140.0,
+      "width": 282.5,
+      "height": 550.0
+     },
+     "effectiveHidden": false
+    },
+    {
+     "id": "77bd8edad1a61a900e63",
+     "folder": "06000_advancedSlicerVisual (77bd8)",
+     "title": "advancedSlicerVisual (77bd8)",
+     "type": "advancedSlicerVisual",
+     "parent": null,
+     "hiddenByDefault": false,
+     "rel": {
+      "x": 940.62,
+      "y": 176.31,
+      "width": 94.15,
+      "height": 33.0
+     },
+     "z": 6000,
+     "tabOrder": 6000,
+     "fields": [
+      "Page 3 - Trade Flow Slicer.Trade Flow"
+     ],
+     "vcObjects": {
+      "background": [
+       {
+        "show": false
+       }
+      ]
+     },
+     "objects": {
+      "general": [
+       {
+        "filter": {
+         "filter": {
+          "Version": 2,
+          "From": [
+           {
+            "Name": "p",
+            "Entity": "Page 3 - Trade Flow Slicer",
+            "Type": 0
+           }
+          ],
+          "Where": [
+           {
+            "Condition": {
+             "In": {
+              "Expressions": [
+               {
+                "dataBound": true
+               }
+              ],
+              "Values": [
+               [
+                "Export"
+               ]
+              ]
+             }
+            }
+           }
+          ]
+         }
+        }
+       }
+      ],
+      "selection": [
+       {
+        "singleSelect": true
+       }
+      ]
+     },
+     "abs": {
+      "x": 940.62,
+      "y": 176.31,
+      "width": 94.15,
+      "height": 33.0
+     },
+     "effectiveHidden": false
+    },
+    {
+     "id": "72074ac44ac51211d5ab",
+     "folder": "07000_shapeMap (72074)",
+     "title": "shapeMap (72074)",
+     "type": "shapeMap",
+     "parent": null,
+     "hiddenByDefault": false,
+     "rel": {
+      "x": 591.69,
+      "y": 532.62,
+      "width": 190.15,
+      "height": 144.0
+     },
+     "z": 7000,
+     "tabOrder": 7000,
+     "fields": [
+      "Countries.Country",
+      "_Measures.Page 3 - Map Value"
+     ],
+     "vcObjects": {
+      "visualHeader": [
+       {
+        "show": false
+       }
+      ]
+     },
+     "objects": {
+      "shape": [
+       {
+        "map": {
+         "geoJson": {
+          "type": "packaged",
+          "name": "world-countries.json",
+          "content": {
+           "resource": "world-countries9766024490075106.json"
+          }
+         }
+        },
+        "projectionEnum": "orthographic"
+       }
+      ],
+      "dataPoint": [
+       {
+        "fillRule": {
+         "linearGradient3": {
+          "min": {
+           "color": "#e6e6e6"
+          },
+          "mid": {
+           "color": "#d48861"
+          },
+          "max": {
+           "color": "maxColor"
+          },
+          "nullColoringStrategy": {
+           "strategy": "asZero"
+          }
+         }
+        }
+       }
+      ]
+     },
+     "abs": {
+      "x": 591.69,
+      "y": 532.62,
+      "width": 190.15,
+      "height": 144.0
+     },
+     "effectiveHidden": false
+    },
+    {
+     "id": "fc0942c4e2bb0bc8c0a3",
+     "folder": "08000_image (fc094)",
+     "title": "image (fc094)",
+     "type": "image",
+     "parent": null,
+     "hiddenByDefault": false,
+     "rel": {
+      "x": 11.08,
+      "y": 497.54,
+      "width": 217.85,
+      "height": 183.69
+     },
+     "z": 8000,
+     "tabOrder": 8000,
+     "fields": [],
+     "vcObjects": {},
+     "objects": {
+      "image": [
+       {
+        "sourceType": "imageData",
+        "sourceField": {
+         "measure": "Page 0 - 003.1 - How to Read Hover"
+        },
+        "_selector": {
+         "id": "press"
+        }
+       }
+      ]
+     },
+     "abs": {
+      "x": 11.08,
+      "y": 497.54,
+      "width": 217.85,
+      "height": 183.69
+     },
+     "effectiveHidden": false
+    },
+    {
+     "id": "b1b7ce7ac36078c26fb9",
+     "folder": "11000_pageNavigator (b1b7c)",
+     "title": "pageNavigator (b1b7c)",
+     "type": "pageNavigator",
+     "parent": null,
+     "hiddenByDefault": false,
+     "rel": {
+      "x": 10.91,
+      "y": 132.0,
+      "width": 217.27,
+      "height": 209.55
+     },
+     "z": 11000,
+     "tabOrder": 11000,
+     "fields": [],
+     "vcObjects": {},
+     "objects": {
+      "text": [
+       {
+        "show": false
+       }
+      ],
+      "shape": [
+       {
+        "roundEdge": 10,
+        "_selector": {
+         "id": "default"
+        }
+       }
+      ]
+     },
+     "abs": {
+      "x": 10.91,
+      "y": 132.0,
+      "width": 217.27,
+      "height": 209.55
+     },
+     "effectiveHidden": false
+    },
+    {
+     "id": "be67caa8435f8b5b5ebc",
+     "folder": "09000_htmlContent443BE3AD55E043BF878BED274D3A6855 (be67c)",
+     "title": "htmlContent443BE3AD55E043BF878BED274D3A6855 (be67c)",
+     "type": "htmlContent443BE3AD55E043BF878BED274D3A6855",
+     "parent": null,
+     "hiddenByDefault": true,
+     "rel": {
+      "x": 240.0,
+      "y": 122.0,
+      "width": 1011.0,
+      "height": 598.0
+     },
+     "z": 9000,
+     "tabOrder": 9000,
+     "fields": [
+      "_Measures.Page 3 - Tutorial Guide"
+     ],
+     "vcObjects": {
+      "visualHeader": [
+       {
+        "show": false
+       }
+      ]
+     },
+     "objects": {},
+     "abs": {
+      "x": 240.0,
+      "y": 122.0,
+      "width": 1011.0,
+      "height": 598.0
+     },
+     "effectiveHidden": true
+    },
+    {
+     "id": "76ad633d4e4159055e91",
+     "folder": "10000_image (76ad6)",
+     "title": "image (76ad6)",
+     "type": "image",
+     "parent": null,
+     "hiddenByDefault": true,
+     "rel": {
+      "x": 1111.92,
+      "y": 186.21,
+      "width": 21.28,
+      "height": 20.39
+     },
+     "z": 10000,
+     "tabOrder": 10000,
+     "fields": [],
+     "vcObjects": {},
+     "objects": {
+      "image": [
+       {
+        "sourceType": "imageData",
+        "sourceField": {
+         "measure": "Page 0 - 004.1 - Close Icon Hover SVG"
+        },
+        "_selector": {
+         "id": "press"
+        }
+       }
+      ]
+     },
+     "abs": {
+      "x": 1111.92,
+      "y": 186.21,
+      "width": 21.28,
+      "height": 20.39
+     },
+     "effectiveHidden": true
+    }
+   ]
+  },
+  {
+   "folder": "004_Tabular View",
+   "name": "Tabular View",
+   "id": "46595e30d30e310e312e",
+   "ordinal": 4,
+   "width": 1280,
+   "height": 720,
+   "pageObjects": {
+    "background": [
+     {
+      "image": {
+       "name": "Page 4 · Tabular View.png",
+       "url": {
+        "resource": "Page_4___Tabular_View07597426086654635.png"
+       },
+       "scaling": "Fit"
+      }
+     }
+    ]
+   },
+   "visuals": [
+    {
+     "id": "ce8850a3d67a986e255c",
+     "folder": "00000_slicer (ce885)",
+     "title": "slicer (ce885)",
+     "type": "slicer",
+     "parent": null,
+     "hiddenByDefault": false,
+     "rel": {
+      "x": 952.0,
+      "y": 53.0,
+      "width": 113.0,
+      "height": 43.0
+     },
+     "z": 0,
+     "tabOrder": null,
+     "fields": [
+      "Year.Year"
+     ],
+     "vcObjects": {
+      "visualHeader": [
+       {
+        "show": false
+       }
+      ]
+     },
+     "objects": {
+      "general": [
+       {
+        "filter": {
+         "filter": {
+          "Version": 2,
+          "From": [
+           {
+            "Name": "y",
+            "Entity": "Year",
+            "Type": 0
+           }
+          ],
+          "Where": [
+           {
+            "Condition": {
+             "In": {
+              "Expressions": [
+               {
+                "dataBound": true
+               }
+              ],
+              "Values": [
+               [
+                2024
+               ]
+              ]
+             }
+            }
+           }
+          ]
+         }
+        }
+       }
+      ]
+     },
+     "abs": {
+      "x": 952.0,
+      "y": 53.0,
+      "width": 113.0,
+      "height": 43.0
+     },
+     "effectiveHidden": false
+    },
+    {
+     "id": "bf2bbe20a9c995d7c114",
+     "folder": "01000_slicer (bf2bb)",
+     "title": "slicer (bf2bb)",
+     "type": "slicer",
+     "parent": null,
+     "hiddenByDefault": false,
+     "rel": {
+      "x": 1087.0,
+      "y": 53.0,
+      "width": 163.0,
+      "height": 43.0
+     },
+     "z": 1000,
+     "tabOrder": 1000,
+     "fields": [
+      "Countries.Continent",
+      "Countries.Country"
+     ],
+     "vcObjects": {
+      "visualHeader": [
+       {
+        "show": false
+       }
+      ]
+     },
+     "objects": {
+      "general": [
+       {}
+      ]
+     },
+     "abs": {
+      "x": 1087.0,
+      "y": 53.0,
+      "width": 163.0,
+      "height": 43.0
+     },
+     "effectiveHidden": false
+    },
+    {
+     "id": "b17b746b7d93905beb07",
+     "folder": "02000_htmlContent443BE3AD55E043BF878BED274D3A6855 (b17b7)",
+     "title": "htmlContent443BE3AD55E043BF878BED274D3A6855 (b17b7)",
+     "type": "htmlContent443BE3AD55E043BF878BED274D3A6855",
+     "parent": null,
+     "hiddenByDefault": false,
+     "rel": {
+      "x": 271.11,
+      "y": 140.0,
+      "width": 978.89,
+      "height": 550.0
+     },
+     "z": 2000,
+     "tabOrder": 2000,
+     "fields": [
+      "_Measures.Page 4 - 001 - Tabular View HTML"
+     ],
+     "vcObjects": {
+      "visualHeader": [
+       {
+        "show": false
+       }
+      ]
+     },
+     "objects": {},
+     "abs": {
+      "x": 271.11,
+      "y": 140.0,
+      "width": 978.89,
+      "height": 550.0
+     },
+     "effectiveHidden": false
+    },
+    {
+     "id": "4ce9ebd13e748283f99b",
+     "folder": "03000_image (4ce9e)",
+     "title": "image (4ce9e)",
+     "type": "image",
+     "parent": null,
+     "hiddenByDefault": false,
+     "rel": {
+      "x": 11.08,
+      "y": 497.54,
+      "width": 217.85,
+      "height": 183.69
+     },
+     "z": 3000,
+     "tabOrder": 3000,
+     "fields": [],
+     "vcObjects": {},
+     "objects": {
+      "image": [
+       {
+        "sourceType": "imageData",
+        "sourceField": {
+         "measure": "Page 0 - 003.1 - How to Read Hover"
+        },
+        "_selector": {
+         "id": "press"
+        }
+       }
+      ]
+     },
+     "abs": {
+      "x": 11.08,
+      "y": 497.54,
+      "width": 217.85,
+      "height": 183.69
+     },
+     "effectiveHidden": false
+    },
+    {
+     "id": "560d8d64a3d01d55e6d5",
+     "folder": "06000_pageNavigator (560d8)",
+     "title": "pageNavigator (560d8)",
+     "type": "pageNavigator",
+     "parent": null,
+     "hiddenByDefault": false,
+     "rel": {
+      "x": 10.91,
+      "y": 129.09,
+      "width": 217.27,
+      "height": 212.73
+     },
+     "z": 6000,
+     "tabOrder": 6000,
+     "fields": [],
+     "vcObjects": {},
+     "objects": {
+      "text": [
+       {
+        "show": false
+       }
+      ],
+      "shape": [
+       {
+        "roundEdge": 10,
+        "_selector": {
+         "id": "default"
+        }
+       }
+      ]
+     },
+     "abs": {
+      "x": 10.91,
+      "y": 129.09,
+      "width": 217.27,
+      "height": 212.73
+     },
+     "effectiveHidden": false
+    },
+    {
+     "id": "c9807ffc2dd68776a16f",
+     "folder": "04000_htmlContent443BE3AD55E043BF878BED274D3A6855 (c9807)",
+     "title": "htmlContent443BE3AD55E043BF878BED274D3A6855 (c9807)",
+     "type": "htmlContent443BE3AD55E043BF878BED274D3A6855",
+     "parent": null,
+     "hiddenByDefault": true,
+     "rel": {
+      "x": 271.18,
+      "y": 140.0,
+      "width": 978.82,
+      "height": 550.0
+     },
+     "z": 4000,
+     "tabOrder": 4000,
+     "fields": [
+      "_Measures.Page 4 - Tutorial Guide"
+     ],
+     "vcObjects": {
+      "visualHeader": [
+       {
+        "show": false
+       }
+      ]
+     },
+     "objects": {},
+     "abs": {
+      "x": 271.18,
+      "y": 140.0,
+      "width": 978.82,
+      "height": 550.0
+     },
+     "effectiveHidden": true
+    },
+    {
+     "id": "a1fbde85059b2d4963d7",
+     "folder": "05000_image (a1fbd)",
+     "title": "image (a1fbd)",
+     "type": "image",
+     "parent": null,
+     "hiddenByDefault": true,
+     "rel": {
+      "x": 500.0,
+      "y": 193.33,
+      "width": 21.11,
+      "height": 21.11
+     },
+     "z": 5000,
+     "tabOrder": 5000,
+     "fields": [],
+     "vcObjects": {},
+     "objects": {
+      "image": [
+       {
+        "sourceType": "imageData",
+        "sourceField": {
+         "measure": "Page 0 - 004.1 - Close Icon Hover SVG"
+        },
+        "_selector": {
+         "id": "press"
+        }
+       }
+      ]
+     },
+     "abs": {
+      "x": 500.0,
+      "y": 193.33,
+      "width": 21.11,
+      "height": 21.11
+     },
+     "effectiveHidden": true
+    }
+   ]
+  }
+ ],
+ "bookmarks": [
+  {
+   "folder": "Close 1",
+   "name": "Close 1",
+   "id": "94f147abdc784aa3052d",
+   "page": "76618377bb1c39ab0298"
+  },
+  {
+   "folder": "Close 2",
+   "name": "Close 2",
+   "id": "f8838f6b069ba469a07e",
+   "page": "1a0f03b7c1071466b045"
+  },
+  {
+   "folder": "Close 3",
+   "name": "Close 3",
+   "id": "51984ad0ba56a04717c4",
+   "page": "e49e0630a14b529ca493"
+  },
+  {
+   "folder": "Close 4",
+   "name": "Close 4",
+   "id": "ad8503ebb4325694467c",
+   "page": "46595e30d30e310e312e"
+  },
+  {
+   "folder": "Tutorial 1",
+   "name": "Tutorial 1",
+   "id": "19648105078183a2008e",
+   "page": "76618377bb1c39ab0298"
+  },
+  {
+   "folder": "Tutorial 2",
+   "name": "Tutorial 2",
+   "id": "de6bca1570423401a893",
+   "page": "1a0f03b7c1071466b045"
+  },
+  {
+   "folder": "Tutorial 3",
+   "name": "Tutorial 3",
+   "id": "99d3f860a52c23c3cc76",
+   "page": "e49e0630a14b529ca493"
+  },
+  {
+   "folder": "Tutorial 4",
+   "name": "Tutorial 4",
+   "id": "ccc6aef1d95dc838c9c0",
+   "page": "46595e30d30e310e312e"
+  }
+ ]
+}

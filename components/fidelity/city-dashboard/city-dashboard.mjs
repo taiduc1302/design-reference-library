@@ -1,0 +1,186 @@
+// City Sustainability Scorecard — page assembly (VF-05).
+// Source: gusbavia/city-sustainability-scorecard@87020be37c73b8b5e34c91407919987e55e75780 (MIT).
+// Geometry: src/Report/sections/001_Executive Summary/{section.json,config.json,visualContainers/*}
+//   (catalog/visual-fidelity/report-layouts/city.json, `abs` boxes), page background
+//   src/StaticResources/RegisteredResources/Page_17161849696096181.svg (vector parts only).
+// The page is a 1280 × 720 canvas, scaled to the container; below 1000 px it reflows (SOURCE.md D3).
+import { executiveSummaryMeasures, trendMeasures, compareMeasures, rankingMeasures, METRICS } from './city-data.mjs';
+import { renderPageHeader, renderLivabilityCard, renderRankCard, renderDimensionCard, renderLineHeader, renderBarHeader, renderTableHeader, escapeHtml } from './city-page-html.mjs';
+import { renderPageNavigator, renderNavIcons, renderViewToggle, renderMetricTiles, renderTutorialButton, renderLineChart, renderColumnChart, renderRankTable, FILTER_ICON, BELL_ICON } from './city-native.mjs';
+import { SIDEBAR_ART, EMBLEM, TILE_ART } from './city-art.mjs';
+
+export const SOURCE = {
+  repository: 'https://github.com/gusbavia/city-sustainability-scorecard',
+  commit: '87020be37c73b8b5e34c91407919987e55e75780',
+  license: 'MIT',
+  canvas: { width: 1280, height: 720 },
+  page: 'src/Report/sections/001_Executive Summary',
+  background: 'src/StaticResources/RegisteredResources/Page_17161849696096181.svg',
+};
+
+// Absolute boxes from report-layouts/city.json (Executive Summary). Keys name the visual container folder.
+// The three chart headers sit 2 px above their container y (330) in the author's screenshot (MEASURED); y = 328.
+export const EXEC_LAYOUT = {
+  header: { x: 266, y: 17, w: 817, h: 63.33, padTop: 9, z: 2000, src: '20000_Page Title and Context' },
+  filter: { x: 1148.82, y: 28.57, w: 21.18, h: 34.71, z: 3000, src: '19500_Filter Icon' },
+  bell: { x: 1181.9, y: 28.57, w: 21.43, h: 35.24, z: 3500, src: '17500_Notifications Icon' },
+  livability: { x: 243, y: 114.44, w: 222, h: 173, z: 4000, src: '16000_Livability Card' },
+  rank: { x: 498.15, y: 114.44, w: 222, h: 173, z: 6000, src: '15000_City Rank' },
+  strongest: { x: 751.85, y: 114.44, w: 222, h: 173, z: 7000, src: '14000_Strong Dimension' },
+  weakest: { x: 1005.56, y: 114.44, w: 222, h: 173, z: 8000, src: '13000_Weak Dimension' },
+  tiles: { x: 254, y: 326, w: 369, h: 345, z: 8500, src: '12500_advancedSlicerVisual (3166c)' },
+  toggle: { x: 996, y: 336, w: 220, h: 25, z: 12000, src: '11000_Visual Toogle Button' },
+  lineHeader: { x: 689, y: 328, w: 560, h: 158.75, z: 9000, src: '11006_htmlContent… (66df9) in 10000_Trend' },
+  lineChart: { x: 669.12, y: 446.25, w: 560, h: 225, z: 9000, src: '07000_lineChart (20caf) in 10000_Trend' },
+  barHeader: { x: 689, y: 328, w: 541.43, h: 128.57, z: 10000, src: '11005_htmlContent… (9ec39) in 09000_Compare' },
+  columnChart: { x: 670.43, y: 446, w: 557.14, h: 212.86, z: 10000, src: '10000_clusteredColumnChart (7cc4e) in 09000_Compare' },
+  tableHeader: { x: 689, y: 328, w: 567.25, h: 161.25, z: 11000, src: '00000_htmlContent… (d7d60) in 08000_Ranking' },
+  table: { x: 669, y: 456.67, w: 558.89, h: 202.22, z: 11000, src: '02000_tableEx (214e0) in 08000_Ranking' },
+  nav: { x: 46.78, y: 131.07, w: 150.36, h: 161.07, z: 25001, src: '21001_Choose a Page' },
+  navIcons: { x: 19.56, y: 161.1, w: 20, h: 129.58, z: 25001, src: '25001_Navigation Icons' },
+  tutorial: { x: 28.89, y: 591.11, w: 100, h: 40, z: 500, src: '21000_Button Tutorial' },
+};
+
+/** Vector parts of Page_17161849696096181.svg (Figma export), verbatim except the two raster patterns. */
+function frameSvg() {
+  const card = (x) => `<rect x='${x}' y='110' width='234' height='182' rx='15' fill='white' stroke='#F5F5F5' stroke-width='2'/>`;
+  return `<svg class='cty__frame' viewBox='0 0 1280 720' width='1280' height='720' aria-hidden='true' focusable='false'>
+<defs><clipPath id='cty-clip'><rect width='1280' height='720' rx='32'/></clipPath></defs>
+<g clip-path='url(#cty-clip)'>
+<rect width='1280' height='720' rx='32' fill='#EFEDED'/>
+<rect width='281' height='720' fill='black'/>
+<g opacity='0.77'>${SIDEBAR_ART}</g>
+<path d='M197 32C197 14.3269 211.327 0 229 0H1280V720H229C211.327 720 197 705.673 197 688V32Z' fill='#F7F7F9'/>
+<text x='29' y='580.4' fill='white' font-family='Segoe UI, system-ui, sans-serif' font-size='12.3'>SUPPORT</text>
+<rect x='235.5' y='14.5' width='999' height='65' rx='32.5' fill='white' stroke='#F5F5F5'/>
+<rect x='236' y='315' width='401' height='369' rx='15' fill='white' stroke='#F5F5F5' stroke-width='2'/>
+<rect x='656' y='315' width='584' height='369' rx='15' fill='white' stroke='#F5F5F5' stroke-width='2'/>
+${card(236)}${card(491)}${card(1001)}${card(746)}
+${EMBLEM}
+</g></svg>`;
+}
+
+// z = the container's z order in the report (visualContainer.json); groups pass theirs to children.
+const box = (b, extra = '') => `style='--x:${b.x};--y:${b.y};--w:${b.w};--h:${b.h};--z:${b.z ?? 0}${extra}'`;
+const visual = (key, b, html, attrs = '') => `<div class='cty-v' data-visual='${key}' ${box(b)}${attrs}>${html}</div>`;
+
+export const VIEWS = ['Trend', 'Compare', 'Ranking'];
+// Visual-level filter on the metric slicer excludes Green Space (Parameter Order 3).
+export const TILE_ORDERS = [0, 1, 2, 4];
+
+export function computeExecutiveModel(data, state) {
+  const ctx = { city: state.city ?? null, year: state.year ?? null, metricOrder: state.metricOrder ?? 0 };
+  return {
+    ctx,
+    summary: executiveSummaryMeasures(data, ctx),
+    trend: trendMeasures(data, ctx),
+    compare: compareMeasures(data, ctx),
+    ranking: rankingMeasures(data, ctx),
+  };
+}
+
+/** Executive Summary page. `input` = { data, city, year, metricOrder, view, tileImages?, decimal? }. */
+export function renderExecutiveSummary(input, { hrefFor } = {}) {
+  const view = VIEWS.includes(input.view) ? input.view : 'Trend';
+  const m = computeExecutiveModel(input.data, input);
+  const L = EXEC_LAYOUT;
+  const tiles = TILE_ORDERS.map((o) => ({ order: o, name: METRICS[o].name, art: tileArt(input.tileImages, o) }));
+  const card = (key, html, label) => visual(key, L[key], `<div class='cty-card' tabindex='0' role='group' aria-label='${escapeHtml(label)}'>${html}</div>`);
+  const views = {
+    Trend: visual('lineHeader', L.lineHeader, renderLineHeader(m.trend, m.ctx)) +
+      visual('lineChart', L.lineChart, renderLineChart({ series: m.trend.series, axis: m.trend.axis, decimal: input.decimal ?? '.', title: `${METRICS[m.ctx.metricOrder]?.name ?? 'Metric'}: selected city versus all-cities benchmark, ${m.trend.series[0]?.year ?? ''}–${m.trend.currentYear ?? ''}` })),
+    Compare: visual('barHeader', L.barHeader, renderBarHeader(m.compare, m.ctx)) +
+      visual('columnChart', L.columnChart, renderColumnChart({ columns: m.compare.columns, selectedCity: m.ctx.city, decimal: input.decimal ?? '.' })),
+    Ranking: visual('tableHeader', L.tableHeader, renderTableHeader(m.ranking, m.ctx)) +
+      visual('table', L.table, renderRankTable(m.ranking.rows, m.ctx.city, { decimal: input.decimal ?? '.' })),
+  };
+  return `<div class='cty' data-page='Executive Summary' data-view='${view}'>` +
+    "<div class='cty__stage'><div class='cty__canvas'>" + frameSvg() +
+    visual('navIcons', L.navIcons, renderNavIcons('Executive Summary')) +
+    visual('nav', L.nav, renderPageNavigator('Executive Summary', { hrefFor })) +
+    visual('tutorial', L.tutorial, renderTutorialButton()) +
+    visual('header', L.header, renderPageHeader({ title: 'Executive Summary', city: m.ctx.city, metricOrder: m.ctx.metricOrder, year: m.ctx.year }), " role='banner'") +
+    visual('filter', L.filter, `<button type='button' class='cty-ico' data-action='filter' aria-label='Filters: choose a city or year'>${FILTER_ICON}</button>`) +
+    visual('bell', L.bell, `<button type='button' class='cty-ico' data-action='notifications' aria-label='Notifications'>${BELL_ICON}</button>`) +
+    card('livability', renderLivabilityCard(m.summary), 'Average livability score') +
+    card('rank', renderRankCard(m.summary), 'City rank') +
+    card('strongest', renderDimensionCard(m.summary.strongest, 'strongest'), 'Strongest dimension') +
+    card('weakest', renderDimensionCard(m.summary.weakest, 'weakest'), 'Weakest dimension') +
+    visual('tiles', L.tiles, renderMetricTiles(tiles, m.ctx.metricOrder)) +
+    visual('toggle', L.toggle, renderViewToggle(VIEWS, view)) +
+    `<div class='cty-viewpane' data-active-view='${view}'>${views[view]}</div>` +
+    '</div></div></div>';
+}
+
+function tileArt(images, order) {
+  const url = images?.[order];
+  if (typeof url === 'string' && /^(https:\/\/|data:image\/(png|jpeg|webp);base64,|\.{0,2}\/)/i.test(url) && !/["'<>\s]/.test(url)) {
+    return `<img src='${escapeHtml(url)}' alt=''>`;
+  }
+  return TILE_ART[order] ?? '';
+}
+
+/** Mounts the page with its interactions; returns { update, destroy }. */
+export function mountExecutiveSummary(target, input, options = {}) {
+  let state = { view: 'Trend', metricOrder: 0, ...input };
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => fit()) : null;
+  function fit() {
+    const root = target.querySelector('.cty');
+    const stage = target.querySelector('.cty__stage');
+    if (!root || !stage) return;
+    const w = root.clientWidth;
+    root.dataset.layout = w >= 1000 ? 'canvas' : 'stack';
+    root.style.setProperty('--cty-k', String(Math.min(w / 1280, 1.5)));
+  }
+  function render() {
+    const focusKey = document.activeElement?.closest?.('[data-visual]')?.dataset.visual;
+    const focusSel = document.activeElement?.dataset?.view ? `[data-view='${document.activeElement.dataset.view}']`
+      : document.activeElement?.dataset?.order ? `[data-order='${document.activeElement.dataset.order}']` : null;
+    const tpl = document.createElement('template');
+    tpl.innerHTML = renderExecutiveSummary(state, options);
+    target.replaceChildren(tpl.content);
+    fit();
+    if (focusKey && focusSel) target.querySelector(`[data-visual='${focusKey}'] ${focusSel}`)?.focus();
+  }
+  function onClick(e) {
+    const t = e.target.closest('button, .cty-card');
+    if (!t || !target.contains(t)) return;
+    if (t.dataset.view) { state = { ...state, view: t.dataset.view }; render(); options.onChange?.(state); return; }
+    if (t.dataset.order) { state = { ...state, metricOrder: Number(t.dataset.order) }; render(); options.onChange?.(state); return; }
+    if (t.classList.contains('cty-card') && e.pointerType !== 'mouse') {
+      // Touch / pen: tap toggles the author's hover reveal.
+      const open = t.dataset.open === 'true';
+      target.querySelectorAll(".cty-card[data-open='true']").forEach((c) => { c.dataset.open = 'false'; });
+      t.dataset.open = String(!open);
+      return;
+    }
+    if (t.dataset.action || t.dataset.page) options.onAction?.(t.dataset.action ?? 'page', t.dataset.page ?? null);
+  }
+  function onKey(e) {
+    if (e.key === 'Escape') {
+      target.querySelectorAll(".cty-card[data-open='true']").forEach((c) => { c.dataset.open = 'false'; });
+      if (document.activeElement?.classList.contains('cty-card')) document.activeElement.blur();
+      return;
+    }
+    const tile = e.target.closest?.('.cty-tile');
+    if (tile && ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(e.key)) {
+      e.preventDefault();
+      const all = [...target.querySelectorAll('.cty-tile')];
+      const i = all.indexOf(tile) + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1);
+      const next = all[(i + all.length) % all.length];
+      state = { ...state, metricOrder: Number(next.dataset.order) };
+      render();
+      target.querySelector(`.cty-tile[data-order='${next.dataset.order}']`)?.focus();
+      options.onChange?.(state);
+    }
+  }
+  target.addEventListener('click', onClick);
+  target.addEventListener('keydown', onKey);
+  render();
+  ro?.observe(target);
+  return {
+    update(next) { state = { ...state, ...next }; render(); },
+    get state() { return state; },
+    destroy() { ro?.disconnect(); target.removeEventListener('click', onClick); target.removeEventListener('keydown', onKey); target.replaceChildren(); },
+  };
+}

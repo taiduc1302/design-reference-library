@@ -54,6 +54,8 @@ def main():
     patterns = json.loads(PATTERNS.read_text(encoding='utf-8'))
     ported = {}
     for entry in patterns['entries']:
+        if entry.get('kind') == 'design-system':  # tokens cite many measures but port no template
+            continue
         for path in (entry.get('source') or {}).get('paths', []):
             ported[(entry['source']['repository'], path)] = (entry['id'], entry['fidelity_status'])
     templates = []

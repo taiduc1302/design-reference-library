@@ -48,3 +48,5 @@ body { margin: 0; background: var(--canvas); color: var(--ink); font-family: Int
 .error { color: var(--critical); }
 footer { padding: 24px 0 48px; font-size: 12px; color: var(--ink-muted); border-top: 1px solid var(--line); margin-top: 24px; }
 @media (max-width: 560px) { .cmp div { grid-template-columns: 1fr; gap: 2px; } }
+.panel:has(.live-host--wide) { grid-column: 1 / -1; }
+.live-host--wide { width: 100%; }

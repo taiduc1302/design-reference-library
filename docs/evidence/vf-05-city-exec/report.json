@@ -1,0 +1,727 @@
+{
+  "upstream": {
+    "repository": "gusbavia/city-sustainability-scorecard",
+    "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+    "path": "src/Report/sections/001_Executive Summary",
+    "measures": [
+      "dax/12-titles-and-text/Page-1---Header---Title-and-Context.dax",
+      "dax/05-html-cards/Page-1---Card---Livability-HTML.dax",
+      "dax/05-html-cards/Page-1---Card---Rank-HTML.dax",
+      "dax/05-html-cards/Page-1---Card---Strongest-Dimension-HTML.dax",
+      "dax/05-html-cards/Page-1---Card---Weakest-Dimension-HTML.dax",
+      "dax/06-html-visuals/Page-1---Line-Chart---HTML-Header-V2.dax",
+      "dax/06-html-visuals/Page-1---Bar-Chart---HTML-Header-V2.dax",
+      "dax/06-html-visuals/Page-1---Table---HTML-Header-V2.dax"
+    ]
+  },
+  "measures": [
+    {
+      "visual": "header",
+      "state": "base",
+      "dax": "dax/12-titles-and-text/Page-1---Header---Title-and-Context.dax",
+      "size": [
+        817,
+        63.33
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "livability",
+      "state": "base",
+      "dax": "dax/05-html-cards/Page-1---Card---Livability-HTML.dax",
+      "size": [
+        222,
+        173
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "rank",
+      "state": "base",
+      "dax": "dax/05-html-cards/Page-1---Card---Rank-HTML.dax",
+      "size": [
+        222,
+        173
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "strongest",
+      "state": "base",
+      "dax": "dax/05-html-cards/Page-1---Card---Strongest-Dimension-HTML.dax",
+      "size": [
+        222,
+        173
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "weakest",
+      "state": "base",
+      "dax": "dax/05-html-cards/Page-1---Card---Weakest-Dimension-HTML.dax",
+      "size": [
+        222,
+        173
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "lineHeader",
+      "state": "base",
+      "dax": "dax/06-html-visuals/Page-1---Line-Chart---HTML-Header-V2.dax",
+      "size": [
+        560,
+        158.75
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "barHeader",
+      "state": "base",
+      "dax": "dax/06-html-visuals/Page-1---Bar-Chart---HTML-Header-V2.dax",
+      "size": [
+        541.43,
+        128.57
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "tableHeader",
+      "state": "base",
+      "dax": "dax/06-html-visuals/Page-1---Table---HTML-Header-V2.dax",
+      "size": [
+        567.25,
+        161.25
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "header",
+      "state": "housing",
+      "dax": "dax/12-titles-and-text/Page-1---Header---Title-and-Context.dax",
+      "size": [
+        817,
+        63.33
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "livability",
+      "state": "housing",
+      "dax": "dax/05-html-cards/Page-1---Card---Livability-HTML.dax",
+      "size": [
+        222,
+        173
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "rank",
+      "state": "housing",
+      "dax": "dax/05-html-cards/Page-1---Card---Rank-HTML.dax",
+      "size": [
+        222,
+        173
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "strongest",
+      "state": "housing",
+      "dax": "dax/05-html-cards/Page-1---Card---Strongest-Dimension-HTML.dax",
+      "size": [
+        222,
+        173
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "weakest",
+      "state": "housing",
+      "dax": "dax/05-html-cards/Page-1---Card---Weakest-Dimension-HTML.dax",
+      "size": [
+        222,
+        173
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "lineHeader",
+      "state": "housing",
+      "dax": "dax/06-html-visuals/Page-1---Line-Chart---HTML-Header-V2.dax",
+      "size": [
+        560,
+        158.75
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "barHeader",
+      "state": "housing",
+      "dax": "dax/06-html-visuals/Page-1---Bar-Chart---HTML-Header-V2.dax",
+      "size": [
+        541.43,
+        128.57
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "tableHeader",
+      "state": "housing",
+      "dax": "dax/06-html-visuals/Page-1---Table---HTML-Header-V2.dax",
+      "size": [
+        567.25,
+        161.25
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "header",
+      "state": "emissions",
+      "dax": "dax/12-titles-and-text/Page-1---Header---Title-and-Context.dax",
+      "size": [
+        817,
+        63.33
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "livability",
+      "state": "emissions",
+      "dax": "dax/05-html-cards/Page-1---Card---Livability-HTML.dax",
+      "size": [
+        222,
+        173
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "rank",
+      "state": "emissions",
+      "dax": "dax/05-html-cards/Page-1---Card---Rank-HTML.dax",
+      "size": [
+        222,
+        173
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "strongest",
+      "state": "emissions",
+      "dax": "dax/05-html-cards/Page-1---Card---Strongest-Dimension-HTML.dax",
+      "size": [
+        222,
+        173
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "weakest",
+      "state": "emissions",
+      "dax": "dax/05-html-cards/Page-1---Card---Weakest-Dimension-HTML.dax",
+      "size": [
+        222,
+        173
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "lineHeader",
+      "state": "emissions",
+      "dax": "dax/06-html-visuals/Page-1---Line-Chart---HTML-Header-V2.dax",
+      "size": [
+        560,
+        158.75
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "barHeader",
+      "state": "emissions",
+      "dax": "dax/06-html-visuals/Page-1---Bar-Chart---HTML-Header-V2.dax",
+      "size": [
+        541.43,
+        128.57
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "tableHeader",
+      "state": "emissions",
+      "dax": "dax/06-html-visuals/Page-1---Table---HTML-Header-V2.dax",
+      "size": [
+        567.25,
+        161.25
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "header",
+      "state": "allCities",
+      "dax": "dax/12-titles-and-text/Page-1---Header---Title-and-Context.dax",
+      "size": [
+        817,
+        63.33
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "livability",
+      "state": "allCities",
+      "dax": "dax/05-html-cards/Page-1---Card---Livability-HTML.dax",
+      "size": [
+        222,
+        173
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "rank",
+      "state": "allCities",
+      "dax": "dax/05-html-cards/Page-1---Card---Rank-HTML.dax",
+      "size": [
+        222,
+        173
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "strongest",
+      "state": "allCities",
+      "dax": "dax/05-html-cards/Page-1---Card---Strongest-Dimension-HTML.dax",
+      "size": [
+        222,
+        173
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "weakest",
+      "state": "allCities",
+      "dax": "dax/05-html-cards/Page-1---Card---Weakest-Dimension-HTML.dax",
+      "size": [
+        222,
+        173
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "lineHeader",
+      "state": "allCities",
+      "dax": "dax/06-html-visuals/Page-1---Line-Chart---HTML-Header-V2.dax",
+      "size": [
+        560,
+        158.75
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "barHeader",
+      "state": "allCities",
+      "dax": "dax/06-html-visuals/Page-1---Bar-Chart---HTML-Header-V2.dax",
+      "size": [
+        541.43,
+        128.57
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "tableHeader",
+      "state": "allCities",
+      "dax": "dax/06-html-visuals/Page-1---Table---HTML-Header-V2.dax",
+      "size": [
+        567.25,
+        161.25
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "header",
+      "state": "longLabels",
+      "dax": "dax/12-titles-and-text/Page-1---Header---Title-and-Context.dax",
+      "size": [
+        817,
+        63.33
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "livability",
+      "state": "longLabels",
+      "dax": "dax/05-html-cards/Page-1---Card---Livability-HTML.dax",
+      "size": [
+        222,
+        173
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "rank",
+      "state": "longLabels",
+      "dax": "dax/05-html-cards/Page-1---Card---Rank-HTML.dax",
+      "size": [
+        222,
+        173
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "strongest",
+      "state": "longLabels",
+      "dax": "dax/05-html-cards/Page-1---Card---Strongest-Dimension-HTML.dax",
+      "size": [
+        222,
+        173
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "weakest",
+      "state": "longLabels",
+      "dax": "dax/05-html-cards/Page-1---Card---Weakest-Dimension-HTML.dax",
+      "size": [
+        222,
+        173
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "lineHeader",
+      "state": "longLabels",
+      "dax": "dax/06-html-visuals/Page-1---Line-Chart---HTML-Header-V2.dax",
+      "size": [
+        560,
+        158.75
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "barHeader",
+      "state": "longLabels",
+      "dax": "dax/06-html-visuals/Page-1---Bar-Chart---HTML-Header-V2.dax",
+      "size": [
+        541.43,
+        128.57
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "tableHeader",
+      "state": "longLabels",
+      "dax": "dax/06-html-visuals/Page-1---Table---HTML-Header-V2.dax",
+      "size": [
+        567.25,
+        161.25
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "header",
+      "state": "sparse",
+      "dax": "dax/12-titles-and-text/Page-1---Header---Title-and-Context.dax",
+      "size": [
+        817,
+        63.33
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "livability",
+      "state": "sparse",
+      "dax": "dax/05-html-cards/Page-1---Card---Livability-HTML.dax",
+      "size": [
+        222,
+        173
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "rank",
+      "state": "sparse",
+      "dax": "dax/05-html-cards/Page-1---Card---Rank-HTML.dax",
+      "size": [
+        222,
+        173
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "strongest",
+      "state": "sparse",
+      "dax": "dax/05-html-cards/Page-1---Card---Strongest-Dimension-HTML.dax",
+      "size": [
+        222,
+        173
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "weakest",
+      "state": "sparse",
+      "dax": "dax/05-html-cards/Page-1---Card---Weakest-Dimension-HTML.dax",
+      "size": [
+        222,
+        173
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "lineHeader",
+      "state": "sparse",
+      "dax": "dax/06-html-visuals/Page-1---Line-Chart---HTML-Header-V2.dax",
+      "size": [
+        560,
+        158.75
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "barHeader",
+      "state": "sparse",
+      "dax": "dax/06-html-visuals/Page-1---Bar-Chart---HTML-Header-V2.dax",
+      "size": [
+        541.43,
+        128.57
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "tableHeader",
+      "state": "sparse",
+      "dax": "dax/06-html-visuals/Page-1---Table---HTML-Header-V2.dax",
+      "size": [
+        567.25,
+        161.25
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "livability",
+      "state": "base (hover)",
+      "dax": "dax/05-html-cards/Page-1---Card---Livability-HTML.dax",
+      "size": [
+        222,
+        173
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "visual": "strongest",
+      "state": "base (hover)",
+      "dax": "dax/05-html-cards/Page-1---Card---Strongest-Dimension-HTML.dax",
+      "size": [
+        222,
+        173
+      ],
+      "diff_pct": 0.0
+    }
+  ],
+  "page": {
+    "screenshot": "docs/screenshots/executive-summary.png",
+    "masked_regions": [
+      [
+        0,
+        0,
+        197,
+        128
+      ],
+      [
+        0,
+        296,
+        197,
+        560
+      ],
+      [
+        0,
+        585,
+        28,
+        720
+      ],
+      [
+        130,
+        585,
+        197,
+        720
+      ],
+      [
+        0,
+        640,
+        197,
+        720
+      ],
+      [
+        278,
+        395,
+        598,
+        663
+      ]
+    ],
+    "offset_px": [
+      1,
+      1
+    ],
+    "threshold": 40,
+    "diff_pct": 1.87
+  },
+  "behaviour": [
+    {
+      "check": "card hover reveals the explanation",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "keyboard focus reveals the explanation",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "Esc hides the explanation",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "metric tile updates the header",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "arrow key moves the metric selection",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "view toggle shows Compare",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "view toggle shows Ranking",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "no non-local requests",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "tap toggles the explanation",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "hostile host CSS leaves the page unchanged",
+      "pass": true,
+      "detail": "0.0 %"
+    }
+  ],
+  "viewports": [
+    {
+      "width": 1440,
+      "motion": "no-preference",
+      "over": 0,
+      "anim": "0.4s",
+      "clipped": 0,
+      "layout": "block",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "motion": "reduce",
+      "over": 0,
+      "anim": "0s",
+      "clipped": 0,
+      "layout": "block",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1024,
+      "motion": "no-preference",
+      "over": 0,
+      "anim": "0.4s",
+      "clipped": 0,
+      "layout": "grid",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1024,
+      "motion": "reduce",
+      "over": 0,
+      "anim": "0s",
+      "clipped": 0,
+      "layout": "grid",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 768,
+      "motion": "no-preference",
+      "over": 0,
+      "anim": "0.4s",
+      "clipped": 0,
+      "layout": "grid",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 768,
+      "motion": "reduce",
+      "over": 0,
+      "anim": "0s",
+      "clipped": 0,
+      "layout": "grid",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "motion": "no-preference",
+      "over": 0,
+      "anim": "0.4s",
+      "clipped": 0,
+      "layout": "grid",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "motion": "reduce",
+      "over": 0,
+      "anim": "0s",
+      "clipped": 0,
+      "layout": "grid",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 320,
+      "motion": "no-preference",
+      "over": 0,
+      "anim": "0.4s",
+      "clipped": 0,
+      "layout": "grid",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 320,
+      "motion": "reduce",
+      "over": 0,
+      "anim": "0s",
+      "clipped": 0,
+      "layout": "grid",
+      "errors": [],
+      "pass": true
+    }
+  ],
+  "failures": [],
+  "browser": "Chromium 151.0.7922.34 (Playwright, headless)"
+}

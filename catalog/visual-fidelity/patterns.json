@@ -335,6 +335,185 @@
       ]
     },
     {
+      "id": "city-executive-summary",
+      "kind": "page",
+      "name": "City Sustainability Scorecard — Executive Summary page (frame, navigation, 4 cards, metric tiles, Trend/Compare/Ranking)",
+      "vf_item": "VF-05",
+      "fidelity_status": "SOURCE_ADAPTATION_PENDING",
+      "qa_status": "VISUALLY_CHECKED",
+      "reviewer_verdict": "PENDING_OWNER_REVIEW",
+      "source": {
+        "repository": "gusbavia/city-sustainability-scorecard",
+        "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+        "paths": [
+          "src/Report/sections/001_Executive Summary",
+          "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+          "dax/12-titles-and-text/Page-1---Header---Title-and-Context.dax",
+          "dax/05-html-cards/Page-1---Card---Livability-HTML.dax",
+          "dax/05-html-cards/Page-1---Card---Rank-HTML.dax",
+          "dax/05-html-cards/Page-1---Card---Strongest-Dimension-HTML.dax",
+          "dax/05-html-cards/Page-1---Card---Weakest-Dimension-HTML.dax",
+          "dax/06-html-visuals/Page-1---Line-Chart---HTML-Header-V2.dax",
+          "dax/06-html-visuals/Page-1---Bar-Chart---HTML-Header-V2.dax",
+          "dax/06-html-visuals/Page-1---Table---HTML-Header-V2.dax"
+        ],
+        "license": "MIT",
+        "copyright": "Copyright (c) 2026 Gus Bavia",
+        "license_copy": "components/fidelity/city-dashboard/LICENSE-city-sustainability-scorecard.txt"
+      },
+      "original_preview": {
+        "kind": "AUTHOR_PUBLISHED_SCREENSHOT",
+        "url": "https://raw.githubusercontent.com/gusbavia/city-sustainability-scorecard/87020be37c73b8b5e34c91407919987e55e75780/docs/screenshots/executive-summary.png",
+        "image_px": [
+          1277,
+          717
+        ],
+        "crop_box_px": [
+          0,
+          0,
+          1277,
+          717
+        ],
+        "vendored": false,
+        "note": "Not copied (event logo and photographs on the page). Loaded from the pinned URL only when the reader asks; 1:1 with the 1280 x 720 canvas, offset 1 px."
+      },
+      "upstream_reconstruction": {
+        "method": "Measures: scripts/dax_eval.py evaluates each pinned DAX measure from the base measure values the adaptation computes (IF/SWITCH/FORMAT/comparisons evaluated independently of the JS). Page: the replica fixture (figures read from the author screenshot) diffed against docs/screenshots/executive-summary.png with placeholder-art regions masked. Layout: scripts/extract_pbi_layout.py -> catalog/visual-fidelity/report-layouts/city.json.",
+        "size_css_px": [
+          1280,
+          720
+        ]
+      },
+      "adaptation": {
+        "entrypoint": "components/fidelity/city-dashboard/city-dashboard.mjs",
+        "style": "components/fidelity/city-dashboard/city-dashboard.css",
+        "demo": "components/fidelity/city-dashboard/demo.html",
+        "fixtures": "components/fidelity/city-dashboard/fixtures.mjs",
+        "provenance": "components/fidelity/city-dashboard/SOURCE.md",
+        "measures": "components/fidelity/city-dashboard/city-page-html.mjs",
+        "model": "components/fidelity/city-dashboard/city-data.mjs",
+        "native_visuals": "components/fidelity/city-dashboard/city-native.mjs",
+        "exports": [
+          "renderExecutiveSummary",
+          "mountExecutiveSummary",
+          "computeExecutiveModel"
+        ]
+      },
+      "evidence": {
+        "report": "docs/evidence/vf-05-city-exec/report.json",
+        "upstream_render": "docs/evidence/vf-05-city-exec/upstream-livability-base.png",
+        "adaptation_render": "docs/evidence/vf-05-city-exec/adaptation-livability-base.png",
+        "paired_images": [
+          "docs/evidence/vf-05-city-exec/upstream-livability-base.png",
+          "docs/evidence/vf-05-city-exec/adaptation-livability-base.png",
+          "docs/evidence/vf-05-city-exec/upstream-lineHeader-base.png",
+          "docs/evidence/vf-05-city-exec/adaptation-lineHeader-base.png",
+          "docs/evidence/vf-05-city-exec/upstream-strongest-base-hover.png",
+          "docs/evidence/vf-05-city-exec/adaptation-strongest-base-hover.png",
+          "docs/evidence/vf-05-city-exec/page-replica.png",
+          "docs/evidence/vf-05-city-exec/page-replica-diff.png"
+        ],
+        "viewport_images": [
+          "docs/evidence/vf-05-city-exec/demo-1440.png",
+          "docs/evidence/vf-05-city-exec/demo-768.png",
+          "docs/evidence/vf-05-city-exec/demo-390.png",
+          "docs/evidence/vf-05-city-exec/page-forced-colors.png"
+        ],
+        "image_layout": "upstream-*/adaptation-* pairs at DPR 2; page-replica-diff.png marks pixels differing from the author screenshot (threshold 40) on the adaptation, masked regions shaded."
+      },
+      "comparison": {
+        "typography": "Measure fonts and sizes verbatim (system-ui / Segoe UI); native visuals at their configured pt sizes (9 pt nav, 8 pt labels/legend, 11 pt slicer title). HTML Content defaults 16 px / line-height 1.5 (MEASURED).",
+        "composition": "Every visible container at its report x/y/w/h/z on the 1280 x 720 canvas; page frame from the author SVG (vector parts).",
+        "hierarchy": "Unchanged: header pill, four KPI cards, metric tiles left, chart panel right with toggle.",
+        "spacing": "From source and measured: cards and header rows align with the author screenshot to the pixel (align error 0.05).",
+        "palette": "Author literals: #0066CC, #C75B5B, #C62828, #0A1628, #64748B, #1874CA, #B0BEC5, #001531, frame #EFEDED/#F7F7F9.",
+        "data_density": "Same: 4 KPI cards with 2 stat rows each, 10-year series, 12-city compare/ranking.",
+        "chart_style": "Smooth line with markers and labels at ends/extremes, dashed benchmark, dotted year gridlines every 2 years, italic legend bottom right; column chart with Benchmark reference line.",
+        "interaction": "Card flip-up explanations on hover plus focus/tap/Esc; tiles select the metric (click, arrows); bookmark toggle switches Trend/Compare/Ranking.",
+        "motion": "Author 0.4 s flip and 0.8 s fade-in-up; calm-pulse notification dot; all off under prefers-reduced-motion."
+      },
+      "deviations": [
+        {
+          "id": "D1",
+          "material": true,
+          "summary": "Sidebar backdrop, event logo and metric-tile photographs replaced by original vector art.",
+          "reason": "Media rights not stated; event mark.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D2",
+          "material": false,
+          "summary": "SUPPORT label as live text.",
+          "reason": "Accessibility.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D3",
+          "material": true,
+          "summary": "Below 1000 px the canvas reflows into a stacked layout.",
+          "reason": "Fixed 1280 x 720 canvas unreadable on phones.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D4",
+          "material": false,
+          "summary": "Canvas scaled with transform from a ResizeObserver.",
+          "reason": "Power BI fit-to-page.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D5",
+          "material": false,
+          "summary": "Keyboard/touch access for cards, tiles, toggle and navigator.",
+          "reason": "Hover-only and image buttons upstream.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D6",
+          "material": false,
+          "summary": "Measure <style> blocks scoped under .cty; iframe-only body rule dropped.",
+          "reason": "Shared page.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D7",
+          "material": false,
+          "summary": "Data labels use \".\" by default (option).",
+          "reason": "Screenshot locale.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D8",
+          "material": false,
+          "summary": "Label density and native chart insets approximated/measured.",
+          "reason": "Power BI internals not public.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D9",
+          "material": false,
+          "summary": "Filter/notification panels and tutorials not wired on this page yet.",
+          "reason": "Separate measures (VF-04 City components).",
+          "reviewer_acceptance": "PENDING"
+        }
+      ],
+      "source_observations": [
+        "N1 HTML Content renders measures at 16 px / line-height 1.5 (measured).",
+        "N2 Author screenshot benchmark line is inconsistent with its own card (57.9 vs ~61.4 in 2024).",
+        "N3 #999999 labels on white 2.85:1 (computed).",
+        "N4 \"Transit Score\" vs \"Transit Quality\" naming kept.",
+        "N5 Rank tooltip mentions Elite/Improving tiers the measure never returns."
+      ],
+      "not_run": [
+        "Owner visual verdict",
+        "Firefox and Safari",
+        "Screen readers",
+        "Power BI Desktop/Service rendering",
+        "Non-Windows fallback fonts",
+        "Other City pages (Performance, Ranking, Temporal Analysis, 10-Year Overview, Welcome)"
+      ]
+    },
+    {
       "id": "status-badge",
       "name": "Status Badge",
       "vf_item": "VF-02",

@@ -39,7 +39,9 @@ test('source pins in fidelity entries match catalog/upstreams.json and the inven
     assert.ok(repo, `${entry.source.repository} missing from inventory`);
     assert.equal(repo.commit, entry.source.commit);
     const listed = new Set([...(repo.html_components ?? []).flatMap((c) => [c.html, c.css, c.dax]), ...(repo.css_files ?? [])]);
-    for (const path of entry.source.paths) assert.ok(listed.has(path), `${path} not in inventory`);
+    // Pages and design systems also cite report layout, theme and SVG files; template files must be inventoried.
+    const templatePaths = entry.kind ? entry.source.paths.filter((path) => /^(dax|html-components)\/.*\.(dax|html|css)$/.test(path) && /---/.test(path)) : entry.source.paths;
+    for (const path of templatePaths) assert.ok(listed.has(path), `${path} not in inventory`);
   }
 });
 
@@ -68,6 +70,10 @@ test('every source-based entry has a QA report without failures', () => {
   for (const entry of catalog.entries.filter((e) => e.fidelity_status !== 'LEGACY_GENERIC')) {
     const report = read(entry.evidence.report);
     assert.deepEqual(report.failures, [], entry.id);
+    if (entry.kind === 'design-system') {
+      assert.ok(report.upstreams.some((u) => u.repository === entry.source.repository && u.commit === entry.source.commit), entry.id);
+      continue;
+    }
     assert.equal(report.upstream.commit, entry.source.commit, entry.id);
     assert.ok(entry.source.paths.includes(report.upstream.path), `${entry.id}: report path not in source paths`);
   }
@@ -76,8 +82,9 @@ test('every source-based entry has a QA report without failures', () => {
 test('template catalog covers all 91 templates and links ports', () => {
   const tc = read('catalog/visual-fidelity/template-catalog.json');
   assert.equal(tc.templates.length, 91);
-  const ported = tc.templates.filter((t) => t.port).map((t) => t.port.id).sort();
-  const sourceIds = catalog.entries.filter((e) => e.fidelity_status !== 'LEGACY_GENERIC').map((e) => e.id).sort();
+  // A page entry ports several templates, so compare the sets of ids; design systems port no single template.
+  const ported = [...new Set(tc.templates.filter((t) => t.port).map((t) => t.port.id))].sort();
+  const sourceIds = catalog.entries.filter((e) => e.fidelity_status !== 'LEGACY_GENERIC' && e.kind !== 'design-system').map((e) => e.id).sort();
   assert.deepEqual(ported, sourceIds);
   for (const t of tc.templates) assert.ok(['P1', 'P2', 'P3'].includes(t.priority));
 });
