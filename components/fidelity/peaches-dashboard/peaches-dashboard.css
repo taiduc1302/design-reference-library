@@ -26,7 +26,8 @@
   text-transform: inherit; text-decoration: none; line-height: inherit; float: none; max-width: none; min-width: 0; box-shadow: none;
 }
 .wopd { letter-spacing: normal; text-transform: none; }
-.wopd :where(svg) { display: inline; overflow: hidden; }
+/* width/height auto: the SVGs' own width/height attributes size them even when the host styles `svg { width: 100% }`. */
+.wopd :where(svg) { display: inline; width: auto; height: auto; overflow: hidden; }
 .wopd :where(img) { display: inline; width: auto; height: auto; }
 .wopd :where(ul, ol) { list-style: none; }
 .wopd :where(table) { border-collapse: collapse; }

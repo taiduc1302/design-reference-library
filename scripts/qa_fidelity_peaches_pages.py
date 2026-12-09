@@ -127,7 +127,7 @@ HARNESS = """<!DOCTYPE html><html><head><meta charset='utf-8'>
 <link rel='stylesheet' href='/components/fidelity/peaches-trade-tower/peaches-trade-tower.css'>
 <link rel='stylesheet' href='{dir}/peaches-dashboard.css'>
 <style>html,body{{margin:0;background:#fff;overflow:hidden}} body{{width:1280px}}</style></head><body>
-<div id='t'></div>
+<main id='t'></main>
 <script type='module'>
 import * as D from '{dir}/peaches-dashboard.mjs';
 import {{ BASE, STATES }} from '{dir}/fixtures.mjs';
@@ -431,11 +431,13 @@ def behaviour(browser, base, harness, report, block_foreign):
     page.click("[data-visual='region'] .wopd-dd__btn")
     page.click("[data-visual='region'] .wopd-dd__opt[data-value='']")
     page.hover("[data-visual='trend'] .wt-hz[data-i='5']", force=True)
+    page.wait_for_timeout(300)  # 0.15 s opacity transition
     check('trend hover shows the tooltip', page.evaluate("getComputedStyle(document.querySelector('.wt-hovertip')).opacity") == '1')
     page.focus("[data-visual='trend'] .wt-chart")
     page.keyboard.press('End')
     check('trend keyboard (End) shows the last point', 'PEAK VALUE' in page.inner_text('.wt-hovertip') or 'vs' in page.inner_text('.wt-hovertip'))
     page.keyboard.press('Escape')
+    page.wait_for_timeout(300)
     check('Esc hides the trend tooltip', page.evaluate("getComputedStyle(document.querySelector('.wt-hovertip')).opacity") == '0')
     # KPI card focus reveal
     page.focus("[data-visual='kpi'] .wop-card[data-metric='Import Value']")

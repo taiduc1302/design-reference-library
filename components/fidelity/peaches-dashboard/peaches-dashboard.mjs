@@ -217,7 +217,9 @@ export function mountPeachesDashboard(target, input, options = {}) {
       e.preventDefault();
       const cells = [...cell.parentElement.children];
       const next = cells[(cells.indexOf(cell) + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1) + cells.length) % cells.length];
-      set({ [cell.closest('.wopd-bs').dataset.field]: next.dataset.value });
+      const field = cell.closest('.wopd-bs').dataset.field;
+      set({ [field]: next.dataset.value });
+      target.querySelector(`.wopd-bs[data-field='${field}'] [data-value='${CSS.escape(next.dataset.value)}']`)?.focus();
       return;
     }
     const chart = e.target.closest?.("[data-chart='trend']");
