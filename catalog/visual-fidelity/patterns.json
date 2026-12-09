@@ -848,6 +848,1259 @@
       ]
     },
     {
+      "id": "city-peak-card",
+      "name": "City Peak Card (10-year best/worst year, range, action; slide-up analysis)",
+      "vf_item": "VF-04",
+      "fidelity_status": "SOURCE_ADAPTATION_PENDING",
+      "qa_status": "VISUALLY_CHECKED",
+      "reviewer_verdict": "PENDING_OWNER_REVIEW",
+      "source": {
+        "repository": "gusbavia/city-sustainability-scorecard",
+        "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+        "paths": [
+          "dax/14-helpers/Page-4---Livability-Peak-Card.dax",
+          "dax/14-helpers/Page-4---Affordability-Peak-Card.dax",
+          "dax/14-helpers/Page-4---Transit-Peak-Card.dax",
+          "dax/14-helpers/Page-4---Emissions-Peak-Card.dax",
+          "dax/14-helpers/Page-4---Green-Space-Peak-Card.dax"
+        ],
+        "license": "MIT",
+        "copyright": "Copyright (c) 2026 Gus Bavia",
+        "license_copy": "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt"
+      },
+      "original_preview": {
+        "kind": "NONE_AVAILABLE",
+        "url": null,
+        "vendored": false,
+        "note": "The component is not visible in the author screenshots (docs/screenshots/home.png, executive-summary.png, temporal-analysis.png at the pin); paired evidence uses the DAX reconstruction only."
+      },
+      "upstream_reconstruction": {
+        "method": "The pinned DAX RETURN string is evaluated by scripts/qa_fidelity_city_components.py with the values the adaptation model computes (exact-expression substitutions listed per component in the script) and placed in a page with html,body{margin:0;height:100%;background:#FFF}.",
+        "size_css_px": [
+          184,
+          213
+        ]
+      },
+      "adaptation": {
+        "entrypoint": "components/fidelity/city-peak-card/city-peak-card.mjs",
+        "style": "components/fidelity/city-peak-card/city-peak-card.css",
+        "demo": "components/fidelity/city-peak-card/demo.html",
+        "fixtures": "components/fidelity/city-peak-card/fixtures.mjs",
+        "provenance": "components/fidelity/city-peak-card/SOURCE.md",
+        "exports": [
+          "computePeakCardModel",
+          "renderPeakCard",
+          "mountPeakCard",
+          "DIMENSIONS",
+          "SOURCE"
+        ]
+      },
+      "evidence": {
+        "reports": [
+          "docs/evidence/vf-04-city/report-peak-card.json"
+        ],
+        "paired_images": [
+          "docs/evidence/vf-04-city/peak-card--compare-base-0-hover.png",
+          "docs/evidence/vf-04-city/peak-card--compare-base-0.png",
+          "docs/evidence/vf-04-city/peak-card--compare-base-3.png",
+          "docs/evidence/vf-04-city/peak-card--compare-base-4-focus.png",
+          "docs/evidence/vf-04-city/peak-card--compare-base-4-hostile-hover.png",
+          "docs/evidence/vf-04-city/peak-card--compare-base-4.png",
+          "docs/evidence/vf-04-city/peak-card--compare-declining-1.png",
+          "docs/evidence/vf-04-city/peak-card--compare-ties-0.png",
+          "docs/evidence/vf-04-city/peak-card--compare-wideValues-1.png"
+        ],
+        "viewport_images": [
+          "docs/evidence/vf-04-city/peak-card--demo-1440.png",
+          "docs/evidence/vf-04-city/peak-card--demo-320.png",
+          "docs/evidence/vf-04-city/peak-card--demo-390.png"
+        ],
+        "changed_pixel_ratio_by_state": {
+          "peak-card": {
+            "base-0": 0.0,
+            "base-1": 0.0,
+            "base-2": 0.0,
+            "base-3": 0.0,
+            "base-4": 0.0,
+            "declining-0": 0.0,
+            "declining-1": 0.0,
+            "declining-2": 0.0,
+            "declining-3": 0.0,
+            "declining-4": 0.0,
+            "ties-0": 0.0,
+            "wideValues-0": 0.0,
+            "wideValues-1": 0.0,
+            "missingCurrentYear-0": 0.0,
+            "base-0-hover": 0.0,
+            "base-3-hover": 0.0,
+            "base-4-focus": 0.03967,
+            "base-0-hostile": 0.0,
+            "base-4-hostile-hover": 0.0
+          }
+        },
+        "image_layout": "Each *--compare-*.png stacks: upstream reconstruction (top), adaptation (middle), difference map (bottom; red = channel difference > 24)."
+      },
+      "comparison": {
+        "typography": "Segoe UI, sans-serif at 10/8/18/13/8/7 px as in the measures.",
+        "composition": "Icon + label, peak, low, range row, action box; analysis slides up over the card.",
+        "hierarchy": "Unchanged.",
+        "spacing": "All margins and paddings from source.",
+        "palette": "#0A1628 card, #4A9B9B accent, source greys.",
+        "data_density": "Same.",
+        "chart_style": "Not applicable.",
+        "interaction": "Hover slide as source; added focus, touch tap, Esc.",
+        "motion": "0.4 s cubic-bezier slide; removed under reduced motion."
+      },
+      "deviations": [
+        {
+          "id": "D1",
+          "material": false,
+          "summary": "Inline styles to cpk-* classes with root resets.",
+          "reason": "Reusable, CSP-friendly, robust in hosts.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D2",
+          "material": false,
+          "summary": "Card fills host; min-height 213 px.",
+          "reason": "The visual always gave a sized box.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D3",
+          "material": false,
+          "summary": "Focusable card, focus/tap reveal, Esc dismisses, inset outline, reduced motion.",
+          "reason": "Hover-only disclosure.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D4",
+          "material": false,
+          "summary": "Semantic article/h3/p.",
+          "reason": "Accessibility; identical pixels.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D5",
+          "material": false,
+          "summary": "Narrow (<150 px) container rule.",
+          "reason": "No source rule.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D6",
+          "material": false,
+          "summary": "Typed yearly series; invalid input throws.",
+          "reason": "Never invent years.",
+          "reviewer_acceptance": "PENDING"
+        }
+      ],
+      "source_observations": [
+        "N1: a missing 2024 value is BLANK (0) in the IsImproving comparison (kept).",
+        "N2: current year hard-coded to 2024 (exposed as currentYear).",
+        "N3: 7-8 px text; contrast 5.65:1 and 4.76:1 (computed)."
+      ],
+      "not_run": [
+        "Reviewer/owner visual verdict (required for SOURCE_FAITHFUL)",
+        "Crop comparison with an author screenshot (component not visible in docs/screenshots/*)",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "macOS/Linux system-font rendering",
+        "Power BI rendering of the adaptation",
+        "Project-specific adoption QA"
+      ],
+      "kind": "component"
+    },
+    {
+      "id": "city-yoy-pill",
+      "name": "City YoY Pill (SVG image: year-on-year change, top-3 rises/falls highlighted)",
+      "vf_item": "VF-04",
+      "fidelity_status": "SOURCE_ADAPTATION_PENDING",
+      "qa_status": "VISUALLY_CHECKED",
+      "reviewer_verdict": "PENDING_OWNER_REVIEW",
+      "source": {
+        "repository": "gusbavia/city-sustainability-scorecard",
+        "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+        "paths": [
+          "dax/10-temporal-analysis/Page-4---Livability-YoY-Pill.dax",
+          "dax/10-temporal-analysis/Page-4---Affordability-YoY-Pill.dax",
+          "dax/10-temporal-analysis/Page-4---Transit-YoY-Pill.dax",
+          "dax/10-temporal-analysis/Page-4---Emissions-YoY-Pill.dax",
+          "dax/10-temporal-analysis/Page-4---Green-Space-YoY-Pill.dax"
+        ],
+        "license": "MIT",
+        "copyright": "Copyright (c) 2026 Gus Bavia",
+        "license_copy": "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt"
+      },
+      "original_preview": {
+        "kind": "NONE_AVAILABLE",
+        "url": null,
+        "vendored": false,
+        "note": "The component is not visible in the author screenshots (docs/screenshots/home.png, executive-summary.png, temporal-analysis.png at the pin); paired evidence uses the DAX reconstruction only."
+      },
+      "upstream_reconstruction": {
+        "method": "The pinned DAX RETURN string is evaluated by scripts/qa_fidelity_city_components.py with the values the adaptation model computes (exact-expression substitutions listed per component in the script) and placed in a page with html,body{margin:0;height:100%;background:#FFF}.",
+        "size_css_px": [
+          76,
+          22
+        ]
+      },
+      "adaptation": {
+        "entrypoint": "components/fidelity/city-yoy-pill/city-yoy-pill.mjs",
+        "style": "components/fidelity/city-yoy-pill/city-yoy-pill.css",
+        "demo": "components/fidelity/city-yoy-pill/demo.html",
+        "fixtures": "components/fidelity/city-yoy-pill/fixtures.mjs",
+        "provenance": "components/fidelity/city-yoy-pill/SOURCE.md",
+        "exports": [
+          "computeYoyPillModel",
+          "yoyPillSvg",
+          "renderYoyPill",
+          "renderYoyPillImage",
+          "mountYoyPill",
+          "yoyPillLabel",
+          "SOURCE"
+        ]
+      },
+      "evidence": {
+        "reports": [
+          "docs/evidence/vf-04-city/report-yoy-pill+trend-sparkline.json"
+        ],
+        "paired_images": [
+          "docs/evidence/vf-04-city/yoy-pill--compare-bad-0.png",
+          "docs/evidence/vf-04-city/yoy-pill--compare-emissionsBad-0-intrinsic.png",
+          "docs/evidence/vf-04-city/yoy-pill--compare-emissionsGood-0.png",
+          "docs/evidence/vf-04-city/yoy-pill--compare-first-0.png",
+          "docs/evidence/vf-04-city/yoy-pill--compare-good-0-intrinsic.png",
+          "docs/evidence/vf-04-city/yoy-pill--compare-good-0.png",
+          "docs/evidence/vf-04-city/yoy-pill--compare-neutral-0.png",
+          "docs/evidence/vf-04-city/yoy-pill--compare-wide-0.png"
+        ],
+        "viewport_images": [
+          "docs/evidence/vf-04-city/yoy-pill--demo-1440.png",
+          "docs/evidence/vf-04-city/yoy-pill--demo-320.png",
+          "docs/evidence/vf-04-city/yoy-pill--demo-390.png"
+        ],
+        "changed_pixel_ratio_by_state": {
+          "yoy-pill": {
+            "first-0": 0.0,
+            "good-0": 0.0,
+            "bad-0": 0.0,
+            "neutral-0": 0.0,
+            "emissionsGood-0": 0.0,
+            "emissionsBad-0": 0.0,
+            "negativeZero-0": 0.0,
+            "allYears-0": 0.0,
+            "allYearsEmissions-0": 0.0,
+            "wide-0": 0.0,
+            "affordability-1": 0.0,
+            "affordability-5": 0.0,
+            "transit-1": 0.0,
+            "transit-5": 0.0,
+            "greenSpace-1": 0.0,
+            "greenSpace-5": 0.0,
+            "good-0-hostile": 0.0,
+            "good-0-intrinsic": 0.0,
+            "emissionsBad-0-intrinsic": 0.0,
+            "first-0-intrinsic": 0.0,
+            "wide-0-intrinsic": 0.0
+          }
+        },
+        "image_layout": "Each *--compare-*.png stacks: upstream reconstruction (top), adaptation (middle), difference map (bottom; red = channel difference > 24)."
+      },
+      "comparison": {
+        "typography": "Segoe UI 14 px 600 in a 90 x 28 SVG, shown at 76 x 22.",
+        "composition": "Unchanged SVG.",
+        "hierarchy": "Unchanged.",
+        "spacing": "Unchanged.",
+        "palette": "#E3F2FD/#1565C0, #FFEBEE/#C62828, #424242, #9E9E9E.",
+        "data_density": "Same.",
+        "chart_style": "Pill.",
+        "interaction": "None.",
+        "motion": "None."
+      },
+      "deviations": [
+        {
+          "id": "D1",
+          "material": false,
+          "summary": "Data URI percent-encoded.",
+          "reason": "Raw '#' breaks the URI in Chromium (N2).",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D2",
+          "material": false,
+          "summary": "img sized 76 x 22 by CSS variables.",
+          "reason": "Table image size in the report.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D3",
+          "material": false,
+          "summary": "alt text added.",
+          "reason": "Source image has none.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D4",
+          "material": false,
+          "summary": "Typed input; missing row year throws.",
+          "reason": "Never invent a value.",
+          "reviewer_acceptance": "PENDING"
+        }
+      ],
+      "source_observations": [
+        "N1 (open question): the AllYearsYoY row-context filter makes every year tie in the published DAX (analysis, not observed); default follows the stated Top-3 intent, highlight:'all-years' reproduces the analysis.",
+        "N2: the raw measure URI does not load in Chromium (naturalWidth 0, checked).",
+        "N3: grey dash 2.68:1 (computed)."
+      ],
+      "not_run": [
+        "Reviewer/owner visual verdict (required for SOURCE_FAITHFUL)",
+        "Crop comparison with an author screenshot (component not visible in docs/screenshots/*)",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "macOS/Linux system-font rendering",
+        "Power BI rendering of the adaptation",
+        "Project-specific adoption QA"
+      ],
+      "kind": "component"
+    },
+    {
+      "id": "city-trend-sparkline",
+      "name": "City Overall Trend Sparkline (SVG image, low/peak bullets, draw-in animation)",
+      "vf_item": "VF-04",
+      "fidelity_status": "SOURCE_ADAPTATION_PENDING",
+      "qa_status": "VISUALLY_CHECKED",
+      "reviewer_verdict": "PENDING_OWNER_REVIEW",
+      "source": {
+        "repository": "gusbavia/city-sustainability-scorecard",
+        "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+        "paths": [
+          "dax/06-html-visuals/Page-4---Overall-Trend-Sparkline.dax"
+        ],
+        "license": "MIT",
+        "copyright": "Copyright (c) 2026 Gus Bavia",
+        "license_copy": "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt"
+      },
+      "original_preview": {
+        "kind": "NONE_AVAILABLE",
+        "url": null,
+        "vendored": false,
+        "note": "The component is not visible in the author screenshots (docs/screenshots/home.png, executive-summary.png, temporal-analysis.png at the pin); paired evidence uses the DAX reconstruction only."
+      },
+      "upstream_reconstruction": {
+        "method": "The pinned DAX RETURN string is evaluated by scripts/qa_fidelity_city_components.py with the values the adaptation model computes (exact-expression substitutions listed per component in the script) and placed in a page with html,body{margin:0;height:100%;background:#FFF}.",
+        "size_css_px": [
+          76,
+          22
+        ]
+      },
+      "adaptation": {
+        "entrypoint": "components/fidelity/city-trend-sparkline/city-trend-sparkline.mjs",
+        "style": "components/fidelity/city-trend-sparkline/city-trend-sparkline.css",
+        "demo": "components/fidelity/city-trend-sparkline/demo.html",
+        "fixtures": "components/fidelity/city-trend-sparkline/fixtures.mjs",
+        "provenance": "components/fidelity/city-trend-sparkline/SOURCE.md",
+        "exports": [
+          "computeSparklineModel",
+          "sparklineSvg",
+          "renderSparkline",
+          "renderSparklineImage",
+          "mountSparkline",
+          "sparklineLabel",
+          "SOURCE"
+        ]
+      },
+      "evidence": {
+        "reports": [
+          "docs/evidence/vf-04-city/report-yoy-pill+trend-sparkline.json"
+        ],
+        "paired_images": [
+          "docs/evidence/vf-04-city/trend-sparkline--compare-declining-0-intrinsic.png",
+          "docs/evidence/vf-04-city/trend-sparkline--compare-declining-0.png",
+          "docs/evidence/vf-04-city/trend-sparkline--compare-first-0.png",
+          "docs/evidence/vf-04-city/trend-sparkline--compare-full-0-intrinsic.png",
+          "docs/evidence/vf-04-city/trend-sparkline--compare-full-0.png",
+          "docs/evidence/vf-04-city/trend-sparkline--compare-third-0.png"
+        ],
+        "viewport_images": [
+          "docs/evidence/vf-04-city/trend-sparkline--demo-1440.png",
+          "docs/evidence/vf-04-city/trend-sparkline--demo-320.png",
+          "docs/evidence/vf-04-city/trend-sparkline--demo-390.png"
+        ],
+        "changed_pixel_ratio_by_state": {
+          "trend-sparkline": {
+            "full-0": 0.0,
+            "first-0": 0.0,
+            "third-0": 0.0,
+            "declining-0": 0.0,
+            "spacedName-0": 0.0,
+            "flat-0": 0.0,
+            "noCity-0": 0.0,
+            "SPARK_ROWS-1": 0.0,
+            "SPARK_ROWS-4": 0.0,
+            "SPARK_ROWS-6": 0.0,
+            "full-0-hostile": 0.0,
+            "full-0-intrinsic": 0.0,
+            "declining-0-intrinsic": 0.0,
+            "first-0-intrinsic": 0.0
+          }
+        },
+        "image_layout": "Each *--compare-*.png stacks: upstream reconstruction (top), adaptation (middle), difference map (bottom; red = channel difference > 24)."
+      },
+      "comparison": {
+        "typography": "None.",
+        "composition": "Unchanged SVG (84 x 28 viewBox).",
+        "hierarchy": "Unchanged.",
+        "spacing": "Unchanged.",
+        "palette": "#0066CC gradient, #B8B8B8 line, #C75B5B/#0066CC bullets.",
+        "data_density": "Same.",
+        "chart_style": "Area sparkline with low/peak markers.",
+        "interaction": "None.",
+        "motion": "SMIL draw-in kept; still variant under reduced motion."
+      },
+      "deviations": [
+        {
+          "id": "D1",
+          "material": false,
+          "summary": "Full percent-encoding.",
+          "reason": "Safe URI.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D2",
+          "material": false,
+          "summary": "GradID sanitised beyond spaces/hyphens.",
+          "reason": "Safe XML id.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D3",
+          "material": false,
+          "summary": "animate:false variant for reduced motion.",
+          "reason": "SMIL ignores reduced-motion CSS.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D4",
+          "material": false,
+          "summary": "alt text; img shielded from host CSS.",
+          "reason": "No text alternative in source.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D5",
+          "material": false,
+          "summary": "BLANK outputs return ''.",
+          "reason": "Mirrors BLANK().",
+          "reviewer_acceptance": "PENDING"
+        }
+      ],
+      "source_observations": [
+        "N1: bullets and area visible before their begin=1s animation (first paint only).",
+        "N2: missing years count as 0 in the score.",
+        "N3: line 1.98:1 (decorative)."
+      ],
+      "not_run": [
+        "Reviewer/owner visual verdict (required for SOURCE_FAITHFUL)",
+        "Crop comparison with an author screenshot (component not visible in docs/screenshots/*)",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "macOS/Linux system-font rendering",
+        "Power BI rendering of the adaptation",
+        "Project-specific adoption QA"
+      ],
+      "kind": "component"
+    },
+    {
+      "id": "city-notifications-panel",
+      "name": "City notification panels (10-Year Insights, Complete, Page 2) - one 280 x 720 shell",
+      "vf_item": "VF-04",
+      "fidelity_status": "SOURCE_ADAPTATION_PENDING",
+      "qa_status": "VISUALLY_CHECKED",
+      "reviewer_verdict": "PENDING_OWNER_REVIEW",
+      "source": {
+        "repository": "gusbavia/city-sustainability-scorecard",
+        "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+        "paths": [
+          "dax/04-html-panels/Page-4---10-Year-Insights-Panel.dax",
+          "dax/04-html-panels/Notifications-Panel---Complete.dax",
+          "dax/04-html-panels/Page-2---Notifications-Panel.dax"
+        ],
+        "license": "MIT",
+        "copyright": "Copyright (c) 2026 Gus Bavia",
+        "license_copy": "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt"
+      },
+      "original_preview": {
+        "kind": "NONE_AVAILABLE",
+        "url": null,
+        "vendored": false,
+        "note": "The component is not visible in the author screenshots (docs/screenshots/home.png, executive-summary.png, temporal-analysis.png at the pin); paired evidence uses the DAX reconstruction only."
+      },
+      "upstream_reconstruction": {
+        "method": "The pinned DAX RETURN string is evaluated by scripts/qa_fidelity_city_components.py with the values the adaptation model computes (exact-expression substitutions listed per component in the script) and placed in a page with html,body{margin:0;height:100%;background:#FFF}.",
+        "size_css_px": [
+          280,
+          720
+        ]
+      },
+      "adaptation": {
+        "entrypoint": "components/fidelity/city-notifications-panel/city-notifications-panel.mjs",
+        "style": "components/fidelity/city-notifications-panel/city-notifications-panel.css",
+        "demo": "components/fidelity/city-notifications-panel/demo.html",
+        "fixtures": "components/fidelity/city-notifications-panel/fixtures.mjs",
+        "provenance": "components/fidelity/city-notifications-panel/SOURCE.md",
+        "exports": [
+          "computeInsightsPanelModel",
+          "computeNotificationsModel",
+          "computePage2NotificationsModel",
+          "renderNotificationsPanel",
+          "renderInsightsPanel",
+          "renderNotificationsComplete",
+          "renderPage2Notifications",
+          "mountInsightsPanel",
+          "mountNotificationsComplete",
+          "mountPage2Notifications",
+          "ICONS",
+          "TONES",
+          "SOURCE"
+        ]
+      },
+      "evidence": {
+        "reports": [
+          "docs/evidence/vf-04-city/report-insights-panel+notifications-complete+notifications-page2+radar.json"
+        ],
+        "paired_images": [
+          "docs/evidence/vf-04-city/insights-panel--compare-base-0-hostile.png",
+          "docs/evidence/vf-04-city/insights-panel--compare-base-0.png",
+          "docs/evidence/vf-04-city/insights-panel--compare-three-0.png",
+          "docs/evidence/vf-04-city/notifications-complete--compare-base-0-hostile.png",
+          "docs/evidence/vf-04-city/notifications-complete--compare-base-0.png",
+          "docs/evidence/vf-04-city/notifications-complete--compare-oneAlert-0.png",
+          "docs/evidence/vf-04-city/notifications-page2--compare-base-0-hostile.png",
+          "docs/evidence/vf-04-city/notifications-page2--compare-base-0.png",
+          "docs/evidence/vf-04-city/notifications-page2--compare-declining-0.png"
+        ],
+        "viewport_images": [
+          "docs/evidence/vf-04-city/insights-panel--demo-1440.png",
+          "docs/evidence/vf-04-city/insights-panel--demo-320.png",
+          "docs/evidence/vf-04-city/insights-panel--demo-390.png"
+        ],
+        "changed_pixel_ratio_by_state": {
+          "insights-panel": {
+            "base-0": 0.0,
+            "three-0": 0.0,
+            "allCities-0": 0.0,
+            "longName-0": 0.0,
+            "base-0-hostile": 0.0
+          },
+          "notifications-complete": {
+            "base-0": 0.0,
+            "oneAlert-0": 0.0,
+            "longNames-0": 0.0,
+            "base-0-hostile": 0.0
+          },
+          "notifications-page2": {
+            "base-0": 0.0,
+            "declining-0": 0.0,
+            "allCities-0": 0.0,
+            "base-0-hostile": 0.0
+          }
+        },
+        "image_layout": "Each *--compare-*.png stacks: upstream reconstruction (top), adaptation (middle), difference map (bottom; red = channel difference > 24)."
+      },
+      "comparison": {
+        "typography": "system-ui, sans-serif at 19/11/10/9/8/12 px.",
+        "composition": "Header with badge, up to three dark cards, light summary pinned to the bottom.",
+        "hierarchy": "Unchanged.",
+        "spacing": "All paddings and gaps from source.",
+        "palette": "Navy gradient, tones #FF6B6B/#FFB74D/#66B2FF, brand #0066CC.",
+        "data_density": "Same.",
+        "chart_style": "Not applicable.",
+        "interaction": "None in source.",
+        "motion": "slideInRight 0.5 s staggered; removed under reduced motion."
+      },
+      "deviations": [
+        {
+          "id": "D1",
+          "material": false,
+          "summary": "Classes; document-wide source rules scoped to .cnp.",
+          "reason": "A component must not restyle its host.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D2",
+          "material": false,
+          "summary": "Tone colours via data-tone.",
+          "reason": "No inline styles.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D3",
+          "material": false,
+          "summary": "Semantic section/header/ul/li.",
+          "reason": "Accessibility; identical pixels.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D4",
+          "material": false,
+          "summary": "Width/height variables, max-width 100%, narrow rule.",
+          "reason": "Source is fixed-size.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D5",
+          "material": false,
+          "summary": "Reduced motion and forced colours.",
+          "reason": "Accessibility.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D6",
+          "material": false,
+          "summary": "Empty-state text styled in panel font.",
+          "reason": "Bare text would take host styles.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D7",
+          "material": false,
+          "summary": "Typed inputs; insights require start/end rows.",
+          "reason": "Never compute from missing data silently.",
+          "reviewer_acceptance": "PENDING"
+        }
+      ],
+      "source_observations": [
+        "N1: border shorthand overrides the 3 px coloured left border (kept).",
+        "N2: 280 px panels clipped by 1-6 px in 273-279 px containers.",
+        "N3: falling housing counts as good here, unlike the Page-4 peak cards.",
+        "N4: baseline averages raw emissions.",
+        "N5: Complete computes an unused transit insight; missing previous year counts the whole value as change.",
+        "N6: contrast 2.78:1 white on the red badge; 3.75-3.8:1 for 8 px meta text (computed)."
+      ],
+      "not_run": [
+        "Reviewer/owner visual verdict (required for SOURCE_FAITHFUL)",
+        "Crop comparison with an author screenshot (component not visible in docs/screenshots/*)",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "macOS/Linux system-font rendering",
+        "Power BI rendering of the adaptation",
+        "Project-specific adoption QA",
+        "Firefox/Safari backdrop-filter rendering"
+      ],
+      "kind": "component"
+    },
+    {
+      "id": "city-radar",
+      "name": "City Performance Radar (five-axis SVG radar)",
+      "vf_item": "VF-04",
+      "fidelity_status": "SOURCE_ADAPTATION_PENDING",
+      "qa_status": "VISUALLY_CHECKED",
+      "reviewer_verdict": "PENDING_OWNER_REVIEW",
+      "source": {
+        "repository": "gusbavia/city-sustainability-scorecard",
+        "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+        "paths": [
+          "dax/06-html-visuals/Page-2---City-Performance-Radar-Elegant-HTML.dax"
+        ],
+        "license": "MIT",
+        "copyright": "Copyright (c) 2026 Gus Bavia",
+        "license_copy": "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt"
+      },
+      "original_preview": {
+        "kind": "NONE_AVAILABLE",
+        "url": null,
+        "vendored": false,
+        "note": "The component is not visible in the author screenshots (docs/screenshots/home.png, executive-summary.png, temporal-analysis.png at the pin); paired evidence uses the DAX reconstruction only."
+      },
+      "upstream_reconstruction": {
+        "method": "The pinned DAX RETURN string is evaluated by scripts/qa_fidelity_city_components.py with the values the adaptation model computes (exact-expression substitutions listed per component in the script) and placed in a page with html,body{margin:0;height:100%;background:#FFF}.",
+        "size_css_px": [
+          515,
+          508
+        ]
+      },
+      "adaptation": {
+        "entrypoint": "components/fidelity/city-radar/city-radar.mjs",
+        "style": "components/fidelity/city-radar/city-radar.css",
+        "demo": "components/fidelity/city-radar/demo.html",
+        "fixtures": "components/fidelity/city-radar/fixtures.mjs",
+        "provenance": "components/fidelity/city-radar/SOURCE.md",
+        "exports": [
+          "computeRadarModel",
+          "renderRadar",
+          "mountRadar",
+          "RADAR_AXES",
+          "SOURCE"
+        ]
+      },
+      "evidence": {
+        "reports": [
+          "docs/evidence/vf-04-city/report-insights-panel+notifications-complete+notifications-page2+radar.json"
+        ],
+        "paired_images": [
+          "docs/evidence/vf-04-city/radar--compare-BASE_RADAR-0-hostile.png",
+          "docs/evidence/vf-04-city/radar--compare-BASE_RADAR-0.png",
+          "docs/evidence/vf-04-city/radar--compare-full-0.png",
+          "docs/evidence/vf-04-city/radar--compare-low-0.png",
+          "docs/evidence/vf-04-city/radar--compare-marrowdale-0.png",
+          "docs/evidence/vf-04-city/radar--compare-overflow-0.png"
+        ],
+        "viewport_images": [
+          "docs/evidence/vf-04-city/radar--demo-1440.png",
+          "docs/evidence/vf-04-city/radar--demo-320.png",
+          "docs/evidence/vf-04-city/radar--demo-390.png"
+        ],
+        "changed_pixel_ratio_by_state": {
+          "radar": {
+            "BASE_RADAR-0": 0.0,
+            "marrowdale-0": 0.0,
+            "full-0": 0.0,
+            "low-0": 0.0,
+            "overflow-0": 0.0,
+            "BASE_RADAR-0-hostile": 0.0
+          }
+        },
+        "image_layout": "Each *--compare-*.png stacks: upstream reconstruction (top), adaptation (middle), difference map (bottom; red = channel difference > 24)."
+      },
+      "comparison": {
+        "typography": "Segoe UI 12/10/9/8 px SVG text.",
+        "composition": "Rings, spokes, dashed pentagon, gradient polygon with glow, dots, two-line labels.",
+        "hierarchy": "Unchanged.",
+        "spacing": "Same geometry (centre 250, radius 180, labels at 210).",
+        "palette": "#0066CC data, grey rings #e8e8e8-#d0d0d0.",
+        "data_density": "Same.",
+        "chart_style": "Radar.",
+        "interaction": "None.",
+        "motion": "SMIL fade/grow kept; omitted under reduced motion."
+      },
+      "deviations": [
+        {
+          "id": "D1",
+          "material": false,
+          "summary": "Per-instance gradient/filter ids.",
+          "reason": "Avoid id collisions.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D2",
+          "material": false,
+          "summary": "Inline styles to classes.",
+          "reason": "No inline styles.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D3",
+          "material": false,
+          "summary": "role=img with title listing values.",
+          "reason": "No text alternative in source.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D4",
+          "material": false,
+          "summary": "animate:false under reduced motion.",
+          "reason": "SMIL ignores CSS.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D5",
+          "material": false,
+          "summary": "Typed scores.",
+          "reason": "-",
+          "reviewer_acceptance": "PENDING"
+        }
+      ],
+      "source_observations": [
+        "N1: city/year read but never printed.",
+        "N2: emissions plotted raw (bigger = more emissions).",
+        "N3: no clamping above 100.",
+        "N4: value and axis labels can collide near 100 %.",
+        "N5: ring labels #999 2.85:1 (computed).",
+        "N6: DAX number-to-text digits not known; reconstruction uses JS number strings."
+      ],
+      "not_run": [
+        "Reviewer/owner visual verdict (required for SOURCE_FAITHFUL)",
+        "Crop comparison with an author screenshot (component not visible in docs/screenshots/*)",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "macOS/Linux system-font rendering",
+        "Power BI rendering of the adaptation",
+        "Project-specific adoption QA"
+      ],
+      "kind": "component"
+    },
+    {
+      "id": "city-performance-insight",
+      "name": "City Performance Insight (generated narrative with blue rule)",
+      "vf_item": "VF-04",
+      "fidelity_status": "SOURCE_ADAPTATION_PENDING",
+      "qa_status": "VISUALLY_CHECKED",
+      "reviewer_verdict": "PENDING_OWNER_REVIEW",
+      "source": {
+        "repository": "gusbavia/city-sustainability-scorecard",
+        "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+        "paths": [
+          "dax/14-helpers/Page-2---Insight---Performance-Analysis.dax"
+        ],
+        "license": "MIT",
+        "copyright": "Copyright (c) 2026 Gus Bavia",
+        "license_copy": "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt"
+      },
+      "original_preview": {
+        "kind": "NONE_AVAILABLE",
+        "url": null,
+        "vendored": false,
+        "note": "The component is not visible in the author screenshots (docs/screenshots/home.png, executive-summary.png, temporal-analysis.png at the pin); paired evidence uses the DAX reconstruction only."
+      },
+      "upstream_reconstruction": {
+        "method": "The pinned DAX RETURN string is evaluated by scripts/qa_fidelity_city_components.py with the values the adaptation model computes (exact-expression substitutions listed per component in the script) and placed in a page with html,body{margin:0;height:100%;background:#FFF}.",
+        "size_css_px": [
+          471,
+          210
+        ]
+      },
+      "adaptation": {
+        "entrypoint": "components/fidelity/city-performance-insight/city-performance-insight.mjs",
+        "style": "components/fidelity/city-performance-insight/city-performance-insight.css",
+        "demo": "components/fidelity/city-performance-insight/demo.html",
+        "fixtures": "components/fidelity/city-performance-insight/fixtures.mjs",
+        "provenance": "components/fidelity/city-performance-insight/SOURCE.md",
+        "exports": [
+          "computePerformanceInsightModel",
+          "renderPerformanceInsight",
+          "mountPerformanceInsight",
+          "STRONG_PHRASES",
+          "WEAK_PHRASES",
+          "SOURCE"
+        ]
+      },
+      "evidence": {
+        "reports": [
+          "docs/evidence/vf-04-city/report-dimension-card+rank-card+performance-insight.json"
+        ],
+        "paired_images": [
+          "docs/evidence/vf-04-city/performance-insight--compare-BASE_INSIGHT-0-hostile.png",
+          "docs/evidence/vf-04-city/performance-insight--compare-BASE_INSIGHT-0.png",
+          "docs/evidence/vf-04-city/performance-insight--compare-longName-0.png",
+          "docs/evidence/vf-04-city/performance-insight--compare-uneven-0.png"
+        ],
+        "viewport_images": [
+          "docs/evidence/vf-04-city/performance-insight--demo-1440.png",
+          "docs/evidence/vf-04-city/performance-insight--demo-320.png",
+          "docs/evidence/vf-04-city/performance-insight--demo-390.png"
+        ],
+        "changed_pixel_ratio_by_state": {
+          "performance-insight": {
+            "BASE_INSIGHT-0": 0.0,
+            "strong-0": 0.0,
+            "uneven-0": 0.0,
+            "marrowdale-0": 0.0,
+            "noCity-0": 0.0,
+            "longName-0": 0.0,
+            "BASE_INSIGHT-0-hostile": 0.0
+          }
+        },
+        "image_layout": "Each *--compare-*.png stacks: upstream reconstruction (top), adaptation (middle), difference map (bottom; red = channel difference > 24)."
+      },
+      "comparison": {
+        "typography": "Segoe UI 16 px 600 headline, 13 px body at 1.5.",
+        "composition": "Unchanged.",
+        "hierarchy": "Unchanged.",
+        "spacing": "10/14 px padding, 6 px gap.",
+        "palette": "#0A1628, #475569, #0066CC, #059669, #DC2626.",
+        "data_density": "Same.",
+        "chart_style": "Not applicable.",
+        "interaction": "None.",
+        "motion": "None."
+      },
+      "deviations": [
+        {
+          "id": "D1",
+          "material": false,
+          "summary": "Classes and data-tone.",
+          "reason": "No inline styles.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D2",
+          "material": false,
+          "summary": "Semantic section/h3/p.",
+          "reason": "Accessibility.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D3",
+          "material": false,
+          "summary": "Narrow (<300 px) type step.",
+          "reason": "No source rule.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D4",
+          "material": false,
+          "summary": "Typed input.",
+          "reason": "-",
+          "reviewer_acceptance": "PENDING"
+        }
+      ],
+      "source_observations": [
+        "N1: raw emissions can be called the strongest dimension.",
+        "N2: variance threshold 200 in squared points.",
+        "N3: #059669 3.77:1 for 13 px semibold (computed)."
+      ],
+      "not_run": [
+        "Reviewer/owner visual verdict (required for SOURCE_FAITHFUL)",
+        "Crop comparison with an author screenshot (component not visible in docs/screenshots/*)",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "macOS/Linux system-font rendering",
+        "Power BI rendering of the adaptation",
+        "Project-specific adoption QA"
+      ],
+      "kind": "component"
+    },
+    {
+      "id": "city-dimension-card",
+      "name": "City Dimension Card (value, caption, 2015-2024 sparkline, Quick Guide) incl. Overall Baseline",
+      "vf_item": "VF-04",
+      "fidelity_status": "SOURCE_ADAPTATION_PENDING",
+      "qa_status": "VISUALLY_CHECKED",
+      "reviewer_verdict": "PENDING_OWNER_REVIEW",
+      "source": {
+        "repository": "gusbavia/city-sustainability-scorecard",
+        "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+        "paths": [
+          "dax/05-html-cards/Page-2---Card---Livability-HTML.dax",
+          "dax/05-html-cards/Page-2---Card---Housing-Affordability-HTML.dax",
+          "dax/05-html-cards/Page-2---Card---Transit-Score-HTML.dax",
+          "dax/05-html-cards/Page-2---Card---Emissions-HTML.dax",
+          "dax/05-html-cards/Page-2---Card---Green-Space-HTML.dax",
+          "dax/05-html-cards/Page-2---Card---Overall-Baseline-HTML.dax"
+        ],
+        "license": "MIT",
+        "copyright": "Copyright (c) 2026 Gus Bavia",
+        "license_copy": "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt"
+      },
+      "original_preview": {
+        "kind": "NONE_AVAILABLE",
+        "url": null,
+        "vendored": false,
+        "note": "The component is not visible in the author screenshots (docs/screenshots/home.png, executive-summary.png, temporal-analysis.png at the pin); paired evidence uses the DAX reconstruction only."
+      },
+      "upstream_reconstruction": {
+        "method": "The pinned DAX RETURN string is evaluated by scripts/qa_fidelity_city_components.py with the values the adaptation model computes (exact-expression substitutions listed per component in the script) and placed in a page with html,body{margin:0;height:100%;background:#FFF}.",
+        "size_css_px": [
+          222,
+          191
+        ]
+      },
+      "adaptation": {
+        "entrypoint": "components/fidelity/city-dimension-card/city-dimension-card.mjs",
+        "style": "components/fidelity/city-dimension-card/city-dimension-card.css",
+        "demo": "components/fidelity/city-dimension-card/demo.html",
+        "fixtures": "components/fidelity/city-dimension-card/fixtures.mjs",
+        "provenance": "components/fidelity/city-dimension-card/SOURCE.md",
+        "exports": [
+          "computeDimensionCardModel",
+          "dimensionSparklineSvg",
+          "renderDimensionCard",
+          "mountDimensionCard",
+          "CARD_DIMENSIONS",
+          "SOURCE"
+        ]
+      },
+      "evidence": {
+        "reports": [
+          "docs/evidence/vf-04-city/report-dimension-card+rank-card+performance-insight.json"
+        ],
+        "paired_images": [
+          "docs/evidence/vf-04-city/dimension-card--compare-base-0.png",
+          "docs/evidence/vf-04-city/dimension-card--compare-base-1-hover.png",
+          "docs/evidence/vf-04-city/dimension-card--compare-base-1.png",
+          "docs/evidence/vf-04-city/dimension-card--compare-base-4-focus.png",
+          "docs/evidence/vf-04-city/dimension-card--compare-base-5-hostile-hover.png",
+          "docs/evidence/vf-04-city/dimension-card--compare-base-5.png",
+          "docs/evidence/vf-04-city/dimension-card--compare-declining-4.png",
+          "docs/evidence/vf-04-city/dimension-card--compare-noYear-0.png"
+        ],
+        "viewport_images": [
+          "docs/evidence/vf-04-city/dimension-card--demo-1440.png",
+          "docs/evidence/vf-04-city/dimension-card--demo-320.png",
+          "docs/evidence/vf-04-city/dimension-card--demo-390.png"
+        ],
+        "changed_pixel_ratio_by_state": {
+          "dimension-card": {
+            "base-0": 0.0,
+            "base-1": 0.0,
+            "base-2": 0.0,
+            "base-3": 0.0,
+            "base-4": 0.0,
+            "base-5": 0.0,
+            "declining-0": 0.0,
+            "declining-1": 0.0,
+            "declining-2": 0.0,
+            "declining-3": 0.0,
+            "declining-4": 0.0,
+            "declining-5": 0.0,
+            "midYear-0": 0.0,
+            "midYear-1": 0.0,
+            "noYear-0": 0.0,
+            "firstYear-0": 0.0,
+            "spacedName-0": 0.0,
+            "base-1-hover": 0.0,
+            "base-0-hover": 0.0,
+            "base-4-focus": 0.02821,
+            "base-1-hostile": 0.0,
+            "base-5-hostile-hover": 0.0
+          }
+        },
+        "image_layout": "Each *--compare-*.png stacks: upstream reconstruction (top), adaptation (middle), difference map (bottom; red = channel difference > 24)."
+      },
+      "comparison": {
+        "typography": "system-ui 25/11/12/10 px.",
+        "composition": "Icon, value, caption, full-width sparkline image; blue guide slides up.",
+        "hierarchy": "Unchanged.",
+        "spacing": "12/14 px padding and source margins.",
+        "palette": "White card, #1a1a1a/#666666 text, #0066CC guide, sparkline colours.",
+        "data_density": "Same.",
+        "chart_style": "Sparkline with year labels and selected-year dot.",
+        "interaction": "Hover slide as source; added focus, tap, Esc.",
+        "motion": "Slide and SMIL draw-in; both off under reduced motion."
+      },
+      "deviations": [
+        {
+          "id": "D1",
+          "material": false,
+          "summary": "Classes with root resets.",
+          "reason": "No inline styles.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D2",
+          "material": false,
+          "summary": "Fully encoded sparkline URI (single-quoted SVG).",
+          "reason": "Safe; identical rendering.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D3",
+          "material": false,
+          "summary": "Focus/tap/Esc, inset outline, reduced motion.",
+          "reason": "Hover-only disclosure.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D4",
+          "material": false,
+          "summary": "GradID sanitised.",
+          "reason": "Safe id.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D5",
+          "material": false,
+          "summary": "City required; no-year value is the mean of years.",
+          "reason": "Source falls back to an empty 'Global' sparkline.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D6",
+          "material": false,
+          "summary": "Typed input.",
+          "reason": "-",
+          "reviewer_acceptance": "PENDING"
+        }
+      ],
+      "source_observations": [
+        "N1: 2015 always 'up' (previous year BLANK = 0).",
+        "N2: housing lower-is-better here, higher-is-better on Page-4.",
+        "N3: sparkline year labels 2.68:1 (computed)."
+      ],
+      "not_run": [
+        "Reviewer/owner visual verdict (required for SOURCE_FAITHFUL)",
+        "Crop comparison with an author screenshot (component not visible in docs/screenshots/*)",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "macOS/Linux system-font rendering",
+        "Power BI rendering of the adaptation",
+        "Project-specific adoption QA"
+      ],
+      "kind": "component"
+    },
+    {
+      "id": "city-rank-card",
+      "name": "City Rank Card (count-up rank, last-year rank, YoY pill; slide-up insights)",
+      "vf_item": "VF-04",
+      "fidelity_status": "SOURCE_ADAPTATION_PENDING",
+      "qa_status": "VISUALLY_CHECKED",
+      "reviewer_verdict": "PENDING_OWNER_REVIEW",
+      "source": {
+        "repository": "gusbavia/city-sustainability-scorecard",
+        "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+        "paths": [
+          "dax/05-html-cards/Card-Rank---Livability-HTML.dax",
+          "dax/05-html-cards/Card-Rank---Housing-HTML.dax",
+          "dax/05-html-cards/Card-Rank---Transit-HTML.dax",
+          "dax/05-html-cards/Card-Rank---Emissions-HTML.dax",
+          "dax/05-html-cards/Card-Rank---Green-Space-HTML.dax",
+          "dax/09-ranking/Rank---Livability.dax",
+          "dax/09-ranking/Rank---Housing.dax",
+          "dax/09-ranking/Rank---Transit.dax",
+          "dax/09-ranking/Rank---Emissions.dax",
+          "dax/09-ranking/Rank---Green-Space.dax"
+        ],
+        "license": "MIT",
+        "copyright": "Copyright (c) 2026 Gus Bavia",
+        "license_copy": "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt"
+      },
+      "original_preview": {
+        "kind": "NONE_AVAILABLE",
+        "url": null,
+        "vendored": false,
+        "note": "The component is not visible in the author screenshots (docs/screenshots/home.png, executive-summary.png, temporal-analysis.png at the pin); paired evidence uses the DAX reconstruction only."
+      },
+      "upstream_reconstruction": {
+        "method": "The pinned DAX RETURN string is evaluated by scripts/qa_fidelity_city_components.py with the values the adaptation model computes (exact-expression substitutions listed per component in the script) and placed in a page with html,body{margin:0;height:100%;background:#FFF}.",
+        "size_css_px": [
+          180,
+          184
+        ]
+      },
+      "adaptation": {
+        "entrypoint": "components/fidelity/city-rank-card/city-rank-card.mjs",
+        "style": "components/fidelity/city-rank-card/city-rank-card.css",
+        "demo": "components/fidelity/city-rank-card/demo.html",
+        "fixtures": "components/fidelity/city-rank-card/fixtures.mjs",
+        "provenance": "components/fidelity/city-rank-card/SOURCE.md",
+        "exports": [
+          "computeRankCardModel",
+          "renderRankCard",
+          "mountRankCard",
+          "countUp",
+          "denseRank",
+          "formatSignedPercent",
+          "RANK_DIMENSIONS",
+          "SOURCE"
+        ]
+      },
+      "evidence": {
+        "reports": [
+          "docs/evidence/vf-04-city/report-dimension-card+rank-card+performance-insight.json"
+        ],
+        "paired_images": [
+          "docs/evidence/vf-04-city/rank-card--compare-base-0-hover.png",
+          "docs/evidence/vf-04-city/rank-card--compare-base-0.png",
+          "docs/evidence/vf-04-city/rank-card--compare-base-1.png",
+          "docs/evidence/vf-04-city/rank-card--compare-base-3-focus.png",
+          "docs/evidence/vf-04-city/rank-card--compare-manyCities-0.png",
+          "docs/evidence/vf-04-city/rank-card--compare-marrowdale-2.png",
+          "docs/evidence/vf-04-city/rank-card--compare-noPrevious-0.png",
+          "docs/evidence/vf-04-city/rank-card--compare-tie-0-hostile-hover.png",
+          "docs/evidence/vf-04-city/rank-card--compare-tie-0.png"
+        ],
+        "viewport_images": [
+          "docs/evidence/vf-04-city/rank-card--demo-1440.png",
+          "docs/evidence/vf-04-city/rank-card--demo-320.png",
+          "docs/evidence/vf-04-city/rank-card--demo-390.png"
+        ],
+        "changed_pixel_ratio_by_state": {
+          "rank-card": {
+            "base-0": 0.0,
+            "base-1": 0.0,
+            "base-2": 0.0,
+            "base-3": 0.0,
+            "base-4": 0.0,
+            "marrowdale-0": 0.0,
+            "marrowdale-1": 0.0,
+            "marrowdale-2": 0.0,
+            "marrowdale-3": 0.0,
+            "marrowdale-4": 0.0,
+            "noPrevious-0": 0.0,
+            "tie-0": 0.0,
+            "manyCities-0": 0.0,
+            "base-0-hover": 0.0,
+            "base-3-focus": 0.03273,
+            "base-0-hostile": 0.0,
+            "tie-0-hostile-hover": 0.0
+          }
+        },
+        "image_layout": "Each *--compare-*.png stacks: upstream reconstruction (top), adaptation (middle), difference map (bottom; red = channel difference > 24)."
+      },
+      "comparison": {
+        "typography": "system-ui 42/13/11/9/8 px.",
+        "composition": "Centred rank, caption, two label/value rows; blue insights slide up.",
+        "hierarchy": "Unchanged.",
+        "spacing": "Source paddings and margins.",
+        "palette": "#0066CC rank, pill tones #E6F3FF/#FFE6E6/#F5F5F5.",
+        "data_density": "Same.",
+        "chart_style": "Not applicable.",
+        "interaction": "Hover slide as source; added focus, tap, Esc.",
+        "motion": "Scale-in keyframes and count-up (module code instead of inline script); off under reduced motion."
+      },
+      "deviations": [
+        {
+          "id": "D1",
+          "material": false,
+          "summary": "Inline script replaced by module countUp() scoped to the card.",
+          "reason": "No inline scripts; the source query is document-wide.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D2",
+          "material": false,
+          "summary": "Static markup prints the final rank.",
+          "reason": "Source shows #0 without script.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D3",
+          "material": false,
+          "summary": "Focus/tap/Esc, inset outline, reduced motion.",
+          "reason": "Hover-only disclosure.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D4",
+          "material": false,
+          "summary": "Classes and data-tone.",
+          "reason": "No inline styles.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D5",
+          "material": false,
+          "summary": "Typed input with every city.",
+          "reason": "Ranks need the field.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D7",
+          "material": false,
+          "summary": "Content-box root kept (24 px taller than host).",
+          "reason": "Fidelity.",
+          "reviewer_acceptance": "PENDING"
+        }
+      ],
+      "source_observations": [
+        "N1: the percentage is the score change, not the rank change.",
+        "N2: missing previous rank prints N/A twice.",
+        "N3: DENSE ranks.",
+        "N4: flat pill 2.61:1, labels 2.85:1 (computed)."
+      ],
+      "not_run": [
+        "Reviewer/owner visual verdict (required for SOURCE_FAITHFUL)",
+        "Crop comparison with an author screenshot (component not visible in docs/screenshots/*)",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "macOS/Linux system-font rendering",
+        "Power BI rendering of the adaptation",
+        "Project-specific adoption QA",
+        "Count-up frames compared with the source script (formula tested in Node only)"
+      ],
+      "kind": "component"
+    },
+    {
       "id": "status-badge",
       "name": "Status Badge",
       "vf_item": "VF-02",

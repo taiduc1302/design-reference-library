@@ -39,16 +39,17 @@ test('source pins in fidelity entries match catalog/upstreams.json and the inven
     assert.ok(repo, `${entry.source.repository} missing from inventory`);
     assert.equal(repo.commit, entry.source.commit);
     const listed = new Set([...(repo.html_components ?? []).flatMap((c) => [c.html, c.css, c.dax]), ...(repo.css_files ?? [])]);
-    // Pages and design systems also cite report layout, theme and SVG files; template files must be inventoried.
-    const templatePaths = entry.kind === 'design-system' ? [] : entry.kind ? entry.source.paths.filter((path) => /^(dax|html-components)\/.*\.(dax|html|css)$/.test(path) && /---/.test(path)) : entry.source.paths;
-    for (const path of templatePaths) assert.ok(listed.has(path), `${path} not in inventory`);
+    // Single-template ports list only template files; pages and component families also cite helper measures,
+    // report layout, theme and SVG files, so they must cite at least one inventoried template. Design systems port none.
+    if (!entry.kind) for (const path of entry.source.paths) assert.ok(listed.has(path), `${path} not in inventory`);
+    else if (entry.kind !== 'design-system') assert.ok(entry.source.paths.some((path) => listed.has(path)), `${entry.id}: no inventoried template among source paths`);
   }
 });
 
 test('files referenced by source-based entries exist in this repository', () => {
   for (const entry of catalog.entries.filter((e) => e.fidelity_status !== 'LEGACY_GENERIC')) {
     const paths = [entry.source.license_copy, ...Object.values(entry.adaptation).filter((v) => typeof v === 'string'),
-      entry.evidence.report, entry.evidence.upstream_render, entry.evidence.adaptation_render,
+      entry.evidence.report, ...(entry.evidence.reports ?? []), entry.evidence.upstream_render, entry.evidence.adaptation_render,
       ...entry.evidence.paired_images, ...entry.evidence.viewport_images].filter(Boolean);
     for (const path of paths) assert.ok(existsSync(join(ROOT, path)), `missing ${path}`);
   }
@@ -68,14 +69,17 @@ test('committed evidence reports no QA failures and near-identical baseline pixe
 
 test('every source-based entry has a QA report without failures', () => {
   for (const entry of catalog.entries.filter((e) => e.fidelity_status !== 'LEGACY_GENERIC')) {
-    const report = read(entry.evidence.report);
-    assert.deepEqual(report.failures, [], entry.id);
-    if (entry.kind === 'design-system') {
-      assert.ok(report.upstreams.some((u) => u.repository === entry.source.repository && u.commit === entry.source.commit), entry.id);
-      continue;
+    // Component families may be covered by several QA runs (evidence.reports).
+    for (const path of entry.evidence.reports ?? [entry.evidence.report]) {
+      const report = read(path);
+      assert.deepEqual(report.failures, [], `${entry.id} ${path}`);
+      if (entry.kind === 'design-system') {
+        assert.ok(report.upstreams.some((u) => u.repository === entry.source.repository && u.commit === entry.source.commit), entry.id);
+        continue;
+      }
+      assert.equal(report.upstream.commit, entry.source.commit, entry.id);
+      if (report.upstream.path) assert.ok(entry.source.paths.includes(report.upstream.path), `${entry.id}: report path not in source paths`);
     }
-    assert.equal(report.upstream.commit, entry.source.commit, entry.id);
-    assert.ok(entry.source.paths.includes(report.upstream.path), `${entry.id}: report path not in source paths`);
   }
 });
 

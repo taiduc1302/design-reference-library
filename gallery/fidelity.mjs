@@ -34,6 +34,66 @@ const LIVE = {
     mountExecutiveSummary(host, BASE);
     return host;
   },
+  async 'city-peak-card'() {
+    const [{ mountPeakCard }, { BASE_PEAK_CARDS }] = await Promise.all([
+      import('../components/fidelity/city-peak-card/city-peak-card.mjs'), import('../components/fidelity/city-peak-card/fixtures.mjs')]);
+    const host = el('div', undefined, 'live-host live-host--narrow');
+    host.style.cssText = 'width:184px;height:213px';
+    mountPeakCard(host, BASE_PEAK_CARDS[0], { idPrefix: 'gallery-cpk' });
+    return host;
+  },
+  async 'city-yoy-pill'() {
+    const [{ mountYoyPill }, { PILL_STATES }] = await Promise.all([
+      import('../components/fidelity/city-yoy-pill/city-yoy-pill.mjs'), import('../components/fidelity/city-yoy-pill/fixtures.mjs')]);
+    const host = el('div', undefined, 'live-host live-host--narrow');
+    for (const key of ['first', 'good', 'neutral', 'bad']) { const cell = el('div'); mountYoyPill(cell, PILL_STATES[key]); host.append(cell); }
+    return host;
+  },
+  async 'city-trend-sparkline'() {
+    const [{ mountSparkline }, { SPARK_ROWS }] = await Promise.all([
+      import('../components/fidelity/city-trend-sparkline/city-trend-sparkline.mjs'), import('../components/fidelity/city-trend-sparkline/fixtures.mjs')]);
+    const host = el('div', undefined, 'live-host live-host--narrow');
+    for (const row of SPARK_ROWS) { const cell = el('div'); mountSparkline(cell, row); host.append(cell); }
+    return host;
+  },
+  async 'city-notifications-panel'() {
+    const [{ mountInsightsPanel }, { INSIGHTS_STATES }] = await Promise.all([
+      import('../components/fidelity/city-notifications-panel/city-notifications-panel.mjs'), import('../components/fidelity/city-notifications-panel/fixtures.mjs')]);
+    const host = el('div', undefined, 'live-host live-host--narrow');
+    mountInsightsPanel(host, INSIGHTS_STATES.three, { idPrefix: 'gallery-cnp' });
+    return host;
+  },
+  async 'city-radar'() {
+    const [{ mountRadar }, { BASE_RADAR }] = await Promise.all([
+      import('../components/fidelity/city-radar/city-radar.mjs'), import('../components/fidelity/city-radar/fixtures.mjs')]);
+    const host = el('div', undefined, 'live-host');
+    host.style.cssText = 'width:min(100%,515px);aspect-ratio:515/508';
+    mountRadar(host, BASE_RADAR, { idPrefix: 'gallery-crd' });
+    return host;
+  },
+  async 'city-performance-insight'() {
+    const [{ mountPerformanceInsight }, { BASE_INSIGHT }] = await Promise.all([
+      import('../components/fidelity/city-performance-insight/city-performance-insight.mjs'), import('../components/fidelity/city-performance-insight/fixtures.mjs')]);
+    const host = el('div', undefined, 'live-host');
+    mountPerformanceInsight(host, BASE_INSIGHT);
+    return host;
+  },
+  async 'city-dimension-card'() {
+    const [{ mountDimensionCard }, { BASE_CARDS }] = await Promise.all([
+      import('../components/fidelity/city-dimension-card/city-dimension-card.mjs'), import('../components/fidelity/city-dimension-card/fixtures.mjs')]);
+    const host = el('div', undefined, 'live-host live-host--narrow');
+    host.style.cssText = 'width:222px;height:191px';
+    mountDimensionCard(host, BASE_CARDS[0], { idPrefix: 'gallery-cdc' });
+    return host;
+  },
+  async 'city-rank-card'() {
+    const [{ mountRankCard }, { BASE_RANK_CARDS }] = await Promise.all([
+      import('../components/fidelity/city-rank-card/city-rank-card.mjs'), import('../components/fidelity/city-rank-card/fixtures.mjs')]);
+    const host = el('div', undefined, 'live-host live-host--narrow');
+    host.style.cssText = 'width:180px;height:184px;overflow:hidden';
+    mountRankCard(host, BASE_RANK_CARDS[0], { idPrefix: 'gallery-crk' });
+    return host;
+  },
 };
 
 function figure(title, body, caption) {
@@ -45,6 +105,10 @@ function figure(title, body, caption) {
 
 function originalPreview(entry) {
   const preview = entry.original_preview;
+  if (!preview?.url || !preview.image_px) {
+    // No author screenshot shows this pattern: the DAX reconstruction is the only original rendering.
+    return figure("Author's published preview", el('p', 'No author screenshot of this pattern; see the paired DAX reconstruction in the evidence.', 'panel-note'), preview?.note);
+  }
   const box = el('div', undefined, 'crop');
   const geometry = cropBackground(preview.image_px, preview.crop_box_px);
   box.style.aspectRatio = geometry.aspectRatio;
@@ -109,7 +173,7 @@ async function renderPort(entry) {
 
   const ev = el('details'); ev.append(el('summary', 'Evidence, observations and checks not run'));
   const evList = el('ul');
-  for (const path of [entry.evidence.report, ...entry.evidence.paired_images, ...entry.evidence.viewport_images]) { const li = el('li'); li.append(link(path.split('/').pop(), path)); evList.append(li); }
+  for (const path of [entry.evidence.report, ...(entry.evidence.reports ?? []), ...entry.evidence.paired_images, ...entry.evidence.viewport_images].filter(Boolean)) { const li = el('li'); li.append(link(path.split('/').pop(), path)); evList.append(li); }
   ev.append(el('p', entry.evidence.image_layout), evList, el('h3', 'Source observations'));
   const obs = el('ul'); for (const o of entry.source_observations ?? []) obs.append(el('li', o)); ev.append(obs, el('h3', 'NOT_RUN'));
   const nr = el('ul'); for (const n of entry.not_run) nr.append(el('li', n)); ev.append(nr);
