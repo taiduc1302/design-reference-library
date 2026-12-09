@@ -49,6 +49,7 @@
 .wopd-v[data-visual='kpi'] .wop-row { --u: 1px; }
 .wopd-v[data-visual='kpi'] .wop-kpi { line-height: inherit; }
 .wopd-v[data-visual='tower'] .wtt { --wtt-font: var(--wopd-jost); }
+.wopd-v[data-visual='tower'] .wtt { height: 100%; line-height: inherit; }
 .wopd-v[data-visual='tower'] .wtt-tower { --u: 1px; width: 100%; height: 100%; }
 
 /* ---------------------------------------------------------------- page navigator (shapes only; labels are in the frame) */

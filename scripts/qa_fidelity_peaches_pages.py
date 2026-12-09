@@ -106,7 +106,9 @@ MEASURES = {
     'insight': {'dax': 'dax/Page-3---001---Trade-Insight.dax', 'page': 'Trade', 'values': _insight_values, 'media': INSIGHT_MEDIA},
     'bars': {'dax': 'dax/Page-3---002---Trade-Bar-Chart.dax', 'page': 'Trade', 'values': _bars_values},
     'mapHeader': {'dax': 'dax/Page-3---003---Map-Header-Combo.dax', 'page': 'Trade', 'values': _map_header_values},
-    'tower': {'dax': 'dax/Page-3---005---KPI-Trade-Tower.dax', 'page': 'Trade', 'tower': True},
+    # tower: the reused component wraps a long leader name inside the card instead of letting it overflow (tower D5);
+    # with the flag of the fictional importer that happens in the import state too.
+    'tower': {'dax': 'dax/Page-3---005---KPI-Trade-Tower.dax', 'page': 'Trade', 'tower': True, 'limit': {'importFlow': 3.0, 'longLabels': 12.0}},
     'trend': {'dax': 'dax/Page-1---002---Overview-Trend-Chart.dax', 'page': 'Overview', 'values': _trend_values},
     'share': {'dax': 'dax/Page-1---003---Continental-Share.dax', 'page': 'Overview', 'values': _share_values},
     'kpi': {'dax': 'dax/Page-1---001---KPI-Row.dax', 'page': 'Overview', 'kpi': True, 'limit': {'longLabels': 5.0}},
@@ -193,6 +195,9 @@ def reconstruct(up: Path, spec: dict, model: dict, base: str) -> str:
 
 
 def upstream_page(html: str, w: float, h: float, background: str) -> str:
+    # Power BI gives each visual a frame of exactly w x h; a browser viewport is whole pixels, so the measures'
+    # 100vh (= the frame height) is written as the visual height (explicit substitution).
+    html = html.replace('100vh', f'{h}px')
     return (f"<!DOCTYPE html><html><head><meta charset='utf-8'><style>html,body{{margin:0;background:{background};overflow:hidden}}</style></head>"
             f"<body><div style='position:relative;width:{w}px;height:{h}px;overflow:hidden;font-size:16px;line-height:1.5'>{html}</div></body></html>")
 
@@ -232,7 +237,10 @@ def main():
     ap.add_argument('--upstream', type=Path, required=True)
     ap.add_argument('--evidence', action='store_true')
     ap.add_argument('--only', default='', help='comma-separated measure keys and/or "page", "behaviour"')
+    ap.add_argument('--out', default='vf-05-peaches', help='output folder name under .qa-output (parallel runs need distinct names)')
     args = ap.parse_args()
+    global OUT
+    OUT = ROOT / '.qa-output' / args.out
     only = set(filter(None, args.only.split(',')))
     run = lambda key: not only or key in only  # noqa: E731
     up = args.upstream.resolve()
@@ -244,7 +252,7 @@ def main():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
     (OUT / 'harness.html').write_text(HARNESS.format(dir=DIR, fonts=FONTS), encoding='utf-8')
-    harness = '/.qa-output/vf-05-peaches/harness.html'
+    harness = f'/.qa-output/{args.out}/harness.html'
 
     from playwright.sync_api import sync_playwright
     server, base = serve()
@@ -292,7 +300,7 @@ def main():
                         continue
                     (OUT / f'upstream-{name}.html').write_text(upstream_page(html, w, h, spec.get('background', 'transparent')), encoding='utf-8')
                     shots = {}
-                    for side, url in (('upstream', f'{base}/.qa-output/vf-05-peaches/upstream-{name}.html'),
+                    for side, url in (('upstream', f'{base}/.qa-output/{args.out}/upstream-{name}.html'),
                                       ('adaptation', f"{base}{harness}?state={state}&page={spec['page'].replace(' ', '+')}&visual={spec.get('layout', key)}")):
                         page = browser.new_page(viewport={'width': int(w + 0.999), 'height': int(h + 0.999)}, device_scale_factor=2, reduced_motion='no-preference')
                         block_foreign(page)
