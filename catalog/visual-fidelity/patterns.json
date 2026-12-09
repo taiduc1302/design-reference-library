@@ -2101,6 +2101,291 @@
       "kind": "component"
     },
     {
+      "id": "assisted-report",
+      "name": "Assisted Report (voice-guided scrollytelling briefing)",
+      "vf_item": "VF-06",
+      "fidelity_status": "SOURCE_ADAPTATION_PENDING",
+      "qa_status": "VISUALLY_CHECKED",
+      "reviewer_verdict": "PENDING_OWNER_REVIEW",
+      "source": {
+        "repository": "gusbavia/assisted-report",
+        "commit": "93d90e32f713d51234150fd0a1725f9531967625",
+        "paths": [
+          "assets/charts.js",
+          "assets/data.js",
+          "assets/motion.js",
+          "assets/shaders.js",
+          "assets/sheets.js",
+          "assets/tokens.css",
+          "assets/tour.js",
+          "assets/voice.js",
+          "index.html"
+        ],
+        "data_paths": [
+          "assets/voice/*.json (sentence cues only; the mp3 files are not used)"
+        ],
+        "license": "MIT",
+        "copyright": "Copyright (c) 2026 Gus Bavia",
+        "license_copy": "components/fidelity/assisted-report/LICENSE-assisted-report.txt"
+      },
+      "original_preview": {
+        "kind": "LOCAL_UPSTREAM_RENDER",
+        "image": "docs/evidence/vf-06/structure-1440-hero-upstream.png",
+        "alt": "Upstream Assisted Report page (pinned commit) rendered locally in Chromium, hero at 1440 x 900",
+        "vendored": true,
+        "note": "The repository publishes no screenshots. The upstream index.html was served from a clean clone at the pin and rendered in Chromium with its CDN libraries loaded at QA time only. It contains no third-party media."
+      },
+      "upstream_reconstruction": {
+        "method": "Upstream index.html served unmodified from the pinned clone; Lenis, ECharts 5.5.1, GSAP 3.12.5 and Google Fonts loaded from their CDNs during QA only. The hero ShaderLab is frozen at t = 2.0 on both sides via an init-script hook; in the structure pass esm.sh is blocked (no Paper Shaders) and the port runs with paperWarp:false; ScrollTrigger.refresh() is called after web fonts load.",
+        "size_css_px": [
+          [
+            1440,
+            900
+          ],
+          [
+            390,
+            844
+          ]
+        ]
+      },
+      "adaptation": {
+        "entrypoint": "components/fidelity/assisted-report/assisted-report.mjs",
+        "style": "components/fidelity/assisted-report/assisted-report.css",
+        "fonts": "components/fidelity/fonts/fonts.css",
+        "demo": "components/fidelity/assisted-report/demo.html",
+        "fixtures": "components/fidelity/assisted-report/fixtures.mjs",
+        "provenance": "components/fidelity/assisted-report/SOURCE.md",
+        "exports": [
+          "renderAssistedReport",
+          "mountAssistedReport",
+          "validateReport"
+        ]
+      },
+      "evidence": {
+        "report": "docs/evidence/vf-06/report.json",
+        "upstream_render": "docs/evidence/vf-06/structure-1440-hero-upstream.png",
+        "adaptation_render": "docs/evidence/vf-06/structure-1440-hero-adaptation.png",
+        "paired_images": [
+          "docs/evidence/vf-06/compare-full-1440-aging.png",
+          "docs/evidence/vf-06/compare-full-1440-closing.png",
+          "docs/evidence/vf-06/compare-full-1440-footer.png",
+          "docs/evidence/vf-06/compare-full-1440-growth.png",
+          "docs/evidence/vf-06/compare-full-1440-hero.png",
+          "docs/evidence/vf-06/compare-full-1440-margin.png",
+          "docs/evidence/vf-06/compare-full-1440-regions.png",
+          "docs/evidence/vf-06/compare-full-1440-revenue.png",
+          "docs/evidence/vf-06/compare-full-1440-segbars.png",
+          "docs/evidence/vf-06/compare-full-1440-segments.png",
+          "docs/evidence/vf-06/compare-full-1440-summary.png",
+          "docs/evidence/vf-06/compare-full-1440-waterfall.png",
+          "docs/evidence/vf-06/compare-structure-1440-aging.png",
+          "docs/evidence/vf-06/compare-structure-1440-closing.png",
+          "docs/evidence/vf-06/compare-structure-1440-footer.png",
+          "docs/evidence/vf-06/compare-structure-1440-growth.png",
+          "docs/evidence/vf-06/compare-structure-1440-hero.png",
+          "docs/evidence/vf-06/compare-structure-1440-margin.png",
+          "docs/evidence/vf-06/compare-structure-1440-regions.png",
+          "docs/evidence/vf-06/compare-structure-1440-revenue.png",
+          "docs/evidence/vf-06/compare-structure-1440-segbars.png",
+          "docs/evidence/vf-06/compare-structure-1440-segments.png",
+          "docs/evidence/vf-06/compare-structure-1440-summary.png",
+          "docs/evidence/vf-06/compare-structure-1440-waterfall.png",
+          "docs/evidence/vf-06/compare-structure-390-aging.png",
+          "docs/evidence/vf-06/compare-structure-390-closing.png",
+          "docs/evidence/vf-06/compare-structure-390-footer.png",
+          "docs/evidence/vf-06/compare-structure-390-growth.png",
+          "docs/evidence/vf-06/compare-structure-390-hero.png",
+          "docs/evidence/vf-06/compare-structure-390-margin.png",
+          "docs/evidence/vf-06/compare-structure-390-regions.png",
+          "docs/evidence/vf-06/compare-structure-390-revenue.png",
+          "docs/evidence/vf-06/compare-structure-390-segbars.png",
+          "docs/evidence/vf-06/compare-structure-390-segments.png",
+          "docs/evidence/vf-06/compare-structure-390-summary.png",
+          "docs/evidence/vf-06/compare-structure-390-waterfall.png"
+        ],
+        "viewport_images": [
+          "docs/evidence/vf-06/demo-1024-top.png",
+          "docs/evidence/vf-06/demo-1440-top.png",
+          "docs/evidence/vf-06/demo-320-top.png",
+          "docs/evidence/vf-06/demo-390-top.png",
+          "docs/evidence/vf-06/demo-768-top.png",
+          "docs/evidence/vf-06/forced-colors-1440.png",
+          "docs/evidence/vf-06/live-1440.png",
+          "docs/evidence/vf-06/paused-1440.png"
+        ],
+        "image_layout": "Each compare-*.png stacks: upstream page (top), adaptation (middle), difference map (bottom; red = channel difference > 24). 1440 px sheets are stored at half size, all quantized to 128 colours; statistics come from the full-resolution captures.",
+        "summary": {
+          "structure_max_changed_ratio": 0.01655,
+          "full_max_changed_ratio": 0.01652,
+          "tour_hold_delta_px": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "comparison": {
+        "typography": "Instrument Sans (vendored OFL subset of the same family the page requests), same fluid clamp() scale, weights, tracking and gradient-clipped display type.",
+        "composition": "Same section order, grids and breakpoints; every compared section sits at the identical scroll offset on both pages (layout heights equal), at 1440 and 390 px.",
+        "hierarchy": "Unchanged: display headline, KPI strip, giant divider words, section heads, chart panels, closing orbit.",
+        "spacing": "All paddings, gaps and the three inline section paddings from source.",
+        "palette": "Source tokens (dark #030303 surfaces, #2BFF88 accent, paper #f6f5f0 half, navy ink, #12b76a/#e5484d semantics) as --ar-* custom properties.",
+        "data_density": "Same data (author-simulated fixture) and number formats.",
+        "chart_style": "Hand-written SVG reproducing the ECharts 5.5.1 output: labels within 0.6 px and series paths within 0.01 px of the ECharts SVG; same colours, gradients, opacity, symbols, axes.",
+        "interaction": "Orb/menu/CC/captions/glide-and-hold/attention pause/Esc as source; chapter holds land on the same scroll offset as the upstream tour. Additions: pause button, keyboard focus pause, menu focus management, opt-in speech.",
+        "motion": "Reveal, stagger, scrub (lag, ranges, transform order), parallax, counters and glide curves from source; native scroll instead of Lenis smoothing (D3); reduced motion removes all of it."
+      },
+      "deviations": [
+        {
+          "id": "D1",
+          "material": true,
+          "summary": "No narration audio: silent clock over the author's cue timings and measured mp3 durations; synthetic orb bars; optional opt-in browser speechSynthesis.",
+          "reason": "Generated audio with unstated rights; no paid API.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D2",
+          "material": true,
+          "summary": "Paper Shaders warp background replaced by an original WebGL2 approximation with the same parameters.",
+          "reason": "No CDN/unpinned dependency.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D3",
+          "material": true,
+          "summary": "Native scrolling instead of Lenis wheel smoothing; anchor and tour glides keep the source curves.",
+          "reason": "No dependency; native scroll behaviour.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D4",
+          "material": false,
+          "summary": "GSAP ScrollTrigger replaced by an in-house scrub engine with the same ranges, lag, from-state measurement and transform order.",
+          "reason": "No dependency.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D5",
+          "material": true,
+          "summary": "ECharts replaced by hand-written SVG; static geometry matches, entrance animations, tooltips and hover emphasis approximated.",
+          "reason": "No dependency.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D6",
+          "material": false,
+          "summary": "Google Fonts replaced by vendored Instrument Sans Latin subset (roman, wdth 100, wght 400-700).",
+          "reason": "No network requests.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D7",
+          "material": false,
+          "summary": "Selectors scoped under .ar-root with ar- prefixes and --ar- tokens; base resets against host CSS; overflow-x: clip on the root.",
+          "reason": "Reusable inside host pages.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D8",
+          "material": false,
+          "summary": "shaders.js wrapped as ES module (body verbatim), destroy() added.",
+          "reason": "Module loading, unmount.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D9",
+          "material": false,
+          "summary": "Accessibility additions: focusable labelled chart panels (focus pauses), chart data summaries, transcript and skip link, sparse status announcements, aria-hidden visual captions.",
+          "reason": "Keyboard and screen-reader access.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D10",
+          "material": false,
+          "summary": "Menu dialog focus management (initial focus, trap, return).",
+          "reason": "Keyboard operability.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D11",
+          "material": false,
+          "summary": "Pause/resume button; user pause does not auto-resume.",
+          "reason": "User-controlled pause.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D12",
+          "material": false,
+          "summary": "Speech recognition and browser voice opt-in only.",
+          "reason": "No unrequested microphone or speech.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D13",
+          "material": false,
+          "summary": "Scroll keys on focused controls do not count as manual scroll.",
+          "reason": "Space on the orb paused and resumed at once upstream.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D14",
+          "material": false,
+          "summary": "Reduced motion also stops idle orb bars, hint pulse, paused breath and UI transitions.",
+          "reason": "prefers-reduced-motion.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D15",
+          "material": false,
+          "summary": "forced-colors rules for gradient-clipped text and controls.",
+          "reason": "Headings invisible in forced colours upstream.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D16",
+          "material": false,
+          "summary": "Final KPI values in static HTML; counters animate only when mounted with motion.",
+          "reason": "Readable without JavaScript.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D17",
+          "material": false,
+          "summary": "CC preference key assisted-report-cc, configurable; storage errors ignored.",
+          "reason": "Avoid collisions.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D18",
+          "material": false,
+          "summary": "No re-glide on window load.",
+          "reason": "Component mounts after load.",
+          "reviewer_acceptance": "PENDING"
+        }
+      ],
+      "source_observations": [
+        "N1: ECharts lays out axis labels with sans-serif widths while drawing Instrument Sans; reproduced.",
+        "N2: Contrast below WCAG AA (computed): #5e5e5e on #030303 3.18:1; #9a9fa9 on #f6f5f0 2.43:1; white on #12b76a 2.62:1; #12b76a on white 2.62:1.",
+        "N3: Copy addresses the reader as \"sir\" and is fixed to the fictional company.",
+        "N4: Paper Shaders is loaded as @latest, so the original background is not reproducible over time.",
+        "N5: .hero-canvas-2 CSS exists without an element (kept).",
+        "N6: In headless Chromium (SwiftShader) a non-animating WebGL hero canvas shows compositing noise where it meets the fixed grain layer, on the upstream page and the port alike; not checked on a GPU.",
+        "N7: ScrollTrigger measures trigger boxes at window load / resize, with the panel in its from-state; web fonts that arrive later leave positions stale until the next refresh."
+      ],
+      "not_run": [
+        "Reviewer/owner visual verdict (required for SOURCE_FAITHFUL)",
+        "Firefox and Safari rendering",
+        "Screen-reader pass (NVDA/VoiceOver)",
+        "Audible speechSynthesis output and speech recognition with a microphone",
+        "Windows High Contrast with a real theme (only emulated forced-colors)",
+        "Touch devices (touchmove pause covered by code path only)",
+        "GPU rendering of the shaders (QA used headless SwiftShader)",
+        "Project-specific adoption QA"
+      ],
+      "kind": "page"
+    },
+    {
       "id": "status-badge",
       "name": "Status Badge",
       "vf_item": "VF-02",

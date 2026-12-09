@@ -34,6 +34,16 @@ const LIVE = {
     mountExecutiveSummary(host, BASE);
     return host;
   },
+  async 'assisted-report'() {
+    const host = el('div', undefined, 'live-host live-host--frame');
+    const frame = document.createElement('iframe');
+    frame.src = '../components/fidelity/assisted-report/demo.html';
+    frame.title = 'Assisted Report adaptation (live demo, fictional data)';
+    frame.loading = 'lazy';
+    frame.style.cssText = 'width:100%;height:720px;border:0;border-radius:8px;background:#030303';
+    host.append(frame);
+    return host;
+  },
   async 'city-peak-card'() {
     const [{ mountPeakCard }, { BASE_PEAK_CARDS }] = await Promise.all([
       import('../components/fidelity/city-peak-card/city-peak-card.mjs'), import('../components/fidelity/city-peak-card/fixtures.mjs')]);
@@ -105,6 +115,9 @@ function figure(title, body, caption) {
 
 function originalPreview(entry) {
   const preview = entry.original_preview;
+  if (preview?.kind === 'LOCAL_UPSTREAM_RENDER') {
+    return evidenceImage('Upstream page, rendered locally', preview.image, preview.alt, preview.note);
+  }
   if (!preview?.url || !preview.image_px) {
     // No author screenshot shows this pattern: the DAX reconstruction is the only original rendering.
     return figure("Author's published preview", el('p', 'No author screenshot of this pattern; see the paired DAX reconstruction in the evidence.', 'panel-note'), preview?.note);

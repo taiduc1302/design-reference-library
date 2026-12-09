@@ -38,7 +38,7 @@ test('source pins in fidelity entries match catalog/upstreams.json and the inven
     const repo = inventoried[entry.source.repository];
     assert.ok(repo, `${entry.source.repository} missing from inventory`);
     assert.equal(repo.commit, entry.source.commit);
-    const listed = new Set([...(repo.html_components ?? []).flatMap((c) => [c.html, c.css, c.dax]), ...(repo.css_files ?? [])]);
+    const listed = new Set([...(repo.html_components ?? []).flatMap((c) => [c.html, c.css, c.dax]), ...(repo.css_files ?? []), ...(repo.entry_points ?? [])]);
     // Single-template ports list only template files; pages and component families also cite helper measures,
     // report layout, theme and SVG files, so they must cite at least one inventoried template. Design systems port none.
     if (!entry.kind) for (const path of entry.source.paths) assert.ok(listed.has(path), `${path} not in inventory`);
@@ -88,7 +88,9 @@ test('template catalog covers all 91 templates and links ports', () => {
   assert.equal(tc.templates.length, 91);
   // A page entry ports several templates, so compare the sets of ids; design systems port no single template.
   const ported = [...new Set(tc.templates.filter((t) => t.port).map((t) => t.port.id))].sort();
-  const sourceIds = catalog.entries.filter((e) => e.fidelity_status !== 'LEGACY_GENERIC' && e.kind !== 'design-system').map((e) => e.id).sort();
+  // Only Power BI reports have templates; the Assisted Report web page and design systems port none.
+  const templateRepos = new Set(inventory.repositories.filter((r) => (r.html_components ?? []).length).map((r) => r.repository));
+  const sourceIds = catalog.entries.filter((e) => e.fidelity_status !== 'LEGACY_GENERIC' && e.kind !== 'design-system' && templateRepos.has(e.source.repository)).map((e) => e.id).sort();
   assert.deepEqual(ported, sourceIds);
   for (const t of tc.templates) assert.ok(['P1', 'P2', 'P3'].includes(t.priority));
 });
