@@ -1,0 +1,163 @@
+/* The World of Peaches - report pages (VF-05).
+   Source: gusbavia/the-world-of-peaches@0692068 (MIT, Copyright (c) 2026 Gus Bavia). Measure <style> blocks are moved
+   here with their class names prefixed and scoped under .wopd; native-visual styles reproduce the report's visual
+   configuration and theme (see peaches-native.mjs). Load after ../fonts/fonts.css, ../peaches-kpi-row/peaches-kpi-row.css
+   and ../peaches-trade-tower/peaches-trade-tower.css. */
+
+.wopd {
+  --wopd-k: 1;
+  --wopd-jost: 'Jost', system-ui, sans-serif;
+  --wopd-serif: 'Cormorant Garamond', Georgia, serif;
+  --wopd-segoe: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  container-type: inline-size;
+  container-name: wopd;
+  display: block;
+  width: 100%;
+  color: #3D2F28;
+  font: 400 12px/1.2 var(--wopd-jost);
+  text-align: left;
+  -webkit-text-size-adjust: 100%;
+}
+/* Root resets: the page must look the same whatever the host page styles. */
+.wopd, .wopd *, .wopd *::before, .wopd *::after { box-sizing: border-box; }
+.wopd { margin: 0; padding: 0; border: 0; float: none; }
+.wopd :where(div, span, p, strong, ul, ol, li, nav, main, section, article, h3, button, a, table, thead, tbody, tr, th, td, img, svg, video) {
+  margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; letter-spacing: normal;
+  text-transform: none; text-decoration: none; line-height: inherit; float: none; max-width: none; min-width: 0; box-shadow: none;
+}
+.wopd :where(svg) { display: inline; overflow: hidden; }
+.wopd :where(img) { display: inline; width: auto; height: auto; }
+.wopd :where(ul, ol) { list-style: none; }
+.wopd :where(table) { border-collapse: collapse; }
+.wopd :where(button) { cursor: pointer; appearance: none; -webkit-appearance: none; text-align: inherit; }
+.wopd .wopd-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------------------------------------------------------------- canvas */
+.wopd__stage { position: relative; width: 100%; height: calc(720px * var(--wopd-k)); overflow: hidden; }
+.wopd__canvas { position: relative; width: 1280px; height: 720px; transform: scale(var(--wopd-k)); transform-origin: 0 0; background: #F5F5F4; }
+.wopd__frame { position: absolute; inset: 0; display: block; width: 1280px; height: 720px; }
+.wopd__main { display: contents; }
+.wopd-v {
+  position: absolute; left: calc(var(--x) * 1px); top: calc(var(--y) * 1px); width: calc(var(--w) * 1px); height: calc(var(--h) * 1px);
+  overflow: hidden; z-index: var(--z, 0);
+  /* The HTML Content visual's defaults: 16 px text, line-height 1.5 (as on the City page; see SOURCE.md N1). */
+  font-size: 16px; line-height: 1.5;
+}
+.wopd-v[data-open='true'] { overflow: visible; z-index: 100000; }
+/* Reused components sit at their report size: 1 css px per canvas px. */
+.wopd-v[data-visual='kpi'] .wop-row { --u: 1px; }
+.wopd-v[data-visual='kpi'] .wop-kpi { line-height: inherit; }
+.wopd-v[data-visual='tower'] .wtt { --wtt-font: var(--wopd-jost); }
+.wopd-v[data-visual='tower'] .wtt-tower { --u: 1px; }
+
+/* ---------------------------------------------------------------- page navigator (shapes only; labels are in the frame) */
+.wopd-nav, .wopd-nav ul { display: block; width: 100%; height: 100%; }
+.wopd-nav li { display: block; height: 20%; }
+.wopd-nav__item { display: block; width: 100%; height: 100%; border-radius: 10px; background: transparent; }
+.wopd-nav__item:hover { background: rgba(209, 202, 196, 0.2); }
+.wopd-nav__item:focus-visible { outline: 2px solid #E8906A; outline-offset: -2px; }
+
+/* ---------------------------------------------------------------- "How to read" image */
+.wopd-howto { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; background: transparent; }
+.wopd-howto__img { position: absolute; left: 50%; top: 50%; width: 220px; height: 48px; margin: -24px 0 0 -110px; }
+.wopd-howto__img svg { display: block; }
+.wopd-howto__img--hover { opacity: 0; }
+.wopd-howto:hover .wopd-howto__img--hover, .wopd-howto:focus-visible .wopd-howto__img--hover { opacity: 1; }
+.wopd-howto:focus-visible { outline: none; }
+.wopd-howto:focus-visible .wopd-howto__img { outline: 2px solid #E8906A; outline-offset: 2px; border-radius: 10px; }
+
+/* ---------------------------------------------------------------- dropdown slicers (theme: items 8 pt #3C4653 on white) */
+.wopd-dd { position: absolute; left: 5px; top: 5.5px; right: 5.5px; height: 23px; font-family: var(--wopd-segoe); }
+.wopd-dd__btn { display: flex; align-items: center; width: 100%; height: 23px; padding: 0 9px 0 7px; background: #fff; border: 1px solid #E6E6E6; color: #3C4653; font: 400 10.67px/1 var(--wopd-segoe); }
+.wopd-dd__val { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wopd-dd__chev { display: block; flex: none; color: #3C4653; }
+.wopd-dd__btn:focus-visible { outline: 2px solid #C96A3A; outline-offset: 1px; }
+.wopd-dd__list { position: absolute; left: 0; right: 0; top: 24px; max-height: 260px; overflow: auto; background: #fff; border: 1px solid #E6E6E6; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); z-index: 2; padding: 4px 0; outline: none; }
+.wopd-dd__list[hidden] { display: none; }
+.wopd-dd__opt { display: block; padding: 4px 10px; font: 400 10.67px/1.3 var(--wopd-segoe); color: #3C4653; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.wopd-dd__opt[data-level='0'] { font-weight: 600; }
+.wopd-dd__opt[data-level='1'] { padding-left: 22px; }
+.wopd-dd__opt[aria-selected='true'] { background: #f0f0f0; }
+.wopd-dd__opt:hover, .wopd-dd__opt.is-active { background: #f9f9f9; outline: 1px solid #d9d9d9; outline-offset: -1px; }
+
+/* ---------------------------------------------------------------- advanced slicer, Table style (theme "*" preset) */
+.wopd-bs { position: absolute; left: 5.4px; top: 5px; right: 6.2px; bottom: 5.9px; display: flex; border: 1px solid #d9d9d9; border-radius: 6px; overflow: hidden; background: #fcfcfc; }
+.wopd-bs__cell { flex: 1 1 0; display: flex; align-items: center; justify-content: center; height: 100%; font: 400 10.67px/1 var(--wopd-segoe); color: #646464; background: #fcfcfc; white-space: nowrap; overflow: hidden; }
+.wopd-bs__cell + .wopd-bs__cell { border-left: 1px solid #d9d9d9; }
+.wopd-bs__cell:hover { background: #f9f9f9; color: #202020; }
+.wopd-bs__cell[aria-checked='true'] { background: #f0f0f0; color: #202020; font-weight: 700; }
+.wopd-bs__cell:focus-visible { outline: 2px solid #C96A3A; outline-offset: -2px; }
+
+/* ---------------------------------------------------------------- shape map placeholder */
+.wopd-v[data-visual='map'] svg, .wopd-v[data-visual='tmap'] svg { display: block; width: 100%; height: 100%; }
+
+/* ================================================================ Page 1 - 002 - Overview Trend Chart (measure <style>) */
+.wopd .wt-tc { width: 100%; height: 100%; background: transparent; display: flex; flex-direction: column; overflow: hidden; font-family: var(--wopd-jost); }
+.wopd .wt-hdr { padding: 16px 20px 6px; flex-shrink: 0; display: flex; justify-content: space-between; align-items: flex-start; }
+.wopd .wt-chart { flex: 1; position: relative; min-height: 0; outline: none; }
+.wopd .wt-chart svg { width: 100%; height: 100%; display: block; }
+.wopd .wt-chart:focus-visible { box-shadow: inset 0 0 0 2px rgba(201, 106, 58, 0.6); border-radius: 8px; }
+.wopd .wt-line { fill: none; stroke: #6B5D52; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 2000; stroke-dashoffset: 2000; animation: wopd-drawLine 1s ease forwards; }
+.wopd .wt-area { opacity: 0; animation: wopd-fadeIn 0.4s ease 0.6s forwards; }
+.wopd .wt-yr { font-family: 'Jost', sans-serif; font-size: 12px; fill: #737378; text-anchor: middle; }
+.wopd .wt-yr-hi { fill: #6B5D52; font-weight: 500; }
+.wopd .wt-grid { stroke: #EDE9E3; stroke-width: 0.5; }
+.wopd .wt-tip-box { opacity: 0; animation: wopd-fadeIn 0.3s ease 0.7s forwards; }
+.wopd .wt-pulse { animation: wopd-pulse 2s ease-in-out 1s infinite; }
+@keyframes wopd-drawLine { to { stroke-dashoffset: 0; } }
+@keyframes wopd-fadeIn { to { opacity: 1; } }
+@keyframes wopd-pulse { 0%, 100% { opacity: 0.3; r: 7; } 50% { opacity: 0.6; r: 10; } }
+.wopd .wt-hdot { opacity: 0; transition: opacity 0.15s ease; }
+.wopd .wt-hdot.active { opacity: 1; }
+.wopd .wt-hovertip { position: absolute; pointer-events: none; opacity: 0; transition: opacity 0.15s ease; font-family: var(--wopd-jost); background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(8px); border-radius: 10px; padding: 8px 12px; box-shadow: 0 2px 12px rgba(61, 47, 40, 0.08); border: 1px solid rgba(107, 93, 82, 0.08); z-index: 2; }
+.wopd .wt-hovertip .wt-ht-val { font-size: 12px; font-weight: 600; color: #3D2F28; }
+.wopd .wt-hovertip .wt-ht-row { display: flex; align-items: center; gap: 4px; margin-top: 3px; }
+.wopd .wt-hovertip .wt-ht-prev { font-size: 9px; font-weight: 300; color: #737378; }
+.wopd .wt-hovertip .wt-ht-arrow { width: 10px; height: 10px; }
+.wopd .wt-hovertip .wt-ht-badge { font-size: 7px; font-weight: 600; letter-spacing: 1px; padding: 2px 5px; border-radius: 3px; margin-top: 4px; display: inline-block; }
+
+/* ================================================================ Page 1 - 003 - Continental Share (ring <style>) */
+@keyframes wopd-tk { from { opacity: 0; } to { opacity: 1; } }
+.wopd .ws-root .t { opacity: 0; animation: wopd-tk 0.1s ease forwards; }
+.wopd .ws-root svg { display: block; }
+
+/* ---------------------------------------------------------------- stacked layout (narrow containers, SOURCE.md D4) */
+@container wopd (max-width: 999px) {
+  .wopd__stage { height: auto; overflow: visible; }
+  .wopd__canvas { width: auto; height: auto; transform: none; display: flex; flex-direction: column; gap: 12px; padding: 0 0 16px; border-radius: 16px; overflow: hidden; }
+  .wopd__frame { display: none; }
+  .wopd__main { display: flex; flex-direction: column; gap: 12px; padding: 0 12px; }
+  .wopd-v { position: relative; left: auto; top: auto; width: auto; height: auto; overflow: visible; }
+  .wopd-v[data-visual='nav'] { order: -3; background: #2C1F17; padding: 8px 12px; }
+  .wopd-nav ul { display: flex; flex-wrap: wrap; gap: 4px; }
+  .wopd-nav li { height: auto; }
+  .wopd-nav__item { width: auto; height: 32px; padding: 0 12px; color: #D5CEC7; font: 400 13px/32px var(--wopd-jost); }
+  .wopd-nav__item .wopd-sr { position: static; width: auto; height: auto; clip: auto; clip-path: none; overflow: visible; }
+  .wopd-nav__item[aria-current='page'] { background: #C96A3A; color: #fff; font-weight: 500; }
+  .wopd-v[data-visual='howto'] { order: 50; height: 56px; }
+  .wopd-v[data-visual='year'], .wopd-v[data-visual='region'] { order: -1; height: 34px; }
+  .wopd-v[data-visual='kpi'] .wop-row { --u: initial; }
+  .wopd-v[data-visual='trend'] { background: #fff; border-radius: 12px; height: 330px; overflow: hidden; }
+  .wopd-v[data-visual='metric'] { height: 40px; }
+  .wopd-v[data-visual='share'] { background: #3D2F28; border-radius: 12px 12px 0 0; height: 150px; overflow: hidden; margin-bottom: -12px; }
+  .wopd-v[data-visual='map'] { background: #3D2F28; border-radius: 0 0 12px 12px; height: auto; padding: 4px 8px 12px; }
+  .wopd-v[data-visual='map'] svg { height: auto; aspect-ratio: 359 / 186; }
+  .wopd-v[data-visual='trend'] { order: 2; } .wopd-v[data-visual='metric'] { order: 1; } .wopd-v[data-visual='share'] { order: 3; } .wopd-v[data-visual='map'] { order: 4; }
+}
+@container wopd (max-width: 520px) {
+  .wopd .wt-hdr { flex-direction: column; gap: 6px; padding: 12px 12px 6px; }
+  .wopd .wt-hdr > div:last-child { display: none; }
+  .wopd-bs__cell { font-size: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wopd .wt-line { animation: none; stroke-dashoffset: 0; }
+  .wopd .wt-area, .wopd .wt-tip-box, .wopd .ws-root .t { animation: none; opacity: 1; }
+  .wopd .wt-pulse { animation: none; }
+  .wopd .wt-hdot, .wopd .wt-hovertip { transition: none; }
+}
+@media (forced-colors: active) {
+  .wopd-dd__btn, .wopd-bs, .wopd-bs__cell, .wopd-nav__item[aria-current='page'] { border: 1px solid CanvasText; }
+  .wopd-bs__cell[aria-checked='true'] { outline: 2px solid Highlight; outline-offset: -3px; }
+  .wopd .wt-line { stroke: CanvasText; }
+}
