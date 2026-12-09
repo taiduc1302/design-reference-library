@@ -190,6 +190,9 @@ def run_comparison(browser, up_base, port_base, report):
                     page.wait_for_selector('body[data-ready="1"]')
                     freeze = FREEZE_PORT
                 page.evaluate('document.fonts.ready')
+                # park the pointer at the viewport centre: the hero mouse parallax is exactly 0 there, and
+                # Chromium's synthetic pointer events during scrolling can no longer move it differently per page
+                page.mouse.move(width / 2, height / 2)
                 page.wait_for_timeout(800)
                 read_through(page)
                 shots, positions = capture_sections(page, side, width, pass_name, freeze)
@@ -381,9 +384,9 @@ def interaction_checks(browser, port_base, report):
     res['caption_after_cc_off'] = page.evaluate("document.querySelector('.ar-vo-cap').classList.contains('ar-is-on')")
     res['cc_pressed'] = page.get_attribute('.ar-vo-cc', 'aria-pressed')
     page.click('.ar-vo-cc')
+    page.wait_for_timeout(1500)  # let the chapter-1 glide (>= 2.2 s) finish before aiming at a tile
     page.screenshot(path=str(OUT / 'live-1440.png'))
     # ---- pointer attention pause over a data panel, resume 1.1 s after leaving
-    page.wait_for_timeout(300)
     box = page.evaluate("(() => { const r = document.querySelector('.ar-kpi').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, r.y]; })()")
     page.mouse.move(box[0], box[2] - 40); page.mouse.move(box[0], box[1], steps=8); page.wait_for_timeout(200)
     res['hover_pauses'] = st()
@@ -436,15 +439,16 @@ def hostile_check(browser, port_base, report):
     for width, height in [(1440, 900), (390, 844)]:
         shots = {}
         for mode in ('plain', 'hostile'):
-            ctx = browser.new_context(viewport={'width': width, 'height': height})
+            # reduced motion: a deterministic end state, so any difference is CSS leaking in from the host
+            ctx = browser.new_context(viewport={'width': width, 'height': height}, reduced_motion='reduce')
             page = ctx.new_page()
             page.goto(f'{port_base}/.qa-output/vf-06/harness.html?warp=0' + ('&hostile=1' if mode == 'hostile' else ''), wait_until='networkidle')
-            page.wait_for_selector('body[data-ready="1"]'); page.wait_for_timeout(2500)
+            page.wait_for_selector('body[data-ready="1"]'); page.wait_for_timeout(1200)
+            page.evaluate("document.querySelector('.ar-grain').style.display = 'none'")  # SOURCE.md N6
+            page.evaluate(FREEZE_PORT)
             for name, sel in (('hero', None), ('waterfall', '#ar-chart-waterfall'), ('summary', '#ar-chart-table')):
                 y = 0 if sel is None else page.evaluate(POSITION_JS, [sel, 'frame'])
-                page.evaluate(f'window.scrollTo(0, {y})'); page.wait_for_timeout(4200 if sel is None else 2900)
-                page.evaluate(SETTLE_PARALLAX); page.wait_for_timeout(150)
-                page.evaluate(FREEZE_PORT); page.wait_for_timeout(100)
+                page.evaluate(f'window.scrollTo(0, {y})'); page.wait_for_timeout(400)
                 shots[(mode, name)] = OUT / f'hostile-{width}-{name}-{mode}.png'
                 page.screenshot(path=str(shots[(mode, name)]), animations='disabled')
             ctx.close()
@@ -501,7 +505,7 @@ def main():
         for old in EVIDENCE.glob('*.png'):
             old.unlink()
         keep = sorted(OUT.glob('compare-structure-*.png')) + sorted(OUT.glob('compare-full-1440-*.png')) + \
-            [OUT / n for n in ('compare-hostile-1440-hero.png', 'compare-hostile-390-summary.png', 'live-1440.png', 'paused-1440.png', 'forced-colors-1440.png')] + \
+            [OUT / n for n in ('structure-1440-hero-upstream.png', 'structure-1440-hero-adaptation.png', 'compare-hostile-1440-hero.png', 'compare-hostile-390-summary.png', 'live-1440.png', 'paused-1440.png', 'forced-colors-1440.png')] + \
             sorted(OUT.glob('demo-*-top.png'))
         for src in keep:
             if not src.exists():

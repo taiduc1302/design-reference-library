@@ -151,11 +151,6 @@ export function parallaxOffset(rectTop, rectHeight, vh, factor) {
 }
 
 /* ------------------------------------------------------------------ DOM */
-function docTop(el) {
-  let y = 0;
-  for (let n = el; n; n = n.offsetParent) y += n.offsetTop;
-  return y;
-}
 
 /** motion.js splitWords() */
 export function splitWords(root) {
@@ -228,7 +223,7 @@ export function initMotion(root, { reduce, fine, onAnchor } = {}) {
   /* 3. scrubbed choreography (sheets.js), skipped under reduced motion */
   const scrubs = [];
   const addScrub = (el, trigger, start, end, scrub, apply) => {
-    scrubs.push({ el, trigger, start, end, scrub, apply, progress: null, tween: null });
+    scrubs.push({ el, trigger, start, end, scrub, apply, progress: null, tween: null, box: null });
   };
   const applyEnter = (el, variant) => (p) => {
     const from = ENTER_FROM[variant] || ENTER_FROM.iso;
@@ -266,11 +261,26 @@ export function initMotion(root, { reduce, fine, onAnchor } = {}) {
     root.querySelectorAll('.ar-hl').forEach((el) => { el.style.backgroundSize = '100% 72%'; });
   }
 
+  /*
+   * Trigger boxes are measured the way ScrollTrigger does it in the source: at refresh
+   * (mount, resize, web fonts ready) with getBoundingClientRect. When the trigger is the
+   * animated panel itself, ScrollTrigger measures it in its "from" state (observed in the
+   * source: at 390 px the revenue panel starts at 940 px, not at its transform-free 772 px).
+   */
+  const measure = () => {
+    for (const s of scrubs) {
+      const own = s.trigger === s.el && s.el.hasAttribute('data-enter');
+      if (own) s.apply(0);
+      const r = s.trigger.getBoundingClientRect();
+      s.box = { top: r.top + scrollY, height: r.height };
+      if (own && s.progress !== null) s.apply(s.progress);
+    }
+  };
   const target = (s) => {
-    const top = docTop(s.trigger);
+    if (!s.box) measure();
     const vh = innerHeight;
-    const a = triggerScroll(s.start, top, s.trigger.offsetHeight, vh);
-    const b = triggerScroll(s.end, top, s.trigger.offsetHeight, vh);
+    const a = triggerScroll(s.start, s.box.top, s.box.height, vh);
+    const b = triggerScroll(s.end, s.box.top, s.box.height, vh);
     return scrollProgress(scrollY, a, b);
   };
   const updateScrubs = (instant) => {
@@ -299,9 +309,11 @@ export function initMotion(root, { reduce, fine, onAnchor } = {}) {
   };
 
   on(window, 'scroll', () => { applyParallax(); updateScrubs(false); }, { passive: true });
-  on(window, 'resize', () => updateScrubs(true), { passive: true });
-  updateScrubs(true);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => updateScrubs(true));
+  const refresh = () => { measure(); updateScrubs(true); };
+  on(window, 'resize', refresh, { passive: true });
+  refresh();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
+  on(window, 'load', refresh);
 
   /* anchor links: Lenis scrollTo(id, { offset: -20 }), duration 1.55 s expo-out */
   let anchorTween = null;
@@ -372,7 +384,7 @@ export function initMotion(root, { reduce, fine, onAnchor } = {}) {
 
   root.classList.add('ar-ready');
   return {
-    update: () => updateScrubs(true),
+    update: refresh,
     scrollToY,
     stopAnchor,
     destroy() {

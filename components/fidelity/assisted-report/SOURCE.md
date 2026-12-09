@@ -1,6 +1,6 @@
 # Assisted Report — source adaptation (VF-06)
 
-**Fidelity status:** `SOURCE_ADAPTATION_PENDING` (awaiting owner review) · **QA status:** see [Evidence](#evidence) · **Not** `SOURCE_FAITHFUL` and **not** `ADOPTED`.
+**Fidelity status:** `SOURCE_ADAPTATION_PENDING` (awaiting owner review) · **QA status:** `VISUALLY_CHECKED` (isolated Chromium, evidence below) · **Not** `SOURCE_FAITHFUL` and **not** `ADOPTED`.
 
 ## Source
 
@@ -40,7 +40,7 @@ Class and token mapping: every upstream class `x` became `ar-x` and every custom
 | D1 | **Yes** | No narration audio. A silent clock runs for each chapter's measured audio duration and drives captions, progress arc, glide and chapter holds from the author's cue timings. The orb's five bars follow a deterministic stand-in envelope while a sentence is active (upstream: WebAudio analyser of the real voice). Optional, off by default: the browser's `speechSynthesis` reads the same lines (a different voice; a chapter waits for the utterance to finish before moving on). Nothing plays without a click. | Generated audio with unstated rights may not be copied; no paid API calls. |
 | D2 | **Yes** | The paper-half "Soft Warp" background (Paper Shaders `warpFragmentShader`, `@latest` from esm.sh) is replaced by an original WebGL2 swirl (`paper-warp.mjs`) fed with the same colours and parameters; skipped under reduced motion and without WebGL2, as upstream. The pattern is similar in tone, not identical. | No CDN or unpinned dependency; library licence not adopted. |
 | D3 | **Yes** | Native scrolling: no Lenis wheel smoothing / inertia. Anchor links and the tour glide still animate with the author's curves (Lenis expo-out 1.55 s; GSAP power2.inOut). | No dependency; native scroll keeps assistive-technology and browser scrolling intact. |
-| D4 | No | GSAP ScrollTrigger replaced by an in-house scrub engine: same start/end positions, scrub lag (power3.out over 1.2 / 1.4 s), immediate "from" state, transform order; trigger positions measured transform-free on every update. | No dependency. |
+| D4 | No | GSAP ScrollTrigger replaced by an in-house scrub engine: same start/end positions, scrub lag (power3.out over 1.2 / 1.4 s), immediate "from" state, transform order; trigger boxes measured as ScrollTrigger does (at mount, resize, `load` and web-fonts-ready; a panel in its "from" state, N7). | No dependency. |
 | D5 | **Yes** | ECharts replaced by hand-written SVG. Static geometry matches (see above); entrance animation approximated (line clip reveal 2.2 s cubicOut with symbols popping in as the clip passes, bars grow from their base, donut sweeps from 12 o'clock, heatmap appears without animation as observed), tooltips rebuilt with the same colours, padding, 13 px font, border, radius and shadow but simpler markup; hover emphasis simplified (sector +5 px, bar 0.9 opacity, heatmap shadow). Charts render after `document.fonts.ready`. | No dependency (ECharts is ~1 MB). |
 | D6 | No | Google Fonts → vendored Instrument Sans Latin subset, roman only, width 100. | No network request; no italic is rendered by the page. |
 | D7 | No | Selectors scoped under `.ar-root` with `ar-` prefixes; body rules applied to the root; base resets so host-page element styles do not leak in; `overflow-x: clip` on the root instead of `hidden` on `body` (keeps the sticky background working inside a host). | Reusable inside other pages; hostile-CSS check passes. |
@@ -56,11 +56,38 @@ Class and token mapping: every upstream class `x` became `ar-x` and every custom
 | D17 | No | CC preference key `assisted-report-cc` (option `storageKey`); storage errors ignored. | Avoid collisions; sandboxed frames. |
 | D18 | No | Upstream re-frames the current chapter on `window.load`; the component mounts after load, so this re-frame is not implemented. | Not applicable to a mounted component. |
 
-Source observations kept as-is (not deviations): **N1** ECharts lays out axis labels with widths measured in the default `sans-serif` family while drawing them in Instrument Sans — reproduced, it is what keeps every grid edge in place. **N2** Contrast below WCAG AA (computed): `--ink-dim` #5e5e5e on #030303 3.18:1 and on #0d0d0d 3.00:1 (eyebrows, KPI labels, dark axis labels); `--navy-dim` #9a9fa9 on #f6f5f0 2.43:1 and on white 2.66:1 (paper eyebrows, chart units, waterfall/heatmap axis); white on #12b76a 2.62:1 (strong heatmap cells); #12b76a on white 2.62:1 (CAGR column, segment margins). Override the `--ar-*` tokens where AA is required. **N3** The menu greets "sir" and the copy is fixed to the fictional company — content, not layout. **N4** Upstream Paper Shaders is loaded as `@latest`, so the original background is not reproducible over time. **N5** `.hero-canvas-2` exists in the CSS but no element uses it (kept).
+Source observations kept as-is (not deviations): **N1** ECharts lays out axis labels with widths measured in the default `sans-serif` family while drawing them in Instrument Sans — reproduced, it is what keeps every grid edge in place. **N2** Contrast below WCAG AA (computed): `--ink-dim` #5e5e5e on #030303 3.18:1 and on #0d0d0d 3.00:1 (eyebrows, KPI labels, dark axis labels); `--navy-dim` #9a9fa9 on #f6f5f0 2.43:1 and on white 2.66:1 (paper eyebrows, chart units, waterfall/heatmap axis); white on #12b76a 2.62:1 (strong heatmap cells); #12b76a on white 2.62:1 (CAGR column, segment margins). Override the `--ar-*` tokens where AA is required. **N3** The menu greets "sir" and the copy is fixed to the fictional company — content, not layout. **N4** Upstream Paper Shaders is loaded as `@latest`, so the original background is not reproducible over time. **N5** `.hero-canvas-2` exists in the CSS but no element uses it (kept). **N6** In headless Chromium (SwiftShader), a hero WebGL canvas that is not animating (reduced motion, or frozen for QA) shows compositing noise in a band where it meets the fixed grain layer — identical on the upstream page; not checked on a GPU; QA hides the grain for its static-frame check. **N7** ScrollTrigger measures trigger boxes at `load`/resize, and a panel that is its own trigger is measured in its "from" state (y + 90 px, rotateX 16°, scale 0.96 for `iso`), so entrances start later than the transform-free position suggests — reproduced (D4). Web fonts that arrive after `load` leave those positions stale until the next refresh; the QA refreshes the upstream page once after fonts load so both sides are compared in the same state.
 
 ## Evidence
 
-_Filled from `docs/evidence/vf-06/report.json` — see the section added after the QA run below._
+2026-12-09, Chromium 151.0.7922.34 (Playwright, headless), Windows 11. Command: `python scripts/qa_fidelity_assisted_report.py --upstream <clean clone at the pin> --evidence` → **0 failures**; files in [`docs/evidence/vf-06/`](../../../docs/evidence/vf-06/report.json). The repository has no author screenshots, so the original preview is the upstream `index.html` served from the pinned clone and rendered in the same Chromium with its CDN libraries (loaded at QA time only).
+
+**Section-by-section pixel difference** (viewport captures at DPR 1, share of pixels with any channel differing by more than 24; every section was captured at the *same* scroll offset on both pages because the layouts are equal; hero shader frozen at t = 2.0 on both sides; *structure* = Paper Shaders blocked upstream and the port's warp off; *full* = both backgrounds on, upstream still animating — its larger, sub-threshold colour drift shows in the mean difference of 3–7 levels on the paper half, D2):
+
+| Section | 1440 structure | 1440 full | 390 structure | 390 full |
+|---|---|---|---|---|
+| hero | 0.41 % | 0.43 % | 0.26 % | 0.26 % |
+| growth | 0.16 % | 0.16 % | 0.25 % | 0.25 % |
+| revenue | 0.15 % | 0.15 % | 0.51 % | 0.51 % |
+| margin | 0.24 % | 0.24 % | 0.53 % | 0.53 % |
+| segments | 0.11 % | 0.11 % | 0.20 % | 0.20 % |
+| segbars | 0.19 % | 0.19 % | 0.78 % | 0.79 % |
+| regions | 0.19 % | 0.18 % | 0.62 % | 0.62 % |
+| waterfall | 0.17 % | 0.17 % | 1.57 % | 1.58 % |
+| summary | 0.06 % | 0.06 % | 0.23 % | 0.24 % |
+| aging | 0.74 % | 0.74 % | 1.65 % | 1.65 % |
+| closing | 0.31 % | 0.30 % | 0.54 % | 0.53 % |
+| footer | 0.08 % | 0.08 % | 0.31 % | 0.31 % |
+
+The remaining differences are anti-aliasing of text and SVG edges (stacked sheets with difference maps: `compare-*.png`). Largest: 390 px aging heatmap and waterfall (~1.6 %), where ECharts' sub-pixel text placement and the port's differ slightly on narrow charts.
+
+**Chart geometry against ECharts SVG output** (1440 px): all 105 axis/data labels of the six main charts within 0.6 px, series paths within 0.01 px (pinned in `node --test` for the revenue sparkline and the donut label lines).
+
+**Behaviour parity** (full briefing started on both pages, upstream playing its real mp3 files): chapters 01–04 hold at scroll offsets 36 / 1915 / 2319 / 4046 px on **both** pages (Δ 0 px); same chapter labels; 9 identical caption sentences sampled. At 1.6 s after opening the menu the upstream still shows "Good morning, sir." while the port already shows the second sentence: the upstream starts its audio only after the mp3 loads, the silent clock starts at once.
+
+**Port checks** (demo page): 1440, 1024, 768, 390 and 320 px, each with and without `prefers-reduced-motion` — no horizontal overflow, no console errors, no request outside the local server, Instrument Sans loaded, all reveals done after reading through, 10/10 charts rendered; under reduced motion: reveal transitions `0s`, no scrub transforms, hero frame static (≤ 0.05 % pixel change over 0.7 s with the grain hidden, N6), glide instant. Keyboard: 11 Tabs reach the orb (2 px solid focus ring), Enter opens the menu with focus on "Full briefing", Tab reaches "Overview", focus is trapped (Shift+Tab wraps to the last button), Enter plays the Overview deep dive (focus back on the orb, caption "The year in overview."), Shift+Tab reaches the pause button, Enter pauses (label "Paused") and it stays paused for 2.5 s, Enter resumes, Esc stops ("Briefing stopped." in the status line). CC off hides the caption. Pointer moved onto a KPI tile pauses ("Paused · resumes when you step away"), resumes 1.1–1.5 s after leaving; a wheel step pauses and resumes after 1.8 s. Forced colours (emulated): headline fill `CanvasText`, orb bordered, grain hidden. Hostile host CSS (`*{box-sizing:content-box}`, `div{line-height:2}`, `span{letter-spacing:3px}`, `p`, `h1–h3`, `button`, `a`, `svg`, `section`, `table/td/th`, `nav`, `footer` rules): 0.00 % change at 1440 and 390 px in the hero, waterfall and table.
+
+**NOT_RUN:** owner/reviewer visual verdict (needed for `SOURCE_FAITHFUL`); Firefox and Safari; NVDA/VoiceOver; audible `speechSynthesis` output and speech recognition with a microphone (only the opt-in controls were exercised by code); Windows High Contrast with a real theme; touch devices (`touchmove` pause is code-path only); shaders on a real GPU (QA used SwiftShader); any project adoption QA.
 
 ## Use
 
