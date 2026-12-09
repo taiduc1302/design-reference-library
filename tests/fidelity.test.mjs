@@ -33,7 +33,7 @@ test('all legacy components and patterns are labelled LEGACY_GENERIC', () => {
 test('source pins in fidelity entries match catalog/upstreams.json and the inventory', () => {
   const pins = Object.fromEntries(upstreams.forks.map((f) => [f.upstream, f.upstream_sha]));
   const inventoried = Object.fromEntries(inventory.repositories.map((r) => [r.repository, r]));
-  for (const entry of catalog.entries.filter((e) => e.source)) {
+  for (const entry of catalog.entries.filter((e) => e.source?.repository)) {
     assert.equal(entry.source.commit, pins[entry.source.repository], entry.id);
     const repo = inventoried[entry.source.repository];
     assert.ok(repo, `${entry.source.repository} missing from inventory`);
@@ -73,6 +73,7 @@ test('every source-based entry has a QA report without failures', () => {
     for (const path of entry.evidence.reports ?? [entry.evidence.report]) {
       const report = read(path);
       assert.deepEqual(report.failures, [], `${entry.id} ${path}`);
+      if (entry.fidelity_status === 'ORIGINAL_CONCEPT') continue; // no upstream to pin
       if (entry.kind === 'design-system') {
         assert.ok(report.upstreams.some((u) => u.repository === entry.source.repository && u.commit === entry.source.commit), entry.id);
         continue;
@@ -90,7 +91,7 @@ test('template catalog covers all 91 templates and links ports', () => {
   const ported = [...new Set(tc.templates.filter((t) => t.port).map((t) => t.port.id))].sort();
   // Only Power BI reports have templates; the Assisted Report web page and design systems port none.
   const templateRepos = new Set(inventory.repositories.filter((r) => (r.html_components ?? []).length).map((r) => r.repository));
-  const sourceIds = catalog.entries.filter((e) => e.fidelity_status !== 'LEGACY_GENERIC' && e.kind !== 'design-system' && templateRepos.has(e.source.repository)).map((e) => e.id).sort();
+  const sourceIds = catalog.entries.filter((e) => e.fidelity_status !== 'LEGACY_GENERIC' && e.kind !== 'design-system' && templateRepos.has(e.source?.repository)).map((e) => e.id).sort();
   assert.deepEqual(ported, sourceIds);
   for (const t of tc.templates) assert.ok(['P1', 'P2', 'P3'].includes(t.priority));
 });

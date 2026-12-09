@@ -62,6 +62,15 @@ const LIVE = {
     mountCityReport(host, REPORT_STATES.temporal);
     return host;
   },
+  async 'with-without-toggle'() {
+    const [{ mountWithWithoutToggle }, { BASE_INPUT }] = await Promise.all([
+      import('../components/concepts/with-without-toggle/with-without-toggle.mjs'),
+      import('../components/concepts/with-without-toggle/fixtures.mjs'),
+    ]);
+    const host = el('div', undefined, 'live-host');
+    mountWithWithoutToggle(host, BASE_INPUT, { idPrefix: 'gallery-wwt', headingLevel: 3 });
+    return host;
+  },
   async 'city-peak-card'() {
     const [{ mountPeakCard }, { BASE_PEAK_CARDS }] = await Promise.all([
       import('../components/fidelity/city-peak-card/city-peak-card.mjs'), import('../components/fidelity/city-peak-card/fixtures.mjs')]);
@@ -133,6 +142,11 @@ function figure(title, body, caption) {
 
 function originalPreview(entry) {
   const preview = entry.original_preview;
+  if (preview?.kind === 'THIRD_PARTY_SITE_NOT_CAPTURED') {
+    const note = el('p', 'No capture of the reference site is stored or shown (no licence). ', 'panel-note');
+    note.append(link('Visit the site', preview.site_url));
+    return figure('Reference (not reproduced)', note, preview.note);
+  }
   if (preview?.kind === 'LOCAL_UPSTREAM_RENDER') {
     return evidenceImage('Upstream page, rendered locally', preview.image, preview.alt, preview.note);
   }
@@ -176,15 +190,19 @@ async function renderPort(entry) {
 
   const s = entry.source;
   const src = el('p', undefined, 'source');
-  src.append('Source: ', link(`${s.repository} @ ${s.commit.slice(0, 7)}`, `https://github.com/${s.repository}/tree/${s.commit}`), ` · ${s.license} · ${s.copyright} · `);
-  s.paths.forEach((path, i) => { if (i) src.append(', '); src.append(link(path.split('/').pop(), `https://github.com/${s.repository}/blob/${s.commit}/${path}`)); });
+  if (entry.fidelity_status === 'ORIGINAL_CONCEPT') {
+    src.append('Idea observed at ', link(s.reference_url, s.reference_url), ` on ${s.observed_on} · licence: ${s.license} · `, link('visitor notes', s.notes));
+  } else {
+    src.append('Source: ', link(`${s.repository} @ ${s.commit.slice(0, 7)}`, `https://github.com/${s.repository}/tree/${s.commit}`), ` · ${s.license} · ${s.copyright} · `);
+    s.paths.forEach((path, i) => { if (i) src.append(', '); src.append(link(path.split('/').pop(), `https://github.com/${s.repository}/blob/${s.commit}/${path}`)); });
+  }
 
   const panels = el('div', undefined, 'panels');
   panels.append(originalPreview(entry));
   if (entry.evidence.upstream_render) panels.append(evidenceImage('Upstream markup, synthetic data', entry.evidence.upstream_render, `${entry.name}: upstream markup rendered with synthetic data`, entry.upstream_reconstruction?.method));
   const liveFactory = LIVE[entry.id];
   if (liveFactory) {
-    try { panels.append(figure('Adaptation (live)', await liveFactory(), 'Hover, focus or tap a tile for its explanation.')); }
+    try { panels.append(figure(entry.fidelity_status === 'ORIGINAL_CONCEPT' ? 'Original concept (live)' : 'Adaptation (live)', await liveFactory(), entry.live_hint ?? 'Hover, focus or tap a tile for its explanation.')); }
     catch (error) { panels.append(figure('Adaptation (live)', el('p', `Could not load the live component: ${error.message}`, 'error'))); }
   }
 
@@ -210,7 +228,8 @@ async function renderPort(entry) {
   const nr = el('ul'); for (const n of entry.not_run) nr.append(el('li', n)); ev.append(nr);
 
   const actions = el('p', undefined, 'actions');
-  actions.append(link('Open demo', entry.adaptation.demo), ' · ', link('Provenance (SOURCE.md)', entry.adaptation.provenance), ' · ', link('Licence copy', s.license_copy));
+  actions.append(link('Open demo', entry.adaptation.demo), ' · ', link(entry.fidelity_status === 'ORIGINAL_CONCEPT' ? 'Notes (NOTES.md)' : 'Provenance (SOURCE.md)', entry.adaptation.provenance));
+  if (s.license_copy) actions.append(' · ', link('Licence copy', s.license_copy));
   details.append(cmp, dev, ev, actions);
   card.append(head, src, panels, details);
   return card;
