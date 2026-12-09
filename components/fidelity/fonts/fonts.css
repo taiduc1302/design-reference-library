@@ -1,0 +1,23 @@
+/*
+ * Vendored OFL-1.1 fonts for source-faithful ports (no network requests).
+ * Jost (c) 2020 The Jost Project Authors - OFL-Jost.txt
+ * Cormorant Garamond (c) 2015 the Cormorant Project Authors - OFL-CormorantGaramond.txt
+ * Source: google/fonts@1179807583d55291a13604e30b6affd988d08bb4, Latin subset,
+ * built with scripts/build_fidelity_fonts.py. Weight ranges mirror the upstream
+ * Google Fonts request: Jost 300-600, Cormorant Garamond 700 only.
+ */
+@font-face {
+  font-family: 'Jost';
+  src: url('./jost-latin-300-600.woff2') format('woff2');
+  font-weight: 300 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('./cormorant-garamond-latin-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}

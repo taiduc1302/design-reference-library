@@ -1,0 +1,422 @@
+{
+  "upstream": {
+    "repository": "gusbavia/the-world-of-peaches",
+    "commit": "0692068e53acf75550c0290824f0fc0aa6090a8a",
+    "path": "dax/Page-1---001---KPI-Row.dax"
+  },
+  "reference_size": [
+    982,
+    210
+  ],
+  "pairs": [
+    {
+      "state": "base",
+      "active": "Production",
+      "hover": null,
+      "changed_pixel_ratio": 0.00156,
+      "mean_abs_diff": 0.147,
+      "max_diff": 133
+    },
+    {
+      "state": "base",
+      "active": "Export Value",
+      "hover": null,
+      "changed_pixel_ratio": 0.00156,
+      "mean_abs_diff": 0.147,
+      "max_diff": 133
+    },
+    {
+      "state": "base",
+      "active": "Import Value",
+      "hover": null,
+      "changed_pixel_ratio": 0.00156,
+      "mean_abs_diff": 0.147,
+      "max_diff": 133
+    },
+    {
+      "state": "base",
+      "active": "Trade Balance",
+      "hover": null,
+      "changed_pixel_ratio": 0.00156,
+      "mean_abs_diff": 0.147,
+      "max_diff": 133
+    },
+    {
+      "state": "base",
+      "active": "Production",
+      "hover": "hero",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.004,
+      "max_diff": 5
+    },
+    {
+      "state": "base",
+      "active": "Production",
+      "hover": "exp",
+      "changed_pixel_ratio": 0.00156,
+      "mean_abs_diff": 0.147,
+      "max_diff": 133
+    },
+    {
+      "state": "base",
+      "active": "Production",
+      "hover": "bal",
+      "changed_pixel_ratio": 0.00156,
+      "mean_abs_diff": 0.147,
+      "max_diff": 133
+    },
+    {
+      "state": "longLabels",
+      "active": "Production",
+      "hover": null,
+      "changed_pixel_ratio": 0.02312,
+      "mean_abs_diff": 2.727,
+      "max_diff": 215
+    },
+    {
+      "state": "surplusAndDecline",
+      "active": "Trade Balance",
+      "hover": null,
+      "changed_pixel_ratio": 0.00156,
+      "mean_abs_diff": 0.147,
+      "max_diff": 133
+    },
+    {
+      "state": "noMedia",
+      "active": "Export Value",
+      "hover": null,
+      "changed_pixel_ratio": 0.00158,
+      "mean_abs_diff": 0.162,
+      "max_diff": 137
+    },
+    {
+      "state": "base",
+      "active": "Production",
+      "hover": "hostile-css",
+      "changed_pixel_ratio": 0.00156,
+      "mean_abs_diff": 0.147,
+      "max_diff": 133
+    }
+  ],
+  "viewports": [
+    {
+      "width": 1440,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "tile_overflow": [],
+      "fonts": [
+        "Jost 300 600",
+        "Cormorant Garamond 700"
+      ],
+      "external_requests": [],
+      "tab_order": [
+        "Production",
+        "Baseline",
+        "Production",
+        "Export Value",
+        "Import Value",
+        "Trade Balance",
+        "A",
+        "A",
+        "BODY",
+        "Production",
+        "Baseline",
+        "Production"
+      ],
+      "focus_reveals_overlay": true,
+      "focus_outline": "solid",
+      "overlay_transition": "0.35s",
+      "errors": [],
+      "long_label_overflow_x": 0
+    },
+    {
+      "width": 1440,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "tile_overflow": [],
+      "fonts": [
+        "Jost 300 600",
+        "Cormorant Garamond 700"
+      ],
+      "external_requests": [],
+      "tab_order": [
+        "Production",
+        "Baseline",
+        "Production",
+        "Export Value",
+        "Import Value",
+        "Trade Balance",
+        "A",
+        "A",
+        "BODY",
+        "Production",
+        "Baseline",
+        "Production"
+      ],
+      "focus_reveals_overlay": true,
+      "focus_outline": "solid",
+      "overlay_transition": "0s",
+      "errors": []
+    },
+    {
+      "width": 1024,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "tile_overflow": [],
+      "fonts": [
+        "Jost 300 600",
+        "Cormorant Garamond 700"
+      ],
+      "external_requests": [],
+      "tab_order": [
+        "Production",
+        "Baseline",
+        "Production",
+        "Export Value",
+        "Import Value",
+        "Trade Balance",
+        "A",
+        "A",
+        "BODY",
+        "Production",
+        "Baseline",
+        "Production"
+      ],
+      "focus_reveals_overlay": true,
+      "focus_outline": "solid",
+      "overlay_transition": "0.35s",
+      "errors": [],
+      "long_label_overflow_x": 0
+    },
+    {
+      "width": 1024,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "tile_overflow": [],
+      "fonts": [
+        "Jost 300 600",
+        "Cormorant Garamond 700"
+      ],
+      "external_requests": [],
+      "tab_order": [
+        "Production",
+        "Baseline",
+        "Production",
+        "Export Value",
+        "Import Value",
+        "Trade Balance",
+        "A",
+        "A",
+        "BODY",
+        "Production",
+        "Baseline",
+        "Production"
+      ],
+      "focus_reveals_overlay": true,
+      "focus_outline": "solid",
+      "overlay_transition": "0s",
+      "errors": []
+    },
+    {
+      "width": 768,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "tile_overflow": [],
+      "fonts": [
+        "Jost 300 600",
+        "Cormorant Garamond 700"
+      ],
+      "external_requests": [],
+      "tab_order": [
+        "Production",
+        "Baseline",
+        "Production",
+        "Export Value",
+        "Import Value",
+        "Trade Balance",
+        "A",
+        "A",
+        "BODY",
+        "Production",
+        "Baseline",
+        "Production"
+      ],
+      "focus_reveals_overlay": true,
+      "focus_outline": "solid",
+      "overlay_transition": "0.35s",
+      "errors": [],
+      "long_label_overflow_x": 0
+    },
+    {
+      "width": 768,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "tile_overflow": [],
+      "fonts": [
+        "Jost 300 600",
+        "Cormorant Garamond 700"
+      ],
+      "external_requests": [],
+      "tab_order": [
+        "Production",
+        "Baseline",
+        "Production",
+        "Export Value",
+        "Import Value",
+        "Trade Balance",
+        "A",
+        "A",
+        "BODY",
+        "Production",
+        "Baseline",
+        "Production"
+      ],
+      "focus_reveals_overlay": true,
+      "focus_outline": "solid",
+      "overlay_transition": "0s",
+      "errors": []
+    },
+    {
+      "width": 390,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "tile_overflow": [],
+      "fonts": [
+        "Jost 300 600",
+        "Cormorant Garamond 700"
+      ],
+      "external_requests": [],
+      "tab_order": [
+        "Production",
+        "Baseline",
+        "Production",
+        "Export Value",
+        "Import Value",
+        "Trade Balance",
+        "A",
+        "A",
+        "BODY",
+        "Production",
+        "Baseline",
+        "Production"
+      ],
+      "focus_reveals_overlay": true,
+      "focus_outline": "solid",
+      "overlay_transition": "0.35s",
+      "errors": [],
+      "long_label_overflow_x": 0
+    },
+    {
+      "width": 390,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "tile_overflow": [],
+      "fonts": [
+        "Jost 300 600",
+        "Cormorant Garamond 700"
+      ],
+      "external_requests": [],
+      "tab_order": [
+        "Production",
+        "Baseline",
+        "Production",
+        "Export Value",
+        "Import Value",
+        "Trade Balance",
+        "A",
+        "A",
+        "BODY",
+        "Production",
+        "Baseline",
+        "Production"
+      ],
+      "focus_reveals_overlay": true,
+      "focus_outline": "solid",
+      "overlay_transition": "0s",
+      "errors": []
+    },
+    {
+      "width": 320,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "tile_overflow": [],
+      "fonts": [
+        "Jost 300 600",
+        "Cormorant Garamond 700"
+      ],
+      "external_requests": [],
+      "tab_order": [
+        "Production",
+        "Baseline",
+        "Production",
+        "Export Value",
+        "Import Value",
+        "Trade Balance",
+        "A",
+        "A",
+        "BODY",
+        "Production",
+        "Baseline",
+        "Production"
+      ],
+      "focus_reveals_overlay": true,
+      "focus_outline": "solid",
+      "overlay_transition": "0.35s",
+      "errors": [],
+      "long_label_overflow_x": 0
+    },
+    {
+      "width": 320,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "tile_overflow": [],
+      "fonts": [
+        "Jost 300 600",
+        "Cormorant Garamond 700"
+      ],
+      "external_requests": [],
+      "tab_order": [
+        "Production",
+        "Baseline",
+        "Production",
+        "Export Value",
+        "Import Value",
+        "Trade Balance",
+        "A",
+        "A",
+        "BODY",
+        "Production",
+        "Baseline",
+        "Production"
+      ],
+      "focus_reveals_overlay": true,
+      "focus_outline": "solid",
+      "overlay_transition": "0s",
+      "errors": []
+    }
+  ],
+  "failures": [],
+  "browser": "Chromium 151.0.7922.34 (Playwright, headless)",
+  "gallery": [
+    {
+      "width": 1440,
+      "status_text": "1 source-based pattern(s), 8 legacy demo(s) \u00b7 catalog updated 2026-12-09",
+      "catalog_errors_visible": false,
+      "ports": 1,
+      "legacy_items": 8,
+      "page_overflow_x": 0,
+      "external_requests_before_click": [],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "status_text": "1 source-based pattern(s), 8 legacy demo(s) \u00b7 catalog updated 2026-12-09",
+      "catalog_errors_visible": false,
+      "ports": 1,
+      "legacy_items": 8,
+      "page_overflow_x": 0,
+      "external_requests_before_click": [],
+      "errors": []
+    }
+  ]
+}
