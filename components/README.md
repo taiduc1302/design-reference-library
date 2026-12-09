@@ -1,6 +1,6 @@
 # Reusable UI components (v0.2)
 
-> **Fidelity status: `LEGACY_GENERIC`.** These are functional references, not visual ports. For source-faithful adaptations see [`fidelity/`](fidelity/) (first: [Peaches KPI Row](fidelity/peaches-kpi-row/SOURCE.md)) and the [source-first gallery](../gallery/fidelity.html).
+> **Fidelity status: `LEGACY_GENERIC`.** These are functional references, not visual ports. For source-faithful adaptations see [`fidelity/`](fidelity/) (first: [Peaches KPI Row](fidelity/peaches-kpi-row/SOURCE.md); full page: [City Executive Summary](fidelity/city-dashboard/SOURCE.md); tokens: [design systems](fidelity/design-systems/SOURCE.md)) and the [source-first gallery](../gallery/fidelity.html).
 
 Five small **original implementations**, informed by patterns studied in the four MIT-licensed Gus Bavia repositories. These are **not** copies of Power BI DAX or existing web code. See [provenance](../docs/COMPONENT_PROVENANCE.md) and [third-party notices](../THIRD_PARTY_NOTICES.md).
 

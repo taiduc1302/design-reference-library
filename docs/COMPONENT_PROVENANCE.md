@@ -1,6 +1,6 @@
 # Component provenance — 2026-11-12
 
-> **2026-12-09:** the v0.2 components below are labelled `LEGACY_GENERIC` in [`catalog/visual-fidelity/patterns.json`](../catalog/visual-fidelity/patterns.json): functional references, not visual ports. Source adaptations live under `components/fidelity/`, each with its own `SOURCE.md` (first: [Peaches KPI Row](../components/fidelity/peaches-kpi-row/SOURCE.md)).
+> **2026-12-09:** the v0.2 components below are labelled `LEGACY_GENERIC` in [`catalog/visual-fidelity/patterns.json`](../catalog/visual-fidelity/patterns.json): functional references, not visual ports. Source adaptations live under `components/fidelity/`, each with its own `SOURCE.md` (first: [Peaches KPI Row](../components/fidelity/peaches-kpi-row/SOURCE.md)). Full page: [City Executive Summary](../components/fidelity/city-dashboard/SOURCE.md). Design tokens derived from the same upstreams: [design systems](../components/fidelity/design-systems/SOURCE.md) (`city.css`, `peaches.css`, `pbi-theme.css`, specimen).
 
 The v0.2 reusable HTML/CSS/JS components are **original implementations authored for this repository**. They borrow *design ideas* from the MIT-licensed upstream sources, but do not include source snippets, images, audio, DAX, fonts or third-party scripts from them. The repo's own MIT license applies to this original component code.
 
