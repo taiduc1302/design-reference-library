@@ -57,7 +57,11 @@ def main():
         if entry.get('kind') == 'design-system':  # tokens cite many measures but port no template
             continue
         for path in (entry.get('source') or {}).get('paths', []):
-            ported[(entry['source']['repository'], path)] = (entry['id'], entry['fidelity_status'])
+            key = (entry['source']['repository'], path)
+            # A page that reuses a ported component cites its template too; the component keeps the credit.
+            if key in ported and entry.get('kind') == 'page':
+                continue
+            ported[key] = (entry['id'], entry['fidelity_status'])
     templates = []
     for repo in inventory['repositories']:
         for comp in repo.get('html_components', []):

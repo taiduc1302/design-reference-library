@@ -6,6 +6,14 @@ markup: VAR/RETURN, string and number literals, `&`, arithmetic, comparisons, `&
 IF, SWITCH (including SWITCH(TRUE(), …)), NOT, ISBLANK, FORMAT, ABS, DIVIDE, IFERROR, VALUE,
 PATHITEM, SUBSTITUTE, MIN/MAX (two arguments), TRUE(), FALSE(), BLANK().
 
+Additive extensions (VF-05 Peaches pages; existing inputs evaluate exactly as before):
+`DaxEval(..., scoped=True)` splits the measure into top-level VARs and RETURN by parenthesis depth,
+so expression-scoped `VAR ... RETURN ...` blocks (inside IF, CONCATENATEX, ...) evaluate with
+their own scope. Also: prefix `NOT x`, exponent literals (`1E6`), FORMAT digit placeholders `#`
+and thousands separators (`"0.#"`, `"#,##0"`), UPPER, LOWER, ROUND, INT, TRUNC, MOD, SQRT, PI, COS,
+SIN, LEN, LEFT, RIGHT, REPT, and the generated tables GENERATESERIES / FILTER / CONCATENATEX /
+COUNTROWS over them (row context `[Value]`). Model tables still have to be supplied by value.
+
 Model-dependent sub-expressions (measure references such as [Avg Livability Score],
 SELECTEDVALUE(...), CALCULATE(...), table functions) are NOT evaluated: their exact source text
 (whitespace-normalised) or VAR name must be supplied in `values`. Evaluation is lazy, so untaken
@@ -21,10 +29,11 @@ BLANK = None
 _TOKEN = re.compile(r"""
     (?P<ws>\s+)|(?P<comment>//[^\n]*|--[^\n]*|/\*.*?\*/)
   | (?P<str>"(?:[^"]|"")*")
-  | (?P<num>\d+(?:\.\d+)?)
+  | (?P<num>\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)
   | (?P<measure>\[[^\]]+\])
   | (?P<colref>'[^']+'\[[^\]]+\]|\w+\[[^\]]+\])
-  | (?P<op>&&|\|\||<=|>=|<>|==|[&+\-*/=<>(),^])
+  | (?P<tableref>'[^']+')
+  | (?P<op>&&|\|\||<=|>=|<>|==|[&+\-*/=<>(),^{}])
   | (?P<name>[A-Za-z_][\w.]*)
 """, re.VERBOSE | re.DOTALL)
 
@@ -78,6 +87,12 @@ class Parser:
     def expr(self, level):
         if level == len(self.PREC):
             return self.unary()
+        nxt = self.toks[self.i + 1] if self.i + 1 < len(self.toks) else (None, None, 0, 0)
+        if level == 2 and self.peek()[0] == 'name' and self.peek()[1].upper() == 'NOT' and nxt[1] != '(':
+            # DAX precedence: NOT binds looser than comparisons, tighter than && / || (additive)
+            tok = self.take()
+            operand = self.expr(2)
+            return Node('not', None, [operand], self.src[tok[2]:self.toks[self.i - 1][3]])
         start = self.peek()[2]
         left = self.expr(level + 1)
         while self.peek()[0] == 'op' and self.peek()[1] in self.PREC[level]:
@@ -100,12 +115,28 @@ class Parser:
             return Node('lit', text[1:-1].replace('""', '"'), src=text)
         if kind == 'num':
             return Node('lit', float(text), src=text)
-        if kind in ('measure', 'colref'):
+        if kind in ('measure', 'colref', 'tableref'):
             return Node('ref', text, src=text)
         if kind == 'op' and text == '(':
             inner = self.expr(0)
             self.take(')')
             return inner
+        if kind == 'name' and text.upper() == 'VAR' and self.peek()[0] == 'name':
+            # expression-scoped VAR a = ... [VAR b = ...] RETURN expr (additive)
+            binds = []
+            while True:
+                name = self.take()[1]
+                self.take('=')
+                binds.append((name, self.expr(0)))
+                if self.peek()[0] == 'name' and self.peek()[1].upper() == 'VAR':
+                    self.take()
+                    continue
+                break
+            ret = self.take()
+            if ret[1].upper() != 'RETURN':
+                raise SyntaxError(f'expected RETURN got {ret[1]!r}')
+            body = self.expr(0)
+            return Node('let', binds, [body], self.src[start:self.toks[self.i - 1][3]])
         if kind == 'name':
             if self.peek()[1] == '(':
                 self.take('(')
@@ -121,10 +152,43 @@ class Parser:
         raise SyntaxError(f'unexpected {text!r} at {self.src[start:start + 40]!r}')
 
 
+def _format_hash(value, pattern: str) -> str:
+    """FORMAT for patterns with `#` digit placeholders or `,` grouping (additive): "0.#", "0.##",
+    "#,##0", "#,##0.0". Optional decimals are dropped when zero; DAX keeps the decimal point ("3.")."""
+    sections = pattern.split(';')
+    negative = value < 0
+    section, v = sections[0], value
+    if negative and len(sections) > 1:
+        section, v = sections[1], abs(value)
+    m = re.fullmatch(r'([^0#,]*)([0#,]+)(?:\.([0#]+))?(%?)(.*)', section)
+    if not m:
+        raise ValueError(f'unsupported FORMAT pattern {pattern}')
+    prefix, intpat, decpat, pct, suffix = m.groups()
+    decpat = decpat or ''
+    if pct:
+        v *= 100
+    decimals = len(decpat)
+    factor = 10 ** decimals
+    rounded = math.floor(abs(v) * factor + 0.5 + 1e-9) / factor
+    text = f'{rounded:.{decimals}f}'
+    ipart, _, dpart = text.partition('.')
+    required = len(decpat.rstrip('#'))
+    dpart = dpart[:required] + dpart[required:].rstrip('0')
+    if ipart == '0' and intpat.replace(',', '').startswith('#') and '0' not in intpat:
+        ipart = ''
+    if ',' in intpat and ipart:
+        ipart = f'{int(ipart):,}'
+    body = ipart + ('.' + dpart if decpat else '')
+    sign = '-' if negative and len(sections) == 1 and rounded != 0 else ''
+    return f'{prefix}{sign}{body}{pct}{suffix}'
+
+
 def format_dax(value, pattern: str) -> str:
     """FORMAT for "0", "0.0", "0%", "0.0%", "+0.0;-0.0" style patterns (half away from zero)."""
     if value is BLANK:
         return ''
+    if '#' in pattern or ',' in pattern:
+        return _format_hash(value, pattern)
     sections = pattern.split(';')
     negative = value < 0
     section, v = sections[0], value
@@ -163,17 +227,61 @@ def _num(v):
     return float(v)
 
 
+def split_scoped(src: str):
+    """Top-level VAR definitions and RETURN expression, ignoring VAR/RETURN nested in parentheses.
+    A definition that itself starts with VAR (``VAR a = VAR x = ... RETURN ...``) is one nested block: its inner
+    VARs are skipped and the next top-level RETURN closes it."""
+    toks = tokenize(src)
+    depth, defs, ret_at, cur, nest, first, i = 0, {}, None, None, 0, -1, 0
+    while i < len(toks):
+        kind, text, start, end = toks[i]
+        if text in ('(', '{'):
+            depth += 1
+        elif text in (')', '}'):
+            depth -= 1
+        elif depth == 0 and kind == 'name' and text.upper() in ('VAR', 'RETURN'):
+            if text.upper() == 'VAR' and cur is not None and (i == first or nest > 0):
+                if i == first:
+                    nest = 1
+                i += 3
+                continue
+            if text.upper() == 'RETURN' and nest > 0:
+                nest -= 1
+                i += 1
+                continue
+            if cur is not None:
+                defs[cur[0]] = src[cur[1]:start].strip()
+                cur = None
+            if text.upper() == 'RETURN':
+                ret_at = end
+                break
+            if i + 2 < len(toks) and toks[i + 2][1] == '=':
+                cur = (toks[i + 1][1], toks[i + 2][3])
+                i += 3
+                first = i
+                continue
+        i += 1
+    if cur is not None:
+        defs[cur[0]] = src[cur[1]:].strip()
+    return defs, (src[ret_at:].strip() if ret_at is not None else src.strip())
+
+
 class DaxEval:
-    def __init__(self, source: str, values: dict):
+    def __init__(self, source: str, values: dict, scoped: bool = False):
         src = '\n'.join(line for line in source.splitlines() if not line.strip().startswith(('//', '--')))
-        split = re.split(r'^\s*RETURN\b', src, maxsplit=1, flags=re.MULTILINE)
-        body, ret = split if len(split) == 2 else ('', src)
-        pieces = re.split(r'\bVAR\s+(\w+)\s*=\s*', body)
-        self.defs = {pieces[i]: pieces[i + 1].strip() for i in range(1, len(pieces), 2)}
-        self.ret = ret.strip()
+        if scoped:
+            self.defs, self.ret = split_scoped(src)
+        else:
+            split = re.split(r'^\s*RETURN\b', src, maxsplit=1, flags=re.MULTILINE)
+            body, ret = split if len(split) == 2 else ('', src)
+            pieces = re.split(r'\bVAR\s+(\w+)\s*=\s*', body)
+            self.defs = {pieces[i]: pieces[i + 1].strip() for i in range(1, len(pieces), 2)}
+            self.ret = ret.strip()
         self.values = {norm(k): v for k, v in values.items()}
         self.cache = {}
         self.used = set()
+        self.scopes = []   # expression-scoped VARs (innermost last): name -> [node, evaluated?, value]
+        self.rows = []     # row contexts of generated tables
 
     def render(self):
         return to_text(self.run(self.ret))
@@ -197,6 +305,12 @@ class DaxEval:
             return n.value
         if k == 'var':
             name = n.value
+            for scope in reversed(self.scopes):
+                if name in scope:
+                    cell = scope[name]
+                    if not cell[1]:
+                        cell[2], cell[1] = self.ev(cell[0]), True
+                    return cell[2]
             if name.upper() == 'TRUE':
                 return True
             if name.upper() == 'FALSE':
@@ -207,7 +321,18 @@ class DaxEval:
                 self.cache[name] = self.run(self.defs[name])
             return self.cache[name]
         if k == 'ref':
+            for row in reversed(self.rows):
+                if n.src in row:
+                    return row[n.src]
             raise KeyError(f'no value for {n.src}')
+        if k == 'not':
+            return not bool(self.ev(n.args[0]))
+        if k == 'let':
+            self.scopes.append({name: [node, False, None] for name, node in n.value})
+            try:
+                return self.ev(n.args[0])
+            finally:
+                self.scopes.pop()
         if k == 'neg':
             v = self.ev(n.args[0])
             return BLANK if v is BLANK else -_num(v)
@@ -218,6 +343,13 @@ class DaxEval:
         if k == 'call':
             return self.call(n)
         raise ValueError(k)
+
+    def _in_row(self, row, node):
+        self.rows.append(row)
+        try:
+            return self.ev(node)
+        finally:
+            self.rows.pop()
 
     def binary(self, n):
         op = n.value
@@ -232,7 +364,7 @@ class DaxEval:
             if a is BLANK and b is BLANK:
                 return BLANK
             x, y = _num(a), _num(b)
-            # Lazy: an eager dict would evaluate 0 ** -1 for `0 * -1` and raise.
+            # Lazy: an eager dict evaluates every operator, e.g. 0 ** -1 for `0 * -1` or overflowing powers, and raises.
             return {'+': lambda: x + y, '-': lambda: x - y, '*': lambda: x * y, '/': lambda: (x / y if y else math.inf), '^': lambda: x ** y}[op]()
         # comparisons: BLANK compares as 0 against numbers and "" against text
         if isinstance(a, str) or isinstance(b, str):
@@ -291,4 +423,57 @@ class DaxEval:
         if f in ('MAX', 'MIN') and len(a) == 2:
             x, y = self.ev(a[0]), self.ev(a[1])
             return (max if f == 'MAX' else min)(_num(x), _num(y))
+        # ---- additive scalar functions
+        if f == 'UPPER':
+            return to_text(self.ev(a[0])).upper()
+        if f == 'LOWER':
+            return to_text(self.ev(a[0])).lower()
+        if f == 'ROUND':
+            v = self.ev(a[0])
+            if v is BLANK:
+                return BLANK
+            d = int(_num(self.ev(a[1]))) if len(a) > 1 else 0
+            factor = 10 ** d
+            return math.copysign(math.floor(abs(_num(v)) * factor + 0.5 + 1e-9) / factor, _num(v))
+        if f in ('INT', 'TRUNC'):
+            v = _num(self.ev(a[0]))
+            return float(math.floor(v) if f == 'INT' else math.trunc(v))
+        if f == 'MOD':
+            x, y = _num(self.ev(a[0])), _num(self.ev(a[1]))
+            return x - y * math.floor(x / y)
+        if f == 'SQRT':
+            return math.sqrt(_num(self.ev(a[0])))
+        if f == 'PI':
+            return math.pi
+        if f in ('COS', 'SIN'):
+            return (math.cos if f == 'COS' else math.sin)(_num(self.ev(a[0])))
+        if f == 'LEN':
+            return float(len(to_text(self.ev(a[0]))))
+        if f in ('LEFT', 'RIGHT'):
+            t, k2 = to_text(self.ev(a[0])), int(_num(self.ev(a[1]))) if len(a) > 1 else 1
+            return t[:k2] if f == 'LEFT' else (t[-k2:] if k2 else '')
+        if f == 'REPT':
+            return to_text(self.ev(a[0])) * int(_num(self.ev(a[1])))
+        # ---- additive generated tables (rows are dicts keyed by column reference, e.g. "[Value]")
+        if f == 'GENERATESERIES':
+            start, end = _num(self.ev(a[0])), _num(self.ev(a[1]))
+            step = _num(self.ev(a[2])) if len(a) > 2 else 1.0
+            out, v = [], start
+            while v <= end + 1e-9:
+                out.append({'[Value]': v})
+                v += step
+            return out
+        if f == 'FILTER':
+            table = self.ev(a[0])
+            return [row for row in table if self._in_row(row, a[1])]
+        if f == 'COUNTROWS':
+            return float(len(self.ev(a[0])))
+        if f == 'CONCATENATEX':
+            table = list(self.ev(a[0]))
+            delim = to_text(self.ev(a[2])) if len(a) > 2 else ''
+            if len(a) > 3:
+                keys = [(self._in_row(row, a[3]), row) for row in table]
+                desc = len(a) > 4 and norm(a[4].src).upper() == 'DESC'
+                table = [row for _, row in sorted(keys, key=lambda kv: kv[0], reverse=desc)]
+            return delim.join(to_text(self._in_row(row, a[1])) for row in table)
         raise KeyError(f'no value for {norm(n.src)[:120]}')

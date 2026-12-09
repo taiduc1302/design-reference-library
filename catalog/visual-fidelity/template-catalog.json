@@ -34,7 +34,7 @@
       "P2": 6,
       "P3": 36
     },
-    "ported": 49,
+    "ported": 59,
     "p1_without_source_risks": 41
   },
   "templates": [
@@ -195,7 +195,10 @@
       "dax_bytes": 8468,
       "external_hosts": [],
       "source_risks": [],
-      "port": null
+      "port": {
+        "id": "peaches-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/city-sustainability-scorecard",
@@ -395,7 +398,10 @@
         "rights-unclear media/icons: replace with original art or caller input",
         "video element: media not cleared"
       ],
-      "port": null
+      "port": {
+        "id": "peaches-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/city-sustainability-scorecard",
@@ -708,7 +714,10 @@
       "source_risks": [
         "Google Fonts: vendor OFL files first"
       ],
-      "port": null
+      "port": {
+        "id": "peaches-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/the-world-of-peaches",
@@ -945,7 +954,10 @@
         "Google Fonts: vendor OFL files first",
         "inline script: review before porting (no eval, no network)"
       ],
-      "port": null
+      "port": {
+        "id": "peaches-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/the-world-of-peaches",
@@ -960,7 +972,10 @@
       "dax_bytes": 11920,
       "external_hosts": [],
       "source_risks": [],
-      "port": null
+      "port": {
+        "id": "peaches-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/the-world-of-peaches",
@@ -980,7 +995,10 @@
         "Google Fonts: vendor OFL files first",
         "inline script: review before porting (no eval, no network)"
       ],
-      "port": null
+      "port": {
+        "id": "peaches-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/the-world-of-peaches",
@@ -999,7 +1017,10 @@
       "source_risks": [
         "rights-unclear media/icons: replace with original art or caller input"
       ],
-      "port": null
+      "port": {
+        "id": "peaches-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/the-world-of-peaches",
@@ -1018,7 +1039,10 @@
       "source_risks": [
         "Google Fonts: vendor OFL files first"
       ],
-      "port": null
+      "port": {
+        "id": "peaches-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/the-world-of-peaches",
@@ -1038,7 +1062,10 @@
         "Google Fonts: vendor OFL files first",
         "inline script: review before porting (no eval, no network)"
       ],
-      "port": null
+      "port": {
+        "id": "peaches-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/the-world-of-peaches",
@@ -1508,7 +1535,10 @@
         "inline script: review before porting (no eval, no network)",
         "video element: media not cleared"
       ],
-      "port": null
+      "port": {
+        "id": "peaches-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
     },
     {
       "repository": "gusbavia/city-sustainability-scorecard",

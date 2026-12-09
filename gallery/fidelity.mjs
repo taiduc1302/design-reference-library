@@ -25,6 +25,15 @@ const LIVE = {
     mountTradeTower(host, BASE_TOWER, { idPrefix: 'gallery-wtt' });
     return host;
   },
+  async 'peaches-report-pages'() {
+    const [{ mountPeachesDashboard }, { REPLICA }] = await Promise.all([
+      import('../components/fidelity/peaches-dashboard/peaches-dashboard.mjs'),
+      import('../components/fidelity/peaches-dashboard/fixtures.mjs'),
+    ]);
+    const host = el('div', undefined, 'live-host live-host--wide');
+    mountPeachesDashboard(host, { ...REPLICA, page: 'Overview' });
+    return host;
+  },
   async 'city-executive-summary'() {
     const [{ mountExecutiveSummary }, { BASE }] = await Promise.all([
       import('../components/fidelity/city-dashboard/city-dashboard.mjs'),
