@@ -232,7 +232,8 @@ class DaxEval:
             if a is BLANK and b is BLANK:
                 return BLANK
             x, y = _num(a), _num(b)
-            return {'+': x + y, '-': x - y, '*': x * y, '/': (x / y if y else math.inf), '^': x ** y}[op]
+            # Lazy: an eager dict would evaluate 0 ** -1 for `0 * -1` and raise.
+            return {'+': lambda: x + y, '-': lambda: x - y, '*': lambda: x * y, '/': lambda: (x / y if y else math.inf), '^': lambda: x ** y}[op]()
         # comparisons: BLANK compares as 0 against numbers and "" against text
         if isinstance(a, str) or isinstance(b, str):
             x, y = to_text(a), to_text(b)
