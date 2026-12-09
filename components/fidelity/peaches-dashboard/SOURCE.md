@@ -1,0 +1,77 @@
+# The World of Peaches — report pages (VF-05)
+
+**Fidelity status:** `SOURCE_ADAPTATION_PENDING` (awaiting owner review) · **QA status:** `VISUALLY_CHECKED` for the pages listed under Evidence (isolated Chromium) · **Not** `SOURCE_FAITHFUL`, **not** `ADOPTED`.
+
+## Source
+
+| | |
+|---|---|
+| Work | *The World of Peaches* — Power BI World Championship 2026 report by Gus Bavia |
+| Repository | [gusbavia/the-world-of-peaches](https://github.com/gusbavia/the-world-of-peaches) |
+| Pinned commit | `0692068e53acf75550c0290824f0fc0aa6090a8a` (clone verified at the pin, clean tree, 2026-12-09) |
+| Pages | `src/Report/sections/{000_Welcome,001_Overview,002_Production,003_Trade,004_Tabular View}/` (section, page config, visual containers) — extracted to [`catalog/visual-fidelity/report-layouts/peaches.json`](../../../catalog/visual-fidelity/report-layouts/peaches.json) by `scripts/extract_pbi_layout.py` |
+| HTML measures | `dax/Page-1---001---KPI-Row.dax` (reused component), `Page-1---002---Overview-Trend-Chart.dax`, `Page-1---003---Continental-Share.dax`, `Page-1---004---Map-Value.dax`; `Page-3---001---Trade-Insight.dax`, `Page-3---002---Trade-Bar-Chart.dax`, `Page-3---003---Map-Header-Combo.dax`, `Page-3---004---Map-Value.dax`, `Page-3---005---KPI-Trade-Tower.dax` (reused component); Production / Tabular View / Welcome measures: see the page table below |
+| Model | `src/Model/tables/{Peach Production,Peach Trade,Countries,Year,Page * Slicer}.tmdl`, `relationships.tmdl` |
+| Native visuals | `visualContainers/*/config.json` + theme `src/StaticResources/RegisteredResources/Peach.Theme*.json` (`visualStyles`: `slicer`, `advancedSlicerVisual` "*", `pageNavigator` "*", `image` "How to Read") |
+| Page backgrounds | `src/StaticResources/RegisteredResources/Page_*.png` (2560 × 1440 wireframes) — **measured, not vendored**: redrawn in `peaches-native.mjs` (D3) |
+| Licence | MIT, Copyright (c) 2026 Gus Bavia — copy in [`LICENSE-the-world-of-peaches.txt`](./LICENSE-the-world-of-peaches.txt) |
+| Not used | The author's CDN photographs and video loops (`pub-…r2.dev`), flags, the Power BI World Championship emblem inside the page backgrounds, `world-countries*.json` (D2), Google Fonts requests, the `.pbix`, FAOSTAT data |
+
+`world-countries6605264845516694.json` / `world-countries9766024490075106.json` are TopoJSON topologies (115 KB, identical) with no licence, attribution or provenance in the file or the repository; the repository's MIT notice covers the author's own work only, and map geometry of this kind is usually derived from third-party datasets with their own terms. **Not copied** (D2).
+
+## Files and API
+
+| File | Content |
+|---|---|
+| `peaches-dashboard.mjs` | `renderPeachesPage(input)`, `mountPeachesDashboard(target, input, { onChange, onAction })` → `{ update, destroy, state }`, `renderVisual(key, input)`, `drawCharts(root, input)`, `computePage(input)` (JSON values the QA feeds to the DAX), `LAYOUTS`, `PAGES`, `PAGE_MODULES`, `normaliseState` |
+| `peaches-page-overview.mjs`, `peaches-page-trade.mjs`, `peaches-page-production.mjs` | One module per page: `layout` (abs boxes, z, container folder), `compute(model, ctx, state)`, `visuals`, optional `afterRender` / `bind` |
+| `peaches-data.mjs` | Model (`createModel`, `context`, `sum`, `perCountry`), DAX helpers (`fmt` = FORMAT, `roundHalfAway` = ROUND, `divide` = DIVIDE), Overview measure semantics |
+| `peaches-measures.mjs` | Overview HTML measures: trend chart (header + the inline script ported to `buildTrendSvg` / `trendTooltip`), continental share ring |
+| `peaches-native.mjs` | Page frame, page navigator, dropdown slicers, advanced (button) slicers, "How to read" image button, tile-map placeholder |
+| `peaches-art.mjs` | Original art: emblem, navigation icons, sidebar gradient, insight / orchard / cover backdrops |
+| `peaches-dashboard.css`, `peaches-trade.css`, `peaches-production.css` | Measure `<style>` blocks (prefixed, scoped under `.wopd`), native-visual styles, stacked layout, reduced motion, forced colours |
+| `fixtures.mjs` | `buildDataset()` (79 fictional countries × 2010–2024, FAOSTAT shape), `BASE` / `REPLICA` and stress `STATES` |
+
+`input` = `{ data, page, year, continent, country, metric, prodMetric, viewMode, tradeFlow, heroImageUrl?, insightArt?, sourceLabel?, credit? }`. `data` = `{ countries: [{ name, continent, flagUrl? }], production: [{ country, year, element: 'Production'|'Area harvested'|'Yield', value }], trade: [{ country, year, element: 'Export value'|'Import value'|'Export quantity'|'Import quantity', value }] }` (units: t, ha, kg/ha, 1000 USD). Unknown continents and countries throw; image URLs are allow-listed (`https:`, relative, `data:image/…`); every string is escaped.
+
+## What was ported
+
+- **Page geometry.** Every visible container at its report position, size and z order (each layout entry names its container folder). Hidden-by-default containers (tutorial guides, close icons) are not rendered (D7).
+- **Page frame.** The background rasters were measured — panel rectangles (radius 12, `#FFFFFF`, dark `#3D2F28`, trade sub-panels `#F7F7F6`), the 1 px `#E8E0D6` border, the 976 × 3 px header rule (`#F2BFA0 → #C96A3A`), title / subtitle / Year / Region labels, the sidebar (a single linear gradient fitted to 1 300 sampled colours, mean error 4/255), navigation pill (`#C96A3A`, radius 10) and label colours (`#FFFFFF` active, `#A09080`, Welcome `#8C7B6B`) — and redrawn as SVG.
+- **HTML measures,** character for character: inline styles, copy, SVG icons, colour rules and the `<style>` blocks (prefixed `wt-`, `wtb-`, `wmh-`, `wti-`; scoped under `.wopd`). The trend chart's inline script (smooth path with tension 0.35, 15 % padding, peak / low call-outs, the two largest YoY gains and drops, hover tooltip) is ported to pure string builders with the same arithmetic and attribute order; the chart is redrawn at the chart element's measured size like the script does.
+- **Measure logic** (`compute` per page): CALCULATE filter contexts of the Year and Continent/Country slicers (`ALL('Year')`, `ALL('Countries')`, `ALL('Countries'[Continent])` and the context transition that keeps a country filter), HASONEVALUE branches, TOPN tie order, DIVIDE / BLANK arithmetic, FORMAT patterns (`0.#` keeps its decimal point like DAX), the China-parts exclusion of the trend chart, the SUBSTITUTE name chains per measure, and the top-5 cut-off of the trade map.
+- **Native visuals** rebuilt from their configuration: page navigator (text hidden, hover fill `#D1CAC4` at 80 % transparency, radius 10 — labels are part of the frame as in the report), dropdown slicers (8 pt Segoe UI `#3C4653` on white, `#E6E6E6` border, MEASURED box insets), the advanced slicers (Table style, rounded 6, `#d9d9d9` lines, selected `#f0f0f0` bold `#202020`), the "How to read" image button (theme preset SVGs, default / hover) and the shape maps (placeholder, D2).
+- **Reused components:** `peaches-kpi-row` (Page 1 KPI row) and `peaches-trade-tower` (Page 3 tower) render unchanged at 1 css px per canvas px; the dashboard only sets their unit and, for the tower, the Jost font the author's report shows (D6).
+
+## Deviations (reviewer acceptance pending for all)
+
+| ID | Material | Change | Why |
+|---|---|---|---|
+| D1 | **Yes** | Photographs and video loops (KPI hero, Trade Insight, Volume Efficiency, Welcome cover), flags and the event emblem replaced by this repository's own art (`peaches-art.mjs`, KPI fixtures); callers may pass licensed `heroImageUrl` / `insightArt` and `flagUrl` | Media rights not stated; no hot-linking |
+| D2 | **Yes** | The two `shapeMap` visuals are replaced by a hex tile map (one tile per country of the filter context, grouped by continent, filled with the visual's own `linearGradient3` min / mid / max and blank-as-zero rule) | `world-countries*.json` has no licence or provenance (see Source) |
+| D3 | No | Page backgrounds redrawn as SVG from measurements; title / labels are live text; navigation icons are own drawings | The rasters are author artwork with the event logo; live text is accessible |
+| D4 | **Yes** | Below 1000 px container width the canvas reflows into a stack (page bar, slicers, visuals in reading order, reused components in their own responsive layouts) | A fixed 1280 × 720 canvas scaled to a phone is unreadable |
+| D5 | No | Canvas scaled with `transform: scale()` from a ResizeObserver (≤ 1.5×) | Power BI "Fit to page" |
+| D6 | No | Tower shown in Jost (`--wtt-font`), not the component's system-UI default | The author's screenshot shows Jost in every visual (the fonts were installed where it was captured) |
+| D7 | No | Tutorial guides, close icons and bookmarks are not ported; "How to read" emits `onAction('tutorial')` | Separate onboarding measures (low priority in VF-04) |
+| D8 | No | Hover-only content also opens on keyboard focus and tap; Esc closes; dropdowns are listboxes (arrows, Home/End, Enter, Esc); metric buttons are radio groups (arrows); the trend chart is focusable and steps through points with ←/→/Home/End | Hover-only disclosure excluded keyboard and touch users |
+| D9 | No | Measure `<style>` blocks prefixed and scoped; `html,body{…}` rules applied to the visual box; `100vh` → `100%` | Power BI isolates each visual in its own frame |
+| D10 | No | Footer credit reads "Design by Gus Bavia / the-world-of-peaches · MIT" instead of "Powered by Gus Bavia / www.gusbavia.com" (input `credit`) | Attribution without implying the author's endorsement of a template |
+| D11 | No | Synthetic source label `SYNTH` in the KPI row footer (component D8) | Fictional data must not cite FAOSTAT |
+| D12 | No | Reduced motion: drawn lines, fades, bar fills, ring ticks and the pulse appear in their final state | Accessibility |
+
+## Observations (kept as source behaviour)
+
+- **N1** The HTML Content visual renders measures with 16 px text and `line-height: 1.5` (as on the City page); both QA sides use it, and the KPI row inherits it inside the page.
+- **N2** The trend chart's balance view clamps the axis to include 0, so an all-negative balance draws no zero line (the line would sit on the top edge).
+- **N3** `Page-3 - 002` title is built as `LOWER("EXPORT") & " SHARE BY CONTINENT"` and shown uppercase by CSS.
+- **N4** Trade Insight and Map Header measures load no web font; the author's screenshot nevertheless shows Jost / Cormorant (installed fonts), so the reconstruction gets the vendored fonts too.
+- **N5** Contrast (computed): muted `#98989D` on white 2.87:1, `#737378` 4.69:1, accent `#C96A3A` on white 3.75:1, import accent `#D4A86A` 2.19:1, nav labels `#A09080` on the sidebar ≈ 4.2:1 — low contrast by design upstream.
+
+## Evidence
+
+Filled in by the last QA run — see [`docs/evidence/vf-05-peaches/report.json`](../../../docs/evidence/vf-05-peaches/report.json).
+
+## NOT_RUN
+
+Owner visual verdict; Firefox and Safari; screen readers; Power BI Desktop / Service rendering; tutorial overlays.

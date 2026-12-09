@@ -3,7 +3,8 @@
 // loops (Trade Insight, Volume Efficiency, Welcome cover) and the world-countries TopoJSON of the shape maps.
 // See SOURCE.md D1, D2, D5.
 
-const svgUrl = (m) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(m);
+// Single quotes are escaped too, so the URL is safe inside single-quoted attributes of the measures' markup.
+const svgUrl = (m) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(m).replaceAll("'", '%27');
 
 /** Emblem drawn in the place of the event logo (x 31-165, y 28-95 of the page background): peach mark + caps. */
 export const EMBLEM = `<g aria-hidden='true'>

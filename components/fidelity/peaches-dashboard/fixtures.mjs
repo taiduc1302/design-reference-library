@@ -13,18 +13,18 @@ const PROD_MT = [20.4, 20.9, 21.3, 21.8, 22.4, 23.79, 23.12, 23.6, 24.0, 24.6, 2
 const EXP_B = [2.12, 2.15, 2.19, 2.23, 2.25, 2.3, 2.33, 2.36, 2.41, 2.44, 2.39, 2.47, 2.55, 2.617, 2.79];
 const IMP_B = [2.2, 2.24, 2.27, 2.31, 2.35, 2.39, 2.42, 2.46, 2.5, 2.54, 2.49, 2.58, 2.66, 2.74357, 3.0125];
 const AREA_MHA = [1.49, 1.5, 1.51, 1.52, 1.53, 1.54, 1.55, 1.55, 1.56, 1.57, 1.57, 1.575, 1.58, 1.578, 1.567];
-const EXPQ_MT = [1.62, 1.64, 1.66, 1.69, 1.71, 1.74, 1.76, 1.78, 1.81, 1.83, 1.8, 1.85, 1.89, 1.92, 1.95];
+const EXPQ_MT = [1.62, 1.64, 1.66, 1.69, 1.71, 1.74, 1.76, 1.78, 1.81, 1.83, 1.8, 1.85, 1.89, 1.92, 1.955];
 const IMPQ_MT = [1.6, 1.62, 1.65, 1.67, 1.7, 1.72, 1.74, 1.77, 1.8, 1.82, 1.79, 1.84, 1.88, 1.91, 1.96];
 
 // Named countries: [name, continent, production %, export value %, import value %, export quantity %, flag].
 // Shares are of the 2024 world totals; the remaining share of each continent goes to generated small countries.
 const MAJORS = [
   ['Calvera', 'Asia', 63.2, 3.95, 1.0, 8.7],
-  ['Ostrel', 'Asia', 4.2, 9.2, 0.66, 13.2],
+  ['Ostrel', 'Asia', 4.2, 9.207, 0.66, 13.2],
   ['Kesh', 'Asia', 2.6, 2.15, 2.66, 1.6],
   ['Tamura', 'Asia', 1.9, 0.6, 1.99, 0.5],
   ['Ilsabad', 'Asia', 1.4, 0.4, 1.66, 0.4],
-  ['Veloria', 'Europe', 4.948, 39.9, 3.98, 35.43, FLAG_VELORIA],
+  ['Veloria', 'Europe', 4.948, 39.9, 3.98, 35.06, FLAG_VELORIA],
   ['Marisol', 'Europe', 4.0, 6.1, 3.32, 6.3, flag3('#2f6b4f', '#f4efe6', '#b5523b')],
   ['Thessa', 'Europe', 2.2, 5.7, 1.66, 5.1, flag3('#3a5f8f', '#ffffff', '#3a5f8f')],
   ['Lusmark', 'Europe', 0.6, 3.2, 6.64, 2.4],

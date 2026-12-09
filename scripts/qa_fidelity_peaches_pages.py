@@ -48,10 +48,10 @@ SCREENSHOTS = {'Overview': 'docs/screenshots/overview.png', 'Production': 'docs/
 BACKGROUNDS = {'Overview': 'Page_1_v2___Sidebar_Suggestion8981481583374826.png', 'Production': 'Page_2___Who_Produces8162400129884718.png',
                'Trade': 'Page_3___Who_Trades04287433794245088.png', 'Tabular View': 'Page_4___Tabular_View07597426086654635.png'}
 # Placeholder-art regions (canvas px) excluded from the page diff: emblem, photos/videos, flags, map.
-MASKS = {
-    'Overview': [(20, 20, 175, 100), (272, 141, 666, 351), (785, 300, 805, 316), (980, 300, 1006, 316), (876, 490, 1248, 688)],
-    'Production': [(20, 20, 175, 100), (869, 352, 1250, 689)],
-    'Trade': [(20, 20, 175, 100), (272, 141, 555, 690), (580, 530, 790, 680), (1140, 500, 1180, 530)],
+MASKS = {  # emblem, navigation icons (own drawings), then each page's placeholder art (photos/videos, flags, maps)
+    'Overview': [(20, 20, 175, 100), (20, 135, 50, 335), (272, 141, 666, 351), (782, 300, 806, 316), (978, 300, 1008, 316), (876, 490, 1248, 688)],
+    'Production': [(20, 20, 175, 100), (20, 135, 50, 335), (869, 352, 1250, 689)],
+    'Trade': [(20, 20, 175, 100), (20, 135, 50, 335), (272, 141, 555, 690), (580, 530, 790, 680), (1140, 500, 1190, 530)],
 }
 FRAME_MASKS = [(20, 20, 175, 100), (20, 135, 50, 335)]  # emblem, navigation icons (own drawings)
 
@@ -69,12 +69,50 @@ def _share_values(m):
             '_CountryPct': float(s['countryPct']), '_R1Name': s['r1Name'], '_R2Name': s['r2Name'], '_R1Pct': float(s['r1Pct']), '_R2Pct': float(s['r2Pct'])}
 
 
+def _flow(m):
+    imp = m['state']['tradeFlow'] == 'Import'
+    return {'_HasExport': not imp, '_HasImport': imp, '_LatestYear': float(m['ctx']['year'])}
+
+
+def _insight_values(m):
+    t = m['insight']
+    num = lambda v: None if v is None else float(v)  # noqa: E731
+    return {**_flow(m), '_IsSingleCountry': t['single'], '_IsSingleRegion': t['singleRegion'], '_SelCountryRaw': t['selCountryRaw'], '_SelRegion': t['selRegion'],
+            '_GlobalVal': num(t['globalVal']), '_TopRegionName': t['topRegionName'], '_TopRegionVal': num(t['topRegionVal']),
+            '_C1Raw': t['c1Raw'], '_C1Val': num(t['c1Val']), '_C2Raw': t['c2Raw'], '_C2Val': num(t['c2Val']), '_C3Raw': t['c3Raw'], '_C1Qty': num(t['c1Qty']),
+            '_SelVal': num(t['selVal']), '_SelQty': num(t['selQty']), '_SelRank': num(t['selRank']), '_TotalRanked': num(t['totalRanked']),
+            '_SelPrev': num(t['selPrev']), '_RegVal': num(t['regVal']), '_RegCountryCount': num(t['regCountryCount']), '_MinYear': num(t['minYear']),
+            '_GrowthStartVal': num(t['growthStartVal'])}
+
+
+def _bars_values(m):
+    b = m['bars']
+    v = {**_flow(m), '_SelContinent': b['selContinent']}
+    for i, r in enumerate(b['rows'], 1):
+        v[f'_C{i}Exp'] = float(r['exp'])
+        v[f'_C{i}Imp'] = float(r['imp'])
+    return v
+
+
+def _map_header_values(m):
+    h = m['mapHeader']
+    return {**_flow(m), **{f'_{k[0].upper()}{k[1:]}': float(h[k]) for k in ('expVal', 'impVal', 'expPrev', 'impPrev', 'expStart', 'impStart')}}
+
+
+VIDEO = "<video class='bg-vid' src='https://pub-ae61e2e039ab4ff99bddfbd577e1ad75.r2.dev/{name}#t=2' autoplay muted loop playsinline preload='auto'></video>"
+INSIGHT_MEDIA = {VIDEO.format(name=n): "<img class='bg-vid' src='@INSIGHT_ART@' alt=''>" for n in ('Cargo_ship_arriving_at_port_delpmaspu_%20(1).mp4', 'Flow_delpmaspu_%20(1).mp4')}
+
 MEASURES = {
+    'insight': {'dax': 'dax/Page-3---001---Trade-Insight.dax', 'page': 'Trade', 'values': _insight_values, 'media': INSIGHT_MEDIA},
+    'bars': {'dax': 'dax/Page-3---002---Trade-Bar-Chart.dax', 'page': 'Trade', 'values': _bars_values},
+    'mapHeader': {'dax': 'dax/Page-3---003---Map-Header-Combo.dax', 'page': 'Trade', 'values': _map_header_values},
+    'tower': {'dax': 'dax/Page-3---005---KPI-Trade-Tower.dax', 'page': 'Trade', 'tower': True},
     'trend': {'dax': 'dax/Page-1---002---Overview-Trend-Chart.dax', 'page': 'Overview', 'values': _trend_values},
     'share': {'dax': 'dax/Page-1---003---Continental-Share.dax', 'page': 'Overview', 'values': _share_values},
     'kpi': {'dax': 'dax/Page-1---001---KPI-Row.dax', 'page': 'Overview', 'kpi': True, 'limit': {'longLabels': 5.0}},
 }
-STATES = {'Overview': ['base', 'exportValue', 'tradeBalance', 'europe', 'country', 'longLabels', 'sparse']}
+STATES = {'Overview': ['base', 'exportValue', 'tradeBalance', 'europe', 'country', 'longLabels', 'sparse'],
+          'Trade': ['base', 'importFlow', 'europe', 'country', 'longLabels', 'sparse']}
 try:  # other pages register their measures here (same interface)
     from qa_peaches_pages_registry import register  # noqa: E402
     register(MEASURES, STATES)
@@ -123,6 +161,22 @@ def compare(a, b, out):
 
 def reconstruct(up: Path, spec: dict, model: dict, base: str) -> str:
     src = (up / spec['dax']).read_text(encoding='utf-8')
+    if spec.get('tower'):
+        # scripts/qa_fidelity_peaches_tower.py's reconstruction, plus one explicit substitution: the measure draws CSS
+        # flags for ten real countries in _TopFlag; the fictional leader's flag art goes into the same 24 x 15 slot.
+        from qa_fidelity_peaches_tower import dax_values as tower_values
+        from qa_fidelity_peaches_kpi import DaxStrings
+        m = model['towerModel']
+        values = tower_values(m)
+        if m.get('topFlagUrl'):
+            values['_TopFlag'] = (f"<img style='display:inline-block;width:24px;height:15px;margin-left:8px;border-radius:3px;object-fit:cover;"
+                                  f"vertical-align:middle' src='{m['topFlagUrl']}' alt=''/>")
+        ev = DaxStrings(src, values)
+        gap_template, accent = ev.eval('_GapRow'), ev.eval('_Accent')
+        for i, g in enumerate(m['gap'], 1):
+            ev.values[f'_GRow{i}'] = (gap_template.replace('$N', g['name']).replace('$S', g['share']).replace('$P', g['rate'])
+                                      .replace('$C', '#C62828' if g['low'] else accent))
+        return f"<link rel='stylesheet' href='{FONTS}'>" + ev.render()
     if spec.get('kpi'):
         from_component = model['kpiModel']
         html = reconstruct_upstream(src, from_component, model['state']['metric'], FONTS)
@@ -132,7 +186,7 @@ def reconstruct(up: Path, spec: dict, model: dict, base: str) -> str:
     if n == 0:
         html = f"<link rel='stylesheet' href='{FONTS}'>" + html
     for old, new in spec.get('media', {}).items():
-        html = html.replace(old, new)
+        html = html.replace(old, new.replace('@INSIGHT_ART@', model.get('insightArtUrl') or ''))
     for old, new in model.get('media', {}).items():
         html = html.replace(old, new)
     return html

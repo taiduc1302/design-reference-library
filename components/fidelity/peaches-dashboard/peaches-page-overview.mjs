@@ -11,7 +11,7 @@ export const OVERVIEW = {
   name: 'Overview',
   layout: {
     ...sharedLayout({ nav: [10.91, 132.27, 217.27, 210, '10000_pageNavigator (e7a85)'], howto: [11.08, 497.54, 217.85, 183.69, '07000_image (e1dda)'],
-      year: [952, 53, 113, 43, '06000_slicer (a64cf)'], region: [1087, 53, 163, 43, '05000_slicer (3820d)'] }),
+      year: [952, 53, 113, 43, 0, '06000_slicer (a64cf)'], region: [1087, 53, 163, 43, 1000, '05000_slicer (3820d)'] }),
     trend: { x: 280, y: 381.11, w: 565.56, h: 300, z: 2000, src: '03000_htmlContent (c77b3): Page 1 - 002 - Overview Trend Chart' },
     metric: { x: 515.08, y: 418.15, w: 319.38, h: 36.92, z: 3000, src: '02000_advancedSlicerVisual (c12ef): Page 1 - Metrics Slicer' },
     share: { x: 875, y: 373, w: 375, h: 296, z: 4000, src: '01000_htmlContent (ad44f): Page 1 - 003 - Continental Share' },
