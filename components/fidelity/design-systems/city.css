@@ -76,8 +76,8 @@
   --city-nav-focus: #66B2FF; /* choice */
 }
 
-/* OPT-IN accessible variant - NOT author colours. Apply class="city-contrast-aa" (or the attribute
- * data-city-contrast="aa") on a container to darken/lighten only the foregrounds that fail WCAG AA. */
+/* OPT-IN accessible variant - NOT author colours. Add class="city-contrast-aa" (or data-city-contrast="aa")
+ * to a container: only foregrounds that fail WCAG AA in the contrast table are darkened/lightened, hue kept. */
 .city-contrast-aa, [data-city-contrast="aa"] {
   --city-text-muted: #717171; /* author #999999 */
   --city-positive: #3E8181; /* author #4A9B9B */
