@@ -65,16 +65,17 @@ A 1280 × 720 stand-in page scaled into the card, the tutorial attached over it 
     wrap.append(page, host);
     const button = el('button', 'Open tutorial', 'live-button');
     button.type = 'button';
-    const open = (step = 1) => mountTutorial(host, { page: 'temporal-analysis', step, trigger: button, layout: 'auto' });
+    let handle = null;
+    const open = (step = 1, focus = true) => { handle?.destroy(); handle = mountTutorial(host, { page: 'temporal-analysis', step, trigger: button, layout: 'auto', focus }); };
     button.addEventListener('click', () => open());
     new ResizeObserver(() => { page.style.transform = `scale(${wrap.clientWidth / 1280})`; }).observe(wrap);
-    queueMicrotask(() => open(3));
+    queueMicrotask(() => open(3, false)); // shown at step 3 (the author screenshot's step) without taking focus
     const outer = el('div');
     outer.append(button, wrap);
     return outer;
   },
 ```
-Note: `mountTutorial` moves focus into the dialog; if the gallery mounts several LIVE entries on load, pass `focus: false` in `open(3)` (the option exists) so the page does not jump. In cards narrower than 1000 px the tutorial uses the bottom sheet (fixed to the viewport, D6) — acceptable for the gallery, or pass `layout: 'canvas'` to keep it inside the card.
+The initial open uses `focus: false` so the gallery page does not jump; the button reopens it with focus moved into the dialog. `live-button` stands for whatever button class the gallery uses. In cards narrower than 1000 px the tutorial uses the bottom sheet (fixed to the viewport, D6) — acceptable for the gallery, or pass `layout: 'canvas'` to keep it inside the card.
 
 ### `THIRD_PARTY_NOTICES.md`
 No new source: the existing gusbavia/city-sustainability-scorecard line covers `components/fidelity/city-*/`. Append to its "Adapted" list: `components/fidelity/city-tutorial/ (dax/02-tutorial-walkthrough/*.dax and the report's tutorial groups/bookmarks; button images are the report's own SVG data URIs)`.
