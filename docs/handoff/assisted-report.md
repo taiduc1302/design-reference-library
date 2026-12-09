@@ -78,6 +78,6 @@ If the README lists source adaptations, add: "Assisted Report — voice-guided s
 
 > ## Checkpoint (2026-12-09, VF-06) — branch `vf/06-assisted-report` (local commits, not pushed)
 > - **VF-06 done (pending owner review):** `components/fidelity/assisted-report/` ports the whole gusbavia/assisted-report page without dependencies; fragment `catalog/visual-fidelity/fragments/assisted-report.json`; handoff `docs/handoff/assisted-report.md`.
-> - **Tests run:** `node --test components/tests/fidelity-assisted-report.test.mjs`; `python scripts/qa_fidelity_assisted_report.py --upstream <clone> --evidence` (numbers in `docs/evidence/vf-06/report.json`).
+> - **Tests run:** `node --test components/tests/fidelity-assisted-report.test.mjs` (23/23 pass); `npm test` (70/70, unchanged files) and the three validators pass; `python scripts/qa_fidelity_assisted_report.py --upstream <clone> --evidence` → 0 failures (Chromium 151): 12 sections x 1440/390 px vs the upstream page, structure pass max 1.66 % changed pixels (390 px aging), 1440 px max 0.74 %; tour chapter holds 01–04 at identical scroll offsets (Δ 0 px); 105 chart labels within 0.6 px of ECharts; hostile CSS 0.00 %; 5 widths x reduced motion, keyboard path, forced colours pass. Evidence: `docs/evidence/vf-06/`.
 > - **NOT_RUN:** owner verdict, Firefox/Safari, screen readers, audible speechSynthesis output, speech recognition with a microphone, real Windows High Contrast theme, touch devices.
 > - **Next action:** owner review of material deviations D1, D2, D3, D5; apply this handoff to shared files; then VF-07.
