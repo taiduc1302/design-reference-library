@@ -1,0 +1,83 @@
+# Assisted Report — source adaptation (VF-06)
+
+**Fidelity status:** `SOURCE_ADAPTATION_PENDING` (awaiting owner review) · **QA status:** see [Evidence](#evidence) · **Not** `SOURCE_FAITHFUL` and **not** `ADOPTED`.
+
+## Source
+
+| | |
+|---|---|
+| Work | *Assisted Report* — "Not a dashboard. A briefing.": a voice-guided financial report built as a scrollytelling landing page, by Gus Bavia |
+| Repository | [gusbavia/assisted-report](https://github.com/gusbavia/assisted-report) |
+| Pinned commit | `93d90e32f713d51234150fd0a1725f9531967625` (clone verified clean at that HEAD on 2026-12-09) |
+| Files | [`index.html`](https://github.com/gusbavia/assisted-report/blob/93d90e32f713d51234150fd0a1725f9531967625/index.html), [`assets/tokens.css`](https://github.com/gusbavia/assisted-report/blob/93d90e32f713d51234150fd0a1725f9531967625/assets/tokens.css), [`assets/charts.js`](https://github.com/gusbavia/assisted-report/blob/93d90e32f713d51234150fd0a1725f9531967625/assets/charts.js), [`assets/data.js`](https://github.com/gusbavia/assisted-report/blob/93d90e32f713d51234150fd0a1725f9531967625/assets/data.js), [`assets/motion.js`](https://github.com/gusbavia/assisted-report/blob/93d90e32f713d51234150fd0a1725f9531967625/assets/motion.js), [`assets/sheets.js`](https://github.com/gusbavia/assisted-report/blob/93d90e32f713d51234150fd0a1725f9531967625/assets/sheets.js), [`assets/shaders.js`](https://github.com/gusbavia/assisted-report/blob/93d90e32f713d51234150fd0a1725f9531967625/assets/shaders.js), [`assets/tour.js`](https://github.com/gusbavia/assisted-report/blob/93d90e32f713d51234150fd0a1725f9531967625/assets/tour.js), [`assets/voice.js`](https://github.com/gusbavia/assisted-report/blob/93d90e32f713d51234150fd0a1725f9531967625/assets/voice.js), sentence cues of [`assets/voice/*.json`](https://github.com/gusbavia/assisted-report/tree/93d90e32f713d51234150fd0a1725f9531967625/assets/voice) |
+| Licence | MIT, Copyright (c) 2026 Gus Bavia — copy in [`LICENSE-assisted-report.txt`](./LICENSE-assisted-report.txt) |
+| Not used | the 20 narration mp3 files (ElevenLabs-generated, voice terms not stated), `tools/make-voice.mjs` (never run; calls a paid API), the CDN libraries Lenis 1.1.14, ECharts 5.5.1, GSAP 3.12.5 + ScrollTrigger and Paper Shaders `@latest` (re-implemented, not copied), the Google Fonts request |
+
+Font: Instrument Sans (© 2022 The Instrument Sans Project Authors, SIL OFL 1.1) from `google/fonts@1179807583d55291a13604e30b6affd988d08bb4` `ofl/instrumentsans/InstrumentSans[wdth,wght].ttf` (git blob `3589b81b`), Latin subset, wdth 100, wght 400–700, built by `scripts/build_fidelity_font_instrument_sans.py`. Licence text: `../fonts/OFL-InstrumentSans.txt`.
+
+The data is the author's simulated data for a fictional company ("Meridian Industries Group", `assets/data.js`). It is the default fixture; replace it with your own.
+
+## What was ported
+
+| Upstream | Here | How |
+|---|---|---|
+| `index.html` markup and `<style>` block, `assets/tokens.css` | `assisted-report.css`, `renderAssistedReport()` | Same element order and nesting for every section (nav pill, hero with shader canvas, hero sheet, cube, scroll cue, KPI strip, divider words, Growth, margin two-col, seam, paper half with sticky background, Segments, Regions, Cash flow, Five-year table, Receivables, closing orbit, footer); every declaration with the same values, including fluid `clamp()` scales, the `--ease-out` curve, gradients, the three inline section paddings and the life layer (grain, custom cursor, spotlight). |
+| `assets/voice.js` style block and markup | `assisted-report.css`, `voice.mjs` | Orb (64 px, arc r = 37 with 232.48 dash, ring, five bars), CC button, label pill, cinema captions, dark-glass menu with "Full briefing" and the nine chapter chips — same values. |
+| `assets/voice.js` engine | `tour.mjs` (pure), `voice.mjs` (DOM) | Same state machine (idle / menu / live / paused), labels ("Briefing · 03/09", "… · in detail", "At your service", "Paused · resumes when you step away", "Briefing complete"), caption window (t0 − 0.08 s … t1 + 0.22 s), arc progress, glide plan (frame the panel, tall targets bottom-aligned + 36 px), glide duration (max(2.2, distance/vh × 2.4) capped at max(2, remaining × 0.7), power2.inOut), 1050 ms breath between chapters, 700 ms before "Anything else, sir?", attention pause (pointer moved onto a data panel within 400 ms; resume 1100 ms after leaving), manual scroll pause (wheel / touch / scroll keys; resume 1800 ms after the last), orb click (idle → menu, paused → resume, otherwise stop), backdrop dismiss, Esc stops, `data-voice-toggle` hero button. |
+| `assets/tour.js` + `assets/voice/*.json` | `fixtures.mjs` | The nine chapters (title, target, short line, deep-dive line), the greeting and follow-up lines, every sentence cue, and each mp3's duration measured from its frame count (e.g. hero 10.005 s, segments-detail 29.179 s). |
+| `assets/charts.js` | `charts.mjs` | Ten charts as SVG: four sparklines, quarterly revenue area with mark point, EBITDA margin line with labels, segment bars, region donut, cash waterfall, AR aging heatmap. Same colours, widths, symbols, gradients, axis/label/grid styling and number formats. Layout reproduces ECharts: nice ticks (splitNumber 5), `containLabel` grids, the line smoothing algorithm of `poly.ts`, area opacity 0.7, the pie outer-label layout, crisp 1 px lines. Measured against ECharts 5.5.1 output in Chromium: every axis/data label within 0.6 px and every series path within 0.01 px (`node --test` pins the sparkline path and donut label lines to the ECharts coordinates). |
+| `assets/motion.js` | `motion.mjs` | Word split, reveal on enter (IntersectionObserver, threshold 0.15, −8 % bottom margin, sentinels for clipped items, stagger 70/90/110 ms), parallax (0.08, applied on scroll from the transformed rect, as upstream), anchor glides (Lenis `scrollTo(…, { offset: −20 })`: 1.55 s, `1.001 − 2^(−10t)`). |
+| `assets/sheets.js` | `motion.mjs` | Hero sheet (rotateX 0→10, scale 1→0.92, y 0→−70, autoAlpha 1→0.35, perspective 1200, origin 50 % 85 %, scrub 1.2), panel entrances `left/right/iso` (start top 99 %, end top 48 %, scrub 1.4, perspective 1400, origin 50 % 100 %), highlight sweep (top 88 % → 55 %), closing orbit (rotateY −30→330, rotateX 7), custom cursor (quickTo 0.12 / 0.45 s power3.out), hero mouse parallax (0.9 s), card spotlight — same values and GSAP transform order. |
+| `assets/charts.js` counters | `motion.mjs` `initCounters` | IntersectionObserver 0.5, 1.6 s, `1 − 2^(−10p)`. |
+| `assets/shaders.js` | `shaders.mjs` | **Verbatim** class, shaders and uniforms (author's own WebGL2 code); hero options from `index.html` (`ember`, `#030303`/`#07301b`/`#2BFF88`, speed 0.1, intensity 0.62, focus [1.22, 0.6]). |
+
+Class and token mapping: every upstream class `x` became `ar-x` and every custom property `--x` became `--ar-x`; state classes `is-*` became `ar-is-*`; ids become `<idPrefix>-<id>` (default `ar-top`, `ar-chart-revenue`, …). `data-reveal`, `data-split`, `data-stagger`, `data-enter`, `data-parallax`, `data-count`, `data-chart` and `data-voice-toggle` keep their names.
+
+## Deviations (reviewer acceptance pending for all)
+
+| ID | Material | Change | Why |
+|---|---|---|---|
+| D1 | **Yes** | No narration audio. A silent clock runs for each chapter's measured audio duration and drives captions, progress arc, glide and chapter holds from the author's cue timings. The orb's five bars follow a deterministic stand-in envelope while a sentence is active (upstream: WebAudio analyser of the real voice). Optional, off by default: the browser's `speechSynthesis` reads the same lines (a different voice; a chapter waits for the utterance to finish before moving on). Nothing plays without a click. | Generated audio with unstated rights may not be copied; no paid API calls. |
+| D2 | **Yes** | The paper-half "Soft Warp" background (Paper Shaders `warpFragmentShader`, `@latest` from esm.sh) is replaced by an original WebGL2 swirl (`paper-warp.mjs`) fed with the same colours and parameters; skipped under reduced motion and without WebGL2, as upstream. The pattern is similar in tone, not identical. | No CDN or unpinned dependency; library licence not adopted. |
+| D3 | **Yes** | Native scrolling: no Lenis wheel smoothing / inertia. Anchor links and the tour glide still animate with the author's curves (Lenis expo-out 1.55 s; GSAP power2.inOut). | No dependency; native scroll keeps assistive-technology and browser scrolling intact. |
+| D4 | No | GSAP ScrollTrigger replaced by an in-house scrub engine: same start/end positions, scrub lag (power3.out over 1.2 / 1.4 s), immediate "from" state, transform order; trigger positions measured transform-free on every update. | No dependency. |
+| D5 | **Yes** | ECharts replaced by hand-written SVG. Static geometry matches (see above); entrance animation approximated (line clip reveal 2.2 s cubicOut with symbols popping in as the clip passes, bars grow from their base, donut sweeps from 12 o'clock, heatmap appears without animation as observed), tooltips rebuilt with the same colours, padding, 13 px font, border, radius and shadow but simpler markup; hover emphasis simplified (sector +5 px, bar 0.9 opacity, heatmap shadow). Charts render after `document.fonts.ready`. | No dependency (ECharts is ~1 MB). |
+| D6 | No | Google Fonts → vendored Instrument Sans Latin subset, roman only, width 100. | No network request; no italic is rendered by the page. |
+| D7 | No | Selectors scoped under `.ar-root` with `ar-` prefixes; body rules applied to the root; base resets so host-page element styles do not leak in; `overflow-x: clip` on the root instead of `hidden` on `body` (keeps the sticky background working inside a host). | Reusable inside other pages; hostile-CSS check passes. |
+| D8 | No | `shaders.js` wrapped as an ES module (body unchanged) with `destroy()` added. | Module loading and clean unmount. |
+| D9 | No | Accessibility additions: chart panels are focusable groups labelled by their title, and keyboard focus on a chart pauses the briefing like the pointer does (resumes 1.1 s after focus leaves); each chart has `role="img"` with a data summary; split headlines keep an `aria-label`; first table column uses `<th scope="row">` with the same declarations; skip link and a "Briefing transcript" `<details>` after the footer hold every narration line; a polite status line announces chapter, pause, resume and stop; the visual caption is `aria-hidden` (upstream announced every sentence through `aria-live`). | Keyboard and screen-reader access; captions announced sparingly. |
+| D10 | No | Briefing menu is `role="dialog" aria-modal="true"`, focus moves to "Full briefing", Tab stays inside, focus returns to the opener; a closed menu is `visibility: hidden`. | Keyboard operability. |
+| D11 | No | A pause/resume button (same 30 px style as CC) appears while a chapter plays or is paused; a pause from it does not auto-resume. | User-controlled pause (roadmap VF-06). |
+| D12 | No | Speech recognition is opt-in ("Answer by voice" in the menu hint line; upstream listened whenever the menu opened, which prompts for the microphone). A second opt-in button turns on the browser voice (D1). Both buttons appear only when the browser supports them. | No unrequested microphone or speech. |
+| D13 | No | Space / arrow keys pressed on a button or other control do not count as manual scrolling. | Upstream: Space on the orb during playback paused and immediately resumed. |
+| D14 | No | Reduced motion additionally stops the idle orb bars, the hint pulse, the paused-ring breath and UI transitions; glides are instant (as upstream), no shader animation (one static frame, as upstream), no warp, no scrub, no counters. | `prefers-reduced-motion`. |
+| D15 | No | `forced-colors` rules: gradient-clipped headings use `CanvasText`, controls get borders, decorative layers hide. | Upstream headings become invisible in forced colours. |
+| D16 | No | KPI and segment values are rendered with their final numbers in the HTML; the counters start from zero only when the page mounts with motion. | Readable without JavaScript. |
+| D17 | No | CC preference key `assisted-report-cc` (option `storageKey`); storage errors ignored. | Avoid collisions; sandboxed frames. |
+| D18 | No | Upstream re-frames the current chapter on `window.load`; the component mounts after load, so this re-frame is not implemented. | Not applicable to a mounted component. |
+
+Source observations kept as-is (not deviations): **N1** ECharts lays out axis labels with widths measured in the default `sans-serif` family while drawing them in Instrument Sans — reproduced, it is what keeps every grid edge in place. **N2** Contrast below WCAG AA (computed): `--ink-dim` #5e5e5e on #030303 3.18:1 and on #0d0d0d 3.00:1 (eyebrows, KPI labels, dark axis labels); `--navy-dim` #9a9fa9 on #f6f5f0 2.43:1 and on white 2.66:1 (paper eyebrows, chart units, waterfall/heatmap axis); white on #12b76a 2.62:1 (strong heatmap cells); #12b76a on white 2.62:1 (CAGR column, segment margins). Override the `--ar-*` tokens where AA is required. **N3** The menu greets "sir" and the copy is fixed to the fictional company — content, not layout. **N4** Upstream Paper Shaders is loaded as `@latest`, so the original background is not reproducible over time. **N5** `.hero-canvas-2` exists in the CSS but no element uses it (kept).
+
+## Evidence
+
+_Filled from `docs/evidence/vf-06/report.json` — see the section added after the QA run below._
+
+## Use
+
+```html
+<link rel="stylesheet" href="/components/fidelity/fonts/fonts.css">
+<link rel="stylesheet" href="/components/fidelity/assisted-report/assisted-report.css">
+<main id="report"></main>
+<script type="module">
+  import { mountAssistedReport } from '/components/fidelity/assisted-report/assisted-report.mjs';
+  import { REPORT } from '/components/fidelity/assisted-report/fixtures.mjs';
+  const view = mountAssistedReport(document.querySelector('#report'), REPORT, { idPrefix: 'ar' });
+  // view.engine.start() / .stop() / .togglePause(); view.destroy();
+</script>
+```
+
+Input (`REPORT` shape, validated with `TypeError`s that name the field): `fin` (data.js shape: `kpi`, monthly series, `quarters` + `revenueByQuarter`, `years` + `marginByYear`, `segments`, exactly three `regions`, `waterfall`, `aging` with five buckets), `copy` (page text; rich paragraphs are arrays of strings, `{ hl }` highlights and `{ strong }`), `briefing` (`chapters` with `title`, `target` from `TARGET_IDS`, `text`, `detail`, `duration`, `cues`, `detailDuration`, `detailCues`; `lines.greeting` / `lines.anything`). If you change the narration, give it real durations and sentence cues (from your own TTS or by reading time); the briefing never invents timings.
+
+`renderAssistedReport(report, { idPrefix })` returns the escaped static page (readable without JavaScript, transcript included). Options of `mountAssistedReport`: `idPrefix`, `reducedMotion` (default: the media query), `shaders` (default true), `paperWarp` (default true), `storageKey`.
+
+**Do not** use it as a dashboard replacement for people who need to explore data freely (it is a linear briefing); do not ship the upstream mp3 files or call a TTS API from the page; do not present the simulated figures as real; do not mount two instances on one page (fixed chrome, window-level scroll and Esc handling); do not label a deployment `SOURCE_FAITHFUL` or `ADOPTED` without the reviewer verdict and project QA; keep the MIT notice when copying the CSS or modules.

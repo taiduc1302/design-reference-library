@@ -91,6 +91,10 @@
 .ar-root button { font: inherit; text-transform: none; margin: 0; min-width: 0; min-height: 0; line-height: normal; }
 .ar-root svg { display: inline; max-width: none; }
 .ar-root em, .ar-root strong, .ar-root b, .ar-root i, .ar-root small { font-size: inherit; }
+.ar-root div, .ar-root span, .ar-root a, .ar-root em, .ar-root strong, .ar-root b, .ar-root i, .ar-root small,
+.ar-root td, .ar-root th, .ar-root tr, .ar-root label {
+  line-height: inherit; letter-spacing: inherit; word-spacing: inherit; text-transform: inherit;
+}
 
 /* eyebrow label style: [ FY2025 ANNUAL RESULTS ] */
 .ar-root .ar-eyebrow {
