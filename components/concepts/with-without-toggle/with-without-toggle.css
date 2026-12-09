@@ -82,14 +82,14 @@
 }
 
 /* ---------------------------------------------------------------- header */
-.wwt .wwt-head { display: grid; gap: 6px; max-width: 46rem; }
+.wwt .wwt-head { display: grid; gap: 6px; max-width: 736px; }
 .wwt .wwt-eyebrow { font-size: 12px; line-height: 1.4; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--wwt-ink-3); }
 .wwt .wwt-title { font-size: clamp(22px, 2.4cqi + 12px, 34px); line-height: 1.15; font-weight: 650; letter-spacing: -0.015em; color: var(--wwt-ink); text-wrap: balance; }
-.wwt .wwt-intro { font-size: 15.5px; line-height: 1.55; color: var(--wwt-ink-2); max-width: 40rem; }
+.wwt .wwt-intro { font-size: 15.5px; line-height: 1.55; color: var(--wwt-ink-2); max-width: 640px; }
 
 /* ---------------------------------------------------------------- switch (two-option radio group) */
 .wwt .wwt-controls { display: block; margin-top: 18px; }
-.wwt .wwt-switch { display: block; min-inline-size: 0; inline-size: min(100%, 32rem); }
+.wwt .wwt-switch { display: block; min-inline-size: 0; inline-size: min(100%, 512px); }
 .wwt .wwt-track {
   position: relative;
   display: grid;
@@ -166,23 +166,26 @@
  * underneath and is cleared once it is covered.
  */
 .wwt .wwt-wash {
+  --wwt-wash-r: 0px;
+  --wwt-wash-t: 0s linear var(--wwt-dur-reveal); /* cleared once the new surface covers it */
   position: absolute;
   inset: 0;
   z-index: -2;
   display: block;
   pointer-events: none;
-  clip-path: circle(0px at var(--wwt-ox, 75%) var(--wwt-oy, 0px));
-  transition: clip-path 0s linear var(--wwt-dur-reveal);
+  clip-path: circle(var(--wwt-wash-r) at var(--wwt-ox, 75%) var(--wwt-oy, 0px));
+  transition: clip-path var(--wwt-wash-t);
 }
 .wwt .wwt-wash[data-for='without'] { background: var(--wwt-panel-without); }
 .wwt .wwt-wash[data-for='with'] { background: radial-gradient(circle at var(--wwt-gx, 75%) var(--wwt-gy, 0px), var(--wwt-glow) 0, var(--wwt-panel-with) 420px); }
+/* State rules only set variables, so the motion gates below can always switch transitions off. */
 .wwt[data-state='without'] .wwt-wash[data-for='without'],
 .wwt[data-state='with'] .wwt-wash[data-for='with'] {
+  --wwt-wash-r: var(--wwt-r, 3000px);
+  --wwt-wash-t: var(--wwt-dur-reveal) var(--wwt-ease-out);
   z-index: -1;
-  clip-path: circle(var(--wwt-r, 3000px) at var(--wwt-ox, 75%) var(--wwt-oy, 0px));
-  transition: clip-path var(--wwt-dur-reveal) var(--wwt-ease-out);
 }
-.wwt[data-state='without'] .wwt-wash[data-for='without'] { transition-duration: var(--wwt-dur-reveal-without); }
+.wwt[data-state='without'] .wwt-wash[data-for='without'] { --wwt-wash-t: var(--wwt-dur-reveal-without) var(--wwt-ease-out); }
 .wwt .wwt-body { display: grid; gap: 20px; }
 @container wwt (min-width: 760px) {
   .wwt .wwt-body { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 28px; align-items: start; }
@@ -194,21 +197,22 @@
 .wwt .wwt-stack { display: grid; }
 .wwt .wwt-stack > .wwt-variant { grid-area: 1 / 1; }
 .wwt .wwt-variant {
+  --wwt-fade: opacity 180ms ease, transform 240ms ease, visibility 0s linear 240ms;
   display: block;
   opacity: 0;
   visibility: hidden;
   transform: translateY(6px);
-  transition: opacity 180ms ease, transform 240ms ease, visibility 0s linear 240ms;
+  transition: var(--wwt-fade);
 }
 .wwt[data-state='without'] .wwt-variant[data-for='without'],
 .wwt[data-state='with'] .wwt-variant[data-for='with'] {
+  --wwt-fade: opacity 280ms ease 120ms, transform 420ms var(--wwt-ease-out) 120ms, visibility 0s linear 0s;
   opacity: 1;
   visibility: visible;
   transform: none;
-  transition: opacity 280ms ease 120ms, transform 420ms var(--wwt-ease-out) 120ms, visibility 0s linear 0s;
 }
 .wwt .wwt-headline { font-size: clamp(19px, 1.4cqi + 13px, 26px); line-height: 1.2; font-weight: 650; letter-spacing: -0.01em; color: var(--wwt-ink); text-wrap: balance; }
-.wwt .wwt-summary { margin-top: 8px; font-size: 15.5px; line-height: 1.55; color: var(--wwt-ink-2); max-width: 38rem; }
+.wwt .wwt-summary { margin-top: 8px; font-size: 15.5px; line-height: 1.55; color: var(--wwt-ink-2); max-width: 608px; }
 
 /* ---------------------------------------------------------------- stat tiles */
 .wwt .wwt-metrics { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
