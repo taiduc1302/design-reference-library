@@ -40,12 +40,15 @@ PIN = '87020be37c73b8b5e34c91407919987e55e75780'
 
 
 def strip_trailing_comments(text: str) -> str:
-    """Remove '// ...' comments that follow code on a line (outside DAX string literals)."""
+    """Remove '// ...' comments that follow code on a line and /* ... */ blocks (outside DAX string literals)."""
     out, quote, i = [], False, 0
     while i < len(text):
         ch = text[i]
         if ch == '"':
             quote = not quote
+        elif not quote and text.startswith('/*', i):
+            i = text.index('*/', i) + 2
+            continue
         elif not quote and text.startswith('//', i):
             j = text.find('\n', i)
             i = len(text) if j < 0 else j
@@ -324,10 +327,173 @@ SPECS['notifications-page2'] = panel_spec('mountPage2Notifications', 'computePag
                                           ['PAGE2_STATES.base', 'PAGE2_STATES.declining', 'PAGE2_STATES.allCities'])
 
 
+def js_number(x: float) -> str:
+    """JavaScript String(number) for the magnitudes used here (shortest round trip; integers without '.0')."""
+    return str(int(x)) if float(x).is_integer() else repr(float(x))
+
+
+class ArithmeticDax(CityDax):
+    """CityDax plus +, -, *, / over numeric VAR values (the radar concatenates (DataX + 14) etc.).
+    The VAR values themselves come from the adaptation model, so cos/sin are not recomputed here."""
+
+    def __init__(self, source: str, values: dict, numbers: dict):
+        super().__init__(source, values)
+        self.numbers = numbers
+
+    def eval(self, expr: str):
+        text = expr.strip()
+        if text in self.values or text in self.numbers:
+            return self.values[text] if text in self.values else js_number(self.numbers[text])
+        if re.fullmatch(r'[\w\s.+\-*/()]+', text) and not text.startswith('"') and re.search(r'[+\-*/]', text):
+            import ast
+            tree = ast.parse(text, mode='eval')
+            allowed = (ast.Expression, ast.BinOp, ast.Name, ast.Constant, ast.Load, ast.Add, ast.Sub, ast.Mult, ast.Div, ast.UnaryOp, ast.USub)
+            assert all(isinstance(node, allowed) for node in ast.walk(tree)), text
+            return js_number(eval(compile(tree, '<dax>', 'eval'), {'__builtins__': {}}, dict(self.numbers)))
+        return super().eval(expr)
+
+
+RADAR_VAR = {'transit': 'Transit', 'livability': 'Livability', 'greenSpace': 'Green', 'affordability': 'Housing', 'emissions': 'Emissions'}
+
+
+def radar_reconstruct(dax: str, m: dict, inp: dict):
+    numbers = {'CenterX': m['CenterX'], 'CenterY': m['CenterY'], 'MaxRadius': m['MaxRadius']}
+    values = {}
+    for a in m['axes']:
+        v = RADAR_VAR[a['key']]
+        numbers.update({f'Outer{v}X': a['outerX'], f'Outer{v}Y': a['outerY'], f'Data{v}X': a['dataX'], f'Data{v}Y': a['dataY'],
+                        f'Label{v}X': a['labelX'], f'Label{v}Y': a['labelY']})
+        values[f'FORMAT({v}Score, "0")'] = a['valueText'][:-1]
+    html = ArithmeticDax(dax, values, numbers).render()
+    return html
+
+
+SPECS['radar'] = {
+    'module': f'{FIX}/city-radar/city-radar.mjs', 'fixtures': f'{FIX}/city-radar/fixtures.mjs',
+    'css': [f'{FIX}/city-radar/city-radar.css'], 'mount': 'mountRadar', 'model': 'computeRadarModel', 'pick': 'list',
+    'size': (515, 508), 'settle': 1800, 'demo': f'{FIX}/city-radar/demo.html',
+    'dax': lambda inp: 'dax/06-html-visuals/Page-2---City-Performance-Radar-Elegant-HTML.dax',
+    'reconstruct': radar_reconstruct,
+    'states': [('BASE_RADAR', 0, None)] + [(f'RADAR_STATES.{k}', 0, None) for k in ('marrowdale', 'full', 'low', 'overflow')] + [('BASE_RADAR', 0, 'hostile')],
+    'demo_box': '.crd', 'demo_inner': '.crd-svg',
+    'reduce_check': "[...document.querySelectorAll('.crd-svg')].every((s) => !s.querySelector('animate'))",
+    'evidence': ['BASE_RADAR-0', 'marrowdale-0', 'full-0', 'low-0', 'overflow-0', 'BASE_RADAR-0-hostile'],
+}
+
+
+def insight_values(m: dict):
+    """Page 2 - Insight - Performance Analysis."""
+    return {'SelectedCityName': m['SelectedCityName'], 'OverallCategory': m['OverallCategory'],
+            'StrongestDimension': m['StrongestDimension'], 'FORMAT(MaxScore, "0.0")': m['maxText'],
+            'WeakestDimension': m['WeakestDimension'], 'FORMAT(MinScore, "0.0")': m['minText'],
+            'IsBalanced': m['IsBalanced'], 'DimensionsAboveAvg': str(m['DimensionsAboveAvg'])}
+
+
+SPECS['performance-insight'] = {
+    'module': f'{FIX}/city-performance-insight/city-performance-insight.mjs', 'fixtures': f'{FIX}/city-performance-insight/fixtures.mjs',
+    'css': [f'{FIX}/city-performance-insight/city-performance-insight.css'], 'mount': 'mountPerformanceInsight', 'model': 'computePerformanceInsightModel', 'pick': 'list',
+    'size': (471, 210), 'demo': f'{FIX}/city-performance-insight/demo.html',
+    'dax': lambda inp: 'dax/14-helpers/Page-2---Insight---Performance-Analysis.dax', 'values': insight_values,
+    'states': [('BASE_INSIGHT', 0, None)] + [(f'INSIGHT_STATES.{k}', 0, None) for k in ('strong', 'uneven', 'marrowdale', 'noCity', 'longName')] + [('BASE_INSIGHT', 0, 'hostile')],
+    'demo_box': '.cpi', 'demo_inner': '.cpi-head, .cpi-text',
+    'evidence': ['BASE_INSIGHT-0', 'uneven-0', 'longName-0', 'BASE_INSIGHT-0-hostile'],
+}
+
+
+CARD_DAX = {'livability': 'Livability', 'affordability': 'Housing-Affordability', 'transit': 'Transit-Score', 'emissions': 'Emissions', 'greenSpace': 'Green-Space', 'overall': 'Overall-Baseline'}
+CARD_SUFFIX = {'livability': 'livability', 'affordability': 'housing', 'transit': 'transit', 'emissions': 'emissions', 'greenSpace': 'green', 'overall': 'baseline'}
+
+
+def card_reconstruct(dax: str, m: dict, inp: dict):
+    # Page 2 - Card - * HTML. The measure builds SVGSparkline as SUBSTITUTE(SUBSTITUTE(SVG_Raw, "#", "%23"), "'", <one double quote>);
+    # the same two substitutions are applied here to the evaluated SVG_Raw.
+    value = m['valueText'].rstrip('%')
+    values = {f'FORMAT([{k}], "0.0")': value for k in ('Avg Livability Score', 'Avg Housing Affordability', 'Avg Transit Score', 'Avg Emissions', 'Avg Green Space')}
+    values['FORMAT(BaselineScore, "0.0")'] = value
+    values.update({'GradID': m['GradID'], 'Points': m['Points'], 'LastX': str(m['LastX']), 'MidX': str(m['MidX']), 'HasYearFilter': m['HasYearFilter']})
+    if m['dot']:
+        values.update({'SelectedX': str(m['dot']['SelectedX']), 'SelectedY': str(m['dot']['SelectedY']), 'BulletColor': m['dot']['BulletColor']})
+    ev = CityDax(dax, values)
+    raw = ev.eval('SVG_Raw')
+    ev.values['SVGSparkline'] = 'data:image/svg+xml;utf8,' + raw.replace('#', '%23').replace("'", '"')
+    return ev.render()
+
+
+SPECS['dimension-card'] = {
+    'module': f'{FIX}/city-dimension-card/city-dimension-card.mjs', 'fixtures': f'{FIX}/city-dimension-card/fixtures.mjs',
+    'css': [f'{FIX}/city-dimension-card/city-dimension-card.css'], 'mount': 'mountDimensionCard', 'model': 'computeDimensionCardModel', 'pick': 'list',
+    'size': (222, 191), 'settle': 2000, 'demo': f'{FIX}/city-dimension-card/demo.html',
+    'dax': lambda inp: f"dax/05-html-cards/Page-2---Card---{CARD_DAX[inp['dimension']]}-HTML.dax",
+    'reconstruct': card_reconstruct,
+    'states': [('BASE_CARDS', i, None) for i in range(6)] + [('CARD_STATES.declining', i, None) for i in range(6)] + [
+        ('CARD_STATES.midYear', 0, None), ('CARD_STATES.midYear', 1, None), ('CARD_STATES.noYear', 0, None), ('CARD_STATES.firstYear', 0, None),
+        ('CARD_STATES.spacedName', 0, None), ('BASE_CARDS', 1, 'hover'), ('BASE_CARDS', 0, 'hover'), ('BASE_CARDS', 4, 'focus'),
+        ('BASE_CARDS', 1, 'hostile'), ('BASE_CARDS', 5, 'hostile-hover')],
+    'hover': ('.cdc', lambda inp: f".card-container-{CARD_SUFFIX[inp['dimension']]}"),
+    'focus_check': ("document.querySelector('.cdc')", "getComputedStyle(document.activeElement.querySelector('.cdc-tip')).transform !== 'none'"),
+    'demo_box': '.cdc', 'demo_inner': '.cdc-content *, .cdc-tip *',
+    'reduce_check': "[...document.querySelectorAll('img.cdc-img')].every((i) => !decodeURIComponent(i.src).includes('<animate'))",
+    'evidence': ['base-0', 'base-1', 'base-5', 'declining-4', 'noYear-0', 'base-1-hover', 'base-4-focus', 'base-5-hostile-hover'],
+}
+
+
+RANK_DAX = {'livability': 'Livability', 'affordability': 'Housing', 'transit': 'Transit', 'emissions': 'Emissions', 'greenSpace': 'Green-Space'}
+RANK_SUFFIX = {'livability': 'livab', 'affordability': 'housing', 'transit': 'transit', 'emissions': 'emissions', 'greenSpace': 'green'}
+RANK_MEASURES = {'livability': ('YoY - Livability', 'Avg Livability Score'), 'affordability': ('YoY - Housing', 'Avg Housing Affordability'),
+                 'transit': ('YoY - Transit', 'Avg Transit Score'), 'emissions': ('YoY - Emissions', 'Avg Emissions'), 'greenSpace': ('YoY - Green Space', 'Avg Green Space')}
+
+
+def rank_reconstruct(dax: str, m: dict, inp: dict):
+    """Card Rank - * HTML. Two explicit substitutions after evaluation: the inline <script> (a count-up of the rank
+    number, reviewed in city-rank-card.mjs) is removed so no upstream code runs, and its end state is applied
+    (the number span shows data-target instead of the initial 0)."""
+    yoy, avg = RANK_MEASURES[m['dimension']]
+    change = m['RankChange']
+    values = {
+        'FORMAT(CurrentRank, "0")': m['rankText'], 'NOT(ISBLANK(PreviousYearRank))': m['PreviousYearRank'] is not None,
+        'FORMAT(PreviousYearRank, "0")': m['lastText'].lstrip('#'),
+        'RankChange > 0': change is not None and change > 0, 'RankChange < 0': change is not None and change < 0,
+        'NOT(ISBLANK(RankChange))': change is not None,
+        'FORMAT(RankChange, "0")': m['changeText'].lstrip('↑'), 'FORMAT(ABS(RankChange), "0")': m['changeText'].lstrip('↓'),
+        f'NOT(ISBLANK([{yoy}])) && [{avg}] <> 0': m['yoyText'] is not None,
+        f'FORMAT([{yoy}] / [{avg}], "+0.0%;-0.0%;0%")': m['yoyText'] or '',
+    }
+    html = CityDax(dax, values).render()
+    html, n = re.subn(r'<script>.*?</script>', '', html, flags=re.S)
+    assert n == 1, 'expected one inline script in the rank card measure'
+    html, n = re.subn(r"(data-target='([^']*)'>)0(</span>)", lambda mt: mt.group(1) + mt.group(2) + mt.group(3), html)
+    assert n == 1
+    return html
+
+
+SPECS['rank-card'] = {
+    'module': f'{FIX}/city-rank-card/city-rank-card.mjs', 'fixtures': f'{FIX}/city-rank-card/fixtures.mjs',
+    'css': [f'{FIX}/city-rank-card/city-rank-card.css'], 'mount': 'mountRankCard', 'model': 'computeRankCardModel', 'pick': 'list',
+    'size': (180, 184), 'settle': 1800, 'demo': f'{FIX}/city-rank-card/demo.html',
+    'dax': lambda inp: f"dax/05-html-cards/Card-Rank---{RANK_DAX[inp['dimension']]}-HTML.dax",
+    'reconstruct': rank_reconstruct,
+    'states': [('BASE_RANK_CARDS', i, None) for i in range(5)] + [('RANK_STATES.marrowdale', i, None) for i in range(5)] + [
+        ('RANK_STATES.noPrevious', 0, None), ('RANK_STATES.tie', 0, None), ('RANK_STATES.manyCities', 0, None),
+        ('BASE_RANK_CARDS', 0, 'hover'), ('BASE_RANK_CARDS', 3, 'focus'), ('BASE_RANK_CARDS', 0, 'hostile'), ('RANK_STATES.tie', 0, 'hostile-hover')],
+    'hover': ('.crk', lambda inp: f".card-container-rank-{RANK_SUFFIX[inp['dimension']]}"),
+    'focus_check': ("document.querySelector('.crk')", "getComputedStyle(document.activeElement.querySelector('.crk-tip')).transform !== 'none'"),
+    'demo_box': '.crk', 'demo_inner': '.crk-content *, .crk-tip *',
+    'evidence': ['base-0', 'base-1', 'marrowdale-2', 'noPrevious-0', 'tie-0', 'manyCities-0', 'base-0-hover', 'base-3-focus', 'tie-0-hostile-hover'],
+}
+
+
 # ------------------------------------------------------------------ runner
 def state_name(set_name: str, i, mode):
-    short = set_name.split('.')[-1].replace('BASE_PEAK_CARDS', 'base')
+    short = set_name.split('.')[-1].replace('BASE_PEAK_CARDS', 'base').replace('BASE_CARDS', 'base').replace('BASE_RANK_CARDS', 'base')
     return f"{short}-{i}" + (f'-{mode}' if mode else '')
+
+
+def hover_without_scroll(page, selector: str, viewport_h: int):
+    """Move the mouse over the visible part of the element. page.hover() would scroll an element that is taller
+    than the viewport (the source cards are content-box: 100 % height plus padding), which the report never does."""
+    box = page.locator(selector).first.bounding_box()
+    top = max(box['y'], 0)
+    page.mouse.move(box['x'] + box['width'] / 2, top + (min(box['y'] + box['height'], viewport_h) - top) / 2)
 
 
 def run_component(key, spec, browser, base, up: Path, report):
@@ -369,13 +535,13 @@ def run_component(key, spec, browser, base, up: Path, report):
             page.wait_for_timeout(spec.get('settle', 300))
             if mode and mode.endswith('hover'):
                 sel = spec['hover'][0] if side == 'adaptation' else spec['hover'][1](entry['input'])
-                page.hover(sel)
+                hover_without_scroll(page, sel, h)
                 page.wait_for_timeout(700)
             elif mode == 'focus':
                 if side == 'adaptation':
                     page.keyboard.press('Tab')
                 else:
-                    page.hover(spec['hover'][1](entry['input']))
+                    hover_without_scroll(page, spec['hover'][1](entry['input']), h)
                 page.wait_for_timeout(700)
             shots[side] = out / f'{side}-{name}.png'
             page.screenshot(path=str(shots[side]))

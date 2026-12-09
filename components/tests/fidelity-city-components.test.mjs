@@ -193,3 +193,218 @@ test('sparkline: reduced-motion variant drops SMIL and dash offset', () => {
   assert.ok(!renderSparkline(SPARK_STATES.full).includes('#'));
   assert.match(renderSparklineImage(SPARK_STATES.full), /alt="Overall score 2015–2024: low in 2016, peak in 2024"/);
 });
+
+// ---------------------------------------------------------------- notification panels
+import { computeInsightsPanelModel, computeNotificationsModel, computePage2NotificationsModel, renderNotificationsPanel, renderInsightsPanel, renderNotificationsComplete, renderPage2Notifications } from '../fidelity/city-notifications-panel/city-notifications-panel.mjs';
+import { INSIGHTS_STATES, COMPLETE_STATES, PAGE2_STATES } from '../fidelity/city-notifications-panel/fixtures.mjs';
+
+test('insights panel: biggest 10-year move, baseline and volatility thresholds', () => {
+  const base = computeInsightsPanelModel(INSIGHTS_STATES.base);
+  assert.deepEqual([base.vars.BiggestTransformer, base.vars.IsGoodChange, base.vars.HasAlert1, base.vars.HasAlert2, base.vars.HasAlert3], ['Emissions', true, true, false, true]);
+  assert.equal(base.badge.text, '2 trends');
+  assert.equal(base.subtitle, 'Larkhaven • 2015-2024');
+  const three = computeInsightsPanelModel(INSIGHTS_STATES.three);
+  assert.deepEqual(three.cards.map((c) => c.title), ['Housing Transformed', 'Long-Term Decline', 'Housing Fluctuated']);
+  assert.equal(three.cards[0].label, 'Progress'); // housing falling counts as good in this measure (N3)
+  assert.equal(three.footer.body[1].em, '-3.6 pts');
+  assert.equal(computeInsightsPanelModel(INSIGHTS_STATES.allCities).subtitle, 'All Cities • 2015-2024');
+  assert.equal(computeInsightsPanelModel(INSIGHTS_STATES.empty).empty, 'No long-term insights available');
+});
+
+test('insights panel: SWITCH order breaks ties; good/bad wording per dimension', () => {
+  const flat = (v) => [{ year: 2015, value: 50 }, { year: 2024, value: v }];
+  const series = { livability: flat(44), affordability: flat(56), transit: flat(50), greenSpace: flat(50), emissions: flat(50) };
+  const m = computeInsightsPanelModel({ city: 'X', series });
+  assert.equal(m.vars.BiggestTransformer, 'Livability'); // |−6| = |+6|: Livability comes first
+  assert.equal(m.cards[0].body[0], 'Declined ');
+  assert.equal(m.cards[0].label, 'Concern');
+  const h = computeInsightsPanelModel({ city: 'X', series: { ...series, livability: flat(50), affordability: flat(57) } });
+  assert.deepEqual([h.vars.BiggestTransformer, h.cards[0].body[0], h.cards[0].tone], ['Housing', 'Worsened ', 'amber']);
+  assert.throws(() => computeInsightsPanelModel({ city: 'X', series: { ...series, transit: [{ year: 2016, value: 1 }] } }), /no row for 2015/);
+});
+
+test('complete panel: cross-city TOPN(1) picks, ties resolved by MAXX of the name', () => {
+  const m = computeNotificationsModel(COMPLETE_STATES.base);
+  assert.deepEqual(m.cards.map((c) => c.title), ['Quillmere Emissions Alert', 'Marrowdale Housing Crisis', 'Ostbrook Leads Overall']);
+  assert.equal(m.cards[0].body[1].em, '+2.6 pts');
+  assert.equal(m.cards[1].body[1].em, '-0.7 pts');
+  assert.equal(m.badge.text, '3 alerts');
+  const tie = computeNotificationsModel({ year: 2024, cities: [
+    { name: 'Alder', current: { livability: 70, affordability: 1, emissions: 1, transit: 1 } },
+    { name: 'Birch', current: { livability: 70, affordability: 1, emissions: 1, transit: 1 } }] });
+  assert.equal(tie.vars.Alert3.city, 'Birch');
+  // no previous year: the change is the whole current value (BLANK = 0), as in the source (N5)
+  assert.equal(tie.vars.Alert1.change, 1);
+  assert.equal(computeNotificationsModel(COMPLETE_STATES.oneAlert).badge.text, '1 alert');
+  assert.equal(computeNotificationsModel(COMPLETE_STATES.empty).empty, 'No notifications available');
+});
+
+test('page-2 panel: mover > 2, baseline <> 0, strength >= 70, weakest dimension', () => {
+  const m = computePage2NotificationsModel(PAGE2_STATES.base);
+  assert.deepEqual(m.cards.map((c) => c.title), ['Green Space Improved', 'Overall Performance Up']);
+  assert.equal(m.cards[0].body.map((s) => (typeof s === 'string' ? s : s.em)).join(''), 'Up 2.5 pts from 2023 to 2024.');
+  assert.equal(m.footer.title, 'Focus Area: Housing');
+  const strong = computePage2NotificationsModel({ ...PAGE2_STATES.base, current: { ...PAGE2_STATES.base.current, transit: 70 } });
+  assert.equal(strong.cards.at(-1).title, 'Transit Leads');
+  assert.equal(computePage2NotificationsModel(PAGE2_STATES.empty).empty, 'No notifications available');
+  assert.equal(computePage2NotificationsModel(PAGE2_STATES.allCities).subtitle, 'All Cities • 2023');
+});
+
+test('panels: escaped markup, labelled sections, no inline styles or scripts', () => {
+  const html = renderNotificationsComplete({ ...COMPLETE_STATES.base, cities: COMPLETE_STATES.base.cities.map((c, i) => (i === 2 ? { ...c, name: '<img src=x onerror=alert(1)>' } : c)) }, { idPrefix: 'n' });
+  assert.ok(!html.includes('<img'));
+  assert.ok(html.includes('&lt;img src=x onerror=alert(1)&gt; Emissions Alert'));
+  for (const h of [html, renderInsightsPanel(INSIGHTS_STATES.three, { idPrefix: 'i' }), renderPage2Notifications(PAGE2_STATES.base, { idPrefix: 'p' })]) {
+    ids(h);
+    assert.ok(!/<script|<[^>]*\s(?:style|on\w+)=/i.test(h));
+  }
+  assert.equal(renderInsightsPanel(INSIGHTS_STATES.empty), '<p class="cnp-empty">No long-term insights available</p>');
+  assert.throws(() => renderNotificationsPanel({ title: 't', subtitle: 's', badge: { text: '1', tone: 'pink' }, cards: [], footer: { icon: 'help', label: 'l', title: 't', body: [] } }), RangeError);
+});
+
+// ---------------------------------------------------------------- radar
+import { computeRadarModel, renderRadar, SOURCE as RADAR_SOURCE } from '../fidelity/city-radar/city-radar.mjs';
+import { BASE_RADAR, RADAR_STATES } from '../fidelity/city-radar/fixtures.mjs';
+
+test('radar: geometry follows the measure (π ≈ 3.14159, radius 180, labels at 210)', () => {
+  assert.deepEqual({ ...RADAR_SOURCE.referenceSize }, { width: 515, height: 508 });
+  const m = computeRadarModel(RADAR_STATES.full);
+  const transit = m.axes[0];
+  assert.equal(transit.key, 'transit');
+  assert.ok(Math.abs(transit.outerX - 250) < 0.01 && Math.abs(transit.outerY - 70) < 1e-6);
+  assert.equal(transit.outerX, 250 + 180 * Math.cos(270 * 3.14159 / 180));
+  assert.deepEqual(m.rings.map((r) => [r.r, r.labelY]), [[45, 200], [90, 155], [135, 110], [180, 65]]);
+  const low = computeRadarModel(RADAR_STATES.low);
+  assert.equal(low.axes.find((a) => a.key === 'greenSpace').dataX, 250);
+  assert.deepEqual(computeRadarModel(BASE_RADAR).axes.map((a) => a.valueText), ['69%', '63%', '41%', '35%', '38%']);
+});
+
+test('radar: unique ids per instance, accessible title, reduced-motion variant', () => {
+  const a = renderRadar(BASE_RADAR, { idPrefix: 'a' });
+  const b = renderRadar(BASE_RADAR, { idPrefix: 'b' });
+  assert.match(a, /id='a-grad'/);
+  assert.match(b, /fill='url\(#b-grad\)'/);
+  assert.match(a, /<title id='a-t'>Larkhaven: performance by dimension — Transit Quality 69%, Livability Index 63%/);
+  assert.equal((a.match(/<animate /g) ?? []).length, 6);
+  assert.ok(!renderRadar(BASE_RADAR, { idPrefix: 'c', animate: false }).includes('<animate'));
+  assert.ok(!renderRadar({ ...BASE_RADAR, city: '<b>' }, { idPrefix: 'd' }).includes('<b>'));
+  assert.throws(() => computeRadarModel({ scores: { ...BASE_RADAR.scores, transit: null } }), /scores.transit/);
+});
+
+// ---------------------------------------------------------------- performance insight
+import { computePerformanceInsightModel, renderPerformanceInsight } from '../fidelity/city-performance-insight/city-performance-insight.mjs';
+import { BASE_INSIGHT, INSIGHT_STATES } from '../fidelity/city-performance-insight/fixtures.mjs';
+
+test('performance insight: category, balance, phrases and count follow the measure', () => {
+  const base = computePerformanceInsightModel(BASE_INSIGHT);
+  assert.deepEqual([base.OverallCategory, base.IsBalanced, base.StrongestDimension, base.WeakestDimension, base.DimensionsAboveAvg, base.maxText, base.minText],
+    ['developing', true, 'transit infrastructure', 'housing affordability', 2, '69.2', '34.6']);
+  assert.equal(computePerformanceInsightModel(INSIGHT_STATES.strong).OverallCategory, 'strong');
+  const uneven = computePerformanceInsightModel(INSIGHT_STATES.uneven);
+  assert.deepEqual([uneven.OverallCategory, uneven.IsBalanced, uneven.StrongestDimension], ['moderate', false, 'livability']);
+  assert.equal(computePerformanceInsightModel(INSIGHT_STATES.noCity).SelectedCityName, 'No City');
+  // ties: SWITCH order picks livability first; average exactly 70 is "strong"; variance exactly 200 is not balanced
+  const tie = computePerformanceInsightModel({ scores: { livability: 70, affordability: 70, transit: 70, emissions: 70, greenSpace: 70 } });
+  assert.deepEqual([tie.StrongestDimension, tie.WeakestDimension, tie.OverallCategory, tie.DimensionsAboveAvg], ['livability', 'livability', 'strong', 0]);
+  const v200 = computePerformanceInsightModel({ scores: { livability: 50 + Math.sqrt(500), affordability: 50 - Math.sqrt(500), transit: 50, emissions: 50, greenSpace: 50 } });
+  assert.ok(Math.abs(v200.Variancee - 200) < 1e-9);
+});
+
+test('performance insight: markup keeps the source sentence and escapes the city', () => {
+  const html = renderPerformanceInsight(INSIGHT_STATES.uneven);
+  assert.match(html, /Ostbrook demonstrates moderate urban performance <\/h3>/);
+  assert.match(html, /<span class="cpi-em" data-tone="bad">Variance<\/span> suggests focused intervention potential\. <span class="cpi-strong">3\/5 dimensions<\/span> exceed baseline\./);
+  assert.ok(!renderPerformanceInsight({ ...BASE_INSIGHT, city: '<i>x</i>' }).includes('<i>'));
+});
+
+// ---------------------------------------------------------------- dimension cards
+import { computeDimensionCardModel, renderDimensionCard, dimensionSparklineSvg, SOURCE as CARD_SOURCE } from '../fidelity/city-dimension-card/city-dimension-card.mjs';
+import { BASE_CARDS, CARD_STATES } from '../fidelity/city-dimension-card/fixtures.mjs';
+
+test('dimension card: sparkline geometry, mid label and selected-year dot', () => {
+  assert.equal(CARD_SOURCE.paths.length, 6);
+  const liv = computeDimensionCardModel(BASE_CARDS[1]);
+  assert.equal(liv.Points, '5,13 13,19 21,14 29,8 37,4 46,17 54,20 62,14 70,11 79,6');
+  assert.deepEqual([liv.MidX, liv.LastX, liv.valueText, liv.GradID], [46, 79, '62.7', 'gradLivLarkhaven']);
+  assert.deepEqual([liv.dot.SelectedX, liv.dot.SelectedY, liv.dot.BulletColor], [79, 6, '#0066CC']);
+  assert.equal(computeDimensionCardModel(BASE_CARDS[5]).valueText, '41.3%');
+  assert.equal(computeDimensionCardModel(BASE_CARDS[2]).GradID, 'gradLarkhaven'); // the housing measure's prefix is just "grad"
+});
+
+test('dimension card: lower-is-better cards colour a fall blue; overall averages the raw five', () => {
+  assert.equal(computeDimensionCardModel(BASE_CARDS[2]).dot.BulletColor, '#C75B5B'); // affordability +0.7
+  assert.equal(computeDimensionCardModel(BASE_CARDS[4]).dot.BulletColor, '#0066CC'); // emissions -1.6
+  assert.equal(computeDimensionCardModel(CARD_STATES.declining[2]).dot.BulletColor, '#0066CC'); // affordability -0.7
+  const overall = computeDimensionCardModel(BASE_CARDS[0]);
+  const s = BASE_CARDS[0].series;
+  const last = (d) => s[d].at(-1).value;
+  assert.equal(overall.valueText, ((last('livability') + last('affordability') + last('transit') + last('greenSpace') + last('emissions')) / 5).toFixed(1));
+  const first = computeDimensionCardModel(CARD_STATES.firstYear[0]);
+  assert.equal(first.dot.Diff, 46.8); // no 2014 row: BLANK counts as 0
+  const none = computeDimensionCardModel(CARD_STATES.noYear[0]);
+  assert.equal(none.dot, null);
+  assert.ok(!dimensionSparklineSvg(CARD_STATES.noYear[0]).includes('<circle'));
+});
+
+test('dimension card: markup, escaping, ids and reduced-motion variant', () => {
+  const html = renderDimensionCard(BASE_CARDS[1], { idPrefix: 'k' });
+  ids(html);
+  assert.ok(!/<script|<[^>]*\s(?:style|on\w+)=/i.test(html));
+  assert.match(html, /<strong>quality of life<\/strong>/);
+  assert.ok(!renderDimensionCard(BASE_CARDS[1], { idPrefix: 'k', animate: false }).includes('%3Canimate'));
+  assert.equal(computeDimensionCardModel({ ...BASE_CARDS[1], city: 'A"b<c' }).GradID, 'gradLivAbc');
+  assert.throws(() => computeDimensionCardModel({ ...BASE_CARDS[1], city: null }), TypeError);
+  assert.throws(() => computeDimensionCardModel({ ...BASE_CARDS[1], year: 2031 }), /no row for 2031/);
+});
+
+// ---------------------------------------------------------------- rank cards
+import { computeRankCardModel, renderRankCard, denseRank, formatSignedPercent, countUp } from '../fidelity/city-rank-card/city-rank-card.mjs';
+import { BASE_RANK_CARDS, RANK_STATES } from '../fidelity/city-rank-card/fixtures.mjs';
+
+test('rank card: RANKX DENSE with the measure order (emissions and housing ascending)', () => {
+  const values = new Map([['A', 70], ['B', 67], ['C', 67], ['D', 50], ['E', null]]);
+  assert.equal(denseRank(values, 'D', 'DESC'), 3);
+  assert.equal(denseRank(values, 'B', 'DESC'), 2);
+  assert.equal(denseRank(values, 'D', 'ASC'), 1);
+  assert.equal(denseRank(values, 'E', 'DESC'), null);
+  const [liv, aff, , emi] = BASE_RANK_CARDS.map(computeRankCardModel);
+  assert.deepEqual([liv.rankText, liv.lastText, liv.changeText, liv.tone, liv.yoyText], ['3', '#2', '↓1', 'down', '+1.9%']);
+  assert.deepEqual([aff.rankText, emi.rankText, emi.yoyText], ['3', '2', '-4.2%']);
+  const tie = computeRankCardModel(RANK_STATES.tie[0]);
+  assert.deepEqual([tie.rankText, tie.changeText, tie.tone], ['1', '↑3', 'up']);
+  assert.equal(computeRankCardModel(RANK_STATES.manyCities[0]).rankText, '10');
+});
+
+test('rank card: missing previous year prints N/A and drops the percentage', () => {
+  const m = computeRankCardModel(RANK_STATES.noPrevious[0]);
+  assert.deepEqual([m.lastText, m.changeText, m.tone, m.yoyText], ['N/A', 'N/A', 'flat', null]);
+  assert.ok(!renderRankCard(RANK_STATES.noPrevious[0], { idPrefix: 'r' }).includes('crk-pct'));
+  assert.equal(formatSignedPercent(0), '0%');
+  assert.equal(formatSignedPercent(-0.0004), '-0.0%');
+});
+
+test('rank card: count-up reproduces the source script (60 steps, ceil, stops at target)', () => {
+  const el = { textContent: '' };
+  const ticks = [];
+  let fn;
+  let cancelled = false;
+  countUp(el, 7, { schedule: (f, ms) => { fn = f; ticks.push(ms); return 1; }, cancel: () => { cancelled = true; } });
+  assert.equal(el.textContent, '0');
+  assert.equal(ticks[0], 20);
+  const seen = [];
+  for (let i = 0; i < 60 && !cancelled; i += 1) { fn(); seen.push(el.textContent); }
+  assert.deepEqual(seen.slice(0, 3), ['1', '1', '1']);
+  assert.equal(seen.at(-1), '7');
+  assert.equal(seen.length, 52); // ceil(7/60 * 52) = 7: the interval stops early, as in the source
+  assert.ok(cancelled);
+});
+
+test('rank card: static markup shows the final rank; escaped; no inline script', () => {
+  const html = renderRankCard(BASE_RANK_CARDS[0], { idPrefix: 'r' });
+  ids(html);
+  assert.match(html, /#<span class="crk-number" data-target="3">3<\/span>/);
+  assert.ok(!/<script|<[^>]*\s(?:style|on\w+)=/i.test(html));
+  const evil = { ...BASE_RANK_CARDS[0], city: '<x>', cities: [...BASE_RANK_CARDS[0].cities, { name: '<x>', current: { livability: 1 } }] };
+  assert.ok(!renderRankCard(evil, { idPrefix: 'r' }).includes('<x>'));
+  assert.throws(() => computeRankCardModel({ ...BASE_RANK_CARDS[0], city: 'Nowhere' }), /no row for Nowhere/);
+});
