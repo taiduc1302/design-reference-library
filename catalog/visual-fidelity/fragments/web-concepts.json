@@ -63,7 +63,7 @@
           "docs/evidence/concepts/with-without-toggle/compare-hostile-390-without.png",
           "docs/evidence/concepts/with-without-toggle/nojs-390.png"
         ],
-        "image_layout": "Images show this repository's component only (no paired original: the reference site is not captured). transition-1440.png: frames at about 0, 130, 250, 410, 820 and 1310 ms after choosing \"without\". compare-hostile-*.png stack plain host page (top), hostile host CSS (middle) and difference map (bottom; red = channel difference > 24). Wide images at half size; all quantized to 128 colours.",
+        "image_layout": "Images show this repository's component only (no paired original: the reference site is not captured). transition-1440.png: frames at about 0, 125, 245, 410, 810 and 1300 ms after choosing \"without\". compare-hostile-*.png stack plain host page (top), hostile host CSS (middle) and difference map (bottom; red = channel difference > 24). Wide images at half size; all quantized to 128 colours.",
         "summary": {
           "failures": 0,
           "widths": [1440, 1024, 768, 390, 320],

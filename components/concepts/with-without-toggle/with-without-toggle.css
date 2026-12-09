@@ -186,6 +186,7 @@
   z-index: -1;
 }
 .wwt[data-state='without'] .wwt-wash[data-for='without'] { --wwt-wash-t: var(--wwt-dur-reveal-without) var(--wwt-ease-out); }
+.wwt[data-settled] .wwt-wash { transition: none; } /* radius jumps to a full cover without a visible change */
 .wwt .wwt-body { display: grid; gap: 20px; }
 @container wwt (min-width: 760px) {
   .wwt .wwt-body { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 28px; align-items: start; }

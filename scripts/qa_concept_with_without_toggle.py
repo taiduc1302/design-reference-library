@@ -273,6 +273,13 @@ def timing_checks(browser, base, report):
     t['to_with_transitions'] = page.evaluate(TRANSITIONS)
     settle(page, 1300)
     t['running_after_1300ms'] = page.evaluate(TRANSITIONS)
+    # After the reveal the surface switches to a full-cover radius, so a later resize leaves no uncovered corner.
+    t['settled'] = page.evaluate("document.querySelector('.wwt').hasAttribute('data-settled')")
+    page.set_viewport_size({'width': 390, 'height': 844})
+    page.wait_for_timeout(300)
+    t['after_resize'] = page.evaluate("""() => { const panel = document.querySelector('.wwt-panel').getBoundingClientRect();
+        const clip = getComputedStyle(document.querySelector('.wwt-wash[data-for="with"]')).clipPath;
+        return { clip, radius: parseFloat(clip.slice(7)), diagonal: Math.round(Math.hypot(panel.width, panel.height)) }; }""")
     page.close()
     # contact sheet of the frames (this component only)
     ims = [Image.open(p).convert('RGB') for p in frames]
@@ -305,6 +312,8 @@ def timing_checks(browser, base, report):
     t['longest_css_transition_ms'] = longest
     if longest > 1000:
         problems.append(f'a transition lasts {longest} ms (> 1 s)')
+    if not t['settled'] or t['after_resize']['radius'] < 2 * t['after_resize']['diagonal']:
+        problems.append(f'surface not settled to a full cover after the reveal: {t["settled"]}, {t["after_resize"]}')
     t['problems'] = problems
     report['timing'] = t
     report['failures'] += [f'timing: {p}' for p in problems]

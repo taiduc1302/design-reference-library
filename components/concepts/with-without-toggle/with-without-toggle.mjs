@@ -31,6 +31,7 @@ export const LIMITS = Object.freeze({ text: 400, metrics: 4, splitParts: 3, dots
 /** Timing of the value tween; the CSS transitions use the custom properties on .wwt. */
 export const MOTION = Object.freeze({ valueDelay: 80, valueDuration: 700, dotStep: 28, announceDelay: 300 });
 const BAR_W = 1000;
+const SETTLED_RADIUS = 6000; // px; larger than any realistic panel diagonal
 const BAR_H = 28;
 
 const DEFAULT_LABELS = Object.freeze({
@@ -434,11 +435,20 @@ export function mountWithWithoutToggle(target, input, options = {}) {
     });
   }
 
+  // Once a surface has finished spreading it switches to a radius that covers any later panel size.
+  function settleWash() {
+    root.setAttribute('data-settled', '');
+    root.style.setProperty('--wwt-r', `${SETTLED_RADIUS}px`);
+  }
+
   function placeWash() {
+    root.removeAttribute('data-settled');
     const panel = q('[data-panel]');
     const option = q(`.wwt-opt[data-side="${state}"]`);
     if (!panel || !option) return;
-    const g = washGeometry(panel.getBoundingClientRect(), option.getBoundingClientRect());
+    const panelRect = panel.getBoundingClientRect();
+    if (!panelRect.width || !panelRect.height) { settleWash(); return; } // hidden: nothing to animate from
+    const g = washGeometry(panelRect, option.getBoundingClientRect());
     root.style.setProperty('--wwt-ox', `${g.x}px`);
     root.style.setProperty('--wwt-oy', `${g.y}px`);
     root.style.setProperty('--wwt-r', `${g.r}px`);
@@ -467,6 +477,7 @@ export function mountWithWithoutToggle(target, input, options = {}) {
     syncSemantics();
     moveDots(previous, motion);
     animateValues(motion);
+    if (!motion) settleWash();
     if (speak) announce();
     options.onChange?.(state, previous);
     return state;
@@ -476,6 +487,12 @@ export function mountWithWithoutToggle(target, input, options = {}) {
     const radio = event.target;
     if (!radio?.classList?.contains('wwt-radio') || !root.contains(radio)) return;
     if (radio.checked) setState(radio.value);
+  }
+
+  function onTransitionEnd(event) {
+    const el = event.target;
+    if (event.propertyName !== 'clip-path' || !el?.classList?.contains('wwt-wash') || !root.contains(el) || el.dataset.for !== state) return;
+    settleWash();
   }
 
   function onKeydown(event) {
@@ -506,6 +523,7 @@ export function mountWithWithoutToggle(target, input, options = {}) {
   build(input, false);
   target.addEventListener('change', onChange);
   target.addEventListener('keydown', onKeydown);
+  target.addEventListener('transitionend', onTransitionEnd);
 
   return {
     setState,
@@ -518,6 +536,7 @@ export function mountWithWithoutToggle(target, input, options = {}) {
       win.clearTimeout(announceTimer);
       target.removeEventListener('change', onChange);
       target.removeEventListener('keydown', onKeydown);
+      target.removeEventListener('transitionend', onTransitionEnd);
       target.replaceChildren();
     },
   };

@@ -420,10 +420,10 @@
   "timing": {
     "to_without": [
       {
-        "t_ms": 3,
+        "t_ms": 7,
         "metric_0": "91",
         "dots": "3",
-        "wash_without": "circle(466.44px at calc(43.5405% + 54.5299px) -17.6173px)",
+        "wash_without": "circle(577.197px at calc(36.0704% + 67.4781px) -21.8006px)",
         "transitions": [
           {
             "target": "wwt-thumb",
@@ -806,10 +806,10 @@
         ]
       },
       {
-        "t_ms": 129,
-        "metric_0": "69",
-        "dots": "8",
-        "wash_without": "circle(959.949px at calc(10.2553% + 112.224px) -36.2571px)",
+        "t_ms": 124,
+        "metric_0": "72",
+        "dots": "7",
+        "wash_without": "circle(959.978px at calc(10.2533% + 112.228px) -36.2581px)",
         "transitions": [
           {
             "target": "wwt-thumb",
@@ -1171,31 +1171,31 @@
         ]
       },
       {
-        "t_ms": 253,
-        "metric_0": "54",
-        "dots": "11",
-        "wash_without": "circle(1079.05px at calc(2.22243% + 126.148px) -40.7554px)",
+        "t_ms": 243,
+        "metric_0": "56",
+        "dots": "10",
+        "wash_without": "circle(1071.23px at calc(2.74998% + 125.233px) -40.46px)",
         "transitions": null
       },
       {
         "t_ms": 408,
         "metric_0": "43",
         "dots": "13",
-        "wash_without": "circle(1110.54px at calc(0.0986008% + 129.829px) -41.9448px)",
+        "wash_without": "circle(1109.38px at calc(0.176939% + 129.693px) -41.9009px)",
         "transitions": null
       },
       {
-        "t_ms": 817,
+        "t_ms": 809,
         "metric_0": "38",
         "dots": "14",
-        "wash_without": "circle(1112px at 130px -42px)",
+        "wash_without": "circle(6000px at 130px -42px)",
         "transitions": null
       },
       {
-        "t_ms": 1314,
+        "t_ms": 1303,
         "metric_0": "38",
         "dots": "14",
-        "wash_without": "circle(1112px at 130px -42px)",
+        "wash_without": "circle(6000px at 130px -42px)",
         "transitions": null
       }
     ],
@@ -1580,6 +1580,12 @@
       }
     ],
     "running_after_1300ms": [],
+    "settled": true,
+    "after_resize": {
+      "clip": "circle(6000px at 382px -42px)",
+      "radius": 6000,
+      "diagonal": 772
+    },
     "durations_to_without": {
       "wwt-thumb/background-color": 300,
       "wwt-thumb/transform": 380,
@@ -1616,7 +1622,7 @@
   "reduced_motion": {
     "metric_0_after_40ms": "38",
     "running": [],
-    "wash_without": "circle(1112px at 130px -42px)",
+    "wash_without": "circle(6000px at 130px -42px)",
     "variant_transition": "0s",
     "problems": []
   },
