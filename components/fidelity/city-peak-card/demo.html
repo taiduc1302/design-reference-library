@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>City Peak Card - source adaptation (VF-04)</title>
+<link rel="stylesheet" href="../city-shared/demo.css">
+<link rel="stylesheet" href="./city-peak-card.css">
+<style>.host { height: 213px; }</style>
+</head>
+<body>
+<main class="stage">
+  <h1>Peak cards</h1>
+  <p class="sub">Source adaptation of the Page-4 peak cards from <em>City Sustainability Scorecard</em> by Gus Bavia &middot; synthetic data</p>
+  <h2>Larkhaven (fictional)</h2>
+  <div class="grid" id="base"></div>
+  <h2>Marrowdale (fictional): below historical best</h2>
+  <div class="grid" id="declining"></div>
+  <h2>Problem states</h2>
+  <div class="grid" id="stress"></div>
+  <p class="note">Hover, focus (Tab) or tap a card to slide up its 10-year analysis; Esc dismisses it. All names and values are fictional.
+  Source: <a href="https://github.com/gusbavia/city-sustainability-scorecard/tree/87020be37c73b8b5e34c91407919987e55e75780/dax/14-helpers">gusbavia/city-sustainability-scorecard @ 87020be</a> (MIT). Provenance and deviations: <a href="./SOURCE.md">SOURCE.md</a>.</p>
+</main>
+<script type="module">
+  import { mountPeakCard, renderPeakCard } from './city-peak-card.mjs';
+  import { BASE_PEAK_CARDS, PEAK_CARD_STATES } from './fixtures.mjs';
+  const add = (grid, caption, input, key) => {
+    const figure = document.createElement('figure');
+    const cap = Object.assign(document.createElement('figcaption'), { textContent: caption });
+    const host = Object.assign(document.createElement('div'), { className: 'host' });
+    figure.append(cap, host);
+    document.querySelector(grid).append(figure);
+    mountPeakCard(host, input, { idPrefix: `demo-${key}` });
+  };
+  BASE_PEAK_CARDS.forEach((input, i) => add('#base', input.dimension, input, `b${i}`));
+  PEAK_CARD_STATES.declining.forEach((input, i) => add('#declining', input.dimension, input, `d${i}`));
+  add('#stress', 'Tied peak and low years', PEAK_CARD_STATES.ties[0], 's1');
+  add('#stress', 'Widest values', PEAK_CARD_STATES.wideValues[0], 's2');
+  add('#stress', 'Widest values (emissions)', PEAK_CARD_STATES.wideValues[1], 's3');
+  add('#stress', 'No 2024 value', PEAK_CARD_STATES.missingCurrentYear[0], 's4');
+  add('#stress', `No city selected (renders ${renderPeakCard(PEAK_CARD_STATES.noCity[0]) === '' ? 'nothing' : 'content'})`, PEAK_CARD_STATES.noCity[0], 's5');
+  document.body.dataset.ready = '1';
+</script>
+</body>
+</html>
