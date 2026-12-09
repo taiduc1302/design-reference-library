@@ -1,0 +1,2651 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-12-09",
+  "generator": "scripts/inventory_upstreams.py",
+  "policy": "Inventory only. Listing a file does not clear it for reuse. Code is MIT (see license records); media, fonts, flags, narration and CDN assets are separate rights questions.",
+  "repositories": [
+    {
+      "repository": "gusbavia/the-world-of-peaches",
+      "url": "https://github.com/gusbavia/the-world-of-peaches",
+      "commit": "0692068e53acf75550c0290824f0fc0aa6090a8a",
+      "commit_date": "2026-08-06T18:58:44+10:00",
+      "license": {
+        "path": "LICENSE",
+        "spdx": "MIT",
+        "copyright": "Copyright (c) 2026 Gus Bavia",
+        "sha256": "9ef78928557c21b3103e5e30a286fbdc538cccca2f1f43c21d1d31db4be2e48c"
+      },
+      "tracked_files": 402,
+      "files_by_top_level": {
+        ".": 4,
+        "dax": 45,
+        "docs": 3,
+        "html-components": 33,
+        "src": 317
+      },
+      "external_hosts": [
+        {
+          "host": "evilmartians.com",
+          "kind": "THIRD_PARTY_VISUAL_METADATA",
+          "occurrences": 2,
+          "file_count": 2,
+          "example_files": [
+            "src/CustomVisuals/htmlContent443BE3AD55E043BF878BED274D3A6855/resources/htmlContent443BE3AD55E043BF878BED274D3A6855.pbiviz.json",
+            "src/CustomVisuals/htmlContent443BE3AD55E043BF878BED274D3A6865/resources/htmlContent443BE3AD55E043BF878BED274D3A6865.pbiviz.json"
+          ],
+          "example_url": "https://evilmartians.com/chronicles/postcss-8-plugin-migration\\",
+          "reuse_note": "Referenced by the vendored HTML Content custom visual."
+        },
+        {
+          "host": "flagcdn.com",
+          "kind": "FLAG_IMAGES",
+          "occurrences": 1,
+          "file_count": 1,
+          "example_files": [
+            "src/Model/tables/Countries.tmdl"
+          ],
+          "example_url": "https://flagcdn.com/w40/",
+          "reuse_note": "Flag images from a public CDN; not vendored. Use caller-supplied flag URLs."
+        },
+        {
+          "host": "fonts.googleapis.com",
+          "kind": "WEB_FONT_CSS",
+          "occurrences": 26,
+          "file_count": 18,
+          "example_files": [
+            "dax/Page-0---001---Cover.dax",
+            "dax/Page-1---001---KPI-Row.dax",
+            "dax/Page-1---002---Overview-Trend-Chart.dax",
+            "dax/Page-1---005---How-to-Read-Button-SVG-temp.dax",
+            "dax/Page-2---000---KPI-Row.dax"
+          ],
+          "example_url": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,700;1,400&family=Jost:wght@200;300;400;500;600;700&display=swap",
+          "reuse_note": "Fonts are OFL/Apache per family; loading them is a network dependency. Vendor the OFL files instead."
+        },
+        {
+          "host": "github.com",
+          "kind": "LINK",
+          "occurrences": 12,
+          "file_count": 3,
+          "example_files": [
+            "src/CustomVisuals/htmlContent443BE3AD55E043BF878BED274D3A6855/resources/htmlContent443BE3AD55E043BF878BED274D3A6855.pbiviz.json",
+            "src/CustomVisuals/htmlContent443BE3AD55E043BF878BED274D3A6865/resources/htmlContent443BE3AD55E043BF878BED274D3A6865.pbiviz.json",
+            "src/Model/tables/Countries.tmdl"
+          ],
+          "example_url": "https://github.com/dm-p/powerbi-visuals-html-content",
+          "reuse_note": "Hyperlink."
+        },
+        {
+          "host": "pub-ae61e2e039ab4ff99bddfbd577e1ad75.r2.dev",
+          "kind": "THIRD_PARTY_MEDIA_CDN",
+          "occurrences": 30,
+          "file_count": 9,
+          "example_files": [
+            "dax/Page-0---001---Cover.dax",
+            "dax/Page-1---001---KPI-Row.dax",
+            "dax/Page-2---002---Volume-Efficiency.dax",
+            "dax/Page-3---001---Trade-Insight.dax",
+            "html-components/Page-0---001---Cover.html"
+          ],
+          "example_url": "https://pub-ae61e2e039ab4ff99bddfbd577e1ad75.r2.dev/Peaches_from_orchard_to_port_delpmaspu_%20(1",
+          "reuse_note": "Image/video hosted by the author; licence of the media itself is not stated. Do not copy or hot-link."
+        },
+        {
+          "host": "raw.githubusercontent.com",
+          "kind": "CONTENT_CDN",
+          "occurrences": 1,
+          "file_count": 1,
+          "example_files": [
+            "src/Model/tables/Countries.tmdl"
+          ],
+          "example_url": "https://raw.githubusercontent.com/lukes/ISO-3166-Countries-with-Regional-Codes/master/all/all.csv",
+          "reuse_note": "Raw GitHub content; licence follows the source repository."
+        },
+        {
+          "host": "www.fao.org",
+          "kind": "DATA_SOURCE_LINK",
+          "occurrences": 1,
+          "file_count": 1,
+          "example_files": [
+            "README.md"
+          ],
+          "example_url": "https://www.fao.org/faostat/",
+          "reuse_note": "FAOSTAT data source link."
+        },
+        {
+          "host": "www.gusbavia.com",
+          "kind": "AUTHOR_LINK",
+          "occurrences": 3,
+          "file_count": 2,
+          "example_files": [
+            "README.md",
+            "src/Report/sections/000_Welcome/visualContainers/03000_image (1868a)/config.json"
+          ],
+          "example_url": "https://www.gusbavia.com",
+          "reuse_note": "Author website link."
+        },
+        {
+          "host": "www.html-content.com",
+          "kind": "THIRD_PARTY_VISUAL_METADATA",
+          "occurrences": 4,
+          "file_count": 2,
+          "example_files": [
+            "src/CustomVisuals/htmlContent443BE3AD55E043BF878BED274D3A6855/resources/htmlContent443BE3AD55E043BF878BED274D3A6855.pbiviz.json",
+            "src/CustomVisuals/htmlContent443BE3AD55E043BF878BED274D3A6865/resources/htmlContent443BE3AD55E043BF878BED274D3A6865.pbiviz.json"
+          ],
+          "example_url": "https://www.html-content.com",
+          "reuse_note": "HTML Content custom visual (Daniel Marsh-Patrick) documentation link."
+        },
+        {
+          "host": "www.linkedin.com",
+          "kind": "AUTHOR_LINK",
+          "occurrences": 2,
+          "file_count": 2,
+          "example_files": [
+            "README.md",
+            "src/Report/sections/000_Welcome/visualContainers/02000_image (f77c3)/config.json"
+          ],
+          "example_url": "https://www.linkedin.com/in/gusbavia",
+          "reuse_note": "Author profile link."
+        },
+        {
+          "host": "www.powerui.com",
+          "kind": "THIRD_PARTY_VISUAL_METADATA",
+          "occurrences": 4,
+          "file_count": 1,
+          "example_files": [
+            "src/StaticResources/RegisteredResources/Peach.Themee8249776197099797.json"
+          ],
+          "example_url": "https://www.powerui.com/api/icons/lucide/star-off?color=%23000000",
+          "reuse_note": "Referenced by report metadata."
+        },
+        {
+          "host": "www.w3.org",
+          "kind": "XML_NAMESPACE",
+          "occurrences": 21,
+          "file_count": 6,
+          "example_files": [
+            "dax/Page-1---002---Overview-Trend-Chart.dax",
+            "dax/Page-1---005---How-to-Read-Button-SVG-temp.dax",
+            "html-components/Page-1---002---Overview-Trend-Chart.html",
+            "src/CustomVisuals/htmlContent443BE3AD55E043BF878BED274D3A6855/resources/htmlContent443BE3AD55E043BF878BED274D3A6855.pbiviz.json",
+            "src/CustomVisuals/htmlContent443BE3AD55E043BF878BED274D3A6865/resources/htmlContent443BE3AD55E043BF878BED274D3A6865.pbiviz.json"
+          ],
+          "example_url": "http://www.w3.org/2000/svg",
+          "reuse_note": "Namespace identifier, not a fetched resource."
+        },
+        {
+          "host": "www.w3ctech.com",
+          "kind": "THIRD_PARTY_VISUAL_METADATA",
+          "occurrences": 2,
+          "file_count": 2,
+          "example_files": [
+            "src/CustomVisuals/htmlContent443BE3AD55E043BF878BED274D3A6855/resources/htmlContent443BE3AD55E043BF878BED274D3A6855.pbiviz.json",
+            "src/CustomVisuals/htmlContent443BE3AD55E043BF878BED274D3A6865/resources/htmlContent443BE3AD55E043BF878BED274D3A6865.pbiviz.json"
+          ],
+          "example_url": "https://www.w3ctech.com/topic/2226\\",
+          "reuse_note": "Referenced by the vendored HTML Content custom visual."
+        }
+      ],
+      "media": [
+        {
+          "path": "docs/screenshots/overview.png",
+          "bytes": 3855237,
+          "sha256": "f6b6f6aee0d8fc9214a9ea8f65ae3551a48a89fbd980ced4453308be17a90cfa",
+          "pixels": [
+            5104,
+            2872
+          ],
+          "role": "AUTHOR_PUBLISHED_SCREENSHOT",
+          "rights": "In the MIT repository, but may depict third-party photography; reference by pinned URL, do not vendor."
+        },
+        {
+          "path": "docs/screenshots/production.png",
+          "bytes": 4092948,
+          "sha256": "60e364c88da7a4ab471fd4acd953a9aca691c6839a1e0089ad64ddddd1d285eb",
+          "pixels": [
+            5116,
+            2870
+          ],
+          "role": "AUTHOR_PUBLISHED_SCREENSHOT",
+          "rights": "In the MIT repository, but may depict third-party photography; reference by pinned URL, do not vendor."
+        },
+        {
+          "path": "docs/screenshots/trade.png",
+          "bytes": 4170211,
+          "sha256": "4d5ecd66c850c8beea7ce76ee4a2b95a9caa2fd686abe63d2cd21dfc5044907d",
+          "pixels": [
+            5112,
+            2868
+          ],
+          "role": "AUTHOR_PUBLISHED_SCREENSHOT",
+          "rights": "In the MIT repository, but may depict third-party photography; reference by pinned URL, do not vendor."
+        },
+        {
+          "path": "src/StaticResources/RegisteredResources/Page_1_v2___Sidebar_Suggestion8981481583374826.png",
+          "bytes": 369732,
+          "sha256": "3f4a8cbbd65ec140b21fe4af316dc3c1477f45e02bd95e1db0bb29b631dbe875",
+          "pixels": [
+            2560,
+            1440
+          ],
+          "role": "REPORT_RESOURCE",
+          "rights": "Not cleared for copying; verify authorship before any use."
+        },
+        {
+          "path": "src/StaticResources/RegisteredResources/Page_2___Who_Produces8162400129884718.png",
+          "bytes": 363707,
+          "sha256": "f4f049b4966b37a727e97a3ace4ff527ee3ea014eb08f28937a2d06d53544c9c",
+          "pixels": [
+            2560,
+            1440
+          ],
+          "role": "REPORT_RESOURCE",
+          "rights": "Not cleared for copying; verify authorship before any use."
+        },
+        {
+          "path": "src/StaticResources/RegisteredResources/Page_3___Who_Trades04287433794245088.png",
+          "bytes": 365681,
+          "sha256": "c0570b25e1d3012acb15b9c9cace3c48da37787ea1a944bd05472900f25760c3",
+          "pixels": [
+            2560,
+            1440
+          ],
+          "role": "REPORT_RESOURCE",
+          "rights": "Not cleared for copying; verify authorship before any use."
+        },
+        {
+          "path": "src/StaticResources/RegisteredResources/Page_4___Tabular_View07597426086654635.png",
+          "bytes": 362741,
+          "sha256": "f7736c5d100b28dd6ff0509ea34a04b552683cf9c98897557efa42caeb4ad566",
+          "pixels": [
+            2560,
+            1440
+          ],
+          "role": "REPORT_RESOURCE",
+          "rights": "Not cleared for copying; verify authorship before any use."
+        }
+      ],
+      "claims": {
+        "html_component_templates": {
+          "readme": 17,
+          "observed": 17,
+          "status": "MATCHES_README"
+        },
+        "dax_measures": {
+          "readme": 45,
+          "observed": 45,
+          "status": "MATCHES_README"
+        }
+      },
+      "html_components": [
+        {
+          "name": "Page-0---001---Cover",
+          "html": "html-components/Page-0---001---Cover.html",
+          "css": "html-components/css/Page-0---001---Cover.css",
+          "dax": "dax/Page-0---001---Cover.dax",
+          "dax_markers": 48,
+          "bytes": 11591,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-1---001---KPI-Row",
+          "html": "html-components/Page-1---001---KPI-Row.html",
+          "css": "html-components/css/Page-1---001---KPI-Row.css",
+          "dax": "dax/Page-1---001---KPI-Row.dax",
+          "dax_markers": 182,
+          "bytes": 13273,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-1---002---Overview-Trend-Chart",
+          "html": "html-components/Page-1---002---Overview-Trend-Chart.html",
+          "css": "html-components/css/Page-1---002---Overview-Trend-Chart.css",
+          "dax": "dax/Page-1---002---Overview-Trend-Chart.dax",
+          "dax_markers": 92,
+          "bytes": 18093,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-1---003---Continental-Share",
+          "html": "html-components/Page-1---003---Continental-Share.html",
+          "css": "html-components/css/Page-1---003---Continental-Share.css",
+          "dax": "dax/Page-1---003---Continental-Share.dax",
+          "dax_markers": 182,
+          "bytes": 6904,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-1---Tutorial-Guide",
+          "html": "html-components/Page-1---Tutorial-Guide.html",
+          "css": "html-components/css/Page-1---Tutorial-Guide.css",
+          "dax": "dax/Page-1---Tutorial-Guide.dax",
+          "dax_markers": 1,
+          "bytes": 6842,
+          "is_tutorial": true,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-2---000---KPI-Row",
+          "html": "html-components/Page-2---000---KPI-Row.html",
+          "css": "html-components/css/Page-2---000---KPI-Row.css",
+          "dax": "dax/Page-2---000---KPI-Row.dax",
+          "dax_markers": 106,
+          "bytes": 6240,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-2---001---Production-Waffle",
+          "html": "html-components/Page-2---001---Production-Waffle.html",
+          "css": "html-components/css/Page-2---001---Production-Waffle.css",
+          "dax": "dax/Page-2---001---Production-Waffle.dax",
+          "dax_markers": 126,
+          "bytes": 23855,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-2---002---Volume-Efficiency",
+          "html": "html-components/Page-2---002---Volume-Efficiency.html",
+          "css": "html-components/css/Page-2---002---Volume-Efficiency.css",
+          "dax": "dax/Page-2---002---Volume-Efficiency.dax",
+          "dax_markers": 177,
+          "bytes": 9032,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-2---Tutorial-Guide",
+          "html": "html-components/Page-2---Tutorial-Guide.html",
+          "css": "html-components/css/Page-2---Tutorial-Guide.css",
+          "dax": "dax/Page-2---Tutorial-Guide.dax",
+          "dax_markers": 1,
+          "bytes": 6518,
+          "is_tutorial": true,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-3---001---Trade-Insight",
+          "html": "html-components/Page-3---001---Trade-Insight.html",
+          "css": "html-components/css/Page-3---001---Trade-Insight.css",
+          "dax": "dax/Page-3---001---Trade-Insight.dax",
+          "dax_markers": 224,
+          "bytes": 9265,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-3---002---Trade-Bar-Chart",
+          "html": "html-components/Page-3---002---Trade-Bar-Chart.html",
+          "css": "html-components/css/Page-3---002---Trade-Bar-Chart.css",
+          "dax": "dax/Page-3---002---Trade-Bar-Chart.dax",
+          "dax_markers": 124,
+          "bytes": 8044,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-3---003---Map-Header-Combo",
+          "html": "html-components/Page-3---003---Map-Header-Combo.html",
+          "css": "html-components/css/Page-3---003---Map-Header-Combo.css",
+          "dax": "dax/Page-3---003---Map-Header-Combo.dax",
+          "dax_markers": 91,
+          "bytes": 5665,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-3---005---KPI-Trade-Tower",
+          "html": "html-components/Page-3---005---KPI-Trade-Tower.html",
+          "css": "html-components/css/Page-3---005---KPI-Trade-Tower.css",
+          "dax": "dax/Page-3---005---KPI-Trade-Tower.dax",
+          "dax_markers": 205,
+          "bytes": 12894,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-3---Tutorial-Guide",
+          "html": "html-components/Page-3---Tutorial-Guide.html",
+          "css": "html-components/css/Page-3---Tutorial-Guide.css",
+          "dax": "dax/Page-3---Tutorial-Guide.dax",
+          "dax_markers": 1,
+          "bytes": 5817,
+          "is_tutorial": true,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-4---001---Tabular-View",
+          "html": "html-components/Page-4---001---Tabular-View.html",
+          "css": "html-components/css/Page-4---001---Tabular-View.css",
+          "dax": "dax/Page-4---001---Tabular-View.dax",
+          "dax_markers": 151,
+          "bytes": 18265,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-4---Tutorial-Guide",
+          "html": "html-components/Page-4---Tutorial-Guide.html",
+          "css": "html-components/css/Page-4---Tutorial-Guide.css",
+          "dax": "dax/Page-4---Tutorial-Guide.dax",
+          "dax_markers": 69,
+          "bytes": 10940,
+          "is_tutorial": true,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "_Test-Donut-SVG",
+          "html": "html-components/_Test-Donut-SVG.html",
+          "css": null,
+          "dax": "dax/_Test-Donut-SVG.dax",
+          "dax_markers": 1,
+          "bytes": 1452,
+          "is_tutorial": false,
+          "is_test_or_draft": true
+        }
+      ],
+      "css_files": [
+        "html-components/css/Page-0---001---Cover.css",
+        "html-components/css/Page-1---001---KPI-Row.css",
+        "html-components/css/Page-1---002---Overview-Trend-Chart.css",
+        "html-components/css/Page-1---003---Continental-Share.css",
+        "html-components/css/Page-1---Tutorial-Guide.css",
+        "html-components/css/Page-2---000---KPI-Row.css",
+        "html-components/css/Page-2---001---Production-Waffle.css",
+        "html-components/css/Page-2---002---Volume-Efficiency.css",
+        "html-components/css/Page-2---Tutorial-Guide.css",
+        "html-components/css/Page-3---001---Trade-Insight.css",
+        "html-components/css/Page-3---002---Trade-Bar-Chart.css",
+        "html-components/css/Page-3---003---Map-Header-Combo.css",
+        "html-components/css/Page-3---005---KPI-Trade-Tower.css",
+        "html-components/css/Page-3---Tutorial-Guide.css",
+        "html-components/css/Page-4---001---Tabular-View.css",
+        "html-components/css/Page-4---Tutorial-Guide.css"
+      ],
+      "dax_measure_files": 45,
+      "theme_files": [
+        {
+          "path": "src/StaticResources/RegisteredResources/Peach.Themee8249776197099797.json",
+          "name": "Peach.Themee",
+          "dataColors": [
+            "#C96A3A",
+            "#E8906A",
+            "#D4892A",
+            "#3D2F28",
+            "#8C7B6B",
+            "#6B8F5E",
+            "#D4892A",
+            "#B84040",
+            "#3599B8",
+            "#DFBFBF",
+            "#4AC5BB",
+            "#5F6B6D",
+            "#FB8281",
+            "#F4D25A",
+            "#7F898A",
+            "#A4DDEE",
+            "#FDAB89",
+            "#B687AC",
+            "#28738A",
+            "#A78F8F",
+            "#168980",
+            "#293537",
+            "#BB4A4A",
+            "#B59525",
+            "#475052",
+            "#6A9FB0",
+            "#BD7150",
+            "#7B4F71",
+            "#1B4D5C",
+            "#706060",
+            "#0F5C55",
+            "#1C2325",
+            "#7D3231",
+            "#796419",
+            "#303637",
+            "#476A75",
+            "#7E4B36",
+            "#52354C",
+            "#0D262E",
+            "#544848",
+            "#016AB8",
+            "#373D49",
+            "#FDB15D",
+            "#AAF20F",
+            "#5F646D",
+            "#8AA3EB",
+            "#FEE266",
+            "#A6687A",
+            "#3557B8",
+            "#DFCFBF",
+            "#4A91C5",
+            "#5F646D",
+            "#FBBF81",
+            "#C9F459",
+            "#7F838A",
+            "#A4B8EE",
+            "#FDE489",
+            "#B68794",
+            "#28428A",
+            "#A79B8F",
+            "#165889",
+            "#292E37",
+            "#BB824A",
+            "#8DB525",
+            "#474A52",
+            "#6A7CB0",
+            "#BDA750",
+            "#7B4F5A",
+            "#1B2C5C",
+            "#706860",
+            "#0F3C5C",
+            "#1C1E25",
+            "#7D5731",
+            "#5D7918",
+            "#303237",
+            "#475375",
+            "#7E6F36",
+            "#52343D",
+            "#0D152E",
+            "#544E48",
+            "#010EB8",
+            "#393749",
+            "#F9FD5D",
+            "#38F20F",
+            "#615F6D",
+            "#A08AEB",
+            "#CEFE66",
+            "#A67668",
+            "#5435B8",
+            "#DFDFBF",
+            "#4A53C5",
+            "#615F6D",
+            "#FAFB81",
+            "#7CF459",
+            "#807F8A",
+            "#B5A4EE",
+            "#DBFD89",
+            "#B69087",
+            "#3F288A",
+            "#A7A78F",
+            "#161F89",
+            "#2A2937",
+            "#BBBB4A",
+            "#45B525",
+            "#494752",
+            "#7A6AB0",
+            "#9CBD50",
+            "#7B594F",
+            "#291B5C",
+            "#707060",
+            "#0F155C",
+            "#1E1C25",
+            "#7C7D31",
+            "#2D7918",
+            "#303037",
+            "#514775",
+            "#697E36",
+            "#523B34",
+            "#140D2E",
+            "#545448",
+            "#4E01B8",
+            "#423749",
+            "#A9FD5D",
+            "#0FF256",
+            "#675F6D",
+            "#D18AEB",
+            "#82FE66",
+            "#A69468",
+            "#9535B8",
+            "#CFDFBF",
+            "#7D4AC5",
+            "#675F6D",
+            "#BCFB81",
+            "#59F484",
+            "#857F8A",
+            "#DAA4EE",
+            "#A1FD89",
+            "#B6A887",
+            "#6F288A",
+            "#9BA78F",
+            "#461689",
+            "#322937",
+            "#82BB4A",
+            "#25B54C",
+            "#4E4752",
+            "#9E6AB0",
+            "#65BD50",
+            "#7B6E4F",
+            "#4A1B5C",
+            "#687060",
+            "#2E0F5C",
+            "#221C25",
+            "#567D31",
+            "#187934",
+            "#343037",
+            "#684775",
+            "#457E36",
+            "#524934",
+            "#250D2E",
+            "#4E5448",
+            "#AA01B8",
+            "#493746",
+            "#5DFD62",
+            "#0FF2C7",
+            "#6D5F6B",
+            "#EB8AD3",
+            "#66FE96",
+            "#99A668",
+            "#B83598",
+            "#BFDFBF",
+            "#BA4AC5",
+            "#6D5F6B",
+            "#81FB82",
+            "#59F4D1",
+            "#8A7F89",
+            "#EEA4DD",
+            "#89FDAA",
+            "#ACB687",
+            "#8A2873",
+            "#8FA78F",
+            "#801689",
+            "#372934",
+            "#4ABB4A",
+            "#25B594",
+            "#524750",
+            "#B06A9F",
+            "#50BD70",
+            "#717B4F",
+            "#5C1B4D",
+            "#607060",
+            "#540F5C",
+            "#251C22",
+            "#317D32",
+            "#187964",
+            "#373036",
+            "#75476A",
+            "#367E4A",
+            "#4C5234",
+            "#2E0D26",
+            "#485448",
+            "#B8016A",
+            "#49373D",
+            "#5DFDB1",
+            "#0FAAF2",
+            "#6D5F64",
+            "#EB8AA3",
+            "#66FEE2",
+            "#7AA668",
+            "#B83557",
+            "#BFDFCF",
+            "#C54A91",
+            "#6D5F64",
+            "#81FBBF",
+            "#59C9F4",
+            "#8A7F83",
+            "#EEA4B8",
+            "#89FDE5",
+            "#94B687",
+            "#8A2842",
+            "#8FA79B",
+            "#891658",
+            "#37292E",
+            "#4ABB82",
+            "#258DB5",
+            "#52474A",
+            "#B06A7C",
+            "#50BDA7",
+            "#5B7B4F",
+            "#5C1B2C",
+            "#607068",
+            "#5C0F3C",
+            "#251C1E",
+            "#317D58",
+            "#185D79",
+            "#373032",
+            "#754752",
+            "#367E6F",
+            "#3D5234",
+            "#2E0D15",
+            "#48544E",
+            "#B8010E",
+            "#493937",
+            "#5DF9FD",
+            "#0F38F2",
+            "#6D615F",
+            "#EBA08A",
+            "#66CEFE",
+            "#68A676",
+            "#B85435",
+            "#BFDFDF",
+            "#C54A53",
+            "#6D615F",
+            "#81FAFB",
+            "#597CF4",
+            "#8A807F",
+            "#EEB5A4",
+            "#89DBFD",
+            "#87B691",
+            "#8A3F28",
+            "#8FA7A7",
+            "#89161E",
+            "#372A29",
+            "#4ABBBB",
+            "#2545B5",
+            "#524947",
+            "#B07A6A",
+            "#509CBD",
+            "#4F7B58",
+            "#5C291B",
+            "#607070",
+            "#5C0F15",
+            "#251E1C",
+            "#317C7D",
+            "#182D79",
+            "#373030",
+            "#755147",
+            "#36687E",
+            "#34523B",
+            "#2E140D",
+            "#485454",
+            "#B84E01",
+            "#494337",
+            "#5DA9FD",
+            "#560FF2",
+            "#6D685F",
+            "#EBD18A",
+            "#6681FE",
+            "#68A694",
+            "#B89535",
+            "#BFCFDF",
+            "#C57D4A",
+            "#6D685F",
+            "#81BCFB",
+            "#8459F4",
+            "#8A857F",
+            "#EEDAA4",
+            "#89A1FD",
+            "#87B6A8",
+            "#8A7028",
+            "#8F9BA7",
+            "#894616",
+            "#373229",
+            "#4A82BB",
+            "#4D25B5",
+            "#524E47",
+            "#B09E6A",
+            "#5065BD",
+            "#4F7B6F",
+            "#5C4A1B",
+            "#606870",
+            "#5C2E0F",
+            "#25221C",
+            "#31567D",
+            "#341879",
+            "#373430",
+            "#756947",
+            "#36447E",
+            "#345249",
+            "#2E250D",
+            "#484E54",
+            "#B8A901",
+            "#464937",
+            "#615DFD",
+            "#C70FF2",
+            "#6B6D5F",
+            "#D4EB8A",
+            "#9666FE",
+            "#6898A6",
+            "#99B835",
+            "#BFBFDF",
+            "#C5BA4A",
+            "#6B6D5F",
+            "#8181FB",
+            "#D159F4",
+            "#898A7F",
+            "#DDEEA4",
+            "#AA89FD",
+            "#87ACB6",
+            "#738A28",
+            "#8F8FA7",
+            "#897F16",
+            "#353729",
+            "#4A4ABB",
+            "#9425B5",
+            "#505247",
+            "#9FB06A",
+            "#7050BD",
+            "#4F717B",
+            "#4D5C1B",
+            "#606070",
+            "#5C540F",
+            "#23251C",
+            "#31317D",
+            "#641879",
+            "#363730",
+            "#6A7547",
+            "#4B367E",
+            "#344C52",
+            "#262E0D",
+            "#484854",
+            "#6AB801",
+            "#3D4937",
+            "#B15DFD",
+            "#F20FAA",
+            "#646D5F",
+            "#A3EB8A",
+            "#E266FE",
+            "#687AA6",
+            "#57B835",
+            "#CFBFDF",
+            "#91C54A",
+            "#646D5F",
+            "#BF81FB",
+            "#F459C9",
+            "#838A7F",
+            "#B7EEA4",
+            "#E589FD",
+            "#8794B6",
+            "#428A28",
+            "#9B8FA7",
+            "#588916",
+            "#2E3729",
+            "#824ABB",
+            "#B5258D",
+            "#4A5247",
+            "#7CB06A",
+            "#A750BD",
+            "#4F5B7B",
+            "#2C5C1B",
+            "#686070",
+            "#3C5C0F",
+            "#1E251C",
+            "#57317D",
+            "#79185D",
+            "#323730",
+            "#537547",
+            "#6F367E",
+            "#343D52",
+            "#152E0D",
+            "#4E4854",
+            "#0FB801",
+            "#37493A",
+            "#FD5DF9",
+            "#F20F39",
+            "#5F6D61",
+            "#8AEBA1",
+            "#FE66CE",
+            "#7568A6",
+            "#35B854",
+            "#DFBFDF",
+            "#54C54A",
+            "#5F6D61",
+            "#FB81FA",
+            "#F4597C",
+            "#7F8A80",
+            "#A4EEB5",
+            "#FD89DB",
+            "#9187B6",
+            "#288A3F",
+            "#A78FA7",
+            "#1F8916",
+            "#29372B",
+            "#BB4ABB",
+            "#B52544",
+            "#475249",
+            "#6AB07B",
+            "#BD509B",
+            "#594F7B",
+            "#1B5C2A",
+            "#706070",
+            "#155C0F",
+            "#1C251E",
+            "#7D317B",
+            "#79182D",
+            "#303731",
+            "#477552",
+            "#7E3668",
+            "#3B3452",
+            "#0D2E14",
+            "#544854",
+            "#01B84E",
+            "#374942",
+            "#FD5DA9",
+            "#F2560F",
+            "#5F6D67",
+            "#8AEBD1",
+            "#FE6682",
+            "#9468A6",
+            "#35B895",
+            "#DFBFCF",
+            "#4AC57D",
+            "#5F6D67",
+            "#FB81BD",
+            "#F48459",
+            "#7F8A85",
+            "#A4EEDA",
+            "#FD89A1",
+            "#A887B6",
+            "#288A6F",
+            "#A78F9B",
+            "#168946",
+            "#293732",
+            "#BB4A82",
+            "#B54C25",
+            "#47524E",
+            "#6AB09D",
+            "#BD5065",
+            "#6E4F7B",
+            "#1B5C4A",
+            "#706068",
+            "#0F5C2E",
+            "#1C2522",
+            "#7D3156",
+            "#793418",
+            "#303734",
+            "#477568",
+            "#7E3644",
+            "#493452",
+            "#0D2E25",
+            "#54484E"
+          ],
+          "top_level_keys": [
+            "background",
+            "bad",
+            "dataColors",
+            "firstLevelElements",
+            "foreground",
+            "good",
+            "maximum",
+            "minimum",
+            "name",
+            "neutral",
+            "secondLevelElements",
+            "secondaryBackground",
+            "tableAccent",
+            "textClasses",
+            "thirdLevelElements",
+            "visualStyles"
+          ]
+        },
+        {
+          "path": "src/StaticResources/SharedResources/BaseThemes/CY26SU02.json",
+          "name": "CY26SU02",
+          "dataColors": [
+            "#118DFF",
+            "#12239E",
+            "#E66C37",
+            "#6B007B",
+            "#E044A7",
+            "#744EC2",
+            "#D9B300",
+            "#D64550",
+            "#197278",
+            "#1AAB40",
+            "#15C6F4",
+            "#4092FF",
+            "#FFA058",
+            "#BE5DC9",
+            "#F472D0",
+            "#B5A1FF",
+            "#C4A200",
+            "#FF8080",
+            "#00DBBC",
+            "#5BD667",
+            "#0091D5",
+            "#4668C5",
+            "#FF6300",
+            "#99008A",
+            "#EC008C",
+            "#533285",
+            "#99700A",
+            "#FF4141",
+            "#1F9A85",
+            "#25891C",
+            "#0057A2",
+            "#002050",
+            "#C94F0F",
+            "#450F54",
+            "#B60064",
+            "#34124F",
+            "#6A5A29",
+            "#1AAB40",
+            "#BA141A",
+            "#0C3D37",
+            "#0B511F"
+          ],
+          "top_level_keys": [
+            "background",
+            "backgroundLight",
+            "backgroundNeutral",
+            "bad",
+            "center",
+            "dataColors",
+            "foreground",
+            "foregroundNeutralSecondary",
+            "foregroundNeutralTertiary",
+            "good",
+            "hyperlink",
+            "maximum",
+            "minimum",
+            "name",
+            "neutral",
+            "null",
+            "tableAccent",
+            "textClasses",
+            "visitedHyperlink",
+            "visualStyles"
+          ]
+        }
+      ],
+      "other_json_resources": [
+        "src/StaticResources/RegisteredResources/world-countries6605264845516694.json",
+        "src/StaticResources/RegisteredResources/world-countries9766024490075106.json"
+      ]
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "url": "https://github.com/gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "commit_date": "2026-08-10T19:14:32+10:00",
+      "license": {
+        "path": "LICENSE",
+        "spdx": "MIT",
+        "copyright": "Copyright (c) 2026 Gus Bavia",
+        "sha256": "9ef78928557c21b3103e5e30a286fbdc538cccca2f1f43c21d1d31db4be2e48c"
+      },
+      "tracked_files": 5395,
+      "files_by_top_level": {
+        ".": 4,
+        "dax": 224,
+        "docs": 3,
+        "html-components": 103,
+        "src": 5061
+      },
+      "external_hosts": [
+        {
+          "host": "api.iconify.design",
+          "kind": "ICON_API",
+          "occurrences": 15,
+          "file_count": 3,
+          "example_files": [
+            "dax/03-field-parameters/Field-Parameter---Icon-URL.dax",
+            "html-components/Field-Parameter---Icon-URL.html",
+            "src/Model/tables/_Measures.tmdl"
+          ],
+          "example_url": "https://api.iconify.design/mdi/star-circle.svg?color=%23FFB338&width=64&height=64",
+          "reuse_note": "Icons fetched at runtime from Iconify; each icon set has its own licence. Inline only icons whose set licence is verified."
+        },
+        {
+          "host": "evilmartians.com",
+          "kind": "THIRD_PARTY_VISUAL_METADATA",
+          "occurrences": 1,
+          "file_count": 1,
+          "example_files": [
+            "src/CustomVisuals/htmlContent443BE3AD55E043BF878BED274D3A6855/resources/htmlContent443BE3AD55E043BF878BED274D3A6855.pbiviz.json"
+          ],
+          "example_url": "https://evilmartians.com/chronicles/postcss-8-plugin-migration\\",
+          "reuse_note": "Referenced by the vendored HTML Content custom visual."
+        },
+        {
+          "host": "github.com",
+          "kind": "LINK",
+          "occurrences": 7,
+          "file_count": 2,
+          "example_files": [
+            "src/CustomVisuals/htmlContent443BE3AD55E043BF878BED274D3A6855/package.json",
+            "src/CustomVisuals/htmlContent443BE3AD55E043BF878BED274D3A6855/resources/htmlContent443BE3AD55E043BF878BED274D3A6855.pbiviz.json"
+          ],
+          "example_url": "https://github.com/dm-p/powerbi-visuals-html-content",
+          "reuse_note": "Hyperlink."
+        },
+        {
+          "host": "images.unsplash.com",
+          "kind": "STOCK_PHOTO_CDN",
+          "occurrences": 3,
+          "file_count": 3,
+          "example_files": [
+            "dax/03-field-parameters/Field-Parameter---Icon-URL.dax",
+            "html-components/Field-Parameter---Icon-URL.html",
+            "src/Model/tables/_Measures.tmdl"
+          ],
+          "example_url": "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=400&q=80",
+          "reuse_note": "Unsplash photos; Unsplash License permits use but not redistribution as a stock collection. Do not vendor; use original art."
+        },
+        {
+          "host": "pub-ae61e2e039ab4ff99bddfbd577e1ad75.r2.dev",
+          "kind": "THIRD_PARTY_MEDIA_CDN",
+          "occurrences": 21,
+          "file_count": 5,
+          "example_files": [
+            "dax/03-field-parameters/Field-Parameter---Icon-URL.dax",
+            "dax/06-html-visuals/Video_HTML_MP4_Intro_Final_V6.dax",
+            "html-components/Field-Parameter---Icon-URL.html",
+            "html-components/Video_HTML_MP4_Intro_Final_V6.html",
+            "src/Model/tables/_Measures.tmdl"
+          ],
+          "example_url": "https://pub-ae61e2e039ab4ff99bddfbd577e1ad75.r2.dev/modern-city-skyline-silhouette-at-blue-h_Z23tigWaTPO7I6PBrwkYbQ_we3aANIpQ8a28C-QnABc7w%20(1",
+          "reuse_note": "Image/video hosted by the author; licence of the media itself is not stated. Do not copy or hot-link."
+        },
+        {
+          "host": "www.gusbavia.com",
+          "kind": "AUTHOR_LINK",
+          "occurrences": 2,
+          "file_count": 1,
+          "example_files": [
+            "README.md"
+          ],
+          "example_url": "https://www.gusbavia.com",
+          "reuse_note": "Author website link."
+        },
+        {
+          "host": "www.html-content.com",
+          "kind": "THIRD_PARTY_VISUAL_METADATA",
+          "occurrences": 3,
+          "file_count": 2,
+          "example_files": [
+            "src/CustomVisuals/htmlContent443BE3AD55E043BF878BED274D3A6855/package.json",
+            "src/CustomVisuals/htmlContent443BE3AD55E043BF878BED274D3A6855/resources/htmlContent443BE3AD55E043BF878BED274D3A6855.pbiviz.json"
+          ],
+          "example_url": "https://www.html-content.com",
+          "reuse_note": "HTML Content custom visual (Daniel Marsh-Patrick) documentation link."
+        },
+        {
+          "host": "www.linkedin.com",
+          "kind": "AUTHOR_LINK",
+          "occurrences": 2,
+          "file_count": 2,
+          "example_files": [
+            "README.md",
+            "src/Report/sections/000_Welcome/visualContainers/00000_Linkedin Button/config.json"
+          ],
+          "example_url": "https://www.linkedin.com/in/gusbavia",
+          "reuse_note": "Author profile link."
+        },
+        {
+          "host": "www.w3.org",
+          "kind": "XML_NAMESPACE",
+          "occurrences": 58,
+          "file_count": 36,
+          "example_files": [
+            "dax/03-field-parameters/Field-Parameter---Icon-URL.dax",
+            "dax/05-html-cards/Page-2---Card---Emissions-HTML.dax",
+            "dax/05-html-cards/Page-2---Card---Green-Space-HTML.dax",
+            "dax/05-html-cards/Page-2---Card---Housing-Affordability-HTML.dax",
+            "dax/05-html-cards/Page-2---Card---Livability-HTML.dax"
+          ],
+          "example_url": "http://www.w3.org/2000/svg",
+          "reuse_note": "Namespace identifier, not a fetched resource."
+        },
+        {
+          "host": "www.w3ctech.com",
+          "kind": "THIRD_PARTY_VISUAL_METADATA",
+          "occurrences": 1,
+          "file_count": 1,
+          "example_files": [
+            "src/CustomVisuals/htmlContent443BE3AD55E043BF878BED274D3A6855/resources/htmlContent443BE3AD55E043BF878BED274D3A6855.pbiviz.json"
+          ],
+          "example_url": "https://www.w3ctech.com/topic/2226\\",
+          "reuse_note": "Referenced by the vendored HTML Content custom visual."
+        }
+      ],
+      "media": [
+        {
+          "path": "docs/screenshots/executive-summary.png",
+          "bytes": 252225,
+          "sha256": "f1dbf572fe4b4d3e7a30ce362faf5bab2f1f6b680169af72bdf3635c277dd657",
+          "pixels": [
+            1277,
+            717
+          ],
+          "role": "AUTHOR_PUBLISHED_SCREENSHOT",
+          "rights": "In the MIT repository, but may depict third-party photography; reference by pinned URL, do not vendor."
+        },
+        {
+          "path": "docs/screenshots/home.png",
+          "bytes": 171488,
+          "sha256": "83d9551a4429519d27d0f48a0034a141686226b91a96842f1e1dc4d745e2ae00",
+          "pixels": [
+            1281,
+            717
+          ],
+          "role": "AUTHOR_PUBLISHED_SCREENSHOT",
+          "rights": "In the MIT repository, but may depict third-party photography; reference by pinned URL, do not vendor."
+        },
+        {
+          "path": "docs/screenshots/temporal-analysis.png",
+          "bytes": 164858,
+          "sha256": "ade04fc1037755fcfa372dde0d69b82f61d071248f937ed42166b5374450cc5c",
+          "pixels": [
+            1277,
+            717
+          ],
+          "role": "AUTHOR_PUBLISHED_SCREENSHOT",
+          "rights": "In the MIT repository, but may depict third-party photography; reference by pinned URL, do not vendor."
+        },
+        {
+          "path": "src/StaticResources/RegisteredResources/Navigation_Menu_Background06605360886117462.png",
+          "bytes": 65835,
+          "sha256": "cca9990be0814ad73a4985f3bd96e6a3435871cf7a15170f268ed518b0bb2344",
+          "pixels": [
+            281,
+            720
+          ],
+          "role": "REPORT_RESOURCE",
+          "rights": "Not cleared for copying; verify authorship before any use."
+        },
+        {
+          "path": "src/StaticResources/RegisteredResources/Page_17161849696096181.svg",
+          "bytes": 560881,
+          "sha256": "3c5f18e840c6828634598f902649c96d86aa21d88646f5450513e6320a4f62ee",
+          "role": "REPORT_RESOURCE",
+          "rights": "Not cleared for copying; verify authorship before any use."
+        },
+        {
+          "path": "src/StaticResources/RegisteredResources/Page_28484639000939793.svg",
+          "bytes": 561374,
+          "sha256": "def206ada0dff3959fcb1af1df91a5cd4e08e4efef3c5461630a37d44653fdb0",
+          "role": "REPORT_RESOURCE",
+          "rights": "Not cleared for copying; verify authorship before any use."
+        },
+        {
+          "path": "src/StaticResources/RegisteredResources/Page_307821296436392078.svg",
+          "bytes": 560615,
+          "sha256": "bfb95cd8d59954b20e0e02895ff9b5a6ff55bc8f6ada3e1d3d11e2fc7bdceb59",
+          "role": "REPORT_RESOURCE",
+          "rights": "Not cleared for copying; verify authorship before any use."
+        },
+        {
+          "path": "src/StaticResources/RegisteredResources/Page_45182024128923196.svg",
+          "bytes": 561392,
+          "sha256": "43d13283c51ba84692db1a1f96b25845fa7312cccc5296d5c9b644df047e255b",
+          "role": "REPORT_RESOURCE",
+          "rights": "Not cleared for copying; verify authorship before any use."
+        },
+        {
+          "path": "src/StaticResources/RegisteredResources/Page_6040743503529796055.svg",
+          "bytes": 554302,
+          "sha256": "558dd2d4af42a7b6f4966f2ec4defa983dcfb8a996a0dcb8c3c36398fa630ab9",
+          "role": "REPORT_RESOURCE",
+          "rights": "Not cleared for copying; verify authorship before any use."
+        },
+        {
+          "path": "src/StaticResources/RegisteredResources/close-x-svgrepo-com7014483796272588.png",
+          "bytes": 5169,
+          "sha256": "24e0a34e9d2de4d417bdd25f47180a778fb6970ef291a62167b40d3e2151ea64",
+          "pixels": [
+            256,
+            256
+          ],
+          "role": "REPORT_RESOURCE",
+          "rights": "Not cleared for copying; verify authorship before any use."
+        },
+        {
+          "path": "src/StaticResources/RegisteredResources/close-x-svgrepo-com_(1)5078945580929325.png",
+          "bytes": 5556,
+          "sha256": "22fd97fcfc7e2c8c169ad0b1804447640ca3eda2b64fffb58bfff95c13b73e84",
+          "pixels": [
+            256,
+            256
+          ],
+          "role": "REPORT_RESOURCE",
+          "rights": "Not cleared for copying; verify authorship before any use."
+        },
+        {
+          "path": "src/StaticResources/RegisteredResources/close-x-svgrepo-com_(1)6300546627668326.png",
+          "bytes": 5556,
+          "sha256": "22fd97fcfc7e2c8c169ad0b1804447640ca3eda2b64fffb58bfff95c13b73e84",
+          "pixels": [
+            256,
+            256
+          ],
+          "role": "REPORT_RESOURCE",
+          "rights": "Not cleared for copying; verify authorship before any use."
+        },
+        {
+          "path": "src/StaticResources/RegisteredResources/industrial-smokestacks-with-so9148649216026314.png",
+          "bytes": 799538,
+          "sha256": "aca1cbf2c8fa62437a93dcdab8cd8a859f0cff464722c0934348aaae56e4c484",
+          "pixels": [
+            1312,
+            736
+          ],
+          "role": "REPORT_RESOURCE",
+          "rights": "Not cleared for copying; verify authorship before any use."
+        }
+      ],
+      "claims": {
+        "html_component_templates": {
+          "readme": 74,
+          "observed": 74,
+          "status": "MATCHES_README"
+        },
+        "dax_measures": {
+          "readme": 223,
+          "observed": 223,
+          "status": "MATCHES_README"
+        }
+      },
+      "html_components": [
+        {
+          "name": "Card-Rank---Emissions-HTML",
+          "html": "html-components/Card-Rank---Emissions-HTML.html",
+          "css": "html-components/css/Card-Rank---Emissions-HTML.css",
+          "dax": "dax/05-html-cards/Card-Rank---Emissions-HTML.dax",
+          "dax_markers": 82,
+          "bytes": 4915,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Card-Rank---Green-Space-HTML",
+          "html": "html-components/Card-Rank---Green-Space-HTML.html",
+          "css": "html-components/css/Card-Rank---Green-Space-HTML.css",
+          "dax": "dax/05-html-cards/Card-Rank---Green-Space-HTML.dax",
+          "dax_markers": 82,
+          "bytes": 4859,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Card-Rank---Housing-HTML",
+          "html": "html-components/Card-Rank---Housing-HTML.html",
+          "css": "html-components/css/Card-Rank---Housing-HTML.css",
+          "dax": "dax/05-html-cards/Card-Rank---Housing-HTML.dax",
+          "dax_markers": 82,
+          "bytes": 4890,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Card-Rank---Livability-HTML",
+          "html": "html-components/Card-Rank---Livability-HTML.html",
+          "css": "html-components/css/Card-Rank---Livability-HTML.css",
+          "dax": "dax/05-html-cards/Card-Rank---Livability-HTML.dax",
+          "dax_markers": 82,
+          "bytes": 4856,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Card-Rank---Transit-HTML",
+          "html": "html-components/Card-Rank---Transit-HTML.html",
+          "css": "html-components/css/Card-Rank---Transit-HTML.css",
+          "dax": "dax/05-html-cards/Card-Rank---Transit-HTML.dax",
+          "dax_markers": 82,
+          "bytes": 4883,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Field-Parameter---Icon-URL",
+          "html": "html-components/Field-Parameter---Icon-URL.html",
+          "css": null,
+          "dax": "dax/03-field-parameters/Field-Parameter---Icon-URL.dax",
+          "dax_markers": 11,
+          "bytes": 1816,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Filter-Panel---Complete",
+          "html": "html-components/Filter-Panel---Complete.html",
+          "css": "html-components/css/Filter-Panel---Complete.css",
+          "dax": "dax/04-html-panels/Filter-Panel---Complete.dax",
+          "dax_markers": 73,
+          "bytes": 5217,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Icon---Emissions",
+          "html": "html-components/Icon---Emissions.html",
+          "css": null,
+          "dax": "dax/11-colours-and-icons/Icon---Emissions.dax",
+          "dax_markers": 6,
+          "bytes": 783,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Icon---Green-Space",
+          "html": "html-components/Icon---Green-Space.html",
+          "css": null,
+          "dax": "dax/11-colours-and-icons/Icon---Green-Space.dax",
+          "dax_markers": 5,
+          "bytes": 672,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Icon---Housing",
+          "html": "html-components/Icon---Housing.html",
+          "css": null,
+          "dax": "dax/11-colours-and-icons/Icon---Housing.dax",
+          "dax_markers": 6,
+          "bytes": 733,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Icon---Livability",
+          "html": "html-components/Icon---Livability.html",
+          "css": null,
+          "dax": "dax/11-colours-and-icons/Icon---Livability.dax",
+          "dax_markers": 8,
+          "bytes": 835,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Icon---Transit",
+          "html": "html-components/Icon---Transit.html",
+          "css": null,
+          "dax": "dax/11-colours-and-icons/Icon---Transit.dax",
+          "dax_markers": 8,
+          "bytes": 939,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Notifications-Panel---Complete",
+          "html": "html-components/Notifications-Panel---Complete.html",
+          "css": "html-components/css/Notifications-Panel---Complete.css",
+          "dax": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+          "dax_markers": 65,
+          "bytes": 7338,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-1---Bar-Chart---HTML-Header-V2",
+          "html": "html-components/Page-1---Bar-Chart---HTML-Header-V2.html",
+          "css": "html-components/css/Page-1---Bar-Chart---HTML-Header-V2.css",
+          "dax": "dax/06-html-visuals/Page-1---Bar-Chart---HTML-Header-V2.dax",
+          "dax_markers": 38,
+          "bytes": 2174,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-1---Card---Livability-HTML",
+          "html": "html-components/Page-1---Card---Livability-HTML.html",
+          "css": "html-components/css/Page-1---Card---Livability-HTML.css",
+          "dax": "dax/05-html-cards/Page-1---Card---Livability-HTML.dax",
+          "dax_markers": 56,
+          "bytes": 3883,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-1---Card---Rank-HTML",
+          "html": "html-components/Page-1---Card---Rank-HTML.html",
+          "css": "html-components/css/Page-1---Card---Rank-HTML.css",
+          "dax": "dax/05-html-cards/Page-1---Card---Rank-HTML.dax",
+          "dax_markers": 54,
+          "bytes": 4034,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-1---Card---Strongest-Dimension-HTML",
+          "html": "html-components/Page-1---Card---Strongest-Dimension-HTML.html",
+          "css": "html-components/css/Page-1---Card---Strongest-Dimension-HTML.css",
+          "dax": "dax/05-html-cards/Page-1---Card---Strongest-Dimension-HTML.dax",
+          "dax_markers": 86,
+          "bytes": 5594,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-1---Card---Weakest-Dimension-HTML",
+          "html": "html-components/Page-1---Card---Weakest-Dimension-HTML.html",
+          "css": "html-components/css/Page-1---Card---Weakest-Dimension-HTML.css",
+          "dax": "dax/05-html-cards/Page-1---Card---Weakest-Dimension-HTML.dax",
+          "dax_markers": 86,
+          "bytes": 5492,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-1---Header---Title-and-Context",
+          "html": "html-components/Page-1---Header---Title-and-Context.html",
+          "css": null,
+          "dax": "dax/12-titles-and-text/Page-1---Header---Title-and-Context.dax",
+          "dax_markers": 11,
+          "bytes": 1433,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-1---Line-Chart---HTML-Header-V2",
+          "html": "html-components/Page-1---Line-Chart---HTML-Header-V2.html",
+          "css": "html-components/css/Page-1---Line-Chart---HTML-Header-V2.css",
+          "dax": "dax/06-html-visuals/Page-1---Line-Chart---HTML-Header-V2.dax",
+          "dax_markers": 35,
+          "bytes": 2641,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-1---Ranking-Display-Gap",
+          "html": "html-components/Page-1---Ranking-Display-Gap.html",
+          "css": null,
+          "dax": "dax/09-ranking/Page-1---Ranking-Display-Gap.dax",
+          "dax_markers": 11,
+          "bytes": 872,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-1---Ranking-Display-Sparkline",
+          "html": "html-components/Page-1---Ranking-Display-Sparkline.html",
+          "css": null,
+          "dax": "dax/06-html-visuals/Page-1---Ranking-Display-Sparkline.dax",
+          "dax_markers": 29,
+          "bytes": 1649,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-1---Ranking-YoY-Display",
+          "html": "html-components/Page-1---Ranking-YoY-Display.html",
+          "css": null,
+          "dax": "dax/09-ranking/Page-1---Ranking-YoY-Display.dax",
+          "dax_markers": 11,
+          "bytes": 873,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-1---Table---HTML-Header-V2",
+          "html": "html-components/Page-1---Table---HTML-Header-V2.html",
+          "css": "html-components/css/Page-1---Table---HTML-Header-V2.css",
+          "dax": "dax/06-html-visuals/Page-1---Table---HTML-Header-V2.dax",
+          "dax_markers": 29,
+          "bytes": 2151,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-2---Card---Emissions-HTML",
+          "html": "html-components/Page-2---Card---Emissions-HTML.html",
+          "css": "html-components/css/Page-2---Card---Emissions-HTML.css",
+          "dax": "dax/05-html-cards/Page-2---Card---Emissions-HTML.dax",
+          "dax_markers": 79,
+          "bytes": 4901,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-2---Card---Green-Space-HTML",
+          "html": "html-components/Page-2---Card---Green-Space-HTML.html",
+          "css": "html-components/css/Page-2---Card---Green-Space-HTML.css",
+          "dax": "dax/05-html-cards/Page-2---Card---Green-Space-HTML.dax",
+          "dax_markers": 78,
+          "bytes": 4746,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-2---Card---Housing-Affordability-HTML",
+          "html": "html-components/Page-2---Card---Housing-Affordability-HTML.html",
+          "css": "html-components/css/Page-2---Card---Housing-Affordability-HTML.css",
+          "dax": "dax/05-html-cards/Page-2---Card---Housing-Affordability-HTML.dax",
+          "dax_markers": 79,
+          "bytes": 4835,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-2---Card---Livability-HTML",
+          "html": "html-components/Page-2---Card---Livability-HTML.html",
+          "css": "html-components/css/Page-2---Card---Livability-HTML.css",
+          "dax": "dax/05-html-cards/Page-2---Card---Livability-HTML.dax",
+          "dax_markers": 81,
+          "bytes": 4975,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-2---Card---Overall-Baseline-HTML",
+          "html": "html-components/Page-2---Card---Overall-Baseline-HTML.html",
+          "css": "html-components/css/Page-2---Card---Overall-Baseline-HTML.css",
+          "dax": "dax/05-html-cards/Page-2---Card---Overall-Baseline-HTML.dax",
+          "dax_markers": 78,
+          "bytes": 4912,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-2---Card---Transit-Score-HTML",
+          "html": "html-components/Page-2---Card---Transit-Score-HTML.html",
+          "css": "html-components/css/Page-2---Card---Transit-Score-HTML.css",
+          "dax": "dax/05-html-cards/Page-2---Card---Transit-Score-HTML.dax",
+          "dax_markers": 81,
+          "bytes": 5052,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-2---City-Performance-Radar-Elegant-HTML",
+          "html": "html-components/Page-2---City-Performance-Radar-Elegant-HTML.html",
+          "css": null,
+          "dax": "dax/06-html-visuals/Page-2---City-Performance-Radar-Elegant-HTML.dax",
+          "dax_markers": 140,
+          "bytes": 7031,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-2---Header---Title-and-Context",
+          "html": "html-components/Page-2---Header---Title-and-Context.html",
+          "css": null,
+          "dax": "dax/12-titles-and-text/Page-2---Header---Title-and-Context.dax",
+          "dax_markers": 4,
+          "bytes": 1047,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-2---Insight---Performance-Analysis",
+          "html": "html-components/Page-2---Insight---Performance-Analysis.html",
+          "css": null,
+          "dax": "dax/14-helpers/Page-2---Insight---Performance-Analysis.dax",
+          "dax_markers": 37,
+          "bytes": 1992,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-2---Notifications-Panel",
+          "html": "html-components/Page-2---Notifications-Panel.html",
+          "css": "html-components/css/Page-2---Notifications-Panel.css",
+          "dax": "dax/04-html-panels/Page-2---Notifications-Panel.dax",
+          "dax_markers": 160,
+          "bytes": 9014,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-2---Overall-Performance-Card-HTML",
+          "html": "html-components/Page-2---Overall-Performance-Card-HTML.html",
+          "css": "html-components/css/Page-2---Overall-Performance-Card-HTML.css",
+          "dax": "dax/05-html-cards/Page-2---Overall-Performance-Card-HTML.dax",
+          "dax_markers": 99,
+          "bytes": 5598,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-3---Header---Title-and-Context",
+          "html": "html-components/Page-3---Header---Title-and-Context.html",
+          "css": null,
+          "dax": "dax/12-titles-and-text/Page-3---Header---Title-and-Context.dax",
+          "dax_markers": 4,
+          "bytes": 1044,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-4---10-Year-Insights-Panel",
+          "html": "html-components/Page-4---10-Year-Insights-Panel.html",
+          "css": "html-components/css/Page-4---10-Year-Insights-Panel.css",
+          "dax": "dax/04-html-panels/Page-4---10-Year-Insights-Panel.dax",
+          "dax_markers": 149,
+          "bytes": 9053,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-4---Affordability-Peak-Card",
+          "html": "html-components/Page-4---Affordability-Peak-Card.html",
+          "css": "html-components/css/Page-4---Affordability-Peak-Card.css",
+          "dax": "dax/14-helpers/Page-4---Affordability-Peak-Card.dax",
+          "dax_markers": 65,
+          "bytes": 4293,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-4---Affordability-YoY-Pill",
+          "html": "html-components/Page-4---Affordability-YoY-Pill.html",
+          "css": null,
+          "dax": "dax/10-temporal-analysis/Page-4---Affordability-YoY-Pill.dax",
+          "dax_markers": 13,
+          "bytes": 909,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-4---Emissions-Peak-Card",
+          "html": "html-components/Page-4---Emissions-Peak-Card.html",
+          "css": "html-components/css/Page-4---Emissions-Peak-Card.css",
+          "dax": "dax/14-helpers/Page-4---Emissions-Peak-Card.dax",
+          "dax_markers": 68,
+          "bytes": 4460,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-4---Emissions-YoY-Pill",
+          "html": "html-components/Page-4---Emissions-YoY-Pill.html",
+          "css": null,
+          "dax": "dax/10-temporal-analysis/Page-4---Emissions-YoY-Pill.dax",
+          "dax_markers": 13,
+          "bytes": 905,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-4---Green-Space-Peak-Card",
+          "html": "html-components/Page-4---Green-Space-Peak-Card.html",
+          "css": "html-components/css/Page-4---Green-Space-Peak-Card.css",
+          "dax": "dax/14-helpers/Page-4---Green-Space-Peak-Card.dax",
+          "dax_markers": 67,
+          "bytes": 4332,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-4---Green-Space-YoY-Pill",
+          "html": "html-components/Page-4---Green-Space-YoY-Pill.html",
+          "css": null,
+          "dax": "dax/10-temporal-analysis/Page-4---Green-Space-YoY-Pill.dax",
+          "dax_markers": 13,
+          "bytes": 907,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-4---Header---10-Year-Overview",
+          "html": "html-components/Page-4---Header---10-Year-Overview.html",
+          "css": null,
+          "dax": "dax/10-temporal-analysis/Page-4---Header---10-Year-Overview.dax",
+          "dax_markers": 5,
+          "bytes": 1073,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-4---Header---Temporal-Analysis",
+          "html": "html-components/Page-4---Header---Temporal-Analysis.html",
+          "css": null,
+          "dax": "dax/10-temporal-analysis/Page-4---Header---Temporal-Analysis.dax",
+          "dax_markers": 5,
+          "bytes": 1075,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-4---Livability-Peak-Card",
+          "html": "html-components/Page-4---Livability-Peak-Card.html",
+          "css": "html-components/css/Page-4---Livability-Peak-Card.css",
+          "dax": "dax/14-helpers/Page-4---Livability-Peak-Card.dax",
+          "dax_markers": 65,
+          "bytes": 4291,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-4---Livability-YoY-Pill",
+          "html": "html-components/Page-4---Livability-YoY-Pill.html",
+          "css": null,
+          "dax": "dax/10-temporal-analysis/Page-4---Livability-YoY-Pill.dax",
+          "dax_markers": 13,
+          "bytes": 906,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-4---Overall-Trend-Sparkline",
+          "html": "html-components/Page-4---Overall-Trend-Sparkline.html",
+          "css": null,
+          "dax": "dax/06-html-visuals/Page-4---Overall-Trend-Sparkline.dax",
+          "dax_markers": 36,
+          "bytes": 1986,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-4---Transit-Peak-Card",
+          "html": "html-components/Page-4---Transit-Peak-Card.html",
+          "css": "html-components/css/Page-4---Transit-Peak-Card.css",
+          "dax": "dax/14-helpers/Page-4---Transit-Peak-Card.dax",
+          "dax_markers": 67,
+          "bytes": 4531,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Page-4---Transit-YoY-Pill",
+          "html": "html-components/Page-4---Transit-YoY-Pill.html",
+          "css": null,
+          "dax": "dax/10-temporal-analysis/Page-4---Transit-YoY-Pill.dax",
+          "dax_markers": 13,
+          "bytes": 903,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Tutorial-Page-1---01-Welcome",
+          "html": "html-components/Tutorial-Page-1---01-Welcome.html",
+          "css": null,
+          "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+          "dax_markers": 1,
+          "bytes": 1815,
+          "is_tutorial": true,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Tutorial-Page-1---02-Filters",
+          "html": "html-components/Tutorial-Page-1---02-Filters.html",
+          "css": null,
+          "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+          "dax_markers": 1,
+          "bytes": 2920,
+          "is_tutorial": true,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Tutorial-Page-1---03-KPI-Cards",
+          "html": "html-components/Tutorial-Page-1---03-KPI-Cards.html",
+          "css": null,
+          "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+          "dax_markers": 1,
+          "bytes": 3455,
+          "is_tutorial": true,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Tutorial-Page-1---04-Metric-Selection",
+          "html": "html-components/Tutorial-Page-1---04-Metric-Selection.html",
+          "css": null,
+          "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---04-Metric-Selection.dax",
+          "dax_markers": 1,
+          "bytes": 3090,
+          "is_tutorial": true,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Tutorial-Page-1---05-Visualization-Modes",
+          "html": "html-components/Tutorial-Page-1---05-Visualization-Modes.html",
+          "css": null,
+          "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---05-Visualization-Modes.dax",
+          "dax_markers": 1,
+          "bytes": 3269,
+          "is_tutorial": true,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Tutorial-Page-1---06-Navigation",
+          "html": "html-components/Tutorial-Page-1---06-Navigation.html",
+          "css": null,
+          "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---06-Navigation.dax",
+          "dax_markers": 1,
+          "bytes": 3191,
+          "is_tutorial": true,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Tutorial-Page-1---07-Complete",
+          "html": "html-components/Tutorial-Page-1---07-Complete.html",
+          "css": null,
+          "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---07-Complete.dax",
+          "dax_markers": 1,
+          "bytes": 2624,
+          "is_tutorial": true,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Tutorial-Page-2---01-Welcome",
+          "html": "html-components/Tutorial-Page-2---01-Welcome.html",
+          "css": null,
+          "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-2---01-Welcome.dax",
+          "dax_markers": 1,
+          "bytes": 1839,
+          "is_tutorial": true,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Tutorial-Page-2---02-Radar-Chart",
+          "html": "html-components/Tutorial-Page-2---02-Radar-Chart.html",
+          "css": null,
+          "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-2---02-Radar-Chart.dax",
+          "dax_markers": 1,
+          "bytes": 1874,
+          "is_tutorial": true,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Tutorial-Page-2---03-Performance-Insight",
+          "html": "html-components/Tutorial-Page-2---03-Performance-Insight.html",
+          "css": null,
+          "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-2---03-Performance-Insight.dax",
+          "dax_markers": 1,
+          "bytes": 1875,
+          "is_tutorial": true,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Tutorial-Page-2---04-Performance-Cards",
+          "html": "html-components/Tutorial-Page-2---04-Performance-Cards.html",
+          "css": null,
+          "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-2---04-Performance-Cards.dax",
+          "dax_markers": 1,
+          "bytes": 1860,
+          "is_tutorial": true,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Tutorial-Page-2---07-Complete",
+          "html": "html-components/Tutorial-Page-2---07-Complete.html",
+          "css": null,
+          "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-2---07-Complete.dax",
+          "dax_markers": 1,
+          "bytes": 4189,
+          "is_tutorial": true,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Tutorial-Page-3---01-Welcome",
+          "html": "html-components/Tutorial-Page-3---01-Welcome.html",
+          "css": null,
+          "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-3---01-Welcome.dax",
+          "dax_markers": 1,
+          "bytes": 1899,
+          "is_tutorial": true,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Tutorial-Page-3---02-Filters",
+          "html": "html-components/Tutorial-Page-3---02-Filters.html",
+          "css": null,
+          "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-3---02-Filters.dax",
+          "dax_markers": 1,
+          "bytes": 2922,
+          "is_tutorial": true,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Tutorial-Page-3---03-City-Highlight",
+          "html": "html-components/Tutorial-Page-3---03-City-Highlight.html",
+          "css": null,
+          "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-3---03-City-Highlight.dax",
+          "dax_markers": 1,
+          "bytes": 1959,
+          "is_tutorial": true,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Tutorial-Page-3---04-Rank-Details",
+          "html": "html-components/Tutorial-Page-3---04-Rank-Details.html",
+          "css": null,
+          "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-3---04-Rank-Details.dax",
+          "dax_markers": 1,
+          "bytes": 1965,
+          "is_tutorial": true,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Tutorial-Page-3---05-Analysis",
+          "html": "html-components/Tutorial-Page-3---05-Analysis.html",
+          "css": null,
+          "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-3---05-Analysis.dax",
+          "dax_markers": 1,
+          "bytes": 1932,
+          "is_tutorial": true,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Tutorial-Page-3---06-Complete",
+          "html": "html-components/Tutorial-Page-3---06-Complete.html",
+          "css": null,
+          "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-3---06-Complete.dax",
+          "dax_markers": 1,
+          "bytes": 4219,
+          "is_tutorial": true,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Tutorial-Page-4---01-Welcome",
+          "html": "html-components/Tutorial-Page-4---01-Welcome.html",
+          "css": null,
+          "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-4---01-Welcome.dax",
+          "dax_markers": 1,
+          "bytes": 1894,
+          "is_tutorial": true,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Tutorial-Page-4---02-Line-Chart",
+          "html": "html-components/Tutorial-Page-4---02-Line-Chart.html",
+          "css": null,
+          "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-4---02-Line-Chart.dax",
+          "dax_markers": 1,
+          "bytes": 1881,
+          "is_tutorial": true,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Tutorial-Page-4---03-Trend-Classification",
+          "html": "html-components/Tutorial-Page-4---03-Trend-Classification.html",
+          "css": null,
+          "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-4---03-Trend-Classification.dax",
+          "dax_markers": 1,
+          "bytes": 1925,
+          "is_tutorial": true,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Tutorial-Page-4---04-Overall-Performance",
+          "html": "html-components/Tutorial-Page-4---04-Overall-Performance.html",
+          "css": null,
+          "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-4---04-Overall-Performance.dax",
+          "dax_markers": 1,
+          "bytes": 1950,
+          "is_tutorial": true,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Tutorial-Page-4---07-Complete",
+          "html": "html-components/Tutorial-Page-4---07-Complete.html",
+          "css": null,
+          "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-4---07-Complete.dax",
+          "dax_markers": 1,
+          "bytes": 4236,
+          "is_tutorial": true,
+          "is_test_or_draft": false
+        },
+        {
+          "name": "Video_HTML_MP4_Intro_Final_V6",
+          "html": "html-components/Video_HTML_MP4_Intro_Final_V6.html",
+          "css": "html-components/css/Video_HTML_MP4_Intro_Final_V6.css",
+          "dax": "dax/06-html-visuals/Video_HTML_MP4_Intro_Final_V6.dax",
+          "dax_markers": 15,
+          "bytes": 6691,
+          "is_tutorial": false,
+          "is_test_or_draft": false
+        }
+      ],
+      "css_files": [
+        "html-components/css/Card-Rank---Emissions-HTML.css",
+        "html-components/css/Card-Rank---Green-Space-HTML.css",
+        "html-components/css/Card-Rank---Housing-HTML.css",
+        "html-components/css/Card-Rank---Livability-HTML.css",
+        "html-components/css/Card-Rank---Transit-HTML.css",
+        "html-components/css/Filter-Panel---Complete.css",
+        "html-components/css/Notifications-Panel---Complete.css",
+        "html-components/css/Page-1---Bar-Chart---HTML-Header-V2.css",
+        "html-components/css/Page-1---Card---Livability-HTML.css",
+        "html-components/css/Page-1---Card---Rank-HTML.css",
+        "html-components/css/Page-1---Card---Strongest-Dimension-HTML.css",
+        "html-components/css/Page-1---Card---Weakest-Dimension-HTML.css",
+        "html-components/css/Page-1---Line-Chart---HTML-Header-V2.css",
+        "html-components/css/Page-1---Table---HTML-Header-V2.css",
+        "html-components/css/Page-2---Card---Emissions-HTML.css",
+        "html-components/css/Page-2---Card---Green-Space-HTML.css",
+        "html-components/css/Page-2---Card---Housing-Affordability-HTML.css",
+        "html-components/css/Page-2---Card---Livability-HTML.css",
+        "html-components/css/Page-2---Card---Overall-Baseline-HTML.css",
+        "html-components/css/Page-2---Card---Transit-Score-HTML.css",
+        "html-components/css/Page-2---Notifications-Panel.css",
+        "html-components/css/Page-2---Overall-Performance-Card-HTML.css",
+        "html-components/css/Page-4---10-Year-Insights-Panel.css",
+        "html-components/css/Page-4---Affordability-Peak-Card.css",
+        "html-components/css/Page-4---Emissions-Peak-Card.css",
+        "html-components/css/Page-4---Green-Space-Peak-Card.css",
+        "html-components/css/Page-4---Livability-Peak-Card.css",
+        "html-components/css/Page-4---Transit-Peak-Card.css",
+        "html-components/css/Video_HTML_MP4_Intro_Final_V6.css"
+      ],
+      "dax_measure_files": 223,
+      "theme_files": [
+        {
+          "path": "src/StaticResources/SharedResources/BaseThemes/CY25SU11.json",
+          "name": "CY25SU11",
+          "dataColors": [
+            "#118DFF",
+            "#12239E",
+            "#E66C37",
+            "#6B007B",
+            "#E044A7",
+            "#744EC2",
+            "#D9B300",
+            "#D64550",
+            "#197278",
+            "#1AAB40",
+            "#15C6F4",
+            "#4092FF",
+            "#FFA058",
+            "#BE5DC9",
+            "#F472D0",
+            "#B5A1FF",
+            "#C4A200",
+            "#FF8080",
+            "#00DBBC",
+            "#5BD667",
+            "#0091D5",
+            "#4668C5",
+            "#FF6300",
+            "#99008A",
+            "#EC008C",
+            "#533285",
+            "#99700A",
+            "#FF4141",
+            "#1F9A85",
+            "#25891C",
+            "#0057A2",
+            "#002050",
+            "#C94F0F",
+            "#450F54",
+            "#B60064",
+            "#34124F",
+            "#6A5A29",
+            "#1AAB40",
+            "#BA141A",
+            "#0C3D37",
+            "#0B511F"
+          ],
+          "top_level_keys": [
+            "background",
+            "backgroundLight",
+            "backgroundNeutral",
+            "bad",
+            "center",
+            "dataColors",
+            "foreground",
+            "foregroundNeutralSecondary",
+            "foregroundNeutralTertiary",
+            "good",
+            "hyperlink",
+            "maximum",
+            "minimum",
+            "name",
+            "neutral",
+            "null",
+            "tableAccent",
+            "textClasses",
+            "visitedHyperlink",
+            "visualStyles"
+          ]
+        }
+      ]
+    },
+    {
+      "repository": "gusbavia/assisted-report",
+      "url": "https://github.com/gusbavia/assisted-report",
+      "commit": "93d90e32f713d51234150fd0a1725f9531967625",
+      "commit_date": "2026-07-15T19:29:38+10:00",
+      "license": {
+        "path": "LICENSE",
+        "spdx": "MIT",
+        "copyright": "Copyright (c) 2026 Gus Bavia",
+        "sha256": "9ef78928557c21b3103e5e30a286fbdc538cccca2f1f43c21d1d31db4be2e48c"
+      },
+      "tracked_files": 55,
+      "files_by_top_level": {
+        ".": 5,
+        "assets": 49,
+        "tools": 1
+      },
+      "external_hosts": [
+        {
+          "host": "api.elevenlabs.io",
+          "kind": "PAID_API",
+          "occurrences": 1,
+          "file_count": 1,
+          "example_files": [
+            "tools/make-voice.mjs"
+          ],
+          "example_url": "https://api.elevenlabs.io/v1/text-to-speech/${VOICE_ID}/with-timestamps?output_format=mp3_44100_128",
+          "reuse_note": "Voice generation API; requires a key. Not used by this library."
+        },
+        {
+          "host": "cdn.jsdelivr.net",
+          "kind": "SCRIPT_CDN",
+          "occurrences": 4,
+          "file_count": 1,
+          "example_files": [
+            "index.html"
+          ],
+          "example_url": "https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js",
+          "reuse_note": "Third-party script/style CDN; inspect the exact package licence before any use."
+        },
+        {
+          "host": "echarts.apache.org",
+          "kind": "LIBRARY_LINK",
+          "occurrences": 1,
+          "file_count": 1,
+          "example_files": [
+            "README.md"
+          ],
+          "example_url": "https://echarts.apache.org/",
+          "reuse_note": "Apache ECharts documentation link (library is Apache-2.0)."
+        },
+        {
+          "host": "elevenlabs.io",
+          "kind": "PAID_API",
+          "occurrences": 2,
+          "file_count": 1,
+          "example_files": [
+            "README.md"
+          ],
+          "example_url": "https://elevenlabs.io",
+          "reuse_note": "Voice generation API; requires a key. Not used by this library."
+        },
+        {
+          "host": "esm.sh",
+          "kind": "SCRIPT_CDN",
+          "occurrences": 1,
+          "file_count": 1,
+          "example_files": [
+            "index.html"
+          ],
+          "example_url": "https://esm.sh/@paper-design/shaders@latest",
+          "reuse_note": "Third-party ES module CDN; inspect the exact package licence before any use."
+        },
+        {
+          "host": "fonts.googleapis.com",
+          "kind": "WEB_FONT_CSS",
+          "occurrences": 2,
+          "file_count": 1,
+          "example_files": [
+            "index.html"
+          ],
+          "example_url": "https://fonts.googleapis.com",
+          "reuse_note": "Fonts are OFL/Apache per family; loading them is a network dependency. Vendor the OFL files instead."
+        },
+        {
+          "host": "fonts.gstatic.com",
+          "kind": "WEB_FONT_FILE",
+          "occurrences": 1,
+          "file_count": 1,
+          "example_files": [
+            "index.html"
+          ],
+          "example_url": "https://fonts.gstatic.com",
+          "reuse_note": "As above."
+        },
+        {
+          "host": "gsap.com",
+          "kind": "LIBRARY_LINK",
+          "occurrences": 1,
+          "file_count": 1,
+          "example_files": [
+            "README.md"
+          ],
+          "example_url": "https://gsap.com/",
+          "reuse_note": "GSAP link; GSAP has its own licence terms, check before use."
+        },
+        {
+          "host": "lenis.darkroom.engineering",
+          "kind": "LIBRARY_LINK",
+          "occurrences": 1,
+          "file_count": 1,
+          "example_files": [
+            "README.md"
+          ],
+          "example_url": "https://lenis.darkroom.engineering/",
+          "reuse_note": "Lenis smooth-scroll link (MIT); not required for a port."
+        },
+        {
+          "host": "localhost",
+          "kind": "LOCAL_DEV",
+          "occurrences": 1,
+          "file_count": 1,
+          "example_files": [
+            "README.md"
+          ],
+          "example_url": "http://localhost:4180",
+          "reuse_note": "Local development URL in documentation."
+        },
+        {
+          "host": "paper.design",
+          "kind": "LIBRARY_LINK",
+          "occurrences": 1,
+          "file_count": 1,
+          "example_files": [
+            "README.md"
+          ],
+          "example_url": "https://paper.design/",
+          "reuse_note": "Paper Shaders link; check licence before use."
+        },
+        {
+          "host": "www.w3.org",
+          "kind": "XML_NAMESPACE",
+          "occurrences": 1,
+          "file_count": 1,
+          "example_files": [
+            "index.html"
+          ],
+          "example_url": "http://www.w3.org/2000/svg",
+          "reuse_note": "Namespace identifier, not a fetched resource."
+        }
+      ],
+      "media": [
+        {
+          "path": "assets/voice/aging-detail.mp3",
+          "bytes": 266284,
+          "sha256": "a3ff56cb14e8c35db3c70cb0f03e906cd40b05edb625e8ba6c65bad9bce09aab",
+          "role": "GENERATED_NARRATION_AUDIO",
+          "rights": "ElevenLabs-generated audio; voice terms not verified. Do not vendor."
+        },
+        {
+          "path": "assets/voice/aging.mp3",
+          "bytes": 111639,
+          "sha256": "503cd89c831a4f43e8f6d93efa551660e4079b2658d99897ff12078390ea46ac",
+          "role": "GENERATED_NARRATION_AUDIO",
+          "rights": "ElevenLabs-generated audio; voice terms not verified. Do not vendor."
+        },
+        {
+          "path": "assets/voice/anything.mp3",
+          "bytes": 19688,
+          "sha256": "d48b7a6fc387c067ec8c51934179c88c8a7cadf8c9bef5be21a3436a731f5379",
+          "role": "GENERATED_NARRATION_AUDIO",
+          "rights": "ElevenLabs-generated audio; voice terms not verified. Do not vendor."
+        },
+        {
+          "path": "assets/voice/cashflow-detail.mp3",
+          "bytes": 331903,
+          "sha256": "053bab1a828df40a5876bc080313bf0ac252439d2acd28a469c3515b451ff1dd",
+          "role": "GENERATED_NARRATION_AUDIO",
+          "rights": "ElevenLabs-generated audio; voice terms not verified. Do not vendor."
+        },
+        {
+          "path": "assets/voice/cashflow.mp3",
+          "bytes": 117072,
+          "sha256": "6a4911b90426bb6bd9d9ed7258e9c2dbf240fd5e40f94464a0dccdf98bf850d7",
+          "role": "GENERATED_NARRATION_AUDIO",
+          "rights": "ElevenLabs-generated audio; voice terms not verified. Do not vendor."
+        },
+        {
+          "path": "assets/voice/closing-detail.mp3",
+          "bytes": 246222,
+          "sha256": "b864720f7423d4685c89afc2139d80f68c567dc6e118ee9e1ab1be9cd5ad7c83",
+          "role": "GENERATED_NARRATION_AUDIO",
+          "rights": "ElevenLabs-generated audio; voice terms not verified. Do not vendor."
+        },
+        {
+          "path": "assets/voice/closing.mp3",
+          "bytes": 163048,
+          "sha256": "2bb653a10ed9ab0c4b628620c8eb08c0dd36cedddc17014431449fd6754040ad",
+          "role": "GENERATED_NARRATION_AUDIO",
+          "rights": "ElevenLabs-generated audio; voice terms not verified. Do not vendor."
+        },
+        {
+          "path": "assets/voice/greeting.mp3",
+          "bytes": 84889,
+          "sha256": "8633c63275ce7d0af2320b4434e4a9e1f18da53bb5d3773a3bd4bdd7901a771d",
+          "role": "GENERATED_NARRATION_AUDIO",
+          "rights": "ElevenLabs-generated audio; voice terms not verified. Do not vendor."
+        },
+        {
+          "path": "assets/voice/growth-detail.mp3",
+          "bytes": 337755,
+          "sha256": "96377f48adbc0be8240b89d8e0636e4445669747afc05354f3925c692a1cc3fe",
+          "role": "GENERATED_NARRATION_AUDIO",
+          "rights": "ElevenLabs-generated audio; voice terms not verified. Do not vendor."
+        },
+        {
+          "path": "assets/voice/growth.mp3",
+          "bytes": 129611,
+          "sha256": "91c128e4e7d4f2f4dc548fd9127eb4a5f4f1324097e24ba758d9a1f4ef72e6d5",
+          "role": "GENERATED_NARRATION_AUDIO",
+          "rights": "ElevenLabs-generated audio; voice terms not verified. Do not vendor."
+        },
+        {
+          "path": "assets/voice/hero-detail.mp3",
+          "bytes": 424690,
+          "sha256": "4581552a9f8f6fda1be90651a4b371dcf821a5e8b4ae81fef612a886f615de3b",
+          "role": "GENERATED_NARRATION_AUDIO",
+          "rights": "ElevenLabs-generated audio; voice terms not verified. Do not vendor."
+        },
+        {
+          "path": "assets/voice/hero.mp3",
+          "bytes": 160122,
+          "sha256": "5af8d1748e27ac8b88c6201de276c9bc713fd9b38bb55cec220dc94b2ea3a74a",
+          "role": "GENERATED_NARRATION_AUDIO",
+          "rights": "ElevenLabs-generated audio; voice terms not verified. Do not vendor."
+        },
+        {
+          "path": "assets/voice/margin-detail.mp3",
+          "bytes": 303482,
+          "sha256": "f7c943c26fa4e3ff8c70725a7835108e5438abd0136f373df0e8c378980b5ae3",
+          "role": "GENERATED_NARRATION_AUDIO",
+          "rights": "ElevenLabs-generated audio; voice terms not verified. Do not vendor."
+        },
+        {
+          "path": "assets/voice/margin.mp3",
+          "bytes": 114564,
+          "sha256": "8a53039d249bfc2b6f1556b3d5582cb9f77eb7428379d47b8e5834387d40c0e0",
+          "role": "GENERATED_NARRATION_AUDIO",
+          "rights": "ElevenLabs-generated audio; voice terms not verified. Do not vendor."
+        },
+        {
+          "path": "assets/voice/regions-detail.mp3",
+          "bytes": 290943,
+          "sha256": "df342739e5246f4a419735bb265aafd949eaa13e6494309456cb6faa21deb523",
+          "role": "GENERATED_NARRATION_AUDIO",
+          "rights": "ElevenLabs-generated audio; voice terms not verified. Do not vendor."
+        },
+        {
+          "path": "assets/voice/regions.mp3",
+          "bytes": 131283,
+          "sha256": "16277af879b88f7bcad150c1f3ec164a4708e5b9af68e413bd358d05e94cab78",
+          "role": "GENERATED_NARRATION_AUDIO",
+          "rights": "ElevenLabs-generated audio; voice terms not verified. Do not vendor."
+        },
+        {
+          "path": "assets/voice/segments-detail.mp3",
+          "bytes": 466904,
+          "sha256": "944cd56558fd12f5b867285b9f591e7dbacb231f25db72eb648a1da50180285e",
+          "role": "GENERATED_NARRATION_AUDIO",
+          "rights": "ElevenLabs-generated audio; voice terms not verified. Do not vendor."
+        },
+        {
+          "path": "assets/voice/segments.mp3",
+          "bytes": 175586,
+          "sha256": "fec2f28864d1ca56c390353d0e91fd191f79e6f20e189422c6874e53db0b4ffa",
+          "role": "GENERATED_NARRATION_AUDIO",
+          "rights": "ElevenLabs-generated audio; voice terms not verified. Do not vendor."
+        },
+        {
+          "path": "assets/voice/summary-detail.mp3",
+          "bytes": 346532,
+          "sha256": "7789e211e74c506e5fbbdfe228d40237dad5bbdf1a225fcf6214a4fd1b1e1b71",
+          "role": "GENERATED_NARRATION_AUDIO",
+          "rights": "ElevenLabs-generated audio; voice terms not verified. Do not vendor."
+        },
+        {
+          "path": "assets/voice/summary.mp3",
+          "bytes": 105787,
+          "sha256": "353d602f56eb779e3afa4f344584b3369e4bbfc81035df03ab2d5086f333cde6",
+          "role": "GENERATED_NARRATION_AUDIO",
+          "rights": "ElevenLabs-generated audio; voice terms not verified. Do not vendor."
+        }
+      ],
+      "claims": {},
+      "entry_points": [
+        "assets/charts.js",
+        "assets/data.js",
+        "assets/motion.js",
+        "assets/shaders.js",
+        "assets/sheets.js",
+        "assets/tokens.css",
+        "assets/tour.js",
+        "assets/voice.js",
+        "index.html"
+      ],
+      "execution_policy": "tools/make-voice.mjs calls a paid API with a key; never run. Narration audio is not vendored."
+    },
+    {
+      "repository": "gusbavia/pbi-theme",
+      "url": "https://github.com/gusbavia/pbi-theme",
+      "commit": "3f3d2ac7fc4761defffbc7f09a9c0c6c096d074e",
+      "commit_date": "2026-06-11T20:21:41+10:00",
+      "license": {
+        "path": "LICENSE",
+        "spdx": "MIT",
+        "copyright": "Copyright (c) 2026 Gus Bavia",
+        "sha256": "9ef78928557c21b3103e5e30a286fbdc538cccca2f1f43c21d1d31db4be2e48c"
+      },
+      "tracked_files": 8,
+      "files_by_top_level": {
+        ".": 3,
+        "references": 5
+      },
+      "external_hosts": [
+        {
+          "host": "github.com",
+          "kind": "LINK",
+          "occurrences": 2,
+          "file_count": 1,
+          "example_files": [
+            "README.md"
+          ],
+          "example_url": "https://github.com/gusbavia/pbi-theme.git",
+          "reuse_note": "Hyperlink."
+        },
+        {
+          "host": "img.shields.io",
+          "kind": "BADGE",
+          "occurrences": 4,
+          "file_count": 1,
+          "example_files": [
+            "README.md"
+          ],
+          "example_url": "https://img.shields.io/badge/version-1.1.0-201d15.svg",
+          "reuse_note": "README badge image."
+        },
+        {
+          "host": "linkedin.com",
+          "kind": "AUTHOR_LINK",
+          "occurrences": 2,
+          "file_count": 2,
+          "example_files": [
+            "README.md",
+            "SKILL.md"
+          ],
+          "example_url": "https://linkedin.com/in/gusbavia",
+          "reuse_note": "Author profile link."
+        },
+        {
+          "host": "www.w3.org",
+          "kind": "XML_NAMESPACE",
+          "occurrences": 11,
+          "file_count": 2,
+          "example_files": [
+            "SKILL.md",
+            "references/layout-templates.md"
+          ],
+          "example_url": "http://www.w3.org/2000/svg",
+          "reuse_note": "Namespace identifier, not a fetched resource."
+        }
+      ],
+      "media": [],
+      "claims": {
+        "semantic_colors": {
+          "readme": 37,
+          "observed_declared_slots": 37,
+          "note": "Sum of the group sizes declared in references/color-engine.md (semantic groups incl. 8 data colours, plus filter-pane colours). Only part of them are listed as `token` table rows; see theme_reference_details. The engine is a generator spec, not a fixed palette.",
+          "status": "MATCHES_README"
+        },
+        "shape_presets": {
+          "readme": 21,
+          "observed_including_default": 21,
+          "status": "MATCHES_README"
+        },
+        "button_presets": {
+          "readme": 9,
+          "observed_including_default": 9,
+          "status": "MATCHES_README"
+        }
+      },
+      "theme_reference_details": {
+        "semantic_color_groups_in_section": {
+          "BACKGROUNDS": 4,
+          "TEXT HIERARCHY": 5,
+          "BORDERS & CHROME": 6,
+          "ACCENT FAMILY": 5,
+          "DISABLED": 2,
+          "SEMANTIC STATUS": 3,
+          "DATA COLORS": 8
+        },
+        "filter_pane_colors": 4,
+        "declared_color_slots_total": 37,
+        "semantic_color_tokens_listed_in_section": [
+          "accent_200",
+          "accent_400",
+          "accent_50",
+          "accent_500",
+          "accent_700",
+          "bad",
+          "bg1",
+          "bg2",
+          "bg3",
+          "border_chrome",
+          "border_disabled",
+          "border_light",
+          "border_primary",
+          "border_subtle",
+          "disabled_text",
+          "good",
+          "ref_line",
+          "shadow_color",
+          "text_black",
+          "text_dark",
+          "text_muted",
+          "text_primary",
+          "text_secondary",
+          "warn",
+          "white"
+        ],
+        "semantic_color_token_count_in_section": 25,
+        "shape_presets_including_default": [
+          "*",
+          "Nav Bar BG",
+          "Brand Color",
+          "Hero Section",
+          "Report Header",
+          "Section Header",
+          "Feature Section",
+          "Divider - Vertical",
+          "Background Tertiary",
+          "Background Secondary",
+          "Divider - Horizontal",
+          "Section Header Large",
+          "Report Header Inversed",
+          "Badge",
+          "Accent Bar Top",
+          "Accent Bar Left",
+          "Info Card",
+          "Dark Card",
+          "Metric Highlight",
+          "Separator Accent",
+          "Separator Light"
+        ],
+        "shape_preset_count_including_default": 21,
+        "action_button_presets_including_default": [
+          "*",
+          "Icon",
+          "Brand",
+          "Brand Soft",
+          "Placeholder",
+          "Subtle Shadow",
+          "Surface",
+          "Accent Outline",
+          "Dark"
+        ],
+        "action_button_preset_count_including_default": 9
+      },
+      "execution_policy": "SKILL.md is a Claude skill. Inspect as text only; do not install or execute."
+    }
+  ]
+}
