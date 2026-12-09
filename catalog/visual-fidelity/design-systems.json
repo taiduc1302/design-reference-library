@@ -8820,6 +8820,43 @@
      "line": 76
     }
    },
+   "layouts": {
+    "A": {
+     "title": "Simple (header + line + canvas)",
+     "path": "references/layout-templates.md",
+     "line": 119,
+     "light": "<svg viewBox=\"0 0 {W} {H}\" preserveAspectRatio=\"xMidYMid slice\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect width=\"100%\" height=\"100%\" fill=\"{bg2}\"/>\n  <rect width=\"100%\" height=\"56\" fill=\"{white}\"/>\n  <rect y=\"56\" width=\"100%\" height=\"1\" fill=\"{border_primary}\"/>\n</svg>",
+     "dark": "<svg viewBox=\"0 0 {W} {H}\" preserveAspectRatio=\"xMidYMid slice\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect width=\"100%\" height=\"100%\" fill=\"{bg1}\"/>\n  <rect width=\"100%\" height=\"56\" fill=\"{bg2}\"/>\n  <rect y=\"56\" width=\"100%\" height=\"1\" fill=\"{border_primary}\"/>\n  <rect y=\"57\" width=\"100%\" height=\"2\" fill=\"{accent_500}\" opacity=\"0.3\"/>\n</svg>"
+    },
+    "B": {
+     "title": "Header + Filters (DEFAULT)",
+     "path": "references/layout-templates.md",
+     "line": 140,
+     "light": "<svg viewBox=\"0 0 {W} {H}\" preserveAspectRatio=\"xMidYMid slice\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect width=\"100%\" height=\"100%\" fill=\"{bg2}\"/>\n  <rect width=\"100%\" height=\"56\" fill=\"{white}\"/>\n  <rect y=\"56\" width=\"100%\" height=\"1\" fill=\"{border_primary}\"/>\n  <rect y=\"57\" width=\"100%\" height=\"48\" fill=\"{white}\"/>\n  <rect y=\"105\" width=\"100%\" height=\"1\" fill=\"{border_light}\"/>\n</svg>",
+     "dark": "<svg viewBox=\"0 0 {W} {H}\" preserveAspectRatio=\"xMidYMid slice\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect width=\"100%\" height=\"100%\" fill=\"{bg1}\"/>\n  <rect width=\"100%\" height=\"56\" fill=\"{bg2}\"/>\n  <rect y=\"56\" width=\"100%\" height=\"1\" fill=\"{border_primary}\"/>\n  <rect y=\"57\" width=\"100%\" height=\"2\" fill=\"{accent_500}\" opacity=\"0.3\"/>\n  <rect y=\"59\" width=\"100%\" height=\"48\" fill=\"{bg2}\"/>\n  <rect y=\"107\" width=\"100%\" height=\"1\" fill=\"{border_primary}\"/>\n</svg>"
+    },
+    "C": {
+     "title": "Header + Filters + Sidebar",
+     "path": "references/layout-templates.md",
+     "line": 165,
+     "light": "<svg viewBox=\"0 0 {W} {H}\" preserveAspectRatio=\"xMidYMid slice\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect width=\"100%\" height=\"100%\" fill=\"{bg2}\"/>\n  <rect width=\"100%\" height=\"56\" fill=\"{white}\"/>\n  <rect y=\"56\" width=\"100%\" height=\"1\" fill=\"{border_primary}\"/>\n  <rect y=\"57\" width=\"100%\" height=\"48\" fill=\"{white}\"/>\n  <rect y=\"105\" width=\"100%\" height=\"1\" fill=\"{border_light}\"/>\n  <rect x=\"0\" y=\"106\" width=\"200\" height=\"{H-106}\" fill=\"{white}\"/>\n  <rect x=\"200\" y=\"106\" width=\"1\" height=\"{H-106}\" fill=\"{border_light}\"/>\n</svg>",
+     "dark": "<svg viewBox=\"0 0 {W} {H}\" preserveAspectRatio=\"xMidYMid slice\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect width=\"100%\" height=\"100%\" fill=\"{bg1}\"/>\n  <rect width=\"100%\" height=\"56\" fill=\"{bg2}\"/>\n  <rect y=\"56\" width=\"100%\" height=\"1\" fill=\"{border_primary}\"/>\n  <rect y=\"57\" width=\"100%\" height=\"2\" fill=\"{accent_500}\" opacity=\"0.3\"/>\n  <rect y=\"59\" width=\"100%\" height=\"48\" fill=\"{bg2}\"/>\n  <rect y=\"107\" width=\"100%\" height=\"1\" fill=\"{border_primary}\"/>\n  <rect x=\"0\" y=\"108\" width=\"200\" height=\"{H-108}\" fill=\"{bg2}\"/>\n  <rect x=\"200\" y=\"108\" width=\"1\" height=\"{H-108}\" fill=\"{border_primary}\"/>\n</svg>"
+    },
+    "D": {
+     "title": "Header + Sidebar",
+     "path": "references/layout-templates.md",
+     "line": 194,
+     "light": "<svg viewBox=\"0 0 {W} {H}\" preserveAspectRatio=\"xMidYMid slice\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect width=\"100%\" height=\"100%\" fill=\"{bg2}\"/>\n  <rect width=\"100%\" height=\"56\" fill=\"{white}\"/>\n  <rect y=\"56\" width=\"100%\" height=\"1\" fill=\"{border_primary}\"/>\n  <rect x=\"0\" y=\"57\" width=\"200\" height=\"{H-57}\" fill=\"{white}\"/>\n  <rect x=\"200\" y=\"57\" width=\"1\" height=\"{H-57}\" fill=\"{border_light}\"/>\n</svg>",
+     "dark": "<svg viewBox=\"0 0 {W} {H}\" preserveAspectRatio=\"xMidYMid slice\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect width=\"100%\" height=\"100%\" fill=\"{bg1}\"/>\n  <rect width=\"100%\" height=\"56\" fill=\"{bg2}\"/>\n  <rect y=\"56\" width=\"100%\" height=\"1\" fill=\"{border_primary}\"/>\n  <rect y=\"57\" width=\"100%\" height=\"2\" fill=\"{accent_500}\" opacity=\"0.3\"/>\n  <rect x=\"0\" y=\"59\" width=\"200\" height=\"{H-59}\" fill=\"{bg2}\"/>\n  <rect x=\"200\" y=\"59\" width=\"1\" height=\"{H-59}\" fill=\"{border_primary}\"/>\n</svg>"
+    },
+    "E": {
+     "title": "Sidebar only (clean, minimalist)",
+     "path": "references/layout-templates.md",
+     "line": 219,
+     "light": "<svg viewBox=\"0 0 {W} {H}\" preserveAspectRatio=\"xMidYMid slice\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect width=\"100%\" height=\"100%\" fill=\"{bg2}\"/>\n  <rect x=\"0\" y=\"0\" width=\"200\" height=\"{H}\" fill=\"{white}\"/>\n  <rect x=\"200\" y=\"0\" width=\"1\" height=\"{H}\" fill=\"{border_light}\"/>\n  <rect x=\"201\" y=\"56\" width=\"{W-201}\" height=\"1\" fill=\"{border_light}\"/>\n</svg>",
+     "dark": "<svg viewBox=\"0 0 {W} {H}\" preserveAspectRatio=\"xMidYMid slice\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect width=\"100%\" height=\"100%\" fill=\"{bg1}\"/>\n  <rect x=\"0\" y=\"0\" width=\"200\" height=\"{H}\" fill=\"{bg2}\"/>\n  <rect x=\"200\" y=\"0\" width=\"1\" height=\"{H}\" fill=\"{border_primary}\"/>\n  <rect x=\"201\" y=\"56\" width=\"{W-201}\" height=\"1\" fill=\"{border_primary}\"/>\n  <rect x=\"0\" y=\"0\" width=\"200\" height=\"2\" fill=\"{accent_500}\" opacity=\"0.3\"/>\n</svg>"
+    }
+   },
    "text_classes": {
     "callout": {
      "1280x720": 21.0,

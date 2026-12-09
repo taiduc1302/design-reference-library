@@ -716,7 +716,20 @@ def parse_pbi_layout(root: Path):
     for row in parse_table(text, '| Mood | Primary Font | Font for emphasis |', rel):
         fonts[row['cells']['Mood']] = {'primary': row['cells']['Primary Font'], 'emphasis': row['cells']['Font for emphasis'], 'path': rel, 'line': row['line']}
     button_lines = {k: line_of(text, f'The "{k}"') for k in ('Brand', 'Brand Soft')}
-    return moods, borders, fonts, button_lines
+    layouts = {}
+    for m in re.finditer(r'^### Layout ([A-E]) — (.+)$', text, re.M):
+        start = m.end()
+        nxt = re.search(r'^#{2,3} ', text[start:], re.M)
+        chunk = text[start:start + (nxt.start() if nxt else len(text))]
+        entry = {'title': m.group(2).strip(), 'path': rel, 'line': text.count('\n', 0, m.start()) + 1}
+        for mode, svg in re.findall(r'(LIGHT|DARK):\s*```svg\n(.*?)```', chunk, re.S):
+            entry[mode.lower()] = svg.strip()
+        if 'light' not in entry or 'dark' not in entry:
+            sys.exit(f'pbi-theme: layout {m.group(1)} templates not found')
+        layouts[m.group(1)] = entry
+    if sorted(layouts) != list('ABCDE'):
+        sys.exit('pbi-theme: expected layouts A-E')
+    return moods, borders, fonts, button_lines, layouts
 
 
 def parse_pbi_types(root: Path):
@@ -816,7 +829,7 @@ def build_pbi(root: Path):
               for role, needle in zip(('primary', 'secondary', 'tertiary'), PBI_INPUT_LINES)]
     primary, secondary, tertiary = (i['value'] for i in inputs)
     rows, examples, data_rules, extra = parse_pbi_spec(root)
-    moods, borders, fonts, button_lines = parse_pbi_layout(root)
+    moods, borders, fonts, button_lines, layouts = parse_pbi_layout(root)
     classes, shapes, buttons, shape_line, button_line, named, struct, vt_rel, scale = parse_pbi_types(root)
     if len(shapes) != 21 or len(buttons) != 9:
         sys.exit(f'pbi-theme: expected 21 shapes and 9 buttons, parsed {len(shapes)} and {len(buttons)}')
@@ -898,7 +911,7 @@ def build_pbi(root: Path):
                       'and references/visual-types.md. The skill was read as text only; it was not installed or run.',
         'inputs': inputs, 'engine_rows': rows,
         'slot_count': {'engine_table_ids': len(ids), 'data_colors': 8, 'filter_pane': 4, 'total': len(slots), 'ids': slots},
-        'modes_tokens': modes, 'moods': moods, 'border_styles': borders, 'fonts': fonts, 'text_classes': classes, 'text_scale_formula': scale,
+        'modes_tokens': modes, 'moods': moods, 'border_styles': borders, 'fonts': fonts, 'layouts': layouts, 'text_classes': classes, 'text_scale_formula': scale,
         'structural_map': struct, 'presets': presets, 'documented_examples': ex_checks, 'contrast': contrast_rows, 'engine_vectors': vectors,
         'choices': {'warm_secondary': WARM, 'similar_lightness': '|dL| < 10 points', 'lightness_band_applies_to': 'derived dataColors[3..7]; brand inputs kept exactly',
                     'dataColor2_when_out_of_band': 'L = 50 (light) / 55 (dark), hue and saturation of primary kept',

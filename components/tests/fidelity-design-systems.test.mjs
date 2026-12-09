@@ -15,7 +15,8 @@ import {
 const here = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(here, '..', '..');
 const DIR = join(ROOT, 'components', 'fidelity', 'design-systems');
-const read = (p) => readFileSync(join(ROOT, p), 'utf8');
+const text = (p) => readFileSync(p, 'utf8').replace(/\r\n/g, '\n'); // tolerate CRLF checkouts
+const read = (p) => text(join(ROOT, p));
 const json = JSON.parse(read('catalog/visual-fidelity/design-systems.json'));
 const { city, peaches } = DESIGN_SYSTEMS.systems;
 const pbi = DESIGN_SYSTEMS.systems['pbi-theme'];
@@ -95,8 +96,8 @@ test('Peaches tokens equal the author variables and the author theme', () => {
 });
 
 test('CSS files expose exactly the catalogued values (author values unchanged)', () => {
-  const cityCss = readFileSync(join(DIR, 'city.css'), 'utf8');
-  const peachCss = readFileSync(join(DIR, 'peaches.css'), 'utf8');
+  const cityCss = text(join(DIR, 'city.css'));
+  const peachCss = text(join(DIR, 'peaches.css'));
   const cv = cssVars(cityCss, ':root');
   for (const t of city.tokens) assert.equal(cv[t.css], t.value, t.css);
   assert.ok(Object.keys(cv).every((k) => k.startsWith('--city-')));
@@ -254,7 +255,7 @@ test('text-class table vs documented scale formula (observation N-pbi-5)', () =>
 });
 
 test('pbi-theme.css: light and dark blocks equal the engine; 21 shapes and 9 buttons as classes', () => {
-  const css = readFileSync(join(DIR, 'pbi-theme.css'), 'utf8');
+  const css = text(join(DIR, 'pbi-theme.css'));
   const light = cssVars(css, ':root,\n.pbi-theme');
   const dark = cssVars(css, '.pbi-theme[data-mode="dark"]');
   for (const [mode, vars] of [['light', light], ['dark', dark]]) {
