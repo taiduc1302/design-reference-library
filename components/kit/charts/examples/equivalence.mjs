@@ -14,13 +14,34 @@ import { REPLICA } from '../../../fidelity/city-dashboard/fixtures.mjs';
 import { renderTemporalChart, TEMPORAL_CHART } from '../../../fidelity/city-dashboard/city-report-native.mjs';
 import { temporalMeasures } from '../../../fidelity/city-dashboard/city-report-data.mjs';
 import { TEMPORAL_REPLICA } from '../../../fidelity/city-dashboard/report-fixtures.mjs';
+import { renderColumnChart } from '../../../fidelity/city-dashboard/city-native.mjs';
+import { renderBarChart as portBarChart } from '../../../fidelity/city-dashboard/city-report-native.mjs';
+import { rankingMeasuresPage } from '../../../fidelity/city-dashboard/city-report-data.mjs';
+import { REPORT_STATES } from '../../../fidelity/city-dashboard/report-fixtures.mjs';
 import { renderLineChart, mountLineChart } from '../line.mjs';
+import { renderBarChart, mountBarChart } from '../bar.mjs';
 
 const CITY_CSS = ['/components/fidelity/city-dashboard/city-dashboard.css', '/components/fidelity/city-dashboard/city-report.css'];
 const fill = (html) => (target) => { const t = target.ownerDocument.createElement('template'); t.innerHTML = html; target.replaceChildren(t.content); };
 const pair = (def) => ({ port: fill(def.portHtml()), kit: fill(def.kitHtml()), ...def });
 /** City pairs: static markup on both sides, plus the mounted kit chart (canvas text measurement, tooltips wired). */
-const cityLinePair = (def) => pair({ ...def, kitHtml: () => renderLineChart(def.data, def.options), kitMount: (target) => mountLineChart(target, def.data, { ...def.options, ...def.size }) });
+const kitPair = (render, mount) => (def) => pair({ ...def, kitHtml: () => render(def.data, def.options), kitMount: (target) => mount(target, def.data, def.options) });
+const cityLinePair = kitPair(renderLineChart, mountLineChart);
+const cityBarPair = kitPair(renderBarChart, mountBarChart);
+
+// ---- Executive Summary "Compare" column chart and the Ranking page bar charts
+const ranking = REPORT_STATES.ranking;
+const rankingCharts = rankingMeasuresPage(ranking.data, { city: ranking.city, year: ranking.year });
+const rankingPair = (chart) => cityBarPair({
+  title: `Ranking bar chart — ${chart.title}`,
+  css: CITY_CSS, size: { width: 180, height: 362 }, background: '#FFFFFF',
+  // visual container 180 × 362 with padding 5 (data-pad='5')
+  portFrame: "<div class='cty'><div data-slot style='box-sizing:content-box;padding:5px;width:170px;height:352px'></div></div>",
+  kitFrame: "<div data-slot style='box-sizing:content-box;padding:5px;width:170px'></div>",
+  portHtml: () => portBarChart(chart, { decimal: ranking.decimal ?? '.' }),
+  data: { categories: chart.bars.map((b) => b.city), series: [{ name: chart.label, values: chart.bars.map((b) => b.value) }] },
+  options: { style: 'city', orientation: 'horizontal', title: chart.title, subtitle: chart.subtitleText, highlight: ranking.city, height: 352 },
+});
 
 // ---- Executive Summary line chart (REPLICA = the figures on the author's screenshot, decimal comma)
 const exec = computeExecutiveModel(REPLICA.data, REPLICA);
@@ -58,7 +79,18 @@ export const EQUIVALENCE = {
     options: { style: 'city', axis: 'smart', decimal: REPLICA.decimal, title: execTitle },
   }),
   ...Object.fromEntries(temporal.charts.map((chart) => [`line.city-temporal.${chart.dim}`, temporalPair(chart)])),
+  'bar.city-column': cityBarPair({
+    title: 'Executive Summary column chart, Compare view (clusteredColumnChart 7cc4e)',
+    css: CITY_CSS, size: { width: 558, height: 213 }, background: '#FFFFFF',
+    portFrame: "<div class='cty'><div data-slot></div></div>",
+    portHtml: () => renderColumnChart({ columns: exec.compare.columns, selectedCity: exec.ctx.city, decimal: REPLICA.decimal }),
+    data: { categories: exec.compare.columns.map((c) => c.city), series: [{ name: 'Gap vs benchmark', values: exec.compare.columns.map((c) => c.gap) }] },
+    // labelFit: false = the port's layout (unshortened labels, which overlap for these names; the kit default fits them)
+    options: { style: 'city', orientation: 'vertical', width: 557.14, height: 212.86, title: 'Gap versus benchmark by city', reference: { value: 0, label: 'Benchmark' }, highlight: exec.ctx.city, baseline: 'center', labelFit: false, decimal: REPLICA.decimal },
+  }),
+  ...Object.fromEntries(rankingCharts.map((chart) => [`bar.city-ranking.${chart.dim}`, rankingPair(chart)])),
 };
 
 /** Markup with the text alternative removed (it is generated differently by design) — for string comparison. */
-export const comparable = (html) => html.replace(/<desc>[\s\S]*?<\/desc>/g, '').replace(/ aria-label='[^']*'/g, '').replace(/ data-dim='[^']*'/g, '');
+export const comparable = (html) => html.replace(/<desc>[\s\S]*?<\/desc>/g, '').replace(/ aria-label='[^']*'/g, '').replace(/ data-dim='[^']*'/g, '')
+  .replace(/ data-kc-[a-z]+='[^']*'/g, '').replace(/--cat:min\(50%, ([\d.]+px)\)/g, '--cat:$1');

@@ -58,6 +58,24 @@
 .kc .cty-tc__grid { stroke: var(--kc-grid, #C8C6C4); }
 .kc .cty-tc__value { fill: var(--kc-axis, #B3B3B3); }
 .kc .cty-tc__cat { fill: var(--kc-label, #605E5C); }
+/* column chart (Executive Summary, Compare view): the report's grey ramp + highlight as colour roles */
+.kc .cty-cols [data-kc-tone='hl'] { fill: var(--kc-highlight, #0066CC); stroke: var(--kc-highlight, #0066CC); }
+.kc .cty-cols [data-kc-tone='r1'] { fill: var(--kc-ramp-1, #4A5D66); stroke: var(--kc-ramp-1, #4A5D66); }
+.kc .cty-cols [data-kc-tone='r2'] { fill: var(--kc-ramp-2, #6A7E88); stroke: var(--kc-ramp-2, #6A7E88); }
+.kc .cty-cols [data-kc-tone='r3'] { fill: var(--kc-ramp-3, #A0B1BA); stroke: var(--kc-ramp-3, #A0B1BA); }
+.kc .cty-cols [data-kc-tone='r4'] { fill: var(--kc-ramp-4, #C5D1D8); stroke: var(--kc-ramp-4, #C5D1D8); }
+.kc .cty-cols__val { fill: var(--kc-label, #605E5C); }
+.kc .cty-cols__ref { stroke: var(--kc-reference, #252423); }
+/* ranking bars (Ranking page): the figure fills .kc-box, whose height the chart sets */
+.kc .kc-box { display: block; box-sizing: border-box; width: 100%; margin: 0; padding: 0; border: 0; background: none; }
+.kc .cty-bc__row[data-selected='true'] .cty-bc__bar { --fill: var(--kc-highlight, #0066CC) !important; }
+.kc .cty-bc__row:not([data-selected]) .cty-bc__bar { --fill: var(--kc-bar, #E0E0E0) !important; }
+.kc .cty-bc__grid { border-left-color: var(--kc-grid, #C8C6C4); }
+.kc .cty-bc__ref { border-left-color: var(--kc-reference, #252423); }
+.kc .cty-bc__val { color: var(--kc-label, #605E5C); }
+/* with a reference line (not drawn on the report's page) the value labels get a plate so the line does not cross them */
+.kc .cty-bc[data-kc-ref] .cty-bc__val { z-index: 1; padding: 0 2px; margin-left: -2px; background: var(--kc-plate, #fff); }
+.kc .cty-bc__title, .kc .cty-bc__sub { overflow-wrap: anywhere; }
 
 @media (prefers-reduced-motion: reduce) {
   .kc .kc-tip { transition: none; }
@@ -79,4 +97,11 @@
   .kc .cty-legend__bench { fill: GrayText !important; }
   .kc :is(.cty-line__grid, .cty-tc__grid) { stroke: GrayText !important; }
   .kc :is(.cty-line__tick, .cty-line__label, .cty-legend__text, .cty-tc__value, .cty-tc__cat) { fill: CanvasText !important; }
+  .kc .cty-cols rect { fill: Canvas !important; fill-opacity: 1; stroke: CanvasText !important; }
+  .kc .cty-cols rect[data-kc-tone='hl'] { fill: Highlight !important; stroke: Highlight !important; }
+  .kc .cty-cols__ref { stroke: CanvasText !important; }
+  .kc :is(.cty-cols__val, .cty-cols__cat, .cty-cols__reflabel) { fill: CanvasText !important; }
+  .kc .cty-bc__row[data-selected='true'] .cty-bc__bar { background: Highlight; border-color: Highlight; }
+  .kc .cty-bc[data-kc-ref] .cty-bc__val { background: Canvas; }
+  .kc :is(.cty-bc__grid, .cty-bc__ref) { border-left-color: GrayText; }
 }

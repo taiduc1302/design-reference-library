@@ -191,3 +191,56 @@ test('line chart, city-temporal: value axis ticks, every category while it fits,
   assert.match(kit.renderLineChart(FERRY.stress.empty, { style: 'city-temporal', title: 'R' }), /aria-label='R: no data'/);
   assert.ok(approxTextWidth('Harbour Loop', 12) > approxTextWidth('ill', 12));
 });
+
+// ------------------------------------------------------------------ bar / column chart (City)
+test('bar chart, city vertical: reference line, baseline modes, grey ramp and highlight', () => {
+  const rect = (html) => [...html.matchAll(/<rect data-kc-tone='(\w+)' x='([\d.]+)' y='([\d.]+)' width='([\d.]+)' height='([\d.]+)' fill='(#\w+)'/g)].map((m) => ({ tone: m[1], y: +m[3], h: +m[5], fill: m[6] }));
+  const gap = kit.renderBarChart(FERRY.emissionsGap, { style: 'city', reference: { value: 0, label: 'Target' }, highlight: 'Harbour Loop', rampStep: 50, format: { decimals: 0, sign: true } });
+  const bars = rect(gap);
+  assert.deepEqual(bars.map((b) => b.tone), ['hl', 'r3', 'r1', 'r1', 'r4', 'r3'], 'highlight, then the report ramp: > step, > 0, > -step, else');
+  assert.match(gap, /<line class='cty-cols__ref' x1='16' x2='537\.14' y1='98\.43' y2='98\.43'\/>/, 'mixed signs: reference line in the middle');
+  assert.match(gap, />Target<\/text>/); assert.match(gap, />\+130<\/text>/); assert.match(gap, />-104<\/text>/);
+  assert.ok(bars[3].y < 98.43 && bars[4].y === 98.43, 'positive columns rise, negative hang');
+  const plain = kit.renderBarChart(FERRY.emissions, { style: 'city', format: { decimals: 0 } });
+  assert.match(plain, /y1='178\.86' y2='178\.86'/, 'one-sided data: baseline at the bottom');
+  assert.doesNotMatch(plain, /cty-cols__reflabel/);
+  const centred = kit.renderBarChart(FERRY.emissions, { style: 'city', baseline: 'center', labelFit: false });
+  assert.match(centred, /y1='98\.43' y2='98\.43'/, 'baseline: center keeps the report layout');
+  const ref = kit.renderBarChart(FERRY.availability, { style: 'city', reference: { value: 92, label: 'Target 92 %' } });
+  assert.match(ref, />97\.4<\/text>/, 'labels show the value, not the gap');
+  assert.equal(rect(ref).filter((b) => b.y >= 98.43).length, 4, 'four vessels below the reference');
+});
+
+test('bar chart, city vertical: label fitting, limits and edge cases', () => {
+  const cats = (html) => [...html.matchAll(/class='cty-cols__cat'[^>]*>([^<]*)</g)].map((m) => m[1]);
+  const long = { categories: FERRY.stress.longLabels.categories, series: [FERRY.stress.longLabels.series[0]] };
+  assert.ok(cats(kit.renderBarChart(long, { style: 'city', width: 320 })).every((c) => c.length <= 14 && c.endsWith('…')));
+  assert.deepEqual(cats(kit.renderBarChart(long, { style: 'city', width: 320, labelFit: false })), long.categories, 'labelFit: false leaves the names whole (port layout)');
+  const many = { categories: Array.from({ length: 40 }, (_, i) => `W${i + 1}`), series: [{ name: 'n', values: Array.from({ length: 40 }, (_, i) => (i % 7) - 3) }] };
+  const html = kit.renderBarChart(many, { style: 'city', width: 320 });
+  assert.equal(count(html, '<rect '), 40);
+  assert.ok(cats(html).length <= 8, 'category labels thin out');
+  assert.ok(count(html, "class='cty-cols__val'") <= 12, 'value labels stay on the extremes');
+  throwsKit(() => kit.renderBarChart({ categories: Array.from({ length: 41 }, (_, i) => `c${i}`), series: [] }), /at most 40/);
+  throwsKit(() => kit.renderBarChart(FERRY.ridership), /has 2 series; the bar chart draws one/);
+  throwsKit(() => kit.renderBarChart(FERRY.emissions, { orientation: 'diagonal' }), /options\.orientation must be "vertical" or "horizontal"/);
+  throwsKit(() => kit.renderBarChart(FERRY.emissions, { reference: 'avg' }), /options\.reference must be a number or \{ value, label \}/);
+  throwsKit(() => kit.renderBarChart(FERRY.emissions, { sort: 'up' }), /options\.sort must be/);
+  assert.match(kit.renderBarChart(FERRY.stress.empty, { style: 'city', title: 'Trips' }), /aria-label='Trips: no data'/);
+  assert.match(kit.renderBarChart({ categories: ['a', 'b'], series: [{ name: 's', values: [0, 0] }] }, { style: 'city' }), /height='0\.5'/, 'all zero: hairline columns, no division by zero');
+  assert.match(kit.renderBarChart({ categories: ['<i>x</i>'], series: [{ name: 's', values: [1] }] }, { style: 'city', reference: { label: '<b>r</b>' } }), /&lt;i&gt;x&lt;\/i&gt;[\s\S]*&lt;b&gt;r&lt;\/b&gt;|&lt;b&gt;r&lt;\/b&gt;[\s\S]*&lt;i&gt;x&lt;\/i&gt;/);
+});
+
+test('bar chart, city horizontal: ticks, label column, reference, sorting, negative values', () => {
+  const html = kit.renderBarChart(FERRY.availability, { style: 'city', orientation: 'horizontal', title: 'Fleet availability', subtitle: 'by vessel', highlight: 'MV Gannet', reference: { value: 92, label: 'Target' }, format: { decimals: 1, suffix: '%' } });
+  assert.match(html, /--cat:min\(50%, 76\.2px\);--gap:4px;--vl:35px;--inner:0\.75/, 'label column from the longest name, value column from the longest label');
+  assert.equal(count(html, "class='cty-bc__grid'"), 2, 'gridlines at 50 and 100');
+  assert.match(html, /class='cty-bc__ref' style='--p:0\.92'/);
+  assert.match(html, /<ol class='cty-bc__rows' aria-label='Fleet availability; reference line: Target 92\.0%'>/);
+  assert.match(html, /<li class='cty-bc__row' data-selected='true' data-kc-i='3'><span class='cty-bc__cat' title='MV Gannet'>/);
+  const sorted = kit.renderBarChart(FERRY.emissionsGap, { style: 'city', orientation: 'horizontal', sort: 'desc', format: { decimals: 0 } });
+  assert.deepEqual([...sorted.matchAll(/class='cty-bc__cat' title='([^']*)'/g)].map((m) => m[1]), ['Island Hopper', 'Lighthouse Line', 'Harbour Loop', 'North Quay', 'Airport Link', 'Estuary Shuttle']);
+  assert.match(sorted, /--p:0;--fill:#E0E0E0'><\/span><span class='cty-bc__val' style='--p:0'>-104</, 'negative value: label, no bar');
+  assert.doesNotMatch(kit.renderBarChart(FERRY.emissions, { style: 'city', orientation: 'horizontal' }), /figcaption/, 'no title: no header');
+  assert.match(kit.renderBarChart({ categories: ['a'], series: [{ name: 's', values: [-5] }] }, { style: 'city', orientation: 'horizontal' }), /--p:0/, 'all negative: no NaN');
+});
