@@ -31,6 +31,7 @@
     "color-engine": "Palette generator from brand colours.",
     "light-dark": "Light and dark mode values.",
     "typography": "Font families and type scale.",
+    "logic-helper": "Logic without a visual of its own (selection, formatting, palette maths).",
     "tooling": "Command-line helper run from a library checkout.",
     "uncategorised": "Not classified yet: the item has no entry in catalog/library-index.meta.json."
   },
@@ -366,6 +367,99 @@
         "It owns the window scroll: mount it as the page, not inside a scrolling panel.",
         "The report input is validated strictly (exactly three regions, five ageing buckets, chapter targets from TARGET_IDS).",
         "The paper background needs WebGL2; without it, or under reduced motion, the page shows plain paper."
+      ]
+    },
+    "peaches-tutorial": {
+      "title": "Peaches Tutorial Guide",
+      "use_for": "A \"How to read\" guide beside one page: a trigger button opens a side panel (or a card) that lists the visuals of the page with a short explanation each.",
+      "not_for": "Multi-step product tours (there is no step sequencing) or content users must act on.",
+      "tags": [
+        "tutorial-overlay"
+      ],
+      "primary": {
+        "render": "renderTutorialGuide",
+        "mount": "mountTutorialGuide",
+        "fixture": "TUTORIAL_STATES.customPanel",
+        "host": "aspect",
+        "render_args": [
+          "input",
+          {
+            "value": {
+              "open": true
+            }
+          }
+        ],
+        "mount_args": [
+          "input",
+          {
+            "value": {
+              "open": true
+            }
+          }
+        ]
+      },
+      "limits": [
+        "The four source guides are addressed by key (overview, production, trade, tabular); a custom guide follows the schema in SOURCE.md and may use icons of the source set only.",
+        "The guide starts closed; pass { open: true } to show it at once (the generated example does).",
+        "Mount it on the element that holds the explained visuals; pass triggerHost or trigger for the button.",
+        "Fallback fonts by default; the declared faces are opt-in (deviation D9)."
+      ]
+    },
+    "city-ranking-cells": {
+      "title": "City ranking table cells",
+      "use_for": "Three in-cell 77 x 22 px images for a ranking table of all cities: gap to benchmark, trend sparkline and year-on-year change.",
+      "not_for": "A single cell on its own (the colours mean top or bottom three of the table); reading values off the sparkline.",
+      "tags": [
+        "table",
+        "ranking",
+        "sparkline",
+        "delta-pill"
+      ],
+      "primary": {
+        "render": "renderGapCellImage",
+        "mount": "mountRankingCell",
+        "mount_args": [
+          {
+            "value": "gap"
+          },
+          "input"
+        ],
+        "fixture": "RANKING_ROWS[0]",
+        "host": "inline"
+      },
+      "limits": [
+        "mountRankingCell(target, kind, input) takes the cell kind (gap, yoy or sparkline) before the input.",
+        "Every cell needs the series of every city of the table, not only its own row.",
+        "Rendered as SVG data URIs inside img elements."
+      ]
+    },
+    "peaches-test-donut": {
+      "title": "Peaches test donut",
+      "use_for": "A 400 x 400 px dark tile with a segmented donut and a centre value: the author's test draft, kept for provenance and as a sketch.",
+      "not_for": "Production charts (the Continental Share ring of the Peaches report is the finished form); values that matter without labels.",
+      "tags": [
+        "chart-other"
+      ],
+      "primary": {
+        "render": "renderTestDonut",
+        "mount": "mountTestDonut",
+        "fixture": "DONUT_BASE",
+        "host": "aspect"
+      },
+      "limits": [
+        "A draft of the source author (priority P3), not used on the report pages."
+      ]
+    },
+    "city-metric-image": {
+      "title": "City metric image picker",
+      "use_for": "Logic only: returns the image for the selected metric (parameter order 0-4) from your own image set, with original placeholder tiles as the default.",
+      "not_for": "Anything visual on its own: it returns an image URL or null.",
+      "tags": [
+        "logic-helper"
+      ],
+      "limits": [
+        "The photographs the source hot-links are not included (material deviation D1).",
+        "Caller URLs that are not https, relative or an image data URI return null."
       ]
     },
     "design-system-pbi-theme": {

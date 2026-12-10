@@ -27,6 +27,7 @@
     },
     "qa": "qa_status uses the library's existing PROTOTYPED / CODE_TESTED / VISUALLY_CHECKED / ADOPTED meanings and is independent of fidelity_status.",
     "approved": "true only when fidelity is SOURCE_FAITHFUL and the reviewer verdict is ACCEPTED. SOURCE_ADAPTATION_PENDING is not approved.",
+    "primary.render_args / primary.mount_args": "Present only when the call is not render(input) / mount(host, input): the arguments after the host, where \"input\" is the fixture value and {\"value\": x} is a literal.",
     "primary.host": "How the generated example hosts the item: box, aspect, width, fluid, inline, page (box/aspect/width use reference_size).",
     "ssr.safe": "true: the entry module imports in Node without DOM globals and, when it exports render*, the primary render function returned a non-empty string for the default fixture. null: CSS only or a tool.",
     "custom_properties": "Custom properties declared by the stylesheets the item links itself (not those of stylesheets it imports): the values a consumer can override. Components do not read the design-system tokens.",
@@ -65,6 +66,7 @@
     "color-engine": "Palette generator from brand colours.",
     "light-dark": "Light and dark mode values.",
     "typography": "Font families and type scale.",
+    "logic-helper": "Logic without a visual of its own (selection, formatting, palette maths).",
     "tooling": "Command-line helper run from a library checkout.",
     "uncategorised": "Not classified yet: the item has no entry in catalog/library-index.meta.json."
   },
@@ -2786,7 +2788,7 @@
         "width": 1440,
         "height": 900
       },
-      "reference_viewports": [
+      "reference_sizes": [
         {
           "width": 1440,
           "height": 900

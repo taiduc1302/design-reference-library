@@ -318,11 +318,20 @@ def guess_tags(item_id: str, title: str, kind: str) -> list[str]:
 
 
 def reference_sizes(entry: dict) -> list[dict]:
+    """Reference boxes of an entry: [w, h], a list of such pairs, or a mapping name -> [w, h]."""
     size = (entry.get('upstream_reconstruction') or {}).get('size_css_px')
-    if not size:
-        return []
-    pairs = size if isinstance(size[0], list) else [size]
-    return [{'width': w, 'height': h} for w, h in pairs]
+
+    def pair(value, name=None):
+        if isinstance(value, (list, tuple)) and len(value) == 2 and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in value):
+            return {'width': value[0], 'height': value[1], **({'name': name} if name else {})}
+        return None
+    if isinstance(size, dict):
+        pairs = [pair(v, k) for k, v in size.items()]
+    elif isinstance(size, list) and size and isinstance(size[0], (list, tuple)):
+        pairs = [pair(v) for v in size]
+    else:
+        pairs = [pair(size)] if size else []
+    return [p for p in pairs if p]
 
 
 def seed_from_pattern(entry: dict) -> dict:
@@ -583,6 +592,14 @@ def build_item(seed: dict, meta: dict, probe: dict, fonts: dict, demo_owners: di
             'fixture_selected_by': 'meta' if (curated or {}).get('primary', {}).get('fixture') else 'probe',
             'host': (curated or {}).get('primary', {}).get('host') or ('box' if seed['reference_sizes'] and seed['kind'] != 'page' else 'fluid'),
         }
+        for key in ('render_args', 'mount_args'):
+            spec = (curated or {}).get('primary', {}).get(key)
+            if spec is None:
+                continue
+            if not (isinstance(spec, list) and all(a == 'input' or (isinstance(a, dict) and set(a) == {'value'}) for a in spec)):
+                problems.append(f'{item_id}: primary.{key} must be a list of "input" or {{"value": ...}} entries')
+            else:
+                primary[key] = spec
         if primary['host'] not in HOST_MODES:
             problems.append(f'{item_id}: unknown primary.host "{primary["host"]}" (use one of {HOST_MODES})')
         if primary['host'] in ('box', 'aspect', 'width') and not seed['reference_sizes']:
@@ -630,8 +647,8 @@ def build_item(seed: dict, meta: dict, probe: dict, fonts: dict, demo_owners: di
         'deviations': seed['deviations'],
         'not_run': seed['not_run'],
         'evidence': seed['evidence'],
-        'reference_size': sizes[0] if sizes else None,
-        **({'reference_viewports': sizes} if len(sizes) > 1 else {}),
+        'reference_size': {'width': sizes[0]['width'], 'height': sizes[0]['height']} if sizes else None,
+        **({'reference_sizes': sizes} if len(sizes) > 1 else {}),
         'ssr': ssr,
         'signals': code_signals([m for m in modules if posixpath.dirname(m) == posixpath.dirname(entry or '')], styles),
         'custom_properties': custom_properties([s for s in css if s not in font_sheets]),
@@ -692,7 +709,12 @@ def build() -> tuple[dict, list[str], list[str]]:
         if s['demo']:
             demo_owners.setdefault(s['demo'], []).append(s['id'])
     probe = run_probe(seeds, meta['items'])
-    items = [build_item(s, meta, probe, fonts, demo_owners, problems, notes) for s in seeds]
+    items = []
+    for seed in seeds:
+        try:
+            items.append(build_item(seed, meta, probe, fonts, demo_owners, problems, notes))
+        except BuildError as error:
+            raise BuildError(f'{seed["id"]}: {error}') from error
     tool = tool_item(meta)
     if tool:
         items.append(tool)
@@ -722,6 +744,7 @@ def build() -> tuple[dict, list[str], list[str]]:
             'fidelity': patterns.get('fidelity_states', {}),
             'qa': patterns.get('qa_states_note', ''),
             'approved': 'true only when fidelity is SOURCE_FAITHFUL and the reviewer verdict is ACCEPTED. SOURCE_ADAPTATION_PENDING is not approved.',
+            'primary.render_args / primary.mount_args': 'Present only when the call is not render(input) / mount(host, input): the arguments after the host, where "input" is the fixture value and {"value": x} is a literal.',
             'primary.host': 'How the generated example hosts the item: ' + ', '.join(HOST_MODES) + ' (box/aspect/width use reference_size).',
             'ssr.safe': 'true: the entry module imports in Node without DOM globals and, when it exports render*, the primary render function returned a non-empty string for the default fixture. null: CSS only or a tool.',
             'custom_properties': 'Custom properties declared by the stylesheets the item links itself (not those of stylesheets it imports): the values a consumer can override. Components do not read the design-system tokens.',

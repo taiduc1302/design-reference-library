@@ -149,7 +149,8 @@ for (const item of manifest.items) {
       row.import = 'PASS';
       if (item.primary?.render && item.primary.fixture) {
         const fixtures = await import(pathToFileURL(join(root, item.fixtures)).href);
-        const html = mod[item.primary.render](walk(fixtures, item.primary.fixture));
+        const input = walk(fixtures, item.primary.fixture);
+        const html = mod[item.primary.render](...(item.primary.render_args ?? ['input']).map((a) => (a === 'input' ? input : a.value)));
         if (typeof html !== 'string' || !html.trim()) throw new Error(`${item.primary.render} returned no markup`);
         row.render = 'PASS';
         row.bytes = html.length;

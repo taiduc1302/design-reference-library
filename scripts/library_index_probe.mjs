@@ -54,9 +54,14 @@ export function fixtureCandidates(namespace) {
   return out;
 }
 
-function tryRender(fn, input) {
+/** Argument list for a call: "input" is the fixture value, { value } is a literal (default: just the input). */
+export function buildArgs(spec, input) {
+  return (spec ?? ['input']).map((arg) => (arg === 'input' ? input : arg.value));
+}
+
+function tryRender(fn, input, argSpec) {
   try {
-    const html = fn(input);
+    const html = fn(...buildArgs(argSpec, input));
     if (typeof html !== 'string') return { ok: false, error: `returned ${html === null ? 'null' : typeof html}, not a string` };
     if (!html.trim()) return { ok: false, error: 'returned an empty string' };
     return { ok: true, length: html.length };
@@ -108,7 +113,7 @@ async function probeItem(root, item) {
   const probeRender = (name, curatedFixture) => {
     if (curatedFixture) {
       try {
-        const outcome = tryRender(entry[name], resolvePath(fixtures ?? {}, curatedFixture));
+        const outcome = tryRender(entry[name], resolvePath(fixtures ?? {}, curatedFixture), wanted.render_args);
         return { name, fixture: curatedFixture, fixture_source: 'curated', ...outcome };
       } catch (error) {
         return { name, fixture: curatedFixture, fixture_source: 'curated', ok: false, error: String(error?.message ?? error) };

@@ -156,7 +156,8 @@ test('the dependency closure is complete: entry modules import and render from a
       assert.deepEqual(Object.keys(entry).filter((n) => !Object.values(item.exports).flat().includes(n)), [], `${item.id}: exports not in the index`);
       if (item.ssr.scope === 'import+render') {
         const fixtures = await import(pathToFileURL(join(base, item.primary.fixture_module)).href);
-        const html = entry[item.primary.render](resolvePath(fixtures, item.primary.fixture));
+        const input = resolvePath(fixtures, item.primary.fixture);
+        const html = entry[item.primary.render](...(item.primary.render_args ?? ['input']).map((arg) => (arg === 'input' ? input : arg.value)));
         assert.equal(item.ssr.safe, true, `${item.id}: index says not SSR-safe`);
         assert.ok(typeof html === 'string' && html.trim().length > 0, `${item.id}: ${item.primary.render} returned nothing`);
       } else {

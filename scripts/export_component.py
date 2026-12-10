@@ -234,6 +234,11 @@ TOKEN_SCRIPT = """
 """
 
 
+def call_args(spec) -> str:
+    """JavaScript argument list from the index: "input" is the fixture value, {"value": x} a JSON literal."""
+    return ', '.join('input' if arg == 'input' else json.dumps(arg['value']) for arg in (spec or ['input']))
+
+
 def example_html(item: dict, to_export) -> str:
     here = EXAMPLES
     esc = html.escape
@@ -266,9 +271,9 @@ def example_html(item: dict, to_export) -> str:
             f'const input = {fixture};',
         ]
         if primary.get('mount'):
-            script_lines.append(f'const handle = {call}(host, input);')
+            script_lines.append(f"const handle = {call}(host, {call_args(primary.get('mount_args'))});")
         else:
-            script_lines += [f'host.innerHTML = {call}(input);', 'const handle = null;']
+            script_lines += [f"host.innerHTML = {call}({call_args(primary.get('render_args'))});", 'const handle = null;']
         script_lines.append(f"window.__drlExample = {{ id: {json.dumps(item['id'])}, handle, input }};")
     else:
         sections = []
@@ -477,7 +482,7 @@ def export(ids: list[str], out: Path, flatten: bool, force: bool, dry_run: bool)
             'fonts': [to_export(f) for f in item['fonts']['files']],
             'fixtures': to_export(item['fixtures']) if item['fixtures'] else None,
             'companions': [to_export(f) for f in item['dependencies'].get('companions', [])],
-            'primary': ({k: item['primary'][k] for k in ('render', 'mount', 'fixture', 'host')} if item.get('primary') else None),
+            'primary': ({k: item['primary'][k] for k in ('render', 'mount', 'fixture', 'host', 'render_args', 'mount_args') if k in item['primary']} if item.get('primary') else None),
             'example': f'{EXAMPLES}/{item["id"]}.html',
             'source_doc': to_export(item['source_doc']) if item.get('source_doc') else None,
             'usage_doc': to_export(item['usage_doc']) if item.get('usage_doc') else None,
