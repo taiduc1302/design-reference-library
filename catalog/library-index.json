@@ -29,6 +29,7 @@
     "approved": "true only when fidelity is SOURCE_FAITHFUL and the reviewer verdict is ACCEPTED. SOURCE_ADAPTATION_PENDING is not approved.",
     "primary.host": "How the generated example hosts the item: box, aspect, width, fluid, inline, page (box/aspect/width use reference_size).",
     "ssr.safe": "true: the entry module imports in Node without DOM globals and, when it exports render*, the primary render function returned a non-empty string for the default fixture. null: CSS only or a tool.",
+    "custom_properties": "Custom properties declared by the stylesheets the item links itself (not those of stylesheets it imports): the values a consumer can override. Components do not read the design-system tokens.",
     "dependencies.closure": "Everything the entry module and the listed stylesheets load: modules, stylesheets and assets (fonts). Computed from ES imports, CSS @import and url().",
     "dependencies.companions": "Library modules that the item demo loads besides the entry module and its fixtures (optional glue). They are exported with the item but are not needed by the entry module.",
     "ssr.render_functions": "RENDERED: returned a non-empty string for some fixture. DOM_ACCESS: threw on a missing DOM global. NOT_PROBED: no fixture of the fixture module fits its signature.",
@@ -264,6 +265,15 @@
         "aria_markup": true,
         "print_styles": false
       },
+      "custom_properties": {
+        "count": 1,
+        "prefixes": [
+          "--cdc-"
+        ],
+        "names": [
+          "--cdc-accent"
+        ]
+      },
       "limits": [
         "Give the host a height (191 px in the report).",
         "dimension must be one of the City dimensions or 'overall'."
@@ -445,6 +455,20 @@
         "aria_markup": true,
         "print_styles": false
       },
+      "custom_properties": {
+        "count": 6,
+        "prefixes": [
+          "--cnp-"
+        ],
+        "names": [
+          "--cnp-amber",
+          "--cnp-blue",
+          "--cnp-brand",
+          "--cnp-red",
+          "--cnp-tone",
+          "--cnp-tone-15"
+        ]
+      },
       "limits": [
         "renderNotificationsPanel(model) is the generic shell; the three other render functions generate their copy from City data.",
         "No dismiss or action buttons in the panel itself; open and close are the host's job."
@@ -616,9 +640,21 @@
         "aria_markup": true,
         "print_styles": false
       },
+      "custom_properties": {
+        "count": 3,
+        "prefixes": [
+          "--cpk-"
+        ],
+        "names": [
+          "--cpk-accent",
+          "--cpk-bg",
+          "--cpk-font"
+        ]
+      },
       "limits": [
         "dimension must be one of the five City dimensions (copy and direction of 'good' depend on it).",
-        "Give the host a size; the report uses 184 x 213 px."
+        "Give the host a size; the report uses 184 x 213 px.",
+        "The current year defaults to 2024 (currentYear input)."
       ],
       "export_files": [
         "LICENSE",
@@ -788,6 +824,11 @@
         "aria_markup": false,
         "print_styles": false
       },
+      "custom_properties": {
+        "count": 0,
+        "prefixes": [],
+        "names": []
+      },
       "limits": [
         "English copy with fixed phrase tables (STRONG_PHRASES, WEAK_PHRASES)."
       ],
@@ -955,6 +996,11 @@
         "focus_styles": false,
         "aria_markup": true,
         "print_styles": false
+      },
+      "custom_properties": {
+        "count": 0,
+        "prefixes": [],
+        "names": []
       },
       "limits": [
         "Axis names are fixed to the five City dimensions (RADAR_AXES).",
@@ -1132,6 +1178,15 @@
         "aria_markup": true,
         "print_styles": false
       },
+      "custom_properties": {
+        "count": 1,
+        "prefixes": [
+          "--crk-"
+        ],
+        "names": [
+          "--crk-accent"
+        ]
+      },
       "limits": [
         "Give the host a height (184 px in the report) and overflow: hidden; the root is content-box and 24 px taller than the host.",
         "Static markup prints the final rank; the count-up runs only when mounted."
@@ -1304,8 +1359,14 @@
         "aria_markup": false,
         "print_styles": false
       },
+      "custom_properties": {
+        "count": 0,
+        "prefixes": [],
+        "names": []
+      },
       "limits": [
-        "Input is the five City dimension series; the line is their combined score.",
+        "Input is the five City dimension series; the line is their combined score (emissions inverted).",
+        "The x scale starts at the year 2015, as in the source.",
         "Rendered as an SVG data URI inside an img element."
       ],
       "export_files": [
@@ -1478,6 +1539,11 @@
         "focus_styles": false,
         "aria_markup": false,
         "print_styles": false
+      },
+      "custom_properties": {
+        "count": 0,
+        "prefixes": [],
+        "names": []
       },
       "limits": [
         "Rendered as an SVG data URI inside an img element; text is not selectable.",
@@ -1679,6 +1745,27 @@
         "aria_markup": true,
         "print_styles": false
       },
+      "custom_properties": {
+        "count": 12,
+        "prefixes": [
+          "--u",
+          "--wop-"
+        ],
+        "names": [
+          "--u",
+          "--wop-acc",
+          "--wop-active-rule",
+          "--wop-border",
+          "--wop-div",
+          "--wop-grn",
+          "--wop-hero-bg",
+          "--wop-imp-acc",
+          "--wop-ink",
+          "--wop-red",
+          "--wop-sub",
+          "--wop-warm"
+        ]
+      },
       "limits": [
         "Fixed composition: a hero tile and three cards for production, export value, import value and trade balance; the explanatory copy is written for that set.",
         "The hero image and flags are optional inputs; without them original placeholder art is shown. The upstream photo and flags are not included.",
@@ -1850,6 +1937,24 @@
         "aria_markup": true,
         "print_styles": false
       },
+      "custom_properties": {
+        "count": 9,
+        "prefixes": [
+          "--u",
+          "--wtt-"
+        ],
+        "names": [
+          "--u",
+          "--wtt-accent",
+          "--wtt-bg-warm",
+          "--wtt-divider",
+          "--wtt-font",
+          "--wtt-heading",
+          "--wtt-label",
+          "--wtt-low",
+          "--wtt-muted"
+        ]
+      },
       "limits": [
         "Needs at least four producers and three ranked traders; fewer throw.",
         "Reference box 198 x 551 px; the unit scales up to 1.6x with the host.",
@@ -1983,6 +2088,12 @@
         "focus_styles": false,
         "aria_markup": false,
         "print_styles": false
+      },
+      "custom_properties": {
+        "count": 69,
+        "prefixes": [
+          "--city-"
+        ]
       },
       "limits": [
         "Roles are an editorial assignment from where each value is used (no author theme exists).",
@@ -2137,6 +2248,16 @@
         "focus_styles": true,
         "aria_markup": false,
         "print_styles": false
+      },
+      "custom_properties": {
+        "count": 99,
+        "prefixes": [
+          "--hover-",
+          "--line-",
+          "--pbi-",
+          "--subtitle-",
+          "--title-"
+        ]
       },
       "limits": [
         "Put class=\"pbi-theme\" on a container; data-mode=\"dark\" switches mode.",
@@ -2298,6 +2419,12 @@
         "focus_styles": false,
         "aria_markup": false,
         "print_styles": false
+      },
+      "custom_properties": {
+        "count": 61,
+        "prefixes": [
+          "--peach-"
+        ]
       },
       "limits": [
         "Light only.",
@@ -2464,6 +2591,11 @@
         "focus_styles": false,
         "aria_markup": false,
         "print_styles": false
+      },
+      "custom_properties": {
+        "count": 0,
+        "prefixes": [],
+        "names": []
       },
       "limits": [
         "Generated file (227 kB); same data as catalog/visual-fidelity/design-systems.json."
@@ -2687,6 +2819,49 @@
         "aria_markup": true,
         "print_styles": true
       },
+      "custom_properties": {
+        "count": 35,
+        "prefixes": [
+          "--ar-"
+        ],
+        "names": [
+          "--ar-accent",
+          "--ar-accent-deep",
+          "--ar-accent-hi",
+          "--ar-accent-ink",
+          "--ar-beat",
+          "--ar-bg",
+          "--ar-ease-out",
+          "--ar-font-sans",
+          "--ar-fs-body",
+          "--ar-fs-display",
+          "--ar-fs-eyebrow",
+          "--ar-fs-h2",
+          "--ar-fs-lead",
+          "--ar-gutter",
+          "--ar-ink",
+          "--ar-ink-dim",
+          "--ar-ink-soft",
+          "--ar-line",
+          "--ar-maxw",
+          "--ar-mid",
+          "--ar-mx",
+          "--ar-my",
+          "--ar-navy",
+          "--ar-navy-dim",
+          "--ar-navy-soft",
+          "--ar-neg",
+          "--ar-paper",
+          "--ar-paper-card",
+          "--ar-paper-line",
+          "--ar-pos",
+          "--ar-reveal-dur",
+          "--ar-section-y",
+          "--ar-surface-1",
+          "--ar-surface-2",
+          "--ar-tracking-label"
+        ]
+      },
       "limits": [
         "No narration audio is shipped: a silent clock replays caption timings; give your own narration real durations and sentence cues.",
         "It owns the window scroll: mount it as the page, not inside a scrolling panel.",
@@ -2878,8 +3053,20 @@
         "aria_markup": true,
         "print_styles": false
       },
+      "custom_properties": {
+        "count": 3,
+        "prefixes": [
+          "--cty-"
+        ],
+        "names": [
+          "--cty-font",
+          "--cty-font-semibold",
+          "--cty-k"
+        ]
+      },
       "limits": [
-        "Data shape is city x year rows with five fixed dimension columns (see fixtures.mjs buildDataset).",
+        "Data shape: a list of cities and one row per city and year with five fixed columns (LivabilityComposite, HousingAffordabilityIndex, TransitScore, GreenSpacePct, EmissionsIndex); see buildDataset in fixtures.mjs.",
+        "Trend direction and period change compare the years 2015 and 2024 (hard-coded as in the source).",
         "The filter pane, notifications and the other pages are in city-report-pages.",
         "Sidebar backdrop, logo and tile photographs are replaced by original vector art."
       ],
@@ -3153,9 +3340,22 @@
         "aria_markup": true,
         "print_styles": false
       },
+      "custom_properties": {
+        "count": 4,
+        "prefixes": [
+          "--cty-",
+          "--ox"
+        ],
+        "names": [
+          "--cty-font",
+          "--cty-font-semibold",
+          "--cty-k",
+          "--ox"
+        ]
+      },
       "limits": [
         "Link city-dashboard.css before city-report.css (the report reuses the Executive Summary styles).",
-        "Same data shape as city-executive-summary; the Temporal and 10 Year pages expect the years 2015-2024.",
+        "Same data shape as city-executive-summary; trend and period measures compare the years 2015 and 2024.",
         "Tutorial overlays are not ported.",
         "Welcome videos, trophy image and author/event credits are replaced by vector art and neutral copy."
       ],
@@ -3436,6 +3636,41 @@
         "focus_styles": true,
         "aria_markup": true,
         "print_styles": false
+      },
+      "custom_properties": {
+        "count": 24,
+        "prefixes": [
+          "--u",
+          "--wop-",
+          "--wopd-",
+          "--wtt-"
+        ],
+        "names": [
+          "--u",
+          "--wop-acc",
+          "--wop-active-rule",
+          "--wop-border",
+          "--wop-div",
+          "--wop-grn",
+          "--wop-hero-bg",
+          "--wop-imp-acc",
+          "--wop-ink",
+          "--wop-red",
+          "--wop-sub",
+          "--wop-warm",
+          "--wopd-jost",
+          "--wopd-k",
+          "--wopd-segoe",
+          "--wopd-serif",
+          "--wtt-accent",
+          "--wtt-bg-warm",
+          "--wtt-divider",
+          "--wtt-font",
+          "--wtt-heading",
+          "--wtt-label",
+          "--wtt-low",
+          "--wtt-muted"
+        ]
       },
       "limits": [
         "Data must follow the shape documented in SOURCE.md (countries, production, trade); unknown continents or countries throw.",

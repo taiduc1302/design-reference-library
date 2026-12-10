@@ -131,7 +131,8 @@
         "fixture": "BASE"
       },
       "limits": [
-        "Data shape is city x year rows with five fixed dimension columns (see fixtures.mjs buildDataset).",
+        "Data shape: a list of cities and one row per city and year with five fixed columns (LivabilityComposite, HousingAffordabilityIndex, TransitScore, GreenSpacePct, EmissionsIndex); see buildDataset in fixtures.mjs.",
+        "Trend direction and period change compare the years 2015 and 2024 (hard-coded as in the source).",
         "The filter pane, notifications and the other pages are in city-report-pages.",
         "Sidebar backdrop, logo and tile photographs are replaced by original vector art."
       ]
@@ -165,7 +166,7 @@
       },
       "limits": [
         "Link city-dashboard.css before city-report.css (the report reuses the Executive Summary styles).",
-        "Same data shape as city-executive-summary; the Temporal and 10 Year pages expect the years 2015-2024.",
+        "Same data shape as city-executive-summary; trend and period measures compare the years 2015 and 2024.",
         "Tutorial overlays are not ported.",
         "Welcome videos, trophy image and author/event credits are replaced by vector art and neutral copy."
       ]
@@ -185,7 +186,8 @@
       },
       "limits": [
         "dimension must be one of the five City dimensions (copy and direction of 'good' depend on it).",
-        "Give the host a size; the report uses 184 x 213 px."
+        "Give the host a size; the report uses 184 x 213 px.",
+        "The current year defaults to 2024 (currentYear input)."
       ]
     },
     "city-yoy-pill": {
@@ -222,7 +224,8 @@
         "host": "inline"
       },
       "limits": [
-        "Input is the five City dimension series; the line is their combined score.",
+        "Input is the five City dimension series; the line is their combined score (emissions inverted).",
+        "The x scale starts at the year 2015, as in the source.",
         "Rendered as an SVG data URI inside an img element."
       ]
     },

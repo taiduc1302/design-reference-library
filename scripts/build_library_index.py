@@ -284,6 +284,17 @@ def code_signals(modules: list[str], styles: list[str]) -> dict:
     }
 
 
+def custom_properties(styles: list[str]) -> dict:
+    """Custom properties the stylesheets declare: what a consumer can override (names listed when there are few)."""
+    names: list[str] = []
+    for sheet in styles:
+        for match in re.finditer(r'(?:^|[{;\s])(--[A-Za-z0-9_-]+)\s*:', CSS_COMMENT.sub('', read(sheet))):
+            if match.group(1) not in names:
+                names.append(match.group(1))
+    prefixes = sorted({re.match(r'--[A-Za-z0-9]+-?', n).group(0) for n in names})
+    return {'count': len(names), 'prefixes': prefixes, **({'names': sorted(names)} if len(names) <= 40 else {})}
+
+
 # --------------------------------------------------------------------------- item assembly
 def optional_file(folder: str, names: list[str]) -> str | None:
     for name in names:
@@ -623,6 +634,7 @@ def build_item(seed: dict, meta: dict, probe: dict, fonts: dict, demo_owners: di
         **({'reference_viewports': sizes} if len(sizes) > 1 else {}),
         'ssr': ssr,
         'signals': code_signals([m for m in modules if posixpath.dirname(m) == posixpath.dirname(entry or '')], styles),
+        'custom_properties': custom_properties([s for s in css if s not in font_sheets]),
         'limits': list((curated or {}).get('limits') or []),
         'export_files': export_files,
     }
@@ -650,7 +662,7 @@ def tool_item(meta: dict) -> dict | None:
         'status': {'fidelity': None, 'qa': None, 'reviewer_verdict': None, 'approved': False},
         'deviations': {'total': 0, 'material': 0, 'material_ids': [], 'material_accepted': 0}, 'not_run': [], 'evidence': [],
         'reference_size': None, 'ssr': {'safe': None, 'scope': 'none', 'note': 'Command-line tool.', 'render_functions': {}},
-        'signals': code_signals([], []), 'limits': list(curated.get('limits') or []), 'export_files': [],
+        'signals': code_signals([], []), 'custom_properties': custom_properties([]), 'limits': list(curated.get('limits') or []), 'export_files': [],
     }
 
 
@@ -712,6 +724,7 @@ def build() -> tuple[dict, list[str], list[str]]:
             'approved': 'true only when fidelity is SOURCE_FAITHFUL and the reviewer verdict is ACCEPTED. SOURCE_ADAPTATION_PENDING is not approved.',
             'primary.host': 'How the generated example hosts the item: ' + ', '.join(HOST_MODES) + ' (box/aspect/width use reference_size).',
             'ssr.safe': 'true: the entry module imports in Node without DOM globals and, when it exports render*, the primary render function returned a non-empty string for the default fixture. null: CSS only or a tool.',
+            'custom_properties': 'Custom properties declared by the stylesheets the item links itself (not those of stylesheets it imports): the values a consumer can override. Components do not read the design-system tokens.',
             'dependencies.closure': 'Everything the entry module and the listed stylesheets load: modules, stylesheets and assets (fonts). Computed from ES imports, CSS @import and url().',
             'dependencies.companions': 'Library modules that the item demo loads besides the entry module and its fixtures (optional glue). They are exported with the item but are not needed by the entry module.',
             'ssr.render_functions': 'RENDERED: returned a non-empty string for some fixture. DOM_ACCESS: threw on a missing DOM global. NOT_PROBED: no fixture of the fixture module fits its signature.',
@@ -761,7 +774,23 @@ def item_table(index: dict) -> str:
     return '\n'.join(lines)
 
 
-GENERATED = {'decision-table': decision_table, 'item-table': item_table}
+def behaviour_table(index: dict) -> str:
+    yes = {True: 'yes', False: '-'}
+    lines = ['| Item id | Host in the example | Layout switches at (container width) | Viewport queries | Reduced motion | Forced colours | Focus styles | Own custom properties | Checks not run |',
+             '|---|---|---|---|---|---|---|---|---|']
+    for i in index['items']:
+        if i['kind'] == 'tool':
+            continue
+        sig = i['signals']
+        host = (i.get('primary') or {}).get('host') or '-'
+        props = i['custom_properties']
+        lines.append(f"| `{i['id']}` | {host} | {', '.join(sig['container_queries']) or '-'} | {', '.join(sig['viewport_queries']) or '-'} | "
+                     f"{yes[sig['reduced_motion']]} | {yes[sig['forced_colors']]} | {yes[sig['focus_styles']]} | "
+                     f"{(str(props['count']) + ' (' + ', '.join('`' + x + '*`' for x in props['prefixes']) + ')') if props['count'] else '-'} | {len(i['not_run'])} |")
+    return '\n'.join(lines)
+
+
+GENERATED = {'decision-table': decision_table, 'item-table': item_table, 'behaviour-table': behaviour_table}
 
 
 def render_guide(text: str, index: dict) -> str:
