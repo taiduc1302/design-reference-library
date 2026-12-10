@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Peaches test donut - source adaptation (VF-04, P3)</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="./peaches-test-donut.css">
+<style>
+  body { margin: 0; background: #F5F5F4; color: #3D2F28; font-family: 'Jost', system-ui, sans-serif; }
+  .stage { width: min(1280px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 48px; }
+  h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; font-size: clamp(28px, 4vw, 40px); margin: 0; }
+  .sub { margin: 4px 0 20px; font-size: 14px; color: #6B5D52; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+  .cell { margin: 0; min-width: 0; }
+  .cell p { font-size: 12px; color: #6B5D52; margin: 0 0 6px; letter-spacing: .08em; text-transform: uppercase; }
+  .note { margin-top: 24px; font-size: 13px; line-height: 1.6; color: #6B5D52; max-width: 760px; }
+  .note a { color: #A4532B; }
+</style>
+</head>
+<body>
+<main class="stage">
+  <h1>Test donut</h1>
+  <p class="sub">Source adaptation of the <strong>test</strong> measure <code>_Test Donut SVG</code> from <em>The World of Peaches</em> by Gus Bavia &middot; not used in the report &middot; fictional labels</p>
+  <div class="grid" id="donuts"></div>
+  <p class="note">A static draft by the author (its name starts with <code>_Test</code> and no page uses it). The arcs are on one circle, drawn clockwise from 3 o'clock with dash arrays on a 565-unit circumference; the first tile reproduces the measure's numbers exactly. Each tile is an SVG image with a text alternative listing the parts.
+  Source: <a href="https://github.com/gusbavia/the-world-of-peaches/blob/0692068e53acf75550c0290824f0fc0aa6090a8a/dax/_Test-Donut-SVG.dax">gusbavia/the-world-of-peaches @ 0692068</a> (MIT). Provenance: <a href="./SOURCE.md">SOURCE.md</a>.</p>
+</main>
+<script type="module">
+  import { mountTestDonut } from './peaches-test-donut.mjs';
+  import { DONUT_BASE, DONUT_STATES } from './fixtures.mjs';
+  const labels = { base: 'Source numbers', other: 'Four other parts', three: 'Three parts', one: 'One part' };
+  const grid = document.querySelector('#donuts');
+  for (const [key, input] of Object.entries({ base: DONUT_BASE, ...DONUT_STATES })) {
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    const cap = Object.assign(document.createElement('p'), { textContent: labels[key] });
+    const host = document.createElement('div');
+    cell.append(cap, host);
+    grid.append(cell);
+    mountTestDonut(host, input, { idPrefix: `demo-${key}` });
+  }
+  await document.fonts.ready;
+  document.body.dataset.ready = '1';
+</script>
+</body>
+</html>
