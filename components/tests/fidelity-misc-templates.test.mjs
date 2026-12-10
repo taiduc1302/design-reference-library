@@ -126,3 +126,102 @@ test('tutorial: stylesheet keeps the source declarations and the motion/forced-c
   assert.match(sheet, /forced-colors: active[\s\S]*CanvasText/);
   assert.ok(!sheet.includes('googleapis'));
 });
+
+// ================================================================ city-ranking-cells
+import {
+  SOURCE as RANK_SOURCE, CELL_COLORS, daxSub, computeGapModel, computeYoyModel, computeSparklineModel,
+  gapCellSvg, yoyCellSvg, sparklineCellSvg, renderGapCell, renderSparklineCell, renderGapCellImage, renderYoyCellImage, renderSparklineCellImage,
+  gapCellLabel, mountRankingCell,
+} from '../fidelity/city-ranking-cells/city-ranking-cells.mjs';
+import { RANKING_CITIES, RANKING_ROWS, RANKING_STATES } from '../fidelity/city-ranking-cells/fixtures.mjs';
+
+const byCity = (fn) => Object.fromEntries(RANKING_ROWS.map((r) => { const m = fn(r); return [r.city, `${m.FormattedValue} ${m.state}`]; }));
+
+test('ranking: source pin, three measures, table image size', () => {
+  assert.equal(RANK_SOURCE.commit, '87020be37c73b8b5e34c91407919987e55e75780');
+  assert.equal(RANK_SOURCE.paths.length, 3);
+  assert.deepEqual({ ...RANK_SOURCE.referenceSize }, { width: 77, height: 22 });
+  assert.deepEqual(CELL_COLORS.top, { bg: '#E3F2FD', text: '#1565C0' });
+});
+
+test('ranking: DAX BLANK subtraction', () => {
+  assert.equal(daxSub(null, null), null);
+  assert.equal(daxSub(5, null), 5);
+  assert.equal(daxSub(null, 5), -5);
+  assert.equal(daxSub(7, 2), 5);
+});
+
+test('ranking: gap = value - all-cities average; three largest blue, three smallest red', () => {
+  assert.equal(computeGapModel(RANKING_ROWS[0]).BenchmarkValue, 472.2 / 8);
+  assert.deepEqual(byCity(computeGapModel), {
+    Larkhaven: '+3.7 top', Marrowdale: '-2.6 bottom', 'Port Elm-Vale': '+0.6 none', Quillmere: '+9.9 top',
+    Sablecross: '-14.9 bottom', Tidewick: '+1.5 none', 'Varrow Heights': '-0.8 bottom', Brindleford: '+2.8 top',
+  });
+});
+
+test('ranking: YoY = CurrentYear - previous year; TOPN over all cities', () => {
+  assert.deepEqual(byCity(computeYoyModel), {
+    Larkhaven: '+1.2 top', Marrowdale: '-0.9 bottom', 'Port Elm-Vale': '+1.8 top', Quillmere: '+0.7 none',
+    Sablecross: '-1.1 bottom', Tidewick: '+0.1 none', 'Varrow Heights': '-0.9 bottom', Brindleford: '+1.9 top',
+  });
+  assert.equal(computeYoyModel(RANKING_STATES.negativeZero).FormattedValue, '-0.0');
+});
+
+test('ranking: boundary ties, missing years and per-row MAX(Year) follow DAX', () => {
+  const tie = Object.keys(RANKING_STATES.tie.cities).filter((city) => computeGapModel({ city, cities: RANKING_STATES.tie.cities }).state === 'top');
+  assert.equal(tie.length, 4);
+  assert.deepEqual([computeYoyModel(RANKING_STATES.missingPrev).FormattedValue, computeYoyModel(RANKING_STATES.missingPrev).state], ['+59.6', 'top']);
+  assert.equal(computeGapModel(RANKING_STATES.stale).CurrentYear, 2023);
+  const other = computeGapModel(RANKING_STATES.staleOther);
+  assert.equal(other.state, 'none'); // the BLANK 2024 Sablecross takes the third red place
+  assert.ok(other.Top3Negative.includes('Sablecross'));
+  assert.equal(computeGapModel(RANKING_STATES.selected2020).CurrentYear, 2020);
+});
+
+test('ranking: sparkline VARs (X, Y, Points, selected-year dot)', () => {
+  const m = computeSparklineModel(RANKING_ROWS[0]);
+  assert.equal(m.Points, '5,12 13,18 21,13 29,7 37,3 46,16 54,19 62,13 70,10 79,5');
+  assert.equal(m.HasYearFilter, false);
+  const red = computeSparklineModel(RANKING_STATES.selected2020);
+  assert.deepEqual([red.SelectedX, red.SelectedY, red.BulletColor], [46, 16, '#C75B5B']);
+  assert.equal(computeSparklineModel(RANKING_STATES.selected2018).BulletColor, '#0066CC');
+  assert.equal(computeSparklineModel(RANKING_STATES.selected2015).BulletColor, '#0066CC'); // Diff = value - BLANK >= 0
+  assert.equal(computeSparklineModel(RANKING_STATES.flat).Points.split(' ').every((p) => p.endsWith(',19')), true);
+  assert.equal(computeSparklineModel(RANKING_STATES.sparse).Points.split(' ')[4], '37,306'); // BLANK - YMin: below the box (N5)
+  assert.equal(renderSparklineCell(RANKING_STATES.noCity), '');
+  assert.equal(computeSparklineModel({ city: 'Port Elm-Vale', cities: RANKING_CITIES }).GradID, 'gradPortElm-Vale');
+});
+
+test('ranking: SVG text is the measure text; URIs are fully encoded', () => {
+  assert.equal(gapCellSvg(RANKING_ROWS[0]), "<svg xmlns='http://www.w3.org/2000/svg' width='240' height='75'>\n    <rect x='0' y='0' width='240' height='75' rx='38' fill='#E3F2FD'/>\n    <text x='120' y='50' text-anchor='middle' font-family='system-ui,-apple-system,Segoe UI,sans-serif' font-size='40' font-weight='600' letter-spacing='-0.02em' fill='#1565C0'>+3.7</text>\n    </svg>");
+  assert.equal(yoyCellSvg(RANKING_ROWS[5]).includes("fill='transparent'"), true);
+  const uri = renderGapCell(RANKING_ROWS[0]);
+  assert.ok(uri.startsWith('data:image/svg+xml;utf8,%3Csvg'));
+  assert.ok(!/[#<>"' ]/.test(uri.slice(25)));
+  assert.equal(decodeURIComponent(uri.slice(24)), gapCellSvg(RANKING_ROWS[0]));
+  const still = sparklineCellSvg(RANKING_STATES.selected2020, { animate: false });
+  assert.ok(!still.includes('<animate') && !still.includes('stroke-dasharray'));
+  assert.ok(sparklineCellSvg(RANKING_STATES.selected2020).includes("<animate attributeName='stroke-dashoffset' from='500' to='0' dur='1.2s'"));
+});
+
+test('ranking: <img> cells carry escaped text alternatives; hostile names cannot break out', () => {
+  assert.match(renderGapCellImage(RANKING_ROWS[0], { metric: 'Livability' }), /^<img class="crc" data-kind="gap" src="data:image\/svg\+xml;utf8,%3Csvg[^"]*" alt="Larkhaven 2024: Livability \+3\.7 vs the all-cities benchmark, among the three largest gaps" width="77" height="22" decoding="sync">$/);
+  assert.match(renderYoyCellImage(RANKING_ROWS[1]), /alt="Marrowdale: -0\.9 from 2023 to 2024, among the three smallest changes"/);
+  const evil = `x"><script>alert(1)</script>'&`;
+  const cities = { [evil]: [{ year: 2024, value: 1 }, { year: 2023, value: 2 }], B: [{ year: 2024, value: 3 }] };
+  for (const html of [renderGapCellImage({ city: evil, cities }), renderSparklineCellImage({ city: evil, cities })]) {
+    assert.ok(!html.includes('<script>'));
+    assert.equal((html.match(/"/g) ?? []).length % 2, 0);
+  }
+  assert.ok(!sparklineCellSvg({ city: evil, cities }).includes('<script>'));
+  assert.ok(gapCellLabel({ city: evil, cities }).startsWith(evil));
+});
+
+test('ranking: invalid input throws; mount needs an element', () => {
+  assert.throws(() => computeGapModel({ city: 'Nowhere', cities: RANKING_CITIES }), RangeError);
+  assert.throws(() => computeGapModel({ city: 'A', cities: { A: [{ year: 2024, value: 'x' }] } }), TypeError);
+  assert.throws(() => computeGapModel({ city: 'A', cities: { A: [{ year: 2024, value: 1 }, { year: 2024, value: 2 }] } }), RangeError);
+  assert.throws(() => computeGapModel({ city: null, cities: RANKING_CITIES }), TypeError);
+  assert.throws(() => mountRankingCell(null, 'gap', RANKING_ROWS[0]), TypeError);
+  assert.throws(() => mountRankingCell({ replaceChildren() {}, ownerDocument: {} }, 'rank', RANKING_ROWS[0]), RangeError);
+});

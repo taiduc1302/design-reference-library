@@ -1,0 +1,23 @@
+/*
+ * City ranking table cells - source adaptation (VF-04). Adapted from "City
+ * Sustainability Scorecard" by Gus Bavia (MIT License, Copyright (c) 2026 Gus
+ * Bavia), gusbavia/city-sustainability-scorecard at 87020be37c73b8b5e34c91407919987e55e75780.
+ * The cells are the measures' SVG images; this sheet only sizes the <img> like the
+ * report's ranking table (grid.imageWidth 77, imageHeight 22) and shields it from host CSS.
+ */
+img.crc {
+  display: block;
+  box-sizing: content-box;
+  width: var(--crc-width, 77px);
+  height: var(--crc-height, 22px);
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  object-fit: fill;
+}
+@media (forced-colors: active) {
+  /* The SVG images are not recoloured: keep them on white so dark text stays readable, framed by the system colour. */
+  img.crc { forced-color-adjust: none; background: #FFFFFF; outline: 1px solid CanvasText; }
+}

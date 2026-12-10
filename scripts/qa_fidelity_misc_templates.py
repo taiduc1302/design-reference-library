@@ -31,7 +31,42 @@ from urllib.parse import quote, unquote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from qa_fidelity_peaches_kpi import compare, serve, ROOT  # noqa: E402
-from dax_eval import DaxEval  # noqa: E402
+from dax_eval import DaxEval as _DaxEval, BLANK, _num  # noqa: E402
+
+
+class DaxEval(_DaxEval):
+    """scripts/dax_eval.DaxEval, extended here without touching the shared module:
+    * outer_only=True keeps only column-0 VAR/RETURN (measures with nested VAR ... RETURN inside ADDCOLUMNS;
+      the measure's RETURN is the last column-0 one);
+    * INT(x) (floor; BLANK stays BLANK);
+    * arithmetic computes only the requested operator (an eager table overflows on x ** y for years)."""
+
+    def __init__(self, source: str, values: dict, outer_only: bool = False):
+        super().__init__(source, values)
+        if outer_only:
+            src = '\n'.join(line for line in source.splitlines() if not line.strip().startswith(('//', '--')))
+            last = None
+            for last in re.finditer(r'^RETURN\b', src, flags=re.MULTILINE):
+                pass
+            body, ret = (src[:last.start()], src[last.end():]) if last else ('', src)
+            pieces = re.split(r'^VAR\s+(\w+)\s*=\s*', body, flags=re.MULTILINE)
+            self.defs = {pieces[i]: pieces[i + 1].strip() for i in range(1, len(pieces), 2)}
+            self.ret = ret.strip()
+
+    def call(self, n):
+        if n.value == 'INT':
+            v = self.ev(n.args[0])
+            return BLANK if v is BLANK else float(math.floor(_num(v)))
+        return super().call(n)
+
+    def binary(self, n):
+        if n.value in ('+', '-', '*', '/', '^'):
+            a, b = self.ev(n.args[0]), self.ev(n.args[1])
+            if a is BLANK and b is BLANK:
+                return BLANK
+            x, y = _num(a), _num(b)
+            return {'+': lambda: x + y, '-': lambda: x - y, '*': lambda: x * y, '/': lambda: (x / y if y else math.inf), '^': lambda: x ** y}[n.value]()
+        return super().binary(n)
 
 PEACHES_PIN = '0692068e53acf75550c0290824f0fc0aa6090a8a'
 CITY_PIN = '87020be37c73b8b5e34c91407919987e55e75780'
@@ -70,7 +105,7 @@ def record(report, comp, name, stats, limit, extra=None):
     print(f"{comp['component']:9s} {name:40s} changed={stats['changed_pixel_ratio']:.4f} mean={stats['mean_abs_diff']}")
 
 
-def demo_checks(browser, base, report, key, url, box_sel, inner_sel, interact=None, reduce_selector=None):
+def demo_checks(browser, base, report, key, url, box_sel, inner_sel, interact=None, reduce_selector=None, settle=300):
     """Demo page at the five widths x reduced motion: overflow, requests, errors, transitions, optional interaction."""
     out = OUT / key
     for width, height in WIDTHS:
@@ -82,7 +117,7 @@ def demo_checks(browser, base, report, key, url, box_sel, inner_sel, interact=No
             page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
             page.goto(f'{base}{url}', wait_until='networkidle')
             page.wait_for_selector('body[data-ready="1"]')
-            page.wait_for_timeout(300)
+            page.wait_for_timeout(settle)
             res = {'component': key, 'width': width, 'reduced_motion': scheme,
                    'page_overflow_x': page.evaluate('document.documentElement.scrollWidth - innerWidth'),
                    'external_requests': [u for u in requests if not u.startswith(base) and not u.startswith('data:')]}
@@ -388,6 +423,8 @@ def quantize(src: Path, dst: Path):
 
 
 EVIDENCE_KEEP = {
+    'ranking': ['gap-row0', 'gap-row1', 'gap-tie', 'gap-staleOther', 'yoy-row4', 'yoy-missingPrev', 'yoy-negativeZero', 'sparkline-row0',
+                'sparkline-selected2020', 'sparkline-selected2018', 'sparkline-sparse', 'gap-row0-intrinsic', 'sparkline-selected2020-intrinsic', 'gap-row0-hostile'],
     'tutorial': ['overview', 'production', 'trade', 'tabular', 'trade-scrolled', 'tabular-scrolled', 'overview-hover-item', 'tabular-hover-close',
                  'overview-focus-close', 'overview-hostile', 'trade-declared-fonts', 'trigger-hover'],
 }
@@ -452,8 +489,187 @@ def main():
     return 1 if report['failures'] else 0
 
 
-def run_ranking(browser, base, city, report):  # defined below once the component exists
-    raise NotImplementedError
+# =============================================================================== ranking cells
+RANK_MODULE = f'{FIX}/city-ranking-cells/city-ranking-cells.mjs'
+RANK_FIXTURES = f'{FIX}/city-ranking-cells/fixtures.mjs'
+RANK_DAX = {'gap': 'dax/09-ranking/Page-1---Ranking-Display-Gap.dax', 'yoy': 'dax/09-ranking/Page-1---Ranking-YoY-Display.dax',
+            'sparkline': 'dax/06-html-visuals/Page-1---Ranking-Display-Sparkline.dax'}
+RANK_FN = {'gap': ('renderGapCell', 'renderGapCellImage'), 'yoy': ('renderYoyCell', 'renderYoyCellImage'), 'sparkline': ('renderSparklineCell', 'renderSparklineCellImage')}
+
+
+def py_sub(a, b):
+    """DAX a - b with BLANK (None): BLANK - BLANK = BLANK, otherwise BLANK counts as 0."""
+    return None if a is None and b is None else (a or 0) - (b or 0)
+
+
+def py_topn(rows, key, desc):
+    """TOPN(3, ..., key, DESC|ASC) with boundary ties; BLANK ranks as 0."""
+    ordered = sorted(rows, key=lambda r: (key(r) or 0), reverse=desc)
+    if len(ordered) <= 3:
+        return ordered
+    edge = key(ordered[2]) or 0
+    return [r for i, r in enumerate(ordered) if i < 3 or (key(r) or 0) == edge]
+
+
+def py_rank_values(kind: str, inp: dict) -> dict:
+    """Model-dependent sub-expressions of the measures, computed here from the raw fixture data (independent of the JS)."""
+    cities = {name: {r['year']: r['value'] for r in rows} for name, rows in inp['cities'].items()}
+    city, sel = inp.get('city'), inp.get('selectedYear')
+    val = lambda c, y: cities.get(c, {}).get(y)
+    if kind == 'sparkline':
+        if city is None:
+            return {'CurrentCity': None, 'SelectedYear': sel}
+        years = sorted({y for m in cities.values() for y in m if 2015 <= y <= 2024})
+        present = [val(city, y) for y in years if val(city, y) is not None]
+        ymin, ymax = (min(present), max(present)) if present else (None, None)
+        rng = py_sub(ymax, ymin)
+        safe = 1 if (rng or 0) == 0 else rng
+
+        def y_of(v):
+            d = py_sub(v, ymin)
+            return 3 if d is None else 3 + math.floor(16 * (d / safe))
+        points = ' '.join(f'{5 + math.floor(74 * ((y - 2015) / 9))},{22 - y_of(val(city, y))}' for y in years)
+        return {'CurrentCity': city, 'SelectedYear': sel, 'YMinValue': ymin, 'YMaxValue': ymax, 'Points': points,
+                'ValCurrent': val(city, sel) if sel is not None else None, 'ValPrev': val(city, sel - 1) if sel is not None else None}
+    cy = sel if sel is not None else max(cities[city])
+    if kind == 'gap':
+        present = [m[cy] for m in cities.values() if cy in m]
+        bench = sum(present) / len(present) if present else None
+        rows = [{'city': c, 'k': py_sub(val(c, cy), bench)} for c in cities]
+        values = {'CurrentValue': val(city, cy), 'BenchmarkValue': bench}
+    else:
+        rows = [{'city': c, 'k': py_sub(val(c, cy), val(c, cy - 1))} for c in cities]
+        values = {'CurrentValue': val(city, cy), 'PrevValue': val(city, cy - 1)}
+    values['IsTop3Positive'] = any(r['city'] == city for r in py_topn(rows, lambda r: r['k'], True))
+    values['IsTop3Negative'] = any(r['city'] == city for r in py_topn(rows, lambda r: r['k'], False))
+    return values
+
+
+def rank_measure_uri(city_root: Path, kind: str, inp: dict) -> str:
+    return DaxEval((city_root / RANK_DAX[kind]).read_text(encoding='utf-8'), py_rank_values(kind, inp), outer_only=True).render()
+
+
+RANK_PAGE = ("<!DOCTYPE html><html><head><meta charset='utf-8'>{css}<style>html,body{{margin:0;height:100%;background:#FFFFFF;overflow:hidden}}</style></head>"
+             "<body>{body}</body></html>")
+
+
+def run_ranking(browser, base, city_root: Path, report):
+    out = OUT / 'ranking'
+    out.mkdir(parents=True, exist_ok=True)
+    page = browser.new_page()
+    page.goto(f'{base}/components/fidelity/city-ranking-cells/demo.html')
+    page.wait_for_selector('body[data-ready="1"]')
+    cases = page.evaluate(f"""async () => {{
+        const m = await import('{RANK_MODULE}'); const f = await import('{RANK_FIXTURES}');
+        const sets = [...f.RANKING_ROWS.map((inp, i) => ['row' + i, inp]), ...Object.entries(f.RANKING_STATES)];
+        const out = [];
+        for (const [name, inp] of sets) for (const kind of ['gap', 'yoy', 'sparkline']) {{
+          if (kind !== 'sparkline' && inp.city == null) continue;
+          const fn = {{ gap: ['renderGapCell', 'renderGapCellImage'], yoy: ['renderYoyCell', 'renderYoyCellImage'], sparkline: ['renderSparklineCell', 'renderSparklineCellImage'] }}[kind];
+          out.push({{ name, kind, input: inp, uri: m[fn[0]](inp), img: m[fn[1]](inp), still: kind === 'sparkline' ? m.renderSparklineCell(inp, {{ animate: false }}) : null }});
+        }}
+        return out;
+    }}""")
+    page.close()
+    comp = {'component': 'ranking', 'method': 'DAX RETURN evaluated (dax_eval.DaxEval, outer_only) with sub-expressions computed in Python from the fixture data; <img> at the table image size 77 x 22 (DPR 4) and at the intrinsic size', 'pairs': []}
+    css = f"<link rel='stylesheet' href='{FIX}/city-ranking-cells/city-ranking-cells.css'>"
+    svg_mismatch = []
+    for case in cases:
+        kind, name = case['kind'], case['name']
+        state = f"{kind}-{name}"
+        uri = rank_measure_uri(city_root, kind, case['input'])
+        ours = case['uri']
+        if kind == 'sparkline' and not uri:
+            ok = ours == ''
+            comp['pairs'].append({'state': state, 'blank': True, 'adaptation_blank': ok})
+            if not ok:
+                report['failures'].append(f'ranking/{state}: measure returns BLANK but the adaptation does not')
+            print(f"ranking   {state:40s} BLANK on both sides: {ok}")
+            continue
+        # Decoded SVG text must match the measure exactly ('%23' in the measure, '#' after decoding).
+        up_svg = unquote(uri.split(',', 1)[1])
+        our_svg = unquote(ours.split(',', 1)[1])
+        same_svg = up_svg == our_svg
+        if not same_svg:
+            svg_mismatch.append(state)
+            report['failures'].append(f'ranking/{state}: decoded SVG differs from the measure')
+        # Explicit substitution (gap/yoy only): '#' -> '%23' so the measure's URI loads in Chromium (N2).
+        src = uri.replace('#', '%23') if kind != 'sparkline' else uri
+        assert '"' not in src
+        (out / f'upstream-{state}.html').write_text(RANK_PAGE.format(css='', body=f'<img src="{src}" width="77" height="22" style="display:block" alt="">'), encoding='utf-8')
+        (out / f'adaptation-{state}.html').write_text(RANK_PAGE.format(css=css, body=case['img']), encoding='utf-8')
+        shots = {}
+        for side in ('upstream', 'adaptation'):
+            pg = new_page(browser, 77, 22, dpr=4)
+            pg.goto(f'{base}/.qa-output/vf-04-misc/ranking/{side}-{state}.html', wait_until='networkidle')
+            pg.wait_for_timeout(1800 if kind == 'sparkline' else 200)
+            shots[side] = out / f'{side}-{state}.png'
+            pg.screenshot(path=str(shots[side]))
+            pg.close()
+        record(report, comp, state, compare(shots['upstream'], shots['adaptation'], out / f'compare-{state}.png'), 0.01, {'dax': RANK_DAX[kind], 'svg_equal': same_svg})
+    # intrinsic sizes and the reduced-motion end state for a few cases
+    for state, kind, name in (('gap-row0', 'gap', 'row0'), ('yoy-row4', 'yoy', 'row4'), ('sparkline-selected2020', 'sparkline', 'selected2020')):
+        case = next(c for c in cases if c['kind'] == kind and c['name'] == name)
+        w, h = (240, 75) if kind != 'sparkline' else (84, 22)
+        uri = rank_measure_uri(city_root, kind, case['input'])
+        src = uri.replace('#', '%23') if kind != 'sparkline' else uri
+        variants = [('intrinsic', case['uri'])] + ([('still', case['still'])] if kind == 'sparkline' else [])
+        for tag, ours in variants:
+            st = f'{state}-{tag}'
+            (out / f'upstream-{st}.html').write_text(RANK_PAGE.format(css='', body=f'<img src="{src}" width="{w}" height="{h}" style="display:block" alt="">'), encoding='utf-8')
+            (out / f'adaptation-{st}.html').write_text(RANK_PAGE.format(css='', body=f'<img src="{ours}" width="{w}" height="{h}" style="display:block" alt="">'), encoding='utf-8')
+            shots = {}
+            for side in ('upstream', 'adaptation'):
+                pg = new_page(browser, w, h, dpr=4)
+                pg.goto(f'{base}/.qa-output/vf-04-misc/ranking/{side}-{st}.html', wait_until='networkidle')
+                pg.wait_for_timeout(1800 if kind == 'sparkline' else 200)
+                shots[side] = out / f'{side}-{st}.png'
+                pg.screenshot(path=str(shots[side]))
+                pg.close()
+            record(report, comp, st, compare(shots['upstream'], shots['adaptation'], out / f'compare-{st}.png'), 0.01, {'size': [w, h]})
+    # hostile host CSS around the <img>
+    case = next(c for c in cases if c['kind'] == 'gap' and c['name'] == 'row0')
+    hostile = f"<style>{HOSTILE_CSS}</style>"
+    (out / 'adaptation-gap-row0-hostile.html').write_text(RANK_PAGE.format(css=css + hostile, body=f"<div style='margin:0!important;padding:0!important;background:#fff!important;line-height:0'>{case['img']}</div>"), encoding='utf-8')
+    shots = {}
+    for side, f in (('upstream', 'upstream-gap-row0.html'), ('adaptation', 'adaptation-gap-row0-hostile.html')):
+        pg = new_page(browser, 77, 22, dpr=4)
+        pg.goto(f'{base}/.qa-output/vf-04-misc/ranking/{f}', wait_until='networkidle')
+        pg.wait_for_timeout(200)
+        shots[side] = out / f'{side}-gap-row0-hostile.png'
+        pg.screenshot(path=str(shots[side]))
+        pg.close()
+    record(report, comp, 'gap-row0-hostile', compare(shots['upstream'], shots['adaptation'], out / 'compare-gap-row0-hostile.png'), 0.01)
+    # N2 check: does the gap measure's raw URI (unencoded '#') load in Chromium?
+    raw = rank_measure_uri(city_root, 'gap', case['input'])
+    pg = browser.new_page()
+    pg.set_content(f'<img id="r" src="{raw}"><img id="e" src="{raw.replace("#", "%23")}">')
+    pg.wait_for_timeout(300)
+    widths = pg.evaluate("[document.querySelector('#r').naturalWidth, document.querySelector('#e').naturalWidth]")
+    pg.close()
+    report['observations'].append({'component': 'ranking', 'check': "gap measure URI with raw '#'", 'raw_natural_width': widths[0], 'encoded_natural_width': widths[1]})
+    print(f'ranking   raw gap URI naturalWidth={widths[0]} (encoded {widths[1]})')
+    comp['svg_text_equal_all'] = not svg_mismatch
+    report['components'].append(comp)
+
+    def interact(page, res, scheme):
+        problems = []
+        res['images'] = page.evaluate("document.querySelectorAll('img.crc').length")
+        res['alts'] = page.evaluate("[...document.querySelectorAll('img.crc')].every((i) => i.alt.length > 10)")
+        res['loaded'] = page.evaluate("[...document.querySelectorAll('img.crc')].every((i) => i.complete && i.naturalWidth > 0)")
+        if scheme == 'reduce':
+            res['sparkline_static'] = page.evaluate("[...document.querySelectorAll('img.crc[data-kind=sparkline]')].every((i) => !decodeURIComponent(i.src).includes('<animate'))")
+            if not res['sparkline_static']:
+                problems.append('sparkline animates under reduced motion')
+        page.select_option('#year', '2020')
+        page.wait_for_timeout(100)
+        res['year_filter_dots'] = page.evaluate("[...document.querySelectorAll('img.crc[data-kind=sparkline]')].every((i) => decodeURIComponent(i.src).includes('<circle'))")
+        page.select_option('#year', '')
+        page.wait_for_timeout(2000)
+        if res['images'] != 24 or not res['alts'] or not res['loaded'] or not res['year_filter_dots']:
+            problems.append(f"cells: {res['images']} images, alts {res['alts']}, loaded {res['loaded']}, dots {res['year_filter_dots']}")
+        return problems
+    demo_checks(browser, base, report, 'ranking', f'{FIX}/city-ranking-cells/demo.html', '.demo-card', 'img, td, th', interact=interact, settle=2000)
 
 
 def run_donut(browser, base, peaches, report):  # defined below once the component exists
