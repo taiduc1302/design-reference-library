@@ -261,3 +261,23 @@ test('donut: text alternative, escaping and validation', () => {
   assert.throws(() => computeDonutModel({ segments: [{ label: 'a', value: 1 }] }), TypeError);
   assert.throws(() => mountTestDonut(null, DONUT_BASE), TypeError);
 });
+
+// ================================================================ city-shared/metric-image (Field-Parameter---Icon-URL)
+import { METRIC_PARAMETER_ORDER, METRIC_PLACEHOLDERS, metricForParameterOrder, selectMetricImage } from '../fidelity/city-shared/metric-image.mjs';
+
+test('metric image: SWITCH order of the field parameter, BLANK otherwise', () => {
+  assert.deepEqual([...METRIC_PARAMETER_ORDER], ['livability', 'affordability', 'transit', 'greenSpace', 'emissions']);
+  assert.deepEqual([0, 1, 2, 3, 4].map(metricForParameterOrder), ['livability', 'affordability', 'transit', 'greenSpace', 'emissions']);
+  for (const order of [null, undefined, -1, 5, 1.5, '1']) assert.equal(selectMetricImage(order), null);
+});
+
+test('metric image: placeholders are original inline art; caller images win; unsafe URLs are refused', () => {
+  for (const [key, uri] of Object.entries(METRIC_PLACEHOLDERS)) {
+    assert.ok(uri.startsWith('data:image/svg+xml;utf8,%3Csvg'), key);
+    assert.ok(!/https?:\/\/(?!www\.w3\.org)/.test(decodeURIComponent(uri)), `${key} has no external host`);
+  }
+  assert.equal(selectMetricImage(3), METRIC_PLACEHOLDERS.greenSpace);
+  assert.equal(selectMetricImage(4, { emissions: '/img/smoke.png' }), '/img/smoke.png');
+  assert.equal(selectMetricImage(0, { livability: 'javascript:alert(1)' }), null);
+  assert.equal(selectMetricImage(2, {}), null);
+});

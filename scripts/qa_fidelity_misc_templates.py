@@ -481,6 +481,8 @@ def main():
                 old.unlink()
             for state in EVIDENCE_KEEP.get(key, []):
                 quantize(OUT / key / f'compare-{state}.png', EVIDENCE / f'{key}--compare-{state}.png')
+            if key == 'ranking' and (OUT / key / 'metric-placeholders.png').is_file():
+                quantize(OUT / key / 'metric-placeholders.png', EVIDENCE / 'ranking--metric-placeholders.png')
             for width in (1440, 390, 320):
                 if (OUT / key / f'demo-{width}.png').is_file():
                     quantize(OUT / key / f'demo-{width}.png', EVIDENCE / f'{key}--demo-{width}.png')
@@ -652,6 +654,7 @@ def run_ranking(browser, base, city_root: Path, report):
     print(f'ranking   raw gap URI naturalWidth={widths[0]} (encoded {widths[1]})')
     comp['svg_text_equal_all'] = not svg_mismatch
     report['components'].append(comp)
+    icon_check(browser, base, city_root, report)
 
     def interact(page, res, scheme):
         problems = []
@@ -671,6 +674,34 @@ def run_ranking(browser, base, city_root: Path, report):
             problems.append(f"cells: {res['images']} images, alts {res['alts']}, loaded {res['loaded']}, dots {res['year_filter_dots']}")
         return problems
     demo_checks(browser, base, report, 'ranking', f'{FIX}/city-ranking-cells/demo.html', '.demo-card', 'img, td, th', interact=interact, settle=2000)
+
+
+ICON_DAX = 'dax/03-field-parameters/Field-Parameter---Icon-URL.dax'
+ICON_VARS = {'livability': 'livability', 'housing': 'affordability', 'transit': 'transit', 'greenspace': 'greenSpace', 'emissions': 'emissions'}
+
+
+def icon_check(browser, base, city_root: Path, report):
+    """Field-Parameter---Icon-URL: the SWITCH order in the DAX vs METRIC_PARAMETER_ORDER; placeholders rendered once."""
+    text = (city_root / ICON_DAX).read_text(encoding='utf-8')
+    switch = text[text.index('SWITCH('):text.index(')', text.index('BLANK()')) + 1]
+    pairs = re.findall(r'(\d+)\s*,\s*_(\w+?)_photo', switch)
+    dax_order = [ICON_VARS[name] for _, name in sorted(pairs, key=lambda p: int(p[0]))]
+    page = browser.new_page(viewport={'width': 5 * 72 + 8, 'height': 80})
+    page.goto(f'{base}/components/fidelity/city-ranking-cells/demo.html')
+    page.wait_for_selector('body[data-ready="1"]')
+    js = page.evaluate(f"""async () => {{ const m = await import('{FIX}/city-shared/metric-image.mjs');
+        document.body.innerHTML = '<div id=strip style="display:flex;gap:8px;padding:8px;background:#fff"></div>';
+        for (let i = 0; i < 5; i++) {{ const img = new Image(64, 64); img.src = m.selectMetricImage(i); img.alt = m.METRIC_PARAMETER_ORDER[i]; document.querySelector('#strip').append(img); }}
+        await Promise.all([...document.images].map((i) => i.decode()));
+        return {{ order: [...m.METRIC_PARAMETER_ORDER], blank: [m.selectMetricImage(null), m.selectMetricImage(5)] }}; }}""")
+    page.screenshot(path=str(OUT / 'ranking' / 'metric-placeholders.png'))
+    page.close()
+    ok = js['order'] == dax_order and js['blank'] == [None, None]
+    report['observations'].append({'component': 'metric-image', 'check': 'SWITCH order of Field-Parameter---Icon-URL vs METRIC_PARAMETER_ORDER',
+                                   'dax': ICON_DAX, 'dax_order': dax_order, 'js_order': js['order'], 'match': ok})
+    if not ok:
+        report['failures'].append(f"metric-image: order {js['order']} != DAX {dax_order}")
+    print(f"metric-image SWITCH order matches the DAX: {ok}")
 
 
 # =============================================================================== test donut
