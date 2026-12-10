@@ -9,7 +9,6 @@
     "design-system-peaches",
     "design-system-city",
     "city-notifications-panel",
-    "city-radar",
     "city-performance-insight",
     "city-dimension-card",
     "city-rank-card",
@@ -501,6 +500,95 @@
       "tokenSheets": [
         "../design-systems/city.css"
       ]
+    },
+    {
+      "id": "city-radar",
+      "catalogIds": [
+        "city-radar"
+      ],
+      "folder": "city-radar",
+      "doc": "USAGE.md",
+      "modules": [
+        "city-radar.mjs"
+      ],
+      "stylesheets": [
+        "city-radar.css"
+      ],
+      "tokenSheets": [
+        "../design-systems/city.css"
+      ],
+      "inputs": [
+        {
+          "schema": "input.schema.json",
+          "module": "city-radar.mjs",
+          "render": "renderRadar",
+          "compute": "computeRadarModel",
+          "mount": "mountRadar",
+          "rootMarker": "<div class=\"crd\">",
+          "fixture": {
+            "module": "fixtures.mjs",
+            "path": "BASE_RADAR"
+          }
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example.html",
+          "rootSelector": ".crd",
+          "settleMs": 1500,
+          "input": {
+            "schema": "input.schema.json",
+            "index": 1
+          }
+        }
+      ],
+      "exampleRenders": {
+        "input.schema.json": [
+          "Port Maren: performance by dimension — Transit Quality 75%, Livability Index 63%, Green Space % 28%, Housing Affordability 39%, Emissions Index 47%",
+          "75%",
+          "63%",
+          "28%",
+          "39%",
+          "47%"
+        ]
+      },
+      "hardWired": [
+        "Transit Quality, Livability Index, Green Space %, Housing Affordability, Emissions Index (axis labels, in this clockwise order from the top)",
+        "25%, 50%, 75%, 100% (ring labels)",
+        "<value>% (a percent sign after every value)",
+        "<city>: performance by dimension — <label> <value>%, … (accessible name)"
+      ],
+      "hardWiredProbes": [
+        ">Transit</text>",
+        ">Quality</text>",
+        ">Livability</text>",
+        ">Index</text>",
+        ">Green</text>",
+        ">Space %</text>",
+        ">Housing</text>",
+        ">Affordability</text>",
+        ">Emissions</text>",
+        ">25%</text>",
+        ">100%</text>",
+        "performance by dimension — "
+      ],
+      "themeProbes": [
+        {
+          "css": "#radar { --crd-min-height: 300px; aspect-ratio: auto; height: 100px; }",
+          "selector": ".crd",
+          "property": "min-height",
+          "expect": "300px"
+        },
+        {
+          "css": ".crd .crd-data { stroke: rgb(1, 2, 3); }",
+          "selector": ".crd-data",
+          "property": "stroke",
+          "expect": "rgb(1, 2, 3)"
+        }
+      ],
+      "cssVars": {
+        "--crd-min-height": "Minimum height of the chart block (keeps it visible in a host without height). A host shorter than this is overflowed."
+      }
     }
   ]
 }
