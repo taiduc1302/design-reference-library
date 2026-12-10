@@ -423,6 +423,7 @@ def quantize(src: Path, dst: Path):
 
 
 EVIDENCE_KEEP = {
+    'donut': ['base', 'base-fonts', 'other-fonts', 'three-fonts', 'base-fonts-hostile'],
     'ranking': ['gap-row0', 'gap-row1', 'gap-tie', 'gap-staleOther', 'yoy-row4', 'yoy-missingPrev', 'yoy-negativeZero', 'sparkline-row0',
                 'sparkline-selected2020', 'sparkline-selected2018', 'sparkline-sparse', 'gap-row0-intrinsic', 'sparkline-selected2020-intrinsic', 'gap-row0-hostile'],
     'tutorial': ['overview', 'production', 'trade', 'tabular', 'trade-scrolled', 'tabular-scrolled', 'overview-hover-item', 'tabular-hover-close',
@@ -672,8 +673,96 @@ def run_ranking(browser, base, city_root: Path, report):
     demo_checks(browser, base, report, 'ranking', f'{FIX}/city-ranking-cells/demo.html', '.demo-card', 'img, td, th', interact=interact, settle=2000)
 
 
-def run_donut(browser, base, peaches, report):  # defined below once the component exists
-    raise NotImplementedError
+# =============================================================================== test donut
+DONUT_DAX = 'dax/_Test-Donut-SVG.dax'
+DONUT_MODULE = f'{FIX}/peaches-test-donut/peaches-test-donut.mjs'
+
+
+def py_apportion(values, total=565):
+    """Largest-remainder rounding (ties: earlier part first), written independently of the JS."""
+    s = sum(values)
+    exact = [v / s * total for v in values]
+    out = [math.floor(x) for x in exact]
+    left = total - sum(out)
+    for i in sorted(range(len(values)), key=lambda i: (-(exact[i] - math.floor(exact[i])), i)):
+        if left <= 0:
+            break
+        out[i] += 1
+        left -= 1
+    return out
+
+
+def donut_measure(peaches: Path, inp: dict) -> str:
+    """The static measure; for other inputs the four arcs and two texts are substituted explicitly."""
+    html = DaxEval((peaches / DONUT_DAX).read_text(encoding='utf-8'), {}).render()
+    lines = html.split('\n')
+    arcs = [i for i, l in enumerate(lines) if "r='90'" in l]
+    assert len(arcs) == 4
+    lengths = py_apportion([seg['value'] for seg in inp['segments']])
+    offset = 0
+    for k, i in enumerate(arcs):
+        if k >= len(lengths):
+            lines[i] = None
+            continue
+        lines[i] = re.sub(r"stroke-dasharray='[^']*' stroke-dashoffset='[^']*'",
+                          f"stroke-dasharray='{lengths[k]} {565 - lengths[k]}' stroke-dashoffset='{0 if offset == 0 else -offset}'", lines[i])
+        offset += lengths[k]
+    html = '\n'.join(l for l in lines if l is not None)
+    esc = lambda t: t.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+    html = html.replace(">SHARE</text>", f">{esc(inp.get('label', 'SHARE'))}</text>").replace(">63.2%</text>", f">{esc(inp['valueText'])}</text>")
+    return html
+
+
+DONUT_HARNESS = """<!DOCTYPE html><html><head><meta charset='utf-8'>{fonts}<link rel='stylesheet' href='{fix}/peaches-test-donut/peaches-test-donut.css'>
+<style>html,body{{margin:0;background:#FFFFFF;overflow:hidden}} #t{{width:400px!important;margin:0!important;padding:0!important;border:0!important}}</style></head><body><div id='t'></div>
+<script type='module'>
+const q = new URLSearchParams(location.search);
+if (q.get('hostile')) {{ const css = document.createElement('style'); css.textContent = {hostile}; document.head.append(css); }}
+const m = await import('{module}'); const f = await import('{fix}/peaches-test-donut/fixtures.mjs');
+const input = q.get('state') === 'base' ? f.DONUT_BASE : f.DONUT_STATES[q.get('state')];
+m.mountTestDonut(document.querySelector('#t'), input, {{ idPrefix: 'qa' }});
+await document.fonts.ready; document.body.dataset.ready = '1';
+</script></body></html>"""
+
+
+def run_donut(browser, base, peaches: Path, report):
+    out = OUT / 'donut'
+    out.mkdir(parents=True, exist_ok=True)
+    fonts_link = f"<link rel='stylesheet' href='{FONTS}'>"
+    for tag, fonts in (('', ''), ('-fonts', fonts_link)):
+        (out / f'harness{tag}.html').write_text(DONUT_HARNESS.format(fonts=fonts, fix=FIX, module=DONUT_MODULE, hostile=json.dumps(HOSTILE_CSS)), encoding='utf-8')
+    page = browser.new_page()
+    page.goto(f'{base}/.qa-output/vf-04-misc/donut/harness.html?state=base')
+    page.wait_for_selector('body[data-ready="1"]')
+    inputs = page.evaluate(f"(async () => {{ const f = await import('{FIX}/peaches-test-donut/fixtures.mjs'); return {{ base: f.DONUT_BASE, ...f.DONUT_STATES }}; }})()")
+    page.close()
+    comp = {'component': 'donut', 'method': 'static measure string (dax_eval); other states by explicit substitution of the four dash arrays/offsets and two texts; 400 x 400, DPR 2', 'pairs': []}
+    states = [('base', False, False), ('base', True, False), ('other', True, False), ('three', True, False), ('one', True, False), ('base', True, True)]
+    for key, fonts, hostile in states:
+        name = key + ('-fonts' if fonts else '') + ('-hostile' if hostile else '')
+        page_html = ("<!DOCTYPE html><html><head><meta charset='utf-8'>" + (fonts_link if fonts else '')
+                     + "<style>html,body{margin:0;background:#FFFFFF;overflow:hidden}</style></head><body>" + donut_measure(peaches, inputs[key]) + '</body></html>')
+        assert 'https://' not in page_html.replace('http://www.w3.org', '')
+        (out / f'upstream-{name}.html').write_text(page_html, encoding='utf-8')
+        shots = {}
+        for side, url in (('upstream', f'upstream-{name}.html'), ('adaptation', f"harness{'-fonts' if fonts else ''}.html?state={key}" + ('&hostile=1' if hostile else ''))):
+            pg = new_page(browser, 400, 400)
+            pg.goto(f'{base}/.qa-output/vf-04-misc/donut/{url}', wait_until='networkidle')
+            if side == 'adaptation':
+                pg.wait_for_selector('body[data-ready="1"]')
+            pg.evaluate('document.fonts.ready')
+            pg.wait_for_timeout(200)
+            shots[side] = out / f'{side}-{name}.png'
+            pg.screenshot(path=str(shots[side]))
+            pg.close()
+        record(report, comp, name, compare(shots['upstream'], shots['adaptation'], out / f'compare-{name}.png'), 0.01, {'dax': DONUT_DAX, 'fonts': 'vendored Jost/Cormorant on both sides' if fonts else 'none (as the measure loads none)'})
+    report['components'].append(comp)
+
+    def interact(page, res, scheme):
+        res['svgs'] = page.evaluate("document.querySelectorAll('.wtd-svg[role=img]').length")
+        res['titled'] = page.evaluate("[...document.querySelectorAll('.wtd-svg')].every((s) => s.querySelector('title').textContent.length > 10)")
+        return [] if res['svgs'] == 4 and res['titled'] else [f"donuts {res['svgs']}, titled {res['titled']}"]
+    demo_checks(browser, base, report, 'donut', f'{FIX}/peaches-test-donut/demo.html', '.wtd', 'svg', interact=interact)
 
 
 if __name__ == '__main__':

@@ -225,3 +225,39 @@ test('ranking: invalid input throws; mount needs an element', () => {
   assert.throws(() => mountRankingCell(null, 'gap', RANKING_ROWS[0]), TypeError);
   assert.throws(() => mountRankingCell({ replaceChildren() {}, ownerDocument: {} }, 'rank', RANKING_ROWS[0]), RangeError);
 });
+
+// ================================================================ peaches-test-donut
+import { SOURCE as DONUT_SOURCE, DONUT, apportion, computeDonutModel, donutSvg, renderTestDonut, mountTestDonut } from '../fidelity/peaches-test-donut/peaches-test-donut.mjs';
+import { DONUT_BASE, DONUT_STATES } from '../fidelity/peaches-test-donut/fixtures.mjs';
+
+test('donut: recorded as the author\'s test draft', () => {
+  assert.equal(DONUT_SOURCE.status, 'TEST_DRAFT');
+  assert.equal(DONUT_SOURCE.commit, '0692068e53acf75550c0290824f0fc0aa6090a8a');
+  assert.deepEqual(DONUT_SOURCE.paths, ['dax/_Test-Donut-SVG.dax', 'html-components/_Test-Donut-SVG.html']);
+});
+
+test('donut: base reproduces the measure\'s dash arrays and offsets', () => {
+  const m = computeDonutModel(DONUT_BASE);
+  assert.deepEqual(m.arcs.map((a) => `${a.dasharray}|${a.dashoffset}`), ['216 349|0', '126 439|-216', '90 475|-342', '133 432|-432']);
+  const svg = donutSvg(DONUT_BASE, { idPrefix: 'd' });
+  assert.ok(svg.includes("  <circle cx='150' cy='150' r='90' fill='none' stroke='rgba(201,106,58,0.35)' stroke-width='24' stroke-dasharray='216 349' stroke-dashoffset='0'/>\n"));
+  assert.ok(svg.includes(">SHARE</text>") && svg.includes(">63.2%</text>"));
+  assert.equal(DONUT.circumference, 565);
+});
+
+test('donut: apportion sums to the circumference; earlier part wins ties', () => {
+  for (const s of Object.values(DONUT_STATES)) assert.equal(apportion(s.segments.map((x) => x.value), 565).reduce((a, b) => a + b, 0), 565);
+  assert.deepEqual(apportion([1, 1], 5), [3, 2]);
+  assert.deepEqual(computeDonutModel(DONUT_STATES.one).arcs[0].dasharray, '565 0');
+});
+
+test('donut: text alternative, escaping and validation', () => {
+  const html = renderTestDonut({ segments: [{ label: '<b>x</b>', value: 1 }], label: '<i>', valueText: '"&' }, { idPrefix: 'z' });
+  assert.ok(!html.includes('<b>') && !html.includes('<i>'));
+  assert.match(html, /role="img" aria-labelledby="z-t"><title id="z-t">&lt;i&gt; &quot;&amp;\. &lt;b&gt;x&lt;\/b&gt; 100%<\/title>/);
+  assert.throws(() => computeDonutModel({ segments: [], valueText: '1' }), RangeError);
+  assert.throws(() => computeDonutModel({ segments: Array(5).fill({ label: 'a', value: 1 }), valueText: '1' }), RangeError);
+  assert.throws(() => computeDonutModel({ segments: [{ label: 'a', value: -1 }], valueText: '1' }), RangeError);
+  assert.throws(() => computeDonutModel({ segments: [{ label: 'a', value: 1 }] }), TypeError);
+  assert.throws(() => mountTestDonut(null, DONUT_BASE), TypeError);
+});
