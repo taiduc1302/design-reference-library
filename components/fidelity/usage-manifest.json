@@ -1,0 +1,140 @@
+{
+  "$comment": "Drives scripts/build_usage_docs.py, scripts/qa_usage_examples.py and components/tests/usage-docs.test.mjs. One entry per USAGE file. `cssVars` and `hardWired` hold the hand-written judgement text that the generator places in tables; everything else names files and exports that the test loads and runs.",
+  "fictionalDomain": "Harbourline Ferry Network: an invented ferry operator, its invented ports and island states. No real company, place or figure.",
+  "notStarted": [
+    "peaches-trade-tower",
+    "peaches-report-pages",
+    "city-executive-summary",
+    "city-report-pages",
+    "design-system-pbi-theme",
+    "design-system-peaches",
+    "design-system-city",
+    "city-peak-card",
+    "city-yoy-pill",
+    "city-trend-sparkline",
+    "city-notifications-panel",
+    "city-radar",
+    "city-performance-insight",
+    "city-dimension-card",
+    "city-rank-card",
+    "assisted-report"
+  ],
+  "entries": [
+    {
+      "id": "peaches-kpi-row",
+      "catalogIds": [
+        "peaches-kpi-row"
+      ],
+      "folder": "peaches-kpi-row",
+      "doc": "USAGE.md",
+      "modules": [
+        "peaches-kpi-row.mjs"
+      ],
+      "stylesheets": [
+        "peaches-kpi-row.css"
+      ],
+      "inputs": [
+        {
+          "schema": "input.schema.json",
+          "module": "peaches-kpi-row.mjs",
+          "render": "renderPeachesKpiRow",
+          "compute": "computeKpiRowModel",
+          "mount": "mountPeachesKpiRow",
+          "fixture": {
+            "module": "fixtures.mjs",
+            "path": "BASE_INPUT"
+          }
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example.html",
+          "rootSelector": ".wop-kpi",
+          "input": {
+            "schema": "input.schema.json",
+            "index": 1
+          }
+        }
+      ],
+      "exampleRenders": {
+        "input.schema.json": [
+          "8.4M",
+          "-2.2% vs 2024",
+          "#1 Maren Isles · 3.2M t · 37% share",
+          "9 countries · Harbourline freight ledger 2025",
+          "$1.4B",
+          "+11.3%",
+          "Skerry Leads",
+          "$0.5B",
+          "37.1% share",
+          "$1.1B",
+          "-5.9%",
+          "$298M",
+          "26.6% share",
+          "$0.3B",
+          "+420.0%",
+          "4.4M tons",
+          "27%"
+        ]
+      },
+      "hardWired": [
+        "Global <subject> production reached <value> tonnes in <year>, driven primarily by <leader>. With <share> of world output (<value> t), <leader> dominates while <n> countries contribute to the supply chain.",
+        "<leader> leads global <subject> exports at <value>. Growth of <pct> reflects rising demand.",
+        "<leader> leads global <subject> imports at <value>. Growth of <pct> signals expanding demand.",
+        "Global <subject> trade runs a deficit|surplus of <value>. Volume reached <value> with <pct> of production exported.",
+        "vs <year>",
+        "#1 <leader> · <value> t · <pct> share",
+        "<n> countries · <sourceLabel> <year>",
+        "<leader> Leads",
+        "<pct> share",
+        "$ … B, $ … M, … M, … M tons (currency symbol and unit suffixes)",
+        ", up / , down / , deficit / , surplus (screen-reader-only words after each change)"
+      ],
+      "hardWiredProbes": [
+        "driven primarily by",
+        "contribute to the supply chain",
+        "reflects rising demand",
+        "signals expanding demand",
+        "of production exported",
+        " Leads<",
+        " share<",
+        " countries · ",
+        "M tons",
+        ", up<",
+        ", down<",
+        ", surplus, "
+      ],
+      "cssVars": {
+        "--wop-ink": "KPI values and the bold figures in the card footers.",
+        "--wop-sub": "Card labels, \"vs <year>\", leader and share text, explanation text, balance icon.",
+        "--wop-acc": "Export arrow icon, \"HOW TO READ\" title, focus outline. On the warm overlay it reaches 3.28:1 only; darken it where AA is required.",
+        "--wop-grn": "Rising change (text and icon) and a surplus balance value.",
+        "--wop-red": "Falling change (text and icon) and a deficit balance value.",
+        "--wop-div": "Rule above the footer of an unselected card.",
+        "--wop-imp-acc": "Import arrow icon (read by the markup's inline SVG, not by the stylesheet).",
+        "--wop-warm": "Background of the selected card and of every card's explanation overlay.",
+        "--wop-border": "1 px border of the selected card.",
+        "--wop-active-rule": "Rule above the footer of the selected card.",
+        "--wop-hero-bg": "Hero tile colour behind (or instead of) the image.",
+        "--u": "Internal unit on .wop-row: every length is a multiple of it. 1 px at a 982 px container, proportional up to 1.6 px, fixed 1 px at ≤ 900 px and 1.15 px at ≤ 560 px. Override only to pin the scale."
+      },
+      "tokenSheets": [
+        "../design-systems/peaches.css"
+      ],
+      "themeProbes": [
+        {
+          "css": ".wop-kpi { --wop-acc: rgb(1, 2, 3); }",
+          "selector": ".wop-ov-title",
+          "property": "color",
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ":root { --wop-acc: rgb(1, 2, 3); }",
+          "selector": ".wop-ov-title",
+          "property": "color",
+          "expectNot": "rgb(1, 2, 3)"
+        }
+      ]
+    }
+  ]
+}

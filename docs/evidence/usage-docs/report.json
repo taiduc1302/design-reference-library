@@ -1,0 +1,85 @@
+{
+  "generated_by": "python scripts/qa_usage_examples.py",
+  "date": "2026-12-10",
+  "browser": "Chromium 151.0.7922.34 (Playwright, headless)",
+  "platform": "win32",
+  "viewports": [
+    "1440x900",
+    "390x844"
+  ],
+  "checks": [
+    "page loads",
+    "root selector present with size and content",
+    "no console error or uncaught exception",
+    "no failed request",
+    "no request outside the local server",
+    "no horizontal overflow",
+    "theme probes (1440 only)"
+  ],
+  "examples": 1,
+  "failures": 0,
+  "results": [
+    {
+      "id": "peaches-kpi-row",
+      "file": "components/fidelity/peaches-kpi-row/usage-example.html",
+      "rootSelector": ".wop-kpi",
+      "ok": true,
+      "runs": [
+        {
+          "width": 1440,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 1408,
+            "height": 301.09,
+            "left": 16,
+            "right": 1424,
+            "text": 925,
+            "graphics": 11,
+            "brokenImages": 0,
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "fontsFailed": []
+          },
+          "themeProbes": [
+            {
+              "css": ".wop-kpi { --wop-acc: rgb(1, 2, 3); }",
+              "selector": ".wop-ov-title",
+              "property": "color",
+              "expect": "rgb(1, 2, 3)",
+              "got": "rgb(1, 2, 3)",
+              "ok": true
+            },
+            {
+              "css": ":root { --wop-acc: rgb(1, 2, 3); }",
+              "selector": ".wop-ov-title",
+              "property": "color",
+              "expectNot": "rgb(1, 2, 3)",
+              "got": "rgb(201, 106, 58)",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "width": 390,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 358,
+            "height": 926.08,
+            "left": 16,
+            "right": 374,
+            "text": 925,
+            "graphics": 11,
+            "brokenImages": 0,
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "fontsFailed": []
+          }
+        }
+      ]
+    }
+  ]
+}
