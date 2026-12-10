@@ -450,6 +450,78 @@ def font_notice(fonts: dict) -> str:
 
 
 # ---------------------------------------------------------------------------------------------------------------------
+# Interactive HTML: the component's ES modules inlined through an import map (no bundler)
+# ---------------------------------------------------------------------------------------------------------------------
+IMPORT_RE = re.compile(r"""(?m)^(\s*(?:import|export)\b[^;'"`]*?\bfrom\s*|\s*import\s*)(['"])([^'"]+)\2""")
+MODULE_PREFIX = 'drl/'
+
+
+def module_graph(entry: str, root: Path = ROOT) -> dict:
+    """{repo-relative path: source with every relative import rewritten to the bare name 'drl/<path>'}.
+
+    The fidelity modules only use static relative imports, so the whole graph can be embedded as data: URLs
+    behind an import map and loads from file:// without a server. Anything else is refused."""
+    import posixpath
+    root = Path(root).resolve()
+    todo, modules = [posixpath.normpath(entry)], {}
+    while todo:
+        rel = todo.pop()
+        if rel in modules:
+            continue
+        path = (root / rel).resolve()
+        if root not in path.parents or not path.is_file():
+            raise OutputError(f'--interactive: module not found inside the library: {rel}')
+        text = path.read_text(encoding='utf-8')
+        if re.search(r'\bimport\s*\(', re.sub(r'//[^\n]*|/\*[\s\S]*?\*/', '', text)) or 'import.meta' in text:
+            raise OutputError(f'--interactive: {rel} uses dynamic import() or import.meta, which cannot be inlined without a bundler')
+
+        def rewrite(match, rel=rel):
+            spec = match.group(3)
+            if not spec.startswith(('./', '../')):
+                raise OutputError(f'--interactive: {rel} imports "{spec}"; only relative imports can be inlined')
+            dep = posixpath.normpath(posixpath.join(posixpath.dirname(rel), spec))
+            todo.append(dep)
+            return f'{match.group(1)}{match.group(2)}{MODULE_PREFIX}{dep}{match.group(2)}'
+
+        modules[rel] = IMPORT_RE.sub(rewrite, text)
+    return modules
+
+
+def import_map(modules: dict) -> str:
+    imports = {MODULE_PREFIX + rel: 'data:text/javascript;charset=utf-8;base64,' + base64.b64encode(src.encode('utf-8')).decode('ascii')
+               for rel, src in sorted(modules.items())}
+    return json.dumps({'imports': imports}, separators=(',', ':'))
+
+
+BOOTSTRAP_JS = r"""
+// Mounts the live component over the static markup. If anything fails the static markup stays.
+import * as mod from '__ENTRY__';
+const root = document.documentElement;
+try {
+  const cfg = JSON.parse(document.getElementById('drl-data').textContent);
+  const hosts = [...document.querySelectorAll('#drl-stage > .drl-item')];
+  cfg.items.forEach((input, i) => {
+    const host = hosts[i];
+    if (!host || cfg.empty.includes(i)) return;
+    if (cfg.call) {
+      let node = mod[cfg.call.fn](...(cfg.call.args ? cfg.call.args.map((k) => input[k]) : [input]));
+      if (cfg.call.prop) node = node[cfg.call.prop];
+      host.replaceChildren(node);
+    } else if (cfg.options) {
+      const options = { ...cfg.options };
+      if ('idPrefix' in options && cfg.items.length > 1) options.idPrefix = `${options.idPrefix}${i + 1}`;
+      mod[cfg.mount](host, input, options);
+    } else mod[cfg.mount](host, input);
+  });
+  root.dataset.drlInteractive = 'ready';
+} catch (error) {
+  root.dataset.drlInteractive = 'failed';
+  console.error('design-reference-library: interactive mount failed, showing the static render', error);
+}
+"""
+
+
+# ---------------------------------------------------------------------------------------------------------------------
 # PNG helpers (no Pillow needed)
 # ---------------------------------------------------------------------------------------------------------------------
 PNG_SIG = b'\x89PNG\r\n\x1a\n'
@@ -703,7 +775,7 @@ TARGET_JS = r"""
 """
 
 EXPORT_HTML_JS = r"""
-async ({ css, freeze, origin }) => {
+async ({ css, freeze, origin, allFonts }) => {
   const stage = document.getElementById('drl-stage');
   const warnings = [];
   if (freeze) for (const h of window.__drlHandles || []) if (h && typeof h[freeze.method] === 'function') h[freeze.method](...(freeze.args || []));
@@ -821,7 +893,7 @@ async ({ css, freeze, origin }) => {
       const name = (/^@([\w-]+)/.exec(pre) || [])[1]?.toLowerCase() ?? '';
       if (name === 'font-face') {
         const fam = (/font-family\s*:\s*(["']?)([^;"']+)\1/i.exec(rule.block) || [])[2];
-        if (fam && loaded.has(fam.trim().toLowerCase())) sink.push(`${pre} {${fixUrls(rule.block, base)}}`);
+        if (fam && (allFonts || loaded.has(fam.trim().toLowerCase()))) sink.push(`${pre} {${fixUrls(rule.block, base)}}`);
       } else if (name.endsWith('keyframes')) keyframes.push([pre.split(/\s+/)[1] || '', `${pre} {${rule.block}}`]);
       else if (GROUPING.has(name)) {
         const inner = [];
@@ -1002,14 +1074,17 @@ async ({ origin }) => {
 # ---------------------------------------------------------------------------------------------------------------------
 # Page assembly
 # ---------------------------------------------------------------------------------------------------------------------
-def stage_css(job: dict, spec: dict) -> str:
+def stage_css(job: dict, spec: dict, fluid: bool = False) -> str:
     bg = 'transparent' if job['transparent'] else job['background']
     h = 'auto' if job['height'] == 'auto' else f'{job["height"]}px'
     host = spec.get('host_style', '').replace('{w}', str(job['width'])).replace('{h}', str(job['height'] if job['height'] != 'auto' else spec['size'][1]))
-    return (f'html,body{{margin:0;padding:0;background:{bg}}}'
-            f'#drl-stage{{box-sizing:content-box;display:grid;grid-template-columns:repeat(var(--drl-cols,1),{job["width"]}px);'
-            f'gap:{job["gap"]}px;padding:{job["padding"]}px;width:max-content;background:{bg};overflow:hidden}}'
-            f'.drl-item{{box-sizing:border-box;position:relative;width:{job["width"]}px;height:{h};overflow:hidden;{host}}}')
+    css = (f'html,body{{margin:0;padding:0;background:{bg}}}'
+           f'#drl-stage{{box-sizing:content-box;display:grid;grid-template-columns:repeat(var(--drl-cols,1),{job["width"]}px);'
+           f'gap:{job["gap"]}px;padding:{job["padding"]}px;width:max-content;background:{bg};overflow:hidden}}'
+           f'.drl-item{{box-sizing:border-box;position:relative;width:{job["width"]}px;height:{h};overflow:hidden;{host}}}')
+    if fluid:       # exported HTML only: the host follows the window instead of the rendered width
+        css += '#drl-stage{display:block;width:auto}.drl-item{width:auto;max-width:100%}'
+    return css
 
 
 def json_for_script(value) -> str:
@@ -1169,7 +1244,8 @@ class RenderSession:
     # -- rendering
     def render(self, item_id: str, out=None, *, state=None, input=None, merge=False, variant=None, width=None, height=None,  # noqa: A002
                scale=2.0, pixel_width=None, background=None, transparent=False, padding=0, theme_css=(), reduced_motion=True,
-               wait_ms=0, selector=None, split=False, gap=16, columns=None, css='used', dump_input=None, input_base_dir=None):
+               wait_ms=0, selector=None, split=False, gap=16, columns=None, css='used', interactive=False, fluid=False,
+               dump_input=None, input_base_dir=None):
         """Render one figure. Returns a result dict (a list of them with split=True). See render() below."""
         spec = get_spec(item_id, self.specs)
         if out is None and dump_input is None:
@@ -1182,6 +1258,12 @@ class RenderSession:
                 raise OutputError(f'unsupported output type "{out_path.suffix or out_path.name}": use .png, .html or .svg')
         if css not in ('used', 'full'):
             raise InputError(f'css must be "used" or "full", got {css!r}')
+        if (interactive or fluid) and fmt != '.html':
+            raise OutputError('--interactive and --fluid apply to .html output only')
+        if (interactive or fluid) and (selector or split):
+            raise InputError('--interactive / --fluid export the whole component: drop --selector and --split')
+        if interactive and spec['kind'] == 'demo-page':
+            raise OutputError(f'{spec["id"]} is a demo page; open {spec["demo"]} from a local server for its interactive version')
         if state is not None and input is not None and not merge:
             raise InputError('give either a fixture state or an input file; to overlay the input on a state add --merge')
         if merge and input is None:
@@ -1203,7 +1285,8 @@ class RenderSession:
         job = {
             'state': state, 'merge': merge, 'variant': variant, 'width': w, 'height': h, 'scale': scale, 'padding': padding, 'gap': gap, 'columns': columns,
             'background': check_css_value('background', background) if background is not None else spec['background'], 'transparent': bool(transparent),
-            'theme_css': themes, 'reduced_motion': bool(reduced_motion), 'selector': selector, 'dump_input': dump_input is not None,
+            'theme_css': themes, 'reduced_motion': bool(reduced_motion), 'selector': selector, 'dump_input': dump_input is not None or bool(interactive),
+            'interactive': bool(interactive), 'fluid': bool(fluid),
             'data_label': 'custom input' + (f' merged over fixture state "{state or "default"}"' if merge else '') if input is not None else f'fixture state "{state or "default"}"',
         }
         if input is not None:
@@ -1269,7 +1352,7 @@ class RenderSession:
                 if box['width'] < 0.5 or box['height'] < 0.5:
                     raise ComponentError(f'{spec["id"]}: the selected element has no size ({box["width"]:.1f} x {box["height"]:.1f} px)')
                 path.parent.mkdir(parents=True, exist_ok=True)
-                result = {'id': spec['id'], 'out': str(path), 'format': fmt[1:], 'state': res['state'], 'items': 1 if item else res['count'],
+                result = {'id': spec['id'], 'out': str(path), 'format': fmt[1:], 'state': res['state'], 'items': 1 if item else res['count'], '_empty': res['empty'],
                           'css_size': [round(box['width'], 2), round(box['height'], 2)], 'offset': [round(box['x'], 3), round(box['y'], 3)], 'scale': job['scale'],
                           'warnings': list(warnings)}
                 if fmt == '.png':
@@ -1278,6 +1361,7 @@ class RenderSession:
                     self._write_html(page, spec, job, path, result, box, css)
                 else:
                     self._write_svg(page, spec, job, path, result)
+                result.pop('_empty', None)
                 result['bytes'] = path.stat().st_size
                 results.append(result)
             notes = _log_warnings(log)
@@ -1299,7 +1383,10 @@ class RenderSession:
         result['pixel_size'] = list(png_size(data))
 
     def _write_html(self, page, spec, job, path, result, box, css_mode):
-        data = page.evaluate(EXPORT_HTML_JS, {'css': css_mode, 'freeze': spec['freeze'], 'origin': ORIGIN})
+        interactive = job['interactive']
+        if interactive:
+            css_mode = 'full'                                   # live markup changes: every rule may be needed
+        data = page.evaluate(EXPORT_HTML_JS, {'css': css_mode, 'freeze': spec['freeze'], 'origin': ORIGIN, 'allFonts': interactive})
         result['warnings'].extend(data['warnings'])
         fonts: dict = {}
         blocks = []
@@ -1313,19 +1400,34 @@ class RenderSession:
                      f'.drl-crop>#drl-stage{{position:absolute;left:{-box["x"]:.2f}px;top:{-box["y"]:.2f}px}}')
             body = f'<div class="drl-crop">{body}</div>'
         title = f'{spec["name"]} - {job["data_label"]}'
-        head = [html_comment('\n'.join(provenance_lines(spec, job, self.root)) + '\n\nStatic export: markup and CSS only, no JavaScript. CSS :hover / :focus effects and '
-                             '<details> work;\nanything the component does with JavaScript (navigation, slicers, tooltips, count-up, tap to explain) does not.\n\n'
-                             + license_block(spec, self.root))]
+        scripts = ''
+        if interactive:
+            modules = module_graph(spec['module'], self.root)
+            cfg = runner_config(spec, job)
+            boot = {'mount': cfg['mount'], 'call': cfg['call'], 'options': cfg['options'], 'items': None, 'empty': result.pop('_empty', [])}
+            items = page.evaluate('window.__drl.input')
+            boot['items'] = items if isinstance(items, list) else [items]
+            scripts = (f'<script type="application/json" id="drl-data">{json_for_script(boot)}</script>\n'
+                       f'<script type="module">{BOOTSTRAP_JS.replace("__ENTRY__", MODULE_PREFIX + spec["module"])}</script>\n')
+            note = (f'Interactive export: the static render below is replaced at load time by the live component. Its {len(modules)} ES modules are embedded\n'
+                    'as data: URLs behind the import map in <head> (no bundler, no network). Needs a browser with import maps\n'
+                    '(Chromium 89+, Firefox 108+, Safari 16.4+); without JavaScript the static render stays.')
+            result['modules'] = sorted(modules)
+        else:
+            note = ('Static export: markup and CSS only, no JavaScript. CSS :hover / :focus effects and <details> work;\n'
+                    'anything the component does with JavaScript (navigation, slicers, tooltips, count-up, tap to explain) does not.')
+        head = [html_comment('\n'.join(provenance_lines(spec, job, self.root)) + '\n\n' + note + '\n\n' + license_block(spec, self.root))]
         if fonts:
             head.append(html_comment(font_notice(fonts)))
         doc = ('<!DOCTYPE html>\n' + '\n'.join(head) + '\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
                f'<meta name="generator" content="design-reference-library render_component.py">\n<title>{_escape(title)}</title>\n'
-               '<style>\n' + '\n'.join(blocks) + '\n</style>\n'
-               f'<style>\n{stage_css(job, spec)}{extra}\n</style>\n</head>\n<body>\n{body}\n</body>\n</html>\n')
+               + (f'<script type="importmap">{import_map(modules)}</script>\n' if interactive else '')
+               + '<style>\n' + '\n'.join(blocks) + '\n</style>\n'
+               f'<style>\n{stage_css(job, spec, job["fluid"])}{extra}\n</style>\n</head>\n<body>\n{body}\n{scripts}</body>\n</html>\n')
         path.write_text(doc, encoding='utf-8', newline='\n')
         result['css_rules'] = data['stats']
         result['embedded_fonts'] = sorted(Path(f).name for f in fonts)
-        result['interactive'] = False
+        result['interactive'] = interactive
 
     def _write_svg(self, page, spec, job, path, result):
         data = page.evaluate(EXPORT_SVG_JS, {'origin': ORIGIN})
@@ -1465,6 +1567,8 @@ def render(item_id: str, out=None, *, session: RenderSession | None = None, root
       selector="svg"          crop to a sub-element of the rendered component
       split=False             one file per item of a set (name-1.png, ...); gap, columns arrange a set
       css="used"|"full"       HTML: only matching rules, or every rule of the entry's stylesheets
+      interactive=False       HTML: embed the ES modules too (import map + data: URLs); the file is live from file://
+      fluid=False             HTML: the component follows the window width instead of the rendered width
       dump_input=<path>       write the resolved input JSON (start here to write your own)
       session=RenderSession   reuse one browser for many figures
     Result keys: id, out, format, state, items, css_size, scale, pixel_size (PNG), bytes, warnings, blocked_requests.
@@ -1477,7 +1581,7 @@ def render(item_id: str, out=None, *, session: RenderSession | None = None, root
 
 
 BATCH_KEYS = {'id', 'out', 'state', 'input', 'merge', 'variant', 'width', 'height', 'scale', 'pixel_width', 'background', 'transparent', 'padding',
-              'theme_css', 'reduced_motion', 'wait_ms', 'selector', 'split', 'gap', 'columns', 'css', 'dump_input'}
+              'theme_css', 'reduced_motion', 'wait_ms', 'selector', 'split', 'gap', 'columns', 'css', 'interactive', 'fluid', 'dump_input'}
 
 
 def load_batch(spec_path):
@@ -1612,6 +1716,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument('--gap', type=float, default=16, help='sets: gap between items in CSS px (default 16)')
     p.add_argument('--columns', type=int, help='sets: items per row (default: one row)')
     p.add_argument('--css', choices=('used', 'full'), default='used', help='HTML: keep only the rules that match the markup (default) or all rules')
+    p.add_argument('--interactive', action='store_true',
+                   help='HTML: also embed the component\'s ES modules (import map + data: URLs) so the file is live when opened; no bundler, no network')
+    p.add_argument('--fluid', action='store_true', help='HTML: let the component follow the window width instead of the rendered width')
     p.add_argument('--batch', metavar='SPEC', help='render every figure of a batch file in one browser session')
     p.add_argument('--quiet', action='store_true', help='print errors only')
     return p
@@ -1663,7 +1770,7 @@ def main(argv=None) -> int:
         result = render(args.id, args.out, state=args.state, input=args.input, merge=args.merge, variant=args.variant, width=args.width, height=height,
                         scale=args.scale, pixel_width=args.pixel_width, background=args.background, transparent=args.transparent, padding=args.padding,
                         theme_css=args.theme_css, reduced_motion=args.reduced_motion, wait_ms=args.wait_ms, selector=args.selector, split=args.split,
-                        gap=args.gap, columns=args.columns, css=args.css, dump_input=args.dump_input)
+                        gap=args.gap, columns=args.columns, css=args.css, interactive=args.interactive, fluid=args.fluid, dump_input=args.dump_input)
         if args.json:
             print(json.dumps(result, indent=2))
         else:
