@@ -417,9 +417,12 @@ def tut_interact(page, res, scheme):
 
 
 # =============================================================================== runner
-def quantize(src: Path, dst: Path):
+def quantize(src: Path, dst: Path, scale: float = 1.0):
     from PIL import Image
-    Image.open(src).convert('RGB').quantize(256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(dst, optimize=True)
+    im = Image.open(src).convert('RGB')
+    if scale != 1.0:  # illustrative copy only; statistics are computed on the full-resolution captures
+        im = im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS)
+    im.quantize(256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(dst, optimize=True)
 
 
 EVIDENCE_KEEP = {
@@ -480,7 +483,7 @@ def main():
             for old in EVIDENCE.glob(f'{key}--*.png'):
                 old.unlink()
             for state in EVIDENCE_KEEP.get(key, []):
-                quantize(OUT / key / f'compare-{state}.png', EVIDENCE / f'{key}--compare-{state}.png')
+                quantize(OUT / key / f'compare-{state}.png', EVIDENCE / f'{key}--compare-{state}.png', 0.5 if key == 'tutorial' and not state.startswith('trigger') else 1.0)
             if key == 'ranking' and (OUT / key / 'metric-placeholders.png').is_file():
                 quantize(OUT / key / 'metric-placeholders.png', EVIDENCE / 'ranking--metric-placeholders.png')
             for width in (1440, 390, 320):
