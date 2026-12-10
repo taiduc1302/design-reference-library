@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>City YoY pill - usage example (fictional data)</title>
+<link rel="stylesheet" href="./city-yoy-pill.css">
+<style>
+  body { margin: 16px; font: 12px system-ui, sans-serif; }
+  td, th { padding: 2px 10px 2px 0; text-align: left; }
+</style>
+</head>
+<body>
+<table>
+  <thead><tr><th scope="col">Year</th><th scope="col">Transit</th><th scope="col">Change</th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<script type="module">
+import { mountYoyPill } from './city-yoy-pill.mjs';
+
+// Fictional: transit score of Port Maren, a port served by the Harbourline Ferry Network.
+const input = {
+  dimension: 'transit',
+  year: 2020,
+  highlight: 'top3',
+  series: [
+    { year: 2015, value: 62.3 }, { year: 2016, value: 63.1 }, { year: 2017, value: 65.8 }, { year: 2018, value: 66.4 },
+    { year: 2019, value: 68.9 }, { year: 2020, value: 61.2 }, { year: 2021, value: 64.7 }, { year: 2022, value: 69.5 },
+    { year: 2023, value: 72.8 }, { year: 2024, value: 74.6 },
+  ],
+};
+
+// One pill per table row: the same series, a different `year`.
+for (const { year, value } of input.series) {
+  const row = document.querySelector('#rows').insertRow();
+  row.insertCell().textContent = year;
+  row.insertCell().textContent = value.toFixed(1);
+  mountYoyPill(row.insertCell(), { ...input, year });
+}
+</script>
+</body>
+</html>

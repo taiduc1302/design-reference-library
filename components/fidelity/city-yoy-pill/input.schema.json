@@ -1,0 +1,280 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/taiduc1302/design-reference-library/components/fidelity/city-yoy-pill/input.schema.json",
+  "title": "City YoY pill input",
+  "description": "Input of computeYoyPillModel, yoyPillSvg, renderYoyPill, yoyPillLabel, renderYoyPillImage and mountYoyPill (city-yoy-pill.mjs): a yearly series and the year whose change from the year before is shown. The code ignores unknown members; this schema rejects them to catch typos.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "dimension",
+    "year",
+    "series"
+  ],
+  "properties": {
+    "dimension": {
+      "enum": [
+        "livability",
+        "affordability",
+        "transit",
+        "emissions",
+        "greenSpace"
+      ],
+      "description": "Only decides the direction of \"good\": for emissions a fall is good (blue) and a rise bad (red); for the other four a rise is good. The name is not printed."
+    },
+    "year": {
+      "type": "integer",
+      "description": "The year shown. The pill prints value(year) - value(year - 1) with a sign and one decimal (\"+3.5\", \"-7.7\"; a change that rounds to zero from below prints \"-0.0\"). The series must contain this year."
+    },
+    "series": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The measure per year, any order, one row per year. Used for the change and for ranking all year-on-year changes of the series.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "year",
+          "value"
+        ],
+        "properties": {
+          "year": {
+            "type": "integer",
+            "description": "Calendar year."
+          },
+          "value": {
+            "type": "number",
+            "description": "Value for that year. A change wider than about five characters (\"+123.4\") overflows the 90 px pill and is cut off."
+          }
+        }
+      }
+    },
+    "highlight": {
+      "enum": [
+        "top3",
+        "all-years",
+        null
+      ],
+      "default": "top3",
+      "description": "\"top3\": blue for the three largest good changes of the series, red for the three largest bad ones (ties at the third place are all coloured), dark grey text without a fill otherwise. \"all-years\": reproduces how the published DAX evaluates, where every year with a previous value is coloured (blue when the series average is positive; for emissions red). Missing or null: \"top3\"."
+    }
+  },
+  "x-throws": [
+    {
+      "pointer": "",
+      "mutation": {
+        "set": null
+      },
+      "when": "input is not an object",
+      "error": "TypeError",
+      "message": "input must be an object"
+    },
+    {
+      "pointer": "/dimension",
+      "mutation": "remove",
+      "when": "missing or not one of the five keys",
+      "error": "RangeError",
+      "message": "dimension must be one of livability, affordability, transit, emissions, greenSpace"
+    },
+    {
+      "pointer": "/highlight",
+      "mutation": {
+        "set": "top5"
+      },
+      "when": "not \"top3\" or \"all-years\"",
+      "error": "RangeError",
+      "message": "highlight must be \"top3\" or \"all-years\""
+    },
+    {
+      "pointer": "/series",
+      "mutation": "remove",
+      "when": "missing or not an array",
+      "error": "TypeError",
+      "message": "series must be an array"
+    },
+    {
+      "pointer": "/series/0/year",
+      "mutation": "remove",
+      "when": "missing or not an integer",
+      "error": "TypeError",
+      "message": "series[0].year must be an integer year"
+    },
+    {
+      "pointer": "/series/0/value",
+      "mutation": "remove",
+      "when": "missing or not a finite number",
+      "error": "TypeError",
+      "message": "series[0].value must be a finite number"
+    },
+    {
+      "pointer": "/series",
+      "mutation": {
+        "set": [
+          {
+            "year": 2020,
+            "value": 61.2
+          },
+          {
+            "year": 2020,
+            "value": 64.7
+          }
+        ]
+      },
+      "schemaValid": true,
+      "when": "two rows for the same year (a rule JSON Schema cannot express)",
+      "error": "RangeError",
+      "message": "series has two rows for 2020"
+    },
+    {
+      "pointer": "/year",
+      "mutation": "remove",
+      "when": "missing or not an integer",
+      "error": "TypeError",
+      "message": "year must be an integer year"
+    },
+    {
+      "pointer": "/year",
+      "mutation": {
+        "set": 2030
+      },
+      "schemaValid": true,
+      "when": "the series has no row for the year (a rule JSON Schema cannot express)",
+      "error": "RangeError",
+      "message": "series has no row for 2030"
+    }
+  ],
+  "x-fallbacks": [
+    {
+      "pointer": "/highlight",
+      "mutation": "remove",
+      "result": "\"top3\" ranking.",
+      "contains": [
+        "alt=\"2020: -7.7 vs 2019, among the three worst changes\""
+      ]
+    },
+    {
+      "pointer": "/highlight",
+      "mutation": {
+        "set": "all-years"
+      },
+      "result": "Every year with a previous value is coloured; the text alternative drops the ranking words.",
+      "contains": [
+        "alt=\"2020: -7.7 vs 2019\"",
+        "E3F2FD"
+      ]
+    },
+    {
+      "pointer": "/year",
+      "mutation": {
+        "set": 2015
+      },
+      "result": "First year of the series: a grey em dash, no fill.",
+      "contains": [
+        "alt=\"2015: no previous year\"",
+        "%E2%80%94"
+      ]
+    },
+    {
+      "pointer": "/series/4",
+      "mutation": "remove",
+      "result": "No row for the year before (2019 removed): treated like a first year, not as a two-year change.",
+      "contains": [
+        "alt=\"2020: no previous year\""
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "dimension": "livability",
+      "year": 2018,
+      "series": [
+        {
+          "year": 2015,
+          "value": 61.2
+        },
+        {
+          "year": 2016,
+          "value": 59.8
+        },
+        {
+          "year": 2017,
+          "value": 60.9
+        },
+        {
+          "year": 2018,
+          "value": 62.4
+        },
+        {
+          "year": 2019,
+          "value": 63.1
+        },
+        {
+          "year": 2020,
+          "value": 60.2
+        },
+        {
+          "year": 2021,
+          "value": 59.4
+        },
+        {
+          "year": 2022,
+          "value": 60.8
+        },
+        {
+          "year": 2023,
+          "value": 61.5
+        },
+        {
+          "year": 2024,
+          "value": 62.7
+        }
+      ]
+    },
+    {
+      "dimension": "transit",
+      "year": 2020,
+      "highlight": "top3",
+      "series": [
+        {
+          "year": 2015,
+          "value": 62.3
+        },
+        {
+          "year": 2016,
+          "value": 63.1
+        },
+        {
+          "year": 2017,
+          "value": 65.8
+        },
+        {
+          "year": 2018,
+          "value": 66.4
+        },
+        {
+          "year": 2019,
+          "value": 68.9
+        },
+        {
+          "year": 2020,
+          "value": 61.2
+        },
+        {
+          "year": 2021,
+          "value": 64.7
+        },
+        {
+          "year": 2022,
+          "value": 69.5
+        },
+        {
+          "year": 2023,
+          "value": 72.8
+        },
+        {
+          "year": 2024,
+          "value": 74.6
+        }
+      ]
+    }
+  ]
+}

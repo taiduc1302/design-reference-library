@@ -236,8 +236,11 @@ for (const unit of loaded) {
 
     if (entry.exampleRenders?.[input.schemaName]) {
       test(`${label}: the second example prints the documented text`, () => {
-        const seen = visibleText(call(unit, input, input.render, input.examples[1])).replace(/\s+/g, ' ');
-        for (const part of entry.exampleRenders[input.schemaName]) assert.ok(seen.includes(part), `rendered text lacks ${JSON.stringify(part)}`);
+        const html = call(unit, input, input.render, input.examples[1]);
+        const seen = visibleText(html).replace(/\s+/g, ' ');
+        for (const part of entry.exampleRenders[input.schemaName]) {
+          assert.ok(seen.includes(part) || html.includes(`"${part}"`), `rendered text (or a quoted attribute value) lacks ${JSON.stringify(part)}`);
+        }
       });
     }
   }

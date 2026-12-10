@@ -8,9 +8,6 @@
     "design-system-pbi-theme",
     "design-system-peaches",
     "design-system-city",
-    "city-peak-card",
-    "city-yoy-pill",
-    "city-trend-sparkline",
     "city-notifications-panel",
     "city-radar",
     "city-performance-insight",
@@ -254,6 +251,256 @@
         "--wtt-font": "Font stack of the whole tower. The published report shows the system UI font; no font file is needed.",
         "--u": "Internal unit on .wtt-tower: 1 px in a 198 px host, proportional up to 1.6 px. Every length is a multiple of it."
       }
+    },
+    {
+      "id": "city-peak-card",
+      "catalogIds": [
+        "city-peak-card"
+      ],
+      "folder": "city-peak-card",
+      "doc": "USAGE.md",
+      "modules": [
+        "city-peak-card.mjs"
+      ],
+      "stylesheets": [
+        "city-peak-card.css"
+      ],
+      "tokenSheets": [
+        "../design-systems/city.css"
+      ],
+      "inputs": [
+        {
+          "schema": "input.schema.json",
+          "module": "city-peak-card.mjs",
+          "render": "renderPeakCard",
+          "compute": "computePeakCardModel",
+          "mount": "mountPeakCard",
+          "fixture": {
+            "module": "fixtures.mjs",
+            "path": "BASE_PEAK_CARDS.0"
+          }
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example.html",
+          "rootSelector": ".cpk",
+          "input": {
+            "schema": "input.schema.json",
+            "index": 1
+          }
+        }
+      ],
+      "exampleRenders": {
+        "input.schema.json": [
+          "Transit",
+          "2024: 74.6",
+          "2020: 61.2",
+          "13.4",
+          "Urgent: modernize infrastructure, add routes, improve reliability.",
+          "Peaked in 2024 at 74.6 pts . The 13.4 pt swing reflects changes in network coverage and reliability.",
+          "Network degradation"
+        ]
+      },
+      "hardWired": [
+        "Livability / Affordability / Transit / Emissions / Green Space (card heading, chosen by dimension)",
+        "⭐ Peak, ▼ Low (emissions: ⭐ Best (Low), ▼ Worst (High))",
+        "RANGE",
+        "Action, followed by one of two fixed sentences per dimension, e.g. Expand coverage & increase peak frequency. / Urgent: modernize infrastructure, add routes, improve reliability.",
+        "10-Year Analysis (whatever the length of the series)",
+        "Peaked in <year> at <value> pts. (emissions: Lowest emissions in <year> at <value> pts.; greenSpace: <value>%)",
+        "The <range> pt range indicates significant volatility|stability over the decade. (and the four other per-dimension range sentences)",
+        "Status: / Trend: followed by one of two fixed phrases per dimension, e.g. Strong network / Network degradation",
+        "pts, pt, % (units)"
+      ],
+      "hardWiredProbes": [
+        "⭐ Peak",
+        "▼ Low",
+        ">RANGE<",
+        ">Action<",
+        "10-Year Analysis",
+        "Peaked in ",
+        " pts</strong>",
+        "Status:</strong>",
+        "Near peak performance",
+        "Network degradation",
+        "reflects changes in network coverage and reliability."
+      ],
+      "themeProbes": [
+        {
+          "css": ".cpk { --cpk-bg: rgb(1, 2, 3); }",
+          "selector": ".cpk",
+          "property": "background-color",
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ":root { --cpk-bg: rgb(1, 2, 3); }",
+          "selector": ".cpk",
+          "property": "background-color",
+          "expectNot": "rgb(1, 2, 3)"
+        },
+        {
+          "css": "#card { --cpk-min-height: 300px; height: auto; }",
+          "selector": ".cpk",
+          "property": "min-height",
+          "expect": "300px"
+        },
+        {
+          "css": ".cpk { --cpk-accent: rgb(1, 2, 3); }",
+          "selector": ".cpk-icon",
+          "property": "stroke",
+          "expectNot": "rgb(1, 2, 3)"
+        }
+      ],
+      "cssVars": {
+        "--cpk-bg": "Card background and the background of the slide-up analysis.",
+        "--cpk-accent": "Left rule and title of the Action block, focus outline. The icon stroke and the Action block tint are literals (#4A9B9B) and do not follow it.",
+        "--cpk-font": "Font stack. The default has no generic system-ui step: off Windows it falls back to the browser's sans-serif.",
+        "--cpk-min-height": "Minimum card height; keeps the slide-up working in an auto-height host. Lower it only if the host has a fixed height."
+      }
+    },
+    {
+      "id": "city-yoy-pill",
+      "catalogIds": [
+        "city-yoy-pill"
+      ],
+      "folder": "city-yoy-pill",
+      "doc": "USAGE.md",
+      "modules": [
+        "city-yoy-pill.mjs"
+      ],
+      "stylesheets": [
+        "city-yoy-pill.css"
+      ],
+      "inputs": [
+        {
+          "schema": "input.schema.json",
+          "module": "city-yoy-pill.mjs",
+          "render": "renderYoyPillImage",
+          "compute": "computeYoyPillModel",
+          "mount": "mountYoyPill",
+          "rootMarker": "<img class=\"cyp\"",
+          "fixture": {
+            "module": "fixtures.mjs",
+            "path": "PILL_STATES.good"
+          }
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example.html",
+          "rootSelector": "img.cyp",
+          "input": {
+            "schema": "input.schema.json",
+            "index": 1
+          }
+        }
+      ],
+      "exampleRenders": {
+        "input.schema.json": [
+          "2020: -7.7 vs 2019, among the three worst changes"
+        ]
+      },
+      "hardWired": [
+        "— (em dash for a year without a previous value)",
+        "<year>: <change> vs <year - 1> (text alternative)",
+        ", among the three best changes / , among the three worst changes (text alternative, \"top3\" only)",
+        "<year>: no previous year (text alternative)"
+      ],
+      "hardWiredProbes": [
+        " vs 2019",
+        ", among the three worst changes",
+        ", among the three best changes"
+      ],
+      "themeProbes": [
+        {
+          "css": "table { --cyp-width: 120px; }",
+          "selector": "img.cyp",
+          "property": "width",
+          "expect": "120px"
+        }
+      ],
+      "cssVars": {
+        "--cyp-width": "Displayed width of the image.",
+        "--cyp-height": "Displayed height of the image. The drawing is 90 × 28: keep roughly that ratio or it is stretched (object-fit: fill)."
+      },
+      "tokenSheets": [
+        "../design-systems/city.css"
+      ]
+    },
+    {
+      "id": "city-trend-sparkline",
+      "catalogIds": [
+        "city-trend-sparkline"
+      ],
+      "folder": "city-trend-sparkline",
+      "doc": "USAGE.md",
+      "modules": [
+        "city-trend-sparkline.mjs"
+      ],
+      "stylesheets": [
+        "city-trend-sparkline.css"
+      ],
+      "inputs": [
+        {
+          "schema": "input.schema.json",
+          "module": "city-trend-sparkline.mjs",
+          "render": "renderSparklineImage",
+          "compute": "computeSparklineModel",
+          "mount": "mountSparkline",
+          "fixture": {
+            "module": "fixtures.mjs",
+            "path": "SPARK_STATES.full"
+          }
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example.html",
+          "rootSelector": "img.cts",
+          "settleMs": 1800,
+          "input": {
+            "schema": "input.schema.json",
+            "index": 1
+          }
+        }
+      ],
+      "exampleRenders": {
+        "input.schema.json": [
+          "Overall score 2018–2024: low in 2018, peak in 2024"
+        ]
+      },
+      "hardWired": [
+        "Overall score <startYear>–<year>: low in <year>, peak in <year> (text alternative)",
+        "Overall score <year>: one year of data (text alternative)",
+        "The score formula: (livability + affordability + transit + (100 - emissions) + greenSpace) / 5"
+      ],
+      "hardWiredProbes": [
+        "Overall score ",
+        ": low in ",
+        ", peak in "
+      ],
+      "themeProbes": [
+        {
+          "css": "body { --cts-width: 200px; }",
+          "selector": "img.cts",
+          "property": "width",
+          "expectNot": "200px"
+        },
+        {
+          "css": "#spark { --cts-width: 200px; }",
+          "selector": "img.cts",
+          "property": "width",
+          "expect": "200px"
+        }
+      ],
+      "cssVars": {
+        "--cts-width": "Displayed width of the image.",
+        "--cts-height": "Displayed height of the image. The drawing is 84 × 28: keep roughly 3:1 or it is stretched (object-fit: fill)."
+      },
+      "tokenSheets": [
+        "../design-systems/city.css"
+      ]
     }
   ]
 }
