@@ -2,7 +2,6 @@
   "$comment": "Drives scripts/build_usage_docs.py, scripts/qa_usage_examples.py and components/tests/usage-docs.test.mjs. One entry per USAGE file. `cssVars` and `hardWired` hold the hand-written judgement text that the generator places in tables; everything else names files and exports that the test loads and runs.",
   "fictionalDomain": "Harbourline Ferry Network: an invented ferry operator, its invented ports and island states. No real company, place or figure.",
   "notStarted": [
-    "peaches-trade-tower",
     "peaches-report-pages",
     "city-executive-summary",
     "city-report-pages",
@@ -135,6 +134,126 @@
           "expectNot": "rgb(1, 2, 3)"
         }
       ]
+    },
+    {
+      "id": "peaches-trade-tower",
+      "catalogIds": [
+        "peaches-trade-tower"
+      ],
+      "folder": "peaches-trade-tower",
+      "doc": "USAGE.md",
+      "modules": [
+        "peaches-trade-tower.mjs"
+      ],
+      "stylesheets": [
+        "peaches-trade-tower.css"
+      ],
+      "tokenSheets": [
+        "../design-systems/peaches.css"
+      ],
+      "inputs": [
+        {
+          "schema": "input.schema.json",
+          "module": "peaches-trade-tower.mjs",
+          "render": "renderTradeTower",
+          "compute": "computeTowerModel",
+          "mount": "mountTradeTower",
+          "fixture": {
+            "module": "fixtures.mjs",
+            "path": "BASE_TOWER"
+          }
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example.html",
+          "rootSelector": ".wtt",
+          "settleMs": 900,
+          "input": {
+            "schema": "input.schema.json",
+            "index": 1
+          }
+        }
+      ],
+      "exampleRenders": {
+        "input.schema.json": [
+          "114% / 25%",
+          "Lantern Rock imports vs production",
+          "Lantern Rock imports 113.5% of its production. Global avg: 25%.",
+          "Ansel Quay",
+          "$187.5M/year",
+          "Lantern Rock: $187.5M (352K tonnes), #3 of 4.",
+          "GLOBAL RANKING",
+          "(23.6%)"
+        ]
+      },
+      "hardWired": [
+        "TRADE PENETRATION",
+        "<traded> tonnes of <produced> tonnes produced  /  <country> exports|imports vs production",
+        "<pct> of <produced> tonnes traded. <pct> consumed domestically.  /  <country> exports|imports <pct> of its production. Global avg: <pct>.",
+        "UNTAPPED, PRODUCER, PROD · EXP%",
+        "MARKET OPPORTUNITY",
+        "Top producers and their export rate. Low % = untapped trade potential.",
+        "TOP EXPORTER / TOP IMPORTER / EXPORTER / IMPORTER",
+        "<value>/year",
+        "<country> leads at <value> (<quantity> tonnes).  /  <country>: <value> (<quantity> tonnes), #<rank> of <n>.",
+        "TOP 3 RANKING / GLOBAL RANKING",
+        "$ … B, $ … M, $ … K, … M tonnes, … K tonnes (currency symbol and unit suffixes)",
+        "Trade indicators (aria-label of the section)"
+      ],
+      "hardWiredProbes": [
+        "TRADE PENETRATION",
+        "UNTAPPED",
+        "PRODUCER",
+        "PROD · EXP%",
+        "MARKET OPPORTUNITY",
+        "Top producers and their export rate. Low % = untapped trade potential.",
+        "TOP EXPORTER",
+        ">IMPORTER<",
+        "TOP 3 RANKING",
+        "GLOBAL RANKING",
+        "/year",
+        "consumed domestically",
+        "Global avg:",
+        "aria-label=\"Trade indicators\""
+      ],
+      "themeProbes": [
+        {
+          "css": ".wtt { --wtt-heading: rgb(1, 2, 3); }",
+          "selector": ".wtt-val",
+          "property": "color",
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ":root { --wtt-heading: rgb(1, 2, 3); }",
+          "selector": ".wtt-val",
+          "property": "color",
+          "expectNot": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ".wtt { --wtt-accent: rgb(1, 2, 3); }",
+          "selector": ".wtt-rank-pos",
+          "property": "color",
+          "expectNot": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ".wtt, .wtt[data-flow=\"import\"] { --wtt-accent: rgb(1, 2, 3); }",
+          "selector": ".wtt-rank-pos",
+          "property": "color",
+          "expect": "rgb(1, 2, 3)"
+        }
+      ],
+      "cssVars": {
+        "--wtt-heading": "Large values, producer names and ranking names.",
+        "--wtt-label": "The three tile headings.",
+        "--wtt-muted": "Table header, production-share column, ranking title, ranking values and percentages.",
+        "--wtt-accent": "Icons, the line under each large value, export-rate figures, rank numbers, explanation titles, focus outline. The import flow sets its own value, so override both selectors.",
+        "--wtt-divider": "Rules between the tiles and above the ranking.",
+        "--wtt-bg-warm": "Background of the explanation overlays (the import flow sets its own value).",
+        "--wtt-low": "Export rate below 5 %.",
+        "--wtt-font": "Font stack of the whole tower. The published report shows the system UI font; no font file is needed.",
+        "--u": "Internal unit on .wtt-tower: 1 px in a 198 px host, proportional up to 1.6 px. Every length is a multiple of it."
+      }
     }
   ]
 }

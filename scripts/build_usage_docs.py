@@ -219,7 +219,8 @@ def input_rows(schema: dict, root: dict, path: str, required: bool, rows: list) 
             raise DocError(f'schema field {path} has no description')
         extra = limits(schema)
         desc = schema['description'] + (f' Limits: {extra}.' if extra else '')
-        rows.append(f"| `{path}` | {type_text(schema, root)} | {'yes' if required else 'no'} | {default} | {cell(desc)} |")
+        need = cell(schema['x-required']) if 'x-required' in schema else ('yes' if required else 'no')
+        rows.append(f"| `{path}` | {type_text(schema, root)} | {need} | {default} | {cell(desc)} |")
     branches = [schema] + [resolve(s, root) for s in schema.get('anyOf', []) + schema.get('oneOf', [])]
     for branch in branches:
         for name, sub in branch.get('properties', {}).items():
