@@ -1,0 +1,173 @@
+{
+  "upstream": {
+    "repository": "gusbavia/the-world-of-peaches",
+    "commit": "0692068e53acf75550c0290824f0fc0aa6090a8a",
+    "path": "dax/Page-3---005---KPI-Trade-Tower.dax"
+  },
+  "reference_size": [
+    198,
+    551
+  ],
+  "pairs": [
+    {
+      "state": "base",
+      "mode": null,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.001,
+      "max_diff": 5
+    },
+    {
+      "state": "importFlow",
+      "mode": null,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.001,
+      "max_diff": 5
+    },
+    {
+      "state": "singleCountry",
+      "mode": null,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.001,
+      "max_diff": 5
+    },
+    {
+      "state": "longLabels",
+      "mode": null,
+      "changed_pixel_ratio": 0.10243,
+      "mean_abs_diff": 12.873,
+      "max_diff": 215
+    },
+    {
+      "state": "base",
+      "mode": "row1",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.001,
+      "max_diff": 5
+    },
+    {
+      "state": "base",
+      "mode": "row2",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.001,
+      "max_diff": 5
+    },
+    {
+      "state": "base",
+      "mode": "row3",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.001,
+      "max_diff": 5
+    },
+    {
+      "state": "base",
+      "mode": "hostile",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.001,
+      "max_diff": 5
+    }
+  ],
+  "viewports": [
+    {
+      "width": 1440,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "tile_overflow": [],
+      "focus_reveals_tip": true,
+      "animation": "wtt-fade-in"
+    },
+    {
+      "width": 1440,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "tile_overflow": [],
+      "focus_reveals_tip": true,
+      "animation": "none"
+    },
+    {
+      "width": 1024,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "tile_overflow": [],
+      "focus_reveals_tip": true,
+      "animation": "wtt-fade-in"
+    },
+    {
+      "width": 1024,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "tile_overflow": [],
+      "focus_reveals_tip": true,
+      "animation": "none"
+    },
+    {
+      "width": 768,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "tile_overflow": [],
+      "focus_reveals_tip": true,
+      "animation": "wtt-fade-in"
+    },
+    {
+      "width": 768,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "tile_overflow": [],
+      "focus_reveals_tip": true,
+      "animation": "none"
+    },
+    {
+      "width": 390,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "tile_overflow": [],
+      "focus_reveals_tip": true,
+      "animation": "wtt-fade-in"
+    },
+    {
+      "width": 390,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "tile_overflow": [],
+      "focus_reveals_tip": true,
+      "animation": "none"
+    },
+    {
+      "width": 320,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "tile_overflow": [],
+      "focus_reveals_tip": true,
+      "animation": "wtt-fade-in"
+    },
+    {
+      "width": 320,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "tile_overflow": [],
+      "focus_reveals_tip": true,
+      "animation": "none"
+    }
+  ],
+  "failures": [],
+  "browser": "Chromium 151.0.7922.34 (Playwright, headless)"
+}

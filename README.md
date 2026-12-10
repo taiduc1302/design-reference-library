@@ -3,7 +3,7 @@
 A curated, implementation-ready reference library for websites, web applications, dashboards, presentation systems, and future design work. This is a **living design knowledge base**, not a dumping ground of random screenshots and third-party code.
 
 **Maintainer:** [taiduc1302](https://github.com/taiduc1302)  
-**Stage:** v0.2.1; five visually checked original components plus three original demos; upstream reference projects catalogued, not vendored.  
+**Stage:** v0.3 in progress — visual fidelity redesign ([roadmap](docs/VISUAL_FIDELITY_ROADMAP.md), [issue #12](https://github.com/taiduc1302/design-reference-library/issues/12)). First source adaptation (Peaches KPI Row, MIT, pending owner review); the v0.2 components and demos are now labelled `LEGACY_GENERIC`.  
 **Privacy:** only synthetic, public, or explicitly approved content.
 
 ## What belongs here
@@ -24,6 +24,25 @@ python -m http.server 8765
 
 Open `http://localhost:8765/gallery/` to explore the dashboard, website, presentation and new [component kit](components/demo/). All data is fictional; there are **no API keys or third-party runtime dependencies**. The component kit is framework-neutral HTML/CSS/JS. See [`components/README.md`](components/README.md) for documented exports and usage.
 
+## Source-first visual library (visual fidelity redesign)
+
+Open `http://localhost:8765/gallery/fidelity.html`: each pattern shows the author's published preview (loaded from GitHub only on request), the upstream markup rendered with synthetic data, and the live adaptation, with deviations, evidence and `NOT_RUN` checks.
+
+| Pattern | Source | Fidelity | QA |
+|---|---|---|---|
+| [Peaches KPI Row](components/fidelity/peaches-kpi-row/SOURCE.md) | gusbavia/the-world-of-peaches @ `0692068`, `dax/Page-1---001---KPI-Row.dax` (MIT) | `SOURCE_ADAPTATION_PENDING` | `VISUALLY_CHECKED` (Chromium; [evidence](docs/evidence/vf-03/)) |
+| [Peaches KPI Trade Tower](components/fidelity/peaches-trade-tower/SOURCE.md) | same pin, `dax/Page-3---005---KPI-Trade-Tower.dax` (MIT) | `SOURCE_ADAPTATION_PENDING` | `VISUALLY_CHECKED` (Chromium; [evidence](docs/evidence/vf-04-tower/)) |
+| [The World of Peaches — report pages](components/fidelity/peaches-dashboard/SOURCE.md) | gusbavia/the-world-of-peaches @ `0692068` (MIT) | `SOURCE_ADAPTATION_PENDING` | `VISUALLY_CHECKED` (Chromium; [evidence](docs/evidence/vf-05-peaches/)) |
+| [Peaches tutorial guides](components/fidelity/peaches-tutorial/SOURCE.md), [test donut](components/fidelity/peaches-test-donut/SOURCE.md) | the-world-of-peaches @ `0692068`, 5 measures (MIT) | `SOURCE_ADAPTATION_PENDING` | `VISUALLY_CHECKED` (Chromium; [evidence](docs/evidence/vf-04-misc/)) |
+| [City Scorecard — Executive Summary page](components/fidelity/city-dashboard/SOURCE.md) | gusbavia/city-sustainability-scorecard @ `87020be`, report layout + 8 HTML measures (MIT) | `SOURCE_ADAPTATION_PENDING` | `VISUALLY_CHECKED` (Chromium; [evidence](docs/evidence/vf-05-city-exec/)) |
+| [City Scorecard — report pages](components/fidelity/city-dashboard/SOURCE.md) (Welcome, Performance, Ranking, Temporal Analysis, 10 Year Overview, filter pane, notifications; `city-report.mjs`) | city-sustainability-scorecard @ `87020be` (MIT) | `SOURCE_ADAPTATION_PENDING` | `VISUALLY_CHECKED` (Chromium; [evidence](docs/evidence/vf-05-city-pages/)) |
+| City Scorecard components: [peak card](components/fidelity/city-peak-card/SOURCE.md), [YoY pill](components/fidelity/city-yoy-pill/SOURCE.md), [trend sparkline](components/fidelity/city-trend-sparkline/SOURCE.md), [insights/notifications panels](components/fidelity/city-notifications-panel/SOURCE.md), [radar](components/fidelity/city-radar/SOURCE.md), [performance insight](components/fidelity/city-performance-insight/SOURCE.md), [dimension card](components/fidelity/city-dimension-card/SOURCE.md), [rank card](components/fidelity/city-rank-card/SOURCE.md), [tutorial walkthrough](components/fidelity/city-tutorial/SOURCE.md) (23 steps), [ranking cells](components/fidelity/city-ranking-cells/SOURCE.md), [metric image helper](components/fidelity/city-shared/SOURCE-metric-image.md) | city-sustainability-scorecard @ `87020be`, 58 measures (MIT) | `SOURCE_ADAPTATION_PENDING` | `VISUALLY_CHECKED` (Chromium; [evidence](docs/evidence/vf-04-city/)) |
+| [Assisted Report — voice-guided scrollytelling briefing](components/fidelity/assisted-report/SOURCE.md) | gusbavia/assisted-report @ `93d90e3`, whole page (MIT) | `SOURCE_ADAPTATION_PENDING` | `VISUALLY_CHECKED` (Chromium; [evidence](docs/evidence/vf-06/)) |
+| [Design systems: PBI Theme, Peaches, City](components/fidelity/design-systems/SOURCE.md) | gusbavia/pbi-theme @ `3f3d2ac`, the-world-of-peaches @ `0692068`, city-sustainability-scorecard @ `87020be` (MIT) | `SOURCE_ADAPTATION_PENDING` | `VISUALLY_CHECKED` (Chromium; [evidence](docs/evidence/vf-07/)) |
+| [With / without comparison toggle](components/concepts/with-without-toggle/NOTES.md) | idea observed at https://fraserlight.com/ (no licence; nothing copied) | `ORIGINAL_CONCEPT` | `VISUALLY_CHECKED` (Chromium; [evidence](docs/evidence/concepts/with-without-toggle/)) |
+
+Records: [`catalog/visual-fidelity/patterns.json`](catalog/visual-fidelity/patterns.json) (fidelity states), [`catalog/visual-fidelity/upstream-inventory.json`](catalog/visual-fidelity/upstream-inventory.json) [VF-01 inventory notes](docs/VISUAL_FIDELITY_INVENTORY.md) and the VF-04 classification of all 91 templates in [`template-catalog.json`](catalog/visual-fidelity/template-catalog.json). Report page geometry: [`report-layouts/`](catalog/visual-fidelity/report-layouts/) (`python -I scripts/extract_pbi_layout.py --upstream <clone> --name city --out …`). Browser QA: `python scripts/qa_fidelity_peaches_kpi.py --upstream <clone at the pin>`, `python scripts/qa_fidelity_city_dashboard.py --upstream <city clone>`, `python scripts/qa_fidelity_city_components.py --upstream <city clone> [--only …]`, Peaches pages `python scripts/qa_fidelity_peaches_pages.py --upstream <peaches clone> [--evidence]`, gallery smoke test `python scripts/qa_gallery.py`; design tokens `python -I scripts/build_design_systems.py --pbi-theme <clone> --peaches <clone> --city <clone> [--check]`, specimen QA `python scripts/qa_fidelity_design_systems.py [--evidence] [--city-upstream <clone>]`.
+
 ## Start with an appropriate reference
 
 | Need | Reference | Stage |
@@ -32,10 +51,11 @@ Open `http://localhost:8765/gallery/` to explore the dashboard, website, present
 | Rich HTML visual panels, design token use | [City Sustainability Scorecard](https://github.com/gusbavia/city-sustainability-scorecard) | Source reviewed |
 | Guided scrollytelling and executive briefings | [Assisted Report](https://github.com/gusbavia/assisted-report) | Source reviewed |
 | Semantic palettes and Power BI themes | [PBI Theme](https://github.com/gusbavia/pbi-theme) | Source reviewed |
-| Modern dashboard shell with states | [`patterns/dashboard/`](patterns/dashboard/) | Original starter demo |
-| Professional product landing page | [`patterns/website/`](patterns/website/) | Original starter demo |
-| Keyboard-controlled HTML presentation | [`patterns/presentations/`](patterns/presentations/) | Original starter demo |
-| KPI, status, callout, table, sparkline primitives | [`components/`](components/) | Isolated Chromium checked; production/browser/CSP QA pending |
+| Faithful KPI row (hero + three KPI cards) | [`components/fidelity/peaches-kpi-row/`](components/fidelity/peaches-kpi-row/) | Source adaptation; owner review pending |
+| Modern dashboard shell with states | [`patterns/dashboard/`](patterns/dashboard/) | Original starter demo (`LEGACY_GENERIC`) |
+| Professional product landing page | [`patterns/website/`](patterns/website/) | Original starter demo (`LEGACY_GENERIC`) |
+| Keyboard-controlled HTML presentation | [`patterns/presentations/`](patterns/presentations/) | Original starter demo (`LEGACY_GENERIC`) |
+| KPI, status, callout, table, sparkline primitives | [`components/`](components/) | `LEGACY_GENERIC`; isolated Chromium checked; production/browser/CSP QA pending |
 
 Structured metadata: [`catalog/references.json`](catalog/references.json), [`catalog/components.json`](catalog/components.json), and pinned upstream commits in [`catalog/upstreams.json`](catalog/upstreams.json).
 
@@ -48,6 +68,7 @@ For technical architecture, AI agents, evaluation, retrieval, civil geometry, lo
 ## External opportunity research (not integrated)
 
 
+- [Website interaction references («приколюхи»)](docs/WEB_INTERACTION_REFERENCES.md) and [machine-readable list](catalog/web-interaction-references.json): interaction tricks seen on websites (`RESEARCH_LEAD`, ideas only, nothing copied) and in this library's MIT ports. Check: `node --test tests/web-interaction-references.test.mjs`.
 - **[dchantlos complete source audit — all 14 repositories](docs/DCHANTLOS_FULL_SOURCE_AUDIT_2026-11-20.md)** and [cross-project, machine-readable opportunity matrix](catalog/dchantlos-opportunity-matrix.json): 13 research-only patterns (DCH-01–DCH-13), pinned upstream commits, reliability/licensing cautions, and explicit unrun QA gates. Includes a 2026-11-22 source follow-up on oriented site photography, locally generated AI annotations and image-identity risks. Extends the initial construction 4D/5D note. Not adopted or installed.
 - [dchantlos construction digital twin / ArcGIS 4D–5D research (2026-11-20)](docs/DCHANTLOS_CONSTRUCTION_VISUALIZATION_RESEARCH_2026-11-20.md) — source-pinned research on model-linked plan/sections/3D, timelapse, cost/QA overlays, reality capture and reuse/licensing risks. Research-only, not integrated.
 

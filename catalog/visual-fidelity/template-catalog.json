@@ -1,0 +1,1751 @@
+{
+  "schema_version": 1,
+  "generated_from": [
+    "catalog/visual-fidelity/upstream-inventory.json",
+    "catalog/visual-fidelity/patterns.json"
+  ],
+  "generator": "scripts/catalog_templates.py",
+  "policy": "Classification only. Porting a template still requires the VF acceptance contract (paired evidence, deviations, reviewer verdict).",
+  "summary": {
+    "templates": 91,
+    "by_repository": {
+      "gusbavia/city-sustainability-scorecard": 74,
+      "gusbavia/the-world-of-peaches": 17
+    },
+    "by_category": {
+      "CHART": 5,
+      "CHART_HEADER": 9,
+      "DELTA_PILL": 5,
+      "FILTER_PANEL": 1,
+      "ICON": 6,
+      "INSIGHT_PANEL": 5,
+      "KPI_CARD": 15,
+      "KPI_ROW": 3,
+      "MEDIA_COVER": 2,
+      "RADAR": 1,
+      "RANK_CARD": 9,
+      "SPARKLINE": 1,
+      "TABLE": 1,
+      "TEST_DRAFT": 1,
+      "TUTORIAL_STEP": 27
+    },
+    "by_priority": {
+      "P1": 49,
+      "P2": 6,
+      "P3": 36
+    },
+    "ported": 91,
+    "p1_without_source_risks": 41
+  },
+  "templates": [
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Page-1---Bar-Chart---HTML-Header-V2",
+      "category": "CHART_HEADER",
+      "family": "chart-header",
+      "priority": "P1",
+      "source_dax": "dax/06-html-visuals/Page-1---Bar-Chart---HTML-Header-V2.dax",
+      "source_html": "html-components/Page-1---Bar-Chart---HTML-Header-V2.html",
+      "source_css": "html-components/css/Page-1---Bar-Chart---HTML-Header-V2.css",
+      "dax_bytes": 3299,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-executive-summary",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Page-1---Header---Title-and-Context",
+      "category": "CHART_HEADER",
+      "family": "chart-header",
+      "priority": "P1",
+      "source_dax": "dax/12-titles-and-text/Page-1---Header---Title-and-Context.dax",
+      "source_html": "html-components/Page-1---Header---Title-and-Context.html",
+      "source_css": null,
+      "dax_bytes": 1564,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-executive-summary",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Page-1---Line-Chart---HTML-Header-V2",
+      "category": "CHART_HEADER",
+      "family": "chart-header",
+      "priority": "P1",
+      "source_dax": "dax/06-html-visuals/Page-1---Line-Chart---HTML-Header-V2.dax",
+      "source_html": "html-components/Page-1---Line-Chart---HTML-Header-V2.html",
+      "source_css": "html-components/css/Page-1---Line-Chart---HTML-Header-V2.css",
+      "dax_bytes": 3354,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-executive-summary",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Page-1---Table---HTML-Header-V2",
+      "category": "CHART_HEADER",
+      "family": "chart-header",
+      "priority": "P1",
+      "source_dax": "dax/06-html-visuals/Page-1---Table---HTML-Header-V2.dax",
+      "source_html": "html-components/Page-1---Table---HTML-Header-V2.html",
+      "source_css": "html-components/css/Page-1---Table---HTML-Header-V2.css",
+      "dax_bytes": 3020,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-executive-summary",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Page-2---Header---Title-and-Context",
+      "category": "CHART_HEADER",
+      "family": "chart-header",
+      "priority": "P1",
+      "source_dax": "dax/12-titles-and-text/Page-2---Header---Title-and-Context.dax",
+      "source_html": "html-components/Page-2---Header---Title-and-Context.html",
+      "source_css": null,
+      "dax_bytes": 1031,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Page-3---Header---Title-and-Context",
+      "category": "CHART_HEADER",
+      "family": "chart-header",
+      "priority": "P1",
+      "source_dax": "dax/12-titles-and-text/Page-3---Header---Title-and-Context.dax",
+      "source_html": "html-components/Page-3---Header---Title-and-Context.html",
+      "source_css": null,
+      "dax_bytes": 1028,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Page-4---Header---10-Year-Overview",
+      "category": "CHART_HEADER",
+      "family": "chart-header",
+      "priority": "P1",
+      "source_dax": "dax/10-temporal-analysis/Page-4---Header---10-Year-Overview.dax",
+      "source_html": "html-components/Page-4---Header---10-Year-Overview.html",
+      "source_css": null,
+      "dax_bytes": 987,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Page-4---Header---Temporal-Analysis",
+      "category": "CHART_HEADER",
+      "family": "chart-header",
+      "priority": "P1",
+      "source_dax": "dax/10-temporal-analysis/Page-4---Header---Temporal-Analysis.dax",
+      "source_html": "html-components/Page-4---Header---Temporal-Analysis.html",
+      "source_css": null,
+      "dax_bytes": 989,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/the-world-of-peaches",
+      "commit": "0692068e53acf75550c0290824f0fc0aa6090a8a",
+      "name": "Page-3---003---Map-Header-Combo",
+      "category": "CHART_HEADER",
+      "family": "chart-header",
+      "priority": "P1",
+      "source_dax": "dax/Page-3---003---Map-Header-Combo.dax",
+      "source_html": "html-components/Page-3---003---Map-Header-Combo.html",
+      "source_css": "html-components/css/Page-3---003---Map-Header-Combo.css",
+      "dax_bytes": 8468,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "peaches-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Page-4---Affordability-YoY-Pill",
+      "category": "DELTA_PILL",
+      "family": "delta-pill",
+      "priority": "P1",
+      "source_dax": "dax/10-temporal-analysis/Page-4---Affordability-YoY-Pill.dax",
+      "source_html": "html-components/Page-4---Affordability-YoY-Pill.html",
+      "source_css": null,
+      "dax_bytes": 2132,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-yoy-pill",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Page-4---Emissions-YoY-Pill",
+      "category": "DELTA_PILL",
+      "family": "delta-pill",
+      "priority": "P1",
+      "source_dax": "dax/10-temporal-analysis/Page-4---Emissions-YoY-Pill.dax",
+      "source_html": "html-components/Page-4---Emissions-YoY-Pill.html",
+      "source_css": null,
+      "dax_bytes": 2189,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-yoy-pill",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Page-4---Green-Space-YoY-Pill",
+      "category": "DELTA_PILL",
+      "family": "delta-pill",
+      "priority": "P1",
+      "source_dax": "dax/10-temporal-analysis/Page-4---Green-Space-YoY-Pill.dax",
+      "source_html": "html-components/Page-4---Green-Space-YoY-Pill.html",
+      "source_css": null,
+      "dax_bytes": 2090,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-yoy-pill",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Page-4---Livability-YoY-Pill",
+      "category": "DELTA_PILL",
+      "family": "delta-pill",
+      "priority": "P1",
+      "source_dax": "dax/10-temporal-analysis/Page-4---Livability-YoY-Pill.dax",
+      "source_html": "html-components/Page-4---Livability-YoY-Pill.html",
+      "source_css": null,
+      "dax_bytes": 2114,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-yoy-pill",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Page-4---Transit-YoY-Pill",
+      "category": "DELTA_PILL",
+      "family": "delta-pill",
+      "priority": "P1",
+      "source_dax": "dax/10-temporal-analysis/Page-4---Transit-YoY-Pill.dax",
+      "source_html": "html-components/Page-4---Transit-YoY-Pill.html",
+      "source_css": null,
+      "dax_bytes": 2094,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-yoy-pill",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Filter-Panel---Complete",
+      "category": "FILTER_PANEL",
+      "family": "filter-panel",
+      "priority": "P1",
+      "source_dax": "dax/04-html-panels/Filter-Panel---Complete.dax",
+      "source_html": "html-components/Filter-Panel---Complete.html",
+      "source_css": "html-components/css/Filter-Panel---Complete.css",
+      "dax_bytes": 4920,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Notifications-Panel---Complete",
+      "category": "INSIGHT_PANEL",
+      "family": "insight-panel",
+      "priority": "P1",
+      "source_dax": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+      "source_html": "html-components/Notifications-Panel---Complete.html",
+      "source_css": "html-components/css/Notifications-Panel---Complete.css",
+      "dax_bytes": 9608,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-notifications-panel",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Page-2---Insight---Performance-Analysis",
+      "category": "INSIGHT_PANEL",
+      "family": "insight-panel",
+      "priority": "P1",
+      "source_dax": "dax/14-helpers/Page-2---Insight---Performance-Analysis.dax",
+      "source_html": "html-components/Page-2---Insight---Performance-Analysis.html",
+      "source_css": null,
+      "dax_bytes": 3453,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-performance-insight",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Page-2---Notifications-Panel",
+      "category": "INSIGHT_PANEL",
+      "family": "insight-panel",
+      "priority": "P1",
+      "source_dax": "dax/04-html-panels/Page-2---Notifications-Panel.dax",
+      "source_html": "html-components/Page-2---Notifications-Panel.html",
+      "source_css": "html-components/css/Page-2---Notifications-Panel.css",
+      "dax_bytes": 12445,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-notifications-panel",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Page-4---10-Year-Insights-Panel",
+      "category": "INSIGHT_PANEL",
+      "family": "insight-panel",
+      "priority": "P1",
+      "source_dax": "dax/04-html-panels/Page-4---10-Year-Insights-Panel.dax",
+      "source_html": "html-components/Page-4---10-Year-Insights-Panel.html",
+      "source_css": "html-components/css/Page-4---10-Year-Insights-Panel.css",
+      "dax_bytes": 12934,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-notifications-panel",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/the-world-of-peaches",
+      "commit": "0692068e53acf75550c0290824f0fc0aa6090a8a",
+      "name": "Page-3---001---Trade-Insight",
+      "category": "INSIGHT_PANEL",
+      "family": "insight-panel",
+      "priority": "P1",
+      "source_dax": "dax/Page-3---001---Trade-Insight.dax",
+      "source_html": "html-components/Page-3---001---Trade-Insight.html",
+      "source_css": "html-components/css/Page-3---001---Trade-Insight.css",
+      "dax_bytes": 16479,
+      "external_hosts": [
+        "pub-ae61e2e039ab4ff99bddfbd577e1ad75.r2.dev"
+      ],
+      "source_risks": [
+        "rights-unclear media/icons: replace with original art or caller input",
+        "video element: media not cleared"
+      ],
+      "port": {
+        "id": "peaches-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Page-1---Card---Livability-HTML",
+      "category": "KPI_CARD",
+      "family": "kpi-card",
+      "priority": "P1",
+      "source_dax": "dax/05-html-cards/Page-1---Card---Livability-HTML.dax",
+      "source_html": "html-components/Page-1---Card---Livability-HTML.html",
+      "source_css": "html-components/css/Page-1---Card---Livability-HTML.css",
+      "dax_bytes": 3695,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-executive-summary",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Page-1---Card---Strongest-Dimension-HTML",
+      "category": "KPI_CARD",
+      "family": "kpi-card",
+      "priority": "P1",
+      "source_dax": "dax/05-html-cards/Page-1---Card---Strongest-Dimension-HTML.dax",
+      "source_html": "html-components/Page-1---Card---Strongest-Dimension-HTML.html",
+      "source_css": "html-components/css/Page-1---Card---Strongest-Dimension-HTML.css",
+      "dax_bytes": 6109,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-executive-summary",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Page-1---Card---Weakest-Dimension-HTML",
+      "category": "KPI_CARD",
+      "family": "kpi-card",
+      "priority": "P1",
+      "source_dax": "dax/05-html-cards/Page-1---Card---Weakest-Dimension-HTML.dax",
+      "source_html": "html-components/Page-1---Card---Weakest-Dimension-HTML.html",
+      "source_css": "html-components/css/Page-1---Card---Weakest-Dimension-HTML.css",
+      "dax_bytes": 6016,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-executive-summary",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Page-2---Card---Emissions-HTML",
+      "category": "KPI_CARD",
+      "family": "kpi-card",
+      "priority": "P1",
+      "source_dax": "dax/05-html-cards/Page-2---Card---Emissions-HTML.dax",
+      "source_html": "html-components/Page-2---Card---Emissions-HTML.html",
+      "source_css": "html-components/css/Page-2---Card---Emissions-HTML.css",
+      "dax_bytes": 6540,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-dimension-card",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Page-2---Card---Green-Space-HTML",
+      "category": "KPI_CARD",
+      "family": "kpi-card",
+      "priority": "P1",
+      "source_dax": "dax/05-html-cards/Page-2---Card---Green-Space-HTML.dax",
+      "source_html": "html-components/Page-2---Card---Green-Space-HTML.html",
+      "source_css": "html-components/css/Page-2---Card---Green-Space-HTML.css",
+      "dax_bytes": 6405,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-dimension-card",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Page-2---Card---Housing-Affordability-HTML",
+      "category": "KPI_CARD",
+      "family": "kpi-card",
+      "priority": "P1",
+      "source_dax": "dax/05-html-cards/Page-2---Card---Housing-Affordability-HTML.dax",
+      "source_html": "html-components/Page-2---Card---Housing-Affordability-HTML.html",
+      "source_css": "html-components/css/Page-2---Card---Housing-Affordability-HTML.css",
+      "dax_bytes": 6534,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-dimension-card",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Page-2---Card---Livability-HTML",
+      "category": "KPI_CARD",
+      "family": "kpi-card",
+      "priority": "P1",
+      "source_dax": "dax/05-html-cards/Page-2---Card---Livability-HTML.dax",
+      "source_html": "html-components/Page-2---Card---Livability-HTML.html",
+      "source_css": "html-components/css/Page-2---Card---Livability-HTML.css",
+      "dax_bytes": 6422,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-dimension-card",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Page-2---Card---Overall-Baseline-HTML",
+      "category": "KPI_CARD",
+      "family": "kpi-card",
+      "priority": "P1",
+      "source_dax": "dax/05-html-cards/Page-2---Card---Overall-Baseline-HTML.dax",
+      "source_html": "html-components/Page-2---Card---Overall-Baseline-HTML.html",
+      "source_css": "html-components/css/Page-2---Card---Overall-Baseline-HTML.css",
+      "dax_bytes": 7305,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-dimension-card",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Page-2---Card---Transit-Score-HTML",
+      "category": "KPI_CARD",
+      "family": "kpi-card",
+      "priority": "P1",
+      "source_dax": "dax/05-html-cards/Page-2---Card---Transit-Score-HTML.dax",
+      "source_html": "html-components/Page-2---Card---Transit-Score-HTML.html",
+      "source_css": "html-components/css/Page-2---Card---Transit-Score-HTML.css",
+      "dax_bytes": 6707,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-dimension-card",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Page-2---Overall-Performance-Card-HTML",
+      "category": "KPI_CARD",
+      "family": "kpi-card",
+      "priority": "P1",
+      "source_dax": "dax/05-html-cards/Page-2---Overall-Performance-Card-HTML.dax",
+      "source_html": "html-components/Page-2---Overall-Performance-Card-HTML.html",
+      "source_css": "html-components/css/Page-2---Overall-Performance-Card-HTML.css",
+      "dax_bytes": 7462,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Page-4---Affordability-Peak-Card",
+      "category": "KPI_CARD",
+      "family": "kpi-card",
+      "priority": "P1",
+      "source_dax": "dax/14-helpers/Page-4---Affordability-Peak-Card.dax",
+      "source_html": "html-components/Page-4---Affordability-Peak-Card.html",
+      "source_css": "html-components/css/Page-4---Affordability-Peak-Card.css",
+      "dax_bytes": 4791,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-peak-card",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Page-4---Emissions-Peak-Card",
+      "category": "KPI_CARD",
+      "family": "kpi-card",
+      "priority": "P1",
+      "source_dax": "dax/14-helpers/Page-4---Emissions-Peak-Card.dax",
+      "source_html": "html-components/Page-4---Emissions-Peak-Card.html",
+      "source_css": "html-components/css/Page-4---Emissions-Peak-Card.css",
+      "dax_bytes": 4897,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-peak-card",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Page-4---Green-Space-Peak-Card",
+      "category": "KPI_CARD",
+      "family": "kpi-card",
+      "priority": "P1",
+      "source_dax": "dax/14-helpers/Page-4---Green-Space-Peak-Card.dax",
+      "source_html": "html-components/Page-4---Green-Space-Peak-Card.html",
+      "source_css": "html-components/css/Page-4---Green-Space-Peak-Card.css",
+      "dax_bytes": 4778,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-peak-card",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Page-4---Livability-Peak-Card",
+      "category": "KPI_CARD",
+      "family": "kpi-card",
+      "priority": "P1",
+      "source_dax": "dax/14-helpers/Page-4---Livability-Peak-Card.dax",
+      "source_html": "html-components/Page-4---Livability-Peak-Card.html",
+      "source_css": "html-components/css/Page-4---Livability-Peak-Card.css",
+      "dax_bytes": 4764,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-peak-card",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Page-4---Transit-Peak-Card",
+      "category": "KPI_CARD",
+      "family": "kpi-card",
+      "priority": "P1",
+      "source_dax": "dax/14-helpers/Page-4---Transit-Peak-Card.dax",
+      "source_html": "html-components/Page-4---Transit-Peak-Card.html",
+      "source_css": "html-components/css/Page-4---Transit-Peak-Card.css",
+      "dax_bytes": 4997,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-peak-card",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/the-world-of-peaches",
+      "commit": "0692068e53acf75550c0290824f0fc0aa6090a8a",
+      "name": "Page-1---001---KPI-Row",
+      "category": "KPI_ROW",
+      "family": "kpi-row",
+      "priority": "P1",
+      "source_dax": "dax/Page-1---001---KPI-Row.dax",
+      "source_html": "html-components/Page-1---001---KPI-Row.html",
+      "source_css": "html-components/css/Page-1---001---KPI-Row.css",
+      "dax_bytes": 16703,
+      "external_hosts": [
+        "fonts.googleapis.com",
+        "pub-ae61e2e039ab4ff99bddfbd577e1ad75.r2.dev"
+      ],
+      "source_risks": [
+        "rights-unclear media/icons: replace with original art or caller input",
+        "Google Fonts: vendor OFL files first"
+      ],
+      "port": {
+        "id": "peaches-kpi-row",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/the-world-of-peaches",
+      "commit": "0692068e53acf75550c0290824f0fc0aa6090a8a",
+      "name": "Page-2---000---KPI-Row",
+      "category": "KPI_ROW",
+      "family": "kpi-row",
+      "priority": "P1",
+      "source_dax": "dax/Page-2---000---KPI-Row.dax",
+      "source_html": "html-components/Page-2---000---KPI-Row.html",
+      "source_css": "html-components/css/Page-2---000---KPI-Row.css",
+      "dax_bytes": 8950,
+      "external_hosts": [
+        "fonts.googleapis.com"
+      ],
+      "source_risks": [
+        "Google Fonts: vendor OFL files first"
+      ],
+      "port": {
+        "id": "peaches-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/the-world-of-peaches",
+      "commit": "0692068e53acf75550c0290824f0fc0aa6090a8a",
+      "name": "Page-3---005---KPI-Trade-Tower",
+      "category": "KPI_ROW",
+      "family": "kpi-row",
+      "priority": "P1",
+      "source_dax": "dax/Page-3---005---KPI-Trade-Tower.dax",
+      "source_html": "html-components/Page-3---005---KPI-Trade-Tower.html",
+      "source_css": "html-components/css/Page-3---005---KPI-Trade-Tower.css",
+      "dax_bytes": 21828,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "peaches-trade-tower",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Page-2---City-Performance-Radar-Elegant-HTML",
+      "category": "RADAR",
+      "family": "radar",
+      "priority": "P1",
+      "source_dax": "dax/06-html-visuals/Page-2---City-Performance-Radar-Elegant-HTML.dax",
+      "source_html": "html-components/Page-2---City-Performance-Radar-Elegant-HTML.html",
+      "source_css": null,
+      "dax_bytes": 10443,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-radar",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Card-Rank---Emissions-HTML",
+      "category": "RANK_CARD",
+      "family": "rank-card",
+      "priority": "P1",
+      "source_dax": "dax/05-html-cards/Card-Rank---Emissions-HTML.dax",
+      "source_html": "html-components/Card-Rank---Emissions-HTML.html",
+      "source_css": "html-components/css/Card-Rank---Emissions-HTML.css",
+      "dax_bytes": 5560,
+      "external_hosts": [],
+      "source_risks": [
+        "inline script: review before porting (no eval, no network)"
+      ],
+      "port": {
+        "id": "city-rank-card",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Card-Rank---Green-Space-HTML",
+      "category": "RANK_CARD",
+      "family": "rank-card",
+      "priority": "P1",
+      "source_dax": "dax/05-html-cards/Card-Rank---Green-Space-HTML.dax",
+      "source_html": "html-components/Card-Rank---Green-Space-HTML.html",
+      "source_css": "html-components/css/Card-Rank---Green-Space-HTML.css",
+      "dax_bytes": 5518,
+      "external_hosts": [],
+      "source_risks": [
+        "inline script: review before porting (no eval, no network)"
+      ],
+      "port": {
+        "id": "city-rank-card",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Card-Rank---Housing-HTML",
+      "category": "RANK_CARD",
+      "family": "rank-card",
+      "priority": "P1",
+      "source_dax": "dax/05-html-cards/Card-Rank---Housing-HTML.dax",
+      "source_html": "html-components/Card-Rank---Housing-HTML.html",
+      "source_css": "html-components/css/Card-Rank---Housing-HTML.css",
+      "dax_bytes": 5552,
+      "external_hosts": [],
+      "source_risks": [
+        "inline script: review before porting (no eval, no network)"
+      ],
+      "port": {
+        "id": "city-rank-card",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Card-Rank---Livability-HTML",
+      "category": "RANK_CARD",
+      "family": "rank-card",
+      "priority": "P1",
+      "source_dax": "dax/05-html-cards/Card-Rank---Livability-HTML.dax",
+      "source_html": "html-components/Card-Rank---Livability-HTML.html",
+      "source_css": "html-components/css/Card-Rank---Livability-HTML.css",
+      "dax_bytes": 5537,
+      "external_hosts": [],
+      "source_risks": [
+        "inline script: review before porting (no eval, no network)"
+      ],
+      "port": {
+        "id": "city-rank-card",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Card-Rank---Transit-HTML",
+      "category": "RANK_CARD",
+      "family": "rank-card",
+      "priority": "P1",
+      "source_dax": "dax/05-html-cards/Card-Rank---Transit-HTML.dax",
+      "source_html": "html-components/Card-Rank---Transit-HTML.html",
+      "source_css": "html-components/css/Card-Rank---Transit-HTML.css",
+      "dax_bytes": 5530,
+      "external_hosts": [],
+      "source_risks": [
+        "inline script: review before porting (no eval, no network)"
+      ],
+      "port": {
+        "id": "city-rank-card",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Page-1---Card---Rank-HTML",
+      "category": "RANK_CARD",
+      "family": "rank-card",
+      "priority": "P1",
+      "source_dax": "dax/05-html-cards/Page-1---Card---Rank-HTML.dax",
+      "source_html": "html-components/Page-1---Card---Rank-HTML.html",
+      "source_css": "html-components/css/Page-1---Card---Rank-HTML.css",
+      "dax_bytes": 3827,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-executive-summary",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Page-1---Ranking-Display-Gap",
+      "category": "RANK_CARD",
+      "family": "rank-card",
+      "priority": "P1",
+      "source_dax": "dax/09-ranking/Page-1---Ranking-Display-Gap.dax",
+      "source_html": "html-components/Page-1---Ranking-Display-Gap.html",
+      "source_css": null,
+      "dax_bytes": 1885,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-ranking-cells",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Page-1---Ranking-Display-Sparkline",
+      "category": "RANK_CARD",
+      "family": "rank-card",
+      "priority": "P1",
+      "source_dax": "dax/06-html-visuals/Page-1---Ranking-Display-Sparkline.dax",
+      "source_html": "html-components/Page-1---Ranking-Display-Sparkline.html",
+      "source_css": null,
+      "dax_bytes": 3409,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-ranking-cells",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Page-1---Ranking-YoY-Display",
+      "category": "RANK_CARD",
+      "family": "rank-card",
+      "priority": "P1",
+      "source_dax": "dax/09-ranking/Page-1---Ranking-YoY-Display.dax",
+      "source_html": "html-components/Page-1---Ranking-YoY-Display.html",
+      "source_css": null,
+      "dax_bytes": 1898,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-ranking-cells",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Page-4---Overall-Trend-Sparkline",
+      "category": "SPARKLINE",
+      "family": "sparkline",
+      "priority": "P1",
+      "source_dax": "dax/06-html-visuals/Page-4---Overall-Trend-Sparkline.dax",
+      "source_html": "html-components/Page-4---Overall-Trend-Sparkline.html",
+      "source_css": null,
+      "dax_bytes": 4098,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-trend-sparkline",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/the-world-of-peaches",
+      "commit": "0692068e53acf75550c0290824f0fc0aa6090a8a",
+      "name": "Page-1---002---Overview-Trend-Chart",
+      "category": "CHART",
+      "family": "chart",
+      "priority": "P2",
+      "source_dax": "dax/Page-1---002---Overview-Trend-Chart.dax",
+      "source_html": "html-components/Page-1---002---Overview-Trend-Chart.html",
+      "source_css": "html-components/css/Page-1---002---Overview-Trend-Chart.css",
+      "dax_bytes": 20336,
+      "external_hosts": [
+        "fonts.googleapis.com"
+      ],
+      "source_risks": [
+        "Google Fonts: vendor OFL files first",
+        "inline script: review before porting (no eval, no network)"
+      ],
+      "port": {
+        "id": "peaches-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/the-world-of-peaches",
+      "commit": "0692068e53acf75550c0290824f0fc0aa6090a8a",
+      "name": "Page-1---003---Continental-Share",
+      "category": "CHART",
+      "family": "chart",
+      "priority": "P2",
+      "source_dax": "dax/Page-1---003---Continental-Share.dax",
+      "source_html": "html-components/Page-1---003---Continental-Share.html",
+      "source_css": "html-components/css/Page-1---003---Continental-Share.css",
+      "dax_bytes": 11920,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "peaches-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/the-world-of-peaches",
+      "commit": "0692068e53acf75550c0290824f0fc0aa6090a8a",
+      "name": "Page-2---001---Production-Waffle",
+      "category": "CHART",
+      "family": "chart",
+      "priority": "P2",
+      "source_dax": "dax/Page-2---001---Production-Waffle.dax",
+      "source_html": "html-components/Page-2---001---Production-Waffle.html",
+      "source_css": "html-components/css/Page-2---001---Production-Waffle.css",
+      "dax_bytes": 26893,
+      "external_hosts": [
+        "fonts.googleapis.com"
+      ],
+      "source_risks": [
+        "Google Fonts: vendor OFL files first",
+        "inline script: review before porting (no eval, no network)"
+      ],
+      "port": {
+        "id": "peaches-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/the-world-of-peaches",
+      "commit": "0692068e53acf75550c0290824f0fc0aa6090a8a",
+      "name": "Page-2---002---Volume-Efficiency",
+      "category": "CHART",
+      "family": "chart",
+      "priority": "P2",
+      "source_dax": "dax/Page-2---002---Volume-Efficiency.dax",
+      "source_html": "html-components/Page-2---002---Volume-Efficiency.html",
+      "source_css": "html-components/css/Page-2---002---Volume-Efficiency.css",
+      "dax_bytes": 12212,
+      "external_hosts": [
+        "pub-ae61e2e039ab4ff99bddfbd577e1ad75.r2.dev"
+      ],
+      "source_risks": [
+        "rights-unclear media/icons: replace with original art or caller input"
+      ],
+      "port": {
+        "id": "peaches-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/the-world-of-peaches",
+      "commit": "0692068e53acf75550c0290824f0fc0aa6090a8a",
+      "name": "Page-3---002---Trade-Bar-Chart",
+      "category": "CHART",
+      "family": "chart",
+      "priority": "P2",
+      "source_dax": "dax/Page-3---002---Trade-Bar-Chart.dax",
+      "source_html": "html-components/Page-3---002---Trade-Bar-Chart.html",
+      "source_css": "html-components/css/Page-3---002---Trade-Bar-Chart.css",
+      "dax_bytes": 12036,
+      "external_hosts": [
+        "fonts.googleapis.com"
+      ],
+      "source_risks": [
+        "Google Fonts: vendor OFL files first"
+      ],
+      "port": {
+        "id": "peaches-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/the-world-of-peaches",
+      "commit": "0692068e53acf75550c0290824f0fc0aa6090a8a",
+      "name": "Page-4---001---Tabular-View",
+      "category": "TABLE",
+      "family": "table",
+      "priority": "P2",
+      "source_dax": "dax/Page-4---001---Tabular-View.dax",
+      "source_html": "html-components/Page-4---001---Tabular-View.html",
+      "source_css": "html-components/css/Page-4---001---Tabular-View.css",
+      "dax_bytes": 22541,
+      "external_hosts": [
+        "fonts.googleapis.com"
+      ],
+      "source_risks": [
+        "Google Fonts: vendor OFL files first",
+        "inline script: review before porting (no eval, no network)"
+      ],
+      "port": {
+        "id": "peaches-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/the-world-of-peaches",
+      "commit": "0692068e53acf75550c0290824f0fc0aa6090a8a",
+      "name": "_Test-Donut-SVG",
+      "category": "TEST_DRAFT",
+      "family": null,
+      "priority": "P3",
+      "source_dax": "dax/_Test-Donut-SVG.dax",
+      "source_html": "html-components/_Test-Donut-SVG.html",
+      "source_css": null,
+      "dax_bytes": 1264,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "peaches-test-donut",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Tutorial-Page-1---01-Welcome",
+      "category": "TUTORIAL_STEP",
+      "family": "guided-tutorial",
+      "priority": "P3",
+      "source_dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+      "source_html": "html-components/Tutorial-Page-1---01-Welcome.html",
+      "source_css": null,
+      "dax_bytes": 1665,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Tutorial-Page-1---02-Filters",
+      "category": "TUTORIAL_STEP",
+      "family": "guided-tutorial",
+      "priority": "P3",
+      "source_dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+      "source_html": "html-components/Tutorial-Page-1---02-Filters.html",
+      "source_css": null,
+      "dax_bytes": 2770,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Tutorial-Page-1---03-KPI-Cards",
+      "category": "TUTORIAL_STEP",
+      "family": "guided-tutorial",
+      "priority": "P3",
+      "source_dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+      "source_html": "html-components/Tutorial-Page-1---03-KPI-Cards.html",
+      "source_css": null,
+      "dax_bytes": 3305,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Tutorial-Page-1---04-Metric-Selection",
+      "category": "TUTORIAL_STEP",
+      "family": "guided-tutorial",
+      "priority": "P3",
+      "source_dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---04-Metric-Selection.dax",
+      "source_html": "html-components/Tutorial-Page-1---04-Metric-Selection.html",
+      "source_css": null,
+      "dax_bytes": 2940,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Tutorial-Page-1---05-Visualization-Modes",
+      "category": "TUTORIAL_STEP",
+      "family": "guided-tutorial",
+      "priority": "P3",
+      "source_dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---05-Visualization-Modes.dax",
+      "source_html": "html-components/Tutorial-Page-1---05-Visualization-Modes.html",
+      "source_css": null,
+      "dax_bytes": 3119,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Tutorial-Page-1---06-Navigation",
+      "category": "TUTORIAL_STEP",
+      "family": "guided-tutorial",
+      "priority": "P3",
+      "source_dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---06-Navigation.dax",
+      "source_html": "html-components/Tutorial-Page-1---06-Navigation.html",
+      "source_css": null,
+      "dax_bytes": 3041,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Tutorial-Page-1---07-Complete",
+      "category": "TUTORIAL_STEP",
+      "family": "guided-tutorial",
+      "priority": "P3",
+      "source_dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---07-Complete.dax",
+      "source_html": "html-components/Tutorial-Page-1---07-Complete.html",
+      "source_css": null,
+      "dax_bytes": 2474,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Tutorial-Page-2---01-Welcome",
+      "category": "TUTORIAL_STEP",
+      "family": "guided-tutorial",
+      "priority": "P3",
+      "source_dax": "dax/02-tutorial-walkthrough/Tutorial-Page-2---01-Welcome.dax",
+      "source_html": "html-components/Tutorial-Page-2---01-Welcome.html",
+      "source_css": null,
+      "dax_bytes": 1689,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Tutorial-Page-2---02-Radar-Chart",
+      "category": "TUTORIAL_STEP",
+      "family": "guided-tutorial",
+      "priority": "P3",
+      "source_dax": "dax/02-tutorial-walkthrough/Tutorial-Page-2---02-Radar-Chart.dax",
+      "source_html": "html-components/Tutorial-Page-2---02-Radar-Chart.html",
+      "source_css": null,
+      "dax_bytes": 1724,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Tutorial-Page-2---03-Performance-Insight",
+      "category": "TUTORIAL_STEP",
+      "family": "guided-tutorial",
+      "priority": "P3",
+      "source_dax": "dax/02-tutorial-walkthrough/Tutorial-Page-2---03-Performance-Insight.dax",
+      "source_html": "html-components/Tutorial-Page-2---03-Performance-Insight.html",
+      "source_css": null,
+      "dax_bytes": 1725,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Tutorial-Page-2---04-Performance-Cards",
+      "category": "TUTORIAL_STEP",
+      "family": "guided-tutorial",
+      "priority": "P3",
+      "source_dax": "dax/02-tutorial-walkthrough/Tutorial-Page-2---04-Performance-Cards.dax",
+      "source_html": "html-components/Tutorial-Page-2---04-Performance-Cards.html",
+      "source_css": null,
+      "dax_bytes": 1710,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Tutorial-Page-2---07-Complete",
+      "category": "TUTORIAL_STEP",
+      "family": "guided-tutorial",
+      "priority": "P3",
+      "source_dax": "dax/02-tutorial-walkthrough/Tutorial-Page-2---07-Complete.dax",
+      "source_html": "html-components/Tutorial-Page-2---07-Complete.html",
+      "source_css": null,
+      "dax_bytes": 4039,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Tutorial-Page-3---01-Welcome",
+      "category": "TUTORIAL_STEP",
+      "family": "guided-tutorial",
+      "priority": "P3",
+      "source_dax": "dax/02-tutorial-walkthrough/Tutorial-Page-3---01-Welcome.dax",
+      "source_html": "html-components/Tutorial-Page-3---01-Welcome.html",
+      "source_css": null,
+      "dax_bytes": 1749,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Tutorial-Page-3---02-Filters",
+      "category": "TUTORIAL_STEP",
+      "family": "guided-tutorial",
+      "priority": "P3",
+      "source_dax": "dax/02-tutorial-walkthrough/Tutorial-Page-3---02-Filters.dax",
+      "source_html": "html-components/Tutorial-Page-3---02-Filters.html",
+      "source_css": null,
+      "dax_bytes": 2772,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Tutorial-Page-3---03-City-Highlight",
+      "category": "TUTORIAL_STEP",
+      "family": "guided-tutorial",
+      "priority": "P3",
+      "source_dax": "dax/02-tutorial-walkthrough/Tutorial-Page-3---03-City-Highlight.dax",
+      "source_html": "html-components/Tutorial-Page-3---03-City-Highlight.html",
+      "source_css": null,
+      "dax_bytes": 1809,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Tutorial-Page-3---04-Rank-Details",
+      "category": "TUTORIAL_STEP",
+      "family": "guided-tutorial",
+      "priority": "P3",
+      "source_dax": "dax/02-tutorial-walkthrough/Tutorial-Page-3---04-Rank-Details.dax",
+      "source_html": "html-components/Tutorial-Page-3---04-Rank-Details.html",
+      "source_css": null,
+      "dax_bytes": 1815,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Tutorial-Page-3---05-Analysis",
+      "category": "TUTORIAL_STEP",
+      "family": "guided-tutorial",
+      "priority": "P3",
+      "source_dax": "dax/02-tutorial-walkthrough/Tutorial-Page-3---05-Analysis.dax",
+      "source_html": "html-components/Tutorial-Page-3---05-Analysis.html",
+      "source_css": null,
+      "dax_bytes": 1782,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Tutorial-Page-3---06-Complete",
+      "category": "TUTORIAL_STEP",
+      "family": "guided-tutorial",
+      "priority": "P3",
+      "source_dax": "dax/02-tutorial-walkthrough/Tutorial-Page-3---06-Complete.dax",
+      "source_html": "html-components/Tutorial-Page-3---06-Complete.html",
+      "source_css": null,
+      "dax_bytes": 4069,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Tutorial-Page-4---01-Welcome",
+      "category": "TUTORIAL_STEP",
+      "family": "guided-tutorial",
+      "priority": "P3",
+      "source_dax": "dax/02-tutorial-walkthrough/Tutorial-Page-4---01-Welcome.dax",
+      "source_html": "html-components/Tutorial-Page-4---01-Welcome.html",
+      "source_css": null,
+      "dax_bytes": 1744,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Tutorial-Page-4---02-Line-Chart",
+      "category": "TUTORIAL_STEP",
+      "family": "guided-tutorial",
+      "priority": "P3",
+      "source_dax": "dax/02-tutorial-walkthrough/Tutorial-Page-4---02-Line-Chart.dax",
+      "source_html": "html-components/Tutorial-Page-4---02-Line-Chart.html",
+      "source_css": null,
+      "dax_bytes": 1731,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Tutorial-Page-4---03-Trend-Classification",
+      "category": "TUTORIAL_STEP",
+      "family": "guided-tutorial",
+      "priority": "P3",
+      "source_dax": "dax/02-tutorial-walkthrough/Tutorial-Page-4---03-Trend-Classification.dax",
+      "source_html": "html-components/Tutorial-Page-4---03-Trend-Classification.html",
+      "source_css": null,
+      "dax_bytes": 1775,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Tutorial-Page-4---04-Overall-Performance",
+      "category": "TUTORIAL_STEP",
+      "family": "guided-tutorial",
+      "priority": "P3",
+      "source_dax": "dax/02-tutorial-walkthrough/Tutorial-Page-4---04-Overall-Performance.dax",
+      "source_html": "html-components/Tutorial-Page-4---04-Overall-Performance.html",
+      "source_css": null,
+      "dax_bytes": 1800,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Tutorial-Page-4---07-Complete",
+      "category": "TUTORIAL_STEP",
+      "family": "guided-tutorial",
+      "priority": "P3",
+      "source_dax": "dax/02-tutorial-walkthrough/Tutorial-Page-4---07-Complete.dax",
+      "source_html": "html-components/Tutorial-Page-4---07-Complete.html",
+      "source_css": null,
+      "dax_bytes": 4086,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/the-world-of-peaches",
+      "commit": "0692068e53acf75550c0290824f0fc0aa6090a8a",
+      "name": "Page-1---Tutorial-Guide",
+      "category": "TUTORIAL_STEP",
+      "family": "guided-tutorial",
+      "priority": "P3",
+      "source_dax": "dax/Page-1---Tutorial-Guide.dax",
+      "source_html": "html-components/Page-1---Tutorial-Guide.html",
+      "source_css": "html-components/css/Page-1---Tutorial-Guide.css",
+      "dax_bytes": 6654,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "peaches-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/the-world-of-peaches",
+      "commit": "0692068e53acf75550c0290824f0fc0aa6090a8a",
+      "name": "Page-2---Tutorial-Guide",
+      "category": "TUTORIAL_STEP",
+      "family": "guided-tutorial",
+      "priority": "P3",
+      "source_dax": "dax/Page-2---Tutorial-Guide.dax",
+      "source_html": "html-components/Page-2---Tutorial-Guide.html",
+      "source_css": "html-components/css/Page-2---Tutorial-Guide.css",
+      "dax_bytes": 6330,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "peaches-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/the-world-of-peaches",
+      "commit": "0692068e53acf75550c0290824f0fc0aa6090a8a",
+      "name": "Page-3---Tutorial-Guide",
+      "category": "TUTORIAL_STEP",
+      "family": "guided-tutorial",
+      "priority": "P3",
+      "source_dax": "dax/Page-3---Tutorial-Guide.dax",
+      "source_html": "html-components/Page-3---Tutorial-Guide.html",
+      "source_css": "html-components/css/Page-3---Tutorial-Guide.css",
+      "dax_bytes": 5629,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "peaches-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/the-world-of-peaches",
+      "commit": "0692068e53acf75550c0290824f0fc0aa6090a8a",
+      "name": "Page-4---Tutorial-Guide",
+      "category": "TUTORIAL_STEP",
+      "family": "guided-tutorial",
+      "priority": "P3",
+      "source_dax": "dax/Page-4---Tutorial-Guide.dax",
+      "source_html": "html-components/Page-4---Tutorial-Guide.html",
+      "source_css": "html-components/css/Page-4---Tutorial-Guide.css",
+      "dax_bytes": 10653,
+      "external_hosts": [
+        "fonts.googleapis.com"
+      ],
+      "source_risks": [
+        "Google Fonts: vendor OFL files first"
+      ],
+      "port": {
+        "id": "peaches-tutorial",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Video_HTML_MP4_Intro_Final_V6",
+      "category": "MEDIA_COVER",
+      "family": "media-cover",
+      "priority": "P3",
+      "source_dax": "dax/06-html-visuals/Video_HTML_MP4_Intro_Final_V6.dax",
+      "source_html": "html-components/Video_HTML_MP4_Intro_Final_V6.html",
+      "source_css": "html-components/css/Video_HTML_MP4_Intro_Final_V6.css",
+      "dax_bytes": 6617,
+      "external_hosts": [
+        "pub-ae61e2e039ab4ff99bddfbd577e1ad75.r2.dev"
+      ],
+      "source_risks": [
+        "rights-unclear media/icons: replace with original art or caller input",
+        "video element: media not cleared"
+      ],
+      "port": {
+        "id": "city-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/the-world-of-peaches",
+      "commit": "0692068e53acf75550c0290824f0fc0aa6090a8a",
+      "name": "Page-0---001---Cover",
+      "category": "MEDIA_COVER",
+      "family": "media-cover",
+      "priority": "P3",
+      "source_dax": "dax/Page-0---001---Cover.dax",
+      "source_html": "html-components/Page-0---001---Cover.html",
+      "source_css": "html-components/css/Page-0---001---Cover.css",
+      "dax_bytes": 12815,
+      "external_hosts": [
+        "fonts.googleapis.com",
+        "pub-ae61e2e039ab4ff99bddfbd577e1ad75.r2.dev"
+      ],
+      "source_risks": [
+        "rights-unclear media/icons: replace with original art or caller input",
+        "Google Fonts: vendor OFL files first",
+        "inline script: review before porting (no eval, no network)",
+        "video element: media not cleared"
+      ],
+      "port": {
+        "id": "peaches-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Field-Parameter---Icon-URL",
+      "category": "ICON",
+      "family": "metric-icon",
+      "priority": "P3",
+      "source_dax": "dax/03-field-parameters/Field-Parameter---Icon-URL.dax",
+      "source_html": "html-components/Field-Parameter---Icon-URL.html",
+      "source_css": null,
+      "dax_bytes": 2175,
+      "external_hosts": [
+        "api.iconify.design",
+        "images.unsplash.com",
+        "pub-ae61e2e039ab4ff99bddfbd577e1ad75.r2.dev"
+      ],
+      "source_risks": [
+        "rights-unclear media/icons: replace with original art or caller input"
+      ],
+      "port": {
+        "id": "city-metric-image",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Icon---Emissions",
+      "category": "ICON",
+      "family": "metric-icon",
+      "priority": "P3",
+      "source_dax": "dax/11-colours-and-icons/Icon---Emissions.dax",
+      "source_html": "html-components/Icon---Emissions.html",
+      "source_css": null,
+      "dax_bytes": 595,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Icon---Green-Space",
+      "category": "ICON",
+      "family": "metric-icon",
+      "priority": "P3",
+      "source_dax": "dax/11-colours-and-icons/Icon---Green-Space.dax",
+      "source_html": "html-components/Icon---Green-Space.html",
+      "source_css": null,
+      "dax_bytes": 490,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Icon---Housing",
+      "category": "ICON",
+      "family": "metric-icon",
+      "priority": "P3",
+      "source_dax": "dax/11-colours-and-icons/Icon---Housing.dax",
+      "source_html": "html-components/Icon---Housing.html",
+      "source_css": null,
+      "dax_bytes": 545,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Icon---Livability",
+      "category": "ICON",
+      "family": "metric-icon",
+      "priority": "P3",
+      "source_dax": "dax/11-colours-and-icons/Icon---Livability.dax",
+      "source_html": "html-components/Icon---Livability.html",
+      "source_css": null,
+      "dax_bytes": 635,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    },
+    {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+      "name": "Icon---Transit",
+      "category": "ICON",
+      "family": "metric-icon",
+      "priority": "P3",
+      "source_dax": "dax/11-colours-and-icons/Icon---Transit.dax",
+      "source_html": "html-components/Icon---Transit.html",
+      "source_css": null,
+      "dax_bytes": 739,
+      "external_hosts": [],
+      "source_risks": [],
+      "port": {
+        "id": "city-report-pages",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING"
+      }
+    }
+  ]
+}

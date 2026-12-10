@@ -1,0 +1,192 @@
+/**
+ * Peaches KPI Trade Tower - source adaptation (VF-04, first template).
+ *
+ * Adapted from "The World of Peaches" by Gus Bavia (MIT License,
+ * Copyright (c) 2026 Gus Bavia): gusbavia/the-world-of-peaches at
+ * 0692068e53acf75550c0290824f0fc0aa6090a8a, measure "Page 3 - 005 - KPI Trade
+ * Tower" (dax/Page-3---005---KPI-Trade-Tower.dax). Markup, copy, icons and
+ * number formats follow the DAX; the Power BI model and slicers are replaced by
+ * the typed input below. See SOURCE.md for deviations.
+ */
+import { formatFixed, formatPercent, divide, escapeHtml, safeImageUrl, DEFAULT_ALIASES } from '../peaches-kpi-row/peaches-kpi-row.mjs';
+
+export const SOURCE = Object.freeze({
+  repository: 'gusbavia/the-world-of-peaches',
+  commit: '0692068e53acf75550c0290824f0fc0aa6090a8a',
+  paths: ['dax/Page-3---005---KPI-Trade-Tower.dax', 'html-components/Page-3---005---KPI-Trade-Tower.html', 'html-components/css/Page-3---005---KPI-Trade-Tower.css'],
+  license: 'MIT',
+  copyright: 'Copyright (c) 2026 Gus Bavia',
+  referenceSize: Object.freeze({ width: 198, height: 551 }),
+});
+
+/** Source substitution chain for ranking names (_R1.._R3, _SelCountry). */
+export const TOWER_ALIASES = Object.freeze({ ...DEFAULT_ALIASES, 'Türkiye': 'Turkey', 'China, mainland': 'China' });
+
+const num = (value, path) => {
+  if (typeof value !== 'number' || !Number.isFinite(value)) throw new TypeError(`${path} must be a finite number`);
+  return value;
+};
+const text = (value, path) => {
+  if (typeof value !== 'string' || !value.trim()) throw new TypeError(`${path} must be a non-empty string`);
+  return value;
+};
+
+/** _R1Val etc.: $x.xxB at or above one billion, else $x.xM. */
+const money = (v) => (v >= 1e9 ? '$' + formatFixed(v / 1e9, '0.##') + 'B' : '$' + formatFixed(v / 1e6, '0.#') + 'M');
+/** _FmtSelVal: B / M / K / plain dollars. */
+const moneyFull = (v) => (v >= 1e9 ? money(v) : v >= 1e6 ? '$' + formatFixed(v / 1e6, '0.#') + 'M' : v >= 1e3 ? '$' + formatFixed(v / 1e3, '0.#') + 'K' : '$' + formatFixed(v, '0'));
+/** _FmtQty / _FmtSelQty */
+const tonnes = (q) => (q >= 1e6 ? formatFixed(q / 1e6, '0.#') + 'M' : formatFixed(q / 1e3, '0.#') + 'K') + ' tonnes';
+
+function partners(list, path) {
+  if (!Array.isArray(list)) throw new TypeError(`${path} must be an array`);
+  return list.map((p, i) => ({
+    name: text(p?.name, `${path}[${i}].name`),
+    valueUsd: num(p?.valueUsd, `${path}[${i}].valueUsd`),
+    quantityTonnes: num(p?.quantityTonnes, `${path}[${i}].quantityTonnes`),
+    flagUrl: safeImageUrl(p?.flagUrl),
+  }));
+}
+
+/**
+ * @param {object} input
+ * @param {'export'|'import'} [input.flow='export']  Trade Flow slicer (import only when import is the sole selection)
+ * @param {number} input.globalProductionTonnes
+ * @param {number} input.globalExportTonnes
+ * @param {number} input.globalImportTonnes
+ * @param {{name:string, productionTonnes:number, exportTonnes:number}[]} input.producers  all producers (top 4 by production are shown)
+ * @param {{name:string, valueUsd:number, quantityTonnes:number, flagUrl?:string}[]} input.exporters  all exporting countries
+ * @param {{name:string, valueUsd:number, quantityTonnes:number, flagUrl?:string}[]} input.importers  all importing countries
+ * @param {{name:string, productionTonnes:number}} [input.selectedCountry]  single-country mode (name must be in the flow list or have zero trade)
+ */
+export function computeTowerModel(input) {
+  if (!input || typeof input !== 'object') throw new TypeError('input must be an object');
+  const flow = input.flow ?? 'export';
+  if (flow !== 'export' && flow !== 'import') throw new RangeError('flow must be "export" or "import"');
+  const isImp = flow === 'import';
+  const alias = { ...TOWER_ALIASES, ...(input.aliases ?? {}) };
+  const short = (name) => alias[name] ?? name;
+  const gapAlias = (name) => ({ 'United States of America': 'USA', 'Russian Federation': 'Russia', 'Türkiye': 'Turkey', ...(input.aliases ?? {}) })[name] ?? name;
+
+  const globalProd = num(input.globalProductionTonnes, 'globalProductionTonnes');
+  const tradedQty = isImp ? num(input.globalImportTonnes, 'globalImportTonnes') : num(input.globalExportTonnes, 'globalExportTonnes');
+  if (!isImp) num(input.globalImportTonnes, 'globalImportTonnes');
+  const producers = (input.producers ?? []).map((p, i) => ({
+    name: text(p?.name, `producers[${i}].name`),
+    prod: num(p?.productionTonnes, `producers[${i}].productionTonnes`),
+    exp: num(p?.exportTonnes, `producers[${i}].exportTonnes`),
+  })).filter((p) => p.prod > 0).sort((a, b) => b.prod - a.prod);
+  if (producers.length < 4) throw new RangeError('producers must contain at least 4 countries with production > 0');
+  const exporters = partners(input.exporters, 'exporters').filter((p) => p.valueUsd > 0).sort((a, b) => b.valueUsd - a.valueUsd);
+  const importers = partners(input.importers, 'importers').filter((p) => p.valueUsd > 0).sort((a, b) => b.valueUsd - a.valueUsd);
+  const ranked = isImp ? importers : exporters;
+  if (ranked.length < 3) throw new RangeError(`${isImp ? 'importers' : 'exporters'} must contain at least 3 countries with value > 0`);
+
+  const penPct = divide(tradedQty, globalProd);
+  const penFmt = formatPercent(penPct, 0);
+  const tradedFmt = (tradedQty >= 1e6 ? formatFixed(tradedQty / 1e6, '0.0') + 'M' : formatFixed(tradedQty / 1e3, '0') + 'K') + ' tonnes';
+  const prodFmt = formatFixed(globalProd / 1e6, '0.0') + 'M tonnes';
+  const totalTradeVal = ranked.reduce((sum, p) => sum + p.valueUsd, 0);
+  const [t1, t2, t3] = ranked;
+  const r = [t1, t2, t3].map((p) => ({ name: short(p.name), val: money(p.valueUsd), v: p.valueUsd, flagUrl: p.flagUrl, qty: p.quantityTonnes }));
+  const verb = isImp ? 'imports' : 'exports';
+
+  const sel = input.selectedCountry ?? null;
+  let single = null;
+  if (sel) {
+    const name = text(sel.name, 'selectedCountry.name');
+    const prod = num(sel.productionTonnes, 'selectedCountry.productionTonnes');
+    const row = ranked.find((p) => p.name === name) ?? { valueUsd: 0, quantityTonnes: 0, flagUrl: safeImageUrl(sel.flagUrl) };
+    const selVal = row.valueUsd;
+    single = {
+      name: short(name),
+      penPct: prod > 0 ? divide(row.quantityTonnes, prod) : null,
+      val: selVal,
+      valFmt: moneyFull(selVal),
+      qtyFmt: tonnes(row.quantityTonnes),
+      rank: selVal > 0 ? ranked.filter((p) => p.valueUsd > selVal).length + 1 : null,
+      flagUrl: row.flagUrl ?? safeImageUrl(sel.flagUrl),
+    };
+  }
+
+  const gap = producers.slice(0, 4).map((p) => {
+    const rate = divide(p.exp, p.prod);
+    return { name: gapAlias(p.name), share: formatPercent(divide(p.prod, globalProd), 0), rate: formatPercent(rate, 0), low: rate < 0.05 };
+  });
+
+  const rankRows = single
+    ? [[single.rank == null ? '' : String(single.rank), single.name, single.valFmt, single.val], ['1', r[0].name, r[0].val, r[0].v], ['2', r[1].name, r[1].val, r[1].v]]
+    : [['1', r[0].name, r[0].val, r[0].v], ['2', r[1].name, r[1].val, r[1].v], ['3', r[2].name, r[2].val, r[2].v]];
+
+  return {
+    flow,
+    k1Label: 'TRADE PENETRATION',
+    k1Value: single && single.penPct != null ? formatPercent(single.penPct, 0) + ' / ' + penFmt : penFmt,
+    k1Delta: single ? `${single.name} ${verb} vs production` : `${tradedFmt} of ${prodFmt} produced`,
+    k1Tip: single
+      ? `${single.name} ${verb} ${single.penPct == null ? '–' : formatPercent(single.penPct, 1)} of its production. Global avg: ${penFmt}.`
+      : `${penFmt} of ${prodFmt} traded. ${formatPercent(1 - penPct, 0)} consumed domestically.`,
+    k2Tip: 'Top producers and their export rate. Low % = untapped trade potential.',
+    gap,
+    topLabel: single ? (isImp ? 'IMPORTER' : 'EXPORTER') : (isImp ? 'TOP IMPORTER' : 'TOP EXPORTER'),
+    topValue: single ? single.name : r[0].name,
+    topFlagUrl: single ? single.flagUrl : r[0].flagUrl,
+    topDelta: (single ? single.valFmt : r[0].val) + '/year',
+    topTip: single
+      ? `${single.name}: ${single.valFmt} (${single.qtyFmt}), #${single.rank ?? '–'} of ${ranked.length}.`
+      : `${r[0].name} leads at ${r[0].val} (${tonnes(r[0].qty)}).`,
+    rankTitle: single ? 'GLOBAL RANKING' : 'TOP 3 RANKING',
+    rankRows: rankRows.map(([pos, name, val, v]) => ({ pos, name, val, pct: totalTradeVal > 0 ? formatFixed(divide(v, totalTradeVal) * 100, '0.#') : '0' })),
+  };
+}
+
+const icon = (paths, size) => `<svg class="wtt-i${size}" viewBox="0 0 24 24" fill="none" stroke="var(--wtt-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths}</svg>`;
+const ICON_PEN = icon("<path d='M12 22c5.5 0 10-4.5 10-10S17.5 2 12 2 2 6.5 2 12s4.5 10 10 10z'/><path d='M12 6v6l4 2'/>", 14);
+const ICON_BULB = icon("<path d='M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5'/><path d='M9 18h6'/><path d='M10 22h4'/>", 12);
+const ICON_MEDAL = icon("<circle cx='12' cy='8' r='7'/><polyline points='8.21 13.89 7 23 12 20 17 23 15.79 13.88'/>", 12);
+const ICON_FLAG = icon("<path d='M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z'/><line x1='4' y1='22' x2='4' y2='15'/>", 14);
+
+let counter = 0;
+
+export function renderTradeTower(input, { idPrefix } = {}) {
+  const m = computeTowerModel(input);
+  const id = idPrefix ?? `wtt-${++counter}`;
+  const e = escapeHtml;
+  const row = (n, label, body, tipLabel, tip) => `<article class="wtt-row" tabindex="0" aria-labelledby="${id}-l${n}" aria-describedby="${id}-t${n}">${body.replace('%LBL%', `id="${id}-l${n}"`)}<div class="wtt-tip" id="${id}-t${n}"><p class="wtt-tip-lbl">${e(tipLabel)}</p><p class="wtt-tip-txt">${e(tip)}</p></div></article>`;
+  const gapRows = m.gap.map((g) => `<div class="wtt-gap"><span class="wtt-gap-name">${e(g.name)}</span><span class="wtt-gap-share">${e(g.share)}</span><span class="wtt-gap-rate"${g.low ? ' data-low="true"' : ''}>${e(g.rate)}</span></div>`).join('');
+  const flag = m.topFlagUrl ? `<img class="wtt-flag" src="${e(m.topFlagUrl)}" alt=""/>` : '';
+  const ranks = m.rankRows.map((r) => `<li class="wtt-rank"><span class="wtt-rank-pos">${e(r.pos)}</span><span class="wtt-rank-name">${e(r.name)}</span><span class="wtt-rank-val">${e(r.val)}</span><span class="wtt-rank-pct">(${e(r.pct)}%)</span></li>`).join('');
+  return `<section class="wtt" data-flow="${m.flow}" aria-label="Trade indicators"><div class="wtt-tower">
+${row(1, m.k1Label, `<h3 class="wtt-lbl" %LBL%>${e(m.k1Label)}</h3><p class="wtt-val">${e(m.k1Value)}</p><p class="wtt-dlt">${ICON_PEN}<span>${e(m.k1Delta)}</span></p>`, m.k1Label, m.k1Tip)}
+${row(2, 'UNTAPPED', `<h3 class="wtt-lbl" %LBL%>${ICON_BULB} UNTAPPED</h3><div class="wtt-gap-head"><span>PRODUCER</span><span>PROD · EXP%</span></div>${gapRows}`, 'MARKET OPPORTUNITY', m.k2Tip)}
+${row(3, m.topLabel, `<h3 class="wtt-lbl" %LBL%>${ICON_MEDAL} ${e(m.topLabel)}</h3><p class="wtt-val">${e(m.topValue)}${flag}</p><p class="wtt-dlt">${ICON_FLAG}<span>${e(m.topDelta)}</span></p>`, m.topLabel, m.topTip)}
+<div class="wtt-ref"><h3 class="wtt-ref-title">${e(m.rankTitle)}</h3><ol class="wtt-ranks">${ranks}</ol></div>
+</div></section>`;
+}
+
+export function mountTradeTower(target, input, options = {}) {
+  if (!target || typeof target.replaceChildren !== 'function') throw new TypeError('target must be a DOM element');
+  const render = (data) => {
+    const template = target.ownerDocument.createElement('template');
+    template.innerHTML = renderTradeTower(data, options); // all values escaped
+    target.replaceChildren(template.content);
+  };
+  const onPointer = (event) => {
+    if (event.pointerType !== 'touch' && event.pointerType !== 'pen') return;
+    const tile = event.target.closest?.('.wtt-row');
+    if (!tile || !target.contains(tile)) return;
+    const open = tile.getAttribute('data-explain') === 'true';
+    for (const other of target.querySelectorAll('[data-explain]')) other.removeAttribute('data-explain');
+    if (!open) tile.setAttribute('data-explain', 'true');
+  };
+  const onKey = (event) => {
+    if (event.key === 'Escape') for (const tile of target.querySelectorAll('[data-explain]')) tile.removeAttribute('data-explain');
+  };
+  render(input);
+  target.addEventListener('pointerup', onPointer);
+  target.addEventListener('keydown', onKey);
+  return {
+    update: render,
+    destroy() { target.removeEventListener('pointerup', onPointer); target.removeEventListener('keydown', onKey); target.replaceChildren(); },
+  };
+}

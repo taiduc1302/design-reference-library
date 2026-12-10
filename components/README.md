@@ -1,5 +1,7 @@
 # Reusable UI components (v0.2)
 
+> **Fidelity status: `LEGACY_GENERIC`.** These are functional references, not visual ports. For source-faithful adaptations see [`fidelity/`](fidelity/) (first: [Peaches KPI Row](fidelity/peaches-kpi-row/SOURCE.md); whole-page briefing: [Assisted Report](fidelity/assisted-report/SOURCE.md); full pages: [Peaches report](fidelity/peaches-dashboard/SOURCE.md) (`renderPeachesPage`, `mountPeachesDashboard`), [City Executive Summary](fidelity/city-dashboard/SOURCE.md) and the whole City report (`fidelity/city-dashboard/city-report.mjs`); City components `fidelity/city-*/` (each with SOURCE.md, demo.html, fixtures.mjs; helpers in `fidelity/city-shared/city-shared.mjs`; `fidelity/city-tutorial/` — `mountTutorial`, a dialog over a 1280 × 720 page shell, bottom sheet below 1000 px); tokens: [design systems](fidelity/design-systems/SOURCE.md)) and the [source-first gallery](../gallery/fidelity.html). Original concepts (not ports) live in `concepts/`: [with / without comparison toggle](concepts/with-without-toggle/NOTES.md).
+
 Five small **original implementations**, informed by patterns studied in the four MIT-licensed Gus Bavia repositories. These are **not** copies of Power BI DAX or existing web code. See [provenance](../docs/COMPONENT_PROVENANCE.md) and [third-party notices](../THIRD_PARTY_NOTICES.md).
 
 ## Preview
@@ -69,3 +71,10 @@ The Node suite is dependency-free; NPM only runs Node and does not install anyth
 ## Promotion rule
 
 Passing isolated Chromium visual/interaction checks supports **visual review**, not production readiness. `catalog/components.json` marks these components `VISUALLY_CHECKED`; move to `ADOPTED` only when project-specific acceptance tests, packaged browser checks and safety review pass. See [curation rules](../docs/CURATION_RULES.md).
+
+More source adaptations (VF-04, 2026-12-10):
+
+- `fidelity/peaches-tutorial/` — VF-04 source adaptation of the four Peaches “How to read” guides (dialog, trigger, close icon). SOURCE_ADAPTATION_PENDING. Provenance: SOURCE.md.
+- `fidelity/city-ranking-cells/` — VF-04 source adaptation of the City Page-1 ranking cells (gap, sparkline, YoY). SOURCE_ADAPTATION_PENDING. Provenance: SOURCE.md.
+- `fidelity/peaches-test-donut/` — VF-04 port of the author's `_Test Donut SVG` draft (P3). SOURCE_ADAPTATION_PENDING. Provenance: SOURCE.md.
+- `fidelity/city-shared/metric-image.mjs` — selection logic of `Field Parameter - Icon URL`; caller images, placeholder art. Provenance: SOURCE-metric-image.md.

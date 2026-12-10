@@ -1,0 +1,1653 @@
+{
+  "upstream": {
+    "repository": "gusbavia/the-world-of-peaches",
+    "commit": "0692068e53acf75550c0290824f0fc0aa6090a8a",
+    "path": "src/Report/sections",
+    "measures": [
+      "dax/Page-0---001---Cover.dax",
+      "dax/Page-1---001---KPI-Row.dax",
+      "dax/Page-1---002---Overview-Trend-Chart.dax",
+      "dax/Page-1---003---Continental-Share.dax",
+      "dax/Page-2---000---KPI-Row.dax",
+      "dax/Page-2---001---Production-Waffle.dax",
+      "dax/Page-2---002---Volume-Efficiency.dax",
+      "dax/Page-3---001---Trade-Insight.dax",
+      "dax/Page-3---002---Trade-Bar-Chart.dax",
+      "dax/Page-3---003---Map-Header-Combo.dax",
+      "dax/Page-3---005---KPI-Trade-Tower.dax",
+      "dax/Page-4---001---Tabular-View.dax"
+    ]
+  },
+  "substitutions": [
+    "Google Fonts link -> vendored OFL fonts (added where a measure has no link)",
+    "author CDN media -> placeholder art",
+    "animations settled before capture (finite: finished; infinite: start)"
+  ],
+  "measures": [
+    {
+      "visual": "insight",
+      "page": "Trade",
+      "state": "base",
+      "dax": "dax/Page-3---001---Trade-Insight.dax",
+      "size": [
+        282.5,
+        550
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "insight",
+      "page": "Trade",
+      "state": "importFlow",
+      "dax": "dax/Page-3---001---Trade-Insight.dax",
+      "size": [
+        282.5,
+        550
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "insight",
+      "page": "Trade",
+      "state": "europe",
+      "dax": "dax/Page-3---001---Trade-Insight.dax",
+      "size": [
+        282.5,
+        550
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "insight",
+      "page": "Trade",
+      "state": "country",
+      "dax": "dax/Page-3---001---Trade-Insight.dax",
+      "size": [
+        282.5,
+        550
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "insight",
+      "page": "Trade",
+      "state": "longLabels",
+      "dax": "dax/Page-3---001---Trade-Insight.dax",
+      "size": [
+        282.5,
+        550
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "insight",
+      "page": "Trade",
+      "state": "sparse",
+      "dax": "dax/Page-3---001---Trade-Insight.dax",
+      "size": [
+        282.5,
+        550
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "bars",
+      "page": "Trade",
+      "state": "base",
+      "dax": "dax/Page-3---002---Trade-Bar-Chart.dax",
+      "size": [
+        469,
+        284
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "bars",
+      "page": "Trade",
+      "state": "importFlow",
+      "dax": "dax/Page-3---002---Trade-Bar-Chart.dax",
+      "size": [
+        469,
+        284
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "bars",
+      "page": "Trade",
+      "state": "europe",
+      "dax": "dax/Page-3---002---Trade-Bar-Chart.dax",
+      "size": [
+        469,
+        284
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "bars",
+      "page": "Trade",
+      "state": "country",
+      "dax": "dax/Page-3---002---Trade-Bar-Chart.dax",
+      "size": [
+        469,
+        284
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "bars",
+      "page": "Trade",
+      "state": "longLabels",
+      "dax": "dax/Page-3---002---Trade-Bar-Chart.dax",
+      "size": [
+        469,
+        284
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "bars",
+      "page": "Trade",
+      "state": "sparse",
+      "dax": "dax/Page-3---002---Trade-Bar-Chart.dax",
+      "size": [
+        469,
+        284
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "mapHeader",
+      "page": "Trade",
+      "state": "base",
+      "dax": "dax/Page-3---003---Map-Header-Combo.dax",
+      "size": [
+        469,
+        252
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "mapHeader",
+      "page": "Trade",
+      "state": "importFlow",
+      "dax": "dax/Page-3---003---Map-Header-Combo.dax",
+      "size": [
+        469,
+        252
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "mapHeader",
+      "page": "Trade",
+      "state": "europe",
+      "dax": "dax/Page-3---003---Map-Header-Combo.dax",
+      "size": [
+        469,
+        252
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "mapHeader",
+      "page": "Trade",
+      "state": "country",
+      "dax": "dax/Page-3---003---Map-Header-Combo.dax",
+      "size": [
+        469,
+        252
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "mapHeader",
+      "page": "Trade",
+      "state": "longLabels",
+      "dax": "dax/Page-3---003---Map-Header-Combo.dax",
+      "size": [
+        469,
+        252
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "mapHeader",
+      "page": "Trade",
+      "state": "sparse",
+      "dax": "dax/Page-3---003---Map-Header-Combo.dax",
+      "size": [
+        469,
+        252
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "tower",
+      "page": "Trade",
+      "state": "base",
+      "dax": "dax/Page-3---005---KPI-Trade-Tower.dax",
+      "size": [
+        197.1,
+        550.25
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "tower",
+      "page": "Trade",
+      "state": "importFlow",
+      "dax": "dax/Page-3---005---KPI-Trade-Tower.dax",
+      "size": [
+        197.1,
+        550.25
+      ],
+      "diff_pct": 2.42,
+      "limit_pct": 3.0
+    },
+    {
+      "visual": "tower",
+      "page": "Trade",
+      "state": "europe",
+      "dax": "dax/Page-3---005---KPI-Trade-Tower.dax",
+      "size": [
+        197.1,
+        550.25
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "tower",
+      "page": "Trade",
+      "state": "country",
+      "dax": "dax/Page-3---005---KPI-Trade-Tower.dax",
+      "size": [
+        197.1,
+        550.25
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "tower",
+      "page": "Trade",
+      "state": "longLabels",
+      "dax": "dax/Page-3---005---KPI-Trade-Tower.dax",
+      "size": [
+        197.1,
+        550.25
+      ],
+      "diff_pct": 10.33,
+      "limit_pct": 12.0
+    },
+    {
+      "visual": "tower",
+      "page": "Trade",
+      "state": "sparse",
+      "dax": "dax/Page-3---005---KPI-Trade-Tower.dax",
+      "size": [
+        197.1,
+        550.25
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "trend",
+      "page": "Overview",
+      "state": "base",
+      "dax": "dax/Page-1---002---Overview-Trend-Chart.dax",
+      "size": [
+        565.56,
+        300
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "trend",
+      "page": "Overview",
+      "state": "exportValue",
+      "dax": "dax/Page-1---002---Overview-Trend-Chart.dax",
+      "size": [
+        565.56,
+        300
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "trend",
+      "page": "Overview",
+      "state": "tradeBalance",
+      "dax": "dax/Page-1---002---Overview-Trend-Chart.dax",
+      "size": [
+        565.56,
+        300
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "trend",
+      "page": "Overview",
+      "state": "europe",
+      "dax": "dax/Page-1---002---Overview-Trend-Chart.dax",
+      "size": [
+        565.56,
+        300
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "trend",
+      "page": "Overview",
+      "state": "country",
+      "dax": "dax/Page-1---002---Overview-Trend-Chart.dax",
+      "size": [
+        565.56,
+        300
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "trend",
+      "page": "Overview",
+      "state": "longLabels",
+      "dax": "dax/Page-1---002---Overview-Trend-Chart.dax",
+      "size": [
+        565.56,
+        300
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "trend",
+      "page": "Overview",
+      "state": "sparse",
+      "dax": "dax/Page-1---002---Overview-Trend-Chart.dax",
+      "size": [
+        565.56,
+        300
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "share",
+      "page": "Overview",
+      "state": "base",
+      "dax": "dax/Page-1---003---Continental-Share.dax",
+      "size": [
+        375,
+        296
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "share",
+      "page": "Overview",
+      "state": "exportValue",
+      "dax": "dax/Page-1---003---Continental-Share.dax",
+      "size": [
+        375,
+        296
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "share",
+      "page": "Overview",
+      "state": "tradeBalance",
+      "dax": "dax/Page-1---003---Continental-Share.dax",
+      "size": [
+        375,
+        296
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "share",
+      "page": "Overview",
+      "state": "europe",
+      "dax": "dax/Page-1---003---Continental-Share.dax",
+      "size": [
+        375,
+        296
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "share",
+      "page": "Overview",
+      "state": "country",
+      "dax": "dax/Page-1---003---Continental-Share.dax",
+      "size": [
+        375,
+        296
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "share",
+      "page": "Overview",
+      "state": "longLabels",
+      "dax": "dax/Page-1---003---Continental-Share.dax",
+      "size": [
+        375,
+        296
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "share",
+      "page": "Overview",
+      "state": "sparse",
+      "dax": "dax/Page-1---003---Continental-Share.dax",
+      "size": [
+        375,
+        296
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "kpi",
+      "page": "Overview",
+      "state": "base",
+      "dax": "dax/Page-1---001---KPI-Row.dax",
+      "size": [
+        977.78,
+        210
+      ],
+      "diff_pct": 0.15,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "kpi",
+      "page": "Overview",
+      "state": "exportValue",
+      "dax": "dax/Page-1---001---KPI-Row.dax",
+      "size": [
+        977.78,
+        210
+      ],
+      "diff_pct": 0.15,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "kpi",
+      "page": "Overview",
+      "state": "tradeBalance",
+      "dax": "dax/Page-1---001---KPI-Row.dax",
+      "size": [
+        977.78,
+        210
+      ],
+      "diff_pct": 0.15,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "kpi",
+      "page": "Overview",
+      "state": "europe",
+      "dax": "dax/Page-1---001---KPI-Row.dax",
+      "size": [
+        977.78,
+        210
+      ],
+      "diff_pct": 0.15,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "kpi",
+      "page": "Overview",
+      "state": "country",
+      "dax": "dax/Page-1---001---KPI-Row.dax",
+      "size": [
+        977.78,
+        210
+      ],
+      "diff_pct": 0.15,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "kpi",
+      "page": "Overview",
+      "state": "longLabels",
+      "dax": "dax/Page-1---001---KPI-Row.dax",
+      "size": [
+        977.78,
+        210
+      ],
+      "diff_pct": 2.37,
+      "limit_pct": 5.0
+    },
+    {
+      "visual": "kpi",
+      "page": "Overview",
+      "state": "sparse",
+      "dax": "dax/Page-1---001---KPI-Row.dax",
+      "size": [
+        977.78,
+        210
+      ],
+      "diff_pct": 0.16,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "kpi2",
+      "page": "Production",
+      "state": "base",
+      "dax": "dax/Page-2---000---KPI-Row.dax",
+      "size": [
+        978,
+        198
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "kpi2",
+      "page": "Production",
+      "state": "importFlow",
+      "dax": "dax/Page-2---000---KPI-Row.dax",
+      "size": [
+        978,
+        198
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "kpi2",
+      "page": "Production",
+      "state": "yieldTable",
+      "dax": "dax/Page-2---000---KPI-Row.dax",
+      "size": [
+        978,
+        198
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "kpi2",
+      "page": "Production",
+      "state": "yieldWaffle",
+      "dax": "dax/Page-2---000---KPI-Row.dax",
+      "size": [
+        978,
+        198
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "kpi2",
+      "page": "Production",
+      "state": "country",
+      "dax": "dax/Page-2---000---KPI-Row.dax",
+      "size": [
+        978,
+        198
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "kpi2",
+      "page": "Production",
+      "state": "longLabels",
+      "dax": "dax/Page-2---000---KPI-Row.dax",
+      "size": [
+        978,
+        198
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "kpi2",
+      "page": "Production",
+      "state": "sparse",
+      "dax": "dax/Page-2---000---KPI-Row.dax",
+      "size": [
+        978,
+        198
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "waffle",
+      "page": "Production",
+      "state": "base",
+      "dax": "dax/Page-2---001---Production-Waffle.dax",
+      "size": [
+        577.85,
+        338.77
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "waffle",
+      "page": "Production",
+      "state": "importFlow",
+      "dax": "dax/Page-2---001---Production-Waffle.dax",
+      "size": [
+        577.85,
+        338.77
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "waffle",
+      "page": "Production",
+      "state": "yieldTable",
+      "dax": "dax/Page-2---001---Production-Waffle.dax",
+      "size": [
+        577.85,
+        338.77
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "waffle",
+      "page": "Production",
+      "state": "yieldWaffle",
+      "dax": "dax/Page-2---001---Production-Waffle.dax",
+      "size": [
+        577.85,
+        338.77
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "waffle",
+      "page": "Production",
+      "state": "country",
+      "dax": "dax/Page-2---001---Production-Waffle.dax",
+      "size": [
+        577.85,
+        338.77
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "waffle",
+      "page": "Production",
+      "state": "longLabels",
+      "dax": "dax/Page-2---001---Production-Waffle.dax",
+      "size": [
+        577.85,
+        338.77
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "waffle",
+      "page": "Production",
+      "state": "sparse",
+      "dax": "dax/Page-2---001---Production-Waffle.dax",
+      "size": [
+        577.85,
+        338.77
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "volume",
+      "page": "Production",
+      "state": "base",
+      "dax": "dax/Page-2---002---Volume-Efficiency.dax",
+      "size": [
+        381.43,
+        337
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "volume",
+      "page": "Production",
+      "state": "importFlow",
+      "dax": "dax/Page-2---002---Volume-Efficiency.dax",
+      "size": [
+        381.43,
+        337
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "volume",
+      "page": "Production",
+      "state": "yieldTable",
+      "dax": "dax/Page-2---002---Volume-Efficiency.dax",
+      "size": [
+        381.43,
+        337
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "volume",
+      "page": "Production",
+      "state": "yieldWaffle",
+      "dax": "dax/Page-2---002---Volume-Efficiency.dax",
+      "size": [
+        381.43,
+        337
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "volume",
+      "page": "Production",
+      "state": "country",
+      "dax": "dax/Page-2---002---Volume-Efficiency.dax",
+      "size": [
+        381.43,
+        337
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "volume",
+      "page": "Production",
+      "state": "longLabels",
+      "dax": "dax/Page-2---002---Volume-Efficiency.dax",
+      "size": [
+        381.43,
+        337
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "volume",
+      "page": "Production",
+      "state": "sparse",
+      "dax": "dax/Page-2---002---Volume-Efficiency.dax",
+      "size": [
+        381.43,
+        337
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "tabular",
+      "page": "Tabular View",
+      "state": "base",
+      "dax": "dax/Page-4---001---Tabular-View.dax",
+      "size": [
+        978.89,
+        550
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "tabular",
+      "page": "Tabular View",
+      "state": "yieldTable",
+      "dax": "dax/Page-4---001---Tabular-View.dax",
+      "size": [
+        978.89,
+        550
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "tabular",
+      "page": "Tabular View",
+      "state": "longLabels",
+      "dax": "dax/Page-4---001---Tabular-View.dax",
+      "size": [
+        978.89,
+        550
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "tabular",
+      "page": "Tabular View",
+      "state": "sparse",
+      "dax": "dax/Page-4---001---Tabular-View.dax",
+      "size": [
+        978.89,
+        550
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "cover",
+      "page": "Welcome",
+      "state": "base",
+      "dax": "dax/Page-0---001---Cover.dax",
+      "size": [
+        1280,
+        627.78
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    },
+    {
+      "visual": "cover",
+      "page": "Welcome",
+      "state": "sparse",
+      "dax": "dax/Page-0---001---Cover.dax",
+      "size": [
+        1280,
+        627.78
+      ],
+      "diff_pct": 0.0,
+      "limit_pct": 1.0
+    }
+  ],
+  "pages": [
+    {
+      "page": "Overview",
+      "screenshot": "docs/screenshots/overview.png",
+      "state": "REPLICA (= base)",
+      "offset_canvas_px": [
+        -3.14,
+        -1.06
+      ],
+      "scale": 4.0021,
+      "masked_regions": [
+        [
+          20,
+          20,
+          175,
+          100
+        ],
+        [
+          20,
+          135,
+          50,
+          335
+        ],
+        [
+          272,
+          141,
+          666,
+          351
+        ],
+        [
+          782,
+          300,
+          806,
+          316
+        ],
+        [
+          978,
+          300,
+          1008,
+          316
+        ],
+        [
+          876,
+          490,
+          1248,
+          688
+        ]
+      ],
+      "threshold": 40,
+      "diff_pct": 2.46
+    },
+    {
+      "page": "Production",
+      "screenshot": "docs/screenshots/production.png",
+      "state": "REPLICA (= base)",
+      "offset_canvas_px": [
+        -0.89,
+        -1.06
+      ],
+      "scale": 4.0021,
+      "masked_regions": [
+        [
+          20,
+          20,
+          175,
+          100
+        ],
+        [
+          20,
+          135,
+          50,
+          335
+        ],
+        [
+          869,
+          352,
+          1250,
+          689
+        ]
+      ],
+      "threshold": 40,
+      "diff_pct": 2.78
+    },
+    {
+      "page": "Trade",
+      "screenshot": "docs/screenshots/trade.png",
+      "state": "REPLICA (= base)",
+      "offset_canvas_px": [
+        -1.14,
+        -0.81
+      ],
+      "scale": 4.0021,
+      "masked_regions": [
+        [
+          20,
+          20,
+          175,
+          100
+        ],
+        [
+          20,
+          135,
+          50,
+          335
+        ],
+        [
+          272,
+          141,
+          555,
+          690
+        ],
+        [
+          580,
+          530,
+          790,
+          680
+        ],
+        [
+          1140,
+          500,
+          1190,
+          530
+        ]
+      ],
+      "threshold": 40,
+      "diff_pct": 2.02
+    }
+  ],
+  "frames": [
+    {
+      "page": "Overview",
+      "background": "src/StaticResources/RegisteredResources/Page_1_v2___Sidebar_Suggestion8981481583374826.png",
+      "masked_regions": [
+        [
+          20,
+          20,
+          175,
+          100
+        ],
+        [
+          20,
+          135,
+          50,
+          335
+        ]
+      ],
+      "threshold": 40,
+      "diff_pct": 0.23
+    },
+    {
+      "page": "Production",
+      "background": "src/StaticResources/RegisteredResources/Page_2___Who_Produces8162400129884718.png",
+      "masked_regions": [
+        [
+          20,
+          20,
+          175,
+          100
+        ],
+        [
+          20,
+          135,
+          50,
+          335
+        ]
+      ],
+      "threshold": 40,
+      "diff_pct": 0.19
+    },
+    {
+      "page": "Trade",
+      "background": "src/StaticResources/RegisteredResources/Page_3___Who_Trades04287433794245088.png",
+      "masked_regions": [
+        [
+          20,
+          20,
+          175,
+          100
+        ],
+        [
+          20,
+          135,
+          50,
+          335
+        ]
+      ],
+      "threshold": 40,
+      "diff_pct": 0.18
+    },
+    {
+      "page": "Tabular View",
+      "background": "src/StaticResources/RegisteredResources/Page_4___Tabular_View07597426086654635.png",
+      "masked_regions": [
+        [
+          20,
+          20,
+          175,
+          100
+        ],
+        [
+          20,
+          135,
+          50,
+          335
+        ]
+      ],
+      "threshold": 40,
+      "diff_pct": 0.21
+    }
+  ],
+  "behaviour": [
+    {
+      "check": "metric button switches the trend chart",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "arrow key moves the metric selection",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "year dropdown opens with ArrowDown",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "keyboard selects 2023 and returns focus",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "Esc closes the dropdown",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "region slicer filters the KPI row",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "trend hover shows the tooltip",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "trend keyboard (End) shows the last point",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "Esc hides the trend tooltip",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "KPI card focus reveals the explanation",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "navigator opens Trade",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "navigator opens Production",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "navigator opens Tabular View",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "navigator opens Overview",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "no non-local requests",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "tap toggles the KPI explanation",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "hostile host CSS leaves Overview unchanged",
+      "pass": true,
+      "detail": "0.0 %"
+    },
+    {
+      "check": "hostile host CSS leaves Trade unchanged",
+      "pass": true,
+      "detail": "0.0 %"
+    },
+    {
+      "check": "hostile host CSS leaves Production unchanged",
+      "pass": true,
+      "detail": "0.0 %"
+    },
+    {
+      "check": "hostile host CSS leaves Tabular View unchanged",
+      "pass": true,
+      "detail": "0.0 %"
+    }
+  ],
+  "viewports": [
+    {
+      "width": 1440,
+      "motion": "no-preference",
+      "page": "Overview",
+      "over": 0,
+      "clipped": 0,
+      "anims": 2,
+      "layout": "canvas",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "motion": "no-preference",
+      "page": "Trade",
+      "over": 0,
+      "clipped": 0,
+      "anims": 6,
+      "layout": "canvas",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "motion": "no-preference",
+      "page": "Production",
+      "over": 0,
+      "clipped": 0,
+      "anims": 2,
+      "layout": "canvas",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "motion": "no-preference",
+      "page": "Tabular View",
+      "over": 0,
+      "clipped": 0,
+      "anims": 0,
+      "layout": "canvas",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "motion": "reduce",
+      "page": "Overview",
+      "over": 0,
+      "clipped": 0,
+      "anims": 0,
+      "layout": "canvas",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "motion": "reduce",
+      "page": "Trade",
+      "over": 0,
+      "clipped": 0,
+      "anims": 0,
+      "layout": "canvas",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "motion": "reduce",
+      "page": "Production",
+      "over": 0,
+      "clipped": 0,
+      "anims": 0,
+      "layout": "canvas",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "motion": "reduce",
+      "page": "Tabular View",
+      "over": 0,
+      "clipped": 0,
+      "anims": 0,
+      "layout": "canvas",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1024,
+      "motion": "no-preference",
+      "page": "Overview",
+      "over": 0,
+      "clipped": 0,
+      "anims": 2,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1024,
+      "motion": "no-preference",
+      "page": "Trade",
+      "over": 0,
+      "clipped": 0,
+      "anims": 6,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1024,
+      "motion": "no-preference",
+      "page": "Production",
+      "over": 0,
+      "clipped": 0,
+      "anims": 2,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1024,
+      "motion": "no-preference",
+      "page": "Tabular View",
+      "over": 0,
+      "clipped": 0,
+      "anims": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1024,
+      "motion": "reduce",
+      "page": "Overview",
+      "over": 0,
+      "clipped": 0,
+      "anims": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1024,
+      "motion": "reduce",
+      "page": "Trade",
+      "over": 0,
+      "clipped": 0,
+      "anims": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1024,
+      "motion": "reduce",
+      "page": "Production",
+      "over": 0,
+      "clipped": 0,
+      "anims": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1024,
+      "motion": "reduce",
+      "page": "Tabular View",
+      "over": 0,
+      "clipped": 0,
+      "anims": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 768,
+      "motion": "no-preference",
+      "page": "Overview",
+      "over": 0,
+      "clipped": 0,
+      "anims": 2,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 768,
+      "motion": "no-preference",
+      "page": "Trade",
+      "over": 0,
+      "clipped": 0,
+      "anims": 6,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 768,
+      "motion": "no-preference",
+      "page": "Production",
+      "over": 0,
+      "clipped": 0,
+      "anims": 2,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 768,
+      "motion": "no-preference",
+      "page": "Tabular View",
+      "over": 0,
+      "clipped": 0,
+      "anims": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 768,
+      "motion": "reduce",
+      "page": "Overview",
+      "over": 0,
+      "clipped": 0,
+      "anims": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 768,
+      "motion": "reduce",
+      "page": "Trade",
+      "over": 0,
+      "clipped": 0,
+      "anims": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 768,
+      "motion": "reduce",
+      "page": "Production",
+      "over": 0,
+      "clipped": 0,
+      "anims": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 768,
+      "motion": "reduce",
+      "page": "Tabular View",
+      "over": 0,
+      "clipped": 0,
+      "anims": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "motion": "no-preference",
+      "page": "Overview",
+      "over": 0,
+      "clipped": 0,
+      "anims": 2,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "motion": "no-preference",
+      "page": "Trade",
+      "over": 0,
+      "clipped": 0,
+      "anims": 6,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "motion": "no-preference",
+      "page": "Production",
+      "over": 0,
+      "clipped": 0,
+      "anims": 2,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "motion": "no-preference",
+      "page": "Tabular View",
+      "over": 0,
+      "clipped": 0,
+      "anims": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "motion": "reduce",
+      "page": "Overview",
+      "over": 0,
+      "clipped": 0,
+      "anims": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "motion": "reduce",
+      "page": "Trade",
+      "over": 0,
+      "clipped": 0,
+      "anims": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "motion": "reduce",
+      "page": "Production",
+      "over": 0,
+      "clipped": 0,
+      "anims": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "motion": "reduce",
+      "page": "Tabular View",
+      "over": 0,
+      "clipped": 0,
+      "anims": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 320,
+      "motion": "no-preference",
+      "page": "Overview",
+      "over": 0,
+      "clipped": 0,
+      "anims": 2,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 320,
+      "motion": "no-preference",
+      "page": "Trade",
+      "over": 0,
+      "clipped": 0,
+      "anims": 6,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 320,
+      "motion": "no-preference",
+      "page": "Production",
+      "over": 0,
+      "clipped": 0,
+      "anims": 2,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 320,
+      "motion": "no-preference",
+      "page": "Tabular View",
+      "over": 0,
+      "clipped": 0,
+      "anims": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 320,
+      "motion": "reduce",
+      "page": "Overview",
+      "over": 0,
+      "clipped": 0,
+      "anims": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 320,
+      "motion": "reduce",
+      "page": "Trade",
+      "over": 0,
+      "clipped": 0,
+      "anims": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 320,
+      "motion": "reduce",
+      "page": "Production",
+      "over": 0,
+      "clipped": 0,
+      "anims": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 320,
+      "motion": "reduce",
+      "page": "Tabular View",
+      "over": 0,
+      "clipped": 0,
+      "anims": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    }
+  ],
+  "failures": [],
+  "browser": "Chromium 151.0.7922.34 (Playwright, headless)"
+}

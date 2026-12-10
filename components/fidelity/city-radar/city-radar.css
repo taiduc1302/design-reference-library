@@ -1,0 +1,40 @@
+/*
+ * City Performance Radar - source adaptation (VF-04)
+ *
+ * Adapted from "City Sustainability Scorecard" by Gus Bavia (MIT License,
+ * Copyright (c) 2026 Gus Bavia), gusbavia/city-sustainability-scorecard at
+ * 87020be37c73b8b5e34c91407919987e55e75780:
+ * dax/06-html-visuals/Page-2---City-Performance-Radar-Elegant-HTML.dax (inline
+ * styles of the wrapper div, the SVG and the gradient stops, moved here).
+ * The radar fills its host like the HTML Content visual (515 x 508 in the report).
+ */
+.crd {
+  container-type: inline-size;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-height: var(--crd-min-height, 240px);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: Segoe UI, system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  font-style: normal;
+  line-height: normal;
+  letter-spacing: normal;
+  text-transform: none;
+  text-align: left;
+}
+.crd *, .crd *::before, .crd *::after { box-sizing: border-box; margin: 0; padding: 0; border: 0; letter-spacing: inherit; text-transform: inherit; }
+.crd .crd-box { font-family: inherit; font-size: 16px; font-weight: 400; font-style: normal; line-height: normal; color: #000; background: transparent; padding: 0px 10px 0px 10px; height: 95%; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.crd .crd-svg { display: inline; max-width: 100%; height: auto; overflow: hidden; }
+.crd .crd-stop-a { stop-color: #0066CC; stop-opacity: 0.4; }
+.crd .crd-stop-b { stop-color: #0066CC; stop-opacity: 0.1; }
+.crd text { font-family: inherit; text-transform: none; }
+
+@media (forced-colors: active) {
+  .crd .crd-svg { forced-color-adjust: none; }
+}

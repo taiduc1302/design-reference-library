@@ -1,0 +1,157 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { temporalMeasures, trendDirection, yearsAbove, topnYear, periodChange, rankingMeasuresPage, rankingSubtitle, RANKING_CHARTS, historyRows, citySeries, filterPanelValues, overallPerformance } from '../fidelity/city-dashboard/city-report-data.mjs';
+import { renderOverallPerformanceCard, renderIconMeasure, renderFilterPanel, renderWelcomeCover, WELCOME_TEXT } from '../fidelity/city-dashboard/city-report-html.mjs';
+import { autoAxis, axisTicks, renderTemporalChart, renderBarChart, renderHistoryTable, HISTORY_COLUMNS, NAV_BUTTON_SVG } from '../fidelity/city-dashboard/city-report-native.mjs';
+import { renderCityReport, pageFrameSvg, REPORT_LAYOUT, REPORT_PAGES, pageYear } from '../fidelity/city-dashboard/city-report.mjs';
+import { TEMPORAL_REPLICA, TEMPORAL_DECLINING, REPORT_STATES, REPORT_BASE } from '../fidelity/city-dashboard/report-fixtures.mjs';
+import { renderExecutiveSummary } from '../fidelity/city-dashboard/city-dashboard.mjs';
+import { BASE } from '../fidelity/city-dashboard/fixtures.mjs';
+
+const replica = () => temporalMeasures(TEMPORAL_REPLICA.data, { city: TEMPORAL_REPLICA.city, year: null });
+
+test('temporal replica reproduces every title and subtitle on the author screenshot', () => {
+  const t = replica();
+  const by = Object.fromEntries(t.charts.map((c) => [c.dim, c]));
+  assert.equal(by.livability.title, 'Livability is stable →');
+  assert.equal(by.livability.subtitle, ' over 10 years • Best: 2019 (62.9) • Worst: 2016 (60.2) • 10 of 10 years above avg');
+  assert.equal(by.affordability.subtitle, ' over 10 years • Best: 2023 (31.2) • Worst: 2020 (35.2) • 10 of 10 years above avg');
+  assert.equal(by.transit.title, 'Transit Quality is declining ↘');
+  assert.equal(by.transit.color, '#C75B5B');
+  assert.equal(by.emissions.title, 'Emission Levels improving ↗');
+  assert.equal(by.emissions.subtitle, ' over 10 years • Best: 2022 (33.3) • Worst: 2021 (40.7) • 10 of 10 years above avg');
+  assert.equal(by.greenSpace.title, 'Green Space is improving ↗');
+  assert.equal(by.greenSpace.subtitle, ' over 10 years • Best: 2024 (42.2) • Worst: 2016 (36.5) • 5 of 10 years above avg');
+  assert.equal(t.overall.BestMetric, 'Emissions');
+  assert.equal(t.overall.WorstMetric, 'Transit');
+  const card = renderOverallPerformanceCard(t.overall);
+  assert.match(card, />-9\.6%</);
+  assert.match(card, />-8\.0%</);
+  assert.match(card, /2 of 5 metrics improving/);
+});
+
+test('trend direction: ±5 % rule, Housing and Emissions inverted, BLANK is stable', () => {
+  assert.equal(trendDirection(0.05, true), 'improving');
+  assert.equal(trendDirection(-0.05, true), 'declining');
+  assert.equal(trendDirection(0.049, true), 'stable');
+  assert.equal(trendDirection(-0.05, false), 'improving');
+  assert.equal(trendDirection(0.05, false), 'declining');
+  assert.equal(trendDirection(null, true), 'stable');
+});
+
+test('years above average and TOPN follow the DAX BLANK and tie rules', () => {
+  const s = [{ year: 2015, city: 5, bench: 4 }, { year: 2016, city: 3, bench: 4 }];
+  assert.equal(yearsAbove(s, true, true), 1);
+  assert.equal(yearsAbove(s, false, true), 1);
+  // No city selected: the city score is BLANK (0), so "<" counts every year and ">" none (BLANK, not 0).
+  assert.equal(yearsAbove(s, false, false), 2);
+  assert.equal(yearsAbove(s, true, false), null);
+  assert.deepEqual(topnYear([{ year: 2015, city: 7 }, { year: 2019, city: 7 }, { year: 2017, city: 1 }], 'DESC'), { year: 2019, score: 7 });
+  assert.deepEqual(topnYear([{ year: 2015, city: null }, { year: 2016, city: 2 }], 'ASC'), { year: 2015, score: null });
+});
+
+test('declining fixture flips the overall card to the negative colour and arrow', () => {
+  const t = temporalMeasures(TEMPORAL_DECLINING.data, { city: TEMPORAL_DECLINING.city, year: null });
+  assert.ok(t.overall.OverallScore < 0);
+  const html = renderOverallPerformanceCard(t.overall, { animate: false });
+  assert.match(html, /color:#C75B5B;line-height:1/);
+  assert.match(html, /M17 7L7 17/);
+  assert.ok(!html.includes('<animate'));
+  assert.deepEqual(Object.keys(overallPerformance(t.charts)).sort(), ['BestMetric', 'BestValue', 'MetricsImproving', 'OverallScore', 'WorstMetric', 'WorstValue']);
+});
+
+test('one-year filter: change is zero, trend stable', () => {
+  const pct = periodChange(BASE.data, 'livability', { city: BASE.city, year: 2020 });
+  assert.equal(pct, 0);
+  const t = temporalMeasures(BASE.data, { city: BASE.city, year: 2020 });
+  assert.ok(t.charts.every((c) => c.trend === 'stable' && c.series.length === 1));
+});
+
+test('ranking: subtitles, sort order and bar colours follow the measures', () => {
+  const charts = rankingMeasuresPage(BASE.data, { city: BASE.city, year: 2024 });
+  assert.equal(charts.length, 5);
+  for (const c of charts) {
+    assert.ok(c.bars.every((b, i) => i === 0 || c.bars[i - 1].value >= b.value), `${c.dim} sorted`);
+    assert.equal(c.bars.filter((b) => b.color === '#0066CC').length, 1);
+  }
+  assert.match(charts[1].subtitleText, /^Copperton is \d+\.\d points (more|less) affordable than average$/);
+  assert.match(charts[3].subtitleText, /points (cleaner|more polluting) than average$/);
+  assert.equal(rankingSubtitle(BASE.data, RANKING_CHARTS[0], { city: null }), 'Select a city to compare');
+  const all = rankingMeasuresPage(BASE.data, { city: null, year: 2024 });
+  assert.ok(all.every((c) => c.bars.every((b) => b.color === '#E0E0E0')));
+});
+
+test('auto axis and ticks', () => {
+  assert.deepEqual(autoAxis([56.6, 62.9]).step, 2);
+  assert.equal(autoAxis([]), null);
+  assert.deepEqual(axisTicks({ min: 56, max: 64, step: 2 }), [56, 58, 60, 62, 64]);
+  assert.deepEqual(axisTicks({ min: 60.1, max: 75.8, step: 10 }), [70]);
+});
+
+test('temporal chart and bar chart markup', () => {
+  const c = replica().charts[0];
+  const svg = renderTemporalChart(c, { axis: { min: 56, max: 64, step: 2 } });
+  assert.equal((svg.match(/class='cty-tc__dot'/g) || []).length, 10);
+  assert.equal((svg.match(/class='cty-tc__value'/g) || []).length, 5);
+  assert.match(svg, /role='img'/);
+  const bars = rankingMeasuresPage(BASE.data, { city: BASE.city, year: 2024 })[0];
+  const html = renderBarChart(bars);
+  assert.equal((html.match(/class='cty-bc__row'/g) || []).length, 12);
+  assert.equal((html.match(/data-selected='true'/g) || []).length, 1);
+  assert.match(renderBarChart({ ...bars, bars: [] }), /No data/);
+});
+
+test('history table: years descending, author column names and widths', () => {
+  const rows = historyRows(BASE.data, { city: BASE.city, year: null });
+  assert.deepEqual(rows.map((r) => r.year), [2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015]);
+  const html = renderHistoryTable(rows, { city: BASE.city, series: citySeries(BASE.data, BASE.city), animate: false });
+  assert.equal((html.match(/<tr>/g) || []).length, 11);
+  assert.match(html, />Liv\. YoY</);
+  assert.match(html, />Combined Trend</);
+  assert.equal(Math.round(HISTORY_COLUMNS.reduce((s, c) => s + c.width, 0) * 100) / 100, 965.76);
+});
+
+test('HTML measures keep the author markup and escape values', () => {
+  const evil = '<img src=x onerror=alert(1)>';
+  const fp = renderFilterPanel(filterPanelValues({ city: evil, year: null }));
+  assert.ok(!fp.includes('<img'));
+  assert.match(fp, /All Years/);
+  assert.match(fp, /Filters &amp; Settings/);
+  assert.match(renderIconMeasure('transit'), /stroke='#999999'/);
+  assert.throws(() => renderIconMeasure('nope'));
+  const cover = renderWelcomeCover();
+  assert.ok(!/video|https?:/i.test(cover), 'no media in the cover');
+  assert.ok(!/Bavia|Championship/i.test(cover), 'no author credit or event line by default');
+  assert.equal(WELCOME_TEXT.title, 'City Sustainability Scorecard');
+  assert.ok(NAV_BUTTON_SVG.includes('>10-Year Overview<'));
+});
+
+test('every report state renders offline, escaped, with its page geometry', () => {
+  for (const [name, state] of Object.entries(REPORT_STATES)) {
+    const html = renderCityReport(state);
+    assert.ok(html.includes(`data-page='${state.page}'`), name);
+    assert.ok(!/(src|href)=['"]?https?:/i.test(html), `${name} must not reference the network`);
+    assert.ok(!/<video|<image\b/i.test(html), `${name} must not embed media`);
+  }
+  const evil = renderCityReport({ ...REPORT_BASE, page: 'Ranking', city: '<script>x</script>' });
+  assert.ok(!evil.includes('<script>x'));
+  assert.deepEqual(REPORT_PAGES, ['Welcome', 'Executive Summary', 'Performance', 'Ranking', 'Temporal Analysis', '10 Year Overview']);
+  assert.deepEqual([REPORT_LAYOUT['Temporal Analysis'].livability.x, REPORT_LAYOUT['Temporal Analysis'].livability.w], [256, 464]);
+  assert.ok(REPORT_LAYOUT.Performance.radar.z > REPORT_LAYOUT.Performance.insight.z, 'radar above the insight card');
+  for (const page of ['Performance', 'Ranking', 'Temporal Analysis', '10 Year Overview']) {
+    const svg = pageFrameSvg(page);
+    assert.ok(!/<image|pattern|xlink/.test(svg), `${page} frame has no raster`);
+  }
+  assert.ok(!pageFrameSvg('10 Year Overview').includes('SUPPORT'));
+  assert.equal(pageYear({ year: 2024, periodYear: null }, 'Temporal Analysis'), null);
+  assert.equal(pageYear({ year: 2024 }, 'Ranking'), 2024);
+});
+
+test('Executive Summary keeps its exports and markup inside the report', () => {
+  const alone = renderExecutiveSummary(BASE);
+  const inReport = renderCityReport({ ...REPORT_BASE, page: 'Executive Summary' });
+  assert.equal(inReport, alone);
+  const withPanel = renderCityReport({ ...REPORT_BASE, page: 'Executive Summary', panel: 'notifications' });
+  assert.match(withPanel, /data-panel='notifications'/);
+  assert.match(withPanel, /<\/div><\/div><\/div>$/);
+});

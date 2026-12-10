@@ -1,0 +1,19 @@
+/*
+ * City YoY Pill - source adaptation (VF-04). Adapted from "City Sustainability
+ * Scorecard" by Gus Bavia (MIT License, Copyright (c) 2026 Gus Bavia),
+ * gusbavia/city-sustainability-scorecard at 87020be37c73b8b5e34c91407919987e55e75780.
+ * The pill itself is the measure's SVG image; this sheet only sizes the <img>
+ * like the report's table (imageWidth 76, imageHeight 22) and shields it from host CSS.
+ */
+img.cyp {
+  display: block;
+  box-sizing: content-box;
+  width: var(--cyp-width, 76px);
+  height: var(--cyp-height, 22px);
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  object-fit: fill;
+}
