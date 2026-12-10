@@ -115,6 +115,7 @@ test('page assembly uses the report geometry and every state renders', () => {
     assert.ok(!/https?:\/\/(?!www\.w3\.org)/.test(html), `${name} must not reference the network`);
   }
   assert.match(renderExecutiveSummary(STATES.compare), /data-visual='columnChart'/);
-  assert.match(renderExecutiveSummary(STATES.ranking), /<table class='cty-table'>/);
+  assert.match(renderExecutiveSummary(STATES.ranking), /<table class='cty-table cty-table--cells'>.*10y Trend.*Yoy.*Gap/s);
+  assert.equal((renderExecutiveSummary(STATES.ranking).match(/<img class="crc/g) ?? []).length, 36, 'three ported cell images per city');
   assert.match(renderLineHeader(trendMeasures(BASE.data, { ...BASE, metricOrder: 4 }), { city: 'X', metricOrder: 4 }), /Emissions is/);
 });

@@ -31,3 +31,10 @@ The v0.2 reusable HTML/CSS/JS components are **original implementations authored
 **Assisted Report (VF-06)** — `components/fidelity/assisted-report/`: source adaptation of gusbavia/assisted-report @ `93d90e3` (MIT). Whole voice-guided scrollytelling briefing: hero with the author's WebGL2 ShaderLab glow, KPI strip with sparklines, revenue area, margin line, segment bars, region donut, cash waterfall, five-year table, receivables heatmap, closing orbit; orb with progress arc, cinema captions + CC, briefing menu (full briefing or one section in detail), chapter glide-and-hold, attention pause (pointer or keyboard focus on a data panel, manual scroll), pause button, Esc. Fidelity `SOURCE_ADAPTATION_PENDING`; QA per `docs/evidence/vf-06/report.json`. Deviations D1–D18 in its `SOURCE.md`; material: D1 (no audio; silent clock), D2 (Paper Shaders replaced), D3 (native scroll instead of Lenis smoothing), D5 (SVG instead of ECharts).
 
 **With / without comparison toggle (WEB-01)** — `components/concepts/with-without-toggle/`: `ORIGINAL_CONCEPT`, MIT (this repository). Interaction idea observed at https://fraserlight.com/ on 2026-12-09 (no licence; nothing copied; record `fraserlight-with-without-switch` in `catalog/web-interaction-references.json`). Own markup, CSS, copy, palette and figures. QA per `docs/evidence/concepts/with-without-toggle/report.json`.
+
+**Remaining VF-04 templates (2026-12-10):**
+
+- `components/fidelity/peaches-tutorial/` — VF-04 source adaptation of the four Peaches “How to read” guides (dialog, trigger, close icon). SOURCE_ADAPTATION_PENDING. Provenance: SOURCE.md.
+- `components/fidelity/city-ranking-cells/` — VF-04 source adaptation of the City Page-1 ranking cells (gap, sparkline, YoY). SOURCE_ADAPTATION_PENDING. Provenance: SOURCE.md.
+- `components/fidelity/peaches-test-donut/` — VF-04 port of the author's `_Test Donut SVG` draft (P3). SOURCE_ADAPTATION_PENDING. Provenance: SOURCE.md.
+- `components/fidelity/city-shared/metric-image.mjs` — selection logic of `Field Parameter - Icon URL`; caller images, placeholder art. Provenance: SOURCE-metric-image.md.

@@ -2945,6 +2945,695 @@
       "kind": "component"
     },
     {
+      "id": "peaches-tutorial",
+      "kind": "component",
+      "vf_item": "VF-04",
+      "name": "Peaches Tutorial Guide (four \"How to read\" guides: side panel pages 1-3, card page 4; trigger and close icon)",
+      "fidelity_status": "SOURCE_ADAPTATION_PENDING",
+      "qa_status": "VISUALLY_CHECKED",
+      "reviewer_verdict": "PENDING_OWNER_REVIEW",
+      "source": {
+        "repository": "gusbavia/the-world-of-peaches",
+        "commit": "0692068e53acf75550c0290824f0fc0aa6090a8a",
+        "license": "MIT",
+        "copyright": "Copyright (c) 2026 Gus Bavia",
+        "paths": [
+          "dax/Page-1---Tutorial-Guide.dax",
+          "dax/Page-2---Tutorial-Guide.dax",
+          "dax/Page-3---Tutorial-Guide.dax",
+          "dax/Page-4---Tutorial-Guide.dax"
+        ],
+        "related_paths": [
+          "dax/Page-0---0031---How-to-Read-Hover.dax",
+          "dax/Page-0---0041---Close-Icon-Hover-SVG.dax",
+          "src/StaticResources/RegisteredResources/Peach.Themee8249776197099797.json",
+          "src/Report/bookmarks/",
+          "src/Report/sections/"
+        ],
+        "license_copy": "components/fidelity/peaches-tutorial/LICENSE-the-world-of-peaches.txt"
+      },
+      "original_preview": {
+        "kind": "NONE_AVAILABLE",
+        "url": null,
+        "vendored": false,
+        "note": "No author screenshot shows a guide (docs/screenshots/ has overview, production, trade only); paired evidence uses the DAX reconstruction."
+      },
+      "upstream_reconstruction": {
+        "method": "scripts/qa_fidelity_misc_templates.py: the RETURN string (scripts/dax_eval.py) in an iframe document with the HTML Content visual stylesheet (read from the checkout) and default content formatting (16 px), over a synthetic page; close-icon image visual at its report offset with the theme art. Page 4 Google Fonts link -> vendored fonts.css.",
+        "size_css_px": {
+          "overview": [
+            1012,
+            599
+          ],
+          "production": [
+            1010,
+            598
+          ],
+          "trade": [
+            1011,
+            598
+          ],
+          "tabular": [
+            979,
+            550
+          ]
+        }
+      },
+      "adaptation": {
+        "entrypoint": "components/fidelity/peaches-tutorial/peaches-tutorial.mjs",
+        "style": "components/fidelity/peaches-tutorial/peaches-tutorial.css",
+        "data": "components/fidelity/peaches-tutorial/guides.mjs",
+        "demo": "components/fidelity/peaches-tutorial/demo.html",
+        "fixtures": "components/fidelity/peaches-tutorial/fixtures.mjs",
+        "provenance": "components/fidelity/peaches-tutorial/SOURCE.md",
+        "exports": [
+          "computeTutorialModel",
+          "renderTutorialGuide",
+          "renderHowToReadButton",
+          "mountTutorialGuide",
+          "TUTORIAL_GUIDES",
+          "GUIDE_KEYS",
+          "GUIDE_ICONS",
+          "CARD_PALETTE",
+          "BUTTON_ART",
+          "PANEL_WIDTH",
+          "DEFAULT_LABELS",
+          "SOURCE"
+        ]
+      },
+      "evidence": {
+        "reports": [
+          "docs/evidence/vf-04-misc/report.json"
+        ],
+        "paired_images": [
+          "docs/evidence/vf-04-misc/tutorial--compare-overview-focus-close.png",
+          "docs/evidence/vf-04-misc/tutorial--compare-overview-hostile.png",
+          "docs/evidence/vf-04-misc/tutorial--compare-overview-hover-item.png",
+          "docs/evidence/vf-04-misc/tutorial--compare-overview.png",
+          "docs/evidence/vf-04-misc/tutorial--compare-production.png",
+          "docs/evidence/vf-04-misc/tutorial--compare-tabular-hover-close.png",
+          "docs/evidence/vf-04-misc/tutorial--compare-tabular-scrolled.png",
+          "docs/evidence/vf-04-misc/tutorial--compare-tabular.png",
+          "docs/evidence/vf-04-misc/tutorial--compare-trade-declared-fonts.png",
+          "docs/evidence/vf-04-misc/tutorial--compare-trade-scrolled.png",
+          "docs/evidence/vf-04-misc/tutorial--compare-trade.png",
+          "docs/evidence/vf-04-misc/tutorial--compare-trigger-hover.png"
+        ],
+        "viewport_images": [
+          "docs/evidence/vf-04-misc/tutorial--demo-1440.png",
+          "docs/evidence/vf-04-misc/tutorial--demo-320.png",
+          "docs/evidence/vf-04-misc/tutorial--demo-390.png"
+        ],
+        "changed_pixel_ratio_by_state": {
+          "tutorial": {
+            "overview": 0.0,
+            "overview-scrolled": 0.0,
+            "overview-hover-item": 0.0,
+            "production": 0.0,
+            "production-scrolled": 0.0,
+            "production-hover-item": 0.0,
+            "trade": 0.0,
+            "trade-scrolled": 0.0,
+            "trade-hover-item": 0.0,
+            "tabular": 0.0,
+            "tabular-scrolled": 0.0,
+            "overview-hover-close": 0.0,
+            "tabular-hover-close": 0.0,
+            "overview-focus-close": 0.00033,
+            "overview-hostile": 0.0,
+            "tabular-hostile": 0.0,
+            "trade-declared-fonts": 0.0,
+            "trigger-default": 0.0,
+            "trigger-hover": 0.0
+          }
+        },
+        "image_layout": "Each *--compare-*.png stacks: upstream reconstruction (top), adaptation (middle), difference map (bottom; red = channel difference > 24)."
+      },
+      "comparison": {
+        "typography": "Fallback faces as the report renders them (pages 1-3 name Jost/Cormorant without loading them); page 4 title in vendored Cormorant, text in the container font; declared faces via --wpt-sans/--wpt-serif.",
+        "composition": "55 % white blurred overlay + 340 px right panel (pages 1-3); full-size card on #F5F5F4 (page 4); close icon at the report offset.",
+        "hierarchy": "Unchanged.",
+        "spacing": "All paddings, gaps and margins from the measures.",
+        "palette": "Source colours (#3D2F28, #C96A3A, #5C4A42, #B85C30, page 4 VARs).",
+        "data_density": "Same items and copy (verbatim).",
+        "chart_style": "Not applicable.",
+        "interaction": "Report: trigger shows guide + close icon (bookmarks), close hides; added dialog semantics, focus management, Esc, Tab cycle, inert page.",
+        "motion": "Item hover background/translate (0.25/0.2 s); none and no smooth scrolling under reduced motion; guide appears without animation as bookmarks do."
+      },
+      "deviations": [
+        {
+          "id": "D1",
+          "material": false,
+          "summary": "Scoped wpt-* classes and semantic elements instead of .tg-* / inline styles.",
+          "reason": "Reusable, CSP-friendly; identical pixels.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D2",
+          "material": false,
+          "summary": "100vh -> 100 % of the host area; panel min(340px, 100%).",
+          "reason": "Narrow hosts.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D3",
+          "material": false,
+          "summary": "Dialog semantics, focus to close icon, Tab cycle, Esc, return focus, covered content inert.",
+          "reason": "Keyboard and screen-reader access.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D4",
+          "material": false,
+          "summary": "Trigger toggles; hit area = visible button.",
+          "reason": "Disclosure convention.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D5",
+          "material": false,
+          "summary": "Overlay click does nothing unless closeOnOverlay.",
+          "reason": "Faithful default.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D6",
+          "material": false,
+          "summary": "Scrolling list focusable only while it overflows.",
+          "reason": "Keyboard scrolling.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D7",
+          "material": false,
+          "summary": "Reduced motion and forced-colour rules.",
+          "reason": "Accessibility.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D8",
+          "material": false,
+          "summary": "Text selectable (container sets user-select:none).",
+          "reason": "No visual effect.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D9",
+          "material": false,
+          "summary": "Fallback fonts by default, declared faces opt-in.",
+          "reason": "Reproduces the published look.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D10",
+          "material": false,
+          "summary": "Title max-width ends at the close icon; custom guides reserve space.",
+          "reason": "Long titles never run under the icon.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D11",
+          "material": false,
+          "summary": "Custom guide schema; icons only from the source set; invalid input throws.",
+          "reason": "Parameterised without caller markup.",
+          "reviewer_acceptance": "PENDING"
+        }
+      ],
+      "source_observations": [
+        "N1: HTML Content container font (Segoe UI stack) and size: 16 px used (measured on City); package code default 11pt — open question; 1.91 % / 2.35 % pixel sensitivity.",
+        "N2: pages 1-3 never load Jost/Cormorant; close-icon gaps fit Georgia (21.75-26.75 px) not Cormorant (59.7-70.2 px).",
+        "N3: page 3 copy shows region''s (DAX does not escape ') — kept verbatim.",
+        "N4: bookmarks Tutorial 2-4 and Close 3 target one visual (selected visuals); guides 2-4 probably do not open in Power BI (analysis, NOT_RUN).",
+        "N5: backdrop-filter inside sandboxed/cross-site iframes blurs the page in Chromium 151 (measured).",
+        "N6: page 4 _Muted unused; Jost loaded but unused; .tg-item padding override.",
+        "N7: contrast below AA for subtitle 2.54:1, note 2.25:1, badge 3.75:1, Watch 2.19:1 (computed)."
+      ],
+      "not_run": [
+        "Reviewer/owner visual verdict (required for SOURCE_FAITHFUL)",
+        "Power BI rendering of the adaptation",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "macOS/Linux font rendering",
+        "Project-specific adoption QA",
+        "Touch devices (Chromium click emulation only)"
+      ]
+    },
+    {
+      "id": "city-ranking-cells",
+      "kind": "component",
+      "vf_item": "VF-04",
+      "name": "City ranking table cells (gap to benchmark, trend sparkline, YoY) for the Executive Summary ranking table",
+      "fidelity_status": "SOURCE_ADAPTATION_PENDING",
+      "qa_status": "VISUALLY_CHECKED",
+      "reviewer_verdict": "PENDING_OWNER_REVIEW",
+      "source": {
+        "repository": "gusbavia/city-sustainability-scorecard",
+        "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+        "license": "MIT",
+        "copyright": "Copyright (c) 2026 Gus Bavia",
+        "paths": [
+          "dax/09-ranking/Page-1---Ranking-Display-Gap.dax",
+          "dax/06-html-visuals/Page-1---Ranking-Display-Sparkline.dax",
+          "dax/09-ranking/Page-1---Ranking-YoY-Display.dax"
+        ],
+        "license_copy": "components/fidelity/city-ranking-cells/LICENSE-city-sustainability-scorecard.txt"
+      },
+      "original_preview": {
+        "kind": "NONE_AVAILABLE",
+        "url": null,
+        "vendored": false,
+        "note": "The ranking table is hidden by default and not in docs/screenshots/executive-summary.png; paired evidence uses the DAX reconstruction."
+      },
+      "upstream_reconstruction": {
+        "method": "scripts/qa_fidelity_misc_templates.py: RETURN evaluated by scripts/dax_eval.py (subclass: nested VAR/RETURN, INT) with sub-expressions computed in Python from the fixture data; gap/YoY \"#\" -> \"%23\"; <img> at 77 x 22 (DPR 4) and intrinsic size; decoded SVG text compared with the adaptation.",
+        "size_css_px": [
+          77,
+          22
+        ]
+      },
+      "adaptation": {
+        "entrypoint": "components/fidelity/city-ranking-cells/city-ranking-cells.mjs",
+        "style": "components/fidelity/city-ranking-cells/city-ranking-cells.css",
+        "demo": "components/fidelity/city-ranking-cells/demo.html",
+        "fixtures": "components/fidelity/city-ranking-cells/fixtures.mjs",
+        "provenance": "components/fidelity/city-ranking-cells/SOURCE.md",
+        "exports": [
+          "computeGapModel",
+          "computeYoyModel",
+          "computeSparklineModel",
+          "gapCellSvg",
+          "yoyCellSvg",
+          "sparklineCellSvg",
+          "renderGapCell",
+          "renderYoyCell",
+          "renderSparklineCell",
+          "renderGapCellImage",
+          "renderYoyCellImage",
+          "renderSparklineCellImage",
+          "gapCellLabel",
+          "yoyCellLabel",
+          "sparklineCellLabel",
+          "mountRankingCell",
+          "daxSub",
+          "CELL_COLORS",
+          "SPARK_YEARS",
+          "SOURCE"
+        ]
+      },
+      "evidence": {
+        "reports": [
+          "docs/evidence/vf-04-misc/report.json"
+        ],
+        "paired_images": [
+          "docs/evidence/vf-04-misc/ranking--compare-gap-row0-hostile.png",
+          "docs/evidence/vf-04-misc/ranking--compare-gap-row0-intrinsic.png",
+          "docs/evidence/vf-04-misc/ranking--compare-gap-row0.png",
+          "docs/evidence/vf-04-misc/ranking--compare-gap-row1.png",
+          "docs/evidence/vf-04-misc/ranking--compare-gap-staleOther.png",
+          "docs/evidence/vf-04-misc/ranking--compare-gap-tie.png",
+          "docs/evidence/vf-04-misc/ranking--compare-sparkline-row0.png",
+          "docs/evidence/vf-04-misc/ranking--compare-sparkline-selected2018.png",
+          "docs/evidence/vf-04-misc/ranking--compare-sparkline-selected2020-intrinsic.png",
+          "docs/evidence/vf-04-misc/ranking--compare-sparkline-selected2020.png",
+          "docs/evidence/vf-04-misc/ranking--compare-sparkline-sparse.png",
+          "docs/evidence/vf-04-misc/ranking--compare-yoy-missingPrev.png",
+          "docs/evidence/vf-04-misc/ranking--compare-yoy-negativeZero.png",
+          "docs/evidence/vf-04-misc/ranking--compare-yoy-row4.png"
+        ],
+        "viewport_images": [
+          "docs/evidence/vf-04-misc/ranking--demo-1440.png",
+          "docs/evidence/vf-04-misc/ranking--demo-320.png",
+          "docs/evidence/vf-04-misc/ranking--demo-390.png"
+        ],
+        "changed_pixel_ratio_by_state": {
+          "ranking": {
+            "gap-row0": 0.0,
+            "yoy-row0": 0.0,
+            "sparkline-row0": 0.0,
+            "gap-row1": 0.0,
+            "yoy-row1": 0.0,
+            "sparkline-row1": 0.0,
+            "gap-row2": 0.0,
+            "yoy-row2": 0.0,
+            "sparkline-row2": 0.0,
+            "gap-row3": 0.0,
+            "yoy-row3": 0.0,
+            "sparkline-row3": 0.0,
+            "gap-row4": 0.0,
+            "yoy-row4": 0.0,
+            "sparkline-row4": 0.0,
+            "gap-row5": 0.0,
+            "yoy-row5": 0.0,
+            "sparkline-row5": 0.0,
+            "gap-row6": 0.0,
+            "yoy-row6": 0.0,
+            "sparkline-row6": 0.0,
+            "gap-row7": 0.0,
+            "yoy-row7": 0.0,
+            "sparkline-row7": 0.0,
+            "gap-tie": 0.0,
+            "yoy-tie": 0.0,
+            "sparkline-tie": 0.0,
+            "gap-missingPrev": 0.0,
+            "yoy-missingPrev": 0.0,
+            "sparkline-missingPrev": 0.0,
+            "gap-stale": 0.0,
+            "yoy-stale": 0.0,
+            "sparkline-stale": 0.0,
+            "gap-staleOther": 0.0,
+            "yoy-staleOther": 0.0,
+            "sparkline-staleOther": 0.0,
+            "gap-selected2020": 0.0,
+            "yoy-selected2020": 0.0,
+            "sparkline-selected2020": 0.0,
+            "gap-selected2018": 0.0,
+            "yoy-selected2018": 0.0,
+            "sparkline-selected2018": 0.0,
+            "gap-selected2015": 0.0,
+            "yoy-selected2015": 0.0,
+            "sparkline-selected2015": 0.0,
+            "gap-negativeZero": 0.0,
+            "yoy-negativeZero": 0.0,
+            "sparkline-negativeZero": 0.0,
+            "gap-flat": 0.0,
+            "yoy-flat": 0.0,
+            "sparkline-flat": 0.0,
+            "gap-sparse": 0.0,
+            "yoy-sparse": 0.0,
+            "sparkline-sparse": 0.0,
+            "gap-row0-intrinsic": 0.0,
+            "yoy-row4-intrinsic": 0.0,
+            "sparkline-selected2020-intrinsic": 0.0,
+            "sparkline-selected2020-still": 0.0,
+            "gap-row0-hostile": 0.0
+          }
+        },
+        "svg_text_equal_all": true,
+        "image_layout": "Each *--compare-*.png stacks: upstream reconstruction (top), adaptation (middle), difference map (bottom)."
+      },
+      "comparison": {
+        "typography": "system-ui stack at 40 px in the 240 x 75 SVG (as the measures).",
+        "composition": "Pill (gap/YoY) and area line with dot (sparkline) at the 77 x 22 image size.",
+        "hierarchy": "Unchanged.",
+        "spacing": "SVG geometry unchanged.",
+        "palette": "#E3F2FD/#1565C0, #FFEBEE/#C62828, #252423; #BDBDBD line, #0066CC/#C75B5B dot.",
+        "data_density": "Same.",
+        "chart_style": "Sparkline geometry from the measure (X/Y formulas, Points).",
+        "interaction": "None (images); text alternatives added.",
+        "motion": "SMIL line draw 1.2 s, fades at 1 s; end state without SMIL under reduced motion."
+      },
+      "deviations": [
+        {
+          "id": "D1",
+          "material": false,
+          "summary": "Fully percent-encoded data URIs.",
+          "reason": "Raw # breaks the gap/YoY URIs in Chromium; caller text cannot break out.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D2",
+          "material": false,
+          "summary": "GradID drops characters unsafe in an XML id.",
+          "reason": "Safety.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D3",
+          "material": false,
+          "summary": "animate:false under reduced motion.",
+          "reason": "SMIL ignores CSS motion preferences.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D4",
+          "material": false,
+          "summary": "alt text per cell.",
+          "reason": "Source images have none.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D5",
+          "material": false,
+          "summary": "Typed table input; benchmarks override; invalid input throws.",
+          "reason": "Never invent values.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D6",
+          "material": false,
+          "summary": "img.crc 77 x 22 shielded; white background under forced colours.",
+          "reason": "Images are not recoloured.",
+          "reviewer_acceptance": "PENDING"
+        }
+      ],
+      "source_observations": [
+        "N1: benchmark = AVERAGE over all cities' rows of the year.",
+        "N2: raw '#' URI naturalWidth 0 vs 240 encoded (measured).",
+        "N3: missing previous year -> Change = value (blue).",
+        "N4: per-row MAX(Year); a BLANK latest value takes a red place in every other row.",
+        "N5: ALL(Year) and BLANK - YMin put missing years far below the box.",
+        "N6: no lower-is-better rule for Emissions.",
+        "N7: area/dot visible for 1 s before fading in; SVG without viewBox scaled to 77 x 22.",
+        "N8: contrast 5.03:1 / 4.92:1 / 15.49:1; line 1.88:1 (computed)."
+      ],
+      "not_run": [
+        "Reviewer/owner visual verdict (required for SOURCE_FAITHFUL)",
+        "Power BI rendering of the adaptation",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "macOS/Linux font rendering",
+        "Project-specific adoption QA",
+        "Frame-by-frame animation comparison (end state only)"
+      ]
+    },
+    {
+      "id": "peaches-test-donut",
+      "kind": "component",
+      "vf_item": "VF-04",
+      "name": "Peaches test donut (the author's _Test Donut SVG draft; P3)",
+      "fidelity_status": "SOURCE_ADAPTATION_PENDING",
+      "qa_status": "VISUALLY_CHECKED",
+      "reviewer_verdict": "PENDING_OWNER_REVIEW",
+      "note": "The author named the measure a test; no report page uses it. Kept as a P3 reference.",
+      "source": {
+        "repository": "gusbavia/the-world-of-peaches",
+        "commit": "0692068e53acf75550c0290824f0fc0aa6090a8a",
+        "license": "MIT",
+        "copyright": "Copyright (c) 2026 Gus Bavia",
+        "paths": [
+          "dax/_Test-Donut-SVG.dax"
+        ],
+        "license_copy": "components/fidelity/peaches-test-donut/LICENSE-the-world-of-peaches.txt"
+      },
+      "original_preview": {
+        "kind": "NONE_AVAILABLE",
+        "url": null,
+        "vendored": false,
+        "note": "Not used on any report page."
+      },
+      "upstream_reconstruction": {
+        "method": "Static measure string (scripts/dax_eval.py); other states by explicit substitution of dash arrays/offsets (computed in Python) and texts; 400 x 400, DPR 2.",
+        "size_css_px": [
+          400,
+          400
+        ]
+      },
+      "adaptation": {
+        "entrypoint": "components/fidelity/peaches-test-donut/peaches-test-donut.mjs",
+        "style": "components/fidelity/peaches-test-donut/peaches-test-donut.css",
+        "demo": "components/fidelity/peaches-test-donut/demo.html",
+        "fixtures": "components/fidelity/peaches-test-donut/fixtures.mjs",
+        "provenance": "components/fidelity/peaches-test-donut/SOURCE.md",
+        "exports": [
+          "computeDonutModel",
+          "apportion",
+          "donutSvg",
+          "renderTestDonut",
+          "mountTestDonut",
+          "DONUT",
+          "SEGMENT_COLORS",
+          "SOURCE"
+        ]
+      },
+      "evidence": {
+        "reports": [
+          "docs/evidence/vf-04-misc/report.json"
+        ],
+        "paired_images": [
+          "docs/evidence/vf-04-misc/donut--compare-base-fonts-hostile.png",
+          "docs/evidence/vf-04-misc/donut--compare-base-fonts.png",
+          "docs/evidence/vf-04-misc/donut--compare-base.png",
+          "docs/evidence/vf-04-misc/donut--compare-other-fonts.png",
+          "docs/evidence/vf-04-misc/donut--compare-three-fonts.png"
+        ],
+        "viewport_images": [
+          "docs/evidence/vf-04-misc/donut--demo-1440.png",
+          "docs/evidence/vf-04-misc/donut--demo-320.png",
+          "docs/evidence/vf-04-misc/donut--demo-390.png"
+        ],
+        "changed_pixel_ratio_by_state": {
+          "donut": {
+            "base": 0.0,
+            "base-fonts": 0.0,
+            "other-fonts": 0.0,
+            "three-fonts": 0.0,
+            "one-fonts": 0.0,
+            "base-fonts-hostile": 0.0
+          }
+        },
+        "image_layout": "Each *--compare-*.png stacks: upstream reconstruction (top), adaptation (middle), difference map (bottom)."
+      },
+      "comparison": {
+        "typography": "SVG text names Jost / Cormorant Garamond; vendored faces when the page loads fonts.css, else browser default (as the measure).",
+        "composition": "Dark 400 px tile, 300 px ring, hole, two centred texts.",
+        "hierarchy": "Unchanged.",
+        "spacing": "Unchanged.",
+        "palette": "Four low-alpha accents on rgba(55,42,35,1).",
+        "data_density": "Same.",
+        "chart_style": "Dash-array arcs on one circle (565 units).",
+        "interaction": "None.",
+        "motion": "None."
+      },
+      "deviations": [
+        {
+          "id": "D1",
+          "material": false,
+          "summary": "No font loading in the component (as the measure).",
+          "reason": "Both font states diffed.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D2",
+          "material": false,
+          "summary": "Segments and centre text as inputs; dash arrays by largest remainder.",
+          "reason": "Parameterised.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D3",
+          "material": false,
+          "summary": "figure + role=img + title.",
+          "reason": "Text alternative.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D4",
+          "material": false,
+          "summary": "min(400px, 100%) square tile.",
+          "reason": "Narrow screens.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D5",
+          "material": false,
+          "summary": "Root resets; forced colours keep the tile.",
+          "reason": "Hostile hosts; high contrast.",
+          "reviewer_acceptance": "PENDING"
+        }
+      ],
+      "source_observations": [
+        "N1: named a test and unused.",
+        "N2: centre 63.2% matches no arc sum (placeholder).",
+        "N3: 565 vs 565.49 circumference.",
+        "N4: SHARE 2.62:1, arcs ~1.6:1 (computed)."
+      ],
+      "not_run": [
+        "Reviewer/owner visual verdict (required for SOURCE_FAITHFUL)",
+        "Power BI rendering of the adaptation",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "macOS/Linux font rendering",
+        "Project-specific adoption QA"
+      ]
+    },
+    {
+      "id": "city-metric-image",
+      "kind": "component",
+      "vf_item": "VF-04",
+      "name": "City metric image picker (selection logic of Field Parameter - Icon URL)",
+      "fidelity_status": "SOURCE_ADAPTATION_PENDING",
+      "qa_status": "CODE_TESTED",
+      "reviewer_verdict": "PENDING_OWNER_REVIEW",
+      "note": "Logic only: SWITCH on the field-parameter order. The source photographs are hot-linked CDN media without a stated licence and are neither copied nor requested; callers pass images, default = original placeholder glyph tiles.",
+      "source": {
+        "repository": "gusbavia/city-sustainability-scorecard",
+        "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+        "license": "MIT",
+        "copyright": "Copyright (c) 2026 Gus Bavia",
+        "paths": [
+          "dax/03-field-parameters/Field-Parameter---Icon-URL.dax"
+        ],
+        "license_copy": "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt"
+      },
+      "original_preview": {
+        "kind": "NONE_AVAILABLE",
+        "url": null,
+        "vendored": false,
+        "note": "The returned media are third-party photographs (not reproduced)."
+      },
+      "upstream_reconstruction": {
+        "method": "scripts/qa_fidelity_misc_templates.py parses the measure SWITCH and compares the order with METRIC_PARAMETER_ORDER (report.json observations).",
+        "size_css_px": null
+      },
+      "adaptation": {
+        "entrypoint": "components/fidelity/city-shared/metric-image.mjs",
+        "provenance": "components/fidelity/city-shared/SOURCE-metric-image.md",
+        "exports": [
+          "METRIC_PARAMETER_ORDER",
+          "METRIC_PLACEHOLDERS",
+          "metricForParameterOrder",
+          "selectMetricImage"
+        ]
+      },
+      "evidence": {
+        "reports": [
+          "docs/evidence/vf-04-misc/report.json"
+        ],
+        "paired_images": [
+          "docs/evidence/vf-04-misc/ranking--metric-placeholders.png"
+        ],
+        "viewport_images": [
+          "docs/evidence/vf-04-misc/ranking--metric-placeholders.png"
+        ],
+        "switch_order_matches_dax": true,
+        "paired_images_note": "No upstream visual to pair: the measure returns photo URLs (not copied). The image shows the original placeholders; the SWITCH order is checked against the DAX by the QA script."
+      },
+      "deviations": [
+        {
+          "id": "D1",
+          "material": true,
+          "summary": "Original placeholder art instead of the hot-linked photographs.",
+          "reason": "Rights not stated; no hot-linking.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D2",
+          "material": false,
+          "summary": "Unsafe caller URLs return null.",
+          "reason": "Safety.",
+          "reviewer_acceptance": "PENDING"
+        }
+      ],
+      "source_observations": [
+        "Field-parameter order puts green space (3) before emissions (4)."
+      ],
+      "not_run": [
+        "Reviewer/owner verdict on the placeholder art",
+        "Power BI"
+      ],
+      "comparison": {
+        "typography": "Not applicable: selection logic only (which caller image or placeholder to show for a metric); no visual of its own.",
+        "composition": "Not applicable: selection logic only (which caller image or placeholder to show for a metric); no visual of its own.",
+        "hierarchy": "Not applicable: selection logic only (which caller image or placeholder to show for a metric); no visual of its own.",
+        "spacing": "Not applicable: selection logic only (which caller image or placeholder to show for a metric); no visual of its own.",
+        "palette": "Not applicable: selection logic only (which caller image or placeholder to show for a metric); no visual of its own.",
+        "data_density": "Not applicable: selection logic only (which caller image or placeholder to show for a metric); no visual of its own.",
+        "chart_style": "Not applicable: selection logic only (which caller image or placeholder to show for a metric); no visual of its own.",
+        "interaction": "Not applicable: selection logic only (which caller image or placeholder to show for a metric); no visual of its own.",
+        "motion": "Not applicable: selection logic only (which caller image or placeholder to show for a metric); no visual of its own."
+      }
+    },
+    {
       "id": "assisted-report",
       "name": "Assisted Report (voice-guided scrollytelling briefing)",
       "vf_item": "VF-06",

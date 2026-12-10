@@ -71,3 +71,10 @@ The Node suite is dependency-free; NPM only runs Node and does not install anyth
 ## Promotion rule
 
 Passing isolated Chromium visual/interaction checks supports **visual review**, not production readiness. `catalog/components.json` marks these components `VISUALLY_CHECKED`; move to `ADOPTED` only when project-specific acceptance tests, packaged browser checks and safety review pass. See [curation rules](../docs/CURATION_RULES.md).
+
+More source adaptations (VF-04, 2026-12-10):
+
+- `fidelity/peaches-tutorial/` — VF-04 source adaptation of the four Peaches “How to read” guides (dialog, trigger, close icon). SOURCE_ADAPTATION_PENDING. Provenance: SOURCE.md.
+- `fidelity/city-ranking-cells/` — VF-04 source adaptation of the City Page-1 ranking cells (gap, sparkline, YoY). SOURCE_ADAPTATION_PENDING. Provenance: SOURCE.md.
+- `fidelity/peaches-test-donut/` — VF-04 port of the author's `_Test Donut SVG` draft (P3). SOURCE_ADAPTATION_PENDING. Provenance: SOURCE.md.
+- `fidelity/city-shared/metric-image.mjs` — selection logic of `Field Parameter - Icon URL`; caller images, placeholder art. Provenance: SOURCE-metric-image.md.

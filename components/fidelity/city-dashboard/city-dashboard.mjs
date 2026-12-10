@@ -8,6 +8,7 @@ import { executiveSummaryMeasures, trendMeasures, compareMeasures, rankingMeasur
 import { renderPageHeader, renderLivabilityCard, renderRankCard, renderDimensionCard, renderLineHeader, renderBarHeader, renderTableHeader, escapeHtml } from './city-page-html.mjs';
 import { renderPageNavigator, renderNavIcons, renderViewToggle, renderMetricTiles, renderTutorialButton, renderLineChart, renderColumnChart, renderRankTable, FILTER_ICON, BELL_ICON } from './city-native.mjs';
 import { SIDEBAR_ART, EMBLEM, TILE_ART } from './city-art.mjs';
+import { renderRankTableWithCells } from './city-rank-table.mjs';
 
 export const SOURCE = {
   repository: 'https://github.com/gusbavia/city-sustainability-scorecard',
@@ -92,7 +93,7 @@ export function renderExecutiveSummary(input, { hrefFor } = {}) {
     Compare: visual('barHeader', L.barHeader, renderBarHeader(m.compare, m.ctx)) +
       visual('columnChart', L.columnChart, renderColumnChart({ columns: m.compare.columns, selectedCity: m.ctx.city, decimal: input.decimal ?? '.' })),
     Ranking: visual('tableHeader', L.tableHeader, renderTableHeader(m.ranking, m.ctx)) +
-      visual('table', L.table, renderRankTable(m.ranking.rows, m.ctx.city, { decimal: input.decimal ?? '.' })),
+      visual('table', L.table, renderRankTableWithCells(m.ranking.rows, input.data, m.ctx, { decimal: input.decimal ?? '.', metricName: METRICS[m.ctx.metricOrder]?.name })),
   };
   return `<div class='cty' data-page='Executive Summary' data-view='${view}'>` +
     "<div class='cty__stage'><div class='cty__canvas'>" + frameSvg() +

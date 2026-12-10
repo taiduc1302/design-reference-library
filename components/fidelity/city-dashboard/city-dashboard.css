@@ -132,6 +132,10 @@
 .cty-table td { padding: 2.5px 6px; border-bottom: 1px solid #E6E6E6; border-right: 1px solid #E6E6E6; background: #fff; }
 .cty-table td:last-child { border-right: 0; text-align: right; }
 .cty-table tr.is-selected td { font-weight: 700; color: #0066CC; }
+.cty-table--cells { table-layout: fixed; }
+.cty-table--cells td, .cty-table--cells th { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cty-table__img { padding: 2.5px 4px; line-height: 0; }
+.cty-table__img img { display: block; width: 77px; height: 22px; }
 
 /* ---------------------------------------------------------------- stacked layout (narrow containers, SOURCE.md D3) */
 @container (max-width: 999px) {

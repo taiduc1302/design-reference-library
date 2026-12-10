@@ -88,6 +88,34 @@ const LIVE = {
     outer.append(button, wrap);
     return outer;
   },
+  async 'peaches-tutorial'() {
+    const { mountTutorialGuide } = await import('../components/fidelity/peaches-tutorial/peaches-tutorial.mjs');
+    const host = el('div', undefined, 'live-host live-host--wide');
+    host.style.cssText = 'position:relative;height:600px;background:#F5F5F4;overflow:hidden';
+    const slot = el('div');
+    const wrap = el('div');
+    wrap.append(slot, host);
+    mountTutorialGuide(host, 'overview', { triggerHost: slot, idPrefix: 'gallery-wpt', open: false });
+    return wrap;
+  },
+  async 'city-ranking-cells'() {
+    const [{ mountRankingCell }, { RANKING_ROWS }] = await Promise.all([
+      import('../components/fidelity/city-ranking-cells/city-ranking-cells.mjs'), import('../components/fidelity/city-ranking-cells/fixtures.mjs')]);
+    const host = el('div', undefined, 'live-host live-host--narrow');
+    for (const row of RANKING_ROWS.slice(0, 4)) {
+      const line = el('div'); line.style.cssText = 'display:flex;gap:8px;align-items:center';
+      for (const kind of ['sparkline', 'yoy', 'gap']) { const cell = el('div'); mountRankingCell(cell, kind, row); line.append(cell); }
+      host.append(line);
+    }
+    return host;
+  },
+  async 'peaches-test-donut'() {
+    const [{ mountTestDonut }, { DONUT_BASE }] = await Promise.all([
+      import('../components/fidelity/peaches-test-donut/peaches-test-donut.mjs'), import('../components/fidelity/peaches-test-donut/fixtures.mjs')]);
+    const host = el('div', undefined, 'live-host live-host--narrow');
+    mountTestDonut(host, DONUT_BASE, { idPrefix: 'gallery-wtd' });
+    return host;
+  },
   async 'with-without-toggle'() {
     const [{ mountWithWithoutToggle }, { BASE_INPUT }] = await Promise.all([
       import('../components/concepts/with-without-toggle/with-without-toggle.mjs'),

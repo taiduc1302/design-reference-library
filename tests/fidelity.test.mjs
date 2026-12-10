@@ -78,7 +78,9 @@ test('every source-based entry has a QA report without failures', () => {
         assert.ok(report.upstreams.some((u) => u.repository === entry.source.repository && u.commit === entry.source.commit), entry.id);
         continue;
       }
-      assert.equal(report.upstream.commit, entry.source.commit, entry.id);
+      // Reports covering two upstreams key them by name: { peaches: {commit}, city: {commit} }.
+      const commit = report.upstream.commit ?? Object.values(report.upstream).find((u) => u?.commit === entry.source.commit)?.commit;
+      assert.equal(commit, entry.source.commit, entry.id);
       if (report.upstream.path) assert.ok(entry.source.paths.includes(report.upstream.path), `${entry.id}: report path not in source paths`);
     }
   }
