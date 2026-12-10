@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "about": "Hand-written part of catalog/library-index.json: the tag vocabulary and, per item id, what to use the item for, when not to, task tags, the default render/mount call and known limits. Everything else in the index is computed by scripts/build_library_index.py. Add an entry here when a new item is merged; items without one are indexed with \"curated\": false and guessed tags.",
+  "about": "Hand-written part of catalog/library-index.json: the tag vocabulary and, per item id, what to use the item for, when not to, task tags, the default render/mount call with its fixture and example host mode (primary), and known limits. Everything else in the index is computed by scripts/build_library_index.py. Add an entry here when a new item is merged; items without one are indexed with \"curated\": false and guessed tags. An entry whose item is not in the checkout yet is ignored.",
   "vocabulary": {
     "kpi-card": "One KPI or score card: headline value with context (change, rank, range, small trend).",
     "kpi-row": "A row or group of KPI cards designed to be read together.",
@@ -47,7 +47,8 @@
       "primary": {
         "render": "renderPeachesKpiRow",
         "mount": "mountPeachesKpiRow",
-        "fixture": "BASE_INPUT"
+        "fixture": "BASE_INPUT",
+        "host": "width"
       },
       "limits": [
         "Fixed composition: a hero tile and three cards for production, export value, import value and trade balance; the explanatory copy is written for that set.",
@@ -67,7 +68,8 @@
       "primary": {
         "render": "renderTradeTower",
         "mount": "mountTradeTower",
-        "fixture": "BASE_TOWER"
+        "fixture": "BASE_TOWER",
+        "host": "width"
       },
       "limits": [
         "Needs at least four producers and three ranked traders; fewer throw.",
@@ -197,7 +199,8 @@
       "primary": {
         "render": "renderYoyPillImage",
         "mount": "mountYoyPill",
-        "fixture": "PILL_STATES.good"
+        "fixture": "PILL_STATES.good",
+        "host": "inline"
       },
       "limits": [
         "Rendered as an SVG data URI inside an img element; text is not selectable.",
@@ -215,7 +218,8 @@
       "primary": {
         "render": "renderSparklineImage",
         "mount": "mountSparkline",
-        "fixture": "SPARK_STATES.full"
+        "fixture": "SPARK_STATES.full",
+        "host": "inline"
       },
       "limits": [
         "Input is the five City dimension series; the line is their combined score.",
@@ -250,7 +254,8 @@
       "primary": {
         "render": "renderRadar",
         "mount": "mountRadar",
-        "fixture": "BASE_RADAR"
+        "fixture": "BASE_RADAR",
+        "host": "aspect"
       },
       "limits": [
         "Axis names are fixed to the five City dimensions (RADAR_AXES).",
@@ -268,7 +273,8 @@
       "primary": {
         "render": "renderPerformanceInsight",
         "mount": "mountPerformanceInsight",
-        "fixture": "BASE_INSIGHT"
+        "fixture": "BASE_INSIGHT",
+        "host": "width"
       },
       "limits": [
         "English copy with fixed phrase tables (STRONG_PHRASES, WEAK_PHRASES)."
@@ -324,7 +330,8 @@
       "primary": {
         "render": "renderTutorialStep",
         "mount": "mountTutorial",
-        "fixture": "ALL_STEPS[0]"
+        "fixture": "ALL_STEPS[0]",
+        "host": "aspect"
       },
       "limits": [
         "The 23 step cards and their positions are those of the City report pages; other pages need their own step definitions.",
@@ -348,7 +355,8 @@
       "primary": {
         "render": "renderAssistedReport",
         "mount": "mountAssistedReport",
-        "fixture": "REPORT"
+        "fixture": "REPORT",
+        "host": "page"
       },
       "limits": [
         "No narration audio is shipped: a silent clock replays caption timings; give your own narration real durations and sentence cues.",
@@ -424,7 +432,8 @@
       "primary": {
         "render": "renderWithWithoutToggle",
         "mount": "mountWithWithoutToggle",
-        "fixture": "BASE_INPUT"
+        "fixture": "BASE_INPUT",
+        "host": "fluid"
       },
       "limits": [
         "Original concept of this library (MIT), not a port of any source; the idea was observed on a third-party site and nothing was copied.",

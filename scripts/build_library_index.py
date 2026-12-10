@@ -44,6 +44,10 @@ LIBRARY_LICENCE = 'LICENSE'
 SCHEMA_VERSION = 1
 
 KIND_ORDER = ['component', 'kit', 'design-system', 'token-data', 'page', 'tool']
+# How an example page hosts the item (primary.host): box = reference width and height, clipped; aspect = reference
+# width with the reference aspect ratio; width = reference width, own height; fluid = full width, own height;
+# inline = inline-block (in-cell graphics); page = the item is the page (owns the window scroll).
+HOST_MODES = ['box', 'aspect', 'width', 'fluid', 'inline', 'page']
 FIXTURE_PATH = re.compile(r'^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*|\[\d+\])*$')
 DEMO_CHROME = re.compile(r'^(demo|specimen)\b.*\.css$')
 LICENCE_FILE = re.compile(r'^(LICEN[CS]E|OFL|NOTICE|COPYING)([-._].*)?$', re.IGNORECASE)
@@ -566,7 +570,12 @@ def build_item(seed: dict, meta: dict, probe: dict, fonts: dict, demo_owners: di
             'fixture_module': seed['fixtures'] if primary_probe.get('fixture') else None,
             'fixture': primary_probe.get('fixture') if primary_probe.get('fixture_resolves') else None,
             'fixture_selected_by': 'meta' if (curated or {}).get('primary', {}).get('fixture') else 'probe',
+            'host': (curated or {}).get('primary', {}).get('host') or ('box' if seed['reference_sizes'] and seed['kind'] != 'page' else 'fluid'),
         }
+        if primary['host'] not in HOST_MODES:
+            problems.append(f'{item_id}: unknown primary.host "{primary["host"]}" (use one of {HOST_MODES})')
+        if primary['host'] in ('box', 'aspect', 'width') and not seed['reference_sizes']:
+            problems.append(f'{item_id}: primary.host "{primary["host"]}" needs a reference size')
 
     title = (curated or {}).get('title') or seed['catalog_title']
     tags = list((curated or {}).get('tags') or guess_tags(item_id, title, seed['kind']))
@@ -645,6 +654,12 @@ def tool_item(meta: dict) -> dict | None:
     }
 
 
+def repository_url(patterns: dict) -> str | None:
+    """The library's public repository, taken from the tracker link the catalog already records."""
+    match = re.match(r'(https://github\.com/[^/]+/[^/]+)', patterns.get('tracker') or '')
+    return match.group(1) if match else None
+
+
 def build() -> tuple[dict, list[str], list[str]]:
     patterns = json.loads(read(PATTERNS))
     meta = json.loads(read(META))
@@ -686,7 +701,8 @@ def build() -> tuple[dict, list[str], list[str]]:
         'schema_version': SCHEMA_VERSION,
         'generated_by': 'scripts/build_library_index.py',
         'do_not_edit': f'Generated file. Edit {META} or {PATTERNS}, then run: python scripts/build_library_index.py',
-        'library': {'name': 'design-reference-library', 'licence': describe_licence(LIBRARY_LICENCE), 'third_party_notices': 'THIRD_PARTY_NOTICES.md'},
+        'library': {'name': 'design-reference-library', 'repository': repository_url(patterns), 'licence': describe_licence(LIBRARY_LICENCE),
+                    'third_party_notices': 'THIRD_PARTY_NOTICES.md'},
         'guide': GUIDE,
         'export_tool': 'scripts/export_component.py',
         'sources': [PATTERNS, META] + ([KIT_DIR] if (ROOT / KIT_DIR).is_dir() else []),
@@ -694,6 +710,7 @@ def build() -> tuple[dict, list[str], list[str]]:
             'fidelity': patterns.get('fidelity_states', {}),
             'qa': patterns.get('qa_states_note', ''),
             'approved': 'true only when fidelity is SOURCE_FAITHFUL and the reviewer verdict is ACCEPTED. SOURCE_ADAPTATION_PENDING is not approved.',
+            'primary.host': 'How the generated example hosts the item: ' + ', '.join(HOST_MODES) + ' (box/aspect/width use reference_size).',
             'ssr.safe': 'true: the entry module imports in Node without DOM globals and, when it exports render*, the primary render function returned a non-empty string for the default fixture. null: CSS only or a tool.',
             'dependencies.closure': 'Everything the entry module and the listed stylesheets load: modules, stylesheets and assets (fonts). Computed from ES imports, CSS @import and url().',
             'dependencies.companions': 'Library modules that the item demo loads besides the entry module and its fixtures (optional glue). They are exported with the item but are not needed by the entry module.',

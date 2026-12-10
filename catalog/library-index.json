@@ -4,6 +4,7 @@
   "do_not_edit": "Generated file. Edit catalog/library-index.meta.json or catalog/visual-fidelity/patterns.json, then run: python scripts/build_library_index.py",
   "library": {
     "name": "design-reference-library",
+    "repository": "https://github.com/taiduc1302/design-reference-library",
     "licence": {
       "file": "LICENSE",
       "spdx": "MIT",
@@ -26,6 +27,7 @@
     },
     "qa": "qa_status uses the library's existing PROTOTYPED / CODE_TESTED / VISUALLY_CHECKED / ADOPTED meanings and is independent of fidelity_status.",
     "approved": "true only when fidelity is SOURCE_FAITHFUL and the reviewer verdict is ACCEPTED. SOURCE_ADAPTATION_PENDING is not approved.",
+    "primary.host": "How the generated example hosts the item: box, aspect, width, fluid, inline, page (box/aspect/width use reference_size).",
     "ssr.safe": "true: the entry module imports in Node without DOM globals and, when it exports render*, the primary render function returned a non-empty string for the default fixture. null: CSS only or a tool.",
     "dependencies.closure": "Everything the entry module and the listed stylesheets load: modules, stylesheets and assets (fonts). Computed from ES imports, CSS @import and url().",
     "dependencies.companions": "Library modules that the item demo loads besides the entry module and its fixtures (optional glue). They are exported with the item but are not needed by the entry module.",
@@ -145,7 +147,8 @@
         "mount": "mountDimensionCard",
         "fixture_module": "components/fidelity/city-dimension-card/fixtures.mjs",
         "fixture": "BASE_CARDS[0]",
-        "fixture_selected_by": "meta"
+        "fixture_selected_by": "meta",
+        "host": "box"
       },
       "css": [
         "components/fidelity/city-dimension-card/city-dimension-card.css"
@@ -321,7 +324,8 @@
         "mount": "mountNotificationsComplete",
         "fixture_module": "components/fidelity/city-notifications-panel/fixtures.mjs",
         "fixture": "COMPLETE_STATES.base",
-        "fixture_selected_by": "meta"
+        "fixture_selected_by": "meta",
+        "host": "box"
       },
       "css": [
         "components/fidelity/city-notifications-panel/city-notifications-panel.css"
@@ -493,7 +497,8 @@
         "mount": "mountPeakCard",
         "fixture_module": "components/fidelity/city-peak-card/fixtures.mjs",
         "fixture": "BASE_PEAK_CARDS[0]",
-        "fixture_selected_by": "meta"
+        "fixture_selected_by": "meta",
+        "host": "box"
       },
       "css": [
         "components/fidelity/city-peak-card/city-peak-card.css"
@@ -663,7 +668,8 @@
         "mount": "mountPerformanceInsight",
         "fixture_module": "components/fidelity/city-performance-insight/fixtures.mjs",
         "fixture": "BASE_INSIGHT",
-        "fixture_selected_by": "meta"
+        "fixture_selected_by": "meta",
+        "host": "width"
       },
       "css": [
         "components/fidelity/city-performance-insight/city-performance-insight.css"
@@ -833,7 +839,8 @@
         "mount": "mountRadar",
         "fixture_module": "components/fidelity/city-radar/fixtures.mjs",
         "fixture": "BASE_RADAR",
-        "fixture_selected_by": "meta"
+        "fixture_selected_by": "meta",
+        "host": "aspect"
       },
       "css": [
         "components/fidelity/city-radar/city-radar.css"
@@ -1008,7 +1015,8 @@
         "mount": "mountRankCard",
         "fixture_module": "components/fidelity/city-rank-card/fixtures.mjs",
         "fixture": "BASE_RANK_CARDS[0]",
-        "fixture_selected_by": "meta"
+        "fixture_selected_by": "meta",
+        "host": "box"
       },
       "css": [
         "components/fidelity/city-rank-card/city-rank-card.css"
@@ -1180,7 +1188,8 @@
         "mount": "mountSparkline",
         "fixture_module": "components/fidelity/city-trend-sparkline/fixtures.mjs",
         "fixture": "SPARK_STATES.full",
-        "fixture_selected_by": "meta"
+        "fixture_selected_by": "meta",
+        "host": "inline"
       },
       "css": [
         "components/fidelity/city-trend-sparkline/city-trend-sparkline.css"
@@ -1352,7 +1361,8 @@
         "mount": "mountYoyPill",
         "fixture_module": "components/fidelity/city-yoy-pill/fixtures.mjs",
         "fixture": "PILL_STATES.good",
-        "fixture_selected_by": "meta"
+        "fixture_selected_by": "meta",
+        "host": "inline"
       },
       "css": [
         "components/fidelity/city-yoy-pill/city-yoy-pill.css"
@@ -1529,7 +1539,8 @@
         "mount": "mountPeachesKpiRow",
         "fixture_module": "components/fidelity/peaches-kpi-row/fixtures.mjs",
         "fixture": "BASE_INPUT",
-        "fixture_selected_by": "meta"
+        "fixture_selected_by": "meta",
+        "host": "width"
       },
       "css": [
         "components/fidelity/fonts/fonts.css",
@@ -1725,7 +1736,8 @@
         "mount": "mountTradeTower",
         "fixture_module": "components/fidelity/peaches-trade-tower/fixtures.mjs",
         "fixture": "BASE_TOWER",
-        "fixture_selected_by": "meta"
+        "fixture_selected_by": "meta",
+        "host": "width"
       },
       "css": [
         "components/fidelity/peaches-trade-tower/peaches-trade-tower.css"
@@ -2507,7 +2519,8 @@
         "mount": "mountAssistedReport",
         "fixture_module": "components/fidelity/assisted-report/fixtures.mjs",
         "fixture": "REPORT",
-        "fixture_selected_by": "meta"
+        "fixture_selected_by": "meta",
+        "host": "page"
       },
       "css": [
         "components/fidelity/fonts/fonts.css",
@@ -2747,7 +2760,8 @@
         "mount": "mountExecutiveSummary",
         "fixture_module": "components/fidelity/city-dashboard/fixtures.mjs",
         "fixture": "BASE",
-        "fixture_selected_by": "meta"
+        "fixture_selected_by": "meta",
+        "host": "fluid"
       },
       "css": [
         "components/fidelity/city-dashboard/city-dashboard.css"
@@ -2941,7 +2955,8 @@
         "mount": "mountCityReport",
         "fixture_module": "components/fidelity/city-dashboard/report-fixtures.mjs",
         "fixture": "REPORT_STATES.temporal",
-        "fixture_selected_by": "meta"
+        "fixture_selected_by": "meta",
+        "host": "fluid"
       },
       "css": [
         "components/fidelity/city-dashboard/city-dashboard.css",
@@ -3236,7 +3251,8 @@
         "mount": "mountPeachesDashboard",
         "fixture_module": "components/fidelity/peaches-dashboard/fixtures.mjs",
         "fixture": "BASE",
-        "fixture_selected_by": "meta"
+        "fixture_selected_by": "meta",
+        "host": "fluid"
       },
       "css": [
         "components/fidelity/fonts/fonts.css",
