@@ -48,8 +48,14 @@ export function renderPageHeader({ title, city, metricOrder = 0, year, period = 
   const metric = (METRICS[metricOrder] ?? METRICS[0]).name;
   const value = { City: escapeHtml(city ?? 'All Cities'), Metric: escapeHtml(metric), Year: t(year ?? new Date().getFullYear()), Period: escapeHtml(period) };
   const color = { City: '#0A1628', Metric: '#0066CC', Year: '#0A1628', Period: '#0A1628' };
-  const parts = items.map((k) => `<span style='color: #64748B;'>${k}:</span>
-        <span style='font-weight: 600; color: ${color[k]};'>${value[k]}</span>`);
+  return pageHeaderMarkup(escapeHtml(title), items.map((k) => ({ label: k, value: value[k], color: color[k] })));
+}
+
+/** The template every page header shares: a title line and `label: value` context items separated by bullets.
+ *  `title`, `label` and `value` must already be HTML-escaped. Exported for components/kit/dashboard (additive). */
+export function pageHeaderMarkup(title, items) {
+  const parts = items.map(({ label, value, color = '#0A1628' }) => `<span style='color: #64748B;'>${label}:</span>
+        <span style='font-weight: 600; color: ${color};'>${value}</span>`);
   return `<div style='
     font-family: Segoe UI, sans-serif;
     padding: 0px;
@@ -60,7 +66,7 @@ export function renderPageHeader({ title, city, metricOrder = 0, year, period = 
         font-weight: 600;
         color: #0A1628;
         margin-bottom: 8px;
-    '>${escapeHtml(title)}</div>
+    '>${title}</div>
     <div style='
         font-size: 12px;
         color: #64748B;
@@ -230,9 +236,7 @@ export function renderLineHeader(tm, ctx) {
   const posBenefit = order === 0 || order === 2 || order === 3;
   const color = posBenefit && pct >= 0 ? '#0066CC' : posBenefit && pct < 0 ? '#C62828'
     : negBenefit && pct <= 0 ? '#0066CC' : negBenefit && pct > 0 ? '#C62828' : '#0066CC';
-  const icon = pct >= 0
-    ? `<svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='${color}' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round' style='vertical-align:-3px;margin-left:6px' aria-hidden='true'><polyline points='23 6 13.5 15.5 8.5 10.5 1 18'/><polyline points='17 6 23 6 23 12'/></svg>`
-    : `<svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='${color}' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round' style='vertical-align:-3px;margin-left:6px' aria-hidden='true'><polyline points='23 18 13.5 8.5 8.5 13.5 1 6'/><polyline points='17 18 23 18 23 12'/></svg>`;
+  const icon = trendIcon(pct >= 0, color);
   const year = tm.currentYear;
   return HEADER_ROOT('cty-fade') +
     PILL('#0066CC', '0 2px 6px rgba(0,102,204,0.25)', escapeHtml(ctx.city ?? 'All Cities')) +
@@ -277,3 +281,15 @@ export function renderTableHeader(rm, ctx) {
     SUB + gain + ` • Year: ${t(rm.currentYear)}</div>` +
   '</div>';
 }
+
+// ------------------------------------------------------------------ additive exports for components/kit/dashboard
+// The generic templates behind the measures above. Nothing here changes what the functions above return.
+/** Trend arrow of the line-chart header (up / down), stroked in `color`. */
+export function trendIcon(up, color) {
+  return up
+    ? `<svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='${color}' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round' style='vertical-align:-3px;margin-left:6px' aria-hidden='true'><polyline points='23 6 13.5 15.5 8.5 10.5 1 18'/><polyline points='17 6 23 6 23 12'/></svg>`
+    : `<svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='${color}' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round' style='vertical-align:-3px;margin-left:6px' aria-hidden='true'><polyline points='23 18 13.5 8.5 8.5 13.5 1 6'/><polyline points='17 18 23 18 23 12'/></svg>`;
+}
+/** `flipCard` and `statRows` take HTML-escaped strings; `ICON` holds the author's card icons; `DIM_TIPS` the
+ *  Strongest/Weakest explanation copy; HEADER_ROOT / PILL / LINE1 / SUB are the parts of "HTML Header V2". */
+export { flipCard, statRows, CARD_ROOT, TIP_HEAD, TIP_P, ICON as CARD_ICONS, DIM_TIPS, HEADER_ROOT, PILL, LINE1, SUB };

@@ -26,14 +26,17 @@ export const SIDEBAR_ART = `<g class='cty-art-sidebar'>
 </g>`;
 
 /** Neutral emblem in the author's logo box (41, 37, 115 × 71). */
-export const EMBLEM = `<g class='cty-emblem' transform='translate(41 37)' aria-hidden='true'>
+export const EMBLEM = emblemSvg({ lines: ['CITY', 'SUSTAIN-', 'ABILITY'], monogram: 'CS' });
+
+/** The emblem with any wording: up to three short lines and a monogram. Strings must already be escaped.
+ *  Exported for components/kit/dashboard (additive). */
+export function emblemSvg({ lines = [], monogram = '' } = {}) {
+  return `<g class='cty-emblem' transform='translate(41 37)' aria-hidden='true'>
 <path d='M6 66V30h8v36M18 66V14h10v52M32 66V38h8v28' fill='none' stroke='#2BB8E0' stroke-width='3' stroke-linejoin='round'/>
 <path d='M2 67h44' stroke='white' stroke-width='3' stroke-linecap='round'/>
-<text x='52' y='16' fill='white' font-family='Segoe UI, system-ui, sans-serif' font-size='8.5' font-weight='700' letter-spacing='.2'>CITY</text>
-<text x='52' y='26' fill='white' font-family='Segoe UI, system-ui, sans-serif' font-size='8.5' font-weight='700' letter-spacing='.2'>SUSTAIN-</text>
-<text x='52' y='36' fill='white' font-family='Segoe UI, system-ui, sans-serif' font-size='8.5' font-weight='700' letter-spacing='.2'>ABILITY</text>
-<text x='51' y='64' fill='white' font-family='Segoe UI, system-ui, sans-serif' font-size='27' font-weight='800'>CS</text>
+${lines.map((line, i) => `<text x='52' y='${16 + 10 * i}' fill='white' font-family='Segoe UI, system-ui, sans-serif' font-size='8.5' font-weight='700' letter-spacing='.2'>${line}</text>\n`).join('')}<text x='51' y='64' fill='white' font-family='Segoe UI, system-ui, sans-serif' font-size='27' font-weight='800'>${monogram}</text>
 </g>`;
+}
 
 const scene = (key, sky, body) => `<svg viewBox='0 0 160 130' preserveAspectRatio='xMidYMid slice' aria-hidden='true'><defs><linearGradient id='cty-tile-sky-${key}' x1='0' y1='0' x2='0' y2='1'>${sky}</linearGradient></defs><rect width='160' height='130' fill='url(#cty-tile-sky-${key})'/>${body}</svg>`;
 

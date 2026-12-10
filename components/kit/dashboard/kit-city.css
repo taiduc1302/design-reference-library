@@ -1,0 +1,30 @@
+/* Dashboard kit — City family. The look is the fidelity port's (imported below, unchanged); this file adds
+   only what the generic layer needs: a standalone host box, graceful handling of content the author's fixed
+   boxes were not designed for, and a stacked layout for arbitrary shell frames.
+   Port styles: gusbavia/city-sustainability-scorecard@87020be (MIT, Copyright (c) 2026 Gus Bavia). */
+@import url('../../fidelity/city-dashboard/city-dashboard.css');
+@import url('../../fidelity/city-dashboard/city-report.css');
+
+/* ---------------------------------------------------------------- standalone host
+   A kit item outside a report shell: `.cty.kd` is the port's style scope, `.kd-box` stands in for the visual
+   container (HTML Content defaults 16 px / 1.5, MEASURED in the port). */
+.cty .kd-box { box-sizing: border-box; position: relative; overflow: hidden; width: var(--kd-w, 100%); max-width: 100%; height: var(--kd-h, auto); font-size: 16px; line-height: 1.5; }
+.cty .kd-box--header { padding: 9px 5px 5px; } /* the header visual's own padding (vcObjects) */
+
+/* ---------------------------------------------------------------- content the fixed boxes were not drawn for
+   No effect while the text fits (equivalence with the port is 0.00 %). The 2 px padding with its negative
+   margin keeps the clip edge clear of glyph overhang, so fitting text is not shaved by the clip. */
+.cty.kd .cty-flip__face > div:nth-child(2),
+.cty.kd .cty-flip__face > div:nth-child(3) { white-space: nowrap; overflow-x: clip; text-overflow: ellipsis; padding-inline: 2px; margin-inline: -2px; }
+.cty.kd .cty-flip__face > div:last-child > div > div { min-width: 0; white-space: nowrap; overflow-x: clip; text-overflow: ellipsis; padding-inline: 2px; margin-inline: -2px; }
+.cty.kd .cty-flip__face > div:last-child > div > div:last-child { flex: none; max-width: 70%; margin-left: 6px; }
+.cty.kd .cty-flip__tip { justify-content: safe center; overflow-y: auto; overflow-wrap: anywhere; scrollbar-width: thin; }
+
+/* Page and chart headers on narrow containers: context items and long titles wrap with room to breathe, and
+   the space reserved for a control beside the header is given back. */
+@container (max-width: 640px) {
+  .cty.kd .kd-box--header > div > div:first-child { line-height: 1.15; overflow-wrap: anywhere; }
+  .cty.kd .kd-box--header > div > div:last-child { line-height: 1.6 !important; }
+  .cty.kd .kd-box--chart-header [style*='padding-right:'] { padding-right: 0 !important; }
+}
+.cty.kd .kd-box--chart-header > div > div { overflow-wrap: anywhere; }
