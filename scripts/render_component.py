@@ -471,6 +471,71 @@ def png_with_text(data: bytes, fields: dict) -> bytes:
     return data[:end_ihdr] + chunks + data[end_ihdr:]
 
 
+def png_rows(data: bytes):
+    """Decode an 8-bit RGB/RGBA non-interlaced PNG (what Chromium screenshots are): (width, height, bytes per pixel, rows)."""
+    w, h = png_size(data)
+    depth, colour_type, _, _, interlace = data[24:29]
+    if depth != 8 or colour_type not in (2, 6) or interlace:
+        return None
+    bpp = 3 if colour_type == 2 else 4
+    idat, pos = [], 8
+    while pos + 8 <= len(data):
+        length, kind = struct.unpack('>I4s', data[pos:pos + 8])
+        if kind == b'IDAT':
+            idat.append(data[pos + 8:pos + 8 + length])
+        pos += 12 + length
+    raw = zlib.decompress(b''.join(idat))
+    stride = w * bpp
+    rows, prev = [], bytearray(stride)
+    for y in range(h):
+        base = y * (stride + 1)
+        kind, line = raw[base], bytearray(raw[base + 1:base + 1 + stride])
+        if kind == 1:
+            for i in range(bpp, stride):
+                line[i] = (line[i] + line[i - bpp]) & 255
+        elif kind == 2:
+            for i in range(stride):
+                line[i] = (line[i] + prev[i]) & 255
+        elif kind == 3:
+            for i in range(stride):
+                line[i] = (line[i] + (((line[i - bpp] if i >= bpp else 0) + prev[i]) >> 1)) & 255
+        elif kind == 4:
+            for i in range(stride):
+                a = line[i - bpp] if i >= bpp else 0
+                b = prev[i]
+                c = prev[i - bpp] if i >= bpp else 0
+                pa, pb, pc = abs(b - c), abs(a - c), abs(a + b - 2 * c)
+                line[i] = (line[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
+        rows.append(line)
+        prev = line
+    return w, h, bpp, rows
+
+
+def dominant_colour(data: bytes):
+    """('#rrggbb' of the most frequent colour, share of pixels close to it); (None, 0.0) if the PNG cannot be read."""
+    decoded = png_rows(data)
+    if not decoded:
+        return None, 0.0
+    w, h, bpp, rows = decoded
+    counts: dict = {}
+    for line in rows:
+        first = bytes(line[:bpp])
+        if bytes(line) == first * w:                             # a flat row: count it at once
+            counts[first[:3]] = counts.get(first[:3], 0) + w
+            continue
+        for i in range(0, w * bpp, bpp):
+            key = bytes(line[i:i + 3])
+            counts[key] = counts.get(key, 0) + 1
+    key, _ = max(counts.items(), key=lambda kv: kv[1])
+    # Share of pixels within a small tolerance of that colour (film-grain overlays add +-2 levels of noise).
+    near = sum(n for colour, n in counts.items() if all(abs(colour[i] - key[i]) <= 8 for i in range(3)))
+    return '#%02x%02x%02x' % tuple(key), near / (w * h)
+
+
+def _num(value: float) -> str:
+    return f'{value:.2f}'.rstrip('0').rstrip('.')
+
+
 # ---------------------------------------------------------------------------------------------------------------------
 # In-page code
 # ---------------------------------------------------------------------------------------------------------------------
@@ -643,7 +708,13 @@ async ({ css, freeze, origin }) => {
   const warnings = [];
   if (freeze) for (const h of window.__drlHandles || []) if (h && typeof h[freeze.method] === 'function') h[freeze.method](...(freeze.args || []));
   // ---- canvases: the frozen frame becomes a CSS background (selectors that target <canvas> keep working)
-  const canvasShots = [...stage.querySelectorAll('canvas')].map((c) => { try { return c.toDataURL('image/png'); } catch (_) { return ''; } });
+  const canvasShots = [...stage.querySelectorAll('canvas')].map((c) => {
+    try {
+      const gl = c.getContext('webgl2') || c.getContext('webgl');      // null for 2D canvases
+      const opaque = gl && gl.getContextAttributes && gl.getContextAttributes().alpha === false;
+      return opaque ? c.toDataURL('image/jpeg', 0.9) : c.toDataURL('image/png');
+    } catch (_) { return ''; }
+  });
   // ---- current form state -> attributes
   for (const el of stage.querySelectorAll('input, option, textarea')) {
     if (el.tagName === 'OPTION') el.toggleAttribute('selected', el.selected);
@@ -676,10 +747,12 @@ async ({ css, freeze, origin }) => {
     try { img.setAttribute(attr, await toDataUri(abs)); } catch (e) { warnings.push(`image not found, left as a link: ${raw.slice(0, 120)}`); }
   }
   clone.querySelectorAll('[srcset]').forEach((n) => n.removeAttribute('srcset'));
-  // ---- stylesheets: only the rules whose selectors match the rendered markup
+  // ---- stylesheets: only the rules whose selectors match the rendered markup.
+  // The rules are cut from the stylesheet *source text* (CSSOM cssText drops shorthands that hold var()).
   const loaded = new Set([...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/^["']|["']$/g, '').toLowerCase()));
   const DYNAMIC = /:(hover|focus-visible|focus-within|focus|active|visited|link|any-link|target|checked|indeterminate|disabled|enabled|placeholder-shown|open|popover-open|fullscreen|modal|user-invalid|user-valid|invalid|valid|required|optional|read-only|read-write|autofill|default|in-range|out-of-range)(?![\w-])/g;
   const PSEUDO_EL = /::[a-zA-Z-]+(\([^()]*\))?|:(before|after|first-line|first-letter)(?![\w-])/g;
+  const GROUPING = new Set(['media', 'supports', 'container', 'layer', 'scope', 'starting-style', 'document']);
   const stats = { kept: 0, dropped: 0 };
   const isUsed = (selectorText) => {
     if (css === 'full') return true;
@@ -689,38 +762,88 @@ async ({ css, freeze, origin }) => {
     for (const n of nodes) if (stage.contains(n) || n.contains(stage)) return true;
     return false;
   };
-  const absolutise = (text, sheet) => {
-    const base = sheet && sheet.href ? sheet.href : location.href;
-    return text.replace(/url\((["']?)(.*?)\1\)/g, (all, q, u) => (/^(data:|#)/i.test(u) || !u ? all : `url("${new URL(u, base).href}")`));
+  const fixUrls = (text, base) => text.replace(/url\(\s*(["']?)(.*?)\1\s*\)/g, (all, q, u) => (/^(data:|#)/i.test(u) || !u ? all : `url("${new URL(u, base).href}")`));
+  const noComments = (text) => text.replace(/\/\*[\s\S]*?\*\//g, ' ').trim();
+  const skipString = (text, i) => { const q = text[i]; i++; while (i < text.length && text[i] !== q) i += text[i] === '\\' ? 2 : 1; return i + 1; };
+  // Top-level rules of a stylesheet text: [{ prelude, block }] (block null for statements such as @import).
+  const parseRules = (text) => {
+    const rules = [];
+    const n = text.length;
+    let i = 0;
+    while (i < n) {
+      if (/\s/.test(text[i])) { i++; continue; }
+      if (text.startsWith('/*', i)) { const e = text.indexOf('*/', i + 2); i = e < 0 ? n : e + 2; continue; }
+      const start = i;
+      let depth = 0; let paren = 0; let open = -1; let close = -1;
+      while (i < n) {
+        const c = text[i];
+        if (c === '"' || c === "'") { i = skipString(text, i); continue; }
+        if (text.startsWith('/*', i)) { const e = text.indexOf('*/', i + 2); i = e < 0 ? n : e + 2; continue; }
+        if (c === '\\') { i += 2; continue; }
+        if (c === '(') paren++;
+        else if (c === ')') paren = Math.max(0, paren - 1);
+        else if (paren === 0) {
+          if (c === '{') { if (depth === 0) open = i; depth++; }
+          else if (c === '}') { depth--; if (depth <= 0) { close = i; i++; break; } }
+          else if (c === ';' && depth === 0) { i++; break; }
+        }
+        i++;
+      }
+      if (open < 0) rules.push({ prelude: text.slice(start, i).trim().replace(/;$/, ''), block: null });
+      else rules.push({ prelude: text.slice(start, open).trim(), block: text.slice(open + 1, close < 0 ? n : close) });
+    }
+    return rules;
   };
   const keyframes = [];
-  const walk = (rules, sink) => {
-    for (const r of rules) {
-      const type = r.constructor.name;
-      if (type === 'CSSImportRule') { if (r.styleSheet) walk(r.styleSheet.cssRules, sink); continue; }
-      if (type === 'CSSStyleRule') { if (isUsed(r.selectorText)) { sink.push(absolutise(r.cssText, r.parentStyleSheet)); stats.kept++; } else stats.dropped++; continue; }
-      if (type === 'CSSFontFaceRule') {
-        const family = r.style.getPropertyValue('font-family').replace(/^["']|["']$/g, '').toLowerCase();
-        if (loaded.has(family)) sink.push(absolutise(r.cssText, r.parentStyleSheet));
+  const process = async (text, base, sink) => {
+    for (const rule of parseRules(text)) {
+      const pre = noComments(rule.prelude);
+      if (!pre) continue;
+      if (rule.block === null) {
+        const imp = /^@import\s+(?:url\(\s*(["']?)(.*?)\1\s*\)|(["'])(.*?)\3)\s*(.*)$/i.exec(pre);
+        if (imp) {
+          const href = new URL(imp[2] ?? imp[4], base).href;
+          const cond = imp[5].trim();
+          const res = await fetch(href);
+          if (!res.ok) { warnings.push(`imported stylesheet not found: ${href.replace(origin + '/', '')}`); continue; }
+          const inner = [];
+          await process(await res.text(), href, inner);
+          if (!inner.length) continue;
+          if (cond && /^(layer|supports)\b/i.test(cond)) warnings.push(`@import condition "${cond}" dropped for ${href.replace(origin + '/', '')}`);
+          sink.push(cond && !/^(layer|supports)\b/i.test(cond) ? `@media ${cond} {\n${inner.join('\n')}\n}` : inner.join('\n'));
+        } else if (!/^@charset/i.test(pre)) sink.push(pre + ';');
         continue;
       }
-      if (type === 'CSSKeyframesRule') { keyframes.push([r.name, r.cssText]); continue; }
-      if (r.cssRules) {
+      if (pre[0] !== '@') {
+        if (isUsed(pre)) { sink.push(`${pre} {${fixUrls(rule.block, base)}}`); stats.kept++; } else stats.dropped++;
+        continue;
+      }
+      const name = (/^@([\w-]+)/.exec(pre) || [])[1]?.toLowerCase() ?? '';
+      if (name === 'font-face') {
+        const fam = (/font-family\s*:\s*(["']?)([^;"']+)\1/i.exec(rule.block) || [])[2];
+        if (fam && loaded.has(fam.trim().toLowerCase())) sink.push(`${pre} {${fixUrls(rule.block, base)}}`);
+      } else if (name.endsWith('keyframes')) keyframes.push([pre.split(/\s+/)[1] || '', `${pre} {${rule.block}}`]);
+      else if (GROUPING.has(name)) {
         const inner = [];
-        walk(r.cssRules, inner);
-        if (inner.length) sink.push(r.cssText.slice(0, r.cssText.indexOf('{')) + '{\n' + inner.join('\n') + '\n}');
-        continue;
-      }
-      sink.push(absolutise(r.cssText, r.parentStyleSheet));
+        await process(rule.block, base, inner);
+        if (inner.length) sink.push(`${pre} {\n${inner.join('\n')}\n}`);
+      } else sink.push(`${pre} {${fixUrls(rule.block, base)}}`);
     }
   };
   const sheets = [];
-  for (const sheet of document.styleSheets) {
-    const node = sheet.ownerNode;
-    if (node && node.dataset && node.dataset.drl === 'stage') continue;
+  for (const node of document.querySelectorAll('link[rel~="stylesheet"], style')) {
+    if (node.dataset.drl === 'stage') continue;
+    const label = node.dataset.drl === 'theme' ? 'theme stylesheet' : node.tagName === 'LINK' ? node.href.replace(origin + '/', '') : 'inline style';
+    let text;
+    let base = location.href;
+    if (node.tagName === 'LINK') {
+      const res = await fetch(node.href);
+      if (!res.ok) { warnings.push(`stylesheet not found: ${label}`); continue; }
+      text = await res.text();
+      base = node.href;
+    } else text = node.textContent;
     const sink = [];
-    let label = node && node.dataset && node.dataset.drl === 'theme' ? 'theme stylesheet' : (sheet.href || 'inline').replace(origin + '/', '');
-    try { walk(sheet.cssRules, sink); } catch (e) { warnings.push(`stylesheet not readable: ${label}`); continue; }
+    await process(text, base, sink);
     if (sink.length) sheets.push({ label, text: sink.join('\n') });
   }
   const all = sheets.map((s) => s.text).join('\n') + clone.outerHTML;
@@ -761,6 +884,8 @@ async ({ origin }) => {
   }
   const el = svgs[0];
   const box = el.getBoundingClientRect();
+  document.querySelectorAll('[data-drl-svg]').forEach((n) => n.removeAttribute('data-drl-svg'));
+  el.setAttribute('data-drl-svg', '1');
   const fmt = (v) => String(Math.round(v * 100) / 100);
   const num = (v) => (v != null && /^\s*[\d.]+(px)?\s*$/.test(v) ? parseFloat(v) : null);
   const warnings = [];
@@ -774,12 +899,26 @@ async ({ origin }) => {
     const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
     if (doc.querySelector('parsererror')) return { refused: true, reason: 'the image is not well-formed SVG' };
     root = doc.documentElement;
-    const iw = num(root.getAttribute('width')) ?? el.naturalWidth;
-    const ih = num(root.getAttribute('height')) ?? el.naturalHeight;
-    if (!root.hasAttribute('viewBox') && iw && ih) root.setAttribute('viewBox', `0 0 ${fmt(iw)} ${fmt(ih)}`);
-    const vb = (root.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+    // How the browser sizes an SVG image: with width+height attributes it has an intrinsic size that the <img> box
+    // stretches (object-fit: fill); with only a viewBox it is laid out in the box and fitted by preserveAspectRatio.
+    const iw = num(root.getAttribute('width'));
+    const ih = num(root.getAttribute('height'));
     const fit = getComputedStyle(el).objectFit;
-    if (vb.length === 4 && vb[2] > 0 && vb[3] > 0 && fit === 'fill' && Math.abs(vb[2] / vb[3] - box.width / box.height) > 0.005 * (vb[2] / vb[3])) root.setAttribute('preserveAspectRatio', 'none');
+    const hadViewBox = root.hasAttribute('viewBox');
+    if (iw && ih) {
+      const stretched = Math.abs(iw / ih - box.width / box.height) > 0.005 * (iw / ih);
+      if (stretched && fit !== 'fill') warnings.push(`object-fit: ${fit} of the image is approximated by a stretch`);
+      if (stretched && hadViewBox) {
+        const outerSvg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        outerSvg.setAttribute('viewBox', `0 0 ${fmt(iw)} ${fmt(ih)}`);
+        outerSvg.setAttribute('preserveAspectRatio', 'none');
+        outerSvg.append(root);
+        root = outerSvg;
+      } else {
+        if (!hadViewBox) root.setAttribute('viewBox', `0 0 ${fmt(iw)} ${fmt(ih)}`);
+        if (stretched) root.setAttribute('preserveAspectRatio', 'none');
+      }
+    }
     root.setAttribute('width', fmt(box.width));
     root.setAttribute('height', fmt(box.height));
   } else {
@@ -792,6 +931,10 @@ async ({ origin }) => {
       'mask', 'filter', 'mix-blend-mode', 'isolation', 'transform', 'transform-origin', 'transform-box', 'marker-start', 'marker-mid', 'marker-end', 'overflow', 'white-space',
       'direction', 'writing-mode'];
     const SKIP = new Set(['title', 'desc', 'metadata', 'style', 'script', 'animate', 'animateTransform', 'animateMotion', 'set', 'mpath']);
+    const FONT_PROPS = new Set(['font-family', 'font-size', 'font-weight', 'font-style', 'font-stretch', 'font-variant-numeric', 'font-feature-settings', 'letter-spacing',
+      'word-spacing', 'text-anchor', 'dominant-baseline', 'alignment-baseline', 'baseline-shift', 'text-decoration-line', 'text-transform', 'text-rendering', 'white-space',
+      'direction', 'writing-mode']);
+    const hasText = !!el.querySelector('text');
     const frame = document.createElement('iframe');
     frame.setAttribute('aria-hidden', 'true');
     frame.style.cssText = `position:fixed;left:-100000px;top:0;width:${Math.ceil(box.width)}px;height:${Math.ceil(box.height)}px;border:0`;
@@ -799,6 +942,7 @@ async ({ origin }) => {
     const fdoc = frame.contentDocument;
     fdoc.open(); fdoc.write('<!DOCTYPE html><html><body style="margin:0"></body></html>'); fdoc.close();
     root = fdoc.importNode(el, true);
+    root.removeAttribute('data-drl-svg');
     root.querySelectorAll('script').forEach((s) => s.remove());
     fdoc.body.append(root);
     const a = [el, ...el.querySelectorAll('*')].filter((n) => n.tagName !== 'script');
@@ -808,8 +952,11 @@ async ({ origin }) => {
       if (SKIP.has(a[i].tagName)) continue;
       const ca = getComputedStyle(a[i]);
       const cb = fwin.getComputedStyle(b[i]);
+      const moved = ca.getPropertyValue('transform') !== 'none';
       for (const p of PROPS) {
         if (i === 0 && p === 'display') continue;
+        if (!moved && (p === 'transform-origin' || p === 'transform-box')) continue;
+        if (!hasText && FONT_PROPS.has(p)) continue;
         const va = ca.getPropertyValue(p);
         if (va !== cb.getPropertyValue(p)) b[i].style.setProperty(p, va);
       }
@@ -1123,7 +1270,8 @@ class RenderSession:
                     raise ComponentError(f'{spec["id"]}: the selected element has no size ({box["width"]:.1f} x {box["height"]:.1f} px)')
                 path.parent.mkdir(parents=True, exist_ok=True)
                 result = {'id': spec['id'], 'out': str(path), 'format': fmt[1:], 'state': res['state'], 'items': 1 if item else res['count'],
-                          'css_size': [round(box['width'], 2), round(box['height'], 2)], 'scale': job['scale'], 'warnings': list(warnings)}
+                          'css_size': [round(box['width'], 2), round(box['height'], 2)], 'offset': [round(box['x'], 3), round(box['y'], 3)], 'scale': job['scale'],
+                          'warnings': list(warnings)}
                 if fmt == '.png':
                     self._write_png(page, spec, job, path, result)
                 elif fmt == '.html':
@@ -1196,6 +1344,39 @@ class RenderSession:
                               f'Write .png or .html instead, or crop to one inner <svg> with --selector.{hints}')
         result['warnings'].extend(data['warnings'])
         svg = data['svg']
+        result['background'] = None
+        if not job['transparent']:
+            # Same picture as the PNG: paint the colour that is behind the element in the page, if it is one flat colour.
+            # A viewport clip, not a full-page screenshot: resizing the viewport makes some pages redraw their charts.
+            clip = page.evaluate("""() => {
+                const el = document.querySelector('[data-drl-svg]');
+                if (!el) return null;
+                const before = [scrollX, scrollY];
+                el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+                const r = el.getBoundingClientRect();
+                el.style.setProperty('visibility', 'hidden', 'important');
+                const x0 = Math.max(0, Math.ceil(r.left)), y0 = Math.max(0, Math.ceil(r.top));
+                const x1 = Math.min(innerWidth, Math.floor(r.right)), y1 = Math.min(innerHeight, Math.floor(r.bottom));
+                return { x: x0, y: y0, width: x1 - x0, height: y1 - y0, before };
+            }""")
+            colour, share = (None, 0.0)
+            if clip and clip['width'] >= 1 and clip['height'] >= 1:
+                shot = page.screenshot(clip={k: clip[k] for k in ('x', 'y', 'width', 'height')}, scale='css', animations='disabled', type='png')
+                colour, share = dominant_colour(shot)
+            page.evaluate("""(before) => {
+                const el = document.querySelector('[data-drl-svg]');
+                if (el) el.style.removeProperty('visibility');
+                if (before) scrollTo({ left: before[0], top: before[1], behavior: 'instant' });
+            }""", clip['before'] if clip else None)
+            if colour and share >= 0.98:
+                w_, h_ = _num(data['width']), _num(data['height'])
+                svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w_}" height="{h_}" viewBox="0 0 {w_} {h_}">'
+                       f'<rect width="{w_}" height="{h_}" fill="{colour}"/>{svg}</svg>')
+                result['background'] = colour
+                if share < 0.999:
+                    result['warnings'].append(f'the backdrop is {share:.1%} {colour}; the background rect ignores the rest (use --transparent to leave it out)')
+            else:
+                result['warnings'].append('the backdrop behind the SVG is not one flat colour (artwork or a gradient): the SVG is written without a background')
         fonts: dict = {}
         if data['fontFaces']:
             style = embed_urls('\n'.join(data['fontFaces']), self.root, result['warnings'], fonts)
