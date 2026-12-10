@@ -7,11 +7,12 @@
  * the port side loads only the port's stylesheets, the kit side only the kit's.
  */
 import * as H from '../../../fidelity/city-dashboard/city-page-html.mjs';
-import { computeExecutiveModel } from '../../../fidelity/city-dashboard/city-dashboard.mjs';
+import { computeExecutiveModel, renderExecutiveSummary, mountExecutiveSummary } from '../../../fidelity/city-dashboard/city-dashboard.mjs';
 import { BASE, REPLICA, STATES } from '../../../fidelity/city-dashboard/fixtures.mjs';
 import * as P from '../presets/city.mjs';
 import { renderStatCard, statCardBody } from '../stat-card.mjs';
 import { renderPageHeader, pageHeaderBody, renderChartHeader, chartHeaderBody } from '../page-header.mjs';
+import { renderReportShell, mountReportShell } from '../report-shell.mjs';
 
 const CITY_CSS = ['/components/fidelity/city-dashboard/city-dashboard.css', '/components/fidelity/city-dashboard/city-report.css'];
 const KIT_CSS = ['/components/kit/dashboard/kit-dashboard.css'];
@@ -62,6 +63,20 @@ export const CASES = {
   }])),
   'chart-header/line': headerCase('lineHeader', [560, 158.75], (m) => H.renderLineHeader(m.trend, m.ctx), (m) => P.cityLineHeader(m.trend, m.ctx)),
   'chart-header/bar': headerCase('barHeader', [541.43, 128.57], (m) => H.renderBarHeader(m.compare, m.ctx), (m) => P.cityBarHeader(m.compare, m.ctx)),
+  // The whole Executive Summary page: the port's page function against the generic shell fed by the preset.
+  'report-shell/executive-summary': {
+    item: 'report-shell', size: [1280, 720], states: ['base', 'replica', 'compare', 'ranking', 'housing', 'emissions', 'allCities', 'longLabels', 'sparse'], portCss: CITY_CSS, kitCss: KIT_CSS, settle: 300,
+    port: (s) => renderExecutiveSummary(CITY_FIXTURES[s]),
+    kit: (s) => renderReportShell(P.cityExecutiveShell(CITY_FIXTURES[s]), O),
+  },
+  // Mounted and scaled to a 1024 px container (k = 0.8) by each side's own mount.
+  'report-shell/executive-summary-scaled': {
+    item: 'report-shell', size: [1024, 576], states: ['base', 'ranking'], portCss: CITY_CSS, kitCss: KIT_CSS, settle: 300,
+    mount: (target, side, s) => {
+      target.style.width = '1024px';
+      return side === 'port' ? mountExecutiveSummary(target, CITY_FIXTURES[s]) : mountReportShell(target, P.cityExecutiveShell(CITY_FIXTURES[s]), O);
+    },
+  },
   'chart-header/table': headerCase('tableHeader', [567.25, 161.25], (m) => H.renderTableHeader(m.ranking, m.ctx), (m) => P.cityTableHeader(m.ranking, m.ctx)),
 };
 

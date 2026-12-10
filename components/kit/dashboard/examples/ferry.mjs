@@ -1,0 +1,239 @@
+/**
+ * Fictional example domain for the dashboard kit: "Harbourline Ferry Network" operations.
+ * Every name and number here is invented for this repository (no real operator, route or figure).
+ * The same dataset feeds every kit item, the stress states used by scripts/qa_kit_dashboard.py and
+ * examples/ferry-dashboard.html.
+ */
+
+// ---------------------------------------------------------------- dataset
+export const FERRY = Object.freeze({
+  network: 'Harbourline Ferry Network',
+  season: 'Summer 2026',
+  months: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+  /** punctuality: % of sailings leaving within 5 min; ridership: thousand passengers a month;
+   *  availability: % of scheduled vessel-days in service; emissions: kg CO2e per crossing. `prev` = a year earlier. */
+  routes: [
+    { id: 'kestrel', name: 'Kestrel Sound', punctuality: 92.4, ridership: 184.2, availability: 97.1, emissions: 412, prev: { punctuality: 89.1, ridership: 171.5, availability: 95.8, emissions: 436 } },
+    { id: 'marrow', name: 'Marrow Point – Old Quay', punctuality: 94.8, ridership: 96.7, availability: 98.3, emissions: 268, prev: { punctuality: 93.9, ridership: 98.1, availability: 97.9, emissions: 281 } },
+    { id: 'tidewater', name: 'Tidewater Loop', punctuality: 88.2, ridership: 141.9, availability: 93.4, emissions: 351, prev: { punctuality: 90.6, ridership: 133.0, availability: 95.1, emissions: 349 } },
+    { id: 'skerries', name: 'North Skerries', punctuality: 81.5, ridership: 38.4, availability: 89.7, emissions: 598, prev: { punctuality: 86.3, ridership: 41.2, availability: 92.2, emissions: 571 } },
+    { id: 'lantern', name: 'Lantern Bay Express', punctuality: 91.0, ridership: 122.6, availability: 96.0, emissions: 330, prev: { punctuality: 88.7, ridership: 109.4, availability: 94.4, emissions: 362 } },
+    { id: 'saltmarsh', name: 'Saltmarsh Shuttle', punctuality: 95.6, ridership: 64.3, availability: 99.0, emissions: 122, prev: { punctuality: 95.1, ridership: 60.8, availability: 98.6, emissions: 187 } },
+    { id: 'gullrock', name: 'Gull Rock', punctuality: 86.9, ridership: 27.5, availability: 91.8, emissions: 475, prev: { punctuality: 85.2, ridership: 29.9, availability: 90.3, emissions: 488 } },
+    { id: 'circular', name: 'Harbour Circular', punctuality: 90.3, ridership: 210.8, availability: 95.2, emissions: 204, prev: { punctuality: 91.7, ridership: 198.6, availability: 96.4, emissions: 219 } },
+    { id: 'outer', name: 'Outer Banks Night Service', punctuality: 80.9, ridership: 12.1, availability: 88.5, emissions: 640, prev: { punctuality: 83.4, ridership: 13.6, availability: 90.9, emissions: 633 } },
+  ],
+  /** Kestrel Sound, punctuality by month (%), Jul 2025 – Jun 2026. */
+  kestrelPunctuality: [89.6, 88.9, 90.4, 91.2, 90.1, 87.8, 88.4, 90.9, 91.8, 92.9, 93.1, 92.4],
+});
+
+const avg = (key) => FERRY.routes.reduce((s, r) => s + r[key], 0) / FERRY.routes.length;
+const f1 = (v) => (Math.round(v * 10) / 10).toFixed(1);
+const signed = (v, unit = '') => `${v >= 0 ? '+' : '−'}${f1(Math.abs(v))}${unit}`;
+export const NETWORK = Object.freeze({ punctuality: avg('punctuality'), ridership: avg('ridership'), availability: avg('availability'), emissions: avg('emissions') });
+const K = FERRY.routes[0];
+
+// ---------------------------------------------------------------- icons (custom path data, drawn for this example)
+export const FERRY_ICONS = Object.freeze({
+  clock: { paths: ['M12 22a10 10 0 1 0 0-20a10 10 0 0 0 0 20z', 'M12 6v6l4 2'] },
+  ferry: { paths: ['M3 17l1.5 4h15L21 17z', 'M5 17v-5h14v5', 'M8 12V8h8v4', 'M12 8V4'] },
+  riders: { paths: ['M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2', 'M10 11a4 4 0 1 0 0-8a4 4 0 0 0 0 8z', 'M21 21v-2a4 4 0 0 0-3-3.87'] },
+  wrench: { paths: ['M14.7 6.3a4 4 0 0 0 5 5L12 19l-3 1 1-3 7.7-7.7', 'M5 19l3-3'] },
+  funnel: { paths: ['M8 21h8', 'M10 21V11h4v10', 'M9 11l1-6h4l1 6', 'M12 5c0-2 3-1 3-3'] },
+  medal: { paths: ['M12 15a6 6 0 1 0 0-12a6 6 0 0 0 0 12z', 'M8.5 13.5L7 22l5-3 5 3-1.5-8.5'] },
+});
+
+// ---------------------------------------------------------------- stat cards
+const gap = K.punctuality - NETWORK.punctuality;
+export const FERRY_STAT_CARDS = Object.freeze({
+  punctuality: {
+    id: 'punctuality', icon: FERRY_ICONS.clock, tone: 'accent',
+    value: `${f1(K.punctuality)}%`, label: 'On-time departures',
+    rows: [
+      { label: 'Network avg', value: `${f1(NETWORK.punctuality)}%` },
+      { label: 'Gap', value: signed(gap, ' pts'), emphasis: true, tone: { delta: gap, goodWhen: 'up' } },
+    ],
+    explanation: {
+      title: 'Quick Guide',
+      body: ['Share of sailings that left the berth ', { strong: 'within five minutes' }, ' of the timetable.'],
+      notes: [{ term: 'Network avg', text: 'All nine routes, same period.' }, { term: 'Gap', text: 'This route minus the network average.' }],
+    },
+  },
+  rank: {
+    id: 'rank', icon: FERRY_ICONS.medal, tone: 'accent', value: '#3', label: 'Route rank',
+    rows: [{ label: 'Rank context', value: 'out of 9 routes' }, { label: 'Tier', value: 'Top third', emphasis: true }],
+    explanation: {
+      title: 'Rank Insights',
+      body: ['Routes ordered by on-time departures. A lower number means ', { strong: 'better punctuality' }, '.'],
+      notes: [{ term: 'Tier', text: 'Top, middle or bottom third of the network.' }, { term: 'Context', text: 'Routes with sailings in the period.' }],
+    },
+  },
+  strongest: {
+    id: 'strongest', icon: FERRY_ICONS.wrench, tone: { delta: K.availability - NETWORK.availability, goodWhen: 'up' },
+    value: 'Fleet availability', valueKind: 'text', label: 'Strongest measure',
+    rows: [{ label: 'Value', value: `${f1(K.availability)}%` }, { label: 'Gap vs avg', value: signed(K.availability - NETWORK.availability, ' pts'), emphasis: true, tone: { delta: K.availability - NETWORK.availability, goodWhen: 'up' } }],
+    explanation: { title: 'Fleet availability', body: 'Vessels on this route were in service on almost every scheduled day, well above the network.', footnote: 'Scheduled vessel-days in service, planned dry-dock excluded.' },
+  },
+  weakest: {
+    id: 'weakest', icon: FERRY_ICONS.funnel, tone: { delta: K.emissions - NETWORK.emissions, goodWhen: 'down' },
+    value: 'Emissions per crossing', valueKind: 'text', label: 'Weakest measure',
+    rows: [{ label: 'Value', value: `${K.emissions} kg` }, { label: 'Gap vs avg', value: signed(K.emissions - NETWORK.emissions, ' kg'), emphasis: true, tone: { delta: K.emissions - NETWORK.emissions, goodWhen: 'down' } }],
+    explanation: { title: 'Emissions per crossing', body: 'The long open-water leg keeps fuel use per crossing above the network average.', footnote: 'kg CO2e per crossing; lower is better.' },
+  },
+});
+
+const LONG = 'Outer Banks Night Service (seasonal, weather permitting, reduced winter timetable)';
+export const FERRY_STAT_CARD_STRESS = Object.freeze({
+  longLabels: {
+    id: 'long', icon: FERRY_ICONS.ferry, tone: 'accent', value: LONG, valueKind: 'text',
+    label: 'Route with the largest year-on-year change in on-time departures across the whole network',
+    rows: [{ label: 'Scheduled sailings in the reporting period', value: '1,284 of 1,310 operated' }, { label: 'Gap versus the network average', value: '−8.1 percentage points', emphasis: true, tone: 'bad' }],
+    explanation: {
+      title: 'How to read a very long explanation',
+      body: ['Night sailings are exposed to fog and tidal restrictions at the outer berth, so punctuality swings more than on any daytime route. ', { strong: 'Compare like with like' }, ': use the same months of the previous year, not the previous quarter, before drawing a conclusion about the trend.'],
+      notes: [{ term: 'Scheduled sailings', text: 'Timetabled departures, including those later cancelled for weather.' }, { term: 'Gap', text: 'Route value minus the network average for the same months.' }],
+    },
+  },
+  missing: {
+    id: 'missing', icon: FERRY_ICONS.riders, value: null, label: 'Passengers carried',
+    rows: [{ label: 'Network avg', value: null }, { label: 'Gap', value: undefined, emphasis: true, tone: { delta: null } }],
+    explanation: { title: 'No data yet', body: 'Ticket counts for this period have not been loaded.' },
+  },
+  negative: {
+    id: 'negative', icon: FERRY_ICONS.clock, tone: { delta: -4.8, goodWhen: 'up' }, value: '81.5%', label: 'On-time departures',
+    rows: [{ label: 'Year earlier', value: '86.3%' }, { label: 'Change', value: '−4.8 pts', emphasis: true, tone: { delta: -4.8, goodWhen: 'up' } }],
+    explanation: { title: 'North Skerries', body: 'Punctuality fell after the spare vessel was withdrawn in the autumn.', footnote: 'Change against the same season a year earlier.' },
+  },
+  noRows: { id: 'norows', icon: 'trophy', value: '9', label: 'Routes in service', rows: [], explanation: { title: 'Routes', body: 'Routes with at least one sailing in the period.' } },
+  fourRows: {
+    id: 'fourrows', icon: FERRY_ICONS.ferry, value: '412 kg', label: 'Emissions per crossing',
+    rows: [{ label: 'Network avg', value: '378 kg' }, { label: 'Year earlier', value: '436 kg' }, { label: 'Change', value: '−24 kg', emphasis: true, tone: { delta: -24, goodWhen: 'down' } }, { label: 'Target', value: '390 kg' }],
+    explanation: { title: 'Emissions', body: 'kg CO2e per crossing; lower is better.' },
+  },
+});
+
+// ---------------------------------------------------------------- headers
+export const FERRY_PAGE_HEADERS = Object.freeze({
+  base: { title: 'Network Overview', context: [{ label: 'Route', value: K.name }, { label: 'Metric', value: 'Punctuality', accent: true }, { label: 'Season', value: FERRY.season }] },
+  long: {
+    title: 'Harbourline Ferry Network — operations review for the summer timetable',
+    context: [{ label: 'Route', value: LONG }, { label: 'Metric', value: 'Emissions per crossing', accent: true }, { label: 'Season', value: FERRY.season },
+      { label: 'Vessels', value: '14 in service' }, { label: 'Updated', value: '30 June 2026' }, { label: 'Source', value: 'Operations log (fictional)' }],
+  },
+  titleOnly: { title: 'Fleet' },
+  missing: { title: 'Ridership', context: [{ label: 'Route', value: null }, { label: 'Season', value: FERRY.season }] },
+});
+
+const change = K.punctuality - K.prev.punctuality;
+export const FERRY_CHART_HEADERS = Object.freeze({
+  base: {
+    pill: { text: K.name },
+    title: ['Punctuality is improving', { icon: 'trend-up', tone: 'good' }],
+    headline: [{ text: signed(change, ' pts'), tone: 'good', keep: true }, ' ', { text: 'over 12 months', tone: 'muted', weight: 500 }],
+    sub: ['Last month: ', { text: `${f1(K.punctuality)}%`, tone: 'strong', weight: 600 }, ' • 9 of 12 months above the network average'],
+  },
+  negative: {
+    pill: { text: 'North Skerries', variant: 'gradient' },
+    title: ['Punctuality is declining', { icon: 'trend-down', tone: 'bad' }],
+    headline: [{ text: '−4.8 pts', tone: 'bad', keep: true }, ' ', { text: 'below last summer', tone: 'muted', weight: 500 }],
+    sub: ['Cancellations: ', { text: '3.1%', tone: 'ink', weight: 600 }, ' • 2 of 12 months above the network average'],
+  },
+  long: {
+    pill: { text: LONG },
+    title: ['Emissions per crossing on the longest open-water route are rising faster than anywhere else', { icon: 'trend-up', tone: 'bad' }],
+    headline: [{ text: '+7 kg CO2e', tone: 'bad', keep: true }, ' ', { text: 'per crossing against the same months of the previous year', tone: 'muted', weight: 500 }],
+    sub: 'Night sailings only • weather-related diversions included • figures are fictional and for layout testing',
+  },
+  titleOnly: { title: 'Ridership by route' },
+  reserved: {
+    pill: { text: 'Harbour Circular' }, reserve: 250,
+    title: ['Ridership ', { text: '(210.8k / month)', tone: 'accent', weight: 600 }],
+    headline: [{ text: 'Current value:', tone: 'muted', weight: 500 }, ' ', { text: '210.8', tone: 'accent' }, { text: ' k', tone: 'muted', weight: 500, size: 'small' }],
+    sub: 'Space at the right is reserved for a control laid over the header',
+  },
+});
+
+// ---------------------------------------------------------------- controls
+export const FERRY_TOGGLES = Object.freeze({
+  three: { ariaLabel: 'Chart view', active: 'trend', options: [{ id: 'trend', label: 'Trend' }, { id: 'routes', label: 'Routes' }, { id: 'fleet', label: 'Fleet' }] },
+  two: { ariaLabel: 'Direction', active: 'out', options: [{ id: 'out', label: 'Outbound' }, { id: 'back', label: 'Return' }] },
+  six: { ariaLabel: 'Period', active: 'q2', options: ['Q1', 'Q2', 'Q3', 'Q4', 'Year to date', 'Rolling 12 months'].map((label, i) => ({ id: `q${i + 1}`, label })) },
+});
+
+const TILE_COLORS = [['#0D2238', '#1C5D7E'], ['#24364F', '#5D6E86'], ['#1F4A44', '#5E7F7A'], ['#3F4B5C', '#8796A3'], ['#2B3946', '#6D8296'], ['#41594F', '#86A39A'], ['#36404E', '#9A8E9A'], ['#0F2E49', '#4E6070']];
+const TILE_LABELS = ['Punctuality', 'Ridership', 'Fleet availability', 'Emissions per crossing', 'Cancellations', 'Crew hours', 'Fuel use', 'Complaints'];
+const tiles = (n, labels = TILE_LABELS) => labels.slice(0, n).map((label, i) => ({ id: `m${i}`, label, colors: TILE_COLORS[i] }));
+export const FERRY_TILES = Object.freeze({
+  four: { title: 'Select a Metric Below to Begin', subtitle: 'Choose a measure to explore how the network is running', active: 'm0', tiles: tiles(4) },
+  two: { title: 'Direction', subtitle: 'Outbound or return sailings', active: 'm1', tiles: tiles(2, ['Outbound', 'Return']) },
+  eight: { title: 'Select a Metric Below to Begin', subtitle: 'Eight measures share the same block in four columns', active: 'm5', tiles: tiles(8) },
+  long: {
+    title: 'Select one of the operational measures below to begin exploring the network', active: 'm2',
+    subtitle: 'Choose from the measures below to explore how each route performed over the summer timetable, compared with the network average and with the same months of the previous year',
+    tiles: tiles(4, ['On-time departures within five minutes', 'Passengers carried per month (thousands)', 'Scheduled vessel-days in service', 'Kilograms of CO2e per crossing']),
+  },
+  art: { title: 'Port placeholder scenes', subtitle: 'The repository art the port ships for its own tiles', active: 'a', tiles: [{ id: 'a', label: 'Skyline', art: 'skyline' }, { id: 'b', label: 'Transit', art: 'transit' }, { id: 'c', label: 'Park', art: 'park' }] },
+});
+
+// ---------------------------------------------------------------- report shell (the dashboard page)
+/** A neutral placeholder where a chart from components/kit/charts (or any chart markup) goes. */
+export function chartSlot(label, w, h) {
+  const safe = String(label).replace(/[&<>"']/g, '');
+  return `<svg viewBox='0 0 ${w} ${h}' width='${w}' height='${h}' role='img' aria-label='Chart slot: ${safe}' style='display:block;max-width:100%;height:auto'>` +
+    `<rect x='8' y='8' width='${w - 16}' height='${h - 16}' rx='10' fill='#F7F7F9' stroke='#C8C6C4' stroke-dasharray='5 5'/>` +
+    `<text x='${w / 2}' y='${h / 2 - 4}' text-anchor='middle' font-family='Segoe UI, system-ui, sans-serif' font-size='13' font-weight='600' fill='#605E5C'>${safe}</text>` +
+    `<text x='${w / 2}' y='${h / 2 + 14}' text-anchor='middle' font-family='Segoe UI, system-ui, sans-serif' font-size='11' fill='#8A8886'>chart slot — pass chart HTML/SVG here</text></svg>`;
+}
+
+export const FERRY_PAGES = Object.freeze([
+  { id: 'overview', label: 'Overview', icon: 'home' },
+  { id: 'routes', label: 'Routes', icon: { paths: ['M4 19c4-10 12-2 16-14', 'M4 19a2 2 0 1 0 0-.01z', 'M20 5a2 2 0 1 0 0-.01z'] } },
+  { id: 'fleet', label: 'Fleet', icon: 'building' },
+  { id: 'ridership', label: 'Ridership', icon: 'document' },
+  { id: 'emissions', label: 'Emissions', icon: 'clock' },
+  { id: 'notices', label: 'Service notices', icon: 'trophy' },
+]);
+const EXTRA_PAGES = [{ id: 'crew', label: 'Crew rosters' }, { id: 'long', label: 'Terminal and berth maintenance programme', icon: 'dot' }];
+
+/**
+ * The Overview page as report-shell input.
+ * `state`: { page?, metric?: tile id, view?: toggle id, pages?: number of nav pages (1–8), actions?: 0–3,
+ *            height?: canvas height, longNames?: boolean }.
+ */
+export function ferryDashboard(state = {}) {
+  const view = state.view ?? 'trend';
+  const metric = state.metric ?? 'm0';
+  const count = state.pages ?? FERRY_PAGES.length;
+  const pages = [...FERRY_PAGES, ...EXTRA_PAGES].slice(0, count);
+  const actions = [
+    { id: 'filter', label: 'Filters: choose a route or season', icon: 'filter', popup: true },
+    { id: 'notifications', label: 'Service notices', icon: 'bell', popup: true },
+    { id: 'export', label: 'Export this page', icon: { paths: ['M12 3v12', 'M7 10l5 5 5-5', 'M4 21h16'] } },
+  ].slice(0, state.actions ?? 2);
+  const cards = FERRY_STAT_CARDS;
+  const card = (key, x) => ({ id: `card-${key}`, x, y: 114.44, w: 222, h: 173, item: { type: 'stat-card', input: state.longNames && key === 'punctuality' ? FERRY_STAT_CARD_STRESS.longLabels : cards[key] } });
+  const header = view === 'trend' ? FERRY_CHART_HEADERS.base : view === 'routes' ? FERRY_CHART_HEADERS.reserved : FERRY_CHART_HEADERS.negative;
+  const chartLabel = { trend: 'Punctuality by month, route vs network', routes: 'Punctuality by route', fleet: 'Vessel availability by route' }[view];
+  return {
+    page: state.page ?? 'overview',
+    canvas: state.height ? { height: state.height } : undefined,
+    brand: { lines: ['HARBOUR-', 'LINE FERRY', 'NETWORK'], monogram: 'HF' },
+    nav: { title: 'Choose a Page', pages },
+    support: { label: 'SUPPORT', action: { id: 'guide', label: 'Guide' } },
+    header: state.longNames ? FERRY_PAGE_HEADERS.long : FERRY_PAGE_HEADERS.base,
+    actions,
+    frames: [
+      { x: 236, y: 110, w: 234, h: 182 }, { x: 491, y: 110, w: 234, h: 182 }, { x: 746, y: 110, w: 234, h: 182 }, { x: 1001, y: 110, w: 234, h: 182 },
+      { x: 236, y: 315, w: 401, h: 369 }, { x: 656, y: 315, w: 584, h: 369 },
+    ],
+    visuals: [
+      card('punctuality', 243), card('rank', 498.15), card('strongest', 751.85), card('weakest', 1005.56),
+      { id: 'metric', x: 254, y: 326, w: 369, h: 345, item: { type: 'tile-slicer', input: { ...(state.longNames ? FERRY_TILES.long : FERRY_TILES.four), active: state.longNames ? 'm2' : metric } } },
+      { id: 'view', x: 996, y: 336, w: 220, h: 25, z: 12000, item: { type: 'toggle', input: { ...FERRY_TOGGLES.three, active: view } } },
+      { pane: view, visuals: [
+        { id: 'chart-header', x: 689, y: 328, w: 541, h: 128, item: { type: 'chart-header', input: { ...header, reserve: 250 } } },
+        { id: 'chart', x: 669, y: 446, w: 560, h: 225, html: chartSlot(chartLabel, 560, 225), stack: { height: 'auto' } },
+      ] },
+    ],
+  };
+}

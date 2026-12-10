@@ -9,6 +9,8 @@
  */
 import { formatDax, daxText, isBlank, METRICS } from '../../../fidelity/city-dashboard/city-data.mjs';
 import { HEADER_VARIANTS, DIM_TIPS } from '../../../fidelity/city-dashboard/city-page-html.mjs';
+import { computeExecutiveModel, EXEC_LAYOUT, VIEWS, TILE_ORDERS } from '../../../fidelity/city-dashboard/city-dashboard.mjs';
+import { PAGES, renderLineChart, renderColumnChart, renderRankTable } from '../../../fidelity/city-dashboard/city-native.mjs';
 
 /** Options that reproduce the source: a BLANK measure prints nothing (the kit's own default is an en dash). */
 export const CITY_OPTIONS = Object.freeze({ placeholder: '' });
@@ -176,3 +178,73 @@ export function cityTableHeader(rm, ctx) {
     reserve: CITY_HEADER_RESERVE,
   };
 }
+
+// ---------------------------------------------------------------- Executive Summary page → report shell
+export const CITY_BRAND = Object.freeze({ lines: ['CITY', 'SUSTAIN-', 'ABILITY'], monogram: 'CS' });
+export const CITY_NAV = Object.freeze({
+  title: 'Choose a Page',
+  pages: Object.freeze([
+    { id: 'Welcome', label: 'Welcome', icon: 'home' },
+    { id: 'Executive Summary', label: 'Executive Summary', icon: 'document' },
+    { id: 'Performance', label: 'Performance', icon: 'building' },
+    { id: 'Ranking', label: 'Ranking', icon: 'trophy' },
+    { id: 'Temporal Analysis', label: 'Temporal Analysis', icon: 'clock' },
+  ]),
+});
+export const CITY_SUPPORT = Object.freeze({ label: 'SUPPORT', action: { id: 'tutorial', label: 'Tutorial' } });
+export const CITY_ACTIONS = Object.freeze([
+  { id: 'filter', label: 'Filters: choose a city or year', icon: 'filter' },
+  { id: 'notifications', label: 'Notifications', icon: 'bell' },
+]);
+/** Frame shapes of Page_17161849696096181.svg: two panels, four cards. */
+export const CITY_EXEC_FRAMES = Object.freeze([
+  { x: 236, y: 315, w: 401, h: 369 }, { x: 656, y: 315, w: 584, h: 369 },
+  { x: 236, y: 110, w: 234, h: 182 }, { x: 491, y: 110, w: 234, h: 182 }, { x: 1001, y: 110, w: 234, h: 182 }, { x: 746, y: 110, w: 234, h: 182 },
+]);
+export const CITY_TILES_COPY = Object.freeze({ title: 'Select a Metric Below to Begin', subtitle: 'Choose from the metrics below to explore city performance trends and insights' });
+const TILE_ART_NAMES = ['skyline', 'house', 'transit', 'park', 'industry'];
+
+/**
+ * The Executive Summary page as report-shell input. `input` is what the port's renderExecutiveSummary takes
+ * ({ data, city, year, metricOrder, view, tileImages?, decimal? }). The three charts are the port's own
+ * (charts are not part of the dashboard kit) and go in as slot markup.
+ */
+export function cityExecutiveShell(input, { hrefFor = () => null } = {}) {
+  const view = VIEWS.includes(input.view) ? input.view : 'Trend';
+  const m = computeExecutiveModel(input.data, input);
+  const L = EXEC_LAYOUT;
+  const at = (key) => ({ id: key, as: key, x: L[key].x, y: L[key].y, w: L[key].w, h: L[key].h, z: L[key].z });
+  const cards = cityStatCards(m.summary);
+  const decimal = input.decimal ?? '.';
+  const views = {
+    Trend: [
+      { ...at('lineHeader'), item: { type: 'chart-header', input: cityLineHeader(m.trend, m.ctx) } },
+      { ...at('lineChart'), html: renderLineChart({ series: m.trend.series, axis: m.trend.axis, decimal, title: `${METRICS[m.ctx.metricOrder]?.name ?? 'Metric'}: selected city versus all-cities benchmark, ${m.trend.series[0]?.year ?? ''}–${m.trend.currentYear ?? ''}` }) },
+    ],
+    Compare: [
+      { ...at('barHeader'), item: { type: 'chart-header', input: cityBarHeader(m.compare, m.ctx) } },
+      { ...at('columnChart'), html: renderColumnChart({ columns: m.compare.columns, selectedCity: m.ctx.city, decimal }) },
+    ],
+    Ranking: [
+      { ...at('tableHeader'), item: { type: 'chart-header', input: cityTableHeader(m.ranking, m.ctx) } },
+      { ...at('table'), html: renderRankTable(m.ranking.rows, m.ctx.city, { decimal }) },
+    ],
+  };
+  return {
+    page: 'Executive Summary',
+    brand: CITY_BRAND,
+    nav: { ...CITY_NAV, pages: CITY_NAV.pages.map((p) => ({ ...p, href: hrefFor(p.id) ?? undefined })) },
+    support: CITY_SUPPORT,
+    header: cityPageHeader({ title: 'Executive Summary', city: m.ctx.city, metricOrder: m.ctx.metricOrder, year: m.ctx.year }),
+    actions: CITY_ACTIONS,
+    frames: CITY_EXEC_FRAMES,
+    visuals: [
+      ...['livability', 'rank', 'strongest', 'weakest'].map((key) => ({ ...at(key), item: { type: 'stat-card', input: cards[key] } })),
+      { ...at('tiles'), item: { type: 'tile-slicer', input: { ...CITY_TILES_COPY, active: String(m.ctx.metricOrder),
+        tiles: TILE_ORDERS.map((o) => ({ id: String(o), label: METRICS[o].name, ...(input.tileImages?.[o] ? { image: input.tileImages[o] } : { art: TILE_ART_NAMES[o] }) })) } } },
+      { ...at('toggle'), item: { type: 'toggle', input: { ariaLabel: 'Chart view', options: VIEWS.map((v) => ({ id: v, label: v })), active: view } } },
+      { pane: view, visuals: views[view] },
+    ],
+  };
+}
+export { PAGES as CITY_PAGES };

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harbourline Ferry Network — operations dashboard (dashboard kit example, fictional data)</title>
+<link rel="stylesheet" href="../kit-dashboard.css">
+<style>
+  body { margin: 0; background: #E9E9EC; font: 14px/1.5 system-ui, sans-serif; color: #1a1a1a; }
+  .demo-wrap { padding: 16px; }
+  .demo-note { padding: 0 16px 20px; max-width: 78ch; font-size: 13px; color: #444; margin: 0; }
+  #log { padding: 0 16px 8px; font-size: 12px; color: #555; min-height: 18px; }
+</style>
+</head>
+<body>
+<main class="demo-wrap"><div id="page"></div></main>
+<div id="log" role="status" aria-live="polite"></div>
+<p class="demo-note">A complete page for a fictional ferry operator, assembled only from dashboard-kit items (report shell, page header, stat cards, tile slicer, toggle, chart header) with a placeholder where a chart goes. All names and numbers are invented. The look is Gus Bavia's City Sustainability Scorecard (MIT), reproduced by the ports in <code>components/fidelity/</code>; the kit only swaps the content. Pick a tile, switch the view, choose a page; hover, focus or tap a card for its explanation.</p>
+<script type="module" src="ferry-dashboard.mjs"></script>
+</body>
+</html>
