@@ -122,11 +122,12 @@ function cityBars(norm, o, env) {
   const cat = r2(longest * B.charWidth + 6);
   const valueLabel = Math.max(B.valueLabelWidth, Math.ceil(Math.max(...rows.map((row) => approxTextWidth(fmt(row.value), 10.67))) + 5));
   const max = Math.max(...rows.map((row) => row.value), ref.given ? ref.value : 0);
-  const step = tickStep(max, 3);
-  const top = Math.ceil(max / step) * step || 1;
+  // Value axis as in the port (about three ticks, top rounded up to a tick); no positive value → empty track.
+  const step = max > 0 ? tickStep(max, 3) : 0;
+  const top = step > 0 ? Math.ceil(max / step) * step || 1 : 1;
   const p = (v) => r2(Math.max(0, v) / top);
   const ticks = [];
-  for (let v = step; v <= top + 1e-9; v += step) ticks.push(v);
+  for (let v = step; step > 0 && v <= top + 1e-9; v += step) ticks.push(v);
   const listLabel = o.listLabel ?? `${name}${ref.given && ref.label ? `; reference line: ${ref.label} ${fmt(ref.value)}` : ''}`;
   const figure = `<figure class='cty-bc'${ref.given ? " data-kc-ref='true'" : ''} style='--cat:min(50%, ${cat}px);--gap:${B.labelGap}px;--vl:${valueLabel}px;--inner:${B.innerPadding}'>${head}` +
     "<div class='cty-bc__plot'>" +
