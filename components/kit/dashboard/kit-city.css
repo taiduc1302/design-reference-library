@@ -19,23 +19,34 @@
 .cty.kd .cty-flip__face > div:last-child > div > div { min-width: 0; white-space: nowrap; overflow-x: clip; text-overflow: ellipsis; padding-inline: 2px; margin-inline: -2px; }
 .cty.kd .cty-flip__face > div:last-child > div > div:last-child { flex: none; max-width: 70%; margin-left: 6px; }
 .cty.kd .cty-flip__tip { justify-content: safe center; overflow-y: auto; overflow-wrap: anywhere; scrollbar-width: thin; }
+/* The author spaces the first of two rows; with more rows every row but the last gets the same 6 px. */
+.cty.kd .cty-flip__face > div:last-child > div:not(:last-child) { margin-bottom: 6px; }
 
-/* Page and chart headers on narrow containers: context items and long titles wrap with room to breathe, and
-   the space reserved for a control beside the header is given back. */
+/* Page header: the author's header is one title line and one context line in a fixed pill. Longer content is
+   cut with an ellipsis there; in a narrow container (and in the stacked shell) it wraps with room to breathe. */
+.cty.kd :is(.kd-box--header, .cty-v[data-visual='header']) > div > div { white-space: nowrap; overflow-x: clip; text-overflow: ellipsis; padding-inline: 2px; margin-inline: -2px; }
 @container (max-width: 640px) {
-  .cty.kd .kd-box--header > div > div:first-child { line-height: 1.15; overflow-wrap: anywhere; }
+  .cty.kd .kd-box--header > div > div { white-space: normal; overflow-wrap: anywhere; }
+  .cty.kd .kd-box--header > div > div:first-child { line-height: 1.15; }
   .cty.kd .kd-box--header > div > div:last-child { line-height: 1.6 !important; }
+  /* Chart header: the space reserved for a control beside it is given back. */
   .cty.kd .kd-box--chart-header [style*='padding-right:'] { padding-right: 0 !important; }
+}
+@container (max-width: 999px) {
+  .cty.kd-shell .cty-v[data-visual='header'] > div > div { white-space: normal; overflow-wrap: anywhere; }
+  .cty.kd-shell .cty-v[data-visual='header'] > div > div:first-child { line-height: 1.15; }
 }
 .cty.kd .kd-box--chart-header > div > div { overflow-wrap: anywhere; }
 
 /* ---------------------------------------------------------------- controls with other counts and long text */
 /* More than four tiles share the author's 318 px block in more columns (two rows). */
 .cty.kd .cty-tiles__grid[style*='--kd-cols'] { grid-template-columns: repeat(var(--kd-cols), calc((318px - 8px * (var(--kd-cols) - 1)) / var(--kd-cols))); }
-.cty.kd .cty-tile__label { overflow-wrap: anywhere; }
+.cty.kd .cty-tile__label { overflow-wrap: break-word; hyphens: auto; }
 .cty.kd .cty-tiles__title { right: 10px; white-space: nowrap; overflow-x: clip; text-overflow: ellipsis; padding-inline: 2px; margin-inline: -2px; }
 .cty.kd .cty-tiles__sub { max-height: 31px; overflow: hidden; } /* two lines; the grid starts below */
-.cty.kd .cty-toggle__btn { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* Toggle: a label that does not fit starts at the left edge; five or more options wrap into rows. */
+.cty.kd .cty-toggle__btn { min-width: 0; overflow: hidden; white-space: nowrap; justify-content: safe center; }
+.cty.kd .cty-toggle:has(> .cty-toggle__btn:nth-child(5)) { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)) !important; height: auto; }
 .cty.kd .cty-nav__item { text-overflow: ellipsis; }
 /* Standalone tile slicer in a narrow container: the block flows instead of sitting at its canvas offsets. */
 @container (max-width: 400px) {

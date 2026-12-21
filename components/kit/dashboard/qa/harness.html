@@ -6,7 +6,7 @@
 <style>html, body { margin: 0; background: #fff; overflow: hidden; } body { width: 1280px; }</style>
 </head>
 <body>
-<div id="t"></div>
+<main id="t"></main>
 <!-- ?case=<key of CASES>&state=<state>&side=port|kit — used by scripts/qa_kit_dashboard.py; open by hand to inspect a pair. -->
 <script type="module">
 import { CASES } from './equivalence.mjs';
@@ -19,6 +19,12 @@ for (const href of (side === 'port' ? c.portCss : c.kitCss)) {
   await new Promise((done) => { link.onload = done; link.onerror = done; });
 }
 if (c.background) document.body.style.background = c.background;
+if (q.get('hostile')) {
+  // Typical host-page resets and content styles; a kit item must render identically under them.
+  const css = document.createElement('style');
+  css.textContent = 'div{padding:3px;line-height:2} span{letter-spacing:1px} p{margin:1em 0;font-size:18px;line-height:1.8} h3{font-size:24px;font-weight:800;margin:1em 0} article{padding:20px;background:pink} section{padding:30px;text-align:center} button{background:pink;border:2px solid red;padding:6px 10px;font:16px serif} svg{width:100%;height:auto} img{display:block;width:100%;max-width:100%;height:auto} ul,ol{padding-left:40px;list-style:disc} li{margin:6px 0} nav{padding:20px} table{border:3px double} td,th{padding:10px} *{box-sizing:border-box}';
+  document.head.append(css);
+}
 const target = document.querySelector('#t');
 if (c.mount) window.__handle = await c.mount(target, side, q.get('state'));
 else target.innerHTML = c[side](q.get('state'));

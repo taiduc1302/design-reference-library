@@ -234,13 +234,24 @@ export function renderReportShell(input, opts = {}) {
     '</div></div></div>';
 }
 
-/** Scale the canvas to its container (Power BI "Fit to page"); below 1000 px the stylesheet stacks the page. */
+/**
+ * Scale the canvas to its container (Power BI "Fit to page"); below 1000 px the stylesheet stacks the page.
+ * Chromium keeps SVG text laid out for the ancestor scale of its last layout and then paints it at the old
+ * position and size (observed 2026-12 in Chromium 151: the sidebar label and emblem wording stay unscaled
+ * after the first fit). Whenever the scale changes, the text is laid out again by an imperceptible
+ * word-spacing change.
+ */
 export function fitShell(target, { maxScale = 1.5 } = {}) {
   const root = target.querySelector('.cty');
   if (!root) return;
   const w = root.clientWidth;
   root.dataset.layout = w >= 1000 ? 'canvas' : 'stack';
-  root.style.setProperty('--cty-k', String(Math.min(w / SHELL_GEOMETRY.canvas.width, maxScale)));
+  const k = String(Math.min(w / SHELL_GEOMETRY.canvas.width, maxScale));
+  if (root.style.getPropertyValue('--cty-k') === k) return;
+  root.style.setProperty('--cty-k', k);
+  const nudge = root.dataset.kdNudge === '1' ? '2' : '1';
+  root.dataset.kdNudge = nudge;
+  for (const el of root.querySelectorAll('svg text')) el.style.wordSpacing = `0.000${nudge}px`;
 }
 
 /**
