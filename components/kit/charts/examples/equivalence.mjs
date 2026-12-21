@@ -18,7 +18,15 @@ import { renderColumnChart } from '../../../fidelity/city-dashboard/city-native.
 import { renderBarChart as portBarChart } from '../../../fidelity/city-dashboard/city-report-native.mjs';
 import { rankingMeasuresPage } from '../../../fidelity/city-dashboard/city-report-data.mjs';
 import { REPORT_STATES } from '../../../fidelity/city-dashboard/report-fixtures.mjs';
+import { renderSparklineImage, computeSparklineModel } from '../../../fidelity/city-trend-sparkline/city-trend-sparkline.mjs';
+import { SPARK_STATES } from '../../../fidelity/city-trend-sparkline/fixtures.mjs';
+import { dimensionSparklineSvg, computeDimensionCardModel } from '../../../fidelity/city-dimension-card/city-dimension-card.mjs';
+import { BASE_CARDS, CARD_STATES } from '../../../fidelity/city-dimension-card/fixtures.mjs';
+import { renderYoyPillImage } from '../../../fidelity/city-yoy-pill/city-yoy-pill.mjs';
+import { PILL_STATES } from '../../../fidelity/city-yoy-pill/fixtures.mjs';
+import { svgDataUri } from '../../../fidelity/city-shared/city-shared.mjs';
 import { renderLineChart, mountLineChart } from '../line.mjs';
+import { renderSparkline, mountSparkline, renderDeltaPill, mountDeltaPill } from '../spark.mjs';
 import { renderBarChart, mountBarChart } from '../bar.mjs';
 
 const CITY_CSS = ['/components/fidelity/city-dashboard/city-dashboard.css', '/components/fidelity/city-dashboard/city-report.css'];
@@ -63,6 +71,41 @@ const temporalPair = (chart) => cityLinePair({
     benchmarkOpacity: TEMPORAL_CHART.benchOpacity[chart.dim] ?? TEMPORAL_CHART.benchOpacity.default, subtitleGap: TEMPORAL_CHART.subtitleSpacing[chart.dim] },
 });
 
+// ---- sparkline images (Page 4 "Overall Trend Sparkline", Page 2 dimension cards) and YoY pills
+const IMG_CSS = ['/components/fidelity/city-trend-sparkline/city-trend-sparkline.css', '/components/fidelity/city-yoy-pill/city-yoy-pill.css'];
+const sparkPair = kitPair(renderSparkline, mountSparkline);
+const pillPair = kitPair(renderDeltaPill, mountDeltaPill);
+const trendSpark = (key) => {
+  const input = SPARK_STATES[key];
+  const m = computeSparklineModel(input);
+  return sparkPair({
+    title: `Overall Trend Sparkline — ${key}`, css: IMG_CSS, size: { width: 76, height: 22 }, background: '#F7F7F9',
+    portHtml: () => renderSparklineImage(input, { animate: false }),
+    data: { categories: m.rows.map((r) => r.year), series: [{ name: 'Overall score', values: m.rows.map((r) => r.score) }] },
+    options: { style: 'city', animate: false, id: m.GradID },
+  });
+};
+const cardSpark = (input, key) => {
+  const m = computeDimensionCardModel(input);
+  return sparkPair({
+    title: `Dimension card sparkline — ${key}`, css: IMG_CSS, size: { width: 194, height: 66 }, background: '#FFFFFF',
+    // .cdc-img of the card: display block, width 100 % of the 194 px card content box, height auto
+    portHtml: () => `<img src="${svgDataUri(dimensionSparklineSvg(input, { animate: false })).replace(/&/g, '&amp;')}" alt="" style="display:block;width:100%;height:auto;max-width:none">`,
+    markup: false,
+    data: { categories: m.rows.map((r) => r.year), series: [{ name: input.dimension, values: m.rows.map((r) => r.value) }] },
+    options: { style: 'city', animate: false, id: m.GradID, fluid: true, axisLabels: true, markers: 'selected', selected: m.SelectedYear ?? undefined, lowerIsBetter: ['affordability', 'emissions'].includes(input.dimension) },
+  });
+};
+const pill = (key) => {
+  const input = PILL_STATES[key];
+  return pillPair({
+    title: `YoY pill — ${key}`, css: IMG_CSS, size: { width: 76, height: 22 }, background: '#F7F7F9',
+    portHtml: () => renderYoyPillImage(input),
+    data: { categories: input.series.map((r) => r.year), series: [{ name: input.dimension, values: input.series.map((r) => r.value) }] },
+    options: { style: 'city', at: input.year, highlight: 'top3', lowerIsBetter: input.dimension === 'emissions' },
+  });
+};
+
 export const EQUIVALENCE = {
   'line.city': cityLinePair({
     title: 'Executive Summary line chart (lineChart 20caf)',
@@ -89,8 +132,14 @@ export const EQUIVALENCE = {
     options: { style: 'city', orientation: 'vertical', width: 557.14, height: 212.86, title: 'Gap versus benchmark by city', reference: { value: 0, label: 'Benchmark' }, highlight: exec.ctx.city, baseline: 'center', labelFit: false, decimal: REPLICA.decimal },
   }),
   ...Object.fromEntries(rankingCharts.map((chart) => [`bar.city-ranking.${chart.dim}`, rankingPair(chart)])),
+  ...Object.fromEntries(['full', 'third', 'first', 'declining', 'flat'].map((key) => [`sparkline.city-trend.${key}`, trendSpark(key)])),
+  ...Object.fromEntries(BASE_CARDS.map((input) => [`sparkline.city-card.${input.dimension}`, cardSpark(input, `${input.dimension} ${input.year}`)])),
+  'sparkline.city-card.declining-emissions': cardSpark(CARD_STATES.declining[4], 'Marrowdale emissions 2024'),
+  'sparkline.city-card.mid-year': cardSpark(CARD_STATES.midYear[0], 'livability 2020'),
+  'sparkline.city-card.no-year': cardSpark(CARD_STATES.noYear[0], 'transit, no year'),
+  ...Object.fromEntries(['first', 'good', 'bad', 'neutral', 'emissionsGood', 'emissionsBad', 'negativeZero', 'wide'].map((key) => [`delta-pill.city.${key}`, pill(key)])),
 };
 
 /** Markup with the text alternative removed (it is generated differently by design) — for string comparison. */
 export const comparable = (html) => html.replace(/<desc>[\s\S]*?<\/desc>/g, '').replace(/ aria-label='[^']*'/g, '').replace(/ data-dim='[^']*'/g, '')
-  .replace(/ data-kc-[a-z]+='[^']*'/g, '').replace(/--cat:min\(50%, ([\d.]+px)\)/g, '--cat:$1');
+  .replace(/ data-kc-[a-z]+='[^']*'/g, '').replace(/--cat:min\(50%, ([\d.]+px)\)/g, '--cat:$1').replace(/ alt="[^"]*"/g, '');

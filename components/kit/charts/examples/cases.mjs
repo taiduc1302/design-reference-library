@@ -50,4 +50,25 @@ export const CASES = [
     data: FERRY.emissionsGap, options: { style: 'city', orientation: 'horizontal', title: 'Gap to target', sort: 'desc', format: { decimals: 0, sign: true } } },
   { id: 'bar-city-single', group: 'Bar and column chart', chart: 'BarChart', style: 'city', title: 'Stress: single value', data: { categories: ['Harbour Loop'], series: [{ name: 'Trips', values: [182] }] }, options: { style: 'city', orientation: 'vertical', title: 'Trips in January, thousand', format: { decimals: 0 } } },
   { id: 'bar-city-empty', group: 'Bar and column chart', chart: 'BarChart', style: 'city', title: 'Stress: no data', data: S.empty, options: { style: 'city', orientation: 'horizontal', title: 'Fleet availability' } },
+
+  // ---------------------------------------------------------------- sparkline
+  { id: 'spark-city', group: 'Sparkline and delta pill', chart: 'Sparkline', style: 'city', title: 'Weekly ridership', note: 'Low and peak bullets (Overall Trend Sparkline), shown at 228 × 66.',
+    data: FERRY.weekly, options: { style: 'city', width: 228, height: 66, format: { decimals: 0 } } },
+  { id: 'spark-city-card', group: 'Sparkline and delta pill', chart: 'Sparkline', style: 'city', title: 'On-time departures, card variant', note: 'Axis captions and one dot for the selected month, coloured by its change (dimension card); fluid width.',
+    data: { categories: FERRY.months, series: [FERRY.punctuality.series[0]] }, options: { style: 'city', fluid: true, axisLabels: true, selected: 'Jul', format: pct } },
+  { id: 'spark-city-table', group: 'Sparkline and delta pill', chart: 'Sparkline', style: 'city', title: 'Table size (76 × 22), negative values', data: { categories: S.negative.categories, series: [S.negative.series[0]] }, options: { style: 'city', format: { decimals: 0, sign: true } } },
+  { id: 'spark-city-single', group: 'Sparkline and delta pill', chart: 'Sparkline', style: 'city', title: 'Stress: single point, flat, empty', note: 'One point draws no bullets; see the next cards.', data: { categories: ['Jan'], series: [{ name: 'Ridership', values: [182] }] }, options: { style: 'city', width: 152, height: 44 } },
+  { id: 'spark-city-flat', group: 'Sparkline and delta pill', chart: 'Sparkline', style: 'city', title: 'Stress: flat series and 500 points', data: { categories: Array.from({ length: 500 }, (_, i) => i), series: [{ name: 'Sensor reading', values: Array.from({ length: 500 }, (_, i) => (i < 250 ? 5 : 5 + Math.sin(i / 9) * 3e6)) }] }, options: { style: 'city', width: 228, height: 66, format: { decimals: 1, compact: true } } },
+  { id: 'spark-city-empty', group: 'Sparkline and delta pill', chart: 'Sparkline', style: 'city', title: 'Stress: no data', data: S.empty, options: { style: 'city', title: 'Weekly ridership' } },
+  // ---------------------------------------------------------------- delta pill
+  { id: 'pill-city-good', group: 'Sparkline and delta pill', chart: 'DeltaPill', style: 'city', title: 'Month-on-month change, March', note: 'One of the three largest rises of the year: blue.',
+    data: { categories: FERRY.months, series: [FERRY.punctuality.series[0]] }, options: { style: 'city', at: 'Mar', width: 114, height: 33 } },
+  { id: 'pill-city-bad', group: 'Sparkline and delta pill', chart: 'DeltaPill', style: 'city', title: 'Month-on-month change, June', note: 'One of the three largest falls: red. The sign is always printed.',
+    data: { categories: FERRY.months, series: [FERRY.punctuality.series[0]] }, options: { style: 'city', at: 'Jun', width: 114, height: 33 } },
+  { id: 'pill-city-neutral', group: 'Sparkline and delta pill', chart: 'DeltaPill', style: 'city', title: 'Neutral change and first period', note: 'April is neither; the next card (January) has no previous value.',
+    data: { categories: FERRY.months, series: [FERRY.punctuality.series[0]] }, options: { style: 'city', at: 'Apr', width: 114, height: 33 } },
+  { id: 'pill-city-first', group: 'Sparkline and delta pill', chart: 'DeltaPill', style: 'city', title: 'No previous value', data: { categories: FERRY.months, series: [FERRY.punctuality.series[0]] }, options: { style: 'city', at: 'Jan', width: 114, height: 33 } },
+  { id: 'pill-city-scalar', group: 'Sparkline and delta pill', chart: 'DeltaPill', style: 'city', title: 'Scalar shape, lower is better, large value', note: 'Emissions fell: good. Compact format keeps large numbers inside the pill.',
+    data: { value: 1182000, previous: 1420000 }, options: { style: 'city', title: 'Fleet emissions, kg CO2e', lowerIsBetter: true, format: { decimals: 1, compact: true, sign: true }, width: 114, height: 33 } },
+  { id: 'pill-city-empty', group: 'Sparkline and delta pill', chart: 'DeltaPill', style: 'city', title: 'Stress: no data', data: { value: null }, options: { style: 'city', title: 'Ridership change' } },
 ];
