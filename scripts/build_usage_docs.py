@@ -230,9 +230,10 @@ def input_rows(schema: dict, root: dict, path: str, required: bool, rows: list) 
         items = branch.get('items')
         if isinstance(items, dict):
             items = resolve(items, root)
-            if items.get('properties') or items.get('items'):
-                for name, sub in items.get('properties', {}).items():
-                    input_rows(sub, root, f'{path}[].{name}', name in items.get('required', []), rows)
+            variants = [items] + [resolve(s, root) for s in items.get('anyOf', []) + items.get('oneOf', [])]
+            for variant in variants:
+                for name, sub in variant.get('properties', {}).items():
+                    input_rows(sub, root, f'{path}[].{name}', name in variant.get('required', []), rows)
 
 
 def load_schema(entry: dict, arg: str | None) -> dict:

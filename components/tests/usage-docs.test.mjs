@@ -49,14 +49,17 @@ function memberPointers(schema, root, instance, pointer = '', out = { required: 
     if (s.items && instance.length) memberPointers(s.items, root, instance[0], `${pointer}/0`, out);
     return out;
   }
-  for (const branch of [s, ...(s.anyOf ?? []), ...(s.oneOf ?? [])].map((b) => resolveRef(b, root))) {
-    for (const [name, sub] of Object.entries(branch.properties ?? {})) {
-      if (!Object.hasOwn(instance, name)) continue;
-      const p = `${pointer}/${name.replaceAll('~', '~0').replaceAll('/', '~1')}`;
-      const bucket = (branch.required ?? []).includes(name) ? out.required : out.optional;
-      if (!bucket.includes(p)) bucket.push(p);
-      memberPointers(sub, root, instance[name], p, out);
-    }
+  // An anyOf/oneOf branch applies when the instance has every member it requires (enough for these schemas).
+  const branches = [...(s.anyOf ?? []), ...(s.oneOf ?? [])].map((b) => resolveRef(b, root))
+    .filter((b) => (b.required ?? []).every((name) => Object.hasOwn(instance, name)) && (b.type === undefined || b.type === 'object'));
+  const required = new Set([s, ...branches].flatMap((b) => b.required ?? []));
+  const properties = Object.assign({}, ...[...branches].reverse().map((b) => b.properties ?? {}), s.properties ?? {});
+  for (const [name, sub] of Object.entries(properties)) {
+    if (!Object.hasOwn(instance, name)) continue;
+    const p = `${pointer}/${name.replaceAll('~', '~0').replaceAll('/', '~1')}`;
+    const bucket = required.has(name) ? out.required : out.optional;
+    if (!bucket.includes(p)) bucket.push(p);
+    memberPointers(sub, root, instance[name], p, out);
   }
   return out;
 }
@@ -171,9 +174,10 @@ for (const unit of loaded) {
     });
 
     if (input.fixture) {
-      test(`${label}: examples[0] is the fixture ${input.fixture.module}#${input.fixture.path}`, () => {
-        const fixture = pick(unit.modules[input.fixture.module], input.fixture.path);
+      test(`${label}: examples[0] is the fixture ${input.fixture.module}#${input.fixture.path}${input.fixture.through ? ` through ${input.fixture.through}` : ''}`, () => {
+        let fixture = pick(unit.modules[input.fixture.module], input.fixture.path);
         assert.notEqual(fixture, undefined, 'fixture export not found');
+        if (input.fixture.through) fixture = unit.modules[input.module][input.fixture.through](fixture);
         assert.deepEqual(input.examples[0], JSON.parse(JSON.stringify(fixture)));
       });
     }
