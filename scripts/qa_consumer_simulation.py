@@ -12,7 +12,8 @@ What it does (everything stays under .qa-output/consumer-sim/<random>/, no netwo
    outside the local server, the item rendered with a non-zero size, every exported @font-face loads, no horizontal
    overflow at 1280 and 390 px.
 4. With Node (no DOM), imports every entry module from the exported tree and calls its render function with the
-   exported fixture; writes the string into a static page and opens it with JavaScript disabled.
+   exported fixture; writes the string into a static page and opens it with JavaScript disabled; opens a second
+   page where the client mounts on the host that already holds the server-rendered string (no duplicated content).
 
 5. Known-bad controls: a third export is broken on purpose (a shared module deleted, a font file deleted, a page
    that asks for another origin) and the same checks must report each fault; an undetected fault fails the run.
@@ -164,6 +165,24 @@ for (const item of manifest.items) {
             + `<title>${item.id} - server-rendered string</title>\n${links}\n<style>body{margin:0;padding:16px;background:#f4f4f5}</style></head>\n`
             + `<body><div id="host">${html}</div></body></html>\n`);
           row.page = posix.join(pagesDir, `${item.id}.html`);
+          if (item.primary.mount) {
+            // The same server-rendered markup, then the client mounts on the host that already holds it.
+            const mountDir = posix.join(posix.dirname(pagesDir), 'ssr-mount');
+            const relM = (target) => posix.relative(mountDir, posix.join(exportName, 'design-reference-library', target));
+            const rootName = item.primary.fixture.match(/^[A-Za-z_$][\w$]*/)[0];
+            const args = (item.primary.mount_args ?? ['input']).map((a) => (a === 'input' ? 'input' : JSON.stringify(a.value))).join(', ');
+            const mountPage = join(simDir, mountDir, `${item.id}.html`);
+            mkdirSync(dirname(mountPage), { recursive: true });
+            writeFileSync(mountPage, `<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">`
+              + `<title>${item.id} - server-rendered, then mounted</title>\n${item.css.map((c) => `<link rel="stylesheet" href="${relM(c)}">`).join('\n')}\n`
+              + `<style>body{margin:0;padding:16px;background:#f4f4f5}</style></head>\n<body><div id="host">${html}</div>\n<script type="module">\n`
+              + `import { ${item.primary.mount} } from '${relM(item.entrypoint)}';\nimport { ${rootName} } from '${relM(item.fixtures)}';\n`
+              + `const host = document.querySelector('#host');\nconst input = ${item.primary.fixture};\nconst before = host.childElementCount;\n`
+              + `const handle = ${item.primary.mount}(host, ${args});\n`
+              + `window.__ssrMount = { before, after: host.childElementCount, handle: handle ? Object.keys(handle) : null };\n`
+              + `document.documentElement.dataset.drlReady = '1';\n</script></body></html>\n`);
+            row.mount_page = posix.join(mountDir, `${item.id}.html`);
+          }
         }
       }
     }
@@ -300,6 +319,25 @@ def check_static(browser, base: str, url: str, shots: Path, label: str) -> dict:
     problems += clean(log)
     context.close()
     return {'url': url, 'box': box and {k: round(v) for k, v in box.items()}, 'problems': problems, 'outcome': 'FAIL' if problems else 'PASS'}
+
+
+def check_ssr_mount(browser, base: str, url: str, fresh_children: int | None) -> dict:
+    """Server-rendered markup in the host, then mount*: the result must equal a fresh mount (no duplicated content)."""
+    page = browser.new_page(viewport={'width': 1280, 'height': 800})
+    log = watch(page, base)
+    problems, state = [], None
+    try:
+        page.goto(f'{base}/{url}', wait_until='load')
+        page.wait_for_function("document.documentElement.dataset.drlReady === '1'", timeout=20000)
+        page.wait_for_timeout(300)
+        state = page.evaluate('window.__ssrMount')
+        if fresh_children is not None and state['after'] != fresh_children:
+            problems.append(f'host has {state["after"]} children after mounting on server markup, {fresh_children} after a fresh mount')
+    except Exception as error:  # noqa: BLE001
+        problems.append(f'{type(error).__name__}: {str(error)[:200]}')
+    problems += clean(log)
+    page.close()
+    return {'url': url, 'state': state, 'problems': problems, 'outcome': 'FAIL' if problems else 'PASS'}
 
 
 def check_project(browser, base: str, shots: Path) -> dict:
@@ -488,6 +526,9 @@ def main() -> int:
                         entry['node'] = node_row and {k: node_row[k] for k in ('import', 'render', 'error')}
                         if node_row and node_row.get('page'):
                             entry['static_page'] = check_static(browser, base, node_row['page'], shots, item_id)
+                        if node_row and node_row.get('mount_page'):
+                            fresh = (entry['example']['viewports'][0].get('probe') or {}).get('host', {}).get('children')
+                            entry['ssr_then_mount'] = check_ssr_mount(browser, base, node_row['mount_page'], fresh)
                         report['items'][item_id] = entry
                     for flat_item in flat_manifest['items']:
                         item = {**exportable[flat_item['id']], 'fonts': exportable[flat_item['id']]['fonts']['families']}
@@ -510,19 +551,20 @@ def main() -> int:
     # verdict per item
     print(f'consumer simulation in {sim.relative_to(ROOT).as_posix()}  (library commit {str(manifest["library"].get("commit"))[:7]}'
           f'{", dirty" if manifest["library"].get("dirty") else ""}; {report.get("browser", "browser NOT_RUN")})')
-    print(f'{"item":28} {"export":7} {"browser":8} {"flat":8} {"node import":12} {"node render":12} {"static page":11} verdict')
+    print(f'{"item":28} {"export":7} {"browser":8} {"flat":8} {"node import":12} {"node render":12} {"static page":11} {"ssr+mount":9} verdict')
     for item_id in ids:
         entry = report['items'][item_id]
         node_row = entry.get('node') or {}
         cells = [entry['export'], entry['example']['outcome'], entry.get('example_flat', {}).get('outcome', '-'),
-                 node_row.get('import', '-'), node_row.get('render', '-'), entry.get('static_page', {}).get('outcome', '-')]
+                 node_row.get('import', '-'), node_row.get('render', '-'), entry.get('static_page', {}).get('outcome', '-'),
+                 entry.get('ssr_then_mount', {}).get('outcome', '-')]
         cells = ['n/a' if c == 'NOT_APPLICABLE' else c for c in cells]
         verdict = 'FAIL' if 'FAIL' in cells else ('NOT_RUN' if 'NOT_RUN' in cells else 'PASS')
         entry['verdict'] = verdict
         if verdict == 'FAIL':
             failures.append(item_id)
-        print(f'{item_id:28} {cells[0]:7} {cells[1]:8} {cells[2]:8} {cells[3]:12} {cells[4]:12} {cells[5]:11} {verdict}')
-        for key in ('example', 'example_flat', 'static_page'):
+        print(f'{item_id:28} {cells[0]:7} {cells[1]:8} {cells[2]:8} {cells[3]:12} {cells[4]:12} {cells[5]:11} {cells[6]:9} {verdict}')
+        for key in ('example', 'example_flat', 'static_page', 'ssr_then_mount'):
             for problem in entry.get(key, {}).get('problems', []):
                 print(f'    {key}: {problem}')
         if node_row.get('error'):
