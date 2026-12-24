@@ -445,7 +445,7 @@ def kit_seeds(taken_entrypoints: set[str]) -> list[dict]:
         seeds.append({
             'id': name if name.startswith('kit-') else f'kit-{name}', 'kind': 'kit', 'catalog_title': name.replace('-', ' ').title(), 'origin': KIT_DIR,
             'entrypoint': entry,
-            'style': optional_file(folder, [f'{stem}.css', f'{name}.css'] + (['index.css', 'kit.css'] if own_folder else ['kit.css'])),
+            'style': optional_file(folder, [f'{stem}.css', f'{name}.css'] + ([f'kit-{name}.css', 'index.css', 'kit.css'] if own_folder else ['kit.css'])),
             'declared_styles': [], 'declared_exports': [],
             'fixtures': optional_file(folder, [f'{stem}.fixtures.mjs', f'{stem}-fixtures.mjs'] + (['fixtures.mjs'] if own_folder else [f'fixtures/{stem}.mjs'])),
             'demo': optional_file(folder, [f'{stem}.demo.html', f'{stem}-demo.html'] + (['demo.html'] if own_folder else [f'demo/{stem}.html'])),
