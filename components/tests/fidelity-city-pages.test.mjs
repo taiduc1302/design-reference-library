@@ -169,3 +169,12 @@ test('the welcome link opens web addresses only', () => {
   for (const href of ['https://example.org/a?b=1', 'http://example.org', '/about', './about.html', '../x', '#more', 'about.html']) assert.match(page(href), /<a class='cty-imgbtn'/, href);
   for (const href of ['javascript:alert(1)', ' JavaScript:alert(1)', 'java\nscript:alert(1)', 'data:text/html,x', 'vbscript:x', 7]) assert.doesNotMatch(page(href), /<a class='cty-imgbtn'/, String(href));
 });
+
+test('a bar chart without a positive value is drawn, with empty bars', { timeout: 20000 }, () => {
+  const chart = (values) => ({ dim: 'livability', label: 'Livability', title: 'Livability', subtitleText: '', bars: values.map((value, i) => ({ city: `City ${i}`, value, color: '#04A8D1' })) });
+  for (const values of [[0, 0], [-3, -1], [0]]) {
+    const html = renderBarChart(chart(values));
+    assert.equal((html.match(/cty-bc__row'/g) ?? []).length, values.length);
+    assert.doesNotMatch(html, /NaN|Infinity/);
+  }
+});

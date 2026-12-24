@@ -118,7 +118,7 @@ export function renderBarChart(chart, { decimal = '.', benchmark = null } = {}) 
   const longest = Math.max(...rows.map((row) => row.city.length));
   const catWidth = Math.min(w * 0.5, longest * B.charWidth + 6); // categoryAxis maxMarginFactor 50
   const max = Math.max(...rows.map((row) => row.value), isBlank(benchmark) ? 0 : benchmark);
-  const step = tickStep(max, 3);
+  const step = max > 0 ? tickStep(max, 3) : 1; // no positive value: the step would be 0 or NaN and the grid loop endless
   const top = Math.ceil(max / step) * step || 1;
   const p = (v) => r(Math.max(0, v) / top);
   const ticks = [];
