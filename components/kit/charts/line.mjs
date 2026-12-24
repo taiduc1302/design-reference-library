@@ -258,6 +258,7 @@ function cityTemporalLine(norm, o, env) {
   });
   const dense = band < C.markerRadius * 4;
   const opacity = o.benchmarkOpacity ?? C.benchOpacity.default;
+  if (typeof opacity !== 'number' || !(opacity >= 0 && opacity <= 1)) fail(FN, `options.benchmarkOpacity must be a number from 0 to 1, got ${JSON.stringify(opacity)}`);
   const label = subtitle ? `${title}. ${subtitle}` : title;
   const body = norm.empty
     ? `<text class='cty-tc__cat' x='${r2(width / 2)}' y='${r2((C.plotTop + plotBottom) / 2)}'>${esc(o.emptyText ?? 'No data')}</text>`

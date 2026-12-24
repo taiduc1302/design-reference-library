@@ -291,3 +291,10 @@ test('sparkline and pill names are escaped', () => {
   const evil = { categories: ['a', 'b'], series: [{ name: '"><script>x</script>', values: [1, 2] }] };
   for (const html of [kit.renderSparkline(evil), kit.renderDeltaPill(evil)]) assert.doesNotMatch(html, /<script/);
 });
+
+test('line chart, city-temporal: benchmarkOpacity is a number from 0 to 1, nothing else reaches the markup', () => {
+  const draw = (benchmarkOpacity) => kit.renderLineChart(FERRY.ridership, { style: 'city-temporal', benchmarkOpacity });
+  assert.match(draw(0.5), /stroke-opacity='0\.5'/);
+  assert.match(draw(0), /stroke-opacity='0'/);
+  for (const bad of ["1' onload='alert(1)", '0.5', 2, -1, NaN]) throwsKit(() => draw(bad), /options\.benchmarkOpacity must be a number from 0 to 1/);
+});
