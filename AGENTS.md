@@ -9,10 +9,11 @@ Before creating or adapting any visual pattern, read [the visual fidelity roadma
 ## First read
 
 1. `README.md`
-2. `catalog/references.json`, `catalog/components.json`, `catalog/upstreams.json`
-3. `components/README.md` and `docs/COMPONENT_PROVENANCE.md`
+2. [`docs/USING_THIS_LIBRARY.md`](docs/USING_THIS_LIBRARY.md): which item fits which need, and the command that copies it into another project. The same list for tools: `catalog/library-index.json`. Kits for your own data: `components/kit/README.md`. No item has the owner's visual verdict yet.
+3. `catalog/references.json`, `catalog/upstreams.json`
 4. `docs/CURATION_RULES.md` and `THIRD_PARTY_NOTICES.md`
 5. `docs/PROJECT_HANDOFF.md`
+6. Only for the old v0.2 components (`LEGACY_GENERIC`): `catalog/components.json`, `components/README.md`, `docs/COMPONENT_PROVENANCE.md`
 
 ## Engineering references
 
@@ -45,7 +46,7 @@ For GIS, IFC, 4D/5D, geometry-linked timelines and photo review, consult [the fu
 - Design mobile-first: focus order, contrast, reduced motion, keyboard interactions, visible focus, empty/error/loading states, legible charts.
 - Avoid copying private customer data, real tender documents, family information, API keys, or project secrets into this public repository.
 - Do not quietly add build systems, cloud services, network dependencies, automated GitHub Actions, or paid products.
-- Prefer small reviewed components rather than wholesale imports from Power BI or specialized frameworks. Start with `components/src/components.mjs` and `components/components.css` for web apps; port rather than mixing direct DOM manipulation into React/Vue managed trees.
+- Prefer small reviewed components rather than wholesale imports from Power BI or specialized frameworks. For web apps start with a kit (`components/kit/`) for your own data, or a port (`components/fidelity/`) when your data has the same meaning, and copy it with `python scripts/export_component.py`. `components/src/components.mjs` is `LEGACY_GENERIC`. Port rather than mixing direct DOM manipulation into React/Vue managed trees.
 - A Node suite confirms logic but is not a substitute for browser QA. VISUALLY_CHECKED means isolated Chromium visual/interaction checks have evidence; ADOPTED requires project-specific tests and real delivery QA.
 - For code modifications, locally run the available validator and test on narrow and desktop screens. Document limitations.
 
@@ -60,4 +61,4 @@ For GIS, IFC, 4D/5D, geometry-linked timelines and photo review, consult [the fu
 
 ## Useful prompt to follow
 
-> Build a UI for [project] using `design-reference-library` as a design evidence source. Read `AGENTS.md`, choose the most suitable pattern from the catalog, establish semantic tokens, and implement the smallest useful set of components. Preserve licensing and source provenance. Show mobile and desktop states and identify what remains unverified.
+> Build a UI for [project] using `design-reference-library` as a design evidence source. Read `AGENTS.md` and `docs/USING_THIS_LIBRARY.md`, choose the most suitable item from `catalog/library-index.json`, establish semantic tokens, and implement the smallest useful set of components. Preserve licensing and source provenance. Show mobile and desktop states and identify what remains unverified.

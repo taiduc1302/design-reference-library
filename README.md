@@ -3,7 +3,7 @@
 A curated, implementation-ready reference library for websites, web applications, dashboards, presentation systems, and future design work. This is a **living design knowledge base**, not a dumping ground of random screenshots and third-party code.
 
 **Maintainer:** [taiduc1302](https://github.com/taiduc1302)  
-**Stage:** v0.3 in progress — visual fidelity redesign ([roadmap](docs/VISUAL_FIDELITY_ROADMAP.md), [issue #12](https://github.com/taiduc1302/design-reference-library/issues/12)). First source adaptation (Peaches KPI Row, MIT, pending owner review); the v0.2 components and demos are now labelled `LEGACY_GENERIC`.  
+**Stage:** v0.3 in progress — visual fidelity redesign ([roadmap](docs/VISUAL_FIDELITY_ROADMAP.md), [issue #12](https://github.com/taiduc1302/design-reference-library/issues/12)). Source-based ports of four MIT reports, two kits for your own data and a [guide to using them in another project](docs/USING_THIS_LIBRARY.md). No item has the owner's visual verdict yet. The v0.2 components and demos are labelled `LEGACY_GENERIC`.  
 **Privacy:** only synthetic, public, or explicitly approved content.
 
 ## What belongs here
@@ -14,7 +14,7 @@ A curated, implementation-ready reference library for websites, web applications
 - **Presentation patterns**: reusable layouts for business proposals, technical briefings, and product demos.
 - **Agent operating rules**: one entry point that future assistants and developers can apply when designing an interface.
 
-## Preview the original demos and reusable components
+## Preview
 
 From the repository root:
 
@@ -22,7 +22,13 @@ From the repository root:
 python -m http.server 8765
 ```
 
-Open `http://localhost:8765/gallery/` to explore the dashboard, website, presentation and new [component kit](components/demo/). All data is fictional; there are **no API keys or third-party runtime dependencies**. The component kit is framework-neutral HTML/CSS/JS. See [`components/README.md`](components/README.md) for documented exports and usage.
+Open `http://localhost:8765/gallery/`. It leads to:
+
+- the kits: [a whole dashboard](components/kit/dashboard/examples/ferry-dashboard.html), [every dashboard part](components/kit/dashboard/examples/items.html) and [every chart](components/kit/charts/examples/gallery.html);
+- the source-based ports next to their originals: [`gallery/fidelity.html`](gallery/fidelity.html);
+- the old starter demos and [v0.2 components](components/README.md), kept as `LEGACY_GENERIC`.
+
+All data is fictional; there are **no API keys or third-party runtime dependencies**. Everything is framework-neutral HTML/CSS/JS.
 
 ## Source-first visual library (visual fidelity redesign)
 
@@ -95,7 +101,7 @@ Run offline research checks with `npm test` and `python scripts/validate_chanmen
 
 ## How to use this library for a new project
 
-1. Read [`AGENTS.md`](AGENTS.md) and [`docs/PROJECT_HANDOFF.md`](docs/PROJECT_HANDOFF.md).
+1. Read [`AGENTS.md`](AGENTS.md), [`docs/USING_THIS_LIBRARY.md`](docs/USING_THIS_LIBRARY.md) and [`docs/PROJECT_HANDOFF.md`](docs/PROJECT_HANDOFF.md).
 2. Pick **one** primary reference and, optionally, one secondary pattern. Do not mash together whole themes from unrelated projects.
 3. Trace the source, license, UI pattern, and intent in `catalog/references.json`.
 4. Build a small design slice (tokens + 2-3 components) against fictional data, then test keyboard access, responsiveness, and loading/empty/error states.
