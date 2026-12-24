@@ -1,6 +1,6 @@
 {
   "generated_by": "python scripts/qa_usage_examples.py",
-  "date": "2026-12-10",
+  "date": "2026-12-24",
   "browser": "Chromium 151.0.7922.34 (Playwright, headless)",
   "platform": "win32",
   "viewports": [
@@ -16,7 +16,7 @@
     "no horizontal overflow",
     "theme probes (1440 only)"
   ],
-  "examples": 5,
+  "examples": 7,
   "failures": 0,
   "results": [
     {
@@ -345,6 +345,138 @@
             "right": 168,
             "text": 0,
             "graphics": 1,
+            "brokenImages": 0,
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "fontsFailed": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "city-radar",
+      "file": "components/fidelity/city-radar/usage-example.html",
+      "rootSelector": ".crd",
+      "ok": true,
+      "runs": [
+        {
+          "width": 1440,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 515,
+            "height": 508,
+            "left": 16,
+            "right": 531,
+            "text": 250,
+            "graphics": 1,
+            "brokenImages": 0,
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "fontsFailed": []
+          },
+          "themeProbes": [
+            {
+              "css": "#radar { --crd-min-height: 300px; aspect-ratio: auto; height: 100px; }",
+              "selector": ".crd",
+              "property": "min-height",
+              "expect": "300px",
+              "got": "300px",
+              "ok": true
+            },
+            {
+              "css": ".crd .crd-data { stroke: rgb(1, 2, 3); }",
+              "selector": ".crd-data",
+              "property": "stroke",
+              "expect": "rgb(1, 2, 3)",
+              "got": "rgb(1, 2, 3)",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "width": 390,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 358,
+            "height": 353.13,
+            "left": 16,
+            "right": 374,
+            "text": 250,
+            "graphics": 1,
+            "brokenImages": 0,
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "fontsFailed": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "city-notifications-panel",
+      "file": "components/fidelity/city-notifications-panel/usage-example.html",
+      "rootSelector": ".cnp",
+      "ok": true,
+      "runs": [
+        {
+          "width": 1440,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 280,
+            "height": 520,
+            "left": 16,
+            "right": 296,
+            "text": 270,
+            "graphics": 3,
+            "brokenImages": 0,
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "fontsFailed": []
+          },
+          "themeProbes": [
+            {
+              "css": ".cnp { --cnp-red: rgb(1, 2, 3); }",
+              "selector": ".cnp-badge",
+              "property": "background-color",
+              "expect": "rgb(1, 2, 3)",
+              "got": "rgb(1, 2, 3)",
+              "ok": true
+            },
+            {
+              "css": ":root { --cnp-red: rgb(1, 2, 3); }",
+              "selector": ".cnp-badge",
+              "property": "background-color",
+              "expectNot": "rgb(1, 2, 3)",
+              "got": "rgb(255, 107, 107)",
+              "ok": true
+            },
+            {
+              "css": "#panel { --cnp-height: 400px; }",
+              "selector": ".cnp-panel",
+              "property": "height",
+              "expect": "400px",
+              "got": "400px",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "width": 390,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 280,
+            "height": 520,
+            "left": 16,
+            "right": 296,
+            "text": 270,
+            "graphics": 3,
             "brokenImages": 0,
             "scrollWidth": 390,
             "innerWidth": 390,
