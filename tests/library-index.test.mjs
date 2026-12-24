@@ -76,6 +76,13 @@ test('every item record has the required fields with the right types', () => {
   }
 });
 
+test('every item that draws markup names a stylesheet', () => {
+  for (const item of items) {
+    if (!item.primary?.render && !item.primary?.mount) continue;
+    assert.ok(item.css.length > 0, `${item.id}: draws markup but the index names no stylesheet, so an exported example is unstyled`);
+  }
+});
+
 test('ids are unique and tags come from the vocabulary', () => {
   const ids = items.map((i) => i.id);
   assert.equal(new Set(ids).size, ids.length);

@@ -119,8 +119,8 @@ SSR "yes" means that the render function returns its HTML string in plain Node, 
 | `peaches-trade-tower` | width | - | - | yes | yes | yes | 9 (`--u*`, `--wtt-*`) | 6 |
 | `peaches-tutorial` | aspect | - | - | yes | yes | yes | 5 (`--wpt-*`) | 7 |
 | `with-without-toggle` | fluid | min-width: 760px, min-width: 420px | - | yes | yes | yes | 26 (`--wwt-*`) | 9 |
-| `kit-charts` | fluid | - | - | yes | - | - | - | 6 |
-| `kit-dashboard` | fluid | - | - | - | - | - | - | 6 |
+| `kit-charts` | fluid | max-width: 999px, max-width: 520px, max-width: 300px, max-width: 240px, max-width: 150px | - | yes | yes | yes | 2 (`--fill*`, `--kc-*`) | 6 |
+| `kit-dashboard` | fluid | min-width: 1000px, max-width: 999px, max-width: 640px, max-width: 520px, max-width: 400px, max-width: 300px, max-width: 240px, max-width: 150px | - | yes | yes | yes | - | 6 |
 | `design-system-city` | - | - | - | - | - | - | 69 (`--city-*`) | 8 |
 | `design-system-pbi-theme` | - | - | - | yes | yes | yes | 99 (`--hover-*`, `--line-*`, `--pbi-*`, `--subtitle-*`, `--title-*`) | 8 |
 | `design-system-peaches` | - | - | - | - | - | - | 61 (`--peach-*`) | 8 |

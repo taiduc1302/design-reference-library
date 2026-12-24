@@ -81,6 +81,7 @@ IMAGE_MIME = {k: v for k, v in MIME.items() if v.startswith('image/')}
 #   size           reference size when the catalogue has none
 #   auto_height    the default height is the content height (flow layout), not the reference height
 #   svg            True when the component's whole output is one SVG (shown by --list)
+#   no_figure      why the entry has nothing to render (a module without markup of its own)
 #   demo_page      {'selector'}: no data contract; adaptation.demo is opened and captured (PNG only)
 # ---------------------------------------------------------------------------------------------------------------------
 PEACH_CANVAS = '#F5F5F4'
@@ -102,6 +103,7 @@ OVERRIDES = {
         'complete': {'mount': 'mountNotificationsComplete', 'states': [['*', 'COMPLETE_STATES']]},
         'page2': {'mount': 'mountPage2Notifications', 'states': [['*', 'PAGE2_STATES']]},
     }},
+    'city-metric-image': {'no_figure': 'logic only: it returns an image URL and draws nothing; import selectMetricImage from components/fidelity/city-shared/metric-image.mjs'},
     'city-ranking-cells': {'options': {}, 'svg': True, 'default_state': 'base[0]', 'variants': {
         kind: {'mount': 'mountRankingCell', 'lead': [kind], 'states': [['base', 'RANKING_ROWS'], ['*', 'RANKING_STATES']]} for kind in ('gap', 'yoy', 'sparkline')}},
     # The input is the step itself: {"page": "...", "step": n}. The page behind the overlay is the caller's.
@@ -226,7 +228,9 @@ def resolve_entry(entry: dict, overrides: dict | None = None) -> dict:
         spec['usage'] = (folder / 'USAGE.md').as_posix()
         spec['schema'] = (folder / 'input.schema.json').as_posix()
     mounts = [e for e in a.get('exports', []) if e.startswith('mount')]
-    if spec['demo_page'] is not None:
+    if ov.get('no_figure'):
+        spec.update(renderable=False, reason=ov['no_figure'])
+    elif spec['demo_page'] is not None:
         if not spec['demo']:
             spec.update(renderable=False, reason='override asks for the demo page but the catalogue has no adaptation.demo')
     elif ov.get('variants'):

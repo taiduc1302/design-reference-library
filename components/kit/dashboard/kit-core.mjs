@@ -2,7 +2,7 @@
  * Dashboard kit — shared helpers (validation, escaping, URL allow-lists, rich text, icons, colour roles,
  * standalone host, mounting).
  *
- * The kit is a domain-neutral layer over the source-faithful ports in components/fidelity/. The markup,
+ * The kit is a domain-neutral layer over the source-based ports in components/fidelity/. The markup,
  * geometry and motion are the ports' (adapted from work by Gus Bavia, MIT License, Copyright (c) 2026
  * Gus Bavia — see each item's DERIVED_FROM and the licence copies next to this file); this file adds
  * only what a caller with their own content needs. No DOM access outside the mount helpers.

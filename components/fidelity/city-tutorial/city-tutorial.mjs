@@ -426,11 +426,13 @@ export function renderTutorialStep(input, { idPrefix, layout = 'canvas' } = {}) 
 
 // ------------------------------------------------------------------ behaviour
 const FOCUS_ALIAS = { start: 'next' };
+const mounted = new WeakSet(); // tutorial layers that a live mount owns
 
 /**
  * Opens the tutorial of a report page over `target` (an element covering the 1280 x 720 canvas; it is made
  * position: relative if static). At 1000 px visual width and above the steps sit at their report positions,
  * scaled with the target; below, each step is a bottom sheet (SOURCE.md D6).
+ * Other content of the target stays; a server-rendered step in it (renderTutorialStep) is replaced.
  * @param {Element} target
  * @param {{page: string, step?: number, onClose?: Function, onStep?: Function, targetsFor?: Function,
  *          trigger?: Element, layout?: 'auto'|'canvas'|'sheet', idPrefix?: string, focus?: boolean}} options
@@ -456,7 +458,9 @@ export function mountTutorial(target, options = {}) {
   const tpl = doc.createElement('template');
   tpl.innerHTML = renderTutorialStep({ page: options.page, step: index }, { idPrefix: id });
   const root = tpl.content.firstElementChild;
-  target.append(root);
+  const served = [...target.children].find((el) => el.classList.contains('ctu') && !mounted.has(el));
+  if (served) served.replaceWith(root); else target.append(root);
+  mounted.add(root);
   const dialog = root.querySelector('.ctu-dialog');
   const stepEl = root.querySelector('.ctu-dialog__step');
   const status = root.querySelector('.ctu-sr[role="status"]');

@@ -15,6 +15,7 @@ To add one: write the entry in the manifest, the schema and the page, run `pytho
 None of these stops normal use. Items marked "may be source behaviour" need a look at the source before a change.
 
 - TCH-1 on the full pages (`city-dashboard.mjs`, `city-report.mjs`, `peaches-dashboard.mjs`) and in the Peaches KPI row and trade tower: the same second tap is not handled there. Read in the code, not measured. The explanation closes only with a further tap somewhere else.
+- PPG-1 `peaches-dashboard` Overview at 390 and 320 px: in "Production 14y Trend" the value labels of neighbouring years overlap. Seen in `docs/evidence/vf-05-peaches/demo-overview-390.png`; no check measures it.
 - CNP-1 `city-notifications-panel.mjs` (`renderNotificationsPanel`): missing texts print "undefined", a missing `badge`, `cards`, `body` or `footer` ends in the engine's own TypeError. The schema catches both.
 - CNP-2 same file: the option `label` sets `aria-label`, which has no effect because `aria-labelledby` is always present.
 - KPI-2 `peaches-kpi-row.mjs:274,282`: card explanations print "Growth of <abs %>" when the value fell. Input: `STRESS_INPUTS.surplusAndDecline` (exports -5.5 %). Actual: "Veloria leads global peach exports at $1.0B. Growth of 5.5% reflects rising demand." Expected: wording that follows the sign (may be source behaviour; then a recorded observation in SOURCE.md).

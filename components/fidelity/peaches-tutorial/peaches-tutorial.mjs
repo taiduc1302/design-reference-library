@@ -247,6 +247,7 @@ export function renderHowToReadButton({ id, controls, expanded = false, label } 
 }
 
 // ---------------------------------------------------------------- behaviour
+const mounted = new WeakSet(); // guide layers that a live mount owns
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
 
 /**
@@ -254,6 +255,7 @@ const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select
  * made a containing block if static). The guide opens from `options.trigger`
  * (an existing button) or from a built-in "How to read" button rendered into
  * `options.triggerHost`, closes with its close button or Esc, and returns focus.
+ * Other content of the host stays; a server-rendered guide in it (renderTutorialGuide) is replaced.
  *
  * @param {HTMLElement} host
  * @param {string|object} input  see computeTutorialModel
@@ -267,7 +269,7 @@ export function mountTutorialGuide(host, input, options = {}) {
   const id = idStem(options.idPrefix, nextId());
   let current = input;
   let isOpen = false;
-  let root = null;
+  let root = [...host.children].find((el) => el.classList.contains('wpt') && !mounted.has(el)) ?? null; // server-rendered
   let returnTo = null;
   const inerted = new Map();
   const restorePosition = win && win.getComputedStyle(host).position === 'static' ? host.style.position : null;
@@ -303,6 +305,7 @@ export function mountTutorialGuide(host, input, options = {}) {
     const next = t.content.firstElementChild;
     if (root) { resize?.unobserve(root); root.replaceWith(next); } else host.append(next);
     root = next;
+    mounted.add(root);
     resize?.observe(root);
     if (isOpen) syncScrollable();
   };

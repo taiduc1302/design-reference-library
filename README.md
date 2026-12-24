@@ -59,7 +59,7 @@ Start with [`docs/USING_THIS_LIBRARY.md`](docs/USING_THIS_LIBRARY.md): a table f
 | Rich HTML visual panels, design token use | [City Sustainability Scorecard](https://github.com/gusbavia/city-sustainability-scorecard) | Source reviewed |
 | Guided scrollytelling and executive briefings | [Assisted Report](https://github.com/gusbavia/assisted-report) | Source reviewed |
 | Semantic palettes and Power BI themes | [PBI Theme](https://github.com/gusbavia/pbi-theme) | Source reviewed |
-| Faithful KPI row (hero + three KPI cards) | [`components/fidelity/peaches-kpi-row/`](components/fidelity/peaches-kpi-row/) | Source adaptation; owner review pending |
+| KPI row from The World of Peaches (hero + three KPI cards) | [`components/fidelity/peaches-kpi-row/`](components/fidelity/peaches-kpi-row/) | Source adaptation; owner review pending |
 | Modern dashboard shell with states | [`patterns/dashboard/`](patterns/dashboard/) | Original starter demo (`LEGACY_GENERIC`) |
 | Professional product landing page | [`patterns/website/`](patterns/website/) | Original starter demo (`LEGACY_GENERIC`) |
 | Keyboard-controlled HTML presentation | [`patterns/presentations/`](patterns/presentations/) | Original starter demo (`LEGACY_GENERIC`) |

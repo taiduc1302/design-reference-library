@@ -3,7 +3,7 @@
  * (tooltips, keyboard, resize, reduced motion). No DOM access at module level: every render*
  * function in the kit is a pure string builder and works without a document.
  *
- * The drawing code and the look of each style live in components/fidelity/ (source-faithful ports of
+ * The drawing code and the look of each style live in components/fidelity/ (source-based ports of
  * Gus Bavia's MIT reports, see README.md "derivedFrom"); this file adds only what a reusable chart needs
  * around them.
  */

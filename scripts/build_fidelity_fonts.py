@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild the vendored OFL web fonts used by source-faithful ports.
+"""Rebuild the vendored OFL web fonts used by source-based ports.
 
 Inputs are the variable TTFs from google/fonts at a pinned commit (download them
 yourself; this script does no network access):

@@ -32,6 +32,11 @@ from qa_fidelity_peaches_kpi import compare as _compare, serve, ROOT  # noqa: E4
 
 OUT = ROOT / '.qa-output' / 'kit-dashboard'
 EVIDENCE = ROOT / 'docs' / 'evidence' / 'kit-dashboard'
+EVIDENCE_IMAGES = [  # port, kit and difference in one picture; then the example pages
+    'eq-report-shell-executive-summary--base', 'eq-report-shell-executive-summary--ranking', 'eq-stat-card-livability--base-hover',
+    'eq-page-header-executive-summary--base', 'eq-chart-header-line--base',
+    'items-1440', 'items-390', 'ferry-dashboard-1440', 'ferry-dashboard-390',
+]
 KIT = '/components/kit/dashboard'
 HARNESS = f'{KIT}/qa/harness.html'
 WIDTHS = (1440, 1024, 768, 390, 320)
@@ -335,12 +340,30 @@ def hostile(browser, base, report, only):
 
 
 
+def copy_evidence():
+    """report.json and a small set of the pictures of a full run."""
+    from PIL import Image
+    if EVIDENCE.exists():
+        for old in EVIDENCE.glob('*.png'):
+            old.unlink()
+    EVIDENCE.mkdir(parents=True, exist_ok=True)
+    for name in EVIDENCE_IMAGES:
+        im = Image.open(OUT / f'{name}.png').convert('RGB')
+        if im.width > 1280:
+            im = im.resize((1280, round(im.height * 1280 / im.width)), Image.LANCZOS)
+        im.save(EVIDENCE / f'{name}.png', optimize=True)  # full colour: a small palette turns red into brown
+    shutil.copy(OUT / 'report.json', EVIDENCE / 'report.json')
+    print(f'evidence copied to {EVIDENCE.relative_to(ROOT).as_posix()}')
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--only', default='', help='comma-separated kit item ids')
     ap.add_argument('--steps', default='eq,gen,act,host', help='which parts to run: eq (equivalence), gen (generality), act (interaction), host (hostile CSS)')
-    ap.add_argument('--evidence', action='store_true', help='copy the evidence set to docs/evidence/kit-dashboard')
+    ap.add_argument('--evidence', action='store_true', help='copy the evidence set to docs/evidence/kit-dashboard (full run only)')
     args = ap.parse_args()
+    if args.evidence and (args.only or args.steps != ap.get_default('steps')):
+        ap.error('--evidence needs the full run: leave out --only and --steps')
     only = {s for s in args.only.split(',') if s}
     steps = {s for s in args.steps.split(',') if s}
     if OUT.exists():
@@ -371,6 +394,8 @@ def main():
     print(f"{len(report['failures'])} failure(s)")
     for f in report['failures']:
         print('  -', f)
+    if args.evidence:
+        copy_evidence()
     sys.exit(1 if report['failures'] else 0)
 
 

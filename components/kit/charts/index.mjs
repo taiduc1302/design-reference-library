@@ -1,5 +1,5 @@
 /**
- * Chart kit — domain-neutral charts in the visual styles of the source-faithful ports in components/fidelity/.
+ * Chart kit — domain-neutral charts in the visual styles of the source-based ports in components/fidelity/.
  * Every chart: render<Chart>(data, options) → markup string (pure, no DOM), mount<Chart>(target, data, options)
  * → { update, destroy, finish } with tooltips/keyboard where the chart has data points, EXAMPLE_* inputs.
  * See README.md for data shapes, options, style presets, limits and the derivedFrom table.
