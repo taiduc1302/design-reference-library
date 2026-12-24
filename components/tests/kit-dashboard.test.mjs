@@ -196,3 +196,20 @@ test('tile slicer: every tile draws its own gradient, whatever the ids and the p
   assert.deepEqual([...html.matchAll(/url\(#([^)]*)\)/g)].map((m) => m[1]), ids);
   for (const id of ids) assert.doesNotMatch(id, /\s/, 'a space would break url(#...)');
 });
+
+test('report shell: a low canvas keeps the sidebar section inside the frame and clear of the navigation', () => {
+  const shell = (height, pages, support = { label: 'SUPPORT', action: { id: 'help', label: 'Help' } }) => renderReportShell({ canvas: { height }, nav: { pages: Array.from({ length: pages }, (_, i) => ({ id: `p${i}`, label: `Page ${i}` })) }, support, header: { title: 'T' }, visuals: [] });
+  const y = (html, key) => { const m = html.match(new RegExp(`data-visual='${key}' style='--x:[\\d.]+;--y:([\\d.]+);--w:[\\d.]+;--h:([\\d.]+)`)); return { top: Number(m[1]), bottom: Number(m[1]) + Number(m[2]) }; };
+  const label = (html) => Number(html.match(/<text x='29' y='([\d.]+)'/)[1]);
+  assert.equal(y(shell(720, 5), 'tutorial').top, 591.11, "the author's place at the author's height");
+  assert.equal(label(shell(720, 5)), 580.4);
+  assert.equal(y(shell(1200, 5), 'tutorial').top, 591.11, 'a taller canvas keeps it');
+  for (const [height, pages] of [[480, 5], [500, 8], [560, 12], [700, 12]]) {
+    const html = shell(height, pages);
+    assert.ok(y(html, 'tutorial').bottom <= height, `${height} px, ${pages} pages: the button is inside`);
+    assert.ok(label(html) - 12 >= y(html, 'nav').bottom, `${height} px, ${pages} pages: the label is below the navigation`);
+    assert.ok(label(html) < y(html, 'tutorial').top, `${height} px, ${pages} pages: the label is above the button`);
+  }
+  throwsKit(() => shell(480, 12), 'shell.canvas.height', /at least \d+ for 12 pages and a sidebar section/);
+  assert.match(renderReportShell({ canvas: { height: 480 }, nav: { pages: Array.from({ length: 12 }, (_, i) => ({ id: `p${i}`, label: 'P' })) }, header: { title: 'T' }, visuals: [] }), /kd-shell/, 'without the section the low canvas is fine');
+});

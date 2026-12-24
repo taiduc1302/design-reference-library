@@ -148,10 +148,10 @@ export function pageFrameSvg(page) {
  *  (frame shapes, see FRAME_SHAPES) and the emblem. `support` is the sidebar section label (escaped by the
  *  caller; null = none). `height` other than the author's 720 stretches the sidebar art.
  *  Exported for components/kit/dashboard (additive). */
-export function shellFrameSvg({ support = 'SUPPORT', parts = '', emblem = EMBLEM, height = 720 } = {}) {
+export function shellFrameSvg({ support = 'SUPPORT', supportY = 580.4, parts = '', emblem = EMBLEM, height = 720 } = {}) {
   const h = Number(height);
   const r3 = (v) => Math.round(v * 1000) / 1000;
-  const label = support == null ? '' : `<text x='29' y='580.4' fill='white' font-family='Segoe UI, system-ui, sans-serif' font-size='12.3'>${support}</text>`;
+  const label = support == null ? '' : `<text x='29' y='${Number(supportY)}' fill='white' font-family='Segoe UI, system-ui, sans-serif' font-size='12.3'>${support}</text>`;
   return `<svg class='cty__frame' viewBox='0 0 1280 ${h}' width='1280' height='${h}' fill='none' aria-hidden='true' focusable='false'>
 <defs><clipPath id='cty-clip'><rect width='1280' height='${h}' rx='32'/></clipPath></defs>
 <g clip-path='url(#cty-clip)'>
