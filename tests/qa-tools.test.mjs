@@ -31,3 +31,20 @@ out['comments'] = strip_comments('VAR a = ' + q + 'x{\\n--gap:4px;\\n// kept' + 
     comments: 'VAR a = "x{\n--gap:4px;\n// kept" \n RETURN a ',
   });
 });
+
+test('a name filter that matches nothing is refused, not reported as passed', { skip }, () => {
+  const calls = [
+    ['scripts/build_usage_docs.py', '--check', '--only', 'nope'],
+    ['scripts/qa_usage_examples.py', '--only', 'nope'],
+    ['scripts/qa_kit_dashboard.py', '--steps', 'eq,nope'],
+    ['scripts/qa_kit_charts.py', '--only', 'nope'],
+    ['scripts/qa_fidelity_peaches_pages.py', '--upstream', '.', '--only', 'nope'],
+    ['scripts/qa_fidelity_misc_templates.py', '--peaches', '.', '--only', 'nope'],
+    ['scripts/qa_fidelity_city_tutorial.py', '--upstream', '.', '--only', 'nope-1'],
+  ];
+  for (const call of calls) {
+    const done = run(...call);
+    assert.equal(done.status, 2, `${call.join(' ')}: ${done.stdout}${done.stderr}`);
+    assert.match(done.stderr, /nope/, call[0]);
+  }
+});

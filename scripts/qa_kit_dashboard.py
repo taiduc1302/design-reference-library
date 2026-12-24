@@ -28,7 +28,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from qa_fidelity_peaches_kpi import compare as _compare, serve, ROOT  # noqa: E402
+from qa_fidelity_peaches_kpi import compare as _compare, known_names, serve, ROOT  # noqa: E402
 
 OUT = ROOT / '.qa-output' / 'kit-dashboard'
 EVIDENCE = ROOT / 'docs' / 'evidence' / 'kit-dashboard'
@@ -365,7 +365,9 @@ def main():
     if args.evidence and (args.only or args.steps != ap.get_default('steps')):
         ap.error('--evidence needs the full run: leave out --only and --steps')
     only = {s for s in args.only.split(',') if s}
-    steps = {s for s in args.steps.split(',') if s}
+    steps = set(known_names(ap, '--steps', args.steps, ap.get_default('steps').split(',')))
+    if not steps:
+        ap.error('--steps: name at least one part')
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
@@ -378,6 +380,12 @@ def main():
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True)
             report['browser'] = f'Chromium {browser.version} (Playwright, headless)'
+            if only:
+                page = browser.new_page()
+                page.goto(f'{base}{KIT}/examples/items.html')
+                items = page.evaluate(f"import('{KIT}/examples/demos.mjs').then((m) => m.DEMOS.map((d) => d.item))")
+                page.close()
+                known_names(ap, '--only', args.only, sorted(set(items)))
             if 'eq' in steps:
                 equivalence(browser, base, report, only)
             if 'gen' in steps:

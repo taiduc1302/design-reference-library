@@ -172,6 +172,15 @@ def compare(a_path: Path, b_path: Path, out_path: Path):
 
 
 # ---------------------------------------------------------------- main
+def known_names(parser, option: str, given: str | None, known) -> list[str]:
+    """The names of a comma-separated option. A name that does not exist ends the run: it would test nothing and pass."""
+    names = [n for n in (given or '').split(',') if n]
+    wrong = [n for n in names if n not in known]
+    if wrong:
+        parser.error(f"{option}: unknown {', '.join(wrong)}; use {', '.join(known)}")
+    return names
+
+
 class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass

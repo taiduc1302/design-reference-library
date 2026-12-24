@@ -26,7 +26,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from qa_fidelity_peaches_kpi import compare, serve, ROOT  # noqa: E402
+from qa_fidelity_peaches_kpi import compare, known_names, serve, ROOT  # noqa: E402
 
 OUT = ROOT / '.qa-output' / 'kit-charts'
 EVIDENCE = ROOT / 'docs' / 'evidence' / 'kit-charts'
@@ -100,6 +100,8 @@ def run_equivalence(browser, base, report, only_cases):
     cases = page.evaluate("import('/components/kit/charts/examples/equivalence.mjs').then((m) => Object.entries(m.EQUIVALENCE).map(([k, e]) => ({ key: k, title: e.title, size: e.size, mounted: typeof e.kitMount === 'function' })))")
     out = OUT / 'equivalence'
     out.mkdir(parents=True, exist_ok=True)
+    for name in sorted(set(only_cases or []) - {c['key'] for c in cases}):
+        report['failures'].append(f"equivalence: unknown case {name}; use {', '.join(c['key'] for c in cases)}")
     for case in cases:
         key = case['key']
         if only_cases and key not in only_cases:
@@ -301,7 +303,10 @@ def main():
     parser.add_argument('--case', help='comma-separated equivalence cases')
     parser.add_argument('--evidence', action='store_true', help='copy small evidence images and the report to docs/evidence/kit-charts')
     args = parser.parse_args()
-    parts = args.only.split(',') if args.only else ['equivalence', 'gallery', 'keyboard', 'hostile', 'forced']
+    all_parts = ['equivalence', 'gallery', 'keyboard', 'hostile', 'forced']
+    parts = known_names(parser, '--only', args.only, all_parts) or all_parts
+    if args.case and 'equivalence' not in parts:
+        parser.error('--case needs the part equivalence')
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / 'harness.html').write_text(HARNESS, encoding='utf-8')
 

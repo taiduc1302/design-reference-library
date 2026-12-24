@@ -33,7 +33,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from qa_fidelity_peaches_kpi import compare as _compare, serve, ROOT, reconstruct_upstream, dax_values as kpi_dax_values  # noqa: E402
+from qa_fidelity_peaches_kpi import compare as _compare, known_names, serve, ROOT, reconstruct_upstream, dax_values as kpi_dax_values  # noqa: E402
 from dax_eval import DaxEval  # noqa: E402
 
 PIN = '0692068e53acf75550c0290824f0fc0aa6090a8a'
@@ -239,7 +239,7 @@ def main():
     args = ap.parse_args()
     global OUT
     OUT = ROOT / '.qa-output' / args.out
-    only = set(filter(None, args.only.split(',')))
+    only = set(known_names(ap, '--only', args.only, [*MEASURES, 'page', 'behaviour']))
     run = lambda key: not only or key in only  # noqa: E731
     up = args.upstream.resolve()
     head = subprocess.run(['git', '-C', str(up), 'rev-parse', 'HEAD'], capture_output=True, text=True, check=True).stdout.strip()

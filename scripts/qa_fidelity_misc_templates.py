@@ -30,7 +30,7 @@ from pathlib import Path
 from urllib.parse import quote, unquote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from qa_fidelity_peaches_kpi import compare, serve, ROOT  # noqa: E402
+from qa_fidelity_peaches_kpi import compare, known_names, serve, ROOT  # noqa: E402
 from dax_eval import DaxEval as _DaxEval, BLANK, _num, strip_comments  # noqa: E402
 
 
@@ -431,7 +431,7 @@ def main():
     ap.add_argument('--only', default='tutorial,ranking,donut')
     ap.add_argument('--evidence', action='store_true')
     args = ap.parse_args()
-    keys = args.only.split(',')
+    keys = known_names(ap, '--only', args.only, ap.get_default('only').split(',')) or ap.error('--only: name at least one part')
     peaches = args.peaches.resolve() if args.peaches else None
     city = args.city.resolve() if args.city else None
     if {'tutorial', 'donut'} & set(keys):

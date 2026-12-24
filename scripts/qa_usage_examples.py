@@ -25,7 +25,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from qa_fidelity_peaches_kpi import ROOT, serve  # noqa: E402  (same static server as the fidelity QA)
+from qa_fidelity_peaches_kpi import ROOT, known_names, serve  # noqa: E402  (same static server as the fidelity QA)
 
 MANIFEST = ROOT / 'components' / 'fidelity' / 'usage-manifest.json'
 REPORT = ROOT / 'docs' / 'evidence' / 'usage-docs' / 'report.json'
@@ -139,9 +139,10 @@ def main() -> int:
     parser.add_argument('--only', help='manifest entry id')
     parser.add_argument('--screenshots', type=Path, help='also write full-page PNGs to this directory (not kept in the repository)')
     args = parser.parse_args()
+    manifest = json.loads(MANIFEST.read_text(encoding='utf-8'))
+    known_names(parser, '--only', args.only, [e['id'] for e in manifest['entries'] if e.get('examples')])
     from playwright.sync_api import sync_playwright
 
-    manifest = json.loads(MANIFEST.read_text(encoding='utf-8'))
     server, base = serve()
     results = []
     try:

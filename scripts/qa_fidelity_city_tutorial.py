@@ -38,7 +38,7 @@ import urllib.parse
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from qa_fidelity_peaches_kpi import compare as _compare, serve, ROOT  # noqa: E402
+from qa_fidelity_peaches_kpi import compare as _compare, known_names, serve, ROOT  # noqa: E402
 from dax_eval import DaxEval  # noqa: E402
 
 PIN = '87020be37c73b8b5e34c91407919987e55e75780'
@@ -326,7 +326,8 @@ def main():
     ap.add_argument('--evidence', action='store_true')
     ap.add_argument('--only', help='comma-separated page-step keys (e.g. performance-7): card/composition diffs only, for iteration')
     args = ap.parse_args()
-    only = set(args.only.split(',')) if args.only else None
+    layout = layout_steps()
+    only = set(known_names(ap, '--only', args.only, [f'{k}-{i + 1}' for k, p in layout.items() for i in range(len(p['steps']))])) or None
     up = args.upstream.resolve()
     head = subprocess.run(['git', '-C', str(up), 'rev-parse', 'HEAD'], capture_output=True, text=True, check=True).stdout.strip()
     dirty = subprocess.run(['git', '-C', str(up), 'status', '--porcelain'], capture_output=True, text=True, check=True).stdout.strip()
@@ -341,7 +342,6 @@ def main():
     (OUT / 'shell.html').write_text(SHELL.format(dir=DIR), encoding='utf-8')
     harness = '/.qa-output/vf-04-city-tutorial/harness.html'
 
-    layout = layout_steps()
     chain = bookmark_chain(up, layout)
     report = {'upstream': {'repository': 'gusbavia/city-sustainability-scorecard', 'commit': PIN, 'clean_tree': True,
                            'paths': sorted({measure_path(up, s['measure']) for p in layout.values() for s in p['steps']}),
