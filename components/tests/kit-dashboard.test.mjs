@@ -213,3 +213,17 @@ test('report shell: a low canvas keeps the sidebar section inside the frame and 
   throwsKit(() => shell(480, 12), 'shell.canvas.height', /at least \d+ for 12 pages and a sidebar section/);
   assert.match(renderReportShell({ canvas: { height: 480 }, nav: { pages: Array.from({ length: 12 }, (_, i) => ({ id: `p${i}`, label: 'P' })) }, header: { title: 'T' }, visuals: [] }), /kd-shell/, 'without the section the low canvas is fine');
 });
+
+test('ids: two on one page keep their own names and shapes', () => {
+  const first = renderTileSlicer(EXAMPLE_TILE_SLICER);
+  const second = renderTileSlicer({ ...clone(EXAMPLE_TILE_SLICER), title: 'Another one' });
+  const ids = (html) => [...html.matchAll(/ id='([^']*)'/g)].map((m) => m[1]);
+  assert.equal(ids(first).filter((id) => ids(second).includes(id)).length, 0, 'no id is used twice');
+  const named = second.match(/aria-labelledby='([^']*)'/)[1];
+  assert.match(second, new RegExp(`id='${named.replace('.', '\\.')}'>Another one<`));
+  assert.match(native.renderTileSlicer([], null), /aria-labelledby='cty-tiles-title'/, 'the port keeps its id');
+  // The frame clips to its own height: shells of different heights must not share the clip.
+  const clip = (height) => renderReportShell({ canvas: { height }, nav: { pages: [{ id: 'a', label: 'A' }] }, header: { title: 'T' }, visuals: [] }).match(/<clipPath id='([^']*)'/)[1];
+  assert.equal(clip(720), 'cty-clip');
+  assert.notEqual(clip(1200), clip(720));
+});

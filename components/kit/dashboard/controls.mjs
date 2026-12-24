@@ -89,7 +89,7 @@ export function tileSlicerBody(input, opts = {}) {
   return portTiles(
     tiles.map((t, i) => ({ id: t.id, label: t.label, art: tileArt(t, `tiles.tiles[${i}]`, idPrefix, i) })),
     activeId(input.active, tiles, 'tiles.active'),
-    { title: text(input.title, 'tiles.title'), subtitle: text(input.subtitle, 'tiles.subtitle', { fallback: '' }), gridAttrs: cols === 2 ? '' : ` style='--kd-cols:${cols}'` },
+    { title: text(input.title, 'tiles.title'), subtitle: text(input.subtitle, 'tiles.subtitle', { fallback: '' }), titleId: `${idPrefix}.title`, gridAttrs: cols === 2 ? '' : ` style='--kd-cols:${cols}'` },
   );
 }
 

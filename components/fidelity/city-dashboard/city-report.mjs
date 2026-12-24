@@ -151,10 +151,11 @@ export function pageFrameSvg(page) {
 export function shellFrameSvg({ support = 'SUPPORT', supportY = 580.4, parts = '', emblem = EMBLEM, height = 720 } = {}) {
   const h = Number(height);
   const r3 = (v) => Math.round(v * 1000) / 1000;
+  const clip = h === 720 ? 'cty-clip' : `cty-clip-${h}`; // two frames of different heights on one page
   const label = support == null ? '' : `<text x='29' y='${Number(supportY)}' fill='white' font-family='Segoe UI, system-ui, sans-serif' font-size='12.3'>${support}</text>`;
   return `<svg class='cty__frame' viewBox='0 0 1280 ${h}' width='1280' height='${h}' fill='none' aria-hidden='true' focusable='false'>
-<defs><clipPath id='cty-clip'><rect width='1280' height='${h}' rx='32'/></clipPath></defs>
-<g clip-path='url(#cty-clip)'>
+<defs><clipPath id='${clip}'><rect width='1280' height='${h}' rx='32'/></clipPath></defs>
+<g clip-path='url(#${clip})'>
 <rect width='1280' height='${h}' rx='32' fill='#EFEDED'/>
 <rect width='281' height='${h}' fill='black'/>
 <g opacity='0.77'${h === 720 ? '' : ` transform='scale(1 ${r3(h / 720)})'`}>${SIDEBAR_ART}</g>

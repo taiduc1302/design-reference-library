@@ -252,9 +252,9 @@ export function renderToggleGroup(options, active, { ariaLabel = 'Chart view' } 
 }
 
 /** `tiles` = [{ id, label, art }] (`art` is trusted markup, the rest is escaped here). */
-export function renderTileSlicer(tiles, active, { title = 'Select a Metric Below to Begin', subtitle = 'Choose from the metrics below to explore city performance trends and insights', gridAttrs = '' } = {}) {
-  return `<div class='cty-tiles' role='radiogroup' aria-labelledby='cty-tiles-title'>` +
-    `<div class='cty-tiles__title' id='cty-tiles-title'>${escapeHtml(title)}</div>` +
+export function renderTileSlicer(tiles, active, { title = 'Select a Metric Below to Begin', subtitle = 'Choose from the metrics below to explore city performance trends and insights', gridAttrs = '', titleId = 'cty-tiles-title' } = {}) {
+  return `<div class='cty-tiles' role='radiogroup' aria-labelledby='${escapeHtml(titleId)}'>` +
+    `<div class='cty-tiles__title' id='${escapeHtml(titleId)}'>${escapeHtml(title)}</div>` +
     `<div class='cty-tiles__sub'>${escapeHtml(subtitle)}</div>` +
     `<div class='cty-tiles__grid'${gridAttrs}>` + tiles.map((t) =>
       `<button type='button' role='radio' class='cty-tile' data-order='${escapeHtml(t.id)}' aria-checked='${t.id === active}'>` +
