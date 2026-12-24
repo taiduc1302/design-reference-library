@@ -66,13 +66,13 @@ document.body.dataset.ready = '1';
 </script></body></html>"""
 
 
-def quantize(src: Path, dst: Path, max_width: int = 1100):
-    """Small evidence image: downscale to max_width and reduce to a 64-colour palette."""
+def shrink(src: Path, dst: Path, max_width: int = 1100):
+    """Evidence image at most max_width wide, in full colour: a reduced palette turned the reds brown."""
     from PIL import Image
     im = Image.open(src).convert('RGB')
     if im.width > max_width:
         im = im.resize((max_width, round(im.height * max_width / im.width)), Image.LANCZOS)
-    im.quantize(colors=64, method=Image.Quantize.MEDIANCUT).save(dst, optimize=True)
+    im.save(dst, optimize=True)
 
 
 class Watch:
@@ -335,9 +335,9 @@ def main():
                 old.unlink()
         EVIDENCE.mkdir(parents=True, exist_ok=True)
         for entry in report['equivalence']:
-            quantize(OUT / 'equivalence' / f"{entry['case']}--compare.png", EVIDENCE / f"equivalence--{entry['case']}.png", 700)
+            shrink(OUT / 'equivalence' / f"{entry['case']}--compare.png", EVIDENCE / f"equivalence--{entry['case']}.png", 700)
         for src, dst in evidence_shots:
-            quantize(src, EVIDENCE / dst)
+            shrink(src, EVIDENCE / dst)
         (EVIDENCE / 'report.json').write_text(json.dumps(report, indent=2, default=str), encoding='utf-8')
         print(f'evidence copied to {EVIDENCE.relative_to(ROOT)}')
     for failure in report['failures']:
