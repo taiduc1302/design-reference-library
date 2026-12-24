@@ -162,3 +162,13 @@ test('a missing year leaves a gap in the trend instead of stopping the page', ()
   assert.doesNotMatch(trendTooltip(meta, 3), /NaN|undefined|vs /);
   assert.equal(buildTrendSvg(t([NaN, NaN]), 566, 191).svg, '');
 });
+
+test('a world total that rounds to zero gives 0 %, not NaN', () => {
+  for (const viewMode of ['Waffle', 'Table']) {
+    for (const prodMetric of ['Production', 'Harvested', 'Yield']) {
+      const html = renderPeachesPage({ ...BASE, page: 'Production', year: 2010, continent: null, country: 'Corivale', prodMetric, viewMode });
+      assert.doesNotMatch(html, /NaN|Infinity/, `${prodMetric} ${viewMode}`);
+    }
+    assert.doesNotMatch(renderPeachesPage({ ...BASE, page: 'Production', year: 1990, prodMetric: 'Harvested', viewMode }), /NaN|Infinity/, viewMode);
+  }
+});
