@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dashboard kit — equivalence harness</title>
+<style>html, body { margin: 0; background: #fff; overflow: hidden; } body { width: 1280px; }</style>
+</head>
+<body>
+<div id="t"></div>
+<!-- ?case=<key of CASES>&state=<state>&side=port|kit — used by scripts/qa_kit_dashboard.py; open by hand to inspect a pair. -->
+<script type="module">
+import { CASES } from './equivalence.mjs';
+const q = new URLSearchParams(location.search);
+const c = CASES[q.get('case')];
+const side = q.get('side') === 'port' ? 'port' : 'kit';
+for (const href of (side === 'port' ? c.portCss : c.kitCss)) {
+  const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href });
+  document.head.append(link);
+  await new Promise((done) => { link.onload = done; link.onerror = done; });
+}
+if (c.background) document.body.style.background = c.background;
+const target = document.querySelector('#t');
+if (c.mount) window.__handle = await c.mount(target, side, q.get('state'));
+else target.innerHTML = c[side](q.get('state'));
+await document.fonts.ready;
+document.body.dataset.ready = '1';
+</script>
+</body>
+</html>

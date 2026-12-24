@@ -1,0 +1,93 @@
+/**
+ * Equivalence cases for scripts/qa_kit_dashboard.py and components/tests/kit-dashboard.test.mjs.
+ *
+ * Each case renders the SOURCE REPORT'S content twice: `port(state)` with the fidelity port's own function in
+ * the port's reference container, and `kit(state)` through the kit's generic API (plain JSON built by the
+ * presets). The QA script screenshots both at the port's reference size and requires 0.00 % differing pixels;
+ * the port side loads only the port's stylesheets, the kit side only the kit's.
+ */
+import * as H from '../../../fidelity/city-dashboard/city-page-html.mjs';
+import { computeExecutiveModel, renderExecutiveSummary, mountExecutiveSummary } from '../../../fidelity/city-dashboard/city-dashboard.mjs';
+import { BASE, REPLICA, STATES } from '../../../fidelity/city-dashboard/fixtures.mjs';
+import * as P from '../presets/city.mjs';
+import { renderStatCard, statCardBody } from '../stat-card.mjs';
+import { renderPageHeader, pageHeaderBody, renderChartHeader, chartHeaderBody } from '../page-header.mjs';
+import { renderReportShell, mountReportShell } from '../report-shell.mjs';
+
+const CITY_CSS = ['/components/fidelity/city-dashboard/city-dashboard.css', '/components/fidelity/city-dashboard/city-report.css'];
+const KIT_CSS = ['/components/kit/dashboard/kit-dashboard.css'];
+export const CITY_FIXTURES = { base: BASE, replica: REPLICA, ...STATES };
+const CITY_STATES = ['base', 'housing', 'emissions', 'allCities', 'longLabels', 'sparse'];
+const model = (state) => { const v = CITY_FIXTURES[state]; return computeExecutiveModel(v.data, v); };
+
+/** The port's reference container, as in scripts/qa_fidelity_city_dashboard.py. */
+const cityVisual = (key, [w, h], html, card = false) =>
+  `<div class='cty' style='position:relative;width:1280px;height:720px'><div class='cty-v' data-visual='${key}' style='--x:0;--y:0;--w:${w};--h:${h}'>${card ? `<div class='cty-card' tabindex='0'>${html}</div>` : html}</div></div>`;
+const at = (w, html) => `<div style='width:${w}px'>${html}</div>`;
+const O = P.CITY_OPTIONS;
+
+function statCase(key, portFn, kitInput) {
+  const size = [222, 173];
+  return {
+    item: 'stat-card', size, states: CITY_STATES, portCss: CITY_CSS, kitCss: KIT_CSS, disclose: '.cty-card',
+    port: (s) => cityVisual(key, size, portFn(model(s).summary), true),
+    kit: (s) => at(size[0], renderStatCard(kitInput(model(s).summary), O)),
+    portBody: (s) => portFn(model(s).summary),
+    kitBody: (s) => statCardBody(kitInput(model(s).summary), O),
+  };
+}
+
+function headerCase(key, size, portFn, kitInput) {
+  return {
+    item: 'chart-header', size, states: CITY_STATES, portCss: CITY_CSS, kitCss: KIT_CSS, settle: 1000, motion: 'no-preference',
+    port: (s) => { const m = model(s); return cityVisual(key, size, portFn(m)); },
+    kit: (s) => at(size[0], renderChartHeader(kitInput(model(s)), O)),
+    portBody: (s) => portFn(model(s)),
+    kitBody: (s) => chartHeaderBody(kitInput(model(s)), O),
+  };
+}
+
+const pageHeaderArgs = (s, title) => { const m = model(s); return { title, city: m.ctx.city, metricOrder: m.ctx.metricOrder, year: m.ctx.year }; };
+
+export const CASES = {
+  'stat-card/livability': statCase('livability', H.renderLivabilityCard, P.cityLivabilityCard),
+  'stat-card/rank': statCase('rank', H.renderRankCard, P.cityRankCard),
+  'stat-card/strongest': statCase('strongest', (m) => H.renderDimensionCard(m.strongest, 'strongest'), (m) => P.cityDimensionCard(m.strongest, 'strongest')),
+  'stat-card/weakest': statCase('weakest', (m) => H.renderDimensionCard(m.weakest, 'weakest'), (m) => P.cityDimensionCard(m.weakest, 'weakest')),
+  ...Object.fromEntries(Object.keys(H.HEADER_VARIANTS).map((title) => [`page-header/${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, {
+    item: 'page-header', size: [817, 63.33], states: title === 'Executive Summary' ? CITY_STATES : ['base', 'longLabels'], portCss: CITY_CSS, kitCss: KIT_CSS,
+    port: (s) => cityVisual('header', [817, 63.33], H.renderPageHeader(pageHeaderArgs(s, title))),
+    kit: (s) => at(817, renderPageHeader(P.cityPageHeader(pageHeaderArgs(s, title)), O)),
+    portBody: (s) => H.renderPageHeader(pageHeaderArgs(s, title)),
+    kitBody: (s) => pageHeaderBody(P.cityPageHeader(pageHeaderArgs(s, title)), O),
+  }])),
+  'chart-header/line': headerCase('lineHeader', [560, 158.75], (m) => H.renderLineHeader(m.trend, m.ctx), (m) => P.cityLineHeader(m.trend, m.ctx)),
+  'chart-header/bar': headerCase('barHeader', [541.43, 128.57], (m) => H.renderBarHeader(m.compare, m.ctx), (m) => P.cityBarHeader(m.compare, m.ctx)),
+  // The whole Executive Summary page: the port's page function against the generic shell fed by the preset.
+  'report-shell/executive-summary': {
+    item: 'report-shell', size: [1280, 720], states: ['base', 'replica', 'compare', 'ranking', 'housing', 'emissions', 'allCities', 'longLabels', 'sparse'], portCss: CITY_CSS, kitCss: KIT_CSS, settle: 300,
+    port: (s) => renderExecutiveSummary(CITY_FIXTURES[s]),
+    kit: (s) => renderReportShell(P.cityExecutiveShell(CITY_FIXTURES[s]), O),
+  },
+  // Mounted and scaled to a 1024 px container (k = 0.8) by each side's own mount.
+  'report-shell/executive-summary-scaled': {
+    item: 'report-shell', size: [1024, 576], states: ['base', 'ranking'], portCss: CITY_CSS, kitCss: KIT_CSS, settle: 300,
+    mount: (target, side, s) => {
+      target.style.width = '1024px';
+      return side === 'port' ? mountExecutiveSummary(target, CITY_FIXTURES[s]) : mountReportShell(target, P.cityExecutiveShell(CITY_FIXTURES[s]), O);
+    },
+  },
+  'chart-header/table': headerCase('tableHeader', [567.25, 161.25], (m) => H.renderTableHeader(m.ranking, m.ctx), (m) => P.cityTableHeader(m.ranking, m.ctx)),
+};
+
+/**
+ * Normalise markup for string comparison of kit and port output: entity form of the apostrophe, order and
+ * spacing of inline style declarations, and one author variance (the table header sets the second line's
+ * colour on the div, the line and bar headers do not; the kit always sets it — no visible difference).
+ */
+export function normaliseMarkup(html) {
+  return html
+    .replace(/&#39;/g, "'")
+    .replace(/font-size:17px;font-weight:700;color:#1a1a1a;margin-bottom:10px/g, 'font-size:17px;font-weight:700;margin-bottom:10px')
+    .replace(/style='([^']*)'/g, (_, s) => `style='${s.split(';').map((d) => d.trim().replace(/\s*:\s*/, ':')).filter(Boolean).sort().join(';')}'`);
+}

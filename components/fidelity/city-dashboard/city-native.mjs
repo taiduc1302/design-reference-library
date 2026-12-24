@@ -219,3 +219,53 @@ export function renderRankTable(rows, selectedCity, { decimal = '.' } = {}) {
 
 // Kit addition (components/kit/charts): the year-tick step of the line chart, exported unchanged.
 export { niceStep };
+
+// ------------------------------------------------------------------ additive exports for components/kit/dashboard
+// Generic forms of the navigator, navigation icons, bookmark toggle, tile slicer and action button above, for
+// any list of pages / options / tiles. Nothing above this line was changed; with the report's own lists these
+// return exactly what renderPageNavigator, renderNavIcons, renderViewToggle, renderMetricTiles and
+// renderTutorialButton return (asserted in components/tests/kit-dashboard.test.mjs).
+
+/** `items` = [{ id, label, href? }]; every string is escaped here. */
+export function renderNavigator(items, active, { title = 'Choose a Page', ariaLabel = 'Report pages' } = {}) {
+  const list = items.map(({ id, label, href }) => {
+    const cur = id === active ? " aria-current='page'" : '';
+    const tag = href ? `a href='${escapeHtml(href)}'` : 'button type=\'button\'';
+    const end = href ? 'a' : 'button';
+    return `<li><${tag} class='cty-nav__item' data-page='${escapeHtml(id)}'${cur}>${escapeHtml(label)}</${end}></li>`;
+  }).join('');
+  return `<nav class='cty-nav' aria-label='${escapeHtml(ariaLabel)}'><div class='cty-nav__title' id='cty-nav-title'>${escapeHtml(title)}</div><ul role='list'>${list}</ul></nav>`;
+}
+
+/** `icons` = [{ id, viewBox, d, top? }]. The stylesheet places the first five (the author's positions);
+ *  `top` (px) places further ones. */
+export function renderNavIconSet(icons, active) {
+  return icons.map(({ id, viewBox, d, top }) =>
+    `<svg class='cty-navicon' data-page='${escapeHtml(id)}' data-active='${id === active}' viewBox='${escapeHtml(viewBox)}' fill='white' aria-hidden='true'${top == null ? '' : ` style='top:${Number(top)}px'`}><path d='${escapeHtml(d)}'/></svg>`).join('');
+}
+
+/** `options` = [{ id, label }]. More or fewer than three options set their own column count. */
+export function renderToggleGroup(options, active, { ariaLabel = 'Chart view' } = {}) {
+  const cols = options.length === 3 ? '' : ` style='grid-template-columns:repeat(${options.length},1fr)'`;
+  return `<div class='cty-toggle' role='group' aria-label='${escapeHtml(ariaLabel)}'${cols}>${options.map(({ id, label }) =>
+    `<button type='button' class='cty-toggle__btn' data-view='${escapeHtml(id)}' aria-pressed='${id === active}'>${escapeHtml(label)}</button>`).join('')}</div>`;
+}
+
+/** `tiles` = [{ id, label, art }] (`art` is trusted markup, the rest is escaped here). */
+export function renderTileSlicer(tiles, active, { title = 'Select a Metric Below to Begin', subtitle = 'Choose from the metrics below to explore city performance trends and insights', gridAttrs = '' } = {}) {
+  return `<div class='cty-tiles' role='radiogroup' aria-labelledby='cty-tiles-title'>` +
+    `<div class='cty-tiles__title' id='cty-tiles-title'>${escapeHtml(title)}</div>` +
+    `<div class='cty-tiles__sub'>${escapeHtml(subtitle)}</div>` +
+    `<div class='cty-tiles__grid'${gridAttrs}>` + tiles.map((t) =>
+      `<button type='button' role='radio' class='cty-tile' data-order='${escapeHtml(t.id)}' aria-checked='${t.id === active}'>` +
+        `<span class='cty-tile__art' aria-hidden='true'>${t.art}</span><span class='cty-tile__label'>${escapeHtml(t.label)}</span></button>`).join('') +
+    '</div></div>';
+}
+
+/** The author's information glyph of the Tutorial button. */
+export const INFO_ICON = "<svg viewBox='0 0 24 24' width='17' height='17' fill='none' stroke='currentColor' stroke-width='2' aria-hidden='true'><circle cx='12' cy='12' r='10'/><line x1='12' y1='11' x2='12' y2='17' stroke-linecap='round'/><circle cx='12' cy='7.5' r='1.2' fill='currentColor' stroke='none'/></svg>";
+
+/** The sidebar action button with any label and action name; `icon` is trusted SVG markup. */
+export function renderActionButton({ action, label, icon = INFO_ICON }) {
+  return `<button type='button' class='cty-tutorial' data-action='${escapeHtml(action)}'>` + icon + `<span>${escapeHtml(label)}</span></button>`;
+}

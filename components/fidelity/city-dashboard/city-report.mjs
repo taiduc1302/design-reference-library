@@ -141,20 +141,33 @@ const FRAME_PARTS = {
 };
 
 export function pageFrameSvg(page) {
-  const support = page === '10 Year Overview' ? '' : "<text x='29' y='580.4' fill='white' font-family='Segoe UI, system-ui, sans-serif' font-size='12.3'>SUPPORT</text>";
-  return `<svg class='cty__frame' viewBox='0 0 1280 720' width='1280' height='720' fill='none' aria-hidden='true' focusable='false'>
-<defs><clipPath id='cty-clip'><rect width='1280' height='720' rx='32'/></clipPath></defs>
+  return shellFrameSvg({ support: page === '10 Year Overview' ? null : 'SUPPORT', parts: FRAME_PARTS[page] ?? '' });
+}
+
+/** The page frame for any content: sidebar band with its art, content panel, header pill, then `parts`
+ *  (frame shapes, see FRAME_SHAPES) and the emblem. `support` is the sidebar section label (escaped by the
+ *  caller; null = none). `height` other than the author's 720 stretches the sidebar art.
+ *  Exported for components/kit/dashboard (additive). */
+export function shellFrameSvg({ support = 'SUPPORT', parts = '', emblem = EMBLEM, height = 720 } = {}) {
+  const h = Number(height);
+  const r3 = (v) => Math.round(v * 1000) / 1000;
+  const label = support == null ? '' : `<text x='29' y='580.4' fill='white' font-family='Segoe UI, system-ui, sans-serif' font-size='12.3'>${support}</text>`;
+  return `<svg class='cty__frame' viewBox='0 0 1280 ${h}' width='1280' height='${h}' fill='none' aria-hidden='true' focusable='false'>
+<defs><clipPath id='cty-clip'><rect width='1280' height='${h}' rx='32'/></clipPath></defs>
 <g clip-path='url(#cty-clip)'>
-<rect width='1280' height='720' rx='32' fill='#EFEDED'/>
-<rect width='281' height='720' fill='black'/>
-<g opacity='0.77'>${SIDEBAR_ART}</g>
-<path d='M197 32C197 14.3269 211.327 0 229 0H1280V720H229C211.327 720 197 705.673 197 688V32Z' fill='#F7F7F9'/>
-${support}
+<rect width='1280' height='${h}' rx='32' fill='#EFEDED'/>
+<rect width='281' height='${h}' fill='black'/>
+<g opacity='0.77'${h === 720 ? '' : ` transform='scale(1 ${r3(h / 720)})'`}>${SIDEBAR_ART}</g>
+<path d='M197 32C197 14.3269 211.327 0 229 0H1280V${h}H229C211.327 ${h} 197 ${r3(h - 14.327)} 197 ${h - 32}V32Z' fill='#F7F7F9'/>
+${label}
 <rect x='235.5' y='14.5' width='999' height='65' rx='32.5' fill='white' stroke='#F5F5F5'/>
-${FRAME_PARTS[page] ?? ''}
-${EMBLEM}
+${parts}
+${emblem}
 </g></svg>`;
 }
+
+/** Frame shapes of the page SVGs: `card(x, y, w, h)` white rounded panel, `PANEL` the outline, `chevron(d)`. */
+export const FRAME_SHAPES = Object.freeze({ card, chevron, PANEL });
 
 // ---------------------------------------------------------------- assembly helpers
 const box = (b) => `style='--x:${b.x};--y:${b.y};--w:${b.w};--h:${b.h};--z:${b.z ?? 0}'`;
