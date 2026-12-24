@@ -216,3 +216,6 @@ export function renderRankTable(rows, selectedCity, { decimal = '.' } = {}) {
     rows.map((row) => `<tr${row.city === selectedCity ? " class='is-selected'" : ''}><td>${escapeHtml(row.rank)}</td><td>${escapeHtml(row.city)}</td><td>${escapeHtml(fmt(row.value))}</td></tr>`).join('') +
     '</tbody></table>';
 }
+
+// Kit addition (components/kit/charts): the year-tick step of the line chart, exported unchanged.
+export { niceStep };
