@@ -65,7 +65,8 @@ export function renderToggle(input, opts = {}) {
 
 // ---------------------------------------------------------------- tile slicer
 let gradientCounter = 0;
-function tileArt(tile, path, idPrefix) {
+const idPart = (s) => s.replace(/[^A-Za-z0-9_-]/g, '_');
+function tileArt(tile, path, idPrefix, index) {
   if (!isMissing(tile.image)) {
     const url = safeImageUrl(tile.image);
     if (!url) throw new KitInputError(`${path}.image`, 'an https:, relative or data:image/(png|jpeg|webp|svg+xml) URL', tile.image);
@@ -73,18 +74,20 @@ function tileArt(tile, path, idPrefix) {
   }
   if (!isMissing(tile.art)) return TILE_ARTWORK[oneOf(tile.art, Object.keys(TILE_ARTWORK), `${path}.art`)];
   const [top, bottom] = list(tile.colors, `${path}.colors`, { min: 2, max: 2, fallback: ['#0D2238', '#173E5E'] }).map((c, i) => color(c, `${path}.colors[${i}]`));
-  const id = `${idPrefix}-${tile.id.replace(/[^A-Za-z0-9_-]/g, '_')}`;
+  // "a b" and "a_b" clean to the same text: a changed id gets its position, after a "." that no cleaned id contains.
+  const part = idPart(tile.id);
+  const id = `${idPrefix}-${part}${part === tile.id ? '' : `.${index}`}`;
   return `<svg viewBox='0 0 160 130' preserveAspectRatio='none' aria-hidden='true'><defs><linearGradient id='${id}' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='${top}'/><stop offset='1' stop-color='${bottom}'/></linearGradient></defs><rect width='160' height='130' fill='url(#${id})'/></svg>`;
 }
 
 export function tileSlicerBody(input, opts = {}) {
   object(input, 'tiles');
   const tiles = options(input.tiles, 'tiles.tiles', { min: 2, max: 8 });
-  const idPrefix = isMissing(opts.idPrefix) ? `kd-tile-${++gradientCounter}` : ident(opts.idPrefix, 'opts.idPrefix');
+  const idPrefix = isMissing(opts.idPrefix) ? `kd-tile-${++gradientCounter}` : idPart(ident(opts.idPrefix, 'opts.idPrefix'));
   // Up to four tiles keep the author's 2 × 2 grid; more share the same block in more columns.
   const cols = tiles.length > 4 ? Math.ceil(tiles.length / 2) : 2;
   return portTiles(
-    tiles.map((t, i) => ({ id: t.id, label: t.label, art: tileArt(t, `tiles.tiles[${i}]`, idPrefix) })),
+    tiles.map((t, i) => ({ id: t.id, label: t.label, art: tileArt(t, `tiles.tiles[${i}]`, idPrefix, i) })),
     activeId(input.active, tiles, 'tiles.active'),
     { title: text(input.title, 'tiles.title'), subtitle: text(input.subtitle, 'tiles.subtitle', { fallback: '' }), gridAttrs: cols === 2 ? '' : ` style='--kd-cols:${cols}'` },
   );

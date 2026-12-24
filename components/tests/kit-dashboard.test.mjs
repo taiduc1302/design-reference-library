@@ -187,3 +187,12 @@ test('the city preset gives the port\'s charts and table in every view', () => {
     assert.ok(c.kit(state).includes(port.slice(0, port.lastIndexOf('</table>') > 0 ? port.lastIndexOf('</table>') : port.lastIndexOf('</svg>'))), `${state}: ${key} differs from the port`);
   }
 });
+
+test('tile slicer: every tile draws its own gradient, whatever the ids and the prefix', () => {
+  const two = { title: 'T', tiles: [{ id: 'a b', label: 'A', colors: ['#111111', '#222222'] }, { id: 'a_b', label: 'B', colors: ['#333333', '#444444'] }] };
+  const html = renderTileSlicer(two, { idPrefix: 'my page' });
+  const ids = [...html.matchAll(/<linearGradient id='([^']*)'/g)].map((m) => m[1]);
+  assert.equal(new Set(ids).size, 2, 'similar tile ids do not share a gradient');
+  assert.deepEqual([...html.matchAll(/url\(#([^)]*)\)/g)].map((m) => m[1]), ids);
+  for (const id of ids) assert.doesNotMatch(id, /\s/, 'a space would break url(#...)');
+});
