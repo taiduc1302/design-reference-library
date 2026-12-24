@@ -40,7 +40,12 @@ export function resolveAxis(fn, option, values, fallback = 'smart') {
     for (const k of ['min', 'max']) if (mode[k] !== undefined && mode[k] !== null && (typeof mode[k] !== 'number' || !Number.isFinite(mode[k]))) fail(fn, `options.axis.${k} must be a finite number, got ${String(mode[k])}`);
     const min = mode.min ?? lo; const max = mode.max ?? hi;
     if (min > max) fail(fn, `options.axis.min (${min}) must not be greater than options.axis.max (${max})`);
-    return { min, max, step: mode.step };
+    const { step } = mode;
+    if (step !== undefined && step !== null) {
+      if (typeof step !== 'number' || !Number.isFinite(step) || step <= 0) fail(fn, `options.axis.step must be a positive number, got ${String(step)}`);
+      if ((max - min) / step > 100) fail(fn, `options.axis.step (${step}) gives more than 100 ticks between ${min} and ${max}`);
+    }
+    return { min, max, step };
   }
   return fail(fn, `options.axis must be "smart", "data" or { min, max }, got ${JSON.stringify(mode)}`);
 }

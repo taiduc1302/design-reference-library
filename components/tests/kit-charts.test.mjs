@@ -298,3 +298,10 @@ test('line chart, city-temporal: benchmarkOpacity is a number from 0 to 1, nothi
   assert.match(draw(0), /stroke-opacity='0'/);
   for (const bad of ["1' onload='alert(1)", '0.5', 2, -1, NaN]) throwsKit(() => draw(bad), /options\.benchmarkOpacity must be a number from 0 to 1/);
 });
+
+test('line chart, city-temporal: an axis step that cannot be drawn is refused instead of looping', () => {
+  const draw = (step) => kit.renderLineChart(FERRY.ridership, { style: 'city-temporal', axis: { min: 0, max: 400, step } });
+  assert.equal(count(draw(100), "class='cty-tc__grid'"), 5);
+  for (const bad of [0, NaN, '50', Infinity, -100]) throwsKit(() => draw(bad), /options\.axis\.step must be a positive number/);
+  throwsKit(() => draw(0.001), /options\.axis\.step \(0\.001\) gives more than 100 ticks/);
+});
