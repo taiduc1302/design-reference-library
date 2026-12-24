@@ -84,7 +84,7 @@ def equivalence(browser, base, report, only):
     cases = page.evaluate(f"""async () => {{
         const {{ CASES }} = await import('{KIT}/qa/equivalence.mjs');
         return Object.entries(CASES).map(([id, c]) => ({{ id, item: c.item, size: c.size, states: c.states, disclose: c.disclose ?? null, focus: c.focus ?? null,
-            settle: c.settle ?? 150, motion: c.motion ?? 'reduce', dpr: c.dpr ?? 2 }}));
+            settle: c.settle ?? 150, settleFor: c.settleFor ?? {{}}, motion: c.motion ?? 'reduce', dpr: c.dpr ?? 2 }}));
     }}""")
     page.close()
     for case in cases:
@@ -106,7 +106,7 @@ def equivalence(browser, base, report, only):
                 for side in ('port', 'kit'):
                     paths[side] = OUT / f'{side}-{name}.png'
                     errs = shot(browser, f"{base}{HARNESS}?case={case['id']}&state={state}&side={side}", case['size'], paths[side],
-                                motion=case['motion'], settle=case['settle'], action=action, dpr=case['dpr'])
+                                motion=case['motion'], settle=case['settleFor'].get(state, case['settle']), action=action, dpr=case['dpr'])
                     if errs:
                         fail.append(f'{name} ({side}): console errors {errs[:2]}')
                 pct, max_diff = compare(paths['port'], paths['kit'], OUT / f'eq-{name}.png')

@@ -26,6 +26,8 @@ const cityVisual = (key, [w, h], html, card = false) =>
 // A neutral host of the reference width (a custom element, so host-page rules for `div` cannot resize it).
 const at = (w, html) => `<kit-host style='display:block;width:${w}px'>${html}</kit-host>`;
 const O = P.CITY_OPTIONS;
+// The ranking table draws its sparklines for 1.5 s (SVG animation, also under reduced motion): wait for the end state.
+const RANKING_DRAWN = { ranking: 2000 };
 
 function statCase(key, portFn, kitInput) {
   const size = [222, 173];
@@ -66,13 +68,13 @@ export const CASES = {
   'chart-header/bar': headerCase('barHeader', [541.43, 128.57], (m) => H.renderBarHeader(m.compare, m.ctx), (m) => P.cityBarHeader(m.compare, m.ctx)),
   // The whole Executive Summary page: the port's page function against the generic shell fed by the preset.
   'report-shell/executive-summary': {
-    item: 'report-shell', size: [1280, 720], states: ['base', 'replica', 'compare', 'ranking', 'housing', 'emissions', 'allCities', 'longLabels', 'sparse'], portCss: CITY_CSS, kitCss: KIT_CSS, settle: 300,
+    item: 'report-shell', size: [1280, 720], states: ['base', 'replica', 'compare', 'ranking', 'housing', 'emissions', 'allCities', 'longLabels', 'sparse'], portCss: CITY_CSS, kitCss: KIT_CSS, settle: 300, settleFor: RANKING_DRAWN,
     port: (s) => renderExecutiveSummary(CITY_FIXTURES[s]),
     kit: (s) => renderReportShell(P.cityExecutiveShell(CITY_FIXTURES[s]), O),
   },
   // Scaled to a 1024 px container (k = 0.8, as each mount's fit would set it).
   'report-shell/executive-summary-scaled': {
-    item: 'report-shell', size: [1024, 576], states: ['base', 'ranking'], portCss: CITY_CSS, kitCss: KIT_CSS, settle: 300,
+    item: 'report-shell', size: [1024, 576], states: ['base', 'ranking'], portCss: CITY_CSS, kitCss: KIT_CSS, settle: 300, settleFor: RANKING_DRAWN,
     port: (s) => at(1024, renderExecutiveSummary(CITY_FIXTURES[s]).replace("<div class='cty'", "<div style='--cty-k:0.8' class='cty'")),
     kit: (s) => at(1024, renderReportShell(P.cityExecutiveShell(CITY_FIXTURES[s]), O).replace("<div class='cty kd kd-shell'", "<div style='--cty-k:0.8' class='cty kd kd-shell'")),
   },
