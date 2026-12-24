@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>City trend sparkline - usage example (fictional data)</title>
+<link rel="stylesheet" href="./city-trend-sparkline.css">
+<style>
+  body { margin: 16px; font: 12px system-ui, sans-serif; }
+  #spark { --cts-width: 152px; --cts-height: 44px; } /* twice the source size; the drawing is vector */
+</style>
+</head>
+<body>
+<p>Port Maren, overall score 2018–2024</p>
+<div id="spark"></div>
+<script type="module">
+import { mountSparkline } from './city-trend-sparkline.mjs';
+
+// Fictional: five yearly scores of Port Maren, a port served by the Harbourline Ferry Network.
+const input = {
+  city: 'Port Maren',
+  year: 2024,
+  startYear: 2018,
+  series: {
+    livability: [{ year: 2018, value: 57.2 }, { year: 2019, value: 58.9 }, { year: 2020, value: 57.4 }, { year: 2021, value: 58.8 }, { year: 2022, value: 60.3 }, { year: 2023, value: 61.9 }, { year: 2024, value: 63.4 }],
+    affordability: [{ year: 2018, value: 44.9 }, { year: 2019, value: 43.2 }, { year: 2020, value: 44 }, { year: 2021, value: 42.7 }, { year: 2022, value: 41.1 }, { year: 2023, value: 39.8 }, { year: 2024, value: 38.6 }],
+    transit: [{ year: 2018, value: 66.4 }, { year: 2019, value: 68.9 }, { year: 2020, value: 61.2 }, { year: 2021, value: 64.7 }, { year: 2022, value: 69.5 }, { year: 2023, value: 72.8 }, { year: 2024, value: 74.6 }],
+    emissions: [{ year: 2018, value: 55.1 }, { year: 2019, value: 53.8 }, { year: 2020, value: 49.6 }, { year: 2021, value: 51.3 }, { year: 2022, value: 50.2 }, { year: 2023, value: 48.7 }, { year: 2024, value: 46.9 }],
+    greenSpace: [{ year: 2018, value: 22.8 }, { year: 2019, value: 23.6 }, { year: 2020, value: 24.1 }, { year: 2021, value: 24.9 }, { year: 2022, value: 25.4 }, { year: 2023, value: 26.8 }, { year: 2024, value: 27.5 }],
+  },
+};
+
+const view = mountSparkline(document.querySelector('#spark'), input);
+// view.update(nextInput) re-renders; view.destroy() removes the reduced-motion listener and the image.
+</script>
+</body>
+</html>
