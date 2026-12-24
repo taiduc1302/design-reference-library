@@ -46,18 +46,34 @@ def compare(a: Path, b: Path, out: Path):
     return round(100 * stats['changed_pixel_ratio'], 2), stats['max_diff']
 
 
+_PAGES = {}
+
+
 def shot(browser, url, size, path, *, motion='reduce', settle=150, action=None, dpr=2):
-    page = browser.new_page(viewport={'width': math.ceil(size[0]), 'height': math.ceil(size[1])}, device_scale_factor=dpr, reduced_motion=motion)
+    # One page per motion/DPR pair: the modules and stylesheets stay in the HTTP cache between cases. Every case
+    # still loads its own document. Hover and focus variants get a page of their own, so that a resting pointer
+    # never reaches the next case.
+    if action or (motion, dpr) not in _PAGES:
+        page = browser.new_page(device_scale_factor=dpr, reduced_motion=motion)
+        if not action:
+            _PAGES[motion, dpr] = page
+    else:
+        page = _PAGES[motion, dpr]
     errors = []
-    page.on('pageerror', lambda e: errors.append(str(e)))
-    page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
-    page.goto(url, wait_until='networkidle')
+    on_error, on_console = (lambda e: errors.append(str(e))), (lambda m: errors.append(m.text) if m.type == 'error' else None)
+    page.on('pageerror', on_error)
+    page.on('console', on_console)
+    page.set_viewport_size({'width': math.ceil(size[0]), 'height': math.ceil(size[1])})
+    page.goto(url)  # the harness sets data-ready after its stylesheets, modules and fonts are in
     page.wait_for_selector('body[data-ready="1"]')
     if action:
         action(page)
     page.wait_for_timeout(settle)
     page.screenshot(path=str(path))
-    page.close()
+    page.remove_listener('pageerror', on_error)
+    page.remove_listener('console', on_console)
+    if action:
+        page.close()
     return errors
 
 
@@ -95,7 +111,7 @@ def equivalence(browser, base, report, only):
                         fail.append(f'{name} ({side}): console errors {errs[:2]}')
                 pct, max_diff = compare(paths['port'], paths['kit'], OUT / f'eq-{name}.png')
                 report['equivalence'].append({'case': case['id'], 'item': case['item'], 'state': state + suffix, 'size': case['size'], 'diff_pct': pct, 'max_channel_diff': max_diff})
-                print(f"eq {case['id']:34} {state + suffix:18} diff {pct:5.2f} %  max {max_diff}")
+                print(f"eq {case['id']:34} {state + suffix:18} diff {pct:5.2f} %  max {max_diff}", flush=True)
                 if pct > 0 or max_diff > 0:  # strict: not one pixel may differ, even below the suite's threshold
                     fail.append(f'equivalence {name}: {pct} % of pixels differ (max channel difference {max_diff})')
 
@@ -109,7 +125,17 @@ OVERFLOW_JS = """(sel) => {
             if (el.ownerSVGElement) continue;
             const r = el.getBoundingClientRect();
             if (!r.width || !r.height) continue;
-            if (r.right > box.right + 0.6 || r.left < box.left - 0.6) {
+            // Inline text cut by an ellipsis box that itself fits is the kit's documented handling of long titles.
+            const cut = el.parentElement.closest('div, span, li, p, h3');
+            if (getComputedStyle(el).display === 'inline' && cut && host.contains(cut) && getComputedStyle(cut).textOverflow === 'ellipsis'
+                && getComputedStyle(cut).overflowX !== 'visible' && cut.getBoundingClientRect().right <= box.right + 0.6) { window.__cut = (window.__cut ?? 0) + 1; continue; }
+            // Padding of an unpainted box shows nothing: measure what it holds (the kit's ellipsis boxes keep 2 px
+            // of padding, pulled back by a negative margin, so that a clip edge never shaves a glyph).
+            const cs = getComputedStyle(el);
+            const bare = cs.backgroundColor === 'rgba(0, 0, 0, 0)' && cs.backgroundImage === 'none' && parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth) === 0;
+            const left = r.left + (bare ? parseFloat(cs.paddingLeft) : 0);
+            const right = r.right - (bare ? parseFloat(cs.paddingRight) : 0);
+            if (right > box.right + 0.6 || left < box.left - 0.6) {
                 const name = (typeof el.className === 'string' && el.className) || el.tagName.toLowerCase();
                 out.push((host.closest('[data-variant]')?.dataset.variant ?? host.dataset.visual ?? '') + ': ' + name + ' ' + Math.round(r.left - box.left) + '..' + Math.round(r.right - box.left) + ' of ' + Math.round(box.width));
             }
@@ -119,14 +145,21 @@ OVERFLOW_JS = """(sel) => {
 }"""
 
 
-def open_page(browser, url, width, motion='no-preference', height=900, **ctx):
-    page = browser.new_page(viewport={'width': width, 'height': height}, reduced_motion=motion, **ctx)
+_CONTEXTS = {}
+
+
+def open_page(browser, url, width, motion='no-preference', height=900):
+    # One context per motion setting keeps the modules in the HTTP cache; every call still opens a fresh page.
+    if motion not in _CONTEXTS:
+        _CONTEXTS[motion] = browser.new_context(reduced_motion=motion)
+    page = _CONTEXTS[motion].new_page()
+    page.set_viewport_size({'width': width, 'height': height})
     page.errors, page.foreign = [], []
     page.on('pageerror', lambda e: page.errors.append(str(e)))
     page.on('console', lambda m: page.errors.append(m.text) if m.type == 'error' else None)
     base = url.split('/components/')[0]
     page.on('request', lambda r: page.foreign.append(r.url) if not r.url.startswith(base) and not r.url.startswith('data:') else None)
-    page.goto(url, wait_until='networkidle')
+    page.goto(url)
     page.wait_for_selector('body[data-ready="1"]')
     return page
 
@@ -142,11 +175,12 @@ def generality(browser, base, report, only):
         for width in WIDTHS:
             for motion in ('no-preference', 'reduce'):
                 page = open_page(browser, base + path, width, motion)
-                page.wait_for_timeout(900)
+                page.wait_for_timeout(900 if motion == 'no-preference' else 100)  # the 0.8 s entrance settles
                 res = {
                     'page': name, 'width': width, 'motion': motion,
                     'page_overflow_x': page.evaluate('document.documentElement.scrollWidth - innerWidth'),
                     'outside_host': page.evaluate(OVERFLOW_JS, host),
+                    'ellipsised_spans': page.evaluate('window.__cut ?? 0'),
                     'items': page.locator('.demo-host > *').count() if name == 'items' else page.locator('.cty-v').count(),
                     'transitions': page.evaluate("[...new Set([...document.querySelectorAll('.cty-flip__face, .wop-ov, .wtt-tip, .cdc-overlay, .cpk-overlay')].map((e) => getComputedStyle(e).transitionDuration))]"),
                     'errors': page.errors[:3], 'external_requests': page.foreign[:3],
@@ -166,7 +200,7 @@ def generality(browser, base, report, only):
                     problems.append(f"transitions not removed under reduced motion: {res['transitions']}")
                 res['pass'] = not problems
                 report['generality'].append(res)
-                print(f"gen {name:30} {width:5} {motion:13} {'PASS' if not problems else 'FAIL ' + '; '.join(problems)}")
+                print(f"gen {name:30} {width:5} {motion:13} {'PASS' if not problems else 'FAIL ' + '; '.join(problems)}", flush=True)
                 fail.extend(f'{name} {width}px {motion}: {pr}' for pr in problems)
                 if motion == 'no-preference':
                     page.screenshot(path=str(OUT / f'{name}-{width}.png'), full_page=True)
@@ -202,6 +236,9 @@ def interaction(browser, base, report, only):
         page.hover(tile)
         page.wait_for_timeout(700)
         check(f"{d['item']}: hover reveals the explanation", page.evaluate(revealed, [tile, d['reveal']]))
+        page.keyboard.press('Escape')
+        page.wait_for_timeout(700)
+        check(f"{d['item']}: Esc hides the explanation opened by the mouse", not page.evaluate(revealed, [tile, d['reveal']]))
         page.mouse.move(2, 2)
         page.wait_for_timeout(700)
         page.keyboard.press('Tab')

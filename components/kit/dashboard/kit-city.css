@@ -19,12 +19,18 @@
 .cty.kd .cty-flip__face > div:last-child > div > div { min-width: 0; white-space: nowrap; overflow-x: clip; text-overflow: ellipsis; padding-inline: 2px; margin-inline: -2px; }
 .cty.kd .cty-flip__face > div:last-child > div > div:last-child { flex: none; max-width: 70%; margin-left: 6px; }
 .cty.kd .cty-flip__tip { justify-content: safe center; overflow-y: auto; overflow-wrap: anywhere; scrollbar-width: thin; }
+/* Closed by Esc or by a second tap: stays closed although the tile still matches :hover or has focus. */
+.cty.kd .cty-card[data-dismissed] .cty-flip__face, .cty.kd .cty-card[data-dismissed] .cty-flip__tip { transform: none; }
+.cty.kd .cty-disclose[data-dismissed] .cty-ov__content { transform: none; opacity: 1; }
+.cty.kd .cty-disclose[data-dismissed] .cty-ov__tip { transform: none; opacity: 0; }
 /* The author spaces the first of two rows; with more rows every row but the last gets the same 6 px. */
 .cty.kd .cty-flip__face > div:last-child > div:not(:last-child) { margin-bottom: 6px; }
 
 /* Page header: the author's header is one title line and one context line in a fixed pill. Longer content is
    cut with an ellipsis there; in a narrow container (and in the stacked shell) it wraps with room to breathe. */
-.cty.kd :is(.kd-box--header, .cty-v[data-visual='header']) > div > div { white-space: nowrap; overflow-x: clip; text-overflow: ellipsis; padding-inline: 2px; margin-inline: -2px; }
+/* Two plain selectors, not :is(): its specificity would beat the wrapping rule below. */
+.cty.kd .kd-box--header > div > div,
+.cty.kd .cty-v[data-visual='header'] > div > div { white-space: nowrap; overflow-x: clip; text-overflow: ellipsis; padding-inline: 2px; margin-inline: -2px; }
 @container (max-width: 640px) {
   .cty.kd .kd-box--header > div > div { white-space: normal; overflow-wrap: anywhere; }
   .cty.kd .kd-box--header > div > div:first-child { line-height: 1.15; }

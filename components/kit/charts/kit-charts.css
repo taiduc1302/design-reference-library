@@ -1,9 +1,6 @@
 /*
  * Chart kit (components/kit/charts) — the kit's own layer around the fidelity ports' styles.
- * Load AFTER the port stylesheet(s) of the styles you use (README.md lists them per style):
- *   city, city-temporal, city-bars …  ../../fidelity/city-dashboard/city-dashboard.css + city-report.css
- *   assisted                          ../../fidelity/fonts/fonts.css + ../../fidelity/assisted-report/assisted-report.css
- *   peaches                           ../../fidelity/fonts/fonts.css + ../../fidelity/peaches-dashboard/peaches-dashboard.css
+ * One sheet to link: it imports the ports' own stylesheets (no copies) and then adds its layer.
  * This sheet adds: the root/plot boxes, the hidden data table, the focus cursor and tooltip, colour roles as
  * custom properties whose defaults are the author's values (so nothing changes until a consumer sets one),
  * forced-colours and reduced-motion rules. It does not restyle the charts.
@@ -14,6 +11,11 @@
  *   --kc-positive / --kc-negative   good / bad states     --kc-focus       focus ring and cursor
  *   --kc-surface                    root background (default: transparent, or the style's panel colour)
  */
+@import url('../../fidelity/city-dashboard/city-dashboard.css');
+@import url('../../fidelity/city-dashboard/city-report.css');
+@import url('../../fidelity/city-trend-sparkline/city-trend-sparkline.css');
+@import url('../../fidelity/city-yoy-pill/city-yoy-pill.css');
+
 .kc { position: relative; display: block; box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; margin: 0; padding: 0; border: 0; float: none; background: var(--kc-surface, transparent); text-align: left; letter-spacing: normal; text-transform: none; }
 .kc .kc__plot { position: relative; display: block; box-sizing: border-box; max-width: 100%; margin: 0; padding: 0; border: 0; background: none; }
 .kc .kc__plot:focus { outline: none; }
@@ -78,7 +80,7 @@
 .kc .cty-bc__title, .kc .cty-bc__sub { overflow-wrap: anywhere; }
 /* sparkline and delta pill: inline marks (the port sheets size and shield the <img>) */
 .kc[data-kc='sparkline'], .kc[data-kc='delta-pill'] { display: inline-block; width: auto; vertical-align: middle; }
-.kc[data-kc='sparkline'][data-kc-fluid], .kc[data-kc='sparkline'][data-kc-style='assisted'] { display: block; width: 100%; }
+.kc[data-kc='sparkline'][data-kc-fluid] { display: block; width: 100%; }
 .kc .kc-blank { display: flex; align-items: center; justify-content: center; box-sizing: border-box; margin: 0; padding: 0; border: 0; background: none; color: #9E9E9E; font: 600 12px/1 'Segoe UI', system-ui, sans-serif; }
 
 @media (prefers-reduced-motion: reduce) {

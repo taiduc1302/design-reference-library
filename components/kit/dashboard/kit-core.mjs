@@ -246,7 +246,9 @@ export function mountItem(target, render, input, opts = {}, wire) {
 
 /**
  * Disclosure wiring shared by the cards with a hover explanation: hover and keyboard focus are CSS;
- * here a touch or pen tap toggles `data-open` on the tile and Esc closes (and blurs a focused tile).
+ * here a touch or pen tap toggles `data-open` on the tile, and Esc closes. `data-dismissed` keeps a closed
+ * tile closed while it still matches :hover (a touch screen leaves :hover on the tapped tile) or has focus;
+ * it goes when the mouse or the focus leaves the tile.
  */
 export function wireDisclosures(target, selector, { attr = 'data-open' } = {}) {
   const closeAll = () => { for (const el of target.querySelectorAll(`[${attr}='true']`)) el.setAttribute(attr, 'false'); };
@@ -257,14 +259,28 @@ export function wireDisclosures(target, selector, { attr = 'data-open' } = {}) {
     const open = tile.getAttribute(attr) === 'true';
     closeAll();
     tile.setAttribute(attr, String(!open));
+    tile.toggleAttribute('data-dismissed', open);
   };
   const onKey = (event) => {
     if (event.key !== 'Escape') return;
+    for (const tile of target.querySelectorAll(selector)) {
+      if (tile.getAttribute(attr) === 'true' || tile.matches(':hover') || tile.matches(':focus')) tile.setAttribute('data-dismissed', '');
+    }
     closeAll();
-    const active = target.ownerDocument.activeElement;
-    if (active && target.contains(active) && active.matches?.(selector)) active.blur();
   };
+  const onLeave = (event) => {
+    if (event.type === 'pointerleave' && event.pointerType !== 'mouse') return;
+    if (event.target.matches?.(selector)) event.target.removeAttribute('data-dismissed');
+  };
+  const doc = target.ownerDocument;
   target.addEventListener('pointerup', onPointer);
-  target.addEventListener('keydown', onKey);
-  return () => { target.removeEventListener('pointerup', onPointer); target.removeEventListener('keydown', onKey); };
+  doc.addEventListener('keydown', onKey); // on the document: Esc also closes an explanation opened by the mouse
+  target.addEventListener('focusout', onLeave);
+  target.addEventListener('pointerleave', onLeave, true);
+  return () => {
+    target.removeEventListener('pointerup', onPointer);
+    doc.removeEventListener('keydown', onKey);
+    target.removeEventListener('focusout', onLeave);
+    target.removeEventListener('pointerleave', onLeave, true);
+  };
 }

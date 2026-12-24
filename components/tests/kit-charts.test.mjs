@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as kit from '../kit/charts/index.mjs';
-import { numberFormat, seriesData, matrixData, describeSeries, KitChartError, approxTextWidth } from '../kit/charts/core.mjs';
+import { numberFormat, seriesData, describeSeries, KitChartError, approxTextWidth } from '../kit/charts/core.mjs';
 import { labelPlan, resolveAxis } from '../kit/charts/line.mjs';
 import { CASES } from '../kit/charts/examples/cases.mjs';
 import { EQUIVALENCE, comparable } from '../kit/charts/examples/equivalence.mjs';
@@ -36,7 +36,7 @@ test('gallery cases cover every exported chart and only fictional ferry data', (
 
 test('EXAMPLE_* inputs render', () => {
   for (const [name, example] of Object.entries(kit).filter(([k]) => k.startsWith('EXAMPLE_'))) {
-    const chart = { LINE: 'LineChart', BAR: 'BarChart', SPARKLINE: 'Sparkline', DELTA_PILL: 'DeltaPill', RADAR: 'Radar', DONUT: 'Donut', WATERFALL: 'Waterfall', HEATMAP: 'Heatmap', TABLE: 'DataTable', AREA: 'AreaChart', TREND: 'TrendChart', SHARE: 'ShareRing', WAFFLE: 'Waffle' }[name.slice(8)];
+    const chart = { LINE: 'LineChart', BAR: 'BarChart', SPARKLINE: 'Sparkline', DELTA_PILL: 'DeltaPill' }[name.slice(8)];
     assert.ok(chart && kit[`render${chart}`], `${name} maps to a chart`);
     assert.match(kit[`render${chart}`](example.data, example.options), /^<div class='kc /);
   }
@@ -101,7 +101,6 @@ test('helpful validation errors name the function, the path and the fix', () => 
   throwsKit(() => kit.renderLineChart({ categories: ['a'], series: [{ name: 'A', role: 'primary', values: [1] }, { name: 'B', role: 'primary', values: [2] }] }), /only one line carries the markers/);
   throwsKit(() => kit.renderLineChart({ categories: Array.from({ length: 241 }, (_, i) => i), series: [] }), /at most 240\. Aggregate/);
   throwsKit(() => kit.mountLineChart(null, ok), /mountLineChart: target must be a DOM element/);
-  throwsKit(() => matrixData('renderHeatmap', { rows: ['a'], columns: ['x', 'y'], values: [[1]] }), /data\.values\[0\] \("a"\) must have one value per column \(2\), got 1/);
 });
 
 test('seriesData: roles default to one primary, missing values become null, empty is valid', () => {
@@ -243,4 +242,52 @@ test('bar chart, city horizontal: ticks, label column, reference, sorting, negat
   assert.match(sorted, /--p:0;--fill:#E0E0E0'><\/span><span class='cty-bc__val' style='--p:0'>-104</, 'negative value: label, no bar');
   assert.doesNotMatch(kit.renderBarChart(FERRY.emissions, { style: 'city', orientation: 'horizontal' }), /figcaption/, 'no title: no header');
   assert.match(kit.renderBarChart({ categories: ['a'], series: [{ name: 's', values: [-5] }] }, { style: 'city', orientation: 'horizontal' }), /--p:0/, 'all negative: no NaN');
+});
+
+// ------------------------------------------------------------------ sparkline and delta pill
+const svgOf = (html) => decodeURIComponent(html.match(/src="data:image\/svg\+xml[^,]*,([^"]+)"/)[1].replace(/&#39;/g, "'").replace(/&amp;/g, '&'));
+const altOf = (html) => html.match(/alt="([^"]*)"/)?.[1];
+const weeks = (values) => ({ categories: values.map((_, i) => `W${i + 1}`), series: [{ name: 'Trips', values }] });
+
+test('sparkline: text alternative names range, low and peak; empty, single and gap states', () => {
+  assert.equal(altOf(kit.renderSparkline(weeks([4, 2, 9, 5]))), 'Trips, W1–W4: 4.0 to 5.0, low 2.0 (W2), peak 9.0 (W3)');
+  assert.equal(altOf(kit.renderSparkline(weeks([4]))), 'Trips, W1: 4.0');
+  assert.match(kit.renderSparkline(weeks([null, null])), /data-empty='true'.*aria-label='Trips: no data'/);
+  assert.match(altOf(kit.renderSparkline(weeks([null, 3, null, 6]))), /^Trips, W2–W4: 3\.0 to 6\.0/);
+  assert.doesNotMatch(svgOf(kit.renderSparkline(weeks([5, 5, 5]))), /NaN|Infinity/);
+});
+
+test('sparkline: the selected dot follows the change and lowerIsBetter', () => {
+  const dot = (options) => svgOf(kit.renderSparkline(weeks([4, 2, 9, 5]), options));
+  assert.match(dot({ selected: 'W3' }), /#0066CC/);
+  assert.match(dot({ selected: 'W2' }), /#C75B5B/);
+  assert.doesNotMatch(dot({ selected: 'W2', lowerIsBetter: true }), /#C75B5B/);
+  assert.match(dot({ selected: 'W2', colors: { bad: '#123456' } }), /#123456/);
+  throwsKit(() => kit.renderSparkline(weeks([1, 2]), { selected: 'W9' }), /not one of data\.categories/);
+  throwsKit(() => kit.renderSparkline(weeks([1, 2]), { markers: 'stars' }), /options\.markers/);
+  throwsKit(() => kit.renderSparkline(weeks([1, 2]), { colors: { line: "red' onload='x" } }), /must be a CSS colour/);
+  throwsKit(() => kit.renderSparkline({ categories: ['a'], series: [{ name: 'A', values: [1] }, { name: 'B', values: [2] }] }), /a sparkline draws one/);
+});
+
+test('delta pill: sign, highlight rules, missing previous value', () => {
+  const pill = (data, options) => { const html = kit.renderDeltaPill(data, options); return { alt: altOf(html), svg: svgOf(html) }; };
+  assert.equal(pill({ value: 12, previous: 10 }).alt, 'Change: +2.0 (10.0 to 12.0), better');
+  assert.equal(pill({ value: 12, previous: 10 }, { lowerIsBetter: true }).alt, 'Change: +2.0 (10.0 to 12.0), worse');
+  assert.equal(pill({ value: 10, previous: 10 }).alt, 'Change: +0.0 (10.0 to 10.0)');
+  assert.match(pill({ delta: -3.25 }).svg, /-3\.3/);
+  assert.equal(pill({ value: 5 }).alt, 'Change: no previous value');
+  assert.match(pill({ value: 5 }).svg, /—/);
+  assert.match(kit.renderDeltaPill({ value: null }), /data-empty='true'/);
+  const series = weeks([10, 14, 13, 13.5, 9, 16, 15.8, 20]);
+  assert.match(pill(series, { at: 'W8' }).alt, /among the three best changes/);
+  assert.match(pill(series, { at: 'W5' }).alt, /among the three worst changes/);
+  assert.equal(pill(series, { at: 'W4' }).alt, 'W4: +0.5 vs W3');
+  throwsKit(() => kit.renderDeltaPill({ value: 1, previous: 2 }, { highlight: 'top3' }), /needs the series shape/);
+  throwsKit(() => kit.renderDeltaPill({ value: '1' }), /data\.value must be a finite number/);
+  throwsKit(() => kit.renderDeltaPill(series, { at: 'W99' }), /not one of data\.categories/);
+});
+
+test('sparkline and pill names are escaped', () => {
+  const evil = { categories: ['a', 'b'], series: [{ name: '"><script>x</script>', values: [1, 2] }] };
+  for (const html of [kit.renderSparkline(evil), kit.renderDeltaPill(evil)]) assert.doesNotMatch(html, /<script/);
 });

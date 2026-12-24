@@ -6,7 +6,6 @@
  *   styles  'city'      the scorecard's 84 × 28 sparkline image: grey line, blue gradient area and
  *                       markers 'extremes' (low / peak bullets, "Overall Trend Sparkline") or
  *                       selected: <category> (one dot coloured by its change, "dimension card") + axisLabels
- *           'assisted'  the Assisted Report KPI sparkline (accent line with gradient area, entrance motion)
  * renderDeltaPill(data, options) / mountDeltaPill(target, data, options)
  *   data    { categories, series: [{ name, values }] } with options.at = category (default: the last one),
  *           or the scalar shape { value, previous } / { delta }

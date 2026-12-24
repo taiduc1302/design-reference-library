@@ -5,7 +5,6 @@
  *         role: 'primary' (markers + data labels), 'benchmark' (dashed, no markers), 'series' (plain line).
  * styles  'city'           Executive Summary line chart of the City Sustainability Scorecard (Power BI native look)
  *         'city-temporal'  Temporal Analysis chart of the same report: title, subtitle, right-hand value axis
- *         'assisted'       Assisted Report line / area chart (ECharts look, dark or paper surface)
  *
  * Geometry, colours and label rules come from the fidelity ports (see README.md, derivedFrom).
  */
@@ -290,7 +289,7 @@ function build(data, options = {}, env = {}) {
   const norm = seriesData(FN, data, LINE_LIMITS);
   const count = (role) => norm.series.filter((s) => s.role === role).length;
   if (count('primary') > 1) fail(FN, `data.series has ${count('primary')} series with role "primary"; only one line carries the markers and data labels — give the others role "series"`);
-  if (style !== 'assisted' && count('series') > 3) fail(FN, `the "${style}" style draws at most 4 solid lines (1 primary + 3 series) and 2 benchmarks; got ${count('series') + count('primary')} solid lines`);
+  if (count('series') > 3) fail(FN, `the "${style}" style draws at most 4 solid lines (1 primary + 3 series) and 2 benchmarks; got ${count('series') + count('primary')} solid lines`);
   if (count('benchmark') > 2) fail(FN, `at most 2 series may have role "benchmark", got ${count('benchmark')}`);
   return LINE_STYLES[style](norm, options, env);
 }

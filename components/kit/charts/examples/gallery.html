@@ -4,11 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chart kit gallery — Harbourline Ferry Network (fictional data)</title>
-<link rel="stylesheet" href="../../../fidelity/fonts/fonts.css">
-<link rel="stylesheet" href="../../../fidelity/city-dashboard/city-dashboard.css">
-<link rel="stylesheet" href="../../../fidelity/city-dashboard/city-report.css">
-<link rel="stylesheet" href="../../../fidelity/assisted-report/assisted-report.css">
-<link rel="stylesheet" href="../../../fidelity/peaches-dashboard/peaches-dashboard.css">
 <link rel="stylesheet" href="../kit-charts.css">
 <style>
   html { background: #F3F2EE; }
@@ -27,6 +22,8 @@
   .g-bare-page header.g-head, .g-bare .g-group > h2, .g-bare .g-card > h3, .g-bare .g-card > p { display: none !important; }
   .g-bare .g-group, .g-bare .g-grid { display: block !important; margin: 0 !important; padding: 0 !important; border: 0 !important; }
   .g-bare .g-card { display: block !important; box-sizing: content-box !important; width: 440px !important; height: 640px !important; overflow: hidden !important; margin: 0 0 10px !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: #fff !important; }
+  /* inline marks: no host line box around them, so they too start on a whole pixel */
+  .g-bare .g-slot { display: flex !important; flex-direction: column !important; align-items: flex-start !important; margin: 0 !important; padding: 0 !important; }
   body.g-bare-page { padding: 0 !important; margin: 0 !important; }
   .g-bare .g-slot { width: 440px !important; padding: 0 !important; margin: 0 !important; border: 0 !important; background: none !important; }
   @media (max-width: 400px) { body { padding-left: 10px; padding-right: 10px; } .g-card { padding: 10px; } }

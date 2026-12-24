@@ -6,7 +6,6 @@
  *                                            columns grow from a reference line, value labels, grey ramp + highlight
  *         'city' + orientation 'horizontal'  ranking bar chart of the Ranking page: title, subtitle, dotted gridlines,
  *                                            thin bars with value labels, optional reference line
- *         'assisted'                         Assisted Report horizontal bars (paper surface, largest bar accented)
  */
 import { barChartColor } from '../../fidelity/city-dashboard/city-data.mjs';
 import { BAR_CHART, tickStep } from '../../fidelity/city-dashboard/city-report-native.mjs';

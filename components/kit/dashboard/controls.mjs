@@ -80,7 +80,7 @@ function tileArt(tile, path, idPrefix) {
 export function tileSlicerBody(input, opts = {}) {
   object(input, 'tiles');
   const tiles = options(input.tiles, 'tiles.tiles', { min: 2, max: 8 });
-  const idPrefix = opts.idPrefix ?? `kd-tile-${++gradientCounter}`;
+  const idPrefix = isMissing(opts.idPrefix) ? `kd-tile-${++gradientCounter}` : ident(opts.idPrefix, 'opts.idPrefix');
   // Up to four tiles keep the author's 2 × 2 grid; more share the same block in more columns.
   const cols = tiles.length > 4 ? Math.ceil(tiles.length / 2) : 2;
   return portTiles(

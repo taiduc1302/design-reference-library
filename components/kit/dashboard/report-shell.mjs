@@ -21,7 +21,7 @@
  *     visuals:  [{ id, x, y, w, h, z?, html | item: { type, input, opts? }, as?, pad?, label?,
  *                  stack?: { span?: 1 | 2, height?: px | 'auto', order?, surface?, hide? } }
  *                | { pane: id, visuals: [...] }],
- *     overlay?: trusted markup laid over the canvas (a panel, see the panels items)
+ *     overlay?: trusted markup laid over the canvas (your own panel or dialog)
  *   }
  * `html` slots are trusted markup (charts, your own components); everything else is escaped. `item` renders
  * another kit item into the frame (see items.mjs for the types).
@@ -270,7 +270,8 @@ export function mountReportShell(target, input, opts = {}) {
     for (const attr of ['data-view', 'data-order', 'data-page', 'data-action']) {
       if (el.hasAttribute?.(attr)) {
         const v = el.closest('[data-kd-id]');
-        return `${v ? `[data-kd-id='${v.dataset.kdId}'] ` : ''}[${attr}='${el.getAttribute(attr)}']`;
+        // With the tag name: the shell root carries data-page too and would match first.
+        return `${v ? `[data-kd-id='${v.dataset.kdId}'] ` : ''}${el.tagName.toLowerCase()}[${attr}='${el.getAttribute(attr)}']`;
       }
     }
     const v = el.closest?.('[data-kd-id]');

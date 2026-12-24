@@ -10,7 +10,8 @@
 import { formatDax, daxText, isBlank, METRICS } from '../../../fidelity/city-dashboard/city-data.mjs';
 import { HEADER_VARIANTS, DIM_TIPS } from '../../../fidelity/city-dashboard/city-page-html.mjs';
 import { computeExecutiveModel, EXEC_LAYOUT, VIEWS, TILE_ORDERS } from '../../../fidelity/city-dashboard/city-dashboard.mjs';
-import { PAGES, renderLineChart, renderColumnChart, renderRankTable } from '../../../fidelity/city-dashboard/city-native.mjs';
+import { PAGES, renderLineChart, renderColumnChart } from '../../../fidelity/city-dashboard/city-native.mjs';
+import { renderRankTableWithCells } from '../../../fidelity/city-dashboard/city-rank-table.mjs';
 
 /** Options that reproduce the source: a BLANK measure prints nothing (the kit's own default is an en dash). */
 export const CITY_OPTIONS = Object.freeze({ placeholder: '' });
@@ -227,7 +228,7 @@ export function cityExecutiveShell(input, { hrefFor = () => null } = {}) {
     ],
     Ranking: [
       { ...at('tableHeader'), item: { type: 'chart-header', input: cityTableHeader(m.ranking, m.ctx) } },
-      { ...at('table'), html: renderRankTable(m.ranking.rows, m.ctx.city, { decimal }) },
+      { ...at('table'), html: renderRankTableWithCells(m.ranking.rows, input.data, m.ctx, { decimal, metricName: METRICS[m.ctx.metricOrder]?.name }) },
     ],
   };
   return {

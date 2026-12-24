@@ -72,25 +72,6 @@ export function seriesData(fn, data, { maxSeries = 8, maxPoints = 500, roles = R
   return { categories, labels: categories.map(String), series, empty: !categories.length || !series.length || series.every((s) => s.values.every((v) => v === null)) };
 }
 
-/** Matrix shape: { rows: string[], columns: string[], values: (number|null)[][] } (values[row][column]). */
-export function matrixData(fn, data, { maxRows = 40, maxColumns = 24 } = {}) {
-  if (!data || typeof data !== 'object' || Array.isArray(data)) fail(fn, `data must be an object like { rows: [...], columns: [...], values: [[...], ...] }, got ${show(data)}`);
-  const rows = data.rows ?? [];
-  const columns = data.columns ?? [];
-  for (const [key, list, max] of [['rows', rows, maxRows], ['columns', columns, maxColumns]]) {
-    if (!Array.isArray(list)) fail(fn, `data.${key} must be an array of labels, got ${show(list)}`);
-    list.forEach((c, i) => { if (!isLabel(c)) fail(fn, `data.${key}[${i}] must be a string or a finite number, got ${show(c)}`); });
-    if (list.length > max) fail(fn, `data.${key} has ${list.length} entries; this chart draws at most ${max}`);
-  }
-  const values = data.values ?? [];
-  if (!Array.isArray(values) || values.length !== rows.length) fail(fn, `data.values must have one array per row (${rows.length}), got ${Array.isArray(values) ? values.length : show(values)}`);
-  const out = values.map((row, i) => {
-    if (!Array.isArray(row) || row.length !== columns.length) fail(fn, `data.values[${i}] ("${rows[i]}") must have one value per column (${columns.length}), got ${Array.isArray(row) ? row.length : show(row)}`);
-    return row.map((v, j) => numberOrNull(fn, v, `data.values[${i}][${j}]`));
-  });
-  return { rows: rows.map(String), columns: columns.map(String), values: out, empty: !rows.length || !columns.length };
-}
-
 // ------------------------------------------------------------------ numbers
 const SEPARATORS = new Map();
 function separators(fn, locale) {
