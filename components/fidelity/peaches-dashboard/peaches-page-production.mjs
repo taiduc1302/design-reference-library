@@ -197,7 +197,7 @@ function waffleSlides(w, rgb) {
   const unitOv = w.metric === 'Production' ? 'tonnes produced' : isArea ? 'hectares harvested' : 't/ha avg yield';
   const role = w.metric === 'Production' ? 'PRODUCER' : isArea ? 'HARVESTER' : 'YIELD';
   const total = w.totalScaled; const totalFmt = fmtVal(total, false);
-  const all = [...w.items].sort((a, b) => b.val - a.val).map((c, i) => { const pct = c.val / total * 100; return { ...c, rank: i + 1, pct, dots: Math.round(pct) }; });
+  const all = [...w.items].sort((a, b) => b.val - a.val).map((c, i) => { const pct = total ? c.val / total * 100 : 0; return { ...c, rank: i + 1, pct, dots: Math.round(pct) }; });
   return slides(chunk3(all), (c, ci, pi) => mini(c, ci, pi, color, {
     pct: `<div class='wf-pct'>${c.pct.toFixed(1)}%</div>`,
     vol: `<div class='wf-vol'><b>${fmtVal(c.val, false)}</b> of ${totalFmt} ${unit}</div>`,
@@ -245,7 +245,7 @@ function waffleTable(w, accent) {
         td6 = `<td style='color:${vari >= 0 ? '#00796B' : '#C62828'}'>${(vari >= 0 ? '+' : '') + vari.toFixed(0)}%</td>`;
         filled = Math.max(0, Math.min(10, Math.round(vari / 10)));
       } else {
-        const share = isProd ? (r.p / gp * 100) : (r.a / ga * 100);
+        const share = (isProd ? (gp && r.p / gp) : (ga && r.a / ga)) * 100;
         td6 = `<td style='color:${accent}'>${share.toFixed(1)}%</td>`;
         filled = share > 0 ? Math.max(1, Math.round(share / 10)) : 0;
       }

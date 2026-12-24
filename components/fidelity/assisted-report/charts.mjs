@@ -159,7 +159,7 @@ export function heatmapCells(aging) {
   const colMax = aging.buckets.map((_, j) => Math.max(...aging.values.map((row) => row[j])));
   const cells = [];
   aging.values.forEach((row, i) => row.forEach((v, j) => {
-    const strength = 0.14 + 0.86 * (v / colMax[j]);
+    const strength = 0.14 + 0.86 * (colMax[j] > 0 ? Math.max(0, v / colMax[j]) : 0);
     cells.push({ i, j, value: v, strength,
       color: RISK[j] + Math.round(strength * 255).toString(16).padStart(2, '0'),
       ink: strength > 0.55 ? '#ffffff' : COLORS.NAVY, label: '$' + v + 'M' });
@@ -253,7 +253,7 @@ export function chartSpec(key, F) {
     });
     case 'margin-line': return lineChart({
       pal: DARK, cats: F.years, values: F.marginByYear, name: 'Adj. EBITDA margin', smooth: 0.3,
-      grid: { left: 8, right: 8, top: 24, bottom: 8 }, yFmt: '{value}%', yMin: 18, tipFmt: fmtPct,
+      grid: { left: 8, right: 8, top: 24, bottom: 8 }, yFmt: '{value}%', yMin: Math.min(...F.marginByYear) >= 18 ? 18 : undefined, tipFmt: fmtPct,
       symbols: true, pointLabels: (v) => `${v}%`,
       label: `Adjusted EBITDA margin by year: ${F.years.map((y, i) => `${y} ${F.marginByYear[i]}%`).join(', ')}`,
     });
@@ -266,12 +266,13 @@ export function chartSpec(key, F) {
 }
 
 function spark(series, label) {
-  const min = Math.min(...series) * 0.97, max = Math.max(...series) * 1.01;
+  const lo = Math.min(...series), hi = Math.max(...series);
+  const min = lo * (lo < 0 ? 1.03 : 0.97), max = hi * (hi < 0 ? 0.99 : 1.01); // the source's 3 % and 1 % of room, also below zero
   return {
     duration: 1.8, label: `${label}: ${series[0]} to ${series[series.length - 1]}`,
     layout(W, H) {
       const gx = 0, gy = 4, gw = W - 2, gh = H - 4;
-      const pts = series.map((v, i) => [gx + (series.length > 1 ? i * gw / (series.length - 1) : gw / 2), gy + gh - (v - min) / (max - min) * gh]);
+      const pts = series.map((v, i) => [gx + (series.length > 1 ? i * gw / (series.length - 1) : gw / 2), gy + gh - (v - min) / (max - min || 1) * gh]);
       return { W, H, gx, gy, gw, gh, pts };
     },
     draw(L, p) {

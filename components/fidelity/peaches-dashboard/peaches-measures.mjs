@@ -76,8 +76,9 @@ export function buildTrendSvg(t, W, H, { idPrefix = 'wt' } = {}) {
   const years = t.years;
   const isProd = t.isProd; const isBal = t.isBalance;
   const c = TC;
-  if (vals.length < 2) return { svg: '', points: [], meta: {} };
-  const mx = Math.max.apply(null, vals); const mn = Math.min.apply(null, vals);
+  const known = vals.filter((v) => v !== undefined);
+  if (vals.length < 2 || !known.length) return { svg: '', points: [], meta: {} };
+  const mx = Math.max.apply(null, known); const mn = Math.min.apply(null, known);
   const bestIdx = vals.indexOf(mx); const worstIdx = vals.indexOf(mn);
   const pad = { l: 48, r: 44, t: 45, b: 40 };
   const cw = W - pad.l - pad.r; const ch = H - pad.t - pad.b;
@@ -99,13 +100,17 @@ export function buildTrendSvg(t, W, H, { idPrefix = 'wt' } = {}) {
       out.push(`<text x="${pad.l - 12}" y="${zeroY + 3}" text-anchor="end" font-family="Jost,sans-serif" font-size="8px" fill="${c.primary}" fill-opacity="0.5">0</text>`);
     }
   }
-  const pts = vals.map((v, i) => ({ x: xPos(i), y: yPos(v) }));
-  const curveD = smoothPath(pts);
-  const areaD = curveD + 'L' + pts[pts.length - 1].x + ',' + (pad.t + ch) + 'L' + pts[0].x + ',' + (pad.t + ch) + 'Z';
+  const pts = vals.map((v, i) => (v === undefined ? null : { x: xPos(i), y: yPos(v) }));
+  // A year without a value (the measure's script stops there) is a gap: each run of known years has its own curve and area.
+  const runs = [];
+  pts.forEach((p, i) => { if (!p) return; if (i && pts[i - 1]) runs[runs.length - 1].push(p); else runs.push([p]); });
+  const curve = (run) => (run.length > 1 ? smoothPath(run) : 'M' + run[0].x + ',' + run[0].y + 'h0');
+  const curveD = runs.map(curve).join('');
+  const areaD = runs.map((run) => curve(run) + 'L' + run[run.length - 1].x + ',' + (pad.t + ch) + 'L' + run[0].x + ',' + (pad.t + ch) + 'Z').join('');
   out.push(`<defs><linearGradient id="${idPrefix}-areaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${c.sub}" stop-opacity="0.08"></stop><stop offset="100%" stop-color="${c.sub}" stop-opacity="0.01"></stop></linearGradient></defs>`);
   out.push(`<path d="${areaD}" fill="url(#${idPrefix}-areaGrad)" class="wt-area"></path>`);
   const yoys = [];
-  for (let j = 1; j < vals.length; j++) { const pv = vals[j - 1]; const yp = pv !== 0 ? ((vals[j] - pv) / Math.abs(pv) * 100) : 0; yoys.push({ i: j, pct: yp }); }
+  for (let j = 1; j < vals.length; j++) { const pv = vals[j - 1]; if (pv === undefined || vals[j] === undefined) continue; const yp = pv !== 0 ? ((vals[j] - pv) / Math.abs(pv) * 100) : 0; yoys.push({ i: j, pct: yp }); }
   yoys.sort((a, b) => b.pct - a.pct);
   const mks = yoys.length >= 4 ? yoys.slice(0, 2).concat(yoys.slice(-2)) : yoys;
   const usedIdx = { [bestIdx]: 1, [worstIdx]: 1 };
@@ -120,8 +125,8 @@ export function buildTrendSvg(t, W, H, { idPrefix = 'wt' } = {}) {
   out.push(`<path d="${curveD}" class="wt-line"></path>`);
   for (let i = 0; i < pts.length; i++) {
     const isHi = i === bestIdx || (i === worstIdx && worstIdx !== bestIdx);
-    out.push(`<text x="${pts[i].x}" y="${pad.t + ch + 18}" class="wt-yr${isHi ? ' wt-yr-hi' : ''}">${esc("'" + String(years[i]).slice(2))}</text>`);
-    if (!isHi) out.push(`<text x="${pts[i].x}" y="${pts[i].y - 12}" text-anchor="middle" font-family="Jost,sans-serif" font-size="10px" font-weight="400" fill="${c.muted}">${fv(vals[i])}</text>`);
+    out.push(`<text x="${xPos(i)}" y="${pad.t + ch + 18}" class="wt-yr${isHi ? ' wt-yr-hi' : ''}">${esc("'" + String(years[i]).slice(2))}</text>`);
+    if (!isHi && pts[i]) out.push(`<text x="${pts[i].x}" y="${pts[i].y - 12}" text-anchor="middle" font-family="Jost,sans-serif" font-size="10px" font-weight="400" fill="${c.muted}">${fv(vals[i])}</text>`);
   }
   const callout = (idx, color, label) => {
     const px = pts[idx].x; const py = pts[idx].y; const pillY = py - 38; const pillW = 58; const pillX = px - pillW / 2;
@@ -135,6 +140,7 @@ export function buildTrendSvg(t, W, H, { idPrefix = 'wt' } = {}) {
   out.push(callout(bestIdx, c.best, 'PEAK'));
   if (worstIdx !== bestIdx) out.push(callout(worstIdx, c.worst, 'LOW'));
   for (let i = 0; i < pts.length; i++) {
+    if (!pts[i]) continue;
     out.push(`<circle cx="${pts[i].x}" cy="${pts[i].y}" r="3.5" fill="${c.sub}" class="wt-hdot" data-i="${i}"></circle>`);
     out.push(`<circle cx="${pts[i].x}" cy="${pts[i].y}" r="16" fill="transparent" cursor="pointer" class="wt-hz" data-i="${i}"></circle>`);
   }
@@ -148,8 +154,9 @@ export function trendTooltip(meta, idx) {
   const c = TC; const q = "'";
   const fv = (v) => trendFmtVal(v, { isProd, isBal });
   const v = vals[idx];
+  if (v === undefined) return '<div class=wt-ht-val>No data <span style=' + q + 'font-size:9px;font-weight:300;color:' + c.muted + q + '>(' + q + String(years[idx]).slice(2) + ')</span></div>';
   let html = '<div class=wt-ht-val>' + fv(v) + ' <span style=' + q + 'font-size:9px;font-weight:300;color:' + c.muted + q + '>(' + q + String(years[idx]).slice(2) + ')</span></div>';
-  if (idx > 0) {
+  if (idx > 0 && vals[idx - 1] !== undefined) {
     const prev = vals[idx - 1]; const diff = v - prev; const up = diff >= 0;
     let pct = prev !== 0 ? (Math.abs(diff / prev * 100)).toFixed(1) + '%' : 'n/a';
     if (isBal) { const absDiff = Math.abs(diff); const b3 = absDiff / 1000000; const m3 = absDiff / 1000; pct = b3 >= 1 ? (diff >= 0 ? '+$' : '-$') + b3.toFixed(1) + 'B' : (diff >= 0 ? '+$' : '-$') + (m3 >= 10 ? Math.round(m3) : m3.toFixed(1)) + 'M'; }

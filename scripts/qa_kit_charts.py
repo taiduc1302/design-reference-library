@@ -26,7 +26,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from qa_fidelity_peaches_kpi import compare, serve, ROOT  # noqa: E402
+from qa_fidelity_peaches_kpi import compare, known_names, serve, ROOT  # noqa: E402
 
 OUT = ROOT / '.qa-output' / 'kit-charts'
 EVIDENCE = ROOT / 'docs' / 'evidence' / 'kit-charts'
@@ -66,13 +66,13 @@ document.body.dataset.ready = '1';
 </script></body></html>"""
 
 
-def quantize(src: Path, dst: Path, max_width: int = 1100):
-    """Small evidence image: downscale to max_width and reduce to a 64-colour palette."""
+def shrink(src: Path, dst: Path, max_width: int = 1100):
+    """Evidence image at most max_width wide, in full colour: a reduced palette turned the reds brown."""
     from PIL import Image
     im = Image.open(src).convert('RGB')
     if im.width > max_width:
         im = im.resize((max_width, round(im.height * max_width / im.width)), Image.LANCZOS)
-    im.quantize(colors=64, method=Image.Quantize.MEDIANCUT).save(dst, optimize=True)
+    im.save(dst, optimize=True)
 
 
 class Watch:
@@ -100,6 +100,8 @@ def run_equivalence(browser, base, report, only_cases):
     cases = page.evaluate("import('/components/kit/charts/examples/equivalence.mjs').then((m) => Object.entries(m.EQUIVALENCE).map(([k, e]) => ({ key: k, title: e.title, size: e.size, mounted: typeof e.kitMount === 'function' })))")
     out = OUT / 'equivalence'
     out.mkdir(parents=True, exist_ok=True)
+    for name in sorted(set(only_cases or []) - {c['key'] for c in cases}):
+        report['failures'].append(f"equivalence: unknown case {name}; use {', '.join(c['key'] for c in cases)}")
     for case in cases:
         key = case['key']
         if only_cases and key not in only_cases:
@@ -245,6 +247,7 @@ def run_hostile(browser, base, report, evidence_shots):
         for case in cases:
             el = page.query_selector(f'[data-case="{case}"] [data-kc]')
             if el is None:
+                report['failures'].append(f'hostile {case} ({mode}): no chart drawn')
                 continue
             path = out / f'{case}--{mode}.png'
             el.scroll_into_view_if_needed()
@@ -253,6 +256,7 @@ def run_hostile(browser, base, report, evidence_shots):
         ctx.close()
     for case, pair in shots.items():
         if len(pair) < 2:
+            report['failures'].append(f'hostile {case}: drawn only {" and ".join(pair)}')
             continue
         from PIL import Image
         a, b = Image.open(pair['plain']), Image.open(pair['hostile'])
@@ -262,8 +266,8 @@ def run_hostile(browser, base, report, evidence_shots):
             continue
         result = compare(pair['plain'], pair['hostile'], out / f'{case}--compare.png')
         report['hostile'].append({'case': case, **result})
-        if result['changed_pixel_ratio'] > 0:
-            report['failures'].append(f"hostile {case}: {result['changed_pixel_ratio'] * 100:.3f} % of pixels changed under the hostile host stylesheet")
+        if result['changed_pixel_ratio'] > 0 or result['max_diff'] > 0:
+            report['failures'].append(f"hostile {case}: {result['changed_pixel_ratio'] * 100:.3f} % of pixels changed under the hostile host stylesheet (max channel difference {result['max_diff']})")
     print(f"  hostile: {len(shots)} charts compared")
 
 
@@ -301,7 +305,10 @@ def main():
     parser.add_argument('--case', help='comma-separated equivalence cases')
     parser.add_argument('--evidence', action='store_true', help='copy small evidence images and the report to docs/evidence/kit-charts')
     args = parser.parse_args()
-    parts = args.only.split(',') if args.only else ['equivalence', 'gallery', 'keyboard', 'hostile', 'forced']
+    all_parts = ['equivalence', 'gallery', 'keyboard', 'hostile', 'forced']
+    parts = known_names(parser, '--only', args.only, all_parts) or all_parts
+    if args.case and 'equivalence' not in parts:
+        parser.error('--case needs the part equivalence')
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / 'harness.html').write_text(HARNESS, encoding='utf-8')
 
@@ -335,9 +342,9 @@ def main():
                 old.unlink()
         EVIDENCE.mkdir(parents=True, exist_ok=True)
         for entry in report['equivalence']:
-            quantize(OUT / 'equivalence' / f"{entry['case']}--compare.png", EVIDENCE / f"equivalence--{entry['case']}.png", 700)
+            shrink(OUT / 'equivalence' / f"{entry['case']}--compare.png", EVIDENCE / f"equivalence--{entry['case']}.png", 700)
         for src, dst in evidence_shots:
-            quantize(src, EVIDENCE / dst)
+            shrink(src, EVIDENCE / dst)
         (EVIDENCE / 'report.json').write_text(json.dumps(report, indent=2, default=str), encoding='utf-8')
         print(f'evidence copied to {EVIDENCE.relative_to(ROOT)}')
     for failure in report['failures']:

@@ -35,27 +35,9 @@ from urllib.parse import quote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from qa_fidelity_peaches_kpi import DaxStrings, compare, serve, ROOT  # noqa: E402
+from dax_eval import strip_comments  # noqa: E402
 
 PIN = '87020be37c73b8b5e34c91407919987e55e75780'
-
-
-def strip_trailing_comments(text: str) -> str:
-    """Remove '// ...' comments that follow code on a line and /* ... */ blocks (outside DAX string literals)."""
-    out, quote, i = [], False, 0
-    while i < len(text):
-        ch = text[i]
-        if ch == '"':
-            quote = not quote
-        elif not quote and text.startswith('/*', i):
-            i = text.index('*/', i) + 2
-            continue
-        elif not quote and text.startswith('//', i):
-            j = text.find('\n', i)
-            i = len(text) if j < 0 else j
-            continue
-        out.append(ch)
-        i += 1
-    return ''.join(out)
 
 
 class CityDax(DaxStrings):
@@ -63,8 +45,7 @@ class CityDax(DaxStrings):
     expressions): the measure's own RETURN is the last one that starts a line at column 0."""
 
     def __init__(self, source: str, values: dict):
-        source = '\n'.join(line for line in source.splitlines() if not line.strip().startswith(('//', '--')))
-        source = strip_trailing_comments(source)
+        source = strip_comments(source)
         last = None
         for last in re.finditer(r'^RETURN\b', source, flags=re.MULTILINE):
             pass
@@ -188,6 +169,8 @@ def intrinsic_check(key, reconstruct, states, size):
             report['components'][-1]['pairs'].append({'state': name, 'limit': 0.01, **stats})
             if stats['changed_pixel_ratio'] > 0.01:
                 report['failures'].append(f'{key}/{name}: {stats["changed_pixel_ratio"]:.2%} of pixels differ')
+            elif stats['changed_blocks']:
+                report['failures'].append(f'{key}/{name}: {stats["changed_blocks"]} blocks differ')
             print(f'{key:16s} {name:34s} changed={stats["changed_pixel_ratio"]:.4f} mean={stats["mean_abs_diff"]}')
     return run
 
@@ -551,6 +534,8 @@ def run_component(key, spec, browser, base, up: Path, report):
         comp['pairs'].append({'state': name, 'dax': dax_path, 'limit': limit, **stats})
         if stats['changed_pixel_ratio'] > limit:
             report['failures'].append(f'{key}/{name}: {stats["changed_pixel_ratio"]:.2%} of pixels differ (limit {limit:.0%})')
+        elif mode != 'focus' and limit <= 0.01 and stats['changed_blocks']:  # focus: the ring is this library's own
+            report['failures'].append(f'{key}/{name}: {stats["changed_blocks"]} blocks differ')
         print(f'{key:16s} {name:34s} changed={stats["changed_pixel_ratio"]:.4f} mean={stats["mean_abs_diff"]}')
     report['components'].append(comp)
 

@@ -28,7 +28,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from qa_fidelity_peaches_kpi import compare as _compare, serve, ROOT  # noqa: E402
+from qa_fidelity_peaches_kpi import compare as _compare, known_names, serve, ROOT  # noqa: E402
 
 OUT = ROOT / '.qa-output' / 'kit-dashboard'
 EVIDENCE = ROOT / 'docs' / 'evidence' / 'kit-dashboard'
@@ -334,8 +334,8 @@ def hostile(browser, base, report, only):
         pct, max_diff = compare(paths['plain'], paths['hostile'], OUT / f'hostile-{name}.png')
         report['hostile_css'].append({'case': case['id'], 'diff_pct': pct, 'max_channel_diff': max_diff})
         print(f"host {case['id']:34} diff {pct:5.2f} %  max {max_diff}")
-        if pct > 0:
-            fail.append(f'hostile host CSS changes {name}: {pct} %')
+        if pct > 0 or max_diff > 0:
+            fail.append(f'hostile host CSS changes {name}: {pct} % (max channel difference {max_diff})')
 
 
 
@@ -365,7 +365,9 @@ def main():
     if args.evidence and (args.only or args.steps != ap.get_default('steps')):
         ap.error('--evidence needs the full run: leave out --only and --steps')
     only = {s for s in args.only.split(',') if s}
-    steps = {s for s in args.steps.split(',') if s}
+    steps = set(known_names(ap, '--steps', args.steps, ap.get_default('steps').split(',')))
+    if not steps:
+        ap.error('--steps: name at least one part')
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
@@ -378,6 +380,12 @@ def main():
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True)
             report['browser'] = f'Chromium {browser.version} (Playwright, headless)'
+            if only:
+                page = browser.new_page()
+                page.goto(f'{base}{KIT}/examples/items.html')
+                items = page.evaluate(f"Promise.all([import('{KIT}/examples/demos.mjs'), import('{KIT}/qa/equivalence.mjs')]).then(([d, q]) => [...d.DEMOS, ...Object.values(q.CASES)].map((x) => x.item))")
+                page.close()
+                known_names(ap, '--only', args.only, sorted(set(items)))
             if 'eq' in steps:
                 equivalence(browser, base, report, only)
             if 'gen' in steps:

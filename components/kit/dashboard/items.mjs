@@ -17,7 +17,7 @@ export const KIT_RENDERERS = Object.freeze({
 });
 
 export function renderKitItem(type, input, opts = {}, path = 'item') {
-  const render = KIT_RENDERERS[type];
+  const render = Object.hasOwn(KIT_RENDERERS, type) ? KIT_RENDERERS[type] : null;
   if (!render) throw new KitInputError(`${path}.type`, `one of ${Object.keys(KIT_RENDERERS).join(', ')}`, type);
   return render(input, opts);
 }

@@ -81,3 +81,10 @@ Fidelity states: LEGACY_GENERIC, ORIGINAL_CONCEPT, SOURCE_ADAPTATION_PENDING, SO
 - **Found by that night and fixed after it:** both tutorials added a second layer when mounted on server-rendered markup; the library index named no stylesheet for the two kits, so their exported examples were unstyled; the render CLI gave a misleading reason for `city-metric-image`; `qa_kit_dashboard.py --evidence` copied nothing.
 - **Owner decisions pending:** the 20 material deviations marked `PENDING` in `catalog/visual-fidelity/patterns.json`, and the three questions of the previous checkpoint.
 - **Next action:** repeat the scripts that the fixes touch, then update PR #13.
+
+## Checkpoint (2026-12-24, day) — same branch, local, not pushed
+- **Read again, component by component,** by a second reader; each real fault has its own commit and, where a test can hold it without a browser, a test that failed before.
+- **Kits:** a missing value is drawn as a gap; wrong axis steps, opacities, ids and look-alike names are refused or repaired; the sidebar fits a lower canvas.
+- **Ports, for other data than the author's** (output for his data is unchanged): a year without data no longer stops Peaches Overview; charts whose values are all zero, negative or below 18 % are drawn; markup in a year and script addresses in the welcome link are harmless; several City reports on one page have their own ids; a long name in the trade tower no longer breaks beside its flag.
+- **Checks that could pass without testing:** a name filter that matches nothing, a small missing part, a different picture size, a source page that did not load and the whole-page comparisons now fail. The DAX evaluator follows DAX for blanks, zero sections, signs and errors.
+- **Next action:** repeat the browser scripts on this commit (they changed too), then update PR #13. The chart kit's evidence pictures are taken by that repeat.

@@ -92,7 +92,7 @@ export function renderTemporalChart(chart, { axis, decimal = '.' } = {}) {
       pts.map((p, i) => `<text class='cty-tc__cat' x='${r(sx(i))}' y='${C.categoryLabelY}'>${escapeHtml(String(p.year))}</text>`).join('') +
       `<path class='cty-tc__bench' d='${monotonePath(benchPts)}' stroke-dasharray='${C.dash}' stroke-opacity='${opacity}'/>` +
       `<path class='cty-tc__city' d='${monotonePath(cityPts)}'/>` +
-      cityPts.map(([x, y, p]) => `<circle class='cty-tc__dot' cx='${r(x)}' cy='${r(y)}' r='${C.markerRadius}'><title>${p.year}: ${escapeHtml(fmt(p.city))}</title></circle>`).join('') +
+      cityPts.map(([x, y, p]) => `<circle class='cty-tc__dot' cx='${r(x)}' cy='${r(y)}' r='${C.markerRadius}'><title>${escapeHtml(String(p.year))}: ${escapeHtml(fmt(p.city))}</title></circle>`).join('') +
     '</svg></figure>';
 }
 
@@ -118,7 +118,7 @@ export function renderBarChart(chart, { decimal = '.', benchmark = null } = {}) 
   const longest = Math.max(...rows.map((row) => row.city.length));
   const catWidth = Math.min(w * 0.5, longest * B.charWidth + 6); // categoryAxis maxMarginFactor 50
   const max = Math.max(...rows.map((row) => row.value), isBlank(benchmark) ? 0 : benchmark);
-  const step = tickStep(max, 3);
+  const step = max > 0 ? tickStep(max, 3) : 1; // no positive value: the step would be 0 or NaN and the grid loop endless
   const top = Math.ceil(max / step) * step || 1;
   const p = (v) => r(Math.max(0, v) / top);
   const ticks = [];

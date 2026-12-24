@@ -7,6 +7,7 @@ import { renderCityReport, pageFrameSvg, REPORT_LAYOUT, REPORT_PAGES, pageYear }
 import { TEMPORAL_REPLICA, TEMPORAL_DECLINING, REPORT_STATES, REPORT_BASE } from '../fidelity/city-dashboard/report-fixtures.mjs';
 import { renderExecutiveSummary } from '../fidelity/city-dashboard/city-dashboard.mjs';
 import { BASE } from '../fidelity/city-dashboard/fixtures.mjs';
+import { renderLineChart } from '../fidelity/city-dashboard/city-native.mjs';
 
 const replica = () => temporalMeasures(TEMPORAL_REPLICA.data, { city: TEMPORAL_REPLICA.city, year: null });
 
@@ -154,4 +155,38 @@ test('Executive Summary keeps its exports and markup inside the report', () => {
   const withPanel = renderCityReport({ ...REPORT_BASE, page: 'Executive Summary', panel: 'notifications' });
   assert.match(withPanel, /data-panel='notifications'/);
   assert.match(withPanel, /<\/div><\/div><\/div>$/);
+});
+
+test('markup in a year is escaped in the point titles of both line charts', () => {
+  const year = "<img src=x onerror=alert(1)>";
+  const line = renderLineChart({ series: [{ year, city: 1, benchmark: 2 }, { year: 2021, city: 2, benchmark: 2 }], axis: { min: 0, max: 3 } });
+  const temporal = renderTemporalChart({ dim: 'livability', title: 't', subtitle: 's', color: '#000', series: [{ year, city: 1, bench: 2 }, { year: 2021, city: 2, bench: 2 }] });
+  for (const html of [line, temporal]) assert.doesNotMatch(html, /<img/);
+});
+
+test('the welcome link opens web addresses only', () => {
+  const page = (href) => renderCityReport({ ...REPORT_BASE, page: 'Welcome', welcomeLink: { label: 'More', href } });
+  for (const href of ['https://example.org/a?b=1', 'http://example.org', '/about', './about.html', '../x', '#more', 'about.html']) assert.match(page(href), /<a class='cty-imgbtn'/, href);
+  for (const href of ['javascript:alert(1)', ' JavaScript:alert(1)', 'java\nscript:alert(1)', 'data:text/html,x', 'vbscript:x', 7]) assert.doesNotMatch(page(href), /<a class='cty-imgbtn'/, String(href));
+});
+
+test('a bar chart without a positive value is drawn, with empty bars', { timeout: 20000 }, () => {
+  const chart = (values) => ({ dim: 'livability', label: 'Livability', title: 'Livability', subtitleText: '', bars: values.map((value, i) => ({ city: `City ${i}`, value, color: '#04A8D1' })) });
+  for (const values of [[0, 0], [-3, -1], [0]]) {
+    const html = renderBarChart(chart(values));
+    assert.equal((html.match(/cty-bc__row'/g) ?? []).length, values.length);
+    assert.doesNotMatch(html, /NaN|Infinity/);
+  }
+});
+
+test('two reports on one page can have their own ids', () => {
+  const ids = (html) => [...html.matchAll(/\bid=["']((?:cdc|crd|crk|cpk|cnp|[ab]-)[^"']*)["']/g)].map((m) => m[1]);
+  for (const page of ['Performance', 'Ranking', '10 Year Overview']) {
+    const state = { ...REPORT_BASE, page, panel: 'notifications' };
+    const a = renderCityReport(state, { idPrefix: 'a' }); const b = renderCityReport(state, { idPrefix: 'b' });
+    assert.ok(ids(a).length > 5, page);
+    assert.deepEqual(ids(a).filter((id) => ids(b).includes(id)), [], page);
+    for (const [, ref] of a.matchAll(/aria-labelledby=["']((?:a-)[^"' ]*)["']/g)) assert.ok(ids(a).includes(ref), ref);
+    assert.equal(a.replaceAll('a-c', 'c'), renderCityReport(state).replaceAll('a-c', 'c'), `${page}: only the ids change`);
+  }
 });

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { CASES, normaliseMarkup } from '../kit/dashboard/qa/equivalence.mjs';
-import { KitInputError, UPSTREAMS, safeLinkUrl, resolveTone, color, icon } from '../kit/dashboard/kit-core.mjs';
+import { KitInputError, UPSTREAMS, safeLinkUrl, resolveTone, color, icon, palette } from '../kit/dashboard/kit-core.mjs';
 import * as statCard from '../kit/dashboard/stat-card.mjs';
 import * as pageHeader from '../kit/dashboard/page-header.mjs';
 import * as controls from '../kit/dashboard/controls.mjs';
@@ -186,4 +186,52 @@ test('the city preset gives the port\'s charts and table in every view', () => {
     assert.ok(port?.length > 300, `${state}: port draws ${key}`);
     assert.ok(c.kit(state).includes(port.slice(0, port.lastIndexOf('</table>') > 0 ? port.lastIndexOf('</table>') : port.lastIndexOf('</svg>'))), `${state}: ${key} differs from the port`);
   }
+});
+
+test('tile slicer: every tile draws its own gradient, whatever the ids and the prefix', () => {
+  const two = { title: 'T', tiles: [{ id: 'a b', label: 'A', colors: ['#111111', '#222222'] }, { id: 'a_b', label: 'B', colors: ['#333333', '#444444'] }] };
+  const html = renderTileSlicer(two, { idPrefix: 'my page' });
+  const ids = [...html.matchAll(/<linearGradient id='([^']*)'/g)].map((m) => m[1]);
+  assert.equal(new Set(ids).size, 2, 'similar tile ids do not share a gradient');
+  assert.deepEqual([...html.matchAll(/url\(#([^)]*)\)/g)].map((m) => m[1]), ids);
+  for (const id of ids) assert.doesNotMatch(id, /\s/, 'a space would break url(#...)');
+});
+
+test('report shell: a low canvas keeps the sidebar section inside the frame and clear of the navigation', () => {
+  const shell = (height, pages, support = { label: 'SUPPORT', action: { id: 'help', label: 'Help' } }) => renderReportShell({ canvas: { height }, nav: { pages: Array.from({ length: pages }, (_, i) => ({ id: `p${i}`, label: `Page ${i}` })) }, support, header: { title: 'T' }, visuals: [] });
+  const y = (html, key) => { const m = html.match(new RegExp(`data-visual='${key}' style='--x:[\\d.]+;--y:([\\d.]+);--w:[\\d.]+;--h:([\\d.]+)`)); return { top: Number(m[1]), bottom: Number(m[1]) + Number(m[2]) }; };
+  const label = (html) => Number(html.match(/<text x='29' y='([\d.]+)'/)[1]);
+  assert.equal(y(shell(720, 5), 'tutorial').top, 591.11, "the author's place at the author's height");
+  assert.equal(label(shell(720, 5)), 580.4);
+  assert.equal(y(shell(1200, 5), 'tutorial').top, 591.11, 'a taller canvas keeps it');
+  for (const [height, pages] of [[480, 5], [500, 8], [560, 12], [700, 12]]) {
+    const html = shell(height, pages);
+    assert.ok(y(html, 'tutorial').bottom <= height, `${height} px, ${pages} pages: the button is inside`);
+    assert.ok(label(html) - 12 >= y(html, 'nav').bottom, `${height} px, ${pages} pages: the label is below the navigation`);
+    assert.ok(label(html) < y(html, 'tutorial').top, `${height} px, ${pages} pages: the label is above the button`);
+  }
+  throwsKit(() => shell(480, 12), 'shell.canvas.height', /at least \d+ for 12 pages and a sidebar section/);
+  assert.match(renderReportShell({ canvas: { height: 480 }, nav: { pages: Array.from({ length: 12 }, (_, i) => ({ id: `p${i}`, label: 'P' })) }, header: { title: 'T' }, visuals: [] }), /kd-shell/, 'without the section the low canvas is fine');
+});
+
+test('ids: two on one page keep their own names and shapes', () => {
+  const first = renderTileSlicer(EXAMPLE_TILE_SLICER);
+  const second = renderTileSlicer({ ...clone(EXAMPLE_TILE_SLICER), title: 'Another one' });
+  const ids = (html) => [...html.matchAll(/ id='([^']*)'/g)].map((m) => m[1]);
+  assert.equal(ids(first).filter((id) => ids(second).includes(id)).length, 0, 'no id is used twice');
+  const named = second.match(/aria-labelledby='([^']*)'/)[1];
+  assert.match(second, new RegExp(`id='${named.replace('.', '\\.')}'>Another one<`));
+  assert.match(native.renderTileSlicer([], null), /aria-labelledby='cty-tiles-title'/, 'the port keeps its id');
+  // The frame clips to its own height: shells of different heights must not share the clip.
+  const clip = (height) => renderReportShell({ canvas: { height }, nav: { pages: [{ id: 'a', label: 'A' }] }, header: { title: 'T' }, visuals: [] }).match(/<clipPath id='([^']*)'/)[1];
+  assert.equal(clip(720), 'cty-clip');
+  assert.notEqual(clip(1200), clip(720));
+});
+
+test('names from Object.prototype are refused like any unknown name', () => {
+  for (const name of ['constructor', 'toString', '__proto__']) {
+    throwsKit(() => renderKitItem(name, {}), 'item.type', /one of stat-card/);
+    throwsKit(() => icon(name, { bell: '<path/>' }, 'icon'), 'icon', /one of the icons bell/);
+  }
+  throwsKit(() => palette({ good: '#fff' }, { constructor: '#000' }), 'opts.palette.constructor', /colour roles good/);
 });

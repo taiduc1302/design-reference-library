@@ -1,0 +1,87 @@
+// The checking scripts themselves: what they must refuse or notice. No browser is started.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const python = ['python', 'python3', 'py'].find((cmd) => spawnSync(cmd, ['--version'], { encoding: 'utf8' }).status === 0);
+const skip = python ? false : 'NOT_RUN: python not found on PATH';
+const run = (...args) => spawnSync(python, args, { encoding: 'utf8', cwd: ROOT, timeout: 60000 });
+/** Runs Python code with scripts/ importable; the code leaves its answer in `out`. */
+const ask = (code) => {
+  const done = run('-c', `import sys, json\nsys.path.insert(0, 'scripts')\n${code}\nprint(json.dumps(out))`);
+  assert.equal(done.status, 0, done.stderr);
+  return JSON.parse(done.stdout.trim().split(/\r?\n/).at(-1));
+};
+
+test('the DAX evaluator follows DAX in blanks, zero sections, signs, errors and comments', { skip }, () => {
+  const value = ask(`
+from dax_eval import DaxEval, BLANK, strip_comments
+ev = lambda src: DaxEval('RETURN ' + src, {}).run(src)
+out = {src: ev(src) for src in ['BLANK() = 0', 'BLANK() == 0', 'BLANK() == BLANK()', '10 * BLANK()', 'BLANK() / 3', 'BLANK() + 5', 'IFERROR(25/0, 9999)',
+  '-2^2', '2^-1', '2*3^2', '"Ab" = "aB"', 'SWITCH("ab", "AB", 1, 2)', 'FORMAT(0, "+0.0;-0.0;0.0")', 'FORMAT(0, "+0.0%;-0.0%;0%")', 'FORMAT(-0.021, "+0.0%;-0.0%;0%")', 'FORMAT(0, "+#,##0;-#,##0;0")']}
+q = chr(34)
+out['comments'] = strip_comments('VAR a = ' + q + 'x{\\n--gap:4px;\\n// kept' + q + ' -- gone\\n-- gone\\n/* gone\\n */ RETURN a // gone')`);
+  assert.deepEqual(value, {
+    'BLANK() = 0': true, 'BLANK() == 0': false, 'BLANK() == BLANK()': true, '10 * BLANK()': null, 'BLANK() / 3': null, 'BLANK() + 5': 5, 'IFERROR(25/0, 9999)': 9999,
+    '-2^2': -4, '2^-1': 0.5, '2*3^2': 18, '"Ab" = "aB"': true, 'SWITCH("ab", "AB", 1, 2)': 1, 'FORMAT(0, "+0.0;-0.0;0.0")': '0.0', 'FORMAT(0, "+0.0%;-0.0%;0%")': '0%',
+    'FORMAT(-0.021, "+0.0%;-0.0%;0%")': '-2.1%', 'FORMAT(0, "+#,##0;-#,##0;0")': '0',
+    comments: 'VAR a = "x{\n--gap:4px;\n// kept" \n RETURN a ',
+  });
+});
+
+test('a name filter that matches nothing is refused, not reported as passed', { skip }, () => {
+  const calls = [
+    ['scripts/build_usage_docs.py', '--check', '--only', 'nope'],
+    ['scripts/qa_usage_examples.py', '--only', 'nope'],
+    ['scripts/qa_kit_dashboard.py', '--steps', 'eq,nope'],
+    ['scripts/qa_kit_charts.py', '--only', 'nope'],
+    ['scripts/qa_fidelity_peaches_pages.py', '--upstream', '.', '--only', 'nope'],
+    ['scripts/qa_fidelity_misc_templates.py', '--peaches', '.', '--only', 'nope'],
+    ['scripts/qa_fidelity_city_tutorial.py', '--upstream', '.', '--only', 'nope-1'],
+  ];
+  for (const call of calls) {
+    const done = run(...call);
+    assert.equal(done.status, 2, `${call.join(' ')}: ${done.stdout}${done.stderr}`);
+    assert.match(done.stderr, /nope/, call[0]);
+  }
+});
+
+test('a small missing part and another picture size are noticed', { skip }, (t) => {
+  if (run('-c', 'import PIL, numpy').status !== 0) return t.skip('NOT_RUN: Pillow and numpy are not installed');
+  const out = ask(`
+import tempfile, os
+from pathlib import Path
+from PIL import Image, ImageDraw
+from qa_fidelity_peaches_kpi import compare
+with tempfile.TemporaryDirectory() as d:
+    d = Path(d)
+    im = Image.new('RGB', (800, 1100), 'white'); im.save(d / 'without.png')
+    ImageDraw.Draw(im).rectangle((100, 700, 160, 716), fill='black'); im.save(d / 'with.png')
+    Image.new('RGB', (800, 1000), 'white').save(d / 'short.png')
+    out = [compare(d / 'with.png', d / b, d / 'sheet.png') for b in ('with.png', 'without.png', 'short.png')]`);
+  assert.deepEqual([out[0].changed_pixel_ratio, out[0].changed_blocks], [0, 0]);
+  assert.ok(out[1].changed_pixel_ratio < 0.0015, 'far below the 1 % limit of the comparisons');
+  assert.ok(out[1].changed_blocks >= 2, `blocks ${out[1].changed_blocks}`);
+  assert.equal(out[2].changed_pixel_ratio, 1);
+  assert.deepEqual(out[2].sizes, [[800, 1100], [800, 1000]]);
+});
+
+test('the index of a kit names every licence it was built from, and a lost guide marker is an error', { skip }, () => {
+  const out = ask(`
+import build_library_index as b
+origin, licence = b.kit_origin('components/kit/dashboard')
+index = json.load(open(b.ROOT / b.INDEX, encoding='utf-8'))
+kit = next(i for i in index['items'] if i['id'] == 'kit-dashboard')
+try:
+    b.render_guide('a guide without markers', index); lost = None
+except b.BuildError as error:
+    lost = str(error)
+out = {'files': licence.get('files'), 'exported': [f for f in kit['export_files'] if 'kit/dashboard/LICENSE-' in f], 'lost': lost}`);
+  const both = ['components/kit/dashboard/LICENSE-city-sustainability-scorecard.txt', 'components/kit/dashboard/LICENSE-the-world-of-peaches.txt'];
+  assert.deepEqual(out.files, both);
+  assert.deepEqual(out.exported, both);
+  assert.match(out.lost ?? '', /decision-table/);
+});

@@ -38,7 +38,7 @@ import urllib.parse
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from qa_fidelity_peaches_kpi import compare as _compare, serve, ROOT  # noqa: E402
+from qa_fidelity_peaches_kpi import compare as _compare, known_names, serve, ROOT  # noqa: E402
 from dax_eval import DaxEval  # noqa: E402
 
 PIN = '87020be37c73b8b5e34c91407919987e55e75780'
@@ -58,7 +58,8 @@ HOSTILE = ('div{padding:3px;line-height:2;display:flex} span{letter-spacing:1px}
 
 def compare(a, b, out):
     """Changed-pixel percentage (max channel difference > 24), with the comparison sheet written to `out`."""
-    return round(100 * _compare(a, b, out)['changed_pixel_ratio'], 2)
+    stats = _compare(a, b, out)
+    return round(100 * stats['changed_pixel_ratio'], 2), stats['changed_blocks']
 
 
 HARNESS = """<!DOCTYPE html><html><head><meta charset='utf-8'>
@@ -326,7 +327,8 @@ def main():
     ap.add_argument('--evidence', action='store_true')
     ap.add_argument('--only', help='comma-separated page-step keys (e.g. performance-7): card/composition diffs only, for iteration')
     args = ap.parse_args()
-    only = set(args.only.split(',')) if args.only else None
+    layout = layout_steps()
+    only = set(known_names(ap, '--only', args.only, [f'{k}-{i + 1}' for k, p in layout.items() for i in range(len(p['steps']))])) or None
     up = args.upstream.resolve()
     head = subprocess.run(['git', '-C', str(up), 'rev-parse', 'HEAD'], capture_output=True, text=True, check=True).stdout.strip()
     dirty = subprocess.run(['git', '-C', str(up), 'status', '--porcelain'], capture_output=True, text=True, check=True).stdout.strip()
@@ -341,7 +343,6 @@ def main():
     (OUT / 'shell.html').write_text(SHELL.format(dir=DIR), encoding='utf-8')
     harness = '/.qa-output/vf-04-city-tutorial/harness.html'
 
-    layout = layout_steps()
     chain = bookmark_chain(up, layout)
     report = {'upstream': {'repository': 'gusbavia/city-sustainability-scorecard', 'commit': PIN, 'clean_tree': True,
                            'paths': sorted({measure_path(up, s['measure']) for p in layout.values() for s in p['steps']}),
@@ -451,7 +452,7 @@ def main():
                             shots[side] = OUT / f'{side}-{kind}-{name}.png'
                             pg.screenshot(path=str(shots[side]), clip=clip)
                             pg.close()
-                        pct = compare(shots['upstream'], shots['adaptation'], OUT / f'compare-{kind}-{name}.png')
+                        pct, blocks = compare(shots['upstream'], shots['adaptation'], OUT / f'compare-{kind}-{name}.png')
                         row = {'page': key, 'step': n, 'measure': ref['measure'], 'dax': path, 'size': ref['visual'][2:4] if kind == 'card' else [1280, 720],
                                'clip': clip, 'diff_pct': pct}
                         if kind == 'card':
@@ -462,8 +463,8 @@ def main():
                         print(f'{kind:11} {name:22} {ref["measure"][:44]:44} diff {pct:6.2f} %' + (f'  overflow {overflow}' if kind == 'card' and max(overflow.values()) > 0 else ''))
                         if kind == 'card' and pct > 0.0:
                             fail.append(f'card {name}: {pct} % > 0 %')
-                        if kind == 'composition' and pct > 1.0:
-                            fail.append(f'composition {name}: {pct} % > 1 %')
+                        if kind == 'composition' and (pct > 1.0 or blocks):
+                            fail.append(f'composition {name}: {pct} % and {blocks} blocks differ')
 
             if only:
                 browser.close()
@@ -622,7 +623,7 @@ def main():
                     page.screenshot(path=str(shots[(side, key)]))
                     page.close()
             for key in ('temporal-analysis', 'executive-summary', 'performance'):
-                pct = compare(shots[('plain', key)], shots[('hostile', key)], OUT / f'compare-hostile-{key}.png')
+                pct, _ = compare(shots[('plain', key)], shots[('hostile', key)], OUT / f'compare-hostile-{key}.png')
                 check(f'hostile host CSS leaves {key} unchanged', pct == 0.0, f'{pct} %')
 
             # widths x motion on the demo

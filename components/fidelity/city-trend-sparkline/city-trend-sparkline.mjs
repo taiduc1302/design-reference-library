@@ -155,7 +155,11 @@ export function sparklineSvgFromRows(rows, { gradId = 'gradBase', animate = true
   const max = Math.max(...rows.map((r) => r.value));
   const range = max - min === 0 ? 1 : max - min;
   const pts = rows.map((r) => ({ x: xOf(r.t), y: 24 - (4 + daxInt(16 * ((r.value - min) / range))), value: r.value }));
-  const points = pts.map((p) => `${p.x},${p.y}`).join(' ');
+  // `gap: true` on a row starts a new line there (a missing value before it); a point alone gets a 1 px stroke.
+  const runs = [];
+  pts.forEach((p, i) => { if (i === 0 || rows[i].gap) runs.push([]); runs.at(-1).push(p); });
+  const lines = runs.map((run) => (run.length === 1 && runs.length > 1 ? `${run[0].x - 0.5},${run[0].y} ${run[0].x + 0.5},${run[0].y}` : run.map((p) => `${p.x},${p.y}`).join(' ')));
+  const areas = runs.map((run, i) => `${i === 0 ? 0 : run[0].x} 24 ${lines[i]} ${run.at(-1).x} 24`);
   const lastX = Math.max(...pts.map((p) => p.x));
   const low = pts.find((p) => p.value === min);
   const peak = pts.findLast((p) => p.value === max);
@@ -169,17 +173,17 @@ export function sparklineSvgFromRows(rows, { gradId = 'gradBase', animate = true
     + "<stop stop-color='transparent' offset='1' />"
     + '</linearGradient>'
     + '</defs>'
-    + `<polyline fill='url(#${x(gradId)})' fill-opacity='0.18' `
-    + "stroke='none' "
-    + `points='0 24 ${points} ${lastX} 24'>`
-    + anim("<animate attributeName='fill-opacity' from='0' to='0.18' dur='0.5s' begin='1s' fill='freeze' />")
-    + '</polyline>'
-    + "<polyline fill='none' "
-    + `stroke='${x(c.line)}' stroke-width='0.9' stroke-linecap='round' stroke-linejoin='round' `
-    + `points='${points}' `
-    + (animate ? "stroke-dasharray='500' stroke-dashoffset='500'>" : '>')
-    + anim("<animate attributeName='stroke-dashoffset' from='500' to='0' dur='1.2s' begin='0s' fill='freeze' />")
-    + '</polyline>'
+    + areas.map((area) => `<polyline fill='url(#${x(gradId)})' fill-opacity='0.18' `
+      + "stroke='none' "
+      + `points='${area}'>`
+      + anim("<animate attributeName='fill-opacity' from='0' to='0.18' dur='0.5s' begin='1s' fill='freeze' />")
+      + '</polyline>').join('')
+    + lines.map((line) => "<polyline fill='none' "
+      + `stroke='${x(c.line)}' stroke-width='0.9' stroke-linecap='round' stroke-linejoin='round' `
+      + `points='${line}' `
+      + (animate ? "stroke-dasharray='500' stroke-dashoffset='500'>" : '>')
+      + anim("<animate attributeName='stroke-dashoffset' from='500' to='0' dur='1.2s' begin='0s' fill='freeze' />")
+      + '</polyline>').join('')
     + (axis ? `<text x='5' y='28' ${font} fill='#9E9E9E' text-anchor='start'>${x(axis.first)}</text>`
       + `<text x='${xOf(axis.midT)}' y='28' ${font} fill='#B0B0B0' text-anchor='middle'>${x(axis.mid)}</text>`
       + `<text x='${lastX}' y='28' ${font} fill='#9E9E9E' text-anchor='end'>${x(axis.last)}</text>` : '')

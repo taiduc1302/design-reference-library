@@ -146,3 +146,29 @@ test('Production, Tabular View and Welcome reproduce the replica figures', () =>
     assert.ok(Object.values(L).every((b) => Number.isFinite(b.x) && Number.isFinite(b.z) && typeof b.src === 'string'), page);
   }
 });
+
+test('a missing year leaves a gap in the trend instead of stopping the page', () => {
+  const html = renderPeachesPage({ ...STATES.sparse, page: 'Overview', country: 'Ostrel' });
+  assert.doesNotMatch(html, /NaN|undefined|Infinity/);
+  const t = (vals) => ({ vals, years: vals.map((_, i) => 2010 + i), isProd: true, isBalance: false });
+  const { svg, points, meta } = buildTrendSvg(t([1000, 1200, NaN, 1500, 1400]), 566, 191);
+  assert.doesNotMatch(svg, /NaN|undefined/);
+  assert.equal(points[2], null);
+  assert.equal((svg.match(/class="wt-line"><\/path>/g) ?? []).length, 1);
+  assert.equal((/<path d="([^"]*)" class="wt-line">/.exec(svg)[1].match(/M/g) ?? []).length, 2, 'two runs, no line across the gap');
+  assert.equal((svg.match(/class="wt-hz"/g) ?? []).length, 4);
+  assert.deepEqual([meta.bestIdx, meta.worstIdx], [3, 0]);
+  assert.match(trendTooltip(meta, 2), /No data/);
+  assert.doesNotMatch(trendTooltip(meta, 3), /NaN|undefined|vs /);
+  assert.equal(buildTrendSvg(t([NaN, NaN]), 566, 191).svg, '');
+});
+
+test('a world total that rounds to zero gives 0 %, not NaN', () => {
+  for (const viewMode of ['Waffle', 'Table']) {
+    for (const prodMetric of ['Production', 'Harvested', 'Yield']) {
+      const html = renderPeachesPage({ ...BASE, page: 'Production', year: 2010, continent: null, country: 'Corivale', prodMetric, viewMode });
+      assert.doesNotMatch(html, /NaN|Infinity/, `${prodMetric} ${viewMode}`);
+    }
+    assert.doesNotMatch(renderPeachesPage({ ...BASE, page: 'Production', year: 1990, prodMetric: 'Harvested', viewMode }), /NaN|Infinity/, viewMode);
+  }
+});

@@ -178,12 +178,16 @@ export function renderReportShell(input, opts = {}) {
   // ---- sidebar section + action
   let supportLabel = null;
   let actionHtml = '';
+  // The section keeps the author's place; on a lower canvas it keeps its distance to the bottom edge, below the navigation.
+  const navEnd = navBox.y + navBox.h;
+  const actionY = r2(Math.min(G.action.y, Math.max(G.action.y + height - G.canvas.height, navEnd + 24)));
   if (!isMissing(input.support)) {
+    if (actionY + G.action.h > height) throw new KitInputError('shell.canvas.height', `at least ${Math.ceil(actionY + G.action.h)} for ${pages.length} pages and a sidebar section`, height);
     const s = object(input.support, 'shell.support');
     supportLabel = isMissing(s.label) ? null : escapeHtml(text(s.label, 'shell.support.label', { max: 24 }));
     if (!isMissing(s.action)) {
       const a = object(s.action, 'shell.support.action');
-      actionHtml = visual('tutorial', G.action, renderActionButton({ action: ident(a.id, 'shell.support.action.id'), label: text(a.label, 'shell.support.action.label', { max: 24 }), icon: sidebarActionIcon(a.icon, 'shell.support.action.icon') }));
+      actionHtml = visual('tutorial', { ...G.action, y: actionY }, renderActionButton({ action: ident(a.id, 'shell.support.action.id'), label: text(a.label, 'shell.support.action.label', { max: 24 }), icon: sidebarActionIcon(a.icon, 'shell.support.action.icon') }));
     }
   }
 
@@ -224,7 +228,7 @@ export function renderReportShell(input, opts = {}) {
   const rootStyle = height === G.canvas.height ? '' : ` style='--kd-ch:${height}'`;
   return `<div class='cty kd kd-shell' data-page='${escapeHtml(active ?? '')}'${rootStyle}>` +
     "<div class='cty__stage'><div class='cty__canvas'>" +
-    shellFrameSvg({ support: supportLabel, parts, emblem, height }) +
+    shellFrameSvg({ support: supportLabel, supportY: r2(actionY - 10.71), parts, emblem, height }) +
     visual('navIcons', G.navIcons, renderNavIconSet(pages, active)) +
     visual('nav', navBox, renderNavigator(pages, active, { title: text(nav.title, 'shell.nav.title', { fallback: 'Choose a Page' }), ariaLabel: text(nav.ariaLabel, 'shell.nav.ariaLabel', { fallback: 'Report pages' }) })) +
     actionHtml +

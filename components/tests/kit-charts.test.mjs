@@ -291,3 +291,53 @@ test('sparkline and pill names are escaped', () => {
   const evil = { categories: ['a', 'b'], series: [{ name: '"><script>x</script>', values: [1, 2] }] };
   for (const html of [kit.renderSparkline(evil), kit.renderDeltaPill(evil)]) assert.doesNotMatch(html, /<script/);
 });
+
+test('line chart, city-temporal: benchmarkOpacity is a number from 0 to 1, nothing else reaches the markup', () => {
+  const draw = (benchmarkOpacity) => kit.renderLineChart(FERRY.ridership, { style: 'city-temporal', benchmarkOpacity });
+  assert.match(draw(0.5), /stroke-opacity='0\.5'/);
+  assert.match(draw(0), /stroke-opacity='0'/);
+  for (const bad of ["1' onload='alert(1)", '0.5', 2, -1, NaN]) throwsKit(() => draw(bad), /options\.benchmarkOpacity must be a number from 0 to 1/);
+});
+
+test('line chart, city-temporal: an axis step that cannot be drawn is refused instead of looping', () => {
+  const draw = (step) => kit.renderLineChart(FERRY.ridership, { style: 'city-temporal', axis: { min: 0, max: 400, step } });
+  assert.equal(count(draw(100), "class='cty-tc__grid'"), 5);
+  for (const bad of [0, NaN, '50', Infinity, -100]) throwsKit(() => draw(bad), /options\.axis\.step must be a positive number/);
+  throwsKit(() => draw(0.001), /options\.axis\.step \(0\.001\) gives more than 100 ticks/);
+});
+
+test('bar chart: highlight finds a numeric category', () => {
+  const data = { categories: [2022, 2023, 2024], series: [{ name: 'Trips', values: [3, 1, 2] }] };
+  for (const orientation of ['vertical', 'horizontal']) {
+    const plain = kit.renderBarChart(data, { orientation });
+    const marked = kit.renderBarChart(data, { orientation, highlight: 2024 });
+    assert.notEqual(marked, plain, `${orientation}: the bar is marked`);
+    assert.equal(marked, kit.renderBarChart(data, { orientation, highlight: '2024' }), `${orientation}: number and text are the same category`);
+  }
+});
+
+test('numberFormat: compact goes up a unit when rounding reaches 1,000', () => {
+  const f = (v, decimals = 1) => numberFormat('t', { format: { compact: true, decimals } })(v);
+  assert.deepEqual([999960, 999.96, 999999999, -999960].map((v) => f(v)), ['1.0M', '1.0K', '1.0B', '-1.0M']);
+  assert.deepEqual([999949, 999.94, 1000, 1e15].map((v) => f(v)), ['999.9K', '999.9', '1.0K', '1000.0T']);
+  assert.equal(f(999600, 0), '1M');
+});
+
+test('a missing value breaks the line (README: null is a gap), in every style and in the sparkline', () => {
+  const years = [2017, 2018, 2019, 2020, 2021, 2022];
+  const one = (values, role) => ({ categories: years, series: [{ name: 'A', role, values }, { name: 'B', role: role === 'benchmark' ? 'primary' : 'series', values: years.map(() => 2) }] });
+  const paths = (html, cls) => [...html.matchAll(new RegExp(`class='${cls}' d='([^']*)'`, 'g'))].map((m) => m[1]);
+  for (const [style, solid, bench] of [['city', 'cty-line__city', 'cty-line__bench'], ['city-temporal', 'cty-tc__city', 'cty-tc__bench']]) {
+    const d = paths(kit.renderLineChart(one([1, 2, null, 3, 2, 4], 'primary'), { style }), solid).find((p) => count(p, 'M') > 1);
+    assert.ok(d, `${style}: the path starts again after the gap`);
+    assert.deepEqual([count(d, 'M'), count(d, 'C')], [2, 3]);
+    // Benchmarks have no markers: a value alone between two gaps still has to be visible.
+    const [b] = paths(kit.renderLineChart(one([1, 2, null, 3, null, 4], 'benchmark'), { style }), bench);
+    assert.deepEqual([count(b, 'M'), count(b, 'h4')], [3, 2], style);
+  }
+  const whole = svgOf(kit.renderSparkline(weeks([4, 2, 9, 5])));
+  const broken = svgOf(kit.renderSparkline(weeks([4, 2, null, 5, 6, null, 3])));
+  assert.equal(count(whole, "<polyline fill='none'"), 1);
+  assert.equal(count(broken, "<polyline fill='none'"), 3);
+  assert.doesNotMatch(broken, /NaN|undefined/);
+});

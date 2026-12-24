@@ -265,6 +265,8 @@ def tour_parity(browser, up_base, port_base, report):
                              'menu_caption': {k: v['menu_caption'] for k, v in out.items()},
                              'shared_captions': sorted(set(out['upstream']['captions']) & set(out['adaptation']['captions']))}
     report['tour_parity_status'] = 'RUN'
+    if len(rows) < 3:  # the 31 s of the recording reach four or five chapters
+        report['failures'].append(f"tour: only {len(rows)} chapters seen on both pages (upstream {len(out['upstream']['labels'])}, adaptation {len(out['adaptation']['labels'])})")
     for r in rows:
         print(f'tour {r["chapter"]}: hold y upstream={r["upstream_y"]} adaptation={r["adaptation_y"]} delta={r["delta_px"]}')
         if abs(r['delta_px']) > 40:
@@ -491,6 +493,9 @@ def main():
             else:
                 report['sections'] = run_comparison(browser, up_base, port_base, report)
                 tour_parity(browser, up_base, port_base, report)
+                for part in ('comparison_status', 'tour_parity_status'):  # asked for and not done is not a pass
+                    if report[part] != 'RUN':
+                        report['failures'].append(f'{part}: {report[part]}')
             port_checks(browser, port_base, report)
             interaction_checks(browser, port_base, report)
             hostile_check(browser, port_base, report)

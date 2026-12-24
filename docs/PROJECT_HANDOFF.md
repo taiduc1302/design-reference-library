@@ -1,12 +1,20 @@
 # Using the library in real projects
 
+## Find and copy an item
+
+- [Using this library in another project](USING_THIS_LIBRARY.md): from need to item, then one command that copies it with its dependencies and licences.
+- [Library index](../catalog/library-index.json): the same list for tools and agents.
+- [Kits](../components/kit/README.md): dashboard parts and charts for your own data and wording.
+
+No item has the owner's visual verdict yet, so none is `SOURCE_FAITHFUL`.
+
 ## One minute design brief
 
 - **Audience / core job:** who and what decision/action?
 - **Primary screen:** what must be visible before scrolling?
 - **Critical trust signal:** what is confirmed, unverified, pending or failed?
 - **Constraints:** screen sizes, keyboard navigation, load speed, data density, offline needs, export/print.
-- **Selected reference:** ID from `catalog/references.json` and why it beats alternatives.
+- **Selected reference:** ID from `catalog/library-index.json` (or `catalog/references.json` for an idea only) and why it beats alternatives.
 - **Design tokens and chosen components:** copy only what is needed.
 - **Test evidence:** functional tests, screenshots, source tracking, and remaining risk.
 
@@ -22,14 +30,14 @@
 
 ## Suggested agent instruction
 
-> Use `taiduc1302/design-reference-library` for design references. Read its AGENTS.md, catalog, licensing rules and corresponding pattern. Do not transplant the full upstream repo. Explain the visual hierarchy and implement a minimal slice, then test it on narrow and desktop screens. Use only synthetic data in public examples, and log license/provenance for copied code.
+> Use `taiduc1302/design-reference-library` for design references. Read its AGENTS.md and docs/USING_THIS_LIBRARY.md, pick an item from catalog/library-index.json, and follow the licensing rules. Do not transplant the full upstream repo. Explain the visual hierarchy and implement a minimal slice, then test it on narrow and desktop screens. Use only synthetic data in public examples, and log license/provenance for copied code.
 
 ## Visual fidelity redesign (active, issue #12)
 
 - [Roadmap and checkpoints](VISUAL_FIDELITY_ROADMAP.md) — resume the first unfinished VF item.
 - [Source-first gallery](../gallery/fidelity.html) and [fidelity catalog](../catalog/visual-fidelity/patterns.json).
 - [VF-01 inventory](VISUAL_FIDELITY_INVENTORY.md) and its JSON record.
-- First adaptation: [Peaches KPI Row](../components/fidelity/peaches-kpi-row/SOURCE.md) (pending owner review).
+- Ports of four MIT reports in [`components/fidelity/`](../components/fidelity/), each with a `SOURCE.md` (all pending owner review).
 
 ## Existing reusable components (v0.2, now LEGACY_GENERIC)
 

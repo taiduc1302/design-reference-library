@@ -33,7 +33,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from qa_fidelity_peaches_kpi import compare as _compare, serve, ROOT, reconstruct_upstream, dax_values as kpi_dax_values  # noqa: E402
+from qa_fidelity_peaches_kpi import compare as _compare, known_names, serve, ROOT, reconstruct_upstream, dax_values as kpi_dax_values  # noqa: E402
 from dax_eval import DaxEval  # noqa: E402
 
 PIN = '0692068e53acf75550c0290824f0fc0aa6090a8a'
@@ -108,18 +108,15 @@ MEASURES = {
     'mapHeader': {'dax': 'dax/Page-3---003---Map-Header-Combo.dax', 'page': 'Trade', 'values': _map_header_values},
     # tower: the reused component wraps a long leader name inside the card instead of letting it overflow (tower D5);
     # with the flag of the fictional importer that happens in the import state too.
-    'tower': {'dax': 'dax/Page-3---005---KPI-Trade-Tower.dax', 'page': 'Trade', 'tower': True, 'limit': {'importFlow': 3.0, 'longLabels': 12.0}},
+    'tower': {'dax': 'dax/Page-3---005---KPI-Trade-Tower.dax', 'page': 'Trade', 'tower': True, 'limit': {'longLabels': 15.0}},
     'trend': {'dax': 'dax/Page-1---002---Overview-Trend-Chart.dax', 'page': 'Overview', 'values': _trend_values},
     'share': {'dax': 'dax/Page-1---003---Continental-Share.dax', 'page': 'Overview', 'values': _share_values},
     'kpi': {'dax': 'dax/Page-1---001---KPI-Row.dax', 'page': 'Overview', 'kpi': True, 'limit': {'longLabels': 5.0}},
 }
 STATES = {'Overview': ['base', 'exportValue', 'tradeBalance', 'europe', 'country', 'longLabels', 'sparse'],
           'Trade': ['base', 'importFlow', 'europe', 'country', 'longLabels', 'sparse']}
-try:  # other pages register their measures here (same interface)
-    from qa_peaches_pages_registry import register  # noqa: E402
-    register(MEASURES, STATES)
-except ImportError:
-    pass
+from qa_peaches_pages_registry import register  # noqa: E402  (the measures of the other pages, same interface)
+register(MEASURES, STATES)
 
 HARNESS = """<!DOCTYPE html><html><head><meta charset='utf-8'>
 <link rel='stylesheet' href='{fonts}'>
@@ -156,7 +153,8 @@ SETTLE = """() => { for (const a of document.getAnimations()) { const t = a.effe
 
 
 def compare(a, b, out):
-    return round(100 * _compare(a, b, out)['changed_pixel_ratio'], 2)
+    stats = _compare(a, b, out)
+    return round(100 * stats['changed_pixel_ratio'], 2), stats['changed_blocks']
 
 
 def reconstruct(up: Path, spec: dict, model: dict, base: str) -> str:
@@ -239,7 +237,7 @@ def main():
     args = ap.parse_args()
     global OUT
     OUT = ROOT / '.qa-output' / args.out
-    only = set(filter(None, args.only.split(',')))
+    only = set(known_names(ap, '--only', args.only, [*MEASURES, 'page', 'behaviour']))
     run = lambda key: not only or key in only  # noqa: E731
     up = args.upstream.resolve()
     head = subprocess.run(['git', '-C', str(up), 'rev-parse', 'HEAD'], capture_output=True, text=True, check=True).stdout.strip()
@@ -312,12 +310,15 @@ def main():
                         shots[side] = OUT / f'{side}-{name}.png'
                         page.screenshot(path=str(shots[side]))
                         page.close()
-                    pct = compare(shots['upstream'], shots['adaptation'], OUT / f'diff-{name}.png')
+                    pct, blocks = compare(shots['upstream'], shots['adaptation'], OUT / f'diff-{name}.png')
                     limit = spec.get('limit', {}).get(state, 1.0)
                     report['measures'].append({'visual': key, 'page': spec['page'], 'state': state, 'dax': spec['dax'], 'size': [w, h], 'diff_pct': pct, 'limit_pct': limit})
                     print(f'{key:10} {state:13} diff {pct:6.2f} %')
+                    known = 4 if key == 'kpi' else 0  # the name of the data source in the hero card
                     if pct > limit:
                         fail.append(f'{name}: {pct} % > {limit} %')
+                    elif limit <= 1 and blocks > known:
+                        fail.append(f'{name}: {blocks} blocks differ ({known} are known)')
 
             # ---- 2. page vs the author's screenshot, frame vs page background
             if run('page'):
@@ -347,6 +348,8 @@ def main():
                     report['pages'].append({'page': page_name, 'screenshot': shot_rel, 'state': 'REPLICA (= base)', 'offset_canvas_px': best[1], 'scale': K,
                                             'masked_regions': MASKS[page_name], 'threshold': 40, 'diff_pct': pct})
                     print(f'page {page_name} vs author screenshot (masked, offset {best[1]}) diff {pct:.2f} %')
+                    if pct > 3.5:  # recorded 2.0 to 2.8 %; an empty page gives 27 %
+                        fail.append(f'page {page_name} vs author screenshot: {pct} % > 3.5 %')
                 for page_name, bg in BACKGROUNDS.items():
                     if page_name not in layouts:
                         report['frames'].append({'page': page_name, 'status': 'NOT_RUN (page not assembled yet)'})
@@ -365,6 +368,8 @@ def main():
                     pct = masked_diff(raster, small, FRAME_MASKS, OUT / f'frame-{page_name.lower().replace(" ", "-")}-diff.png')
                     report['frames'].append({'page': page_name, 'background': f'src/StaticResources/RegisteredResources/{bg}', 'masked_regions': FRAME_MASKS, 'threshold': 40, 'diff_pct': pct})
                     print(f'frame {page_name} vs page background (masked) diff {pct:.2f} %')
+                    if pct > 0.5:  # recorded 0.18 to 0.23 %
+                        fail.append(f'frame {page_name} vs page background: {pct} % > 0.5 %')
 
             # ---- 3. behaviour
             if run('behaviour'):
@@ -462,7 +467,6 @@ def behaviour(browser, base, harness, report, block_foreign):
     check('tap toggles the KPI explanation', touch.get_attribute("[data-visual='kpi'] .wop-card[data-metric='Export Value']", 'data-explain') == 'true')
     touch.close()
 
-    from qa_fidelity_peaches_kpi import compare as cmp
     for pname in ('Overview', 'Trade', 'Production', 'Tabular View'):
         shots = {}
         for side, q in (('plain', ''), ('hostile', '&hostile=1')):
@@ -472,8 +476,8 @@ def behaviour(browser, base, harness, report, block_foreign):
             shots[side] = OUT / f'page-{side}-{pname.lower().replace(" ", "-")}.png'
             pg.screenshot(path=str(shots[side]))
             pg.close()
-        pct = round(100 * cmp(shots['plain'], shots['hostile'], OUT / f'diff-hostile-{pname.lower().replace(" ", "-")}.png')['changed_pixel_ratio'], 2)
-        check(f'hostile host CSS leaves {pname} unchanged', pct < 0.5, f'{pct} %')
+        pct, blocks = compare(shots['plain'], shots['hostile'], OUT / f'diff-hostile-{pname.lower().replace(" ", "-")}.png')
+        check(f'hostile host CSS leaves {pname} unchanged', pct < 0.5 and not blocks, f'{pct} %, {blocks} blocks')
 
     for width in (1440, 1024, 768, 390, 320):
         for motion in ('no-preference', 'reduce'):

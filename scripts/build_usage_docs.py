@@ -472,6 +472,8 @@ def main() -> int:
     parser.add_argument('--only', help='build one manifest entry (id)')
     args = parser.parse_args()
     manifest = json.loads(read(MANIFEST))
+    if args.only and args.only not in {e['id'] for e in manifest['entries']}:
+        parser.error(f'--only: unknown {args.only}; use one id of {MANIFEST}')
     try:
         node = node_exports()
         stale = []
