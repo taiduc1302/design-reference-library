@@ -9,7 +9,7 @@
  * only in icon, labels, unit, action copy and the tooltip sentence, which are
  * the DIMENSIONS entries below. The Power BI model is replaced by a yearly series.
  */
-import { CITY_SOURCE, escapeHtml, formatDax, requireText, requireYear, topYear, wireDisclosure, yearSeries, replaceWithHtml } from '../city-shared/city-shared.mjs';
+import { CITY_SOURCE, idStem, escapeHtml, formatDax, requireText, requireYear, topYear, wireDisclosure, yearSeries, replaceWithHtml } from '../city-shared/city-shared.mjs';
 
 export const SOURCE = Object.freeze({
   ...CITY_SOURCE,
@@ -129,7 +129,7 @@ export function renderPeakCard(input, { idPrefix } = {}) {
   if (!m.visible) return '';
   const d = DIMENSIONS[m.dimension];
   const e = escapeHtml;
-  const id = idPrefix ?? `cpk-${++counter}`;
+  const id = idStem(idPrefix, `cpk-${++counter}`);
   const range = `The <strong>${e(formatDax(m.Range, '0.0'))}${e(d.rangeNoun)}</strong>`;
   const sentence = d.rangeVerb == null ? range + e(d.tail) : range + e(d.rangeVerb) + e(m.rangeWord) + e(d.tail);
   return `<article class="cpk" data-dimension="${e(m.dimension)}" tabindex="0" aria-labelledby="${id}-t" aria-describedby="${id}-d">`

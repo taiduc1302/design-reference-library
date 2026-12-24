@@ -6,9 +6,9 @@
  * functions the measures use (FORMAT, INT, TOPN with ties, MAXX/MINX year
  * picks) so each component's compute*Model can mirror its measure's VARs.
  */
-import { escapeHtml, safeImageUrl, formatFixed } from '../peaches-kpi-row/peaches-kpi-row.mjs';
+import { escapeHtml, safeImageUrl, formatFixed, idStem } from '../peaches-kpi-row/peaches-kpi-row.mjs';
 
-export { escapeHtml, safeImageUrl, formatFixed };
+export { escapeHtml, safeImageUrl, formatFixed, idStem };
 
 export const CITY_SOURCE = Object.freeze({
   repository: 'gusbavia/city-sustainability-scorecard',
@@ -126,6 +126,7 @@ export function wireDisclosure(target, selector) {
     const open = tile.getAttribute('data-open') === 'true';
     for (const other of target.querySelectorAll('[data-open]')) other.removeAttribute('data-open');
     if (!open) { tile.setAttribute('data-open', 'true'); tile.removeAttribute('data-dismissed'); }
+    else tile.setAttribute('data-dismissed', 'true'); // a touch screen leaves :hover on the tapped tile
   };
   const onKey = (event) => {
     if (event.key !== 'Escape') return;
@@ -135,8 +136,8 @@ export function wireDisclosure(target, selector) {
     }
   };
   const onReset = (event) => {
-    const tile = event.target.closest?.(selector);
-    if (tile && target.contains(tile)) tile.removeAttribute('data-dismissed');
+    if (event.type === 'pointerleave' && event.pointerType !== 'mouse') return; // a finger "leaves" after every tap
+    if (event.target.matches?.(selector)) event.target.removeAttribute('data-dismissed');
   };
   const doc = target.ownerDocument;
   target.addEventListener('pointerup', onPointer);

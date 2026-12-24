@@ -12,7 +12,7 @@
  * renderNotificationsPanel draws the shared shell from a view; one compute*Model
  * per measure mirrors its VARs and returns that view.
  */
-import { CITY_SOURCE, CITY_DIMENSIONS, escapeHtml, formatDax, requireNumber, requireText, requireYear, yearSeries, replaceWithHtml } from '../city-shared/city-shared.mjs';
+import { CITY_SOURCE, idStem, CITY_DIMENSIONS, escapeHtml, formatDax, requireNumber, requireText, requireYear, yearSeries, replaceWithHtml } from '../city-shared/city-shared.mjs';
 
 export const SOURCE = Object.freeze({
   ...CITY_SOURCE,
@@ -271,7 +271,7 @@ export function renderNotificationsPanel(view, { idPrefix, label } = {}) {
   if (!view || typeof view !== 'object') throw new TypeError('view must be an object');
   const e = escapeHtml;
   if (view.empty !== undefined) return `<p class="cnp-empty">${e(view.empty)}</p>`;
-  const id = idPrefix ?? `cnp-${++counter}`;
+  const id = idStem(idPrefix, `cnp-${++counter}`);
   const cards = view.cards.map((c) => `<li class="cnp-card" data-tone="${tone(c.tone)}"><div class="cnp-card-top"><div class="cnp-tag">${icon(c.icon, c.tone)}<span class="cnp-label">${e(c.label)}</span></div><span class="cnp-meta">${e(c.meta)}</span></div>`
     + `<h3 class="cnp-title">${e(c.title)}</h3><p class="cnp-text">${segments(c.body)}</p></li>`).join('');
   const f = view.footer;

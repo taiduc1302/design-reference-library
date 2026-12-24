@@ -14,7 +14,7 @@
  *   buttons whose sourceUrl SVGs (CLOSE, NEXT, Start Tutorial, Close Tutorial and Explore) are drawn
  *   inside real <button> elements. Next/Start buttons open the next group's bookmark, Close hides all.
  */
-import { CITY_SOURCE, escapeHtml } from '../city-shared/city-shared.mjs';
+import { CITY_SOURCE, escapeHtml, idStem } from '../city-shared/city-shared.mjs';
 
 const DIR = 'dax/02-tutorial-walkthrough/';
 
@@ -350,7 +350,7 @@ let counter = 0;
 export function renderTutorialCard(measureKey, { idPrefix } = {}) {
   const def = MEASURE_DEFS[measureKey];
   if (!def) throw new RangeError(`unknown measure ${measureKey}`);
-  const id = idPrefix ?? `ctu-${++counter}`;
+  const id = idStem(idPrefix, `ctu-${++counter}`);
   return `<div class="ctu-card${def.wide ? ' ctu-card--wide' : ''}" data-measure="${e(measureKey)}">`
     + `<p class="ctu-kicker" id="${id}-kicker">${e(def.kicker)}</p>`
     + `<h2 class="ctu-title" id="${id}-title" data-size="${def.titleSize}">${e(def.title)}</h2>`
@@ -413,7 +413,7 @@ const KEYS_HINT = 'Tutorial dialog. Right and left arrow keys move between steps
 export function renderTutorialStep(input, { idPrefix, layout = 'canvas' } = {}) {
   const m = computeTutorialStep(input);
   if (layout !== 'canvas' && layout !== 'sheet') throw new RangeError('layout must be canvas or sheet');
-  const id = idPrefix ?? `ctu-${++counter}`;
+  const id = idStem(idPrefix, `ctu-${++counter}`);
   return `<div class="ctu" data-layout="${layout}" data-page="${e(m.page)}" data-step="${m.step}">`
     + '<div class="ctu__layer">'
     + `<div class="ctu__dim" data-radius="${m.dim.radius}" aria-hidden="true"></div>`
@@ -443,7 +443,7 @@ export function mountTutorial(target, options = {}) {
   if (!['auto', 'canvas', 'sheet'].includes(layoutOption)) throw new RangeError('layout must be auto, canvas or sheet');
   const doc = target.ownerDocument;
   const win = doc.defaultView;
-  const id = options.idPrefix ?? `ctu-${++counter}`;
+  const id = idStem(options.idPrefix, `ctu-${++counter}`);
   const active = doc.activeElement;
   const trigger = options.trigger ?? (active && active !== doc.body ? active : null);
   const reduced = () => Boolean(win?.matchMedia?.('(prefers-reduced-motion: reduce)').matches);

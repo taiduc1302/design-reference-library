@@ -8,7 +8,7 @@
  * number formats follow the DAX; the Power BI model and slicers are replaced by
  * the typed input below. See SOURCE.md for deviations.
  */
-import { formatFixed, formatPercent, divide, escapeHtml, safeImageUrl, DEFAULT_ALIASES } from '../peaches-kpi-row/peaches-kpi-row.mjs';
+import { formatFixed, formatPercent, divide, escapeHtml, safeImageUrl, idStem, DEFAULT_ALIASES } from '../peaches-kpi-row/peaches-kpi-row.mjs';
 
 export const SOURCE = Object.freeze({
   repository: 'gusbavia/the-world-of-peaches',
@@ -150,7 +150,7 @@ let counter = 0;
 
 export function renderTradeTower(input, { idPrefix } = {}) {
   const m = computeTowerModel(input);
-  const id = idPrefix ?? `wtt-${++counter}`;
+  const id = idStem(idPrefix, `wtt-${++counter}`);
   const e = escapeHtml;
   const row = (n, label, body, tipLabel, tip) => `<article class="wtt-row" tabindex="0" aria-labelledby="${id}-l${n}" aria-describedby="${id}-t${n}">${body.replace('%LBL%', `id="${id}-l${n}"`)}<div class="wtt-tip" id="${id}-t${n}"><p class="wtt-tip-lbl">${e(tipLabel)}</p><p class="wtt-tip-txt">${e(tip)}</p></div></article>`;
   const gapRows = m.gap.map((g) => `<div class="wtt-gap"><span class="wtt-gap-name">${e(g.name)}</span><span class="wtt-gap-share">${e(g.share)}</span><span class="wtt-gap-rate"${g.low ? ' data-low="true"' : ''}>${e(g.rate)}</span></div>`).join('');

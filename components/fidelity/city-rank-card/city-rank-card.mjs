@@ -12,7 +12,7 @@
  * It makes no requests and evaluates no strings; here that behaviour is module
  * code (countUp below) started by mountRankCard - no inline script, no eval.
  */
-import { CITY_SOURCE, escapeHtml, formatDax, requireNumber, requireText, requireYear, wireDisclosure, replaceWithHtml } from '../city-shared/city-shared.mjs';
+import { CITY_SOURCE, idStem, escapeHtml, formatDax, requireNumber, requireText, requireYear, wireDisclosure, replaceWithHtml } from '../city-shared/city-shared.mjs';
 
 export const SOURCE = Object.freeze({
   ...CITY_SOURCE,
@@ -100,7 +100,7 @@ export function renderRankCard(input, { idPrefix } = {}) {
   const m = computeRankCardModel(input);
   const d = RANK_DIMENSIONS[m.dimension];
   const e = escapeHtml;
-  const id = idPrefix ?? `crk-${++counter}`;
+  const id = idStem(idPrefix, `crk-${++counter}`);
   return `<article class="crk" data-dimension="${e(m.dimension)}" tabindex="0" aria-labelledby="${id}-t ${id}-n" aria-describedby="${id}-d">`
     + '<div class="crk-box"><div class="crk-content">'
     + `<div class="crk-rank" id="${id}-n">#<span class="crk-number" data-target="${e(m.rankText)}">${e(m.rankText)}</span></div>`

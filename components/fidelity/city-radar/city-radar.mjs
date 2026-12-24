@@ -8,7 +8,7 @@
  * a five-axis SVG radar (500 x 500 viewBox) with 25/50/75/100 % rings, a dashed
  * outer pentagon, a gradient data polygon with a soft glow, value dots and labels.
  */
-import { CITY_SOURCE, escapeXml, formatDax, requireNumber, replaceWithHtml } from '../city-shared/city-shared.mjs';
+import { CITY_SOURCE, idStem, escapeXml, formatDax, requireNumber, replaceWithHtml } from '../city-shared/city-shared.mjs';
 
 export const SOURCE = Object.freeze({
   ...CITY_SOURCE,
@@ -69,7 +69,7 @@ let counter = 0;
  */
 export function renderRadar(input, { idPrefix, animate = true } = {}) {
   const m = computeRadarModel(input);
-  const id = escapeXml(idPrefix ?? `crd-${++counter}`);
+  const id = idStem(idPrefix, `crd-${++counter}`);
   const n = (v) => escapeXml(String(v));
   const anim = (s) => (animate ? s : '');
   const ringStroke = ['#e8e8e8', '#e0e0e0', '#d8d8d8', '#d0d0d0'];

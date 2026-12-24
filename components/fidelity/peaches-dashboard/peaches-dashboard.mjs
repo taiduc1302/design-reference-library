@@ -3,6 +3,7 @@
 // Geometry: src/Report/sections/{000_Welcome,001_Overview,002_Production,003_Trade,004_Tabular View}/visualContainers/*
 //   (catalog/visual-fidelity/report-layouts/peaches.json, `abs` boxes and z order); page backgrounds redrawn (peaches-native.mjs).
 // Each page is a 1280 x 720 canvas scaled to its container; below 1000 px it reflows into a stack (SOURCE.md D4).
+import { idStem } from '../peaches-kpi-row/peaches-kpi-row.mjs';
 import { createModel, context, P1_METRICS, P2_METRICS } from './peaches-data.mjs';
 import { trendTooltip, esc } from './peaches-measures.mjs';
 import { frameSvg, renderPageNavigator, renderDropdownSlicer, renderHowToRead, yearOptions, regionOptions, PAGES } from './peaches-native.mjs';
@@ -93,7 +94,7 @@ let counter = 0;
 /** One report page as an HTML string. `input` = { data, page, year, continent, country, metric, prodMetric, viewMode, tradeFlow, ... }. */
 export function renderPeachesPage(input, { idPrefix } = {}) {
   const s = normaliseState(input);
-  const idp = idPrefix ?? `wopd${++counter}`;
+  const idp = idStem(idPrefix, `wopd${++counter}`);
   const { mod, model, m } = pageModel(s);
   const L = mod?.layout ?? {};
   const keys = Object.keys(L).filter((k) => !SHARED_KEYS.includes(k)).sort((a, b) => (L[a].z ?? 0) - (L[b].z ?? 0));
@@ -111,7 +112,7 @@ export function renderPeachesPage(input, { idPrefix } = {}) {
 export function mountPeachesDashboard(target, input, options = {}) {
   if (!target || typeof target.replaceChildren !== 'function') throw new TypeError('target must be a DOM element');
   let state = normaliseState(input);
-  const idp = options.idPrefix ?? `wopd${++counter}`;
+  const idp = idStem(options.idPrefix, `wopd${++counter}`);
   let trendMeta = null;
   const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => fit()) : null;
 

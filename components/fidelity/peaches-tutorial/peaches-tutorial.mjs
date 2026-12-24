@@ -11,7 +11,7 @@
  * (`variant: 'card'`). Markup, styles and copy follow the measures; see SOURCE.md
  * for observations and deviations.
  */
-import { escapeHtml } from '../peaches-kpi-row/peaches-kpi-row.mjs';
+import { escapeHtml, idStem } from '../peaches-kpi-row/peaches-kpi-row.mjs';
 import { TUTORIAL_GUIDES, GUIDE_KEYS, GUIDE_ICONS, CARD_PALETTE, BUTTON_ART } from './guides.mjs';
 
 export { TUTORIAL_GUIDES, GUIDE_KEYS, GUIDE_ICONS, CARD_PALETTE, BUTTON_ART };
@@ -234,7 +234,7 @@ const nextId = () => `wpt-${++counter}`;
  */
 export function renderTutorialGuide(input, { idPrefix, labels, open = false } = {}) {
   const m = computeTutorialModel(input);
-  const id = idPrefix ?? nextId();
+  const id = idStem(idPrefix, nextId());
   const l = { ...DEFAULT_LABELS, ...(labels ?? {}) };
   return `<div class="wpt" id="${e(id)}" data-variant="${m.variant}" data-guide="${e(m.key)}"${open ? '' : ' hidden'}>`
     + (m.variant === 'panel' ? panelMarkup(m, e(id), l) : cardMarkup(m, e(id), l)) + '</div>';
@@ -264,7 +264,7 @@ export function mountTutorialGuide(host, input, options = {}) {
   if (!host || typeof host.append !== 'function') throw new TypeError('host must be a DOM element');
   const doc = host.ownerDocument;
   const win = doc.defaultView;
-  const id = options.idPrefix ?? nextId();
+  const id = idStem(options.idPrefix, nextId());
   let current = input;
   let isOpen = false;
   let root = null;

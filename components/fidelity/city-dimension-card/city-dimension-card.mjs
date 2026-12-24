@@ -9,7 +9,7 @@
  * markup: icon, large value, caption, a 2015-2024 sparkline image with a
  * selected-year dot, and a blue "Quick Guide" that slides up on hover.
  */
-import { CITY_SOURCE, CITY_DIMENSIONS, escapeHtml, escapeXml, formatDax, requireText, requireYear, svgDataUri, daxInt, yearSeries, wireDisclosure, replaceWithHtml } from '../city-shared/city-shared.mjs';
+import { CITY_SOURCE, idStem, CITY_DIMENSIONS, escapeHtml, escapeXml, formatDax, requireText, requireYear, svgDataUri, daxInt, yearSeries, wireDisclosure, replaceWithHtml } from '../city-shared/city-shared.mjs';
 
 export const SOURCE = Object.freeze({
   ...CITY_SOURCE,
@@ -148,7 +148,7 @@ export function renderDimensionCard(input, { idPrefix, animate = true } = {}) {
   const m = computeDimensionCardModel(input);
   const d = CARD_DIMENSIONS[m.dimension];
   const e = escapeHtml;
-  const id = idPrefix ?? `cdc-${++counter}`;
+  const id = idStem(idPrefix, `cdc-${++counter}`);
   const guide = d.guide.map((s) => (typeof s === 'string' ? e(s) : `<strong>${e(s.strong)}</strong>`)).join('');
   const alt = `${d.caption} 2015–2024${m.dot ? `, ${m.SelectedYear} marked` : ''}`;
   return `<article class="cdc" data-dimension="${e(m.dimension)}" tabindex="0" aria-labelledby="${id}-v ${id}-c" aria-describedby="${id}-d">`

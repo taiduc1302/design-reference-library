@@ -10,7 +10,7 @@
  * hard-coded dash arrays from segment values the way the numbers were built
  * (lengths on a 565-unit circumference: 216 + 126 + 90 + 133).
  */
-import { escapeHtml } from '../peaches-kpi-row/peaches-kpi-row.mjs';
+import { escapeHtml, idStem } from '../peaches-kpi-row/peaches-kpi-row.mjs';
 
 export const SOURCE = Object.freeze({
   repository: 'gusbavia/the-world-of-peaches',
@@ -83,7 +83,7 @@ export function donutSvg(input, { idPrefix = 'wtd' } = {}) {
 let counter = 0;
 /** The measure's 400 x 400 tile (`.wtd`) with the donut. */
 export function renderTestDonut(input, { idPrefix } = {}) {
-  const id = idPrefix ?? `wtd-${++counter}`;
+  const id = idStem(idPrefix, `wtd-${++counter}`);
   return `<figure class="wtd" data-status="test-draft">\n${donutSvg(input, { idPrefix: id })}\n</figure>`;
 }
 

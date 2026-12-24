@@ -105,8 +105,20 @@ export function safeImageUrl(url) {
   const trimmed = url.trim();
   if (/^data:image\/(png|jpeg|webp|svg\+xml)[;,]/i.test(trimmed)) return trimmed;
   if (/^https:\/\//i.test(trimmed)) return trimmed;
-  if (/^(\.{0,2}\/)[^:]*$/.test(trimmed)) return trimmed;
+  if (/^\.{0,2}\/(?!\/)[^:]*$/.test(trimmed)) return trimmed; // `//host/…` names another host: not a path
   return null;
+}
+
+/**
+ * Stem of the ids and `aria-*` references a component writes. It lands in attributes and in `url(#…)`, so it is
+ * checked instead of escaped. Null and undefined give the fallback.
+ */
+export function idStem(idPrefix, fallback) {
+  if (idPrefix === null || idPrefix === undefined) return fallback;
+  if (typeof idPrefix !== 'string' || !/^[A-Za-z][\w-]{0,63}$/.test(idPrefix)) {
+    throw new TypeError('idPrefix must start with a letter and contain only letters, digits, "-" and "_" (at most 64)');
+  }
+  return idPrefix;
 }
 
 /**
@@ -258,7 +270,7 @@ let instanceCounter = 0;
 export function renderPeachesKpiRow(input, { idPrefix } = {}) {
   const m = computeKpiRowModel(input);
   const L = m.labels;
-  const id = idPrefix ?? `wop-kpi-${++instanceCounter}`;
+  const id = idStem(idPrefix, `wop-kpi-${++instanceCounter}`);
   const S = m.subject;
   const direction = (ratio) => (ratio >= 0 ? 'up' : 'down');
 
