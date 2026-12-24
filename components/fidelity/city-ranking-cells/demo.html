@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>City ranking cells - source adaptation (VF-04)</title>
+<link rel="stylesheet" href="./city-ranking-cells.css">
+<link rel="stylesheet" href="../city-shared/demo.css">
+<style>
+  .stage { width: min(900px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 48px; font-family: 'Segoe UI', system-ui, sans-serif; color: #252423; }
+  .stage h1 { font-size: clamp(22px, 3vw, 30px); margin: 0 0 4px; }
+  .stage .sub { margin: 0 0 16px; font-size: 14px; color: #555; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0 0 12px; font-size: 14px; }
+  .demo-card { background: #FFFFFF; border-radius: 8px; padding: 12px 16px; box-sizing: border-box; }
+  table.rank { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .rank th { background: #F3F3F3; font-weight: 400; text-align: left; padding: 4px 6px; white-space: nowrap; }
+  .rank td { padding: 2.5px 6px; border-bottom: 1px solid #E6E6E6; vertical-align: middle; }
+  .rank td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .rank td.city { overflow-wrap: anywhere; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .note { margin-top: 16px; font-size: 13px; line-height: 1.6; color: #555; max-width: 760px; }
+  .note a { color: #0066CC; }
+  @media (max-width: 600px) {
+    .rank thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .rank, .rank tbody, .rank tr, .rank td { display: block; width: auto; }
+    .rank tr { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 8px; padding: 8px 0; border-bottom: 1px solid #E6E6E6; }
+    .rank td { border: 0; padding: 0; }
+    .rank td.img { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
+    .rank td.img::before { content: attr(data-label); min-width: 3.5em; color: #555; }
+  }
+</style>
+</head>
+<body>
+<main class="stage">
+  <h1>Ranking table cells</h1>
+  <p class="sub">Source adaptation of <em>City Sustainability Scorecard</em> by Gus Bavia &middot; trend sparkline, year-on-year and gap-to-benchmark cells &middot; fictional cities</p>
+  <div class="controls">
+    <label>Year slicer <select id="year"><option value="">(none)</option></select></label>
+    <label>Data <select id="data"><option value="base">Base</option><option value="tie">Tie for third gap</option><option value="stale">A city without the latest year</option><option value="missingPrev">A city without the previous year</option></select></label>
+  </div>
+  <div class="demo-card">
+    <table class="rank">
+      <caption class="vh">Fictional ranking table: rank, city, value, trend, change from the previous year, gap to the all-cities benchmark</caption>
+      <thead><tr><th scope="col">#</th><th scope="col">City</th><th scope="col">Value</th><th scope="col">Trend</th><th scope="col">YoY</th><th scope="col">Gap</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <p class="note">Each image cell is the measure's SVG at the table's 77 &times; 22 image size; the text alternative carries the value. Rank and value columns are demo scaffolding (the measures <code>Page 1 - Ranking Fixed Rank</code> / <code>Display Value</code> are not part of this port). The sparkline line draws in and the dot fades in, except under reduced motion.
+  Source: <a href="https://github.com/gusbavia/city-sustainability-scorecard/tree/87020be37c73b8b5e34c91407919987e55e75780/dax">gusbavia/city-sustainability-scorecard @ 87020be</a> (MIT). Provenance and deviations: <a href="./SOURCE.md">SOURCE.md</a>.</p>
+</main>
+<script type="module">
+  import { mountRankingCell, computeGapModel } from './city-ranking-cells.mjs';
+  import { RANKING_CITIES, RANKING_STATES } from './fixtures.mjs';
+  const yearSel = document.querySelector('#year');
+  for (let y = 2015; y <= 2024; y++) yearSel.append(new Option(String(y), String(y)));
+  const datasets = { base: RANKING_CITIES, tie: RANKING_STATES.tie.cities, stale: RANKING_STATES.stale.cities, missingPrev: RANKING_STATES.missingPrev.cities };
+  const tbody = document.querySelector('#rows');
+  const draw = () => {
+    const cities = datasets[document.querySelector('#data').value];
+    const selectedYear = yearSel.value ? Number(yearSel.value) : null;
+    // Demo scaffolding: value at the row's MAX(Year) and a dense rank, ordered by value.
+    const rows = Object.keys(cities).map((city) => {
+      const m = computeGapModel({ city, cities, selectedYear });
+      return { city, value: m.CurrentValue, year: m.CurrentYear };
+    }).sort((a, b) => (b.value ?? -Infinity) - (a.value ?? -Infinity));
+    const distinct = [...new Set(rows.map((r) => r.value))];
+    tbody.replaceChildren();
+    for (const r of rows) {
+      const tr = document.createElement('tr');
+      const td = (cls, text, label) => { const c = document.createElement('td'); c.className = cls; if (text != null) c.textContent = text; if (label) c.dataset.label = label; tr.append(c); return c; };
+      td('num', String(distinct.indexOf(r.value) + 1));
+      td('city', r.city);
+      td('num', r.value == null ? '' : r.value.toFixed(1));
+      const input = { city: r.city, cities, selectedYear };
+      mountRankingCell(td('img', null, 'Trend'), 'sparkline', input, { metric: 'Score' });
+      mountRankingCell(td('img', null, 'YoY'), 'yoy', input, { metric: 'Score' });
+      mountRankingCell(td('img', null, 'Gap'), 'gap', input, { metric: 'Score' });
+      tbody.append(tr);
+    }
+  };
+  yearSel.addEventListener('change', draw);
+  document.querySelector('#data').addEventListener('change', draw);
+  draw();
+  document.body.dataset.ready = '1';
+</script>
+</body>
+</html>

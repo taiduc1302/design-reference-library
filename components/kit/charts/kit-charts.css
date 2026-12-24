@@ -1,0 +1,115 @@
+/*
+ * Chart kit (components/kit/charts) — the kit's own layer around the fidelity ports' styles.
+ * One sheet to link: it imports the ports' own stylesheets (no copies) and then adds its layer.
+ * This sheet adds: the root/plot boxes, the hidden data table, the focus cursor and tooltip, colour roles as
+ * custom properties whose defaults are the author's values (so nothing changes until a consumer sets one),
+ * forced-colours and reduced-motion rules. It does not restyle the charts.
+ *
+ * Colour roles (set on .kc or any ancestor):
+ *   --kc-series-1 … --kc-series-4   series colours        --kc-benchmark   benchmark / reference series
+ *   --kc-label                      data and axis labels  --kc-grid        gridlines
+ *   --kc-positive / --kc-negative   good / bad states     --kc-focus       focus ring and cursor
+ *   --kc-surface                    root background (default: transparent, or the style's panel colour)
+ */
+@import url('../../fidelity/city-dashboard/city-dashboard.css');
+@import url('../../fidelity/city-dashboard/city-report.css');
+@import url('../../fidelity/city-trend-sparkline/city-trend-sparkline.css');
+@import url('../../fidelity/city-yoy-pill/city-yoy-pill.css');
+
+.kc { position: relative; display: block; box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; margin: 0; padding: 0; border: 0; float: none; background: var(--kc-surface, transparent); text-align: left; letter-spacing: normal; text-transform: none; }
+.kc .kc__plot { position: relative; display: block; box-sizing: border-box; max-width: 100%; margin: 0; padding: 0; border: 0; background: none; }
+.kc .kc__plot:focus { outline: none; }
+.kc .kc__plot:focus-visible { outline: 2px solid var(--kc-focus, #04A8D1); outline-offset: 2px; }
+.kc .kc__canvas { display: block; box-sizing: border-box; max-width: 100%; margin: 0; padding: 0; border: 0; background: none; }
+.kc .kc__canvas > svg, .kc .kc__canvas > figure > svg { max-width: 100%; height: auto; }
+.kc-sr, .kc .kc-sr { position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important; border: 0 !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; clip-path: inset(50%) !important; white-space: nowrap !important; }
+
+/* focus cursor + tooltip (kit additions: the ports rely on <title> or pointer-only tooltips) */
+.kc .kc-cursor { position: absolute; z-index: 2; box-sizing: border-box; margin: 0; padding: 0; pointer-events: none; border: 2px solid var(--kc-focus, #04A8D1); background: none; }
+.kc .kc-cursor[hidden] { display: none; }
+.kc .kc-tip { position: absolute; left: 0; top: 0; z-index: 3; box-sizing: border-box; max-width: 100%; margin: 0; pointer-events: none; opacity: 0; visibility: hidden; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; letter-spacing: normal; text-transform: none; font-style: normal; transition: opacity 0.15s ease-out, visibility 0.15s ease-out; }
+.kc .kc-tip[data-on='true'] { opacity: 1; visibility: visible; }
+.kc .kc-tip :is(.kc-tip__head, .kc-tip__row, .kc-tip__dot, .kc-tip__name, .kc-tip__value) { margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; float: none; }
+.kc .kc-tip .kc-tip__head { display: block; font-weight: 600; margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; }
+.kc .kc-tip .kc-tip__row { display: flex; align-items: center; gap: 6px; }
+.kc .kc-tip .kc-tip__dot { flex: none; display: inline-block; width: 10px; height: 3px; border-radius: 2px; background: var(--kc-dot, currentColor); }
+.kc .kc-tip .kc-tip__dot[data-dashed='true'] { background: repeating-linear-gradient(90deg, var(--kc-dot, currentColor) 0 3px, transparent 3px 5px); }
+.kc .kc-tip .kc-tip__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.kc .kc-tip .kc-tip__value { flex: none; margin-left: 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ------------------------------------------------------------------ City (Power BI native look) */
+.kc[data-kc-style^='city'] { --kc-focus: #04A8D1; }
+.kc[data-kc-style^='city'] .kc-tip { padding: 8px 10px; border: 1px solid #E6E6E6; border-radius: 2px; background: #fff; color: #252423; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18); font: 400 12px/1.35 var(--cty-font); }
+.kc[data-kc-style^='city'] .kc-tip .kc-tip__name { color: #605E5C; }
+/* line chart (Executive Summary) */
+.kc .cty-line__city { stroke: var(--kc-series-1, #1874CA); }
+.kc .cty-line__dot, .kc .cty-legend__city { fill: var(--kc-series-1, #1874CA); }
+.kc .cty-line__bench { stroke: var(--kc-benchmark, #B0BEC5); }
+.kc .cty-legend__bench { fill: var(--kc-benchmark, #B0BEC5); }
+.kc .cty-line__grid { stroke: var(--kc-grid, #C8C6C4); }
+.kc .cty-line__tick, .kc .cty-line__label, .kc .cty-legend__text { fill: var(--kc-label, #605E5C); }
+/* line chart (Temporal Analysis): the port positions title and plot absolutely in a 464 × 174 visual; the kit
+   lets them flow (same offsets: 14 px above the title, plot 56 px below the top) so the chart can take any width. */
+.kc .cty-tc { height: auto; }
+.kc .cty-tc .cty-tc__head { position: static; padding: 14px 20px 4px; }
+.kc .cty-tc .cty-tc__title, .kc .cty-tc .cty-tc__sub { white-space: normal; overflow: visible; }
+.kc .cty-tc .cty-tc__plot { position: static; }
+.kc .cty-tc__city { stroke: var(--kc-series-1, #0A1628); }
+.kc .cty-tc__dot { fill: var(--kc-series-1, #0A1628); }
+.kc .cty-tc__bench { stroke: var(--kc-benchmark, #B3B3B3); }
+.kc .cty-tc__grid { stroke: var(--kc-grid, #C8C6C4); }
+.kc .cty-tc__value { fill: var(--kc-axis, #B3B3B3); }
+.kc .cty-tc__cat { fill: var(--kc-label, #605E5C); }
+/* column chart (Executive Summary, Compare view): the report's grey ramp + highlight as colour roles */
+.kc .cty-cols [data-kc-tone='hl'] { fill: var(--kc-highlight, #0066CC); stroke: var(--kc-highlight, #0066CC); }
+.kc .cty-cols [data-kc-tone='r1'] { fill: var(--kc-ramp-1, #4A5D66); stroke: var(--kc-ramp-1, #4A5D66); }
+.kc .cty-cols [data-kc-tone='r2'] { fill: var(--kc-ramp-2, #6A7E88); stroke: var(--kc-ramp-2, #6A7E88); }
+.kc .cty-cols [data-kc-tone='r3'] { fill: var(--kc-ramp-3, #A0B1BA); stroke: var(--kc-ramp-3, #A0B1BA); }
+.kc .cty-cols [data-kc-tone='r4'] { fill: var(--kc-ramp-4, #C5D1D8); stroke: var(--kc-ramp-4, #C5D1D8); }
+.kc .cty-cols__val { fill: var(--kc-label, #605E5C); }
+.kc .cty-cols__ref { stroke: var(--kc-reference, #252423); }
+/* ranking bars (Ranking page): the figure fills .kc-box, whose height the chart sets */
+.kc .kc-box { display: block; box-sizing: border-box; width: 100%; margin: 0; padding: 0; border: 0; background: none; }
+.kc .cty-bc__row[data-selected='true'] .cty-bc__bar { --fill: var(--kc-highlight, #0066CC) !important; }
+.kc .cty-bc__row:not([data-selected]) .cty-bc__bar { --fill: var(--kc-bar, #E0E0E0) !important; }
+.kc .cty-bc__grid { border-left-color: var(--kc-grid, #C8C6C4); }
+.kc .cty-bc__ref { border-left-color: var(--kc-reference, #252423); }
+.kc .cty-bc__val { color: var(--kc-label, #605E5C); }
+/* with a reference line (not drawn on the report's page) the value labels get a plate so the line does not cross them */
+.kc .cty-bc[data-kc-ref] .cty-bc__val { z-index: 1; padding: 0 2px; margin-left: -2px; background: var(--kc-plate, #fff); }
+.kc .cty-bc__title, .kc .cty-bc__sub { overflow-wrap: anywhere; }
+/* sparkline and delta pill: inline marks (the port sheets size and shield the <img>) */
+.kc[data-kc='sparkline'], .kc[data-kc='delta-pill'] { display: inline-block; width: auto; vertical-align: middle; }
+.kc[data-kc='sparkline'][data-kc-fluid] { display: block; width: 100%; }
+.kc .kc-blank { display: flex; align-items: center; justify-content: center; box-sizing: border-box; margin: 0; padding: 0; border: 0; background: none; color: #9E9E9E; font: 600 12px/1 'Segoe UI', system-ui, sans-serif; }
+
+@media (prefers-reduced-motion: reduce) {
+  .kc .kc-tip { transition: none; }
+}
+@media (forced-colors: active) {
+  .kc { background: Canvas; forced-color-adjust: auto; }
+  .kc .kc-cursor { border-color: Highlight; }
+  .kc .kc-tip { background: Canvas !important; color: CanvasText !important; border: 1px solid CanvasText !important; box-shadow: none !important; }
+  .kc .kc-tip .kc-tip__dot { background: CanvasText !important; }
+  .kc .kc__plot:focus-visible { outline-color: Highlight; }
+  /* SVG marks: system colours; series beyond the first are told apart by dash pattern, not hue */
+  .kc svg { forced-color-adjust: none; }
+  .kc :is(.cty-line__city, .cty-tc__city) { stroke: Highlight !important; }
+  .kc :is(.cty-line__dot, .cty-tc__dot, .cty-legend__city) { fill: Highlight !important; }
+  .kc :is(.cty-line__city, .cty-tc__city)[data-kc-s] { stroke: CanvasText !important; }
+  .kc :is(.cty-line__dot, .cty-tc__dot, .cty-legend__city)[data-kc-s] { fill: CanvasText !important; }
+  .kc [data-kc-s='2'] { stroke-dasharray: 8 3; } .kc [data-kc-s='3'] { stroke-dasharray: 2 2; } .kc [data-kc-s='4'] { stroke-dasharray: 8 3 2 3; }
+  .kc :is(.cty-line__bench, .cty-tc__bench) { stroke: GrayText !important; stroke-opacity: 1; }
+  .kc .cty-legend__bench { fill: GrayText !important; }
+  .kc :is(.cty-line__grid, .cty-tc__grid) { stroke: GrayText !important; }
+  .kc :is(.cty-line__tick, .cty-line__label, .cty-legend__text, .cty-tc__value, .cty-tc__cat) { fill: CanvasText !important; }
+  .kc .cty-cols rect { fill: Canvas !important; fill-opacity: 1; stroke: CanvasText !important; }
+  .kc .cty-cols rect[data-kc-tone='hl'] { fill: Highlight !important; stroke: Highlight !important; }
+  .kc .cty-cols__ref { stroke: CanvasText !important; }
+  .kc :is(.cty-cols__val, .cty-cols__cat, .cty-cols__reflabel) { fill: CanvasText !important; }
+  .kc .cty-bc__row[data-selected='true'] .cty-bc__bar { background: Highlight; border-color: Highlight; }
+  .kc .cty-bc[data-kc-ref] .cty-bc__val { background: Canvas; }
+  /* image marks keep the author's colours on a light plate (a dark system theme would hide the grey ink) */
+  .kc :is(img.cts, img.cyp) { forced-color-adjust: none; background: #fff; border-radius: 4px; }
+  .kc :is(.cty-bc__grid, .cty-bc__ref) { border-left-color: GrayText; }
+}

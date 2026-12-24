@@ -1,0 +1,21 @@
+/**
+ * Demo registry for examples/items.html and scripts/qa_kit_dashboard.py: every kit item mounted with the
+ * fictional ferry data, in its base state and in stress states (long labels, 2 and 8 items, missing values,
+ * negative deltas). `cell` is the preferred cell width in px (the grid shrinks cells on narrow screens).
+ */
+import { mountStatCard } from '../stat-card.mjs';
+import { mountPageHeader, mountChartHeader } from '../page-header.mjs';
+import { mountToggle, mountTileSlicer } from '../controls.mjs';
+import * as F from './ferry.mjs';
+
+const each = (mount, inputs, opts = {}) => Object.entries(inputs).map(([name, input]) => ({ name, mount: (target, extra = {}) => mount(target, input, { ...opts, ...extra }) }));
+
+export const DEMOS = [
+  { item: 'stat-card', title: 'Stat card with flip-up explanation', cell: 222, disclose: '.cty-card', reveal: '.cty-flip__tip',
+    variants: [...each(mountStatCard, F.FERRY_STAT_CARDS), ...each(mountStatCard, F.FERRY_STAT_CARD_STRESS),
+      { name: 'customPalette', mount: (t, extra = {}) => mountStatCard(t, F.FERRY_STAT_CARD_STRESS.negative, { palette: { good: '#1F6F5C', bad: '#B3541E', accent: '#24364F' }, ...extra }) }] },
+  { item: 'page-header', title: 'Page header with context items', cell: 817, variants: each(mountPageHeader, F.FERRY_PAGE_HEADERS) },
+  { item: 'chart-header', title: 'Chart header (pill, title with trend icon, delta line, subline)', cell: 560, variants: each(mountChartHeader, F.FERRY_CHART_HEADERS) },
+  { item: 'toggle', title: 'Toggle group', cell: 220, variants: each(mountToggle, F.FERRY_TOGGLES) },
+  { item: 'tile-slicer', title: 'Tile slicer', cell: 369, variants: each(mountTileSlicer, F.FERRY_TILES) },
+];

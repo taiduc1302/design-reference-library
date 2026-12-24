@@ -1,0 +1,303 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/taiduc1302/design-reference-library/components/fidelity/city-peak-card/input.schema.json",
+  "title": "City peak card input",
+  "description": "Input of computePeakCardModel, renderPeakCard and mountPeakCard (city-peak-card.mjs): one dimension of one city as a yearly series. The code ignores unknown members; this schema rejects them to catch typos.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "dimension",
+    "city",
+    "series"
+  ],
+  "properties": {
+    "dimension": {
+      "enum": [
+        "livability",
+        "affordability",
+        "transit",
+        "emissions",
+        "greenSpace"
+      ],
+      "description": "Selects the icon, every label, the unit (\"%\" for greenSpace, none otherwise), the action and status copy, and the rule for \"best\": the highest value, except emissions where the lowest value is the peak."
+    },
+    "city": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "\\S",
+      "description": "Acts only as a switch: with a name the card renders, with null or without the member the function returns an empty string (the source measure returns BLANK when no city is selected). The name itself is never printed. An empty or blank string throws."
+    },
+    "series": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The dimension's value per year, any order, one row per year. Peak = best value, low = worst value; when several years tie, the latest year is named. RANGE = |peak - low|.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "year",
+          "value"
+        ],
+        "properties": {
+          "year": {
+            "type": "integer",
+            "description": "Calendar year (any integer). Printed as \"2024: 74.6\"."
+          },
+          "value": {
+            "type": "number",
+            "description": "Score for that year, printed with one decimal (rounded half away from zero). Scale is not checked; the copy says \"pts\" (\"%\" for greenSpace)."
+          }
+        }
+      }
+    },
+    "currentYear": {
+      "type": "integer",
+      "default": 2024,
+      "description": "Year compared with the peak to pick the action and status: \"near peak\" when its value is at least 95 % of the peak (emissions: at most 105 % of the best). If the series has no row for this year the value counts as 0, which reads as far below the peak (emissions: as on target). The default is the source's hard-coded 2024: pass it whenever your series ends in another year."
+    }
+  },
+  "x-throws": [
+    {
+      "pointer": "",
+      "mutation": {
+        "set": null
+      },
+      "when": "input is not an object",
+      "error": "TypeError",
+      "message": "input must be an object"
+    },
+    {
+      "pointer": "/dimension",
+      "mutation": "remove",
+      "when": "missing or not one of the five keys",
+      "error": "RangeError",
+      "message": "dimension must be one of livability, affordability, transit, emissions, greenSpace"
+    },
+    {
+      "pointer": "/dimension",
+      "mutation": {
+        "set": "safety"
+      },
+      "when": "unknown dimension",
+      "error": "RangeError",
+      "message": "dimension must be one of livability, affordability, transit, emissions, greenSpace"
+    },
+    {
+      "pointer": "/city",
+      "mutation": {
+        "set": ""
+      },
+      "when": "empty or blank string (null is accepted)",
+      "error": "TypeError",
+      "message": "city must be a non-empty string"
+    },
+    {
+      "pointer": "/series",
+      "mutation": "remove",
+      "when": "missing or not an array (checked even when city is null)",
+      "error": "TypeError",
+      "message": "series must be an array"
+    },
+    {
+      "pointer": "/series",
+      "mutation": {
+        "set": []
+      },
+      "when": "empty series",
+      "error": "RangeError",
+      "message": "series must contain at least one year"
+    },
+    {
+      "pointer": "/series/0/year",
+      "mutation": "remove",
+      "when": "missing or not an integer",
+      "error": "TypeError",
+      "message": "series[0].year must be an integer year"
+    },
+    {
+      "pointer": "/series/0/value",
+      "mutation": "remove",
+      "when": "missing or not a finite number",
+      "error": "TypeError",
+      "message": "series[0].value must be a finite number"
+    },
+    {
+      "pointer": "/series",
+      "mutation": {
+        "set": [
+          {
+            "year": 2020,
+            "value": 61.2
+          },
+          {
+            "year": 2020,
+            "value": 64.7
+          }
+        ]
+      },
+      "schemaValid": true,
+      "when": "two rows for the same year (a rule JSON Schema cannot express)",
+      "error": "RangeError",
+      "message": "series has two rows for 2020"
+    },
+    {
+      "pointer": "/currentYear",
+      "mutation": {
+        "set": "2025"
+      },
+      "when": "not an integer (a string, a fraction, null)",
+      "error": "TypeError",
+      "message": "currentYear must be an integer year"
+    }
+  ],
+  "x-fallbacks": [
+    {
+      "pointer": "/city",
+      "mutation": "remove",
+      "schemaValid": false,
+      "result": "Nothing is rendered: the function returns an empty string and mount leaves the host empty.",
+      "equals": ""
+    },
+    {
+      "pointer": "/city",
+      "mutation": {
+        "set": null
+      },
+      "result": "Nothing is rendered (empty string).",
+      "equals": ""
+    },
+    {
+      "pointer": "/currentYear",
+      "mutation": "remove",
+      "result": "2024 is compared with the peak instead of the last year; here that flips the status.",
+      "contains": [
+        "Strong network",
+        "Expand coverage &amp; increase peak frequency."
+      ]
+    },
+    {
+      "pointer": "/currentYear",
+      "mutation": {
+        "set": 2030
+      },
+      "result": "No row for that year: the value counts as 0, so the card reports a decline.",
+      "contains": [
+        "Network degradation"
+      ]
+    },
+    {
+      "pointer": "/series",
+      "mutation": {
+        "set": [
+          {
+            "year": 2025,
+            "value": 70.2
+          }
+        ]
+      },
+      "result": "One row: peak and low are the same year and RANGE is 0.0.",
+      "contains": [
+        "<div class=\"cpk-peak\">2025: 70.2</div>",
+        "<div class=\"cpk-low\">2025: 70.2</div>",
+        "<div class=\"cpk-range-value\">0.0</div>"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "dimension": "livability",
+      "city": "Larkhaven",
+      "series": [
+        {
+          "year": 2015,
+          "value": 61.2
+        },
+        {
+          "year": 2016,
+          "value": 59.8
+        },
+        {
+          "year": 2017,
+          "value": 60.9
+        },
+        {
+          "year": 2018,
+          "value": 62.4
+        },
+        {
+          "year": 2019,
+          "value": 63.1
+        },
+        {
+          "year": 2020,
+          "value": 60.2
+        },
+        {
+          "year": 2021,
+          "value": 59.4
+        },
+        {
+          "year": 2022,
+          "value": 60.8
+        },
+        {
+          "year": 2023,
+          "value": 61.5
+        },
+        {
+          "year": 2024,
+          "value": 62.7
+        }
+      ]
+    },
+    {
+      "dimension": "transit",
+      "city": "Port Maren",
+      "currentYear": 2025,
+      "series": [
+        {
+          "year": 2016,
+          "value": 63.1
+        },
+        {
+          "year": 2017,
+          "value": 65.8
+        },
+        {
+          "year": 2018,
+          "value": 66.4
+        },
+        {
+          "year": 2019,
+          "value": 68.9
+        },
+        {
+          "year": 2020,
+          "value": 61.2
+        },
+        {
+          "year": 2021,
+          "value": 64.7
+        },
+        {
+          "year": 2022,
+          "value": 69.5
+        },
+        {
+          "year": 2023,
+          "value": 72.8
+        },
+        {
+          "year": 2024,
+          "value": 74.6
+        },
+        {
+          "year": 2025,
+          "value": 70.2
+        }
+      ]
+    }
+  ]
+}

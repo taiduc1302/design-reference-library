@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>City YoY Pill - source adaptation (VF-04)</title>
+<link rel="stylesheet" href="../city-shared/demo.css">
+<link rel="stylesheet" href="./city-yoy-pill.css">
+</head>
+<body>
+<main class="stage">
+  <h1>Year-on-year pills</h1>
+  <p class="sub">Source adaptation of the Page-4 YoY pills from <em>City Sustainability Scorecard</em> by Gus Bavia &middot; synthetic data for the fictional city Larkhaven</p>
+  <div class="grid" id="tables" style="--cell: 210px"></div>
+  <h2>Problem states</h2>
+  <div class="grid" id="stress" style="--cell: 210px"></div>
+  <p class="note">Blue: one of the three largest improvements of the decade; red: one of the three largest setbacks (for emissions a fall is an improvement); grey dash: no previous year.
+  The table around the pills is demo chrome (the report uses a native Power BI table). All names and values are fictional.
+  Source: <a href="https://github.com/gusbavia/city-sustainability-scorecard/tree/87020be37c73b8b5e34c91407919987e55e75780/dax/10-temporal-analysis">gusbavia/city-sustainability-scorecard @ 87020be</a> (MIT). Provenance and deviations: <a href="./SOURCE.md">SOURCE.md</a>.</p>
+</main>
+<script type="module">
+  import { mountYoyPill, computeYoyPillModel } from './city-yoy-pill.mjs';
+  import { PILL_ROWS, PILL_STATES } from './fixtures.mjs';
+  const NAMES = { livability: 'Livability', affordability: 'Housing affordability', transit: 'Transit', emissions: 'Emissions', greenSpace: 'Green space' };
+  const card = (grid, title, rows) => {
+    const box = Object.assign(document.createElement('section'), { className: 'demo-card' });
+    box.append(Object.assign(document.createElement('h3'), { textContent: title }));
+    const table = Object.assign(document.createElement('table'), { className: 'demo-table' });
+    table.innerHTML = '<thead><tr><th scope="col">Year</th><th scope="col">Value</th><th scope="col">YoY</th></tr></thead><tbody></tbody>';
+    for (const input of rows) {
+      const tr = document.createElement('tr');
+      const m = computeYoyPillModel(input);
+      const pill = document.createElement('td');
+      tr.append(Object.assign(document.createElement('td'), { textContent: String(input.year) }), Object.assign(document.createElement('td'), { textContent: m.CurrentValue.toFixed(1) }), pill);
+      table.tBodies[0].append(tr);
+      mountYoyPill(pill, input);
+    }
+    box.append(table);
+    document.querySelector(grid).append(box);
+  };
+  for (const [dimension, rows] of Object.entries(PILL_ROWS)) card('#tables', NAMES[dimension], rows);
+  card('#stress', 'Rounds to -0.0 · widest value', [PILL_STATES.negativeZero, PILL_STATES.wide]);
+  card('#stress', 'Published DAX evaluation (N1)', [PILL_STATES.allYears, PILL_STATES.allYearsEmissions]);
+  document.body.dataset.ready = '1';
+</script>
+</body>
+</html>

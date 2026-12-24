@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>City notification panels - source adaptation (VF-04)</title>
+<link rel="stylesheet" href="../city-shared/demo.css">
+<link rel="stylesheet" href="./city-notifications-panel.css">
+</head>
+<body>
+<main class="stage">
+  <h1>Notification panels</h1>
+  <p class="sub">Source adaptation of the side panels of <em>City Sustainability Scorecard</em> by Gus Bavia &middot; synthetic data</p>
+  <div class="grid" id="panels" style="--cell: 280px"></div>
+  <h2>Problem states</h2>
+  <div class="grid" id="stress" style="--cell: 280px"></div>
+  <p class="note">Left to right: the 10-year insights panel (page “10 Year Overview”), the page-1 notifications (compares every city) and the page-2 city insights. Cards slide in one after another; with reduced motion they appear at once. When nothing passes the thresholds the measures return one line of text.
+  All names and values are fictional. Source: <a href="https://github.com/gusbavia/city-sustainability-scorecard/tree/87020be37c73b8b5e34c91407919987e55e75780/dax/04-html-panels">gusbavia/city-sustainability-scorecard @ 87020be</a> (MIT). Provenance and deviations: <a href="./SOURCE.md">SOURCE.md</a>.</p>
+</main>
+<script type="module">
+  import { mountInsightsPanel, mountNotificationsComplete, mountPage2Notifications } from './city-notifications-panel.mjs';
+  import { INSIGHTS_STATES, COMPLETE_STATES, PAGE2_STATES } from './fixtures.mjs';
+  const add = (grid, caption, mount, input, key) => {
+    const figure = document.createElement('figure');
+    figure.append(Object.assign(document.createElement('figcaption'), { textContent: caption }));
+    const host = document.createElement('div');
+    figure.append(host);
+    document.querySelector(grid).append(figure);
+    mount(host, input, { idPrefix: `demo-${key}` });
+  };
+  add('#panels', '10-year insights · Marrowdale', mountInsightsPanel, INSIGHTS_STATES.three, 'i');
+  add('#panels', 'Notifications · all cities', mountNotificationsComplete, COMPLETE_STATES.base, 'c');
+  add('#panels', 'City insights · Larkhaven', mountPage2Notifications, PAGE2_STATES.base, 'p');
+  add('#stress', 'Long names', mountNotificationsComplete, COMPLETE_STATES.longNames, 'cl');
+  add('#stress', 'Long city name', mountInsightsPanel, INSIGHTS_STATES.longName, 'il');
+  add('#stress', 'Nothing to report', mountInsightsPanel, INSIGHTS_STATES.empty, 'ie');
+  document.body.dataset.ready = '1';
+</script>
+</body>
+</html>

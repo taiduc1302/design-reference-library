@@ -1,0 +1,1736 @@
+{
+  "component": "components/concepts/with-without-toggle",
+  "fidelity_status": "ORIGINAL_CONCEPT",
+  "note": "No third-party site was loaded; all images show this repository's own component.",
+  "viewports": [
+    {
+      "width": 1440,
+      "reduced_motion": "no-preference",
+      "mode": "interactive",
+      "initial_state": "with",
+      "with": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 1180
+      },
+      "state_after_click": "without",
+      "without": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 1180
+      },
+      "variants_ok": true,
+      "long_labels_without": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 1180
+      },
+      "long_labels_with": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 1180
+      },
+      "external_requests": [],
+      "errors": [],
+      "problems": []
+    },
+    {
+      "width": 1440,
+      "reduced_motion": "reduce",
+      "mode": "interactive",
+      "initial_state": "with",
+      "with": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 1180
+      },
+      "state_after_click": "without",
+      "without": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 1180
+      },
+      "variants_ok": true,
+      "long_labels_without": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 1180
+      },
+      "long_labels_with": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 1180
+      },
+      "external_requests": [],
+      "errors": [],
+      "problems": []
+    },
+    {
+      "width": 1024,
+      "reduced_motion": "no-preference",
+      "mode": "interactive",
+      "initial_state": "with",
+      "with": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 992
+      },
+      "state_after_click": "without",
+      "without": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 992
+      },
+      "variants_ok": true,
+      "long_labels_without": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 992
+      },
+      "long_labels_with": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 992
+      },
+      "external_requests": [],
+      "errors": [],
+      "problems": []
+    },
+    {
+      "width": 1024,
+      "reduced_motion": "reduce",
+      "mode": "interactive",
+      "initial_state": "with",
+      "with": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 992
+      },
+      "state_after_click": "without",
+      "without": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 992
+      },
+      "variants_ok": true,
+      "long_labels_without": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 992
+      },
+      "long_labels_with": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 992
+      },
+      "external_requests": [],
+      "errors": [],
+      "problems": []
+    },
+    {
+      "width": 768,
+      "reduced_motion": "no-preference",
+      "mode": "interactive",
+      "initial_state": "with",
+      "with": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 736
+      },
+      "state_after_click": "without",
+      "without": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 736
+      },
+      "variants_ok": true,
+      "long_labels_without": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 736
+      },
+      "long_labels_with": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 736
+      },
+      "external_requests": [],
+      "errors": [],
+      "problems": []
+    },
+    {
+      "width": 768,
+      "reduced_motion": "reduce",
+      "mode": "interactive",
+      "initial_state": "with",
+      "with": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 736
+      },
+      "state_after_click": "without",
+      "without": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 736
+      },
+      "variants_ok": true,
+      "long_labels_without": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 736
+      },
+      "long_labels_with": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 736
+      },
+      "external_requests": [],
+      "errors": [],
+      "problems": []
+    },
+    {
+      "width": 390,
+      "reduced_motion": "no-preference",
+      "mode": "interactive",
+      "initial_state": "with",
+      "with": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 358
+      },
+      "state_after_click": "without",
+      "without": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 358
+      },
+      "variants_ok": true,
+      "long_labels_without": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 358
+      },
+      "long_labels_with": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 358
+      },
+      "external_requests": [],
+      "errors": [],
+      "problems": []
+    },
+    {
+      "width": 390,
+      "reduced_motion": "reduce",
+      "mode": "interactive",
+      "initial_state": "with",
+      "with": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 358
+      },
+      "state_after_click": "without",
+      "without": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 358
+      },
+      "variants_ok": true,
+      "long_labels_without": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 358
+      },
+      "long_labels_with": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 358
+      },
+      "external_requests": [],
+      "errors": [],
+      "problems": []
+    },
+    {
+      "width": 320,
+      "reduced_motion": "no-preference",
+      "mode": "interactive",
+      "initial_state": "with",
+      "with": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 288
+      },
+      "state_after_click": "without",
+      "without": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 288
+      },
+      "variants_ok": true,
+      "long_labels_without": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 288
+      },
+      "long_labels_with": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 288
+      },
+      "external_requests": [],
+      "errors": [],
+      "problems": []
+    },
+    {
+      "width": 320,
+      "reduced_motion": "reduce",
+      "mode": "interactive",
+      "initial_state": "with",
+      "with": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 288
+      },
+      "state_after_click": "without",
+      "without": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 288
+      },
+      "variants_ok": true,
+      "long_labels_without": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 288
+      },
+      "long_labels_with": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 288
+      },
+      "external_requests": [],
+      "errors": [],
+      "problems": []
+    }
+  ],
+  "failures": [],
+  "browser": "Chromium 151.0.7922.34 (Playwright, headless)",
+  "interaction": {
+    "steps": [
+      {
+        "step": "Tab lands on the checked option",
+        "state": "with",
+        "checked": "with",
+        "focus": "with",
+        "ok": true
+      },
+      {
+        "step": "ArrowLeft selects \"without\"",
+        "state": "without",
+        "checked": "without",
+        "focus": "without",
+        "ok": true
+      },
+      {
+        "step": "Space on the checked option changes nothing",
+        "state": "without",
+        "checked": "without",
+        "focus": "without",
+        "ok": true
+      },
+      {
+        "step": "ArrowRight selects \"with\"",
+        "state": "with",
+        "checked": "with",
+        "focus": "with",
+        "ok": true
+      },
+      {
+        "step": "Enter flips to \"without\" and keeps focus on the checked option",
+        "state": "without",
+        "checked": "without",
+        "focus": "without",
+        "ok": true
+      },
+      {
+        "step": "Enter flips back to \"with\"",
+        "state": "with",
+        "checked": "with",
+        "focus": "with",
+        "ok": true
+      },
+      {
+        "step": "Home selects \"without\"",
+        "state": "without",
+        "checked": "without",
+        "focus": "without",
+        "ok": true
+      },
+      {
+        "step": "End selects \"with\"",
+        "state": "with",
+        "checked": "with",
+        "focus": "with",
+        "ok": true
+      },
+      {
+        "step": "click on the \"without\" label",
+        "state": "without",
+        "checked": "without",
+        "focus": "without",
+        "ok": true
+      },
+      {
+        "step": "click on the already chosen option changes nothing",
+        "state": "without",
+        "checked": "without",
+        "focus": "without",
+        "ok": true
+      },
+      {
+        "step": "five fast clicks settle on the last choice",
+        "state": "with",
+        "checked": "with",
+        "focus": "with",
+        "ok": true
+      }
+    ],
+    "tabs_to_switch": 2,
+    "focus_ring": {
+      "style": "solid",
+      "width": "2px",
+      "color": "rgb(67, 56, 202)",
+      "offset": "3px"
+    },
+    "live_after_arrow": "Without an operator: 12.5 admin hours per person, 14 loose ends.",
+    "live_log_after_fast_clicks": [
+      "With an operator: 4.5 admin hours per person, 3 loose ends."
+    ],
+    "numbers_after_fast_clicks": "91",
+    "api": [
+      "with",
+      "without",
+      "without",
+      "38",
+      "with"
+    ],
+    "errors": []
+  },
+  "timing": {
+    "to_without": [
+      {
+        "t_ms": 7,
+        "metric_0": "91",
+        "dots": "3",
+        "wash_without": "circle(577.197px at calc(36.0704% + 67.4781px) -21.8006px)",
+        "transitions": [
+          {
+            "target": "wwt-thumb",
+            "property": "background-color",
+            "duration": 300,
+            "delay": 0,
+            "easing": "cubic-bezier(0.3"
+          },
+          {
+            "target": "wwt-thumb",
+            "property": "transform",
+            "duration": 380,
+            "delay": 0,
+            "easing": "cubic-bezier(0.3"
+          },
+          {
+            "target": "wwt-opt",
+            "property": "color",
+            "duration": 220,
+            "delay": 60,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-opt",
+            "property": "color",
+            "duration": 220,
+            "delay": 60,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-wash:without",
+            "property": "clip-path",
+            "duration": 520,
+            "delay": 0,
+            "easing": "cubic-bezier(0.16"
+          },
+          {
+            "target": "wwt-wash:with",
+            "property": "clip-path",
+            "duration": 0,
+            "delay": 720,
+            "easing": "linear"
+          },
+          {
+            "target": "wwt-variant:without",
+            "property": "opacity",
+            "duration": 280,
+            "delay": 120,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-variant:without",
+            "property": "transform",
+            "duration": 420,
+            "delay": 120,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-variant:with",
+            "property": "opacity",
+            "duration": 180,
+            "delay": 0,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-variant:with",
+            "property": "transform",
+            "duration": 240,
+            "delay": 0,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-variant:with",
+            "property": "visibility",
+            "duration": 0,
+            "delay": 240,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-variant:without",
+            "property": "opacity",
+            "duration": 280,
+            "delay": 120,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-variant:without",
+            "property": "transform",
+            "duration": 420,
+            "delay": 120,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-variant:with",
+            "property": "opacity",
+            "duration": 180,
+            "delay": 0,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-variant:with",
+            "property": "transform",
+            "duration": 240,
+            "delay": 0,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-variant:with",
+            "property": "visibility",
+            "duration": 0,
+            "delay": 240,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-variant:without",
+            "property": "opacity",
+            "duration": 280,
+            "delay": 120,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-variant:without",
+            "property": "transform",
+            "duration": 420,
+            "delay": 120,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-variant:with",
+            "property": "opacity",
+            "duration": 180,
+            "delay": 0,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-variant:with",
+            "property": "transform",
+            "duration": 240,
+            "delay": 0,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-variant:with",
+            "property": "visibility",
+            "duration": 0,
+            "delay": 240,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "background-color",
+            "duration": 220,
+            "delay": 0,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "box-shadow",
+            "duration": 220,
+            "delay": 0,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "transform",
+            "duration": 360,
+            "delay": 0,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "background-color",
+            "duration": 220,
+            "delay": 28,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "box-shadow",
+            "duration": 220,
+            "delay": 28,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "transform",
+            "duration": 360,
+            "delay": 28,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "background-color",
+            "duration": 220,
+            "delay": 56,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "box-shadow",
+            "duration": 220,
+            "delay": 56,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "transform",
+            "duration": 360,
+            "delay": 56,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "background-color",
+            "duration": 220,
+            "delay": 84,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "box-shadow",
+            "duration": 220,
+            "delay": 84,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "transform",
+            "duration": 360,
+            "delay": 84,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "background-color",
+            "duration": 220,
+            "delay": 112,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "box-shadow",
+            "duration": 220,
+            "delay": 112,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "transform",
+            "duration": 360,
+            "delay": 112,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "background-color",
+            "duration": 220,
+            "delay": 140,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "box-shadow",
+            "duration": 220,
+            "delay": 140,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "transform",
+            "duration": 360,
+            "delay": 140,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "background-color",
+            "duration": 220,
+            "delay": 168,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "box-shadow",
+            "duration": 220,
+            "delay": 168,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "transform",
+            "duration": 360,
+            "delay": 168,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "background-color",
+            "duration": 220,
+            "delay": 196,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "box-shadow",
+            "duration": 220,
+            "delay": 196,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "transform",
+            "duration": 360,
+            "delay": 196,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "background-color",
+            "duration": 220,
+            "delay": 224,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "box-shadow",
+            "duration": 220,
+            "delay": 224,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "transform",
+            "duration": 360,
+            "delay": 224,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "background-color",
+            "duration": 220,
+            "delay": 252,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "box-shadow",
+            "duration": 220,
+            "delay": 252,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "transform",
+            "duration": 360,
+            "delay": 252,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "background-color",
+            "duration": 220,
+            "delay": 280,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "box-shadow",
+            "duration": 220,
+            "delay": 280,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "transform",
+            "duration": 360,
+            "delay": 280,
+            "easing": "ease"
+          }
+        ]
+      },
+      {
+        "t_ms": 124,
+        "metric_0": "72",
+        "dots": "7",
+        "wash_without": "circle(959.978px at calc(10.2533% + 112.228px) -36.2581px)",
+        "transitions": [
+          {
+            "target": "wwt-thumb",
+            "property": "background-color",
+            "duration": 300,
+            "delay": 0,
+            "easing": "cubic-bezier(0.3"
+          },
+          {
+            "target": "wwt-thumb",
+            "property": "transform",
+            "duration": 380,
+            "delay": 0,
+            "easing": "cubic-bezier(0.3"
+          },
+          {
+            "target": "wwt-opt",
+            "property": "color",
+            "duration": 220,
+            "delay": 60,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-opt",
+            "property": "color",
+            "duration": 220,
+            "delay": 60,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-wash:without",
+            "property": "clip-path",
+            "duration": 520,
+            "delay": 0,
+            "easing": "cubic-bezier(0.16"
+          },
+          {
+            "target": "wwt-wash:with",
+            "property": "clip-path",
+            "duration": 0,
+            "delay": 720,
+            "easing": "linear"
+          },
+          {
+            "target": "wwt-variant:without",
+            "property": "opacity",
+            "duration": 280,
+            "delay": 120,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-variant:without",
+            "property": "transform",
+            "duration": 420,
+            "delay": 120,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-variant:with",
+            "property": "transform",
+            "duration": 240,
+            "delay": 0,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-variant:with",
+            "property": "visibility",
+            "duration": 0,
+            "delay": 240,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-variant:without",
+            "property": "opacity",
+            "duration": 280,
+            "delay": 120,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-variant:without",
+            "property": "transform",
+            "duration": 420,
+            "delay": 120,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-variant:with",
+            "property": "transform",
+            "duration": 240,
+            "delay": 0,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-variant:with",
+            "property": "visibility",
+            "duration": 0,
+            "delay": 240,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-variant:without",
+            "property": "opacity",
+            "duration": 280,
+            "delay": 120,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-variant:without",
+            "property": "transform",
+            "duration": 420,
+            "delay": 120,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-variant:with",
+            "property": "transform",
+            "duration": 240,
+            "delay": 0,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-variant:with",
+            "property": "visibility",
+            "duration": 0,
+            "delay": 240,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "background-color",
+            "duration": 220,
+            "delay": 0,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "box-shadow",
+            "duration": 220,
+            "delay": 0,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "transform",
+            "duration": 360,
+            "delay": 0,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "background-color",
+            "duration": 220,
+            "delay": 28,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "box-shadow",
+            "duration": 220,
+            "delay": 28,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "transform",
+            "duration": 360,
+            "delay": 28,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "background-color",
+            "duration": 220,
+            "delay": 56,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "box-shadow",
+            "duration": 220,
+            "delay": 56,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "transform",
+            "duration": 360,
+            "delay": 56,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "background-color",
+            "duration": 220,
+            "delay": 84,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "box-shadow",
+            "duration": 220,
+            "delay": 84,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "transform",
+            "duration": 360,
+            "delay": 84,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "background-color",
+            "duration": 220,
+            "delay": 112,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "box-shadow",
+            "duration": 220,
+            "delay": 112,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "transform",
+            "duration": 360,
+            "delay": 112,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "background-color",
+            "duration": 220,
+            "delay": 140,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "box-shadow",
+            "duration": 220,
+            "delay": 140,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "transform",
+            "duration": 360,
+            "delay": 140,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "background-color",
+            "duration": 220,
+            "delay": 168,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "box-shadow",
+            "duration": 220,
+            "delay": 168,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "transform",
+            "duration": 360,
+            "delay": 168,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "background-color",
+            "duration": 220,
+            "delay": 196,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "box-shadow",
+            "duration": 220,
+            "delay": 196,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "transform",
+            "duration": 360,
+            "delay": 196,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "background-color",
+            "duration": 220,
+            "delay": 224,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "box-shadow",
+            "duration": 220,
+            "delay": 224,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "transform",
+            "duration": 360,
+            "delay": 224,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "background-color",
+            "duration": 220,
+            "delay": 252,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "box-shadow",
+            "duration": 220,
+            "delay": 252,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "transform",
+            "duration": 360,
+            "delay": 252,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "background-color",
+            "duration": 220,
+            "delay": 280,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "box-shadow",
+            "duration": 220,
+            "delay": 280,
+            "easing": "ease"
+          },
+          {
+            "target": "wwt-dot",
+            "property": "transform",
+            "duration": 360,
+            "delay": 280,
+            "easing": "ease"
+          }
+        ]
+      },
+      {
+        "t_ms": 243,
+        "metric_0": "56",
+        "dots": "10",
+        "wash_without": "circle(1071.23px at calc(2.74998% + 125.233px) -40.46px)",
+        "transitions": null
+      },
+      {
+        "t_ms": 408,
+        "metric_0": "43",
+        "dots": "13",
+        "wash_without": "circle(1109.38px at calc(0.176939% + 129.693px) -41.9009px)",
+        "transitions": null
+      },
+      {
+        "t_ms": 809,
+        "metric_0": "38",
+        "dots": "14",
+        "wash_without": "circle(6000px at 130px -42px)",
+        "transitions": null
+      },
+      {
+        "t_ms": 1303,
+        "metric_0": "38",
+        "dots": "14",
+        "wash_without": "circle(6000px at 130px -42px)",
+        "transitions": null
+      }
+    ],
+    "to_with_transitions": [
+      {
+        "target": "wwt-thumb",
+        "property": "background-color",
+        "duration": 300,
+        "delay": 0,
+        "easing": "cubic-bezier(0.3"
+      },
+      {
+        "target": "wwt-thumb",
+        "property": "transform",
+        "duration": 380,
+        "delay": 0,
+        "easing": "cubic-bezier(0.3"
+      },
+      {
+        "target": "wwt-opt",
+        "property": "color",
+        "duration": 220,
+        "delay": 60,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-opt",
+        "property": "color",
+        "duration": 220,
+        "delay": 60,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-wash:without",
+        "property": "clip-path",
+        "duration": 0,
+        "delay": 720,
+        "easing": "linear"
+      },
+      {
+        "target": "wwt-wash:with",
+        "property": "clip-path",
+        "duration": 720,
+        "delay": 0,
+        "easing": "cubic-bezier(0.16"
+      },
+      {
+        "target": "wwt-variant:without",
+        "property": "opacity",
+        "duration": 180,
+        "delay": 0,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-variant:without",
+        "property": "transform",
+        "duration": 240,
+        "delay": 0,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-variant:without",
+        "property": "visibility",
+        "duration": 0,
+        "delay": 240,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-variant:with",
+        "property": "opacity",
+        "duration": 280,
+        "delay": 120,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-variant:with",
+        "property": "transform",
+        "duration": 420,
+        "delay": 120,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-variant:without",
+        "property": "opacity",
+        "duration": 180,
+        "delay": 0,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-variant:without",
+        "property": "transform",
+        "duration": 240,
+        "delay": 0,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-variant:without",
+        "property": "visibility",
+        "duration": 0,
+        "delay": 240,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-variant:with",
+        "property": "opacity",
+        "duration": 280,
+        "delay": 120,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-variant:with",
+        "property": "transform",
+        "duration": 420,
+        "delay": 120,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-variant:without",
+        "property": "opacity",
+        "duration": 180,
+        "delay": 0,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-variant:without",
+        "property": "transform",
+        "duration": 240,
+        "delay": 0,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-variant:without",
+        "property": "visibility",
+        "duration": 0,
+        "delay": 240,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-variant:with",
+        "property": "opacity",
+        "duration": 280,
+        "delay": 120,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-variant:with",
+        "property": "transform",
+        "duration": 420,
+        "delay": 120,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-dot",
+        "property": "background-color",
+        "duration": 220,
+        "delay": 280,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-dot",
+        "property": "box-shadow",
+        "duration": 220,
+        "delay": 280,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-dot",
+        "property": "transform",
+        "duration": 360,
+        "delay": 280,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-dot",
+        "property": "background-color",
+        "duration": 220,
+        "delay": 252,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-dot",
+        "property": "box-shadow",
+        "duration": 220,
+        "delay": 252,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-dot",
+        "property": "transform",
+        "duration": 360,
+        "delay": 252,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-dot",
+        "property": "background-color",
+        "duration": 220,
+        "delay": 224,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-dot",
+        "property": "box-shadow",
+        "duration": 220,
+        "delay": 224,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-dot",
+        "property": "transform",
+        "duration": 360,
+        "delay": 224,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-dot",
+        "property": "background-color",
+        "duration": 220,
+        "delay": 196,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-dot",
+        "property": "box-shadow",
+        "duration": 220,
+        "delay": 196,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-dot",
+        "property": "transform",
+        "duration": 360,
+        "delay": 196,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-dot",
+        "property": "background-color",
+        "duration": 220,
+        "delay": 168,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-dot",
+        "property": "box-shadow",
+        "duration": 220,
+        "delay": 168,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-dot",
+        "property": "transform",
+        "duration": 360,
+        "delay": 168,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-dot",
+        "property": "background-color",
+        "duration": 220,
+        "delay": 140,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-dot",
+        "property": "box-shadow",
+        "duration": 220,
+        "delay": 140,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-dot",
+        "property": "transform",
+        "duration": 360,
+        "delay": 140,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-dot",
+        "property": "background-color",
+        "duration": 220,
+        "delay": 112,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-dot",
+        "property": "box-shadow",
+        "duration": 220,
+        "delay": 112,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-dot",
+        "property": "transform",
+        "duration": 360,
+        "delay": 112,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-dot",
+        "property": "background-color",
+        "duration": 220,
+        "delay": 84,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-dot",
+        "property": "box-shadow",
+        "duration": 220,
+        "delay": 84,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-dot",
+        "property": "transform",
+        "duration": 360,
+        "delay": 84,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-dot",
+        "property": "background-color",
+        "duration": 220,
+        "delay": 56,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-dot",
+        "property": "box-shadow",
+        "duration": 220,
+        "delay": 56,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-dot",
+        "property": "transform",
+        "duration": 360,
+        "delay": 56,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-dot",
+        "property": "background-color",
+        "duration": 220,
+        "delay": 28,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-dot",
+        "property": "box-shadow",
+        "duration": 220,
+        "delay": 28,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-dot",
+        "property": "transform",
+        "duration": 360,
+        "delay": 28,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-dot",
+        "property": "background-color",
+        "duration": 220,
+        "delay": 0,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-dot",
+        "property": "box-shadow",
+        "duration": 220,
+        "delay": 0,
+        "easing": "ease"
+      },
+      {
+        "target": "wwt-dot",
+        "property": "transform",
+        "duration": 360,
+        "delay": 0,
+        "easing": "ease"
+      }
+    ],
+    "running_after_1300ms": [],
+    "settled": true,
+    "after_resize": {
+      "clip": "circle(6000px at 382px -42px)",
+      "radius": 6000,
+      "diagonal": 772
+    },
+    "durations_to_without": {
+      "wwt-thumb/background-color": 300,
+      "wwt-thumb/transform": 380,
+      "wwt-opt/color": 220,
+      "wwt-wash:without/clip-path": 520,
+      "wwt-wash:with/clip-path": 0,
+      "wwt-variant:without/opacity": 280,
+      "wwt-variant:without/transform": 420,
+      "wwt-variant:with/opacity": 180,
+      "wwt-variant:with/transform": 240,
+      "wwt-variant:with/visibility": 0,
+      "wwt-dot/background-color": 220,
+      "wwt-dot/box-shadow": 220,
+      "wwt-dot/transform": 360
+    },
+    "durations_to_with": {
+      "wwt-thumb/background-color": 300,
+      "wwt-thumb/transform": 380,
+      "wwt-opt/color": 220,
+      "wwt-wash:without/clip-path": 0,
+      "wwt-wash:with/clip-path": 720,
+      "wwt-variant:without/opacity": 180,
+      "wwt-variant:without/transform": 240,
+      "wwt-variant:without/visibility": 0,
+      "wwt-variant:with/opacity": 280,
+      "wwt-variant:with/transform": 420,
+      "wwt-dot/background-color": 220,
+      "wwt-dot/box-shadow": 220,
+      "wwt-dot/transform": 360
+    },
+    "longest_css_transition_ms": 720,
+    "problems": []
+  },
+  "reduced_motion": {
+    "metric_0_after_40ms": "38",
+    "running": [],
+    "wash_without": "circle(6000px at 130px -42px)",
+    "variant_transition": "0s",
+    "problems": []
+  },
+  "forced_colors": {
+    "emulated": true,
+    "states": [
+      {
+        "state": "with",
+        "thumbBackground": "rgb(67, 56, 202)",
+        "thumbOverChosen": true,
+        "chosenDecoration": "underline",
+        "panelBorder": "1px",
+        "washDisplay": "none",
+        "seg1": "rgb(55, 0, 110)",
+        "seg2": "rgb(0, 0, 0)",
+        "closedDot": "rgb(0, 0, 0) 0px 0px 0px 2px inset"
+      },
+      {
+        "state": "without",
+        "thumbBackground": "rgb(55, 0, 110)",
+        "thumbOverChosen": true,
+        "chosenDecoration": "underline",
+        "panelBorder": "1px",
+        "washDisplay": "none",
+        "seg1": "rgb(55, 0, 110)",
+        "seg2": "rgb(0, 0, 0)",
+        "closedDot": "rgb(0, 0, 0) 0px 0px 0px 2px inset"
+      }
+    ],
+    "problems": []
+  },
+  "hostile_css": {
+    "stylesheet": "*{box-sizing:content-box} html{font-size:10px} body{font:italic 20px/2 Georgia,serif;letter-spacing:1px;text-transform:uppercase;text-align:center;color:#c00;word-spacing:4px} div{line-height:2;padding:3px} p{margin:1em 0;line-height:1.8;font-size:18px} span{letter-spacing:3px;font-weight:900} h2,h3{font-size:30px;font-weight:900;margin:1em 0} section{padding:30px;text-align:center;background:#ffe} button,input,label{display:block;width:100%;margin:10px;padding:6px} fieldset{border:3px groove red;padding:20px;margin:20px} legend{display:block;font-size:24px} svg{width:100%;height:auto;display:block} rect{fill:red} line{stroke:red} figure{margin:40px;padding:8px} ul,li{list-style:disc;margin-left:20px;padding:4px} dl,dd{margin:20px} dt{font-weight:900} .host p{color:red;font-size:22px} .host span{text-decoration:underline} .host *{outline:1px dashed red;border-radius:0}",
+    "results": [
+      {
+        "width": 1440,
+        "state": "with",
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0
+      },
+      {
+        "width": 1440,
+        "state": "without",
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0
+      },
+      {
+        "width": 390,
+        "state": "with",
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0
+      },
+      {
+        "width": 390,
+        "state": "without",
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0
+      }
+    ]
+  },
+  "no_javascript": [
+    {
+      "width": 1440,
+      "mode": "static",
+      "state": "with",
+      "inputs": 0,
+      "note_visible": true,
+      "geometry": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 1180
+      },
+      "panel_matches_mounted": true,
+      "panel_signature": {
+        "text": "Routine admin runs in the background The operator drafts quotes, chases invoices and books follow-ups; a person approves anything out of the ordinary. The team gets its afternoons back. Enquiries answered the same day 91 % 91% +53 pts vs without Typical wait for a quote 0.5 days 0.5 days \u22122.0 days vs without Where a 37.5-hour week goes, per person Routine admin 4.5 h 4.5 h Client work 33.0 h 33.0 h Loose ends still open on Friday 3 / 14 Open Closed",
+        "width": 1180,
+        "height": 317.5,
+        "open": "truetruetruefalsefalsefalsefalsefalsefalsefalsefalsefalsefalsefalse",
+        "bar": "120.00,880.00",
+        "visible": "hvhvhv"
+      },
+      "problems": []
+    },
+    {
+      "width": 390,
+      "mode": "static",
+      "state": "with",
+      "inputs": 0,
+      "note_visible": true,
+      "geometry": {
+        "pageOverflowX": 0,
+        "outside": [],
+        "rootWidth": 358
+      },
+      "panel_matches_mounted": true,
+      "panel_signature": {
+        "text": "Routine admin runs in the background The operator drafts quotes, chases invoices and books follow-ups; a person approves anything out of the ordinary. The team gets its afternoons back. Enquiries answered the same day 91 % 91% +53 pts vs without Typical wait for a quote 0.5 days 0.5 days \u22122.0 days vs without Where a 37.5-hour week goes, per person Routine admin 4.5 h 4.5 h Client work 33.0 h 33.0 h Loose ends still open on Friday 3 / 14 Open Closed",
+        "width": 358,
+        "height": 684,
+        "open": "truetruetruefalsefalsefalsefalsefalsefalsefalsefalsefalsefalsefalse",
+        "bar": "120.00,880.00",
+        "visible": "hvhvhv"
+      },
+      "problems": []
+    }
+  ]
+}

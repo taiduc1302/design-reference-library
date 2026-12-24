@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>City notifications panel - usage example (fictional data)</title>
+<link rel="stylesheet" href="./city-notifications-panel.css">
+<style>
+  body { margin: 16px; background: #F3F5F8; }
+  #panel { --cnp-height: 520px; } /* the panel is 280 x 720 px unless --cnp-width / --cnp-height say otherwise */
+</style>
+</head>
+<body>
+<div id="panel"></div>
+<script type="module">
+import { renderNotificationsPanel } from './city-notifications-panel.mjs';
+
+// Fictional: service notices of the Harbourline Ferry Network. This is the panel's own "view" input:
+// your titles, your text. The three source measures (10-year insights, all-city alerts, one-city
+// insights) build such a view from scorecard data; see USAGE.md.
+const input = {
+  title: 'Service notices',
+  subtitle: 'Harbourline • week 23',
+  badge: { text: '2 notices', tone: 'red' },
+  cards: [
+    {
+      tone: 'red', icon: 'alert', label: 'Cancelled', meta: 'Today',
+      title: 'Skerry Point 14:10 sailing',
+      body: ['Swell above ', { em: '3.5 m', tone: 'red' }, ' at the outer berth.'],
+    },
+    {
+      tone: 'amber', icon: 'warning', label: 'Delay', meta: 'Route 4',
+      title: 'Ansel Quay turnaround',
+      body: ['Running ', { em: '25 min late', tone: 'amber' }, ' after a ramp fault.'],
+    },
+  ],
+  footer: {
+    icon: 'doc', label: 'Summary', title: 'On-time sailings',
+    body: [{ em: '91.4 %', tone: 'brand' }, ' this week. See the ', { strong: 'timetable' }, ' for replacements.'],
+  },
+};
+
+// There is no mount function for a view: the renderer returns escaped markup, assign it yourself.
+document.querySelector('#panel').innerHTML = renderNotificationsPanel(input, { idPrefix: 'notices' });
+</script>
+</body>
+</html>

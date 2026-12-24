@@ -24,7 +24,14 @@
 
 > Use `taiduc1302/design-reference-library` for design references. Read its AGENTS.md, catalog, licensing rules and corresponding pattern. Do not transplant the full upstream repo. Explain the visual hierarchy and implement a minimal slice, then test it on narrow and desktop screens. Use only synthetic data in public examples, and log license/provenance for copied code.
 
-## Existing reusable components (v0.2)
+## Visual fidelity redesign (active, issue #12)
+
+- [Roadmap and checkpoints](VISUAL_FIDELITY_ROADMAP.md) — resume the first unfinished VF item.
+- [Source-first gallery](../gallery/fidelity.html) and [fidelity catalog](../catalog/visual-fidelity/patterns.json).
+- [VF-01 inventory](VISUAL_FIDELITY_INVENTORY.md) and its JSON record.
+- First adaptation: [Peaches KPI Row](../components/fidelity/peaches-kpi-row/SOURCE.md) (pending owner review).
+
+## Existing reusable components (v0.2, now LEGACY_GENERIC)
 
 - [Component API and demo](../components/README.md) — original, dependency-free UI code for KPI, status, sparkline, decision callout and table.
 - [Provenance](COMPONENT_PROVENANCE.md) — precise source commits and concept notes.

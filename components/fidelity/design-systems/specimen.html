@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design systems specimen - PBI Theme, The World of Peaches, City Scorecard (VF-07)</title>
+  <!-- Local files only: vendored OFL fonts and the generated token files. No network requests. -->
+  <link rel="stylesheet" href="../fonts/fonts.css">
+  <link rel="stylesheet" href="./city.css">
+  <link rel="stylesheet" href="./peaches.css">
+  <link rel="stylesheet" href="./pbi-theme.css">
+  <link rel="stylesheet" href="./specimen.css">
+  <script type="module" src="./specimen.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">Design Reference Library · VF-07 · source-derived design systems</p>
+      <h1>Design systems specimen</h1>
+      <p class="lede">Tokens extracted from three pinned MIT repositories by Gus Bavia. Author values are shown unchanged; contrast is computed, failures are labelled, and opt-in accessible variants are marked as <em>not author colours</em>. Status: <strong>SOURCE_ADAPTATION_PENDING</strong> (no owner review yet).</p>
+      <div class="toolbar" role="group" aria-label="Display options">
+        <button type="button" id="mode-toggle" class="tool" aria-pressed="false">Dark mode</button>
+        <button type="button" id="aa-toggle" class="tool" aria-pressed="false">Opt-in AA variants</button>
+        <span class="tool-note" id="mode-note" aria-live="polite">Light mode. Dark applies to the PBI Theme section and this page; Peaches and City have no dark source theme.</span>
+      </div>
+      <nav aria-label="Systems">
+        <ul class="toc">
+          <li><a href="#pbi">PBI Theme (engine)</a></li>
+          <li><a href="#peaches">The World of Peaches</a></li>
+          <li><a href="#city">City Sustainability Scorecard</a></li>
+          <li><a href="#notes">Notes</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <section id="pbi" class="sys pbi-theme" aria-labelledby="pbi-h" data-mood="professional">
+      <h2 id="pbi-h">PBI Theme Gen <span class="kind">colour engine</span></h2>
+      <p class="src" data-src="pbi-theme"></p>
+      <form class="engine" id="engine" aria-describedby="engine-help">
+        <p id="engine-help" class="help">The engine regenerates all 37 colour slots from three brand colours, as documented in <code>references/color-engine.md</code>. Defaults are the example inputs printed in the skill questionnaire.</p>
+        <div class="fields">
+          <label>Primary <input type="color" name="primary" value="#20252e"></label>
+          <label>Secondary <input type="color" name="secondary" value="#f5b833"></label>
+          <label>Tertiary <input type="color" name="tertiary" value="#3b82f6"></label>
+          <label>Mood
+            <select name="mood"><option value="professional" selected>professional</option><option value="bold">bold</option><option value="minimal">minimal</option></select>
+          </label>
+          <label>Borders
+            <select name="border"><option value="">(mood)</option><option value="default">default</option><option value="rounded">rounded</option><option value="sharp">sharp</option><option value="none">none</option></select>
+          </label>
+          <label>Accessibility
+            <select name="accessibility"><option value="none" selected>none</option><option value="wcag-aa">wcag-aa</option><option value="wcag-aaa">wcag-aaa</option><option value="low-vision">low-vision</option><option value="achromatopsia">achromatopsia</option></select>
+          </label>
+          <button type="button" class="tool" id="engine-reset">Reset to documented example</button>
+        </div>
+        <output class="engine-status" id="engine-status" aria-live="polite"></output>
+      </form>
+      <div data-render="pbi"></div>
+    </section>
+
+    <section id="peaches" class="sys peach-sys" aria-labelledby="peaches-h">
+      <h2 id="peaches-h">The World of Peaches <span class="kind">author tokens · light only</span></h2>
+      <p class="src" data-src="peaches"></p>
+      <div data-render="peaches"></div>
+    </section>
+
+    <section id="city" class="sys city-sys" aria-labelledby="city-h">
+      <h2 id="city-h">City Sustainability Scorecard <span class="kind">derived tokens · light content + dark navigation</span></h2>
+      <p class="src" data-src="city"></p>
+      <div data-render="city"></div>
+    </section>
+
+    <section id="notes" class="sys notes" aria-labelledby="notes-h">
+      <h2 id="notes-h">Notes</h2>
+      <ul>
+        <li>Contrast ratios use the WCAG 2.x relative-luminance formula, truncated to two decimals so a failure is never rounded up. Thresholds: 4.5:1 text, 3:1 large text and graphics.</li>
+        <li>Fonts: Jost and Cormorant Garamond are vendored OFL files (<code>components/fidelity/fonts/</code>). Segoe UI (named by the Power BI themes and the City measures) is a Windows system font and is not shipped; other platforms show <code>system-ui</code>.</li>
+        <li>The specimen chrome (this header, borders and focus rings outside the systems) uses neutral colours that are not part of any system.</li>
+        <li>Provenance for every token: <code>catalog/visual-fidelity/design-systems.json</code>; deviations and observations: <code>components/fidelity/design-systems/SOURCE.md</code>.</li>
+      </ul>
+    </section>
+  </main>
+  <footer class="wrap foot"><p>Upstream code MIT, Copyright (c) 2026 Gus Bavia. This page uses fictional data only.</p></footer>
+</body>
+</html>

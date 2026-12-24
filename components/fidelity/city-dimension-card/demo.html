@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>City Dimension Card - source adaptation (VF-04)</title>
+<link rel="stylesheet" href="../city-shared/demo.css">
+<link rel="stylesheet" href="./city-dimension-card.css">
+<style>.host { height: 191px; }</style>
+</head>
+<body>
+<main class="stage">
+  <h1>Dimension cards</h1>
+  <p class="sub">Source adaptation of the page-2 cards of <em>City Sustainability Scorecard</em> by Gus Bavia &middot; synthetic data</p>
+  <h2>Larkhaven (fictional), 2024</h2>
+  <div class="grid" id="base" style="--cell: 200px"></div>
+  <h2>Marrowdale (fictional), 2024</h2>
+  <div class="grid" id="declining" style="--cell: 200px"></div>
+  <h2>Problem states</h2>
+  <div class="grid" id="stress" style="--cell: 200px"></div>
+  <p class="note">The dot marks the selected year: blue when the change from the year before is an improvement (a fall for housing cost and emissions), red otherwise. Hover, focus (Tab) or tap a card for its Quick Guide; Esc dismisses it.
+  All names and values are fictional. Source: <a href="https://github.com/gusbavia/city-sustainability-scorecard/tree/87020be37c73b8b5e34c91407919987e55e75780/dax/05-html-cards">gusbavia/city-sustainability-scorecard @ 87020be</a> (MIT). Provenance and deviations: <a href="./SOURCE.md">SOURCE.md</a>.</p>
+</main>
+<script type="module">
+  import { mountDimensionCard } from './city-dimension-card.mjs';
+  import { BASE_CARDS, CARD_STATES } from './fixtures.mjs';
+  const add = (grid, caption, input, key) => {
+    const figure = document.createElement('figure');
+    figure.append(Object.assign(document.createElement('figcaption'), { textContent: caption }));
+    const host = Object.assign(document.createElement('div'), { className: 'host' });
+    figure.append(host);
+    document.querySelector(grid).append(figure);
+    mountDimensionCard(host, input, { idPrefix: `demo-${key}` });
+  };
+  BASE_CARDS.forEach((input, i) => add('#base', input.dimension, input, `b${i}`));
+  CARD_STATES.declining.forEach((input, i) => add('#declining', input.dimension, input, `d${i}`));
+  add('#stress', '2020 selected', CARD_STATES.midYear[0], 's1');
+  add('#stress', 'No year selected', CARD_STATES.noYear[0], 's2');
+  add('#stress', '2015 (no previous year)', CARD_STATES.firstYear[0], 's3');
+  add('#stress', 'Spaced city name', CARD_STATES.spacedName[0], 's4');
+  document.body.dataset.ready = '1';
+</script>
+</body>
+</html>

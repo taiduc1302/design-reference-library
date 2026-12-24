@@ -1,0 +1,5 @@
+/** Example inputs, one per item, and a whole page for the report shell (fictional Harbourline Ferry Network). */
+import { ferryDashboard } from './examples/ferry.mjs';
+
+export { EXAMPLE_STAT_CARD, EXAMPLE_PAGE_HEADER, EXAMPLE_CHART_HEADER, EXAMPLE_TOGGLE, EXAMPLE_TILE_SLICER } from './index.mjs';
+export const EXAMPLE_REPORT_SHELL = Object.freeze(ferryDashboard());

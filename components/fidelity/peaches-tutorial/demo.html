@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Peaches Tutorial Guide - source adaptation (VF-04)</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="./peaches-tutorial.css">
+<style>
+  body { margin: 0; background: #F5F5F4; color: #3D2F28; font-family: 'Jost', system-ui, sans-serif; }
+  .stage { width: min(1280px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 48px; }
+  h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; font-size: clamp(28px, 4vw, 40px); margin: 0; }
+  .sub { margin: 4px 0 16px; font-size: 14px; color: #6B5D52; }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 0 0 16px; font-size: 14px; }
+  fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; }
+  legend { float: left; margin-right: 8px; font-weight: 600; }
+  .report { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 0; background: #FFFFFF; border-radius: 12px; overflow: hidden; }
+  .side { background: #F5F5F4; border-right: 1px solid #EDEBE8; padding: 16px 11px; display: flex; flex-direction: column; justify-content: flex-end; min-height: 200px; }
+  .side p { margin: 0 0 auto; font-size: 13px; color: #6B5D52; }
+  .demo-region { position: relative; height: 600px; overflow: hidden; background: #F5F5F4; padding: 16px; box-sizing: border-box; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); grid-auto-rows: min-content; gap: 12px; }
+  .tile { background: #FFFFFF; border-radius: 12px; padding: 14px 16px; min-height: 96px; }
+  .tile b { display: block; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: #6B5D52; }
+  .tile span { display: block; font-size: 30px; font-weight: 300; margin-top: 6px; }
+  .tile.wide { grid-column: 1 / -1; min-height: 220px; background: repeating-linear-gradient(0deg, #F0EBE4 0 1px, transparent 1px 36px), #FFFFFF; }
+  .tile button { margin-top: 8px; font: inherit; font-size: 13px; padding: 4px 10px; border: 1px solid #C96A3A; border-radius: 6px; background: #FFFFFF; color: #A4532B; }
+  .note { margin-top: 20px; font-size: 13px; line-height: 1.6; color: #6B5D52; max-width: 780px; }
+  .note a { color: #A4532B; }
+  @media (max-width: 720px) {
+    .report { grid-template-columns: minmax(0, 1fr); }
+    .side { min-height: 0; border-right: 0; border-bottom: 1px solid #EDEBE8; }
+    .side p { margin-bottom: 10px; }
+    .demo-region { height: 560px; }
+  }
+</style>
+</head>
+<body>
+<main class="stage">
+  <h1>Tutorial Guide</h1>
+  <p class="sub">Source adaptation of <em>The World of Peaches</em> by Gus Bavia &middot; the four "How to read" guides &middot; synthetic page content</p>
+  <div class="controls">
+    <fieldset id="guides"><legend>Guide</legend></fieldset>
+    <fieldset id="faces"><legend>Typeface</legend>
+      <label><input type="radio" name="face" value="report" checked> As rendered in the report</label>
+      <label><input type="radio" name="face" value="declared"> As declared (vendored Jost + Cormorant)</label>
+    </fieldset>
+  </div>
+  <div class="report">
+    <aside class="side" aria-label="Report navigation">
+      <p>Synthetic report page. The guide opens over the page area on the right, as in the report.</p>
+      <div id="trigger-slot"></div>
+    </aside>
+    <div class="demo-region" id="region">
+      <div class="tile"><b>Harvest</b><span>21.4M t</span></div>
+      <div class="tile"><b>Exports</b><span>$1.9B</span></div>
+      <div class="tile"><b>Imports</b><span>$1.8B</span><button type="button">Synthetic control</button></div>
+      <div class="tile"><b>Balance</b><span>+$0.1B</span></div>
+      <div class="tile wide"><b>Trend (fictional)</b></div>
+    </div>
+  </div>
+  <p class="note">Activate <strong>How to read</strong> (mouse, keyboard or touch) to open the guide; the close icon, Esc or the button again close it and focus returns to the button. While it is open, the covered page is inert.
+  All page content is fictional; the guide copy is the author's. Source: <a href="https://github.com/gusbavia/the-world-of-peaches/tree/0692068e53acf75550c0290824f0fc0aa6090a8a/dax">gusbavia/the-world-of-peaches @ 0692068</a> (MIT). Provenance and deviations: <a href="./SOURCE.md">SOURCE.md</a>.</p>
+</main>
+<script type="module">
+  import { mountTutorialGuide, GUIDE_KEYS, TUTORIAL_GUIDES } from './peaches-tutorial.mjs';
+  import { TUTORIAL_STATES } from './fixtures.mjs';
+  const choices = { ...Object.fromEntries(GUIDE_KEYS.map((k) => [k, `Page ${GUIDE_KEYS.indexOf(k) + 1} · ${TUTORIAL_GUIDES[k].page}`])), customPanel: 'Custom (long text)', customCard: 'Custom card' };
+  const region = document.querySelector('#region');
+  const slot = document.querySelector('#trigger-slot');
+  const set = document.querySelector('#guides');
+  let guide = null;
+  const mount = (key) => {
+    const wasOpen = guide?.open;
+    guide?.destroy();
+    guide = mountTutorialGuide(region, TUTORIAL_STATES[key] ?? key, { triggerHost: slot, idPrefix: `demo-${key}` });
+    if (document.querySelector('input[name=face]:checked').value === 'declared') guide.element.classList.add('demo-declared');
+    if (wasOpen) guide.open();
+  };
+  for (const [key, label] of Object.entries(choices)) {
+    const l = document.createElement('label');
+    const r = Object.assign(document.createElement('input'), { type: 'radio', name: 'guide', value: key, checked: key === 'overview' });
+    r.addEventListener('change', () => mount(key));
+    l.append(r, ' ', label);
+    set.append(l);
+  }
+  const faceStyle = document.createElement('style');
+  faceStyle.textContent = ".wpt.demo-declared { --wpt-sans: Jost, 'Helvetica Neue', sans-serif; --wpt-serif: 'Cormorant Garamond', Georgia, serif; }";
+  document.head.append(faceStyle);
+  for (const r of document.querySelectorAll('input[name=face]')) r.addEventListener('change', () => guide.element.classList.toggle('demo-declared', r.value === 'declared' && r.checked));
+  mount('overview');
+  await document.fonts.ready;
+  document.body.dataset.ready = '1';
+</script>
+</body>
+</html>

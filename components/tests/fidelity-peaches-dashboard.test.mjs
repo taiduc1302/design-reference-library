@@ -1,0 +1,148 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { fmt, roundHalfAway, divide, createModel, context, overviewTrend, continentalShare, overviewKpiInput, displayName, CHINA_EXCL_PROD } from '../fidelity/peaches-dashboard/peaches-data.mjs';
+import { renderTrendHeader, buildTrendSvg, trendFmtVal, trendTooltip, renderContinentalShare, esc } from '../fidelity/peaches-dashboard/peaches-measures.mjs';
+import { tradeInsight, tradeBars, mapHeader, tradeMapValues, renderTradeInsight, renderTradeBars, renderMapHeader } from '../fidelity/peaches-dashboard/peaches-page-trade.mjs';
+import { renderPeachesPage, renderVisual, computePage, normaliseState, LAYOUTS, PAGES, PAGE_MODULES } from '../fidelity/peaches-dashboard/peaches-dashboard.mjs';
+import { frameSvg, renderTileMap, regionOptions, renderDropdownSlicer, renderButtonSlicer } from '../fidelity/peaches-dashboard/peaches-native.mjs';
+import { computeKpiRowModel } from '../fidelity/peaches-kpi-row/peaches-kpi-row.mjs';
+import { computeTowerModel } from '../fidelity/peaches-trade-tower/peaches-trade-tower.mjs';
+import { BASE, REPLICA, STATES, buildDataset } from '../fidelity/peaches-dashboard/fixtures.mjs';
+
+const model = createModel(BASE.data);
+const ctx = context(model, { year: 2024 });
+
+test('FORMAT, ROUND and DIVIDE follow DAX', () => {
+  assert.equal(fmt(20.44, '0.#'), '20.4');
+  assert.equal(fmt(20, '0.#'), '20.'); // DAX keeps the decimal point of an optional digit
+  assert.equal(fmt(1.1135, '0.##'), '1.11');
+  assert.equal(fmt(1234567.4, '#,##0'), '1,234,567');
+  assert.equal(fmt(0.0661, '0.#%'), '6.6%');
+  assert.equal(fmt(-0.0255, '0.0%'), '-2.6%');
+  assert.equal(fmt(2.5, '0'), '3');
+  assert.equal(fmt(null, '0'), '');
+  assert.equal(roundHalfAway(-2.5, 0), -3);
+  assert.equal(divide(null, 3), null);
+  assert.equal(divide(3, 0, 0), 0);
+  assert.equal(displayName('Türkiye'), 'Turkey');
+});
+
+test('replica fixture reproduces the figures of the author screenshots', () => {
+  const k = computeKpiRowModel(overviewKpiInput(model, ctx, 'Production'));
+  assert.deepEqual([k._ProdFmt, k._PDF, k._ProdCnt, k._TopVF, k._TopSh], ['27.9M', '+2.6%', '79', '17.6M', '63%']);
+  assert.deepEqual([k._ExpFmt, k._EDF, k._TE1F, k._TE1S, k._ImpFmt, k._IDF, k._TI1F, k._TI1S], ['$2.8B', '+6.6%', '$1.1B', '39.9%', '$3.0B', '+9.8%', '$445M', '14.8%']);
+  assert.deepEqual([k._BalFmt, k._BDF, k._Vol, k._Rat], ['-$0.2B', '-75.8%', '3.9M tons', '7%']);
+  const t = overviewTrend(model, ctx, 'Production');
+  assert.deepEqual([t.growthPct, t.fmtFrom, t.fmtTo, t.title, t.yearRange], ['+36.8%', '20.4M', '27.9M', 'Production 14y Trend', '2010 — 2024']);
+  const labels = t.vals.map((v) => trendFmtVal(v, { isProd: true, isBal: false }));
+  assert.deepEqual(labels, ['20M', '21M', '21M', '22M', '22M', '24M', '23M', '24M', '24M', '25M', '24M', '25M', '27M', '27M', '28M']);
+  const s = continentalShare(model, ctx, 'Production');
+  assert.deepEqual([s.c1Name, s.c1Pct, s.c2Name, s.c2Pct, s.restPct], ['Asia', 75, 'Europe', 13, 12]);
+  const b = tradeBars(model, ctx, 'Export');
+  assert.deepEqual(b.rows.map((r) => r.expPct), [42, 61, 55, 80, 93]);
+  const tower = computeTowerModel(computePage({ ...BASE, page: 'Trade' }).tower);
+  assert.deepEqual([tower.k1Value, tower.k1Delta], ['7%', '2.0M tonnes of 27.9M tonnes produced']);
+  assert.deepEqual(tower.gap.map((g) => [g.share, g.rate]), [['63%', '1%'], ['5%', '50%'], ['4%', '22%'], ['4%', '11%']]);
+  assert.deepEqual(tower.rankRows.map((r) => [r.val, r.pct]), [['$1.11B', '39.9'], ['$256.9M', '9.2'], ['$181.7M', '6.5']]);
+  const html = renderMapHeader(mapHeader(model, ctx, 'Export'));
+  assert.match(html, />\$2\.79B</);
+  assert.match(html, />\+6\.6% vs 2023</);
+  assert.match(html, />\+2\.0%</);
+  assert.match(html, />-\$222\.5M</);
+  assert.match(renderTradeInsight(tradeInsight(model, ctx, 'Export')), /57\.5% of global peach exports/);
+});
+
+test('trend chart: same marks as the measure script', () => {
+  const t = overviewTrend(model, ctx, 'Production');
+  const { svg, meta } = buildTrendSvg(t, 566, 191);
+  assert.equal((svg.match(/class="wt-grid"/g) || []).length, 4);
+  assert.equal((svg.match(/class="wt-hz"/g) || []).length, 15);
+  assert.match(svg, />PEAK</);
+  assert.match(svg, />LOW</);
+  assert.match(svg, />\+6\.2%</); // two largest gains and two largest drops are marked
+  assert.match(svg, />-2\.8%</);
+  assert.equal(meta.bestIdx, 14);
+  assert.match(trendTooltip(meta, 14), /PEAK VALUE/);
+  assert.match(trendTooltip(meta, 6), /LARGEST YOY DROP/);
+  const bal = overviewTrend(model, ctx, 'Trade Balance');
+  // all-negative balance: dataMax is clamped to 0, so the zero line sits on the top edge and is not drawn (as upstream)
+  assert.doesNotMatch(buildTrendSvg(bal, 566, 191).svg, /stroke-dasharray="4,3"/);
+  assert.match(renderTrendHeader(bal), /Export minus import value per year/);
+});
+
+test('China parts are excluded from the trend totals as in the measure', () => {
+  const data = buildDataset();
+  data.countries.push({ name: CHINA_EXCL_PROD[0], continent: 'Asia' });
+  data.production.push({ country: CHINA_EXCL_PROD[0], year: 2024, element: 'Production', value: 5e6 });
+  const m2 = createModel(data);
+  assert.equal(overviewTrend(m2, context(m2, { year: 2024 }), 'Production').vals.at(-1), 27900);
+});
+
+test('slicer context: continent, country and HASONEVALUE', () => {
+  const eu = context(model, { year: 2024, continent: 'Europe' });
+  assert.ok(eu.hasOneContinent && !eu.hasOneCountry);
+  const one = context(model, { year: 2024, country: 'Marisol' });
+  assert.ok(one.hasOneCountry && one.continent === 'Europe');
+  const s = continentalShare(model, one, 'Export Value');
+  assert.equal(s.c2Name, 'Others');
+  assert.match(renderContinentalShare(s), /Marisol&#39;s share of global exports/);
+  const ti = tradeInsight(model, one, 'Import');
+  assert.ok(ti.single && ti.selRank > 0);
+  assert.match(renderTradeInsight(ti), /Marisol<br>Imports/);
+  assert.equal(tradeBars(model, eu, 'Export').selContinent, 'Europe');
+  assert.match(renderTradeBars(tradeBars(model, eu, 'Export')), /opacity:0\.35/);
+  assert.equal(tradeMapValues(model, ctx, 'Export').filter((v) => v.value != null).length, 5);
+});
+
+test('every dynamic value is escaped and no network URL is emitted', () => {
+  const evil = '<img src=x onerror=alert(1)>';
+  const data = buildDataset({ names: { Calvera: evil, Veloria: `${evil}'"` } });
+  for (const page of PAGES) {
+    const html = renderPeachesPage({ ...BASE, data, page, country: page === 'Trade' ? `${evil}'"` : null });
+    assert.ok(!html.includes('<img src=x'), page);
+    // no fetched resource from the network (attribution links to the source repository are plain anchors)
+    assert.ok(!/(src|poster|srcset)=['"]https?:|url\(['"]?https?:|<link|<script/i.test(html), `${page} must not load from the network`);
+    assert.ok([...html.matchAll(/https?:\/\/[^'" )]+/g)].every((m) => /^https:\/\/(www\.w3\.org|github\.com\/gusbavia\/the-world-of-peaches)/.test(m[0])), `${page} links only to the source`);
+  }
+  assert.equal(esc(`a'"<>&`), 'a&#39;&quot;&lt;&gt;&amp;');
+  assert.ok(!renderTileMap([{ name: evil, continent: 'Asia', value: 1 }]).includes('<img'));
+  assert.ok(!renderDropdownSlicer({ id: 'x', label: evil, field: 'f', options: [{ value: evil, label: evil }], selected: evil }).includes('<img'));
+  assert.ok(!renderButtonSlicer({ label: evil, field: 'f', items: [{ value: evil, label: evil }], selected: evil }).includes('<img'));
+  assert.throws(() => normaliseState({}), TypeError);
+  assert.throws(() => createModel({ countries: [{ name: 'A', continent: 'Atlantis' }], production: [], trade: [] }), RangeError);
+});
+
+test('page assembly follows the report layout', () => {
+  assert.deepEqual(PAGES, ['Welcome', 'Overview', 'Production', 'Trade', 'Tabular View']);
+  const o = LAYOUTS.Overview;
+  assert.deepEqual([o.kpi.x, o.kpi.y, o.kpi.w, o.kpi.h, o.kpi.z], [272.22, 141.11, 977.78, 210, 6000]);
+  assert.deepEqual([o.year.z, o.region.z, o.nav.z], [0, 1000, 10000]);
+  const t = LAYOUTS.Trade;
+  assert.deepEqual([t.tower.x, t.tower.w, t.flow.z, t.tmap.z], [1053.57, 197.1, 6000, 7000]);
+  for (const [name, input] of Object.entries({ BASE, REPLICA, ...STATES })) {
+    for (const page of Object.keys(PAGE_MODULES)) {
+      const html = renderPeachesPage({ ...input, page });
+      assert.ok(html.includes(`data-page='${page}'`), `${name} ${page}`);
+      const m = computePage({ ...input, page });
+      assert.doesNotThrow(() => JSON.stringify(m), `${name} ${page} model is serialisable`);
+    }
+  }
+  assert.match(renderVisual('metric', { ...BASE, metric: 'Trade Balance' }), /data-value='Trade Balance' aria-checked='true'/);
+  assert.match(frameSvg('Trade'), />Who Trades</);
+  assert.equal(regionOptions(model).filter((o) => o.level === 0).length, 5);
+});
+
+test('Production, Tabular View and Welcome reproduce the replica figures', () => {
+  const strip = (h) => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  const kpi2 = strip(renderVisual('kpi2', { ...BASE, page: 'Production' }));
+  for (const s of ['17.6M tonnes', '27.9M t', '+2.6% vs 2023', '1.6M ha', '-0.7% vs 2023', '17.8 t/ha', '+3.3% vs 2023', '2.3%']) assert.ok(kpi2.includes(s), s);
+  const waffle = strip(renderVisual('waffle', { ...BASE, page: 'Production' }));
+  for (const s of ['63.2%', '4.9%', '4.2%', '17.6M of 27.9M tonnes']) assert.ok(waffle.includes(s), s);
+  const tab = computePage({ ...BASE, page: 'Tabular View' }).tabular;
+  assert.equal(tab.totalCountries, 79);
+  assert.match(renderVisual('cover', { ...BASE, page: 'Welcome' }), /Peach/);
+  for (const page of ['Production', 'Tabular View', 'Welcome']) {
+    const L = LAYOUTS[page];
+    assert.ok(Object.values(L).every((b) => Number.isFinite(b.x) && Number.isFinite(b.z) && typeof b.src === 'string'), page);
+  }
+});

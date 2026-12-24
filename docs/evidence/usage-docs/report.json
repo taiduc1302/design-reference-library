@@ -1,0 +1,357 @@
+{
+  "generated_by": "python scripts/qa_usage_examples.py",
+  "date": "2026-12-10",
+  "browser": "Chromium 151.0.7922.34 (Playwright, headless)",
+  "platform": "win32",
+  "viewports": [
+    "1440x900",
+    "390x844"
+  ],
+  "checks": [
+    "page loads",
+    "root selector present with size and content",
+    "no console error or uncaught exception",
+    "no failed request",
+    "no request outside the local server",
+    "no horizontal overflow",
+    "theme probes (1440 only)"
+  ],
+  "examples": 5,
+  "failures": 0,
+  "results": [
+    {
+      "id": "peaches-kpi-row",
+      "file": "components/fidelity/peaches-kpi-row/usage-example.html",
+      "rootSelector": ".wop-kpi",
+      "ok": true,
+      "runs": [
+        {
+          "width": 1440,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 1408,
+            "height": 301.09,
+            "left": 16,
+            "right": 1424,
+            "text": 925,
+            "graphics": 11,
+            "brokenImages": 0,
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "fontsFailed": []
+          },
+          "themeProbes": [
+            {
+              "css": ".wop-kpi { --wop-acc: rgb(1, 2, 3); }",
+              "selector": ".wop-ov-title",
+              "property": "color",
+              "expect": "rgb(1, 2, 3)",
+              "got": "rgb(1, 2, 3)",
+              "ok": true
+            },
+            {
+              "css": ":root { --wop-acc: rgb(1, 2, 3); }",
+              "selector": ".wop-ov-title",
+              "property": "color",
+              "expectNot": "rgb(1, 2, 3)",
+              "got": "rgb(201, 106, 58)",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "width": 390,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 358,
+            "height": 926.08,
+            "left": 16,
+            "right": 374,
+            "text": 925,
+            "graphics": 11,
+            "brokenImages": 0,
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "fontsFailed": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "peaches-trade-tower",
+      "file": "components/fidelity/peaches-trade-tower/usage-example.html",
+      "rootSelector": ".wtt",
+      "ok": true,
+      "runs": [
+        {
+          "width": 1440,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 198,
+            "height": 551,
+            "left": 16,
+            "right": 214,
+            "text": 513,
+            "graphics": 5,
+            "brokenImages": 0,
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "fontsFailed": []
+          },
+          "themeProbes": [
+            {
+              "css": ".wtt { --wtt-heading: rgb(1, 2, 3); }",
+              "selector": ".wtt-val",
+              "property": "color",
+              "expect": "rgb(1, 2, 3)",
+              "got": "rgb(1, 2, 3)",
+              "ok": true
+            },
+            {
+              "css": ":root { --wtt-heading: rgb(1, 2, 3); }",
+              "selector": ".wtt-val",
+              "property": "color",
+              "expectNot": "rgb(1, 2, 3)",
+              "got": "rgb(61, 47, 40)",
+              "ok": true
+            },
+            {
+              "css": ".wtt { --wtt-accent: rgb(1, 2, 3); }",
+              "selector": ".wtt-rank-pos",
+              "property": "color",
+              "expectNot": "rgb(1, 2, 3)",
+              "got": "rgb(212, 168, 106)",
+              "ok": true
+            },
+            {
+              "css": ".wtt, .wtt[data-flow=\"import\"] { --wtt-accent: rgb(1, 2, 3); }",
+              "selector": ".wtt-rank-pos",
+              "property": "color",
+              "expect": "rgb(1, 2, 3)",
+              "got": "rgb(1, 2, 3)",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "width": 390,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 198,
+            "height": 551,
+            "left": 16,
+            "right": 214,
+            "text": 513,
+            "graphics": 5,
+            "brokenImages": 0,
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "fontsFailed": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "city-peak-card",
+      "file": "components/fidelity/city-peak-card/usage-example.html",
+      "rootSelector": ".cpk",
+      "ok": true,
+      "runs": [
+        {
+          "width": 1440,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 184,
+            "height": 213,
+            "left": 16,
+            "right": 200,
+            "text": 261,
+            "graphics": 1,
+            "brokenImages": 0,
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "fontsFailed": []
+          },
+          "themeProbes": [
+            {
+              "css": ".cpk { --cpk-bg: rgb(1, 2, 3); }",
+              "selector": ".cpk",
+              "property": "background-color",
+              "expect": "rgb(1, 2, 3)",
+              "got": "rgb(1, 2, 3)",
+              "ok": true
+            },
+            {
+              "css": ":root { --cpk-bg: rgb(1, 2, 3); }",
+              "selector": ".cpk",
+              "property": "background-color",
+              "expectNot": "rgb(1, 2, 3)",
+              "got": "rgb(10, 22, 40)",
+              "ok": true
+            },
+            {
+              "css": "#card { --cpk-min-height: 300px; height: auto; }",
+              "selector": ".cpk",
+              "property": "min-height",
+              "expect": "300px",
+              "got": "300px",
+              "ok": true
+            },
+            {
+              "css": ".cpk { --cpk-accent: rgb(1, 2, 3); }",
+              "selector": ".cpk-icon",
+              "property": "stroke",
+              "expectNot": "rgb(1, 2, 3)",
+              "got": "rgb(74, 155, 155)",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "width": 390,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 184,
+            "height": 213,
+            "left": 16,
+            "right": 200,
+            "text": 261,
+            "graphics": 1,
+            "brokenImages": 0,
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "fontsFailed": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "city-yoy-pill",
+      "file": "components/fidelity/city-yoy-pill/usage-example.html",
+      "rootSelector": "img.cyp",
+      "ok": true,
+      "runs": [
+        {
+          "width": 1440,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 76,
+            "height": 22,
+            "left": 105.86,
+            "right": 181.86,
+            "text": 0,
+            "graphics": 1,
+            "brokenImages": 0,
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "fontsFailed": []
+          },
+          "themeProbes": [
+            {
+              "css": "table { --cyp-width: 120px; }",
+              "selector": "img.cyp",
+              "property": "width",
+              "expect": "120px",
+              "got": "120px",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "width": 390,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 76,
+            "height": 22,
+            "left": 105.86,
+            "right": 181.86,
+            "text": 0,
+            "graphics": 1,
+            "brokenImages": 0,
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "fontsFailed": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "city-trend-sparkline",
+      "file": "components/fidelity/city-trend-sparkline/usage-example.html",
+      "rootSelector": "img.cts",
+      "ok": true,
+      "runs": [
+        {
+          "width": 1440,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 152,
+            "height": 44,
+            "left": 16,
+            "right": 168,
+            "text": 0,
+            "graphics": 1,
+            "brokenImages": 0,
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "fontsFailed": []
+          },
+          "themeProbes": [
+            {
+              "css": "body { --cts-width: 200px; }",
+              "selector": "img.cts",
+              "property": "width",
+              "expectNot": "200px",
+              "got": "152px",
+              "ok": true
+            },
+            {
+              "css": "#spark { --cts-width: 200px; }",
+              "selector": "img.cts",
+              "property": "width",
+              "expect": "200px",
+              "got": "200px",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "width": 390,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 152,
+            "height": 44,
+            "left": 16,
+            "right": 168,
+            "text": 0,
+            "graphics": 1,
+            "brokenImages": 0,
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "fontsFailed": []
+          }
+        }
+      ]
+    }
+  ]
+}

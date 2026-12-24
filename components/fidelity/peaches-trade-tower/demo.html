@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Peaches KPI Trade Tower - source adaptation (VF-04)</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="./peaches-trade-tower.css">
+<style>
+  body { margin: 0; background: #F5F5F4; color: #3D2F28; font-family: 'Jost', system-ui, sans-serif; }
+  .stage { width: min(1180px, calc(100% - 32px)); margin: 0 auto; padding: 32px 0 48px; }
+  h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; font-size: clamp(28px, 4vw, 40px); margin: 0; }
+  .sub { margin: 4px 0 20px; font-size: 14px; color: #6B5D52; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 198px), 1fr)); gap: 16px; }
+  figure { margin: 0; }
+  figcaption { font-size: 12px; color: #6B5D52; margin: 0 0 6px; letter-spacing: .08em; text-transform: uppercase; }
+  .note { margin-top: 28px; font-size: 13px; line-height: 1.6; color: #6B5D52; max-width: 760px; }
+  .note a { color: #A4532B; }
+</style>
+</head>
+<body>
+<main class="stage">
+  <h1>KPI Trade Tower</h1>
+  <p class="sub">Source adaptation of <em>The World of Peaches</em> by Gus Bavia &middot; synthetic data</p>
+  <div class="grid" id="towers"></div>
+  <p class="note">Hover, focus (Tab) or tap a section to show its explanation; Esc closes a tapped section. All names and values are fictional; the flag is original placeholder art.
+  The tower uses the system UI font, as the published report does (the source measure names Jost but never loads it).
+  Source: <a href="https://github.com/gusbavia/the-world-of-peaches/blob/0692068e53acf75550c0290824f0fc0aa6090a8a/dax/Page-3---005---KPI-Trade-Tower.dax">gusbavia/the-world-of-peaches @ 0692068</a> (MIT). Provenance and deviations: <a href="./SOURCE.md">SOURCE.md</a>.</p>
+</main>
+<script type="module">
+  import { mountTradeTower } from './peaches-trade-tower.mjs';
+  import { BASE_TOWER, TOWER_STATES } from './fixtures.mjs';
+  const labels = { base: 'Export flow', importFlow: 'Import flow', withFlags: 'With flag', singleCountry: 'One country selected', longLabels: 'Long names' };
+  const grid = document.querySelector('#towers');
+  for (const [key, input] of Object.entries({ base: BASE_TOWER, ...TOWER_STATES })) {
+    const figure = document.createElement('figure');
+    const caption = Object.assign(document.createElement('figcaption'), { textContent: labels[key] ?? key });
+    const host = document.createElement('div');
+    figure.append(caption, host);
+    grid.append(figure);
+    mountTradeTower(host, input, { idPrefix: `demo-${key}` });
+  }
+  document.body.dataset.ready = '1';
+</script>
+</body>
+</html>

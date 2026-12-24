@@ -1,0 +1,690 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/taiduc1302/design-reference-library/components/fidelity/city-trend-sparkline/input.schema.json",
+  "title": "City trend sparkline input",
+  "description": "Input of computeSparklineModel, sparklineSvg, renderSparkline, sparklineLabel, renderSparklineImage and mountSparkline (city-trend-sparkline.mjs): five yearly series of one city, combined into one overall score per year. The code ignores unknown members; this schema rejects them to catch typos.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "city",
+    "year",
+    "series"
+  ],
+  "properties": {
+    "city": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "\\S",
+      "description": "With null or without the member nothing is drawn (the functions return an empty string). The name is not shown; it only feeds the gradient id inside the SVG. An empty or blank string throws."
+    },
+    "year": {
+      "type": "integer",
+      "description": "Last year drawn: the line runs from startYear to this year and the x axis spans exactly that period. A year before startYear draws nothing. A year beyond the data squeezes the line into the left part of the image."
+    },
+    "startYear": {
+      "type": "integer",
+      "default": 2015,
+      "description": "First year of the x axis (hard-coded to 2015 in the source). Pass it whenever your data starts in another year, otherwise the line starts part-way across and the text alternative still says 2015."
+    },
+    "series": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "livability",
+        "affordability",
+        "transit",
+        "emissions",
+        "greenSpace"
+      ],
+      "description": "The five dimension series. Overall score per year = (livability + affordability + transit + (100 - emissions) + greenSpace) / 5; the formula is fixed. A year that one series lacks counts as 0 for that series (a missing emissions year therefore adds 100), with no warning. All five are validated even when nothing is drawn.",
+      "properties": {
+        "livability": {
+          "$ref": "#/$defs/series",
+          "description": "Livability score per year (0-100 in the source)."
+        },
+        "affordability": {
+          "$ref": "#/$defs/series",
+          "description": "Housing affordability index per year."
+        },
+        "transit": {
+          "$ref": "#/$defs/series",
+          "description": "Transit score per year."
+        },
+        "emissions": {
+          "$ref": "#/$defs/series",
+          "description": "Emissions index per year; enters the score inverted (100 - value)."
+        },
+        "greenSpace": {
+          "$ref": "#/$defs/series",
+          "description": "Green space percentage per year."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "series": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "year",
+          "value"
+        ],
+        "properties": {
+          "year": {
+            "type": "integer",
+            "description": "Calendar year; one row per year."
+          },
+          "value": {
+            "type": "number",
+            "description": "Value for that year. Only the shape matters: the line is stretched between the lowest and highest overall score."
+          }
+        }
+      }
+    }
+  },
+  "x-throws": [
+    {
+      "pointer": "",
+      "mutation": {
+        "set": null
+      },
+      "when": "input is not an object",
+      "error": "TypeError",
+      "message": "input must be an object"
+    },
+    {
+      "pointer": "/city",
+      "mutation": {
+        "set": " "
+      },
+      "when": "empty or blank string (null is accepted)",
+      "error": "TypeError",
+      "message": "city must be a non-empty string"
+    },
+    {
+      "pointer": "/year",
+      "mutation": "remove",
+      "when": "missing or not an integer",
+      "error": "TypeError",
+      "message": "year must be an integer year"
+    },
+    {
+      "pointer": "/startYear",
+      "mutation": {
+        "set": "2018"
+      },
+      "when": "not an integer (a string, a fraction, null)",
+      "error": "TypeError",
+      "message": "startYear must be an integer year"
+    },
+    {
+      "pointer": "/series",
+      "mutation": "remove",
+      "when": "missing: the first dimension is reported",
+      "error": "TypeError",
+      "message": "series.livability must be an array"
+    },
+    {
+      "pointer": "/series/livability",
+      "mutation": "remove",
+      "when": "missing or not an array",
+      "error": "TypeError",
+      "message": "series.livability must be an array"
+    },
+    {
+      "pointer": "/series/affordability",
+      "mutation": "remove",
+      "when": "missing or not an array",
+      "error": "TypeError",
+      "message": "series.affordability must be an array"
+    },
+    {
+      "pointer": "/series/transit",
+      "mutation": "remove",
+      "when": "missing or not an array",
+      "error": "TypeError",
+      "message": "series.transit must be an array"
+    },
+    {
+      "pointer": "/series/emissions",
+      "mutation": "remove",
+      "when": "missing or not an array",
+      "error": "TypeError",
+      "message": "series.emissions must be an array"
+    },
+    {
+      "pointer": "/series/greenSpace",
+      "mutation": "remove",
+      "when": "missing or not an array",
+      "error": "TypeError",
+      "message": "series.greenSpace must be an array"
+    },
+    {
+      "pointer": "/series/livability/0/year",
+      "mutation": "remove",
+      "when": "missing or not an integer (same for the other four series)",
+      "error": "TypeError",
+      "message": "series.livability[0].year must be an integer year"
+    },
+    {
+      "pointer": "/series/livability/0/value",
+      "mutation": "remove",
+      "when": "missing or not a finite number",
+      "error": "TypeError",
+      "message": "series.livability[0].value must be a finite number"
+    },
+    {
+      "pointer": "/series/affordability/0/year",
+      "mutation": "remove",
+      "when": "missing or not an integer",
+      "error": "TypeError",
+      "message": "series.affordability[0].year must be an integer year"
+    },
+    {
+      "pointer": "/series/affordability/0/value",
+      "mutation": "remove",
+      "when": "missing or not a finite number",
+      "error": "TypeError",
+      "message": "series.affordability[0].value must be a finite number"
+    },
+    {
+      "pointer": "/series/transit/0/year",
+      "mutation": "remove",
+      "when": "missing or not an integer",
+      "error": "TypeError",
+      "message": "series.transit[0].year must be an integer year"
+    },
+    {
+      "pointer": "/series/transit/0/value",
+      "mutation": "remove",
+      "when": "missing or not a finite number",
+      "error": "TypeError",
+      "message": "series.transit[0].value must be a finite number"
+    },
+    {
+      "pointer": "/series/emissions/0/year",
+      "mutation": "remove",
+      "when": "missing or not an integer",
+      "error": "TypeError",
+      "message": "series.emissions[0].year must be an integer year"
+    },
+    {
+      "pointer": "/series/emissions/0/value",
+      "mutation": "remove",
+      "when": "missing or not a finite number",
+      "error": "TypeError",
+      "message": "series.emissions[0].value must be a finite number"
+    },
+    {
+      "pointer": "/series/greenSpace/0/year",
+      "mutation": "remove",
+      "when": "missing or not an integer",
+      "error": "TypeError",
+      "message": "series.greenSpace[0].year must be an integer year"
+    },
+    {
+      "pointer": "/series/greenSpace/0/value",
+      "mutation": "remove",
+      "when": "missing or not a finite number",
+      "error": "TypeError",
+      "message": "series.greenSpace[0].value must be a finite number"
+    },
+    {
+      "pointer": "/series/transit",
+      "mutation": {
+        "set": [
+          {
+            "year": 2020,
+            "value": 61.2
+          },
+          {
+            "year": 2020,
+            "value": 64.7
+          }
+        ]
+      },
+      "schemaValid": true,
+      "when": "two rows for the same year (a rule JSON Schema cannot express)",
+      "error": "RangeError",
+      "message": "series.transit has two rows for 2020"
+    },
+    {
+      "pointer": "/series",
+      "mutation": {
+        "set": {
+          "livability": [],
+          "affordability": [],
+          "transit": [],
+          "emissions": [],
+          "greenSpace": []
+        }
+      },
+      "when": "no series has a year between startYear and year",
+      "error": "RangeError",
+      "message": "series has no year in the sparkline range"
+    }
+  ],
+  "x-fallbacks": [
+    {
+      "pointer": "/city",
+      "mutation": "remove",
+      "schemaValid": false,
+      "result": "Nothing is drawn: empty string, and mount leaves the host empty.",
+      "equals": ""
+    },
+    {
+      "pointer": "/city",
+      "mutation": {
+        "set": null
+      },
+      "result": "Nothing is drawn (empty string).",
+      "equals": ""
+    },
+    {
+      "pointer": "/year",
+      "mutation": {
+        "set": 2017
+      },
+      "result": "Year before startYear: nothing is drawn (empty string).",
+      "equals": ""
+    },
+    {
+      "pointer": "/year",
+      "mutation": {
+        "set": 2018
+      },
+      "result": "Year equal to startYear: a single point, no low/peak dots.",
+      "contains": [
+        "alt=\"Overall score 2018: one year of data\""
+      ]
+    },
+    {
+      "pointer": "/startYear",
+      "mutation": "remove",
+      "result": "The axis starts in 2015 although the data starts in 2018: the line begins a third of the way across and the text alternative names 2015.",
+      "contains": [
+        "alt=\"Overall score 2015–2024: low in 2018, peak in 2024\""
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "city": "Larkhaven",
+      "year": 2024,
+      "series": {
+        "livability": [
+          {
+            "year": 2015,
+            "value": 61.2
+          },
+          {
+            "year": 2016,
+            "value": 59.8
+          },
+          {
+            "year": 2017,
+            "value": 60.9
+          },
+          {
+            "year": 2018,
+            "value": 62.4
+          },
+          {
+            "year": 2019,
+            "value": 63.1
+          },
+          {
+            "year": 2020,
+            "value": 60.2
+          },
+          {
+            "year": 2021,
+            "value": 59.4
+          },
+          {
+            "year": 2022,
+            "value": 60.8
+          },
+          {
+            "year": 2023,
+            "value": 61.5
+          },
+          {
+            "year": 2024,
+            "value": 62.7
+          }
+        ],
+        "affordability": [
+          {
+            "year": 2015,
+            "value": 38.4
+          },
+          {
+            "year": 2016,
+            "value": 37.9
+          },
+          {
+            "year": 2017,
+            "value": 36.2
+          },
+          {
+            "year": 2018,
+            "value": 35.8
+          },
+          {
+            "year": 2019,
+            "value": 34.1
+          },
+          {
+            "year": 2020,
+            "value": 36.7
+          },
+          {
+            "year": 2021,
+            "value": 37.3
+          },
+          {
+            "year": 2022,
+            "value": 35.2
+          },
+          {
+            "year": 2023,
+            "value": 33.9
+          },
+          {
+            "year": 2024,
+            "value": 34.6
+          }
+        ],
+        "transit": [
+          {
+            "year": 2015,
+            "value": 71.4
+          },
+          {
+            "year": 2016,
+            "value": 69.8
+          },
+          {
+            "year": 2017,
+            "value": 70.2
+          },
+          {
+            "year": 2018,
+            "value": 72.9
+          },
+          {
+            "year": 2019,
+            "value": 73.5
+          },
+          {
+            "year": 2020,
+            "value": 68.1
+          },
+          {
+            "year": 2021,
+            "value": 66.4
+          },
+          {
+            "year": 2022,
+            "value": 67.9
+          },
+          {
+            "year": 2023,
+            "value": 68.6
+          },
+          {
+            "year": 2024,
+            "value": 69.2
+          }
+        ],
+        "emissions": [
+          {
+            "year": 2015,
+            "value": 46.8
+          },
+          {
+            "year": 2016,
+            "value": 45.9
+          },
+          {
+            "year": 2017,
+            "value": 44.2
+          },
+          {
+            "year": 2018,
+            "value": 43.1
+          },
+          {
+            "year": 2019,
+            "value": 42.7
+          },
+          {
+            "year": 2020,
+            "value": 38.9
+          },
+          {
+            "year": 2021,
+            "value": 41.6
+          },
+          {
+            "year": 2022,
+            "value": 40.2
+          },
+          {
+            "year": 2023,
+            "value": 39.4
+          },
+          {
+            "year": 2024,
+            "value": 37.8
+          }
+        ],
+        "greenSpace": [
+          {
+            "year": 2015,
+            "value": 34.2
+          },
+          {
+            "year": 2016,
+            "value": 33.6
+          },
+          {
+            "year": 2017,
+            "value": 35.1
+          },
+          {
+            "year": 2018,
+            "value": 35.8
+          },
+          {
+            "year": 2019,
+            "value": 36.4
+          },
+          {
+            "year": 2020,
+            "value": 35.9
+          },
+          {
+            "year": 2021,
+            "value": 37.2
+          },
+          {
+            "year": 2022,
+            "value": 38.1
+          },
+          {
+            "year": 2023,
+            "value": 38.8
+          },
+          {
+            "year": 2024,
+            "value": 41.3
+          }
+        ]
+      }
+    },
+    {
+      "city": "Port Maren",
+      "year": 2024,
+      "startYear": 2018,
+      "series": {
+        "livability": [
+          {
+            "year": 2018,
+            "value": 57.2
+          },
+          {
+            "year": 2019,
+            "value": 58.9
+          },
+          {
+            "year": 2020,
+            "value": 57.4
+          },
+          {
+            "year": 2021,
+            "value": 58.8
+          },
+          {
+            "year": 2022,
+            "value": 60.3
+          },
+          {
+            "year": 2023,
+            "value": 61.9
+          },
+          {
+            "year": 2024,
+            "value": 63.4
+          }
+        ],
+        "affordability": [
+          {
+            "year": 2018,
+            "value": 44.9
+          },
+          {
+            "year": 2019,
+            "value": 43.2
+          },
+          {
+            "year": 2020,
+            "value": 44
+          },
+          {
+            "year": 2021,
+            "value": 42.7
+          },
+          {
+            "year": 2022,
+            "value": 41.1
+          },
+          {
+            "year": 2023,
+            "value": 39.8
+          },
+          {
+            "year": 2024,
+            "value": 38.6
+          }
+        ],
+        "transit": [
+          {
+            "year": 2018,
+            "value": 66.4
+          },
+          {
+            "year": 2019,
+            "value": 68.9
+          },
+          {
+            "year": 2020,
+            "value": 61.2
+          },
+          {
+            "year": 2021,
+            "value": 64.7
+          },
+          {
+            "year": 2022,
+            "value": 69.5
+          },
+          {
+            "year": 2023,
+            "value": 72.8
+          },
+          {
+            "year": 2024,
+            "value": 74.6
+          }
+        ],
+        "emissions": [
+          {
+            "year": 2018,
+            "value": 55.1
+          },
+          {
+            "year": 2019,
+            "value": 53.8
+          },
+          {
+            "year": 2020,
+            "value": 49.6
+          },
+          {
+            "year": 2021,
+            "value": 51.3
+          },
+          {
+            "year": 2022,
+            "value": 50.2
+          },
+          {
+            "year": 2023,
+            "value": 48.7
+          },
+          {
+            "year": 2024,
+            "value": 46.9
+          }
+        ],
+        "greenSpace": [
+          {
+            "year": 2018,
+            "value": 22.8
+          },
+          {
+            "year": 2019,
+            "value": 23.6
+          },
+          {
+            "year": 2020,
+            "value": 24.1
+          },
+          {
+            "year": 2021,
+            "value": 24.9
+          },
+          {
+            "year": 2022,
+            "value": 25.4
+          },
+          {
+            "year": 2023,
+            "value": 26.8
+          },
+          {
+            "year": 2024,
+            "value": 27.5
+          }
+        ]
+      }
+    }
+  ]
+}

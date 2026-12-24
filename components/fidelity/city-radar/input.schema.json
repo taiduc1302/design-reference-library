@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/taiduc1302/design-reference-library/components/fidelity/city-radar/input.schema.json",
+  "title": "City radar input",
+  "description": "Input of computeRadarModel, renderRadar and mountRadar (city-radar.mjs): five scores on a 0-100 scale. The code ignores unknown members; this schema rejects them to catch typos.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "scores"
+  ],
+  "properties": {
+    "city": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Used only in the accessible name of the chart (\"Port Maren: performance by dimension — …\"). Missing, null or empty: the name starts with \"performance by dimension\". Not validated: a non-string is converted with String()."
+    },
+    "scores": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "livability",
+        "affordability",
+        "transit",
+        "emissions",
+        "greenSpace"
+      ],
+      "description": "One value per axis, all five required. 0 is the centre, 100 the outer ring. Values are not clamped: above 100 the point is drawn outside the dashed pentagon (and may leave the image), below 0 it crosses the centre. Each value is printed next to its point as a whole number with a percent sign, whatever its unit.",
+      "properties": {
+        "transit": {
+          "type": "number",
+          "description": "Top axis, labelled \"Transit Quality\"."
+        },
+        "livability": {
+          "type": "number",
+          "description": "Upper right axis, labelled \"Livability Index\"."
+        },
+        "greenSpace": {
+          "type": "number",
+          "description": "Lower right axis, labelled \"Green Space %\"."
+        },
+        "affordability": {
+          "type": "number",
+          "description": "Lower left axis, labelled \"Housing Affordability\"."
+        },
+        "emissions": {
+          "type": "number",
+          "description": "Upper left axis, labelled \"Emissions Index\". Drawn like the others: a high value reaches outward although lower emissions are better."
+        }
+      }
+    }
+  },
+  "x-throws": [
+    {
+      "pointer": "",
+      "mutation": {
+        "set": null
+      },
+      "when": "input is not an object",
+      "error": "TypeError",
+      "message": "input must be an object"
+    },
+    {
+      "pointer": "/scores",
+      "mutation": "remove",
+      "when": "missing or not an object",
+      "error": "TypeError",
+      "message": "scores must be an object"
+    },
+    {
+      "pointer": "/scores/transit",
+      "mutation": "remove",
+      "when": "missing or not a finite number",
+      "error": "TypeError",
+      "message": "scores.transit must be a finite number"
+    },
+    {
+      "pointer": "/scores/livability",
+      "mutation": "remove",
+      "when": "missing or not a finite number",
+      "error": "TypeError",
+      "message": "scores.livability must be a finite number"
+    },
+    {
+      "pointer": "/scores/greenSpace",
+      "mutation": "remove",
+      "when": "missing or not a finite number",
+      "error": "TypeError",
+      "message": "scores.greenSpace must be a finite number"
+    },
+    {
+      "pointer": "/scores/affordability",
+      "mutation": "remove",
+      "when": "missing or not a finite number",
+      "error": "TypeError",
+      "message": "scores.affordability must be a finite number"
+    },
+    {
+      "pointer": "/scores/emissions",
+      "mutation": "remove",
+      "when": "missing or not a finite number",
+      "error": "TypeError",
+      "message": "scores.emissions must be a finite number"
+    },
+    {
+      "pointer": "/scores/transit",
+      "mutation": {
+        "set": "74.6"
+      },
+      "when": "numeric string instead of a number",
+      "error": "TypeError",
+      "message": "scores.transit must be a finite number"
+    }
+  ],
+  "x-fallbacks": [
+    {
+      "pointer": "/city",
+      "mutation": "remove",
+      "result": "The accessible name has no city prefix.",
+      "contains": [
+        "-t'>performance by dimension — Transit Quality 75%"
+      ]
+    },
+    {
+      "pointer": "/scores/transit",
+      "mutation": {
+        "set": 150
+      },
+      "result": "Not clamped: the label reads 150% and the point lies outside the chart (y = -20 in the 500-unit drawing, so it is cut off).",
+      "contains": [
+        ">150%</text>",
+        "cy='-19.99"
+      ]
+    },
+    {
+      "pointer": "/scores/greenSpace",
+      "mutation": {
+        "set": 0
+      },
+      "result": "The point sits on the centre; its label reads 0%.",
+      "contains": [
+        ">0%</text>"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "city": "Larkhaven",
+      "scores": {
+        "livability": 62.7,
+        "affordability": 34.6,
+        "transit": 69.2,
+        "emissions": 37.8,
+        "greenSpace": 41.3
+      }
+    },
+    {
+      "city": "Port Maren",
+      "scores": {
+        "livability": 63.4,
+        "affordability": 38.6,
+        "transit": 74.6,
+        "emissions": 46.9,
+        "greenSpace": 27.5
+      }
+    }
+  ]
+}

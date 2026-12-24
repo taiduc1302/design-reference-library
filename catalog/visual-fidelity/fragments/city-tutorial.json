@@ -1,0 +1,311 @@
+{
+  "schema_version": 1,
+  "updated_on": "2026-12-09",
+  "note": "Fragment for catalog/visual-fidelity/patterns.json (entries use its schema); merge per docs/handoff/city-tutorial.md.",
+  "entries": [
+    {
+      "id": "city-tutorial",
+      "name": "City Tutorial Walkthrough (23 step cards, page dimming, arrow, Close/Next/Start/Finish, bookmark sequence on 5 pages)",
+      "vf_item": "VF-04",
+      "fidelity_status": "SOURCE_ADAPTATION_PENDING",
+      "qa_status": "VISUALLY_CHECKED",
+      "reviewer_verdict": "PENDING_OWNER_REVIEW",
+      "source": {
+        "repository": "gusbavia/city-sustainability-scorecard",
+        "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+        "paths": [
+          "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+          "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+          "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+          "dax/02-tutorial-walkthrough/Tutorial-Page-1---04-Metric-Selection.dax",
+          "dax/02-tutorial-walkthrough/Tutorial-Page-1---05-Visualization-Modes.dax",
+          "dax/02-tutorial-walkthrough/Tutorial-Page-1---06-Navigation.dax",
+          "dax/02-tutorial-walkthrough/Tutorial-Page-1---07-Complete.dax",
+          "dax/02-tutorial-walkthrough/Tutorial-Page-2---01-Welcome.dax",
+          "dax/02-tutorial-walkthrough/Tutorial-Page-2---02-Radar-Chart.dax",
+          "dax/02-tutorial-walkthrough/Tutorial-Page-2---03-Performance-Insight.dax",
+          "dax/02-tutorial-walkthrough/Tutorial-Page-2---04-Performance-Cards.dax",
+          "dax/02-tutorial-walkthrough/Tutorial-Page-2---07-Complete.dax",
+          "dax/02-tutorial-walkthrough/Tutorial-Page-3---01-Welcome.dax",
+          "dax/02-tutorial-walkthrough/Tutorial-Page-3---02-Filters.dax",
+          "dax/02-tutorial-walkthrough/Tutorial-Page-3---03-City-Highlight.dax",
+          "dax/02-tutorial-walkthrough/Tutorial-Page-3---04-Rank-Details.dax",
+          "dax/02-tutorial-walkthrough/Tutorial-Page-3---05-Analysis.dax",
+          "dax/02-tutorial-walkthrough/Tutorial-Page-3---06-Complete.dax",
+          "dax/02-tutorial-walkthrough/Tutorial-Page-4---01-Welcome.dax",
+          "dax/02-tutorial-walkthrough/Tutorial-Page-4---02-Line-Chart.dax",
+          "dax/02-tutorial-walkthrough/Tutorial-Page-4---03-Trend-Classification.dax",
+          "dax/02-tutorial-walkthrough/Tutorial-Page-4---04-Overall-Performance.dax",
+          "dax/02-tutorial-walkthrough/Tutorial-Page-4---07-Complete.dax"
+        ],
+        "report_paths": [
+          "src/Report/sections/001_Executive Summary/visualContainers (groups \"Tutorial 01\"..\"Tutorial 07\")",
+          "src/Report/sections/002_Performance/visualContainers (groups \"Tutorial 0N - Page 01\")",
+          "src/Report/sections/003_Ranking/visualContainers (groups \"Tutorial 0N - Page 01\")",
+          "src/Report/sections/004_Temporal Analysis/visualContainers (groups \"Tutorial 0N - Page 01\")",
+          "src/Report/sections/005_10 Year Overview/visualContainers (groups \"Tutorial 0N - Page 01\")",
+          "src/Report/bookmarks (Open/Close Tutorial *, Tutorial 0N - Page 04, Tutoria 01 - Page 04, Close Tutorial)"
+        ],
+        "license": "MIT",
+        "copyright": "Copyright (c) 2026 Gus Bavia",
+        "license_copy": "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt"
+      },
+      "original_preview": {
+        "kind": "AUTHOR_SCREENSHOT",
+        "url": "https://raw.githubusercontent.com/gusbavia/city-sustainability-scorecard/87020be37c73b8b5e34c91407919987e55e75780/docs/screenshots/temporal-analysis.png",
+        "vendored": false,
+        "note": "Shows Temporal Analysis, tutorial step 3 of 7 (Trend Line Chart). Referenced at the pin, never copied; the crop comparison draws its difference map on the adaptation only. The other 34 page steps have no author preview."
+      },
+      "upstream_reconstruction": {
+        "method": "Each step measure (static string) is evaluated by scripts/dax_eval.py from the pinned clone and placed, as the HTML Content visual does, at its report box from catalog/visual-fidelity/report-layouts/city.json (5 px padding, 16 px / line-height 1.5, border-box, transparent) over the Background Filter (#002F49, 53 % transparency, 30 px corners); compositions add the image buttons from their sourceUrl data URIs (object-fit: contain) and the triangleRight arrow polygon. Screenshots at DPR 2, clip = the visual box (cards) or the 1280 x 720 canvas (compositions).",
+        "size_css_px": [
+          1280,
+          720
+        ]
+      },
+      "adaptation": {
+        "entrypoint": "components/fidelity/city-tutorial/city-tutorial.mjs",
+        "style": "components/fidelity/city-tutorial/city-tutorial.css",
+        "demo": "components/fidelity/city-tutorial/demo.html",
+        "fixtures": "components/fidelity/city-tutorial/fixtures.mjs",
+        "provenance": "components/fidelity/city-tutorial/SOURCE.md",
+        "exports": [
+          "TUTORIALS",
+          "MEASURES",
+          "computeTutorialStep",
+          "renderTutorialStep",
+          "renderTutorialCard",
+          "mountTutorial",
+          "arrowPoints",
+          "SOURCE",
+          "CANVAS"
+        ]
+      },
+      "evidence": {
+        "reports": [
+          "docs/evidence/vf-04-city-tutorial/report.json"
+        ],
+        "paired_images": [
+          "docs/evidence/vf-04-city-tutorial/compare-card-executive-summary-2.png",
+          "docs/evidence/vf-04-city-tutorial/compare-card-executive-summary-3.png",
+          "docs/evidence/vf-04-city-tutorial/compare-card-executive-summary-5.png",
+          "docs/evidence/vf-04-city-tutorial/compare-card-executive-summary-6.png",
+          "docs/evidence/vf-04-city-tutorial/compare-card-performance-7.png",
+          "docs/evidence/vf-04-city-tutorial/compare-card-temporal-analysis-3.png",
+          "docs/evidence/vf-04-city-tutorial/compare-composition-temporal-analysis-3.png"
+        ],
+        "viewport_images": [
+          "docs/evidence/vf-04-city-tutorial/demo-1440.png",
+          "docs/evidence/vf-04-city-tutorial/demo-320.png",
+          "docs/evidence/vf-04-city-tutorial/demo-390.png",
+          "docs/evidence/vf-04-city-tutorial/demo-768.png",
+          "docs/evidence/vf-04-city-tutorial/forced-colors.png",
+          "docs/evidence/vf-04-city-tutorial/shell-1280-step2.png",
+          "docs/evidence/vf-04-city-tutorial/shell-768-step1.png"
+        ],
+        "crop_images": [
+          "docs/evidence/vf-04-city-tutorial/crop-adaptation.png",
+          "docs/evidence/vf-04-city-tutorial/crop-diff-map.png"
+        ],
+        "changed_pixel_ratio_by_state": {
+          "cards": {
+            "executive-summary-1": 0.0,
+            "executive-summary-2": 0.0,
+            "executive-summary-3": 0.0,
+            "executive-summary-4": 0.0,
+            "executive-summary-5": 0.0,
+            "executive-summary-6": 0.0,
+            "executive-summary-7": 0.0,
+            "performance-1": 0.0,
+            "performance-2": 0.0,
+            "performance-3": 0.0,
+            "performance-4": 0.0,
+            "performance-5": 0.0,
+            "performance-6": 0.0,
+            "performance-7": 0.0,
+            "ranking-1": 0.0,
+            "ranking-2": 0.0,
+            "ranking-3": 0.0,
+            "ranking-4": 0.0,
+            "ranking-5": 0.0,
+            "ranking-6": 0.0,
+            "ranking-7": 0.0,
+            "temporal-analysis-1": 0.0,
+            "temporal-analysis-2": 0.0,
+            "temporal-analysis-3": 0.0,
+            "temporal-analysis-4": 0.0,
+            "temporal-analysis-5": 0.0,
+            "temporal-analysis-6": 0.0,
+            "temporal-analysis-7": 0.0,
+            "ten-year-overview-1": 0.0,
+            "ten-year-overview-2": 0.0,
+            "ten-year-overview-3": 0.0,
+            "ten-year-overview-4": 0.0,
+            "ten-year-overview-5": 0.0,
+            "ten-year-overview-6": 0.0,
+            "ten-year-overview-7": 0.0
+          },
+          "compositions": {
+            "executive-summary-1": 0.0,
+            "executive-summary-2": 0.0,
+            "executive-summary-3": 0.0,
+            "executive-summary-4": 0.0,
+            "executive-summary-5": 0.0,
+            "executive-summary-6": 0.0,
+            "executive-summary-7": 0.0,
+            "performance-1": 0.0,
+            "performance-2": 0.0,
+            "performance-3": 0.0,
+            "performance-4": 0.0,
+            "performance-5": 0.0,
+            "performance-6": 0.0,
+            "performance-7": 0.0,
+            "ranking-1": 0.0,
+            "ranking-2": 0.0,
+            "ranking-3": 0.0,
+            "ranking-4": 0.0,
+            "ranking-5": 0.0,
+            "ranking-6": 0.0,
+            "ranking-7": 0.0,
+            "temporal-analysis-1": 0.0,
+            "temporal-analysis-2": 0.0,
+            "temporal-analysis-3": 0.0,
+            "temporal-analysis-4": 0.0,
+            "temporal-analysis-5": 0.0,
+            "temporal-analysis-6": 0.0,
+            "temporal-analysis-7": 0.0,
+            "ten-year-overview-1": 0.0,
+            "ten-year-overview-2": 0.0,
+            "ten-year-overview-3": 0.0,
+            "ten-year-overview-4": 0.0,
+            "ten-year-overview-5": 0.0,
+            "ten-year-overview-6": 0.0,
+            "ten-year-overview-7": 0.0
+          }
+        },
+        "crop_comparison": {
+          "screenshot": "docs/screenshots/temporal-analysis.png",
+          "masked_diff_pct": 10.23,
+          "max_delta_px": {
+            "card_left": 0,
+            "card_right": 0,
+            "card_top": 1,
+            "card_bottom": 1,
+            "arrow_top": 1,
+            "arrow_left": 1,
+            "arrow_top_leg_end": 2,
+            "arrow_left_leg_end": 3,
+            "close_bbox": 2,
+            "next_bbox": 1,
+            "progress_fill_bbox": 1,
+            "kicker_bbox": 1,
+            "title_bbox": 1,
+            "lead_bbox": 2
+          },
+          "note": "Masked to the card, arrow and buttons; text anti-aliasing (Power BI ClearType vs headless grayscale) dominates the pixel diff; geometry within 3 px."
+        },
+        "image_layout": "Each compare-*.png stacks: upstream reconstruction (top), adaptation (middle), difference map (bottom; red = channel difference > 24). crop-diff-map.png: adaptation render, red = differs from the author screenshot (> 40), grey = outside the mask.",
+        "browser": "Chromium 151.0.7922.34 (Playwright, headless)",
+        "behaviour_checks": "34/34 pass; viewports 10/10 pass"
+      },
+      "comparison": {
+        "typography": "Segoe UI, sans-serif at 9/16/17/12/11/10/9 px with the measures' weights, tracking and line-heights; button art text from the report SVGs.",
+        "composition": "Card at each step's report box (centred, max 280/290 px) over the 47 % #002F49 page dim; teal right-triangle pointer and the CLOSE/NEXT stack at their report positions and z order.",
+        "hierarchy": "Unchanged: step label, title, lead, step content, progress bar.",
+        "spacing": "All margins, paddings and gaps from the measures; HTML Content visual defaults (5 px padding, 16 px / 1.5, border-box) measured.",
+        "palette": "Navy gradient #0A1628 to #1a2942, accent #4A9B9B / #357B7B, text #ffffff / #b8c5d6 / #8a9ab0, orange #E67E22 pro tip, #0066CC highlight, dim #002F49 at 47 %.",
+        "data_density": "Same copy, verbatim, including the source's inconsistent step labels and progress widths.",
+        "chart_style": "Not applicable.",
+        "interaction": "Start/Next advance, Close/Finish close (bookmark chain); added dialog semantics, focus trap and return, Esc, arrow keys, keyboard-revealed Back, 24 px hit areas, bottom sheet below 1000 px.",
+        "motion": "Bell dot 6 s calm pulse as source; stopped under reduced motion. No other motion (bookmark switches are instant)."
+      },
+      "deviations": [
+        {
+          "id": "D1",
+          "material": false,
+          "summary": "Inline styles to ctu-* classes; root resets incl. the measured border-box; positions as custom properties.",
+          "reason": "Reusable, robust in hosts; 0.00 %.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D2",
+          "material": false,
+          "summary": "Semantic p/h2/ul/li with identical rendering (takeaway <br> lines as list items).",
+          "reason": "Screen-reader structure; 0.00 %.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D3",
+          "material": false,
+          "summary": "Filter and bell icons inline (same paths); pulse on fill-opacity, off under reduced motion.",
+          "reason": "Forced colours, reduced motion; 0.00 %.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D4",
+          "material": false,
+          "summary": "Added Back (ArrowLeft/PageUp and a keyboard-revealed BACK button), ArrowRight/PageDown next, Esc close.",
+          "reason": "Source has no way back and no keyboard path.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D5",
+          "material": false,
+          "summary": "Dialog semantics, focus move/trap/return, status announcements, focus ring, invisible 24 px hit areas.",
+          "reason": "Image visuals are not operable by keyboard or assistive tech; 38 x 15 px targets.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D6",
+          "material": true,
+          "summary": "Bottom sheet below 1000 px target width (44 px HTML buttons, dark text on teal primary).",
+          "reason": "Scaled 1280 x 720 overlay is unreadable on phones.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D7",
+          "material": false,
+          "summary": "Mounted in a host over the canvas, scaled to its width.",
+          "reason": "Attachable to the City page shell.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D8",
+          "material": false,
+          "summary": "10 Year Overview kept as unreachable page; its buttons stay on the page.",
+          "reason": "Upstream buttons would jump to Temporal Analysis (N4).",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D9",
+          "material": false,
+          "summary": "targetsFor hook marks the explained host element (data-tutorial-target).",
+          "reason": "Lets the shell highlight the step target.",
+          "reviewer_acceptance": "PENDING"
+        }
+      ],
+      "source_observations": [
+        "N1: Performance shows \"Step 5 of 6\" on step 5; progress 20/28/40/50/67/85.7/100 % (kept).",
+        "N2: Temporal progress 14.3/28/28.6/42.9/57.1/85.7/100 %; file numbers differ from step positions (kept).",
+        "N3: Page-1 Filters and Navigation steps reused on every page; navigation lists four pages.",
+        "N4: 10 Year Overview has the groups but no Tutorial button; its buttons open Temporal-page bookmarks.",
+        "N5: Executive Summary step 1 image titles swapped (Close Button draws Start Tutorial).",
+        "N6: Bookmark naming inconsistencies (Tutoria 01 - Page 04, trailing space, shared Close Tutorial); same effect.",
+        "N7: Ranking step 2 card overflows its 223 px visual by 4 px (bottom margin; clipped identically).",
+        "N8: Contrast (computed): #0066CC highlight 3.26/2.62:1, white on #4A9B9B button art 3.25:1 at ~6.7 px, step label 4.48:1 at the gradient end.",
+        "N9: Bell pulse ignores motion preferences upstream.",
+        "N10: MEASURED: Power BI draws the arrow ~1 px up-left and 2-3 px shorter per leg than its box."
+      ],
+      "not_run": [
+        "Reviewer/owner visual verdict (required for SOURCE_FAITHFUL)",
+        "Power BI rendering of the 34 page steps without an author screenshot",
+        "Firefox and Safari rendering",
+        "Screen-reader pass (NVDA, JAWS, VoiceOver)",
+        "Real touch devices (sheet checked in desktop Chromium viewports only)",
+        "Windows High Contrast themes (forced-colors emulation only)",
+        "macOS/Linux system-font rendering (Segoe UI fallback)",
+        "Project-specific adoption QA"
+      ]
+    }
+  ]
+}

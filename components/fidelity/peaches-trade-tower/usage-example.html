@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Peaches trade tower - usage example (fictional data)</title>
+<link rel="stylesheet" href="./peaches-trade-tower.css">
+<style>
+  body { margin: 16px; background: #F5F5F4; }
+  #tower { width: 198px; } /* the tower is as wide as its host, up to 316.8 px; 198 px is the source size */
+</style>
+</head>
+<body>
+<div id="tower"></div>
+<script type="module">
+import { mountTradeTower } from './peaches-trade-tower.mjs';
+
+// Fictional: kelp carried by the Harbourline Ferry Network between invented island states.
+const input = {
+  flow: 'import',
+  globalProductionTonnes: 8_420_000,
+  globalExportTonnes: 2_260_000,
+  globalImportTonnes: 2_140_000,
+  producers: [
+    { name: 'Maren Isles', productionTonnes: 3_150_000, exportTonnes: 610_000 },
+    { name: 'Skerry Republic', productionTonnes: 1_920_000, exportTonnes: 905_000 },
+    { name: 'Tidewater Union', productionTonnes: 1_240_000, exportTonnes: 48_000 },
+    { name: 'Ansel Quay Free Port', productionTonnes: 870_000, exportTonnes: 402_000 },
+    { name: 'Gullhaven', productionTonnes: 560_000, exportTonnes: 121_000 },
+  ],
+  exporters: [
+    { name: 'Skerry Republic', valueUsd: 512_000_000, quantityTonnes: 905_000 },
+    { name: 'Maren Isles', valueUsd: 371_000_000, quantityTonnes: 610_000 },
+    { name: 'Ansel Quay Free Port', valueUsd: 236_000_000, quantityTonnes: 402_000 },
+    { name: 'Gullhaven', valueUsd: 88_500_000, quantityTonnes: 121_000 },
+  ],
+  importers: [
+    { name: 'Tidewater Union', valueUsd: 298_000_000, quantityTonnes: 566_000 },
+    { name: 'Brightwater', valueUsd: 214_000_000, quantityTonnes: 431_000 },
+    { name: 'Lantern Rock', valueUsd: 187_500_000, quantityTonnes: 352_000, flagUrl: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 15'%3E%3Crect width='24' height='15' fill='%23134e5e'/%3E%3Ccircle cx='12' cy='7.5' r='4' fill='%23e8c468'/%3E%3C/svg%3E" },
+    { name: 'Cormorant Sound', valueUsd: 96_000_000, quantityTonnes: 204_000 },
+  ],
+  selectedCountry: { name: 'Lantern Rock', productionTonnes: 310_000 },
+  aliases: { 'Ansel Quay Free Port': 'Ansel Quay' },
+};
+
+const view = mountTradeTower(document.querySelector('#tower'), input);
+// view.update(nextInput) re-renders; view.destroy() removes the listeners and the markup.
+</script>
+</body>
+</html>

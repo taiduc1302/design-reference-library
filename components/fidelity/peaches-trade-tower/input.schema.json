@@ -1,0 +1,691 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/taiduc1302/design-reference-library/components/fidelity/peaches-trade-tower/input.schema.json",
+  "title": "Peaches trade tower input",
+  "description": "Input of computeTowerModel, renderTradeTower and mountTradeTower (peaches-trade-tower.mjs). The code ignores unknown members; this schema rejects them to catch typos. Numbers must be finite JavaScript numbers; sign, range and consistency between totals and lists are not checked.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "globalProductionTonnes",
+    "globalImportTonnes",
+    "producers",
+    "exporters",
+    "importers"
+  ],
+  "properties": {
+    "flow": {
+      "enum": [
+        "export",
+        "import",
+        null
+      ],
+      "default": "export",
+      "description": "Which trade flow the tower describes. It selects the ranked list (exporters or importers), the traded quantity (globalExportTonnes or globalImportTonnes), the words EXPORTER / IMPORTER and exports / imports, and the accent colour (data-flow on the root). Missing or null: \"export\"."
+    },
+    "globalProductionTonnes": {
+      "type": "number",
+      "description": "World production in tonnes. Printed in millions with one decimal (\"8.4M tonnes\"); denominator of TRADE PENETRATION and of each producer's share. 0 prints \"0%\" everywhere it divides."
+    },
+    "globalExportTonnes": {
+      "type": "number",
+      "x-required": "unless flow is \"import\"",
+      "description": "World exported quantity in tonnes. Numerator of TRADE PENETRATION in the export flow; printed in millions with one decimal from 1 000 000 (\"2.3M tonnes\"), otherwise in whole thousands (\"950K tonnes\"). Not read in the import flow."
+    },
+    "globalImportTonnes": {
+      "type": "number",
+      "description": "World imported quantity in tonnes. Numerator of TRADE PENETRATION in the import flow. Validated in both flows, although the export flow never prints it."
+    },
+    "producers": {
+      "type": "array",
+      "minItems": 4,
+      "description": "Producing countries, any order. Rows with productionTonnes ≤ 0 are dropped; the four largest fill the UNTAPPED table. Fewer than four remaining rows throw.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "productionTonnes",
+          "exportTonnes"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "\\S",
+            "description": "Country name; one line with an ellipsis when too long. Shortened by aliases and by a built-in map (United States of America → USA, Russian Federation → Russia, Türkiye → Turkey)."
+          },
+          "productionTonnes": {
+            "type": "number",
+            "description": "Production in tonnes; printed as a whole-percent share of globalProductionTonnes (\"37%\")."
+          },
+          "exportTonnes": {
+            "type": "number",
+            "description": "Exported quantity in tonnes; exportTonnes / productionTonnes is the EXP% column (whole percent), red when below 5 %."
+          }
+        }
+      }
+    },
+    "exporters": {
+      "type": "array",
+      "description": "Exporting countries with their trade, any order; sorted by valueUsd, rows with valueUsd ≤ 0 dropped. Must be an array in both flows; needs at least three remaining rows in the export flow.",
+      "items": {
+        "$ref": "#/$defs/partner"
+      }
+    },
+    "importers": {
+      "type": "array",
+      "description": "Importing countries, same shape and rules as exporters. Must be an array in both flows; needs at least three remaining rows in the import flow.",
+      "items": {
+        "$ref": "#/$defs/partner"
+      }
+    },
+    "selectedCountry": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "productionTonnes"
+      ],
+      "description": "Single-country mode. The first tile shows \"<country %> / <global %>\", the third tile shows this country instead of the leader, and the ranking becomes GLOBAL RANKING: this country first, then ranks 1 and 2 (a selected leader therefore appears twice). Missing or null: the leader view (TOP EXPORTER / TOP 3 RANKING).",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Must equal a name in the list of the current flow (exact match, before aliases). An unknown name is not an error: value $0, \"0K tonnes\", rank \"–\", empty rank cell."
+        },
+        "productionTonnes": {
+          "type": "number",
+          "description": "The country's production in tonnes; denominator of its own penetration. 0 or less: the country percentage is left out and the explanation prints \"–\"."
+        },
+        "flagUrl": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Used only when the matching list row has no flagUrl. Same URL rules as the list rows."
+        }
+      }
+    },
+    "aliases": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": {
+        "type": "string",
+        "description": "Short name printed instead of the key."
+      },
+      "description": "Full name → short name, merged over the built-in map (USA, Russia, Iran, Turkey, China)."
+    }
+  },
+  "if": {
+    "properties": {
+      "flow": {
+        "const": "import"
+      }
+    },
+    "required": [
+      "flow"
+    ]
+  },
+  "then": {
+    "properties": {
+      "importers": {
+        "minItems": 3
+      }
+    }
+  },
+  "else": {
+    "required": [
+      "globalExportTonnes"
+    ],
+    "properties": {
+      "exporters": {
+        "minItems": 3
+      }
+    }
+  },
+  "$defs": {
+    "partner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "valueUsd",
+        "quantityTonnes"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Country name; shortened by aliases; one line with an ellipsis in the ranking, wraps in the large tile."
+        },
+        "valueUsd": {
+          "type": "number",
+          "description": "Trade value in US dollars per year. Printed as \"$1.08B\" from one billion (up to two decimals), otherwise \"$187.5M\" (up to one decimal); the selected country also uses \"$…K\" and plain dollars. The percentage in the ranking is the share of the sum of the whole list."
+        },
+        "quantityTonnes": {
+          "type": "number",
+          "description": "Traded quantity in tonnes, printed in the explanation as \"352K tonnes\" or \"1.2M tonnes\". For the selected country it is also the numerator of its penetration."
+        },
+        "flagUrl": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "24 × 15 px image after the country in the third tile; only the flag of the displayed country (leader or selected) is used. Accepted: https: URLs, paths starting with /, ./ or ../, data:image/(png|jpeg|webp|svg+xml). Anything else is dropped without an error."
+        }
+      }
+    }
+  },
+  "x-throws": [
+    {
+      "pointer": "",
+      "mutation": {
+        "set": null
+      },
+      "when": "input is not an object",
+      "error": "TypeError",
+      "message": "input must be an object"
+    },
+    {
+      "pointer": "/flow",
+      "mutation": {
+        "set": "both"
+      },
+      "when": "not \"export\" or \"import\"",
+      "error": "RangeError",
+      "message": "flow must be \"export\" or \"import\""
+    },
+    {
+      "pointer": "/globalProductionTonnes",
+      "mutation": "remove",
+      "when": "missing or not a finite number",
+      "error": "TypeError",
+      "message": "globalProductionTonnes must be a finite number"
+    },
+    {
+      "pointer": "/globalImportTonnes",
+      "mutation": "remove",
+      "when": "missing or not a finite number (both flows)",
+      "error": "TypeError",
+      "message": "globalImportTonnes must be a finite number"
+    },
+    {
+      "pointer": "/globalExportTonnes",
+      "mutation": "remove",
+      "example": 0,
+      "when": "missing or not a finite number, export flow only",
+      "error": "TypeError",
+      "message": "globalExportTonnes must be a finite number"
+    },
+    {
+      "pointer": "/producers",
+      "mutation": "remove",
+      "when": "missing or null (reported as too few rows)",
+      "error": "RangeError",
+      "message": "producers must contain at least 4 countries with production > 0"
+    },
+    {
+      "pointer": "/producers",
+      "mutation": {
+        "set": [
+          {
+            "name": "A",
+            "productionTonnes": 3,
+            "exportTonnes": 1
+          },
+          {
+            "name": "B",
+            "productionTonnes": 2,
+            "exportTonnes": 1
+          },
+          {
+            "name": "C",
+            "productionTonnes": 1,
+            "exportTonnes": 0
+          }
+        ]
+      },
+      "when": "fewer than four rows with production above 0",
+      "error": "RangeError",
+      "message": "producers must contain at least 4 countries with production > 0"
+    },
+    {
+      "pointer": "/producers",
+      "mutation": {
+        "set": "Maren Isles"
+      },
+      "when": "not an array: the raw JavaScript error surfaces (no validation)",
+      "error": "TypeError",
+      "message": "(input.producers ?? []).map is not a function"
+    },
+    {
+      "pointer": "/producers/0/name",
+      "mutation": "remove",
+      "when": "missing, not a string, or blank",
+      "error": "TypeError",
+      "message": "producers[0].name must be a non-empty string"
+    },
+    {
+      "pointer": "/producers/0/productionTonnes",
+      "mutation": "remove",
+      "when": "missing or not a finite number",
+      "error": "TypeError",
+      "message": "producers[0].productionTonnes must be a finite number"
+    },
+    {
+      "pointer": "/producers/0/exportTonnes",
+      "mutation": "remove",
+      "when": "missing or not a finite number",
+      "error": "TypeError",
+      "message": "producers[0].exportTonnes must be a finite number"
+    },
+    {
+      "pointer": "/exporters",
+      "mutation": "remove",
+      "when": "missing or not an array (both flows)",
+      "error": "TypeError",
+      "message": "exporters must be an array"
+    },
+    {
+      "pointer": "/exporters/0/name",
+      "mutation": "remove",
+      "when": "missing, not a string, or blank",
+      "error": "TypeError",
+      "message": "exporters[0].name must be a non-empty string"
+    },
+    {
+      "pointer": "/exporters/0/valueUsd",
+      "mutation": "remove",
+      "when": "missing or not a finite number",
+      "error": "TypeError",
+      "message": "exporters[0].valueUsd must be a finite number"
+    },
+    {
+      "pointer": "/exporters/0/quantityTonnes",
+      "mutation": "remove",
+      "when": "missing or not a finite number",
+      "error": "TypeError",
+      "message": "exporters[0].quantityTonnes must be a finite number"
+    },
+    {
+      "pointer": "/exporters",
+      "mutation": {
+        "set": [
+          {
+            "name": "A",
+            "valueUsd": 2,
+            "quantityTonnes": 1
+          },
+          {
+            "name": "B",
+            "valueUsd": 1,
+            "quantityTonnes": 1
+          }
+        ]
+      },
+      "example": 0,
+      "when": "export flow with fewer than three rows of value above 0",
+      "error": "RangeError",
+      "message": "exporters must contain at least 3 countries with value > 0"
+    },
+    {
+      "pointer": "/importers",
+      "mutation": "remove",
+      "when": "missing or not an array (both flows)",
+      "error": "TypeError",
+      "message": "importers must be an array"
+    },
+    {
+      "pointer": "/importers/0/name",
+      "mutation": "remove",
+      "when": "missing, not a string, or blank",
+      "error": "TypeError",
+      "message": "importers[0].name must be a non-empty string"
+    },
+    {
+      "pointer": "/importers/0/valueUsd",
+      "mutation": "remove",
+      "when": "missing or not a finite number",
+      "error": "TypeError",
+      "message": "importers[0].valueUsd must be a finite number"
+    },
+    {
+      "pointer": "/importers/0/quantityTonnes",
+      "mutation": "remove",
+      "when": "missing or not a finite number",
+      "error": "TypeError",
+      "message": "importers[0].quantityTonnes must be a finite number"
+    },
+    {
+      "pointer": "/importers",
+      "mutation": {
+        "set": [
+          {
+            "name": "A",
+            "valueUsd": 2,
+            "quantityTonnes": 1
+          },
+          {
+            "name": "B",
+            "valueUsd": 1,
+            "quantityTonnes": 1
+          },
+          {
+            "name": "C",
+            "valueUsd": 0,
+            "quantityTonnes": 0
+          }
+        ]
+      },
+      "schemaValid": true,
+      "when": "import flow: three rows but one has value 0 (a rule JSON Schema cannot express)",
+      "error": "RangeError",
+      "message": "importers must contain at least 3 countries with value > 0"
+    },
+    {
+      "pointer": "/selectedCountry/name",
+      "mutation": "remove",
+      "when": "selectedCountry given without a name",
+      "error": "TypeError",
+      "message": "selectedCountry.name must be a non-empty string"
+    },
+    {
+      "pointer": "/selectedCountry/productionTonnes",
+      "mutation": "remove",
+      "when": "selectedCountry given without its production",
+      "error": "TypeError",
+      "message": "selectedCountry.productionTonnes must be a finite number"
+    }
+  ],
+  "x-fallbacks": [
+    {
+      "pointer": "/flow",
+      "mutation": "remove",
+      "result": "Export flow. In this example the selected country is not an exporter, so it shows $0 and no rank.",
+      "contains": [
+        "data-flow=\"export\"",
+        "Lantern Rock: $0 (0K tonnes), #– of 4."
+      ]
+    },
+    {
+      "pointer": "/selectedCountry",
+      "mutation": "remove",
+      "result": "Leader view: TOP IMPORTER and TOP 3 RANKING.",
+      "contains": [
+        "TOP IMPORTER",
+        "TOP 3 RANKING",
+        "Tidewater Union leads at $298M (566K tonnes)."
+      ]
+    },
+    {
+      "pointer": "/selectedCountry/name",
+      "mutation": {
+        "set": "Atlantis"
+      },
+      "result": "Unknown country: zero value, no rank, empty rank cell.",
+      "contains": [
+        "Atlantis: $0 (0K tonnes), #– of 4.",
+        "<span class=\"wtt-rank-pos\"></span>"
+      ]
+    },
+    {
+      "pointer": "/selectedCountry/name",
+      "mutation": {
+        "set": "Tidewater Union"
+      },
+      "result": "Selecting the leader lists it twice in GLOBAL RANKING.",
+      "contains": [
+        "<span class=\"wtt-rank-pos\">1</span><span class=\"wtt-rank-name\">Tidewater Union</span><span class=\"wtt-rank-val\">$298M</span><span class=\"wtt-rank-pct\">(37.5%)</span></li><li class=\"wtt-rank\"><span class=\"wtt-rank-pos\">1</span><span class=\"wtt-rank-name\">Tidewater Union</span>"
+      ]
+    },
+    {
+      "pointer": "/selectedCountry/productionTonnes",
+      "mutation": {
+        "set": 0
+      },
+      "result": "No country percentage; the explanation prints a dash.",
+      "contains": [
+        "<p class=\"wtt-val\">25%</p>",
+        "Lantern Rock imports – of its production."
+      ]
+    },
+    {
+      "pointer": "/importers/2/flagUrl",
+      "mutation": "remove",
+      "result": "No flag image.",
+      "notContains": [
+        "wtt-flag"
+      ]
+    },
+    {
+      "pointer": "/importers/2/flagUrl",
+      "mutation": {
+        "set": "http://example.invalid/flag.png"
+      },
+      "result": "http: is rejected without an error: no flag image.",
+      "notContains": [
+        "wtt-flag",
+        "example.invalid"
+      ]
+    },
+    {
+      "pointer": "/aliases",
+      "mutation": "remove",
+      "result": "Names are printed in full (built-in aliases still apply).",
+      "contains": [
+        "Ansel Quay Free Port"
+      ]
+    },
+    {
+      "pointer": "/globalExportTonnes",
+      "mutation": "remove",
+      "result": "Accepted in the import flow, where it is not read.",
+      "contains": [
+        "data-flow=\"import\""
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "flow": "export",
+      "globalProductionTonnes": 26480000,
+      "globalExportTonnes": 1950000,
+      "globalImportTonnes": 1959000,
+      "producers": [
+        {
+          "name": "Calvera",
+          "productionTonnes": 16700000,
+          "exportTonnes": 168000
+        },
+        {
+          "name": "Veloria",
+          "productionTonnes": 1380000,
+          "exportTonnes": 690900
+        },
+        {
+          "name": "Ostrel",
+          "productionTonnes": 970000,
+          "exportTonnes": 214000
+        },
+        {
+          "name": "Marisol",
+          "productionTonnes": 1010000,
+          "exportTonnes": 131000
+        },
+        {
+          "name": "Sundar",
+          "productionTonnes": 640000,
+          "exportTonnes": 120400
+        }
+      ],
+      "exporters": [
+        {
+          "name": "Veloria",
+          "valueUsd": 1080000000,
+          "quantityTonnes": 690900
+        },
+        {
+          "name": "Ostrel",
+          "valueUsd": 251300000,
+          "quantityTonnes": 214000
+        },
+        {
+          "name": "Sundar",
+          "valueUsd": 176200000,
+          "quantityTonnes": 120400
+        },
+        {
+          "name": "Marisol",
+          "valueUsd": 160000000,
+          "quantityTonnes": 131000
+        },
+        {
+          "name": "Calvera",
+          "valueUsd": 120000000,
+          "quantityTonnes": 168000
+        },
+        {
+          "name": "Brevania",
+          "valueUsd": 98500000,
+          "quantityTonnes": 71000
+        },
+        {
+          "name": "Lusmark",
+          "valueUsd": 87000000,
+          "quantityTonnes": 66000
+        },
+        {
+          "name": "Tarrow",
+          "valueUsd": 64200000,
+          "quantityTonnes": 49000
+        },
+        {
+          "name": "Eskadia",
+          "valueUsd": 51900000,
+          "quantityTonnes": 38000
+        }
+      ],
+      "importers": [
+        {
+          "name": "Nordhaven",
+          "valueUsd": 431000000,
+          "quantityTonnes": 288000
+        },
+        {
+          "name": "Kesselberg",
+          "valueUsd": 233600000,
+          "quantityTonnes": 190000
+        },
+        {
+          "name": "Ardenne",
+          "valueUsd": 187400000,
+          "quantityTonnes": 151000
+        },
+        {
+          "name": "Corvelle",
+          "valueUsd": 166000000,
+          "quantityTonnes": 120000
+        },
+        {
+          "name": "Halden",
+          "valueUsd": 142500000,
+          "quantityTonnes": 101000
+        },
+        {
+          "name": "Mirova",
+          "valueUsd": 120300000,
+          "quantityTonnes": 90000
+        }
+      ]
+    },
+    {
+      "flow": "import",
+      "globalProductionTonnes": 8420000,
+      "globalExportTonnes": 2260000,
+      "globalImportTonnes": 2140000,
+      "producers": [
+        {
+          "name": "Maren Isles",
+          "productionTonnes": 3150000,
+          "exportTonnes": 610000
+        },
+        {
+          "name": "Skerry Republic",
+          "productionTonnes": 1920000,
+          "exportTonnes": 905000
+        },
+        {
+          "name": "Tidewater Union",
+          "productionTonnes": 1240000,
+          "exportTonnes": 48000
+        },
+        {
+          "name": "Ansel Quay Free Port",
+          "productionTonnes": 870000,
+          "exportTonnes": 402000
+        },
+        {
+          "name": "Gullhaven",
+          "productionTonnes": 560000,
+          "exportTonnes": 121000
+        }
+      ],
+      "exporters": [
+        {
+          "name": "Skerry Republic",
+          "valueUsd": 512000000,
+          "quantityTonnes": 905000
+        },
+        {
+          "name": "Maren Isles",
+          "valueUsd": 371000000,
+          "quantityTonnes": 610000
+        },
+        {
+          "name": "Ansel Quay Free Port",
+          "valueUsd": 236000000,
+          "quantityTonnes": 402000
+        },
+        {
+          "name": "Gullhaven",
+          "valueUsd": 88500000,
+          "quantityTonnes": 121000
+        }
+      ],
+      "importers": [
+        {
+          "name": "Tidewater Union",
+          "valueUsd": 298000000,
+          "quantityTonnes": 566000
+        },
+        {
+          "name": "Brightwater",
+          "valueUsd": 214000000,
+          "quantityTonnes": 431000
+        },
+        {
+          "name": "Lantern Rock",
+          "valueUsd": 187500000,
+          "quantityTonnes": 352000,
+          "flagUrl": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 15'%3E%3Crect width='24' height='15' fill='%23134e5e'/%3E%3Ccircle cx='12' cy='7.5' r='4' fill='%23e8c468'/%3E%3C/svg%3E"
+        },
+        {
+          "name": "Cormorant Sound",
+          "valueUsd": 96000000,
+          "quantityTonnes": 204000
+        }
+      ],
+      "selectedCountry": {
+        "name": "Lantern Rock",
+        "productionTonnes": 310000
+      },
+      "aliases": {
+        "Ansel Quay Free Port": "Ansel Quay"
+      }
+    }
+  ]
+}

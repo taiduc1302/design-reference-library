@@ -2,6 +2,10 @@
 
 **Mission:** help agents and developers reuse demonstrably good design patterns while preserving provenance, licensing, accessibility, and usability.
 
+## Visual fidelity redesign — active owner priority
+
+Before creating or adapting any visual pattern, read [the visual fidelity roadmap](docs/VISUAL_FIDELITY_ROADMAP.md) and [issue #12](https://github.com/taiduc1302/design-reference-library/issues/12). The owner rejected generic starter templates as substitutes for upstream designs. Preserve source visual identity, use eligible source HTML/CSS where appropriate, and require paired original/adaptation visual evidence before calling any port faithful. Existing demos remain legacy functional examples. Preserve engineering research and licensing safeguards. Resume the first unfinished roadmap item and record a checkpoint before stopping.
+
 ## First read
 
 1. `README.md`

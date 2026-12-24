@@ -1,0 +1,1447 @@
+{
+  "upstream": {
+    "peaches": {
+      "repository": "gusbavia/the-world-of-peaches",
+      "commit": "0692068e53acf75550c0290824f0fc0aa6090a8a"
+    },
+    "city": {
+      "repository": "gusbavia/city-sustainability-scorecard",
+      "commit": "87020be37c73b8b5e34c91407919987e55e75780"
+    }
+  },
+  "method": "DAX RETURN evaluated by scripts/dax_eval.py with inputs computed in Python from the fixtures; same Chromium, report size; changed = share of pixels whose max channel difference > 24.",
+  "components": [
+    {
+      "component": "tutorial",
+      "method": "measure RETURN string in an iframe document with the HTML Content stylesheet and default content formatting (16 px), over a synthetic page; close icon image visual overlaid at its report offset",
+      "pairs": [
+        {
+          "state": "overview",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/Page-1---Tutorial-Guide.dax",
+          "size": [
+            1012,
+            599
+          ]
+        },
+        {
+          "state": "overview-scrolled",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/Page-1---Tutorial-Guide.dax",
+          "size": [
+            1012,
+            599
+          ]
+        },
+        {
+          "state": "overview-hover-item",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/Page-1---Tutorial-Guide.dax",
+          "size": [
+            1012,
+            599
+          ]
+        },
+        {
+          "state": "production",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/Page-2---Tutorial-Guide.dax",
+          "size": [
+            1010,
+            598
+          ]
+        },
+        {
+          "state": "production-scrolled",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/Page-2---Tutorial-Guide.dax",
+          "size": [
+            1010,
+            598
+          ]
+        },
+        {
+          "state": "production-hover-item",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/Page-2---Tutorial-Guide.dax",
+          "size": [
+            1010,
+            598
+          ]
+        },
+        {
+          "state": "trade",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/Page-3---Tutorial-Guide.dax",
+          "size": [
+            1011,
+            598
+          ]
+        },
+        {
+          "state": "trade-scrolled",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/Page-3---Tutorial-Guide.dax",
+          "size": [
+            1011,
+            598
+          ]
+        },
+        {
+          "state": "trade-hover-item",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/Page-3---Tutorial-Guide.dax",
+          "size": [
+            1011,
+            598
+          ]
+        },
+        {
+          "state": "tabular",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/Page-4---Tutorial-Guide.dax",
+          "size": [
+            979,
+            550
+          ]
+        },
+        {
+          "state": "tabular-scrolled",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/Page-4---Tutorial-Guide.dax",
+          "size": [
+            979,
+            550
+          ]
+        },
+        {
+          "state": "overview-hover-close",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/Page-1---Tutorial-Guide.dax",
+          "size": [
+            1012,
+            599
+          ]
+        },
+        {
+          "state": "tabular-hover-close",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/Page-4---Tutorial-Guide.dax",
+          "size": [
+            979,
+            550
+          ]
+        },
+        {
+          "state": "overview-focus-close",
+          "limit": 0.05,
+          "changed_pixel_ratio": 0.00033,
+          "mean_abs_diff": 0.056,
+          "max_diff": 197,
+          "dax": "dax/Page-1---Tutorial-Guide.dax",
+          "size": [
+            1012,
+            599
+          ]
+        },
+        {
+          "state": "overview-hostile",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/Page-1---Tutorial-Guide.dax",
+          "size": [
+            1012,
+            599
+          ]
+        },
+        {
+          "state": "tabular-hostile",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/Page-4---Tutorial-Guide.dax",
+          "size": [
+            979,
+            550
+          ]
+        },
+        {
+          "state": "trade-declared-fonts",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/Page-3---Tutorial-Guide.dax",
+          "size": [
+            1011,
+            598
+          ]
+        },
+        {
+          "state": "trigger-default",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "size": [
+            218,
+            184
+          ]
+        },
+        {
+          "state": "trigger-hover",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "size": [
+            218,
+            184
+          ]
+        }
+      ]
+    },
+    {
+      "component": "ranking",
+      "method": "DAX RETURN evaluated (dax_eval.DaxEval, outer_only) with sub-expressions computed in Python from the fixture data; <img> at the table image size 77 x 22 (DPR 4) and at the intrinsic size",
+      "pairs": [
+        {
+          "state": "gap-row0",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/09-ranking/Page-1---Ranking-Display-Gap.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "yoy-row0",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/09-ranking/Page-1---Ranking-YoY-Display.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "sparkline-row0",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/06-html-visuals/Page-1---Ranking-Display-Sparkline.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "gap-row1",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/09-ranking/Page-1---Ranking-Display-Gap.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "yoy-row1",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/09-ranking/Page-1---Ranking-YoY-Display.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "sparkline-row1",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/06-html-visuals/Page-1---Ranking-Display-Sparkline.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "gap-row2",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/09-ranking/Page-1---Ranking-Display-Gap.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "yoy-row2",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/09-ranking/Page-1---Ranking-YoY-Display.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "sparkline-row2",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/06-html-visuals/Page-1---Ranking-Display-Sparkline.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "gap-row3",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/09-ranking/Page-1---Ranking-Display-Gap.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "yoy-row3",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/09-ranking/Page-1---Ranking-YoY-Display.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "sparkline-row3",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/06-html-visuals/Page-1---Ranking-Display-Sparkline.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "gap-row4",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/09-ranking/Page-1---Ranking-Display-Gap.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "yoy-row4",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/09-ranking/Page-1---Ranking-YoY-Display.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "sparkline-row4",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/06-html-visuals/Page-1---Ranking-Display-Sparkline.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "gap-row5",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/09-ranking/Page-1---Ranking-Display-Gap.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "yoy-row5",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/09-ranking/Page-1---Ranking-YoY-Display.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "sparkline-row5",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/06-html-visuals/Page-1---Ranking-Display-Sparkline.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "gap-row6",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/09-ranking/Page-1---Ranking-Display-Gap.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "yoy-row6",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/09-ranking/Page-1---Ranking-YoY-Display.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "sparkline-row6",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/06-html-visuals/Page-1---Ranking-Display-Sparkline.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "gap-row7",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/09-ranking/Page-1---Ranking-Display-Gap.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "yoy-row7",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/09-ranking/Page-1---Ranking-YoY-Display.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "sparkline-row7",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/06-html-visuals/Page-1---Ranking-Display-Sparkline.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "gap-tie",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/09-ranking/Page-1---Ranking-Display-Gap.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "yoy-tie",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/09-ranking/Page-1---Ranking-YoY-Display.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "sparkline-tie",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/06-html-visuals/Page-1---Ranking-Display-Sparkline.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "gap-missingPrev",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/09-ranking/Page-1---Ranking-Display-Gap.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "yoy-missingPrev",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/09-ranking/Page-1---Ranking-YoY-Display.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "sparkline-missingPrev",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/06-html-visuals/Page-1---Ranking-Display-Sparkline.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "gap-stale",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/09-ranking/Page-1---Ranking-Display-Gap.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "yoy-stale",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/09-ranking/Page-1---Ranking-YoY-Display.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "sparkline-stale",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/06-html-visuals/Page-1---Ranking-Display-Sparkline.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "gap-staleOther",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/09-ranking/Page-1---Ranking-Display-Gap.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "yoy-staleOther",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/09-ranking/Page-1---Ranking-YoY-Display.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "sparkline-staleOther",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/06-html-visuals/Page-1---Ranking-Display-Sparkline.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "gap-selected2020",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/09-ranking/Page-1---Ranking-Display-Gap.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "yoy-selected2020",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/09-ranking/Page-1---Ranking-YoY-Display.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "sparkline-selected2020",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/06-html-visuals/Page-1---Ranking-Display-Sparkline.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "gap-selected2018",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/09-ranking/Page-1---Ranking-Display-Gap.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "yoy-selected2018",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/09-ranking/Page-1---Ranking-YoY-Display.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "sparkline-selected2018",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/06-html-visuals/Page-1---Ranking-Display-Sparkline.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "gap-selected2015",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/09-ranking/Page-1---Ranking-Display-Gap.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "yoy-selected2015",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/09-ranking/Page-1---Ranking-YoY-Display.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "sparkline-selected2015",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/06-html-visuals/Page-1---Ranking-Display-Sparkline.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "sparkline-noCity",
+          "blank": true,
+          "adaptation_blank": true
+        },
+        {
+          "state": "gap-negativeZero",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/09-ranking/Page-1---Ranking-Display-Gap.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "yoy-negativeZero",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/09-ranking/Page-1---Ranking-YoY-Display.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "sparkline-negativeZero",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/06-html-visuals/Page-1---Ranking-Display-Sparkline.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "gap-flat",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/09-ranking/Page-1---Ranking-Display-Gap.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "yoy-flat",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/09-ranking/Page-1---Ranking-YoY-Display.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "sparkline-flat",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/06-html-visuals/Page-1---Ranking-Display-Sparkline.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "gap-sparse",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/09-ranking/Page-1---Ranking-Display-Gap.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "yoy-sparse",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/09-ranking/Page-1---Ranking-YoY-Display.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "sparkline-sparse",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/06-html-visuals/Page-1---Ranking-Display-Sparkline.dax",
+          "svg_equal": true
+        },
+        {
+          "state": "gap-row0-intrinsic",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "size": [
+            240,
+            75
+          ]
+        },
+        {
+          "state": "yoy-row4-intrinsic",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "size": [
+            240,
+            75
+          ]
+        },
+        {
+          "state": "sparkline-selected2020-intrinsic",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "size": [
+            84,
+            22
+          ]
+        },
+        {
+          "state": "sparkline-selected2020-still",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "size": [
+            84,
+            22
+          ]
+        },
+        {
+          "state": "gap-row0-hostile",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        }
+      ],
+      "svg_text_equal_all": true
+    },
+    {
+      "component": "donut",
+      "method": "static measure string (dax_eval); other states by explicit substitution of the four dash arrays/offsets and two texts; 400 x 400, DPR 2",
+      "pairs": [
+        {
+          "state": "base",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/_Test-Donut-SVG.dax",
+          "fonts": "none (as the measure loads none)"
+        },
+        {
+          "state": "base-fonts",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/_Test-Donut-SVG.dax",
+          "fonts": "vendored Jost/Cormorant on both sides"
+        },
+        {
+          "state": "other-fonts",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/_Test-Donut-SVG.dax",
+          "fonts": "vendored Jost/Cormorant on both sides"
+        },
+        {
+          "state": "three-fonts",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/_Test-Donut-SVG.dax",
+          "fonts": "vendored Jost/Cormorant on both sides"
+        },
+        {
+          "state": "one-fonts",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/_Test-Donut-SVG.dax",
+          "fonts": "vendored Jost/Cormorant on both sides"
+        },
+        {
+          "state": "base-fonts-hostile",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0,
+          "dax": "dax/_Test-Donut-SVG.dax",
+          "fonts": "vendored Jost/Cormorant on both sides"
+        }
+      ]
+    }
+  ],
+  "viewports": [
+    {
+      "component": "tutorial",
+      "width": 1440,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "content_overflow": [],
+      "opened": true,
+      "expanded": "true",
+      "focus_in_dialog": true,
+      "focus_outline": "solid",
+      "covered_inert": true,
+      "dialog_in_region": true,
+      "tab_cycle": [
+        "wpt-body",
+        "wpt-close",
+        "wpt-body",
+        "wpt-close"
+      ],
+      "esc_closes": true,
+      "focus_returned": true,
+      "inert_restored": true,
+      "close_button_closes": true,
+      "forced_colors_border": "solid",
+      "errors": [],
+      "problems": []
+    },
+    {
+      "component": "tutorial",
+      "width": 1440,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "content_overflow": [],
+      "opened": true,
+      "expanded": "true",
+      "focus_in_dialog": true,
+      "focus_outline": "solid",
+      "covered_inert": true,
+      "dialog_in_region": true,
+      "tab_cycle": [
+        "wpt-body",
+        "wpt-close",
+        "wpt-body",
+        "wpt-close"
+      ],
+      "esc_closes": true,
+      "focus_returned": true,
+      "inert_restored": true,
+      "close_button_closes": true,
+      "hover_transform": "none",
+      "forced_colors_border": "solid",
+      "moving": 0,
+      "errors": [],
+      "problems": []
+    },
+    {
+      "component": "tutorial",
+      "width": 1024,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "content_overflow": [],
+      "opened": true,
+      "expanded": "true",
+      "focus_in_dialog": true,
+      "focus_outline": "solid",
+      "covered_inert": true,
+      "dialog_in_region": true,
+      "tab_cycle": [
+        "wpt-body",
+        "wpt-close",
+        "wpt-body",
+        "wpt-close"
+      ],
+      "esc_closes": true,
+      "focus_returned": true,
+      "inert_restored": true,
+      "close_button_closes": true,
+      "forced_colors_border": "solid",
+      "errors": [],
+      "problems": []
+    },
+    {
+      "component": "tutorial",
+      "width": 1024,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "content_overflow": [],
+      "opened": true,
+      "expanded": "true",
+      "focus_in_dialog": true,
+      "focus_outline": "solid",
+      "covered_inert": true,
+      "dialog_in_region": true,
+      "tab_cycle": [
+        "wpt-body",
+        "wpt-close",
+        "wpt-body",
+        "wpt-close"
+      ],
+      "esc_closes": true,
+      "focus_returned": true,
+      "inert_restored": true,
+      "close_button_closes": true,
+      "hover_transform": "none",
+      "forced_colors_border": "solid",
+      "moving": 0,
+      "errors": [],
+      "problems": []
+    },
+    {
+      "component": "tutorial",
+      "width": 768,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "content_overflow": [],
+      "opened": true,
+      "expanded": "true",
+      "focus_in_dialog": true,
+      "focus_outline": "solid",
+      "covered_inert": true,
+      "dialog_in_region": true,
+      "tab_cycle": [
+        "wpt-body",
+        "wpt-close",
+        "wpt-body",
+        "wpt-close"
+      ],
+      "esc_closes": true,
+      "focus_returned": true,
+      "inert_restored": true,
+      "close_button_closes": true,
+      "forced_colors_border": "solid",
+      "errors": [],
+      "problems": []
+    },
+    {
+      "component": "tutorial",
+      "width": 768,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "content_overflow": [],
+      "opened": true,
+      "expanded": "true",
+      "focus_in_dialog": true,
+      "focus_outline": "solid",
+      "covered_inert": true,
+      "dialog_in_region": true,
+      "tab_cycle": [
+        "wpt-body",
+        "wpt-close",
+        "wpt-body",
+        "wpt-close"
+      ],
+      "esc_closes": true,
+      "focus_returned": true,
+      "inert_restored": true,
+      "close_button_closes": true,
+      "hover_transform": "none",
+      "forced_colors_border": "solid",
+      "moving": 0,
+      "errors": [],
+      "problems": []
+    },
+    {
+      "component": "tutorial",
+      "width": 390,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "content_overflow": [],
+      "opened": true,
+      "expanded": "true",
+      "focus_in_dialog": true,
+      "focus_outline": "solid",
+      "covered_inert": true,
+      "dialog_in_region": true,
+      "tab_cycle": [
+        "wpt-body",
+        "wpt-close",
+        "wpt-body",
+        "wpt-close"
+      ],
+      "esc_closes": true,
+      "focus_returned": true,
+      "inert_restored": true,
+      "close_button_closes": true,
+      "forced_colors_border": "solid",
+      "errors": [],
+      "problems": []
+    },
+    {
+      "component": "tutorial",
+      "width": 390,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "content_overflow": [],
+      "opened": true,
+      "expanded": "true",
+      "focus_in_dialog": true,
+      "focus_outline": "solid",
+      "covered_inert": true,
+      "dialog_in_region": true,
+      "tab_cycle": [
+        "wpt-body",
+        "wpt-close",
+        "wpt-body",
+        "wpt-close"
+      ],
+      "esc_closes": true,
+      "focus_returned": true,
+      "inert_restored": true,
+      "close_button_closes": true,
+      "hover_transform": "none",
+      "forced_colors_border": "solid",
+      "moving": 0,
+      "errors": [],
+      "problems": []
+    },
+    {
+      "component": "tutorial",
+      "width": 320,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "content_overflow": [],
+      "opened": true,
+      "expanded": "true",
+      "focus_in_dialog": true,
+      "focus_outline": "solid",
+      "covered_inert": true,
+      "dialog_in_region": true,
+      "tab_cycle": [
+        "wpt-body",
+        "wpt-close",
+        "wpt-body",
+        "wpt-close"
+      ],
+      "esc_closes": true,
+      "focus_returned": true,
+      "inert_restored": true,
+      "close_button_closes": true,
+      "forced_colors_border": "solid",
+      "errors": [],
+      "problems": []
+    },
+    {
+      "component": "tutorial",
+      "width": 320,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "content_overflow": [],
+      "opened": true,
+      "expanded": "true",
+      "focus_in_dialog": true,
+      "focus_outline": "solid",
+      "covered_inert": true,
+      "dialog_in_region": true,
+      "tab_cycle": [
+        "wpt-body",
+        "wpt-close",
+        "wpt-body",
+        "wpt-close"
+      ],
+      "esc_closes": true,
+      "focus_returned": true,
+      "inert_restored": true,
+      "close_button_closes": true,
+      "hover_transform": "none",
+      "forced_colors_border": "solid",
+      "moving": 0,
+      "errors": [],
+      "problems": []
+    },
+    {
+      "component": "ranking",
+      "width": 1440,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "content_overflow": [],
+      "images": 24,
+      "alts": true,
+      "loaded": true,
+      "year_filter_dots": true,
+      "errors": [],
+      "problems": []
+    },
+    {
+      "component": "ranking",
+      "width": 1440,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "content_overflow": [],
+      "images": 24,
+      "alts": true,
+      "loaded": true,
+      "sparkline_static": true,
+      "year_filter_dots": true,
+      "errors": [],
+      "problems": []
+    },
+    {
+      "component": "ranking",
+      "width": 1024,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "content_overflow": [],
+      "images": 24,
+      "alts": true,
+      "loaded": true,
+      "year_filter_dots": true,
+      "errors": [],
+      "problems": []
+    },
+    {
+      "component": "ranking",
+      "width": 1024,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "content_overflow": [],
+      "images": 24,
+      "alts": true,
+      "loaded": true,
+      "sparkline_static": true,
+      "year_filter_dots": true,
+      "errors": [],
+      "problems": []
+    },
+    {
+      "component": "ranking",
+      "width": 768,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "content_overflow": [],
+      "images": 24,
+      "alts": true,
+      "loaded": true,
+      "year_filter_dots": true,
+      "errors": [],
+      "problems": []
+    },
+    {
+      "component": "ranking",
+      "width": 768,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "content_overflow": [],
+      "images": 24,
+      "alts": true,
+      "loaded": true,
+      "sparkline_static": true,
+      "year_filter_dots": true,
+      "errors": [],
+      "problems": []
+    },
+    {
+      "component": "ranking",
+      "width": 390,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "content_overflow": [],
+      "images": 24,
+      "alts": true,
+      "loaded": true,
+      "year_filter_dots": true,
+      "errors": [],
+      "problems": []
+    },
+    {
+      "component": "ranking",
+      "width": 390,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "content_overflow": [],
+      "images": 24,
+      "alts": true,
+      "loaded": true,
+      "sparkline_static": true,
+      "year_filter_dots": true,
+      "errors": [],
+      "problems": []
+    },
+    {
+      "component": "ranking",
+      "width": 320,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "content_overflow": [],
+      "images": 24,
+      "alts": true,
+      "loaded": true,
+      "year_filter_dots": true,
+      "errors": [],
+      "problems": []
+    },
+    {
+      "component": "ranking",
+      "width": 320,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "content_overflow": [],
+      "images": 24,
+      "alts": true,
+      "loaded": true,
+      "sparkline_static": true,
+      "year_filter_dots": true,
+      "errors": [],
+      "problems": []
+    },
+    {
+      "component": "donut",
+      "width": 1440,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "content_overflow": [],
+      "svgs": 4,
+      "titled": true,
+      "errors": [],
+      "problems": []
+    },
+    {
+      "component": "donut",
+      "width": 1440,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "content_overflow": [],
+      "svgs": 4,
+      "titled": true,
+      "errors": [],
+      "problems": []
+    },
+    {
+      "component": "donut",
+      "width": 1024,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "content_overflow": [],
+      "svgs": 4,
+      "titled": true,
+      "errors": [],
+      "problems": []
+    },
+    {
+      "component": "donut",
+      "width": 1024,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "content_overflow": [],
+      "svgs": 4,
+      "titled": true,
+      "errors": [],
+      "problems": []
+    },
+    {
+      "component": "donut",
+      "width": 768,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "content_overflow": [],
+      "svgs": 4,
+      "titled": true,
+      "errors": [],
+      "problems": []
+    },
+    {
+      "component": "donut",
+      "width": 768,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "content_overflow": [],
+      "svgs": 4,
+      "titled": true,
+      "errors": [],
+      "problems": []
+    },
+    {
+      "component": "donut",
+      "width": 390,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "content_overflow": [],
+      "svgs": 4,
+      "titled": true,
+      "errors": [],
+      "problems": []
+    },
+    {
+      "component": "donut",
+      "width": 390,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "content_overflow": [],
+      "svgs": 4,
+      "titled": true,
+      "errors": [],
+      "problems": []
+    },
+    {
+      "component": "donut",
+      "width": 320,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "content_overflow": [],
+      "svgs": 4,
+      "titled": true,
+      "errors": [],
+      "problems": []
+    },
+    {
+      "component": "donut",
+      "width": 320,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "content_overflow": [],
+      "svgs": 4,
+      "titled": true,
+      "errors": [],
+      "problems": []
+    }
+  ],
+  "observations": [
+    {
+      "component": "tutorial",
+      "check": "overview: upstream at container 16px vs 11pt",
+      "changed_pixel_ratio": 0.0191,
+      "mean_abs_diff": 2.491,
+      "max_diff": 215
+    },
+    {
+      "component": "tutorial",
+      "check": "tabular: upstream at container 16px vs 11pt",
+      "changed_pixel_ratio": 0.02347,
+      "mean_abs_diff": 2.998,
+      "max_diff": 215
+    },
+    {
+      "component": "ranking",
+      "check": "gap measure URI with raw '#'",
+      "raw_natural_width": 0,
+      "encoded_natural_width": 240
+    },
+    {
+      "component": "metric-image",
+      "check": "SWITCH order of Field-Parameter---Icon-URL vs METRIC_PARAMETER_ORDER",
+      "dax": "dax/03-field-parameters/Field-Parameter---Icon-URL.dax",
+      "dax_order": [
+        "livability",
+        "affordability",
+        "transit",
+        "greenSpace",
+        "emissions"
+      ],
+      "js_order": [
+        "livability",
+        "affordability",
+        "transit",
+        "greenSpace",
+        "emissions"
+      ],
+      "match": true
+    }
+  ],
+  "failures": [],
+  "browser": "Chromium 151.0.7922.34 (Playwright, headless)"
+}

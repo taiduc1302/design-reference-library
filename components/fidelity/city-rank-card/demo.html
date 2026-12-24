@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>City Rank Card - source adaptation (VF-04)</title>
+<link rel="stylesheet" href="../city-shared/demo.css">
+<link rel="stylesheet" href="./city-rank-card.css">
+<style>.host { height: 184px; }</style>
+</head>
+<body>
+<main class="stage">
+  <h1>Rank cards</h1>
+  <p class="sub">Source adaptation of the ranking cards of <em>City Sustainability Scorecard</em> by Gus Bavia &middot; synthetic data</p>
+  <h2>Larkhaven (fictional), 2024, among four fictional cities</h2>
+  <div class="grid" id="base" style="--cell: 170px"></div>
+  <h2>Problem states</h2>
+  <div class="grid" id="stress" style="--cell: 170px"></div>
+  <p class="note">The rank counts up from 0 when the card appears (not with reduced motion). The pill shows the change in rank since the previous year (↑ better), the small number the change in the score. Hover, focus (Tab) or tap a card for its explanation; Esc dismisses it.
+  All names and values are fictional. Source: <a href="https://github.com/gusbavia/city-sustainability-scorecard/tree/87020be37c73b8b5e34c91407919987e55e75780/dax/05-html-cards">gusbavia/city-sustainability-scorecard @ 87020be</a> (MIT). Provenance and deviations: <a href="./SOURCE.md">SOURCE.md</a>.</p>
+</main>
+<script type="module">
+  import { mountRankCard } from './city-rank-card.mjs';
+  import { BASE_RANK_CARDS, RANK_STATES } from './fixtures.mjs';
+  const add = (grid, caption, input, key) => {
+    const figure = document.createElement('figure');
+    figure.append(Object.assign(document.createElement('figcaption'), { textContent: caption }));
+    const host = Object.assign(document.createElement('div'), { className: 'host' });
+    figure.append(host);
+    document.querySelector(grid).append(figure);
+    mountRankCard(host, input, { idPrefix: `demo-${key}` });
+  };
+  BASE_RANK_CARDS.forEach((input, i) => add('#base', input.dimension, input, `b${i}`));
+  add('#stress', 'Up three places (tie)', RANK_STATES.tie[0], 's1');
+  add('#stress', 'No previous year', RANK_STATES.noPrevious[0], 's2');
+  add('#stress', 'Two-digit rank', RANK_STATES.manyCities[0], 's3');
+  add('#stress', 'Marrowdale transit', RANK_STATES.marrowdale[2], 's4');
+  document.body.dataset.ready = '1';
+</script>
+</body>
+</html>

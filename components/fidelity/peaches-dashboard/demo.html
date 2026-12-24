@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The World of Peaches - report pages (source adaptation)</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../peaches-kpi-row/peaches-kpi-row.css">
+<link rel="stylesheet" href="../peaches-trade-tower/peaches-trade-tower.css">
+<link rel="stylesheet" href="peaches-dashboard.css">
+<style>
+  body { margin: 0; background: #E9E7E4; font: 14px/1.5 system-ui, sans-serif; color: #1a1a1a; }
+  .demo-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 12px 16px; }
+  .demo-bar label { display: flex; gap: 6px; align-items: center; }
+  .demo-wrap { padding: 0 16px 24px; }
+  .demo-note { padding: 0 16px 16px; max-width: 70ch; font-size: 13px; color: #444; }
+</style>
+</head>
+<body>
+<div class="demo-bar">
+  <strong>The World of Peaches · report pages</strong>
+  <label>State <select id="state"></select></label>
+  <span id="status" aria-live="polite"></span>
+</div>
+<main class="demo-wrap"><div id="page"></div></main>
+<p class="demo-note">Source adaptation of <a href="https://github.com/gusbavia/the-world-of-peaches">gusbavia/the-world-of-peaches</a> (MIT) at 0692068. Fictional data; original placeholder art replaces the author's photographs, videos, flags, event emblem and the world map. Use the sidebar to switch pages; the Year and Region slicers and the metric buttons filter every visual.</p>
+<script type="module" src="demo.mjs"></script>
+</body>
+</html>

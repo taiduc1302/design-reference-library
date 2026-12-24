@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>City peak card - usage example (fictional data)</title>
+<link rel="stylesheet" href="./city-peak-card.css">
+<style>
+  body { margin: 16px; background: #F3F5F8; }
+  #card { width: 184px; height: 213px; } /* the card fills its host; 184 x 213 is the source size */
+</style>
+</head>
+<body>
+<div id="card"></div>
+<script type="module">
+import { mountPeakCard } from './city-peak-card.mjs';
+
+// Fictional: transit score of Port Maren, a port served by the Harbourline Ferry Network.
+const input = {
+  dimension: 'transit',
+  city: 'Port Maren',
+  currentYear: 2025,
+  series: [
+    { year: 2016, value: 63.1 }, { year: 2017, value: 65.8 }, { year: 2018, value: 66.4 }, { year: 2019, value: 68.9 },
+    { year: 2020, value: 61.2 }, { year: 2021, value: 64.7 }, { year: 2022, value: 69.5 }, { year: 2023, value: 72.8 },
+    { year: 2024, value: 74.6 }, { year: 2025, value: 70.2 },
+  ],
+};
+
+const view = mountPeakCard(document.querySelector('#card'), input);
+// view.update(nextInput) re-renders; view.destroy() removes the listeners and the markup.
+</script>
+</body>
+</html>

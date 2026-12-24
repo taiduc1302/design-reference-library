@@ -1,0 +1,19 @@
+/*
+ * City Overall Trend Sparkline - source adaptation (VF-04). Adapted from "City
+ * Sustainability Scorecard" by Gus Bavia (MIT License, Copyright (c) 2026 Gus
+ * Bavia), gusbavia/city-sustainability-scorecard at 87020be37c73b8b5e34c91407919987e55e75780.
+ * The sparkline is the measure's SVG image; this sheet sizes the <img> like the
+ * report's table (76 x 22) and shields it from host CSS.
+ */
+img.cts {
+  display: block;
+  box-sizing: content-box;
+  width: var(--cts-width, 76px);
+  height: var(--cts-height, 22px);
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  object-fit: fill;
+}

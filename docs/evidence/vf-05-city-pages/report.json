@@ -1,0 +1,5289 @@
+{
+  "upstream": {
+    "repository": "gusbavia/city-sustainability-scorecard",
+    "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+    "path": "src/Report/sections/004_Temporal Analysis"
+  },
+  "text_measures": [
+    {
+      "measure": "Analysis - Period Change % (livability)",
+      "state": "temporalReplica",
+      "dax": 0.0030610600934428502,
+      "port": 0.0030610600934428502,
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Trend Direction (livability)",
+      "state": "temporalReplica",
+      "dax": "stable",
+      "port": "stable",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Temporal-Analysis---Title",
+      "state": "temporalReplica",
+      "dax": "Livability is stable \u2192",
+      "port": "Livability is stable \u2192",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Livability---Color",
+      "state": "temporalReplica",
+      "dax": "#666666",
+      "port": "#666666",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Temporal-Analysis---Subtitle",
+      "state": "temporalReplica",
+      "dax": " over 10 years \u2022 Best: 2019 (62.9) \u2022 Worst: 2016 (60.2) \u2022 10 of 10 years above avg",
+      "port": " over 10 years \u2022 Best: 2019 (62.9) \u2022 Worst: 2016 (60.2) \u2022 10 of 10 years above avg",
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Period Change % (affordability)",
+      "state": "temporalReplica",
+      "dax": -0.04678362573099419,
+      "port": -0.04678362573099419,
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Trend Direction (affordability)",
+      "state": "temporalReplica",
+      "dax": "stable",
+      "port": "stable",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Housing-Affordability---Title",
+      "state": "temporalReplica",
+      "dax": "Housing Affordability is stable \u2192",
+      "port": "Housing Affordability is stable \u2192",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Housing---Color",
+      "state": "temporalReplica",
+      "dax": "#666666",
+      "port": "#666666",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Housing-Affordability---Subtitle",
+      "state": "temporalReplica",
+      "dax": " over 10 years \u2022 Best: 2023 (31.2) \u2022 Worst: 2020 (35.2) \u2022 10 of 10 years above avg",
+      "port": " over 10 years \u2022 Best: 2023 (31.2) \u2022 Worst: 2020 (35.2) \u2022 10 of 10 years above avg",
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Period Change % (transit)",
+      "state": "temporalReplica",
+      "dax": -0.07997329773030719,
+      "port": -0.07997329773030719,
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Trend Direction (transit)",
+      "state": "temporalReplica",
+      "dax": "declining",
+      "port": "declining",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Transit-Quality---Title",
+      "state": "temporalReplica",
+      "dax": "Transit Quality is declining \u2198",
+      "port": "Transit Quality is declining \u2198",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Transit---Color",
+      "state": "temporalReplica",
+      "dax": "#C75B5B",
+      "port": "#C75B5B",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Transit-Quality---Subtitle",
+      "state": "temporalReplica",
+      "dax": " over 10 years \u2022 Best: 2015 (74.9) \u2022 Worst: 2022 (67.3) \u2022 10 of 10 years above avg",
+      "port": " over 10 years \u2022 Best: 2015 (74.9) \u2022 Worst: 2022 (67.3) \u2022 10 of 10 years above avg",
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Period Change % (emissions)",
+      "state": "temporalReplica",
+      "dax": -0.09610925019324926,
+      "port": -0.09610925019324926,
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Trend Direction (emissions)",
+      "state": "temporalReplica",
+      "dax": "improving",
+      "port": "improving",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Emissions---Title",
+      "state": "temporalReplica",
+      "dax": "Emission Levels improving \u2197",
+      "port": "Emission Levels improving \u2197",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Emissions---Color",
+      "state": "temporalReplica",
+      "dax": "#4A9B9B",
+      "port": "#4A9B9B",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Emissions---Subtitle",
+      "state": "temporalReplica",
+      "dax": " over 10 years \u2022 Best: 2022 (33.3) \u2022 Worst: 2021 (40.7) \u2022 10 of 10 years above avg",
+      "port": " over 10 years \u2022 Best: 2022 (33.3) \u2022 Worst: 2021 (40.7) \u2022 10 of 10 years above avg",
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Period Change % (greenSpace)",
+      "state": "temporalReplica",
+      "dax": 0.08539094650205761,
+      "port": 0.08539094650205761,
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Trend Direction (greenSpace)",
+      "state": "temporalReplica",
+      "dax": "improving",
+      "port": "improving",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Green-Space---Title",
+      "state": "temporalReplica",
+      "dax": "Green Space is improving \u2197",
+      "port": "Green Space is improving \u2197",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Green-Space---Color",
+      "state": "temporalReplica",
+      "dax": "#4A9B9B",
+      "port": "#4A9B9B",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Green-Space---Subtitle",
+      "state": "temporalReplica",
+      "dax": " over 10 years \u2022 Best: 2024 (42.2) \u2022 Worst: 2016 (36.5) \u2022 5 of 10 years above avg",
+      "port": " over 10 years \u2022 Best: 2024 (42.2) \u2022 Worst: 2016 (36.5) \u2022 5 of 10 years above avg",
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Period Change % (livability)",
+      "state": "temporal",
+      "dax": 0.01873935264054505,
+      "port": 0.01873935264054505,
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Trend Direction (livability)",
+      "state": "temporal",
+      "dax": "stable",
+      "port": "stable",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Temporal-Analysis---Title",
+      "state": "temporal",
+      "dax": "Livability is stable \u2192",
+      "port": "Livability is stable \u2192",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Livability---Color",
+      "state": "temporal",
+      "dax": "#666666",
+      "port": "#666666",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Temporal-Analysis---Subtitle",
+      "state": "temporal",
+      "dax": " over 10 years \u2022 Best: 2019 (61.0) \u2022 Worst: 2016 (58.5) \u2022 9 of 10 years above avg",
+      "port": " over 10 years \u2022 Best: 2019 (61.0) \u2022 Worst: 2016 (58.5) \u2022 9 of 10 years above avg",
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Period Change % (affordability)",
+      "state": "temporal",
+      "dax": -0.06823351023502656,
+      "port": -0.06823351023502656,
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Trend Direction (affordability)",
+      "state": "temporal",
+      "dax": "improving",
+      "port": "improving",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Housing-Affordability---Title",
+      "state": "temporal",
+      "dax": "Housing Affordability is improving \u2197",
+      "port": "Housing Affordability is improving \u2197",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Housing---Color",
+      "state": "temporal",
+      "dax": "#4A9B9B",
+      "port": "#4A9B9B",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Housing-Affordability---Subtitle",
+      "state": "temporal",
+      "dax": " over 10 years \u2022 Best: 2024 (24.6) \u2022 Worst: 2015 (26.4) \u2022 10 of 10 years above avg",
+      "port": " over 10 years \u2022 Best: 2024 (24.6) \u2022 Worst: 2015 (26.4) \u2022 10 of 10 years above avg",
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Period Change % (transit)",
+      "state": "temporal",
+      "dax": -0.02459016393442619,
+      "port": -0.02459016393442619,
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Trend Direction (transit)",
+      "state": "temporal",
+      "dax": "stable",
+      "port": "stable",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Transit-Quality---Title",
+      "state": "temporal",
+      "dax": "Transit Quality is stable \u2192",
+      "port": "Transit Quality is stable \u2192",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Transit---Color",
+      "state": "temporal",
+      "dax": "#666666",
+      "port": "#666666",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Transit-Quality---Subtitle",
+      "state": "temporal",
+      "dax": " over 10 years \u2022 Best: 2015 (73.2) \u2022 Worst: 2024 (71.4) \u2022 10 of 10 years above avg",
+      "port": " over 10 years \u2022 Best: 2015 (73.2) \u2022 Worst: 2024 (71.4) \u2022 10 of 10 years above avg",
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Period Change % (emissions)",
+      "state": "temporal",
+      "dax": -0.04186046511627901,
+      "port": -0.04186046511627901,
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Trend Direction (emissions)",
+      "state": "temporal",
+      "dax": "stable",
+      "port": "stable",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Emissions---Title",
+      "state": "temporal",
+      "dax": "Emission Levels stable \u2192",
+      "port": "Emission Levels stable \u2192",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Emissions---Color",
+      "state": "temporal",
+      "dax": "#666666",
+      "port": "#666666",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Emissions---Subtitle",
+      "state": "temporal",
+      "dax": " over 10 years \u2022 Best: 2024 (41.2) \u2022 Worst: 2015 (43.0) \u2022 1 of 10 years above avg",
+      "port": " over 10 years \u2022 Best: 2024 (41.2) \u2022 Worst: 2015 (43.0) \u2022 1 of 10 years above avg",
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Period Change % (greenSpace)",
+      "state": "temporal",
+      "dax": 0.1005105296745374,
+      "port": 0.1005105296745374,
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Trend Direction (greenSpace)",
+      "state": "temporal",
+      "dax": "improving",
+      "port": "improving",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Green-Space---Title",
+      "state": "temporal",
+      "dax": "Green Space is improving \u2197",
+      "port": "Green Space is improving \u2197",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Green-Space---Color",
+      "state": "temporal",
+      "dax": "#4A9B9B",
+      "port": "#4A9B9B",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Green-Space---Subtitle",
+      "state": "temporal",
+      "dax": " over 10 years \u2022 Best: 2024 (34.5) \u2022 Worst: 2015 (31.3) \u2022  of 10 years above avg",
+      "port": " over 10 years \u2022 Best: 2024 (34.5) \u2022 Worst: 2015 (31.3) \u2022  of 10 years above avg",
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Period Change % (livability)",
+      "state": "temporalAllCities",
+      "dax": -0.003442340791738431,
+      "port": -0.003442340791738431,
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Trend Direction (livability)",
+      "state": "temporalAllCities",
+      "dax": "stable",
+      "port": "stable",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Temporal-Analysis---Title",
+      "state": "temporalAllCities",
+      "dax": "Livability is stable \u2192",
+      "port": "Livability is stable \u2192",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Livability---Color",
+      "state": "temporalAllCities",
+      "dax": "#666666",
+      "port": "#666666",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Temporal-Analysis---Subtitle",
+      "state": "temporalAllCities",
+      "dax": " over 10 years \u2022 Best: 2021 (60.4) \u2022 Worst: 2016 (56.5) \u2022  of 10 years above avg",
+      "port": " over 10 years \u2022 Best: 2021 (60.4) \u2022 Worst: 2016 (56.5) \u2022  of 10 years above avg",
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Period Change % (affordability)",
+      "state": "temporalAllCities",
+      "dax": -0.01255593691619226,
+      "port": -0.012555936916192076,
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Trend Direction (affordability)",
+      "state": "temporalAllCities",
+      "dax": "stable",
+      "port": "stable",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Housing-Affordability---Title",
+      "state": "temporalAllCities",
+      "dax": "Housing Affordability is stable \u2192",
+      "port": "Housing Affordability is stable \u2192",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Housing---Color",
+      "state": "temporalAllCities",
+      "dax": "#666666",
+      "port": "#666666",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Housing-Affordability---Subtitle",
+      "state": "temporalAllCities",
+      "dax": " over 10 years \u2022 Best: 2024 (37.9) \u2022 Worst: 2021 (38.6) \u2022 10 of 10 years above avg",
+      "port": " over 10 years \u2022 Best: 2024 (37.9) \u2022 Worst: 2021 (38.6) \u2022 10 of 10 years above avg",
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Period Change % (transit)",
+      "state": "temporalAllCities",
+      "dax": 0.002813408993371883,
+      "port": 0.0028134089933718838,
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Trend Direction (transit)",
+      "state": "temporalAllCities",
+      "dax": "stable",
+      "port": "stable",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Transit-Quality---Title",
+      "state": "temporalAllCities",
+      "dax": "Transit Quality is stable \u2192",
+      "port": "Transit Quality is stable \u2192",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Transit---Color",
+      "state": "temporalAllCities",
+      "dax": "#666666",
+      "port": "#666666",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Transit-Quality---Subtitle",
+      "state": "temporalAllCities",
+      "dax": " over 10 years \u2022 Best: 2020 (70.2) \u2022 Worst: 2022 (69.5) \u2022  of 10 years above avg",
+      "port": " over 10 years \u2022 Best: 2020 (70.2) \u2022 Worst: 2022 (69.5) \u2022  of 10 years above avg",
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Period Change % (emissions)",
+      "state": "temporalAllCities",
+      "dax": 0.010810051944405362,
+      "port": 0.010810051944405534,
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Trend Direction (emissions)",
+      "state": "temporalAllCities",
+      "dax": "stable",
+      "port": "stable",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Emissions---Title",
+      "state": "temporalAllCities",
+      "dax": "Emission Levels stable \u2192",
+      "port": "Emission Levels stable \u2192",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Emissions---Color",
+      "state": "temporalAllCities",
+      "dax": "#666666",
+      "port": "#666666",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Emissions---Subtitle",
+      "state": "temporalAllCities",
+      "dax": " over 10 years \u2022 Best: 2022 (40.5) \u2022 Worst: 2024 (42.0) \u2022 10 of 10 years above avg",
+      "port": " over 10 years \u2022 Best: 2022 (40.5) \u2022 Worst: 2024 (42.0) \u2022 10 of 10 years above avg",
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Period Change % (greenSpace)",
+      "state": "temporalAllCities",
+      "dax": 0.012924595700461188,
+      "port": 0.012924595700461188,
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Trend Direction (greenSpace)",
+      "state": "temporalAllCities",
+      "dax": "stable",
+      "port": "stable",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Green-Space---Title",
+      "state": "temporalAllCities",
+      "dax": "Green Space is stable \u2192",
+      "port": "Green Space is stable \u2192",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Green-Space---Color",
+      "state": "temporalAllCities",
+      "dax": "#666666",
+      "port": "#666666",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Green-Space---Subtitle",
+      "state": "temporalAllCities",
+      "dax": " over 10 years \u2022 Best: 2024 (39.0) \u2022 Worst: 2020 (38.4) \u2022  of 10 years above avg",
+      "port": " over 10 years \u2022 Best: 2024 (39.0) \u2022 Worst: 2020 (38.4) \u2022  of 10 years above avg",
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Period Change % (livability)",
+      "state": "temporal2020",
+      "dax": 0.0,
+      "port": 0,
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Trend Direction (livability)",
+      "state": "temporal2020",
+      "dax": "stable",
+      "port": "stable",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Temporal-Analysis---Title",
+      "state": "temporal2020",
+      "dax": "Livability is stable \u2192",
+      "port": "Livability is stable \u2192",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Livability---Color",
+      "state": "temporal2020",
+      "dax": "#666666",
+      "port": "#666666",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Temporal-Analysis---Subtitle",
+      "state": "temporal2020",
+      "dax": " over 10 years \u2022 Best: 2020 (59.8) \u2022 Worst: 2020 (59.8) \u2022 1 of 10 years above avg",
+      "port": " over 10 years \u2022 Best: 2020 (59.8) \u2022 Worst: 2020 (59.8) \u2022 1 of 10 years above avg",
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Period Change % (affordability)",
+      "state": "temporal2020",
+      "dax": 0.0,
+      "port": 0,
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Trend Direction (affordability)",
+      "state": "temporal2020",
+      "dax": "stable",
+      "port": "stable",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Housing-Affordability---Title",
+      "state": "temporal2020",
+      "dax": "Housing Affordability is stable \u2192",
+      "port": "Housing Affordability is stable \u2192",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Housing---Color",
+      "state": "temporal2020",
+      "dax": "#666666",
+      "port": "#666666",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Housing-Affordability---Subtitle",
+      "state": "temporal2020",
+      "dax": " over 10 years \u2022 Best: 2020 (25.4) \u2022 Worst: 2020 (25.4) \u2022 1 of 10 years above avg",
+      "port": " over 10 years \u2022 Best: 2020 (25.4) \u2022 Worst: 2020 (25.4) \u2022 1 of 10 years above avg",
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Period Change % (transit)",
+      "state": "temporal2020",
+      "dax": 0.0,
+      "port": 0,
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Trend Direction (transit)",
+      "state": "temporal2020",
+      "dax": "stable",
+      "port": "stable",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Transit-Quality---Title",
+      "state": "temporal2020",
+      "dax": "Transit Quality is stable \u2192",
+      "port": "Transit Quality is stable \u2192",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Transit---Color",
+      "state": "temporal2020",
+      "dax": "#666666",
+      "port": "#666666",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Transit-Quality---Subtitle",
+      "state": "temporal2020",
+      "dax": " over 10 years \u2022 Best: 2020 (72.2) \u2022 Worst: 2020 (72.2) \u2022 1 of 10 years above avg",
+      "port": " over 10 years \u2022 Best: 2020 (72.2) \u2022 Worst: 2020 (72.2) \u2022 1 of 10 years above avg",
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Period Change % (emissions)",
+      "state": "temporal2020",
+      "dax": 0.0,
+      "port": 0,
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Trend Direction (emissions)",
+      "state": "temporal2020",
+      "dax": "stable",
+      "port": "stable",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Emissions---Title",
+      "state": "temporal2020",
+      "dax": "Emission Levels stable \u2192",
+      "port": "Emission Levels stable \u2192",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Emissions---Color",
+      "state": "temporal2020",
+      "dax": "#666666",
+      "port": "#666666",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Emissions---Subtitle",
+      "state": "temporal2020",
+      "dax": " over 10 years \u2022 Best: 2020 (42.0) \u2022 Worst: 2020 (42.0) \u2022  of 10 years above avg",
+      "port": " over 10 years \u2022 Best: 2020 (42.0) \u2022 Worst: 2020 (42.0) \u2022  of 10 years above avg",
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Period Change % (greenSpace)",
+      "state": "temporal2020",
+      "dax": 0.0,
+      "port": 0,
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Trend Direction (greenSpace)",
+      "state": "temporal2020",
+      "dax": "stable",
+      "port": "stable",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Green-Space---Title",
+      "state": "temporal2020",
+      "dax": "Green Space is stable \u2192",
+      "port": "Green Space is stable \u2192",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Green-Space---Color",
+      "state": "temporal2020",
+      "dax": "#666666",
+      "port": "#666666",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Green-Space---Subtitle",
+      "state": "temporal2020",
+      "dax": " over 10 years \u2022 Best: 2020 (33.1) \u2022 Worst: 2020 (33.1) \u2022  of 10 years above avg",
+      "port": " over 10 years \u2022 Best: 2020 (33.1) \u2022 Worst: 2020 (33.1) \u2022  of 10 years above avg",
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Period Change % (livability)",
+      "state": "temporalDeclining",
+      "dax": -0.0030517185994217433,
+      "port": -0.0030517185994217433,
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Trend Direction (livability)",
+      "state": "temporalDeclining",
+      "dax": "stable",
+      "port": "stable",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Temporal-Analysis---Title",
+      "state": "temporalDeclining",
+      "dax": "Livability is stable \u2192",
+      "port": "Livability is stable \u2192",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Livability---Color",
+      "state": "temporalDeclining",
+      "dax": "#666666",
+      "port": "#666666",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Temporal-Analysis---Subtitle",
+      "state": "temporalDeclining",
+      "dax": " over 10 years \u2022 Best: 2020 (62.9) \u2022 Worst: 2023 (60.2) \u2022 10 of 10 years above avg",
+      "port": " over 10 years \u2022 Best: 2020 (62.9) \u2022 Worst: 2023 (60.2) \u2022 10 of 10 years above avg",
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Period Change % (affordability)",
+      "state": "temporalDeclining",
+      "dax": 0.04907975460122704,
+      "port": 0.04907975460122704,
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Trend Direction (affordability)",
+      "state": "temporalDeclining",
+      "dax": "stable",
+      "port": "stable",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Housing-Affordability---Title",
+      "state": "temporalDeclining",
+      "dax": "Housing Affordability is stable \u2192",
+      "port": "Housing Affordability is stable \u2192",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Housing---Color",
+      "state": "temporalDeclining",
+      "dax": "#666666",
+      "port": "#666666",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Housing-Affordability---Subtitle",
+      "state": "temporalDeclining",
+      "dax": " over 10 years \u2022 Best: 2016 (31.2) \u2022 Worst: 2019 (35.2) \u2022 10 of 10 years above avg",
+      "port": " over 10 years \u2022 Best: 2016 (31.2) \u2022 Worst: 2019 (35.2) \u2022 10 of 10 years above avg",
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Period Change % (transit)",
+      "state": "temporalDeclining",
+      "dax": 0.08692497460455681,
+      "port": 0.08692497460455681,
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Trend Direction (transit)",
+      "state": "temporalDeclining",
+      "dax": "improving",
+      "port": "improving",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Transit-Quality---Title",
+      "state": "temporalDeclining",
+      "dax": "Transit Quality is improving \u2197",
+      "port": "Transit Quality is improving \u2197",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Transit---Color",
+      "state": "temporalDeclining",
+      "dax": "#4A9B9B",
+      "port": "#4A9B9B",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Transit-Quality---Subtitle",
+      "state": "temporalDeclining",
+      "dax": " over 10 years \u2022 Best: 2024 (74.9) \u2022 Worst: 2017 (67.3) \u2022 8 of 10 years above avg",
+      "port": " over 10 years \u2022 Best: 2024 (74.9) \u2022 Worst: 2017 (67.3) \u2022 8 of 10 years above avg",
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Period Change % (emissions)",
+      "state": "temporalDeclining",
+      "dax": 0.1063283922462943,
+      "port": 0.1063283922462943,
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Trend Direction (emissions)",
+      "state": "temporalDeclining",
+      "dax": "declining",
+      "port": "declining",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Emissions---Title",
+      "state": "temporalDeclining",
+      "dax": "Emission Levels declining \u2198",
+      "port": "Emission Levels declining \u2198",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Emissions---Color",
+      "state": "temporalDeclining",
+      "dax": "#C75B5B",
+      "port": "#C75B5B",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Emissions---Subtitle",
+      "state": "temporalDeclining",
+      "dax": " over 10 years \u2022 Best: 2017 (33.3) \u2022 Worst: 2018 (40.7) \u2022 10 of 10 years above avg",
+      "port": " over 10 years \u2022 Best: 2017 (33.3) \u2022 Worst: 2018 (40.7) \u2022 10 of 10 years above avg",
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Period Change % (greenSpace)",
+      "state": "temporalDeclining",
+      "dax": -0.07867298578199053,
+      "port": -0.07867298578199053,
+      "pass": true
+    },
+    {
+      "measure": "Analysis - Trend Direction (greenSpace)",
+      "state": "temporalDeclining",
+      "dax": "declining",
+      "port": "declining",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Green-Space---Title",
+      "state": "temporalDeclining",
+      "dax": "Green Space is declining \u2198",
+      "port": "Green Space is declining \u2198",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Green-Space---Color",
+      "state": "temporalDeclining",
+      "dax": "#C75B5B",
+      "port": "#C75B5B",
+      "pass": true
+    },
+    {
+      "measure": "Page-2---Green-Space---Subtitle",
+      "state": "temporalDeclining",
+      "dax": " over 10 years \u2022 Best: 2015 (42.2) \u2022 Worst: 2023 (36.5) \u2022 4 of 10 years above avg",
+      "port": " over 10 years \u2022 Best: 2015 (42.2) \u2022 Worst: 2023 (36.5) \u2022 4 of 10 years above avg",
+      "pass": true
+    },
+    {
+      "measure": "Subtitle---Livability",
+      "state": "ranking",
+      "dax": "Copperton is 1.9 points above average",
+      "port": "Copperton is 1.9 points above average",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Livability",
+      "state": "ranking/Brightmere",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Livability (value)",
+      "state": "ranking/Brightmere",
+      "dax": 62.07,
+      "port": 62.07,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Livability",
+      "state": "ranking/Cindervale",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Livability (value)",
+      "state": "ranking/Cindervale",
+      "dax": 61.86,
+      "port": 61.86,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Livability",
+      "state": "ranking/Dawnridge",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Livability (value)",
+      "state": "ranking/Dawnridge",
+      "dax": 61.35,
+      "port": 61.35,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Livability",
+      "state": "ranking/Ashvale",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Livability (value)",
+      "state": "ranking/Ashvale",
+      "dax": 60.08,
+      "port": 60.08,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Livability",
+      "state": "ranking/Copperton",
+      "dax": "#0066CC",
+      "port": "#0066CC",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Livability (value)",
+      "state": "ranking/Copperton",
+      "dax": 59.8,
+      "port": 59.8,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Livability",
+      "state": "ranking/Emberfield",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Livability (value)",
+      "state": "ranking/Emberfield",
+      "dax": 59.67,
+      "port": 59.67,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Livability",
+      "state": "ranking/Frostwick",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Livability (value)",
+      "state": "ranking/Frostwick",
+      "dax": 57.91,
+      "port": 57.91,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Livability",
+      "state": "ranking/Glimmerton",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Livability (value)",
+      "state": "ranking/Glimmerton",
+      "dax": 55.71,
+      "port": 55.71,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Livability",
+      "state": "ranking/Hollowmere",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Livability (value)",
+      "state": "ranking/Hollowmere",
+      "dax": 55.2,
+      "port": 55.2,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Livability",
+      "state": "ranking/Juniper Cove",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Livability (value)",
+      "state": "ranking/Juniper Cove",
+      "dax": 54.59,
+      "port": 54.59,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Livability",
+      "state": "ranking/Ironreach",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Livability (value)",
+      "state": "ranking/Ironreach",
+      "dax": 54.08,
+      "port": 54.08,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Livability",
+      "state": "ranking/Kestrel Bay",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Livability (value)",
+      "state": "ranking/Kestrel Bay",
+      "dax": 52.48,
+      "port": 52.48,
+      "pass": true
+    },
+    {
+      "measure": "Livability Bar Chart sort (OrderBy measure DESC)",
+      "state": "ranking",
+      "dax": [
+        "Brightmere",
+        "Cindervale",
+        "Dawnridge",
+        "Ashvale",
+        "Copperton",
+        "Emberfield",
+        "Frostwick",
+        "Glimmerton",
+        "Hollowmere",
+        "Juniper Cove",
+        "Ironreach",
+        "Kestrel Bay"
+      ],
+      "port": [
+        "Brightmere",
+        "Cindervale",
+        "Dawnridge",
+        "Ashvale",
+        "Copperton",
+        "Emberfield",
+        "Frostwick",
+        "Glimmerton",
+        "Hollowmere",
+        "Juniper Cove",
+        "Ironreach",
+        "Kestrel Bay"
+      ],
+      "pass": true
+    },
+    {
+      "measure": "Subtitle---Housing",
+      "state": "ranking",
+      "dax": "Copperton is 13.3 points more affordable than average",
+      "port": "Copperton is 13.3 points more affordable than average",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Housing",
+      "state": "ranking/Kestrel Bay",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Housing (value)",
+      "state": "ranking/Kestrel Bay",
+      "dax": 49.43,
+      "port": 49.43,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Housing",
+      "state": "ranking/Juniper Cove",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Housing (value)",
+      "state": "ranking/Juniper Cove",
+      "dax": 45.97,
+      "port": 45.97,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Housing",
+      "state": "ranking/Ironreach",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Housing (value)",
+      "state": "ranking/Ironreach",
+      "dax": 45.42,
+      "port": 45.42,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Housing",
+      "state": "ranking/Hollowmere",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Housing (value)",
+      "state": "ranking/Hollowmere",
+      "dax": 44.35,
+      "port": 44.35,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Housing",
+      "state": "ranking/Glimmerton",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Housing (value)",
+      "state": "ranking/Glimmerton",
+      "dax": 42.6,
+      "port": 42.6,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Housing",
+      "state": "ranking/Frostwick",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Housing (value)",
+      "state": "ranking/Frostwick",
+      "dax": 40.2,
+      "port": 40.2,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Housing",
+      "state": "ranking/Emberfield",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Housing (value)",
+      "state": "ranking/Emberfield",
+      "dax": 37.21,
+      "port": 37.21,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Housing",
+      "state": "ranking/Dawnridge",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Housing (value)",
+      "state": "ranking/Dawnridge",
+      "dax": 35.44,
+      "port": 35.44,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Housing",
+      "state": "ranking/Cindervale",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Housing (value)",
+      "state": "ranking/Cindervale",
+      "dax": 32.35,
+      "port": 32.35,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Housing",
+      "state": "ranking/Brightmere",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Housing (value)",
+      "state": "ranking/Brightmere",
+      "dax": 31.09,
+      "port": 31.09,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Housing",
+      "state": "ranking/Ashvale",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Housing (value)",
+      "state": "ranking/Ashvale",
+      "dax": 25.92,
+      "port": 25.92,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Housing",
+      "state": "ranking/Copperton",
+      "dax": "#0066CC",
+      "port": "#0066CC",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Housing (value)",
+      "state": "ranking/Copperton",
+      "dax": 24.58,
+      "port": 24.58,
+      "pass": true
+    },
+    {
+      "measure": "Affordability Bar Chart sort (OrderBy measure DESC)",
+      "state": "ranking",
+      "dax": [
+        "Kestrel Bay",
+        "Juniper Cove",
+        "Ironreach",
+        "Hollowmere",
+        "Glimmerton",
+        "Frostwick",
+        "Emberfield",
+        "Dawnridge",
+        "Cindervale",
+        "Brightmere",
+        "Ashvale",
+        "Copperton"
+      ],
+      "port": [
+        "Kestrel Bay",
+        "Juniper Cove",
+        "Ironreach",
+        "Hollowmere",
+        "Glimmerton",
+        "Frostwick",
+        "Emberfield",
+        "Dawnridge",
+        "Cindervale",
+        "Brightmere",
+        "Ashvale",
+        "Copperton"
+      ],
+      "pass": true
+    },
+    {
+      "measure": "Subtitle---Transit",
+      "state": "ranking",
+      "dax": "Copperton is 1.3 points above average",
+      "port": "Copperton is 1.3 points above average",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Transit",
+      "state": "ranking/Cindervale",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Transit (value)",
+      "state": "ranking/Cindervale",
+      "dax": 76.09,
+      "port": 76.09,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Transit",
+      "state": "ranking/Emberfield",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Transit (value)",
+      "state": "ranking/Emberfield",
+      "dax": 75.93,
+      "port": 75.93,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Transit",
+      "state": "ranking/Ironreach",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Transit (value)",
+      "state": "ranking/Ironreach",
+      "dax": 74.41,
+      "port": 74.41,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Transit",
+      "state": "ranking/Glimmerton",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Transit (value)",
+      "state": "ranking/Glimmerton",
+      "dax": 72.81,
+      "port": 72.81,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Transit",
+      "state": "ranking/Kestrel Bay",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Transit (value)",
+      "state": "ranking/Kestrel Bay",
+      "dax": 72.72,
+      "port": 72.72,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Transit",
+      "state": "ranking/Copperton",
+      "dax": "#0066CC",
+      "port": "#0066CC",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Transit (value)",
+      "state": "ranking/Copperton",
+      "dax": 71.4,
+      "port": 71.4,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Transit",
+      "state": "ranking/Brightmere",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Transit (value)",
+      "state": "ranking/Brightmere",
+      "dax": 69.71,
+      "port": 69.71,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Transit",
+      "state": "ranking/Dawnridge",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Transit (value)",
+      "state": "ranking/Dawnridge",
+      "dax": 67.46,
+      "port": 67.46,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Transit",
+      "state": "ranking/Frostwick",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Transit (value)",
+      "state": "ranking/Frostwick",
+      "dax": 66.35,
+      "port": 66.35,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Transit",
+      "state": "ranking/Hollowmere",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Transit (value)",
+      "state": "ranking/Hollowmere",
+      "dax": 66.11,
+      "port": 66.11,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Transit",
+      "state": "ranking/Ashvale",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Transit (value)",
+      "state": "ranking/Ashvale",
+      "dax": 64.53,
+      "port": 64.53,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Transit",
+      "state": "ranking/Juniper Cove",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Transit (value)",
+      "state": "ranking/Juniper Cove",
+      "dax": 63.68,
+      "port": 63.68,
+      "pass": true
+    },
+    {
+      "measure": "Transit Bar Chart sort (OrderBy measure DESC)",
+      "state": "ranking",
+      "dax": [
+        "Cindervale",
+        "Emberfield",
+        "Ironreach",
+        "Glimmerton",
+        "Kestrel Bay",
+        "Copperton",
+        "Brightmere",
+        "Dawnridge",
+        "Frostwick",
+        "Hollowmere",
+        "Ashvale",
+        "Juniper Cove"
+      ],
+      "port": [
+        "Cindervale",
+        "Emberfield",
+        "Ironreach",
+        "Glimmerton",
+        "Kestrel Bay",
+        "Copperton",
+        "Brightmere",
+        "Dawnridge",
+        "Frostwick",
+        "Hollowmere",
+        "Ashvale",
+        "Juniper Cove"
+      ],
+      "pass": true
+    },
+    {
+      "measure": "Subtitle---Emissions",
+      "state": "ranking",
+      "dax": "Copperton is 0.8 points cleaner than average",
+      "port": "Copperton is 0.8 points cleaner than average",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Emissions",
+      "state": "ranking/Ashvale",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Emissions (value)",
+      "state": "ranking/Ashvale",
+      "dax": 46.38,
+      "port": 46.38,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Emissions",
+      "state": "ranking/Dawnridge",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Emissions (value)",
+      "state": "ranking/Dawnridge",
+      "dax": 45.96,
+      "port": 45.96,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Emissions",
+      "state": "ranking/Hollowmere",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Emissions (value)",
+      "state": "ranking/Hollowmere",
+      "dax": 45.14,
+      "port": 45.14,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Emissions",
+      "state": "ranking/Kestrel Bay",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Emissions (value)",
+      "state": "ranking/Kestrel Bay",
+      "dax": 44.73,
+      "port": 44.73,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Emissions",
+      "state": "ranking/Cindervale",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Emissions (value)",
+      "state": "ranking/Cindervale",
+      "dax": 43.22,
+      "port": 43.22,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Emissions",
+      "state": "ranking/Glimmerton",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Emissions (value)",
+      "state": "ranking/Glimmerton",
+      "dax": 42.32,
+      "port": 42.32,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Emissions",
+      "state": "ranking/Copperton",
+      "dax": "#0066CC",
+      "port": "#0066CC",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Emissions (value)",
+      "state": "ranking/Copperton",
+      "dax": 41.2,
+      "port": 41.2,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Emissions",
+      "state": "ranking/Frostwick",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Emissions (value)",
+      "state": "ranking/Frostwick",
+      "dax": 40.25,
+      "port": 40.25,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Emissions",
+      "state": "ranking/Juniper Cove",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Emissions (value)",
+      "state": "ranking/Juniper Cove",
+      "dax": 39.94,
+      "port": 39.94,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Emissions",
+      "state": "ranking/Brightmere",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Emissions (value)",
+      "state": "ranking/Brightmere",
+      "dax": 38.69,
+      "port": 38.69,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Emissions",
+      "state": "ranking/Ironreach",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Emissions (value)",
+      "state": "ranking/Ironreach",
+      "dax": 38.42,
+      "port": 38.42,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Emissions",
+      "state": "ranking/Emberfield",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Emissions (value)",
+      "state": "ranking/Emberfield",
+      "dax": 37.75,
+      "port": 37.75,
+      "pass": true
+    },
+    {
+      "measure": "Emissions Bar Chart sort (OrderBy measure DESC)",
+      "state": "ranking",
+      "dax": [
+        "Ashvale",
+        "Dawnridge",
+        "Hollowmere",
+        "Kestrel Bay",
+        "Cindervale",
+        "Glimmerton",
+        "Copperton",
+        "Frostwick",
+        "Juniper Cove",
+        "Brightmere",
+        "Ironreach",
+        "Emberfield"
+      ],
+      "port": [
+        "Ashvale",
+        "Dawnridge",
+        "Hollowmere",
+        "Kestrel Bay",
+        "Cindervale",
+        "Glimmerton",
+        "Copperton",
+        "Frostwick",
+        "Juniper Cove",
+        "Brightmere",
+        "Ironreach",
+        "Emberfield"
+      ],
+      "pass": true
+    },
+    {
+      "measure": "Subtitle---Green-Space",
+      "state": "ranking",
+      "dax": "Copperton is 4.5 points below average",
+      "port": "Copperton is 4.5 points below average",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Green-Space",
+      "state": "ranking/Frostwick",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Green-Space (value)",
+      "state": "ranking/Frostwick",
+      "dax": 45.04,
+      "port": 45.04,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Green-Space",
+      "state": "ranking/Kestrel Bay",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Green-Space (value)",
+      "state": "ranking/Kestrel Bay",
+      "dax": 44.27,
+      "port": 44.27,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Green-Space",
+      "state": "ranking/Cindervale",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Green-Space (value)",
+      "state": "ranking/Cindervale",
+      "dax": 42.15,
+      "port": 42.15,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Green-Space",
+      "state": "ranking/Hollowmere",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Green-Space (value)",
+      "state": "ranking/Hollowmere",
+      "dax": 41.0,
+      "port": 41,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Green-Space",
+      "state": "ranking/Juniper Cove",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Green-Space (value)",
+      "state": "ranking/Juniper Cove",
+      "dax": 39.72,
+      "port": 39.72,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Green-Space",
+      "state": "ranking/Emberfield",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Green-Space (value)",
+      "state": "ranking/Emberfield",
+      "dax": 39.19,
+      "port": 39.19,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Green-Space",
+      "state": "ranking/Brightmere",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Green-Space (value)",
+      "state": "ranking/Brightmere",
+      "dax": 37.46,
+      "port": 37.46,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Green-Space",
+      "state": "ranking/Ashvale",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Green-Space (value)",
+      "state": "ranking/Ashvale",
+      "dax": 37.4,
+      "port": 37.4,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Green-Space",
+      "state": "ranking/Glimmerton",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Green-Space (value)",
+      "state": "ranking/Glimmerton",
+      "dax": 37.22,
+      "port": 37.22,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Green-Space",
+      "state": "ranking/Dawnridge",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Green-Space (value)",
+      "state": "ranking/Dawnridge",
+      "dax": 35.09,
+      "port": 35.09,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Green-Space",
+      "state": "ranking/Ironreach",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Green-Space (value)",
+      "state": "ranking/Ironreach",
+      "dax": 34.85,
+      "port": 34.85,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Green-Space",
+      "state": "ranking/Copperton",
+      "dax": "#0066CC",
+      "port": "#0066CC",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Green-Space (value)",
+      "state": "ranking/Copperton",
+      "dax": 34.49,
+      "port": 34.49,
+      "pass": true
+    },
+    {
+      "measure": "Green Space Bar Chart sort (OrderBy measure DESC)",
+      "state": "ranking",
+      "dax": [
+        "Frostwick",
+        "Kestrel Bay",
+        "Cindervale",
+        "Hollowmere",
+        "Juniper Cove",
+        "Emberfield",
+        "Brightmere",
+        "Ashvale",
+        "Glimmerton",
+        "Dawnridge",
+        "Ironreach",
+        "Copperton"
+      ],
+      "port": [
+        "Frostwick",
+        "Kestrel Bay",
+        "Cindervale",
+        "Hollowmere",
+        "Juniper Cove",
+        "Emberfield",
+        "Brightmere",
+        "Ashvale",
+        "Glimmerton",
+        "Dawnridge",
+        "Ironreach",
+        "Copperton"
+      ],
+      "pass": true
+    },
+    {
+      "measure": "Subtitle---Livability",
+      "state": "rankingAllCities",
+      "dax": "Select a city to compare",
+      "port": "Select a city to compare",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Livability",
+      "state": "rankingAllCities/Brightmere",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Livability (value)",
+      "state": "rankingAllCities/Brightmere",
+      "dax": 62.07,
+      "port": 62.07,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Livability",
+      "state": "rankingAllCities/Cindervale",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Livability (value)",
+      "state": "rankingAllCities/Cindervale",
+      "dax": 61.86,
+      "port": 61.86,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Livability",
+      "state": "rankingAllCities/Dawnridge",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Livability (value)",
+      "state": "rankingAllCities/Dawnridge",
+      "dax": 61.35,
+      "port": 61.35,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Livability",
+      "state": "rankingAllCities/Ashvale",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Livability (value)",
+      "state": "rankingAllCities/Ashvale",
+      "dax": 60.08,
+      "port": 60.08,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Livability",
+      "state": "rankingAllCities/Copperton",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Livability (value)",
+      "state": "rankingAllCities/Copperton",
+      "dax": 59.8,
+      "port": 59.8,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Livability",
+      "state": "rankingAllCities/Emberfield",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Livability (value)",
+      "state": "rankingAllCities/Emberfield",
+      "dax": 59.67,
+      "port": 59.67,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Livability",
+      "state": "rankingAllCities/Frostwick",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Livability (value)",
+      "state": "rankingAllCities/Frostwick",
+      "dax": 57.91,
+      "port": 57.91,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Livability",
+      "state": "rankingAllCities/Glimmerton",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Livability (value)",
+      "state": "rankingAllCities/Glimmerton",
+      "dax": 55.71,
+      "port": 55.71,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Livability",
+      "state": "rankingAllCities/Hollowmere",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Livability (value)",
+      "state": "rankingAllCities/Hollowmere",
+      "dax": 55.2,
+      "port": 55.2,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Livability",
+      "state": "rankingAllCities/Juniper Cove",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Livability (value)",
+      "state": "rankingAllCities/Juniper Cove",
+      "dax": 54.59,
+      "port": 54.59,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Livability",
+      "state": "rankingAllCities/Ironreach",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Livability (value)",
+      "state": "rankingAllCities/Ironreach",
+      "dax": 54.08,
+      "port": 54.08,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Livability",
+      "state": "rankingAllCities/Kestrel Bay",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Livability (value)",
+      "state": "rankingAllCities/Kestrel Bay",
+      "dax": 52.48,
+      "port": 52.48,
+      "pass": true
+    },
+    {
+      "measure": "Livability Bar Chart sort (OrderBy measure DESC)",
+      "state": "rankingAllCities",
+      "dax": [
+        "Brightmere",
+        "Cindervale",
+        "Dawnridge",
+        "Ashvale",
+        "Copperton",
+        "Emberfield",
+        "Frostwick",
+        "Glimmerton",
+        "Hollowmere",
+        "Juniper Cove",
+        "Ironreach",
+        "Kestrel Bay"
+      ],
+      "port": [
+        "Brightmere",
+        "Cindervale",
+        "Dawnridge",
+        "Ashvale",
+        "Copperton",
+        "Emberfield",
+        "Frostwick",
+        "Glimmerton",
+        "Hollowmere",
+        "Juniper Cove",
+        "Ironreach",
+        "Kestrel Bay"
+      ],
+      "pass": true
+    },
+    {
+      "measure": "Subtitle---Housing",
+      "state": "rankingAllCities",
+      "dax": "Select a city to compare",
+      "port": "Select a city to compare",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Housing",
+      "state": "rankingAllCities/Kestrel Bay",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Housing (value)",
+      "state": "rankingAllCities/Kestrel Bay",
+      "dax": 49.43,
+      "port": 49.43,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Housing",
+      "state": "rankingAllCities/Juniper Cove",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Housing (value)",
+      "state": "rankingAllCities/Juniper Cove",
+      "dax": 45.97,
+      "port": 45.97,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Housing",
+      "state": "rankingAllCities/Ironreach",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Housing (value)",
+      "state": "rankingAllCities/Ironreach",
+      "dax": 45.42,
+      "port": 45.42,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Housing",
+      "state": "rankingAllCities/Hollowmere",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Housing (value)",
+      "state": "rankingAllCities/Hollowmere",
+      "dax": 44.35,
+      "port": 44.35,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Housing",
+      "state": "rankingAllCities/Glimmerton",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Housing (value)",
+      "state": "rankingAllCities/Glimmerton",
+      "dax": 42.6,
+      "port": 42.6,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Housing",
+      "state": "rankingAllCities/Frostwick",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Housing (value)",
+      "state": "rankingAllCities/Frostwick",
+      "dax": 40.2,
+      "port": 40.2,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Housing",
+      "state": "rankingAllCities/Emberfield",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Housing (value)",
+      "state": "rankingAllCities/Emberfield",
+      "dax": 37.21,
+      "port": 37.21,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Housing",
+      "state": "rankingAllCities/Dawnridge",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Housing (value)",
+      "state": "rankingAllCities/Dawnridge",
+      "dax": 35.44,
+      "port": 35.44,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Housing",
+      "state": "rankingAllCities/Cindervale",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Housing (value)",
+      "state": "rankingAllCities/Cindervale",
+      "dax": 32.35,
+      "port": 32.35,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Housing",
+      "state": "rankingAllCities/Brightmere",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Housing (value)",
+      "state": "rankingAllCities/Brightmere",
+      "dax": 31.09,
+      "port": 31.09,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Housing",
+      "state": "rankingAllCities/Ashvale",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Housing (value)",
+      "state": "rankingAllCities/Ashvale",
+      "dax": 25.92,
+      "port": 25.92,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Housing",
+      "state": "rankingAllCities/Copperton",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Housing (value)",
+      "state": "rankingAllCities/Copperton",
+      "dax": 24.58,
+      "port": 24.58,
+      "pass": true
+    },
+    {
+      "measure": "Affordability Bar Chart sort (OrderBy measure DESC)",
+      "state": "rankingAllCities",
+      "dax": [
+        "Kestrel Bay",
+        "Juniper Cove",
+        "Ironreach",
+        "Hollowmere",
+        "Glimmerton",
+        "Frostwick",
+        "Emberfield",
+        "Dawnridge",
+        "Cindervale",
+        "Brightmere",
+        "Ashvale",
+        "Copperton"
+      ],
+      "port": [
+        "Kestrel Bay",
+        "Juniper Cove",
+        "Ironreach",
+        "Hollowmere",
+        "Glimmerton",
+        "Frostwick",
+        "Emberfield",
+        "Dawnridge",
+        "Cindervale",
+        "Brightmere",
+        "Ashvale",
+        "Copperton"
+      ],
+      "pass": true
+    },
+    {
+      "measure": "Subtitle---Transit",
+      "state": "rankingAllCities",
+      "dax": "Select a city to compare",
+      "port": "Select a city to compare",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Transit",
+      "state": "rankingAllCities/Cindervale",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Transit (value)",
+      "state": "rankingAllCities/Cindervale",
+      "dax": 76.09,
+      "port": 76.09,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Transit",
+      "state": "rankingAllCities/Emberfield",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Transit (value)",
+      "state": "rankingAllCities/Emberfield",
+      "dax": 75.93,
+      "port": 75.93,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Transit",
+      "state": "rankingAllCities/Ironreach",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Transit (value)",
+      "state": "rankingAllCities/Ironreach",
+      "dax": 74.41,
+      "port": 74.41,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Transit",
+      "state": "rankingAllCities/Glimmerton",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Transit (value)",
+      "state": "rankingAllCities/Glimmerton",
+      "dax": 72.81,
+      "port": 72.81,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Transit",
+      "state": "rankingAllCities/Kestrel Bay",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Transit (value)",
+      "state": "rankingAllCities/Kestrel Bay",
+      "dax": 72.72,
+      "port": 72.72,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Transit",
+      "state": "rankingAllCities/Copperton",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Transit (value)",
+      "state": "rankingAllCities/Copperton",
+      "dax": 71.4,
+      "port": 71.4,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Transit",
+      "state": "rankingAllCities/Brightmere",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Transit (value)",
+      "state": "rankingAllCities/Brightmere",
+      "dax": 69.71,
+      "port": 69.71,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Transit",
+      "state": "rankingAllCities/Dawnridge",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Transit (value)",
+      "state": "rankingAllCities/Dawnridge",
+      "dax": 67.46,
+      "port": 67.46,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Transit",
+      "state": "rankingAllCities/Frostwick",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Transit (value)",
+      "state": "rankingAllCities/Frostwick",
+      "dax": 66.35,
+      "port": 66.35,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Transit",
+      "state": "rankingAllCities/Hollowmere",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Transit (value)",
+      "state": "rankingAllCities/Hollowmere",
+      "dax": 66.11,
+      "port": 66.11,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Transit",
+      "state": "rankingAllCities/Ashvale",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Transit (value)",
+      "state": "rankingAllCities/Ashvale",
+      "dax": 64.53,
+      "port": 64.53,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Transit",
+      "state": "rankingAllCities/Juniper Cove",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Transit (value)",
+      "state": "rankingAllCities/Juniper Cove",
+      "dax": 63.68,
+      "port": 63.68,
+      "pass": true
+    },
+    {
+      "measure": "Transit Bar Chart sort (OrderBy measure DESC)",
+      "state": "rankingAllCities",
+      "dax": [
+        "Cindervale",
+        "Emberfield",
+        "Ironreach",
+        "Glimmerton",
+        "Kestrel Bay",
+        "Copperton",
+        "Brightmere",
+        "Dawnridge",
+        "Frostwick",
+        "Hollowmere",
+        "Ashvale",
+        "Juniper Cove"
+      ],
+      "port": [
+        "Cindervale",
+        "Emberfield",
+        "Ironreach",
+        "Glimmerton",
+        "Kestrel Bay",
+        "Copperton",
+        "Brightmere",
+        "Dawnridge",
+        "Frostwick",
+        "Hollowmere",
+        "Ashvale",
+        "Juniper Cove"
+      ],
+      "pass": true
+    },
+    {
+      "measure": "Subtitle---Emissions",
+      "state": "rankingAllCities",
+      "dax": "Select a city to compare",
+      "port": "Select a city to compare",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Emissions",
+      "state": "rankingAllCities/Ashvale",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Emissions (value)",
+      "state": "rankingAllCities/Ashvale",
+      "dax": 46.38,
+      "port": 46.38,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Emissions",
+      "state": "rankingAllCities/Dawnridge",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Emissions (value)",
+      "state": "rankingAllCities/Dawnridge",
+      "dax": 45.96,
+      "port": 45.96,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Emissions",
+      "state": "rankingAllCities/Hollowmere",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Emissions (value)",
+      "state": "rankingAllCities/Hollowmere",
+      "dax": 45.14,
+      "port": 45.14,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Emissions",
+      "state": "rankingAllCities/Kestrel Bay",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Emissions (value)",
+      "state": "rankingAllCities/Kestrel Bay",
+      "dax": 44.73,
+      "port": 44.73,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Emissions",
+      "state": "rankingAllCities/Cindervale",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Emissions (value)",
+      "state": "rankingAllCities/Cindervale",
+      "dax": 43.22,
+      "port": 43.22,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Emissions",
+      "state": "rankingAllCities/Glimmerton",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Emissions (value)",
+      "state": "rankingAllCities/Glimmerton",
+      "dax": 42.32,
+      "port": 42.32,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Emissions",
+      "state": "rankingAllCities/Copperton",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Emissions (value)",
+      "state": "rankingAllCities/Copperton",
+      "dax": 41.2,
+      "port": 41.2,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Emissions",
+      "state": "rankingAllCities/Frostwick",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Emissions (value)",
+      "state": "rankingAllCities/Frostwick",
+      "dax": 40.25,
+      "port": 40.25,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Emissions",
+      "state": "rankingAllCities/Juniper Cove",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Emissions (value)",
+      "state": "rankingAllCities/Juniper Cove",
+      "dax": 39.94,
+      "port": 39.94,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Emissions",
+      "state": "rankingAllCities/Brightmere",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Emissions (value)",
+      "state": "rankingAllCities/Brightmere",
+      "dax": 38.69,
+      "port": 38.69,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Emissions",
+      "state": "rankingAllCities/Ironreach",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Emissions (value)",
+      "state": "rankingAllCities/Ironreach",
+      "dax": 38.42,
+      "port": 38.42,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Emissions",
+      "state": "rankingAllCities/Emberfield",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Emissions (value)",
+      "state": "rankingAllCities/Emberfield",
+      "dax": 37.75,
+      "port": 37.75,
+      "pass": true
+    },
+    {
+      "measure": "Emissions Bar Chart sort (OrderBy measure DESC)",
+      "state": "rankingAllCities",
+      "dax": [
+        "Ashvale",
+        "Dawnridge",
+        "Hollowmere",
+        "Kestrel Bay",
+        "Cindervale",
+        "Glimmerton",
+        "Copperton",
+        "Frostwick",
+        "Juniper Cove",
+        "Brightmere",
+        "Ironreach",
+        "Emberfield"
+      ],
+      "port": [
+        "Ashvale",
+        "Dawnridge",
+        "Hollowmere",
+        "Kestrel Bay",
+        "Cindervale",
+        "Glimmerton",
+        "Copperton",
+        "Frostwick",
+        "Juniper Cove",
+        "Brightmere",
+        "Ironreach",
+        "Emberfield"
+      ],
+      "pass": true
+    },
+    {
+      "measure": "Subtitle---Green-Space",
+      "state": "rankingAllCities",
+      "dax": "Select a city to compare",
+      "port": "Select a city to compare",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Green-Space",
+      "state": "rankingAllCities/Frostwick",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Green-Space (value)",
+      "state": "rankingAllCities/Frostwick",
+      "dax": 45.04,
+      "port": 45.04,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Green-Space",
+      "state": "rankingAllCities/Kestrel Bay",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Green-Space (value)",
+      "state": "rankingAllCities/Kestrel Bay",
+      "dax": 44.27,
+      "port": 44.27,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Green-Space",
+      "state": "rankingAllCities/Cindervale",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Green-Space (value)",
+      "state": "rankingAllCities/Cindervale",
+      "dax": 42.15,
+      "port": 42.15,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Green-Space",
+      "state": "rankingAllCities/Hollowmere",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Green-Space (value)",
+      "state": "rankingAllCities/Hollowmere",
+      "dax": 41.0,
+      "port": 41,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Green-Space",
+      "state": "rankingAllCities/Juniper Cove",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Green-Space (value)",
+      "state": "rankingAllCities/Juniper Cove",
+      "dax": 39.72,
+      "port": 39.72,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Green-Space",
+      "state": "rankingAllCities/Emberfield",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Green-Space (value)",
+      "state": "rankingAllCities/Emberfield",
+      "dax": 39.19,
+      "port": 39.19,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Green-Space",
+      "state": "rankingAllCities/Brightmere",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Green-Space (value)",
+      "state": "rankingAllCities/Brightmere",
+      "dax": 37.46,
+      "port": 37.46,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Green-Space",
+      "state": "rankingAllCities/Ashvale",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Green-Space (value)",
+      "state": "rankingAllCities/Ashvale",
+      "dax": 37.4,
+      "port": 37.4,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Green-Space",
+      "state": "rankingAllCities/Glimmerton",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Green-Space (value)",
+      "state": "rankingAllCities/Glimmerton",
+      "dax": 37.22,
+      "port": 37.22,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Green-Space",
+      "state": "rankingAllCities/Dawnridge",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Green-Space (value)",
+      "state": "rankingAllCities/Dawnridge",
+      "dax": 35.09,
+      "port": 35.09,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Green-Space",
+      "state": "rankingAllCities/Ironreach",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Green-Space (value)",
+      "state": "rankingAllCities/Ironreach",
+      "dax": 34.85,
+      "port": 34.85,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Green-Space",
+      "state": "rankingAllCities/Copperton",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Green-Space (value)",
+      "state": "rankingAllCities/Copperton",
+      "dax": 34.49,
+      "port": 34.49,
+      "pass": true
+    },
+    {
+      "measure": "Green Space Bar Chart sort (OrderBy measure DESC)",
+      "state": "rankingAllCities",
+      "dax": [
+        "Frostwick",
+        "Kestrel Bay",
+        "Cindervale",
+        "Hollowmere",
+        "Juniper Cove",
+        "Emberfield",
+        "Brightmere",
+        "Ashvale",
+        "Glimmerton",
+        "Dawnridge",
+        "Ironreach",
+        "Copperton"
+      ],
+      "port": [
+        "Frostwick",
+        "Kestrel Bay",
+        "Cindervale",
+        "Hollowmere",
+        "Juniper Cove",
+        "Emberfield",
+        "Brightmere",
+        "Ashvale",
+        "Glimmerton",
+        "Dawnridge",
+        "Ironreach",
+        "Copperton"
+      ],
+      "pass": true
+    },
+    {
+      "measure": "Subtitle---Livability",
+      "state": "longLabels",
+      "dax": "Port Wilhelmina-Constance Upper Riverside is 1.9 points above average",
+      "port": "Port Wilhelmina-Constance Upper Riverside is 1.9 points above average",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Livability",
+      "state": "longLabels/Brightmere",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Livability (value)",
+      "state": "longLabels/Brightmere",
+      "dax": 62.07,
+      "port": 62.07,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Livability",
+      "state": "longLabels/Cindervale",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Livability (value)",
+      "state": "longLabels/Cindervale",
+      "dax": 61.86,
+      "port": 61.86,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Livability",
+      "state": "longLabels/Dawnridge",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Livability (value)",
+      "state": "longLabels/Dawnridge",
+      "dax": 61.35,
+      "port": 61.35,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Livability",
+      "state": "longLabels/Ashvale",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Livability (value)",
+      "state": "longLabels/Ashvale",
+      "dax": 60.08,
+      "port": 60.08,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Livability",
+      "state": "longLabels/Port Wilhelmina-Constance Upper Riverside",
+      "dax": "#0066CC",
+      "port": "#0066CC",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Livability (value)",
+      "state": "longLabels/Port Wilhelmina-Constance Upper Riverside",
+      "dax": 59.8,
+      "port": 59.8,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Livability",
+      "state": "longLabels/Emberfield",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Livability (value)",
+      "state": "longLabels/Emberfield",
+      "dax": 59.67,
+      "port": 59.67,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Livability",
+      "state": "longLabels/Frostwick",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Livability (value)",
+      "state": "longLabels/Frostwick",
+      "dax": 57.91,
+      "port": 57.91,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Livability",
+      "state": "longLabels/Glimmerton",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Livability (value)",
+      "state": "longLabels/Glimmerton",
+      "dax": 55.71,
+      "port": 55.71,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Livability",
+      "state": "longLabels/Hollowmere",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Livability (value)",
+      "state": "longLabels/Hollowmere",
+      "dax": 55.2,
+      "port": 55.2,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Livability",
+      "state": "longLabels/Juniper Cove",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Livability (value)",
+      "state": "longLabels/Juniper Cove",
+      "dax": 54.59,
+      "port": 54.59,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Livability",
+      "state": "longLabels/Ironreach",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Livability (value)",
+      "state": "longLabels/Ironreach",
+      "dax": 54.08,
+      "port": 54.08,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Livability",
+      "state": "longLabels/Saint Aurelia-on-the-Marsh Harbour District",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Livability (value)",
+      "state": "longLabels/Saint Aurelia-on-the-Marsh Harbour District",
+      "dax": 52.48,
+      "port": 52.48,
+      "pass": true
+    },
+    {
+      "measure": "Livability Bar Chart sort (OrderBy measure DESC)",
+      "state": "longLabels",
+      "dax": [
+        "Brightmere",
+        "Cindervale",
+        "Dawnridge",
+        "Ashvale",
+        "Port Wilhelmina-Constance Upper Riverside",
+        "Emberfield",
+        "Frostwick",
+        "Glimmerton",
+        "Hollowmere",
+        "Juniper Cove",
+        "Ironreach",
+        "Saint Aurelia-on-the-Marsh Harbour District"
+      ],
+      "port": [
+        "Brightmere",
+        "Cindervale",
+        "Dawnridge",
+        "Ashvale",
+        "Port Wilhelmina-Constance Upper Riverside",
+        "Emberfield",
+        "Frostwick",
+        "Glimmerton",
+        "Hollowmere",
+        "Juniper Cove",
+        "Ironreach",
+        "Saint Aurelia-on-the-Marsh Harbour District"
+      ],
+      "pass": true
+    },
+    {
+      "measure": "Subtitle---Housing",
+      "state": "longLabels",
+      "dax": "Port Wilhelmina-Constance Upper Riverside is 13.3 points more affordable than average",
+      "port": "Port Wilhelmina-Constance Upper Riverside is 13.3 points more affordable than average",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Housing",
+      "state": "longLabels/Saint Aurelia-on-the-Marsh Harbour District",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Housing (value)",
+      "state": "longLabels/Saint Aurelia-on-the-Marsh Harbour District",
+      "dax": 49.43,
+      "port": 49.43,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Housing",
+      "state": "longLabels/Juniper Cove",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Housing (value)",
+      "state": "longLabels/Juniper Cove",
+      "dax": 45.97,
+      "port": 45.97,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Housing",
+      "state": "longLabels/Ironreach",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Housing (value)",
+      "state": "longLabels/Ironreach",
+      "dax": 45.42,
+      "port": 45.42,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Housing",
+      "state": "longLabels/Hollowmere",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Housing (value)",
+      "state": "longLabels/Hollowmere",
+      "dax": 44.35,
+      "port": 44.35,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Housing",
+      "state": "longLabels/Glimmerton",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Housing (value)",
+      "state": "longLabels/Glimmerton",
+      "dax": 42.6,
+      "port": 42.6,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Housing",
+      "state": "longLabels/Frostwick",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Housing (value)",
+      "state": "longLabels/Frostwick",
+      "dax": 40.2,
+      "port": 40.2,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Housing",
+      "state": "longLabels/Emberfield",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Housing (value)",
+      "state": "longLabels/Emberfield",
+      "dax": 37.21,
+      "port": 37.21,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Housing",
+      "state": "longLabels/Dawnridge",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Housing (value)",
+      "state": "longLabels/Dawnridge",
+      "dax": 35.44,
+      "port": 35.44,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Housing",
+      "state": "longLabels/Cindervale",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Housing (value)",
+      "state": "longLabels/Cindervale",
+      "dax": 32.35,
+      "port": 32.35,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Housing",
+      "state": "longLabels/Brightmere",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Housing (value)",
+      "state": "longLabels/Brightmere",
+      "dax": 31.09,
+      "port": 31.09,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Housing",
+      "state": "longLabels/Ashvale",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Housing (value)",
+      "state": "longLabels/Ashvale",
+      "dax": 25.92,
+      "port": 25.92,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Housing",
+      "state": "longLabels/Port Wilhelmina-Constance Upper Riverside",
+      "dax": "#0066CC",
+      "port": "#0066CC",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Housing (value)",
+      "state": "longLabels/Port Wilhelmina-Constance Upper Riverside",
+      "dax": 24.58,
+      "port": 24.58,
+      "pass": true
+    },
+    {
+      "measure": "Affordability Bar Chart sort (OrderBy measure DESC)",
+      "state": "longLabels",
+      "dax": [
+        "Saint Aurelia-on-the-Marsh Harbour District",
+        "Juniper Cove",
+        "Ironreach",
+        "Hollowmere",
+        "Glimmerton",
+        "Frostwick",
+        "Emberfield",
+        "Dawnridge",
+        "Cindervale",
+        "Brightmere",
+        "Ashvale",
+        "Port Wilhelmina-Constance Upper Riverside"
+      ],
+      "port": [
+        "Saint Aurelia-on-the-Marsh Harbour District",
+        "Juniper Cove",
+        "Ironreach",
+        "Hollowmere",
+        "Glimmerton",
+        "Frostwick",
+        "Emberfield",
+        "Dawnridge",
+        "Cindervale",
+        "Brightmere",
+        "Ashvale",
+        "Port Wilhelmina-Constance Upper Riverside"
+      ],
+      "pass": true
+    },
+    {
+      "measure": "Subtitle---Transit",
+      "state": "longLabels",
+      "dax": "Port Wilhelmina-Constance Upper Riverside is 1.3 points above average",
+      "port": "Port Wilhelmina-Constance Upper Riverside is 1.3 points above average",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Transit",
+      "state": "longLabels/Cindervale",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Transit (value)",
+      "state": "longLabels/Cindervale",
+      "dax": 76.09,
+      "port": 76.09,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Transit",
+      "state": "longLabels/Emberfield",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Transit (value)",
+      "state": "longLabels/Emberfield",
+      "dax": 75.93,
+      "port": 75.93,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Transit",
+      "state": "longLabels/Ironreach",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Transit (value)",
+      "state": "longLabels/Ironreach",
+      "dax": 74.41,
+      "port": 74.41,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Transit",
+      "state": "longLabels/Glimmerton",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Transit (value)",
+      "state": "longLabels/Glimmerton",
+      "dax": 72.81,
+      "port": 72.81,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Transit",
+      "state": "longLabels/Saint Aurelia-on-the-Marsh Harbour District",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Transit (value)",
+      "state": "longLabels/Saint Aurelia-on-the-Marsh Harbour District",
+      "dax": 72.72,
+      "port": 72.72,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Transit",
+      "state": "longLabels/Port Wilhelmina-Constance Upper Riverside",
+      "dax": "#0066CC",
+      "port": "#0066CC",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Transit (value)",
+      "state": "longLabels/Port Wilhelmina-Constance Upper Riverside",
+      "dax": 71.4,
+      "port": 71.4,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Transit",
+      "state": "longLabels/Brightmere",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Transit (value)",
+      "state": "longLabels/Brightmere",
+      "dax": 69.71,
+      "port": 69.71,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Transit",
+      "state": "longLabels/Dawnridge",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Transit (value)",
+      "state": "longLabels/Dawnridge",
+      "dax": 67.46,
+      "port": 67.46,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Transit",
+      "state": "longLabels/Frostwick",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Transit (value)",
+      "state": "longLabels/Frostwick",
+      "dax": 66.35,
+      "port": 66.35,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Transit",
+      "state": "longLabels/Hollowmere",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Transit (value)",
+      "state": "longLabels/Hollowmere",
+      "dax": 66.11,
+      "port": 66.11,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Transit",
+      "state": "longLabels/Ashvale",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Transit (value)",
+      "state": "longLabels/Ashvale",
+      "dax": 64.53,
+      "port": 64.53,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Transit",
+      "state": "longLabels/Juniper Cove",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Transit (value)",
+      "state": "longLabels/Juniper Cove",
+      "dax": 63.68,
+      "port": 63.68,
+      "pass": true
+    },
+    {
+      "measure": "Transit Bar Chart sort (OrderBy measure DESC)",
+      "state": "longLabels",
+      "dax": [
+        "Cindervale",
+        "Emberfield",
+        "Ironreach",
+        "Glimmerton",
+        "Saint Aurelia-on-the-Marsh Harbour District",
+        "Port Wilhelmina-Constance Upper Riverside",
+        "Brightmere",
+        "Dawnridge",
+        "Frostwick",
+        "Hollowmere",
+        "Ashvale",
+        "Juniper Cove"
+      ],
+      "port": [
+        "Cindervale",
+        "Emberfield",
+        "Ironreach",
+        "Glimmerton",
+        "Saint Aurelia-on-the-Marsh Harbour District",
+        "Port Wilhelmina-Constance Upper Riverside",
+        "Brightmere",
+        "Dawnridge",
+        "Frostwick",
+        "Hollowmere",
+        "Ashvale",
+        "Juniper Cove"
+      ],
+      "pass": true
+    },
+    {
+      "measure": "Subtitle---Emissions",
+      "state": "longLabels",
+      "dax": "Port Wilhelmina-Constance Upper Riverside is 0.8 points cleaner than average",
+      "port": "Port Wilhelmina-Constance Upper Riverside is 0.8 points cleaner than average",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Emissions",
+      "state": "longLabels/Ashvale",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Emissions (value)",
+      "state": "longLabels/Ashvale",
+      "dax": 46.38,
+      "port": 46.38,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Emissions",
+      "state": "longLabels/Dawnridge",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Emissions (value)",
+      "state": "longLabels/Dawnridge",
+      "dax": 45.96,
+      "port": 45.96,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Emissions",
+      "state": "longLabels/Hollowmere",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Emissions (value)",
+      "state": "longLabels/Hollowmere",
+      "dax": 45.14,
+      "port": 45.14,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Emissions",
+      "state": "longLabels/Saint Aurelia-on-the-Marsh Harbour District",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Emissions (value)",
+      "state": "longLabels/Saint Aurelia-on-the-Marsh Harbour District",
+      "dax": 44.73,
+      "port": 44.73,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Emissions",
+      "state": "longLabels/Cindervale",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Emissions (value)",
+      "state": "longLabels/Cindervale",
+      "dax": 43.22,
+      "port": 43.22,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Emissions",
+      "state": "longLabels/Glimmerton",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Emissions (value)",
+      "state": "longLabels/Glimmerton",
+      "dax": 42.32,
+      "port": 42.32,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Emissions",
+      "state": "longLabels/Port Wilhelmina-Constance Upper Riverside",
+      "dax": "#0066CC",
+      "port": "#0066CC",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Emissions (value)",
+      "state": "longLabels/Port Wilhelmina-Constance Upper Riverside",
+      "dax": 41.2,
+      "port": 41.2,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Emissions",
+      "state": "longLabels/Frostwick",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Emissions (value)",
+      "state": "longLabels/Frostwick",
+      "dax": 40.25,
+      "port": 40.25,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Emissions",
+      "state": "longLabels/Juniper Cove",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Emissions (value)",
+      "state": "longLabels/Juniper Cove",
+      "dax": 39.94,
+      "port": 39.94,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Emissions",
+      "state": "longLabels/Brightmere",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Emissions (value)",
+      "state": "longLabels/Brightmere",
+      "dax": 38.69,
+      "port": 38.69,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Emissions",
+      "state": "longLabels/Ironreach",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Emissions (value)",
+      "state": "longLabels/Ironreach",
+      "dax": 38.42,
+      "port": 38.42,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Emissions",
+      "state": "longLabels/Emberfield",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Emissions (value)",
+      "state": "longLabels/Emberfield",
+      "dax": 37.75,
+      "port": 37.75,
+      "pass": true
+    },
+    {
+      "measure": "Emissions Bar Chart sort (OrderBy measure DESC)",
+      "state": "longLabels",
+      "dax": [
+        "Ashvale",
+        "Dawnridge",
+        "Hollowmere",
+        "Saint Aurelia-on-the-Marsh Harbour District",
+        "Cindervale",
+        "Glimmerton",
+        "Port Wilhelmina-Constance Upper Riverside",
+        "Frostwick",
+        "Juniper Cove",
+        "Brightmere",
+        "Ironreach",
+        "Emberfield"
+      ],
+      "port": [
+        "Ashvale",
+        "Dawnridge",
+        "Hollowmere",
+        "Saint Aurelia-on-the-Marsh Harbour District",
+        "Cindervale",
+        "Glimmerton",
+        "Port Wilhelmina-Constance Upper Riverside",
+        "Frostwick",
+        "Juniper Cove",
+        "Brightmere",
+        "Ironreach",
+        "Emberfield"
+      ],
+      "pass": true
+    },
+    {
+      "measure": "Subtitle---Green-Space",
+      "state": "longLabels",
+      "dax": "Port Wilhelmina-Constance Upper Riverside is 4.5 points below average",
+      "port": "Port Wilhelmina-Constance Upper Riverside is 4.5 points below average",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Green-Space",
+      "state": "longLabels/Frostwick",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Green-Space (value)",
+      "state": "longLabels/Frostwick",
+      "dax": 45.04,
+      "port": 45.04,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Green-Space",
+      "state": "longLabels/Saint Aurelia-on-the-Marsh Harbour District",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Green-Space (value)",
+      "state": "longLabels/Saint Aurelia-on-the-Marsh Harbour District",
+      "dax": 44.27,
+      "port": 44.27,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Green-Space",
+      "state": "longLabels/Cindervale",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Green-Space (value)",
+      "state": "longLabels/Cindervale",
+      "dax": 42.15,
+      "port": 42.15,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Green-Space",
+      "state": "longLabels/Hollowmere",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Green-Space (value)",
+      "state": "longLabels/Hollowmere",
+      "dax": 41.0,
+      "port": 41,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Green-Space",
+      "state": "longLabels/Juniper Cove",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Green-Space (value)",
+      "state": "longLabels/Juniper Cove",
+      "dax": 39.72,
+      "port": 39.72,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Green-Space",
+      "state": "longLabels/Emberfield",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Green-Space (value)",
+      "state": "longLabels/Emberfield",
+      "dax": 39.19,
+      "port": 39.19,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Green-Space",
+      "state": "longLabels/Brightmere",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Green-Space (value)",
+      "state": "longLabels/Brightmere",
+      "dax": 37.46,
+      "port": 37.46,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Green-Space",
+      "state": "longLabels/Ashvale",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Green-Space (value)",
+      "state": "longLabels/Ashvale",
+      "dax": 37.4,
+      "port": 37.4,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Green-Space",
+      "state": "longLabels/Glimmerton",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Green-Space (value)",
+      "state": "longLabels/Glimmerton",
+      "dax": 37.22,
+      "port": 37.22,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Green-Space",
+      "state": "longLabels/Dawnridge",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Green-Space (value)",
+      "state": "longLabels/Dawnridge",
+      "dax": 35.09,
+      "port": 35.09,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Green-Space",
+      "state": "longLabels/Ironreach",
+      "dax": "#E0E0E0",
+      "port": "#E0E0E0",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Green-Space (value)",
+      "state": "longLabels/Ironreach",
+      "dax": 34.85,
+      "port": 34.85,
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart-Color---Green-Space",
+      "state": "longLabels/Port Wilhelmina-Constance Upper Riverside",
+      "dax": "#0066CC",
+      "port": "#0066CC",
+      "pass": true
+    },
+    {
+      "measure": "Bar-Chart---Green-Space (value)",
+      "state": "longLabels/Port Wilhelmina-Constance Upper Riverside",
+      "dax": 34.49,
+      "port": 34.49,
+      "pass": true
+    },
+    {
+      "measure": "Green Space Bar Chart sort (OrderBy measure DESC)",
+      "state": "longLabels",
+      "dax": [
+        "Frostwick",
+        "Saint Aurelia-on-the-Marsh Harbour District",
+        "Cindervale",
+        "Hollowmere",
+        "Juniper Cove",
+        "Emberfield",
+        "Brightmere",
+        "Ashvale",
+        "Glimmerton",
+        "Dawnridge",
+        "Ironreach",
+        "Port Wilhelmina-Constance Upper Riverside"
+      ],
+      "port": [
+        "Frostwick",
+        "Saint Aurelia-on-the-Marsh Harbour District",
+        "Cindervale",
+        "Hollowmere",
+        "Juniper Cove",
+        "Emberfield",
+        "Brightmere",
+        "Ashvale",
+        "Glimmerton",
+        "Dawnridge",
+        "Ironreach",
+        "Port Wilhelmina-Constance Upper Riverside"
+      ],
+      "pass": true
+    }
+  ],
+  "html_measures": [
+    {
+      "measure": "overall-temporalReplica",
+      "state": "temporalReplica",
+      "size": [
+        461,
+        149
+      ],
+      "diff_pct": 0.07
+    },
+    {
+      "measure": "overall-temporal",
+      "state": "temporal",
+      "size": [
+        461,
+        149
+      ],
+      "diff_pct": 0.07
+    },
+    {
+      "measure": "overall-temporalAllCities",
+      "state": "temporalAllCities",
+      "size": [
+        461,
+        149
+      ],
+      "diff_pct": 0.07
+    },
+    {
+      "measure": "overall-temporal2020",
+      "state": "temporal2020",
+      "size": [
+        461,
+        149
+      ],
+      "diff_pct": 0.07
+    },
+    {
+      "measure": "overall-temporalDeclining",
+      "state": "temporalDeclining",
+      "size": [
+        461,
+        149
+      ],
+      "diff_pct": 0.07
+    },
+    {
+      "measure": "icon-livability",
+      "state": "ranking",
+      "size": [
+        180,
+        38.89
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "measure": "icon-affordability",
+      "state": "ranking",
+      "size": [
+        180,
+        38.89
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "measure": "icon-transit",
+      "state": "ranking",
+      "size": [
+        180,
+        38.89
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "measure": "icon-emissions",
+      "state": "ranking",
+      "size": [
+        180,
+        38.89
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "measure": "icon-greenSpace",
+      "state": "ranking",
+      "size": [
+        180,
+        38.89
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "measure": "filterPanel-performance",
+      "state": "performance",
+      "size": [
+        234.44,
+        720
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "measure": "filterPanel-performanceAllCities",
+      "state": "performanceAllCities",
+      "size": [
+        234.44,
+        720
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "measure": "filterPanel-temporal2020",
+      "state": "temporal2020",
+      "size": [
+        234.44,
+        720
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "measure": "headerPerformance-performance",
+      "state": "performance",
+      "size": [
+        817,
+        63
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "measure": "headerPerformance-performanceAllCities",
+      "state": "performanceAllCities",
+      "size": [
+        817,
+        63
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "measure": "headerPerformance-longLabels",
+      "state": "longLabels",
+      "size": [
+        817,
+        63
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "measure": "headerRanking-performance",
+      "state": "performance",
+      "size": [
+        817,
+        63
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "measure": "headerRanking-performanceAllCities",
+      "state": "performanceAllCities",
+      "size": [
+        817,
+        63
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "measure": "headerRanking-longLabels",
+      "state": "longLabels",
+      "size": [
+        817,
+        63
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "measure": "headerTemporal-performance",
+      "state": "performance",
+      "size": [
+        817,
+        63
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "measure": "headerTemporal-performanceAllCities",
+      "state": "performanceAllCities",
+      "size": [
+        817,
+        63
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "measure": "headerTemporal-longLabels",
+      "state": "longLabels",
+      "size": [
+        817,
+        63
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "measure": "headerOverview-performance",
+      "state": "performance",
+      "size": [
+        842,
+        63
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "measure": "headerOverview-performanceAllCities",
+      "state": "performanceAllCities",
+      "size": [
+        842,
+        63
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "measure": "headerOverview-longLabels",
+      "state": "longLabels",
+      "size": [
+        842,
+        63
+      ],
+      "diff_pct": 0.0
+    },
+    {
+      "measure": "welcome-cover",
+      "state": "welcome",
+      "size": [
+        1280,
+        720
+      ],
+      "diff_pct": 0.43
+    }
+  ],
+  "page": {
+    "temporal": {
+      "screenshot": "docs/screenshots/temporal-analysis.png",
+      "overlay": "#002F49 @ 47 % opacity (Background Filter, 53 % transparency)",
+      "masked_regions": [
+        [
+          0,
+          0,
+          197,
+          128
+        ],
+        [
+          0,
+          296,
+          197,
+          560
+        ],
+        [
+          0,
+          585,
+          28,
+          720
+        ],
+        [
+          130,
+          585,
+          197,
+          720
+        ],
+        [
+          0,
+          640,
+          197,
+          720
+        ],
+        [
+          668,
+          428,
+          962,
+          660
+        ]
+      ],
+      "offset_px": [
+        1,
+        1
+      ],
+      "threshold": 40,
+      "diff_pct": 2.83,
+      "regions_diff_pct": {
+        "header": 3.6,
+        "livability": 3.57,
+        "affordability": 4.13,
+        "transit": 3.84,
+        "emissions": 3.85,
+        "greenSpace": 3.94,
+        "navigation": 7.38
+      }
+    },
+    "welcome": {
+      "screenshot": "docs/screenshots/home.png",
+      "note": "author's copy injected at QA time, placeholder art off; image not kept as evidence",
+      "masked_regions": [
+        [
+          30,
+          30,
+          145,
+          100
+        ],
+        [
+          1005,
+          55,
+          1212,
+          104
+        ]
+      ],
+      "offset_px": [
+        -1,
+        1
+      ],
+      "threshold": 40,
+      "diff_pct": 1.42
+    }
+  },
+  "behaviour": [
+    {
+      "check": "Welcome button opens Performance",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "page change moves focus to the page title",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "page navigator switches page",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "10-Year Overview button (Performance) opens the hidden page",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "back button returns to Temporal Analysis",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "10-Year Overview button (Temporal) opens the hidden page",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "filter icon opens the filter pane with focus inside",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "Tab stays inside the open pane",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "city slicer filters the page",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "year slicer filters the Temporal page (one year)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "Esc closes the pane and returns focus to the filter icon",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "bell opens the notification panel",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "close button closes the panel",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "Overall card hover reveals the Quick Guide",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "keyboard focus reveals the Quick Guide",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "Esc hides the Quick Guide",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "Executive Summary tiles work inside the report",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "Executive Summary view toggle works inside the report",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "Executive Summary bell opens Notifications Panel - Complete",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "no non-local requests",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "tap toggles the Overall card guide",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "reduced motion: cover animations off",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "reduced motion: no SMIL in the Overall card",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "hostile host CSS leaves welcome unchanged",
+      "pass": true,
+      "detail": "0.0 %"
+    },
+    {
+      "check": "hostile host CSS leaves executive unchanged",
+      "pass": true,
+      "detail": "0.0 %"
+    },
+    {
+      "check": "hostile host CSS leaves performance unchanged",
+      "pass": true,
+      "detail": "0.0 %"
+    },
+    {
+      "check": "hostile host CSS leaves ranking unchanged",
+      "pass": true,
+      "detail": "0.0 %"
+    },
+    {
+      "check": "hostile host CSS leaves temporal unchanged",
+      "pass": true,
+      "detail": "0.0 %"
+    },
+    {
+      "check": "hostile host CSS leaves overview unchanged",
+      "pass": true,
+      "detail": "0.0 %"
+    },
+    {
+      "check": "hostile host CSS leaves filterOpen unchanged",
+      "pass": true,
+      "detail": "0.0 %"
+    },
+    {
+      "check": "hostile host CSS leaves notificationsOpen unchanged",
+      "pass": true,
+      "detail": "0.0 %"
+    }
+  ],
+  "viewports": [
+    {
+      "state": "welcome",
+      "width": 1440,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "canvas",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "welcome",
+      "width": 1440,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "canvas",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "welcome",
+      "width": 1024,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "welcome",
+      "width": 1024,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "welcome",
+      "width": 768,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "welcome",
+      "width": 768,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "welcome",
+      "width": 390,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "welcome",
+      "width": 390,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "welcome",
+      "width": 320,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "welcome",
+      "width": 320,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "executive",
+      "width": 1440,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "canvas",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "executive",
+      "width": 1440,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "canvas",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "executive",
+      "width": 1024,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "executive",
+      "width": 1024,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "executive",
+      "width": 768,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "executive",
+      "width": 768,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "executive",
+      "width": 390,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "executive",
+      "width": 390,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "executive",
+      "width": 320,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "executive",
+      "width": 320,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "performance",
+      "width": 1440,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "canvas",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "performance",
+      "width": 1440,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "canvas",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "performance",
+      "width": 1024,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "performance",
+      "width": 1024,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "performance",
+      "width": 768,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "performance",
+      "width": 768,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "performance",
+      "width": 390,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "performance",
+      "width": 390,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "performance",
+      "width": 320,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "performance",
+      "width": 320,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "ranking",
+      "width": 1440,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "canvas",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "ranking",
+      "width": 1440,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "canvas",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "ranking",
+      "width": 1024,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "ranking",
+      "width": 1024,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "ranking",
+      "width": 768,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "ranking",
+      "width": 768,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "ranking",
+      "width": 390,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "ranking",
+      "width": 390,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "ranking",
+      "width": 320,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "ranking",
+      "width": 320,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "temporal",
+      "width": 1440,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "canvas",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "temporal",
+      "width": 1440,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "canvas",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "temporal",
+      "width": 1024,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "temporal",
+      "width": 1024,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "temporal",
+      "width": 768,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "temporal",
+      "width": 768,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "temporal",
+      "width": 390,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "temporal",
+      "width": 390,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "temporal",
+      "width": 320,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "temporal",
+      "width": 320,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "overview",
+      "width": 1440,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "canvas",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "overview",
+      "width": 1440,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "canvas",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "overview",
+      "width": 1024,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "overview",
+      "width": 1024,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "overview",
+      "width": 768,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "overview",
+      "width": 768,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "overview",
+      "width": 390,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "overview",
+      "width": 390,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "overview",
+      "width": 320,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "overview",
+      "width": 320,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "filterOpen",
+      "width": 1440,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "canvas",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "filterOpen",
+      "width": 1440,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "canvas",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "filterOpen",
+      "width": 1024,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "filterOpen",
+      "width": 1024,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "filterOpen",
+      "width": 768,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "filterOpen",
+      "width": 768,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "filterOpen",
+      "width": 390,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "filterOpen",
+      "width": 390,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "filterOpen",
+      "width": 320,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "filterOpen",
+      "width": 320,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "notificationsOpen",
+      "width": 1440,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "canvas",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "notificationsOpen",
+      "width": 1440,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "canvas",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "notificationsOpen",
+      "width": 1024,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "notificationsOpen",
+      "width": 1024,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "notificationsOpen",
+      "width": 768,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "notificationsOpen",
+      "width": 768,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "notificationsOpen",
+      "width": 390,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "notificationsOpen",
+      "width": 390,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "notificationsOpen",
+      "width": 320,
+      "motion": "no-preference",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    },
+    {
+      "state": "notificationsOpen",
+      "width": 320,
+      "motion": "reduce",
+      "over": 0,
+      "clipped": 0,
+      "layout": "stack",
+      "errors": [],
+      "pass": true
+    }
+  ],
+  "failures": [],
+  "browser": "Chromium 151.0.7922.34 (Playwright, headless)"
+}

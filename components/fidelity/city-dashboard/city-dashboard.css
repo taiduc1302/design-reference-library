@@ -1,0 +1,185 @@
+/* City Sustainability Scorecard — Executive Summary page (VF-05).
+   Source: gusbavia/city-sustainability-scorecard@87020be (MIT). Measure <style> blocks moved here and
+   scoped under .cty; native-visual styles reproduce the report's visual configuration (see city-native.mjs). */
+
+.cty {
+  --cty-k: 1;
+  --cty-font: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --cty-font-semibold: 'Segoe UI Semibold', 'Segoe UI', system-ui, sans-serif;
+  container-type: inline-size;
+  display: block;
+  width: 100%;
+  color: #252423;
+  font: 400 12px/1.2 var(--cty-font);
+  text-align: left;
+  -webkit-text-size-adjust: 100%;
+}
+/* Root resets: the page must look the same whatever the host page styles. */
+.cty, .cty *, .cty *::before, .cty *::after { box-sizing: content-box; }
+.cty { margin: 0; padding: 0; border: 0; float: none; }
+.cty :where(div, span, p, strong, ul, li, nav, button, a, table, thead, tbody, tr, th, td, img, svg) {
+  margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; letter-spacing: normal;
+  text-transform: none; text-decoration: none; line-height: inherit; float: none; max-width: none; min-width: 0;
+}
+.cty :where(svg) { display: inline; width: auto; height: auto; overflow: hidden; }
+.cty :where(img) { display: inline; width: auto; height: auto; }
+.cty :where(ul) { list-style: none; }
+.cty :where(p) { margin: 0; }
+.cty :where(strong) { font-weight: 700; }
+.cty :where(button) { cursor: pointer; appearance: none; -webkit-appearance: none; text-align: inherit; }
+
+/* ---------------------------------------------------------------- canvas */
+.cty__stage { position: relative; width: 100%; height: calc(720px * var(--cty-k)); overflow: hidden; }
+.cty__canvas { position: relative; width: 1280px; height: 720px; transform: scale(var(--cty-k)); transform-origin: 0 0; }
+.cty__frame { position: absolute; inset: 0; display: block; width: 1280px; height: 720px; }
+.cty-v { position: absolute; left: calc(var(--x) * 1px); top: calc(var(--y) * 1px); width: calc(var(--w) * 1px); height: calc(var(--h) * 1px); overflow: hidden; z-index: var(--z, 0);
+  /* The HTML Content visual's own defaults: 16px text, line-height 1.5 (MEASURED: only this pair puts the
+     Page 1 card rows where the author's screenshot has them). Measures set their own sizes on top. */
+  font-size: 16px; line-height: 1.5; }
+
+/* ---------------------------------------------------------------- HTML measures */
+/* Visual padding: the header sets top 9 and keeps Power BI's default 5 px elsewhere; the cards set 0 and draw a 1 px white border, radius 12. */
+.cty-v[data-visual='header'] { padding: 9px 5px 5px; width: calc(var(--w) * 1px - 10px); height: calc(var(--h) * 1px - 14px); }
+.cty-card { display: block; height: 100%; border: 1px solid #fff; border-top-width: 0; box-sizing: border-box; border-radius: 12px; overflow: hidden; outline: none; position: relative; }
+.cty-card:focus-visible { box-shadow: 0 0 0 2px #04A8D1 inset; }
+/* Page 1 cards: .card-content / .tooltip-overlay of the author's <style> blocks. */
+.cty-flip__face { transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1); }
+.cty-flip__tip {
+  position: absolute; top: 100%; left: 0; width: 100%; height: 100%;
+  color: white; padding: 14px;
+  transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+  display: flex; flex-direction: column; justify-content: center; box-sizing: border-box;
+}
+.cty-flip:hover .cty-flip__face, .cty-flip:hover .cty-flip__tip,
+.cty-card:focus-visible .cty-flip__face, .cty-card:focus-visible .cty-flip__tip,
+.cty-card[data-open='true'] .cty-flip__face, .cty-card[data-open='true'] .cty-flip__tip { transform: translateY(-100%); }
+@keyframes cty-fade-in-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.cty-fade { animation: cty-fade-in-up 0.8s ease-out forwards; }
+
+/* ---------------------------------------------------------------- page navigator + icons + tutorial */
+.cty-nav { display: block; width: 100%; height: 100%; color: #fff; }
+.cty-nav__title { font: 600 12px/1 var(--cty-font-semibold); color: #fff; height: 22.4px; padding-top: 2.1px; border-bottom: 1px solid rgba(255, 255, 255, 0.32); }
+.cty-nav ul { display: block; padding-top: 3.5px; }
+.cty-nav li { display: flex; align-items: flex-start; height: 26px; } /* flex: the items' 1 px margins must not collapse (rows 26 px apart, MEASURED on both author screenshots) */
+.cty-nav__item { display: flex; align-items: center; width: calc(100% - 9px); height: 24px; margin: 1px 0; padding-left: 9px; font: 400 12px/1 var(--cty-font); color: #fff; background: transparent; white-space: nowrap; overflow: hidden; }
+.cty-nav__item:hover { background: rgba(255, 255, 255, 0.05); }
+.cty-nav__item[aria-current='page'] { font-weight: 700; background: rgba(255, 255, 255, 0.18); }
+.cty-nav__item:focus-visible { outline: 2px solid #04A8D1; outline-offset: -2px; }
+.cty-v[data-visual='navIcons'] { overflow: visible; }
+.cty-navicon { position: absolute; left: 0; width: 20px; height: 20px; opacity: 0.23; display: block; }
+.cty-navicon:nth-of-type(1) { top: 1.46px; }
+.cty-navicon:nth-of-type(2) { top: 28.33px; }
+.cty-navicon:nth-of-type(3) { top: 55.21px; }
+.cty-navicon:nth-of-type(4) { top: 81.24px; }
+.cty-navicon:nth-of-type(5) { top: 107.92px; }
+.cty-tutorial { display: flex; align-items: center; gap: 8px; width: calc(100% - 5px); height: 100%; padding-left: 5px; color: #fff; font: 400 12px/1 var(--cty-font); background: transparent; }
+.cty-tutorial svg { display: block; flex: none; }
+.cty-tutorial:hover { color: #cccccc; }
+.cty-tutorial:focus-visible { outline: 2px solid #04A8D1; outline-offset: -2px; border-radius: 4px; }
+
+/* ---------------------------------------------------------------- header icons (image visuals) */
+.cty-ico { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; background: transparent; border-radius: 4px; }
+.cty-ico svg { display: block; width: 21.18px; height: 21.18px; }
+.cty-ico .cty-ico__shape { stroke: #000; }
+.cty-ico:hover .cty-ico__shape, .cty-ico:active .cty-ico__shape { fill: #04a8d1; stroke: #0386a7; }
+.cty-ico:hover .cty-ico__dot { display: none; }
+.cty-ico:focus-visible { outline: 2px solid #04A8D1; }
+@keyframes cty-calm-pulse { 0%, 15%, 30%, 45%, 100% { opacity: 1; } 7.5%, 22.5%, 37.5% { opacity: 0.2; } }
+.cty-ico__dot { animation: cty-calm-pulse 6s infinite ease-in-out; }
+
+/* ---------------------------------------------------------------- metric tiles (advanced slicer, Cards) */
+.cty-tiles { position: relative; width: 100%; height: 100%; }
+.cty-tiles__title { position: absolute; left: 5px; top: 7px; font: 700 14.67px/1.3 var(--cty-font-semibold); color: #252423; }
+.cty-tiles__sub { position: absolute; left: 5px; top: 30px; right: 10px; font: 400 10.67px/1.45 var(--cty-font); color: #605E5C; }
+.cty-tiles__grid { position: absolute; left: 25px; top: 70px; display: grid; grid-template-columns: 155px 155px; grid-auto-rows: 128.5px; gap: 9px 8px; }
+.cty-tile { position: relative; display: block; overflow: hidden; border-radius: 8px; border: 1px solid #E6E6E6; background: #fff; text-align: left; }
+.cty-tile__art { position: absolute; inset: 0; opacity: 0.46; transition: opacity 0.15s; }
+.cty-tile__art svg, .cty-tile__art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cty-tile:hover .cty-tile__art { opacity: 0.3; }
+.cty-tile[aria-checked='true'] .cty-tile__art { opacity: 1; }
+.cty-tile__label { position: absolute; left: 11px; top: 11px; right: 8px; font: 400 10.67px/1.25 var(--cty-font); color: #fff; }
+.cty-tile[aria-checked='true'] .cty-tile__label, .cty-tile:hover .cty-tile__label { font-weight: 700; }
+.cty-tile:focus-visible { outline: 2px solid #04A8D1; outline-offset: 2px; }
+
+/* ---------------------------------------------------------------- view toggle (bookmark navigator) */
+.cty-toggle { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; height: 100%; }
+.cty-toggle__btn { display: flex; align-items: center; justify-content: center; height: 23px; border: 1px solid rgba(204, 204, 204, 0.59); border-radius: 6px; background: #fff; font: 400 10.67px/1 var(--cty-font); color: #252423; }
+.cty-toggle__btn:hover { border-color: rgba(204, 204, 204, 0.46); background: #fafafa; }
+.cty-toggle__btn[aria-pressed='true'] { background: #001531; border-color: #001531; color: #fff; }
+.cty-toggle__btn:focus-visible { outline: 2px solid #04A8D1; outline-offset: 1px; }
+
+/* ---------------------------------------------------------------- line chart */
+.cty-line { display: block; overflow: visible; font-family: var(--cty-font); }
+.cty-line__grid { stroke: #C8C6C4; stroke-width: 1; stroke-dasharray: 1 3; opacity: 0.85; }
+.cty-line__tick { fill: #605E5C; font-size: 12px; text-anchor: middle; dominant-baseline: middle; }
+.cty-line__city { fill: none; stroke: #1874CA; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cty-line__bench { fill: none; stroke: #B0BEC5; stroke-width: 2; }
+.cty-line__dot { fill: #1874CA; }
+.cty-line__label { fill: #605E5C; font-size: 10.67px; text-anchor: middle; dominant-baseline: middle; }
+.cty-legend__text { fill: #605E5C; font-size: 10.67px; font-style: italic; }
+.cty-legend__city { fill: #1874CA; }
+.cty-legend__bench { fill: #B0BEC5; }
+
+/* ---------------------------------------------------------------- column chart + table */
+.cty-cols { display: block; font-family: var(--cty-font); }
+.cty-cols__ref { stroke: #252423; stroke-width: 1; }
+.cty-cols__reflabel { fill: #B3B3B3; font-size: 10.67px; text-anchor: end; }
+.cty-cols__val { fill: #605E5C; font-size: 10.67px; text-anchor: middle; }
+.cty-cols__cat { fill: #252423; font-size: 10.67px; text-anchor: middle; }
+.cty-v[data-visual='table'] { padding: 1px 16px 0; width: calc(var(--w) * 1px - 32px); overflow: auto; }
+.cty-table { width: 100%; border-collapse: collapse; font: 400 12px/1.2 var(--cty-font); color: #252423; }
+.cty-table th { background: #F3F3F3; color: #252423; font-weight: 400; text-align: left; padding: 2.5px 6px; }
+.cty-table td { padding: 2.5px 6px; border-bottom: 1px solid #E6E6E6; border-right: 1px solid #E6E6E6; background: #fff; }
+.cty-table td:last-child { border-right: 0; text-align: right; }
+.cty-table tr.is-selected td { font-weight: 700; color: #0066CC; }
+.cty-table--cells { table-layout: fixed; }
+.cty-table--cells td, .cty-table--cells th { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cty-table__img { padding: 2.5px 4px; line-height: 0; }
+.cty-table__img img { display: block; width: 77px; height: 22px; }
+
+/* ---------------------------------------------------------------- stacked layout (narrow containers, SOURCE.md D3) */
+@container (max-width: 999px) {
+  .cty__stage { height: auto; overflow: visible; }
+  .cty__canvas { width: auto; height: auto; transform: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; padding: 0 0 16px; background: #F7F7F9; border-radius: 16px; overflow: hidden; }
+  .cty__frame, .cty-v[data-visual='navIcons'] { display: none; }
+  .cty-v { position: relative; left: auto; top: auto; width: auto; height: auto; grid-column: span 2; }
+  .cty-v[data-visual='nav'] { order: -3; background: #001E3F; padding: 10px 16px 8px; }
+  .cty-nav__title { display: none; }
+  .cty-nav ul { display: flex; flex-wrap: wrap; gap: 4px; padding: 0; }
+  .cty-nav li { height: auto; }
+  .cty-nav__item { width: auto; height: 30px; padding: 0 10px; border-radius: 4px; }
+  .cty-v[data-visual='tutorial'] { order: 20; height: 40px; background: #001E3F; margin: 0 12px; border-radius: 8px; padding-left: 12px; }
+  .cty-v[data-visual='header'] { order: -2; padding: 12px 16px 4px; width: auto; height: auto; }
+  .cty-v[data-visual='header'] > div > div:last-child { line-height: 1.6 !important; }
+  .cty-v[data-visual='filter'], .cty-v[data-visual='bell'] { display: none; }
+  .cty-v[data-visual='livability'], .cty-v[data-visual='rank'], .cty-v[data-visual='strongest'], .cty-v[data-visual='weakest'] { grid-column: span 1; height: 173px; margin: 0 6px; background: #fff; border-radius: 15px; }
+  .cty-v[data-visual='livability'], .cty-v[data-visual='strongest'] { margin-left: 12px; }
+  .cty-v[data-visual='rank'], .cty-v[data-visual='weakest'] { margin-right: 12px; }
+  .cty-v[data-visual='tiles'] { order: 2; height: 345px; margin: 0 12px; background: #fff; border-radius: 15px; }
+  .cty-v[data-visual='tiles'] .cty-tiles__grid { left: 50%; transform: translateX(-50%); }
+  .cty-v[data-visual='toggle'] { order: 3; height: 25px; margin: 4px 12px 0; }
+  .cty-viewpane { order: 4; grid-column: span 2; margin: 0 12px; background: #fff; border-radius: 15px; padding: 8px 12px 12px; overflow: hidden; }
+  .cty-viewpane .cty-v { margin: 0; }
+  .cty-viewpane .cty-v [style*='padding-right:250px'] { padding-right: 0 !important; }
+  .cty-v[data-visual='lineChart'] svg, .cty-v[data-visual='columnChart'] svg { width: 100%; height: auto; }
+  .cty-v[data-visual='table'] { width: auto; padding: 0; }
+}
+@container (max-width: 520px) {
+  .cty-v[data-visual='livability'], .cty-v[data-visual='rank'], .cty-v[data-visual='strongest'], .cty-v[data-visual='weakest'] { grid-column: span 2; margin: 0 12px; }
+  .cty-v[data-visual='tiles'] { height: auto; padding-bottom: 12px; }
+  .cty-tiles { height: auto; }
+  .cty-tiles__title, .cty-tiles__sub { position: static; padding: 6px 12px 0; }
+  .cty-v[data-visual='tiles'] .cty-tiles__grid { position: static; transform: none; margin: 12px; grid-template-columns: 1fr 1fr; grid-auto-rows: 110px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cty-flip__face, .cty-flip__tip, .cty-tile__art { transition: none; }
+  .cty-fade { animation: none; }
+  .cty-ico__dot { animation: none; }
+}
+@media (forced-colors: active) {
+  .cty-card, .cty-tile, .cty-toggle__btn, .cty-nav__item[aria-current='page'] { border: 1px solid CanvasText; }
+  .cty-toggle__btn[aria-pressed='true'], .cty-tile[aria-checked='true'] { outline: 2px solid Highlight; }
+  .cty-line__city { stroke: Highlight; } .cty-line__dot { fill: Highlight; } .cty-line__bench { stroke: GrayText; }
+  .cty-ico .cty-ico__shape { stroke: CanvasText; }
+}

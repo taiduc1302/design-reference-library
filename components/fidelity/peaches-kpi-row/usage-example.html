@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Peaches KPI row - usage example (fictional data)</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="./peaches-kpi-row.css">
+<style>body { margin: 16px; background: #F5F5F4; } /* the cards are white and borderless: give the page a tint */</style>
+</head>
+<body>
+<div id="kpi"></div>
+<script type="module">
+import { mountPeachesKpiRow } from './peaches-kpi-row.mjs';
+
+// Fictional: kelp carried by the Harbourline Ferry Network between invented island states.
+const input = {
+  subject: 'kelp',
+  productionYear: 2025,
+  tradeYear: 2025,
+  activeMetric: 'Export Value',
+  production: { tonnes: 8_420_000, previousTonnes: 8_610_000, producingCountries: 9, leader: { name: 'Maren Isles', tonnes: 3_150_000 } },
+  exports: {
+    usd: 1_380_000_000,
+    previousUsd: 1_240_000_000,
+    leader: { name: 'Skerry Republic', usd: 512_000_000, flagUrl: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 11'%3E%3Crect width='16' height='11' fill='%23134e5e'/%3E%3Cpath d='M0 7h16v4H0z' fill='%23e8c468'/%3E%3C/svg%3E" },
+  },
+  imports: { usd: 1_120_000_000, previousUsd: 1_190_000_000, leader: { name: 'Tidewater Union', usd: 298_000_000 } },
+  tradeVolume: { exportTonnes: 2_260_000, importTonnes: 2_140_000 },
+  sourceLabel: 'Harbourline freight ledger',
+  heroImageUrl: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 42' preserveAspectRatio='none'%3E%3Crect width='96' height='42' fill='%23123a4a'/%3E%3Cpath d='M0 28q12-8 24 0t24 0 24 0 24 0v14H0z' fill='%231f6f7a'/%3E%3C/svg%3E",
+  labels: { regionLabel: 'Kelp trade indicators' },
+  aliases: { 'Skerry Republic': 'Skerry' },
+};
+
+const view = mountPeachesKpiRow(document.querySelector('#kpi'), input);
+// view.update(nextInput) re-renders; view.destroy() removes the listeners and the markup.
+</script>
+</body>
+</html>
