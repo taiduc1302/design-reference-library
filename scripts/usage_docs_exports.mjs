@@ -29,8 +29,10 @@ for (const entry of manifest.entries) {
   for (const input of entry.inputs ?? []) {
     if (!input.fixture) continue;
     const ns = await import(pathToFileURL(path.join(dir, input.fixture.module)));
-    const value = pick(ns, input.fixture.path);
+    let value = pick(ns, input.fixture.path);
     if (value === undefined) throw new Error(`${entry.id}: fixture ${input.fixture.module}#${input.fixture.path} is undefined`);
+    // `through`: the example is what an exported function of the input's module returns for the fixture.
+    if (input.fixture.through) value = (await import(pathToFileURL(path.join(dir, input.module))))[input.fixture.through](value);
     record.fixtures[input.schema] = JSON.parse(JSON.stringify(value));
   }
   for (const example of entry.examples ?? []) {
