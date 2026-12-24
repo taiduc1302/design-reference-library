@@ -34,7 +34,7 @@ test('a wrong call ends with exit code 2 and says what to do', { skip }, () => {
     [['--id', 'city-radar'], /give an output file/],
     [['--id', 'city-radar', '--out', 'x.png', '--merge'], /--merge needs --input/],
     [['--id', 'city-radar', '--out', 'x.png', '--interactive'], /apply to \.html output only/],
-    [['--id', 'city-metric-image', '--out', 'x.png'], /cannot be rendered/],
+    [['--id', 'city-metric-image', '--out', 'x.png'], /logic only: it returns an image URL and draws nothing; import selectMetricImage/],
     [['--id', 'city-radar', '--out', 'x.png', '--input', 'no-such-file.json'], /no-such-file\.json/],
     [[], /give --id/],
   ];
