@@ -7,12 +7,12 @@
  * the port side loads only the port's stylesheets, the kit side only the kit's.
  */
 import * as H from '../../../fidelity/city-dashboard/city-page-html.mjs';
-import { computeExecutiveModel, renderExecutiveSummary, mountExecutiveSummary } from '../../../fidelity/city-dashboard/city-dashboard.mjs';
+import { computeExecutiveModel, renderExecutiveSummary } from '../../../fidelity/city-dashboard/city-dashboard.mjs';
 import { BASE, REPLICA, STATES } from '../../../fidelity/city-dashboard/fixtures.mjs';
 import * as P from '../presets/city.mjs';
 import { renderStatCard, statCardBody } from '../stat-card.mjs';
 import { renderPageHeader, pageHeaderBody, renderChartHeader, chartHeaderBody } from '../page-header.mjs';
-import { renderReportShell, mountReportShell } from '../report-shell.mjs';
+import { renderReportShell } from '../report-shell.mjs';
 
 const CITY_CSS = ['/components/fidelity/city-dashboard/city-dashboard.css', '/components/fidelity/city-dashboard/city-report.css'];
 const KIT_CSS = ['/components/kit/dashboard/kit-dashboard.css'];
@@ -23,7 +23,8 @@ const model = (state) => { const v = CITY_FIXTURES[state]; return computeExecuti
 /** The port's reference container, as in scripts/qa_fidelity_city_dashboard.py. */
 const cityVisual = (key, [w, h], html, card = false) =>
   `<div class='cty' style='position:relative;width:1280px;height:720px'><div class='cty-v' data-visual='${key}' style='--x:0;--y:0;--w:${w};--h:${h}'>${card ? `<div class='cty-card' tabindex='0'>${html}</div>` : html}</div></div>`;
-const at = (w, html) => `<div style='width:${w}px'>${html}</div>`;
+// A neutral host of the reference width (a custom element, so host-page rules for `div` cannot resize it).
+const at = (w, html) => `<kit-host style='display:block;width:${w}px'>${html}</kit-host>`;
 const O = P.CITY_OPTIONS;
 
 function statCase(key, portFn, kitInput) {
@@ -69,13 +70,11 @@ export const CASES = {
     port: (s) => renderExecutiveSummary(CITY_FIXTURES[s]),
     kit: (s) => renderReportShell(P.cityExecutiveShell(CITY_FIXTURES[s]), O),
   },
-  // Mounted and scaled to a 1024 px container (k = 0.8) by each side's own mount.
+  // Scaled to a 1024 px container (k = 0.8, as each mount's fit would set it).
   'report-shell/executive-summary-scaled': {
     item: 'report-shell', size: [1024, 576], states: ['base', 'ranking'], portCss: CITY_CSS, kitCss: KIT_CSS, settle: 300,
-    mount: (target, side, s) => {
-      target.style.width = '1024px';
-      return side === 'port' ? mountExecutiveSummary(target, CITY_FIXTURES[s]) : mountReportShell(target, P.cityExecutiveShell(CITY_FIXTURES[s]), O);
-    },
+    port: (s) => at(1024, renderExecutiveSummary(CITY_FIXTURES[s]).replace("<div class='cty'", "<div style='--cty-k:0.8' class='cty'")),
+    kit: (s) => at(1024, renderReportShell(P.cityExecutiveShell(CITY_FIXTURES[s]), O).replace("<div class='cty kd kd-shell'", "<div style='--cty-k:0.8' class='cty kd kd-shell'")),
   },
   'chart-header/table': headerCase('tableHeader', [567.25, 161.25], (m) => H.renderTableHeader(m.ranking, m.ctx), (m) => P.cityTableHeader(m.ranking, m.ctx)),
 };

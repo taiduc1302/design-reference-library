@@ -59,7 +59,8 @@ export function toggleBody(input) {
 }
 
 export function renderToggle(input, opts = {}) {
-  return host(toggleBody(input), { item: 'toggle', height: TOGGLE_SIZE.height }, opts);
+  // Up to four options sit in the author's single 25 px row; more wrap into rows (see kit-city.css).
+  return host(toggleBody(input), { item: 'toggle', height: (input?.options?.length ?? 0) > 4 ? undefined : TOGGLE_SIZE.height }, opts);
 }
 
 // ---------------------------------------------------------------- tile slicer
