@@ -68,7 +68,8 @@ IMAGE_MIME = {k: v for k, v in MIME.items() if v.startswith('image/')}
 # Keys used below:
 #   states         [[name, export], ...] instead of the convention; name '*' spreads the keys of an object export
 #   default_state  state used when neither --state nor --input is given (default: the first one)
-#   variants       {name: {mount, states}} for entries with several mount functions (--variant)
+#   variants       {name: {mount, states, lead?}} for entries with several mount functions (--variant);
+#                  lead: literal arguments between the host and the input
 #   options        mount options (default {'idPrefix': 'fig'}); None = call mount(host, input)
 #   call           {'fn', 'args'?, 'prop'?}: legacy create* functions that return an element instead of mounting
 #   inline_states  states for entries without a fixtures module (fictional data)
@@ -101,6 +102,13 @@ OVERRIDES = {
         'complete': {'mount': 'mountNotificationsComplete', 'states': [['*', 'COMPLETE_STATES']]},
         'page2': {'mount': 'mountPage2Notifications', 'states': [['*', 'PAGE2_STATES']]},
     }},
+    'city-ranking-cells': {'options': {}, 'svg': True, 'default_state': 'base[0]', 'variants': {
+        kind: {'mount': 'mountRankingCell', 'lead': [kind], 'states': [['base', 'RANKING_ROWS'], ['*', 'RANKING_STATES']]} for kind in ('gap', 'yoy', 'sparkline')}},
+    # The input is the step itself: {"page": "...", "step": n}. The page behind the overlay is the caller's.
+    'city-tutorial': {'default_state': 'steps[0]', 'states': [['steps', 'ALL_STEPS']], 'options': None},
+    'peaches-tutorial': {'background': PEACH_CANVAS, 'options': {'idPrefix': 'fig', 'open': True},
+                         'inline_states': {key: key for key in ('overview', 'production', 'trade', 'tabular')}},
+    'with-without-toggle': {'mount': 'mountWithWithoutToggle', 'size': [960, 560], 'auto_height': True},
     'assisted-report': {'states': [['base', 'REPORT']], 'background': '#030303', 'options': {'idPrefix': 'ar'},
                         'freeze': {'method': 'freezeShaders', 'args': [0]}, 'settle_ms': 4000},
     'design-system-pbi-theme': {'demo_page': {'selector': '#pbi'}, 'size': [1440, 900]},
@@ -192,6 +200,8 @@ def resolve_entry(entry: dict, overrides: dict | None = None) -> dict:
     a = entry.get('adaptation') or {}
     recon = entry.get('upstream_reconstruction') or {}
     size = recon.get('size_css_px') or ov.get('size')
+    if isinstance(size, dict):  # one size per page or key: the first one is the default
+        size = next(iter(size.values()))
     if size and isinstance(size[0], (list, tuple)):
         size = size[0]
     src = entry.get('source') or {}
@@ -510,8 +520,8 @@ try {
     } else if (cfg.options) {
       const options = { ...cfg.options };
       if ('idPrefix' in options && cfg.items.length > 1) options.idPrefix = `${options.idPrefix}${i + 1}`;
-      mod[cfg.mount](host, input, options);
-    } else mod[cfg.mount](host, input);
+      mod[cfg.mount](host, ...cfg.lead, input, options);
+    } else mod[cfg.mount](host, ...cfg.lead, input);
   });
   root.dataset.drlInteractive = 'ready';
 } catch (error) {
@@ -706,7 +716,7 @@ try {
           host.append(node);
         } else {
           if (typeof mod[cfg.mount] !== 'function') throw new Error(`module has no export ${cfg.mount}`);
-          handle = options === undefined ? mod[cfg.mount](host, items[i]) : mod[cfg.mount](host, items[i], options);
+          handle = options === undefined ? mod[cfg.mount](host, ...cfg.lead, items[i]) : mod[cfg.mount](host, ...cfg.lead, items[i], options);
         }
         window.__drlHandles.push(handle ?? null);
       } catch (e) {
@@ -1112,7 +1122,7 @@ def runner_config(spec: dict, job: dict, mode: str = 'render') -> dict:
         raise InputError(f'{spec["id"]} has no variants; drop --variant')
     cfg = {
         'mode': mode, 'module': '/' + spec['module'] if spec['module'] else None, 'fixtures': '/' + spec['fixtures'] if spec['fixtures'] else None,
-        'mount': (variant or {}).get('mount') or spec['mount'], 'call': spec['call'], 'options': spec['options'],
+        'mount': (variant or {}).get('mount') or spec['mount'], 'lead': (variant or {}).get('lead', []), 'call': spec['call'], 'options': spec['options'],
         'states': (variant or {}).get('states') or spec['states'], 'inlineStates': spec['inline_states'],
         'defaultState': spec['default_state'], 'state': job.get('state'), 'merge': bool(job.get('merge')),
         'columns': job.get('columns'), 'dumpInput': bool(job.get('dump_input')),
@@ -1138,8 +1148,7 @@ class RenderSession:
 
     # -- lifecycle
     def __enter__(self):
-        self.start()
-        return self
+        return self  # Chromium starts with the first render, so a wrong call is refused without it
 
     def __exit__(self, *exc):
         self.close()
@@ -1404,7 +1413,7 @@ class RenderSession:
         if interactive:
             modules = module_graph(spec['module'], self.root)
             cfg = runner_config(spec, job)
-            boot = {'mount': cfg['mount'], 'call': cfg['call'], 'options': cfg['options'], 'items': None, 'empty': result.pop('_empty', [])}
+            boot = {'mount': cfg['mount'], 'lead': cfg['lead'], 'call': cfg['call'], 'options': cfg['options'], 'items': None, 'empty': result.pop('_empty', [])}
             items = page.evaluate('window.__drl.input')
             boot['items'] = items if isinstance(items, list) else [items]
             scripts = (f'<script type="application/json" id="drl-data">{json_for_script(boot)}</script>\n'
