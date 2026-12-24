@@ -315,3 +315,10 @@ test('bar chart: highlight finds a numeric category', () => {
     assert.equal(marked, kit.renderBarChart(data, { orientation, highlight: '2024' }), `${orientation}: number and text are the same category`);
   }
 });
+
+test('numberFormat: compact goes up a unit when rounding reaches 1,000', () => {
+  const f = (v, decimals = 1) => numberFormat('t', { format: { compact: true, decimals } })(v);
+  assert.deepEqual([999960, 999.96, 999999999, -999960].map((v) => f(v)), ['1.0M', '1.0K', '1.0B', '-1.0M']);
+  assert.deepEqual([999949, 999.94, 1000, 1e15].map((v) => f(v)), ['999.9K', '999.9', '1.0K', '1000.0T']);
+  assert.equal(f(999600, 0), '1M');
+});

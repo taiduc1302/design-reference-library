@@ -84,6 +84,8 @@ function separators(fn, locale) {
   return SEPARATORS.get(locale);
 }
 
+const UNITS = [[1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'K'], [1, '']];
+
 /**
  * Number format shared by every chart. options.locale picks the decimal and group separators;
  * options.decimal overrides the decimal separator; options.format = { decimals, prefix, suffix, compact,
@@ -103,15 +105,19 @@ export function numberFormat(fn, options = {}, defaults = {}) {
     if (sep.group === sep.decimal) sep.group = sep.decimal === ',' ? '.' : ',';
   }
   const k = 10 ** f.decimals;
+  const round = (x) => Math.round(x * k + 1e-9) / k;
   return (value) => {
     if (value === null || value === undefined || Number.isNaN(value)) return '';
     let x = Math.abs(value);
     let unit = '';
     if (f.compact) {
-      const u = x >= 1e12 ? [1e12, 'T'] : x >= 1e9 ? [1e9, 'B'] : x >= 1e6 ? [1e6, 'M'] : x >= 1e3 ? [1e3, 'K'] : null;
-      if (u) { x /= u[0]; unit = u[1]; }
+      // The unit follows the rounded number: 999,960 with one decimal is 1.0M, not 1000.0K.
+      let u = UNITS.findIndex(([size]) => x >= size);
+      if (u < 0) u = UNITS.length - 1;
+      if (u > 0 && round(x / UNITS[u][0]) >= 1000) u -= 1;
+      x /= UNITS[u][0]; unit = UNITS[u][1];
     }
-    let [int, frac] = (Math.round(x * k + 1e-9) / k).toFixed(f.decimals).split('.');
+    let [int, frac] = round(x).toFixed(f.decimals).split('.');
     if (f.grouping) int = int.replace(/\B(?=(\d{3})+(?!\d))/g, sep.group);
     return (value < 0 ? '-' : f.sign ? '+' : '') + f.prefix + int + (frac ? sep.decimal + frac : '') + unit + f.suffix;
   };
