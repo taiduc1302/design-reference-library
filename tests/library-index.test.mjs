@@ -218,3 +218,20 @@ test('build_library_index.py --check agrees with the committed index and rejects
     rmSync(folder, { recursive: true, force: true });
   }
 });
+
+test('a flattened export keeps its folder layout: an item that would move the files is refused', { skip: python ? false : 'NOT_RUN: python not found on PATH' }, () => {
+  const out = mkdtempSync(join(tmpdir(), 'drl-flat-'));
+  const run = (...args) => spawnSync(python, [join(ROOT, 'scripts/export_component.py'), ...args], { encoding: 'utf8', cwd: ROOT });
+  try {
+    const first = run('--id', 'city-radar', '--out', out, '--flatten');
+    assert.equal(first.status, 0, first.stderr);
+    const manifest = join(out, 'design-reference-library', 'MANIFEST.json');
+    const before = readFileSync(manifest, 'utf8');
+    const second = run('--id', 'kit-charts', '--out', out, '--flatten');
+    assert.notEqual(second.status, 0, 'the export would move files that the project already imports');
+    assert.match(second.stdout + second.stderr, /would move the files.*empty folder/s);
+    assert.equal(readFileSync(manifest, 'utf8'), before, 'nothing was written');
+    const again = run('--id', 'city-radar', '--out', out, '--flatten');
+    assert.equal(again.status, 0, again.stderr);
+  } finally { rmSync(out, { recursive: true, force: true }); }
+});

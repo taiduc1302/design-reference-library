@@ -415,6 +415,10 @@ def export(ids: list[str], out: Path, flatten: bool, force: bool, dry_run: bool)
 
     library_files = sorted({f for item in items for f in item['export_files']})
     prefix, to_export = mapper(library_files, flatten)
+    old_prefix = (previous or {}).get('layout', {}).get('stripped_prefix', prefix)
+    if old_prefix != prefix:
+        raise ExportError(f'{root} was exported with "{old_prefix}/" dropped from the paths; with {", ".join(ids)} it would be "{prefix}/", which '
+                          'would move the files your project already imports. Export all items together into an empty folder, or without --flatten.')
     revision = library_revision(library_files)
 
     planned: dict[str, dict] = {}  # export path -> {source|content, kind}
