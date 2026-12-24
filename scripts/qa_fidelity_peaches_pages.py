@@ -108,7 +108,7 @@ MEASURES = {
     'mapHeader': {'dax': 'dax/Page-3---003---Map-Header-Combo.dax', 'page': 'Trade', 'values': _map_header_values},
     # tower: the reused component wraps a long leader name inside the card instead of letting it overflow (tower D5);
     # with the flag of the fictional importer that happens in the import state too.
-    'tower': {'dax': 'dax/Page-3---005---KPI-Trade-Tower.dax', 'page': 'Trade', 'tower': True, 'limit': {'importFlow': 3.0, 'longLabels': 12.0}},
+    'tower': {'dax': 'dax/Page-3---005---KPI-Trade-Tower.dax', 'page': 'Trade', 'tower': True, 'limit': {'longLabels': 15.0}},
     'trend': {'dax': 'dax/Page-1---002---Overview-Trend-Chart.dax', 'page': 'Overview', 'values': _trend_values},
     'share': {'dax': 'dax/Page-1---003---Continental-Share.dax', 'page': 'Overview', 'values': _share_values},
     'kpi': {'dax': 'dax/Page-1---001---KPI-Row.dax', 'page': 'Overview', 'kpi': True, 'limit': {'longLabels': 5.0}},

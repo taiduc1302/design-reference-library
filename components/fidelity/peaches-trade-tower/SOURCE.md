@@ -25,7 +25,7 @@ Three hover rows and a ranking footer exactly as the measure builds them: **Trad
 | D2 | No | Font stack `system-ui, 'Segoe UI', sans-serif` instead of the declared `Jost, system-ui, sans-serif` (override with `--wtt-font`) | The measure never loads Jost, so the published report renders in the system font; naming system-ui first keeps that look even when the host page loads Jost |
 | D3 | No | Inline styles → `wtt-*` classes, px → `calc(N * var(--u))` with `--u` = 1 px at 198 px width, max 1.6 px; tower keeps its aspect ratio | Reusable and scalable |
 | D4 | No | Rows focusable; tips also on keyboard focus and touch tap; Esc closes; focus outline; no pointer cursor; animations and transition removed under reduced motion | Hover-only disclosure |
-| D5 | No | Long names: producer and ranking names end with an ellipsis; the large top value wraps inside the card | The source overflows the card (see `compare-longLabels.png`) |
+| D5 | No | Long names: producer and ranking names end with an ellipsis; beside the large top value the flag narrows first (24 to 16 px, as in the source), then the name wraps inside the card | The source overflows the card (see `compare-longLabels.png`) |
 | D6 | No | The source `box-shadow` is omitted | It is clipped inside the Power BI visual and invisible in the published report |
 | D7 | No | Semantic `section/article/h3/p/ol` elements | Accessibility; identical pixels |
 | D8 | No | Input is a typed object (`flow`, global tonnes, producers, exporters, importers, optional `selectedCountry`); fewer than 4 producers or 3 traders throws | The component never invents rows |
