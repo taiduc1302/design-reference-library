@@ -163,3 +163,9 @@ test('markup in a year is escaped in the point titles of both line charts', () =
   const temporal = renderTemporalChart({ dim: 'livability', title: 't', subtitle: 's', color: '#000', series: [{ year, city: 1, bench: 2 }, { year: 2021, city: 2, bench: 2 }] });
   for (const html of [line, temporal]) assert.doesNotMatch(html, /<img/);
 });
+
+test('the welcome link opens web addresses only', () => {
+  const page = (href) => renderCityReport({ ...REPORT_BASE, page: 'Welcome', welcomeLink: { label: 'More', href } });
+  for (const href of ['https://example.org/a?b=1', 'http://example.org', '/about', './about.html', '../x', '#more', 'about.html']) assert.match(page(href), /<a class='cty-imgbtn'/, href);
+  for (const href of ['javascript:alert(1)', ' JavaScript:alert(1)', 'java\nscript:alert(1)', 'data:text/html,x', 'vbscript:x', 7]) assert.doesNotMatch(page(href), /<a class='cty-imgbtn'/, String(href));
+});

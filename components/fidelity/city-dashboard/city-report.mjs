@@ -244,11 +244,18 @@ export function renderOverviewPage(state, opts = {}) {
       visual(`pk-${d}`, L[d], safe(() => renderPeakCard({ dimension: d, city, series: series[d] }, { idPrefix: `cpk-${d}` })))).join('');
 }
 
+/** http(s) and relative addresses; the check sees the address as a browser does, without control characters and spaces. */
+function isWebHref(href) {
+  if (typeof href !== 'string' || !href) return false;
+  const scheme = /^([a-z][a-z\d+.-]*):/i.exec(href.replace(/[\u0000-\u0020]/g, ''));
+  return !scheme || /^https?$/i.test(scheme[1]);
+}
+
 export function renderWelcomePage(state, opts = {}) {
   const L = REPORT_LAYOUT.Welcome;
   const link = state.welcomeLink;
   return visual('cover', L.cover, renderWelcomeCover({ text: state.welcomeText, art: opts.coverArt ?? WELCOME_ART })) +
-    (link?.href ? visual('link', L.link, renderImageButton(LINK_BUTTON_SVG(link.label ?? 'LEARN MORE'), { label: link.label ?? 'Learn more', href: link.href })) : '');
+    (isWebHref(link?.href) ? visual('link', L.link, renderImageButton(LINK_BUTTON_SVG(link.label ?? 'LEARN MORE'), { label: link.label ?? 'Learn more', href: link.href })) : '');
 }
 
 /** Original placeholder art where the cover video was: navy field, two teal waves, a particle drift (DW1). */
