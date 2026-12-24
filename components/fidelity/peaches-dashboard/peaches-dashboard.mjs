@@ -248,7 +248,9 @@ export function mountPeachesDashboard(target, input, options = {}) {
     const W = trendMeta.W; const H = trendMeta.H;
     const rect = { width: chart.offsetWidth, height: chart.offsetHeight };
     const sx = rect.width / W; const sy = rect.height / H;
-    let tipX = Number(pt.getAttribute('cx')) * sx - 48; const tipY = Number(pt.getAttribute('cy')) * sy - 58;
+    // A year without a value has no point: the tip stands over its place on the year axis.
+    const cx = pt ? Number(pt.getAttribute('cx')) : 48 + idx * ((W - 92) / (trendMeta.vals.length - 1)); const cy = pt ? Number(pt.getAttribute('cy')) : H / 2;
+    let tipX = cx * sx - 48; const tipY = cy * sy - 58;
     if (tipX < 4) tipX = 4; if (tipX + 100 > rect.width) tipX = rect.width - 104;
     tip.style.left = tipX + 'px'; tip.style.top = tipY + 'px';
     void svg;
