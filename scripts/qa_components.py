@@ -3,6 +3,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from shutil import which
 from threading import Thread
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -45,10 +46,16 @@ def main():
     OUT.mkdir(exist_ok=True)
     try:
         with sync_playwright() as p:
-            browser = p.chromium.launch(headless=True, executable_path='/usr/bin/chromium', args=['--no-sandbox'])
+            # Playwright's own Chromium when it is installed, else a browser on PATH. Nothing is downloaded.
+            bundled = Path(p.chromium.executable_path)
+            system = next((which(name) for name in ('chromium', 'chromium-browser', 'google-chrome') if which(name)), None)
+            if not bundled.is_file() and not system:
+                raise RuntimeError('Chromium is not installed locally; browser QA was NOT RUN')
+            browser = p.chromium.launch(headless=True, executable_path=None if bundled.is_file() else system)
             try:
                 for width, height in [(1440, 900), (1024, 768), (768, 1024), (390, 844), (320, 740)]:
                     page = browser.new_page(viewport={'width': width, 'height': height}, reduced_motion='reduce')
+                    delivery = 'HTTP'
                     errors = []
                     page.on('pageerror', lambda error: errors.append(str(error)))
                     try:
@@ -57,6 +64,7 @@ def main():
                         if 'ERR_BLOCKED_BY_ADMINISTRATOR' not in str(nav_error):
                             raise
                         page.set_content(isolated_browser_html(), wait_until='load')
+                        delivery = 'isolated page (HTTP navigation was blocked)'
                     hint = page.locator('.dr-table__scroll-hint')
                     assert hint.is_visible() == (width <= 640)
                     assert page.get_by_role('heading', name='Clarity you can reuse.').count() == 1
@@ -103,7 +111,7 @@ def main():
                         # Focus must be able to reach active controls.
                         page.get_by_role('button', name='Sort by Scope').focus()
                         assert page.evaluate("document.activeElement?.getAttribute('aria-label')") == 'Sort by Scope'
-                    print(f'OK Chromium {width}x{height}: layout, components, no JS errors')
+                    print(f'OK Chromium {browser.version} {width}x{height} over {delivery}: layout, components, no JS errors')
                     page.close()
             finally:
                 browser.close()
