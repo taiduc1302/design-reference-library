@@ -79,6 +79,16 @@ function fitText(x, w, width) {
   return { x, style: '' };
 }
 
+/**
+ * Path of one series: a missing value breaks the line. A value alone between two gaps is shown by its marker;
+ * where the series has none (benchmarks, dense lines) it gets a 4 px stroke.
+ */
+function gapPath(pts, marked) {
+  const runs = [];
+  for (const p of pts) { if (runs.at(-1)?.at(-1)[2] === p[2] - 1) runs.at(-1).push(p); else runs.push([p]); }
+  return runs.map((run) => (run.length > 1 || marked ? monotonePath(run) : `M${r2(run[0][0] - 2)},${r2(run[0][1])}h4`)).join('');
+}
+
 function categoryScale(norm, x0, x1) {
   const c = norm.categories;
   const n = c.length;
@@ -185,7 +195,7 @@ function cityLine(norm, o, env) {
   const dense = X.spacing < C.markerRadius * 2 + 2;
   const dots = (d) => d.pts.filter(([, , i]) => !dense || (d === primary && labelIdx.includes(i)))
     .map(([x, y, i]) => `<circle class='${d.dot}' cx='${r2(x)}' cy='${r2(y)}' r='${C.markerRadius}'${d.fill ?? ''}><title>${esc(d === primary ? '' : d.s.name + ', ')}${esc(norm.labels[i])}: ${esc(fmt(d.s.values[i]))}</title></circle>`).join('');
-  const path = (d) => `<path class='${d.cls}' d='${monotonePath(d.pts)}'${d.dash ? ` stroke-dasharray='${d.dash}'` : ''}${d.style}/>`;
+  const path = (d) => `<path class='${d.cls}' d='${gapPath(d.pts, d.dot && !dense)}'${d.dash ? ` stroke-dasharray='${d.dash}'` : ''}${d.style}/>`;
   const order = [...drawn.filter((d) => d.s.role === 'benchmark'), ...drawn.filter((d) => d.s.role === 'series'), ...(primary ? [primary] : [])];
 
   const legend = rows.map((row, ri) => {
@@ -270,8 +280,8 @@ function cityTemporalLine(norm, o, env) {
     : ticks.map((v) => `<line class='cty-tc__grid' x1='${C.gridLeft}' x2='${r2(bandRight)}' y1='${r2(sy(v))}' y2='${r2(sy(v))}'/>` +
         `<text class='cty-tc__value' x='${r2(valueX)}' y='${r2(sy(v))}'>${esc(axisLabel(v))}</text>`).join('') +
       norm.labels.map((c, i) => (i % every ? '' : `<text class='cty-tc__cat' x='${r2(sx(i))}' y='${r2(catY)}'>${esc(shown[i])}</text>`)).join('') +
-      drawn.filter((d) => d.bench).map((d) => `<path class='cty-tc__bench' d='${monotonePath(d.pts)}' stroke-dasharray='${C.dash}' stroke-opacity='${opacity}'/>`).join('') +
-      drawn.filter((d) => !d.bench).reverse().map((d) => `<path class='cty-tc__city' d='${monotonePath(d.pts)}'${d.style}/>`).join('') +
+      drawn.filter((d) => d.bench).map((d) => `<path class='cty-tc__bench' d='${gapPath(d.pts, false)}' stroke-dasharray='${C.dash}' stroke-opacity='${opacity}'/>`).join('') +
+      drawn.filter((d) => !d.bench).reverse().map((d) => `<path class='cty-tc__city' d='${gapPath(d.pts, !dense)}'${d.style}/>`).join('') +
       drawn.filter((d) => !d.bench).reverse().map((d) => (dense ? '' : d.pts.map(([x, y, i]) => `<circle class='cty-tc__dot' cx='${r2(x)}' cy='${r2(y)}' r='${C.markerRadius}'${d.fill}><title>${esc(norm.labels[i])}: ${esc(fmt(d.s.values[i]))}</title></circle>`).join(''))).join('');
   const svg = `<svg class='cty-tc__plot' viewBox='0 ${C.viewTop} ${width} ${height - C.viewTop}' width='${width}' height='${height - C.viewTop}' role='img' aria-label='${esc(norm.empty ? `${label}: no data` : label)}'><desc>${esc(o.description ?? describeSeries(norm, fmt))}</desc>${body}</svg>`;
   const color = o.titleColor && /^#[0-9a-f]{3,8}$/i.test(o.titleColor) ? o.titleColor : null;

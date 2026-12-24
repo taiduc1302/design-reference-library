@@ -322,3 +322,22 @@ test('numberFormat: compact goes up a unit when rounding reaches 1,000', () => {
   assert.deepEqual([999949, 999.94, 1000, 1e15].map((v) => f(v)), ['999.9K', '999.9', '1.0K', '1000.0T']);
   assert.equal(f(999600, 0), '1M');
 });
+
+test('a missing value breaks the line (README: null is a gap), in every style and in the sparkline', () => {
+  const years = [2017, 2018, 2019, 2020, 2021, 2022];
+  const one = (values, role) => ({ categories: years, series: [{ name: 'A', role, values }, { name: 'B', role: role === 'benchmark' ? 'primary' : 'series', values: years.map(() => 2) }] });
+  const paths = (html, cls) => [...html.matchAll(new RegExp(`class='${cls}' d='([^']*)'`, 'g'))].map((m) => m[1]);
+  for (const [style, solid, bench] of [['city', 'cty-line__city', 'cty-line__bench'], ['city-temporal', 'cty-tc__city', 'cty-tc__bench']]) {
+    const d = paths(kit.renderLineChart(one([1, 2, null, 3, 2, 4], 'primary'), { style }), solid).find((p) => count(p, 'M') > 1);
+    assert.ok(d, `${style}: the path starts again after the gap`);
+    assert.deepEqual([count(d, 'M'), count(d, 'C')], [2, 3]);
+    // Benchmarks have no markers: a value alone between two gaps still has to be visible.
+    const [b] = paths(kit.renderLineChart(one([1, 2, null, 3, null, 4], 'benchmark'), { style }), bench);
+    assert.deepEqual([count(b, 'M'), count(b, 'h4')], [3, 2], style);
+  }
+  const whole = svgOf(kit.renderSparkline(weeks([4, 2, 9, 5])));
+  const broken = svgOf(kit.renderSparkline(weeks([4, 2, null, 5, 6, null, 3])));
+  assert.equal(count(whole, "<polyline fill='none'"), 1);
+  assert.equal(count(broken, "<polyline fill='none'"), 3);
+  assert.doesNotMatch(broken, /NaN|undefined/);
+});

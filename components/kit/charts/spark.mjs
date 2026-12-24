@@ -57,7 +57,7 @@ function citySpark(norm, o, env) {
   const pos = (i) => (numeric ? c[i] : i);
   const first = pos(idx[0]); const span = pos(idx.at(-1)) - first;
   const t = (i) => (span === 0 ? 0 : (pos(i) - first) / span);
-  const rows = idx.map((i) => ({ t: t(i), value: s.values[i] }));
+  const rows = idx.map((i, k) => ({ t: t(i), value: s.values[i], gap: k > 0 && idx[k - 1] !== i - 1 })); // a missing value breaks the line
   const colors = colorsOption(SPARK, o.colors, ['line', 'area', 'low', 'peak', 'good', 'bad']);
   let dot = null;
   let selected = -1;
