@@ -31,20 +31,19 @@ from urllib.parse import quote, unquote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from qa_fidelity_peaches_kpi import compare, serve, ROOT  # noqa: E402
-from dax_eval import DaxEval as _DaxEval, BLANK, _num  # noqa: E402
+from dax_eval import DaxEval as _DaxEval, BLANK, _num, strip_comments  # noqa: E402
 
 
 class DaxEval(_DaxEval):
     """scripts/dax_eval.DaxEval, extended here without touching the shared module:
     * outer_only=True keeps only column-0 VAR/RETURN (measures with nested VAR ... RETURN inside ADDCOLUMNS;
       the measure's RETURN is the last column-0 one);
-    * INT(x) (floor; BLANK stays BLANK);
-    * arithmetic computes only the requested operator (an eager table overflows on x ** y for years)."""
+    * INT(x) (floor; BLANK stays BLANK)."""
 
     def __init__(self, source: str, values: dict, outer_only: bool = False):
         super().__init__(source, values)
         if outer_only:
-            src = '\n'.join(line for line in source.splitlines() if not line.strip().startswith(('//', '--')))
+            src = strip_comments(source)
             last = None
             for last in re.finditer(r'^RETURN\b', src, flags=re.MULTILINE):
                 pass
@@ -58,15 +57,6 @@ class DaxEval(_DaxEval):
             v = self.ev(n.args[0])
             return BLANK if v is BLANK else float(math.floor(_num(v)))
         return super().call(n)
-
-    def binary(self, n):
-        if n.value in ('+', '-', '*', '/', '^'):
-            a, b = self.ev(n.args[0]), self.ev(n.args[1])
-            if a is BLANK and b is BLANK:
-                return BLANK
-            x, y = _num(a), _num(b)
-            return {'+': lambda: x + y, '-': lambda: x - y, '*': lambda: x * y, '/': lambda: (x / y if y else math.inf), '^': lambda: x ** y}[n.value]()
-        return super().binary(n)
 
 PEACHES_PIN = '0692068e53acf75550c0290824f0fc0aa6090a8a'
 CITY_PIN = '87020be37c73b8b5e34c91407919987e55e75780'

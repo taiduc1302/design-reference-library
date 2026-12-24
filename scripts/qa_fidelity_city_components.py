@@ -35,27 +35,9 @@ from urllib.parse import quote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from qa_fidelity_peaches_kpi import DaxStrings, compare, serve, ROOT  # noqa: E402
+from dax_eval import strip_comments  # noqa: E402
 
 PIN = '87020be37c73b8b5e34c91407919987e55e75780'
-
-
-def strip_trailing_comments(text: str) -> str:
-    """Remove '// ...' comments that follow code on a line and /* ... */ blocks (outside DAX string literals)."""
-    out, quote, i = [], False, 0
-    while i < len(text):
-        ch = text[i]
-        if ch == '"':
-            quote = not quote
-        elif not quote and text.startswith('/*', i):
-            i = text.index('*/', i) + 2
-            continue
-        elif not quote and text.startswith('//', i):
-            j = text.find('\n', i)
-            i = len(text) if j < 0 else j
-            continue
-        out.append(ch)
-        i += 1
-    return ''.join(out)
 
 
 class CityDax(DaxStrings):
@@ -63,8 +45,7 @@ class CityDax(DaxStrings):
     expressions): the measure's own RETURN is the last one that starts a line at column 0."""
 
     def __init__(self, source: str, values: dict):
-        source = '\n'.join(line for line in source.splitlines() if not line.strip().startswith(('//', '--')))
-        source = strip_trailing_comments(source)
+        source = strip_comments(source)
         last = None
         for last in re.finditer(r'^RETURN\b', source, flags=re.MULTILINE):
             pass

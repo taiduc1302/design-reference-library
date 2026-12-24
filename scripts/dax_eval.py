@@ -38,6 +38,16 @@ _TOKEN = re.compile(r"""
 """, re.VERBOSE | re.DOTALL)
 
 
+_COMMENT = re.compile(r"""\"(?:[^\"]|\"\")*\"|'[^'\n]*'|(?P<comment>//[^\n]*|--[^\n]*|/\*.*?\*/)""", re.DOTALL)
+
+
+def strip_comments(source: str) -> str:
+    """The source without its comments; a line that held nothing else goes too. Text in quotes stays as it is:
+    HTML in a DAX string may hold a line such as ``--gap:4px`` or ``//``."""
+    marked = _COMMENT.sub(lambda m: '\0' if m['comment'] else m[0], source)
+    return '\n'.join(line.replace('\0', '') for line in marked.split('\n') if '\0' not in line or line.replace('\0', '').strip())
+
+
 def norm(text: str) -> str:
     return re.sub(r'\s+', ' ', text).strip()
 
@@ -63,6 +73,7 @@ class Node:
 
 
 class Parser:
+    # The sign binds looser than ^ and tighter than * (-2^2 is -4).
     PREC = [('||',), ('&&',), ('=', '==', '<>', '<', '>', '<=', '>='), ('&',), ('+', '-'), ('*', '/'), ('^',)]
 
     def __init__(self, src: str):
@@ -93,6 +104,10 @@ class Parser:
             tok = self.take()
             operand = self.expr(2)
             return Node('not', None, [operand], self.src[tok[2]:self.toks[self.i - 1][3]])
+        if self.PREC[level] == ('^',) and self.peek()[0] == 'op' and self.peek()[1] in ('-', '+'):
+            tok = self.take()
+            operand = self.expr(level)
+            return Node('neg' if tok[1] == '-' else 'pos', None, [operand], self.src[tok[2]:self.toks[self.i - 1][3]])
         start = self.peek()[2]
         left = self.expr(level + 1)
         while self.peek()[0] == 'op' and self.peek()[1] in self.PREC[level]:
@@ -160,6 +175,8 @@ def _format_hash(value, pattern: str) -> str:
     section, v = sections[0], value
     if negative and len(sections) > 1:
         section, v = sections[1], abs(value)
+    if value == 0 and len(sections) > 2:
+        section = sections[2]
     m = re.fullmatch(r'([^0#,]*)([0#,]+)(?:\.([0#]+))?(%?)(.*)', section)
     if not m:
         raise ValueError(f'unsupported FORMAT pattern {pattern}')
@@ -194,6 +211,8 @@ def format_dax(value, pattern: str) -> str:
     section, v = sections[0], value
     if negative and len(sections) > 1:
         section, v = sections[1], abs(value)
+    if value == 0 and len(sections) > 2:
+        section = sections[2]
     m = re.fullmatch(r'([^0#]*)([0#]+(?:\.[0#]+)?)(%?)(.*)', section)
     if not m:
         raise ValueError(f'unsupported FORMAT pattern {pattern}')
@@ -268,7 +287,7 @@ def split_scoped(src: str):
 
 class DaxEval:
     def __init__(self, source: str, values: dict, scoped: bool = False):
-        src = '\n'.join(line for line in source.splitlines() if not line.strip().startswith(('//', '--')))
+        src = strip_comments(source)
         if scoped:
             self.defs, self.ret = split_scoped(src)
         else:
@@ -363,12 +382,16 @@ class DaxEval:
         if op in ('+', '-', '*', '/', '^'):
             if a is BLANK and b is BLANK:
                 return BLANK
+            if op in ('*', '/') and (a is BLANK or (op == '*' and b is BLANK)):
+                return BLANK
             x, y = _num(a), _num(b)
             # Lazy: an eager dict evaluates every operator, e.g. 0 ** -1 for `0 * -1` or overflowing powers, and raises.
-            return {'+': lambda: x + y, '-': lambda: x - y, '*': lambda: x * y, '/': lambda: (x / y if y else math.inf), '^': lambda: x ** y}[op]()
-        # comparisons: BLANK compares as 0 against numbers and "" against text
+            return {'+': lambda: x + y, '-': lambda: x - y, '*': lambda: x * y, '/': lambda: (x / y if y else math.nan if x == 0 else math.copysign(math.inf, x)), '^': lambda: x ** y}[op]()
+        # comparisons: BLANK compares as 0 against numbers and "" against text, except with ==; text ignores case
+        if op == '==' and (a is BLANK) != (b is BLANK):
+            return False
         if isinstance(a, str) or isinstance(b, str):
-            x, y = to_text(a), to_text(b)
+            x, y = to_text(a).casefold(), to_text(b).casefold()
         else:
             x, y = _num(a), _num(b)
         return {'=': x == y, '==': x == y, '<>': x != y, '<': x < y, '>': x > y, '<=': x <= y, '>=': x >= y}[op]
@@ -388,7 +411,7 @@ class DaxEval:
             pairs = a[1:]
             for i in range(0, len(pairs) - 1, 2):
                 cand = self.ev(pairs[i])
-                same = (subject is cand) or (to_text(subject) == to_text(cand) if isinstance(subject, str) or isinstance(cand, str) else _num(subject) == _num(cand) and subject is not BLANK)
+                same = (subject is cand) or (to_text(subject).casefold() == to_text(cand).casefold() if isinstance(subject, str) or isinstance(cand, str) else _num(subject) == _num(cand) and subject is not BLANK)
                 if same:
                     return self.ev(pairs[i + 1])
             return self.ev(pairs[-1]) if len(pairs) % 2 == 1 else BLANK
@@ -409,9 +432,10 @@ class DaxEval:
             return alt if y is BLANK or _num(y) == 0 else _num(x) / _num(y)
         if f == 'IFERROR':
             try:
-                return self.ev(a[0])
-            except (ValueError, ZeroDivisionError):
+                v = self.ev(a[0])
+            except (ValueError, ArithmeticError):
                 return self.ev(a[1])
+            return self.ev(a[1]) if isinstance(v, float) and not math.isfinite(v) else v
         if f == 'VALUE':
             return float(to_text(self.ev(a[0])))
         if f == 'SUBSTITUTE':

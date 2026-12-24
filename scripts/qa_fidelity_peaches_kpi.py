@@ -37,6 +37,8 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
 
+from dax_eval import strip_comments
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / '.qa-output' / 'vf-03'
 EVIDENCE = ROOT / 'docs' / 'evidence' / 'vf-03'
@@ -76,7 +78,7 @@ def split_top(text: str, sep: str):
 
 class DaxStrings:
     def __init__(self, source: str, values: dict):
-        source = '\n'.join(line for line in source.splitlines() if not line.strip().startswith(('//', '--')))
+        source = strip_comments(source)
         split = re.split(r'^\s*RETURN\b', source, maxsplit=1, flags=re.MULTILINE)
         body, ret = split if len(split) == 2 else ('', source)  # City measures are often one bare expression
         pieces = re.split(r'\bVAR\s+(\w+)\s*=\s*', body)
