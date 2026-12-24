@@ -491,14 +491,17 @@ def behaviour(browser, base, harness, report, block_foreign):
                     const r = root.getBoundingClientRect();
                     const clipped = [...document.querySelectorAll('.wopd-v')].filter((v) => getComputedStyle(v).display !== 'none' && v.getBoundingClientRect().width > 0 && v.getBoundingClientRect().right > r.right + 1).length;
                     const anims = document.getAnimations().filter((a) => a.playState === 'running').length;
-                    return { over, clipped, anims, layout: root.dataset.layout };
+                    // Reused components must keep a size of their own in every layout, and no button may cut its label.
+                    const bigIcons = [...document.querySelectorAll('.wop-kpi svg, .wtt svg')].filter((s) => s.getBoundingClientRect().width > 48).length;
+                    const cutButtons = [...document.querySelectorAll('.wopd button')].filter((b) => b.getBoundingClientRect().width > 1 && b.scrollWidth > b.clientWidth + 1).length;
+                    return { over, clipped, anims, bigIcons, cutButtons, layout: root.dataset.layout };
                 }""")
-                ok = res['over'] <= 0 and res['clipped'] == 0 and not errs and (motion == 'no-preference' or res['anims'] == 0)
+                ok = res['over'] <= 0 and res['clipped'] == 0 and res['bigIcons'] == 0 and res['cutButtons'] == 0 and not errs and (motion == 'no-preference' or res['anims'] == 0)
                 report['viewports'].append({'width': width, 'motion': motion, 'page': pname, **res, 'errors': errs, 'pass': ok})
                 print(f'demo {pname} {width}px {motion}: {"PASS" if ok else "FAIL"} {res}')
                 if not ok:
                     fail.append(f'demo {pname} {width} {motion}: {res} {errs}')
-                if motion == 'no-preference' and width in (1440, 768, 390):
+                if motion == 'no-preference' and width in (1440, 768, 390, 320):
                     pg.screenshot(path=str(OUT / f'demo-{pname.lower().replace(" ", "-")}-{width}.png'), full_page=True)
                 pg.close()
 

@@ -128,7 +128,7 @@ SSR "yes" means that the render function returns its HTML string in plain Node, 
 | `assisted-report` | page | - | max-width: 1180px, max-width: 1000px, max-width: 900px, max-width: 720px, max-width: 560px | yes | yes | yes | 35 (`--ar-*`) | 8 |
 | `city-executive-summary` | fluid | max-width: 999px, max-width: 520px | - | yes | yes | yes | 3 (`--cty-*`) | 6 |
 | `city-report-pages` | fluid | max-width: 999px, max-width: 520px, max-width: 300px, max-width: 240px, max-width: 150px | - | yes | yes | yes | 5 (`--ctu-*`, `--cty-*`, `--ox*`) | 6 |
-| `peaches-report-pages` | fluid | max-width: 999px, max-width: 900px, max-width: 560px, max-width: 520px | - | yes | yes | yes | 24 (`--u*`, `--wop-*`, `--wopd-*`, `--wtt-*`) | 6 |
+| `peaches-report-pages` | fluid | max-width: 999px, min-width: 999.02px, max-width: 900px, max-width: 560px, max-width: 520px | - | yes | yes | yes | 24 (`--u*`, `--wop-*`, `--wopd-*`, `--wtt-*`) | 6 |
 <!-- END GENERATED: behaviour-table -->
 
 ## In a framework

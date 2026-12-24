@@ -5545,6 +5545,7 @@
       "signals": {
         "container_queries": [
           "max-width: 999px",
+          "min-width: 999.02px",
           "max-width: 900px",
           "max-width: 560px",
           "max-width: 520px"
