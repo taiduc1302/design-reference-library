@@ -69,3 +69,14 @@ Fidelity states: LEGACY_GENERIC, ORIGINAL_CONCEPT, SOURCE_ADAPTATION_PENDING, SO
 - **Owner decisions pending:** material deviations — KPI row D1/D5; City Executive Summary D1/D3; City pages DW1/DW2/DW4/DS2; City tutorial D6; Peaches pages D1/D2/D4/D13; Assisted Report D1/D2/D3/D5; design systems D4/D6. Open questions: YoY pill highlight mode (VF-04 N1), Peaches footer credit wording, committing renders of the upstream Assisted Report page as evidence.
 - **NOT_RUN (all items):** owner visual verdict, Firefox/Safari, screen readers, Power BI rendering, real high-contrast themes, touch devices.
 - **Next action:** merge the five reuse-readiness branches and the remaining-templates branch as they report; regenerate the library index after each merge; then run a black-box "fresh consumer" trial from a scratch project.
+
+## Checkpoint (2026-12-23) — branch `vf/09-integration-2026-12-23`, on top of PR #13 (local, not pushed)
+- **Templates:** PR #13 already holds all 91 (82 in the checkpoint above was the state before its last commits).
+- **VF-09 joined into one branch:** consumer kit (library index, export tool, consumer simulation, `docs/USING_THIS_LIBRARY.md`), chart kit, dashboard kit, render CLI (`docs/RENDERING_FIGURES.md`) and the usage docs with JSON Schemas, including the unfinished work from the five `backup/wip-2026-12-21-*` branches.
+- **Defects found and fixed:** Peaches Overview and Trade lost all sizes below 1000 px; an explanation did not close on a second tap; focus was lost after a page change in the kit's report shell; unsafe `idPrefix` values and `//host` image URLs were accepted; the render CLI crashed on `--list` and started a browser before it checked its arguments. Known open defects: `docs/handoff/usage-docs.md`.
+- **Issue #9 / #2:** `qa_components.py` no longer needs `/usr/bin/chromium`; `scripts/qa_local_pages.py` checks Knowledge Explorer, research leads and the component demo over HTTP at five widths, in dark and forced colours and under reduced motion.
+- **New dependency of `npm run check`:** the Python package `jsonschema` 4.x (usage schemas).
+- **Not done:** usage pages for the 16 items under `notStarted` in `components/fidelity/usage-manifest.json`; the agent skill draft and the AGENTS snippet; Assisted Report and Peaches chart styles in the chart kit; filter, notification and insight panels and tables in the dashboard kit.
+- **NOT_RUN on this branch:** complete `npm run check`, every browser script (`scripts/qa_*.py`). Single test files that were run are named in the commits.
+- **Owner decisions pending:** the 20 material deviations marked `PENDING` in `catalog/visual-fidelity/patterns.json`, and the three questions of the previous checkpoint.
+- **Next action:** run the checks, replace the evidence images that changed, then update PR #13.

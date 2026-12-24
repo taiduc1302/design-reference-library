@@ -87,7 +87,7 @@
 | Frame vs page background raster (frame only, DPR 2 → 1×, emblem and nav icons masked) | Overview 0.23 %, Production 0.19 %, Trade 0.18 %, Tabular View 0.21 % |
 | Navigator (4 pages), metric buttons (click + arrows, focus follows), Year dropdown by keyboard (ArrowDown, Enter, Esc), Region dropdown by mouse, trend tooltip (hover, End, Esc), KPI focus reveal, tap toggle | 17 checks PASS |
 | Hostile host CSS (`div{padding}`, `button{…}`, `svg{width:100%}`, `*{box-sizing:content-box}` …), four pages | 0.0 % change on all four pages |
-| Demo at 1440 / 1024 / 768 / 390 / 320 × reduced motion × four pages | 40 / 40 PASS: no horizontal overflow, no clipped visual, no page error, no running animation under reduced motion |
+| Demo at 1440 / 1024 / 768 / 390 / 320 × reduced motion × four pages | 40 / 40 PASS: no horizontal overflow, no clipped visual, no page error, no running animation under reduced motion. This run did not notice that the stacked layout lost the sizes of the KPI row and the tower (fixed 2026-12-23; the check now looks for oversized icons and cut button labels). Rerun with the new check: NOT_RUN |
 | Requests outside the local server / console errors | none / none |
 | Forced colours | screenshot only (`page-forced-colors.png`) |
 
