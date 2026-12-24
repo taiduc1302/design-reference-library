@@ -194,6 +194,9 @@ const wrap = (page, inner, panel = '') => `<div class='cty' data-page='${escapeH
   `<div class='cty__stage'><div class='cty__canvas'>${inner}${panel}</div></div></div>`;
 
 // ---------------------------------------------------------------- pages
+/** Ids of the cards start with `opts.idPrefix`, so two reports on one page do not share them. */
+const idStart = ({ idPrefix } = {}) => (idPrefix ? `${idPrefix}-` : '');
+
 export function renderPerformancePage(state, opts = {}) {
   const L = REPORT_LAYOUT.Performance;
   const year = pageYear(state, 'Performance');
@@ -201,11 +204,11 @@ export function renderPerformancePage(state, opts = {}) {
   const scores = contextScores(state.data, { city, year });
   const series = citySeries(state.data, city);
   const cardYear = year ?? null;
-  const dimCard = (dim) => safe(() => renderDimensionCard({ dimension: dim, city: city ?? 'All Cities', year: cardYear, series }, { idPrefix: `cdc-${dim}`, animate: opts.animate ?? true }));
+  const dimCard = (dim) => safe(() => renderDimensionCard({ dimension: dim, city: city ?? 'All Cities', year: cardYear, series }, { idPrefix: `${idStart(opts)}cdc-${dim}`, animate: opts.animate ?? true }));
   const complete = DIM_KEYS.every((d) => !isBlank(scores[d]));
   return shell('Performance', L, state, { ...opts, headerTitle: 'City Performance', headerYear: year ?? undefined }) +
     visual('insight', L.insight, complete ? renderPerformanceInsight({ city, scores }) : '') +
-    visual('radar', L.radar, complete ? renderRadar({ city, scores }, { idPrefix: 'crd-page', animate: opts.animate ?? true }) : '') +
+    visual('radar', L.radar, complete ? renderRadar({ city, scores }, { idPrefix: `${idStart(opts)}crd-page`, animate: opts.animate ?? true }) : '') +
     visual('dc-overall', L.overall, dimCard('overall')) +
     ['livability', 'affordability', 'transit', 'emissions', 'greenSpace'].map((d) => visual(`dc-${d}`, L[d], dimCard(d))).join('') +
     visual('navButton', L.navButton, renderImageButton(NAV_BUTTON_SVG, { label: '10-Year Overview', page: '10 Year Overview' }));
@@ -219,7 +222,7 @@ export function renderRankingPage(state, opts = {}) {
   return shell('Ranking', L, state, { ...opts, headerTitle: 'City Rankings', headerYear: year ?? undefined }) +
     charts.map((c) => visual(`${c.dim}Icon`, L[`${c.dim}Icon`], renderIconMeasure(c.dim)) +
       visual(`${c.dim}Bars`, L[`${c.dim}Bars`], renderBarChart(c, { decimal: state.decimal ?? '.' })) +
-      visual(`${c.dim}Rank`, L[`${c.dim}Rank`], ctx.city === null ? '' : safe(() => renderRankCard(rankCardInput(state.data, c.dim, ctx), { idPrefix: `crk-${c.dim}` })))).join('');
+      visual(`${c.dim}Rank`, L[`${c.dim}Rank`], ctx.city === null ? '' : safe(() => renderRankCard(rankCardInput(state.data, c.dim, ctx), { idPrefix: `${idStart(opts)}crk-${c.dim}` })))).join('');
 }
 
 export function renderTemporalPage(state, opts = {}) {
@@ -241,7 +244,7 @@ export function renderOverviewPage(state, opts = {}) {
     visual('back', L.back, renderBackButton('Temporal Analysis')) +
     visual('history', L.table, renderHistoryTable(rows, { city, series, highlight: state.pillHighlight ?? 'top3', animate: opts.animate ?? true, decimal: state.decimal ?? '.' })) +
     ['livability', 'affordability', 'transit', 'emissions', 'greenSpace'].map((d) =>
-      visual(`pk-${d}`, L[d], safe(() => renderPeakCard({ dimension: d, city, series: series[d] }, { idPrefix: `cpk-${d}` })))).join('');
+      visual(`pk-${d}`, L[d], safe(() => renderPeakCard({ dimension: d, city, series: series[d] }, { idPrefix: `${idStart(opts)}cpk-${d}` })))).join('');
 }
 
 /** http(s) and relative addresses; the check sees the address as a browser does, without control characters and spaces. */
@@ -267,23 +270,23 @@ export const WELCOME_ART = "<svg viewBox='0 0 1280 720' width='1280' height='720
   "<g fill='#5FC8EC' fill-opacity='.35'><circle cx='150' cy='210' r='2'/><circle cx='182' cy='236' r='1.5'/><circle cx='120' cy='260' r='1.8'/><circle cx='205' cy='190' r='1.2'/><circle cx='240' cy='250' r='2.2'/><circle cx='96' cy='200' r='1.3'/><circle cx='168' cy='282' r='1.6'/><circle cx='260' cy='214' r='1.1'/></g></svg>";
 
 // ---------------------------------------------------------------- panels (filter pane, notifications)
-function notificationsHtml(state, page) {
+function notificationsHtml(state, page, idPrefix) {
   const data = state.data;
   const city = state.city ?? null;
   const year = pageYear(state, page) ?? dataYears(data).at(-1);
   return safe(() => {
     if (page === 'Executive Summary') {
       const pick = (c, y) => Object.fromEntries(['emissions', 'affordability', 'livability', 'transit'].map((d) => [d, contextScores(data, { city: c, year: y })[d]]));
-      return renderNotificationsComplete({ year, cities: data.cities.map((c) => ({ name: c.city, current: pick(c.city, year), previous: pick(c.city, year - 1) })) }, { idPrefix: 'cnp-report' });
+      return renderNotificationsComplete({ year, cities: data.cities.map((c) => ({ name: c.city, current: pick(c.city, year), previous: pick(c.city, year - 1) })) }, { idPrefix });
     }
     if (page === 'Performance' || page === 'Ranking') {
-      return renderPage2Notifications({ city, year, current: contextScores(data, { city, year }), previous: contextScores(data, { city, year: year - 1 }) }, { idPrefix: 'cnp-report' });
+      return renderPage2Notifications({ city, year, current: contextScores(data, { city, year }), previous: contextScores(data, { city, year: year - 1 }) }, { idPrefix });
     }
-    return renderInsightsPanel({ city, series: citySeries(data, city) }, { idPrefix: 'cnp-report' });
+    return renderInsightsPanel({ city, series: citySeries(data, city) }, { idPrefix });
   }, "<p class='cnp-empty'>No notifications available</p>");
 }
 
-export function renderPanel(state, page) {
+export function renderPanel(state, page, opts = {}) {
   if (state.panel === 'filter') {
     const P = PANEL_LAYOUT.filter;
     const year = pageYear(state, page);
@@ -302,7 +305,7 @@ export function renderPanel(state, page) {
     const P = PANEL_LAYOUT.notifications;
     return "<div class='cty-panel' data-panel='notifications' role='dialog' aria-modal='true' aria-label='Notifications'>" +
       visual('dim', P.dim, "<div class='cty-panel__dim' data-action='close'></div>") +
-      visual('panel', P.panel, notificationsHtml(state, page)) +
+      visual('panel', P.panel, notificationsHtml(state, page, `${idStart(opts)}cnp-report`)) +
       visual('close', P.close, renderCloseButton('Close notifications')) +
     '</div>';
   }
@@ -327,15 +330,19 @@ export function renderCityReport(state, opts = {}) {
   if (page === 'Executive Summary') {
     // The VF-05 Executive Summary markup, with the open panel added inside its canvas.
     const html = renderExecutiveSummary({ ...state, view: VIEWS.includes(state.view) ? state.view : 'Trend' }, opts);
-    const panel = renderPanel(state, page);
+    const panel = renderPanel(state, page, opts);
     return panel ? html.replace(/<\/div><\/div><\/div>$/, `${panel}</div></div></div>`) : html;
   }
   const inner = page === 'Welcome' ? RENDER.Welcome(state, opts) : pageFrameSvg(page) + RENDER[page](state, opts);
-  return wrap(page, inner, page === 'Welcome' ? '' : renderPanel(state, page));
+  return wrap(page, inner, page === 'Welcome' ? '' : renderPanel(state, page, opts));
 }
 
-/** Mounts the report with navigation, filters, panels and the pages' interactions; returns { update, state, destroy }. */
+let mounts = 0;
+
+/** Mounts the report with navigation, filters, panels and the pages' interactions; returns { update, state, destroy }.
+ *  The second and later reports on a page get their own ids; `options.idPrefix` sets the prefix yourself. */
 export function mountCityReport(target, input, options = {}) {
+  const idPrefix = options.idPrefix ?? (++mounts > 1 ? `cty${mounts}` : '');
   let state = { page: 'Welcome', view: 'Trend', metricOrder: 0, periodYear: null, panel: null, ...input };
   const win = target.ownerDocument.defaultView;
   const media = win?.matchMedia?.('(prefers-reduced-motion: reduce)');
@@ -360,7 +367,7 @@ export function mountCityReport(target, input, options = {}) {
     const keep = active && target.contains(active) ? selectorFor(active) : null;
     stopCounts.forEach((s) => s());
     const tpl = target.ownerDocument.createElement('template');
-    tpl.innerHTML = renderCityReport(state, { hrefFor: options.hrefFor ?? (() => null), animate: options.animate ?? !media?.matches });
+    tpl.innerHTML = renderCityReport(state, { hrefFor: options.hrefFor ?? (() => null), animate: options.animate ?? !media?.matches, idPrefix });
     target.replaceChildren(tpl.content);
     fit();
     stopCounts = media?.matches || options.animate === false ? [] : [...target.querySelectorAll('.crk-number')].map((el) => countUp(el, Number.parseInt(el.dataset.target, 10)));

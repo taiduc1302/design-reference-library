@@ -178,3 +178,15 @@ test('a bar chart without a positive value is drawn, with empty bars', { timeout
     assert.doesNotMatch(html, /NaN|Infinity/);
   }
 });
+
+test('two reports on one page can have their own ids', () => {
+  const ids = (html) => [...html.matchAll(/\bid=["']((?:cdc|crd|crk|cpk|cnp|[ab]-)[^"']*)["']/g)].map((m) => m[1]);
+  for (const page of ['Performance', 'Ranking', '10 Year Overview']) {
+    const state = { ...REPORT_BASE, page, panel: 'notifications' };
+    const a = renderCityReport(state, { idPrefix: 'a' }); const b = renderCityReport(state, { idPrefix: 'b' });
+    assert.ok(ids(a).length > 5, page);
+    assert.deepEqual(ids(a).filter((id) => ids(b).includes(id)), [], page);
+    for (const [, ref] of a.matchAll(/aria-labelledby=["']((?:a-)[^"' ]*)["']/g)) assert.ok(ids(a).includes(ref), ref);
+    assert.equal(a.replaceAll('a-c', 'c'), renderCityReport(state).replaceAll('a-c', 'c'), `${page}: only the ids change`);
+  }
+});
