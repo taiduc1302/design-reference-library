@@ -32,6 +32,9 @@ function rowsOf(norm, o) {
   return rows;
 }
 
+/** Row labels are text; options.highlight may be the category as given, for example the number 2024. */
+const isHighlight = (row, o) => o.highlight !== undefined && o.highlight !== null && row.label === String(o.highlight);
+
 // ------------------------------------------------------------------ style: city, vertical (column chart)
 function cityColumn(norm, o, env) {
   const K = CITY_COLUMN;
@@ -75,7 +78,7 @@ function cityColumn(norm, o, env) {
   const valueW = Math.max(...rows.map((row) => approxTextWidth(fmt(row.value), 10.67)));
   const hi = rows.reduce((a, b) => (b.value > a.value ? b : a));
   const lo = rows.reduce((a, b) => (b.value < a.value ? b : a));
-  const labelled = (row) => o.labels !== false && (!fit || valueW <= band - 1 || row === hi || row === lo || row.label === o.highlight);
+  const labelled = (row) => o.labels !== false && (!fit || valueW <= band - 1 || row === hi || row === lo || isHighlight(row, o));
   // Reference label: above the line at the right end (port); below it when the last column rises above the line.
   const refBelow = fit && gaps[gaps.length - 1] > 0 && zero + 14 < bottom;
   const points = [];
@@ -86,7 +89,7 @@ function cityColumn(norm, o, env) {
       const x = left + band * k + (band - bar) / 2;
       const h = Math.abs(gap) * scale;
       const y = gap >= 0 ? zero - h : zero;
-      const selected = row.label === o.highlight;
+      const selected = isHighlight(row, o);
       const fill = barChartColor(gap * 2 / step, selected);
       const name = truncate(row.label, chars);
       points.push({ index: row.i, x: x + bar / 2, y: y + h / 2, w: bar, h: Math.max(h, 0.5), title: row.label,
@@ -133,12 +136,12 @@ function cityBars(norm, o, env) {
       ticks.map((v) => `<span class='cty-bc__grid' style='--p:${p(v)}' aria-hidden='true'></span>`).join('') +
       (ref.given ? `<span class='cty-bc__ref' style='--p:${p(ref.value)}' aria-hidden='true'></span>` : '') +
       `<ol class='cty-bc__rows' aria-label='${esc(listLabel)}'>` + rows.map((row, k) =>
-        `<li class='cty-bc__row'${row.label === o.highlight ? " data-selected='true'" : ''} data-kc-i='${k}'><span class='cty-bc__cat' title='${esc(row.label)}'>${esc(row.label)}</span>` +
-        `<span class='cty-bc__track'><span class='cty-bc__bar' style='--p:${p(row.value)};--fill:${row.label === o.highlight ? '#0066CC' : '#E0E0E0'}'></span>` +
+        `<li class='cty-bc__row'${isHighlight(row, o) ? " data-selected='true'" : ''} data-kc-i='${k}'><span class='cty-bc__cat' title='${esc(row.label)}'>${esc(row.label)}</span>` +
+        `<span class='cty-bc__track'><span class='cty-bc__bar' style='--p:${p(row.value)};--fill:${isHighlight(row, o) ? '#0066CC' : '#E0E0E0'}'></span>` +
         `<span class='cty-bc__val' style='--p:${p(row.value)}'>${esc(fmt(row.value))}</span></span></li>`).join('') +
       '</ol></div></figure>';
   const points = rows.map((row, k) => ({ index: row.i, el: `[data-kc-i='${k}']`, title: row.label,
-    rows: [{ name: norm.series[0].name, value: fmt(row.value), color: row.label === o.highlight ? 'var(--kc-highlight, #0066CC)' : 'var(--kc-bar, #E0E0E0)' }, ...(ref.given && ref.label ? [{ name: ref.label, value: fmt(ref.value), color: '#252423' }] : [])] }));
+    rows: [{ name: norm.series[0].name, value: fmt(row.value), color: isHighlight(row, o) ? 'var(--kc-highlight, #0066CC)' : 'var(--kc-bar, #E0E0E0)' }, ...(ref.given && ref.label ? [{ name: ref.label, value: fmt(ref.value), color: '#252423' }] : [])] }));
   return boxed(figure, points);
 }
 

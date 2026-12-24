@@ -305,3 +305,13 @@ test('line chart, city-temporal: an axis step that cannot be drawn is refused in
   for (const bad of [0, NaN, '50', Infinity, -100]) throwsKit(() => draw(bad), /options\.axis\.step must be a positive number/);
   throwsKit(() => draw(0.001), /options\.axis\.step \(0\.001\) gives more than 100 ticks/);
 });
+
+test('bar chart: highlight finds a numeric category', () => {
+  const data = { categories: [2022, 2023, 2024], series: [{ name: 'Trips', values: [3, 1, 2] }] };
+  for (const orientation of ['vertical', 'horizontal']) {
+    const plain = kit.renderBarChart(data, { orientation });
+    const marked = kit.renderBarChart(data, { orientation, highlight: 2024 });
+    assert.notEqual(marked, plain, `${orientation}: the bar is marked`);
+    assert.equal(marked, kit.renderBarChart(data, { orientation, highlight: '2024' }), `${orientation}: number and text are the same category`);
+  }
+});
