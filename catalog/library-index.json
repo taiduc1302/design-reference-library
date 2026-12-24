@@ -1,0 +1,3715 @@
+{
+  "schema_version": 1,
+  "generated_by": "scripts/build_library_index.py",
+  "do_not_edit": "Generated file. Edit catalog/library-index.meta.json or catalog/visual-fidelity/patterns.json, then run: python scripts/build_library_index.py",
+  "library": {
+    "name": "design-reference-library",
+    "repository": "https://github.com/taiduc1302/design-reference-library",
+    "licence": {
+      "file": "LICENSE",
+      "spdx": "MIT",
+      "copyright": "Copyright (c) 2026 taiduc1302"
+    },
+    "third_party_notices": "THIRD_PARTY_NOTICES.md"
+  },
+  "guide": "docs/USING_THIS_LIBRARY.md",
+  "export_tool": "scripts/export_component.py",
+  "sources": [
+    "catalog/visual-fidelity/patterns.json",
+    "catalog/library-index.meta.json"
+  ],
+  "status_meanings": {
+    "fidelity": {
+      "LEGACY_GENERIC": "Original generic implementation. Functional reference only; never presented as a port.",
+      "ORIGINAL_CONCEPT": "Original design informed by a source, without source markup/CSS. Not a port.",
+      "SOURCE_ADAPTATION_PENDING": "Built from eligible source HTML/CSS with paired evidence; awaiting reviewer verdict.",
+      "SOURCE_FAITHFUL": "Reviewer accepted the paired comparison and every material deviation. Set only by the owner/reviewer."
+    },
+    "qa": "qa_status uses the library's existing PROTOTYPED / CODE_TESTED / VISUALLY_CHECKED / ADOPTED meanings and is independent of fidelity_status.",
+    "approved": "true only when fidelity is SOURCE_FAITHFUL and the reviewer verdict is ACCEPTED. SOURCE_ADAPTATION_PENDING is not approved.",
+    "primary.render_args / primary.mount_args": "Present only when the call is not render(input) / mount(host, input): the arguments after the host, where \"input\" is the fixture value and {\"value\": x} is a literal.",
+    "primary.host": "How the generated example hosts the item: box, aspect, width, fluid, inline, page (box/aspect/width use reference_size).",
+    "ssr.safe": "true: the entry module imports in Node without DOM globals and, when it exports render*, the primary render function returned a non-empty string for the default fixture. null: CSS only or a tool.",
+    "custom_properties": "Custom properties declared by the stylesheets the item links itself (not those of stylesheets it imports): the values a consumer can override. Components do not read the design-system tokens.",
+    "dependencies.closure": "Everything the entry module and the listed stylesheets load: modules, stylesheets and assets (fonts). Computed from ES imports, CSS @import and url().",
+    "dependencies.companions": "Library modules that the item demo loads besides the entry module and its fixtures (optional glue). They are exported with the item but are not needed by the entry module.",
+    "ssr.render_functions": "RENDERED: returned a non-empty string for some fixture. DOM_ACCESS: threw on a missing DOM global. NOT_PROBED: no fixture of the fixture module fits its signature.",
+    "signals": "Facts found in the item stylesheets and in the modules of its own folder (container and viewport queries, reduced-motion and forced-colours rules, focus styles, ARIA markup). They are not test results; see evidence for those."
+  },
+  "vocabulary": {
+    "kpi-card": "One KPI or score card: headline value with context (change, rank, range, small trend).",
+    "kpi-row": "A row or group of KPI cards designed to be read together.",
+    "dashboard-page": "A complete dashboard or report page: canvas, frame, navigation and visuals.",
+    "page-shell": "Page frame with sidebar, header and page navigator into which visuals are placed.",
+    "cover-page": "Welcome or cover page with entry buttons.",
+    "chart-line": "Line or trend chart with axes, markers or call-outs.",
+    "chart-bar": "Bar or column chart.",
+    "chart-other": "Other chart forms: share ring, waffle, waterfall, donut, combo.",
+    "radar": "Radar (spider) chart.",
+    "sparkline": "Word-sized trend line without axes.",
+    "delta-pill": "Small pill that shows a change against the previous period.",
+    "table": "Data table (grouping, sorting, in-cell graphics).",
+    "ranking": "Rank of one entity among peers, or a ranked list.",
+    "insight-panel": "Narrative or generated insight text block.",
+    "notifications": "Notification or alert panel.",
+    "filter-panel": "Filter pane or slicers.",
+    "navigation": "Page navigator, sidebar navigation or anchor menu.",
+    "toggle": "View switch, segmented buttons or metric selector.",
+    "comparison": "Before/after or with/without comparison of one scenario.",
+    "hover-detail": "Explanation overlay revealed on hover, keyboard focus or tap.",
+    "map": "Geographic or tile map.",
+    "tutorial-overlay": "Guided tutorial overlay on top of a page.",
+    "scrollytelling": "Scroll-driven narrative page.",
+    "narration": "Timed captions, guided tour or briefing playback.",
+    "design-tokens": "Colour, type, radius and shadow tokens as CSS custom properties.",
+    "token-data": "Machine-readable tokens with provenance (JS or JSON).",
+    "color-engine": "Palette generator from brand colours.",
+    "light-dark": "Light and dark mode values.",
+    "typography": "Font families and type scale.",
+    "logic-helper": "Logic without a visual of its own (selection, formatting, palette maths).",
+    "tooling": "Command-line helper run from a library checkout.",
+    "uncategorised": "Not classified yet: the item has no entry in catalog/library-index.meta.json."
+  },
+  "counts": {
+    "items": 18,
+    "by_kind": {
+      "component": 10,
+      "design-system": 3,
+      "token-data": 1,
+      "page": 4
+    },
+    "by_tag": {
+      "kpi-card": 7,
+      "kpi-row": 3,
+      "dashboard-page": 3,
+      "page-shell": 3,
+      "cover-page": 2,
+      "chart-line": 4,
+      "chart-bar": 4,
+      "chart-other": 2,
+      "radar": 2,
+      "sparkline": 3,
+      "delta-pill": 3,
+      "table": 5,
+      "ranking": 4,
+      "insight-panel": 3,
+      "notifications": 2,
+      "filter-panel": 2,
+      "navigation": 4,
+      "toggle": 2,
+      "hover-detail": 8,
+      "map": 1,
+      "scrollytelling": 1,
+      "narration": 1,
+      "design-tokens": 4,
+      "token-data": 1,
+      "color-engine": 1,
+      "light-dark": 2,
+      "typography": 2
+    },
+    "ssr_safe": 16,
+    "ssr_safe_with_render": 14,
+    "approved": 0
+  },
+  "items": [
+    {
+      "id": "city-dimension-card",
+      "kind": "component",
+      "title": "City Dimension Card",
+      "catalog_title": "City Dimension Card (value, caption, 2015-2024 sparkline, Quick Guide) incl. Overall Baseline",
+      "use_for": "A score card with value, caption and a ten-year sparkline; a Quick Guide slides up on hover, focus or tap. Includes an overall-baseline variant.",
+      "not_for": "Series that are not 2015-2024: the x axis is fixed to those years.",
+      "tags": [
+        "kpi-card",
+        "sparkline",
+        "hover-detail"
+      ],
+      "curated": true,
+      "exportable": true,
+      "entrypoint": "components/fidelity/city-dimension-card/city-dimension-card.mjs",
+      "exports": {
+        "render": [
+          "renderDimensionCard"
+        ],
+        "mount": [
+          "mountDimensionCard"
+        ],
+        "compute": [
+          "computeDimensionCardModel"
+        ],
+        "function": [
+          "dimensionSparklineSvg"
+        ],
+        "constant": [
+          "CARD_DIMENSIONS",
+          "SOURCE"
+        ]
+      },
+      "primary": {
+        "render": "renderDimensionCard",
+        "mount": "mountDimensionCard",
+        "fixture_module": "components/fidelity/city-dimension-card/fixtures.mjs",
+        "fixture": "BASE_CARDS[0]",
+        "fixture_selected_by": "meta",
+        "host": "box"
+      },
+      "css": [
+        "components/fidelity/city-dimension-card/city-dimension-card.css"
+      ],
+      "fonts": {
+        "families": [],
+        "stylesheets": [],
+        "files": [],
+        "system_fonts_named": [
+          "Segoe UI"
+        ]
+      },
+      "dependencies": {
+        "modules": [
+          "components/fidelity/city-dimension-card/city-dimension-card.mjs",
+          "components/fidelity/city-shared/city-shared.mjs",
+          "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
+        ],
+        "styles": [
+          "components/fidelity/city-dimension-card/city-dimension-card.css"
+        ],
+        "assets": [],
+        "closure": [
+          "components/fidelity/city-dimension-card/city-dimension-card.css",
+          "components/fidelity/city-dimension-card/city-dimension-card.mjs",
+          "components/fidelity/city-shared/city-shared.mjs",
+          "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
+        ],
+        "companions": [],
+        "items": [
+          "peaches-kpi-row"
+        ],
+        "external": []
+      },
+      "fixtures": "components/fidelity/city-dimension-card/fixtures.mjs",
+      "fixtures_closure": [
+        "components/fidelity/city-dimension-card/fixtures.mjs",
+        "components/fidelity/city-shared/fixtures.mjs"
+      ],
+      "demo": "components/fidelity/city-dimension-card/demo.html",
+      "source_doc": "components/fidelity/city-dimension-card/SOURCE.md",
+      "usage_doc": null,
+      "input_schema": null,
+      "licence": {
+        "spdx": "MIT",
+        "copyright": "Copyright (c) 2026 Gus Bavia",
+        "file": "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt"
+      },
+      "notices": [
+        {
+          "file": "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "LICENSE",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 taiduc1302"
+        }
+      ],
+      "upstream": {
+        "repository": "gusbavia/city-sustainability-scorecard",
+        "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+        "url": "https://github.com/gusbavia/city-sustainability-scorecard/tree/87020be37c73b8b5e34c91407919987e55e75780"
+      },
+      "status": {
+        "fidelity": "SOURCE_ADAPTATION_PENDING",
+        "qa": "VISUALLY_CHECKED",
+        "reviewer_verdict": "PENDING_OWNER_REVIEW",
+        "approved": false
+      },
+      "deviations": {
+        "total": 6,
+        "material": 0,
+        "material_ids": [],
+        "material_accepted": 0
+      },
+      "not_run": [
+        "Reviewer/owner visual verdict (required for SOURCE_FAITHFUL)",
+        "Crop comparison with an author screenshot (component not visible in docs/screenshots/*)",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "macOS/Linux system-font rendering",
+        "Power BI rendering of the adaptation",
+        "Project-specific adoption QA"
+      ],
+      "evidence": [
+        "docs/evidence/vf-04-city/report-dimension-card+rank-card+performance-insight.json"
+      ],
+      "reference_size": {
+        "width": 222,
+        "height": 191
+      },
+      "ssr": {
+        "safe": true,
+        "scope": "import+render",
+        "note": "renderDimensionCard(BASE_CARDS[0]) returned a non-empty string in Node without DOM globals.",
+        "render_functions": {
+          "renderDimensionCard": "RENDERED"
+        }
+      },
+      "signals": {
+        "container_queries": [],
+        "viewport_queries": [],
+        "reduced_motion": true,
+        "forced_colors": true,
+        "focus_styles": true,
+        "aria_markup": true,
+        "print_styles": false
+      },
+      "custom_properties": {
+        "count": 1,
+        "prefixes": [
+          "--cdc-"
+        ],
+        "names": [
+          "--cdc-accent"
+        ]
+      },
+      "limits": [
+        "Give the host a height (191 px in the report).",
+        "dimension must be one of the City dimensions or 'overall'."
+      ],
+      "export_files": [
+        "LICENSE",
+        "components/fidelity/city-dimension-card/SOURCE.md",
+        "components/fidelity/city-dimension-card/city-dimension-card.css",
+        "components/fidelity/city-dimension-card/city-dimension-card.mjs",
+        "components/fidelity/city-dimension-card/fixtures.mjs",
+        "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt",
+        "components/fidelity/city-shared/city-shared.mjs",
+        "components/fidelity/city-shared/fixtures.mjs",
+        "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
+        "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
+      ]
+    },
+    {
+      "id": "city-notifications-panel",
+      "kind": "component",
+      "title": "City notification panels",
+      "catalog_title": "City notification panels (10-Year Insights, Complete, Page 2) - one 280 x 720 shell",
+      "use_for": "A 280 x 720 px side panel of up to three toned alert cards with a badge and a help footer; three ready variants plus a generic shell for your own copy.",
+      "not_for": "More than three alerts (fixed height, content clips) or alerts that need an action button.",
+      "tags": [
+        "notifications",
+        "insight-panel"
+      ],
+      "curated": true,
+      "exportable": true,
+      "entrypoint": "components/fidelity/city-notifications-panel/city-notifications-panel.mjs",
+      "exports": {
+        "render": [
+          "renderInsightsPanel",
+          "renderNotificationsComplete",
+          "renderNotificationsPanel",
+          "renderPage2Notifications"
+        ],
+        "mount": [
+          "mountInsightsPanel",
+          "mountNotificationsComplete",
+          "mountPage2Notifications"
+        ],
+        "compute": [
+          "computeInsightsPanelModel",
+          "computeNotificationsModel",
+          "computePage2NotificationsModel"
+        ],
+        "function": [],
+        "constant": [
+          "ICONS",
+          "SOURCE",
+          "TONES"
+        ]
+      },
+      "primary": {
+        "render": "renderNotificationsComplete",
+        "mount": "mountNotificationsComplete",
+        "fixture_module": "components/fidelity/city-notifications-panel/fixtures.mjs",
+        "fixture": "COMPLETE_STATES.base",
+        "fixture_selected_by": "meta",
+        "host": "box"
+      },
+      "css": [
+        "components/fidelity/city-notifications-panel/city-notifications-panel.css"
+      ],
+      "fonts": {
+        "families": [],
+        "stylesheets": [],
+        "files": [],
+        "system_fonts_named": []
+      },
+      "dependencies": {
+        "modules": [
+          "components/fidelity/city-notifications-panel/city-notifications-panel.mjs",
+          "components/fidelity/city-shared/city-shared.mjs",
+          "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
+        ],
+        "styles": [
+          "components/fidelity/city-notifications-panel/city-notifications-panel.css"
+        ],
+        "assets": [],
+        "closure": [
+          "components/fidelity/city-notifications-panel/city-notifications-panel.css",
+          "components/fidelity/city-notifications-panel/city-notifications-panel.mjs",
+          "components/fidelity/city-shared/city-shared.mjs",
+          "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
+        ],
+        "companions": [],
+        "items": [
+          "peaches-kpi-row"
+        ],
+        "external": []
+      },
+      "fixtures": "components/fidelity/city-notifications-panel/fixtures.mjs",
+      "fixtures_closure": [
+        "components/fidelity/city-notifications-panel/fixtures.mjs",
+        "components/fidelity/city-shared/fixtures.mjs"
+      ],
+      "demo": "components/fidelity/city-notifications-panel/demo.html",
+      "source_doc": "components/fidelity/city-notifications-panel/SOURCE.md",
+      "usage_doc": null,
+      "input_schema": null,
+      "licence": {
+        "spdx": "MIT",
+        "copyright": "Copyright (c) 2026 Gus Bavia",
+        "file": "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt"
+      },
+      "notices": [
+        {
+          "file": "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "LICENSE",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 taiduc1302"
+        }
+      ],
+      "upstream": {
+        "repository": "gusbavia/city-sustainability-scorecard",
+        "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+        "url": "https://github.com/gusbavia/city-sustainability-scorecard/tree/87020be37c73b8b5e34c91407919987e55e75780"
+      },
+      "status": {
+        "fidelity": "SOURCE_ADAPTATION_PENDING",
+        "qa": "VISUALLY_CHECKED",
+        "reviewer_verdict": "PENDING_OWNER_REVIEW",
+        "approved": false
+      },
+      "deviations": {
+        "total": 7,
+        "material": 0,
+        "material_ids": [],
+        "material_accepted": 0
+      },
+      "not_run": [
+        "Reviewer/owner visual verdict (required for SOURCE_FAITHFUL)",
+        "Crop comparison with an author screenshot (component not visible in docs/screenshots/*)",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "macOS/Linux system-font rendering",
+        "Power BI rendering of the adaptation",
+        "Project-specific adoption QA",
+        "Firefox/Safari backdrop-filter rendering"
+      ],
+      "evidence": [
+        "docs/evidence/vf-04-city/report-insights-panel+notifications-complete+notifications-page2+radar.json"
+      ],
+      "reference_size": {
+        "width": 280,
+        "height": 720
+      },
+      "ssr": {
+        "safe": true,
+        "scope": "import+render",
+        "note": "renderNotificationsComplete(COMPLETE_STATES.base) returned a non-empty string in Node without DOM globals.",
+        "render_functions": {
+          "renderInsightsPanel": "RENDERED",
+          "renderNotificationsComplete": "RENDERED",
+          "renderNotificationsPanel": "RENDERED",
+          "renderPage2Notifications": "RENDERED"
+        }
+      },
+      "signals": {
+        "container_queries": [
+          "max-width: 240px"
+        ],
+        "viewport_queries": [],
+        "reduced_motion": true,
+        "forced_colors": true,
+        "focus_styles": false,
+        "aria_markup": true,
+        "print_styles": false
+      },
+      "custom_properties": {
+        "count": 6,
+        "prefixes": [
+          "--cnp-"
+        ],
+        "names": [
+          "--cnp-amber",
+          "--cnp-blue",
+          "--cnp-brand",
+          "--cnp-red",
+          "--cnp-tone",
+          "--cnp-tone-15"
+        ]
+      },
+      "limits": [
+        "renderNotificationsPanel(model) is the generic shell; the three other render functions generate their copy from City data.",
+        "No dismiss or action buttons in the panel itself; open and close are the host's job."
+      ],
+      "export_files": [
+        "LICENSE",
+        "components/fidelity/city-notifications-panel/SOURCE.md",
+        "components/fidelity/city-notifications-panel/city-notifications-panel.css",
+        "components/fidelity/city-notifications-panel/city-notifications-panel.mjs",
+        "components/fidelity/city-notifications-panel/fixtures.mjs",
+        "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt",
+        "components/fidelity/city-shared/city-shared.mjs",
+        "components/fidelity/city-shared/fixtures.mjs",
+        "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
+        "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
+      ]
+    },
+    {
+      "id": "city-peak-card",
+      "kind": "component",
+      "title": "City Peak Card",
+      "catalog_title": "City Peak Card (10-year best/worst year, range, action; slide-up analysis)",
+      "use_for": "A card that states the best and worst year of one metric over a history, the range between them and a one-line action; analysis slides up on hover, focus or tap.",
+      "not_for": "A metric without a multi-year history; comparing entities (it describes one entity's own best and worst years).",
+      "tags": [
+        "kpi-card",
+        "hover-detail"
+      ],
+      "curated": true,
+      "exportable": true,
+      "entrypoint": "components/fidelity/city-peak-card/city-peak-card.mjs",
+      "exports": {
+        "render": [
+          "renderPeakCard"
+        ],
+        "mount": [
+          "mountPeakCard"
+        ],
+        "compute": [
+          "computePeakCardModel"
+        ],
+        "function": [],
+        "constant": [
+          "DIMENSIONS",
+          "SOURCE"
+        ]
+      },
+      "primary": {
+        "render": "renderPeakCard",
+        "mount": "mountPeakCard",
+        "fixture_module": "components/fidelity/city-peak-card/fixtures.mjs",
+        "fixture": "BASE_PEAK_CARDS[0]",
+        "fixture_selected_by": "meta",
+        "host": "box"
+      },
+      "css": [
+        "components/fidelity/city-peak-card/city-peak-card.css"
+      ],
+      "fonts": {
+        "families": [],
+        "stylesheets": [],
+        "files": [],
+        "system_fonts_named": [
+          "Segoe UI"
+        ]
+      },
+      "dependencies": {
+        "modules": [
+          "components/fidelity/city-peak-card/city-peak-card.mjs",
+          "components/fidelity/city-shared/city-shared.mjs",
+          "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
+        ],
+        "styles": [
+          "components/fidelity/city-peak-card/city-peak-card.css"
+        ],
+        "assets": [],
+        "closure": [
+          "components/fidelity/city-peak-card/city-peak-card.css",
+          "components/fidelity/city-peak-card/city-peak-card.mjs",
+          "components/fidelity/city-shared/city-shared.mjs",
+          "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
+        ],
+        "companions": [],
+        "items": [
+          "peaches-kpi-row"
+        ],
+        "external": []
+      },
+      "fixtures": "components/fidelity/city-peak-card/fixtures.mjs",
+      "fixtures_closure": [
+        "components/fidelity/city-peak-card/fixtures.mjs",
+        "components/fidelity/city-shared/fixtures.mjs"
+      ],
+      "demo": "components/fidelity/city-peak-card/demo.html",
+      "source_doc": "components/fidelity/city-peak-card/SOURCE.md",
+      "usage_doc": null,
+      "input_schema": null,
+      "licence": {
+        "spdx": "MIT",
+        "copyright": "Copyright (c) 2026 Gus Bavia",
+        "file": "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt"
+      },
+      "notices": [
+        {
+          "file": "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "LICENSE",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 taiduc1302"
+        }
+      ],
+      "upstream": {
+        "repository": "gusbavia/city-sustainability-scorecard",
+        "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+        "url": "https://github.com/gusbavia/city-sustainability-scorecard/tree/87020be37c73b8b5e34c91407919987e55e75780"
+      },
+      "status": {
+        "fidelity": "SOURCE_ADAPTATION_PENDING",
+        "qa": "VISUALLY_CHECKED",
+        "reviewer_verdict": "PENDING_OWNER_REVIEW",
+        "approved": false
+      },
+      "deviations": {
+        "total": 6,
+        "material": 0,
+        "material_ids": [],
+        "material_accepted": 0
+      },
+      "not_run": [
+        "Reviewer/owner visual verdict (required for SOURCE_FAITHFUL)",
+        "Crop comparison with an author screenshot (component not visible in docs/screenshots/*)",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "macOS/Linux system-font rendering",
+        "Power BI rendering of the adaptation",
+        "Project-specific adoption QA"
+      ],
+      "evidence": [
+        "docs/evidence/vf-04-city/report-peak-card.json"
+      ],
+      "reference_size": {
+        "width": 184,
+        "height": 213
+      },
+      "ssr": {
+        "safe": true,
+        "scope": "import+render",
+        "note": "renderPeakCard(BASE_PEAK_CARDS[0]) returned a non-empty string in Node without DOM globals.",
+        "render_functions": {
+          "renderPeakCard": "RENDERED"
+        }
+      },
+      "signals": {
+        "container_queries": [
+          "max-width: 150px"
+        ],
+        "viewport_queries": [],
+        "reduced_motion": true,
+        "forced_colors": true,
+        "focus_styles": true,
+        "aria_markup": true,
+        "print_styles": false
+      },
+      "custom_properties": {
+        "count": 3,
+        "prefixes": [
+          "--cpk-"
+        ],
+        "names": [
+          "--cpk-accent",
+          "--cpk-bg",
+          "--cpk-font"
+        ]
+      },
+      "limits": [
+        "dimension must be one of the five City dimensions (copy and direction of 'good' depend on it).",
+        "Give the host a size; the report uses 184 x 213 px.",
+        "The current year defaults to 2024 (currentYear input)."
+      ],
+      "export_files": [
+        "LICENSE",
+        "components/fidelity/city-peak-card/SOURCE.md",
+        "components/fidelity/city-peak-card/city-peak-card.css",
+        "components/fidelity/city-peak-card/city-peak-card.mjs",
+        "components/fidelity/city-peak-card/fixtures.mjs",
+        "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt",
+        "components/fidelity/city-shared/city-shared.mjs",
+        "components/fidelity/city-shared/fixtures.mjs",
+        "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
+        "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
+      ]
+    },
+    {
+      "id": "city-performance-insight",
+      "kind": "component",
+      "title": "City Performance Insight",
+      "catalog_title": "City Performance Insight (generated narrative with blue rule)",
+      "use_for": "A short generated narrative (strongest and weakest dimension, balance) with a coloured rule, from five 0-100 scores.",
+      "not_for": "Metrics where lower is better, unless you adapt the phrases (source observation N1).",
+      "tags": [
+        "insight-panel"
+      ],
+      "curated": true,
+      "exportable": true,
+      "entrypoint": "components/fidelity/city-performance-insight/city-performance-insight.mjs",
+      "exports": {
+        "render": [
+          "renderPerformanceInsight"
+        ],
+        "mount": [
+          "mountPerformanceInsight"
+        ],
+        "compute": [
+          "computePerformanceInsightModel"
+        ],
+        "function": [],
+        "constant": [
+          "SOURCE",
+          "STRONG_PHRASES",
+          "WEAK_PHRASES"
+        ]
+      },
+      "primary": {
+        "render": "renderPerformanceInsight",
+        "mount": "mountPerformanceInsight",
+        "fixture_module": "components/fidelity/city-performance-insight/fixtures.mjs",
+        "fixture": "BASE_INSIGHT",
+        "fixture_selected_by": "meta",
+        "host": "width"
+      },
+      "css": [
+        "components/fidelity/city-performance-insight/city-performance-insight.css"
+      ],
+      "fonts": {
+        "families": [],
+        "stylesheets": [],
+        "files": [],
+        "system_fonts_named": [
+          "Segoe UI"
+        ]
+      },
+      "dependencies": {
+        "modules": [
+          "components/fidelity/city-performance-insight/city-performance-insight.mjs",
+          "components/fidelity/city-shared/city-shared.mjs",
+          "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
+        ],
+        "styles": [
+          "components/fidelity/city-performance-insight/city-performance-insight.css"
+        ],
+        "assets": [],
+        "closure": [
+          "components/fidelity/city-performance-insight/city-performance-insight.css",
+          "components/fidelity/city-performance-insight/city-performance-insight.mjs",
+          "components/fidelity/city-shared/city-shared.mjs",
+          "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
+        ],
+        "companions": [],
+        "items": [
+          "peaches-kpi-row"
+        ],
+        "external": []
+      },
+      "fixtures": "components/fidelity/city-performance-insight/fixtures.mjs",
+      "fixtures_closure": [
+        "components/fidelity/city-performance-insight/fixtures.mjs",
+        "components/fidelity/city-radar/fixtures.mjs",
+        "components/fidelity/city-shared/fixtures.mjs"
+      ],
+      "demo": "components/fidelity/city-performance-insight/demo.html",
+      "source_doc": "components/fidelity/city-performance-insight/SOURCE.md",
+      "usage_doc": null,
+      "input_schema": null,
+      "licence": {
+        "spdx": "MIT",
+        "copyright": "Copyright (c) 2026 Gus Bavia",
+        "file": "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt"
+      },
+      "notices": [
+        {
+          "file": "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "LICENSE",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 taiduc1302"
+        }
+      ],
+      "upstream": {
+        "repository": "gusbavia/city-sustainability-scorecard",
+        "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+        "url": "https://github.com/gusbavia/city-sustainability-scorecard/tree/87020be37c73b8b5e34c91407919987e55e75780"
+      },
+      "status": {
+        "fidelity": "SOURCE_ADAPTATION_PENDING",
+        "qa": "VISUALLY_CHECKED",
+        "reviewer_verdict": "PENDING_OWNER_REVIEW",
+        "approved": false
+      },
+      "deviations": {
+        "total": 4,
+        "material": 0,
+        "material_ids": [],
+        "material_accepted": 0
+      },
+      "not_run": [
+        "Reviewer/owner visual verdict (required for SOURCE_FAITHFUL)",
+        "Crop comparison with an author screenshot (component not visible in docs/screenshots/*)",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "macOS/Linux system-font rendering",
+        "Power BI rendering of the adaptation",
+        "Project-specific adoption QA"
+      ],
+      "evidence": [
+        "docs/evidence/vf-04-city/report-dimension-card+rank-card+performance-insight.json"
+      ],
+      "reference_size": {
+        "width": 471,
+        "height": 210
+      },
+      "ssr": {
+        "safe": true,
+        "scope": "import+render",
+        "note": "renderPerformanceInsight(BASE_INSIGHT) returned a non-empty string in Node without DOM globals.",
+        "render_functions": {
+          "renderPerformanceInsight": "RENDERED"
+        }
+      },
+      "signals": {
+        "container_queries": [
+          "max-width: 300px"
+        ],
+        "viewport_queries": [],
+        "reduced_motion": false,
+        "forced_colors": true,
+        "focus_styles": false,
+        "aria_markup": false,
+        "print_styles": false
+      },
+      "custom_properties": {
+        "count": 0,
+        "prefixes": [],
+        "names": []
+      },
+      "limits": [
+        "English copy with fixed phrase tables (STRONG_PHRASES, WEAK_PHRASES)."
+      ],
+      "export_files": [
+        "LICENSE",
+        "components/fidelity/city-performance-insight/SOURCE.md",
+        "components/fidelity/city-performance-insight/city-performance-insight.css",
+        "components/fidelity/city-performance-insight/city-performance-insight.mjs",
+        "components/fidelity/city-performance-insight/fixtures.mjs",
+        "components/fidelity/city-radar/fixtures.mjs",
+        "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt",
+        "components/fidelity/city-shared/city-shared.mjs",
+        "components/fidelity/city-shared/fixtures.mjs",
+        "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
+        "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
+      ]
+    },
+    {
+      "id": "city-radar",
+      "kind": "component",
+      "title": "City Performance Radar",
+      "catalog_title": "City Performance Radar (five-axis SVG radar)",
+      "use_for": "A five-axis SVG radar of 0-100 scores with rings, value dots and two-line axis labels.",
+      "not_for": "More or fewer than five axes, or scores outside 0-100 (values above 100 are drawn outside the chart).",
+      "tags": [
+        "radar"
+      ],
+      "curated": true,
+      "exportable": true,
+      "entrypoint": "components/fidelity/city-radar/city-radar.mjs",
+      "exports": {
+        "render": [
+          "renderRadar"
+        ],
+        "mount": [
+          "mountRadar"
+        ],
+        "compute": [
+          "computeRadarModel"
+        ],
+        "function": [],
+        "constant": [
+          "RADAR_AXES",
+          "SOURCE"
+        ]
+      },
+      "primary": {
+        "render": "renderRadar",
+        "mount": "mountRadar",
+        "fixture_module": "components/fidelity/city-radar/fixtures.mjs",
+        "fixture": "BASE_RADAR",
+        "fixture_selected_by": "meta",
+        "host": "aspect"
+      },
+      "css": [
+        "components/fidelity/city-radar/city-radar.css"
+      ],
+      "fonts": {
+        "families": [],
+        "stylesheets": [],
+        "files": [],
+        "system_fonts_named": [
+          "Segoe UI"
+        ]
+      },
+      "dependencies": {
+        "modules": [
+          "components/fidelity/city-radar/city-radar.mjs",
+          "components/fidelity/city-shared/city-shared.mjs",
+          "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
+        ],
+        "styles": [
+          "components/fidelity/city-radar/city-radar.css"
+        ],
+        "assets": [],
+        "closure": [
+          "components/fidelity/city-radar/city-radar.css",
+          "components/fidelity/city-radar/city-radar.mjs",
+          "components/fidelity/city-shared/city-shared.mjs",
+          "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
+        ],
+        "companions": [],
+        "items": [
+          "peaches-kpi-row"
+        ],
+        "external": []
+      },
+      "fixtures": "components/fidelity/city-radar/fixtures.mjs",
+      "fixtures_closure": [
+        "components/fidelity/city-radar/fixtures.mjs",
+        "components/fidelity/city-shared/fixtures.mjs"
+      ],
+      "demo": "components/fidelity/city-radar/demo.html",
+      "source_doc": "components/fidelity/city-radar/SOURCE.md",
+      "usage_doc": null,
+      "input_schema": null,
+      "licence": {
+        "spdx": "MIT",
+        "copyright": "Copyright (c) 2026 Gus Bavia",
+        "file": "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt"
+      },
+      "notices": [
+        {
+          "file": "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "LICENSE",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 taiduc1302"
+        }
+      ],
+      "upstream": {
+        "repository": "gusbavia/city-sustainability-scorecard",
+        "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+        "url": "https://github.com/gusbavia/city-sustainability-scorecard/tree/87020be37c73b8b5e34c91407919987e55e75780"
+      },
+      "status": {
+        "fidelity": "SOURCE_ADAPTATION_PENDING",
+        "qa": "VISUALLY_CHECKED",
+        "reviewer_verdict": "PENDING_OWNER_REVIEW",
+        "approved": false
+      },
+      "deviations": {
+        "total": 5,
+        "material": 0,
+        "material_ids": [],
+        "material_accepted": 0
+      },
+      "not_run": [
+        "Reviewer/owner visual verdict (required for SOURCE_FAITHFUL)",
+        "Crop comparison with an author screenshot (component not visible in docs/screenshots/*)",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "macOS/Linux system-font rendering",
+        "Power BI rendering of the adaptation",
+        "Project-specific adoption QA"
+      ],
+      "evidence": [
+        "docs/evidence/vf-04-city/report-insights-panel+notifications-complete+notifications-page2+radar.json"
+      ],
+      "reference_size": {
+        "width": 515,
+        "height": 508
+      },
+      "ssr": {
+        "safe": true,
+        "scope": "import+render",
+        "note": "renderRadar(BASE_RADAR) returned a non-empty string in Node without DOM globals.",
+        "render_functions": {
+          "renderRadar": "RENDERED"
+        }
+      },
+      "signals": {
+        "container_queries": [],
+        "viewport_queries": [],
+        "reduced_motion": true,
+        "forced_colors": true,
+        "focus_styles": false,
+        "aria_markup": true,
+        "print_styles": false
+      },
+      "custom_properties": {
+        "count": 0,
+        "prefixes": [],
+        "names": []
+      },
+      "limits": [
+        "Axis names are fixed to the five City dimensions (RADAR_AXES).",
+        "Give the host a size; the report uses 515 x 508 px.",
+        "Value and axis labels can collide near 100 %."
+      ],
+      "export_files": [
+        "LICENSE",
+        "components/fidelity/city-radar/SOURCE.md",
+        "components/fidelity/city-radar/city-radar.css",
+        "components/fidelity/city-radar/city-radar.mjs",
+        "components/fidelity/city-radar/fixtures.mjs",
+        "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt",
+        "components/fidelity/city-shared/city-shared.mjs",
+        "components/fidelity/city-shared/fixtures.mjs",
+        "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
+        "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
+      ]
+    },
+    {
+      "id": "city-rank-card",
+      "kind": "component",
+      "title": "City Rank Card",
+      "catalog_title": "City Rank Card (count-up rank, last-year rank, YoY pill; slide-up insights)",
+      "use_for": "A rank card: current rank among peers with count-up, last year's rank and a change pill; insights slide up on hover, focus or tap.",
+      "not_for": "A rank without the full peer list: the card computes the dense rank from every city's value.",
+      "tags": [
+        "kpi-card",
+        "ranking",
+        "delta-pill",
+        "hover-detail"
+      ],
+      "curated": true,
+      "exportable": true,
+      "entrypoint": "components/fidelity/city-rank-card/city-rank-card.mjs",
+      "exports": {
+        "render": [
+          "renderRankCard"
+        ],
+        "mount": [
+          "mountRankCard"
+        ],
+        "compute": [
+          "computeRankCardModel"
+        ],
+        "function": [
+          "countUp",
+          "denseRank",
+          "formatSignedPercent"
+        ],
+        "constant": [
+          "RANK_DIMENSIONS",
+          "SOURCE"
+        ]
+      },
+      "primary": {
+        "render": "renderRankCard",
+        "mount": "mountRankCard",
+        "fixture_module": "components/fidelity/city-rank-card/fixtures.mjs",
+        "fixture": "BASE_RANK_CARDS[0]",
+        "fixture_selected_by": "meta",
+        "host": "box"
+      },
+      "css": [
+        "components/fidelity/city-rank-card/city-rank-card.css"
+      ],
+      "fonts": {
+        "families": [],
+        "stylesheets": [],
+        "files": [],
+        "system_fonts_named": []
+      },
+      "dependencies": {
+        "modules": [
+          "components/fidelity/city-rank-card/city-rank-card.mjs",
+          "components/fidelity/city-shared/city-shared.mjs",
+          "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
+        ],
+        "styles": [
+          "components/fidelity/city-rank-card/city-rank-card.css"
+        ],
+        "assets": [],
+        "closure": [
+          "components/fidelity/city-rank-card/city-rank-card.css",
+          "components/fidelity/city-rank-card/city-rank-card.mjs",
+          "components/fidelity/city-shared/city-shared.mjs",
+          "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
+        ],
+        "companions": [],
+        "items": [
+          "peaches-kpi-row"
+        ],
+        "external": []
+      },
+      "fixtures": "components/fidelity/city-rank-card/fixtures.mjs",
+      "fixtures_closure": [
+        "components/fidelity/city-rank-card/fixtures.mjs",
+        "components/fidelity/city-notifications-panel/fixtures.mjs",
+        "components/fidelity/city-shared/fixtures.mjs"
+      ],
+      "demo": "components/fidelity/city-rank-card/demo.html",
+      "source_doc": "components/fidelity/city-rank-card/SOURCE.md",
+      "usage_doc": null,
+      "input_schema": null,
+      "licence": {
+        "spdx": "MIT",
+        "copyright": "Copyright (c) 2026 Gus Bavia",
+        "file": "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt"
+      },
+      "notices": [
+        {
+          "file": "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "LICENSE",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 taiduc1302"
+        }
+      ],
+      "upstream": {
+        "repository": "gusbavia/city-sustainability-scorecard",
+        "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+        "url": "https://github.com/gusbavia/city-sustainability-scorecard/tree/87020be37c73b8b5e34c91407919987e55e75780"
+      },
+      "status": {
+        "fidelity": "SOURCE_ADAPTATION_PENDING",
+        "qa": "VISUALLY_CHECKED",
+        "reviewer_verdict": "PENDING_OWNER_REVIEW",
+        "approved": false
+      },
+      "deviations": {
+        "total": 6,
+        "material": 0,
+        "material_ids": [],
+        "material_accepted": 0
+      },
+      "not_run": [
+        "Reviewer/owner visual verdict (required for SOURCE_FAITHFUL)",
+        "Crop comparison with an author screenshot (component not visible in docs/screenshots/*)",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "macOS/Linux system-font rendering",
+        "Power BI rendering of the adaptation",
+        "Project-specific adoption QA",
+        "Count-up frames compared with the source script (formula tested in Node only)"
+      ],
+      "evidence": [
+        "docs/evidence/vf-04-city/report-dimension-card+rank-card+performance-insight.json"
+      ],
+      "reference_size": {
+        "width": 180,
+        "height": 184
+      },
+      "ssr": {
+        "safe": true,
+        "scope": "import+render",
+        "note": "renderRankCard(BASE_RANK_CARDS[0]) returned a non-empty string in Node without DOM globals.",
+        "render_functions": {
+          "renderRankCard": "RENDERED"
+        }
+      },
+      "signals": {
+        "container_queries": [],
+        "viewport_queries": [],
+        "reduced_motion": true,
+        "forced_colors": true,
+        "focus_styles": true,
+        "aria_markup": true,
+        "print_styles": false
+      },
+      "custom_properties": {
+        "count": 1,
+        "prefixes": [
+          "--crk-"
+        ],
+        "names": [
+          "--crk-accent"
+        ]
+      },
+      "limits": [
+        "Give the host a height (184 px in the report) and overflow: hidden; the root is content-box and 24 px taller than the host.",
+        "Static markup prints the final rank; the count-up runs only when mounted."
+      ],
+      "export_files": [
+        "LICENSE",
+        "components/fidelity/city-notifications-panel/fixtures.mjs",
+        "components/fidelity/city-rank-card/SOURCE.md",
+        "components/fidelity/city-rank-card/city-rank-card.css",
+        "components/fidelity/city-rank-card/city-rank-card.mjs",
+        "components/fidelity/city-rank-card/fixtures.mjs",
+        "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt",
+        "components/fidelity/city-shared/city-shared.mjs",
+        "components/fidelity/city-shared/fixtures.mjs",
+        "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
+        "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
+      ]
+    },
+    {
+      "id": "city-trend-sparkline",
+      "kind": "component",
+      "title": "City Overall Trend Sparkline",
+      "catalog_title": "City Overall Trend Sparkline (SVG image, low/peak bullets, draw-in animation)",
+      "use_for": "An in-cell 76 x 22 px sparkline image of a combined score up to a given year, with low and peak bullets.",
+      "not_for": "Reading values: it has no axes. Not a general chart.",
+      "tags": [
+        "sparkline",
+        "table"
+      ],
+      "curated": true,
+      "exportable": true,
+      "entrypoint": "components/fidelity/city-trend-sparkline/city-trend-sparkline.mjs",
+      "exports": {
+        "render": [
+          "renderSparkline",
+          "renderSparklineImage"
+        ],
+        "mount": [
+          "mountSparkline"
+        ],
+        "compute": [
+          "computeSparklineModel"
+        ],
+        "function": [
+          "sparklineLabel",
+          "sparklineSvg"
+        ],
+        "constant": [
+          "SOURCE"
+        ]
+      },
+      "primary": {
+        "render": "renderSparklineImage",
+        "mount": "mountSparkline",
+        "fixture_module": "components/fidelity/city-trend-sparkline/fixtures.mjs",
+        "fixture": "SPARK_STATES.full",
+        "fixture_selected_by": "meta",
+        "host": "inline"
+      },
+      "css": [
+        "components/fidelity/city-trend-sparkline/city-trend-sparkline.css"
+      ],
+      "fonts": {
+        "families": [],
+        "stylesheets": [],
+        "files": [],
+        "system_fonts_named": []
+      },
+      "dependencies": {
+        "modules": [
+          "components/fidelity/city-trend-sparkline/city-trend-sparkline.mjs",
+          "components/fidelity/city-shared/city-shared.mjs",
+          "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
+        ],
+        "styles": [
+          "components/fidelity/city-trend-sparkline/city-trend-sparkline.css"
+        ],
+        "assets": [],
+        "closure": [
+          "components/fidelity/city-shared/city-shared.mjs",
+          "components/fidelity/city-trend-sparkline/city-trend-sparkline.css",
+          "components/fidelity/city-trend-sparkline/city-trend-sparkline.mjs",
+          "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
+        ],
+        "companions": [],
+        "items": [
+          "peaches-kpi-row"
+        ],
+        "external": []
+      },
+      "fixtures": "components/fidelity/city-trend-sparkline/fixtures.mjs",
+      "fixtures_closure": [
+        "components/fidelity/city-trend-sparkline/fixtures.mjs",
+        "components/fidelity/city-shared/fixtures.mjs"
+      ],
+      "demo": "components/fidelity/city-trend-sparkline/demo.html",
+      "source_doc": "components/fidelity/city-trend-sparkline/SOURCE.md",
+      "usage_doc": null,
+      "input_schema": null,
+      "licence": {
+        "spdx": "MIT",
+        "copyright": "Copyright (c) 2026 Gus Bavia",
+        "file": "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt"
+      },
+      "notices": [
+        {
+          "file": "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "LICENSE",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 taiduc1302"
+        }
+      ],
+      "upstream": {
+        "repository": "gusbavia/city-sustainability-scorecard",
+        "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+        "url": "https://github.com/gusbavia/city-sustainability-scorecard/tree/87020be37c73b8b5e34c91407919987e55e75780"
+      },
+      "status": {
+        "fidelity": "SOURCE_ADAPTATION_PENDING",
+        "qa": "VISUALLY_CHECKED",
+        "reviewer_verdict": "PENDING_OWNER_REVIEW",
+        "approved": false
+      },
+      "deviations": {
+        "total": 5,
+        "material": 0,
+        "material_ids": [],
+        "material_accepted": 0
+      },
+      "not_run": [
+        "Reviewer/owner visual verdict (required for SOURCE_FAITHFUL)",
+        "Crop comparison with an author screenshot (component not visible in docs/screenshots/*)",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "macOS/Linux system-font rendering",
+        "Power BI rendering of the adaptation",
+        "Project-specific adoption QA"
+      ],
+      "evidence": [
+        "docs/evidence/vf-04-city/report-yoy-pill+trend-sparkline.json"
+      ],
+      "reference_size": {
+        "width": 76,
+        "height": 22
+      },
+      "ssr": {
+        "safe": true,
+        "scope": "import+render",
+        "note": "renderSparklineImage(SPARK_STATES.full) returned a non-empty string in Node without DOM globals.",
+        "render_functions": {
+          "renderSparkline": "RENDERED",
+          "renderSparklineImage": "RENDERED"
+        }
+      },
+      "signals": {
+        "container_queries": [],
+        "viewport_queries": [],
+        "reduced_motion": true,
+        "forced_colors": false,
+        "focus_styles": false,
+        "aria_markup": false,
+        "print_styles": false
+      },
+      "custom_properties": {
+        "count": 0,
+        "prefixes": [],
+        "names": []
+      },
+      "limits": [
+        "Input is the five City dimension series; the line is their combined score (emissions inverted).",
+        "The x scale starts at the year 2015, as in the source.",
+        "Rendered as an SVG data URI inside an img element."
+      ],
+      "export_files": [
+        "LICENSE",
+        "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt",
+        "components/fidelity/city-shared/city-shared.mjs",
+        "components/fidelity/city-shared/fixtures.mjs",
+        "components/fidelity/city-trend-sparkline/SOURCE.md",
+        "components/fidelity/city-trend-sparkline/city-trend-sparkline.css",
+        "components/fidelity/city-trend-sparkline/city-trend-sparkline.mjs",
+        "components/fidelity/city-trend-sparkline/fixtures.mjs",
+        "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
+        "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
+      ]
+    },
+    {
+      "id": "city-yoy-pill",
+      "kind": "component",
+      "title": "City YoY Pill",
+      "catalog_title": "City YoY Pill (SVG image: year-on-year change, top-3 rises/falls highlighted)",
+      "use_for": "An in-cell 76 x 22 px pill image with the year-on-year change, coloured when it is one of the three largest rises or falls of the series.",
+      "not_for": "Use outside a year-by-year table: the colour rule needs the whole series.",
+      "tags": [
+        "delta-pill",
+        "table"
+      ],
+      "curated": true,
+      "exportable": true,
+      "entrypoint": "components/fidelity/city-yoy-pill/city-yoy-pill.mjs",
+      "exports": {
+        "render": [
+          "renderYoyPill",
+          "renderYoyPillImage"
+        ],
+        "mount": [
+          "mountYoyPill"
+        ],
+        "compute": [
+          "computeYoyPillModel"
+        ],
+        "function": [
+          "yoyPillLabel",
+          "yoyPillSvg"
+        ],
+        "constant": [
+          "PILL_COLORS",
+          "PILL_DIMENSIONS",
+          "SOURCE"
+        ]
+      },
+      "primary": {
+        "render": "renderYoyPillImage",
+        "mount": "mountYoyPill",
+        "fixture_module": "components/fidelity/city-yoy-pill/fixtures.mjs",
+        "fixture": "PILL_STATES.good",
+        "fixture_selected_by": "meta",
+        "host": "inline"
+      },
+      "css": [
+        "components/fidelity/city-yoy-pill/city-yoy-pill.css"
+      ],
+      "fonts": {
+        "families": [],
+        "stylesheets": [],
+        "files": [],
+        "system_fonts_named": [
+          "Segoe UI"
+        ]
+      },
+      "dependencies": {
+        "modules": [
+          "components/fidelity/city-yoy-pill/city-yoy-pill.mjs",
+          "components/fidelity/city-shared/city-shared.mjs",
+          "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
+        ],
+        "styles": [
+          "components/fidelity/city-yoy-pill/city-yoy-pill.css"
+        ],
+        "assets": [],
+        "closure": [
+          "components/fidelity/city-shared/city-shared.mjs",
+          "components/fidelity/city-yoy-pill/city-yoy-pill.css",
+          "components/fidelity/city-yoy-pill/city-yoy-pill.mjs",
+          "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
+        ],
+        "companions": [],
+        "items": [
+          "peaches-kpi-row"
+        ],
+        "external": []
+      },
+      "fixtures": "components/fidelity/city-yoy-pill/fixtures.mjs",
+      "fixtures_closure": [
+        "components/fidelity/city-yoy-pill/fixtures.mjs",
+        "components/fidelity/city-shared/fixtures.mjs"
+      ],
+      "demo": "components/fidelity/city-yoy-pill/demo.html",
+      "source_doc": "components/fidelity/city-yoy-pill/SOURCE.md",
+      "usage_doc": null,
+      "input_schema": null,
+      "licence": {
+        "spdx": "MIT",
+        "copyright": "Copyright (c) 2026 Gus Bavia",
+        "file": "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt"
+      },
+      "notices": [
+        {
+          "file": "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "LICENSE",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 taiduc1302"
+        }
+      ],
+      "upstream": {
+        "repository": "gusbavia/city-sustainability-scorecard",
+        "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+        "url": "https://github.com/gusbavia/city-sustainability-scorecard/tree/87020be37c73b8b5e34c91407919987e55e75780"
+      },
+      "status": {
+        "fidelity": "SOURCE_ADAPTATION_PENDING",
+        "qa": "VISUALLY_CHECKED",
+        "reviewer_verdict": "PENDING_OWNER_REVIEW",
+        "approved": false
+      },
+      "deviations": {
+        "total": 4,
+        "material": 0,
+        "material_ids": [],
+        "material_accepted": 0
+      },
+      "not_run": [
+        "Reviewer/owner visual verdict (required for SOURCE_FAITHFUL)",
+        "Crop comparison with an author screenshot (component not visible in docs/screenshots/*)",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "macOS/Linux system-font rendering",
+        "Power BI rendering of the adaptation",
+        "Project-specific adoption QA"
+      ],
+      "evidence": [
+        "docs/evidence/vf-04-city/report-yoy-pill+trend-sparkline.json"
+      ],
+      "reference_size": {
+        "width": 76,
+        "height": 22
+      },
+      "ssr": {
+        "safe": true,
+        "scope": "import+render",
+        "note": "renderYoyPillImage(PILL_STATES.good) returned a non-empty string in Node without DOM globals.",
+        "render_functions": {
+          "renderYoyPill": "RENDERED",
+          "renderYoyPillImage": "RENDERED"
+        }
+      },
+      "signals": {
+        "container_queries": [],
+        "viewport_queries": [],
+        "reduced_motion": false,
+        "forced_colors": false,
+        "focus_styles": false,
+        "aria_markup": false,
+        "print_styles": false
+      },
+      "custom_properties": {
+        "count": 0,
+        "prefixes": [],
+        "names": []
+      },
+      "limits": [
+        "Rendered as an SVG data URI inside an img element; text is not selectable.",
+        "For emissions a fall is treated as good; other dimensions treat a rise as good."
+      ],
+      "export_files": [
+        "LICENSE",
+        "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt",
+        "components/fidelity/city-shared/city-shared.mjs",
+        "components/fidelity/city-shared/fixtures.mjs",
+        "components/fidelity/city-yoy-pill/SOURCE.md",
+        "components/fidelity/city-yoy-pill/city-yoy-pill.css",
+        "components/fidelity/city-yoy-pill/city-yoy-pill.mjs",
+        "components/fidelity/city-yoy-pill/fixtures.mjs",
+        "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
+        "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
+      ]
+    },
+    {
+      "id": "peaches-kpi-row",
+      "kind": "component",
+      "title": "Peaches KPI Row",
+      "catalog_title": "Peaches KPI Row (hero tile + three KPI cards)",
+      "use_for": "A hero tile plus three KPI cards, each with a headline value, the change against the previous period and a leader with its share.",
+      "not_for": "Metrics that do not have the shape value + change + leader/share; a single KPI.",
+      "tags": [
+        "kpi-row",
+        "kpi-card",
+        "hover-detail"
+      ],
+      "curated": true,
+      "exportable": true,
+      "entrypoint": "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
+      "exports": {
+        "render": [
+          "renderPeachesKpiRow"
+        ],
+        "mount": [
+          "mountPeachesKpiRow"
+        ],
+        "compute": [
+          "computeKpiRowModel"
+        ],
+        "function": [
+          "divide",
+          "escapeHtml",
+          "formatFixed",
+          "formatPercent",
+          "safeImageUrl"
+        ],
+        "constant": [
+          "DEFAULT_ALIASES",
+          "METRICS",
+          "SOURCE"
+        ]
+      },
+      "primary": {
+        "render": "renderPeachesKpiRow",
+        "mount": "mountPeachesKpiRow",
+        "fixture_module": "components/fidelity/peaches-kpi-row/fixtures.mjs",
+        "fixture": "BASE_INPUT",
+        "fixture_selected_by": "meta",
+        "host": "width"
+      },
+      "css": [
+        "components/fidelity/fonts/fonts.css",
+        "components/fidelity/peaches-kpi-row/peaches-kpi-row.css"
+      ],
+      "fonts": {
+        "families": [
+          "Cormorant Garamond",
+          "Jost"
+        ],
+        "stylesheets": [
+          "components/fidelity/fonts/fonts.css"
+        ],
+        "files": [
+          "components/fidelity/fonts/cormorant-garamond-latin-700.woff2",
+          "components/fidelity/fonts/jost-latin-300-600.woff2"
+        ],
+        "system_fonts_named": []
+      },
+      "dependencies": {
+        "modules": [
+          "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
+        ],
+        "styles": [
+          "components/fidelity/fonts/fonts.css",
+          "components/fidelity/peaches-kpi-row/peaches-kpi-row.css"
+        ],
+        "assets": [
+          "components/fidelity/fonts/jost-latin-300-600.woff2",
+          "components/fidelity/fonts/cormorant-garamond-latin-700.woff2",
+          "components/fidelity/fonts/instrument-sans-latin-400-700.woff2"
+        ],
+        "closure": [
+          "components/fidelity/fonts/cormorant-garamond-latin-700.woff2",
+          "components/fidelity/fonts/fonts.css",
+          "components/fidelity/fonts/instrument-sans-latin-400-700.woff2",
+          "components/fidelity/fonts/jost-latin-300-600.woff2",
+          "components/fidelity/peaches-kpi-row/peaches-kpi-row.css",
+          "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
+        ],
+        "companions": [],
+        "items": [],
+        "external": []
+      },
+      "fixtures": "components/fidelity/peaches-kpi-row/fixtures.mjs",
+      "fixtures_closure": [
+        "components/fidelity/peaches-kpi-row/fixtures.mjs"
+      ],
+      "demo": "components/fidelity/peaches-kpi-row/demo.html",
+      "source_doc": "components/fidelity/peaches-kpi-row/SOURCE.md",
+      "usage_doc": null,
+      "input_schema": null,
+      "licence": {
+        "spdx": "MIT",
+        "copyright": "Copyright (c) 2026 Gus Bavia",
+        "file": "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt"
+      },
+      "notices": [
+        {
+          "file": "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "components/fidelity/fonts/OFL-CormorantGaramond.txt",
+          "spdx": "OFL-1.1",
+          "copyright": "Copyright 2015 the Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)"
+        },
+        {
+          "file": "components/fidelity/fonts/OFL-InstrumentSans.txt",
+          "spdx": "OFL-1.1",
+          "copyright": "Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)"
+        },
+        {
+          "file": "components/fidelity/fonts/OFL-Jost.txt",
+          "spdx": "OFL-1.1",
+          "copyright": "Copyright 2020 The Jost Project Authors (https://github.com/indestructible-type)"
+        },
+        {
+          "file": "LICENSE",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 taiduc1302"
+        }
+      ],
+      "upstream": {
+        "repository": "gusbavia/the-world-of-peaches",
+        "commit": "0692068e53acf75550c0290824f0fc0aa6090a8a",
+        "url": "https://github.com/gusbavia/the-world-of-peaches/tree/0692068e53acf75550c0290824f0fc0aa6090a8a"
+      },
+      "status": {
+        "fidelity": "SOURCE_ADAPTATION_PENDING",
+        "qa": "VISUALLY_CHECKED",
+        "reviewer_verdict": "PENDING_OWNER_REVIEW",
+        "approved": false
+      },
+      "deviations": {
+        "total": 9,
+        "material": 2,
+        "material_ids": [
+          "D1",
+          "D5"
+        ],
+        "material_accepted": 0
+      },
+      "not_run": [
+        "Reviewer/owner visual verdict (required for SOURCE_FAITHFUL)",
+        "Firefox and Safari rendering",
+        "Screen-reader pass (NVDA/VoiceOver)",
+        "Power BI Desktop rendering of the adaptation",
+        "Project-specific adoption QA"
+      ],
+      "evidence": [
+        "docs/evidence/vf-03/report.json"
+      ],
+      "reference_size": {
+        "width": 982,
+        "height": 210
+      },
+      "ssr": {
+        "safe": true,
+        "scope": "import+render",
+        "note": "renderPeachesKpiRow(BASE_INPUT) returned a non-empty string in Node without DOM globals.",
+        "render_functions": {
+          "renderPeachesKpiRow": "RENDERED"
+        }
+      },
+      "signals": {
+        "container_queries": [
+          "max-width: 900px",
+          "max-width: 560px"
+        ],
+        "viewport_queries": [],
+        "reduced_motion": true,
+        "forced_colors": true,
+        "focus_styles": true,
+        "aria_markup": true,
+        "print_styles": false
+      },
+      "custom_properties": {
+        "count": 12,
+        "prefixes": [
+          "--u",
+          "--wop-"
+        ],
+        "names": [
+          "--u",
+          "--wop-acc",
+          "--wop-active-rule",
+          "--wop-border",
+          "--wop-div",
+          "--wop-grn",
+          "--wop-hero-bg",
+          "--wop-imp-acc",
+          "--wop-ink",
+          "--wop-red",
+          "--wop-sub",
+          "--wop-warm"
+        ]
+      },
+      "limits": [
+        "Fixed composition: a hero tile and three cards for production, export value, import value and trade balance; the explanatory copy is written for that set.",
+        "The hero image and flags are optional inputs; without them original placeholder art is shown. The upstream photo and flags are not included.",
+        "Missing or non-numeric inputs throw a TypeError that names the field."
+      ],
+      "export_files": [
+        "LICENSE",
+        "components/fidelity/fonts/OFL-CormorantGaramond.txt",
+        "components/fidelity/fonts/OFL-InstrumentSans.txt",
+        "components/fidelity/fonts/OFL-Jost.txt",
+        "components/fidelity/fonts/cormorant-garamond-latin-700.woff2",
+        "components/fidelity/fonts/fonts.css",
+        "components/fidelity/fonts/instrument-sans-latin-400-700.woff2",
+        "components/fidelity/fonts/jost-latin-300-600.woff2",
+        "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
+        "components/fidelity/peaches-kpi-row/SOURCE.md",
+        "components/fidelity/peaches-kpi-row/fixtures.mjs",
+        "components/fidelity/peaches-kpi-row/peaches-kpi-row.css",
+        "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
+      ]
+    },
+    {
+      "id": "peaches-trade-tower",
+      "kind": "component",
+      "title": "Peaches KPI Trade Tower",
+      "catalog_title": "Peaches KPI Trade Tower (penetration, untapped producers, top trader, ranking)",
+      "use_for": "A narrow vertical KPI column: penetration ratio, a short list of entities with bars, a top trader and a three-row ranking.",
+      "not_for": "A single KPI (use the KPI row); more than four producers or three ranks.",
+      "tags": [
+        "kpi-card",
+        "ranking",
+        "hover-detail"
+      ],
+      "curated": true,
+      "exportable": true,
+      "entrypoint": "components/fidelity/peaches-trade-tower/peaches-trade-tower.mjs",
+      "exports": {
+        "render": [
+          "renderTradeTower"
+        ],
+        "mount": [
+          "mountTradeTower"
+        ],
+        "compute": [
+          "computeTowerModel"
+        ],
+        "function": [],
+        "constant": [
+          "SOURCE",
+          "TOWER_ALIASES"
+        ]
+      },
+      "primary": {
+        "render": "renderTradeTower",
+        "mount": "mountTradeTower",
+        "fixture_module": "components/fidelity/peaches-trade-tower/fixtures.mjs",
+        "fixture": "BASE_TOWER",
+        "fixture_selected_by": "meta",
+        "host": "width"
+      },
+      "css": [
+        "components/fidelity/peaches-trade-tower/peaches-trade-tower.css"
+      ],
+      "fonts": {
+        "families": [],
+        "stylesheets": [],
+        "files": [],
+        "system_fonts_named": [
+          "Segoe UI"
+        ]
+      },
+      "dependencies": {
+        "modules": [
+          "components/fidelity/peaches-trade-tower/peaches-trade-tower.mjs",
+          "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
+        ],
+        "styles": [
+          "components/fidelity/peaches-trade-tower/peaches-trade-tower.css"
+        ],
+        "assets": [],
+        "closure": [
+          "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
+          "components/fidelity/peaches-trade-tower/peaches-trade-tower.css",
+          "components/fidelity/peaches-trade-tower/peaches-trade-tower.mjs"
+        ],
+        "companions": [],
+        "items": [
+          "peaches-kpi-row"
+        ],
+        "external": []
+      },
+      "fixtures": "components/fidelity/peaches-trade-tower/fixtures.mjs",
+      "fixtures_closure": [
+        "components/fidelity/peaches-trade-tower/fixtures.mjs",
+        "components/fidelity/peaches-kpi-row/fixtures.mjs"
+      ],
+      "demo": "components/fidelity/peaches-trade-tower/demo.html",
+      "source_doc": "components/fidelity/peaches-trade-tower/SOURCE.md",
+      "usage_doc": null,
+      "input_schema": null,
+      "licence": {
+        "spdx": "MIT",
+        "copyright": "Copyright (c) 2026 Gus Bavia",
+        "file": "components/fidelity/peaches-trade-tower/LICENSE-the-world-of-peaches.txt"
+      },
+      "notices": [
+        {
+          "file": "components/fidelity/peaches-trade-tower/LICENSE-the-world-of-peaches.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "LICENSE",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 taiduc1302"
+        }
+      ],
+      "upstream": {
+        "repository": "gusbavia/the-world-of-peaches",
+        "commit": "0692068e53acf75550c0290824f0fc0aa6090a8a",
+        "url": "https://github.com/gusbavia/the-world-of-peaches/tree/0692068e53acf75550c0290824f0fc0aa6090a8a"
+      },
+      "status": {
+        "fidelity": "SOURCE_ADAPTATION_PENDING",
+        "qa": "VISUALLY_CHECKED",
+        "reviewer_verdict": "PENDING_OWNER_REVIEW",
+        "approved": false
+      },
+      "deviations": {
+        "total": 8,
+        "material": 0,
+        "material_ids": [],
+        "material_accepted": 0
+      },
+      "not_run": [
+        "Reviewer/owner visual verdict (required for SOURCE_FAITHFUL)",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "macOS/Linux system-font rendering",
+        "Power BI rendering of the adaptation",
+        "Project-specific adoption QA"
+      ],
+      "evidence": [
+        "docs/evidence/vf-04-tower/report.json"
+      ],
+      "reference_size": {
+        "width": 198,
+        "height": 551
+      },
+      "ssr": {
+        "safe": true,
+        "scope": "import+render",
+        "note": "renderTradeTower(BASE_TOWER) returned a non-empty string in Node without DOM globals.",
+        "render_functions": {
+          "renderTradeTower": "RENDERED"
+        }
+      },
+      "signals": {
+        "container_queries": [],
+        "viewport_queries": [],
+        "reduced_motion": true,
+        "forced_colors": true,
+        "focus_styles": true,
+        "aria_markup": true,
+        "print_styles": false
+      },
+      "custom_properties": {
+        "count": 9,
+        "prefixes": [
+          "--u",
+          "--wtt-"
+        ],
+        "names": [
+          "--u",
+          "--wtt-accent",
+          "--wtt-bg-warm",
+          "--wtt-divider",
+          "--wtt-font",
+          "--wtt-heading",
+          "--wtt-label",
+          "--wtt-low",
+          "--wtt-muted"
+        ]
+      },
+      "limits": [
+        "Needs at least four producers and three ranked traders; fewer throw.",
+        "Reference box 198 x 551 px; the unit scales up to 1.6x with the host.",
+        "Default font stack is system-ui; set --wtt-font to use Jost."
+      ],
+      "export_files": [
+        "LICENSE",
+        "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
+        "components/fidelity/peaches-kpi-row/fixtures.mjs",
+        "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
+        "components/fidelity/peaches-trade-tower/LICENSE-the-world-of-peaches.txt",
+        "components/fidelity/peaches-trade-tower/SOURCE.md",
+        "components/fidelity/peaches-trade-tower/fixtures.mjs",
+        "components/fidelity/peaches-trade-tower/peaches-trade-tower.css",
+        "components/fidelity/peaches-trade-tower/peaches-trade-tower.mjs"
+      ]
+    },
+    {
+      "id": "design-system-city",
+      "kind": "design-system",
+      "title": "City Scorecard tokens",
+      "catalog_title": "City Sustainability Scorecard derived tokens (light content + dark navigation)",
+      "use_for": "Neutral light content with a dark navy navigation panel: --city-* colours, chart roles and focus tokens.",
+      "not_for": "A categorical chart palette: chart-1..6 alias semantic colours (accent, positive, negative, warning, benchmark, inactive).",
+      "tags": [
+        "design-tokens",
+        "light-dark"
+      ],
+      "curated": true,
+      "exportable": true,
+      "entrypoint": null,
+      "exports": {
+        "render": [],
+        "mount": [],
+        "compute": [],
+        "function": [],
+        "constant": []
+      },
+      "primary": null,
+      "css": [
+        "components/fidelity/design-systems/city.css"
+      ],
+      "fonts": {
+        "families": [],
+        "stylesheets": [],
+        "files": [],
+        "system_fonts_named": [
+          "Segoe UI"
+        ]
+      },
+      "dependencies": {
+        "modules": [],
+        "styles": [
+          "components/fidelity/design-systems/city.css"
+        ],
+        "assets": [],
+        "closure": [
+          "components/fidelity/design-systems/city.css"
+        ],
+        "companions": [],
+        "items": [],
+        "external": []
+      },
+      "fixtures": null,
+      "fixtures_closure": [],
+      "demo": "components/fidelity/design-systems/specimen.html",
+      "source_doc": "components/fidelity/design-systems/SOURCE.md",
+      "usage_doc": null,
+      "input_schema": null,
+      "licence": {
+        "spdx": "MIT",
+        "copyright": "Copyright (c) 2026 Gus Bavia",
+        "file": "components/fidelity/design-systems/LICENSE-city-sustainability-scorecard.txt"
+      },
+      "notices": [
+        {
+          "file": "components/fidelity/design-systems/LICENSE-city-sustainability-scorecard.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "LICENSE",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 taiduc1302"
+        }
+      ],
+      "upstream": {
+        "repository": "gusbavia/city-sustainability-scorecard",
+        "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+        "url": "https://github.com/gusbavia/city-sustainability-scorecard/tree/87020be37c73b8b5e34c91407919987e55e75780"
+      },
+      "status": {
+        "fidelity": "SOURCE_ADAPTATION_PENDING",
+        "qa": "VISUALLY_CHECKED",
+        "reviewer_verdict": "PENDING_OWNER_REVIEW",
+        "approved": false
+      },
+      "deviations": {
+        "total": 5,
+        "material": 1,
+        "material_ids": [
+          "D6"
+        ],
+        "material_accepted": 0
+      },
+      "not_run": [
+        "Reviewer/owner visual verdict (required for SOURCE_FAITHFUL)",
+        "Theme generated by running the pbi-theme skill itself (deliberately not run)",
+        "Power BI Desktop import",
+        "Firefox and Safari rendering",
+        "Screen-reader pass (NVDA/VoiceOver)",
+        "Windows High Contrast with a real theme (only Chromium forced-colors emulation)",
+        "Colour-vision simulation of the data palettes",
+        "Project-specific adoption QA"
+      ],
+      "evidence": [
+        "docs/evidence/vf-07/report.json"
+      ],
+      "reference_size": null,
+      "ssr": {
+        "safe": null,
+        "scope": "none",
+        "note": "CSS only: nothing to import or render.",
+        "render_functions": {}
+      },
+      "signals": {
+        "container_queries": [],
+        "viewport_queries": [],
+        "reduced_motion": false,
+        "forced_colors": false,
+        "focus_styles": false,
+        "aria_markup": false,
+        "print_styles": false
+      },
+      "custom_properties": {
+        "count": 69,
+        "prefixes": [
+          "--city-"
+        ]
+      },
+      "limits": [
+        "Roles are an editorial assignment from where each value is used (no author theme exists).",
+        "Segoe UI is named but not shipped; other platforms show system-ui.",
+        "Opt-in class city-contrast-aa adjusts the foregrounds that fail contrast."
+      ],
+      "export_files": [
+        "LICENSE",
+        "components/fidelity/design-systems/LICENSE-city-sustainability-scorecard.txt",
+        "components/fidelity/design-systems/SOURCE.md",
+        "components/fidelity/design-systems/city.css"
+      ]
+    },
+    {
+      "id": "design-system-pbi-theme",
+      "kind": "design-system",
+      "title": "PBI Theme tokens and colour engine",
+      "catalog_title": "PBI Theme Gen colour engine, moods and presets (light + dark)",
+      "use_for": "A 37-slot semantic palette (light and dark) generated from three brand colours, with mood, border and text-class tables, 21 shape presets and 9 button presets.",
+      "not_for": "A fixed brand palette: pbi-theme.css is the engine output for the documented example inputs; run generatePalette with your own colours.",
+      "tags": [
+        "design-tokens",
+        "color-engine",
+        "light-dark",
+        "typography"
+      ],
+      "curated": true,
+      "exportable": true,
+      "entrypoint": "components/fidelity/design-systems/pbi-theme-engine.mjs",
+      "exports": {
+        "render": [],
+        "mount": [],
+        "compute": [],
+        "function": [
+          "adjustForContrast",
+          "contrastRatio",
+          "generatePalette",
+          "hexToHsl",
+          "hexToRgb",
+          "hslToHex",
+          "isWarm",
+          "normHex",
+          "paletteToCssVariables",
+          "ratio",
+          "relativeLuminance",
+          "scaleByFormula"
+        ],
+        "constant": [
+          "ACCESSIBILITY_MODES",
+          "ENGINE_ROWS",
+          "SLOT_IDS",
+          "TEXT_CLASSES_PT",
+          "UNSUPPORTED_ACCESSIBILITY"
+        ]
+      },
+      "primary": null,
+      "css": [
+        "components/fidelity/design-systems/pbi-theme.css"
+      ],
+      "fonts": {
+        "families": [],
+        "stylesheets": [],
+        "files": [],
+        "system_fonts_named": [
+          "DIN",
+          "Segoe UI"
+        ]
+      },
+      "dependencies": {
+        "modules": [
+          "components/fidelity/design-systems/pbi-theme-engine.mjs"
+        ],
+        "styles": [
+          "components/fidelity/design-systems/pbi-theme.css"
+        ],
+        "assets": [],
+        "closure": [
+          "components/fidelity/design-systems/pbi-theme-engine.mjs",
+          "components/fidelity/design-systems/pbi-theme.css"
+        ],
+        "companions": [],
+        "items": [],
+        "external": []
+      },
+      "fixtures": null,
+      "fixtures_closure": [],
+      "demo": "components/fidelity/design-systems/specimen.html",
+      "source_doc": "components/fidelity/design-systems/SOURCE.md",
+      "usage_doc": null,
+      "input_schema": null,
+      "licence": {
+        "spdx": "MIT",
+        "copyright": "Copyright (c) 2026 Gus Bavia",
+        "file": "components/fidelity/design-systems/LICENSE-pbi-theme.txt"
+      },
+      "notices": [
+        {
+          "file": "components/fidelity/design-systems/LICENSE-pbi-theme.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "LICENSE",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 taiduc1302"
+        }
+      ],
+      "upstream": {
+        "repository": "gusbavia/pbi-theme",
+        "commit": "3f3d2ac7fc4761defffbc7f09a9c0c6c096d074e",
+        "url": "https://github.com/gusbavia/pbi-theme/tree/3f3d2ac7fc4761defffbc7f09a9c0c6c096d074e"
+      },
+      "status": {
+        "fidelity": "SOURCE_ADAPTATION_PENDING",
+        "qa": "VISUALLY_CHECKED",
+        "reviewer_verdict": "PENDING_OWNER_REVIEW",
+        "approved": false
+      },
+      "deviations": {
+        "total": 4,
+        "material": 1,
+        "material_ids": [
+          "D4"
+        ],
+        "material_accepted": 0
+      },
+      "not_run": [
+        "Reviewer/owner visual verdict (required for SOURCE_FAITHFUL)",
+        "Theme generated by running the pbi-theme skill itself (deliberately not run)",
+        "Power BI Desktop import",
+        "Firefox and Safari rendering",
+        "Screen-reader pass (NVDA/VoiceOver)",
+        "Windows High Contrast with a real theme (only Chromium forced-colors emulation)",
+        "Colour-vision simulation of the data palettes",
+        "Project-specific adoption QA"
+      ],
+      "evidence": [
+        "docs/evidence/vf-07/report.json"
+      ],
+      "reference_size": null,
+      "ssr": {
+        "safe": true,
+        "scope": "import",
+        "note": "Imports in Node without DOM globals; the module exports no render* function.",
+        "render_functions": {}
+      },
+      "signals": {
+        "container_queries": [],
+        "viewport_queries": [],
+        "reduced_motion": true,
+        "forced_colors": true,
+        "focus_styles": true,
+        "aria_markup": false,
+        "print_styles": false
+      },
+      "custom_properties": {
+        "count": 99,
+        "prefixes": [
+          "--hover-",
+          "--line-",
+          "--pbi-",
+          "--subtitle-",
+          "--title-"
+        ]
+      },
+      "limits": [
+        "Put class=\"pbi-theme\" on a container; data-mode=\"dark\" switches mode.",
+        "Several default pairs fail WCAG contrast for the example inputs (listed in SOURCE.md N-pbi-2); the engine's wcag-aa mode fixes them when selected.",
+        "8 of 30 presets are not specified upstream and were chosen from the same author's Peaches theme (material deviation D4)."
+      ],
+      "export_files": [
+        "LICENSE",
+        "components/fidelity/design-systems/LICENSE-pbi-theme.txt",
+        "components/fidelity/design-systems/SOURCE.md",
+        "components/fidelity/design-systems/pbi-theme-engine.mjs",
+        "components/fidelity/design-systems/pbi-theme.css"
+      ]
+    },
+    {
+      "id": "design-system-peaches",
+      "kind": "design-system",
+      "title": "The World of Peaches tokens",
+      "catalog_title": "The World of Peaches author tokens (light)",
+      "use_for": "Warm editorial light theme: author colours, Jost and Cormorant Garamond type, radii and shadows as --peach-* custom properties.",
+      "not_for": "Dark mode (no dark source theme).",
+      "tags": [
+        "design-tokens",
+        "typography"
+      ],
+      "curated": true,
+      "exportable": true,
+      "entrypoint": null,
+      "exports": {
+        "render": [],
+        "mount": [],
+        "compute": [],
+        "function": [],
+        "constant": []
+      },
+      "primary": null,
+      "css": [
+        "components/fidelity/fonts/fonts.css",
+        "components/fidelity/design-systems/peaches.css"
+      ],
+      "fonts": {
+        "families": [
+          "Cormorant Garamond",
+          "Jost"
+        ],
+        "stylesheets": [
+          "components/fidelity/fonts/fonts.css"
+        ],
+        "files": [
+          "components/fidelity/fonts/cormorant-garamond-latin-700.woff2",
+          "components/fidelity/fonts/jost-latin-300-600.woff2"
+        ],
+        "system_fonts_named": [
+          "Segoe UI"
+        ]
+      },
+      "dependencies": {
+        "modules": [],
+        "styles": [
+          "components/fidelity/fonts/fonts.css",
+          "components/fidelity/design-systems/peaches.css"
+        ],
+        "assets": [
+          "components/fidelity/fonts/jost-latin-300-600.woff2",
+          "components/fidelity/fonts/cormorant-garamond-latin-700.woff2",
+          "components/fidelity/fonts/instrument-sans-latin-400-700.woff2"
+        ],
+        "closure": [
+          "components/fidelity/design-systems/peaches.css",
+          "components/fidelity/fonts/cormorant-garamond-latin-700.woff2",
+          "components/fidelity/fonts/fonts.css",
+          "components/fidelity/fonts/instrument-sans-latin-400-700.woff2",
+          "components/fidelity/fonts/jost-latin-300-600.woff2"
+        ],
+        "companions": [],
+        "items": [],
+        "external": []
+      },
+      "fixtures": null,
+      "fixtures_closure": [],
+      "demo": "components/fidelity/design-systems/specimen.html",
+      "source_doc": "components/fidelity/design-systems/SOURCE.md",
+      "usage_doc": null,
+      "input_schema": null,
+      "licence": {
+        "spdx": "MIT",
+        "copyright": "Copyright (c) 2026 Gus Bavia",
+        "file": "components/fidelity/design-systems/LICENSE-the-world-of-peaches.txt"
+      },
+      "notices": [
+        {
+          "file": "components/fidelity/design-systems/LICENSE-the-world-of-peaches.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "components/fidelity/fonts/OFL-CormorantGaramond.txt",
+          "spdx": "OFL-1.1",
+          "copyright": "Copyright 2015 the Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)"
+        },
+        {
+          "file": "components/fidelity/fonts/OFL-InstrumentSans.txt",
+          "spdx": "OFL-1.1",
+          "copyright": "Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)"
+        },
+        {
+          "file": "components/fidelity/fonts/OFL-Jost.txt",
+          "spdx": "OFL-1.1",
+          "copyright": "Copyright 2020 The Jost Project Authors (https://github.com/indestructible-type)"
+        },
+        {
+          "file": "LICENSE",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 taiduc1302"
+        }
+      ],
+      "upstream": {
+        "repository": "gusbavia/the-world-of-peaches",
+        "commit": "0692068e53acf75550c0290824f0fc0aa6090a8a",
+        "url": "https://github.com/gusbavia/the-world-of-peaches/tree/0692068e53acf75550c0290824f0fc0aa6090a8a"
+      },
+      "status": {
+        "fidelity": "SOURCE_ADAPTATION_PENDING",
+        "qa": "VISUALLY_CHECKED",
+        "reviewer_verdict": "PENDING_OWNER_REVIEW",
+        "approved": false
+      },
+      "deviations": {
+        "total": 3,
+        "material": 0,
+        "material_ids": [],
+        "material_accepted": 0
+      },
+      "not_run": [
+        "Reviewer/owner visual verdict (required for SOURCE_FAITHFUL)",
+        "Theme generated by running the pbi-theme skill itself (deliberately not run)",
+        "Power BI Desktop import",
+        "Firefox and Safari rendering",
+        "Screen-reader pass (NVDA/VoiceOver)",
+        "Windows High Contrast with a real theme (only Chromium forced-colors emulation)",
+        "Colour-vision simulation of the data palettes",
+        "Project-specific adoption QA"
+      ],
+      "evidence": [
+        "docs/evidence/vf-07/report.json"
+      ],
+      "reference_size": null,
+      "ssr": {
+        "safe": null,
+        "scope": "none",
+        "note": "CSS only: nothing to import or render.",
+        "render_functions": {}
+      },
+      "signals": {
+        "container_queries": [],
+        "viewport_queries": [],
+        "reduced_motion": false,
+        "forced_colors": false,
+        "focus_styles": false,
+        "aria_markup": false,
+        "print_styles": false
+      },
+      "custom_properties": {
+        "count": 61,
+        "prefixes": [
+          "--peach-"
+        ]
+      },
+      "limits": [
+        "Light only.",
+        "Opt-in class peach-contrast-aa adjusts the foregrounds that fail contrast; defaults stay author colours."
+      ],
+      "export_files": [
+        "LICENSE",
+        "components/fidelity/design-systems/LICENSE-the-world-of-peaches.txt",
+        "components/fidelity/design-systems/SOURCE.md",
+        "components/fidelity/design-systems/peaches.css",
+        "components/fidelity/fonts/OFL-CormorantGaramond.txt",
+        "components/fidelity/fonts/OFL-InstrumentSans.txt",
+        "components/fidelity/fonts/OFL-Jost.txt",
+        "components/fidelity/fonts/cormorant-garamond-latin-700.woff2",
+        "components/fidelity/fonts/fonts.css",
+        "components/fidelity/fonts/instrument-sans-latin-400-700.woff2",
+        "components/fidelity/fonts/jost-latin-300-600.woff2"
+      ]
+    },
+    {
+      "id": "design-tokens-data",
+      "kind": "token-data",
+      "title": "Design tokens as data",
+      "catalog_title": "Design tokens as data",
+      "use_for": "All three design systems as one JavaScript object (DESIGN_SYSTEMS): every token with value, status and source location, for build scripts, documentation or non-CSS targets.",
+      "not_for": "Styling a page directly: link the CSS token files instead.",
+      "tags": [
+        "token-data",
+        "design-tokens"
+      ],
+      "curated": true,
+      "exportable": true,
+      "entrypoint": "components/fidelity/design-systems/tokens.mjs",
+      "exports": {
+        "render": [],
+        "mount": [],
+        "compute": [],
+        "function": [],
+        "constant": [
+          "DESIGN_SYSTEMS",
+          "default"
+        ]
+      },
+      "primary": null,
+      "css": [],
+      "fonts": {
+        "families": [],
+        "stylesheets": [],
+        "files": [],
+        "system_fonts_named": [
+          "DIN",
+          "Segoe UI"
+        ]
+      },
+      "dependencies": {
+        "modules": [
+          "components/fidelity/design-systems/tokens.mjs"
+        ],
+        "styles": [],
+        "assets": [],
+        "closure": [
+          "components/fidelity/design-systems/tokens.mjs"
+        ],
+        "companions": [],
+        "items": [],
+        "external": []
+      },
+      "fixtures": null,
+      "fixtures_closure": [],
+      "demo": "components/fidelity/design-systems/specimen.html",
+      "source_doc": "components/fidelity/design-systems/SOURCE.md",
+      "usage_doc": null,
+      "input_schema": null,
+      "licence": {
+        "spdx": "MIT",
+        "copyright": "Copyright (c) 2026 Gus Bavia",
+        "file": null
+      },
+      "notices": [
+        {
+          "file": "components/fidelity/design-systems/LICENSE-pbi-theme.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "components/fidelity/design-systems/LICENSE-the-world-of-peaches.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "components/fidelity/design-systems/LICENSE-city-sustainability-scorecard.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "LICENSE",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 taiduc1302"
+        }
+      ],
+      "upstream": null,
+      "upstreams": [
+        {
+          "repository": "gusbavia/pbi-theme",
+          "commit": "3f3d2ac7fc4761defffbc7f09a9c0c6c096d074e",
+          "url": "https://github.com/gusbavia/pbi-theme/tree/3f3d2ac7fc4761defffbc7f09a9c0c6c096d074e"
+        },
+        {
+          "repository": "gusbavia/the-world-of-peaches",
+          "commit": "0692068e53acf75550c0290824f0fc0aa6090a8a",
+          "url": "https://github.com/gusbavia/the-world-of-peaches/tree/0692068e53acf75550c0290824f0fc0aa6090a8a"
+        },
+        {
+          "repository": "gusbavia/city-sustainability-scorecard",
+          "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+          "url": "https://github.com/gusbavia/city-sustainability-scorecard/tree/87020be37c73b8b5e34c91407919987e55e75780"
+        }
+      ],
+      "derived_from": [
+        "design-system-pbi-theme",
+        "design-system-peaches",
+        "design-system-city"
+      ],
+      "status": {
+        "fidelity": "SOURCE_ADAPTATION_PENDING",
+        "qa": "VISUALLY_CHECKED",
+        "reviewer_verdict": "PENDING_OWNER_REVIEW",
+        "approved": false
+      },
+      "deviations": {
+        "total": 12,
+        "material": 2,
+        "material_ids": [
+          "design-system-pbi-theme:D4",
+          "design-system-city:D6"
+        ],
+        "material_accepted": 0
+      },
+      "not_run": [
+        "Colour-vision simulation of the data palettes",
+        "Firefox and Safari rendering",
+        "Power BI Desktop import",
+        "Project-specific adoption QA",
+        "Reviewer/owner visual verdict (required for SOURCE_FAITHFUL)",
+        "Screen-reader pass (NVDA/VoiceOver)",
+        "Theme generated by running the pbi-theme skill itself (deliberately not run)",
+        "Windows High Contrast with a real theme (only Chromium forced-colors emulation)"
+      ],
+      "evidence": [
+        "docs/evidence/vf-07/report.json"
+      ],
+      "reference_size": null,
+      "ssr": {
+        "safe": true,
+        "scope": "import",
+        "note": "Imports in Node without DOM globals; the module exports no render* function.",
+        "render_functions": {}
+      },
+      "signals": {
+        "container_queries": [],
+        "viewport_queries": [],
+        "reduced_motion": false,
+        "forced_colors": false,
+        "focus_styles": false,
+        "aria_markup": false,
+        "print_styles": false
+      },
+      "custom_properties": {
+        "count": 0,
+        "prefixes": [],
+        "names": []
+      },
+      "limits": [
+        "Generated file (227 kB); same data as catalog/visual-fidelity/design-systems.json."
+      ],
+      "export_files": [
+        "LICENSE",
+        "components/fidelity/design-systems/LICENSE-city-sustainability-scorecard.txt",
+        "components/fidelity/design-systems/LICENSE-pbi-theme.txt",
+        "components/fidelity/design-systems/LICENSE-the-world-of-peaches.txt",
+        "components/fidelity/design-systems/SOURCE.md",
+        "components/fidelity/design-systems/tokens.mjs"
+      ]
+    },
+    {
+      "id": "assisted-report",
+      "kind": "page",
+      "title": "Assisted Report (guided scrollytelling briefing)",
+      "catalog_title": "Assisted Report (voice-guided scrollytelling briefing)",
+      "use_for": "A long-form results briefing that scrolls itself chapter by chapter with timed captions, chart focus, pause and a transcript; readable as static HTML without JavaScript.",
+      "not_for": "Free data exploration (it is a linear briefing); two instances on one page (fixed chrome, window-level scroll and Esc handling).",
+      "tags": [
+        "scrollytelling",
+        "narration",
+        "navigation",
+        "kpi-row",
+        "chart-line",
+        "chart-bar",
+        "chart-other"
+      ],
+      "curated": true,
+      "exportable": true,
+      "entrypoint": "components/fidelity/assisted-report/assisted-report.mjs",
+      "exports": {
+        "render": [
+          "renderAssistedReport"
+        ],
+        "mount": [
+          "mountAssistedReport"
+        ],
+        "compute": [],
+        "function": [
+          "escapeHtml",
+          "validateReport"
+        ],
+        "constant": [
+          "HERO_SHADER",
+          "SOURCE",
+          "TARGET_IDS"
+        ]
+      },
+      "primary": {
+        "render": "renderAssistedReport",
+        "mount": "mountAssistedReport",
+        "fixture_module": "components/fidelity/assisted-report/fixtures.mjs",
+        "fixture": "REPORT",
+        "fixture_selected_by": "meta",
+        "host": "page"
+      },
+      "css": [
+        "components/fidelity/fonts/fonts.css",
+        "components/fidelity/assisted-report/assisted-report.css"
+      ],
+      "fonts": {
+        "families": [
+          "Instrument Sans"
+        ],
+        "stylesheets": [
+          "components/fidelity/fonts/fonts.css"
+        ],
+        "files": [
+          "components/fidelity/fonts/instrument-sans-latin-400-700.woff2"
+        ],
+        "system_fonts_named": []
+      },
+      "dependencies": {
+        "modules": [
+          "components/fidelity/assisted-report/assisted-report.mjs",
+          "components/fidelity/assisted-report/charts.mjs",
+          "components/fidelity/assisted-report/motion.mjs",
+          "components/fidelity/assisted-report/voice.mjs",
+          "components/fidelity/assisted-report/shaders.mjs",
+          "components/fidelity/assisted-report/paper-warp.mjs",
+          "components/fidelity/assisted-report/tour.mjs"
+        ],
+        "styles": [
+          "components/fidelity/fonts/fonts.css",
+          "components/fidelity/assisted-report/assisted-report.css"
+        ],
+        "assets": [
+          "components/fidelity/fonts/jost-latin-300-600.woff2",
+          "components/fidelity/fonts/cormorant-garamond-latin-700.woff2",
+          "components/fidelity/fonts/instrument-sans-latin-400-700.woff2"
+        ],
+        "closure": [
+          "components/fidelity/assisted-report/assisted-report.css",
+          "components/fidelity/assisted-report/assisted-report.mjs",
+          "components/fidelity/assisted-report/charts.mjs",
+          "components/fidelity/assisted-report/motion.mjs",
+          "components/fidelity/assisted-report/paper-warp.mjs",
+          "components/fidelity/assisted-report/shaders.mjs",
+          "components/fidelity/assisted-report/tour.mjs",
+          "components/fidelity/assisted-report/voice.mjs",
+          "components/fidelity/fonts/cormorant-garamond-latin-700.woff2",
+          "components/fidelity/fonts/fonts.css",
+          "components/fidelity/fonts/instrument-sans-latin-400-700.woff2",
+          "components/fidelity/fonts/jost-latin-300-600.woff2"
+        ],
+        "companions": [],
+        "items": [],
+        "external": []
+      },
+      "fixtures": "components/fidelity/assisted-report/fixtures.mjs",
+      "fixtures_closure": [
+        "components/fidelity/assisted-report/fixtures.mjs"
+      ],
+      "demo": "components/fidelity/assisted-report/demo.html",
+      "source_doc": "components/fidelity/assisted-report/SOURCE.md",
+      "usage_doc": null,
+      "input_schema": null,
+      "licence": {
+        "spdx": "MIT",
+        "copyright": "Copyright (c) 2026 Gus Bavia",
+        "file": "components/fidelity/assisted-report/LICENSE-assisted-report.txt"
+      },
+      "notices": [
+        {
+          "file": "components/fidelity/assisted-report/LICENSE-assisted-report.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "components/fidelity/fonts/OFL-CormorantGaramond.txt",
+          "spdx": "OFL-1.1",
+          "copyright": "Copyright 2015 the Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)"
+        },
+        {
+          "file": "components/fidelity/fonts/OFL-InstrumentSans.txt",
+          "spdx": "OFL-1.1",
+          "copyright": "Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)"
+        },
+        {
+          "file": "components/fidelity/fonts/OFL-Jost.txt",
+          "spdx": "OFL-1.1",
+          "copyright": "Copyright 2020 The Jost Project Authors (https://github.com/indestructible-type)"
+        },
+        {
+          "file": "LICENSE",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 taiduc1302"
+        }
+      ],
+      "upstream": {
+        "repository": "gusbavia/assisted-report",
+        "commit": "93d90e32f713d51234150fd0a1725f9531967625",
+        "url": "https://github.com/gusbavia/assisted-report/tree/93d90e32f713d51234150fd0a1725f9531967625"
+      },
+      "status": {
+        "fidelity": "SOURCE_ADAPTATION_PENDING",
+        "qa": "VISUALLY_CHECKED",
+        "reviewer_verdict": "PENDING_OWNER_REVIEW",
+        "approved": false
+      },
+      "deviations": {
+        "total": 18,
+        "material": 4,
+        "material_ids": [
+          "D1",
+          "D2",
+          "D3",
+          "D5"
+        ],
+        "material_accepted": 0
+      },
+      "not_run": [
+        "Reviewer/owner visual verdict (required for SOURCE_FAITHFUL)",
+        "Firefox and Safari rendering",
+        "Screen-reader pass (NVDA/VoiceOver)",
+        "Audible speechSynthesis output and speech recognition with a microphone",
+        "Windows High Contrast with a real theme (only emulated forced-colors)",
+        "Touch devices (touchmove pause covered by code path only)",
+        "GPU rendering of the shaders (QA used headless SwiftShader)",
+        "Project-specific adoption QA"
+      ],
+      "evidence": [
+        "docs/evidence/vf-06/report.json"
+      ],
+      "reference_size": {
+        "width": 1440,
+        "height": 900
+      },
+      "reference_sizes": [
+        {
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "width": 390,
+          "height": 844
+        }
+      ],
+      "ssr": {
+        "safe": true,
+        "scope": "import+render",
+        "note": "renderAssistedReport(REPORT) returned a non-empty string in Node without DOM globals.",
+        "render_functions": {
+          "renderAssistedReport": "RENDERED"
+        }
+      },
+      "signals": {
+        "container_queries": [],
+        "viewport_queries": [
+          "max-width: 1180px",
+          "max-width: 1000px",
+          "max-width: 900px",
+          "max-width: 720px",
+          "max-width: 560px"
+        ],
+        "reduced_motion": true,
+        "forced_colors": true,
+        "focus_styles": true,
+        "aria_markup": true,
+        "print_styles": true
+      },
+      "custom_properties": {
+        "count": 35,
+        "prefixes": [
+          "--ar-"
+        ],
+        "names": [
+          "--ar-accent",
+          "--ar-accent-deep",
+          "--ar-accent-hi",
+          "--ar-accent-ink",
+          "--ar-beat",
+          "--ar-bg",
+          "--ar-ease-out",
+          "--ar-font-sans",
+          "--ar-fs-body",
+          "--ar-fs-display",
+          "--ar-fs-eyebrow",
+          "--ar-fs-h2",
+          "--ar-fs-lead",
+          "--ar-gutter",
+          "--ar-ink",
+          "--ar-ink-dim",
+          "--ar-ink-soft",
+          "--ar-line",
+          "--ar-maxw",
+          "--ar-mid",
+          "--ar-mx",
+          "--ar-my",
+          "--ar-navy",
+          "--ar-navy-dim",
+          "--ar-navy-soft",
+          "--ar-neg",
+          "--ar-paper",
+          "--ar-paper-card",
+          "--ar-paper-line",
+          "--ar-pos",
+          "--ar-reveal-dur",
+          "--ar-section-y",
+          "--ar-surface-1",
+          "--ar-surface-2",
+          "--ar-tracking-label"
+        ]
+      },
+      "limits": [
+        "No narration audio is shipped: a silent clock replays caption timings; give your own narration real durations and sentence cues.",
+        "It owns the window scroll: mount it as the page, not inside a scrolling panel.",
+        "The report input is validated strictly (exactly three regions, five ageing buckets, chapter targets from TARGET_IDS).",
+        "The paper background needs WebGL2; without it, or under reduced motion, the page shows plain paper."
+      ],
+      "export_files": [
+        "LICENSE",
+        "components/fidelity/assisted-report/LICENSE-assisted-report.txt",
+        "components/fidelity/assisted-report/SOURCE.md",
+        "components/fidelity/assisted-report/assisted-report.css",
+        "components/fidelity/assisted-report/assisted-report.mjs",
+        "components/fidelity/assisted-report/charts.mjs",
+        "components/fidelity/assisted-report/fixtures.mjs",
+        "components/fidelity/assisted-report/motion.mjs",
+        "components/fidelity/assisted-report/paper-warp.mjs",
+        "components/fidelity/assisted-report/shaders.mjs",
+        "components/fidelity/assisted-report/tour.mjs",
+        "components/fidelity/assisted-report/voice.mjs",
+        "components/fidelity/fonts/OFL-CormorantGaramond.txt",
+        "components/fidelity/fonts/OFL-InstrumentSans.txt",
+        "components/fidelity/fonts/OFL-Jost.txt",
+        "components/fidelity/fonts/cormorant-garamond-latin-700.woff2",
+        "components/fidelity/fonts/fonts.css",
+        "components/fidelity/fonts/instrument-sans-latin-400-700.woff2",
+        "components/fidelity/fonts/jost-latin-300-600.woff2"
+      ]
+    },
+    {
+      "id": "city-executive-summary",
+      "kind": "page",
+      "title": "City Scorecard Executive Summary page",
+      "catalog_title": "City Sustainability Scorecard — Executive Summary page (frame, navigation, 4 cards, metric tiles, Trend/Compare/Ranking)",
+      "use_for": "One 1280 x 720 scorecard page: dark sidebar navigator, four score cards with flip-up explanations, metric tiles and a Trend / Compare / Ranking view switch.",
+      "not_for": "Entities without the five City dimensions and a yearly history; use the single City components for other compositions.",
+      "tags": [
+        "dashboard-page",
+        "page-shell",
+        "navigation",
+        "kpi-card",
+        "toggle",
+        "chart-line",
+        "chart-bar",
+        "table",
+        "ranking",
+        "hover-detail"
+      ],
+      "curated": true,
+      "exportable": true,
+      "entrypoint": "components/fidelity/city-dashboard/city-dashboard.mjs",
+      "exports": {
+        "render": [
+          "renderExecutiveSummary"
+        ],
+        "mount": [
+          "mountExecutiveSummary"
+        ],
+        "compute": [
+          "computeExecutiveModel"
+        ],
+        "function": [],
+        "constant": [
+          "EXEC_LAYOUT",
+          "SOURCE",
+          "TILE_ORDERS",
+          "VIEWS"
+        ]
+      },
+      "primary": {
+        "render": "renderExecutiveSummary",
+        "mount": "mountExecutiveSummary",
+        "fixture_module": "components/fidelity/city-dashboard/fixtures.mjs",
+        "fixture": "BASE",
+        "fixture_selected_by": "meta",
+        "host": "fluid"
+      },
+      "css": [
+        "components/fidelity/city-dashboard/city-dashboard.css"
+      ],
+      "fonts": {
+        "families": [],
+        "stylesheets": [],
+        "files": [],
+        "system_fonts_named": [
+          "Segoe UI"
+        ]
+      },
+      "dependencies": {
+        "modules": [
+          "components/fidelity/city-dashboard/city-dashboard.mjs",
+          "components/fidelity/city-dashboard/city-data.mjs",
+          "components/fidelity/city-dashboard/city-page-html.mjs",
+          "components/fidelity/city-dashboard/city-native.mjs",
+          "components/fidelity/city-dashboard/city-art.mjs"
+        ],
+        "styles": [
+          "components/fidelity/city-dashboard/city-dashboard.css"
+        ],
+        "assets": [],
+        "closure": [
+          "components/fidelity/city-dashboard/city-art.mjs",
+          "components/fidelity/city-dashboard/city-dashboard.css",
+          "components/fidelity/city-dashboard/city-dashboard.mjs",
+          "components/fidelity/city-dashboard/city-data.mjs",
+          "components/fidelity/city-dashboard/city-native.mjs",
+          "components/fidelity/city-dashboard/city-page-html.mjs"
+        ],
+        "companions": [],
+        "items": [],
+        "external": []
+      },
+      "fixtures": "components/fidelity/city-dashboard/fixtures.mjs",
+      "fixtures_closure": [
+        "components/fidelity/city-dashboard/fixtures.mjs"
+      ],
+      "demo": "components/fidelity/city-dashboard/demo.html",
+      "source_doc": "components/fidelity/city-dashboard/SOURCE.md",
+      "usage_doc": null,
+      "input_schema": null,
+      "licence": {
+        "spdx": "MIT",
+        "copyright": "Copyright (c) 2026 Gus Bavia",
+        "file": "components/fidelity/city-dashboard/LICENSE-city-sustainability-scorecard.txt"
+      },
+      "notices": [
+        {
+          "file": "components/fidelity/city-dashboard/LICENSE-city-sustainability-scorecard.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "LICENSE",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 taiduc1302"
+        }
+      ],
+      "upstream": {
+        "repository": "gusbavia/city-sustainability-scorecard",
+        "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+        "url": "https://github.com/gusbavia/city-sustainability-scorecard/tree/87020be37c73b8b5e34c91407919987e55e75780"
+      },
+      "status": {
+        "fidelity": "SOURCE_ADAPTATION_PENDING",
+        "qa": "VISUALLY_CHECKED",
+        "reviewer_verdict": "PENDING_OWNER_REVIEW",
+        "approved": false
+      },
+      "deviations": {
+        "total": 9,
+        "material": 2,
+        "material_ids": [
+          "D1",
+          "D3"
+        ],
+        "material_accepted": 0
+      },
+      "not_run": [
+        "Owner visual verdict",
+        "Firefox and Safari",
+        "Screen readers",
+        "Power BI Desktop/Service rendering",
+        "Non-Windows fallback fonts",
+        "Other City pages: see city-report-pages"
+      ],
+      "evidence": [
+        "docs/evidence/vf-05-city-exec/report.json"
+      ],
+      "reference_size": {
+        "width": 1280,
+        "height": 720
+      },
+      "ssr": {
+        "safe": true,
+        "scope": "import+render",
+        "note": "renderExecutiveSummary(BASE) returned a non-empty string in Node without DOM globals.",
+        "render_functions": {
+          "renderExecutiveSummary": "RENDERED"
+        }
+      },
+      "signals": {
+        "container_queries": [
+          "max-width: 999px",
+          "max-width: 520px"
+        ],
+        "viewport_queries": [],
+        "reduced_motion": true,
+        "forced_colors": true,
+        "focus_styles": true,
+        "aria_markup": true,
+        "print_styles": false
+      },
+      "custom_properties": {
+        "count": 3,
+        "prefixes": [
+          "--cty-"
+        ],
+        "names": [
+          "--cty-font",
+          "--cty-font-semibold",
+          "--cty-k"
+        ]
+      },
+      "limits": [
+        "Data shape: a list of cities and one row per city and year with five fixed columns (LivabilityComposite, HousingAffordabilityIndex, TransitScore, GreenSpacePct, EmissionsIndex); see buildDataset in fixtures.mjs.",
+        "Trend direction and period change compare the years 2015 and 2024 (hard-coded as in the source).",
+        "The filter pane, notifications and the other pages are in city-report-pages.",
+        "Sidebar backdrop, logo and tile photographs are replaced by original vector art."
+      ],
+      "export_files": [
+        "LICENSE",
+        "components/fidelity/city-dashboard/LICENSE-city-sustainability-scorecard.txt",
+        "components/fidelity/city-dashboard/SOURCE.md",
+        "components/fidelity/city-dashboard/city-art.mjs",
+        "components/fidelity/city-dashboard/city-dashboard.css",
+        "components/fidelity/city-dashboard/city-dashboard.mjs",
+        "components/fidelity/city-dashboard/city-data.mjs",
+        "components/fidelity/city-dashboard/city-native.mjs",
+        "components/fidelity/city-dashboard/city-page-html.mjs",
+        "components/fidelity/city-dashboard/fixtures.mjs"
+      ]
+    },
+    {
+      "id": "city-report-pages",
+      "kind": "page",
+      "title": "City Scorecard report (all pages)",
+      "catalog_title": "City Sustainability Scorecard — report pages (Welcome, Performance, Ranking, Temporal Analysis, 10 Year Overview, filter pane, notifications)",
+      "use_for": "The whole six-page scorecard report: Welcome, Executive Summary, Performance, Ranking, Temporal Analysis, 10 Year Overview, with filter pane and notification panels as dialogs.",
+      "not_for": "A report with other dimensions or page structure without re-deriving the layout; single visuals (use the City components).",
+      "tags": [
+        "dashboard-page",
+        "page-shell",
+        "navigation",
+        "filter-panel",
+        "notifications",
+        "cover-page",
+        "chart-line",
+        "chart-bar",
+        "radar",
+        "table",
+        "ranking",
+        "kpi-card",
+        "sparkline",
+        "delta-pill",
+        "insight-panel",
+        "hover-detail"
+      ],
+      "curated": true,
+      "exportable": true,
+      "entrypoint": "components/fidelity/city-dashboard/city-report.mjs",
+      "exports": {
+        "render": [
+          "renderCityReport",
+          "renderOverviewPage",
+          "renderPanel",
+          "renderPerformancePage",
+          "renderRankingPage",
+          "renderTemporalPage",
+          "renderWelcomePage"
+        ],
+        "mount": [
+          "mountCityReport"
+        ],
+        "compute": [],
+        "function": [
+          "pageFrameSvg",
+          "pageYear"
+        ],
+        "constant": [
+          "PAGE_SOURCES",
+          "PANEL_LAYOUT",
+          "REPORT_LAYOUT",
+          "REPORT_PAGES",
+          "WELCOME_ART"
+        ]
+      },
+      "primary": {
+        "render": "renderCityReport",
+        "mount": "mountCityReport",
+        "fixture_module": "components/fidelity/city-dashboard/report-fixtures.mjs",
+        "fixture": "REPORT_STATES.temporal",
+        "fixture_selected_by": "meta",
+        "host": "fluid"
+      },
+      "css": [
+        "components/fidelity/city-dashboard/city-dashboard.css",
+        "components/fidelity/city-dashboard/city-report.css"
+      ],
+      "fonts": {
+        "families": [],
+        "stylesheets": [],
+        "files": [],
+        "system_fonts_named": [
+          "Segoe UI"
+        ]
+      },
+      "dependencies": {
+        "modules": [
+          "components/fidelity/city-dashboard/city-report.mjs",
+          "components/fidelity/city-dashboard/city-dashboard.mjs",
+          "components/fidelity/city-dashboard/city-page-html.mjs",
+          "components/fidelity/city-dashboard/city-native.mjs",
+          "components/fidelity/city-dashboard/city-art.mjs",
+          "components/fidelity/city-dashboard/city-data.mjs",
+          "components/fidelity/city-dashboard/city-report-data.mjs",
+          "components/fidelity/city-dashboard/city-report-html.mjs",
+          "components/fidelity/city-dashboard/city-report-native.mjs",
+          "components/fidelity/city-performance-insight/city-performance-insight.mjs",
+          "components/fidelity/city-radar/city-radar.mjs",
+          "components/fidelity/city-dimension-card/city-dimension-card.mjs",
+          "components/fidelity/city-rank-card/city-rank-card.mjs",
+          "components/fidelity/city-peak-card/city-peak-card.mjs",
+          "components/fidelity/city-notifications-panel/city-notifications-panel.mjs",
+          "components/fidelity/city-shared/city-shared.mjs",
+          "components/fidelity/city-yoy-pill/city-yoy-pill.mjs",
+          "components/fidelity/city-trend-sparkline/city-trend-sparkline.mjs",
+          "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
+        ],
+        "styles": [
+          "components/fidelity/city-dashboard/city-dashboard.css",
+          "components/fidelity/city-dashboard/city-report.css",
+          "components/fidelity/city-performance-insight/city-performance-insight.css",
+          "components/fidelity/city-radar/city-radar.css",
+          "components/fidelity/city-dimension-card/city-dimension-card.css",
+          "components/fidelity/city-rank-card/city-rank-card.css",
+          "components/fidelity/city-peak-card/city-peak-card.css",
+          "components/fidelity/city-yoy-pill/city-yoy-pill.css",
+          "components/fidelity/city-trend-sparkline/city-trend-sparkline.css",
+          "components/fidelity/city-notifications-panel/city-notifications-panel.css"
+        ],
+        "assets": [],
+        "closure": [
+          "components/fidelity/city-dashboard/city-art.mjs",
+          "components/fidelity/city-dashboard/city-dashboard.css",
+          "components/fidelity/city-dashboard/city-dashboard.mjs",
+          "components/fidelity/city-dashboard/city-data.mjs",
+          "components/fidelity/city-dashboard/city-native.mjs",
+          "components/fidelity/city-dashboard/city-page-html.mjs",
+          "components/fidelity/city-dashboard/city-report-data.mjs",
+          "components/fidelity/city-dashboard/city-report-html.mjs",
+          "components/fidelity/city-dashboard/city-report-native.mjs",
+          "components/fidelity/city-dashboard/city-report.css",
+          "components/fidelity/city-dashboard/city-report.mjs",
+          "components/fidelity/city-dimension-card/city-dimension-card.css",
+          "components/fidelity/city-dimension-card/city-dimension-card.mjs",
+          "components/fidelity/city-notifications-panel/city-notifications-panel.css",
+          "components/fidelity/city-notifications-panel/city-notifications-panel.mjs",
+          "components/fidelity/city-peak-card/city-peak-card.css",
+          "components/fidelity/city-peak-card/city-peak-card.mjs",
+          "components/fidelity/city-performance-insight/city-performance-insight.css",
+          "components/fidelity/city-performance-insight/city-performance-insight.mjs",
+          "components/fidelity/city-radar/city-radar.css",
+          "components/fidelity/city-radar/city-radar.mjs",
+          "components/fidelity/city-rank-card/city-rank-card.css",
+          "components/fidelity/city-rank-card/city-rank-card.mjs",
+          "components/fidelity/city-shared/city-shared.mjs",
+          "components/fidelity/city-trend-sparkline/city-trend-sparkline.css",
+          "components/fidelity/city-trend-sparkline/city-trend-sparkline.mjs",
+          "components/fidelity/city-yoy-pill/city-yoy-pill.css",
+          "components/fidelity/city-yoy-pill/city-yoy-pill.mjs",
+          "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
+        ],
+        "companions": [],
+        "items": [
+          "city-dimension-card",
+          "city-executive-summary",
+          "city-notifications-panel",
+          "city-peak-card",
+          "city-performance-insight",
+          "city-radar",
+          "city-rank-card",
+          "city-trend-sparkline",
+          "city-yoy-pill",
+          "peaches-kpi-row"
+        ],
+        "external": []
+      },
+      "fixtures": "components/fidelity/city-dashboard/report-fixtures.mjs",
+      "fixtures_closure": [
+        "components/fidelity/city-dashboard/report-fixtures.mjs",
+        "components/fidelity/city-dashboard/fixtures.mjs"
+      ],
+      "demo": "components/fidelity/city-dashboard/report-demo.html",
+      "source_doc": "components/fidelity/city-dashboard/SOURCE.md",
+      "usage_doc": null,
+      "input_schema": null,
+      "licence": {
+        "spdx": "MIT",
+        "copyright": "Copyright (c) 2026 Gus Bavia",
+        "file": "components/fidelity/city-dashboard/LICENSE-city-sustainability-scorecard.txt"
+      },
+      "notices": [
+        {
+          "file": "components/fidelity/city-dashboard/LICENSE-city-sustainability-scorecard.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "LICENSE",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 taiduc1302"
+        }
+      ],
+      "upstream": {
+        "repository": "gusbavia/city-sustainability-scorecard",
+        "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+        "url": "https://github.com/gusbavia/city-sustainability-scorecard/tree/87020be37c73b8b5e34c91407919987e55e75780"
+      },
+      "status": {
+        "fidelity": "SOURCE_ADAPTATION_PENDING",
+        "qa": "VISUALLY_CHECKED",
+        "reviewer_verdict": "PENDING_OWNER_REVIEW",
+        "approved": false
+      },
+      "deviations": {
+        "total": 10,
+        "material": 4,
+        "material_ids": [
+          "DW1",
+          "DW2",
+          "DW4",
+          "DS2"
+        ],
+        "material_accepted": 0
+      },
+      "not_run": [
+        "Owner visual verdict",
+        "Firefox and Safari",
+        "Screen readers",
+        "Power BI rendering of Performance, Ranking, 10 Year Overview (no author screenshot)",
+        "Tutorial overlays",
+        "Non-Windows fallback fonts"
+      ],
+      "evidence": [
+        "docs/evidence/vf-05-city-pages/report.json"
+      ],
+      "reference_size": {
+        "width": 1280,
+        "height": 720
+      },
+      "ssr": {
+        "safe": true,
+        "scope": "import+render",
+        "note": "renderCityReport(REPORT_STATES.temporal) returned a non-empty string in Node without DOM globals.",
+        "render_functions": {
+          "renderCityReport": "RENDERED",
+          "renderOverviewPage": "RENDERED",
+          "renderPanel": "RENDERED",
+          "renderPerformancePage": "RENDERED",
+          "renderRankingPage": "RENDERED",
+          "renderTemporalPage": "RENDERED",
+          "renderWelcomePage": "RENDERED"
+        }
+      },
+      "signals": {
+        "container_queries": [
+          "max-width: 999px",
+          "max-width: 520px",
+          "max-width: 300px",
+          "max-width: 240px",
+          "max-width: 150px"
+        ],
+        "viewport_queries": [],
+        "reduced_motion": true,
+        "forced_colors": true,
+        "focus_styles": true,
+        "aria_markup": true,
+        "print_styles": false
+      },
+      "custom_properties": {
+        "count": 4,
+        "prefixes": [
+          "--cty-",
+          "--ox"
+        ],
+        "names": [
+          "--cty-font",
+          "--cty-font-semibold",
+          "--cty-k",
+          "--ox"
+        ]
+      },
+      "limits": [
+        "Link city-dashboard.css before city-report.css (the report reuses the Executive Summary styles).",
+        "Same data shape as city-executive-summary; trend and period measures compare the years 2015 and 2024.",
+        "Tutorial overlays are not ported.",
+        "Welcome videos, trophy image and author/event credits are replaced by vector art and neutral copy."
+      ],
+      "export_files": [
+        "LICENSE",
+        "components/fidelity/city-dashboard/LICENSE-city-sustainability-scorecard.txt",
+        "components/fidelity/city-dashboard/SOURCE.md",
+        "components/fidelity/city-dashboard/city-art.mjs",
+        "components/fidelity/city-dashboard/city-dashboard.css",
+        "components/fidelity/city-dashboard/city-dashboard.mjs",
+        "components/fidelity/city-dashboard/city-data.mjs",
+        "components/fidelity/city-dashboard/city-native.mjs",
+        "components/fidelity/city-dashboard/city-page-html.mjs",
+        "components/fidelity/city-dashboard/city-report-data.mjs",
+        "components/fidelity/city-dashboard/city-report-html.mjs",
+        "components/fidelity/city-dashboard/city-report-native.mjs",
+        "components/fidelity/city-dashboard/city-report.css",
+        "components/fidelity/city-dashboard/city-report.mjs",
+        "components/fidelity/city-dashboard/fixtures.mjs",
+        "components/fidelity/city-dashboard/report-fixtures.mjs",
+        "components/fidelity/city-dimension-card/city-dimension-card.css",
+        "components/fidelity/city-dimension-card/city-dimension-card.mjs",
+        "components/fidelity/city-notifications-panel/city-notifications-panel.css",
+        "components/fidelity/city-notifications-panel/city-notifications-panel.mjs",
+        "components/fidelity/city-peak-card/city-peak-card.css",
+        "components/fidelity/city-peak-card/city-peak-card.mjs",
+        "components/fidelity/city-performance-insight/city-performance-insight.css",
+        "components/fidelity/city-performance-insight/city-performance-insight.mjs",
+        "components/fidelity/city-radar/city-radar.css",
+        "components/fidelity/city-radar/city-radar.mjs",
+        "components/fidelity/city-rank-card/city-rank-card.css",
+        "components/fidelity/city-rank-card/city-rank-card.mjs",
+        "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt",
+        "components/fidelity/city-shared/city-shared.mjs",
+        "components/fidelity/city-trend-sparkline/city-trend-sparkline.css",
+        "components/fidelity/city-trend-sparkline/city-trend-sparkline.mjs",
+        "components/fidelity/city-yoy-pill/city-yoy-pill.css",
+        "components/fidelity/city-yoy-pill/city-yoy-pill.mjs",
+        "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
+        "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
+      ]
+    },
+    {
+      "id": "peaches-report-pages",
+      "kind": "page",
+      "title": "The World of Peaches report pages",
+      "catalog_title": "The World of Peaches — report pages (Overview, Trade, Production, Tabular View, Welcome) with sidebar navigator, Year/Region slicers and metric slicers",
+      "use_for": "A five-page analytical report (Overview, Trade, Production, Tabular View, Welcome) with sidebar navigator, Year/Region slicers and metric buttons on a 1280 x 720 canvas.",
+      "not_for": "A different report without re-deriving the layout: the geometry is the author's canvas and the data shape is country x year production and trade.",
+      "tags": [
+        "dashboard-page",
+        "page-shell",
+        "navigation",
+        "filter-panel",
+        "toggle",
+        "kpi-row",
+        "chart-line",
+        "chart-bar",
+        "chart-other",
+        "table",
+        "map",
+        "cover-page",
+        "hover-detail"
+      ],
+      "curated": true,
+      "exportable": true,
+      "entrypoint": "components/fidelity/peaches-dashboard/peaches-dashboard.mjs",
+      "exports": {
+        "render": [
+          "renderPeachesPage",
+          "renderVisual"
+        ],
+        "mount": [
+          "mountPeachesDashboard"
+        ],
+        "compute": [
+          "computePage"
+        ],
+        "function": [
+          "drawCharts",
+          "modelFor",
+          "normaliseState"
+        ],
+        "constant": [
+          "LAYOUTS",
+          "PAGES",
+          "PAGE_MODULES",
+          "SOURCE"
+        ]
+      },
+      "primary": {
+        "render": "renderPeachesPage",
+        "mount": "mountPeachesDashboard",
+        "fixture_module": "components/fidelity/peaches-dashboard/fixtures.mjs",
+        "fixture": "BASE",
+        "fixture_selected_by": "meta",
+        "host": "fluid"
+      },
+      "css": [
+        "components/fidelity/fonts/fonts.css",
+        "components/fidelity/peaches-kpi-row/peaches-kpi-row.css",
+        "components/fidelity/peaches-trade-tower/peaches-trade-tower.css",
+        "components/fidelity/peaches-dashboard/peaches-dashboard.css"
+      ],
+      "fonts": {
+        "families": [
+          "Cormorant Garamond",
+          "Jost"
+        ],
+        "stylesheets": [
+          "components/fidelity/fonts/fonts.css"
+        ],
+        "files": [
+          "components/fidelity/fonts/cormorant-garamond-latin-700.woff2",
+          "components/fidelity/fonts/jost-latin-300-600.woff2"
+        ],
+        "system_fonts_named": [
+          "Segoe UI"
+        ]
+      },
+      "dependencies": {
+        "modules": [
+          "components/fidelity/peaches-dashboard/peaches-dashboard.mjs",
+          "components/fidelity/peaches-dashboard/peaches-data.mjs",
+          "components/fidelity/peaches-dashboard/peaches-measures.mjs",
+          "components/fidelity/peaches-dashboard/peaches-native.mjs",
+          "components/fidelity/peaches-dashboard/peaches-page-overview.mjs",
+          "components/fidelity/peaches-dashboard/peaches-page-trade.mjs",
+          "components/fidelity/peaches-dashboard/peaches-page-production.mjs",
+          "components/fidelity/peaches-dashboard/peaches-art.mjs",
+          "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
+          "components/fidelity/peaches-trade-tower/peaches-trade-tower.mjs"
+        ],
+        "styles": [
+          "components/fidelity/fonts/fonts.css",
+          "components/fidelity/peaches-kpi-row/peaches-kpi-row.css",
+          "components/fidelity/peaches-trade-tower/peaches-trade-tower.css",
+          "components/fidelity/peaches-dashboard/peaches-dashboard.css"
+        ],
+        "assets": [
+          "components/fidelity/fonts/jost-latin-300-600.woff2",
+          "components/fidelity/fonts/cormorant-garamond-latin-700.woff2",
+          "components/fidelity/fonts/instrument-sans-latin-400-700.woff2"
+        ],
+        "closure": [
+          "components/fidelity/fonts/cormorant-garamond-latin-700.woff2",
+          "components/fidelity/fonts/fonts.css",
+          "components/fidelity/fonts/instrument-sans-latin-400-700.woff2",
+          "components/fidelity/fonts/jost-latin-300-600.woff2",
+          "components/fidelity/peaches-dashboard/peaches-art.mjs",
+          "components/fidelity/peaches-dashboard/peaches-dashboard.css",
+          "components/fidelity/peaches-dashboard/peaches-dashboard.mjs",
+          "components/fidelity/peaches-dashboard/peaches-data.mjs",
+          "components/fidelity/peaches-dashboard/peaches-measures.mjs",
+          "components/fidelity/peaches-dashboard/peaches-native.mjs",
+          "components/fidelity/peaches-dashboard/peaches-page-overview.mjs",
+          "components/fidelity/peaches-dashboard/peaches-page-production.mjs",
+          "components/fidelity/peaches-dashboard/peaches-page-trade.mjs",
+          "components/fidelity/peaches-kpi-row/peaches-kpi-row.css",
+          "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
+          "components/fidelity/peaches-trade-tower/peaches-trade-tower.css",
+          "components/fidelity/peaches-trade-tower/peaches-trade-tower.mjs"
+        ],
+        "companions": [],
+        "items": [
+          "peaches-kpi-row",
+          "peaches-trade-tower"
+        ],
+        "external": []
+      },
+      "fixtures": "components/fidelity/peaches-dashboard/fixtures.mjs",
+      "fixtures_closure": [
+        "components/fidelity/peaches-dashboard/fixtures.mjs",
+        "components/fidelity/peaches-kpi-row/fixtures.mjs"
+      ],
+      "demo": "components/fidelity/peaches-dashboard/demo.html",
+      "source_doc": "components/fidelity/peaches-dashboard/SOURCE.md",
+      "usage_doc": null,
+      "input_schema": null,
+      "licence": {
+        "spdx": "MIT",
+        "copyright": "Copyright (c) 2026 Gus Bavia",
+        "file": "components/fidelity/peaches-dashboard/LICENSE-the-world-of-peaches.txt"
+      },
+      "notices": [
+        {
+          "file": "components/fidelity/peaches-dashboard/LICENSE-the-world-of-peaches.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "components/fidelity/fonts/OFL-CormorantGaramond.txt",
+          "spdx": "OFL-1.1",
+          "copyright": "Copyright 2015 the Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)"
+        },
+        {
+          "file": "components/fidelity/fonts/OFL-InstrumentSans.txt",
+          "spdx": "OFL-1.1",
+          "copyright": "Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)"
+        },
+        {
+          "file": "components/fidelity/fonts/OFL-Jost.txt",
+          "spdx": "OFL-1.1",
+          "copyright": "Copyright 2020 The Jost Project Authors (https://github.com/indestructible-type)"
+        },
+        {
+          "file": "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "components/fidelity/peaches-trade-tower/LICENSE-the-world-of-peaches.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "LICENSE",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 taiduc1302"
+        }
+      ],
+      "upstream": {
+        "repository": "gusbavia/the-world-of-peaches",
+        "commit": "0692068e53acf75550c0290824f0fc0aa6090a8a",
+        "url": "https://github.com/gusbavia/the-world-of-peaches/tree/0692068e53acf75550c0290824f0fc0aa6090a8a"
+      },
+      "status": {
+        "fidelity": "SOURCE_ADAPTATION_PENDING",
+        "qa": "VISUALLY_CHECKED",
+        "reviewer_verdict": "PENDING_OWNER_REVIEW",
+        "approved": false
+      },
+      "deviations": {
+        "total": 17,
+        "material": 4,
+        "material_ids": [
+          "D1",
+          "D2",
+          "D4",
+          "D13"
+        ],
+        "material_accepted": 0
+      },
+      "not_run": [
+        "Owner visual verdict",
+        "Firefox and Safari",
+        "Screen readers",
+        "Power BI Desktop / Service rendering",
+        "Tutorial overlays",
+        "Welcome and Tabular View page-vs-screenshot (no author screenshot)"
+      ],
+      "evidence": [
+        "docs/evidence/vf-05-peaches/report.json"
+      ],
+      "reference_size": {
+        "width": 1280,
+        "height": 720
+      },
+      "ssr": {
+        "safe": true,
+        "scope": "import+render",
+        "note": "renderPeachesPage(BASE) returned a non-empty string in Node without DOM globals.",
+        "render_functions": {
+          "renderPeachesPage": "RENDERED",
+          "renderVisual": "NOT_PROBED"
+        }
+      },
+      "signals": {
+        "container_queries": [
+          "max-width: 999px",
+          "max-width: 900px",
+          "max-width: 560px",
+          "max-width: 520px"
+        ],
+        "viewport_queries": [],
+        "reduced_motion": true,
+        "forced_colors": true,
+        "focus_styles": true,
+        "aria_markup": true,
+        "print_styles": false
+      },
+      "custom_properties": {
+        "count": 24,
+        "prefixes": [
+          "--u",
+          "--wop-",
+          "--wopd-",
+          "--wtt-"
+        ],
+        "names": [
+          "--u",
+          "--wop-acc",
+          "--wop-active-rule",
+          "--wop-border",
+          "--wop-div",
+          "--wop-grn",
+          "--wop-hero-bg",
+          "--wop-imp-acc",
+          "--wop-ink",
+          "--wop-red",
+          "--wop-sub",
+          "--wop-warm",
+          "--wopd-jost",
+          "--wopd-k",
+          "--wopd-segoe",
+          "--wopd-serif",
+          "--wtt-accent",
+          "--wtt-bg-warm",
+          "--wtt-divider",
+          "--wtt-font",
+          "--wtt-heading",
+          "--wtt-label",
+          "--wtt-low",
+          "--wtt-muted"
+        ]
+      },
+      "limits": [
+        "Data must follow the shape documented in SOURCE.md (countries, production, trade); unknown continents or countries throw.",
+        "renderPeachesPage returns static HTML; charts that read their own size are drawn by drawCharts(root, input) or by mountPeachesDashboard.",
+        "The maps are a hex tile-map placeholder, not a geographic map.",
+        "Tutorial guides and bookmarks of the source are not ported.",
+        "Photos, videos, flags and the event emblem are replaced by original art; pass licensed media through the inputs."
+      ],
+      "export_files": [
+        "LICENSE",
+        "components/fidelity/fonts/OFL-CormorantGaramond.txt",
+        "components/fidelity/fonts/OFL-InstrumentSans.txt",
+        "components/fidelity/fonts/OFL-Jost.txt",
+        "components/fidelity/fonts/cormorant-garamond-latin-700.woff2",
+        "components/fidelity/fonts/fonts.css",
+        "components/fidelity/fonts/instrument-sans-latin-400-700.woff2",
+        "components/fidelity/fonts/jost-latin-300-600.woff2",
+        "components/fidelity/peaches-dashboard/LICENSE-the-world-of-peaches.txt",
+        "components/fidelity/peaches-dashboard/SOURCE.md",
+        "components/fidelity/peaches-dashboard/fixtures.mjs",
+        "components/fidelity/peaches-dashboard/peaches-art.mjs",
+        "components/fidelity/peaches-dashboard/peaches-dashboard.css",
+        "components/fidelity/peaches-dashboard/peaches-dashboard.mjs",
+        "components/fidelity/peaches-dashboard/peaches-data.mjs",
+        "components/fidelity/peaches-dashboard/peaches-measures.mjs",
+        "components/fidelity/peaches-dashboard/peaches-native.mjs",
+        "components/fidelity/peaches-dashboard/peaches-page-overview.mjs",
+        "components/fidelity/peaches-dashboard/peaches-page-production.mjs",
+        "components/fidelity/peaches-dashboard/peaches-page-trade.mjs",
+        "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
+        "components/fidelity/peaches-kpi-row/fixtures.mjs",
+        "components/fidelity/peaches-kpi-row/peaches-kpi-row.css",
+        "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
+        "components/fidelity/peaches-trade-tower/LICENSE-the-world-of-peaches.txt",
+        "components/fidelity/peaches-trade-tower/peaches-trade-tower.css",
+        "components/fidelity/peaches-trade-tower/peaches-trade-tower.mjs"
+      ]
+    }
+  ]
+}
