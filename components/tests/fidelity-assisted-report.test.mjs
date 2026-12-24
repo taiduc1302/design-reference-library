@@ -373,3 +373,20 @@ test('escapes every caller string and validates input with named fields', () => 
   assert.throws(() => validateReport(t5), /fin\.regions/);
   assert.throws(() => validateReport(null), TypeError);
 });
+
+test('figures of other companies stay inside the plots and keep their sign', () => {
+  const F = clone(FIN);
+  F.marginByYear = F.marginByYear.map((v) => v - 12);
+  const m = chartSpec('margin-line', F).layout(600, 300, (s) => s.length * 6);
+  for (const [, y] of m.pts) assert.ok(y >= m.gy - 0.01 && y <= m.gy + m.gh + 0.01, `margin point at ${y}, plot ${m.gy} to ${m.gy + m.gh}`);
+  for (const series of [[0, 0, 0], [-2, -1, -3], [-1, 2, 1]]) {
+    const s = chartSpec('spark-fcf', { ...F, fcfMonthly: series }).layout(200, 40);
+    for (const [, y] of s.pts) assert.ok(y >= s.gy - 0.01 && y <= s.gy + s.gh + 0.01, `spark ${series}: ${y}`);
+  }
+  for (const c of heatmapCells({ buckets: ['a', 'b'], values: [[0, 1], [0, 2]] })) assert.match(c.color, /^#[0-9a-f]{8}$/i);
+  const report = clone(REPORT);
+  report.fin.segments[0].growth = -3.2;
+  const html = renderAssistedReport(report);
+  assert.match(html, /<span>\u22123\.2% YoY<\/span>/);
+  assert.doesNotMatch(html, /\+-/);
+});

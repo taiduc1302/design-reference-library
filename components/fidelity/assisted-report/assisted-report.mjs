@@ -133,7 +133,7 @@ export function renderAssistedReport(report, { idPrefix = 'ar' } = {}) {
         <div class="ar-seg-card" data-reveal="up">
           <span class="ar-seg-name">${escapeHtml(s.name)}</span>
           <span class="ar-seg-rev" data-count="${num(s.revenue)}" data-prefix="$" data-suffix="B">${escapeHtml(counterText(s.revenue, { prefix: '$', suffix: 'B' }))}</span>
-          <span class="ar-seg-meta"><span>+${escapeHtml(s.growth.toFixed(1))}% YoY</span><b>${escapeHtml(s.margin.toFixed(1))}% margin</b></span>
+          <span class="ar-seg-meta"><span>${s.growth < 0 ? '−' : '+'}${escapeHtml(Math.abs(s.growth).toFixed(1))}% YoY</span><b>${escapeHtml(s.margin.toFixed(1))}% margin</b></span>
           <span class="ar-seg-bar" aria-hidden="true"><i style="width: ${Math.round(maxRev ? s.revenue / maxRev * 100 : 0)}%"></i></span>
         </div>`).join('');
   const T = C.summary;
