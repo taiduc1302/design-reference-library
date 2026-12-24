@@ -370,7 +370,7 @@ export function mountChart(fn, build, target, data, options = {}) {
   paint();
   animate();
   if (typeof win?.ResizeObserver === 'function') {
-    ro = new win.ResizeObserver(() => { if (Math.abs(target.clientWidth - lastWidth) >= 1) paint(); else if (active >= 0 && model?.points?.[active]) place(model.points[active]); });
+    ro = new win.ResizeObserver(() => { if (model?.responsive === false) return; if (Math.abs(target.clientWidth - lastWidth) >= 1) paint(); else if (active >= 0 && model?.points?.[active]) place(model.points[active]); });
     ro.observe(target);
   }
   return {

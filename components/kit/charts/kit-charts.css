@@ -76,6 +76,10 @@
 /* with a reference line (not drawn on the report's page) the value labels get a plate so the line does not cross them */
 .kc .cty-bc[data-kc-ref] .cty-bc__val { z-index: 1; padding: 0 2px; margin-left: -2px; background: var(--kc-plate, #fff); }
 .kc .cty-bc__title, .kc .cty-bc__sub { overflow-wrap: anywhere; }
+/* sparkline and delta pill: inline marks (the port sheets size and shield the <img>) */
+.kc[data-kc='sparkline'], .kc[data-kc='delta-pill'] { display: inline-block; width: auto; vertical-align: middle; }
+.kc[data-kc='sparkline'][data-kc-fluid], .kc[data-kc='sparkline'][data-kc-style='assisted'] { display: block; width: 100%; }
+.kc .kc-blank { display: flex; align-items: center; justify-content: center; box-sizing: border-box; margin: 0; padding: 0; border: 0; background: none; color: #9E9E9E; font: 600 12px/1 'Segoe UI', system-ui, sans-serif; }
 
 @media (prefers-reduced-motion: reduce) {
   .kc .kc-tip { transition: none; }
@@ -103,5 +107,7 @@
   .kc :is(.cty-cols__val, .cty-cols__cat, .cty-cols__reflabel) { fill: CanvasText !important; }
   .kc .cty-bc__row[data-selected='true'] .cty-bc__bar { background: Highlight; border-color: Highlight; }
   .kc .cty-bc[data-kc-ref] .cty-bc__val { background: Canvas; }
+  /* image marks keep the author's colours on a light plate (a dark system theme would hide the grey ink) */
+  .kc :is(img.cts, img.cyp) { forced-color-adjust: none; background: #fff; border-radius: 4px; }
   .kc :is(.cty-bc__grid, .cty-bc__ref) { border-left-color: GrayText; }
 }

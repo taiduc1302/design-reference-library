@@ -7,4 +7,5 @@
 export { KitChartError, numberFormat, seriesData, matrixData, describeSeries } from './core.mjs';
 export { renderLineChart, mountLineChart, EXAMPLE_LINE, LINE_STYLES, LINE_LIMITS, labelPlan, resolveAxis, CITY_SERIES_COLORS } from './line.mjs';
 export { renderBarChart, mountBarChart, EXAMPLE_BAR, BAR_STYLES, BAR_LIMITS, CITY_COLUMN } from './bar.mjs';
+export { renderSparkline, mountSparkline, renderDeltaPill, mountDeltaPill, EXAMPLE_SPARKLINE, EXAMPLE_DELTA_PILL, SPARKLINE_STYLES, SPARKLINE_LIMITS, DELTA_PILL_STYLES } from './spark.mjs';
 export { FERRY } from './ferry.mjs';

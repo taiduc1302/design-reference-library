@@ -130,3 +130,60 @@ export function mountSparkline(target, input, options = {}) {
   media?.addEventListener?.('change', onChange);
   return { update: render, destroy() { media?.removeEventListener?.('change', onChange); target.replaceChildren(); } };
 }
+
+// ------------------------------------------------------------------ kit addition (components/kit/charts)
+/**
+ * The sparkline of the measure for any series: the same VAR arithmetic (x = 5 + INT(74 * t),
+ * y = 4 + INT(16 * (value - min) / range), range 1 for a flat series) and the same elements, attributes and
+ * SMIL animations as sparklineSvg above and dimensionSparklineSvg (city-dimension-card). The functions above
+ * are unchanged; components/tests/kit-charts.test.mjs checks that the three agree on the fixtures.
+ * @param {{t:number, value:number}[]} rows  t = position 0..1 along the 74-unit plot, in drawing order
+ * @param {object} [o]
+ * @param {string} [o.gradId='gradBase']  id of the area gradient (unique per SVG document)
+ * @param {boolean} [o.animate=true]
+ * @param {boolean} [o.bullets=true]  low (first minimum) and peak (last maximum) bullets when there are 2+ rows
+ * @param {{index:number, color:string}|null} [o.dot]  one r = 2.8 dot (dimension cards)
+ * @param {{first:string, mid:string, last:string, midT:number}|null} [o.axis]  axis captions (dimension cards)
+ * @param {{line?:string, area?:string, low?:string, peak?:string}} [o.colors]
+ */
+export function sparklineSvgFromRows(rows, { gradId = 'gradBase', animate = true, bullets = true, dot = null, axis = null, colors = {} } = {}) {
+  const c = { line: '#B8B8B8', area: '#0066CC', low: '#C75B5B', peak: '#0066CC', ...colors };
+  const x = escapeXml;
+  const anim = (s) => (animate ? s : '');
+  const xOf = (t) => 5 + daxInt(74 * t);
+  const min = Math.min(...rows.map((r) => r.value));
+  const max = Math.max(...rows.map((r) => r.value));
+  const range = max - min === 0 ? 1 : max - min;
+  const pts = rows.map((r) => ({ x: xOf(r.t), y: 24 - (4 + daxInt(16 * ((r.value - min) / range))), value: r.value }));
+  const points = pts.map((p) => `${p.x},${p.y}`).join(' ');
+  const lastX = Math.max(...pts.map((p) => p.x));
+  const low = pts.find((p) => p.value === min);
+  const peak = pts.findLast((p) => p.value === max);
+  const circle = (p, r, fill) => `<circle cx='${p.x}' cy='${p.y}' r='${r}' fill='${x(fill)}' stroke='white' stroke-width='1.5'>`
+    + anim("<animate attributeName='opacity' from='0' to='1' dur='0.5s' begin='1s' fill='freeze' />") + '</circle>';
+  const font = "font-family='Segoe UI, system-ui, sans-serif' font-size='4'";
+  return "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 28'>"
+    + '<defs>'
+    + `<linearGradient id='${x(gradId)}' x1='0' y1='0' x2='0' y2='24' gradientUnits='userSpaceOnUse'>`
+    + `<stop stop-color='${x(c.area)}' offset='0' />`
+    + "<stop stop-color='transparent' offset='1' />"
+    + '</linearGradient>'
+    + '</defs>'
+    + `<polyline fill='url(#${x(gradId)})' fill-opacity='0.18' `
+    + "stroke='none' "
+    + `points='0 24 ${points} ${lastX} 24'>`
+    + anim("<animate attributeName='fill-opacity' from='0' to='0.18' dur='0.5s' begin='1s' fill='freeze' />")
+    + '</polyline>'
+    + "<polyline fill='none' "
+    + `stroke='${x(c.line)}' stroke-width='0.9' stroke-linecap='round' stroke-linejoin='round' `
+    + `points='${points}' `
+    + (animate ? "stroke-dasharray='500' stroke-dashoffset='500'>" : '>')
+    + anim("<animate attributeName='stroke-dashoffset' from='500' to='0' dur='1.2s' begin='0s' fill='freeze' />")
+    + '</polyline>'
+    + (axis ? `<text x='5' y='28' ${font} fill='#9E9E9E' text-anchor='start'>${x(axis.first)}</text>`
+      + `<text x='${xOf(axis.midT)}' y='28' ${font} fill='#B0B0B0' text-anchor='middle'>${x(axis.mid)}</text>`
+      + `<text x='${lastX}' y='28' ${font} fill='#9E9E9E' text-anchor='end'>${x(axis.last)}</text>` : '')
+    + (dot && pts[dot.index] ? circle(pts[dot.index], '2.8', dot.color) : '')
+    + (bullets && !dot && pts.length > 1 ? circle(low, '3', c.low) + circle(peak, '3', c.peak) : '')
+    + '</svg>';
+}
