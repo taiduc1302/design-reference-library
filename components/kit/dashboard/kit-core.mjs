@@ -139,7 +139,7 @@ export function palette(defaults, overrides, path = 'opts.palette') {
   object(overrides, path);
   const out = { ...defaults };
   for (const [role, value] of Object.entries(overrides)) {
-    if (!(role in defaults)) throw new KitInputError(`${path}.${role}`, `one of the colour roles ${Object.keys(defaults).join(', ')}`, role);
+    if (!Object.hasOwn(defaults, role)) throw new KitInputError(`${path}.${role}`, `one of the colour roles ${Object.keys(defaults).join(', ')}`, role);
     out[role] = color(value, `${path}.${role}`);
   }
   return out;
@@ -195,7 +195,7 @@ const VIEW_BOX = /^-?\d+(\.\d+)? -?\d+(\.\d+)? \d+(\.\d+)? \d+(\.\d+)?$/;
  */
 export function icon(spec, registry, path, { close = '</path>' } = {}) {
   if (typeof spec === 'string') {
-    const hit = registry[spec];
+    const hit = Object.hasOwn(registry, spec) ? registry[spec] : null;
     if (!hit) throw new KitInputError(path, `one of the icons ${Object.keys(registry).join(', ')} or { paths: [...] }`, spec);
     return typeof hit === 'string' ? { viewBox: '0 0 24 24', body: hit } : hit;
   }

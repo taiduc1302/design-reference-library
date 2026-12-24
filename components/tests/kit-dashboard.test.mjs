@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { CASES, normaliseMarkup } from '../kit/dashboard/qa/equivalence.mjs';
-import { KitInputError, UPSTREAMS, safeLinkUrl, resolveTone, color, icon } from '../kit/dashboard/kit-core.mjs';
+import { KitInputError, UPSTREAMS, safeLinkUrl, resolveTone, color, icon, palette } from '../kit/dashboard/kit-core.mjs';
 import * as statCard from '../kit/dashboard/stat-card.mjs';
 import * as pageHeader from '../kit/dashboard/page-header.mjs';
 import * as controls from '../kit/dashboard/controls.mjs';
@@ -226,4 +226,12 @@ test('ids: two on one page keep their own names and shapes', () => {
   const clip = (height) => renderReportShell({ canvas: { height }, nav: { pages: [{ id: 'a', label: 'A' }] }, header: { title: 'T' }, visuals: [] }).match(/<clipPath id='([^']*)'/)[1];
   assert.equal(clip(720), 'cty-clip');
   assert.notEqual(clip(1200), clip(720));
+});
+
+test('names from Object.prototype are refused like any unknown name', () => {
+  for (const name of ['constructor', 'toString', '__proto__']) {
+    throwsKit(() => renderKitItem(name, {}), 'item.type', /one of stat-card/);
+    throwsKit(() => icon(name, { bell: '<path/>' }, 'icon'), 'icon', /one of the icons bell/);
+  }
+  throwsKit(() => palette({ good: '#fff' }, { constructor: '#000' }), 'opts.palette.constructor', /colour roles good/);
 });
