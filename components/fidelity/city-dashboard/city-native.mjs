@@ -169,7 +169,7 @@ export function renderLineChart({ series, axis, width = LINE_CHART.ref.width, he
     ticks.map((yr) => `<text class='cty-line__tick' x='${r(sx(yr))}' y='${r(bottom + C.axisLabelGap)}'>${yr}</text>`).join('') +
     `<path class='cty-line__bench' d='${monotonePath(benchPts)}' stroke-dasharray='${C.dash}'/>` +
     `<path class='cty-line__city' d='${monotonePath(cityPts)}'/>` +
-    cityPts.map(([x, y, p]) => `<circle class='cty-line__dot' cx='${r(x)}' cy='${r(y)}' r='${C.markerRadius}'><title>${p.year}: ${escapeHtml(fmt(p.city))}</title></circle>`).join('') +
+    cityPts.map(([x, y, p]) => `<circle class='cty-line__dot' cx='${r(x)}' cy='${r(y)}' r='${C.markerRadius}'><title>${escapeHtml(String(p.year))}: ${escapeHtml(fmt(p.city))}</title></circle>`).join('') +
     labels.map((p) => `<text class='cty-line__label' x='${r(sx(p.year))}' y='${r(sy(p.city) - C.labelOffset)}'>${escapeHtml(fmt(p.city))}</text>`).join('') +
     `<g class='cty-legend' transform='translate(${r(width - C.padding.right - C.legendRight)},${r(height - C.legendBaseline)})'>` +
       `<text class='cty-legend__text' text-anchor='end' x='0' y='0'>${escapeHtml(legend[1])}</text>` +

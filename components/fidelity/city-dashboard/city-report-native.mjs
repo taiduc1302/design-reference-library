@@ -92,7 +92,7 @@ export function renderTemporalChart(chart, { axis, decimal = '.' } = {}) {
       pts.map((p, i) => `<text class='cty-tc__cat' x='${r(sx(i))}' y='${C.categoryLabelY}'>${escapeHtml(String(p.year))}</text>`).join('') +
       `<path class='cty-tc__bench' d='${monotonePath(benchPts)}' stroke-dasharray='${C.dash}' stroke-opacity='${opacity}'/>` +
       `<path class='cty-tc__city' d='${monotonePath(cityPts)}'/>` +
-      cityPts.map(([x, y, p]) => `<circle class='cty-tc__dot' cx='${r(x)}' cy='${r(y)}' r='${C.markerRadius}'><title>${p.year}: ${escapeHtml(fmt(p.city))}</title></circle>`).join('') +
+      cityPts.map(([x, y, p]) => `<circle class='cty-tc__dot' cx='${r(x)}' cy='${r(y)}' r='${C.markerRadius}'><title>${escapeHtml(String(p.year))}: ${escapeHtml(fmt(p.city))}</title></circle>`).join('') +
     '</svg></figure>';
 }
 
