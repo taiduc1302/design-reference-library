@@ -3782,6 +3782,11 @@
           "copyright": "Copyright (c) 2026 Gus Bavia"
         },
         {
+          "file": "components/kit/dashboard/LICENSE-the-world-of-peaches.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
           "file": "components/fidelity/city-dashboard/LICENSE-city-sustainability-scorecard.txt",
           "spdx": "MIT",
           "copyright": "Copyright (c) 2026 Gus Bavia"
@@ -3914,6 +3919,7 @@
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
         "components/kit/dashboard/LICENSE-city-sustainability-scorecard.txt",
+        "components/kit/dashboard/LICENSE-the-world-of-peaches.txt",
         "components/kit/dashboard/README.md",
         "components/kit/dashboard/controls.mjs",
         "components/kit/dashboard/examples/ferry.mjs",

@@ -403,15 +403,17 @@ def token_data_seeds(pattern_seeds: list[dict], entries: list[dict]) -> list[dic
 
 
 def kit_origin(folder: str) -> tuple[dict | None, dict]:
-    """Upstream pin and licence copy of a kit: LICENSE-<repository name>.txt next to it, pinned in catalog/upstreams.json."""
+    """Upstream pin and licence copies of a kit: every LICENSE-<repository name>.txt next to it that catalog/upstreams.json
+    pins. The first one is the kit's own upstream; `files` holds all, so that each copy is exported and noticed."""
     pins = {f['upstream'].split('/')[1]: f for f in json.loads(read('catalog/upstreams.json'))['forks']}
-    for path in sorted((ROOT / folder).glob('LICENSE-*.txt')):
-        pin = pins.get(path.stem[len('LICENSE-'):])
-        if pin:
-            rel = path.relative_to(ROOT).as_posix()
-            told = describe_licence(rel)
-            return ({'repository': pin['upstream'], 'commit': pin['upstream_sha'], 'url': f"https://github.com/{pin['upstream']}/tree/{pin['upstream_sha']}"},
-                    {'spdx': told['spdx'], 'copyright': told['copyright'], 'file': rel})
+    copies = [p for p in sorted((ROOT / folder).glob('LICENSE-*.txt')) if p.stem[len('LICENSE-'):] in pins]
+    if copies:
+        path = copies[0]
+        pin = pins[path.stem[len('LICENSE-'):]]
+        rel = path.relative_to(ROOT).as_posix()
+        told = describe_licence(rel)
+        return ({'repository': pin['upstream'], 'commit': pin['upstream_sha'], 'url': f"https://github.com/{pin['upstream']}/tree/{pin['upstream_sha']}"},
+                {'spdx': told['spdx'], 'copyright': told['copyright'], 'file': rel, 'files': [p.relative_to(ROOT).as_posix() for p in copies]})
     return None, {'spdx': None, 'copyright': None, 'file': None}
 
 
@@ -836,8 +838,9 @@ GENERATED = {'decision-table': decision_table, 'item-table': item_table, 'behavi
 def render_guide(text: str, index: dict) -> str:
     for name, make in GENERATED.items():
         pattern = re.compile(rf'(<!-- BEGIN GENERATED: {name}[^>]*-->\n).*?(\n<!-- END GENERATED: {name} -->)', re.DOTALL)
-        if pattern.search(text):
-            text = pattern.sub(lambda m: m.group(1) + make(index) + m.group(2), text)
+        if not pattern.search(text):
+            raise BuildError(f'{GUIDE}: the markers of the generated table "{name}" are missing')
+        text = pattern.sub(lambda m: m.group(1) + make(index) + m.group(2), text)
     return text
 
 
@@ -869,7 +872,11 @@ def main() -> int:
     guide_path = ROOT / GUIDE
     # An alternate --index file is a scratch target: the guide is neither checked nor rewritten.
     guide_old = guide_path.read_text(encoding='utf-8') if guide_path.is_file() and not args.index else None
-    guide_new = render_guide(normalise(guide_old), index) if guide_old is not None else None
+    try:
+        guide_new = render_guide(normalise(guide_old), index) if guide_old is not None else None
+    except BuildError as error:
+        print(f'ERROR: {error}', file=sys.stderr)
+        return 2
     counts = index['counts']
     summary = (f"{counts['items']} items ({', '.join(f'{v} {k}' for k, v in counts['by_kind'].items())}); "
                f"SSR-safe {counts['ssr_safe']} (with a render function: {counts['ssr_safe_with_render']}); approved {counts['approved']}")

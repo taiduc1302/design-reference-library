@@ -68,3 +68,20 @@ with tempfile.TemporaryDirectory() as d:
   assert.equal(out[2].changed_pixel_ratio, 1);
   assert.deepEqual(out[2].sizes, [[800, 1100], [800, 1000]]);
 });
+
+test('the index of a kit names every licence it was built from, and a lost guide marker is an error', { skip }, () => {
+  const out = ask(`
+import build_library_index as b
+origin, licence = b.kit_origin('components/kit/dashboard')
+index = json.load(open(b.ROOT / b.INDEX, encoding='utf-8'))
+kit = next(i for i in index['items'] if i['id'] == 'kit-dashboard')
+try:
+    b.render_guide('a guide without markers', index); lost = None
+except b.BuildError as error:
+    lost = str(error)
+out = {'files': licence.get('files'), 'exported': [f for f in kit['export_files'] if 'kit/dashboard/LICENSE-' in f], 'lost': lost}`);
+  const both = ['components/kit/dashboard/LICENSE-city-sustainability-scorecard.txt', 'components/kit/dashboard/LICENSE-the-world-of-peaches.txt'];
+  assert.deepEqual(out.files, both);
+  assert.deepEqual(out.exported, both);
+  assert.match(out.lost ?? '', /decision-table/);
+});
