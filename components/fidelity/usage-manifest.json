@@ -8,11 +8,16 @@
     "design-system-pbi-theme",
     "design-system-peaches",
     "design-system-city",
-    "city-notifications-panel",
     "city-performance-insight",
     "city-dimension-card",
     "city-rank-card",
-    "assisted-report"
+    "city-tutorial",
+    "peaches-tutorial",
+    "city-ranking-cells",
+    "peaches-test-donut",
+    "city-metric-image",
+    "assisted-report",
+    "with-without-toggle"
   ],
   "entries": [
     {
@@ -588,6 +593,94 @@
       ],
       "cssVars": {
         "--crd-min-height": "Minimum height of the chart block (keeps it visible in a host without height). A host shorter than this is overflowed."
+      }
+    },
+    {
+      "id": "city-notifications-panel",
+      "catalogIds": [
+        "city-notifications-panel"
+      ],
+      "folder": "city-notifications-panel",
+      "doc": "USAGE.md",
+      "modules": [
+        "city-notifications-panel.mjs"
+      ],
+      "stylesheets": [
+        "city-notifications-panel.css"
+      ],
+      "tokenSheets": [
+        "../design-systems/city.css"
+      ],
+      "inputs": [
+        {
+          "schema": "input.schema.json",
+          "module": "city-notifications-panel.mjs",
+          "render": "renderNotificationsPanel",
+          "fixture": {
+            "module": "fixtures.mjs",
+            "path": "INSIGHTS_STATES.base",
+            "through": "computeInsightsPanelModel"
+          }
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example.html",
+          "rootSelector": ".cnp",
+          "input": {
+            "schema": "input.schema.json",
+            "index": 1
+          }
+        }
+      ],
+      "exampleRenders": {
+        "input.schema.json": [
+          "Service notices",
+          "Harbourline • week 23",
+          "2 notices",
+          "Skerry Point 14:10 sailing",
+          "3.5 m",
+          "91.4 %"
+        ]
+      },
+      "hardWired": [
+        "City Insights (heading; the all-city measure has its own)",
+        "All Cities (context line when no city is selected)",
+        "Priority, followed by Focus Area: <weakest dimension>",
+        "Strength, followed by <strongest dimension> Leads",
+        "Baseline, followed by Overall Performance Up|Down",
+        "<n> insight(s) (badge)"
+      ],
+      "hardWiredProbes": [],
+      "themeProbes": [
+        {
+          "css": ".cnp { --cnp-red: rgb(1, 2, 3); }",
+          "selector": ".cnp-badge",
+          "property": "background-color",
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ":root { --cnp-red: rgb(1, 2, 3); }",
+          "selector": ".cnp-badge",
+          "property": "background-color",
+          "expectNot": "rgb(1, 2, 3)"
+        },
+        {
+          "css": "#panel { --cnp-height: 400px; }",
+          "selector": ".cnp-panel",
+          "property": "height",
+          "expect": "400px"
+        }
+      ],
+      "cssVars": {
+        "--cnp-red": "Red badge, label and emphasis of red cards.",
+        "--cnp-amber": "Label and emphasis of amber cards.",
+        "--cnp-blue": "Label and emphasis of blue cards.",
+        "--cnp-brand": "Default badge, label and emphasis of the light footer card.",
+        "--cnp-width": "Panel width; never more than the host.",
+        "--cnp-height": "Panel height. The content does not scroll.",
+        "--cnp-tone": "Internal: set per card from its tone. Do not override.",
+        "--cnp-tone-15": "Internal: the faint card outline, set per card from its tone."
       }
     }
   ]

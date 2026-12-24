@@ -73,7 +73,7 @@ The same input is `examples[1]` of [`input.schema.json`](./input.schema.json); `
 <!-- usage:end api -->
 
 - **`renderRadar(input, { idPrefix, animate })`** returns `<div class="crd"><div class="crd-box"><svg class="crd-svg" role="img" …>` as a string.
-  - `idPrefix` (optional) is the stem of the ids of the title, the gradient and the glow filter; default `crd-<n>` from a counter that grows with every call. It is XML-escaped but also used inside `url(#…)`: use letters, digits, `-`, `_` only, and a different one per chart on the page.
+  - `idPrefix` (optional) is the stem of the ids of the title, the gradient and the glow filter; default `crd-<n>` from a counter that grows with every call. It must start with a letter and hold only letters, digits, `-` and `_` (at most 64 characters); anything else throws `TypeError`. Use a different one per chart on the page.
   - `animate` (default `true`) keeps the SMIL entry animation (polygon fades in over 0.8 s, dots grow one after another until 1.2 s); `false` draws the final state.
 - **`mountRadar(target, input, options)`** renders into `target` (replacing its children) and returns `{ update(nextInput), destroy() }`. It turns the animation off when the user prefers reduced motion and re-renders when that preference changes; `options.animate` overrides the preference, `options.idPrefix` is passed on. `destroy` removes the media-query listener and empties `target`. Throws `TypeError: target must be a DOM element` when `target` has no `replaceChildren`.
 - **`computeRadarModel(input)`** returns the geometry: `axes[]` (`key`, `score`, `dataX`, `dataY`, `labelX`, `labelY`, `valueText`, …), `rings[]`, `OuterPentagon`, `DataPolygon` (point strings) and the constants `CenterX`, `CenterY`, `MaxRadius`.

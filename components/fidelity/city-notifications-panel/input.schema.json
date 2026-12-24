@@ -6,25 +6,59 @@
   "type": "object",
   "additionalProperties": false,
   "anyOf": [
-    { "required": ["empty"] },
-    { "required": ["title", "subtitle", "badge", "cards", "footer"] }
+    {
+      "required": [
+        "empty"
+      ]
+    },
+    {
+      "required": [
+        "title",
+        "subtitle",
+        "badge",
+        "cards",
+        "footer"
+      ]
+    }
   ],
   "properties": {
     "empty": {
       "type": "string",
       "description": "When present (even as an empty string) nothing else is read: the function returns <p class=\"cnp-empty\">text</p>, a plain dark-grey 12 px line without the panel."
     },
-    "title": { "type": "string", "x-required": "yes, unless empty is given", "description": "Panel heading (h2, 19 px bold, white). Also the accessible name of the section." },
-    "subtitle": { "type": "string", "x-required": "yes, unless empty is given", "description": "Context line under the heading (11 px), left of the badge." },
+    "title": {
+      "type": "string",
+      "x-required": "yes, unless empty is given",
+      "description": "Panel heading (h2, 19 px bold, white). Also the accessible name of the section."
+    },
+    "subtitle": {
+      "type": "string",
+      "x-required": "yes, unless empty is given",
+      "description": "Context line under the heading (11 px), left of the badge."
+    },
     "badge": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["text", "tone"],
+      "required": [
+        "text",
+        "tone"
+      ],
       "x-required": "yes, unless empty is given",
       "description": "Count pill right of the subtitle.",
       "properties": {
-        "text": { "type": "string", "description": "Pill text, e.g. \"2 notices\". No pluralisation is done for you." },
-        "tone": { "enum": ["brand", "red", "amber", "blue"], "description": "\"red\" gives a red pill; \"brand\" the default blue one. \"amber\" and \"blue\" are accepted but look like \"brand\" (the stylesheet has no rule for them)." }
+        "text": {
+          "type": "string",
+          "description": "Pill text, e.g. \"2 notices\". No pluralisation is done for you."
+        },
+        "tone": {
+          "enum": [
+            "brand",
+            "red",
+            "amber",
+            "blue"
+          ],
+          "description": "\"red\" gives a red pill; \"brand\" the default blue one. \"amber\" and \"blue\" are accepted but look like \"brand\" (the stylesheet has no rule for them)."
+        }
       }
     },
     "cards": {
@@ -34,28 +68,74 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["tone", "icon", "label", "meta", "title", "body"],
+        "required": [
+          "tone",
+          "icon",
+          "label",
+          "meta",
+          "title",
+          "body"
+        ],
         "properties": {
-          "tone": { "enum": ["red", "amber", "blue"], "description": "Colour of the icon, the label and the card's faint outline. (\"brand\" passes the code's check but leaves the card without its tone colour.)" },
-          "icon": { "$ref": "#/$defs/icon", "description": "Icon left of the label, 13 px." },
-          "label": { "type": "string", "description": "Category next to the icon (9 px, upper-cased by CSS), e.g. \"Cancelled\"." },
-          "meta": { "type": "string", "description": "Small text at the top right of the card, e.g. a date or route." },
-          "title": { "type": "string", "description": "Card heading (h3, 13 px semibold, white). Wraps." },
-          "body": { "$ref": "#/$defs/body", "description": "Card text (11 px): a list of segments." }
+          "tone": {
+            "enum": [
+              "red",
+              "amber",
+              "blue"
+            ],
+            "description": "Colour of the icon, the label and the card's faint outline. (\"brand\" passes the code's check but leaves the card without its tone colour.)"
+          },
+          "icon": {
+            "$ref": "#/$defs/icon",
+            "description": "Icon left of the label, 13 px."
+          },
+          "label": {
+            "type": "string",
+            "description": "Category next to the icon (9 px, upper-cased by CSS), e.g. \"Cancelled\"."
+          },
+          "meta": {
+            "type": "string",
+            "description": "Small text at the top right of the card, e.g. a date or route."
+          },
+          "title": {
+            "type": "string",
+            "description": "Card heading (h3, 12 px semibold, white). Wraps."
+          },
+          "body": {
+            "$ref": "#/$defs/body",
+            "description": "Card text (10 px): a list of segments."
+          }
         }
       }
     },
     "footer": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["icon", "label", "title", "body"],
+      "required": [
+        "icon",
+        "label",
+        "title",
+        "body"
+      ],
       "x-required": "yes, unless empty is given",
       "description": "The light summary card pinned to the bottom of the panel. Always drawn, always in the brand tone.",
       "properties": {
-        "icon": { "$ref": "#/$defs/icon", "description": "Icon left of the label, drawn in the brand blue." },
-        "label": { "type": "string", "description": "Category next to the icon." },
-        "title": { "type": "string", "description": "Heading of the light card (dark text)." },
-        "body": { "$ref": "#/$defs/body", "description": "Text of the light card." }
+        "icon": {
+          "$ref": "#/$defs/icon",
+          "description": "Icon left of the label, drawn in the brand blue."
+        },
+        "label": {
+          "type": "string",
+          "description": "Category next to the icon."
+        },
+        "title": {
+          "type": "string",
+          "description": "Heading of the light card (dark text)."
+        },
+        "body": {
+          "$ref": "#/$defs/body",
+          "description": "Text of the light card."
+        }
       }
     },
     "vars": {
@@ -63,60 +143,425 @@
     }
   },
   "$defs": {
-    "icon": { "enum": ["trend", "star", "warning", "alert", "check", "doc", "help"] },
+    "icon": {
+      "enum": [
+        "trend",
+        "star",
+        "warning",
+        "alert",
+        "check",
+        "doc",
+        "help"
+      ]
+    },
     "body": {
       "type": "array",
       "items": {
         "anyOf": [
-          { "type": "string", "description": "Plain text; include your own leading and trailing spaces." },
+          {
+            "type": "string",
+            "description": "Plain text; include your own leading and trailing spaces."
+          },
           {
             "type": "object",
             "additionalProperties": false,
-            "required": ["em", "tone"],
+            "required": [
+              "em",
+              "tone"
+            ],
             "properties": {
-              "em": { "type": "string", "description": "Emphasised text (semibold, coloured)." },
-              "tone": { "enum": ["red", "amber", "blue", "brand"], "description": "Colour of the emphasised text." }
+              "em": {
+                "type": "string",
+                "description": "Emphasised text (semibold, coloured)."
+              },
+              "tone": {
+                "enum": [
+                  "red",
+                  "amber",
+                  "blue",
+                  "brand"
+                ],
+                "description": "Colour of the emphasised text."
+              }
             }
           },
           {
             "type": "object",
             "additionalProperties": false,
-            "required": ["strong"],
-            "properties": { "strong": { "type": "string", "description": "Semibold text in the surrounding colour." } }
+            "required": [
+              "strong"
+            ],
+            "properties": {
+              "strong": {
+                "type": "string",
+                "description": "Semibold text in the surrounding colour."
+              }
+            }
           }
         ]
       }
     }
   },
   "x-throws": [
-    { "pointer": "", "mutation": { "set": null }, "when": "view is not an object", "error": "TypeError", "message": "view must be an object" },
-    { "pointer": "/badge", "mutation": "remove", "when": "missing badge: not validated, the JavaScript engine's own error surfaces (V8 wording shown)", "error": "TypeError", "message": "Cannot read properties of undefined (reading 'tone')" },
-    { "pointer": "/badge/tone", "mutation": "remove", "when": "missing tone", "error": "RangeError", "message": "unknown tone undefined" },
-    { "pointer": "/badge/tone", "mutation": { "set": "green" }, "when": "tone outside red, amber, blue, brand", "error": "RangeError", "message": "unknown tone green" },
-    { "pointer": "/cards", "mutation": "remove", "when": "missing cards: not validated (V8 wording)", "error": "TypeError", "message": "Cannot read properties of undefined (reading 'map')" },
-    { "pointer": "/cards/0/tone", "mutation": "remove", "when": "card without tone", "error": "RangeError", "message": "unknown tone undefined" },
-    { "pointer": "/cards/0/icon", "mutation": "remove", "when": "card without icon", "error": "RangeError", "message": "unknown icon or tone" },
-    { "pointer": "/cards/0/icon", "mutation": { "set": "bell" }, "when": "icon outside the seven names", "error": "RangeError", "message": "unknown icon or tone" },
-    { "pointer": "/cards/0/body", "mutation": "remove", "when": "card without body: not validated (V8 wording)", "error": "TypeError", "message": "Cannot read properties of undefined (reading 'map')" },
-    { "pointer": "/cards/0/body", "mutation": { "set": "Swell above 3.5 m." }, "when": "body given as a string instead of a list of segments", "error": "TypeError", "message": "body.map is not a function" },
-    { "pointer": "/footer", "mutation": "remove", "when": "missing footer: not validated (V8 wording)", "error": "TypeError", "message": "Cannot read properties of undefined (reading 'icon')" },
-    { "pointer": "/footer/icon", "mutation": "remove", "when": "footer without icon", "error": "RangeError", "message": "unknown icon or tone" },
-    { "pointer": "/footer/body", "mutation": "remove", "when": "footer without body: not validated (V8 wording)", "error": "TypeError", "message": "Cannot read properties of undefined (reading 'map')" },
-    { "pointer": "/footer/body/0/tone", "mutation": "remove", "when": "emphasised segment without tone", "error": "RangeError", "message": "unknown tone undefined" }
+    {
+      "pointer": "",
+      "mutation": {
+        "set": null
+      },
+      "when": "view is not an object",
+      "error": "TypeError",
+      "message": "view must be an object"
+    },
+    {
+      "pointer": "/badge",
+      "mutation": "remove",
+      "when": "missing badge: not validated, the JavaScript engine's own error surfaces (V8 wording shown)",
+      "error": "TypeError",
+      "message": "Cannot read properties of undefined (reading 'tone')"
+    },
+    {
+      "pointer": "/badge/tone",
+      "mutation": "remove",
+      "when": "missing tone",
+      "error": "RangeError",
+      "message": "unknown tone undefined"
+    },
+    {
+      "pointer": "/badge/tone",
+      "mutation": {
+        "set": "green"
+      },
+      "when": "tone outside red, amber, blue, brand",
+      "error": "RangeError",
+      "message": "unknown tone green"
+    },
+    {
+      "pointer": "/cards",
+      "mutation": "remove",
+      "when": "missing cards: not validated (V8 wording)",
+      "error": "TypeError",
+      "message": "Cannot read properties of undefined (reading 'map')"
+    },
+    {
+      "pointer": "/cards/0/tone",
+      "mutation": "remove",
+      "when": "card without tone",
+      "error": "RangeError",
+      "message": "unknown tone undefined"
+    },
+    {
+      "pointer": "/cards/0/icon",
+      "mutation": "remove",
+      "when": "card without icon",
+      "error": "RangeError",
+      "message": "unknown icon or tone"
+    },
+    {
+      "pointer": "/cards/0/icon",
+      "mutation": {
+        "set": "bell"
+      },
+      "when": "icon outside the seven names",
+      "error": "RangeError",
+      "message": "unknown icon or tone"
+    },
+    {
+      "pointer": "/cards/0/body",
+      "mutation": "remove",
+      "when": "card without body: not validated (V8 wording)",
+      "error": "TypeError",
+      "message": "Cannot read properties of undefined (reading 'map')"
+    },
+    {
+      "pointer": "/cards/0/body",
+      "mutation": {
+        "set": "Swell above 3.5 m."
+      },
+      "when": "body given as a string instead of a list of segments",
+      "error": "TypeError",
+      "message": "body.map is not a function"
+    },
+    {
+      "pointer": "/footer",
+      "mutation": "remove",
+      "when": "missing footer: not validated (V8 wording)",
+      "error": "TypeError",
+      "message": "Cannot read properties of undefined (reading 'icon')"
+    },
+    {
+      "pointer": "/footer/icon",
+      "mutation": "remove",
+      "when": "footer without icon",
+      "error": "RangeError",
+      "message": "unknown icon or tone"
+    },
+    {
+      "pointer": "/footer/body",
+      "mutation": "remove",
+      "when": "footer without body: not validated (V8 wording)",
+      "error": "TypeError",
+      "message": "Cannot read properties of undefined (reading 'map')"
+    },
+    {
+      "pointer": "/footer/body/0/tone",
+      "mutation": "remove",
+      "when": "emphasised segment without tone",
+      "error": "RangeError",
+      "message": "unknown tone undefined"
+    }
   ],
   "x-fallbacks": [
-    { "pointer": "", "mutation": { "set": { "empty": "No notices today" } }, "result": "Plain text instead of the panel.", "equals": "<p class=\"cnp-empty\">No notices today</p>" },
-    { "pointer": "/cards", "mutation": { "set": [] }, "result": "A panel with only the light footer card.", "contains": ["<ul class=\"cnp-cards\" role=\"list\"><li class=\"cnp-card cnp-card--light\">"] },
-    { "pointer": "/title", "mutation": "remove", "schemaValid": false, "result": "Not validated: the heading reads \"undefined\".", "contains": [">undefined</h2>"] },
-    { "pointer": "/subtitle", "mutation": "remove", "schemaValid": false, "result": "Not validated: the context line reads \"undefined\".", "contains": ["<span class=\"cnp-context\">undefined</span>"] },
-    { "pointer": "/badge/text", "mutation": "remove", "schemaValid": false, "result": "Not validated: the badge reads \"undefined\".", "contains": ["data-tone=\"red\">undefined</span>"] },
-    { "pointer": "/cards/0/label", "mutation": "remove", "schemaValid": false, "result": "Not validated: the label reads \"undefined\".", "contains": ["<span class=\"cnp-label\">undefined</span>"] },
-    { "pointer": "/cards/0/meta", "mutation": "remove", "schemaValid": false, "result": "Not validated: the meta text reads \"undefined\".", "contains": ["<span class=\"cnp-meta\">undefined</span>"] },
-    { "pointer": "/cards/0/title", "mutation": "remove", "schemaValid": false, "result": "Not validated: the card heading reads \"undefined\".", "contains": ["<h3 class=\"cnp-title\">undefined</h3>"] },
-    { "pointer": "/footer/label", "mutation": "remove", "schemaValid": false, "result": "Not validated: the footer label reads \"undefined\".", "contains": ["<span class=\"cnp-label\">undefined</span>"] },
-    { "pointer": "/footer/title", "mutation": "remove", "schemaValid": false, "result": "Not validated: the footer heading reads \"undefined\".", "contains": ["<h3 class=\"cnp-title\">undefined</h3>"] },
-    { "pointer": "/footer/body/0/em", "mutation": "remove", "schemaValid": false, "result": "Not validated: the emphasised text reads \"undefined\".", "contains": ["<span class=\"cnp-em\" data-tone=\"brand\">undefined</span>"] },
-    { "pointer": "/badge/tone", "mutation": { "set": "amber" }, "result": "Accepted, but the pill keeps the brand blue (no amber rule in the stylesheet).", "contains": ["<span class=\"cnp-badge\" data-tone=\"amber\">"] }
+    {
+      "pointer": "",
+      "mutation": {
+        "set": {
+          "empty": "No notices today"
+        }
+      },
+      "result": "Plain text instead of the panel.",
+      "equals": "<p class=\"cnp-empty\">No notices today</p>"
+    },
+    {
+      "pointer": "/cards",
+      "mutation": {
+        "set": []
+      },
+      "result": "A panel with only the light footer card.",
+      "contains": [
+        "<ul class=\"cnp-cards\" role=\"list\"><li class=\"cnp-card cnp-card--light\">"
+      ]
+    },
+    {
+      "pointer": "/title",
+      "mutation": "remove",
+      "schemaValid": false,
+      "result": "Not validated: the heading reads \"undefined\".",
+      "contains": [
+        ">undefined</h2>"
+      ]
+    },
+    {
+      "pointer": "/subtitle",
+      "mutation": "remove",
+      "schemaValid": false,
+      "result": "Not validated: the context line reads \"undefined\".",
+      "contains": [
+        "<span class=\"cnp-context\">undefined</span>"
+      ]
+    },
+    {
+      "pointer": "/badge/text",
+      "mutation": "remove",
+      "schemaValid": false,
+      "result": "Not validated: the badge reads \"undefined\".",
+      "contains": [
+        "data-tone=\"red\">undefined</span>"
+      ]
+    },
+    {
+      "pointer": "/cards/0/label",
+      "mutation": "remove",
+      "schemaValid": false,
+      "result": "Not validated: the label reads \"undefined\".",
+      "contains": [
+        "<span class=\"cnp-label\">undefined</span>"
+      ]
+    },
+    {
+      "pointer": "/cards/0/meta",
+      "mutation": "remove",
+      "schemaValid": false,
+      "result": "Not validated: the meta text reads \"undefined\".",
+      "contains": [
+        "<span class=\"cnp-meta\">undefined</span>"
+      ]
+    },
+    {
+      "pointer": "/cards/0/title",
+      "mutation": "remove",
+      "schemaValid": false,
+      "result": "Not validated: the card heading reads \"undefined\".",
+      "contains": [
+        "<h3 class=\"cnp-title\">undefined</h3>"
+      ]
+    },
+    {
+      "pointer": "/footer/label",
+      "mutation": "remove",
+      "schemaValid": false,
+      "result": "Not validated: the footer label reads \"undefined\".",
+      "contains": [
+        "<span class=\"cnp-label\">undefined</span>"
+      ]
+    },
+    {
+      "pointer": "/footer/title",
+      "mutation": "remove",
+      "schemaValid": false,
+      "result": "Not validated: the footer heading reads \"undefined\".",
+      "contains": [
+        "<h3 class=\"cnp-title\">undefined</h3>"
+      ]
+    },
+    {
+      "pointer": "/footer/body/0/em",
+      "mutation": "remove",
+      "schemaValid": false,
+      "result": "Not validated: the emphasised text reads \"undefined\".",
+      "contains": [
+        "<span class=\"cnp-em\" data-tone=\"brand\">undefined</span>"
+      ]
+    },
+    {
+      "pointer": "/badge/tone",
+      "mutation": {
+        "set": "amber"
+      },
+      "result": "Accepted, but the pill keeps the brand blue (no amber rule in the stylesheet).",
+      "contains": [
+        "<span class=\"cnp-badge\" data-tone=\"amber\">"
+      ]
+    }
   ],
-  "examples": []
+  "examples": [
+    {
+      "vars": {
+        "CurrentCity": "Larkhaven",
+        "StartYear": 2015,
+        "EndYear": 2024,
+        "change": {
+          "livability": 1.5,
+          "affordability": -3.799999999999997,
+          "transit": -2.200000000000003,
+          "emissions": -9,
+          "greenSpace": 7.099999999999994
+        },
+        "BiggestTransformer": "Emissions",
+        "BiggestTransformerValue": -9,
+        "IsGoodChange": true,
+        "BaselineChange": -1.279999999999994,
+        "MaxRange": 9,
+        "MostVolatile": "Emissions",
+        "HasAlert1": true,
+        "HasAlert2": false,
+        "HasAlert3": true,
+        "TotalAlerts": 2,
+        "AlertColor": "#66B2FF",
+        "AlertLabel": "Progress",
+        "fmt": {
+          "moverAbs": "9.0",
+          "baselineAbs": "1.3",
+          "maxRange": "9.0",
+          "baselineSigned": "-1.3"
+        }
+      },
+      "title": "Notifications",
+      "subtitle": "Larkhaven • 2015-2024",
+      "badge": {
+        "text": "2 trends",
+        "tone": "brand"
+      },
+      "cards": [
+        {
+          "tone": "blue",
+          "icon": "trend",
+          "label": "Progress",
+          "meta": "Decade",
+          "title": "Emissions Transformed",
+          "body": [
+            "Improved ",
+            {
+              "em": "9.0 pts",
+              "tone": "blue"
+            },
+            " from 2015 to 2024."
+          ]
+        },
+        {
+          "tone": "amber",
+          "icon": "warning",
+          "label": "Volatility",
+          "meta": "Range",
+          "title": "Emissions Fluctuated",
+          "body": [
+            "Highest variance with ",
+            {
+              "em": "9.0 pt range",
+              "tone": "amber"
+            },
+            ". Requires stability interventions."
+          ]
+        }
+      ],
+      "footer": {
+        "icon": "doc",
+        "label": "Summary",
+        "title": "Decade Performance",
+        "body": [
+          "Overall baseline shifted ",
+          {
+            "em": "-1.3 pts",
+            "tone": "brand"
+          },
+          ". Track volatility in Emissions for strategic planning."
+        ]
+      }
+    },
+    {
+      "title": "Service notices",
+      "subtitle": "Harbourline • week 23",
+      "badge": {
+        "text": "2 notices",
+        "tone": "red"
+      },
+      "cards": [
+        {
+          "tone": "red",
+          "icon": "alert",
+          "label": "Cancelled",
+          "meta": "Today",
+          "title": "Skerry Point 14:10 sailing",
+          "body": [
+            "Swell above ",
+            {
+              "em": "3.5 m",
+              "tone": "red"
+            },
+            " at the outer berth."
+          ]
+        },
+        {
+          "tone": "amber",
+          "icon": "warning",
+          "label": "Delay",
+          "meta": "Route 4",
+          "title": "Ansel Quay turnaround",
+          "body": [
+            "Running ",
+            {
+              "em": "25 min late",
+              "tone": "amber"
+            },
+            " after a ramp fault."
+          ]
+        }
+      ],
+      "footer": {
+        "icon": "doc",
+        "label": "Summary",
+        "title": "On-time sailings",
+        "body": [
+          {
+            "em": "91.4 %",
+            "tone": "brand"
+          },
+          " this week. See the ",
+          {
+            "strong": "timetable"
+          },
+          " for replacements."
+        ]
+      }
+    }
+  ]
 }

@@ -94,7 +94,7 @@ The same input is `examples[1]` of [`input.schema.json`](./input.schema.json); `
 | `mountTradeTower` | `mountTradeTower(target, input, options = {})` | 2 |  |
 <!-- usage:end api -->
 
-- **`renderTradeTower(input, { idPrefix })`** returns one `<section class="wtt" data-flow="export|import">` as a string. `idPrefix` (optional) is the stem of the ids linking tiles to their headings and explanations; default `wtt-<n>` from a counter that grows with every call. It is **not escaped**: letters, digits, `-`, `_` only.
+- **`renderTradeTower(input, { idPrefix })`** returns one `<section class="wtt" data-flow="export|import">` as a string. `idPrefix` (optional) is the stem of the ids linking tiles to their headings and explanations; default `wtt-<n>` from a counter that grows with every call. It must start with a letter and hold only letters, digits, `-` and `_` (at most 64 characters); anything else throws `TypeError`.
 - **`mountTradeTower(target, input, options)`** renders into `target` (replacing its children) and returns `{ update(nextInput), destroy() }`. `update` needs a complete input and re-renders everything (focus inside the tower and a tapped-open explanation are lost; the fade-in animation runs again). `destroy` removes the two listeners and empties `target`. Throws `TypeError: target must be a DOM element` when `target` has no `replaceChildren`.
 - **`computeTowerModel(input)`** returns the display strings (`k1Value`, `k1Delta`, `gap[]`, `topLabel`, `rankRows[]`, …). Useful for tests and for building another view.
 - No events or callbacks. The flow and the selected country are inputs: change them with `update`.
@@ -244,7 +244,7 @@ Known gaps:
 
 ## Server-side and string rendering
 
-`renderTradeTower` and `computeTowerModel` need no DOM. Pass `idPrefix` for stable ids. `mountTradeTower` re-renders; it does not attach to existing markup. Input values are HTML-escaped; `idPrefix` is not.
+`renderTradeTower` and `computeTowerModel` need no DOM. Pass `idPrefix` for stable ids. `mountTradeTower` re-renders; it does not attach to existing markup. Input values are HTML-escaped; an unsafe `idPrefix` is refused.
 
 ## Limits and deviations worth knowing
 

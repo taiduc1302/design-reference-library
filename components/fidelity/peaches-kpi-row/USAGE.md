@@ -84,13 +84,14 @@ The same input is `examples[1]` of [`input.schema.json`](./input.schema.json); `
 | `formatPercent` | `formatPercent(ratio, decimals)` | 2 | FORMAT(x, "0.0%") / "0%" equivalents. |
 | `divide` | `divide(numerator, denominator)` | 2 | DIVIDE(a, b, 0) |
 | `safeImageUrl` | `safeImageUrl(url)` | 1 |  |
+| `idStem` | `idStem(idPrefix, fallback)` | 2 | Stem of the ids and `aria-*` references a component writes. |
 | `computeKpiRowModel` | `computeKpiRowModel(input)` | 1 | Derive every display value the source DAX computes. |
 | `escapeHtml` | `escapeHtml(value)` | 1 |  |
 | `renderPeachesKpiRow` | `renderPeachesKpiRow(input, { idPrefix } = {})` | 1 | Render the KPI row as an HTML string (all dynamic values escaped). |
 | `mountPeachesKpiRow` | `mountPeachesKpiRow(target, input, options = {})` | 2 | Mount into a DOM element. |
 <!-- usage:end api -->
 
-- **`renderPeachesKpiRow(input, { idPrefix })`** returns the markup as a string: one `<section class="wop-kpi">`. `idPrefix` (optional string) is the stem of the element ids that link each tile to its label and explanation; the default is `wop-kpi-<n>` with a counter that increases on every call in the module instance. Pass your own when you render on a server, render the same row twice, or need stable ids. `idPrefix` is **not escaped** — pass only letters, digits, `-` and `_`. Passing `null` as the second argument throws.
+- **`renderPeachesKpiRow(input, { idPrefix })`** returns the markup as a string: one `<section class="wop-kpi">`. `idPrefix` (optional string) is the stem of the element ids that link each tile to its label and explanation; the default is `wop-kpi-<n>` with a counter that increases on every call in the module instance. Pass your own when you render on a server, render the same row twice, or need stable ids. It must start with a letter and hold only letters, digits, `-` and `_` (at most 64 characters); anything else throws `TypeError`. Passing `null` as the second argument throws.
 - **`mountPeachesKpiRow(target, input, options)`** renders into `target` (replacing its children) and returns a handle:
   - `update(nextInput)` re-renders from a complete new input (no partial updates). Keyboard focus inside the row and a tapped-open explanation are lost.
   - `destroy()` removes the two listeners and empties `target`.
@@ -279,14 +280,14 @@ Known gaps:
 
 ## Server-side and string rendering
 
-`renderPeachesKpiRow` and `computeKpiRowModel` need no DOM (the Node test calls them directly). Pass `idPrefix` so ids are stable between server and client. To hydrate, call `mountPeachesKpiRow` on the same container: it re-renders (it does not attach to existing markup). All input values are HTML-escaped; `idPrefix` is not.
+`renderPeachesKpiRow` and `computeKpiRowModel` need no DOM (the Node test calls them directly). Pass `idPrefix` so ids are stable between server and client. To hydrate, call `mountPeachesKpiRow` on the same container: it re-renders (it does not attach to existing markup). All input values are HTML-escaped; an unsafe `idPrefix` is refused.
 
 ## Limits and deviations worth knowing
 
 - Fixed units and scales (millions of tonnes, billions of dollars; the import leader alone in millions) and US-style number formatting (`1,235`, `.` decimal); no locale option.
 - The hero "trend" icon is always the rising glyph, even when production fell (kept from the source).
 - `productionYear` and `tradeYear` are independent; the cards print `tradeYear - 1`, the hero `productionYear - 1`.
-- Image URLs: `https:`, `/…`, `./…`, `../…` and `data:image/(png|jpeg|webp|svg+xml)` only; everything else is dropped silently. `//host/path` (protocol-relative) is accepted as if it were a relative path.
+- Image URLs: `https:`, `/…`, `./…`, `../…` and `data:image/(png|jpeg|webp|svg+xml)` only; everything else is dropped silently. That includes `//host/path`, which names another host.
 - Material deviations from the source (full list in SOURCE.md): the photo and flags are not shipped (bring your own), and the two narrow layouts do not exist upstream.
 - Defects found while writing this file are listed in [`docs/handoff/usage-docs.md`](../../../docs/handoff/usage-docs.md).
 

@@ -90,6 +90,7 @@ The `input` literal is `examples[1]` of [`input.schema.json`](./input.schema.jso
 | `yoyPillLabel` | `yoyPillLabel(input)` | 1 | Text alternative: |
 | `renderYoyPillImage` | `renderYoyPillImage(input)` | 1 | &lt;img&gt; markup at the table image size (CSS: |
 | `mountYoyPill` | `mountYoyPill(target, input)` | 2 |  |
+| `pillSvg` | `pillSvg(text, state = 'neutral', colors = PILL_COLORS)` | 1 | The pill of the measure for any text and state: |
 <!-- usage:end api -->
 
 All functions take the same input object.

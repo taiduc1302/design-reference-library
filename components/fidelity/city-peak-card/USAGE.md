@@ -77,7 +77,7 @@ The same input is `examples[1]` of [`input.schema.json`](./input.schema.json); `
 | `mountPeakCard` | `mountPeakCard(target, input, options = {})` | 2 | Mount into a DOM element. |
 <!-- usage:end api -->
 
-- **`renderPeakCard(input, { idPrefix })`** returns one `<article class="cpk" data-dimension="…">` as a string, or `''` when `city` is null or absent. `idPrefix` (optional) is the stem of the ids that link the card to its heading and analysis; default `cpk-<n>` from a counter that grows with every call. It is **not escaped**: letters, digits, `-`, `_` only.
+- **`renderPeakCard(input, { idPrefix })`** returns one `<article class="cpk" data-dimension="…">` as a string, or `''` when `city` is null or absent. `idPrefix` (optional) is the stem of the ids that link the card to its heading and analysis; default `cpk-<n>` from a counter that grows with every call. It must start with a letter and hold only letters, digits, `-` and `_` (at most 64 characters); anything else throws `TypeError`.
 - **`mountPeakCard(target, input, options)`** renders into `target` (replacing its children) and returns `{ update(nextInput), destroy() }`. `update` takes a complete input. `destroy` removes the listeners (one of them on `document`, for Esc) and empties `target`: call it when you remove the card. Throws `TypeError: target must be a DOM element` when `target` has no `replaceChildren`.
 - **`computePeakCardModel(input)`** returns the values keyed by the source DAX variable names (`PeakYear`, `PeakValue`, `LowYear`, `Range`, `IsImproving`, `ActionPlan`, …) and the formatted strings (`peakText`, `lowText`, `rangeText`, `statusText`), plus `visible`.
 - No events or callbacks.
@@ -184,7 +184,7 @@ Known gaps:
 
 ## Server-side and string rendering
 
-`renderPeakCard` and `computePeakCardModel` need no DOM. Pass `idPrefix` for stable ids. `mountPeakCard` re-renders; it does not attach to existing markup. Input values are escaped; `idPrefix` is not.
+`renderPeakCard` and `computePeakCardModel` need no DOM. Pass `idPrefix` for stable ids. `mountPeakCard` re-renders; it does not attach to existing markup. Input values are escaped; an unsafe `idPrefix` is refused.
 
 ## Limits and deviations worth knowing
 

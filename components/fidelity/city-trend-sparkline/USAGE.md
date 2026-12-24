@@ -82,6 +82,7 @@ The `input` literal is `examples[1]` of [`input.schema.json`](./input.schema.jso
 | `sparklineLabel` | `sparklineLabel(input)` | 1 |  |
 | `renderSparklineImage` | `renderSparklineImage(input, options)` | 2 |  |
 | `mountSparkline` | `mountSparkline(target, input, options = {})` | 2 | Mount an &lt;img&gt;; follows prefers-reduced-motion (no SMIL animation when reduced). |
+| `sparklineSvgFromRows` | `sparklineSvgFromRows(rows, { gradId = 'gradBase', animate = true, bullets = true, dot = null, axis = null, colors = {} } = {})` | 1 | The sparkline of the measure for any series: |
 <!-- usage:end api -->
 
 All functions take the same input object.
