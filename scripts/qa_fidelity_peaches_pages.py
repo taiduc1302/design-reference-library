@@ -156,7 +156,8 @@ SETTLE = """() => { for (const a of document.getAnimations()) { const t = a.effe
 
 
 def compare(a, b, out):
-    return round(100 * _compare(a, b, out)['changed_pixel_ratio'], 2)
+    stats = _compare(a, b, out)
+    return round(100 * stats['changed_pixel_ratio'], 2), stats['changed_blocks']
 
 
 def reconstruct(up: Path, spec: dict, model: dict, base: str) -> str:
@@ -312,12 +313,15 @@ def main():
                         shots[side] = OUT / f'{side}-{name}.png'
                         page.screenshot(path=str(shots[side]))
                         page.close()
-                    pct = compare(shots['upstream'], shots['adaptation'], OUT / f'diff-{name}.png')
+                    pct, blocks = compare(shots['upstream'], shots['adaptation'], OUT / f'diff-{name}.png')
                     limit = spec.get('limit', {}).get(state, 1.0)
                     report['measures'].append({'visual': key, 'page': spec['page'], 'state': state, 'dax': spec['dax'], 'size': [w, h], 'diff_pct': pct, 'limit_pct': limit})
                     print(f'{key:10} {state:13} diff {pct:6.2f} %')
+                    known = 4 if key == 'kpi' else 0  # the name of the data source in the hero card
                     if pct > limit:
                         fail.append(f'{name}: {pct} % > {limit} %')
+                    elif limit <= 1 and blocks > known:
+                        fail.append(f'{name}: {blocks} blocks differ ({known} are known)')
 
             # ---- 2. page vs the author's screenshot, frame vs page background
             if run('page'):
@@ -462,7 +466,6 @@ def behaviour(browser, base, harness, report, block_foreign):
     check('tap toggles the KPI explanation', touch.get_attribute("[data-visual='kpi'] .wop-card[data-metric='Export Value']", 'data-explain') == 'true')
     touch.close()
 
-    from qa_fidelity_peaches_kpi import compare as cmp
     for pname in ('Overview', 'Trade', 'Production', 'Tabular View'):
         shots = {}
         for side, q in (('plain', ''), ('hostile', '&hostile=1')):
@@ -472,8 +475,8 @@ def behaviour(browser, base, harness, report, block_foreign):
             shots[side] = OUT / f'page-{side}-{pname.lower().replace(" ", "-")}.png'
             pg.screenshot(path=str(shots[side]))
             pg.close()
-        pct = round(100 * cmp(shots['plain'], shots['hostile'], OUT / f'diff-hostile-{pname.lower().replace(" ", "-")}.png')['changed_pixel_ratio'], 2)
-        check(f'hostile host CSS leaves {pname} unchanged', pct < 0.5, f'{pct} %')
+        pct, blocks = compare(shots['plain'], shots['hostile'], OUT / f'diff-hostile-{pname.lower().replace(" ", "-")}.png')
+        check(f'hostile host CSS leaves {pname} unchanged', pct < 0.5 and not blocks, f'{pct} %, {blocks} blocks')
 
     for width in (1440, 1024, 768, 390, 320):
         for motion in ('no-preference', 'reduce'):

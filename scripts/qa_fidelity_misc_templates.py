@@ -92,6 +92,8 @@ def record(report, comp, name, stats, limit, extra=None):
     comp['pairs'].append(entry)
     if stats['changed_pixel_ratio'] > limit:
         report['failures'].append(f"{comp['component']}/{name}: {stats['changed_pixel_ratio']:.2%} of pixels differ (limit {limit:.0%})")
+    elif 'focus' not in name and limit <= 0.01 and stats['changed_blocks']:  # focus: the ring is this library's own
+        report['failures'].append(f"{comp['component']}/{name}: {stats['changed_blocks']} blocks differ")
     print(f"{comp['component']:9s} {name:40s} changed={stats['changed_pixel_ratio']:.4f} mean={stats['mean_abs_diff']}")
 
 

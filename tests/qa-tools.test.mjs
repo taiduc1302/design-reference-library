@@ -48,3 +48,23 @@ test('a name filter that matches nothing is refused, not reported as passed', { 
     assert.match(done.stderr, /nope/, call[0]);
   }
 });
+
+test('a small missing part and another picture size are noticed', { skip }, (t) => {
+  if (run('-c', 'import PIL, numpy').status !== 0) return t.skip('NOT_RUN: Pillow and numpy are not installed');
+  const out = ask(`
+import tempfile, os
+from pathlib import Path
+from PIL import Image, ImageDraw
+from qa_fidelity_peaches_kpi import compare
+with tempfile.TemporaryDirectory() as d:
+    d = Path(d)
+    im = Image.new('RGB', (800, 1100), 'white'); im.save(d / 'without.png')
+    ImageDraw.Draw(im).rectangle((100, 700, 160, 716), fill='black'); im.save(d / 'with.png')
+    Image.new('RGB', (800, 1000), 'white').save(d / 'short.png')
+    out = [compare(d / 'with.png', d / b, d / 'sheet.png') for b in ('with.png', 'without.png', 'short.png')]`);
+  assert.deepEqual([out[0].changed_pixel_ratio, out[0].changed_blocks], [0, 0]);
+  assert.ok(out[1].changed_pixel_ratio < 0.0015, 'far below the 1 % limit of the comparisons');
+  assert.ok(out[1].changed_blocks >= 2, `blocks ${out[1].changed_blocks}`);
+  assert.equal(out[2].changed_pixel_ratio, 1);
+  assert.deepEqual(out[2].sizes, [[800, 1100], [800, 1000]]);
+});

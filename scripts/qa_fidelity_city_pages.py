@@ -106,7 +106,8 @@ document.body.dataset.ready = '1';
 
 
 def compare(a, b, out):
-    return round(100 * _compare(a, b, out)['changed_pixel_ratio'], 2)
+    stats = _compare(a, b, out)
+    return round(100 * stats['changed_pixel_ratio'], 2), stats['changed_blocks']
 
 
 # ---------------------------------------------------------------- independent measure values (Python, from the rows)
@@ -252,11 +253,13 @@ def main():
                     shots[side] = OUT / f'{side}-{name}.png'
                     page.screenshot(path=str(shots[side]))
                     page.close()
-                pct = compare(shots['upstream'], shots['adaptation'], OUT / f'diff-{name}.png')
+                pct, blocks = compare(shots['upstream'], shots['adaptation'], OUT / f'diff-{name}.png')
                 report['html_measures'].append({'measure': name, 'state': state, 'size': [w, h], 'diff_pct': pct})
                 print(f'{name:34} diff {pct:6.2f} %')
-                if pct > 1.0:
-                    fail.append(f'{name}: {pct} % > 1 %')
+                # Known: the placeholder art of the cover, one block of the Overall card.
+                known = 80 if name == 'welcome-cover' else 1 if name.startswith('overall-') else 0
+                if pct > 1.0 or blocks > known:
+                    fail.append(f'{name}: {pct} % and {blocks} blocks differ ({known} are known)')
 
             overall_dax = dax('05-html-cards/Page-2---Overall-Performance-Card-HTML.dax')
             names = {'livability': 'Livability', 'affordability': 'Housing', 'transit': 'Transit', 'greenSpace': 'Green Space', 'emissions': 'Emissions'}
@@ -449,8 +452,8 @@ def main():
                     shots[side] = OUT / f'page-{state}-{side}.png'
                     pg.screenshot(path=str(shots[side]))
                     pg.close()
-                pct = compare(shots['plain'], shots['hostile'], OUT / f'diff-hostile-{state}.png')
-                check(f'hostile host CSS leaves {state} unchanged', pct < 0.5, f'{pct} %')
+                pct, blocks = compare(shots['plain'], shots['hostile'], OUT / f'diff-hostile-{state}.png')
+                check(f'hostile host CSS leaves {state} unchanged', pct < 0.5 and not blocks, f'{pct} %, {blocks} blocks')
 
             for state in PAGES + ['filterOpen', 'notificationsOpen']:
                 for width in (1440, 1024, 768, 390, 320):

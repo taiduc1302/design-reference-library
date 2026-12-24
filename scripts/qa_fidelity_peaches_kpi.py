@@ -153,14 +153,21 @@ def reconstruct_upstream(dax_text: str, model: dict, active: str, fonts_href: st
 
 # ---------------------------------------------------------------- image helpers
 def compare(a_path: Path, b_path: Path, out_path: Path):
+    """Share of pixels whose largest channel difference is over 24, and `changed_blocks`: the 40 px blocks in which more
+    than 5 % of the pixels changed. The share alone misses a small part: a missing number is 0.2 % of a card.
+    Pictures of different sizes count as wholly different."""
     from PIL import Image, ImageChops
     import numpy as np
     a = Image.open(a_path).convert('RGB')
     b = Image.open(b_path).convert('RGB')
+    sizes = [list(a.size), list(b.size)]
     if a.size != b.size:
         b = b.resize(a.size)
     diff = np.asarray(ImageChops.difference(a, b)).max(axis=2)
-    changed = float((diff > 24).mean())
+    over = diff > 24
+    changed = float(over.mean())
+    padded = np.pad(over, [(0, -n % 40) for n in over.shape]).astype(float)
+    blocks = int((padded.reshape(padded.shape[0] // 40, 40, -1, 40).mean(axis=(1, 3)) > 0.05).sum())
     heat = Image.fromarray(np.where(diff > 24, 255, (diff * 4).clip(0, 160)).astype('uint8'))
     w, h = a.size
     sheet = Image.new('RGB', (w, h * 3 + 16), '#ffffff')
@@ -168,7 +175,9 @@ def compare(a_path: Path, b_path: Path, out_path: Path):
     sheet.paste(b, (0, h + 8))
     sheet.paste(Image.merge('RGB', (heat, heat.point(lambda v: v // 3), heat.point(lambda v: v // 3))), (0, 2 * h + 16))
     sheet.save(out_path)
-    return {'changed_pixel_ratio': round(changed, 5), 'mean_abs_diff': round(float(diff.mean()), 3), 'max_diff': int(diff.max())}
+    if sizes[0] != sizes[1]:
+        return {'changed_pixel_ratio': 1.0, 'mean_abs_diff': round(float(diff.mean()), 3), 'max_diff': 255, 'changed_blocks': padded.size // 1600, 'sizes': sizes}
+    return {'changed_pixel_ratio': round(changed, 5), 'mean_abs_diff': round(float(diff.mean()), 3), 'max_diff': int(diff.max()), 'changed_blocks': blocks}
 
 
 # ---------------------------------------------------------------- main
@@ -280,6 +289,8 @@ def main():
                 report['pairs'].append({'state': state, 'active': active, 'hover': hover, **stats})
                 if stats['changed_pixel_ratio'] > (0.05 if state == 'longLabels' else 0.01):
                     report['failures'].append(f'{name}: {stats["changed_pixel_ratio"]:.2%} of pixels differ from the upstream reconstruction')
+                elif state != 'longLabels' and stats['changed_blocks'] > 4:  # 4: the name of the data source in the hero card
+                    report['failures'].append(f'{name}: {stats["changed_blocks"]} blocks differ from the upstream reconstruction (4 are known)')
                 print(f'{name:48s} changed={stats["changed_pixel_ratio"]:.4f} mean={stats["mean_abs_diff"]}')
 
             # ---- published screenshot side-by-side (local only)

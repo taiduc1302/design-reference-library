@@ -134,6 +134,8 @@ def main():
                 limit = 0.2 if state == 'longLabels' else 0.01  # long labels: intended deviation D5
                 if stats['changed_pixel_ratio'] > limit:
                     report['failures'].append(f'{name}: {stats["changed_pixel_ratio"]:.2%} of pixels differ')
+                elif state != 'longLabels' and stats['changed_blocks']:
+                    report['failures'].append(f'{name}: {stats["changed_blocks"]} blocks differ')
                 print(f'{name:28s} changed={stats["changed_pixel_ratio"]:.4f} mean={stats["mean_abs_diff"]}')
 
             shot = up / SCREENSHOT

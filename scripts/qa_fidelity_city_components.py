@@ -169,6 +169,8 @@ def intrinsic_check(key, reconstruct, states, size):
             report['components'][-1]['pairs'].append({'state': name, 'limit': 0.01, **stats})
             if stats['changed_pixel_ratio'] > 0.01:
                 report['failures'].append(f'{key}/{name}: {stats["changed_pixel_ratio"]:.2%} of pixels differ')
+            elif stats['changed_blocks']:
+                report['failures'].append(f'{key}/{name}: {stats["changed_blocks"]} blocks differ')
             print(f'{key:16s} {name:34s} changed={stats["changed_pixel_ratio"]:.4f} mean={stats["mean_abs_diff"]}')
     return run
 
@@ -532,6 +534,8 @@ def run_component(key, spec, browser, base, up: Path, report):
         comp['pairs'].append({'state': name, 'dax': dax_path, 'limit': limit, **stats})
         if stats['changed_pixel_ratio'] > limit:
             report['failures'].append(f'{key}/{name}: {stats["changed_pixel_ratio"]:.2%} of pixels differ (limit {limit:.0%})')
+        elif mode != 'focus' and limit <= 0.01 and stats['changed_blocks']:  # focus: the ring is this library's own
+            report['failures'].append(f'{key}/{name}: {stats["changed_blocks"]} blocks differ')
         print(f'{key:16s} {name:34s} changed={stats["changed_pixel_ratio"]:.4f} mean={stats["mean_abs_diff"]}')
     report['components'].append(comp)
 

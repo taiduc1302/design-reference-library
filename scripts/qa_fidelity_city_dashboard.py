@@ -31,8 +31,9 @@ from qa_fidelity_peaches_kpi import compare as _compare, serve, ROOT  # noqa: E4
 from dax_eval import DaxEval  # noqa: E402
 
 def compare(a, b, out):
-    """Changed-pixel percentage (max channel difference > 24), with the comparison sheet written to `out`."""
-    return round(100 * _compare(a, b, out)['changed_pixel_ratio'], 2)
+    """Changed-pixel percentage (max channel difference > 24) and changed blocks, with the comparison sheet written to `out`."""
+    stats = _compare(a, b, out)
+    return round(100 * stats['changed_pixel_ratio'], 2), stats['changed_blocks']
 
 
 PIN = '87020be37c73b8b5e34c91407919987e55e75780'
@@ -212,11 +213,11 @@ def main():
                         shots[side] = OUT / f'{side}-{name}.png'
                         page.screenshot(path=str(shots[side]))
                         page.close()
-                    pct = compare(shots['upstream'], shots['adaptation'], OUT / f'diff-{name}.png')
+                    pct, blocks = compare(shots['upstream'], shots['adaptation'], OUT / f'diff-{name}.png')
                     report['measures'].append({'visual': visual, 'state': state, 'dax': path, 'size': [w, h], 'diff_pct': pct})
                     print(f'{visual:12} {state:11} diff {pct:6.2f} %')
-                    if pct > 1.0 and state != 'longLabels':
-                        fail.append(f'{name}: {pct} % > 1 %')
+                    if pct > 1.0 or blocks:
+                        fail.append(f'{name}: {pct} % and {blocks} blocks differ')
 
             # card hover (author's flip) vs upstream hover
             for visual in ('livability', 'strongest'):
@@ -234,11 +235,11 @@ def main():
                     shots[side] = OUT / f'{side}-{name}.png'
                     page.screenshot(path=str(shots[side]))
                     page.close()
-                pct = compare(shots['upstream'], shots['adaptation'], OUT / f'diff-{name}.png')
+                pct, blocks = compare(shots['upstream'], shots['adaptation'], OUT / f'diff-{name}.png')
                 report['measures'].append({'visual': visual, 'state': 'base (hover)', 'dax': path, 'size': [w, h], 'diff_pct': pct})
                 print(f'{visual:12} hover       diff {pct:6.2f} %')
-                if pct > 1.0:
-                    fail.append(f'{name}: {pct} % > 1 %')
+                if pct > 1.0 or blocks:
+                    fail.append(f'{name}: {pct} % and {blocks} blocks differ')
 
             # ---- 2. page vs the author's screenshot
             page = browser.new_page(viewport={'width': 1280, 'height': 720}, device_scale_factor=1, reduced_motion='reduce')
@@ -311,8 +312,8 @@ def main():
                 shots[side] = OUT / f'page-{side}.png'
                 page.screenshot(path=str(shots[side]))
                 page.close()
-            pct = compare(shots['plain'], shots['hostile'], OUT / 'diff-hostile.png')
-            check('hostile host CSS leaves the page unchanged', pct < 0.5, f'{pct} %')
+            pct, blocks = compare(shots['plain'], shots['hostile'], OUT / 'diff-hostile.png')
+            check('hostile host CSS leaves the page unchanged', pct < 0.5 and not blocks, f'{pct} %, {blocks} blocks')
 
             for width in (1440, 1024, 768, 390, 320):
                 for motion in ('no-preference', 'reduce'):
