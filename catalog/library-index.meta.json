@@ -546,6 +546,96 @@
         "tooling"
       ],
       "limits": []
+    },
+    "kit-charts": {
+      "title": "Chart kit",
+      "use_for": "Line, bar and column charts, sparklines and change pills for your own data, in the City scorecard look.",
+      "not_for": "Radar, donut, heatmap or area charts; more than one series in a bar chart.",
+      "tags": [
+        "chart-line",
+        "chart-bar",
+        "sparkline",
+        "delta-pill"
+      ],
+      "primary": {
+        "render": "renderLineChart",
+        "mount": "mountLineChart",
+        "fixture": "EXAMPLE_LINE.data",
+        "host": "fluid",
+        "render_args": [
+          "input",
+          {
+            "value": {
+              "style": "city",
+              "title": "On-time departures, North Quay versus the network average, 2017â€“2024",
+              "axis": "smart",
+              "format": {
+                "decimals": 1,
+                "suffix": ""
+              }
+            }
+          }
+        ],
+        "mount_args": [
+          "input",
+          {
+            "value": {
+              "style": "city",
+              "title": "On-time departures, North Quay versus the network average, 2017â€“2024",
+              "axis": "smart",
+              "format": {
+                "decimals": 1,
+                "suffix": ""
+              }
+            }
+          }
+        ]
+      },
+      "limits": [
+        "Sparkline and pill are SVG images: recolour them with options.colors, not CSS.",
+        "Only the City look exists; the Assisted Report and Peaches chart styles are not built.",
+        "No fidelity status: a kit is a generalisation of the ports, not a port."
+      ],
+      "not_run": [
+        "Owner's visual verdict",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "Real Windows contrast theme",
+        "Touch devices",
+        "Project-specific adoption QA"
+      ]
+    },
+    "kit-dashboard": {
+      "title": "Dashboard kit",
+      "use_for": "Stat cards, page and chart headers, toggle, tile slicer and a scaling report shell for your own data, in the City scorecard look.",
+      "not_for": "Filter, notification or insight panels with free wording, and tables: not built yet.",
+      "tags": [
+        "kpi-card",
+        "page-shell",
+        "navigation",
+        "toggle",
+        "filter-panel",
+        "hover-detail"
+      ],
+      "primary": {
+        "render": "renderReportShell",
+        "mount": "mountReportShell",
+        "fixture": "EXAMPLE_REPORT_SHELL",
+        "host": "fluid"
+      },
+      "limits": [
+        "html slots and overlay of the report shell are trusted markup: never pass raw user input.",
+        "Type is the source report's: 9-12 px in many places.",
+        "No fidelity status: a kit is a generalisation of the ports, not a port."
+      ],
+      "not_run": [
+        "Owner's visual verdict",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "Real Windows contrast theme",
+        "Touch devices",
+        "Project-specific adoption QA"
+      ]
     }
   }
 }

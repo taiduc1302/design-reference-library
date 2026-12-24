@@ -43,6 +43,14 @@ Open `http://localhost:8765/gallery/fidelity.html`: each pattern shows the autho
 
 Records: [`catalog/visual-fidelity/patterns.json`](catalog/visual-fidelity/patterns.json) (fidelity states), [`catalog/visual-fidelity/upstream-inventory.json`](catalog/visual-fidelity/upstream-inventory.json) [VF-01 inventory notes](docs/VISUAL_FIDELITY_INVENTORY.md) and the VF-04 classification of all 91 templates in [`template-catalog.json`](catalog/visual-fidelity/template-catalog.json). Report page geometry: [`report-layouts/`](catalog/visual-fidelity/report-layouts/) (`python -I scripts/extract_pbi_layout.py --upstream <clone> --name city --out …`). Browser QA: `python scripts/qa_fidelity_peaches_kpi.py --upstream <clone at the pin>`, `python scripts/qa_fidelity_city_dashboard.py --upstream <city clone>`, `python scripts/qa_fidelity_city_components.py --upstream <city clone> [--only …]`, Peaches pages `python scripts/qa_fidelity_peaches_pages.py --upstream <peaches clone> [--evidence]`, gallery smoke test `python scripts/qa_gallery.py`; design tokens `python -I scripts/build_design_systems.py --pbi-theme <clone> --peaches <clone> --city <clone> [--check]`, specimen QA `python scripts/qa_fidelity_design_systems.py [--evidence] [--city-upstream <clone>]`.
 
+## Use it in another project
+
+Start with [`docs/USING_THIS_LIBRARY.md`](docs/USING_THIS_LIBRARY.md): a table from need to item, then one command that copies an item with everything it loads and the licences to keep.
+
+- [`components/kit/`](components/kit/README.md): stat cards, headers, controls, a report shell, line and bar charts, sparklines and change pills for your own data and wording. They draw the same pixels as the source-based ports.
+- [`catalog/library-index.json`](catalog/library-index.json): the same list for tools and agents.
+- [`docs/RENDERING_FIGURES.md`](docs/RENDERING_FIGURES.md): JSON to PNG, HTML or SVG from the command line.
+
 ## Start with an appropriate reference
 
 | Need | Reference | Stage |
@@ -83,7 +91,7 @@ Browse research-only candidates locally: run `python -m http.server 8765` from t
 
 Run offline research checks with `npm test` and `python scripts/validate_chanmeng666_research.py`. Optional five-mode real-browser QA: `python scripts/qa_opportunities.py` after installing Playwright + Chromium locally. Do not claim browser QA passed if the browser cannot launch or local HTTP is blocked.
 
-**QA status (PR #1, merged 2026-11-18):** Focused Node tests (23/23), catalog validation, and isolated Chromium checks passed. **Full `npm run check` from a complete checkout, real HTTP/ESM browser testing, and final manual accessibility review were NOT performed.** They are not required to keep the research catalog published, and are not being tracked as an active issue. If the gallery is later used as production UI, run these checks first. Evidence and limitations: [opportunity browser QA report](docs/QA_OPPORTUNITIES_2026-11-18.md).
+**QA status (PR #1, merged 2026-11-18):** Focused Node tests (23/23), catalog validation, and isolated Chromium checks passed. **Full `npm run check` from a complete checkout, real HTTP/ESM browser testing, and final manual accessibility review were NOT performed.** They are not required to keep the research catalog published; the remaining checks are tracked in [issue #9](https://github.com/taiduc1302/design-reference-library/issues/9). If the gallery is later used as production UI, run these checks first. Evidence and limitations: [opportunity browser QA report](docs/QA_OPPORTUNITIES_2026-11-18.md).
 
 ## How to use this library for a new project
 

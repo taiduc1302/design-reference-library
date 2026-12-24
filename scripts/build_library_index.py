@@ -402,6 +402,19 @@ def token_data_seeds(pattern_seeds: list[dict], entries: list[dict]) -> list[dic
     return seeds
 
 
+def kit_origin(folder: str) -> tuple[dict | None, dict]:
+    """Upstream pin and licence copy of a kit: LICENSE-<repository name>.txt next to it, pinned in catalog/upstreams.json."""
+    pins = {f['upstream'].split('/')[1]: f for f in json.loads(read('catalog/upstreams.json'))['forks']}
+    for path in sorted((ROOT / folder).glob('LICENSE-*.txt')):
+        pin = pins.get(path.stem[len('LICENSE-'):])
+        if pin:
+            rel = path.relative_to(ROOT).as_posix()
+            told = describe_licence(rel)
+            return ({'repository': pin['upstream'], 'commit': pin['upstream_sha'], 'url': f"https://github.com/{pin['upstream']}/tree/{pin['upstream_sha']}"},
+                    {'spdx': told['spdx'], 'copyright': told['copyright'], 'file': rel})
+    return None, {'spdx': None, 'copyright': None, 'file': None}
+
+
 def kit_seeds(taken_entrypoints: set[str]) -> list[dict]:
     """Discover components/kit items (folder per item, or one module per item). Absent folder -> no items."""
     base = ROOT / KIT_DIR
@@ -428,6 +441,7 @@ def kit_seeds(taken_entrypoints: set[str]) -> list[dict]:
             continue
         stem = posixpath.splitext(posixpath.basename(entry))[0]
         own_folder = folder != KIT_DIR
+        upstream, licence = kit_origin(folder)
         seeds.append({
             'id': name if name.startswith('kit-') else f'kit-{name}', 'kind': 'kit', 'catalog_title': name.replace('-', ' ').title(), 'origin': KIT_DIR,
             'entrypoint': entry,
@@ -435,9 +449,9 @@ def kit_seeds(taken_entrypoints: set[str]) -> list[dict]:
             'declared_styles': [], 'declared_exports': [],
             'fixtures': optional_file(folder, [f'{stem}.fixtures.mjs', f'{stem}-fixtures.mjs'] + (['fixtures.mjs'] if own_folder else [f'fixtures/{stem}.mjs'])),
             'demo': optional_file(folder, [f'{stem}.demo.html', f'{stem}-demo.html'] + (['demo.html'] if own_folder else [f'demo/{stem}.html'])),
-            'source_doc': optional_file(folder, ['SOURCE.md'] if own_folder else [f'{stem}.SOURCE.md', 'SOURCE.md']),
-            'tokens_module': None, 'upstream': None,
-            'licence': {'spdx': None, 'copyright': None, 'file': None},
+            'source_doc': optional_file(folder, ['SOURCE.md', 'README.md'] if own_folder else [f'{stem}.SOURCE.md', 'SOURCE.md']),
+            'tokens_module': None, 'upstream': upstream,
+            'licence': licence,
             'status': {'fidelity': None, 'qa': None, 'reviewer_verdict': None, 'approved': False},
             'deviations': {'total': 0, 'material': 0, 'material_ids': [], 'material_accepted': 0},
             'not_run': [], 'evidence': [], 'reference_sizes': [],
@@ -698,6 +712,9 @@ def build() -> tuple[dict, list[str], list[str]]:
     seeds = [seed_from_pattern(e) for e in entries]
     seeds += token_data_seeds(seeds, entries)
     seeds += kit_seeds({s['entrypoint'] for s in seeds if s['entrypoint']})
+    for seed in seeds:
+        if seed['kind'] == 'kit':  # kits have no catalog entry: their open checks are curated in the meta file
+            seed['not_run'] = list((meta['items'].get(seed['id']) or {}).get('not_run', []))
     ids = [s['id'] for s in seeds]
     duplicates = sorted({i for i in ids if ids.count(i) > 1})
     if duplicates:
