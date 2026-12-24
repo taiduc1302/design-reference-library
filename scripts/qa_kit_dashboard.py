@@ -334,8 +334,8 @@ def hostile(browser, base, report, only):
         pct, max_diff = compare(paths['plain'], paths['hostile'], OUT / f'hostile-{name}.png')
         report['hostile_css'].append({'case': case['id'], 'diff_pct': pct, 'max_channel_diff': max_diff})
         print(f"host {case['id']:34} diff {pct:5.2f} %  max {max_diff}")
-        if pct > 0:
-            fail.append(f'hostile host CSS changes {name}: {pct} %')
+        if pct > 0 or max_diff > 0:
+            fail.append(f'hostile host CSS changes {name}: {pct} % (max channel difference {max_diff})')
 
 
 
@@ -383,7 +383,7 @@ def main():
             if only:
                 page = browser.new_page()
                 page.goto(f'{base}{KIT}/examples/items.html')
-                items = page.evaluate(f"import('{KIT}/examples/demos.mjs').then((m) => m.DEMOS.map((d) => d.item))")
+                items = page.evaluate(f"Promise.all([import('{KIT}/examples/demos.mjs'), import('{KIT}/qa/equivalence.mjs')]).then(([d, q]) => [...d.DEMOS, ...Object.values(q.CASES)].map((x) => x.item))")
                 page.close()
                 known_names(ap, '--only', args.only, sorted(set(items)))
             if 'eq' in steps:

@@ -115,11 +115,8 @@ MEASURES = {
 }
 STATES = {'Overview': ['base', 'exportValue', 'tradeBalance', 'europe', 'country', 'longLabels', 'sparse'],
           'Trade': ['base', 'importFlow', 'europe', 'country', 'longLabels', 'sparse']}
-try:  # other pages register their measures here (same interface)
-    from qa_peaches_pages_registry import register  # noqa: E402
-    register(MEASURES, STATES)
-except ImportError:
-    pass
+from qa_peaches_pages_registry import register  # noqa: E402  (the measures of the other pages, same interface)
+register(MEASURES, STATES)
 
 HARNESS = """<!DOCTYPE html><html><head><meta charset='utf-8'>
 <link rel='stylesheet' href='{fonts}'>
@@ -351,6 +348,8 @@ def main():
                     report['pages'].append({'page': page_name, 'screenshot': shot_rel, 'state': 'REPLICA (= base)', 'offset_canvas_px': best[1], 'scale': K,
                                             'masked_regions': MASKS[page_name], 'threshold': 40, 'diff_pct': pct})
                     print(f'page {page_name} vs author screenshot (masked, offset {best[1]}) diff {pct:.2f} %')
+                    if pct > 3.5:  # recorded 2.0 to 2.8 %; an empty page gives 27 %
+                        fail.append(f'page {page_name} vs author screenshot: {pct} % > 3.5 %')
                 for page_name, bg in BACKGROUNDS.items():
                     if page_name not in layouts:
                         report['frames'].append({'page': page_name, 'status': 'NOT_RUN (page not assembled yet)'})
@@ -369,6 +368,8 @@ def main():
                     pct = masked_diff(raster, small, FRAME_MASKS, OUT / f'frame-{page_name.lower().replace(" ", "-")}-diff.png')
                     report['frames'].append({'page': page_name, 'background': f'src/StaticResources/RegisteredResources/{bg}', 'masked_regions': FRAME_MASKS, 'threshold': 40, 'diff_pct': pct})
                     print(f'frame {page_name} vs page background (masked) diff {pct:.2f} %')
+                    if pct > 0.5:  # recorded 0.18 to 0.23 %
+                        fail.append(f'frame {page_name} vs page background: {pct} % > 0.5 %')
 
             # ---- 3. behaviour
             if run('behaviour'):

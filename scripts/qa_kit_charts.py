@@ -247,6 +247,7 @@ def run_hostile(browser, base, report, evidence_shots):
         for case in cases:
             el = page.query_selector(f'[data-case="{case}"] [data-kc]')
             if el is None:
+                report['failures'].append(f'hostile {case} ({mode}): no chart drawn')
                 continue
             path = out / f'{case}--{mode}.png'
             el.scroll_into_view_if_needed()
@@ -255,6 +256,7 @@ def run_hostile(browser, base, report, evidence_shots):
         ctx.close()
     for case, pair in shots.items():
         if len(pair) < 2:
+            report['failures'].append(f'hostile {case}: drawn only {" and ".join(pair)}')
             continue
         from PIL import Image
         a, b = Image.open(pair['plain']), Image.open(pair['hostile'])
@@ -264,8 +266,8 @@ def run_hostile(browser, base, report, evidence_shots):
             continue
         result = compare(pair['plain'], pair['hostile'], out / f'{case}--compare.png')
         report['hostile'].append({'case': case, **result})
-        if result['changed_pixel_ratio'] > 0:
-            report['failures'].append(f"hostile {case}: {result['changed_pixel_ratio'] * 100:.3f} % of pixels changed under the hostile host stylesheet")
+        if result['changed_pixel_ratio'] > 0 or result['max_diff'] > 0:
+            report['failures'].append(f"hostile {case}: {result['changed_pixel_ratio'] * 100:.3f} % of pixels changed under the hostile host stylesheet (max channel difference {result['max_diff']})")
     print(f"  hostile: {len(shots)} charts compared")
 
 

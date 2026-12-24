@@ -347,6 +347,8 @@ def main():
             report['page']['temporal'] = {'screenshot': 'docs/screenshots/temporal-analysis.png', 'overlay': '#002F49 @ 47 % opacity (Background Filter, 53 % transparency)',
                                           'masked_regions': ART_MASKS + [TUTORIAL_MASK], 'offset_px': off, 'threshold': 40, 'diff_pct': pct, 'regions_diff_pct': regions}
             print(f'temporal page vs author screenshot (masked, overlay composited) {pct:.2f} % — regions {regions}')
+            if pct > 3.5:  # recorded 2.83 %
+                fail.append(f'temporal page vs author screenshot: {pct} % > 3.5 %')
 
             page = browser.new_page(viewport={'width': 1280, 'height': 720}, device_scale_factor=1, reduced_motion='reduce')
             page.goto(f'{base}{harness}?state=welcome&art=0{text_q}', wait_until='networkidle')
@@ -358,6 +360,8 @@ def main():
             report['page']['welcome'] = {'screenshot': 'docs/screenshots/home.png', 'note': "author's copy injected at QA time, placeholder art off; image not kept as evidence",
                                          'masked_regions': WELCOME_MASKS, 'offset_px': off, 'threshold': 40, 'diff_pct': pct}
             print(f'welcome page vs home.png (masked) {pct:.2f} %')
+            if pct > 2.0:  # recorded 1.42 %
+                fail.append(f'welcome page vs home.png: {pct} % > 2 %')
 
             # ---- 3. behaviour
             page = browser.new_page(viewport={'width': 1440, 'height': 900})
@@ -395,7 +399,7 @@ def main():
             check('Esc closes the pane and returns focus to the filter icon', page.locator('.cty-panel').count() == 0
                   and page.evaluate("document.activeElement.dataset.action") == 'filter')
             page.click("button[data-action='notifications']")
-            check('bell opens the notification panel', page.locator(".cty-panel[data-panel='notifications'] .cnp, .cty-panel[data-panel='notifications'] .cnp-empty").count() >= 1)
+            check('bell opens the notification panel', page.locator(".cty-panel[data-panel='notifications'] .cnp").count() == 1)
             page.click(".cty-panel .cty-close")
             check('close button closes the panel', page.locator('.cty-panel').count() == 0)
             page.click("button[data-action='filter']")

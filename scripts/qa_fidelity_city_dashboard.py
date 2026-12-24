@@ -252,6 +252,8 @@ def main():
             pct = masked_diff(shot, OUT / 'page-replica.png', OUT / 'page-replica-diff.png')
             report['page'] = {'screenshot': SCREENSHOT, 'masked_regions': MASKS, 'offset_px': [1, 1], 'threshold': 40, 'diff_pct': pct}
             print(f'page vs author screenshot (masked) diff {pct:.2f} %')
+            if pct > 2.5:  # recorded 1.76 %; an empty page gives 8.8 %
+                fail.append(f'page vs author screenshot: {pct} % > 2.5 %')
 
             # ---- 3. behaviour
             page = browser.new_page(viewport={'width': 1440, 'height': 900})
