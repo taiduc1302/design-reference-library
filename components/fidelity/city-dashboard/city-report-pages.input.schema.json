@@ -30,7 +30,8 @@
             "properties": {
               "city": {
                 "type": "string",
-                "description": "Name; the key that rows refer to, printed as it is."
+                "description": "Name; the key that rows refer to, printed as it is.",
+                "pattern": "[^\\s\\uFEFF]"
               },
               "state": {
                 "type": "string",
@@ -60,7 +61,8 @@
             "properties": {
               "city": {
                 "type": "string",
-                "description": "Must equal the city member of an entry of cities; a row for an unknown or missing city still counts in the all-cities averages."
+                "description": "Must equal the city member of an entry of cities; a row for a city that is not listed still counts in the all-cities averages (computeReportWarnings names it).",
+                "pattern": "[^\\s\\uFEFF]"
               },
               "year": {
                 "type": "integer",
@@ -124,7 +126,8 @@
         "null"
       ],
       "default": null,
-      "description": "City filter. null or missing: all cities (averages; the rank cards and some sentences stay empty or say \"Select a city to compare\"). A name that is not in the data leaves most visuals empty and makes the 10 Year Overview page throw."
+      "description": "City filter. null or missing: all cities (averages; the rank cards and some sentences stay empty or say \"Select a city to compare\"). A name that is not in the data, or a city without rows, leaves the visuals empty on every page.",
+      "pattern": "[^\\s\\uFEFF]"
     },
     "year": {
       "type": [
@@ -132,7 +135,7 @@
         "null"
       ],
       "default": null,
-      "description": "Year filter of the Executive Summary, Performance and Ranking pages. null or missing: all years are averaged, and the page header prints the current calendar year (see limits). A year without rows leaves the visuals empty."
+      "description": "Year filter of the Executive Summary, Performance and Ranking pages. null or missing: all years are averaged, and the page header prints the current calendar year unless allYearsLabel is given (see limits). A year without rows leaves the visuals empty."
     },
     "periodYear": {
       "type": [
@@ -151,7 +154,7 @@
         4
       ],
       "default": 0,
-      "description": "Executive Summary page: the selected metric tile. 0 Livability Index, 1 Housing Affordability, 2 Transit Quality, 3 Green Space, 4 Emissions. Another number counts as 0."
+      "description": "Executive Summary page: the selected metric tile. 0 Livability Index, 1 Housing Affordability, 2 Transit Quality, 3 Green Space, 4 Emissions. Another value throws."
     },
     "view": {
       "enum": [
@@ -271,6 +274,15 @@
         "type": "string",
         "description": "Image address for one tile."
       }
+    },
+    "allYearsLabel": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "[^\\s\\uFEFF]",
+      "default": null,
+      "description": "Text for the header of these three pages after \"Year:\" when no year is selected, for example \"All years\". Without it the header prints the current calendar year, as the source does."
     }
   },
   "x-throws": [
@@ -303,6 +315,81 @@
       "when": "as above (pass an empty array when you have no rows yet)",
       "error": "TypeError",
       "message": "state.data must have cities and rows arrays"
+    },
+    {
+      "pointer": "/data/cities/0/city",
+      "mutation": "remove",
+      "when": "a city without a name",
+      "error": "TypeError",
+      "message": "state.data.cities[0].city must be a non-empty string"
+    },
+    {
+      "pointer": "/data/rows/0/city",
+      "mutation": "remove",
+      "when": "a row without a city",
+      "error": "TypeError",
+      "message": "state.data.rows[0].city must be a non-empty string"
+    },
+    {
+      "pointer": "/data/rows/0/year",
+      "mutation": "remove",
+      "when": "a row without an integer year",
+      "error": "TypeError",
+      "message": "state.data.rows[0].year must be an integer year"
+    },
+    {
+      "pointer": "/data/rows/0/TransitScore",
+      "mutation": {
+        "set": "70"
+      },
+      "when": "a score that is neither a finite number nor null",
+      "error": "TypeError",
+      "message": "state.data.rows[0].TransitScore must be a finite number or null"
+    },
+    {
+      "pointer": "/city",
+      "mutation": {
+        "set": ""
+      },
+      "when": "empty, blank or not a string",
+      "error": "TypeError",
+      "message": "state.city must be a non-empty string"
+    },
+    {
+      "pointer": "/year",
+      "mutation": {
+        "set": "2024"
+      },
+      "when": "a year that is not an integer",
+      "error": "TypeError",
+      "message": "state.year must be an integer year"
+    },
+    {
+      "pointer": "/periodYear",
+      "mutation": {
+        "set": "2024"
+      },
+      "when": "the same for the other year filter",
+      "error": "TypeError",
+      "message": "state.periodYear must be an integer year"
+    },
+    {
+      "pointer": "/metricOrder",
+      "mutation": {
+        "set": 9
+      },
+      "when": "a number other than 0 to 4",
+      "error": "RangeError",
+      "message": "state.metricOrder must be an integer from 0 to 4"
+    },
+    {
+      "pointer": "/allYearsLabel",
+      "mutation": {
+        "set": " "
+      },
+      "when": "empty, blank or not a string",
+      "error": "TypeError",
+      "message": "state.allYearsLabel must be a non-empty string"
     }
   ],
   "x-fallbacks": [
@@ -340,7 +427,7 @@
       "mutation": {
         "set": "Atlantis"
       },
-      "result": "A city that is not in the data: the page frame without values (no error on this page).",
+      "result": "A city that is not in the data: the page frame without values, on every page. computeReportWarnings(state) names it.",
       "contains": [
         ">Atlantis<"
       ],
@@ -363,12 +450,30 @@
       "mutation": {
         "set": 2030
       },
-      "result": "A year without rows: the page frame without values.",
+      "result": "A year without rows: the page frame without values. computeReportWarnings(state) names it.",
       "contains": [
         ">2030<"
       ],
       "notContains": [
         "demonstrates"
+      ]
+    },
+    {
+      "pointer": "/year",
+      "mutation": "remove",
+      "result": "The mean of all years; the header prints the current calendar year (source behaviour), and computeReportWarnings(state) says so.",
+      "contains": [
+        "Port Maren demonstrates"
+      ]
+    },
+    {
+      "pointer": "/allYearsLabel",
+      "mutation": {
+        "set": "All years"
+      },
+      "result": "No effect while a year is selected; with `year: null` the header reads \"Year: All years\".",
+      "notContains": [
+        "All years"
       ]
     },
     {
@@ -459,33 +564,6 @@
       ],
       "notContains": [
         "demonstrates"
-      ]
-    },
-    {
-      "pointer": "/data/cities/0/city",
-      "mutation": "remove",
-      "result": "A city without a name is skipped by the filter pane.",
-      "schemaValid": false,
-      "contains": [
-        "City Performance"
-      ]
-    },
-    {
-      "pointer": "/data/rows/0/city",
-      "mutation": "remove",
-      "result": "A row without a city belongs to no city but still counts in the all-cities averages.",
-      "schemaValid": false,
-      "contains": [
-        "Port Maren demonstrates"
-      ]
-    },
-    {
-      "pointer": "/data/rows/0/year",
-      "mutation": "remove",
-      "result": "A row without a year is in no year.",
-      "schemaValid": false,
-      "contains": [
-        "Port Maren demonstrates"
       ]
     },
     {

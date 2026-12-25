@@ -41,12 +41,13 @@ export const HEADER_VARIANTS = {
   '10-Year Overview': ['City', 'Period'],
 };
 
-export function renderPageHeader({ title, city, metricOrder = 0, year, period = '2015-2024' }) {
+/** Without a `year` the source prints the current calendar year; `allYearsLabel` prints a text of yours in its place. */
+export function renderPageHeader({ title, city, metricOrder = 0, year, period = '2015-2024', allYearsLabel = null }) {
   const items = HEADER_VARIANTS[title];
   if (!items) throw new Error(`unknown header ${title}`);
   // SELECTEDVALUE(Parameter Order, 0) → SWITCH(…, "Livability Index") ; SELECTEDVALUE(Year, YEAR(TODAY())).
   const metric = (METRICS[metricOrder] ?? METRICS[0]).name;
-  const value = { City: escapeHtml(city ?? 'All Cities'), Metric: escapeHtml(metric), Year: t(year ?? new Date().getFullYear()), Period: escapeHtml(period) };
+  const value = { City: escapeHtml(city ?? 'All Cities'), Metric: escapeHtml(metric), Year: t(year ?? allYearsLabel ?? new Date().getFullYear()), Period: escapeHtml(period) };
   const color = { City: '#0A1628', Metric: '#0066CC', Year: '#0A1628', Period: '#0A1628' };
   return pageHeaderMarkup(escapeHtml(title), items.map((k) => ({ label: k, value: value[k], color: color[k] })));
 }

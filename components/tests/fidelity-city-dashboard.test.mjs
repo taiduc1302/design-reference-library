@@ -79,7 +79,9 @@ test('every value is escaped in the ported measures', () => {
   assert.ok(header.includes(escapeHtml(evil)));
   const card = renderDimensionCard({ name: evil, value: 1, gapText: '1 vs avg' }, 'strongest');
   assert.ok(!card.includes('<img'));
-  const page = renderExecutiveSummary({ ...BASE, city: evil });
+  const data = { ...BASE.data, cities: [...BASE.data.cities, { city: evil }] }; // a city must be listed (EXS-1)
+  const page = ['Trend', 'Compare', 'Ranking'].map((view) => renderExecutiveSummary({ ...BASE, data, city: evil, view })).join('');
+  assert.ok(page.includes(escapeHtml(evil)));
   assert.ok(!page.includes('<img src=x'));
   assert.throws(() => renderPageHeader({ title: 'Unknown' }));
 });
@@ -147,4 +149,81 @@ test('tile images: an address that the shared rule accepts is shown, whatever ch
   assert.doesNotMatch(renderExecutiveSummary({ ...BASE, tileImages: { 2: "x' onerror='alert(1)" } }), /onerror='/, 'it cannot leave the attribute');
   assert.equal(src('javascript:alert(1)'), undefined);
   assert.equal(src('//host/x.png'), undefined);
+});
+
+import { computeExecutiveModel, mountExecutiveSummary } from '../fidelity/city-dashboard/city-dashboard.mjs';
+
+const SMALL = { cities: [{ city: 'Port Maren' }, { city: 'Skerry Point' }], rows: [2015, 2023, 2024].flatMap((year, i) => ['Port Maren', 'Skerry Point'].map((city, j) => (
+  { city, year, LivabilityComposite: 60 + i + j, HousingAffordabilityIndex: 40 + j, TransitScore: 70 - j, GreenSpacePct: 30, EmissionsIndex: 45 + j }))) };
+const withRow = (i, more) => ({ ...SMALL, rows: SMALL.rows.map((r, k) => (k === i ? (more === null ? null : { ...r, ...more }) : r)) });
+/** A host that keeps the HTML it is given; there is no global `document` in Node, so a mount must use the host's own. */
+const host = () => { const h = { html: '', on: [], replaceChildren(c) { h.html = c?.html ?? ''; }, querySelector: () => null, querySelectorAll: () => [], contains: () => false,
+  addEventListener: (t) => h.on.push(t), removeEventListener: (t) => h.on.splice(h.on.indexOf(t), 1), ownerDocument: { activeElement: null, addEventListener() {}, removeEventListener() {}, defaultView: null,
+    createElement: () => ({ content: {}, set innerHTML(html) { this.content.html = html; } }) } }; return h; };
+
+test('Executive Summary: an input that is plainly wrong throws and names the field (EXS-1)', () => {
+  const state = { data: SMALL, city: 'Port Maren', year: 2024 };
+  const cases = [
+    [null, 'TypeError', 'input must be an object'], [[], 'TypeError', 'input must be an object'],
+    [{}, 'TypeError', 'data must have cities and rows arrays'], [{ data: { rows: [] } }, 'TypeError', 'data must have cities and rows arrays'], [{ data: { cities: [] } }, 'TypeError', 'data must have cities and rows arrays'],
+    [{ data: withRow(3, null) }, 'TypeError', 'data.rows[3] must be an object'],
+    [{ data: withRow(1, { city: undefined }) }, 'TypeError', 'data.rows[1].city must be a non-empty string'],
+    [{ data: withRow(1, { year: '2015' }) }, 'TypeError', 'data.rows[1].year must be an integer year'],
+    [{ data: withRow(2, { TransitScore: '70' }) }, 'TypeError', 'data.rows[2].TransitScore must be a finite number or null'],
+    [{ data: { ...SMALL, cities: [{ city: 'Port Maren' }, {}] } }, 'TypeError', 'data.cities[1].city must be a non-empty string'],
+    [{ data: { ...SMALL, cities: [{ city: 'Port Maren' }, { city: 'Port Maren' }] } }, 'RangeError', 'data.cities[1].city "Port Maren" is listed twice'],
+    [{ ...state, city: '' }, 'TypeError', 'city must be a non-empty string'], [{ ...state, city: 'Nowhere' }, 'RangeError', 'city "Nowhere" is not in data.cities'],
+    [{ ...state, year: '2024' }, 'TypeError', 'year must be an integer year'], [{ ...state, year: 2030 }, 'RangeError', 'year 2030 has no row in data.rows'],
+    [{ ...state, metricOrder: 9 }, 'RangeError', 'metricOrder must be an integer from 0 to 4'], [{ ...state, metricOrder: '1' }, 'TypeError', 'metricOrder must be an integer from 0 to 4'],
+    [{ ...state, allYearsLabel: 5 }, 'TypeError', 'allYearsLabel must be a non-empty string'],
+  ];
+  for (const [input, name, message] of cases) {
+    assert.throws(() => renderExecutiveSummary(input), { name, message }, message);
+    if (input && !Array.isArray(input)) assert.throws(() => computeExecutiveModel(input.data, input), { name, message }, `model: ${message}`);
+  }
+  assert.equal(renderExecutiveSummary(state, null), renderExecutiveSummary(state), 'null options are no options (OPT-1)');
+  assert.equal(renderExecutiveSummary({ ...state, metricOrder: null }), renderExecutiveSummary(state));
+  assert.equal(typeof renderExecutiveSummary({ data: { cities: [], rows: [] }, city: 'Port Maren', year: 2024 }), 'string', 'no data yet: the empty page');
+  assert.equal(renderExecutiveSummary({ ...state, data: withRow(0, { TransitScore: null, GreenSpacePct: undefined }) }).includes('Port Maren'), true, 'a missing score is a blank');
+});
+
+test('Executive Summary: the model names what the source draws without a word (EXS-1, EXS-2, CRP-4, CRP-5)', () => {
+  const state = { city: 'Port Maren', year: 2024 };
+  const warn = (data, more) => computeExecutiveModel(data, { ...state, ...more }).warnings;
+  assert.deepEqual(warn(SMALL), []);
+  for (const s of [BASE, ...Object.values(STATES)]) assert.deepEqual(computeExecutiveModel(s.data, { ...s, allYearsLabel: 'All' }).warnings, []);
+  assert.deepEqual(warn(SMALL, { year: null }), [`no year is selected: the scores are the mean of all years, but the header prints the current calendar year, ${new Date().getFullYear()}. Pass allYearsLabel to print a text instead.`]);
+  assert.deepEqual(warn(SMALL, { year: null, allYearsLabel: 'All years' }), []);
+  assert.deepEqual(warn({ ...SMALL, rows: [...SMALL.rows, { ...SMALL.rows[0], city: 'Foo Bay' }] }), ['data.rows has rows of 1 city that data.cities does not list (Foo Bay): they count in the averages of all cities only.']);
+  assert.deepEqual(warn({ ...SMALL, rows: [...SMALL.rows, SMALL.rows[0]] }), ['data.rows has more than one row for Port Maren 2015: their scores are averaged.']);
+  assert.deepEqual(warn({ ...SMALL, rows: SMALL.rows.slice(0, -2).concat(SMALL.rows.at(-1)) }), ['Port Maren has no row for 2024: its visuals are empty, and a gap is the average with a minus sign.']);
+  assert.deepEqual(warn(withRow(0, { TransitScore: 700 })), ['data.rows[0].TransitScore is 700, outside 0 to 100: the source has no range check and draws it as it is.']);
+  assert.deepEqual(warn({ ...SMALL, rows: SMALL.rows.filter((r) => r.year > 2015) }), ['the data runs from 2023 to 2024, but fixed texts and axes say 2015 to 2024 ("Period: 2015-2024", "over 10 years", "of 10 years above avg"), and the change is measured between these two years.']);
+});
+
+test('Executive Summary: without a year the header can print a text instead of the calendar year (EXS-2)', () => {
+  const year = (more) => renderExecutiveSummary({ data: SMALL, city: 'Port Maren', ...more }).match(/Year:<\/span>\s*<span[^>]*>([^<]*)</)[1];
+  assert.equal(year(), String(new Date().getFullYear()), 'source: SELECTEDVALUE(Year, YEAR(TODAY()))');
+  assert.equal(year({ allYearsLabel: 'All <years>' }), 'All &lt;years&gt;');
+  assert.equal(year({ year: 2024, allYearsLabel: 'All years' }), '2024');
+});
+
+test('mountExecutiveSummary: names a wrong target, uses its document, and a second page has its own ids (EXS-3)', () => {
+  const state = { data: SMALL, city: 'Port Maren', year: 2024 };
+  for (const bad of [null, undefined, {}]) assert.throws(() => mountExecutiveSummary(bad, state), { name: 'TypeError', message: 'target must be a DOM element' });
+  assert.throws(() => mountExecutiveSummary(host(), null), { name: 'TypeError', message: 'input must be an object' });
+  const ids = (h) => [...h.html.matchAll(/\sid=["']([^"']+)["']/g)].map((m) => m[1]);
+  const a = host(); const b = host(); const c = host();
+  const first = mountExecutiveSummary(a, state, null); mountExecutiveSummary(b, state); mountExecutiveSummary(c, state, { idPrefix: 'mine' });
+  assert.ok(ids(a).length >= 8);
+  for (const [x, y] of [[a, b], [a, c], [b, c]]) assert.deepEqual(ids(x).filter((id) => ids(y).includes(id)), []);
+  assert.ok(ids(c).every((id) => id.startsWith('mine-')));
+  const before = a.html;
+  assert.throws(() => first.update({ city: 'Nowhere' }), RangeError);
+  assert.equal(first.state.city, 'Port Maren', 'a refused update changes nothing');
+  assert.equal(a.html, before);
+  first.update({ city: 'Skerry Point' });
+  assert.notEqual(a.html, before);
+  first.destroy();
+  assert.deepEqual([a.html, a.on], ['', []]);
 });
