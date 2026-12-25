@@ -2,7 +2,6 @@
   "$comment": "Drives scripts/build_usage_docs.py, scripts/qa_usage_examples.py and components/tests/usage-docs.test.mjs. One entry per USAGE file. `cssVars` and `hardWired` hold the hand-written judgement text that the generator places in tables; everything else names files and exports that the test loads and runs.",
   "fictionalDomain": "Harbourline Ferry Network: an invented ferry operator, its invented ports and island states. No real company, place or figure.",
   "notStarted": [
-    "peaches-report-pages",
     "city-executive-summary",
     "city-report-pages",
     "city-performance-insight",
@@ -1631,6 +1630,172 @@
           "selector": ".wpt",
           "property": "z-index",
           "expect": "77"
+        }
+      ]
+    },
+    {
+      "id": "peaches-report-pages",
+      "catalogIds": [
+        "peaches-report-pages"
+      ],
+      "folder": "peaches-dashboard",
+      "doc": "USAGE.md",
+      "modules": [
+        "peaches-dashboard.mjs"
+      ],
+      "stylesheets": [
+        "peaches-dashboard.css"
+      ],
+      "requiredStylesheets": [
+        "peaches-dashboard.css",
+        "../fonts/fonts.css",
+        "../peaches-kpi-row/peaches-kpi-row.css",
+        "../peaches-trade-tower/peaches-trade-tower.css"
+      ],
+      "tokenSheets": [
+        "../design-systems/peaches.css",
+        "../peaches-kpi-row/peaches-kpi-row.css",
+        "../peaches-trade-tower/peaches-trade-tower.css"
+      ],
+      "requiredBlocks": [
+        "api",
+        "input",
+        "throws",
+        "fallbacks",
+        "css-vars",
+        "example",
+        "hard-wired",
+        "listing"
+      ],
+      "inputs": [
+        {
+          "schema": "input.schema.json",
+          "module": "peaches-dashboard.mjs",
+          "render": "renderPeachesPage",
+          "compute": "computePage",
+          "mount": "mountPeachesDashboard",
+          "renderArgs": [
+            {
+              "idPrefix": "ex"
+            }
+          ],
+          "rootMarker": "class='wopd'",
+          "accepts": [
+            {
+              "module": "fixtures.mjs",
+              "path": "BASE"
+            },
+            {
+              "module": "fixtures.mjs",
+              "path": "STATES.country"
+            },
+            {
+              "module": "fixtures.mjs",
+              "path": "STATES.yieldTable"
+            },
+            {
+              "module": "fixtures.mjs",
+              "path": "STATES.sparse"
+            }
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example.html",
+          "rootSelector": ".wopd",
+          "settleMs": 900,
+          "input": {
+            "schema": "input.schema.json",
+            "index": 1
+          }
+        }
+      ],
+      "exampleRenders": {
+        "input.schema.json": [
+          "Harbourline Ferry Network",
+          "fictional data",
+          "Production 15y Trend",
+          "+27.4%",
+          "10.5M",
+          "+1.8% vs 2024",
+          "#1 Brightwater · 3.9M t · 37% share",
+          "5 countries · Harbourline freight ledger 2025",
+          "$1.6B",
+          "Maren Isles Leads",
+          "50.5% share",
+          "Europe",
+          "45%"
+        ]
+      },
+      "listings": {
+        "visuals": {
+          "module": "peaches-dashboard.mjs",
+          "from": "LAYOUTS",
+          "columns": [
+            [
+              "`page`",
+              "$key",
+              "code"
+            ],
+            [
+              "Visuals (`data-visual` keys, as drawn on the 1280 × 720 canvas)",
+              "$value|keys",
+              "code"
+            ]
+          ]
+        }
+      },
+      "hardWired": [
+        "PEACH ATLAS / WORLD EDITION 26 (sidebar emblem), Welcome, Overview, Production, Trade, Tabular View (page names)",
+        "The World of Peaches / Production · Trade · Global Insights, Who Grows / Volume · Area · Yield by Country, and the other page headers",
+        "Year, Region, All (slicers); How to read / Learn how to use this report",
+        "Every KPI label and sentence, with \"peach\" as the subject: GLOBAL PRODUCTION · TONNES, Global peach production reached <value> tonnes in <year> …",
+        "<metric> <n>y Trend, Total tonnes produced per year, YoY gain, YoY drop, PEAK, LOW, REGIONAL SHARE, Output distribution by continent",
+        "TRADE PENETRATION, MARKET OPPORTUNITY, TOP EXPORTER, TOP 3 RANKING, <n>-YEAR CAGR and the other Trade page labels",
+        "TOP PRODUCER, TOTAL PRODUCED, AREA HARVESTED, AVG YIELD, CAGR and their explanations on the Production page",
+        "TABULAR VIEW, Peach Data by Continent, Explore <n> countries · Search, group and sort freely, and the table's controls and column names",
+        "Explore Dashboard, Tonnes Produced, Hectares Harvested, Trade Deficit / Surplus (Welcome page)",
+        "$ … B, $ … M, … M, … K, t, ha, t/ha, % (currency symbol and units)"
+      ],
+      "hardWiredProbes": [
+        "PEACH ATLAS",
+        "The World of Peaches",
+        "Global peach production reached",
+        "REGIONAL SHARE",
+        "YoY gain",
+        "Learn how to use this report"
+      ],
+      "cssVars": {
+        "--wopd-k": "Internal: scale of the canvas, set by the mount from the width of the root (width / 1280, at most 1.5). Do not set it.",
+        "--wopd-jost": "Font stack of the HTML visuals (Jost from `../fonts/fonts.css`).",
+        "--wopd-serif": "Font stack of the display headings (Cormorant Garamond from `../fonts/fonts.css`).",
+        "--wopd-segoe": "Font stack of the native visuals (slicers, navigator, tile map): Segoe UI, a system font that is not shipped.",
+        "--x": "Internal: left edge of a visual in canvas px, written inline by the renderer.",
+        "--y": "Internal: top edge, as above.",
+        "--w": "Internal: width, as above.",
+        "--h": "Internal: height, as above.",
+        "--z": "Internal: stacking order of a visual, from the source report.",
+        "--u": "Internal unit of the embedded KPI row and trade tower; the page pins it (1 px on the canvas, 1.25 px for the tower in the stack). Do not set it.",
+        "--wtt-font": "Font of the embedded trade tower; the page points it at the Jost stack.",
+        "--wti-h1": "Internal: first colour of the Trade insight card's gradient, written inline per trade flow.",
+        "--wti-h2": "Internal: second colour, as above.",
+        "--wf-rgb": "Internal: accent of the waffle card as an r, g, b triple, written inline per production metric.",
+        "--wf-accent": "Internal: the same accent as a colour.",
+        "--wtv-control-font": "Font of the controls of the Tabular View (default Arial, as in the source measure). Set it on `.wopd` or any ancestor."
+      },
+      "themeProbes": [
+        {
+          "css": ".wopd { --wopd-jost: monospace; }",
+          "selector": ".wopd",
+          "property": "font-family",
+          "expect": "monospace"
+        },
+        {
+          "css": ":root { --wopd-jost: monospace; }",
+          "selector": ".wopd",
+          "property": "font-family",
+          "expectNot": "monospace"
         }
       ]
     }
