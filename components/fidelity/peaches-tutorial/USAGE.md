@@ -327,7 +327,7 @@ Colours are literals of the source (`#3D2F28` ink, `#C96A3A` accent, `#FAF6F0` w
 
 - The layer covers its host (`position: absolute; inset: 0`). Give the host a height: in an auto-height host with little content the panel is cut to that height and its list scrolls.
 - Panel: 340 px wide on the right edge, never wider than the host; the rest of the host is dimmed. In a 358 px host (a 390 px screen) it covers nearly the whole width.
-- Card: fills the host (measured: 1408 px wide in a 1408 px host). The source draws it in a 979 × 550 px visual, so give the host about that size; in a lower host its body scrolls.
+- Card: fills the host (seen in the screenshot of the card example at 1440 px: the card is as wide and as tall as the host). The source draws it in a 979 × 550 px visual, so give the host about that size; in a lower host its body scrolls.
 - Nothing scales: type is 10 to 24 px at every size.
 - The built-in trigger is 217.85 px wide by default (`--wpt-trigger-width`) and keeps the proportion of its art.
 
