@@ -127,7 +127,7 @@ export function computeYoyModel(input) {
   const d = normalize(input);
   if (d.city === null) throw new TypeError('city is required');
   const CurrentYear = d.maxYear;
-  const PrevYear = CurrentYear - 1;
+  const PrevYear = CurrentYear == null ? null : CurrentYear - 1; // no year at all (a row city without rows): not "-1"
   const CurrentValue = d.value(d.city, CurrentYear);
   const PrevValue = d.value(d.city, PrevYear);
   const Change = daxSub(CurrentValue, PrevValue);

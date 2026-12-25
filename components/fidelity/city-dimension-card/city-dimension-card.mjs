@@ -63,7 +63,7 @@ const xOf = (year) => 5 + daxInt(74 * ((year - X_MIN) / (X_MAX - X_MIN)));
  */
 export function computeDimensionCardModel(input) {
   if (!input || typeof input !== 'object') throw new TypeError('input must be an object');
-  const dim = CARD_DIMENSIONS[input.dimension];
+  const dim = Object.hasOwn(CARD_DIMENSIONS, input.dimension) ? CARD_DIMENSIONS[input.dimension] : null; // not an inherited key such as "constructor"
   if (!dim) throw new RangeError(`dimension must be one of ${Object.keys(CARD_DIMENSIONS).join(', ')}`);
   const CurrentCity = requireText(input.city, 'city');
   const SelectedYear = input.year == null ? null : requireYear(input.year, 'year');

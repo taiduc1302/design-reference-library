@@ -9,7 +9,7 @@ import { renderPageHeader, renderLivabilityCard, renderRankCard, renderDimension
 import { renderPageNavigator, renderNavIcons, renderViewToggle, renderMetricTiles, renderTutorialButton, renderLineChart, renderColumnChart, renderRankTable, FILTER_ICON, BELL_ICON } from './city-native.mjs';
 import { SIDEBAR_ART, EMBLEM, TILE_ART } from './city-art.mjs';
 import { renderRankTableWithCells } from './city-rank-table.mjs';
-import { toggleExplanation, wireDismissReset } from '../city-shared/city-shared.mjs';
+import { idStem, safeImageUrl, toggleExplanation, wireDismissReset } from '../city-shared/city-shared.mjs';
 
 export const SOURCE = {
   repository: 'https://github.com/gusbavia/city-sustainability-scorecard',
@@ -81,19 +81,21 @@ export function computeExecutiveModel(data, state) {
   };
 }
 
-/** Executive Summary page. `input` = { data, city, year, metricOrder, view, tileImages?, decimal? }. */
 /** Gives the fixed `cty-…` ids of the markup (frame clip path, gradients of the sidebar, tile and cover art, the
  *  titles that label regions) the prefix, together with the references to them, so that two City pages on one
  *  page share no id. Without a prefix the markup is returned as it is. The caller's text cannot be taken for an
  *  id: after escaping it holds no quote. */
 export function ownIds(html, idPrefix) {
-  if (!idPrefix) return html;
+  if (idPrefix === '') return html;
+  const stem = idStem(idPrefix, '');
+  if (!stem) return html;
   return html
-    .replace(/(\s(?:id|aria-labelledby)=)(['"])(cty-[\w-]+)\2/g, (m, attr, q, id) => `${attr}${q}${idPrefix}-${id}${q}`)
-    .replace(/(=['"]url\(#)(cty-[\w-]+\)['"])/g, (m, start, rest) => `${start}${idPrefix}-${rest}`);
+    .replace(/(\s(?:id|aria-labelledby)=)(['"])(cty-[\w-]+)\2/g, (m, attr, q, id) => `${attr}${q}${stem}-${id}${q}`)
+    .replace(/(=['"]url\(#)(cty-[\w-]+\)['"])/g, (m, start, rest) => `${start}${stem}-${rest}`);
 }
 
-/** `idPrefix`: set it when a second City page shares the document, so that their ids differ. */
+/** Executive Summary page. `input` = { data, city, year, metricOrder, view, tileImages?, decimal? }.
+ *  Set `idPrefix` when a second City page shares the document, so that their ids differ. */
 export function renderExecutiveSummary(input, { hrefFor, idPrefix } = {}) {
   return ownIds(executiveSummaryHtml(input, { hrefFor }), idPrefix);
 }
@@ -131,10 +133,9 @@ function executiveSummaryHtml(input, { hrefFor } = {}) {
 }
 
 function tileArt(images, order) {
-  const url = images?.[order];
-  if (typeof url === 'string' && /^(https:\/\/|data:image\/(png|jpeg|webp);base64,|\.{0,2}\/)/i.test(url) && !/["'<>\s]/.test(url)) {
-    return `<img src='${escapeHtml(url)}' alt=''>`;
-  }
+  // The image URL rule of every other port (https, a relative path, an image data URI); "//host/x.png" and "/\\host" name another host and are dropped.
+  const url = safeImageUrl(images?.[order] ?? null);
+  if (url !== null && !/["'<>\s]/.test(url)) return `<img src='${escapeHtml(url)}' alt=''>`;
   return TILE_ART[order] ?? '';
 }
 

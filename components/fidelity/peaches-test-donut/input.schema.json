@@ -1,0 +1,259 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/taiduc1302/design-reference-library/components/fidelity/peaches-test-donut/input.schema.json",
+  "title": "Peaches test donut input",
+  "description": "Input of computeDonutModel, donutSvg, renderTestDonut and mountTestDonut (peaches-test-donut.mjs): one to four parts of a whole and the text in the hole. The code ignores unknown members; this schema rejects them to catch typos.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "segments",
+    "valueText"
+  ],
+  "properties": {
+    "segments": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "description": "The parts, drawn clockwise from 3 o'clock in the four source colours, in this order. Each arc is the part's share of the sum, rounded to whole units of a 565-unit ring (largest remainder, so the arcs always close the ring). No part is sorted, merged or labelled on the ring.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label",
+          "value"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "pattern": "\\S",
+            "description": "Name of the part. Used only in the text alternative (\"Port Maren 50.2%\"); nothing on the ring shows it."
+          },
+          "value": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Size of the part in any unit; only the ratio to the sum matters. The text alternative prints the share with one decimal."
+          }
+        }
+      }
+    },
+    "label": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": "SHARE",
+      "description": "Small caption in the hole, printed as given (the source writes it in capitals). null or a missing member gives \"SHARE\". An empty string is accepted and leaves the line empty."
+    },
+    "valueText": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "The large text in the hole, printed as given. It is not computed from the segments: format it yourself (\"821\", \"63.2%\"). Ten characters (\"12,345,678\") fit the hole; see the sizing notes of the usage page."
+    }
+  },
+  "x-throws": [
+    {
+      "pointer": "",
+      "mutation": {
+        "set": null
+      },
+      "when": "input is not an object",
+      "error": "TypeError",
+      "message": "input must be an object"
+    },
+    {
+      "pointer": "/segments",
+      "mutation": "remove",
+      "when": "missing, not an array, or empty",
+      "error": "RangeError",
+      "message": "segments must contain 1-4 parts"
+    },
+    {
+      "pointer": "/segments",
+      "mutation": {
+        "set": [
+          {
+            "label": "A",
+            "value": 1
+          },
+          {
+            "label": "B",
+            "value": 1
+          },
+          {
+            "label": "C",
+            "value": 1
+          },
+          {
+            "label": "D",
+            "value": 1
+          },
+          {
+            "label": "E",
+            "value": 1
+          }
+        ]
+      },
+      "when": "more than four parts (there are four colours)",
+      "error": "RangeError",
+      "message": "segments must contain 1-4 parts"
+    },
+    {
+      "pointer": "/segments/0/label",
+      "mutation": "remove",
+      "when": "missing, not a string, empty or blank",
+      "error": "TypeError",
+      "message": "segments[0].label must be a non-empty string"
+    },
+    {
+      "pointer": "/segments/0/value",
+      "mutation": "remove",
+      "when": "missing or not a number",
+      "error": "RangeError",
+      "message": "segments[0].value must be a positive number"
+    },
+    {
+      "pointer": "/segments/1/value",
+      "mutation": {
+        "set": 0
+      },
+      "when": "zero or negative",
+      "error": "RangeError",
+      "message": "segments[1].value must be a positive number"
+    },
+    {
+      "pointer": "/segments/1/value",
+      "mutation": {
+        "set": "268"
+      },
+      "when": "a number written as a string (reported as a RangeError, not a TypeError)",
+      "error": "RangeError",
+      "message": "segments[1].value must be a positive number"
+    },
+    {
+      "pointer": "/label",
+      "mutation": {
+        "set": 5
+      },
+      "when": "not a string",
+      "error": "TypeError",
+      "message": "label must be a string"
+    },
+    {
+      "pointer": "/valueText",
+      "mutation": "remove",
+      "when": "missing, not a string, empty or blank",
+      "error": "TypeError",
+      "message": "valueText must be a non-empty string"
+    },
+    {
+      "pointer": "/valueText",
+      "mutation": {
+        "set": 821
+      },
+      "when": "a number instead of text",
+      "error": "TypeError",
+      "message": "valueText must be a non-empty string"
+    }
+  ],
+  "x-fallbacks": [
+    {
+      "pointer": "/label",
+      "mutation": "remove",
+      "contains": [
+        ">SHARE</text>",
+        ">SHARE 821. Port Maren 50.2%"
+      ],
+      "result": "The caption reads \"SHARE\"."
+    },
+    {
+      "pointer": "/label",
+      "mutation": {
+        "set": ""
+      },
+      "contains": [
+        "letter-spacing='2'></text>",
+        "> 821. Port Maren 50.2%"
+      ],
+      "result": "An empty caption line; the text alternative then starts with a space."
+    },
+    {
+      "pointer": "/segments",
+      "mutation": {
+        "set": [
+          {
+            "label": "All sailings",
+            "value": 7
+          }
+        ]
+      },
+      "contains": [
+        "stroke-dasharray='565 0' stroke-dashoffset='0'",
+        "All sailings 100%"
+      ],
+      "result": "One part: a closed ring in the first colour."
+    },
+    {
+      "pointer": "/segments/2/value",
+      "mutation": {
+        "set": 0.01
+      },
+      "contains": [
+        "stroke-dasharray='0 565'",
+        "Lantern Rock 0%"
+      ],
+      "result": "A share below 0.09 % rounds to 0 units: the arc is not drawn, the text alternative says 0%."
+    },
+    {
+      "pointer": "/valueText",
+      "mutation": {
+        "set": "1,234,567 sailings"
+      },
+      "contains": [
+        ">1,234,567 sailings</text>"
+      ],
+      "result": "Not shortened or scaled: the text is wider than the hole and runs over the ring."
+    }
+  ],
+  "examples": [
+    {
+      "segments": [
+        {
+          "label": "Orchard A",
+          "value": 38.2
+        },
+        {
+          "label": "Orchard B",
+          "value": 22.3
+        },
+        {
+          "label": "Orchard C",
+          "value": 15.9
+        },
+        {
+          "label": "Orchard D",
+          "value": 23.5
+        }
+      ],
+      "label": "SHARE",
+      "valueText": "63.2%"
+    },
+    {
+      "segments": [
+        {
+          "label": "Port Maren",
+          "value": 412
+        },
+        {
+          "label": "Skerry Point",
+          "value": 268
+        },
+        {
+          "label": "Lantern Rock",
+          "value": 141
+        }
+      ],
+      "label": "SAILINGS",
+      "valueText": "821"
+    }
+  ]
+}

@@ -3,21 +3,13 @@
   "fictionalDomain": "Harbourline Ferry Network: an invented ferry operator, its invented ports and island states. No real company, place or figure.",
   "notStarted": [
     "peaches-report-pages",
-    "city-executive-summary",
     "city-report-pages",
     "design-system-pbi-theme",
     "design-system-peaches",
     "design-system-city",
-    "city-performance-insight",
-    "city-dimension-card",
-    "city-rank-card",
     "city-tutorial",
     "peaches-tutorial",
-    "city-ranking-cells",
-    "peaches-test-donut",
-    "city-metric-image",
-    "assisted-report",
-    "with-without-toggle"
+    "assisted-report"
   ],
   "entries": [
     {
@@ -734,6 +726,776 @@
         "--cnp-height": "Panel height. The content does not scroll.",
         "--cnp-tone": "Internal: set per card from its tone. Do not override.",
         "--cnp-tone-15": "Internal: the faint card outline, set per card from its tone."
+      }
+    },
+    {
+      "id": "city-performance-insight",
+      "catalogIds": [
+        "city-performance-insight"
+      ],
+      "folder": "city-performance-insight",
+      "doc": "USAGE.md",
+      "modules": [
+        "city-performance-insight.mjs"
+      ],
+      "stylesheets": [
+        "city-performance-insight.css"
+      ],
+      "tokenSheets": [
+        "../design-systems/city.css"
+      ],
+      "inputs": [
+        {
+          "schema": "input.schema.json",
+          "module": "city-performance-insight.mjs",
+          "render": "renderPerformanceInsight",
+          "compute": "computePerformanceInsightModel",
+          "mount": "mountPerformanceInsight",
+          "rootMarker": "<section class=\"cpi\">",
+          "fixture": {
+            "module": "fixtures.mjs",
+            "path": "BASE_INSIGHT"
+          }
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example.html",
+          "rootSelector": ".cpi",
+          "input": {
+            "schema": "input.schema.json",
+            "index": 1
+          }
+        }
+      ],
+      "exampleRenders": {
+        "input.schema.json": [
+          "Port Maren demonstrates moderate urban performance",
+          "Excels in transit infrastructure (74.6%), while green space availability (28.1%) presents the key development opportunity.",
+          "Variance suggests focused intervention potential.",
+          "2/5 dimensions exceed baseline."
+        ]
+      },
+      "hardWired": [
+        "<city> demonstrates strong|moderate|developing urban performance (headline)",
+        "No City (headline when no city is given)",
+        "Excels in <strength> (<value>%), while <opportunity> (<value>%) presents the key development opportunity.",
+        "livability / housing affordability / transit infrastructure / green space coverage / emissions control (strength, chosen by the highest score)",
+        "livability / housing affordability / transit quality / green space availability / emissions management (opportunity, chosen by the lowest score)",
+        "Performance is well-balanced across metrics.  /  Variance suggests focused intervention potential.",
+        "<n>/5 dimensions exceed baseline.",
+        "% (after both figures, whatever the unit of the scores)"
+      ],
+      "hardWiredProbes": [
+        " demonstrates ",
+        " urban performance ",
+        "Excels in ",
+        "presents the key development opportunity. ",
+        "Performance is ",
+        ">well-balanced<",
+        " across metrics.",
+        ">Variance<",
+        " suggests focused intervention potential.",
+        "/5 dimensions</span> exceed baseline.",
+        ">transit infrastructure<",
+        ">green space availability<",
+        ">housing affordability<"
+      ],
+      "themeProbes": [
+        {
+          "css": ".cpi .cpi-box { border-left-color: rgb(1, 2, 3); }",
+          "selector": ".cpi-box",
+          "property": "border-left-color",
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": "body { color: rgb(1, 2, 3); font-size: 30px; }",
+          "selector": ".cpi-text",
+          "property": "color",
+          "expectNot": "rgb(1, 2, 3)"
+        },
+        {
+          "css": "body { color: rgb(1, 2, 3); font-size: 30px; }",
+          "selector": ".cpi-text",
+          "property": "font-size",
+          "expect": "13px"
+        }
+      ],
+      "cssVars": {}
+    },
+    {
+      "id": "city-dimension-card",
+      "catalogIds": [
+        "city-dimension-card"
+      ],
+      "folder": "city-dimension-card",
+      "doc": "USAGE.md",
+      "modules": [
+        "city-dimension-card.mjs"
+      ],
+      "stylesheets": [
+        "city-dimension-card.css"
+      ],
+      "tokenSheets": [
+        "../design-systems/city.css"
+      ],
+      "inputs": [
+        {
+          "schema": "input.schema.json",
+          "module": "city-dimension-card.mjs",
+          "render": "renderDimensionCard",
+          "compute": "computeDimensionCardModel",
+          "mount": "mountDimensionCard",
+          "rootMarker": "<article class=\"cdc\"",
+          "fixture": {
+            "module": "fixtures.mjs",
+            "path": "BASE_CARDS.0"
+          }
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example.html",
+          "rootSelector": ".cdc",
+          "settleMs": 1800,
+          "input": {
+            "schema": "input.schema.json",
+            "index": 1
+          }
+        }
+      ],
+      "exampleRenders": {
+        "input.schema.json": [
+          "49.5",
+          "Avg Emissions Index",
+          "Avg Emissions Index 2015–2024, 2021 marked",
+          "Quick Guide",
+          "This index indicates air pollution and greenhouse gas emissions. Lower values indicate better air quality ."
+        ]
+      },
+      "hardWired": [
+        "Avg Livability Score / Avg Housing Affordability / Avg Transit Score / Avg Emissions Index / Green Space % / Overall Baseline (caption, chosen by dimension)",
+        "Quick Guide, followed by one fixed explanation per dimension, e.g. This index indicates air pollution and greenhouse gas emissions. Lower values indicate better air quality.",
+        "2015, 2020, 2024 (year labels inside the sparkline image, whatever years the series holds)",
+        "% (after the greenSpace value only)",
+        "<caption> 2015–2024, <year> marked (text alternative of the sparkline image)"
+      ],
+      "hardWiredProbes": [
+        ">Quick Guide<",
+        ">Overall Baseline<",
+        ">Avg Emissions Index<",
+        "Lower values indicate better air quality",
+        "average score across all 5 dimensions",
+        "%3E2015%3C%2Ftext%3E",
+        "%3E2020%3C%2Ftext%3E",
+        "%3E2024%3C%2Ftext%3E",
+        " 2015–2024, ",
+        " marked\""
+      ],
+      "themeProbes": [
+        {
+          "css": ".cdc { --cdc-accent: rgb(1, 2, 3); }",
+          "selector": ".cdc-tip",
+          "property": "background-color",
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ":root { --cdc-accent: rgb(1, 2, 3); }",
+          "selector": ".cdc-tip",
+          "property": "background-color",
+          "expectNot": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ".cards { --cdc-min-height: 300px; }",
+          "selector": ".cdc",
+          "property": "min-height",
+          "expect": "300px"
+        }
+      ],
+      "cssVars": {
+        "--cdc-accent": "Background of the Quick Guide and the focus outline. The line, the dot and the gradient inside the sparkline image are drawn with their own literals (#0066CC, #C75B5B) and do not follow it.",
+        "--cdc-min-height": "Minimum height of the card's content box (the card is 24 px taller: 12 px padding above and below). Keeps the card visible in a host without a height."
+      }
+    },
+    {
+      "id": "city-rank-card",
+      "catalogIds": [
+        "city-rank-card"
+      ],
+      "folder": "city-rank-card",
+      "doc": "USAGE.md",
+      "modules": [
+        "city-rank-card.mjs"
+      ],
+      "stylesheets": [
+        "city-rank-card.css"
+      ],
+      "tokenSheets": [
+        "../design-systems/city.css"
+      ],
+      "inputs": [
+        {
+          "schema": "input.schema.json",
+          "module": "city-rank-card.mjs",
+          "render": "renderRankCard",
+          "compute": "computeRankCardModel",
+          "mount": "mountRankCard",
+          "rootMarker": "<article class=\"crk\"",
+          "fixture": {
+            "module": "fixtures.mjs",
+            "path": "BASE_RANK_CARDS.0"
+          }
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example.html",
+          "rootSelector": ".crk",
+          "settleMs": 1800,
+          "input": {
+            "schema": "input.schema.json",
+            "index": 1
+          }
+        }
+      ],
+      "exampleRenders": {
+        "input.schema.json": [
+          "4",
+          "Transit Rank",
+          "Last Year Rank",
+          "#2",
+          "↓2",
+          "-9.9%",
+          "Rank Insights",
+          "Shows city position in Transit Quality. Lower rank = better performance. Upward arrows indicate improved ranking."
+        ]
+      },
+      "hardWired": [
+        "Livability Rank / Housing Rank / Transit Rank / Emissions Rank / Green Space Rank (title, chosen by dimension)",
+        "#<rank> (the number sign before the rank and before last year's rank)",
+        "Last Year Rank, YoY (row labels, shown in capitals)",
+        "↑<n> / ↓<n> / — / N/A (pill: places gained, places lost, no change, no previous rank)",
+        "Rank Insights, followed by one fixed sentence per dimension, e.g. Shows city position in Transit Quality. Lower rank = better performance. Upward arrows indicate improved ranking.",
+        "YoY tracks year-over-year change in the score value."
+      ],
+      "hardWiredProbes": [
+        ">Livability Rank<",
+        ">Transit Rank<",
+        ">Last Year Rank<",
+        ">YoY<",
+        ">Rank Insights<",
+        "Lower rank = better performance. Upward arrows indicate improved ranking.",
+        "YoY tracks year-over-year change in the score value."
+      ],
+      "themeProbes": [
+        {
+          "css": ".crk { --crk-accent: rgb(1, 2, 3); }",
+          "selector": ".crk-rank",
+          "property": "color",
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ":root { --crk-accent: rgb(1, 2, 3); }",
+          "selector": ".crk-rank",
+          "property": "color",
+          "expectNot": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ".cards { --crk-min-height: 300px; }",
+          "selector": ".crk",
+          "property": "min-height",
+          "expect": "300px"
+        },
+        {
+          "css": ".crk { --crk-accent: rgb(1, 2, 3); }",
+          "selector": ".crk-pill[data-tone=\"down\"]",
+          "property": "color",
+          "expectNot": "rgb(1, 2, 3)"
+        }
+      ],
+      "cssVars": {
+        "--crk-accent": "The large rank, the background of Rank Insights and the focus outline. The blue of the \"up\" pill (#0066CC on #E6F3FF) is a literal and does not follow it.",
+        "--crk-min-height": "Minimum height of the card's content box (the card is 24 px taller: 12 px padding above and below). Keeps the card visible in a host without a height."
+      }
+    },
+    {
+      "id": "peaches-test-donut",
+      "catalogIds": [
+        "peaches-test-donut"
+      ],
+      "folder": "peaches-test-donut",
+      "doc": "USAGE.md",
+      "modules": [
+        "peaches-test-donut.mjs"
+      ],
+      "stylesheets": [
+        "peaches-test-donut.css"
+      ],
+      "tokenSheets": [
+        "../design-systems/peaches.css"
+      ],
+      "inputs": [
+        {
+          "schema": "input.schema.json",
+          "module": "peaches-test-donut.mjs",
+          "render": "renderTestDonut",
+          "compute": "computeDonutModel",
+          "mount": "mountTestDonut",
+          "rootMarker": "<figure class=\"wtd\"",
+          "fixture": {
+            "module": "fixtures.mjs",
+            "path": "DONUT_BASE"
+          }
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example.html",
+          "rootSelector": ".wtd",
+          "input": {
+            "schema": "input.schema.json",
+            "index": 1
+          }
+        }
+      ],
+      "exampleRenders": {
+        "input.schema.json": [
+          "SAILINGS 821. Port Maren 50.2%, Skerry Point 32.6%, Lantern Rock 17.2%",
+          "SAILINGS",
+          "821"
+        ]
+      },
+      "hardWired": [
+        "SHARE (caption when no label is given)",
+        "<label> <valueText>. <part> <share>%, … (text alternative of the drawing)"
+      ],
+      "hardWiredProbes": [],
+      "themeProbes": [
+        {
+          "css": ".wtd { background: rgb(1, 2, 3); }",
+          "selector": ".wtd",
+          "property": "background-color",
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ".wtd { background: rgb(1, 2, 3); }",
+          "selector": ".wtd-svg circle[r=\"65\"]",
+          "property": "fill",
+          "expectNot": "rgb(1, 2, 3)"
+        },
+        {
+          "css": "body { letter-spacing: 5px; }",
+          "selector": ".wtd",
+          "property": "letter-spacing",
+          "expect": "normal"
+        }
+      ],
+      "cssVars": {}
+    },
+    {
+      "id": "city-ranking-cells",
+      "catalogIds": [
+        "city-ranking-cells"
+      ],
+      "folder": "city-ranking-cells",
+      "doc": "USAGE.md",
+      "modules": [
+        "city-ranking-cells.mjs"
+      ],
+      "stylesheets": [
+        "city-ranking-cells.css"
+      ],
+      "tokenSheets": [
+        "../design-systems/city.css"
+      ],
+      "inputs": [
+        {
+          "schema": "input.schema.json",
+          "module": "city-ranking-cells.mjs",
+          "render": "renderGapCellImage",
+          "compute": "computeGapModel",
+          "mount": "mountRankingCell",
+          "rootMarker": "<img class=\"crc\" data-kind=\"gap\"",
+          "fixture": {
+            "module": "fixtures.mjs",
+            "path": "RANKING_ROWS.0"
+          }
+        },
+        {
+          "schema": "input-yoy.schema.json",
+          "module": "city-ranking-cells.mjs",
+          "render": "renderYoyCellImage",
+          "compute": "computeYoyModel",
+          "mount": "mountRankingCell",
+          "rootMarker": "<img class=\"crc\" data-kind=\"yoy\"",
+          "fixture": {
+            "module": "fixtures.mjs",
+            "path": "RANKING_ROWS.0"
+          }
+        },
+        {
+          "schema": "input-sparkline.schema.json",
+          "module": "city-ranking-cells.mjs",
+          "render": "renderSparklineCellImage",
+          "compute": "computeSparklineModel",
+          "mount": "mountRankingCell",
+          "fixture": {
+            "module": "fixtures.mjs",
+            "path": "RANKING_ROWS.0"
+          }
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example.html",
+          "rootSelector": "img.crc",
+          "settleMs": 1800,
+          "input": {
+            "schema": "input.schema.json",
+            "index": 1
+          }
+        },
+        {
+          "file": "usage-example.html",
+          "rootSelector": "img.crc[data-kind=\"yoy\"]",
+          "settleMs": 1800,
+          "input": {
+            "schema": "input-yoy.schema.json",
+            "index": 1
+          }
+        },
+        {
+          "file": "usage-example.html",
+          "rootSelector": "img.crc[data-kind=\"sparkline\"]",
+          "settleMs": 1800,
+          "input": {
+            "schema": "input-sparkline.schema.json",
+            "index": 1
+          }
+        }
+      ],
+      "exampleRenders": {
+        "input.schema.json": [
+          "Lantern Rock 2024: -2.5 vs the all-cities benchmark"
+        ],
+        "input-yoy.schema.json": [
+          "Lantern Rock: -6.6 from 2023 to 2024, among the three smallest changes"
+        ],
+        "input-sparkline.schema.json": [
+          "Lantern Rock trend 2015–2024; 2024 marked, down from 2023"
+        ]
+      },
+      "hardWired": [
+        "<city> <year>: <metric> <gap> vs the all-cities benchmark (text alternative of the gap cell)",
+        ", among the three largest gaps / , among the three smallest gaps",
+        "<city>: <metric> <change> from <year - 1> to <year> (text alternative of the YoY cell)",
+        ", among the three largest changes / , among the three smallest changes",
+        "<city> <metric> trend 2015–2024 (text alternative of the sparkline cell)",
+        "; <year> marked, down from <year - 1> / ; <year> marked, not down from <year - 1>",
+        "no value (in a text alternative when the cell is empty)",
+        "2015–2024 (the fixed window of the sparkline)"
+      ],
+      "hardWiredProbes": [
+        " vs the all-cities benchmark",
+        ", among the three smallest changes",
+        " trend 2015–2024",
+        " marked, down from "
+      ],
+      "themeProbes": [
+        {
+          "css": "table { --crc-width: 120px; }",
+          "selector": "img.crc",
+          "property": "width",
+          "expect": "120px"
+        },
+        {
+          "css": "td { --crc-height: 30px; }",
+          "selector": "img.crc",
+          "property": "height",
+          "expect": "30px"
+        }
+      ],
+      "cssVars": {
+        "--crc-width": "Displayed width of each cell image.",
+        "--crc-height": "Displayed height of each cell image. The pills are drawn 240 × 75 and the sparkline 84 × 22: at 77 × 22 the pills are stretched a little sideways, as in the report. Keep roughly that ratio (object-fit: fill)."
+      }
+    },
+    {
+      "id": "city-metric-image",
+      "catalogIds": [
+        "city-metric-image"
+      ],
+      "folder": "city-shared",
+      "doc": "USAGE.city-metric-image.md",
+      "modules": [
+        "metric-image.mjs"
+      ],
+      "stylesheets": [],
+      "tokenSheets": [
+        "../design-systems/city.css"
+      ],
+      "inputs": [
+        {
+          "schema": "city-metric-image.input.schema.json",
+          "module": "metric-image.mjs",
+          "render": "selectMetricImage",
+          "args": [
+            "order",
+            "images"
+          ],
+          "nullable": true
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example.city-metric-image.html",
+          "rootSelector": "#tile",
+          "uses": [
+            "selectMetricImage"
+          ],
+          "input": {
+            "schema": "city-metric-image.input.schema.json",
+            "index": 1
+          }
+        }
+      ],
+      "exampleRenders": {
+        "city-metric-image.input.schema.json": [
+          "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 fill=%22%23357B7B%22/%3E%3C/svg%3E"
+        ]
+      },
+      "hardWired": [],
+      "themeProbes": [],
+      "cssVars": {}
+    },
+    {
+      "id": "with-without-toggle",
+      "catalogIds": [
+        "with-without-toggle"
+      ],
+      "folder": "../concepts/with-without-toggle",
+      "doc": "USAGE.md",
+      "modules": [
+        "with-without-toggle.mjs"
+      ],
+      "stylesheets": [
+        "with-without-toggle.css"
+      ],
+      "inputs": [
+        {
+          "schema": "input.schema.json",
+          "module": "with-without-toggle.mjs",
+          "render": "renderWithWithoutToggle",
+          "compute": "normalizeInput",
+          "mount": "mountWithWithoutToggle",
+          "rootMarker": "<section class=\"wwt\"",
+          "fixture": {
+            "module": "fixtures.mjs",
+            "path": "BASE_INPUT"
+          }
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example.html",
+          "rootSelector": ".wwt",
+          "settleMs": 600,
+          "input": {
+            "schema": "input.schema.json",
+            "index": 1
+          }
+        }
+      ],
+      "exampleRenders": {
+        "input.schema.json": [
+          "Harbourline Ferry Network, Port Maren",
+          "The same Friday sailing, two ways",
+          "Boarding runs to the timetable",
+          "91%",
+          "7 min",
+          "+27 pts vs walk-up",
+          "−11 min vs walk-up",
+          "Cars left on the quay at departure",
+          "This is the sailing “With timed tickets”. The comparison switch needs JavaScript."
+        ]
+      },
+      "hardWired": [
+        "Compare, Without, With, Baseline, vs without, No change, Open, Closed (defaults of labels; each can be replaced)",
+        "Showing: <state>. The comparison switch needs JavaScript. (default static note; can be replaced)",
+        "+ / − before a change, pts as the change unit of a % metric",
+        "<count> / <total> (dot figure), <caption>: <count> of <total> and <caption>: <part> <value>, … (accessible names of the figures)"
+      ],
+      "hardWiredProbes": [],
+      "apiProseExempt": [
+        "render",
+        "mount"
+      ],
+      "themeProbes": [
+        {
+          "css": ".wwt { --wwt-ink: rgb(1, 2, 3); }",
+          "selector": ".wwt-title",
+          "property": "color",
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ":root { --wwt-ink: rgb(1, 2, 3); }",
+          "selector": ".wwt-title",
+          "property": "color",
+          "expectNot": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ".wwt { --wwt-series-1: rgb(1, 2, 3); }",
+          "selector": ".wwt-seg[data-slot=\"1\"]",
+          "property": "fill",
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": "body { color: rgb(1, 2, 3); }",
+          "selector": ".wwt-title",
+          "property": "color",
+          "expectNot": "rgb(1, 2, 3)"
+        }
+      ],
+      "cssVars": {
+        "--wwt-ink": "Title, headlines, metric values, figure captions, legend values.",
+        "--wwt-ink-2": "Intro, summaries, metric labels and units, legend names, the unselected option label.",
+        "--wwt-ink-3": "Eyebrow, change notes, static note, footnote, the \"/ total\" of the dot count.",
+        "--wwt-line": "Hairline around the control capsule and the cards.",
+        "--wwt-card": "Background of the control capsule, the metric tiles and the figure cards; also the gaps between bar parts.",
+        "--wwt-panel-without": "Panel surface in the \"without\" state.",
+        "--wwt-panel-with": "Panel surface in the \"with\" state.",
+        "--wwt-glow": "Lighter centre of the \"with\" surface, where the spreading circle started.",
+        "--wwt-thumb-without": "Sliding thumb under the \"without\" label.",
+        "--wwt-thumb-with": "Sliding thumb under the \"with\" label.",
+        "--wwt-on-thumb": "Label text on the thumb. Keep 4.5:1 against both thumb colours.",
+        "--wwt-focus": "Focus ring of the control.",
+        "--wwt-series-1": "First part of the split bar and its legend swatch.",
+        "--wwt-series-2": "Second part of the split bar.",
+        "--wwt-series-3": "Third part of the split bar.",
+        "--wwt-track-empty": "Unfilled end of the split bar.",
+        "--wwt-dot": "Open (filled) dots.",
+        "--wwt-dot-closed": "Outline of closed dots.",
+        "--wwt-ease-out": "Easing of the surface and copy transitions.",
+        "--wwt-ease-spring": "Easing of the thumb and of the dots.",
+        "--wwt-dur-reveal": "Time the \"with\" surface takes to spread.",
+        "--wwt-dur-reveal-without": "Time the \"without\" surface takes to spread.",
+        "--wwt-dur-thumb": "Time the thumb takes to slide.",
+        "--wwt-wash-r": "Internal: current radius of a surface circle. Do not override.",
+        "--wwt-wash-t": "Internal: transition of a surface circle. Do not override.",
+        "--wwt-fade": "Internal: transition of the copy variants. Do not override.",
+        "--wwt-ox": "Internal: x of the circle origin, set by the script from the chosen option.",
+        "--wwt-oy": "Internal: y of the circle origin, set by the script.",
+        "--wwt-gx": "Internal: x of the glow centre, set by the script.",
+        "--wwt-gy": "Internal: y of the glow centre, set by the script.",
+        "--wwt-r": "Internal: radius that covers the panel, set by the script."
+      }
+    },
+    {
+      "id": "city-executive-summary",
+      "catalogIds": [
+        "city-executive-summary"
+      ],
+      "folder": "city-dashboard",
+      "doc": "USAGE.city-executive-summary.md",
+      "modules": [
+        "city-dashboard.mjs"
+      ],
+      "stylesheets": [
+        "city-dashboard.css"
+      ],
+      "tokenSheets": [
+        "../design-systems/city.css"
+      ],
+      "inputs": [
+        {
+          "schema": "city-executive-summary.input.schema.json",
+          "module": "city-dashboard.mjs",
+          "render": "renderExecutiveSummary",
+          "mount": "mountExecutiveSummary",
+          "rootMarker": "<div class='cty' data-page='Executive Summary'",
+          "fixture": {
+            "module": "fixtures.mjs",
+            "path": "BASE"
+          }
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example.city-executive-summary.html",
+          "rootSelector": ".cty",
+          "settleMs": 800,
+          "input": {
+            "schema": "city-executive-summary.input.schema.json",
+            "index": 1
+          }
+        }
+      ],
+      "exampleRenders": {
+        "city-executive-summary.input.schema.json": [
+          "Port Maren",
+          "Transit Quality",
+          "63.4",
+          "out of 5 cities",
+          "Lower Tier",
+          "+3.0 vs avg",
+          "-3.8 vs avg",
+          "+19.7%",
+          "YoY (2023–2024): +0.8 pts",
+          "5 of 10 years above avg"
+        ]
+      },
+      "hardWired": [
+        "Executive Summary; City: / Metric: / Year: (header); All Cities (no city selected)",
+        "Choose a Page; Welcome, Executive Summary, Performance, Ranking, Temporal Analysis; Tutorial; SUPPORT (navigation)",
+        "Avg Livability Score, All Cities Avg, Gap; City Rank, Rank Context, out of <n> cities, Performance Tier, Upper Tier / Middle Tier / Lower Tier",
+        "Strongest Dimension, Weakest Dimension, Dimension Value, Gap vs Avg, <gap> vs avg; Housing Affordability / Transit Score / Green Space / Emissions",
+        "Quick Guide, Rank Insights and the explanation paragraph of each card",
+        "Select a Metric Below to Begin; Choose from the metrics below to explore city performance trends and insights; Livability Index, Housing Affordability, Transit Quality, Emissions (tiles)",
+        "Trend, Compare, Ranking (view switch)",
+        "<city> <metric> is improving|declining|stable <pct> over 10 years; YoY (<year - 1>–<year>): <change> pts; <n> of <n> years above avg",
+        "<city> <metric> (<value> pts) <pct> above|below benchmark; <n> cities above avg (<value> pts); <city> leads (<value>)",
+        "Rank: #<n>; Current Value: <value> pts; Biggest YoY gain: <city> (<change> pts); Rank, City, Value, 10y Trend, Yoy, Gap (table)",
+        "Benchmark (chart legend); Filters: choose a city or year; Notifications (button names)"
+      ],
+      "hardWiredProbes": [
+        "Choose a Page",
+        "Temporal Analysis",
+        "Avg Livability Score",
+        "All Cities Avg",
+        "Rank Context",
+        "Performance Tier",
+        "Strongest Dimension",
+        "Weakest Dimension",
+        "Quick Guide",
+        "Rank Insights",
+        "Select a Metric Below to Begin",
+        "over 10 years",
+        "years above avg",
+        "SUPPORT"
+      ],
+      "themeProbes": [
+        {
+          "css": ".cty { --cty-font: monospace; }",
+          "selector": ".cty",
+          "property": "font-family",
+          "expect": "monospace"
+        },
+        {
+          "css": ":root { --cty-font: monospace; }",
+          "selector": ".cty",
+          "property": "font-family",
+          "expectNot": "monospace"
+        }
+      ],
+      "cssVars": {
+        "--cty-k": "Scale of the 1280 × 720 canvas: container width ÷ 1280, at most 1.5. Set by mountExecutiveSummary on every resize; without it the canvas stays at 1:1. Do not set it yourself.",
+        "--cty-font": "Font stack of the page frame, the navigation, tiles, charts and table. The page header carries the source's inline \"Segoe UI\" and does not follow it.",
+        "--cty-font-semibold": "Font stack of the two semibold titles: the navigation title and the title above the metric tiles.",
+        "--x": "Internal: left edge of a visual on the canvas, written into the markup from the report layout.",
+        "--y": "Internal: top edge of a visual on the canvas.",
+        "--w": "Internal: width of a visual on the canvas.",
+        "--h": "Internal: height of a visual on the canvas.",
+        "--z": "Internal: stacking order of a visual, as in the report."
       }
     }
   ]

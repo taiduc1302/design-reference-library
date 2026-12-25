@@ -42,6 +42,22 @@ Where the source does the same, the default output is unchanged and the caller i
 - CRD-3: five custom properties (`--crd-accent`, `--crd-text`, `--crd-muted`, `--crd-grid`, `--crd-dot-ring`) with the source colours as fallbacks; `mountRadar` squeezes an axis label that is wider than its room, and `fitRadarLabels` does it for string output. String output that is never touched by script is still cut in a font wider than Segoe UI (measured: 12 px in Verdana).
 - CRD-4: source behaviour (the wrapper is 95 % of the host's height around a chart as wide as the host). The default is unchanged; the new option `fit: 'contain'` scales the chart to the smaller side of the host (measured: a 300 px chart in an 800 × 300 host, nothing cut).
 
+## Added on 2026-12-25: eight more usage pages (lane A)
+
+`city-performance-insight`, `city-dimension-card`, `city-rank-card`, `city-ranking-cells`, `city-metric-image`, `peaches-test-donut`, `with-without-toggle` and `city-executive-summary` now have a usage page, a tested schema and a second example. Three of them do not follow the one-folder, one-schema pattern:
+
+- `city-ranking-cells` has one schema per cell (`input.schema.json` for the gap, `input-yoy.schema.json`, `input-sparkline.schema.json`), because each cell reads a different part of the same object. The manifest lists the example page once per schema, so the page is opened three times by `qa_usage_examples.py`.
+- `city-metric-image` (in `city-shared/`) and `city-executive-summary` (in `city-dashboard/`) share their folder with other items, so their files carry the item id: `USAGE.<id>.md`, `<id>.input.schema.json`, `usage-example.<id>.html`. `scripts/build_library_index.py` already looks for the first two names.
+- `with-without-toggle` lives in `components/concepts/`; its manifest `folder` is `../concepts/with-without-toggle`.
+- Two manifest switches are new in `components/tests/usage-docs.test.mjs`: `args` (the function takes positional arguments; the schema's members are passed in that order) and `nullable` (the function may answer `null`). Only `city-metric-image` uses them.
+
+Repaired while writing them, each with a test that failed before:
+
+- `city-dimension-card`, `city-rank-card`: `dimension: "constructor"` (or another inherited object key) passed the lookup and ended in a misleading error about the series or the city values. Now the usual `RangeError`.
+- `city-ranking-cells` (`computeYoyModel`): a row city without any row had `PrevYear = -1`, which reached the text alternative ("from -1 to –").
+- `with-without-toggle` (`normalizeInput`): `metrics: [null]` or a null split part threw the engine's "Cannot read properties of null (reading 'id')".
+- `city-executive-summary` (`tileArt` in `city-dashboard.mjs`): `tileImages` had its own URL test that accepted `//host/x.png` and `/\host/x.png` and refused a bare relative path. It now uses `safeImageUrl` like every other port.
+
 ## Open defects
 
 None of these stops normal use.
@@ -49,3 +65,21 @@ None of these stops normal use.
 - FMT-1 `roundHalfAway` in `components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs` (behind `formatFixed` and `formatDax` of every port): the correction it adds before rounding grows with the number and reaches half a unit at about 500 million scaled units, so `formatFixed(123456789, '0.0')` gives `123456789.1`. Found while testing CYP-1 with a very large change; figures of ordinary size are not affected. Not repaired: the function decides the rounding of every port.
 - CTS-4 `computeSparklineModel`: an input without the `city` member returns an empty string without an error, as the peak card did before CPK-2. Read in the schema (`x-fallbacks`), not changed.
 - CYP-2 `pillSvg` in `components/fidelity/city-yoy-pill/city-yoy-pill.mjs` (the function the chart kit uses): it has no width guard; `yoyPillSvg` has one since CYP-1.
+- OPT-1 options passed as `null` end in the engine's destructuring `TypeError` in `renderDimensionCard`, `dimensionSparklineSvg`, `renderRankCard`, `renderTestDonut`, `donutSvg`, `renderGapCellImage`, `renderYoyCellImage`, `renderSparklineCellImage`, `sparklineCellSvg`, `renderSparklineCell`, `gapCellLabel`, `yoyCellLabel`, `sparklineCellLabel`, `renderWithWithoutToggle` and `renderExecutiveSummary` (each one was run). KPI-5 fixed this for the KPI row only. Expected: `null` is no options.
+- CPI-1 `computePerformanceInsightModel([])`: an array is reported as `scores.livability must be a finite number`, not as `input must be an object`.
+- CPI-2 `formatDax` (`city-shared.mjs`, through `formatFixed` in `peaches-kpi-row.mjs`): a value of 1e21 prints "1.000000001e+21%". No range check anywhere in the City components.
+- CDC-1 `dimensionSparklineSvg` (`city-dimension-card.mjs`): the labels "2015", "2020" and "2024" are fixed, and "2024" is drawn under the last point. A series from 2018 to 2020 shows "2024" on top of "2020"; a single row shows "2024" under it (seen in Chromium). May be source behaviour (`LastX`).
+- CDC-2 `computeDimensionCardModel`: a selected year outside 2015 to 2024 that has a row is accepted. Its value is the headline, the dot is placed outside the image (cx 95, cy -140 for 2026) and the text alternative still says "2026 marked". Expected: an error, or no "marked".
+- CRK-1 `computeRankCardModel`: `year` is required and checked but used for nothing (it is only returned as `CurrentYear`). Like CPK-2.
+- CRK-2 `renderRankCard`: a selected city without a value this year gives a card with a bare "#" and "N/A" (accessible name "Transit Rank #"). May be source behaviour (BLANK rank).
+- CRK-3 `computeRankCardModel`: `current` and `previous` are not type-checked (a string or an array counts as "no value"), and a negative value this year turns the sign of the percentage (a fall from 72.8 to -5 prints "+1556.0%").
+- CRK-4 `city-rank-card.css`: no width guard. At 120 px a three-digit rank breaks into "#" and "153" on two lines and the Rank Insights text is cut; at 100 px the percentage is cut (measured in Chromium at 184 px height).
+- WTD-1 `donutSvg` (`peaches-test-donut.mjs`): `idPrefix` defaults to the fixed `wtd` and is escaped but not checked, so two drawings made with `donutSvg` share one title id. `renderTestDonut` is not affected.
+- WTD-2 `computeDonutModel`: a value given as text is a `RangeError` where the other fields raise `TypeError`; `label: ""` is accepted and leaves a text alternative that starts with a space; two values of 1e308 (sum Infinity) draw three 1-unit arcs named "0%".
+- CRC-1 `computeSparklineModel` (`city-ranking-cells.mjs`): a `selectedYear` outside 2015 to 2024 puts the dot outside the image (cx -127 for 1999) while the text alternative says "1999 marked, not down from 1998". Same fault as CDC-2.
+- CRC-2 `city-ranking-cells.mjs` (`topBottom`, `normalize`): with six cities or fewer every pill is coloured (blue wins); for a year without any row every cell is blue and empty ("no value …, among the three largest gaps"); `benchmarks` given as an array or `null` is ignored without a word; the sparkline checks `year` although it does not use it.
+- MIM-1 `selectMetricImage` (`city-shared/metric-image.mjs`): a partial `images` object returns `null` for the metrics it leaves out instead of their placeholder, although the JSDoc types it as `Partial<Record<…>>`.
+- WWT-1 `normalizeInput` (`with-without-toggle.mjs`): a `labels` value that is not an object (a string, a number) is ignored and the defaults are used.
+- EXS-1 `renderExecutiveSummary` / `computeExecutiveModel` (`city-dashboard.mjs`, `city-data.mjs`): no input validation. `null` input, missing `data`, `data.rows` or `data.cities`, or a null row end in engine errors ("Cannot read properties of undefined (reading 'rows')"). An unknown city, a year given as text, a year without rows and a `metricOrder` outside 0 to 4 render a page with empty cards (unknown city: "Gap -65.8"; `metricOrder: 9`: header "Livability Index", chart named "Metric"). Expected: errors that name the field, as in the single components.
+- EXS-2 `renderPageHeader` (`city-page-html.mjs`, line 49): without a selected year the header prints the current calendar year (`new Date().getFullYear()`), so the page changes with the date and names a year the data may not hold. Source behaviour (`SELECTEDVALUE(Year, YEAR(TODAY()))`); needs a decision.
+- EXS-3 `city-dashboard.mjs`: `mountExecutiveSummary` takes `idPrefix` since 2026-12-25 but does not choose one for a second mount, so two pages in one document repeat the fixed ids (`cty-tiles-title`, `cty-clip`) unless the caller passes it; `mountExecutiveSummary(null, …)` fails with "Cannot read properties of null (reading 'addEventListener')" instead of "target must be a DOM element"; the mount uses the global `document`, not `target.ownerDocument` (read in the code).

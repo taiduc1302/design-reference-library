@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Peaches test donut - usage example (fictional data)</title>
+<link rel="stylesheet" href="../fonts/fonts.css"><!-- Jost and Cormorant Garamond, which the drawing names -->
+<link rel="stylesheet" href="./peaches-test-donut.css">
+<style>
+  body { margin: 16px; background: #F5F5F4; }
+  #donut { max-width: 400px; } /* the tile is a square, at most 400 px wide */
+</style>
+</head>
+<body>
+<div id="donut"></div>
+<script type="module">
+import { mountTestDonut } from './peaches-test-donut.mjs';
+
+// Fictional: weekly sailings from three ports of the Harbourline Ferry Network.
+const input = {
+  segments: [
+    { label: 'Port Maren', value: 412 },
+    { label: 'Skerry Point', value: 268 },
+    { label: 'Lantern Rock', value: 141 },
+  ],
+  label: 'SAILINGS',
+  valueText: '821', // not computed: the sum, formatted by the caller
+};
+
+const view = mountTestDonut(document.querySelector('#donut'), input);
+// view.update(nextInput) re-renders; view.destroy() empties the host.
+</script>
+</body>
+</html>
