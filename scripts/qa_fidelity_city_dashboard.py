@@ -303,6 +303,14 @@ def main():
             touch.tap("[data-visual='weakest'] .cty-card")
             touch.wait_for_timeout(700)
             check('tap toggles the explanation', touch.get_attribute("[data-visual='weakest'] .cty-card", 'data-open') == 'true')
+            # A touch screen leaves :hover and the focus on the tapped card: the second tap must still close what the first opened.
+            revealed = """() => { const card = document.querySelector("[data-visual='weakest'] .cty-card"); const c = card.getBoundingClientRect(); const t = card.querySelector('.cty-flip__tip').getBoundingClientRect(); return t.top <= c.top + c.height / 2 && t.bottom >= c.top + c.height / 2; }"""
+            seen = [touch.evaluate(revealed)]
+            for _ in range(2):
+                touch.tap("[data-visual='weakest'] .cty-card")
+                touch.wait_for_timeout(700)
+                seen.append(touch.evaluate(revealed))
+            check('taps 1, 2, 3 on a card open, close and open its explanation', seen == [True, False, True], str(seen))
             touch.close()
 
             # hostile host CSS must not change the page

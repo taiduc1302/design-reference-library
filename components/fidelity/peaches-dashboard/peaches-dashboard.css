@@ -364,6 +364,10 @@
 .wopd .wv-wrap:focus-visible { box-shadow: inset 0 0 0 2px #E8906A; }
 .wopd .wv-over { position: absolute; top: 0; left: 0; width: 100%; height: 100%; color: white; padding: 24px; opacity: 0; transition: opacity 0.35s ease; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; pointer-events: none; }
 .wopd .wv-wrap:hover .wv-over, .wopd .wv-wrap:focus .wv-over, .wopd .wv-wrap[data-explain='true'] .wv-over { opacity: 1; pointer-events: auto; }
+/* A second tap closes an explanation: a touch screen leaves :hover and the focus on the tapped tile, so the script marks
+   it with data-dismissed. After every reveal rule above (same specificity). The KPI row and the tower have this rule in their own sheets. */
+.wopd .wti-root[data-dismissed] .wti-over, .wopd .wmh-card[data-dismissed] .wmh-ov, .wopd .wk-card[data-dismissed] .wk-ov,
+.wopd .wf-mini[data-dismissed] .wf-over, .wopd .wv-wrap[data-dismissed] .wv-over { opacity: 0; pointer-events: none; }
 
 /* ================================================================ Page 4 - 001 - Tabular View */
 .wopd .wtv-canvas { width: 100%; height: 100%; background: #F5F5F4; font-family: var(--wopd-jost); }

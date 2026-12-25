@@ -53,6 +53,9 @@
 .cty-flip:hover .cty-flip__face, .cty-flip:hover .cty-flip__tip,
 .cty-card:focus-visible .cty-flip__face, .cty-card:focus-visible .cty-flip__tip,
 .cty-card[data-open='true'] .cty-flip__face, .cty-card[data-open='true'] .cty-flip__tip { transform: translateY(-100%); }
+/* A second tap closes: a touch screen leaves :hover and the focus on the tapped card, so the script marks it. */
+.cty-card[data-dismissed] .cty-flip:hover .cty-flip__face, .cty-card[data-dismissed] .cty-flip:hover .cty-flip__tip,
+.cty-card[data-dismissed]:focus-visible .cty-flip__face, .cty-card[data-dismissed]:focus-visible .cty-flip__tip { transform: none; }
 @keyframes cty-fade-in-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 .cty-fade { animation: cty-fade-in-up 0.8s ease-out forwards; }
 

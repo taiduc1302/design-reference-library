@@ -77,6 +77,9 @@
 .wop-kpi .wop-hero:hover .wop-hov,
 .wop-kpi .wop-hero:focus-visible .wop-hov,
 .wop-kpi .wop-hero[data-explain="true"] .wop-hov { opacity: 1; pointer-events: auto; }
+/* A second tap closes: a touch screen leaves :hover and the focus on the tapped tile, so the script marks it (D4). */
+.wop-kpi .wop-card[data-dismissed] .wop-ov,
+.wop-kpi .wop-hero[data-dismissed] .wop-hov { opacity: 0; pointer-events: none; }
 
 .wop-kpi .wop-hero:focus-visible,
 .wop-kpi .wop-card:focus-visible { outline: 2px solid var(--wop-acc); outline-offset: 3px; }

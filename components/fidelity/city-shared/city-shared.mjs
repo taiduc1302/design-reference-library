@@ -6,9 +6,9 @@
  * functions the measures use (FORMAT, INT, TOPN with ties, MAXX/MINX year
  * picks) so each component's compute*Model can mirror its measure's VARs.
  */
-import { escapeHtml, safeImageUrl, formatFixed, idStem } from '../peaches-kpi-row/peaches-kpi-row.mjs';
+import { escapeHtml, safeImageUrl, formatFixed, idStem, toggleExplanation, wireDismissReset } from '../peaches-kpi-row/peaches-kpi-row.mjs';
 
-export { escapeHtml, safeImageUrl, formatFixed, idStem };
+export { escapeHtml, safeImageUrl, formatFixed, idStem, toggleExplanation, wireDismissReset };
 
 export const CITY_SOURCE = Object.freeze({
   repository: 'gusbavia/city-sustainability-scorecard',

@@ -9,6 +9,7 @@ import { renderPageHeader, renderLivabilityCard, renderRankCard, renderDimension
 import { renderPageNavigator, renderNavIcons, renderViewToggle, renderMetricTiles, renderTutorialButton, renderLineChart, renderColumnChart, renderRankTable, FILTER_ICON, BELL_ICON } from './city-native.mjs';
 import { SIDEBAR_ART, EMBLEM, TILE_ART } from './city-art.mjs';
 import { renderRankTableWithCells } from './city-rank-table.mjs';
+import { toggleExplanation, wireDismissReset } from '../city-shared/city-shared.mjs';
 
 export const SOURCE = {
   repository: 'https://github.com/gusbavia/city-sustainability-scorecard',
@@ -149,10 +150,8 @@ export function mountExecutiveSummary(target, input, options = {}) {
     if (t.dataset.view) { state = { ...state, view: t.dataset.view }; render(); options.onChange?.(state); return; }
     if (t.dataset.order) { state = { ...state, metricOrder: Number(t.dataset.order) }; render(); options.onChange?.(state); return; }
     if (t.classList.contains('cty-card') && e.pointerType !== 'mouse') {
-      // Touch / pen: tap toggles the author's hover reveal.
-      const open = t.dataset.open === 'true';
-      target.querySelectorAll(".cty-card[data-open='true']").forEach((c) => { c.dataset.open = 'false'; });
-      t.dataset.open = String(!open);
+      // Touch / pen: tap toggles the author's hover reveal; a second tap closes it although :hover stays on the card.
+      toggleExplanation(target.querySelectorAll('.cty-card[data-open], .cty-card[data-dismissed]'), t, 'data-open');
       return;
     }
     if (t.dataset.action || t.dataset.page) options.onAction?.(t.dataset.action ?? 'page', t.dataset.page ?? null);
@@ -177,11 +176,12 @@ export function mountExecutiveSummary(target, input, options = {}) {
   }
   target.addEventListener('click', onClick);
   target.addEventListener('keydown', onKey);
+  const unwireDismiss = wireDismissReset(target, '.cty-card');
   render();
   ro?.observe(target);
   return {
     update(next) { state = { ...state, ...next }; render(); },
     get state() { return state; },
-    destroy() { ro?.disconnect(); target.removeEventListener('click', onClick); target.removeEventListener('keydown', onKey); target.replaceChildren(); },
+    destroy() { ro?.disconnect(); unwireDismiss(); target.removeEventListener('click', onClick); target.removeEventListener('keydown', onKey); target.replaceChildren(); },
   };
 }

@@ -365,8 +365,45 @@ ${balanceCard}
 }
 
 /**
+ * A tap on a tile that explains itself: opens it, or closes it when it is open. A touch screen leaves :hover and the
+ * focus on the tile that was tapped, and both show the explanation, so closing also sets `data-dismissed`, which
+ * switches those two rules off in the stylesheets until the tile is opened again, a mouse moves over it or the focus
+ * leaves it (wireDismissReset). Returns true when the tile is now open.
+ * @param {Iterable<Element>} tiles  the tiles that are open or dismissed (they are all cleared)
+ * @param {Element} tile  the tile that was tapped
+ * @param {string} [attribute='data-explain']  the attribute whose value "true" shows the explanation
+ */
+export function toggleExplanation(tiles, tile, attribute = 'data-explain') {
+  const open = tile.getAttribute(attribute) === 'true';
+  for (const other of tiles) {
+    other.removeAttribute(attribute);
+    other.removeAttribute('data-dismissed');
+  }
+  if (open) tile.setAttribute('data-dismissed', 'true');
+  else tile.setAttribute(attribute, 'true');
+  return !open;
+}
+
+/** Takes `data-dismissed` back when a mouse moves over a tile or the focus leaves it. Returns the function that removes the listeners. */
+export function wireDismissReset(target, selector) {
+  const reset = (event) => {
+    if (event.type === 'pointerover' && event.pointerType !== 'mouse') return; // a finger "moves over" the tile with every tap
+    const tile = event.target.closest?.(selector);
+    if (!tile || !target.contains(tile) || !tile.hasAttribute('data-dismissed')) return;
+    if (event.type === 'focusout' && tile.contains(event.relatedTarget)) return;
+    tile.removeAttribute('data-dismissed');
+  };
+  target.addEventListener('pointerover', reset);
+  target.addEventListener('focusout', reset);
+  return () => {
+    target.removeEventListener('pointerover', reset);
+    target.removeEventListener('focusout', reset);
+  };
+}
+
+/**
  * Mount into a DOM element. Returns {update(nextInput), destroy()}.
- * Touch users get the explanation by tapping a card (toggles data-explain);
+ * Touch users get the explanation by tapping a card (toggles data-explain; a second tap closes it);
  * Escape closes it. Hover and keyboard focus work through CSS.
  */
 export function mountPeachesKpiRow(target, input, options = {}) {
@@ -386,16 +423,16 @@ export function mountPeachesKpiRow(target, input, options = {}) {
     if (event.pointerType !== 'touch' && event.pointerType !== 'pen') return; // mouse uses :hover
     const tile = event.target.closest?.('.wop-card, .wop-hero');
     if (!tile || !target.contains(tile)) return;
-    const open = tile.getAttribute('data-explain') === 'true';
-    closeAll();
-    if (!open) tile.setAttribute('data-explain', 'true');
+    toggleExplanation(target.querySelectorAll('[data-explain], [data-dismissed]'), tile);
   };
   render(input);
   target.addEventListener('pointerup', toggle);
   target.addEventListener('keydown', toggle);
+  const unwire = wireDismissReset(target, '.wop-card, .wop-hero');
   return {
     update(next) { render(next); },
     destroy() {
+      unwire();
       target.removeEventListener('pointerup', toggle);
       target.removeEventListener('keydown', toggle);
       target.replaceChildren();

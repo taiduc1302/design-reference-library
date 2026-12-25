@@ -495,6 +495,21 @@ def behaviour(browser, base, harness, report, block_foreign):
     touch.wait_for_timeout(450)
     check('tap toggles the KPI explanation', touch.get_attribute("[data-visual='kpi'] .wop-card[data-metric='Export Value']", 'data-explain') == 'true')
     touch.close()
+    # A touch screen leaves :hover and the focus on the tapped tile: the second tap must still close what the first opened.
+    shown = """([tileSel, panelSel]) => { const tile = document.querySelector(tileSel); return Number(getComputedStyle(tile.querySelector(panelSel)).opacity) > 0.5; }"""
+    for page_name, tile, panel in [('Overview', "[data-visual='kpi'] .wop-card[data-metric='Export Value']", '.wop-ov'), ('Overview', "[data-visual='kpi'] .wop-hero", '.wop-hov'),
+                                   ('Trade', '.wopd .wtt-row', '.wtt-tip'), ('Trade', '.wopd .wti-root', '.wti-over'), ('Trade', '.wopd .wmh-card[data-explain-toggle]', '.wmh-ov'),
+                                   ('Production', '.wopd .wk-card', '.wk-ov'), ('Production', '.wopd .wf-mini', '.wf-over'), ('Production', '.wopd .wv-wrap', '.wv-over')]:
+        touch = browser.new_context(viewport={'width': 1280, 'height': 800}, has_touch=True).new_page()
+        touch.goto(f'{base}{harness}?state=base&page={page_name}', wait_until='networkidle')
+        touch.wait_for_timeout(1200)
+        seen = []
+        for _ in range(3):
+            touch.locator(tile).first.tap()
+            touch.wait_for_timeout(700)
+            seen.append(touch.evaluate(shown, [tile, panel]))
+        check(f'{page_name}: taps 1, 2, 3 on {tile} open, close and open its explanation', seen == [True, False, True], str(seen))
+        touch.context.close()
 
     for pname in ('Overview', 'Trade', 'Production', 'Tabular View'):
         shots = {}

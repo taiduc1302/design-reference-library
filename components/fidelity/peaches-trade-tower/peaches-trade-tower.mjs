@@ -8,7 +8,7 @@
  * number formats follow the DAX; the Power BI model and slicers are replaced by
  * the typed input below. See SOURCE.md for deviations.
  */
-import { formatFixed, formatPercent, divide, escapeHtml, safeImageUrl, idStem, DEFAULT_ALIASES } from '../peaches-kpi-row/peaches-kpi-row.mjs';
+import { formatFixed, formatPercent, divide, escapeHtml, safeImageUrl, idStem, toggleExplanation, wireDismissReset, DEFAULT_ALIASES } from '../peaches-kpi-row/peaches-kpi-row.mjs';
 
 export const SOURCE = Object.freeze({
   repository: 'gusbavia/the-world-of-peaches',
@@ -207,9 +207,7 @@ export function mountTradeTower(target, input, options = {}) {
     if (event.pointerType !== 'touch' && event.pointerType !== 'pen') return;
     const tile = event.target.closest?.('.wtt-row');
     if (!tile || !target.contains(tile)) return;
-    const open = tile.getAttribute('data-explain') === 'true';
-    for (const other of target.querySelectorAll('[data-explain]')) other.removeAttribute('data-explain');
-    if (!open) tile.setAttribute('data-explain', 'true');
+    toggleExplanation(target.querySelectorAll('[data-explain], [data-dismissed]'), tile); // a second tap closes
   };
   const onKey = (event) => {
     if (event.key === 'Escape') for (const tile of target.querySelectorAll('[data-explain]')) tile.removeAttribute('data-explain');
@@ -217,8 +215,9 @@ export function mountTradeTower(target, input, options = {}) {
   render(input);
   target.addEventListener('pointerup', onPointer);
   target.addEventListener('keydown', onKey);
+  const unwire = wireDismissReset(target, '.wtt-row');
   return {
     update: render,
-    destroy() { target.removeEventListener('pointerup', onPointer); target.removeEventListener('keydown', onKey); target.replaceChildren(); },
+    destroy() { unwire(); target.removeEventListener('pointerup', onPointer); target.removeEventListener('keydown', onKey); target.replaceChildren(); },
   };
 }
