@@ -50,6 +50,9 @@
 }
 .cty-ov:hover .cty-ov__content, .cty-disclose:focus-visible .cty-ov__content, .cty-disclose[data-open='true'] .cty-ov__content { transform: translateX(-100%); opacity: 0; }
 .cty-ov:hover .cty-ov__tip, .cty-disclose:focus-visible .cty-ov__tip, .cty-disclose[data-open='true'] .cty-ov__tip { transform: translateX(-100%); opacity: 1; }
+/* A second tap closes: a touch screen leaves :hover and the focus on the tapped tile, so the script marks it. */
+.cty-disclose[data-dismissed] .cty-ov:hover .cty-ov__content, .cty-disclose[data-dismissed]:focus-visible .cty-ov__content { transform: none; opacity: 1; }
+.cty-disclose[data-dismissed] .cty-ov:hover .cty-ov__tip, .cty-disclose[data-dismissed]:focus-visible .cty-ov__tip { transform: none; opacity: 0; }
 .cty-v[data-visual='insight'] { overflow: hidden; }
 
 /* ---------------------------------------------------------------- Ranking: clustered bar charts */

@@ -24,6 +24,8 @@ export const SOURCE = Object.freeze({
  * @param {number} input.year  the row's year (CurrentYear); before startYear → no image
  * @param {{livability, affordability, transit, emissions, greenSpace}} input.series  yearly series per dimension
  * @param {number} [input.startYear=2015]  XMinYear, hard-coded 2015 in the source
+ * @returns {object} the measure VARs and `warnings`: sentences about input that is drawn as the source draws it but is probably
+ *   not meant. Never printed.
  */
 export function computeSparklineModel(input) {
   if (!input || typeof input !== 'object') throw new TypeError('input must be an object');
@@ -32,7 +34,7 @@ export function computeSparklineModel(input) {
   const XMinYear = input.startYear === undefined ? 2015 : requireYear(input.startYear, 'startYear');
   const dims = Object.fromEntries(CITY_DIMENSIONS.map((d) => [d, yearSeries(input.series?.[d], `series.${d}`)]));
   const visible = CurrentCity !== null && CurrentYear >= XMinYear;
-  if (!visible) return { visible, CurrentCity, CurrentYear };
+  if (!visible) return { visible, CurrentCity, CurrentYear, warnings: [] };
 
   // FILTER(ALL(Year), Year >= 2015 && Year <= CurrentYear): every year present in the data.
   const years = [...new Set(CITY_DIMENSIONS.flatMap((d) => dims[d].map((r) => r.year)))]
@@ -57,6 +59,18 @@ export function computeSparklineModel(input) {
   const PeakYear = Math.max(...rows.filter((r) => r.score === YMaxValue).map((r) => r.year));
   const low = rows.find((r) => r.year === LowYear);
   const peak = rows.find((r) => r.year === PeakYear);
+  // The x axis is the calendar span XMinYear..CurrentYear, not the data (kept). The caller is told when the two differ at the start.
+  const warnings = [];
+  if (years[0] > XMinYear) {
+    warnings.push(`the data starts in ${years[0]}, after startYear ${XMinYear}${input.startYear === undefined ? ' (the default of the source)' : ''}: the line starts part-way across the image. Pass startYear: ${years[0]}.`);
+  }
+  // BLANK counts as 0 in the measure (N2). Kept; a year that one series lacks is named, because the score then says something else.
+  for (const d of CITY_DIMENSIONS) {
+    const missing = years.filter((y) => !dims[d].some((r) => r.year === y));
+    if (!missing.length) continue;
+    const those = missing.length === 1 ? 'that year' : 'those years';
+    warnings.push(`series.${d} has no row for ${missing.join(', ')}: it counts as 0${d === 'emissions' ? `, so ${those === 'that year' ? 'that year gets' : 'those years get'} the full 100 for emissions, the best possible value (the score uses 100 - emissions).` : ` in the score of ${those}.`}`);
+  }
   return {
     visible, CurrentCity, CurrentYear, XMinYear, rows, YMinValue, YMaxValue, Points, LastX,
     LowYear, LowX: low.x, LowY: 24 - low.y, PeakYear, PeakX: peak.x, PeakY: 24 - peak.y,
@@ -64,14 +78,16 @@ export function computeSparklineModel(input) {
     // that are unsafe in an XML id / url(#…) are also dropped here (D2).
     GradID: 'gradBase' + CurrentCity.replace(/[ -]/g, '').replace(/[^A-Za-z0-9_.]/g, '') + CurrentYear,
     showBullets: CurrentYear > XMinYear,
+    warnings,
   };
 }
 
 /**
  * SVG_Raw of the measure. `animate: false` drops the SMIL <animate> elements and
- * draws the end state (used for prefers-reduced-motion; D3).
+ * draws the end state (used for prefers-reduced-motion; D3). `options` may be null or left out.
  */
-export function sparklineSvg(input, { animate = true } = {}) {
+export function sparklineSvg(input, options = {}) {
+  const { animate = true } = options ?? {};
   const m = computeSparklineModel(input);
   if (!m.visible) return '';
   const x = escapeXml;
@@ -109,9 +125,12 @@ export function renderSparkline(input, options) {
 export function sparklineLabel(input) {
   const m = computeSparklineModel(input);
   if (!m.visible) return '';
-  return m.showBullets
-    ? `Overall score ${m.XMinYear}–${m.CurrentYear}: low in ${m.LowYear}, peak in ${m.PeakYear}`
-    : `Overall score ${m.CurrentYear}: one year of data`;
+  // The years that have data, not the axis: with the default startYear and data from 2018 the text must not promise 2015.
+  const first = m.rows[0].year;
+  const last = m.rows.at(-1).year;
+  return m.showBullets && last > first
+    ? `Overall score ${first}–${last}: low in ${m.LowYear}, peak in ${m.PeakYear}`
+    : `Overall score ${last}: one year of data`;
 }
 
 export function renderSparklineImage(input, options) {

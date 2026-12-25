@@ -44,7 +44,8 @@
 .cpk .cpk-box { position: relative; width: 100%; height: 100%; overflow: hidden; }
 .cpk .cpk-content { height: 100%; transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1); }
 .cpk .cpk-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
-.cpk .cpk-icon { width: 16px; height: 16px; flex: none; }
+/* The source writes stroke='#4A9B9B' on the icon and rgba(74,155,155,0.12) on the Action box: both are the accent. */
+.cpk .cpk-icon { width: 16px; height: 16px; flex: none; stroke: var(--cpk-accent); }
 .cpk .cpk-label { font-size: 10px; font-weight: 600; color: #8BA3B8; text-transform: uppercase; min-width: 0; }
 .cpk .cpk-block { margin-bottom: 6px; }
 .cpk .cpk-small { font-size: 8px; color: #7D92A8; }
@@ -53,7 +54,7 @@
 .cpk .cpk-range { display: flex; justify-content: space-between; padding: 6px 0; border-top: 1px solid rgba(255,255,255,0.1); border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 8px; }
 .cpk .cpk-range-label { font-size: 8px; font-weight: 600; color: #7D92A8; text-transform: uppercase; }
 .cpk .cpk-range-value { font-size: 13px; font-weight: 700; color: #FFFFFF; }
-.cpk .cpk-action { background: rgba(74,155,155,0.12); border-radius: 4px; padding: 8px; border-left: 2px solid var(--cpk-accent); }
+.cpk .cpk-action { background: rgba(74,155,155,0.12); background: color-mix(in srgb, var(--cpk-accent) 12%, transparent); border-radius: 4px; padding: 8px; border-left: 2px solid var(--cpk-accent); }
 .cpk .cpk-action-title { font-size: 7px; font-weight: 600; color: var(--cpk-accent); margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.5px; }
 .cpk .cpk-action-text { font-size: 8px; line-height: 1.35; color: #B8C9D9; }
 

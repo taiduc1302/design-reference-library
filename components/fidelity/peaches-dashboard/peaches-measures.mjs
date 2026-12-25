@@ -67,6 +67,10 @@ function smoothPath(points) {
   return d;
 }
 
+/** Width of a label in Jost, in px: advances per character as parts of the font size (rounded up; only used to thin labels in a narrow chart). */
+const JOST_ADVANCE = { '.': 0.26, ',': 0.26, "'": 0.24, '-': 0.42, '+': 0.6, '$': 0.6, '%': 0.84, M: 0.9, B: 0.66, K: 0.66 };
+const trendTextWidth = (text, size) => [...String(text)].reduce((w, ch) => w + (JOST_ADVANCE[ch] ?? 0.6) * size, 0);
+
 /**
  * The chart the measure's script draws into #chart (W x H = the chart element's offset size).
  * Returns { svg, points, meta } - points/meta drive the hover tooltip. Same element order and attribute values.
@@ -123,10 +127,36 @@ export function buildTrendSvg(t, W, H, { idPrefix = 'wt' } = {}) {
     out.push(`<text x="${mx2}" y="${by + 29}" text-anchor="middle" font-family="Jost,sans-serif" font-size="7px" font-weight="600" fill="${mc}" fill-opacity="0.75">${(isUp ? '+' : '') + m.pct.toFixed(1)}%</text>`);
   }
   out.push(`<path d="${curveD}" class="wt-line"></path>`);
+  const isHiAt = (i) => i === bestIdx || (i === worstIdx && worstIdx !== bestIdx);
+  // The measure draws at one size (566 px: 34 px from year to year) and labels every year and value. In a narrow chart
+  // (the stacked layout) the step is smaller than a label and they ran into each other. Below 30 px a label is left out
+  // when it would touch one that is already placed or a PEAK / LOW call-out; the tooltip still gives every year.
+  const tight = cw / (vals.length - 1) < 30;
+  const keepYear = new Set();
+  const keepValue = new Set();
+  if (tight) {
+    const hit = (a, b) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
+    const span = (x, text, size, gap) => ({ l: x - trendTextWidth(text, size) / 2 - gap, r: x + trendTextWidth(text, size) / 2 + gap });
+    const byNeed = [...pts.keys()].sort((a, b) => Number(isHiAt(b)) - Number(isHiAt(a)) || b - a); // best and worst first, then from the latest year back
+    const placedYears = [];
+    for (const i of byNeed) {
+      const box = { ...span(xPos(i), "'" + String(years[i]).slice(2), isHiAt(i) ? 12.4 : 12, 0.5), t: 0, b: 1 };
+      if (placedYears.some((p) => hit(p, box))) continue;
+      placedYears.push(box); keepYear.add(i);
+    }
+    // A call-out covers its pill, its caption and the dashed line down to the point.
+    const placed = [bestIdx, worstIdx].filter((i, k, all) => all.indexOf(i) === k).map((i) => ({ l: pts[i].x - 31, r: pts[i].x + 31, t: pts[i].y - 49, b: pts[i].y - 8 }));
+    for (const i of byNeed) {
+      if (isHiAt(i) || !pts[i]) continue;
+      const box = { ...span(pts[i].x, fv(vals[i]), 10, 1.5), t: pts[i].y - 21, b: pts[i].y - 9 };
+      if (placed.some((p) => hit(p, box))) continue;
+      placed.push(box); keepValue.add(i);
+    }
+  }
   for (let i = 0; i < pts.length; i++) {
-    const isHi = i === bestIdx || (i === worstIdx && worstIdx !== bestIdx);
-    out.push(`<text x="${xPos(i)}" y="${pad.t + ch + 18}" class="wt-yr${isHi ? ' wt-yr-hi' : ''}">${esc("'" + String(years[i]).slice(2))}</text>`);
-    if (!isHi && pts[i]) out.push(`<text x="${pts[i].x}" y="${pts[i].y - 12}" text-anchor="middle" font-family="Jost,sans-serif" font-size="10px" font-weight="400" fill="${c.muted}">${fv(vals[i])}</text>`);
+    const isHi = isHiAt(i);
+    if (!tight || keepYear.has(i)) out.push(`<text x="${xPos(i)}" y="${pad.t + ch + 18}" class="wt-yr${isHi ? ' wt-yr-hi' : ''}">${esc("'" + String(years[i]).slice(2))}</text>`);
+    if (!isHi && pts[i] && (!tight || keepValue.has(i))) out.push(`<text x="${pts[i].x}" y="${pts[i].y - 12}" text-anchor="middle" font-family="Jost,sans-serif" font-size="10px" font-weight="400" fill="${c.muted}">${fv(vals[i])}</text>`);
   }
   const callout = (idx, color, label) => {
     const px = pts[idx].x; const py = pts[idx].y; const pillY = py - 38; const pillW = 58; const pillX = px - pillW / 2;

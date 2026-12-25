@@ -68,16 +68,19 @@ The same input is `examples[1]` of [`input.schema.json`](./input.schema.json); `
 | `SOURCE` | constant (object) | – |  |
 | `RADAR_AXES` | constant (array) | – | Axis order and angles of the measure (degrees, SVG y down), with its label copy and anchors. |
 | `computeRadarModel` | `computeRadarModel(input)` | 1 | Mirror of the measure VARs. |
-| `renderRadar` | `renderRadar(input, { idPrefix, animate = true } = {})` | 1 |  |
-| `mountRadar` | `mountRadar(target, input, options = {})` | 2 | Mount into a host; follows prefers-reduced-motion (no SMIL entry animation when reduced). |
+| `renderRadar` | `renderRadar(input, { idPrefix, animate = true, fit } = {})` | 1 |  |
+| `fitRadarLabels` | `fitRadarLabels(root)` | 1 | Squeeze every axis label that is wider than its room (`data-room` on its group) so that it stays inside the drawing. |
+| `mountRadar` | `mountRadar(target, input, options = {})` | 2 | Mount into a host; follows prefers-reduced-motion (no SMIL entry animation when reduced) and keeps the axis labels inside the drawing. |
 <!-- usage:end api -->
 
-- **`renderRadar(input, { idPrefix, animate })`** returns `<div class="crd"><div class="crd-box"><svg class="crd-svg" role="img" …>` as a string.
+- **`renderRadar(input, { idPrefix, animate, fit })`** returns `<div class="crd"><div class="crd-box"><svg class="crd-svg" role="img" …>` as a string.
   - `idPrefix` (optional) is the stem of the ids of the title, the gradient and the glow filter; default `crd-<n>` from a counter that grows with every call. It must start with a letter and hold only letters, digits, `-` and `_` (at most 64 characters); anything else throws `TypeError`. Use a different one per chart on the page.
   - `animate` (default `true`) keeps the SMIL entry animation (polygon fades in over 0.8 s, dots grow one after another until 1.2 s); `false` draws the final state.
-- **`mountRadar(target, input, options)`** renders into `target` (replacing its children) and returns `{ update(nextInput), destroy() }`. It turns the animation off when the user prefers reduced motion and re-renders when that preference changes; `options.animate` overrides the preference, `options.idPrefix` is passed on. `destroy` removes the media-query listener and empties `target`. Throws `TypeError: target must be a DOM element` when `target` has no `replaceChildren`.
+  - `fit` (default `'source'`): `'contain'` scales the chart to the smaller side of its host so that nothing is cut; see [Sizing and responsive behaviour](#sizing-and-responsive-behaviour). Any other value throws `RangeError`.
+- **`mountRadar(target, input, options)`** renders into `target` (replacing its children) and returns `{ update(nextInput), destroy() }`. It turns the animation off when the user prefers reduced motion and re-renders when that preference changes; `options.animate` overrides the preference, `options.idPrefix` and `options.fit` are passed on. `destroy` removes the media-query listener and empties `target`. Throws `TypeError: target must be a DOM element` when `target` has no `replaceChildren`.
 - **`computeRadarModel(input)`** returns the geometry: `axes[]` (`key`, `score`, `dataX`, `dataY`, `labelX`, `labelY`, `valueText`, …), `rings[]`, `OuterPentagon`, `DataPolygon` (point strings) and the constants `CenterX`, `CenterY`, `MaxRadius`.
 - No events or callbacks; no hover or tooltip.
+- **`fitRadarLabels(root)`** squeezes every axis label that is wider than its room in the drawing and returns how many it changed; labels that fit are left alone. It needs a browser. `mountRadar` calls it after each render and once more when the page's fonts have loaded.
 - `RADAR_AXES` (frozen: axis order, angle, labels) and `SOURCE`.
 
 ## Input
@@ -87,7 +90,7 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 <!-- usage:begin input input.schema.json -->
 | Field | Type | Required | Default | Meaning, units, formatting, behaviour when missing |
 |---|---|---|---|---|
-| `city` | string \| null | no | – | Used only in the accessible name of the chart ("Port Maren: performance by dimension — …"). Missing, null or empty: the name starts with "performance by dimension". Not validated: a non-string is converted with String(). |
+| `city` | string \| null | no | – | Used only in the accessible name of the chart ("Port Maren: performance by dimension — …"). Missing, null, empty or blank: the name starts with "performance by dimension". Any other value that is not a string throws. |
 | `scores` | object | yes | – | One value per axis, all five required. 0 is the centre, 100 the outer ring. Values are not clamped: above 100 the point is drawn outside the dashed pentagon (and may leave the image), below 0 it crosses the centre. Each value is printed next to its point as a whole number with a percent sign, whatever its unit. |
 | `scores.transit` | number | yes | – | Top axis, labelled "Transit Quality". |
 | `scores.livability` | number | yes | – | Upper right axis, labelled "Livability Index". |
@@ -102,6 +105,7 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 | Input | Why | Error | Message |
 |---|---|---|---|
 | `the input` = `null` | input is not an object | `TypeError` | `input must be an object` |
+| `city` = `{"name": "Port Maren"}` | not a string and not null (an object, a number, a list) | `TypeError` | `city must be a string or null` |
 | `scores` missing | missing or not an object | `TypeError` | `scores must be an object` |
 | `scores.transit` missing | missing or not a finite number | `TypeError` | `scores.transit must be a finite number` |
 | `scores.livability` missing | missing or not a finite number | `TypeError` | `scores.livability must be a finite number` |
@@ -117,6 +121,7 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 | Input | Result (no error) |
 |---|---|
 | `city` missing | The accessible name has no city prefix. |
+| `city` = `"  "` | A blank name counts as no city. |
 | `scores.transit` = `150` | Not clamped: the label reads 150% and the point lies outside the chart (y = -20 in the 500-unit drawing, so it is cut off). |
 | `scores.greenSpace` = `0` | The point sits on the centre; its label reads 0%. |
 <!-- usage:end fallbacks -->
@@ -138,19 +143,24 @@ The labels are the frozen `RADAR_AXES` export; there is no label option.
 | Property | Default | Declared on | Effect |
 |---|---|---|---|
 | `--crd-min-height` | `240px` (`var()` fallback) | not declared: set it on the root element or any ancestor | Minimum height of the chart block (keeps it visible in a host without height). A host shorter than this is overflowed. |
+| `--crd-accent` | `#0066CC` (`var()` fallback) | not declared: set it on the root element or any ancestor | Outline and area of the data polygon, value dots and value labels. |
+| `--crd-dot-ring` | `white` (`var()` fallback) | not declared: set it on the root element or any ancestor | Ring around each value dot. Set it to your background colour on a dark host. |
+| `--crd-text` | `#1a1a1a` (`var()` fallback) | not declared: set it on the root element or any ancestor | First line of each axis label ("Transit"). |
+| `--crd-muted` | `#999999` (`var()` fallback) | not declared: set it on the root element or any ancestor | Second line of each axis label and the ring labels. The 25, 50 and 75 % labels are lighter (#999999) than the rest (#666666) until you set it. |
+| `--crd-grid` | `#e8e8e8` (`var()` fallback) | not declared: set it on the root element or any ancestor | Rings, spokes and the dashed outer pentagon. They are five greys (#e8e8e8 to #c0c0c0) until you set it; then all take the one colour. |
 <!-- usage:end css-vars -->
 
-That is the only custom property (not declared, so it can be set on any ancestor). Colours are SVG attributes in the markup: blue `#0066CC` for the polygon outline, dots and values; greys `#e8e8e8`–`#c0c0c0` for rings, spokes and pentagon; `#1a1a1a` / `#666666` / `#999999` for text. Because the SVG is inline, ordinary CSS rules override those attributes; only three elements have class names: `.crd-data` (the polygon — measured: `.crd .crd-data { stroke: … }` takes effect), `.crd-stop-a` and `.crd-stop-b` (gradient stops, `stop-color` and `stop-opacity` set in the stylesheet). The rest must be addressed by element and attribute, e.g. `.crd-svg circle[fill='#0066CC']`. The blue equals `--city-accent` of [`design-systems/city.css`](../design-systems/city.css); the radar does not read `--city-*`.
+None of the six is declared by the stylesheet: each is read with the source colour as its fallback, so you can set them on the chart, on a wrapper or on `:root` (measured). The colours are also SVG attributes in the markup (the look of the string without the stylesheet): blue `#0066CC` for the polygon outline, dots and values; greys `#e8e8e8`–`#c0c0c0` for rings, spokes and pentagon; `#1a1a1a` / `#666666` / `#999999` for text. Every coloured element has a class (`.crd-data`, `.crd-dot`, `.crd-value`, `.crd-name`, `.crd-sub`, `.crd-ring-1` … `.crd-ring-4`, `.crd-ring-label`, `.crd-spoke`, `.crd-outline`, `.crd-stop-a`, `.crd-stop-b`) for finer rules. The area under the polygon is the accent at 40 % to 10 % opacity. The matching token file is [`design-systems/city.css`](../design-systems/city.css): `--crd-accent` = `--city-accent`; the chart does not read `--city-*` itself.
 
 ## Sizing and responsive behaviour
 
 Measured in Chromium:
 - The chart is a square as wide as the host minus 20 px (10 px side padding): 495 px in the 515 px source container, 338 px in a 358 px host.
-- The chart is centred in a box 95 % as high as the host and **clipped** to it. A host that is wider than tall cuts the chart top and bottom (a 800 × 300 host shows the middle 285 px of a 780 px chart). Keep the host about square or taller than wide: the source container is 515 × 508, which clips 6 px top and bottom (empty margin).
+- The chart is centred in a box 95 % as high as the host and **clipped** to it, as in the source. A host that is wider than tall cuts the chart top and bottom (a 800 × 300 host shows the middle 285 px of a 780 px chart). Keep the host about square or taller than wide (the source container is 515 × 508, which clips 6 px top and bottom, empty margin), or pass the option `fit: 'contain'`: the chart is then scaled to the smaller side of the host and centred, and nothing is cut (measured: a 300 px chart in the 800 × 300 host).
 - A host without a height grows to fit the chart. `--crd-min-height` (240 px) is a floor: a 200 × 200 host is overflowed by 40 px.
 - `.crd` is a size container: in a shrink-to-fit host (`inline-block` without width) it collapses to 0 px wide.
 - No breakpoints. Text is part of the SVG and scales with it: the 9 px axis sub-labels are about 6 px in a 358 px host.
-- With Segoe UI the outer labels span x = 2 … 499 of the 500-unit drawing (measured): they just fit. A wider fallback font cuts "Emissions" and "Livability" at the image edge.
+- With Segoe UI the outer labels span x = 2 … 499 of the 500-unit drawing (measured): they just fit. In a wider font "Emissions" and "Livability" would be cut at the image edge (measured before the repair: 12 px in Verdana, 6 px in Tahoma). `mountRadar` therefore measures the labels after rendering and squeezes the ones that are too wide (`textLength`); with `renderRadar` alone call `fitRadarLabels(host)` in the browser after you insert the string, or keep a font as narrow as Segoe UI.
 
 ## Interaction and accessibility
 

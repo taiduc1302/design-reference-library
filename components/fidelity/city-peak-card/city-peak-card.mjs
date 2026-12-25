@@ -85,15 +85,19 @@ export const DIMENSIONS = Object.freeze({
  *
  * @param {object} input
  * @param {'livability'|'affordability'|'transit'|'emissions'|'greenSpace'} input.dimension
- * @param {string|null} input.city  SELECTEDVALUE('City Lookup'[City]); null renders nothing (BLANK()).
+ * @param {string|null} input.city  SELECTEDVALUE('City Lookup'[City]); null renders nothing (BLANK()). The name is not printed,
+ *   but the member is required: leaving it out throws, so that an empty host is never an accident.
  * @param {{year:number, value:number}[]} input.series  the dimension measure per year for the city
  * @param {number} [input.currentYear=2024]  the source hard-codes 'City Metrics'[Year] = 2024
+ * @returns {object} the measure VARs, the formatted strings, and `warnings`: sentences about input that is drawn as the source
+ *   draws it but is probably not meant (a current year that was not given or has no row, a series that is not ten years). Never printed.
  */
 export function computePeakCardModel(input) {
   if (!input || typeof input !== 'object') throw new TypeError('input must be an object');
   const dim = DIMENSIONS[input.dimension];
   if (!dim) throw new RangeError(`dimension must be one of ${Object.keys(DIMENSIONS).join(', ')}`);
-  const CurrentCity = input.city == null ? null : requireText(input.city, 'city');
+  if (input.city === undefined) throw new TypeError('city is required: pass the name, or null when no city is selected (the card then renders nothing)');
+  const CurrentCity = input.city === null ? null : requireText(input.city, 'city');
   const series = yearSeries(input.series, 'series');
   if (series.length === 0) throw new RangeError('series must contain at least one year');
   const currentYear = input.currentYear === undefined ? 2024 : requireYear(input.currentYear, 'currentYear');
@@ -109,6 +113,19 @@ export function computePeakCardModel(input) {
   const CurrentValue = valueAt(currentYear) ?? 0;
   const IsImproving = dim.order === 'DESC' ? CurrentValue >= PeakValue * 0.95 : CurrentValue <= PeakValue * 1.05;
   const ActionPlan = IsImproving ? dim.action[0] : dim.action[1];
+  // The measure judges the literal year 2024 and calls any history "10-Year" (N1, N2). Kept; the caller is told.
+  const warnings = [];
+  const lastYear = series.at(-1).year;
+  if (CurrentCity !== null) {
+    if (valueAt(currentYear) === undefined) {
+      warnings.push(input.currentYear === undefined
+        ? `series has no row for ${currentYear} (the default currentYear): its value counts as 0 in the comparison with the peak. Pass currentYear or add the row.`
+        : `series has no row for currentYear ${currentYear}: its value counts as 0 in the comparison with the peak.`);
+    } else if (input.currentYear === undefined && lastYear !== currentYear) {
+      warnings.push(`currentYear was not given, so the year ${currentYear} of the source is compared with the peak, but the series ends in ${lastYear}. Pass currentYear: ${lastYear}.`);
+    }
+    if (series.length !== 10) warnings.push(`the heading "10-Year Analysis" is fixed copy, but the series has ${series.length} year${series.length === 1 ? '' : 's'}.`);
+  }
   return {
     dimension: input.dimension,
     visible: CurrentCity !== null,
@@ -118,6 +135,7 @@ export function computePeakCardModel(input) {
     rangeText: formatDax(Range, '0.0') + dim.rangeUnit,
     rangeWord: dim.threshold == null ? null : (Range > dim.threshold ? dim.words[0] : dim.words[1]),
     statusText: IsImproving ? dim.status[0] : dim.status[1],
+    warnings,
   };
 }
 

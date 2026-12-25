@@ -196,6 +196,22 @@ def main():
                         page.screenshot(path=str(OUT / f'demo-{width}.png'), full_page=True)
                     print(f'demo {width}px {scheme}: ' + ('PASS' if not problems else 'FAIL ' + '; '.join(problems)) + (f' (overflow noted: {result["tile_overflow"]})' if result['tile_overflow'] else ''))
                     page.close()
+
+            # ---- touch: the first tap opens the explanation, the second closes it although :hover and the focus stay on the tile
+            touch = browser.new_context(viewport={'width': 1280, 'height': 900}, has_touch=True).new_page()
+            touch.goto(f'{base}/components/fidelity/peaches-trade-tower/demo.html', wait_until='networkidle')
+            touch.wait_for_timeout(1200)
+            shown = "getComputedStyle(document.querySelector('.wtt-row .wtt-tip')).opacity === '1'"
+            seen = []
+            for _ in range(3):
+                touch.tap('.wtt-row')
+                touch.wait_for_timeout(700)
+                seen.append(touch.evaluate(shown))
+            report['touch'] = {'tile': '.wtt-row', 'explanation_shown_after_tap_1_2_3': seen}
+            if seen != [True, False, True]:
+                report['failures'].append(f'touch: explanation after tap 1, 2, 3 is {seen}, expected [True, False, True]')
+            print('touch taps: ' + ('PASS' if seen == [True, False, True] else f'FAIL {seen}'))
+            touch.context.close()
             browser.close()
     finally:
         server.shutdown()

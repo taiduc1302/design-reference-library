@@ -52,6 +52,36 @@ test('replica fixture reproduces the figures of the author screenshots', () => {
   assert.match(renderTradeInsight(tradeInsight(model, ctx, 'Export')), /57\.5% of global peach exports/);
 });
 
+test('trend chart: in a narrow chart labels that would run into each other are left out; at the source size all are drawn (PPG-1)', () => {
+  const attr = (tag, name) => new RegExp(` ${name}="([^"]*)"`).exec(tag)?.[1];
+  const texts = (svg) => [...svg.matchAll(/(<text [^>]*>)([^<]*)<\/text>/g)].map(([, tag, text]) => ({
+    x: Number(attr(tag, 'x')), y: Number(attr(tag, 'y')), year: /wt-yr/.test(attr(tag, 'class') ?? ''), hi: /wt-yr-hi/.test(attr(tag, 'class') ?? ''), size: attr(tag, 'font-size')?.replace('px', ''), text,
+  }));
+  const count = (svg) => ({ years: texts(svg).filter((t) => t.year).length, values: texts(svg).filter((t) => !t.year && t.size === '10').length });
+  for (const metric of ['Production', 'Export Value', 'Trade Balance']) {
+    const t = overviewTrend(model, ctx, metric);
+    // 566 px is the size of the visual in the report: 15 years, 13 values beside the PEAK and LOW call-outs.
+    assert.deepEqual(count(buildTrendSvg(t, 566, 191).svg), { years: 15, values: 13 }, `${metric} at 566`);
+    for (const W of [334, 264]) { // the chart in a 390 and a 320 px page
+      const { svg, meta } = buildTrendSvg(t, W, 118);
+      const seen = texts(svg);
+      const years = seen.filter((l) => l.year);
+      const values = seen.filter((l) => !l.year && l.size === '10');
+      assert.ok(years.length < 15 && years.length >= 5, `${metric} at ${W}: ${years.length} year labels`);
+      assert.ok(values.length < 13, `${metric} at ${W}: ${values.length} value labels`);
+      // The best and the worst year keep their label; the hover and keyboard tooltip still names every year.
+      assert.equal(years.filter((l) => l.hi).length, 2);
+      assert.equal(meta.years.length, 15);
+      assert.equal((svg.match(/class="wt-hz"/g) || []).length, 15);
+      // Year labels are 12 px Jost, about 16 px wide: kept ones are at least that far apart.
+      const xs = years.map((l) => l.x).sort((a, b) => a - b);
+      for (let i = 1; i < xs.length; i++) assert.ok(xs[i] - xs[i - 1] >= 16, `${metric} at ${W}: year labels ${xs[i] - xs[i - 1]} px apart`);
+      // Two value labels on about the same line are at least a label apart.
+      for (const a of values) for (const b of values) if (a !== b && Math.abs(a.y - b.y) < 11) assert.ok(Math.abs(a.x - b.x) >= 18, `${metric} at ${W}: ${a.text} and ${b.text}`);
+    }
+  }
+});
+
 test('trend chart: same marks as the measure script', () => {
   const t = overviewTrend(model, ctx, 'Production');
   const { svg, meta } = buildTrendSvg(t, 566, 191);

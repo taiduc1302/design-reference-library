@@ -495,6 +495,49 @@ def behaviour(browser, base, harness, report, block_foreign):
     touch.wait_for_timeout(450)
     check('tap toggles the KPI explanation', touch.get_attribute("[data-visual='kpi'] .wop-card[data-metric='Export Value']", 'data-explain') == 'true')
     touch.close()
+    # A touch screen leaves :hover and the focus on the tapped tile: the second tap must still close what the first opened.
+    shown = """([tileSel, panelSel]) => { const tile = document.querySelector(tileSel); return Number(getComputedStyle(tile.querySelector(panelSel)).opacity) > 0.5; }"""
+    for page_name, tile, panel in [('Overview', "[data-visual='kpi'] .wop-card[data-metric='Export Value']", '.wop-ov'), ('Overview', "[data-visual='kpi'] .wop-hero", '.wop-hov'),
+                                   ('Trade', '.wopd .wtt-row', '.wtt-tip'), ('Trade', '.wopd .wti-root', '.wti-over'), ('Trade', '.wopd .wmh-card[data-explain-toggle]', '.wmh-ov'),
+                                   ('Production', '.wopd .wk-card', '.wk-ov'), ('Production', '.wopd .wf-mini', '.wf-over'), ('Production', '.wopd .wv-wrap', '.wv-over')]:
+        touch = browser.new_context(viewport={'width': 1280, 'height': 800}, has_touch=True).new_page()
+        touch.goto(f'{base}{harness}?state=base&page={page_name}', wait_until='networkidle')
+        touch.wait_for_timeout(1200)
+        seen = []
+        for _ in range(3):
+            touch.locator(tile).first.tap()
+            touch.wait_for_timeout(700)
+            seen.append(touch.evaluate(shown, [tile, panel]))
+        check(f'{page_name}: taps 1, 2, 3 on {tile} open, close and open its explanation', seen == [True, False, True], str(seen))
+        touch.context.close()
+
+    # Narrow pages: the year and value labels of the trend chart must not run into each other or under a PEAK / LOW call-out.
+    overlaps = """() => {
+      const svg = document.querySelector("[data-chart='trend'] svg");
+      if (!svg) return ['no trend chart'];
+      const box = (el) => { const r = el.getBoundingClientRect(); return { text: el.textContent, l: r.left, r: r.right, t: r.top, b: r.bottom }; };
+      const texts = [...svg.querySelectorAll('text')];
+      const years = texts.filter((t) => t.classList.contains('wt-yr')).map(box);
+      const values = texts.filter((t) => !t.classList.contains('wt-yr') && !t.closest('.wt-tip-box') && t.getAttribute('font-size') === '10px').map(box);
+      const pills = [...svg.querySelectorAll('.wt-tip-box rect')].map(box);
+      const hit = (a, b) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > 0.5 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 0.5;
+      const out = [];
+      for (const list of [years, values]) for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) if (hit(list[i], list[j])) out.push(list[i].text + ' on ' + list[j].text);
+      for (const v of values) for (const p of pills) if ((v.l + v.r) / 2 > p.l && (v.l + v.r) / 2 < p.r && hit(v, p)) out.push(v.text + ' under a call-out');
+      if (!years.length || !pills.length) out.push('no year labels or call-outs found');
+      return out;
+    }"""
+    for width in (390, 320):
+        for metric in (None, 'Export Value', 'Trade Balance'):
+            pg = browser.new_context(viewport={'width': width, 'height': 900}).new_page()
+            pg.goto(f'{base}{harness}?state=base&page=Overview', wait_until='networkidle')
+            pg.wait_for_timeout(800)
+            if metric:
+                pg.locator(f".wopd-bs__cell[data-value='{metric}']").first.click()
+                pg.wait_for_timeout(800)
+            found = pg.evaluate(overlaps)
+            check(f'trend chart at {width} px, {metric or "Production"}: no label runs into another', not found, '; '.join(found[:4]))
+            pg.context.close()
 
     for pname in ('Overview', 'Trade', 'Production', 'Tabular View'):
         shots = {}

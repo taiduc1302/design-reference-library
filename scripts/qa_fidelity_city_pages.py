@@ -438,6 +438,22 @@ def main():
             touch.tap("[data-visual='insight'] .cty-disclose")
             touch.wait_for_timeout(700)
             check('tap toggles the Overall card guide', touch.get_attribute("[data-visual='insight'] .cty-disclose", 'data-open') == 'true')
+            # A touch screen leaves :hover and the focus on the tapped tile: the second tap must still close what the first opened.
+            guide = """() => Number(getComputedStyle(document.querySelector("[data-visual='insight'] .cty-disclose .cty-ov__tip")).opacity) > 0.5"""
+            seen = [touch.evaluate(guide)]
+            for _ in range(2):
+                touch.tap("[data-visual='insight'] .cty-disclose")
+                touch.wait_for_timeout(900)
+                seen.append(touch.evaluate(guide))
+            check('taps 1, 2, 3 on the Overall card open, close and open its guide', seen == [True, False, True], str(seen))
+            touch.goto(f'{base}{harness}?state=executive', wait_until='networkidle')
+            card_tip = """() => { const card = document.querySelector("[data-visual='weakest'] .cty-card"); const c = card.getBoundingClientRect(); const t = card.querySelector('.cty-flip__tip').getBoundingClientRect(); return t.top <= c.top + c.height / 2 && t.bottom >= c.top + c.height / 2; }"""
+            seen = []
+            for _ in range(3):
+                touch.tap("[data-visual='weakest'] .cty-card")
+                touch.wait_for_timeout(700)
+                seen.append(touch.evaluate(card_tip))
+            check('Executive Summary in the report: taps 1, 2, 3 on a card open, close and open its explanation', seen == [True, False, True], str(seen))
             touch.close()
 
             rm = browser.new_page(viewport={'width': 1280, 'height': 720}, reduced_motion='reduce')

@@ -92,12 +92,29 @@ export function computeYoyPillModel(input) {
   };
 }
 
-/** The SVG document of SVGOutput (same elements, attributes and whitespace as the measure). */
+/**
+ * Width of the pill text in the measure's font (Segoe UI Semibold 14 px, letter-spacing -0.01em), in SVG units:
+ * advances measured in Chromium. The measure has no width guard: its scores change by a few points.
+ */
+const PILL_ADVANCE = Object.freeze({ '+': 8.2, '-': 4.0, '.': 2.9, ',': 2.9, '—': 13.9 });
+const pillTextWidth = (text) => [...text].reduce((w, ch) => w + (PILL_ADVANCE[ch] ?? 7.7), 0);
+
+/**
+ * Extra attributes for a text that would not fit the 90-unit pill (about 9 characters or more, a change of 100 000 or more):
+ * a fixed text length of its Segoe UI width, at most 78 units, so that it stays inside the rounded ends in any font.
+ * Shorter texts get nothing, so their markup is the measure's.
+ */
+function pillTextFit(text) {
+  const width = pillTextWidth(text);
+  return width > 60 ? ` textLength='${Math.min(Math.round(width), 78)}' lengthAdjust='spacingAndGlyphs'` : '';
+}
+
+/** The SVG document of SVGOutput (same elements, attributes and whitespace as the measure; a long change is squeezed to fit, D4). */
 export function yoyPillSvg(input) {
   const m = computeYoyPillModel(input);
   return `<svg xmlns='http://www.w3.org/2000/svg' width='90' height='28'>
     <rect x='0' y='0' width='90' height='28' rx='14' fill='${escapeXml(m._BgColor)}'/>
-    <text x='45' y='19' text-anchor='middle' font-family='Segoe UI,system-ui,sans-serif' font-size='14' font-weight='600' letter-spacing='-0.01em' fill='${escapeXml(m._TextColor)}'>${escapeXml(m.FormattedValue)}</text>
+    <text x='45' y='19' text-anchor='middle' font-family='Segoe UI,system-ui,sans-serif' font-size='14' font-weight='600' letter-spacing='-0.01em'${pillTextFit(m.FormattedValue)} fill='${escapeXml(m._TextColor)}'>${escapeXml(m.FormattedValue)}</text>
     </svg>`;
 }
 

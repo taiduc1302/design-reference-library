@@ -14,7 +14,7 @@
         "string",
         "null"
       ],
-      "description": "Used only in the accessible name of the chart (\"Port Maren: performance by dimension — …\"). Missing, null or empty: the name starts with \"performance by dimension\". Not validated: a non-string is converted with String()."
+      "description": "Used only in the accessible name of the chart (\"Port Maren: performance by dimension — …\"). Missing, null, empty or blank: the name starts with \"performance by dimension\". Any other value that is not a string throws."
     },
     "scores": {
       "type": "object",
@@ -60,6 +60,17 @@
       "when": "input is not an object",
       "error": "TypeError",
       "message": "input must be an object"
+    },
+    {
+      "pointer": "/city",
+      "mutation": {
+        "set": {
+          "name": "Port Maren"
+        }
+      },
+      "when": "not a string and not null (an object, a number, a list)",
+      "error": "TypeError",
+      "message": "city must be a string or null"
     },
     {
       "pointer": "/scores",
@@ -118,6 +129,16 @@
       "pointer": "/city",
       "mutation": "remove",
       "result": "The accessible name has no city prefix.",
+      "contains": [
+        "-t'>performance by dimension — Transit Quality 75%"
+      ]
+    },
+    {
+      "pointer": "/city",
+      "mutation": {
+        "set": "  "
+      },
+      "result": "A blank name counts as no city.",
       "contains": [
         "-t'>performance by dimension — Transit Quality 75%"
       ]

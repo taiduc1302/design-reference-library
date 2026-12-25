@@ -117,6 +117,72 @@ test('invalid input fails loudly instead of rendering placeholders', () => {
   assert.throws(() => computeKpiRowModel({ ...BASE_INPUT, sourceLabel: undefined }), /sourceLabel/);
 });
 
+test('amounts, counts and years outside their range are refused (KPI-6)', () => {
+  const set = (path, value) => {
+    const copy = structuredClone(BASE_INPUT);
+    const keys = path.split('.');
+    keys.slice(0, -1).reduce((o, k) => o[k], copy)[keys.at(-1)] = value;
+    return copy;
+  };
+  for (const path of ['production.tonnes', 'production.previousTonnes', 'production.leader.tonnes', 'exports.usd', 'exports.previousUsd', 'exports.leader.usd',
+    'imports.usd', 'imports.previousUsd', 'imports.leader.usd', 'tradeVolume.exportTonnes', 'tradeVolume.importTonnes', 'production.producingCountries']) {
+    assert.throws(() => computeKpiRowModel(set(path, -1)), { name: 'RangeError', message: `${path} must not be negative` }, path);
+    assert.doesNotThrow(() => computeKpiRowModel(set(path, 0)), path);
+  }
+  assert.throws(() => computeKpiRowModel(set('production.producingCountries', 8.5)), { name: 'TypeError', message: 'production.producingCountries must be a whole number' });
+  for (const path of ['productionYear', 'tradeYear']) {
+    assert.throws(() => computeKpiRowModel(set(path, 2024.5)), { name: 'TypeError', message: `${path} must be an integer year` });
+    assert.throws(() => computeKpiRowModel(set(path, 0)), { name: 'RangeError', message: `${path} must be 1 or later` });
+    assert.throws(() => computeKpiRowModel(set(path, -2024)), { name: 'RangeError', message: `${path} must be 1 or later` });
+    assert.throws(() => computeKpiRowModel(set(path, '2024')), { name: 'TypeError', message: `${path} must be a finite number` });
+  }
+  // The author's figures and the stress fixtures are inside every range.
+  for (const input of [BASE_INPUT, ...Object.values(STRESS_INPUTS)]) assert.doesNotThrow(() => computeKpiRowModel(input));
+});
+
+test('a second tap closes the explanation although the touch screen leaves :hover and focus on the tile (TCH-1)', async () => {
+  const { toggleExplanation } = await import('../fidelity/peaches-kpi-row/peaches-kpi-row.mjs');
+  assert.equal(typeof toggleExplanation, 'function');
+  const tile = () => ({
+    attrs: {}, getAttribute(n) { return this.attrs[n] ?? null; }, hasAttribute(n) { return n in this.attrs; },
+    setAttribute(n, v) { this.attrs[n] = v; }, removeAttribute(n) { delete this.attrs[n]; },
+  });
+  const [a, b] = [tile(), tile()];
+  const open = () => [a, b].filter((x) => x.attrs['data-explain'] || x.attrs['data-dismissed']);
+  assert.equal(toggleExplanation(open(), a), true); // first tap
+  assert.deepEqual(a.attrs, { 'data-explain': 'true' });
+  assert.equal(toggleExplanation(open(), a), false); // second tap: closed, and :hover / :focus are switched off for this tile
+  assert.deepEqual(a.attrs, { 'data-dismissed': 'true' });
+  assert.equal(toggleExplanation(open(), a), true); // third tap opens it again
+  assert.deepEqual(a.attrs, { 'data-explain': 'true' });
+  toggleExplanation(open(), a);
+  assert.equal(toggleExplanation(open(), b), true); // another tile: the first one is clean again
+  assert.deepEqual([a.attrs, b.attrs], [{}, { 'data-explain': 'true' }]);
+  // The City pages use the same function with their own attribute.
+  const c = tile();
+  toggleExplanation([c], c, 'data-open'); toggleExplanation([c], c, 'data-open');
+  assert.deepEqual(c.attrs, { 'data-dismissed': 'true' });
+
+  // Every stylesheet that reveals on :hover or :focus has the rule that data-dismissed switches them off.
+  const { readFile } = await import('node:fs/promises');
+  const css = async (path) => (await readFile(new URL(`../fidelity/${path}`, import.meta.url), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
+  const kpi = await css('peaches-kpi-row/peaches-kpi-row.css');
+  assert.match(kpi, /\.wop-kpi \.wop-card\[data-dismissed\] \.wop-ov,\s*\.wop-kpi \.wop-hero\[data-dismissed\] \.wop-hov \{ opacity: 0; pointer-events: none; \}/);
+  assert.ok(kpi.indexOf('[data-dismissed]') > kpi.indexOf('.wop-hero[data-explain="true"] .wop-hov'), 'the rule must come after the reveal rules (same specificity)');
+  const tower = await css('peaches-trade-tower/peaches-trade-tower.css');
+  assert.match(tower, /\.wtt \.wtt-row\[data-dismissed\] \.wtt-tip \{ opacity: 0; pointer-events: none; \}/);
+  assert.ok(tower.indexOf('[data-dismissed]') > tower.indexOf('.wtt-row[data-explain="true"] .wtt-tip'));
+  const page = await css('peaches-dashboard/peaches-dashboard.css');
+  for (const [tileSel, panel] of [['.wti-root', '.wti-over'], ['.wmh-card', '.wmh-ov'], ['.wk-card', '.wk-ov'], ['.wf-mini', '.wf-over'], ['.wv-wrap', '.wv-over']]) {
+    assert.ok(page.includes(`.wopd ${tileSel}[data-dismissed] ${panel}`), `${tileSel}: no data-dismissed rule`);
+    assert.ok(page.lastIndexOf(`.wopd ${tileSel}[data-dismissed] ${panel}`) > page.lastIndexOf(`[data-explain='true'] ${panel}`), `${tileSel}: rule before its reveal rule`);
+  }
+  const city = await css('city-dashboard/city-dashboard.css');
+  assert.match(city, /\.cty-card\[data-dismissed\] \.cty-flip:hover \.cty-flip__face[^{]*\{ transform: none; \}/);
+  const report = await css('city-dashboard/city-report.css');
+  assert.ok(report.includes('.cty-disclose[data-dismissed] .cty-ov:hover .cty-ov__tip') && report.includes('.cty-disclose[data-dismissed]:focus-visible .cty-ov__content'));
+});
+
 test('zero previous values follow DIVIDE(...,0) and show 0 change', () => {
   const m = computeKpiRowModel({ ...BASE_INPUT, exports: { ...BASE_INPUT.exports, previousUsd: 0 } });
   assert.equal(m._EDF, '+0.0%');

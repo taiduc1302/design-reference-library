@@ -353,12 +353,18 @@
           "css": ".cpk { --cpk-accent: rgb(1, 2, 3); }",
           "selector": ".cpk-icon",
           "property": "stroke",
-          "expectNot": "rgb(1, 2, 3)"
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ".cpk { --cpk-accent: rgb(1, 2, 3); }",
+          "selector": ".cpk-action",
+          "property": "background-color",
+          "expect": "color(srgb 0.00392157 0.00784314 0.0117647 / 0.12)"
         }
       ],
       "cssVars": {
         "--cpk-bg": "Card background and the background of the slide-up analysis.",
-        "--cpk-accent": "Left rule and title of the Action block, focus outline. The icon stroke and the Action block tint are literals (#4A9B9B) and do not follow it.",
+        "--cpk-accent": "Icon stroke, tint (12 %), left rule and title of the Action block, focus outline. In a browser without color-mix() the tint stays the source teal.",
         "--cpk-font": "Font stack. The default has no generic system-ui step: off Windows it falls back to the browser's sans-serif.",
         "--cpk-min-height": "Minimum card height; keeps the slide-up working in an auto-height host. Lower it only if the host has a fixed height."
       }
@@ -589,10 +595,57 @@
           "selector": ".crd-data",
           "property": "stroke",
           "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ":root { --crd-accent: rgb(1, 2, 3); }",
+          "selector": ".crd-data",
+          "property": "stroke",
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": "#radar { --crd-accent: rgb(1, 2, 3); }",
+          "selector": ".crd-value",
+          "property": "fill",
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": "#radar { --crd-grid: rgb(1, 2, 3); --crd-text: rgb(4, 5, 6); }",
+          "selector": ".crd-ring-4",
+          "property": "stroke",
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": "#radar { --crd-grid: rgb(1, 2, 3); --crd-text: rgb(4, 5, 6); }",
+          "selector": ".crd-name",
+          "property": "fill",
+          "expect": "rgb(4, 5, 6)"
+        },
+        {
+          "css": "body { color: red; }",
+          "selector": ".crd-ring-label-4",
+          "property": "fill",
+          "expect": "rgb(102, 102, 102)"
+        },
+        {
+          "css": "body { color: red; }",
+          "selector": ".crd-ring-label",
+          "property": "fill",
+          "expect": "rgb(153, 153, 153)"
+        },
+        {
+          "css": "body { color: red; }",
+          "selector": ".crd-dot",
+          "property": "stroke",
+          "expect": "rgb(255, 255, 255)"
         }
       ],
       "cssVars": {
-        "--crd-min-height": "Minimum height of the chart block (keeps it visible in a host without height). A host shorter than this is overflowed."
+        "--crd-min-height": "Minimum height of the chart block (keeps it visible in a host without height). A host shorter than this is overflowed.",
+        "--crd-accent": "Outline and area of the data polygon, value dots and value labels.",
+        "--crd-text": "First line of each axis label (\"Transit\").",
+        "--crd-muted": "Second line of each axis label and the ring labels. The 25, 50 and 75 % labels are lighter (#999999) than the rest (#666666) until you set it.",
+        "--crd-grid": "Rings, spokes and the dashed outer pentagon. They are five greys (#e8e8e8 to #c0c0c0) until you set it; then all take the one colour.",
+        "--crd-dot-ring": "Ring around each value dot. Set it to your background colour on a dark host."
       }
     },
     {

@@ -61,6 +61,82 @@ test('markup is escaped and keeps the three rows plus ranking', () => {
   for (const ref of html.matchAll(/aria-(?:labelledby|describedby)="([^"]+)"/g)) assert.ok(html.includes(`id="${ref[1]}"`));
 });
 
+test('producers that are not a list are refused by name, like the two trade lists (TWR-2)', () => {
+  const notArray = { name: 'TypeError', message: 'producers must be an array' };
+  for (const producers of ['Maren Isles', 7, { 0: BASE_TOWER.producers[0] }, null, undefined]) {
+    assert.throws(() => computeTowerModel({ ...BASE_TOWER, producers }), notArray, JSON.stringify(producers));
+  }
+  const { producers: _left, ...without } = BASE_TOWER;
+  assert.throws(() => computeTowerModel(without), notArray);
+  // A list that is too short is still a RangeError.
+  assert.throws(() => computeTowerModel({ ...BASE_TOWER, producers: [] }), { name: 'RangeError', message: 'producers must contain at least 4 countries with production > 0' });
+});
+
+test('each flow needs its own total and list; the other side may be left out but is checked when given (TWR-4)', () => {
+  const strip = (html) => html.replace(/wtt-\d+/g, 'wtt-N');
+  const without = (input, ...keys) => Object.fromEntries(Object.entries(input).filter(([k]) => !keys.includes(k)));
+  const imp = TOWER_STATES.importFlow;
+  // The side a flow does not read can be left out: the tower is the same.
+  assert.equal(strip(renderTradeTower(without(BASE_TOWER, 'importers', 'globalImportTonnes'))), strip(renderTradeTower(BASE_TOWER)));
+  assert.equal(strip(renderTradeTower(without(imp, 'exporters', 'globalExportTonnes'))), strip(renderTradeTower(imp)));
+  assert.equal(strip(renderTradeTower({ ...imp, exporters: null, globalExportTonnes: null })), strip(renderTradeTower(imp)));
+  // The side it reads is required, with the same two messages in both flows.
+  assert.throws(() => computeTowerModel(without(BASE_TOWER, 'globalExportTonnes')), { name: 'TypeError', message: 'globalExportTonnes must be a finite number' });
+  assert.throws(() => computeTowerModel(without(imp, 'globalImportTonnes')), { name: 'TypeError', message: 'globalImportTonnes must be a finite number' });
+  assert.throws(() => computeTowerModel(without(BASE_TOWER, 'exporters')), { name: 'TypeError', message: 'exporters must be an array' });
+  assert.throws(() => computeTowerModel(without(imp, 'importers')), { name: 'TypeError', message: 'importers must be an array' });
+  // A value that is given is checked, also on the side the flow does not read.
+  assert.throws(() => computeTowerModel({ ...imp, globalExportTonnes: '2.3M' }), { name: 'TypeError', message: 'globalExportTonnes must be a finite number' });
+  assert.throws(() => computeTowerModel({ ...BASE_TOWER, globalImportTonnes: '2.3M' }), { name: 'TypeError', message: 'globalImportTonnes must be a finite number' });
+  assert.throws(() => computeTowerModel({ ...imp, exporters: 'Veloria' }), { name: 'TypeError', message: 'exporters must be an array' });
+  assert.throws(() => computeTowerModel({ ...BASE_TOWER, importers: [{ name: '' }] }), { name: 'TypeError', message: 'importers[0].name must be a non-empty string' });
+});
+
+test('selected country: a short form is refused, a name found in no list is reported (TWR-5)', () => {
+  const select = (name, base = BASE_TOWER) => ({ ...base, selectedCountry: { name, productionTonnes: 1_010_000 } });
+  // A listed country, and a producer that does not import: drawn as the source draws it, nothing to report.
+  assert.deepEqual(computeTowerModel(BASE_TOWER).warnings, []);
+  assert.deepEqual(computeTowerModel(TOWER_STATES.singleCountry).warnings, []);
+  const quiet = computeTowerModel(select('Marisol', TOWER_STATES.importFlow));
+  assert.equal(quiet.topTip, 'Marisol: $0 (0K tonnes), #– of 6.');
+  assert.deepEqual(quiet.warnings, []);
+  // A name that is in none of the three lists: the tile is unchanged (zero trade, as in the source), and the model says so.
+  const typo = computeTowerModel(select('Marisoll'));
+  assert.equal(typo.topTip, 'Marisoll: $0 (0K tonnes), #– of 9.');
+  assert.equal(typo.rankRows[0].pos, '');
+  assert.deepEqual(typo.warnings, ['selectedCountry.name "Marisoll" is in none of the lists (producers, exporters, importers): it is shown with $0 and no rank. Check the spelling.']);
+  // The short form of a listed country can only be a mistake.
+  const wide = { ...BASE_TOWER, exporters: [{ name: 'United States of America', valueUsd: 2e9, quantityTonnes: 1e6 }, ...BASE_TOWER.exporters] };
+  assert.equal(computeTowerModel(select('United States of America', wide)).topValue, 'USA');
+  assert.throws(() => computeTowerModel(select('USA', wide)), { name: 'RangeError', message: 'selectedCountry.name must be the full name "United States of America", not its short form "USA"' });
+  assert.throws(() => computeTowerModel({ ...select('Vel'), aliases: { Veloria: 'Vel' } }), { name: 'RangeError', message: 'selectedCountry.name must be the full name "Veloria", not its short form "Vel"' });
+  // The warning is not drawn.
+  assert.ok(!renderTradeTower(select('Marisoll'), { idPrefix: 't5' }).includes('Check the spelling'));
+});
+
+test('single-country ranking: the source repeats a selected #1 or #2; the model says so and ranking "distinct" lists the next rank (TWR-3)', () => {
+  const select = (name, extra = {}) => ({ ...BASE_TOWER, ...extra, selectedCountry: { name, productionTonnes: 1_380_000 } });
+  const rows = (input) => computeTowerModel(input).rankRows.map((r) => `${r.pos} ${r.name}`);
+  const twice = (name) => [`GLOBAL RANKING lists "${name}" twice: the source prints the selected country and then ranks 1 and 2 (SOURCE.md, N1). Pass ranking: "distinct" to list the next rank instead.`];
+  // Default: the rows of the source measure, unchanged.
+  assert.deepEqual(rows(select('Veloria')), ['1 Veloria', '1 Veloria', '2 Ostrel']);
+  assert.deepEqual(rows(select('Ostrel')), ['2 Ostrel', '1 Veloria', '2 Ostrel']);
+  assert.deepEqual(rows(select('Veloria', { ranking: 'source' })), rows(select('Veloria')));
+  assert.deepEqual(computeTowerModel(select('Veloria')).warnings, twice('Veloria'));
+  assert.deepEqual(computeTowerModel(select('Ostrel')).warnings, twice('Ostrel'));
+  assert.deepEqual(computeTowerModel(select('Marisol')).warnings, []);
+  // "distinct": the selected country, then the two best of the others with their own ranks.
+  assert.deepEqual(rows(select('Veloria', { ranking: 'distinct' })), ['1 Veloria', '2 Ostrel', '3 Sundar']);
+  assert.deepEqual(rows(select('Ostrel', { ranking: 'distinct' })), ['2 Ostrel', '1 Veloria', '3 Sundar']);
+  assert.deepEqual(rows(select('Marisol', { ranking: 'distinct' })), ['4 Marisol', '1 Veloria', '2 Ostrel']);
+  assert.deepEqual(computeTowerModel(select('Veloria', { ranking: 'distinct' })).warnings, []);
+  const third = computeTowerModel(select('Veloria', { ranking: 'distinct' })).rankRows[2];
+  assert.deepEqual([third.val, third.pct], ['$176.2M', '8.4']); // Sundar: 176.2 of 2,089.1 million
+  // Without a selected country the option changes nothing; a wrong value is refused.
+  assert.deepEqual(rows({ ...BASE_TOWER, ranking: 'distinct' }), rows(BASE_TOWER));
+  assert.throws(() => computeTowerModel({ ...BASE_TOWER, ranking: 'unique' }), { name: 'RangeError', message: 'ranking must be "source" or "distinct"' });
+});
+
 test('invalid or too-small inputs throw instead of rendering blanks', () => {
   assert.throws(() => computeTowerModel({ ...BASE_TOWER, flow: 'both' }), RangeError);
   assert.throws(() => computeTowerModel({ ...BASE_TOWER, producers: BASE_TOWER.producers.slice(0, 3) }), /at least 4/);

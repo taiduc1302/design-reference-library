@@ -93,6 +93,47 @@ test('peak card: no city renders nothing; markup has ids, no inline script or st
   assert.match(renderPeakCard(BASE_PEAK_CARDS[0], { idPrefix: 'p' }), /community programs &amp; infrastructure/);
 });
 
+test('peak card: a missing city is an error; null still means "no city selected" (CPK-2)', () => {
+  const { city: _left, ...noMember } = BASE_PEAK_CARDS[0];
+  const required = { name: 'TypeError', message: 'city is required: pass the name, or null when no city is selected (the card then renders nothing)' };
+  assert.throws(() => renderPeakCard(noMember), required);
+  assert.throws(() => computePeakCardModel({ ...BASE_PEAK_CARDS[0], city: undefined }), required);
+  assert.equal(renderPeakCard({ ...BASE_PEAK_CARDS[0], city: null }), '');
+  assert.equal(computePeakCardModel({ ...BASE_PEAK_CARDS[0], city: null }).visible, false);
+});
+
+test('peak card: the model reports a current year that was not given or has no row, and a series that is not ten years (CPK-4)', () => {
+  const base = BASE_PEAK_CARDS[2]; // transit, Larkhaven, 2015-2024
+  const shifted = { ...base, series: base.series.map((r) => ({ year: r.year + 1, value: r.value })) }; // 2016-2025
+  assert.deepEqual(computePeakCardModel(base).warnings, []);
+  assert.deepEqual(computePeakCardModel({ ...base, city: null }).warnings, []);
+  // The series ends in another year than the source's 2024 and no currentYear says which year to judge.
+  assert.deepEqual(computePeakCardModel(shifted).warnings, ['currentYear was not given, so the year 2024 of the source is compared with the peak, but the series ends in 2025. Pass currentYear: 2025.']);
+  assert.deepEqual(computePeakCardModel({ ...shifted, currentYear: 2025 }).warnings, []);
+  assert.deepEqual(computePeakCardModel({ ...shifted, currentYear: 2024 }).warnings, []); // a stated choice
+  // No row for the year that is judged: BLANK compares as 0 (N1).
+  assert.deepEqual(computePeakCardModel(PEAK_CARD_STATES.missingCurrentYear[0]).warnings, [
+    'series has no row for 2024 (the default currentYear): its value counts as 0 in the comparison with the peak. Pass currentYear or add the row.',
+    'the heading "10-Year Analysis" is fixed copy, but the series has 8 years.',
+  ]);
+  assert.deepEqual(computePeakCardModel({ ...base, currentYear: 2030 }).warnings, ['series has no row for currentYear 2030: its value counts as 0 in the comparison with the peak.']);
+  // What is drawn does not change: the default still judges 2024.
+  assert.equal(renderPeakCard(shifted, { idPrefix: 'w' }), renderPeakCard({ ...shifted, currentYear: 2024 }, { idPrefix: 'w' }));
+  assert.ok(!renderPeakCard(shifted, { idPrefix: 'w' }).includes('Pass currentYear'));
+});
+
+test('peak card: the icon and the Action tint take their colour from --cpk-accent (CPK-3)', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = (await readFile(new URL('../fidelity/city-peak-card/city-peak-card.css', import.meta.url), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
+  const rule = (selector) => css.split('}').find((r) => r.trim().startsWith(`${selector} {`)) ?? '';
+  assert.match(rule('.cpk .cpk-icon'), /stroke:\s*var\(--cpk-accent\)/);
+  // The source tint first (for a browser without color-mix), then the same tint computed from the accent.
+  assert.match(rule('.cpk .cpk-action'), /background:\s*rgba\(74,155,155,0\.12\);\s*background:\s*color-mix\(in srgb, var\(--cpk-accent\) 12%, transparent\)/);
+  assert.match(css, /--cpk-accent:\s*#4A9B9B;/);
+  // The markup keeps the source attribute, so the icon is teal without the stylesheet too.
+  assert.match(renderPeakCard(BASE_PEAK_CARDS[0], { idPrefix: 'c3' }), /<svg class='cpk-icon' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='#4A9B9B'/);
+});
+
 test('peak card: invalid input throws instead of rendering blanks', () => {
   assert.throws(() => computePeakCardModel({ dimension: 'noise', city: 'X', series: [] }), RangeError);
   assert.throws(() => computePeakCardModel({ dimension: 'transit', city: 'X', series: [] }), /at least one/);
@@ -151,8 +192,26 @@ test('yoy pill: SVG keeps the measure markup; data URI is encoded; img is labell
   assert.throws(() => computeYoyPillModel({ ...PILL_STATES.good, year: 2030 }), /no row for 2030/);
 });
 
+test('yoy pill: a change too long for the pill is squeezed to fit; ordinary changes keep the measure markup (CYP-1)', () => {
+  const pill = (change) => yoyPillSvg({ dimension: 'transit', year: 2021, series: [{ year: 2020, value: 0 }, { year: 2021, value: change }] });
+  const textTag = (svg) => /<text [^>]*>/.exec(svg)[0];
+  // Up to eight characters the text is narrower than 60 units: nothing is added to the source element.
+  for (const change of [1.5, -12.3, 100, -1234.5, 12340.6]) assert.ok(!textTag(pill(change)).includes('textLength'), String(change));
+  for (const row of Object.values(PILL_ROWS).flat()) assert.ok(!yoyPillSvg(row).includes('textLength'));
+  // From there on the text gets a fixed length: its width in Segoe UI, at most 78 of the 90 units.
+  assert.match(textTag(pill(-123456.7)), / textLength='61' lengthAdjust='spacingAndGlyphs' fill=/);
+  assert.match(textTag(pill(1234567.8)), / textLength='73' lengthAdjust='spacingAndGlyphs' fill=/);
+  assert.match(textTag(pill(123456789.1)), / textLength='78' lengthAdjust='spacingAndGlyphs' fill=/);
+  // The value itself is not shortened, in the image or in its text alternative.
+  const long = { dimension: 'transit', year: 2021, series: [{ year: 2020, value: 0 }, { year: 2021, value: 123456789 }] };
+  const printed = computeYoyPillModel(long).FormattedValue;
+  assert.match(printed, /^\+12345678\d\.\d$/); // twelve characters (the last digits are the formatter's business, not this test's)
+  assert.ok(yoyPillSvg(long).includes(`>${printed}</text>`));
+  assert.ok(renderYoyPillImage(long).includes(`alt="2021: ${printed} vs 2020`));
+});
+
 // ---------------------------------------------------------------- trend sparkline
-import { computeSparklineModel, sparklineSvg, renderSparkline, renderSparklineImage, SOURCE as SPARK_SOURCE } from '../fidelity/city-trend-sparkline/city-trend-sparkline.mjs';
+import { computeSparklineModel, sparklineSvg, sparklineLabel, renderSparkline, renderSparklineImage, SOURCE as SPARK_SOURCE } from '../fidelity/city-trend-sparkline/city-trend-sparkline.mjs';
 import { SPARK_STATES } from '../fidelity/city-trend-sparkline/fixtures.mjs';
 
 test('sparkline: points follow 5 + INT(74 * t) and 24 - (4 + INT(16 * s))', () => {
@@ -183,6 +242,49 @@ test('sparkline: edge cases (first year, flat series, names, blank)', () => {
   assert.equal(computeSparklineModel({ ...SPARK_STATES.full, city: 'A<b>"x' }).GradID, 'gradBaseAbx2024');
   assert.equal(renderSparkline(SPARK_STATES.noCity), '');
   assert.equal(renderSparklineImage({ ...SPARK_STATES.full, year: 2014 }), '');
+});
+
+test('sparkline: null options mean no options (CTS-3)', () => {
+  assert.equal(sparklineSvg(SPARK_STATES.full, null), sparklineSvg(SPARK_STATES.full));
+  assert.equal(renderSparkline(SPARK_STATES.full, null), renderSparkline(SPARK_STATES.full, {}));
+  assert.equal(renderSparklineImage(SPARK_STATES.full, null), renderSparklineImage(SPARK_STATES.full, undefined));
+  assert.ok(!sparklineSvg(SPARK_STATES.full, { animate: false }).includes('<animate'));
+});
+
+test('sparkline: the text alternative names the years that have data, and the model says when the axis starts earlier (CTS-2)', () => {
+  const from = (first, input = SPARK_STATES.full) => ({ ...input, series: Object.fromEntries(Object.entries(input.series).map(([d, rows]) => [d, rows.filter((r) => r.year >= first)])) });
+  const late = from(2018); // data 2018-2024, startYear left at the source's 2015
+  assert.equal(sparklineLabel(SPARK_STATES.full), 'Overall score 2015–2024: low in 2016, peak in 2024');
+  assert.match(sparklineLabel(late), /^Overall score 2018–2024: low in \d{4}, peak in \d{4}$/);
+  assert.equal(sparklineLabel({ ...late, startYear: 2018 }), sparklineLabel(late));
+  assert.equal(sparklineLabel(from(2024)), 'Overall score 2024: one year of data');
+  assert.equal(sparklineLabel(SPARK_STATES.first), 'Overall score 2015: one year of data');
+  // The line itself is the measure's: it still starts part-way across (x = 5 + INT(74 * 3 / 9) = 29).
+  assert.equal(computeSparklineModel(late).rows[0].x, 29);
+  assert.equal(sparklineSvg(late), sparklineSvg(late, {}));
+  assert.deepEqual(computeSparklineModel(late).warnings, ['the data starts in 2018, after startYear 2015 (the default of the source): the line starts part-way across the image. Pass startYear: 2018.']);
+  assert.deepEqual(computeSparklineModel({ ...late, startYear: 2018 }).warnings, []);
+  assert.deepEqual(computeSparklineModel(SPARK_STATES.full).warnings, []);
+  assert.deepEqual(computeSparklineModel(SPARK_STATES.noCity).warnings, []);
+});
+
+test('sparkline: a year that one series lacks still counts as 0, and the model names it (CTS-1)', () => {
+  const full = SPARK_STATES.full;
+  const drop = (dim, ...years) => ({ ...full, series: { ...full.series, [dim]: full.series[dim].filter((r) => !years.includes(r.year)) } });
+  const scoreOf = (input, year) => computeSparklineModel(input).rows.find((r) => r.year === year).score;
+  // Source arithmetic, unchanged: BLANK is 0, so a missing emissions year scores the full 100 for emissions (its real value / 5 too much).
+  const emissions2019 = full.series.emissions.find((r) => r.year === 2019).value;
+  assert.ok(Math.abs(scoreOf(drop('emissions', 2019), 2019) - (scoreOf(full, 2019) + emissions2019 / 5)) < 1e-9);
+  assert.deepEqual(computeSparklineModel(drop('emissions', 2019)).warnings,
+    ['series.emissions has no row for 2019: it counts as 0, so that year gets the full 100 for emissions, the best possible value (the score uses 100 - emissions).']);
+  assert.deepEqual(computeSparklineModel(drop('transit', 2017, 2018)).warnings,
+    ['series.transit has no row for 2017, 2018: it counts as 0 in the score of those years.']);
+  assert.deepEqual(computeSparklineModel({ ...full, series: { ...full.series, emissions: [] } }).warnings,
+    ['series.emissions has no row for 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024: it counts as 0, so those years get the full 100 for emissions, the best possible value (the score uses 100 - emissions).']);
+  // A year outside the drawn span is not reported, complete data reports nothing, and nothing of this is drawn.
+  assert.deepEqual(computeSparklineModel({ ...drop('transit', 2024), year: 2020 }).warnings, []);
+  assert.deepEqual(computeSparklineModel(full).warnings, []);
+  assert.ok(!sparklineSvg(drop('emissions', 2019)).includes('no row'));
 });
 
 test('sparkline: reduced-motion variant drops SMIL and dash offset', () => {
@@ -250,6 +352,52 @@ test('page-2 panel: mover > 2, baseline <> 0, strength >= 70, weakest dimension'
   assert.equal(computePage2NotificationsModel(PAGE2_STATES.allCities).subtitle, 'All Cities • 2023');
 });
 
+test('panel shell: a view with a missing part is refused by name; no "undefined" in the panel (CNP-1)', () => {
+  const view = () => structuredClone({ ...computeInsightsPanelModel(INSIGHTS_STATES.base), vars: undefined });
+  const broken = (edit) => { const v = view(); edit(v); return v; };
+  const refuses = (edit, message) => assert.throws(() => renderNotificationsPanel(broken(edit), { idPrefix: 'v' }), { name: 'TypeError', message }, message);
+  assert.ok(view().cards.length >= 1);
+  refuses((v) => { delete v.title; }, 'title must be a string');
+  refuses((v) => { v.subtitle = 7; }, 'subtitle must be a string');
+  refuses((v) => { delete v.badge; }, 'badge must be an object');
+  refuses((v) => { delete v.badge.text; }, 'badge.text must be a string');
+  refuses((v) => { delete v.cards; }, 'cards must be an array');
+  refuses((v) => { v.cards = 'none'; }, 'cards must be an array');
+  refuses((v) => { v.cards[0] = null; }, 'cards[0] must be an object');
+  for (const key of ['label', 'meta', 'title']) refuses((v) => { delete v.cards[0][key]; }, `cards[0].${key} must be a string`);
+  refuses((v) => { delete v.cards[0].body; }, 'cards[0].body must be an array');
+  refuses((v) => { v.cards[0].body = 'Swell above 3.5 m.'; }, 'cards[0].body must be an array');
+  refuses((v) => { v.cards[0].body[0] = 5; }, 'cards[0].body[0] must be a string, { em, tone } or { strong }');
+  refuses((v) => { v.cards[0].body[1] = { tone: 'blue' }; }, 'cards[0].body[1].em must be a string');
+  refuses((v) => { delete v.footer; }, 'footer must be an object');
+  refuses((v) => { delete v.footer.label; }, 'footer.label must be a string');
+  refuses((v) => { delete v.footer.title; }, 'footer.title must be a string');
+  refuses((v) => { delete v.footer.body; }, 'footer.body must be an array');
+  refuses((v) => { v.footer.body = [{ strong: null }]; }, 'footer.body[0].strong must be a string');
+  assert.throws(() => renderNotificationsPanel({ empty: 5 }), { name: 'TypeError', message: 'empty must be a string' });
+  // Complete views are drawn as before, the empty state too; an empty string is a caller's choice.
+  for (const html of [renderNotificationsPanel(view(), { idPrefix: 'v' }), renderInsightsPanel(INSIGHTS_STATES.base, { idPrefix: 'v' })]) assert.ok(!html.includes('undefined'));
+  assert.equal(renderNotificationsPanel(view(), { idPrefix: 'v' }), renderInsightsPanel(INSIGHTS_STATES.base, { idPrefix: 'v' }));
+  assert.equal(renderNotificationsPanel({ empty: '' }), '<p class="cnp-empty"></p>');
+  assert.doesNotThrow(() => renderNotificationsPanel(broken((v) => { v.cards = []; v.cards.length = 0; v.subtitle = ''; }), { idPrefix: 'v' }));
+});
+
+test('panel shell: the label option is the accessible name of the section (CNP-2)', () => {
+  const view = computeInsightsPanelModel(INSIGHTS_STATES.base);
+  const plain = renderNotificationsPanel(view, { idPrefix: 'n' });
+  assert.match(plain, /<section class="cnp" aria-labelledby="n-h">/);
+  assert.ok(!plain.includes('aria-label='));
+  // aria-labelledby wins over aria-label, so a label next to it would never be read.
+  const named = renderNotificationsPanel(view, { idPrefix: 'n', label: 'Larkhaven, ten-year insights <2015-2024>' });
+  assert.match(named, /<section class="cnp" aria-label="Larkhaven, ten-year insights &lt;2015-2024&gt;">/);
+  assert.ok(!named.includes('aria-labelledby'));
+  assert.match(named, /<h2 class="cnp-h" id="n-h">/); // the heading stays, with its id
+  assert.equal(renderNotificationsPanel(view, { idPrefix: 'n', label: '' }), plain);
+  assert.equal(renderNotificationsPanel(view, { idPrefix: 'n', label: null }), plain);
+  assert.throws(() => renderNotificationsPanel(view, { idPrefix: 'n', label: 5 }), { name: 'TypeError', message: 'label must be a string' });
+  assert.match(renderInsightsPanel(INSIGHTS_STATES.base, { idPrefix: 'n', label: 'Insights' }), /<section class="cnp" aria-label="Insights">/);
+});
+
 test('panels: escaped markup, labelled sections, no inline styles or scripts', () => {
   const html = renderNotificationsComplete({ ...COMPLETE_STATES.base, cities: COMPLETE_STATES.base.cities.map((c, i) => (i === 2 ? { ...c, name: '<img src=x onerror=alert(1)>' } : c)) }, { idPrefix: 'n' });
   assert.ok(!html.includes('<img'));
@@ -263,7 +411,7 @@ test('panels: escaped markup, labelled sections, no inline styles or scripts', (
 });
 
 // ---------------------------------------------------------------- radar
-import { computeRadarModel, renderRadar, SOURCE as RADAR_SOURCE } from '../fidelity/city-radar/city-radar.mjs';
+import { computeRadarModel, renderRadar, fitRadarLabels, SOURCE as RADAR_SOURCE } from '../fidelity/city-radar/city-radar.mjs';
 import { BASE_RADAR, RADAR_STATES } from '../fidelity/city-radar/fixtures.mjs';
 
 test('radar: geometry follows the measure (π ≈ 3.14159, radius 180, labels at 210)', () => {
@@ -277,6 +425,82 @@ test('radar: geometry follows the measure (π ≈ 3.14159, radius 180, labels at
   const low = computeRadarModel(RADAR_STATES.low);
   assert.equal(low.axes.find((a) => a.key === 'greenSpace').dataX, 250);
   assert.deepEqual(computeRadarModel(BASE_RADAR).axes.map((a) => a.valueText), ['69%', '63%', '41%', '35%', '38%']);
+});
+
+test('radar: a city that is not text is refused instead of being named "[object Object]" (CRD-1)', () => {
+  const notText = { name: 'TypeError', message: 'city must be a string or null' };
+  for (const city of [{ name: 'Larkhaven' }, 5, ['Larkhaven'], true]) {
+    assert.throws(() => computeRadarModel({ ...BASE_RADAR, city }), notText, JSON.stringify(city));
+    assert.throws(() => renderRadar({ ...BASE_RADAR, city }), notText);
+  }
+  // A name is used as it is; null, a missing member and an empty string give the name without a city.
+  assert.match(renderRadar({ ...BASE_RADAR, city: 'Port Maren' }, { idPrefix: 'r1' }), /<title id='r1-t'>Port Maren: performance by dimension — /);
+  for (const city of [null, undefined, '', '  ']) {
+    assert.match(renderRadar({ ...BASE_RADAR, city }, { idPrefix: 'r1' }), /<title id='r1-t'>performance by dimension — /, JSON.stringify(city));
+  }
+});
+
+test('radar: colours are custom properties with the source values as fallbacks (CRD-3)', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = (await readFile(new URL('../fidelity/city-radar/city-radar.css', import.meta.url), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const part of ['stroke: var(--crd-accent, #0066CC)', 'fill: var(--crd-accent, #0066CC)', 'stop-color: var(--crd-accent, #0066CC)', 'stroke: var(--crd-dot-ring, white)',
+    'fill: var(--crd-text, #1a1a1a)', 'fill: var(--crd-muted, #666666)', 'fill: var(--crd-muted, #999999)',
+    'stroke: var(--crd-grid, #e8e8e8)', 'stroke: var(--crd-grid, #e0e0e0)', 'stroke: var(--crd-grid, #d8d8d8)', 'stroke: var(--crd-grid, #d0d0d0)', 'stroke: var(--crd-grid, #c0c0c0)']) {
+    assert.ok(css.includes(part), `stylesheet lacks "${part}"`);
+  }
+  // Every coloured element has a class for those rules and keeps the source attribute (the look without the stylesheet).
+  const html = renderRadar(BASE_RADAR, { idPrefix: 'c3', animate: false });
+  const count = (re) => (html.match(re) ?? []).length;
+  assert.equal(count(/<circle class='crd-ring crd-ring-[1-4]' /g), 4);
+  assert.equal(count(/<text class='crd-ring-label( crd-ring-label-4)?' /g), 4);
+  assert.equal(count(/<line class='crd-spoke' /g), 5);
+  assert.equal(count(/<polygon class='crd-outline' /g), 1);
+  assert.equal(count(/<circle class='crd-dot' [^>]*fill='#0066CC' stroke='white'/g), 5);
+  assert.equal(count(/<text class='crd-value' [^>]*fill='#0066CC'/g), 5);
+  assert.equal(count(/<text class='crd-name' [^>]*fill='#1a1a1a'/g), 5);
+  assert.equal(count(/<text class='crd-sub' [^>]*fill='#666666'/g), 5);
+});
+
+test('radar: a label wider than its room is squeezed to fit after mounting; Segoe UI widths are left alone (CRD-3)', () => {
+  // Room of each two-line label in the 500-unit drawing, from its anchor to the nearer edge.
+  const m = computeRadarModel(BASE_RADAR);
+  assert.deepEqual(m.axes.map((a) => [a.key, Math.round(a.labelRoom * 10) / 10]), [['transit', 500], ['livability', 50.3], ['greenSpace', 126.6], ['affordability', 126.6], ['emissions', 55.3]]);
+  assert.match(renderRadar(BASE_RADAR, { idPrefix: 'f' }), /<g transform='translate\(449\.7[\d.]*,[\d.]+\)' data-room='50\.3'>/);
+  // A stand-in for the browser's text elements: measured width, room on the parent group.
+  const label = (width, room) => ({
+    attrs: {}, parentNode: { getAttribute: (n) => (n === 'data-room' ? String(room) : null) },
+    getComputedTextLength: () => width,
+    setAttribute(n, v) { this.attrs[n] = v; }, removeAttribute(n) { delete this.attrs[n]; },
+  });
+  const fits = label(49.2, 50.3); // "Livability" in Segoe UI
+  const wide = label(61.7, 50.3); // the same word in a wider fallback font
+  const stale = label(40, 50.3); stale.attrs = { textLength: '50.3', lengthAdjust: 'spacingAndGlyphs' };
+  const root = { querySelectorAll: (sel) => (sel === '.crd-name, .crd-sub' ? [fits, wide, stale] : []) };
+  assert.equal(fitRadarLabels(root), 1);
+  assert.deepEqual(fits.attrs, {});
+  assert.deepEqual(wide.attrs, { textLength: '48.8', lengthAdjust: 'spacingAndGlyphs' }); // the room less 1.5 units for the ink of the outer letters
+  assert.deepEqual(stale.attrs, {}); // a fit from an earlier font is taken back
+  // Without a DOM that can measure text (Node, string rendering) it does nothing.
+  assert.equal(fitRadarLabels({ querySelectorAll: () => [{ parentNode: { getAttribute: () => '50' } }] }), 0);
+  assert.equal(fitRadarLabels(null), 0);
+});
+
+test('radar: fit "contain" scales the chart to the smaller side of its host; the default stays the source box (CRD-4)', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = (await readFile(new URL('../fidelity/city-radar/city-radar.css', import.meta.url), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
+  const plain = renderRadar(BASE_RADAR, { idPrefix: 'f4' });
+  assert.ok(plain.startsWith('<div class="crd"><div class="crd-box">'));
+  assert.equal(renderRadar(BASE_RADAR, { idPrefix: 'f4', fit: 'source' }), plain);
+  assert.equal(renderRadar(BASE_RADAR, { idPrefix: 'f4', fit: null }), plain);
+  const contained = renderRadar(BASE_RADAR, { idPrefix: 'f4', fit: 'contain' });
+  assert.ok(contained.startsWith('<div class="crd" data-fit="contain"><div class="crd-box">'));
+  assert.equal(contained.replace(' data-fit="contain"', ''), plain); // the drawing is the same
+  assert.throws(() => renderRadar(BASE_RADAR, { fit: 'cover' }), { name: 'RangeError', message: 'fit must be "source" or "contain"' });
+  // Source box: 95 % of the host's height, the chart as wide as the host (cut when the host is wider than tall).
+  assert.match(css, /\.crd \.crd-box \{[^}]*height: 95%; overflow: hidden;/);
+  // "contain": the whole host, and the SVG fills the box, so its viewBox is fitted to the smaller side.
+  assert.match(css, /\.crd\[data-fit="contain"\] \.crd-box \{ height: 100%; \}/);
+  assert.match(css, /\.crd\[data-fit="contain"\] \.crd-svg \{ width: 100%; height: 100%; max-width: none; \}/);
 });
 
 test('radar: unique ids per instance, accessible title, reduced-motion variant', () => {

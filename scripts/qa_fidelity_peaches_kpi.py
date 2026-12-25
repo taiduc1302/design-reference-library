@@ -407,6 +407,22 @@ def main():
                     report['failures'].append(f'gallery {width}px: {problem}')
                 print(f'gallery {width}px: ' + ('PASS' if not problems else 'FAIL ' + '; '.join(problems)))
                 pg.close()
+
+            # ---- touch: the first tap opens the explanation, the second closes it although :hover and the focus stay on the tile
+            touch = browser.new_context(viewport={'width': 1280, 'height': 900}, has_touch=True).new_page()
+            touch.goto(f'{base}/components/fidelity/peaches-kpi-row/demo.html', wait_until='networkidle')
+            touch.wait_for_timeout(1200)
+            shown = """getComputedStyle(document.querySelector(".wop-card[data-metric='Export Value'] .wop-ov")).opacity === '1'"""
+            seen = []
+            for _ in range(3):
+                touch.tap('.wop-card[data-metric="Export Value"]')
+                touch.wait_for_timeout(700)
+                seen.append(touch.evaluate(shown))
+            report['touch'] = {'tile': '.wop-card[data-metric="Export Value"]', 'explanation_shown_after_tap_1_2_3': seen}
+            if seen != [True, False, True]:
+                report['failures'].append(f'touch: explanation after tap 1, 2, 3 is {seen}, expected [True, False, True]')
+            print('touch taps: ' + ('PASS' if seen == [True, False, True] else f'FAIL {seen}'))
+            touch.context.close()
             browser.close()
     finally:
         server.shutdown()

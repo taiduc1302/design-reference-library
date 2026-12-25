@@ -21,7 +21,7 @@ import { renderDimensionCard } from '../city-dimension-card/city-dimension-card.
 import { renderRankCard, countUp } from '../city-rank-card/city-rank-card.mjs';
 import { renderPeakCard } from '../city-peak-card/city-peak-card.mjs';
 import { renderNotificationsComplete, renderPage2Notifications, renderInsightsPanel } from '../city-notifications-panel/city-notifications-panel.mjs';
-import { wireDisclosure } from '../city-shared/city-shared.mjs';
+import { wireDisclosure, toggleExplanation, wireDismissReset } from '../city-shared/city-shared.mjs';
 
 export const REPORT_PAGES = ['Welcome', 'Executive Summary', 'Performance', 'Ranking', 'Temporal Analysis', '10 Year Overview'];
 
@@ -402,9 +402,8 @@ export function mountCityReport(target, input, options = {}) {
     if (t.dataset.view) { set({ view: t.dataset.view }); return; }
     if (t.dataset.order) { set({ metricOrder: Number(t.dataset.order) }); return; }
     if ((t.classList.contains('cty-card') || t.classList.contains('cty-disclose')) && e.pointerType !== 'mouse') {
-      const open = t.dataset.open === 'true';
-      target.querySelectorAll("[data-open='true']").forEach((c) => { c.dataset.open = 'false'; });
-      t.dataset.open = String(!open);
+      // A second tap closes it although :hover stays on the tapped tile (touch screens).
+      toggleExplanation(target.querySelectorAll('.cty-card[data-open], .cty-card[data-dismissed], .cty-disclose[data-open], .cty-disclose[data-dismissed]'), t, 'data-open');
       return;
     }
     if (t.dataset.action) options.onAction?.(t.dataset.action, state);
@@ -447,7 +446,7 @@ export function mountCityReport(target, input, options = {}) {
   target.addEventListener('change', onChangeEvent);
   target.addEventListener('keydown', onKey);
   media?.addEventListener?.('change', onMotion);
-  const unwire = ['.cdc', '.cpk', '.crk'].map((s) => wireDisclosure(target, s));
+  const unwire = [...['.cdc', '.cpk', '.crk'].map((s) => wireDisclosure(target, s)), wireDismissReset(target, '.cty-card, .cty-disclose')];
   render(null);
   ro?.observe(target);
   return {

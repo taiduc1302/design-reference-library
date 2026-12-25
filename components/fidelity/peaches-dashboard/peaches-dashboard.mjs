@@ -3,7 +3,7 @@
 // Geometry: src/Report/sections/{000_Welcome,001_Overview,002_Production,003_Trade,004_Tabular View}/visualContainers/*
 //   (catalog/visual-fidelity/report-layouts/peaches.json, `abs` boxes and z order); page backgrounds redrawn (peaches-native.mjs).
 // Each page is a 1280 x 720 canvas scaled to its container; below 1000 px it reflows into a stack (SOURCE.md D4).
-import { idStem } from '../peaches-kpi-row/peaches-kpi-row.mjs';
+import { idStem, toggleExplanation, wireDismissReset } from '../peaches-kpi-row/peaches-kpi-row.mjs';
 import { createModel, context, P1_METRICS, P2_METRICS } from './peaches-data.mjs';
 import { trendTooltip, esc } from './peaches-measures.mjs';
 import { frameSvg, renderPageNavigator, renderDropdownSlicer, renderHowToRead, yearOptions, regionOptions, PAGES } from './peaches-native.mjs';
@@ -196,9 +196,7 @@ export function mountPeachesDashboard(target, input, options = {}) {
     if (e.pointerType !== 'touch' && e.pointerType !== 'pen') return;
     const tile = e.target.closest?.('.wop-card, .wop-hero, .wtt-row, [data-explain-toggle]');
     if (!tile || !target.contains(tile)) return;
-    const open = tile.getAttribute('data-explain') === 'true';
-    target.querySelectorAll('[data-explain]').forEach((t) => t.removeAttribute('data-explain'));
-    if (!open) tile.setAttribute('data-explain', 'true');
+    toggleExplanation(target.querySelectorAll('[data-explain], [data-dismissed]'), tile); // a second tap closes
   }
   function onKey(e) {
     const list = e.target.closest?.('.wopd-dd__list');
@@ -266,6 +264,7 @@ export function mountPeachesDashboard(target, input, options = {}) {
   target.addEventListener('mouseover', onOver);
   target.addEventListener('mouseout', onOut);
   target.ownerDocument.addEventListener('click', onDocClick);
+  const unwireDismiss = wireDismissReset(target, '.wop-card, .wop-hero, .wtt-row, [data-explain-toggle]');
   render();
   ro?.observe(target);
   return {
@@ -274,6 +273,7 @@ export function mountPeachesDashboard(target, input, options = {}) {
     destroy() {
       ro?.disconnect();
       unbind?.();
+      unwireDismiss();
       target.removeEventListener('click', onClick); target.removeEventListener('pointerup', onPointerUp); target.removeEventListener('keydown', onKey);
       target.removeEventListener('mouseover', onOver); target.removeEventListener('mouseout', onOut);
       target.ownerDocument.removeEventListener('click', onDocClick);

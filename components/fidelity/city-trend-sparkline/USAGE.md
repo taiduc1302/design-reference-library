@@ -77,7 +77,7 @@ The `input` literal is `examples[1]` of [`input.schema.json`](./input.schema.jso
 |---|---|---|---|
 | `SOURCE` | constant (object) | – |  |
 | `computeSparklineModel` | `computeSparklineModel(input)` | 1 |  |
-| `sparklineSvg` | `sparklineSvg(input, { animate = true } = {})` | 1 | SVG_Raw of the measure. |
+| `sparklineSvg` | `sparklineSvg(input, options = {})` | 1 | SVG_Raw of the measure. |
 | `renderSparkline` | `renderSparkline(input, options)` | 2 | The measure's return value (encoded data URI, D1), or '' where the measure returns BLANK(). |
 | `sparklineLabel` | `sparklineLabel(input)` | 1 |  |
 | `renderSparklineImage` | `renderSparklineImage(input, options)` | 2 |  |
@@ -89,8 +89,8 @@ All functions take the same input object.
 
 - **`renderSparklineImage(input, { animate })`** returns `<img class="cts" src="data:image/svg+xml;utf8,…" alt="…" width="76" height="22" decoding="sync">` as a string, or `''` when nothing is drawn (no city, or `year` before `startYear`). `animate` (default `true`) keeps the SMIL draw-in; `false` draws the final state. Passing `null` as the second argument throws.
 - **`mountSparkline(target, input, options)`** puts the `<img>` into `target` (replacing its children) and returns `{ update(nextInput), destroy() }`. It turns the animation off when the user prefers reduced motion and re-renders when that preference changes; `options.animate` (boolean) overrides the preference. `destroy` removes that media-query listener. Throws `TypeError: target must be a DOM element` when `target` has no `replaceChildren`.
-- **`computeSparklineModel(input)`** returns `{ visible, rows: [{ year, score, x, y }], YMinValue, YMaxValue, LowYear, PeakYear, Points, … }` (or only `{ visible: false, … }`). Use `rows` when you want the composite scores themselves.
-- `renderSparkline(input, options)` returns only the data URI; `sparklineSvg(input, options)` the SVG text; `sparklineLabel(input)` the text alternative.
+- **`computeSparklineModel(input)`** returns `{ visible, rows: [{ year, score, x, y }], YMinValue, YMaxValue, LowYear, PeakYear, Points, … }` (or only `{ visible: false, … }`), and `warnings`: a list of sentences about input that is drawn as the source draws it but is probably not what you meant. It is empty for ordinary input and never part of the image: read it in a test or log it. Use `rows` when you want the composite scores themselves.
+- `renderSparkline(input, options)` returns only the data URI; `sparklineSvg(input, options)` the SVG text; `sparklineLabel(input)` the text alternative. In all of them `options` may be left out or `null`.
 - No events or callbacks. `SOURCE` records the pin.
 
 ## Input
@@ -102,8 +102,8 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 |---|---|---|---|---|
 | `city` | string \| null | yes | – | With null or without the member nothing is drawn (the functions return an empty string). The name is not shown; it only feeds the gradient id inside the SVG. An empty or blank string throws. Limits: not blank. |
 | `year` | integer | yes | – | Last year drawn: the line runs from startYear to this year and the x axis spans exactly that period. A year before startYear draws nothing. A year beyond the data squeezes the line into the left part of the image. |
-| `startYear` | integer | no | `2015` | First year of the x axis (hard-coded to 2015 in the source). Pass it whenever your data starts in another year, otherwise the line starts part-way across and the text alternative still says 2015. |
-| `series` | object | yes | – | The five dimension series. Overall score per year = (livability + affordability + transit + (100 - emissions) + greenSpace) / 5; the formula is fixed. A year that one series lacks counts as 0 for that series (a missing emissions year therefore adds 100), with no warning. All five are validated even when nothing is drawn. |
+| `startYear` | integer | no | `2015` | First year of the x axis (hard-coded to 2015 in the source). Pass it whenever your data starts in another year, otherwise the line starts part-way across the image. The text alternative names the years that have data, and computeSparklineModel(input).warnings says when the data starts after startYear. |
+| `series` | object | yes | – | The five dimension series. Overall score per year = (livability + affordability + transit + (100 - emissions) + greenSpace) / 5; the formula is fixed. A year that one series lacks counts as 0 for that series, as a blank does in the source (a missing emissions year therefore gets the full 100 for emissions, the best possible value). The image shows no sign of it; computeSparklineModel(input).warnings names the series and the years. All five are validated even when nothing is drawn. |
 | `series.livability` | array of object | yes | – | Livability score per year (0-100 in the source). Limits: at least 1 items. |
 | `series.livability[].year` | integer | yes | – | Calendar year; one row per year. |
 | `series.livability[].value` | number | yes | – | Value for that year. Only the shape matters: the line is stretched between the lowest and highest overall score. |
@@ -159,10 +159,11 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 | `city` = `null` | Nothing is drawn (empty string). |
 | `year` = `2017` | Year before startYear: nothing is drawn (empty string). |
 | `year` = `2018` | Year equal to startYear: a single point, no low/peak dots. |
-| `startYear` missing | The axis starts in 2015 although the data starts in 2018: the line begins a third of the way across and the text alternative names 2015. |
+| `startYear` missing | The axis starts in 2015 although the data starts in 2018: the line begins a third of the way across (as the source would draw it). The text alternative names the years that have data, and computeSparklineModel(input).warnings reports the gap. |
+| `series.emissions[1]` missing | The 2019 row of one series is missing: it counts as 0 and the image is drawn all the same (here emissions 2019 then scores the full 100 and 2019 becomes the peak). computeSparklineModel(input).warnings names the series and the year. |
 <!-- usage:end fallbacks -->
 
-Also accepted: series of different lengths. The years drawn are the union of all five; where a series has no row the value counts as 0. The schema asks for at least one row per series; the code would accept an empty one and count it as 0 throughout.
+Also accepted: series of different lengths. The years drawn are the union of all five; where a series has no row the value counts as 0 (for emissions that is the best possible value: the year gets the full 100), and `computeSparklineModel(input).warnings` names the series and the years. The schema asks for at least one row per series; the code would accept an empty one and count it as 0 throughout.
 
 ## Hard-wired copy
 
@@ -207,7 +208,7 @@ Every function except `mountSparkline` is pure and needs no DOM. Use `renderSpar
 
 ## Limits and deviations worth knowing
 
-- The x axis is the calendar span `startYear … year`, not the data: with the default `startYear` of 2015 and data that starts later, the line starts part-way across.
+- The x axis is the calendar span `startYear … year`, not the data: with the default `startYear` of 2015 and data that starts later, the line starts part-way across (source arithmetic, kept). The text alternative names the years that have data, and `computeSparklineModel(input).warnings` reports the late start.
 - The low dot marks the earliest year with the lowest score, the peak dot the latest year with the highest.
 - A flat series is drawn along the bottom band.
 - Y positions are rounded down to whole units of a 16-unit band (as the source does), so small differences disappear.

@@ -8,7 +8,7 @@
  * number formats follow the DAX; the Power BI model and slicers are replaced by
  * the typed input below. See SOURCE.md for deviations.
  */
-import { formatFixed, formatPercent, divide, escapeHtml, safeImageUrl, idStem, DEFAULT_ALIASES } from '../peaches-kpi-row/peaches-kpi-row.mjs';
+import { formatFixed, formatPercent, divide, escapeHtml, safeImageUrl, idStem, toggleExplanation, wireDismissReset, DEFAULT_ALIASES } from '../peaches-kpi-row/peaches-kpi-row.mjs';
 
 export const SOURCE = Object.freeze({
   repository: 'gusbavia/the-world-of-peaches',
@@ -38,6 +38,9 @@ const moneyFull = (v) => (v >= 1e9 ? money(v) : v >= 1e6 ? '$' + formatFixed(v /
 /** _FmtQty / _FmtSelQty */
 const tonnes = (q) => (q >= 1e6 ? formatFixed(q / 1e6, '0.#') + 'M' : formatFixed(q / 1e3, '0.#') + 'K') + ' tonnes';
 
+/** What the current flow does not read may be left out (undefined or null); a value that is given is checked all the same. */
+const given = (value) => value !== undefined && value !== null;
+
 function partners(list, path) {
   if (!Array.isArray(list)) throw new TypeError(`${path} must be an array`);
   return list.map((p, i) => ({
@@ -52,33 +55,45 @@ function partners(list, path) {
  * @param {object} input
  * @param {'export'|'import'} [input.flow='export']  Trade Flow slicer (import only when import is the sole selection)
  * @param {number} input.globalProductionTonnes
- * @param {number} input.globalExportTonnes
- * @param {number} input.globalImportTonnes
+ * @param {number} [input.globalExportTonnes]  required in the export flow
+ * @param {number} [input.globalImportTonnes]  required in the import flow
  * @param {{name:string, productionTonnes:number, exportTonnes:number}[]} input.producers  all producers (top 4 by production are shown)
- * @param {{name:string, valueUsd:number, quantityTonnes:number, flagUrl?:string}[]} input.exporters  all exporting countries
- * @param {{name:string, valueUsd:number, quantityTonnes:number, flagUrl?:string}[]} input.importers  all importing countries
- * @param {{name:string, productionTonnes:number}} [input.selectedCountry]  single-country mode (name must be in the flow list or have zero trade)
+ * @param {{name:string, valueUsd:number, quantityTonnes:number, flagUrl?:string}[]} [input.exporters]  all exporting countries; required in the export flow
+ * @param {{name:string, valueUsd:number, quantityTonnes:number, flagUrl?:string}[]} [input.importers]  all importing countries; required in the import flow
+ * @param {{name:string, productionTonnes:number}} [input.selectedCountry]  single-country mode: the full name as written in the
+ *   lists. A country that is not in the list of the flow has zero trade, as in the source; the short (alias) form of a listed name throws.
+ * @param {'source'|'distinct'} [input.ranking='source']  single-country mode only. 'source': the selected country, then ranks 1 and 2,
+ *   as the measure prints them (a selected #1 or #2 appears twice, SOURCE.md N1). 'distinct': the selected country, then the two
+ *   best of the other countries with their own ranks.
+ * @returns {object} the display strings, and `warnings`: sentences about input that is drawn as the source draws it but is probably
+ *   not meant (never printed by renderTradeTower).
  */
 export function computeTowerModel(input) {
   if (!input || typeof input !== 'object') throw new TypeError('input must be an object');
   const flow = input.flow ?? 'export';
   if (flow !== 'export' && flow !== 'import') throw new RangeError('flow must be "export" or "import"');
   const isImp = flow === 'import';
+  const ranking = input.ranking ?? 'source';
+  if (ranking !== 'source' && ranking !== 'distinct') throw new RangeError('ranking must be "source" or "distinct"');
   const alias = { ...TOWER_ALIASES, ...(input.aliases ?? {}) };
   const short = (name) => alias[name] ?? name;
   const gapAlias = (name) => ({ 'United States of America': 'USA', 'Russian Federation': 'Russia', 'Türkiye': 'Turkey', ...(input.aliases ?? {}) })[name] ?? name;
 
   const globalProd = num(input.globalProductionTonnes, 'globalProductionTonnes');
+  // Each flow needs its own total and list. The other side is not read, so it may be left out, but not be wrong.
   const tradedQty = isImp ? num(input.globalImportTonnes, 'globalImportTonnes') : num(input.globalExportTonnes, 'globalExportTonnes');
-  if (!isImp) num(input.globalImportTonnes, 'globalImportTonnes');
-  const producers = (input.producers ?? []).map((p, i) => ({
+  if (isImp && given(input.globalExportTonnes)) num(input.globalExportTonnes, 'globalExportTonnes');
+  if (!isImp && given(input.globalImportTonnes)) num(input.globalImportTonnes, 'globalImportTonnes');
+  if (!Array.isArray(input.producers)) throw new TypeError('producers must be an array');
+  const producers = input.producers.map((p, i) => ({
     name: text(p?.name, `producers[${i}].name`),
     prod: num(p?.productionTonnes, `producers[${i}].productionTonnes`),
     exp: num(p?.exportTonnes, `producers[${i}].exportTonnes`),
   })).filter((p) => p.prod > 0).sort((a, b) => b.prod - a.prod);
   if (producers.length < 4) throw new RangeError('producers must contain at least 4 countries with production > 0');
-  const exporters = partners(input.exporters, 'exporters').filter((p) => p.valueUsd > 0).sort((a, b) => b.valueUsd - a.valueUsd);
-  const importers = partners(input.importers, 'importers').filter((p) => p.valueUsd > 0).sort((a, b) => b.valueUsd - a.valueUsd);
+  const traders = (list, path, read) => (read || given(list) ? partners(list, path) : []).filter((p) => p.valueUsd > 0).sort((a, b) => b.valueUsd - a.valueUsd);
+  const exporters = traders(input.exporters, 'exporters', !isImp);
+  const importers = traders(input.importers, 'importers', isImp);
   const ranked = isImp ? importers : exporters;
   if (ranked.length < 3) throw new RangeError(`${isImp ? 'importers' : 'exporters'} must contain at least 3 countries with value > 0`);
 
@@ -88,17 +103,27 @@ export function computeTowerModel(input) {
   const prodFmt = formatFixed(globalProd / 1e6, '0.0') + 'M tonnes';
   const totalTradeVal = ranked.reduce((sum, p) => sum + p.valueUsd, 0);
   const [t1, t2, t3] = ranked;
-  const r = [t1, t2, t3].map((p) => ({ name: short(p.name), val: money(p.valueUsd), v: p.valueUsd, flagUrl: p.flagUrl, qty: p.quantityTonnes }));
+  const r = [t1, t2, t3].map((p, i) => ({ pos: String(i + 1), raw: p.name, name: short(p.name), val: money(p.valueUsd), v: p.valueUsd, flagUrl: p.flagUrl, qty: p.quantityTonnes }));
   const verb = isImp ? 'imports' : 'exports';
 
+  const warnings = [];
   const sel = input.selectedCountry ?? null;
   let single = null;
   if (sel) {
     const name = text(sel.name, 'selectedCountry.name');
     const prod = num(sel.productionTonnes, 'selectedCountry.productionTonnes');
-    const row = ranked.find((p) => p.name === name) ?? { valueUsd: 0, quantityTonnes: 0, flagUrl: safeImageUrl(sel.flagUrl) };
+    const listed = ranked.find((p) => p.name === name);
+    if (!listed) {
+      // The source shows a country without trade in this flow as $0. A name that no list holds is drawn the same way; it may be a typo.
+      const known = [...input.producers, ...(input.exporters ?? []), ...(input.importers ?? [])].map((p) => p.name);
+      const full = known.find((n) => n !== name && short(n) === name);
+      if (full) throw new RangeError(`selectedCountry.name must be the full name ${JSON.stringify(full)}, not its short form ${JSON.stringify(name)}`);
+      if (!known.includes(name)) warnings.push(`selectedCountry.name ${JSON.stringify(name)} is in none of the lists (producers, exporters, importers): it is shown with $0 and no rank. Check the spelling.`);
+    }
+    const row = listed ?? { valueUsd: 0, quantityTonnes: 0, flagUrl: safeImageUrl(sel.flagUrl) };
     const selVal = row.valueUsd;
     single = {
+      raw: name,
       name: short(name),
       penPct: prod > 0 ? divide(row.quantityTonnes, prod) : null,
       val: selVal,
@@ -114,9 +139,15 @@ export function computeTowerModel(input) {
     return { name: gapAlias(p.name), share: formatPercent(divide(p.prod, globalProd), 0), rate: formatPercent(rate, 0), low: rate < 0.05 };
   });
 
+  // Source: _RankRow1.._RankRow3 are the selected country, then always ranks 1 and 2 (N1).
+  const repeated = single && r.slice(0, 2).some((p) => p.raw === single.raw);
+  if (repeated && ranking === 'source') {
+    warnings.push(`GLOBAL RANKING lists ${JSON.stringify(single.name)} twice: the source prints the selected country and then ranks 1 and 2 (SOURCE.md, N1). Pass ranking: "distinct" to list the next rank instead.`);
+  }
+  const after = single && ranking === 'distinct' ? r.filter((p) => p.raw !== single.raw).slice(0, 2) : r.slice(0, 2);
   const rankRows = single
-    ? [[single.rank == null ? '' : String(single.rank), single.name, single.valFmt, single.val], ['1', r[0].name, r[0].val, r[0].v], ['2', r[1].name, r[1].val, r[1].v]]
-    : [['1', r[0].name, r[0].val, r[0].v], ['2', r[1].name, r[1].val, r[1].v], ['3', r[2].name, r[2].val, r[2].v]];
+    ? [[single.rank == null ? '' : String(single.rank), single.name, single.valFmt, single.val], ...after.map((p) => [p.pos, p.name, p.val, p.v])]
+    : r.map((p) => [p.pos, p.name, p.val, p.v]);
 
   return {
     flow,
@@ -137,6 +168,7 @@ export function computeTowerModel(input) {
       : `${r[0].name} leads at ${r[0].val} (${tonnes(r[0].qty)}).`,
     rankTitle: single ? 'GLOBAL RANKING' : 'TOP 3 RANKING',
     rankRows: rankRows.map(([pos, name, val, v]) => ({ pos, name, val, pct: totalTradeVal > 0 ? formatFixed(divide(v, totalTradeVal) * 100, '0.#') : '0' })),
+    warnings,
   };
 }
 
@@ -175,9 +207,7 @@ export function mountTradeTower(target, input, options = {}) {
     if (event.pointerType !== 'touch' && event.pointerType !== 'pen') return;
     const tile = event.target.closest?.('.wtt-row');
     if (!tile || !target.contains(tile)) return;
-    const open = tile.getAttribute('data-explain') === 'true';
-    for (const other of target.querySelectorAll('[data-explain]')) other.removeAttribute('data-explain');
-    if (!open) tile.setAttribute('data-explain', 'true');
+    toggleExplanation(target.querySelectorAll('[data-explain], [data-dismissed]'), tile); // a second tap closes
   };
   const onKey = (event) => {
     if (event.key === 'Escape') for (const tile of target.querySelectorAll('[data-explain]')) tile.removeAttribute('data-explain');
@@ -185,8 +215,9 @@ export function mountTradeTower(target, input, options = {}) {
   render(input);
   target.addEventListener('pointerup', onPointer);
   target.addEventListener('keydown', onKey);
+  const unwire = wireDismissReset(target, '.wtt-row');
   return {
     update: render,
-    destroy() { target.removeEventListener('pointerup', onPointer); target.removeEventListener('keydown', onKey); target.replaceChildren(); },
+    destroy() { unwire(); target.removeEventListener('pointerup', onPointer); target.removeEventListener('keydown', onKey); target.replaceChildren(); },
   };
 }

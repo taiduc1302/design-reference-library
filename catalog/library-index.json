@@ -594,7 +594,7 @@
         "render_functions": {
           "renderInsightsPanel": "RENDERED",
           "renderNotificationsComplete": "RENDERED",
-          "renderNotificationsPanel": "RENDERED",
+          "renderNotificationsPanel": "NOT_PROBED",
           "renderPage2Notifications": "RENDERED"
         }
       },
@@ -1029,7 +1029,9 @@
         "compute": [
           "computeRadarModel"
         ],
-        "function": [],
+        "function": [
+          "fitRadarLabels"
+        ],
         "constant": [
           "RADAR_AXES",
           "SOURCE"
@@ -2168,7 +2170,9 @@
           "formatFixed",
           "formatPercent",
           "idStem",
-          "safeImageUrl"
+          "safeImageUrl",
+          "toggleExplanation",
+          "wireDismissReset"
         ],
         "constant": [
           "DEFAULT_ALIASES",
@@ -3662,6 +3666,7 @@
           "components/fidelity/city-dashboard/city-report.mjs",
           "components/fidelity/city-dashboard/city-data.mjs",
           "components/fidelity/city-dashboard/city-rank-table.mjs",
+          "components/fidelity/city-shared/city-shared.mjs",
           "components/fidelity/city-dashboard/city-report-data.mjs",
           "components/fidelity/city-dashboard/city-report-html.mjs",
           "components/fidelity/city-dashboard/city-report-native.mjs",
@@ -3671,7 +3676,6 @@
           "components/fidelity/city-rank-card/city-rank-card.mjs",
           "components/fidelity/city-peak-card/city-peak-card.mjs",
           "components/fidelity/city-notifications-panel/city-notifications-panel.mjs",
-          "components/fidelity/city-shared/city-shared.mjs",
           "components/fidelity/city-ranking-cells/city-ranking-cells.mjs",
           "components/fidelity/city-yoy-pill/city-yoy-pill.mjs",
           "components/fidelity/city-trend-sparkline/city-trend-sparkline.mjs"
@@ -3769,6 +3773,7 @@
         "components/fidelity/city-dashboard/city-report.mjs",
         "components/fidelity/city-dashboard/city-data.mjs",
         "components/fidelity/city-dashboard/city-rank-table.mjs",
+        "components/fidelity/city-shared/city-shared.mjs",
         "components/fidelity/city-dashboard/city-report-data.mjs",
         "components/fidelity/city-dashboard/city-report-html.mjs",
         "components/fidelity/city-dashboard/city-report-native.mjs",
@@ -3778,7 +3783,6 @@
         "components/fidelity/city-rank-card/city-rank-card.mjs",
         "components/fidelity/city-peak-card/city-peak-card.mjs",
         "components/fidelity/city-notifications-panel/city-notifications-panel.mjs",
-        "components/fidelity/city-shared/city-shared.mjs",
         "components/fidelity/city-ranking-cells/city-ranking-cells.mjs",
         "components/fidelity/city-yoy-pill/city-yoy-pill.mjs",
         "components/fidelity/city-trend-sparkline/city-trend-sparkline.mjs"
@@ -4945,8 +4949,8 @@
           "components/fidelity/city-dashboard/city-native.mjs",
           "components/fidelity/city-dashboard/city-art.mjs",
           "components/fidelity/city-dashboard/city-rank-table.mjs",
-          "components/fidelity/city-ranking-cells/city-ranking-cells.mjs",
           "components/fidelity/city-shared/city-shared.mjs",
+          "components/fidelity/city-ranking-cells/city-ranking-cells.mjs",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
         ],
         "styles": [
