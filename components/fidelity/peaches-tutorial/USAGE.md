@@ -151,8 +151,8 @@ In [`input.schema.json`](./input.schema.json), `examples[0]` is the fixture `TUT
 | `PANEL_WIDTH` | constant (number) | – | .tg-panel width in the page 1-3 measures. |
 | `DEFAULT_LABELS` | constant (object) | – |  |
 | `computeTutorialModel` | `computeTutorialModel(input)` | 1 | Normalise a guide. |
-| `renderTutorialGuide` | `renderTutorialGuide(input, { idPrefix, labels, open = false } = {})` | 1 | HTML of the guide layer (`.wpt`), hidden unless `open: |
-| `renderHowToReadButton` | `renderHowToReadButton({ id, controls, expanded = false, label } = {})` | 0 | The report's "How to Read" image button as a disclosure button (theme art; press = measure 003.1). |
+| `renderTutorialGuide` | `renderTutorialGuide(input, options = {})` | 1 | HTML of the guide layer (`.wpt`), hidden unless `open: |
+| `renderHowToReadButton` | `renderHowToReadButton(options = {})` | 0 | The report's "How to Read" image button as a disclosure button (theme art; press = measure 003.1). |
 | `mountTutorialGuide` | `mountTutorialGuide(host, input, options = {})` | 2 | Mount a guide over `host` (the area the report's guide visual covers; it is made a containing block if static). |
 <!-- usage:end api -->
 
@@ -162,10 +162,10 @@ In [`input.schema.json`](./input.schema.json), `examples[0]` is the fixture `TUT
   - `open: true`: open at once.
   - `closeOnOverlay: true`: a click on the dimmed area beside the panel closes the guide (panel variant only; the card has no dimmed area).
   - `onToggle(isOpen)`: called after every opening and closing.
-  - `labels`: `{ close, contents, trigger }` to replace the three accessible names (see [Hard-wired copy](#hard-wired-copy)).
+  - `labels`: `{ close, contents, trigger }` to replace the three accessible names (see [Hard-wired copy](#hard-wired-copy)). A missing or `null` entry keeps the default; anything else must be a non-empty string (`TypeError: labels.close must be a non-empty string`).
   - `idPrefix`: stem of the ids; must start with a letter and hold only letters, digits, `-` and `_` (at most 64 characters).
 
-  The handle has `open()`, `close()`, `toggle()`, `update(nextInput)` (a complete input; the guide keeps its open or closed state), `destroy()`, and the read-only `element` and `trigger`. Read the state from `handle.element.hidden` or from `onToggle`: `handle.open` is the method, not a flag. Call `destroy()` when you remove the host: one listener lives on `document`. Throws `TypeError: host must be a DOM element`.
+  The handle has `open()`, `close()`, `toggle()`, `update(nextInput)` (a complete input; the guide keeps its open or closed state), `destroy()`, and the read-only `isOpen`, `element` and `trigger`. `isOpen` is the state (`open` is the method that opens the guide); `onToggle` reports each change. Call `destroy()` when you remove the host: one listener lives on `document`. Throws `TypeError: host must be a DOM element`.
 - **`renderTutorialGuide(input, { idPrefix, labels, open })`** returns the layer as a string, hidden unless `open: true`.
 - **`renderHowToReadButton({ id, controls, expanded, label })`** returns the trigger button alone, for a page rendered on the server.
 - **`computeTutorialModel(input)`** returns the normalised guide: `key` (`custom` for your own), `custom`, `variant`, `badge`, `title`, `subtitle`, `items` or `sections`, `note`, `tip`, and for the source guides `page`, `measure`, `path`, `report`, `close` and `referenceSize` (the geometry of the source report).

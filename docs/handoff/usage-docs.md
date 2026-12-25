@@ -71,6 +71,9 @@ Where the source does the same, the default output is unchanged and the caller i
 - PPG-8: a `credit` that is not an array of strings throws `TypeError: credit must be an array of strings`.
 - PPG-9: source behaviour (`_MinYear = 2010` in the trend chart, `_StartYear = 2010` in the map header), unchanged by default; the new input `firstYear` moves the start.
 - For all of these `computePage(input)` returns `warnings`: an unknown country or continent, a year or a table without rows, data that do not start in `firstYear`. The list is empty for the demo fixtures and is never drawn.
+- WPT-1: `renderTutorialGuide(input, null)`, `renderHowToReadButton(null)` and `mountTutorialGuide(host, input, null)` read `null` as no options.
+- WPT-2: a `null` accessible name of the tutorial guide is the default; a name that is empty or not a string throws and names the entry, before the mount changes the page.
+- WPT-3: the handle of `mountTutorialGuide` has the flag `isOpen`; `open` is only the method. The demo page read `guide.open` as a flag, so it opened the guide on every change of page; it now keeps the state.
 
 ## Added on 2026-12-25: usage pages for components
 
@@ -118,9 +121,6 @@ None of these stops normal use.
 - CRP-4 `city-data.mjs` (`PERIOD = { first: 2015, last: 2024 }`) and the Temporal measures: "Period: 2015-2024", "over 10 years" and "of 10 years above avg" are printed for any data (measured with rows from 2021 to 2027: "Best: 2027 … 7 of 10 years above avg"). Source behaviour; recorded here because nothing tells the caller.
 - CRP-5 `city-report.mjs`: the rows are not validated. A score written as a string, a row for a city that is not listed and two rows for one city and year are accepted without a word; `mountCityReport` does not check `target`.
 - CRP-7 `city-report.mjs` (`renderWelcomePage`, option `coverArt`): the art is inserted as markup (`<script>x</script>` passes; measured in Node). It is an option for the page author, not data, but nothing says so in the code comment.
-- WPT-1 `peaches-tutorial.mjs` (`renderTutorialGuide(input, null)`): `TypeError: Cannot destructure property 'idPrefix'`. Expected: `null` as no options, as in the KPI row.
-- WPT-2 `peaches-tutorial.mjs` (`labels`): `labels: { close: null, contents: 5 }` gives `aria-label="null"` and `aria-label="5"`. Expected: the default for `null`, a `TypeError` for a non-string (as KPI-4).
-- WPT-3 `peaches-tutorial.mjs` (`mountTutorialGuide`, the returned handle): the object literal defines `get open()` and then the method `open()`; the method wins, so `handle.open` is always a function and the state can only be read from `handle.element.hidden` or `onToggle`. Expected: a flag under another name (`isOpen`).
 - PBI-2 `pbi-theme-engine.mjs` (`generatePalette`): a missing brand colour is reported as `not a hex colour: undefined`, without the name of the member.
 - PBI-3 `pbi-theme-engine.mjs`: a grey, black or white `primary` has no hue; hue 0 with the fixed saturations of the source gives reddish neutrals (`#808080` gives `text_black` `#1a1414`). Source formula; a note in SOURCE.md would help.
 - USG-1 `scripts/build_usage_docs.py` (`jsdoc_before`): the "Source comment" column of the api tables stops at the first colon, so a comment that starts "accessibility.md: change lightness only" is shown as "accessibility.md:". Changing the rule rewrites the api table of every usage page, so it was left for one pass after the join.

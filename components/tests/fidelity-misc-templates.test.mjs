@@ -111,6 +111,37 @@ test('tutorial: how-to-read trigger is a disclosure button with the theme art', 
   assert.ok(!/https?:\/\/(?!www\.w3\.org)/.test(decodeURIComponent(Object.values(BUTTON_ART.trigger).join(''))));
 });
 
+test('tutorial: null options are no options (WPT-1); accessible names fall back or throw (WPT-2)', () => {
+  assert.match(renderTutorialGuide('overview', null), /^<div class="wpt" id="wpt-\d+" data-variant="panel" data-guide="overview" hidden>/);
+  assert.equal(renderHowToReadButton(null), renderHowToReadButton());
+  const names = (labels) => [...renderTutorialGuide('overview', { idPrefix: 'n', labels }).matchAll(/aria-label="([^"]*)"/g)].map((m) => m[1]);
+  assert.deepEqual(names({ close: null, contents: undefined }), ['Close guide', 'Guide contents']);
+  assert.deepEqual(names({ close: 'Fermer' }), ['Fermer', 'Guide contents']);
+  for (const [labels, message] of [
+    [{ contents: 5 }, 'labels.contents must be a non-empty string'], [{ close: '' }, 'labels.close must be a non-empty string'],
+    ['Fermer', 'labels must be an object'], [['Fermer'], 'labels must be an object'],
+  ]) assert.throws(() => names(labels), { name: 'TypeError', message });
+  assert.throws(() => renderHowToReadButton({ label: 5 }), { name: 'TypeError', message: 'label must be a non-empty string' });
+  // The mount checks the names before it touches the host.
+  const host = { append() { throw new Error('touched'); } };
+  assert.throws(() => mountTutorialGuide(host, 'overview', { labels: { trigger: 7 } }), { name: 'TypeError', message: 'labels.trigger must be a non-empty string' });
+});
+
+test('tutorial: the handle tells whether the guide is open, and open() stays a method (WPT-3)', () => {
+  // The smallest host the mount needs; the real behaviour is checked in Chromium by scripts/qa_fidelity_misc_templates.py.
+  const layer = { hidden: true, querySelectorAll: () => [], querySelector: () => null, contains: () => false, remove() {} };
+  const doc = { defaultView: null, activeElement: null, body: null, addEventListener() {}, removeEventListener() {}, createElement: () => ({ content: { firstElementChild: layer } }) };
+  const host = { ownerDocument: doc, children: [], style: {}, append() {}, addEventListener() {}, removeEventListener() {} };
+  const guide = mountTutorialGuide(host, 'overview', null);
+  assert.equal(guide.isOpen, false);
+  assert.equal(typeof guide.open, 'function');
+  guide.open();
+  assert.deepEqual([guide.isOpen, layer.hidden], [true, false]);
+  guide.toggle();
+  assert.deepEqual([guide.isOpen, layer.hidden], [false, true]);
+  guide.destroy();
+});
+
 test('tutorial: mount rejects a missing host', () => {
   assert.throws(() => mountTutorialGuide(null, 'overview'), TypeError);
 });
