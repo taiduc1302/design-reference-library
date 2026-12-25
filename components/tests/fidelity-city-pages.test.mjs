@@ -190,3 +190,36 @@ test('two reports on one page can have their own ids', () => {
     assert.equal(a.replaceAll('a-c', 'c'), renderCityReport(state).replaceAll('a-c', 'c'), `${page}: only the ids change`);
   }
 });
+
+test('two reports on one page share no id: frame, sidebar art, tile art, cover and titles included', () => {
+  const ids = (html) => [...html.matchAll(/\sid=["']([^"']+)["']/g)].map((m) => m[1]);
+  const refs = (html) => [...html.matchAll(/(?:aria-labelledby=["']|=["']url\(#)([^"' )]+)/g)].map((m) => m[1]);
+  let framed = 0;
+  for (const page of REPORT_PAGES) {
+    for (const panel of [null, 'filter', 'notifications']) {
+      const state = { ...REPORT_BASE, page, panel };
+      const plain = renderCityReport(state);
+      const a = renderCityReport(state, { idPrefix: 'a' }); const b = renderCityReport(state, { idPrefix: 'b' });
+      assert.deepEqual(ids(a).filter((id) => ids(b).includes(id)), [], `${page} ${panel}: ids shared by two reports`);
+      assert.deepEqual(ids(a).filter((id) => ids(plain).includes(id)), [], `${page} ${panel}: ids shared with a report without a prefix`);
+      for (const ref of refs(a)) assert.ok(ids(a).includes(ref), `${page} ${panel}: ${ref} points at an id of its own report`);
+      assert.equal(new Set(ids(a)).size, ids(a).length, `${page} ${panel}: an id twice in one report`);
+      assert.equal(a.replaceAll('a-c', 'c'), plain.replaceAll('a-c', 'c'), `${page} ${panel}: only the ids change`);
+      if (ids(plain).includes('cty-sb-field')) framed += 1;
+    }
+  }
+  assert.ok(framed >= 12, 'the pages with a frame were looked at');
+  // Text of the caller is never taken for an id: it cannot hold a quote after escaping.
+  const named = { ...REPORT_BASE, page: 'Performance', city: REPORT_BASE.data.cities[0].city, welcomeText: " id='cty-clip' " };
+  assert.equal(renderCityReport({ ...named, page: 'Welcome' }, { idPrefix: 'a' }).includes("id=&#39;cty-clip&#39;"), renderCityReport({ ...named, page: 'Welcome' }).includes("id=&#39;cty-clip&#39;"));
+});
+
+test('two Executive Summary pages on one page can have their own ids', () => {
+  const ids = (html) => [...html.matchAll(/\sid=["']([^"']+)["']/g)].map((m) => m[1]);
+  const plain = renderExecutiveSummary(BASE);
+  const a = renderExecutiveSummary(BASE, { idPrefix: 'a' });
+  assert.ok(ids(plain).length >= 8);
+  assert.deepEqual(ids(a).filter((id) => ids(plain).includes(id)), []);
+  assert.equal(a.replaceAll('a-cty-', 'cty-'), plain, 'only the ids change');
+  assert.equal(renderExecutiveSummary(BASE, {}), plain, 'no prefix: the markup of before');
+});

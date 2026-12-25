@@ -81,7 +81,23 @@ export function computeExecutiveModel(data, state) {
 }
 
 /** Executive Summary page. `input` = { data, city, year, metricOrder, view, tileImages?, decimal? }. */
-export function renderExecutiveSummary(input, { hrefFor } = {}) {
+/** Gives the fixed `cty-…` ids of the markup (frame clip path, gradients of the sidebar, tile and cover art, the
+ *  titles that label regions) the prefix, together with the references to them, so that two City pages on one
+ *  page share no id. Without a prefix the markup is returned as it is. The caller's text cannot be taken for an
+ *  id: after escaping it holds no quote. */
+export function ownIds(html, idPrefix) {
+  if (!idPrefix) return html;
+  return html
+    .replace(/(\s(?:id|aria-labelledby)=)(['"])(cty-[\w-]+)\2/g, (m, attr, q, id) => `${attr}${q}${idPrefix}-${id}${q}`)
+    .replace(/(=['"]url\(#)(cty-[\w-]+\)['"])/g, (m, start, rest) => `${start}${idPrefix}-${rest}`);
+}
+
+/** `idPrefix`: set it when a second City page shares the document, so that their ids differ. */
+export function renderExecutiveSummary(input, { hrefFor, idPrefix } = {}) {
+  return ownIds(executiveSummaryHtml(input, { hrefFor }), idPrefix);
+}
+
+function executiveSummaryHtml(input, { hrefFor } = {}) {
   const view = VIEWS.includes(input.view) ? input.view : 'Trend';
   const m = computeExecutiveModel(input.data, input);
   const L = EXEC_LAYOUT;
