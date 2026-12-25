@@ -137,3 +137,14 @@ test('an idPrefix that could leave its attribute is refused by the Executive Sum
   assert.equal(renderExecutiveSummary(BASE, { idPrefix: '' }), renderExecutiveSummary(BASE));
   assert.match(renderExecutiveSummary(BASE, { idPrefix: 'second' }), /id='second-cty-clip'/);
 });
+
+test('tile images: an address that the shared rule accepts is shown, whatever characters it holds', () => {
+  const src = (url) => renderExecutiveSummary({ ...BASE, tileImages: { 2: url } }).match(/<img src='([^']*)' alt=''>/)?.[1];
+  assert.equal(src('./img/night bus.webp'), './img/night bus.webp');
+  assert.equal(src("https://cdn.example/a.png?t='x'&b=\"y\""), 'https://cdn.example/a.png?t=&#39;x&#39;&amp;b=&quot;y&quot;');
+  const svg = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>";
+  assert.equal(src(svg), escapeHtml(svg));
+  assert.doesNotMatch(renderExecutiveSummary({ ...BASE, tileImages: { 2: "x' onerror='alert(1)" } }), /onerror='/, 'it cannot leave the attribute');
+  assert.equal(src('javascript:alert(1)'), undefined);
+  assert.equal(src('//host/x.png'), undefined);
+});

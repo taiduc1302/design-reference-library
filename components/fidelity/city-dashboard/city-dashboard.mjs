@@ -134,8 +134,9 @@ function executiveSummaryHtml(input, { hrefFor } = {}) {
 
 function tileArt(images, order) {
   // The image URL rule of every other port (https, a relative path, an image data URI); "//host/x.png" and "/\\host" name another host and are dropped.
+  // A space, a quote, "<" or ">" is a character like any other: escaped, it cannot leave the attribute.
   const url = safeImageUrl(images?.[order] ?? null);
-  if (url !== null && !/["'<>\s]/.test(url)) return `<img src='${escapeHtml(url)}' alt=''>`;
+  if (url !== null) return `<img src='${escapeHtml(url)}' alt=''>`;
   return TILE_ART[order] ?? '';
 }
 
