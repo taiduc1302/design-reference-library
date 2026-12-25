@@ -4,8 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, mkdtempSync, rmSync, writeFileSync, readdirSync, unlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { dirname, join, posix } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -332,6 +332,102 @@ test('an export carries the skill; the item list reads a checkout and an exporte
   const said = checkReport(folder, report({ build: base, change: { 'licence-notices': ['FAIL', 'one licence file of the export was deleted by mistake'] } }), '--export', folder);
   assert.equal(said.status, 1, said.stdout);
   assert.equal(checkReport(folder, report({ build: base }), '--export', join(folder, 'nothing-here')).status, 2);
+}));
+
+test('--need puts the kit that serves a need before the ports, and a port or nothing where no kit does', { skip }, () => {
+  const ranked = (need) => {
+    const done = run(ITEMS, '--need', need);
+    assert.equal(done.status, 0, done.stderr);
+    return { ids: [...done.stdout.matchAll(/^([a-z0-9-]+)  \(/gm)].map((m) => m[1]), text: done.stdout };
+  };
+  // What a consumer types -> what must come first, in this order.
+  const NEEDS = {
+    'kpi card with trend': ['kit-dashboard', 'kit-charts'],
+    'line chart of monthly sales': ['kit-charts'],
+    'bar chart': ['kit-charts'],
+    'sparklines': ['kit-charts'],
+    'change against last year': ['kit-charts'],
+    'sortable data table': ['kit-dashboard'],
+    'filter panel': ['kit-dashboard'],
+    'dashboard with a sidebar menu': ['kit-dashboard'],
+    'switch between two views': ['kit-dashboard'],
+    'alerts': ['kit-dashboard'],
+    'insight text': ['kit-dashboard'],
+    'stat tiles for our own numbers': ['kit-dashboard'],
+    'radar chart': ['city-radar'],
+    'before and after comparison': ['with-without-toggle'],
+    'onboarding tour': ['city-tutorial'],
+    'story with captions': ['assisted-report'],
+    'brand colours and fonts': ['design-system-pbi-theme'],
+    'donut chart': ['peaches-test-donut'],
+  };
+  for (const [need, first] of Object.entries(NEEDS)) {
+    const { ids, text } = ranked(need);
+    assert.deepEqual(ids.slice(0, first.length), first, `--need "${need}":\n${text}`);
+  }
+  // A word that a kit's "not for" names takes the kit's place in front away, and the output says so.
+  const stacked = ranked('stacked bar chart');
+  assert.notEqual(stacked.ids[0], 'kit-charts');
+  assert.match(stacked.text, /^no item is for: stacked\./m);
+  assert.match(stacked.text, /^kit-charts [^\n]*\n(?: {4}[^\n]*\n)*? {4}matches: bar, chart; ITS "NOT FOR" NAMES: stacked$/m);
+  assert.notEqual(ranked('table with a filter per column').ids[0], 'kit-charts', 'a column of a table is not a column chart');
+  // Nothing in the library: the word "chart" alone brings no list of unrelated charts.
+  const gantt = ranked('gantt chart');
+  assert.deepEqual(gantt.ids, []);
+  assert.match(gantt.text, /^no item is for: gantt\. /m);
+});
+
+test('a kit prints the call of every part, read from its registry and exports, with the callbacks it reports to', { skip }, async () => {
+  for (const id of ['kit-dashboard', 'kit-charts']) {
+    const item = index.items.find((i) => i.id === id);
+    const kit = await import(pathToFileURL(join(ROOT, item.entrypoint)).href);
+    const shown = run(ITEMS, id).stdout;
+    const mounts = Object.keys(kit).filter((name) => /^mount[A-Z]/.test(name));
+    assert.ok(mounts.length >= 4);
+    for (const name of mounts) assert.match(shown, new RegExp(`^ {4}[a-z-]+:  ${name}\\(element, `, 'm'), `${id} shows ${name}`);
+    for (const type of Object.keys(kit.KIT_RENDERERS ?? {})) assert.match(shown, new RegExp(`^ {4}${type}:  `, 'm'), `${id} shows the registry name ${type}`);
+    for (const part of item.parts) {
+      assert.ok(existsSync(join(ROOT, part.module)), part.module);
+      assert.match(read(part.module), /^\/\*\*/, `${part.module} begins with the comment that describes the input`);
+      if (part.mount) assert.ok(part.example, `${id}: ${part.name} has an example input`);
+    }
+  }
+  const dashboard = run(ITEMS, 'kit-dashboard').stdout;
+  assert.match(dashboard, /^ {4}toggle:  mountToggle\(element, input, \{ onSelect \}\)  \| controls\.mjs \| EXAMPLE_TOGGLE$/m);
+  assert.match(dashboard, /mountFilterPanel\(element, input, \{ onChange, onApply, onClose \}\)/);
+  assert.match(dashboard, /mountReportShell\(element, input, \{ onNavigate, onAction, onSelect, onFilterChange, onFilter \}\)/);
+  assert.match(run(ITEMS, 'kit-charts').stdout, /mountSparkline\(element, data, options\)  \| spark\.mjs \| EXAMPLE_SPARKLINE\.data, EXAMPLE_SPARKLINE\.options/);
+});
+
+test('an export carries the live pages its documents link to; other links lead into the library, not to a missing file', { skip }, () => withFolder((folder) => {
+  const ids = index.items.filter((i) => i.exportable).map((i) => i.id);
+  const done = run('scripts/export_component.py', '--id', ids.join(','), '--out', folder);
+  assert.equal(done.status, 0, done.stderr);
+  const root = join(folder, 'design-reference-library');
+  const manifest = JSON.parse(readFileSync(join(root, 'MANIFEST.json'), 'utf8'));
+  const files = new Set(manifest.files.map((f) => f.path));
+  const broken = [];
+  for (const file of [...files].filter((f) => f.endsWith('.md') && f.startsWith('components/'))) {
+    for (const [, link] of readFileSync(join(root, file), 'utf8').matchAll(/\]\(([^)\s#]+)(?:#[^)]*)?\)/g)) {
+      if (/^[a-z]+:/.test(link)) continue;
+      const target = posix.normalize(posix.join(posix.dirname(file), link));
+      // The library's own records, tests and tools are not exported, and the specimen shows all three design systems.
+      if (/^(docs|catalog|scripts|tests)\/|^components\/tests\//.test(target) || target.endsWith('design-systems/specimen.html')) continue;
+      if (!existsSync(join(root, target))) broken.push(`${file} -> ${link}`);
+    }
+  }
+  assert.deepEqual(broken, []);
+  const kit = manifest.items.find((i) => i.id === 'kit-dashboard');
+  assert.deepEqual(kit.pages, ['components/kit/dashboard/examples/ferry-dashboard.html', 'components/kit/dashboard/examples/items.html']);
+  assert.ok(files.has('components/kit/charts/examples/gallery.html'));
+  // Everything those pages load is in the copy as well (the export refuses a page with a missing module; look at one link by hand).
+  for (const page of manifest.items.flatMap((i) => i.pages)) {
+    const html = readFileSync(join(root, page), 'utf8');
+    for (const [, url] of html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="([^":]+)"/g)) assert.ok(files.has(posix.normalize(posix.join(posix.dirname(page), url))), `${page} -> ${url}`);
+  }
+  const shown = spawnSync(python, [join(root, ITEMS), 'kit-dashboard'], { encoding: 'utf8', cwd: folder }).stdout;
+  assert.match(shown, /^ {4}toggle:  mountToggle\(element, input, \{ onSelect \}\)/m, 'the calls are printed from the copy too');
+  assert.match(shown, /^  open: +components\/kit\/dashboard\/examples\/items\.html /m);
 }));
 
 test('a flattened export keeps the skill at its own path', { skip }, () => withFolder((folder) => {

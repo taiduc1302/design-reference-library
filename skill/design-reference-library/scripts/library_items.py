@@ -2,28 +2,52 @@
 """List the items of design-reference-library, or show what one item needs, from a checkout or an exported copy.
 
     python library_items.py                       every item: id, kind, tags, what it is for
-    python library_items.py --need "kpi trend"    items whose description holds these words, best match first
+    python library_items.py --need "kpi trend"    items for this need: kits that serve it first, then ports, best match first
     python library_items.py --tag chart-line      items with this tag
-    python library_items.py city-radar            one item: files to load, the call, where its input is described
+    python library_items.py city-radar            one item: files to load, the call (every part of a kit), its input
     python library_items.py --lib ../vendor city-radar
 
 The library is found two folders above the skill folder that holds this script; give --lib PATH when the skill
 was copied elsewhere. PATH is a checkout (it has catalog/library-index.json) or an exported copy (the folder
 design-reference-library/ with MANIFEST.json, or the folder that holds it). An exported copy lists only the
 items that were exported into it. Paths are printed relative to the library folder.
+--need compares words with the tags, parts, title and description of an item and with what it is "not for", and
+prints which words an item matched. It does not understand a sentence: read "use for" and "not for" yourself.
 Exit code 2: no library found, or an unknown id. Python 3.9+, standard library only, no network.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
 INDEX = 'catalog/library-index.json'
 MANIFEST = 'MANIFEST.json'
 EXPORT_DIR = 'design-reference-library'
-SMALL_WORDS = {'the', 'and', 'for', 'with', 'from', 'that', 'this', 'need', 'want', 'show', 'shows', 'some', 'one', 'our', 'own', 'per', 'into', 'over', 'has', 'have', 'like'}
+SMALL_WORDS = {'the', 'and', 'for', 'with', 'from', 'that', 'this', 'need', 'want', 'show', 'shows', 'some', 'one', 'our', 'own', 'per', 'into', 'over', 'has', 'have', 'like',
+               'data', 'page', 'web', 'app', 'new', 'nice', 'good', 'small', 'big', 'simple', 'using', 'use', 'can', 'all', 'each', 'when', 'where', 'which', 'their', 'your', 'its',
+               'component', 'widget', 'element', 'display', 'view', 'make', 'build', 'create', 'add', 'project', 'value', 'number'}
+# Words that say little on their own: "radar chart" is about radar. They count only when nothing else of the need matches.
+BROAD_WORDS = {'chart', 'graph', 'plot', 'card', 'panel', 'visual', 'box', 'diagram', 'text', 'report', 'design', 'style', 'list'}
+# What a need word means in tags of the library (catalog/library-index.json, "vocabulary").
+MEANS = {
+    'kpi': 'kpi-card kpi-row', 'card': 'kpi-card', 'metric': 'kpi-card kpi-row', 'scorecard': 'kpi-card dashboard-page page-shell', 'score': 'kpi-card', 'stat': 'kpi-card', 'statistic': 'kpi-card',
+    'headline': 'kpi-card', 'trend': 'chart-line sparkline delta-pill', 'line': 'chart-line', 'area': 'chart-line', 'timeline': 'chart-line', 'history': 'chart-line sparkline', 'monthly': 'chart-line',
+    'yearly': 'chart-line', 'chart': 'chart-line chart-bar chart-other radar', 'graph': 'chart-line chart-bar chart-other', 'plot': 'chart-line chart-bar chart-other', 'bar': 'chart-bar', 'column': 'chart-bar',
+    'change': 'delta-pill', 'delta': 'delta-pill', 'growth': 'delta-pill', 'pill': 'delta-pill', 'badge': 'delta-pill', 'yoy': 'delta-pill', 'difference': 'delta-pill',
+    'donut': 'chart-other', 'doughnut': 'chart-other', 'pie': 'chart-other', 'ring': 'chart-other', 'waterfall': 'chart-other', 'waffle': 'chart-other', 'spider': 'radar',
+    'table': 'table', 'grid': 'table', 'sortable': 'table', 'rank': 'ranking', 'leaderboard': 'ranking chart-bar', 'league': 'ranking',
+    'alert': 'notifications', 'warning': 'notifications', 'notice': 'notifications', 'message': 'notifications', 'slicer': 'filter-panel', 'filter': 'filter-panel', 'dropdown': 'filter-panel', 'facet': 'filter-panel',
+    'menu': 'navigation', 'sidebar': 'navigation page-shell', 'nav': 'navigation', 'header': 'page-shell', 'shell': 'page-shell', 'layout': 'page-shell dashboard-page', 'frame': 'page-shell',
+    'dashboard': 'dashboard-page page-shell', 'report': 'dashboard-page page-shell', 'switch': 'toggle', 'segmented': 'toggle', 'tab': 'toggle', 'button': 'toggle navigation', 'selector': 'toggle filter-panel',
+    'tooltip': 'hover-detail', 'popover': 'hover-detail', 'explanation': 'hover-detail', 'insight': 'insight-panel', 'summary': 'insight-panel', 'narrative': 'insight-panel', 'finding': 'insight-panel',
+    'tour': 'tutorial-overlay narration', 'onboarding': 'tutorial-overlay', 'walkthrough': 'tutorial-overlay', 'guide': 'tutorial-overlay', 'help': 'tutorial-overlay', 'tutorial': 'tutorial-overlay',
+    'story': 'scrollytelling', 'scroll': 'scrollytelling', 'briefing': 'scrollytelling narration', 'caption': 'narration', 'before': 'comparison', 'after': 'comparison', 'versus': 'comparison', 'compare': 'comparison', 'scenario': 'comparison',
+    'colour': 'design-tokens color-engine', 'color': 'design-tokens color-engine', 'palette': 'design-tokens color-engine', 'token': 'design-tokens token-data', 'theme': 'design-tokens light-dark color-engine', 'brand': 'color-engine',
+    'font': 'typography', 'type': 'typography', 'typeface': 'typography', 'dark': 'light-dark', 'mode': 'light-dark', 'welcome': 'cover-page', 'cover': 'cover-page', 'landing': 'cover-page', 'geographic': 'map', 'region': 'map',
+}
 MOST = 8
 
 
@@ -55,7 +79,7 @@ def load(lib: Path, kind: str) -> tuple[list[dict], dict]:
                 'id': i['id'], 'kind': i['kind'], 'title': i['title'], 'tags': i['tags'], 'use_for': i['use_for'], 'not_for': i.get('not_for'),
                 'limits': i.get('limits') or [], 'entrypoint': i.get('entrypoint'), 'css': i.get('css') or [], 'primary': i.get('primary'),
                 'usage_doc': i.get('usage_doc'), 'input_schema': i.get('input_schema'), 'source_doc': i.get('source_doc'),
-                'design_doc': i.get('design_doc') or (system or {}).get('design_doc'), 'design_system': i.get('design_system'), 'design_systems': i.get('design_systems') or [],
+                'design_doc': i.get('design_doc') or (system or {}).get('design_doc'), 'design_system': i.get('design_system'), 'design_systems': i.get('design_systems') or [], 'parts': i.get('parts') or [], 'pages': i.get('pages') or [],
                 'status': i['status'], 'not_run': len(i.get('not_run') or []), 'example': None, 'fixtures': i.get('fixtures'),
             })
         return items, {'vocabulary': index.get('vocabulary', {}), 'commit': None, 'export_tool': index.get('export_tool')}
@@ -68,27 +92,64 @@ def load(lib: Path, kind: str) -> tuple[list[dict], dict]:
             'id': i['id'], 'kind': i['kind'], 'title': i['title'], 'tags': i.get('tags') or [], 'use_for': i.get('use_for') or i['title'], 'not_for': i.get('not_for'),
             'limits': i.get('limits') or [], 'entrypoint': i.get('entrypoint'), 'css': i.get('css') or [], 'primary': i.get('primary'),
             'usage_doc': i.get('usage_doc'), 'input_schema': i.get('input_schema'), 'source_doc': i.get('source_doc'),
-            'design_doc': i.get('design_doc') or (system or {}).get('design_doc'), 'design_system': i.get('design_system'), 'design_systems': i.get('design_systems') or [],
+            'design_doc': i.get('design_doc') or (system or {}).get('design_doc'), 'design_system': i.get('design_system'), 'design_systems': i.get('design_systems') or [], 'parts': i.get('parts') or [], 'pages': i.get('pages') or [],
             'status': i.get('status') or {}, 'not_run': i.get('checks_not_run'), 'example': i.get('example'), 'fixtures': i.get('fixtures'),
         })
     return items, {'vocabulary': {}, 'commit': (manifest.get('library') or {}).get('commit'), 'export_tool': None}
 
 
+def stem(word: str) -> str:
+    """The singular of a plain English plural: charts -> chart, colours -> colour."""
+    return word[:-1] if len(word) > 3 and word.endswith('s') and not word.endswith(('ss', 'us', 'is')) else word
+
+
+def words_of(text: str) -> set[str]:
+    return {stem(w) for w in re.findall(r'[a-z0-9]+', text.lower())}
+
+
 def need_words(text: str) -> list[str]:
-    words = [w.strip('.,;:!?()"\'') for w in text.lower().split()]
-    words = [w[:-1] if len(w) > 4 and w.endswith('s') and not w.endswith('ss') else w for w in words]
+    words = [stem(w) for w in re.findall(r'[a-z0-9]+', text.lower())]
     return [w for w in dict.fromkeys(words) if len(w) > 2 and w not in SMALL_WORDS]
 
 
-def rank(items: list[dict], words: list[str], vocabulary: dict) -> list[dict]:
-    scored = []
-    for item in items:
-        text = ' '.join([item['id'], item['title'], item['use_for'], ' '.join(item['tags']), ' '.join(vocabulary.get(t, '') for t in item['tags'])]).lower()
-        score = sum(1 for word in words if word in text) + sum(1 for word in words if word in item['id'] or any(word in t for t in item['tags']))
-        if score:
-            scored.append((score, item))
-    scored.sort(key=lambda pair: -pair[0])
-    return [item for _, item in scored]
+def match(item: dict, words: list[str]) -> dict:
+    """How well an item fits: {need word: 3 (a tag or a kit part), 2 (id or title), 1 (description)}, and the words that
+    only its "not for" names."""
+    named = set(item['tags']) | {part['name'] for part in item['parts']}
+    named_words = {w for name in named for w in words_of(name)}
+    title, text, excluded = words_of(item['id'] + ' ' + item['title']), words_of(item['use_for']), words_of(item['not_for'] or '')
+    points = {}
+    unsure = []
+    for word in words:
+        means = set(MEANS.get(word, '').split())
+        if word in named_words or (named | named_words) & (means - {'chart-other'}):
+            points[word] = 3
+        elif word in title:
+            points[word] = 2
+        elif word in text:
+            points[word] = 1
+        elif 'chart-other' in means and 'chart-other' in named:
+            points[word] = 1
+            unsure.append(word)
+    against = [w for w in words if w in excluded and w not in BROAD_WORDS and w not in text and w not in title and w not in named_words]
+    return {'points': {w: p for w, p in points.items() if w not in against}, 'against': against, 'unsure': unsure}
+
+
+def rank(items: list[dict], words: list[str]) -> list[tuple[dict, dict]]:
+    """Kits that serve a word of the need come first: they take the reader's own labels and units. A kit whose "not for"
+    names a word of the need does not, and neither does one that matches only a word such as "chart"."""
+    narrow = [w for w in words if w not in BROAD_WORDS and not (w == 'column' and 'table' in words)]  # a column of a table is no chart
+    found = []
+    for order, item in enumerate(items):
+        fit = match(item, words)
+        if not fit['points'] or (narrow and not any(w in fit['points'] or w in fit['against'] for w in narrow)):
+            continue  # nothing, or only a word such as "chart" of "gantt chart"
+        score = sum(p if w in narrow or not narrow else p / 4 for w, p in fit['points'].items())
+        serves = any(p == 3 for w, p in fit['points'].items() if w in narrow or not narrow)
+        kit_first = item['kind'] == 'kit' and serves and not fit['against']
+        found.append((not kit_first, -score, bool(fit['against']), order, item, fit))
+    found.sort(key=lambda row: row[:4])
+    return [(row[4], row[5]) for row in found]
 
 
 def call_text(primary: dict | None) -> list[str]:
@@ -113,6 +174,19 @@ def call_text(primary: dict | None) -> list[str]:
     return lines
 
 
+def part_lines(item: dict) -> list[str]:
+    """Every part of a kit with its own call, its example input and the file whose first comment describes the input."""
+    lines = []
+    for part in item['parts']:
+        first = part['args'][0] if part['args'] else 'input'
+        rest = [f"{{ {', '.join(part['callbacks'])} }}"] if part['callbacks'] else part['args'][1:]
+        call = f"{part['mount']}({', '.join(['element', first] + rest)})" if part['mount'] else f"{part['render']}({', '.join(part['args'])})  returns HTML, no mount function"
+        example = part['example']
+        given = f'{example}.data, {example}.options' if example and first == 'data' else example
+        lines.append(f"{part['name']}:  {call}  | {part['module'].rsplit('/', 1)[-1]}" + (f' | {given}' if given else ''))
+    return lines
+
+
 def show(item: dict, kind: str, info: dict, lib: Path) -> list[str]:
     status = item['status']
     state = f"{status.get('fidelity') or 'not catalogued'} / {status.get('qa') or '-'}" + ('' if status.get('approved') else '; no reviewer verdict: do not call it source-faithful')
@@ -124,7 +198,15 @@ def show(item: dict, kind: str, info: dict, lib: Path) -> list[str]:
     if item['entrypoint']:
         out.append(f"  module:   {item['entrypoint']}")
     out += [f'  style:    {sheet}' for sheet in item['css']]
-    out += [f'  call:     {line}' for line in call_text(item['primary'])]
+    if item['parts']:
+        folder = item['parts'][0]['module'].rsplit('/', 1)[0]
+        out.append(f"  parts:    {len(item['parts'])}, all imported from the module above. Each line: the call | the file in {folder}/ whose first comment")
+        out.append(f"            describes the input | an example input from {item['fixtures']}. The last argument may be left out.")
+        out += [f'    {line}' for line in part_lines(item)]
+        out.append("  mount:    mount...() returns { update, destroy } and owns the children of element; render...() with the same arguments, without element, returns an HTML string")
+        out.append('  examples: fictional data, never show it as real')
+    else:
+        out += [f'  call:     {line}' for line in call_text(item['primary'])]
     if item['usage_doc']:
         out.append(f"  input:    {item['usage_doc']}" + (f" and {item['input_schema']}" if item['input_schema'] else '') + '  (read it before you write the data)')
     else:
@@ -137,6 +219,7 @@ def show(item: dict, kind: str, info: dict, lib: Path) -> list[str]:
     others = [s for s in item['design_systems'] if s != item['design_system']]
     if others:
         out.append(f"  looks:    also drawn in {', '.join(others)}; see the item's README for the style option")
+    out += [f'  open:     {page}  (live page; through a local web server)' for page in item['pages']]
     if kind == 'export':
         out.append(f"  example:  {item['example']}  (open it through a local web server, not from file://)")
         out.append(f'  library:  {lib.as_posix()}')
@@ -176,29 +259,41 @@ def main(argv: list[str] | None = None) -> int:
             for item in chosen:
                 out += show(item, kind, info, lib) + ['']
     else:
-        chosen = items
+        chosen, fits, words = items, {}, []
         if args.tag:
             chosen = [i for i in chosen if args.tag in i['tags']]
         if args.need:
-            matches = rank(chosen, need_words(args.need), info['vocabulary'])
-            more = len(matches) - MOST if not args.all else 0
-            chosen = matches if args.all else matches[:MOST]
+            words = need_words(args.need)
+            matches = rank(chosen, words)
+            fits = {item['id']: fit for item, fit in matches}
+            chosen = [item for item, _ in matches]
+            more = len(chosen) - MOST if not args.all else 0
+            chosen = chosen if args.all else chosen[:MOST]
         if args.json:
             out.append(json.dumps(chosen, indent=2, ensure_ascii=False))
         else:
             what = 'checkout' if kind == 'checkout' else f"exported copy, library commit {str(info['commit'])[:12]}"
             out.append(f'design-reference-library at {lib.as_posix()} ({what}): {len(chosen)} of {len(items)} items')
+            nowhere = [w for w in words if not any(w in match(item, words)['points'] for item in items)]
+            if nowhere:
+                out.append(f"no item is for: {', '.join(nowhere)}. If that is the point of the need, the library has nothing for it: say so, and do not bend another item to fit.")
             for item in chosen:
                 out.append(f"{item['id']}  ({item['kind']}; {', '.join(item['tags']) or 'no tags'})")
                 out.append(f"    use for: {item['use_for']}")
                 if item['not_for']:
                     out.append(f"    not for: {item['not_for']}")
+                if words:
+                    fit = fits[item['id']]
+                    absent = [w for w in words if w not in fit['points'] and w not in fit['against']]
+                    out.append(f"    matches: {', '.join(w + (' (one of its other charts? look)' if w in fit['unsure'] else '') for w in fit['points'])}" + (f"; not found here: {', '.join(absent)}" if absent else '')
+                               + (f"; ITS \"NOT FOR\" NAMES: {', '.join(fit['against'])}" if fit['against'] else ''))
             if args.need and more > 0:
                 out.append(f'({more} weaker matches not shown: add --all)')
             if not chosen:
                 out.append('nothing matches: say so, and do not bend another item to fit' + ('; tags: ' + ', '.join(info['vocabulary']) if info['vocabulary'] else ''))
             out.append('')
-            out.append('A kit (kit-*) takes your own wording; a port keeps its author\'s labels, units and thresholds. Show one item in full: add its id.')
+            out.append('A kit (kit-*) takes your own labels and units; every other component or page is a port and keeps its author\'s: use it only when your data means the same.')
+            out.append('Two kits can serve one need together. Show one item in full, with its calls: library_items.py <id>')
     sys.stdout.buffer.write(('\n'.join(out) + '\n').encode('utf-8'))
     return 0
 
