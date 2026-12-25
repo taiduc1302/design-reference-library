@@ -644,3 +644,41 @@ test('rank card: static markup shows the final rank; escaped; no inline script',
   assert.ok(!renderRankCard(evil, { idPrefix: 'r' }).includes('<x>'));
   assert.throws(() => computeRankCardModel({ ...BASE_RANK_CARDS[0], city: 'Nowhere' }), /no row for Nowhere/);
 });
+
+// ------------------------------------------------------------------ defects closed on 2026-12-25, second pass
+import { mountSparkline } from '../fidelity/city-trend-sparkline/city-trend-sparkline.mjs';
+import { formatDax as formatScore } from '../fidelity/city-shared/city-shared.mjs';
+
+const TEN_YEARS = SPARK_STATES.full.series;
+
+test('sparkline: an input without the city member is an error; null still means "no city selected" (CTS-4)', () => {
+  const { city, ...rest } = SPARK_STATES.full;
+  const missing = { name: 'TypeError', message: 'city is required: pass the name, or null when no city is selected (nothing is then drawn)' };
+  for (const fn of [computeSparklineModel, sparklineSvg, renderSparkline, renderSparklineImage, sparklineLabel]) {
+    assert.throws(() => fn(rest), missing, fn.name);
+    assert.throws(() => fn({ ...rest, city: undefined }), missing, fn.name);
+  }
+  assert.equal(renderSparklineImage({ ...rest, city: null }), '');
+  assert.notEqual(renderSparklineImage({ ...rest, city }), '');
+});
+
+test('sparkline: mounting with null options and an array as input (OPT-1, CPI-1)', () => {
+  assert.throws(() => computeSparklineModel([]), { name: 'TypeError', message: 'input must be an object' });
+  const host = { replaceChildren() {}, ownerDocument: { createElement: () => ({ content: null, set innerHTML(html) { host.html = html; } }) } };
+  mountSparkline(host, SPARK_STATES.full, null);
+  assert.equal(host.html, renderSparklineImage(SPARK_STATES.full));
+});
+
+test('sparkline: the model names a score outside 0 to 100 (CPI-2)', () => {
+  const series = { ...TEN_YEARS, emissions: TEN_YEARS.emissions.map((r) => (r.year === 2019 ? { year: 2019, value: 427 } : r)) };
+  assert.deepEqual(computeSparklineModel({ ...SPARK_STATES.full, series }).warnings,
+    ['series.emissions for 2019 is 427, outside 0 to 100: the source has no range check and draws it as it is.']);
+  assert.deepEqual(computeSparklineModel(SPARK_STATES.full).warnings, []);
+});
+
+test('FORMAT of the City measures prints no exponent and no stray digits for a very large value (CPI-2)', () => {
+  assert.equal(formatScore(1e21, '0.0'), '1000000000000000000000.0');
+  assert.equal(formatScore(1e21, '0.00'), '1000000000000000000000.00');
+  assert.equal(formatScore(-1e21, '+0.0;-0.0'), '-1000000000000000000000.0');
+  assert.equal(formatScore(700000000.25, '0.00'), '700000000.25');
+});

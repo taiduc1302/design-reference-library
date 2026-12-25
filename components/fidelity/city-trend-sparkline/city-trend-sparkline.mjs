@@ -8,7 +8,7 @@
  * data URI for the last image column of the "Historical Performance Data" table.
  * Each row draws the city's overall score from 2015 up to that row's year.
  */
-import { CITY_SOURCE, CITY_DIMENSIONS, escapeHtml, escapeXml, requireText, requireYear, svgDataUri, daxInt, yearSeries, replaceWithHtml } from '../city-shared/city-shared.mjs';
+import { CITY_SOURCE, CITY_DIMENSIONS, escapeHtml, escapeXml, requireInput, requireText, requireYear, scaleWarnings, svgDataUri, daxInt, yearSeries, replaceWithHtml } from '../city-shared/city-shared.mjs';
 
 export const SOURCE = Object.freeze({
   ...CITY_SOURCE,
@@ -20,7 +20,8 @@ export const SOURCE = Object.freeze({
 
 /**
  * @param {object} input
- * @param {string|null} input.city  SELECTEDVALUE('City Lookup'[City]); null → no image (BLANK())
+ * @param {string|null} input.city  SELECTEDVALUE('City Lookup'[City]); null → no image (BLANK()). Leaving the member out throws, so
+ *   that an empty cell is never an accident.
  * @param {number} input.year  the row's year (CurrentYear); before startYear → no image
  * @param {{livability, affordability, transit, emissions, greenSpace}} input.series  yearly series per dimension
  * @param {number} [input.startYear=2015]  XMinYear, hard-coded 2015 in the source
@@ -28,8 +29,9 @@ export const SOURCE = Object.freeze({
  *   not meant. Never printed.
  */
 export function computeSparklineModel(input) {
-  if (!input || typeof input !== 'object') throw new TypeError('input must be an object');
-  const CurrentCity = input.city == null ? null : requireText(input.city, 'city');
+  requireInput(input);
+  if (input.city === undefined) throw new TypeError('city is required: pass the name, or null when no city is selected (nothing is then drawn)');
+  const CurrentCity = input.city === null ? null : requireText(input.city, 'city');
   const CurrentYear = requireYear(input.year, 'year');
   const XMinYear = input.startYear === undefined ? 2015 : requireYear(input.startYear, 'startYear');
   const dims = Object.fromEntries(CITY_DIMENSIONS.map((d) => [d, yearSeries(input.series?.[d], `series.${d}`)]));
@@ -71,6 +73,7 @@ export function computeSparklineModel(input) {
     const those = missing.length === 1 ? 'that year' : 'those years';
     warnings.push(`series.${d} has no row for ${missing.join(', ')}: it counts as 0${d === 'emissions' ? `, so ${those === 'that year' ? 'that year gets' : 'those years get'} the full 100 for emissions, the best possible value (the score uses 100 - emissions).` : ` in the score of ${those}.`}`);
   }
+  warnings.push(...scaleWarnings(CITY_DIMENSIONS.flatMap((d) => dims[d].filter((r) => years.includes(r.year)).map((r) => [`series.${d} for ${r.year}`, r.value]))));
   return {
     visible, CurrentCity, CurrentYear, XMinYear, rows, YMinValue, YMaxValue, Points, LastX,
     LowYear, LowX: low.x, LowY: 24 - low.y, PeakYear, PeakX: peak.x, PeakY: 24 - peak.y,
@@ -138,12 +141,12 @@ export function renderSparklineImage(input, options) {
   return uri ? `<img class="cts" src="${escapeHtml(uri)}" alt="${escapeHtml(sparklineLabel(input))}" width="76" height="22" decoding="sync">` : '';
 }
 
-/** Mount an <img>; follows prefers-reduced-motion (no SMIL animation when reduced). */
+/** Mount an <img>; follows prefers-reduced-motion (no SMIL animation when reduced). `options` may be null or left out. */
 export function mountSparkline(target, input, options = {}) {
   if (!target || typeof target.replaceChildren !== 'function') throw new TypeError('target must be a DOM element');
   const media = target.ownerDocument.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)');
   let current = input;
-  const render = (data) => { current = data; replaceWithHtml(target, renderSparklineImage(data, { animate: options.animate ?? !media?.matches })); };
+  const render = (data) => { current = data; replaceWithHtml(target, renderSparklineImage(data, { animate: options?.animate ?? !media?.matches })); };
   const onChange = () => render(current);
   render(input);
   media?.addEventListener?.('change', onChange);

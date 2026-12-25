@@ -26,6 +26,24 @@ export const CITY_SOURCE = Object.freeze({
  */
 export const CITY_DIMENSIONS = Object.freeze(['livability', 'affordability', 'transit', 'emissions', 'greenSpace']);
 
+/** The input of a component is one object; null, a text, a number and an array are refused. */
+export function requireInput(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) throw new TypeError('input must be an object');
+  return input;
+}
+
+/**
+ * For the `warnings` of a model: the scores of the scorecard run from 0 to 100, but no measure checks it.
+ * @param {[string, unknown][]} values  [name in the input, value]
+ * @returns {string[]} one sentence, or none when every number is inside the scale
+ */
+export function scaleWarnings(values) {
+  const out = values.filter(([, value]) => typeof value === 'number' && (value < 0 || value > 100));
+  if (out.length === 0) return [];
+  const more = out.length === 1 ? '' : ` (and ${out.length - 1} more)`;
+  return [`${out[0][0]} is ${out[0][1]}, outside 0 to 100${more}: the source has no range check and draws it as it is.`];
+}
+
 export function requireNumber(value, path) {
   if (typeof value !== 'number' || !Number.isFinite(value)) throw new TypeError(`${path} must be a finite number`);
   return value;
