@@ -1279,15 +1279,15 @@
       ],
       "themeProbes": [
         {
-          "css": ".wwt { --wwt-thumb-with: rgb(1, 2, 3); }",
-          "selector": ".wwt-thumb",
-          "property": "background-color",
+          "css": ".wwt { --wwt-ink: rgb(1, 2, 3); }",
+          "selector": ".wwt-title",
+          "property": "color",
           "expect": "rgb(1, 2, 3)"
         },
         {
-          "css": ":root { --wwt-thumb-with: rgb(1, 2, 3); }",
-          "selector": ".wwt-thumb",
-          "property": "background-color",
+          "css": ":root { --wwt-ink: rgb(1, 2, 3); }",
+          "selector": ".wwt-title",
+          "property": "color",
           "expectNot": "rgb(1, 2, 3)"
         },
         {
