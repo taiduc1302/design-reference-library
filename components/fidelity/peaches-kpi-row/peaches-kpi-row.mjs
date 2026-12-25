@@ -46,9 +46,19 @@ const DEFAULT_LABELS = Object.freeze({
 
 // ---- Number formatting (DAX FORMAT semantics: round half away from zero) ----
 
-function roundHalfAway(value, decimals) {
+/**
+ * Round half away from zero. Up to ten million this is the arithmetic every port was compared with its source on: a
+ * correction of 1e-9 of the scaled number lifts a half that floating point stores just below (1.005 * 100 is
+ * 100.49999999999999). The correction grows with the number, so a larger one is rounded on its decimal digits instead.
+ */
+export function roundHalfAway(value, decimals) {
+  const size = Math.abs(value);
+  if (size > 1e7) {
+    if (size >= 2 ** 53) return value; // a double of this size is a whole number
+    return Math.sign(value) * Number(`${Math.round(Number(`${size}e${decimals}`))}e-${decimals}`);
+  }
   const factor = 10 ** decimals;
-  const scaled = Math.abs(value) * factor;
+  const scaled = size * factor;
   const rounded = Math.round(scaled + 1e-9 * Math.max(1, scaled)) / factor;
   return Math.sign(value) * rounded;
 }
@@ -56,6 +66,10 @@ function roundHalfAway(value, decimals) {
 /** FORMAT(x, "0.0") / "0" / "0.#" / "0.##" / "#,##0" equivalents. */
 export function formatFixed(value, pattern) {
   if (!Number.isFinite(value)) return '–';
+  if (Math.abs(value) >= 1e21) { // from here on JavaScript prints an exponent ("1e+21")
+    const whole = BigInt(value);
+    return pattern === '#,##0' ? whole.toLocaleString('en-US') : whole.toString() + (pattern === '0.0' ? '.0' : '');
+  }
   if (pattern === '#,##0') {
     const r = roundHalfAway(value, 0);
     return (Object.is(r, -0) || r === 0 ? 0 : r).toLocaleString('en-US', { maximumFractionDigits: 0 });
