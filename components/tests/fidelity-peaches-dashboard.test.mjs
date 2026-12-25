@@ -172,3 +172,18 @@ test('a world total that rounds to zero gives 0 %, not NaN', () => {
     assert.doesNotMatch(renderPeachesPage({ ...BASE, page: 'Production', year: 1990, prodMetric: 'Harvested', viewMode }), /NaN|Infinity/, viewMode);
   }
 });
+
+test('Welcome page: a cover link icon is drawing shapes only, a missing icon or a null credit falls back', () => {
+  const page = (patch) => renderPeachesPage({ ...BASE, page: 'Welcome', ...patch }, { idPrefix: 'w' });
+  const base = page({});
+  const hostile = page({ coverLinks: [{ label: 'Timetable', href: 'https://example.invalid/t', icon: "<script>alert(1)</script><path d='M0 0' onload='x()'/>" }] });
+  assert.ok(!hostile.includes('<script>') && !hostile.includes('onload'), 'markup other than plain shapes must not reach the page');
+  assert.ok(hostile.includes('Timetable'));
+  const bare = page({ coverLinks: [{ label: 'Timetable', href: 'https://example.invalid/t' }] });
+  assert.ok(!bare.includes('undefined'), 'a link without icon must not print "undefined"');
+  const shapes = "<circle cx='8' cy='8' r='6'/><line x1='8' y1='4' x2='8' y2='12'/>";
+  assert.ok(page({ coverLinks: [{ label: 'Timetable', href: 'https://example.invalid/t', icon: shapes }] }).includes(shapes), 'plain shapes are kept');
+  assert.equal(page({ coverLinks: undefined }), base);
+  assert.equal(page({ credit: null }).replaceAll('w-', 'x-'), page({ credit: undefined }).replaceAll('w-', 'x-'), 'credit: null is the default credit');
+  assert.equal(renderPeachesPage({ ...BASE, credit: null }, { idPrefix: 'w' }), renderPeachesPage(BASE, { idPrefix: 'w' }));
+});
