@@ -357,6 +357,12 @@ test('dimension card: markup, escaping, ids and reduced-motion variant', () => {
   assert.throws(() => computeDimensionCardModel({ ...BASE_CARDS[1], year: 2031 }), /no row for 2031/);
 });
 
+test('dimension card: a dimension that is only an inherited object key is refused like any unknown one', () => {
+  for (const dimension of ['constructor', 'toString', '__proto__', 'hasOwnProperty']) {
+    assert.throws(() => computeDimensionCardModel({ ...BASE_CARDS[1], dimension }), { name: 'RangeError', message: /^dimension must be one of livability, / }, dimension);
+  }
+});
+
 // ---------------------------------------------------------------- rank cards
 import { computeRankCardModel, renderRankCard, denseRank, formatSignedPercent, countUp } from '../fidelity/city-rank-card/city-rank-card.mjs';
 import { BASE_RANK_CARDS, RANK_STATES } from '../fidelity/city-rank-card/fixtures.mjs';
@@ -381,6 +387,12 @@ test('rank card: missing previous year prints N/A and drops the percentage', () 
   assert.ok(!renderRankCard(RANK_STATES.noPrevious[0], { idPrefix: 'r' }).includes('crk-pct'));
   assert.equal(formatSignedPercent(0), '0%');
   assert.equal(formatSignedPercent(-0.0004), '-0.0%');
+});
+
+test('rank card: a dimension that is only an inherited object key is refused like any unknown one', () => {
+  for (const dimension of ['constructor', 'toString', '__proto__', 'hasOwnProperty']) {
+    assert.throws(() => computeRankCardModel({ ...BASE_RANK_CARDS[0], dimension }), { name: 'RangeError', message: /^dimension must be one of livability, / }, dimension);
+  }
 });
 
 test('rank card: count-up reproduces the source script (60 steps, ceil, stops at target)', () => {

@@ -61,7 +61,7 @@ export function formatSignedPercent(ratio) {
  */
 export function computeRankCardModel(input) {
   if (!input || typeof input !== 'object') throw new TypeError('input must be an object');
-  const dim = RANK_DIMENSIONS[input.dimension];
+  const dim = Object.hasOwn(RANK_DIMENSIONS, input.dimension) ? RANK_DIMENSIONS[input.dimension] : null; // not an inherited key such as "constructor"
   if (!dim) throw new RangeError(`dimension must be one of ${Object.keys(RANK_DIMENSIONS).join(', ')}`);
   const city = requireText(input.city, 'city');
   const CurrentYear = requireYear(input.year, 'year');
