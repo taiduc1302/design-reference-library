@@ -18,26 +18,34 @@ To add one: write the entry in the manifest, the schema and the page, run `pytho
 - KPI-5: `renderPeachesKpiRow(input, null)` treats `null` as no options.
 - KPI-2 is source behaviour, not a defect of the port: the measure prints "Growth of " and the absolute change in both explanations (`dax/Page-1---001---KPI-Row.dax`, lines 121 and 131). Recorded as observation N4 in the item's `SOURCE.md`; the wording is unchanged, so the port still matches the source when a value fell.
 
+### The list that stood under "Open defects" until 2026-12-25
+
+Where the source does the same, the default output is unchanged and the caller is told instead: the `compute…Model` functions of the trade tower, the peak card and the trend sparkline now return `warnings`, a list of sentences that is empty for ordinary input and is never drawn.
+
+- TCH-1: on the three full pages and in the Peaches KPI row and trade tower a second tap now closes the explanation. Measured in Chromium with touch before the repair: open after taps 1, 2 and 3 in all fourteen places tried; the tile that is closed gets `data-dismissed`, which switches `:hover` and `:focus` off for it. The five check scripts now tap three times.
+- PPG-1: in a trend chart with less than 30 px from year to year a label that would touch another one or a PEAK / LOW call-out is left out (measured before: 12 overlapping value pairs at 390 px, and every pair of year labels at 320 px). At the report's own size every label is drawn as before.
+- CNP-1: `renderNotificationsPanel` checks the view first; a missing part or a text that is not a string throws a `TypeError` that names it, and nothing prints "undefined".
+- CNP-2: with the option `label` the section carries `aria-label` and no `aria-labelledby`, so the label is what is read.
+- KPI-6: negative tonnes or dollars, a count that is not a whole number and a year that is not an integer from 1 up throw.
+- TWR-2: `producers` that is missing or not an array throws `TypeError: producers must be an array`.
+- TWR-3: source behaviour (the measure prints the selected country, then always ranks 1 and 2). The default is unchanged; `warnings` says when a country is printed twice, and the new input option `ranking: 'distinct'` avoids it.
+- TWR-4: each flow needs only its own total and list; the other pair may be left out, and a value that is given there is checked.
+- TWR-5: a selected country without trade is drawn with $0 as in the source; `warnings` names a selected country that is in none of the three lists, and the short form of a listed name (`USA`) throws.
+- CPK-2: an input without the `city` member throws; `city: null` still renders nothing, as the source measure does.
+- CPK-3: the icon stroke and the Action tint follow `--cpk-accent` (measured: both change with the property; default colours are the same).
+- CPK-4: source behaviour (literal year 2024, literal "10-Year Analysis"). The card is unchanged; `warnings` names a series that ends in another year while `currentYear` is not given, a judged year without a row and a series that is not ten rows.
+- CYP-1: a change of nine characters or more is squeezed to stay inside the pill; shorter texts keep the measure's markup. The defect as written was not confirmed: measured in Chromium, the image is scaled as a whole, `+12340.6` fitted, and only a text of about 13 characters was cut.
+- CTS-1: source behaviour (a blank counts as 0). The image is unchanged; `warnings` names each series and year without a row. The earlier sentence "lifts every score by 20 points" was imprecise: a missing emissions year scores the full 100 for emissions, which is its real value divided by 5 too much.
+- CTS-2: the text alternative names the first and last year that have data; the line still starts part-way across (source arithmetic), and `warnings` names the `startYear` to pass.
+- CTS-3: `null` as options means no options.
+- CRD-1: a `city` that is neither a string nor null throws; a blank string counts as no city.
+- CRD-3: five custom properties (`--crd-accent`, `--crd-text`, `--crd-muted`, `--crd-grid`, `--crd-dot-ring`) with the source colours as fallbacks; `mountRadar` squeezes an axis label that is wider than its room, and `fitRadarLabels` does it for string output. String output that is never touched by script is still cut in a font wider than Segoe UI (measured: 12 px in Verdana).
+- CRD-4: source behaviour (the wrapper is 95 % of the host's height around a chart as wide as the host). The default is unchanged; the new option `fit: 'contain'` scales the chart to the smaller side of the host (measured: a 300 px chart in an 800 × 300 host, nothing cut).
+
 ## Open defects
 
-None of these stops normal use. Items marked "may be source behaviour" need a look at the source before a change.
+None of these stops normal use.
 
-- TCH-1 on the full pages (`city-dashboard.mjs`, `city-report.mjs`, `peaches-dashboard.mjs`) and in the Peaches KPI row and trade tower: the same second tap is not handled there. Read in the code, not measured. The explanation closes only with a further tap somewhere else.
-- PPG-1 `peaches-dashboard` Overview at 390 and 320 px: in "Production 14y Trend" the value labels of neighbouring years overlap. Seen in `docs/evidence/vf-05-peaches/demo-overview-390.png`; no check measures it.
-- CNP-1 `city-notifications-panel.mjs` (`renderNotificationsPanel`): missing texts print "undefined", a missing `badge`, `cards`, `body` or `footer` ends in the engine's own TypeError. The schema catches both.
-- CNP-2 same file: the option `label` sets `aria-label`, which has no effect because `aria-labelledby` is always present.
-- KPI-6 no range validation: negative tonnes/usd, fractional or zero years are accepted and printed ("-338%" share, "vs -1").
-- TWR-2 `computeTowerModel`: `producers: 'Maren Isles'` (not an array) throws the raw `TypeError: (input.producers ?? []).map is not a function`; a missing `producers` is reported as `RangeError: producers must contain at least 4 countries with production > 0` while `exporters`/`importers` report `TypeError: … must be an array`. Expected: one consistent "producers must be an array".
-- TWR-3 `computeTowerModel` rankRows in single-country mode: the selected country is always followed by ranks 1 and 2, so `selectedCountry: { name: <the leader> }` prints the leader twice ("1 Tidewater Union", "1 Tidewater Union", "2 Brightwater"). Expected: no duplicate (may be source behaviour; then an observation in SOURCE.md).
-- TWR-4 `computeTowerModel`: `globalImportTonnes` is validated in the export flow (where it is unused) but `globalExportTonnes` is not validated in the import flow; both `exporters` and `importers` must be arrays in either flow. The JSDoc marks all of them as plainly required.
-- TWR-5 `computeTowerModel`: an unknown `selectedCountry.name` (typo, or a name given in its alias form) is not an error: the tile shows "$0/year", "0K tonnes", "#– of N" and an empty rank cell. The JSDoc says the name "must be in the flow list or have zero trade".
-- CPK-2 `computePeakCardModel`: `city` is validated as a non-empty string but never printed; it is only a visibility switch. `renderPeakCard({ dimension, series })` (no `city`) returns `''` without any error, so a caller who leaves out a field that looks optional gets an empty host. Expected: either render without a city or throw.
-- CPK-3 `city-peak-card.mjs:27` (`SVG_OPEN`) hard-codes `stroke='#4A9B9B'` and `city-peak-card.css` `.cpk-action` hard-codes `rgba(74,155,155,0.12)`: overriding `--cpk-accent` recolours the Action rule, title and focus ring but not the icon or the tint (measured in Chromium: icon stroke unchanged).
-- CPK-4 `computePeakCardModel`: `currentYear` defaults to the literal 2024; a series that ends in another year is silently judged on its 2024 value, and a series without that year on 0 (source notes N1/N2 in SOURCE.md). The panel title "10-Year Analysis" and "over the decade" are printed for any series length.
-- CYP-1 `components/fidelity/city-yoy-pill/city-yoy-pill.mjs` (`yoyPillSvg`): no width guard; a change of six or more characters (`+12340.6`) overflows the fixed 90 px SVG and is clipped.
-- CTS-1 `components/fidelity/city-trend-sparkline/city-trend-sparkline.mjs` (`computeSparklineModel`, `at()`): a year missing from one dimension counts as 0 without warning; a missing emissions year adds 100 to the sum (`series.emissions: []` lifts every score by 20 points). Source BLANK semantics, but nothing tells the caller.
-- CTS-2 `sparklineLabel`: with the default `startYear` (2015) and data that starts later, the text alternative still says "Overall score 2015–2024" and the line starts part-way across.
-- CTS-3 `sparklineSvg(input, null)` / `renderSparkline(input, null)`: `TypeError: Cannot read properties of null (reading 'animate')`.
-- CRD-1 `components/fidelity/city-radar/city-radar.mjs` (`computeRadarModel`): `city` is not validated; `String(input.city)` puts "[object Object]: performance by dimension …" (or "5: …") into the accessible name. Expected: `requireText` like the other City components, or ignore non-strings.
-- CRD-3 `city-radar.css` / markup: no custom property for any colour; all are SVG attributes. Axis labels just fit with Segoe UI (text spans x = 2 … 499 of 500 units, measured); a wider fallback font clips "Emissions" and "Livability" because `.crd-svg` has `overflow: hidden`.
-- CRD-4 `city-radar.css` `.crd-box { height: 95%; overflow: hidden }`: in a host wider than tall the chart (as wide as the host) is cut top and bottom (800 × 300 host: a 780 px chart in a 285 px box). Nothing scales the chart to the smaller side.
+- FMT-1 `roundHalfAway` in `components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs` (behind `formatFixed` and `formatDax` of every port): the correction it adds before rounding grows with the number and reaches half a unit at about 500 million scaled units, so `formatFixed(123456789, '0.0')` gives `123456789.1`. Found while testing CYP-1 with a very large change; figures of ordinary size are not affected. Not repaired: the function decides the rounding of every port.
+- CTS-4 `computeSparklineModel`: an input without the `city` member returns an empty string without an error, as the peak card did before CPK-2. Read in the schema (`x-fallbacks`), not changed.
+- CYP-2 `pillSvg` in `components/fidelity/city-yoy-pill/city-yoy-pill.mjs` (the function the chart kit uses): it has no width guard; `yoyPillSvg` has one since CYP-1.
