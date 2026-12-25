@@ -114,6 +114,29 @@ test('selected country: a short form is refused, a name found in no list is repo
   assert.ok(!renderTradeTower(select('Marisoll'), { idPrefix: 't5' }).includes('Check the spelling'));
 });
 
+test('single-country ranking: the source repeats a selected #1 or #2; the model says so and ranking "distinct" lists the next rank (TWR-3)', () => {
+  const select = (name, extra = {}) => ({ ...BASE_TOWER, ...extra, selectedCountry: { name, productionTonnes: 1_380_000 } });
+  const rows = (input) => computeTowerModel(input).rankRows.map((r) => `${r.pos} ${r.name}`);
+  const twice = (name) => [`GLOBAL RANKING lists "${name}" twice: the source prints the selected country and then ranks 1 and 2 (SOURCE.md, N1). Pass ranking: "distinct" to list the next rank instead.`];
+  // Default: the rows of the source measure, unchanged.
+  assert.deepEqual(rows(select('Veloria')), ['1 Veloria', '1 Veloria', '2 Ostrel']);
+  assert.deepEqual(rows(select('Ostrel')), ['2 Ostrel', '1 Veloria', '2 Ostrel']);
+  assert.deepEqual(rows(select('Veloria', { ranking: 'source' })), rows(select('Veloria')));
+  assert.deepEqual(computeTowerModel(select('Veloria')).warnings, twice('Veloria'));
+  assert.deepEqual(computeTowerModel(select('Ostrel')).warnings, twice('Ostrel'));
+  assert.deepEqual(computeTowerModel(select('Marisol')).warnings, []);
+  // "distinct": the selected country, then the two best of the others with their own ranks.
+  assert.deepEqual(rows(select('Veloria', { ranking: 'distinct' })), ['1 Veloria', '2 Ostrel', '3 Sundar']);
+  assert.deepEqual(rows(select('Ostrel', { ranking: 'distinct' })), ['2 Ostrel', '1 Veloria', '3 Sundar']);
+  assert.deepEqual(rows(select('Marisol', { ranking: 'distinct' })), ['4 Marisol', '1 Veloria', '2 Ostrel']);
+  assert.deepEqual(computeTowerModel(select('Veloria', { ranking: 'distinct' })).warnings, []);
+  const third = computeTowerModel(select('Veloria', { ranking: 'distinct' })).rankRows[2];
+  assert.deepEqual([third.val, third.pct], ['$176.2M', '8.4']); // Sundar: 176.2 of 2,089.1 million
+  // Without a selected country the option changes nothing; a wrong value is refused.
+  assert.deepEqual(rows({ ...BASE_TOWER, ranking: 'distinct' }), rows(BASE_TOWER));
+  assert.throws(() => computeTowerModel({ ...BASE_TOWER, ranking: 'unique' }), { name: 'RangeError', message: 'ranking must be "source" or "distinct"' });
+});
+
 test('invalid or too-small inputs throw instead of rendering blanks', () => {
   assert.throws(() => computeTowerModel({ ...BASE_TOWER, flow: 'both' }), RangeError);
   assert.throws(() => computeTowerModel({ ...BASE_TOWER, producers: BASE_TOWER.producers.slice(0, 3) }), /at least 4/);

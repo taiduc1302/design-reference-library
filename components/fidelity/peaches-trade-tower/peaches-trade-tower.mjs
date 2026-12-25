@@ -62,6 +62,9 @@ function partners(list, path) {
  * @param {{name:string, valueUsd:number, quantityTonnes:number, flagUrl?:string}[]} [input.importers]  all importing countries; required in the import flow
  * @param {{name:string, productionTonnes:number}} [input.selectedCountry]  single-country mode: the full name as written in the
  *   lists. A country that is not in the list of the flow has zero trade, as in the source; the short (alias) form of a listed name throws.
+ * @param {'source'|'distinct'} [input.ranking='source']  single-country mode only. 'source': the selected country, then ranks 1 and 2,
+ *   as the measure prints them (a selected #1 or #2 appears twice, SOURCE.md N1). 'distinct': the selected country, then the two
+ *   best of the other countries with their own ranks.
  * @returns {object} the display strings, and `warnings`: sentences about input that is drawn as the source draws it but is probably
  *   not meant (never printed by renderTradeTower).
  */
@@ -70,6 +73,8 @@ export function computeTowerModel(input) {
   const flow = input.flow ?? 'export';
   if (flow !== 'export' && flow !== 'import') throw new RangeError('flow must be "export" or "import"');
   const isImp = flow === 'import';
+  const ranking = input.ranking ?? 'source';
+  if (ranking !== 'source' && ranking !== 'distinct') throw new RangeError('ranking must be "source" or "distinct"');
   const alias = { ...TOWER_ALIASES, ...(input.aliases ?? {}) };
   const short = (name) => alias[name] ?? name;
   const gapAlias = (name) => ({ 'United States of America': 'USA', 'Russian Federation': 'Russia', 'Türkiye': 'Turkey', ...(input.aliases ?? {}) })[name] ?? name;
@@ -98,7 +103,7 @@ export function computeTowerModel(input) {
   const prodFmt = formatFixed(globalProd / 1e6, '0.0') + 'M tonnes';
   const totalTradeVal = ranked.reduce((sum, p) => sum + p.valueUsd, 0);
   const [t1, t2, t3] = ranked;
-  const r = [t1, t2, t3].map((p) => ({ name: short(p.name), val: money(p.valueUsd), v: p.valueUsd, flagUrl: p.flagUrl, qty: p.quantityTonnes }));
+  const r = [t1, t2, t3].map((p, i) => ({ pos: String(i + 1), raw: p.name, name: short(p.name), val: money(p.valueUsd), v: p.valueUsd, flagUrl: p.flagUrl, qty: p.quantityTonnes }));
   const verb = isImp ? 'imports' : 'exports';
 
   const warnings = [];
@@ -118,6 +123,7 @@ export function computeTowerModel(input) {
     const row = listed ?? { valueUsd: 0, quantityTonnes: 0, flagUrl: safeImageUrl(sel.flagUrl) };
     const selVal = row.valueUsd;
     single = {
+      raw: name,
       name: short(name),
       penPct: prod > 0 ? divide(row.quantityTonnes, prod) : null,
       val: selVal,
@@ -133,9 +139,15 @@ export function computeTowerModel(input) {
     return { name: gapAlias(p.name), share: formatPercent(divide(p.prod, globalProd), 0), rate: formatPercent(rate, 0), low: rate < 0.05 };
   });
 
+  // Source: _RankRow1.._RankRow3 are the selected country, then always ranks 1 and 2 (N1).
+  const repeated = single && r.slice(0, 2).some((p) => p.raw === single.raw);
+  if (repeated && ranking === 'source') {
+    warnings.push(`GLOBAL RANKING lists ${JSON.stringify(single.name)} twice: the source prints the selected country and then ranks 1 and 2 (SOURCE.md, N1). Pass ranking: "distinct" to list the next rank instead.`);
+  }
+  const after = single && ranking === 'distinct' ? r.filter((p) => p.raw !== single.raw).slice(0, 2) : r.slice(0, 2);
   const rankRows = single
-    ? [[single.rank == null ? '' : String(single.rank), single.name, single.valFmt, single.val], ['1', r[0].name, r[0].val, r[0].v], ['2', r[1].name, r[1].val, r[1].v]]
-    : [['1', r[0].name, r[0].val, r[0].v], ['2', r[1].name, r[1].val, r[1].v], ['3', r[2].name, r[2].val, r[2].v]];
+    ? [[single.rank == null ? '' : String(single.rank), single.name, single.valFmt, single.val], ...after.map((p) => [p.pos, p.name, p.val, p.v])]
+    : r.map((p) => [p.pos, p.name, p.val, p.v]);
 
   return {
     flow,

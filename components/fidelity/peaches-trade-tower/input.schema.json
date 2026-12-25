@@ -100,7 +100,7 @@
         "name",
         "productionTonnes"
       ],
-      "description": "Single-country mode. The first tile shows \"<country %> / <global %>\", the third tile shows this country instead of the leader, and the ranking becomes GLOBAL RANKING: this country first, then ranks 1 and 2 (a selected leader therefore appears twice). Missing or null: the leader view (TOP EXPORTER / TOP 3 RANKING).",
+      "description": "Single-country mode. The first tile shows \"<country %> / <global %>\", the third tile shows this country instead of the leader, and the ranking becomes GLOBAL RANKING: this country first, then ranks 1 and 2, as in the source (a selected leader or runner-up therefore appears twice; computeTowerModel(input).warnings says so, and ranking: \"distinct\" avoids it). Missing or null: the leader view (TOP EXPORTER / TOP 3 RANKING).",
       "properties": {
         "name": {
           "type": "string",
@@ -119,6 +119,15 @@
           "description": "Used only when the matching list row has no flagUrl. Same URL rules as the list rows."
         }
       }
+    },
+    "ranking": {
+      "enum": [
+        "source",
+        "distinct",
+        null
+      ],
+      "default": "source",
+      "description": "Rows of GLOBAL RANKING in single-country mode; ignored without selectedCountry. \"source\": the selected country, then ranks 1 and 2, exactly as the source measure prints them. \"distinct\": the selected country, then the two best of the other countries with their own ranks (\"1 A, 2 B, 3 C\" for a selected leader, \"2 B, 1 A, 3 C\" for a selected runner-up); for a country ranked third or lower both give the same rows. Missing or null: \"source\"."
     },
     "aliases": {
       "type": [
@@ -453,6 +462,15 @@
       "when": "selectedCountry given without its production",
       "error": "TypeError",
       "message": "selectedCountry.productionTonnes must be a finite number"
+    },
+    {
+      "pointer": "/ranking",
+      "mutation": {
+        "set": "unique"
+      },
+      "when": "not \"source\" or \"distinct\"",
+      "error": "RangeError",
+      "message": "ranking must be \"source\" or \"distinct\""
     }
   ],
   "x-fallbacks": [
@@ -491,9 +509,21 @@
       "mutation": {
         "set": "Tidewater Union"
       },
-      "result": "Selecting the leader lists it twice in GLOBAL RANKING.",
+      "result": "Selecting the leader lists it twice in GLOBAL RANKING, as the source does; computeTowerModel(input).warnings says so. Add ranking: \"distinct\" to get ranks 1, 2, 3.",
       "contains": [
         "<span class=\"wtt-rank-pos\">1</span><span class=\"wtt-rank-name\">Tidewater Union</span><span class=\"wtt-rank-val\">$298M</span><span class=\"wtt-rank-pct\">(37.5%)</span></li><li class=\"wtt-rank\"><span class=\"wtt-rank-pos\">1</span><span class=\"wtt-rank-name\">Tidewater Union</span>"
+      ]
+    },
+    {
+      "pointer": "/ranking",
+      "mutation": {
+        "set": "distinct"
+      },
+      "result": "The selected country is ranked third here, so the rows are the same as without the option: itself, then ranks 1 and 2.",
+      "contains": [
+        "<span class=\"wtt-rank-pos\">3</span><span class=\"wtt-rank-name\">Lantern Rock</span>",
+        "<span class=\"wtt-rank-pos\">1</span><span class=\"wtt-rank-name\">Tidewater Union</span>",
+        "<span class=\"wtt-rank-pos\">2</span><span class=\"wtt-rank-name\">Brightwater</span>"
       ]
     },
     {
