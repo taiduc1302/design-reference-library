@@ -38,7 +38,7 @@
         "emissions",
         "greenSpace"
       ],
-      "description": "The five dimension series. Overall score per year = (livability + affordability + transit + (100 - emissions) + greenSpace) / 5; the formula is fixed. A year that one series lacks counts as 0 for that series (a missing emissions year therefore adds 100), with no warning. All five are validated even when nothing is drawn.",
+      "description": "The five dimension series. Overall score per year = (livability + affordability + transit + (100 - emissions) + greenSpace) / 5; the formula is fixed. A year that one series lacks counts as 0 for that series, as a blank does in the source (a missing emissions year therefore gets the full 100 for emissions, the best possible value). The image shows no sign of it; computeSparklineModel(input).warnings names the series and the years. All five are validated even when nothing is drawn.",
       "properties": {
         "livability": {
           "$ref": "#/$defs/series",
@@ -309,6 +309,14 @@
       "result": "The axis starts in 2015 although the data starts in 2018: the line begins a third of the way across (as the source would draw it). The text alternative names the years that have data, and computeSparklineModel(input).warnings reports the gap.",
       "contains": [
         "alt=\"Overall score 2018–2024: low in 2018, peak in 2024\""
+      ]
+    },
+    {
+      "pointer": "/series/emissions/1",
+      "mutation": "remove",
+      "result": "The 2019 row of one series is missing: it counts as 0 and the image is drawn all the same (here emissions 2019 then scores the full 100 and 2019 becomes the peak). computeSparklineModel(input).warnings names the series and the year.",
+      "contains": [
+        "peak in 2019"
       ]
     }
   ],

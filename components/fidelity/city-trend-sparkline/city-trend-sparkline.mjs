@@ -64,6 +64,13 @@ export function computeSparklineModel(input) {
   if (years[0] > XMinYear) {
     warnings.push(`the data starts in ${years[0]}, after startYear ${XMinYear}${input.startYear === undefined ? ' (the default of the source)' : ''}: the line starts part-way across the image. Pass startYear: ${years[0]}.`);
   }
+  // BLANK counts as 0 in the measure (N2). Kept; a year that one series lacks is named, because the score then says something else.
+  for (const d of CITY_DIMENSIONS) {
+    const missing = years.filter((y) => !dims[d].some((r) => r.year === y));
+    if (!missing.length) continue;
+    const those = missing.length === 1 ? 'that year' : 'those years';
+    warnings.push(`series.${d} has no row for ${missing.join(', ')}: it counts as 0${d === 'emissions' ? `, so ${those === 'that year' ? 'that year gets' : 'those years get'} the full 100 for emissions, the best possible value (the score uses 100 - emissions).` : ` in the score of ${those}.`}`);
+  }
   return {
     visible, CurrentCity, CurrentYear, XMinYear, rows, YMinValue, YMaxValue, Points, LastX,
     LowYear, LowX: low.x, LowY: 24 - low.y, PeakYear, PeakX: peak.x, PeakY: 24 - peak.y,

@@ -238,6 +238,25 @@ test('sparkline: the text alternative names the years that have data, and the mo
   assert.deepEqual(computeSparklineModel(SPARK_STATES.noCity).warnings, []);
 });
 
+test('sparkline: a year that one series lacks still counts as 0, and the model names it (CTS-1)', () => {
+  const full = SPARK_STATES.full;
+  const drop = (dim, ...years) => ({ ...full, series: { ...full.series, [dim]: full.series[dim].filter((r) => !years.includes(r.year)) } });
+  const scoreOf = (input, year) => computeSparklineModel(input).rows.find((r) => r.year === year).score;
+  // Source arithmetic, unchanged: BLANK is 0, so a missing emissions year scores the full 100 for emissions (its real value / 5 too much).
+  const emissions2019 = full.series.emissions.find((r) => r.year === 2019).value;
+  assert.ok(Math.abs(scoreOf(drop('emissions', 2019), 2019) - (scoreOf(full, 2019) + emissions2019 / 5)) < 1e-9);
+  assert.deepEqual(computeSparklineModel(drop('emissions', 2019)).warnings,
+    ['series.emissions has no row for 2019: it counts as 0, so that year gets the full 100 for emissions, the best possible value (the score uses 100 - emissions).']);
+  assert.deepEqual(computeSparklineModel(drop('transit', 2017, 2018)).warnings,
+    ['series.transit has no row for 2017, 2018: it counts as 0 in the score of those years.']);
+  assert.deepEqual(computeSparklineModel({ ...full, series: { ...full.series, emissions: [] } }).warnings,
+    ['series.emissions has no row for 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024: it counts as 0, so those years get the full 100 for emissions, the best possible value (the score uses 100 - emissions).']);
+  // A year outside the drawn span is not reported, complete data reports nothing, and nothing of this is drawn.
+  assert.deepEqual(computeSparklineModel({ ...drop('transit', 2024), year: 2020 }).warnings, []);
+  assert.deepEqual(computeSparklineModel(full).warnings, []);
+  assert.ok(!sparklineSvg(drop('emissions', 2019)).includes('no row'));
+});
+
 test('sparkline: reduced-motion variant drops SMIL and dash offset', () => {
   const animated = sparklineSvg(SPARK_STATES.full);
   const still = sparklineSvg(SPARK_STATES.full, { animate: false });

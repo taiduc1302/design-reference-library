@@ -103,7 +103,7 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 | `city` | string \| null | yes | – | With null or without the member nothing is drawn (the functions return an empty string). The name is not shown; it only feeds the gradient id inside the SVG. An empty or blank string throws. Limits: not blank. |
 | `year` | integer | yes | – | Last year drawn: the line runs from startYear to this year and the x axis spans exactly that period. A year before startYear draws nothing. A year beyond the data squeezes the line into the left part of the image. |
 | `startYear` | integer | no | `2015` | First year of the x axis (hard-coded to 2015 in the source). Pass it whenever your data starts in another year, otherwise the line starts part-way across the image. The text alternative names the years that have data, and computeSparklineModel(input).warnings says when the data starts after startYear. |
-| `series` | object | yes | – | The five dimension series. Overall score per year = (livability + affordability + transit + (100 - emissions) + greenSpace) / 5; the formula is fixed. A year that one series lacks counts as 0 for that series (a missing emissions year therefore adds 100), with no warning. All five are validated even when nothing is drawn. |
+| `series` | object | yes | – | The five dimension series. Overall score per year = (livability + affordability + transit + (100 - emissions) + greenSpace) / 5; the formula is fixed. A year that one series lacks counts as 0 for that series, as a blank does in the source (a missing emissions year therefore gets the full 100 for emissions, the best possible value). The image shows no sign of it; computeSparklineModel(input).warnings names the series and the years. All five are validated even when nothing is drawn. |
 | `series.livability` | array of object | yes | – | Livability score per year (0-100 in the source). Limits: at least 1 items. |
 | `series.livability[].year` | integer | yes | – | Calendar year; one row per year. |
 | `series.livability[].value` | number | yes | – | Value for that year. Only the shape matters: the line is stretched between the lowest and highest overall score. |
@@ -160,9 +160,10 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 | `year` = `2017` | Year before startYear: nothing is drawn (empty string). |
 | `year` = `2018` | Year equal to startYear: a single point, no low/peak dots. |
 | `startYear` missing | The axis starts in 2015 although the data starts in 2018: the line begins a third of the way across (as the source would draw it). The text alternative names the years that have data, and computeSparklineModel(input).warnings reports the gap. |
+| `series.emissions[1]` missing | The 2019 row of one series is missing: it counts as 0 and the image is drawn all the same (here emissions 2019 then scores the full 100 and 2019 becomes the peak). computeSparklineModel(input).warnings names the series and the year. |
 <!-- usage:end fallbacks -->
 
-Also accepted: series of different lengths. The years drawn are the union of all five; where a series has no row the value counts as 0. The schema asks for at least one row per series; the code would accept an empty one and count it as 0 throughout.
+Also accepted: series of different lengths. The years drawn are the union of all five; where a series has no row the value counts as 0 (for emissions that is the best possible value: the year gets the full 100), and `computeSparklineModel(input).warnings` names the series and the years. The schema asks for at least one row per series; the code would accept an empty one and count it as 0 throughout.
 
 ## Hard-wired copy
 
