@@ -8,8 +8,6 @@
     "design-system-pbi-theme",
     "design-system-peaches",
     "design-system-city",
-    "city-dimension-card",
-    "city-rank-card",
     "city-tutorial",
     "peaches-tutorial",
     "city-ranking-cells",
@@ -776,6 +774,201 @@
         }
       ],
       "cssVars": {}
+    },
+    {
+      "id": "city-dimension-card",
+      "catalogIds": [
+        "city-dimension-card"
+      ],
+      "folder": "city-dimension-card",
+      "doc": "USAGE.md",
+      "modules": [
+        "city-dimension-card.mjs"
+      ],
+      "stylesheets": [
+        "city-dimension-card.css"
+      ],
+      "tokenSheets": [
+        "../design-systems/city.css"
+      ],
+      "inputs": [
+        {
+          "schema": "input.schema.json",
+          "module": "city-dimension-card.mjs",
+          "render": "renderDimensionCard",
+          "compute": "computeDimensionCardModel",
+          "mount": "mountDimensionCard",
+          "rootMarker": "<article class=\"cdc\"",
+          "fixture": {
+            "module": "fixtures.mjs",
+            "path": "BASE_CARDS.0"
+          }
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example.html",
+          "rootSelector": ".cdc",
+          "settleMs": 1800,
+          "input": {
+            "schema": "input.schema.json",
+            "index": 1
+          }
+        }
+      ],
+      "exampleRenders": {
+        "input.schema.json": [
+          "49.5",
+          "Avg Emissions Index",
+          "Avg Emissions Index 2015–2024, 2021 marked",
+          "Quick Guide",
+          "This index indicates air pollution and greenhouse gas emissions. Lower values indicate better air quality ."
+        ]
+      },
+      "hardWired": [
+        "Avg Livability Score / Avg Housing Affordability / Avg Transit Score / Avg Emissions Index / Green Space % / Overall Baseline (caption, chosen by dimension)",
+        "Quick Guide, followed by one fixed explanation per dimension, e.g. This index indicates air pollution and greenhouse gas emissions. Lower values indicate better air quality.",
+        "2015, 2020, 2024 (year labels inside the sparkline image, whatever years the series holds)",
+        "% (after the greenSpace value only)",
+        "<caption> 2015–2024, <year> marked (text alternative of the sparkline image)"
+      ],
+      "hardWiredProbes": [
+        ">Quick Guide<",
+        ">Overall Baseline<",
+        ">Avg Emissions Index<",
+        "Lower values indicate better air quality",
+        "average score across all 5 dimensions",
+        "%3E2015%3C%2Ftext%3E",
+        "%3E2020%3C%2Ftext%3E",
+        "%3E2024%3C%2Ftext%3E",
+        " 2015–2024, ",
+        " marked\""
+      ],
+      "themeProbes": [
+        {
+          "css": ".cdc { --cdc-accent: rgb(1, 2, 3); }",
+          "selector": ".cdc-tip",
+          "property": "background-color",
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ":root { --cdc-accent: rgb(1, 2, 3); }",
+          "selector": ".cdc-tip",
+          "property": "background-color",
+          "expectNot": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ".cards { --cdc-min-height: 300px; }",
+          "selector": ".cdc",
+          "property": "min-height",
+          "expect": "300px"
+        }
+      ],
+      "cssVars": {
+        "--cdc-accent": "Background of the Quick Guide and the focus outline. The line, the dot and the gradient inside the sparkline image are drawn with their own literals (#0066CC, #C75B5B) and do not follow it.",
+        "--cdc-min-height": "Minimum height of the card's content box (the card is 24 px taller: 12 px padding above and below). Keeps the card visible in a host without a height."
+      }
+    },
+    {
+      "id": "city-rank-card",
+      "catalogIds": [
+        "city-rank-card"
+      ],
+      "folder": "city-rank-card",
+      "doc": "USAGE.md",
+      "modules": [
+        "city-rank-card.mjs"
+      ],
+      "stylesheets": [
+        "city-rank-card.css"
+      ],
+      "tokenSheets": [
+        "../design-systems/city.css"
+      ],
+      "inputs": [
+        {
+          "schema": "input.schema.json",
+          "module": "city-rank-card.mjs",
+          "render": "renderRankCard",
+          "compute": "computeRankCardModel",
+          "mount": "mountRankCard",
+          "rootMarker": "<article class=\"crk\"",
+          "fixture": {
+            "module": "fixtures.mjs",
+            "path": "BASE_RANK_CARDS.0"
+          }
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example.html",
+          "rootSelector": ".crk",
+          "settleMs": 1800,
+          "input": {
+            "schema": "input.schema.json",
+            "index": 1
+          }
+        }
+      ],
+      "exampleRenders": {
+        "input.schema.json": [
+          "4",
+          "Transit Rank",
+          "Last Year Rank",
+          "#2",
+          "↓2",
+          "-9.9%",
+          "Rank Insights",
+          "Shows city position in Transit Quality. Lower rank = better performance. Upward arrows indicate improved ranking."
+        ]
+      },
+      "hardWired": [
+        "Livability Rank / Housing Rank / Transit Rank / Emissions Rank / Green Space Rank (title, chosen by dimension)",
+        "#<rank> (the number sign before the rank and before last year's rank)",
+        "Last Year Rank, YoY (row labels, shown in capitals)",
+        "↑<n> / ↓<n> / — / N/A (pill: places gained, places lost, no change, no previous rank)",
+        "Rank Insights, followed by one fixed sentence per dimension, e.g. Shows city position in Transit Quality. Lower rank = better performance. Upward arrows indicate improved ranking.",
+        "YoY tracks year-over-year change in the score value."
+      ],
+      "hardWiredProbes": [
+        ">Livability Rank<",
+        ">Transit Rank<",
+        ">Last Year Rank<",
+        ">YoY<",
+        ">Rank Insights<",
+        "Lower rank = better performance. Upward arrows indicate improved ranking.",
+        "YoY tracks year-over-year change in the score value."
+      ],
+      "themeProbes": [
+        {
+          "css": ".crk { --crk-accent: rgb(1, 2, 3); }",
+          "selector": ".crk-rank",
+          "property": "color",
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ":root { --crk-accent: rgb(1, 2, 3); }",
+          "selector": ".crk-rank",
+          "property": "color",
+          "expectNot": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ".cards { --crk-min-height: 300px; }",
+          "selector": ".crk",
+          "property": "min-height",
+          "expect": "300px"
+        },
+        {
+          "css": ".crk { --crk-accent: rgb(1, 2, 3); }",
+          "selector": ".crk-pill[data-tone=\"down\"]",
+          "property": "color",
+          "expectNot": "rgb(1, 2, 3)"
+        }
+      ],
+      "cssVars": {
+        "--crk-accent": "The large rank, the background of Rank Insights and the focus outline. The blue of the \"up\" pill (#0066CC on #E6F3FF) is a literal and does not follow it.",
+        "--crk-min-height": "Minimum height of the card's content box (the card is 24 px taller: 12 px padding above and below). Keeps the card visible in a host without a height."
+      }
     }
   ]
 }

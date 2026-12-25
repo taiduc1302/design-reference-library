@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>City dimension card - usage example (fictional data)</title>
+<link rel="stylesheet" href="./city-dimension-card.css">
+<style>
+  body { margin: 16px; background: #F3F5F8; }
+  .cards { display: flex; flex-wrap: wrap; gap: 12px; }
+  /* 222 x 191 is the source size. The card is 24 px taller than its host: clip it as the report does. */
+  .cards > div { width: 222px; height: 191px; overflow: hidden; border-radius: 10px; }
+</style>
+</head>
+<body>
+<div class="cards" id="cards"></div>
+<script type="module">
+import { mountDimensionCard } from './city-dimension-card.mjs';
+
+// Fictional: ten years of Port Maren, a port served by the Harbourline Ferry Network. 2021 is selected.
+const input = {
+  dimension: 'emissions',
+  city: 'Port Maren',
+  year: 2021,
+  series: {
+    livability: [
+      { year: 2015, value: 58.2 }, { year: 2016, value: 59.1 }, { year: 2017, value: 60.4 }, { year: 2018, value: 61.0 }, { year: 2019, value: 62.3 },
+      { year: 2020, value: 60.8 }, { year: 2021, value: 61.9 }, { year: 2022, value: 62.6 }, { year: 2023, value: 63.0 }, { year: 2024, value: 63.4 },
+    ],
+    affordability: [
+      { year: 2015, value: 44.1 }, { year: 2016, value: 43.2 }, { year: 2017, value: 42.5 }, { year: 2018, value: 41.9 }, { year: 2019, value: 41.0 },
+      { year: 2020, value: 40.6 }, { year: 2021, value: 40.1 }, { year: 2022, value: 39.7 }, { year: 2023, value: 39.2 }, { year: 2024, value: 38.9 },
+    ],
+    transit: [
+      { year: 2015, value: 62.3 }, { year: 2016, value: 63.1 }, { year: 2017, value: 65.8 }, { year: 2018, value: 66.4 }, { year: 2019, value: 68.9 },
+      { year: 2020, value: 61.2 }, { year: 2021, value: 64.7 }, { year: 2022, value: 69.5 }, { year: 2023, value: 72.8 }, { year: 2024, value: 74.6 },
+    ],
+    emissions: [
+      { year: 2015, value: 55.4 }, { year: 2016, value: 54.1 }, { year: 2017, value: 53.3 }, { year: 2018, value: 52.0 }, { year: 2019, value: 51.2 },
+      { year: 2020, value: 46.9 }, { year: 2021, value: 49.5 }, { year: 2022, value: 48.8 }, { year: 2023, value: 48.1 }, { year: 2024, value: 47.2 },
+    ],
+    greenSpace: [
+      { year: 2015, value: 24.0 }, { year: 2016, value: 24.3 }, { year: 2017, value: 24.9 }, { year: 2018, value: 25.2 }, { year: 2019, value: 25.8 },
+      { year: 2020, value: 26.4 }, { year: 2021, value: 26.9 }, { year: 2022, value: 27.3 }, { year: 2023, value: 27.8 }, { year: 2024, value: 28.1 },
+    ],
+  },
+};
+
+// One card per dimension from the same data; "overall" is the mean of the five series.
+const views = ['emissions', 'overall', 'livability', 'affordability', 'transit', 'greenSpace'].map((dimension) => {
+  const host = document.querySelector('#cards').appendChild(document.createElement('div'));
+  return mountDimensionCard(host, { ...input, dimension });
+});
+// views[0].update(nextInput) re-renders; views[0].destroy() removes the listeners and the markup.
+</script>
+</body>
+</html>
