@@ -10,7 +10,7 @@
  * Additions the source does not have: labels of your own (not only years), a number format, label thinning when the
  * points are dense, a single point, an empty state, rows without data, a text alternative, keyboard access (core.mjs).
  */
-import { esc, r2, fail, sizeOption, numberFormat, describeSeries, srTable, shell, truncate, chartId, measureOption, colorsOption, oneOf } from './core.mjs';
+import { esc, r2, fail, sizeOption, numberFormat, describeSeries, srTable, shell, truncate, markId, sealIds, measureOption, colorsOption, oneOf, labelChars, highlightOption } from './core.mjs';
 
 const LINE = 'renderLineChart';
 const BAR = 'renderBarChart';
@@ -43,7 +43,6 @@ function thin(n, spacing, need, keep = []) {
 
 // ------------------------------------------------------------------ line chart (trend)
 export function peachesLine(norm, o, env) {
-  if (norm.series.length > 1) fail(LINE, `the "peaches" style draws one series (its value labels, call-outs and change marks describe a single line), got ${norm.series.length}. Use style "city" or "assisted" to compare series`);
   const { width: W, height: H } = sizeOption(LINE, o, env, { width: 566, height: 191 }, { width: 240, height: 150 });
   const fmt = numberFormat(LINE, o, { decimals: 1 });
   const title = o.title ?? norm.series[0]?.name ?? 'Line chart';
@@ -56,6 +55,7 @@ export function peachesLine(norm, o, env) {
   const captions = { high: 'PEAK', low: 'LOW', ...(typeof o.callouts === 'object' ? o.callouts : {}) };
   const words = o.changeLabels ?? ['Rise', 'Fall'];
   if (!Array.isArray(words) || words.length !== 2 || words.some((w) => typeof w !== 'string')) fail(LINE, `options.changeLabels must be two captions such as ["Rise", "Fall"], got ${JSON.stringify(o.changeLabels)}`);
+  const maxChars = labelChars(LINE, o, 12);
   const subtitle = o.subtitle ?? '';
   const vals = norm.empty ? [] : norm.series[0].values.map((v) => (v === null ? undefined : v));
   const known = vals.filter((v) => v !== undefined);
@@ -74,7 +74,7 @@ export function peachesLine(norm, o, env) {
   const open = (label, desc) => `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(label)}">${desc ? `<desc>${esc(desc)}</desc>` : ''}`;
   if (!known.length) return done(open(`${title}: no data`) + `<text x="${W / 2}" y="${H / 2}" class="wt-yr">${esc(o.emptyText ?? 'No data')}</text></svg>`);
 
-  const id = chartId(LINE, o, ['peaches-line', W, H, norm.categories, vals]);
+  const id = markId(LINE, o, env, ['peaches-line', W, H, norm.categories, vals]);
   const n = vals.length;
   const mx = Math.max.apply(null, known); const mn = Math.min.apply(null, known);
   const bestIdx = vals.indexOf(mx); const worstIdx = vals.indexOf(mn);
@@ -82,6 +82,7 @@ export function peachesLine(norm, o, env) {
   const cw = W - pad.l - pad.r; const ch = H - pad.t - pad.b;
   const dataRange = mx - mn || 1; const dataPad = dataRange * 0.15;
   let dataMin = mn - dataPad; let dataMax = mx + dataPad;
+  if (!(dataMax > dataMin)) { dataMin = mn - Math.abs(mn) * 0.15; dataMax = mx + Math.abs(mx) * 0.15; } // equal values too large for "± 0.15" to change them
   if (axis === 'zero') { dataMin = Math.min(dataMin, 0); dataMax = Math.max(dataMax, 0); }
   const xPos = (i) => (n > 1 ? pad.l + i * (cw / (n - 1)) : pad.l + cw / 2);
   const yPos = (v) => pad.t + ch - (((v - dataMin) / (dataMax - dataMin)) * ch);
@@ -109,12 +110,14 @@ export function peachesLine(norm, o, env) {
   out.push(`<defs><linearGradient id="${id}-areaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${c.sub}" stop-opacity="0.08"></stop><stop offset="100%" stop-color="${c.sub}" stop-opacity="0.01"></stop></linearGradient></defs>`);
   out.push(`<path d="${areaD}" fill="url(#${id}-areaGrad)" class="wt-area"></path>`);
   // Change on the previous point, in per cent of it: the two largest rises and the two largest falls are marked.
+  // A change from 0 has no percentage: it is not ranked, and its tooltip row gives the difference (the port counts it as 0 %).
   const changes = [];
-  for (let j = 1; j < n; j++) { const pv = vals[j - 1]; if (pv === undefined || vals[j] === undefined) continue; changes.push({ i: j, pct: pv !== 0 ? ((vals[j] - pv) / Math.abs(pv) * 100) : 0 }); }
-  const ranked = [...changes].sort((a, b) => b.pct - a.pct);
+  for (let j = 1; j < n; j++) { const pv = vals[j - 1]; if (pv === undefined || vals[j] === undefined) continue; changes.push({ i: j, diff: vals[j] - pv, pct: pv !== 0 ? ((vals[j] - pv) / Math.abs(pv) * 100) : vals[j] === 0 ? 0 : null }); }
+  const ranked = changes.filter((x) => x.pct !== null).sort((a, b) => b.pct - a.pct);
   const mks = (o.changeMarks ?? true) === false ? [] : ranked.length >= 4 ? ranked.slice(0, 2).concat(ranked.slice(-2)) : ranked;
   const dec = numberFormat(LINE, { locale: o.locale, decimal: o.decimal }, { decimals: 1 })(0.5)[1];
   const pctText = (pct) => (pct >= 0 ? '+' : '') + pct.toFixed(1).replace('.', dec) + '%';
+  const signed = (diff) => { const s = fmt(diff); return diff > 0 && !s.startsWith('+') ? `+${s}` : s; };
   const usedIdx = callouts ? { [bestIdx]: 1, [worstIdx]: 1 } : {};
   const marks = {};
   for (const m of mks) {
@@ -128,7 +131,7 @@ export function peachesLine(norm, o, env) {
   // Labels: every category and every value while they fit between the points; otherwise every k-th, the call-outs first.
   const isHi = (i) => callouts && (i === bestIdx || (i === worstIdx && worstIdx !== bestIdx));
   const spacing = n > 1 ? cw / (n - 1) : cw;
-  const shown = norm.labels.map((l) => truncate(l, o.maxLabelChars ?? 12));
+  const shown = norm.labels.map((l) => truncate(l, maxChars));
   const hi = callouts ? [...new Set([bestIdx, worstIdx])] : [];
   const catAt = thin(n, spacing, Math.max(...shown.map((l) => measure(l, `400 12px ${JOST}`))) + 4, hi);
   // value labels follow the curve, so neighbours rarely sit on one line: they are thinned only when they would overlap by a quarter
@@ -159,12 +162,12 @@ export function peachesLine(norm, o, env) {
     out.push(`<circle cx="${pts[i].x}" cy="${pts[i].y}" r="3.5" fill="${c.sub}" class="wt-hdot" data-i="${i}"></circle>`);
     out.push(`<circle cx="${pts[i].x}" cy="${pts[i].y}" r="16" fill="transparent" cursor="pointer" class="wt-hz" data-i="${i}"></circle>`);
   }
-  const svg = open(title, o.description ?? describeSeries(norm, fmt)) + out.join('') + '</svg>';
+  const svg = sealIds(LINE, open(title, o.description ?? describeSeries(norm, fmt)) + out.join('') + '</svg>');
   const points = norm.labels.map((label, i) => {
     if (!pts[i]) return null;
     const change = changes.find((x) => x.i === i);
     return { index: i, x: pts[i].x, y: pts[i].y, title: label, rows: [{ name: norm.series[0].name, value: fmt(vals[i]), color: i === bestIdx && callouts ? c.best : i === worstIdx && callouts ? c.worst : c.sub },
-      ...(change ? [{ name: `on ${norm.labels[i - 1]}`, value: pctText(change.pct), color: change.pct >= 0 ? c.best : c.worst }] : [])] };
+      ...(change ? [{ name: `on ${norm.labels[i - 1]}`, value: change.pct === null ? signed(change.diff) : pctText(change.pct), color: change.diff >= 0 ? c.best : c.worst }] : [])] };
   }).filter(Boolean);
   return done(svg, points);
 }
@@ -182,14 +185,14 @@ export function peachesBars(norm, o, env) {
   const table = o.table ? srTable(norm, fmt, title) : '';
   const measure = measureOption(BAR, o, env);
   const colors = colorsOption(BAR, o.colors, ['first', 'second']);
-  const rows = norm.empty ? [] : norm.labels.map((label, i) => {
+  let rows = norm.empty ? [] : norm.labels.map((label, i) => {
     const x = a.values[i]; const y = b.values[i];
     for (const [s, v] of [[a, x], [b, y]]) if (v !== null && v < 0) fail(BAR, `data.series "${s.name}" has a negative value (${v}) for "${label}": share bars need parts of a whole, 0 or more`);
     // a row without both parts, or with nothing to split, keeps its place and an empty track
     if (x === null || y === null || x + y <= 0) return { label, i, none: true };
     const share = x / (x + y) * 100;
     const first = Math.floor(share + 0.5 + 1e-9 * Math.max(1, share)); // the port's rounding: half up, safe against float error
-    return { label, i, x, y, first, second: 100 - first };
+    return { label, i, x, y, share, first, second: 100 - first };
   });
   const header = o.title !== undefined || o.subtitle !== undefined || o.hint !== undefined;
   const { width: W, height: H } = sizeOption(BAR, o, env, { width: 469, height: Math.max(120, (header ? 70 : 12) + rows.length * 32 + 44) }, { width: 200, height: 80 });
@@ -205,6 +208,11 @@ export function peachesBars(norm, o, env) {
     focus = o.focusSeries === a.name ? 'first' : o.focusSeries === b.name ? 'second' : null;
     if (!focus) fail(BAR, `options.focusSeries must be the name of one of the two series ("${a.name}" or "${b.name}"), got ${JSON.stringify(o.focusSeries)}`);
   }
+  // options.sort: by the share of the part in focus (without focusSeries the first one); rows without data stay last.
+  if (o.sort === 'desc' || o.sort === 'asc') {
+    const by = (r) => (focus === 'second' ? 100 - r.share : r.share);
+    rows = [...rows].sort((p, q) => !!p.none - !!q.none || (p.none ? 0 : o.sort === 'asc' ? by(p) - by(q) : by(q) - by(p)) || p.label.localeCompare(q.label));
+  } else if (o.sort !== undefined && o.sort !== false && o.sort !== 'none') fail(BAR, `options.sort must be "desc", "asc" or false, got ${JSON.stringify(o.sort)}`);
   const accent = colors.first ?? '#C96A3A';
   const second = colors.second ?? '#D4A86A';
   // The part that is not in focus is a tint of the focused colour (the port's two rgba() values; your own colour at that opacity).
@@ -212,12 +220,12 @@ export function peachesBars(norm, o, env) {
   const secondColor = focus === 'first' ? (colors.first ? `${accent};opacity:0.22` : 'rgba(201,106,58,0.22)') : second;
   const firstLbl = focus === 'second' ? '#98989D' : accent;
   const secondLbl = focus === 'first' ? '#98989D' : colors.second ?? '#B8883A';
-  const marked = o.highlight === undefined || o.highlight === null || o.highlight === false ? '' : String(o.highlight);
+  const marked = highlightOption(BAR, o.highlight, norm.labels);
   // Label column: the port's 54 px; wider (up to 40 % of the chart) when a name needs it, then with an ellipsis.
   const need = Math.ceil(Math.max(...rows.map((r) => measure(r.label, `400 10px ${JOST}`) + 2)));
   const labelWidth = need > 54 ? Math.min(need, Math.round(W * 0.4)) : 54;
   const bars = rows.map((r, k) => {
-    const op = marked && marked !== r.label ? '0.35' : '1';
+    const op = marked !== null && marked !== r.label ? '0.35' : '1';
     if (r.none) return `<div class='wtb-row' style='opacity:${op}' data-kc-i='${k}'><div class='wtb-label' title='${esc(r.label)}'>${esc(r.label)}</div><div class='wtb-track' data-kc-none='true'></div></div>`;
     return `<div class='wtb-row' style='opacity:${op}' data-kc-i='${k}'><div class='wtb-label'>${esc(r.label)}</div><div class='wtb-track'>` +
       `<div class='wtb-seg wtb-exp' style='width:${r.first}%;background:${firstColor}'><span class='wtb-pct'>${focus === 'second' ? '' : r.first + '%'}</span></div>` +

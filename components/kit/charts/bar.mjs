@@ -13,7 +13,8 @@ import { barChartColor } from '../../fidelity/city-dashboard/city-data.mjs';
 import { BAR_CHART, tickStep } from '../../fidelity/city-dashboard/city-report-native.mjs';
 import { assistedBars } from './assisted.mjs';
 import { peachesBars } from './peaches.mjs';
-import { esc, r2, fail, pickStyle, sizeOption, seriesData, numberFormat, describeSeries, srTable, shell, mountChart, approxTextWidth, truncate } from './core.mjs';
+import { esc, r2, fail, pickStyle, sizeOption, seriesData, numberFormat, describeSeries, srTable, shell, mountChart, approxTextWidth, truncate, highlightOption } from './core.mjs';
+import { ticksBetween } from './scale.mjs';
 
 const FN = 'renderBarChart';
 /** Column chart of the port: visual 557.14 × 212.86, padding left 16 / right 20 (city-native.mjs renderColumnChart). */
@@ -29,6 +30,7 @@ function reference(option) {
 
 function rowsOf(norm, o) {
   const s = norm.series[0];
+  highlightOption(FN, o.highlight, norm.labels); // a name that no category has is refused
   let rows = norm.empty ? [] : norm.labels.map((label, i) => ({ label, value: s.values[i], i })).filter((row) => row.value !== null);
   if (o.sort === 'desc') rows = [...rows].sort((a, b) => b.value - a.value || a.label.localeCompare(b.label));
   else if (o.sort === 'asc') rows = [...rows].sort((a, b) => a.value - b.value || a.label.localeCompare(b.label));
@@ -132,8 +134,7 @@ function cityBars(norm, o, env) {
   const step = max > 0 ? tickStep(max, 3) : 0;
   const top = step > 0 ? Math.ceil(max / step) * step || 1 : 1;
   const p = (v) => r2(Math.max(0, v) / top);
-  const ticks = [];
-  for (let v = step; step > 0 && v <= top + 1e-9; v += step) ticks.push(v);
+  const ticks = step > 0 ? ticksBetween(step, top, step) : [];
   const listLabel = o.listLabel ?? `${name}${ref.given && ref.label ? `; reference line: ${ref.label} ${fmt(ref.value)}` : ''}`;
   const figure = `<figure class='cty-bc'${ref.given ? " data-kc-ref='true'" : ''} style='--cat:min(50%, ${cat}px);--gap:${B.labelGap}px;--vl:${valueLabel}px;--inner:${B.innerPadding}'>${head}` +
     "<div class='cty-bc__plot'>" +

@@ -12,7 +12,8 @@
  * thinning, negative bars, an empty state, a text alternative, keyboard access (core.mjs).
  */
 import { COLORS, DARK, PAPER, niceScale, smoothPath, crisp, roundRectPath, fontString } from '../../fidelity/assisted-report/charts.mjs';
-import { esc, r2, fail, sizeOption, numberFormat, describeSeries, srTable, shell, truncate, chartId, measureOption, colorsOption, oneOf } from './core.mjs';
+import { esc, r2, fail, sizeOption, numberFormat, describeSeries, srTable, shell, truncate, markId, sealIds, measureOption, colorsOption, oneOf, labelChars, highlightOption } from './core.mjs';
+import { drawable, tidy } from './scale.mjs';
 
 const LINE = 'renderLineChart';
 const BAR = 'renderBarChart';
@@ -60,22 +61,35 @@ function padding(fn, value) {
 }
 
 /**
+ * The port's niceScale, also for an axis shorter than 0.00001: the port reads the decimals of a step from its text, and
+ * "2e-7" shows none, so its tick loop would stand still. Such an axis is laid out in a unit in which its length is about 1.
+ */
+function niceAxisOf(lo, hi, fixed = {}) {
+  const span = (fixed.max ?? Math.max(0, hi)) - (fixed.min ?? Math.min(0, lo));
+  if (!(span > 0 && span < 1e-5)) return niceScale(lo, hi, fixed);
+  const unit = 10 ** Math.round(-Math.log10(span));
+  const s = niceScale(lo * unit, hi * unit, Object.fromEntries(Object.entries(fixed).map(([k, v]) => [k, v * unit])));
+  return { min: fixed.min ?? tidy(s.min / unit), max: fixed.max ?? tidy(s.max / unit), interval: tidy(s.interval / unit), ticks: s.ticks.map((t) => tidy(t / unit)) };
+}
+
+/**
  * Value axis: the port's niceScale (about five steps, the extent includes 0). options.axis { min, max } fixes an end.
  * An end that leaves no room for the data is refused: the tick loop would have nothing to step over.
  */
 export function assistedAxis(fn, option, values) {
   const lo = Math.min(...values); const hi = Math.max(...values);
-  if (option === undefined || option === null || option === 'nice') return niceScale(lo, hi);
+  if (option === undefined || option === null || option === 'nice') return niceAxisOf(lo, hi);
   if (typeof option !== 'object' || Array.isArray(option)) fail(fn, `options.axis must be "nice" or { min, max } in the "assisted" style, got ${JSON.stringify(option)}`);
   const fixed = {};
   for (const k of ['min', 'max']) {
     if (option[k] === undefined || option[k] === null) continue;
-    if (typeof option[k] !== 'number' || !Number.isFinite(option[k])) fail(fn, `options.axis.${k} must be a finite number, got ${JSON.stringify(option[k])}`);
+    if (typeof option[k] !== 'number' || !Number.isFinite(option[k]) || !drawable(option[k])) fail(fn, `options.axis.${k} must be a finite number that can be drawn, got ${JSON.stringify(option[k])}`);
     fixed[k] = option[k];
   }
   const from = fixed.min ?? Math.min(0, lo); const to = fixed.max ?? Math.max(0, hi);
   if (from >= to) fail(fn, `options.axis leaves no room for the values: the axis would run from ${from} to ${to}. Give a min below and a max above the data (${lo} to ${hi}), or leave one of them out`);
-  return niceScale(lo, hi, fixed);
+  if (to - from < Math.max(Math.abs(from), Math.abs(to)) * 1e-12) fail(fn, `options.axis: ${from} and ${to} are too close together for a scale between them`);
+  return niceAxisOf(lo, hi, fixed);
 }
 
 /** Axis ticks print without trailing zeros ("$2B", "17.5%"), with the prefix, suffix and separators of options.format. */
@@ -83,8 +97,10 @@ function tickFormat(fn, o) {
   if (typeof o.format === 'function') return (t) => String(o.format(t));
   const byDecimals = new Map();
   return (t) => {
-    const s = String(t);
-    const d = s.includes('e') ? 0 : Math.min(6, (s.split('.')[1] ?? '').length);
+    const [s, exponent] = String(t).split('e');
+    const d = exponent > 0 ? 0 : Math.min(6, (s.split('.')[1] ?? '').length);
+    // a step below 0.000001 has no room in six decimals: "2e-7" instead of "0.000000" on every line
+    if (exponent < 0) return numberFormat(fn, { ...o, format: { ...o.format, compact: false, decimals: d, suffix: `e${exponent}${o.format?.suffix ?? ''}` } })(Number(s));
     if (!byDecimals.has(d)) byDecimals.set(d, numberFormat(fn, { ...o, format: { ...o.format, decimals: d } }));
     return byDecimals.get(d)(t);
   };
@@ -107,7 +123,7 @@ export function assistedLine(norm, o, env) {
   const done = (svg, extra = {}) => ({ html: shell({ chart: 'line', style: 'assisted', rootClass: 'ar-root', title, canvas: svg, table, env, interactive: extra.points?.length > 0, attrs }), canvas: svg, width: W, height: H, points: [], hit: 'x', ...extra });
   if (norm.empty) return done(svgOpen(W, H, `${title}: no data`) + text(W / 2, H / 2, o.emptyText ?? 'No data', { size: 13, fill: S.pal.label }) + '</svg>');
 
-  const id = chartId(LINE, o, ['assisted-line', S.name, W, H, norm.categories, norm.series]);
+  const id = markId(LINE, o, env, ['assisted-line', S.name, W, H, norm.categories, norm.series]);
   const pal = S.pal;
   const n = norm.labels.length;
   const primary = norm.series.find((s) => s.role === 'primary') ?? null;
@@ -123,8 +139,9 @@ export function assistedLine(norm, o, env) {
   const markers = o.markers ?? n <= 8;
   const labels = oneOf(LINE, 'labels', o.labels === false ? 'none' : o.labels, ['all', 'last', 'none'], markers ? 'all' : 'last');
   const showLegend = o.legend ?? norm.series.length > 1;
+  const maxChars = labelChars(LINE, o, 16);
   const lastOf = (s) => s.values.findLastIndex((v) => v !== null);
-  const shown = norm.labels.map((l) => truncate(l, o.maxLabelChars ?? 16));
+  const shown = norm.labels.map((l) => truncate(l, maxChars));
   // Room on the right for what is centred on the last point (category label, value label), unless the caller sets it.
   const endLabel = primary && labels !== 'none' && lastOf(primary) === n - 1 ? measure(fmt(primary.values[n - 1]), fontString(labels === 'last' ? 13 : 11, labels === 'last' ? 600 : 'normal')) : 0;
   const left = pad.left ?? 8;
@@ -217,7 +234,7 @@ export function assistedLine(norm, o, env) {
     return s;
   };
 
-  const svg = svgOpen(W, H, title, o.description ?? describeSeries(norm, fmt)) + draw(env?.progress ?? 1, env?.hover ?? null) + '</svg>';
+  const svg = sealIds(LINE, svgOpen(W, H, title, o.description ?? describeSeries(norm, fmt)) + draw(env?.progress ?? 1, env?.hover ?? null) + '</svg>');
   const points = norm.labels.map((label, i) => {
     const y = (primary && primary.values[i] !== null ? primary.values[i] : undefined) ?? norm.series.map((s) => s.values[i]).find((v) => v !== null);
     return y === undefined ? null : { index: i, hit: { index: i }, x: X(i), y: ypos(y), title: label,
@@ -247,7 +264,7 @@ export function assistedBars(norm, o, env) {
   if (!rows.some((r) => r.value !== null)) return done(svgOpen(W, H, `${title}: no data`) + text(W / 2, H / 2, o.emptyText ?? 'No data', { size: 13, fill: S.pal.label }) + '</svg>');
 
   const values = rows.filter((r) => r.value !== null).map((r) => r.value);
-  const scale = niceScale(Math.min(0, ...values), Math.max(0, ...values));
+  const scale = niceAxisOf(Math.min(0, ...values), Math.max(0, ...values));
   const nameFont = fontString(13, 500);
   const valueFont = fontString(13, 600);
   // names: as wide as the longest, at most 45 % of the chart; longer ones end in an ellipsis and keep the full text in <title>
@@ -261,7 +278,7 @@ export function assistedBars(norm, o, env) {
   const span = scale.max - scale.min;
   const zero = gx + (0 - scale.min) / span * gw;
   const top = values.reduce((a, b) => Math.max(a, b));
-  const marked = o.highlight === undefined || o.highlight === null || o.highlight === 'max' ? rows.find((r) => r.value === top)?.label : o.highlight === false || o.highlight === 'none' ? null : String(o.highlight);
+  const marked = o.highlight === undefined || o.highlight === null || o.highlight === 'max' ? rows.find((r) => r.value === top)?.label : o.highlight === 'none' ? null : highlightOption(BAR, o.highlight, norm.labels);
   const bars = rows.map((r, k) => ({ r, k, name: names[k], cy: gy + gh - (rows.length - 1 - k + 0.5) * band, len: r.value === null ? 0 : (r.value - scale.min) / span * gw - (zero - gx),
     color: r.label === marked ? colors.highlight ?? S.highlight : colors.bar ?? S.bar }));
 
@@ -301,7 +318,7 @@ export function assistedSpark(norm, o, env) {
   const attrs = ` data-kc-surface='${S.name}'${norm.empty ? " data-empty='true'" : ''}${o.fluid ? " data-kc-fluid='true'" : ''}`;
   const done = (svg) => ({ html: shell({ chart: 'sparkline', style: 'assisted', rootClass: 'ar-root', title: name, canvas: svg, env, attrs }), canvas: svg, width: W, height: H, points: [], responsive: !!o.fluid, duration: 1.8 });
   if (norm.empty) return done(svgOpen(W, H, `${name}: no data`) + text(W / 2, H / 2, '–', { size: 13, fill: S.pal.label }) + '</svg>');
-  const id = chartId(SPARK, o, ['assisted-spark', S.name, W, H, norm.categories, s.values]);
+  const id = markId(SPARK, o, env, ['assisted-spark', S.name, W, H, norm.categories, s.values]);
   const idx = s.values.map((v, i) => (v === null ? -1 : i)).filter((i) => i >= 0);
   const known = idx.map((i) => s.values[i]);
   const lo = Math.min(...known), hi = Math.max(...known);
@@ -321,7 +338,7 @@ export function assistedSpark(norm, o, env) {
   const peak = idx.reduce((a, b) => (s.values[b] >= s.values[a] ? b : a));
   const label = o.description ?? (idx.length === 1 ? `${name}, ${at(idx[0])}: ${fmt(s.values[idx[0]])}`
     : `${name}, ${at(idx[0])}–${at(idx.at(-1))}: ${fmt(s.values[idx[0]])} to ${fmt(s.values[idx.at(-1)])}, low ${fmt(s.values[low])} (${at(low)}), peak ${fmt(s.values[peak])} (${at(peak)})`);
-  return done(svgOpen(W, H, label) +
+  return done(sealIds(SPARK, svgOpen(W, H, label) +
     `<defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1">${stop(0, 0.25)}${stop(1, 0)}</linearGradient>${clip.def}</defs>` +
-    `<g clip-path="url(#${id}c)">${areaD ? `<path d="${areaD}" fill="url(#${id}g)" fill-opacity="0.7"/>` : ''}<path d="${line}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linejoin="bevel"/></g></svg>`);
+    `<g clip-path="url(#${id}c)">${areaD ? `<path d="${areaD}" fill="url(#${id}g)" fill-opacity="0.7"/>` : ''}<path d="${line}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linejoin="bevel"/></g></svg>`));
 }

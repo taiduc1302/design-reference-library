@@ -3466,6 +3466,7 @@
           "components/kit/charts/bar.mjs",
           "components/kit/charts/spark.mjs",
           "components/kit/charts/ferry.mjs",
+          "components/kit/charts/scale.mjs",
           "components/fidelity/assisted-report/charts.mjs",
           "components/fidelity/city-dashboard/city-native.mjs",
           "components/fidelity/city-dashboard/city-data.mjs",
@@ -3534,6 +3535,7 @@
           "components/kit/charts/kit-charts.css",
           "components/kit/charts/line.mjs",
           "components/kit/charts/peaches.mjs",
+          "components/kit/charts/scale.mjs",
           "components/kit/charts/spark.mjs"
         ],
         "companions": [],
@@ -3554,6 +3556,7 @@
         "components/kit/charts/bar.mjs",
         "components/kit/charts/spark.mjs",
         "components/kit/charts/ferry.mjs",
+        "components/kit/charts/scale.mjs",
         "components/fidelity/assisted-report/charts.mjs",
         "components/fidelity/city-dashboard/city-native.mjs",
         "components/fidelity/city-dashboard/city-data.mjs",
@@ -3778,6 +3781,7 @@
         "components/kit/charts/kit-charts.css",
         "components/kit/charts/line.mjs",
         "components/kit/charts/peaches.mjs",
+        "components/kit/charts/scale.mjs",
         "components/kit/charts/spark.mjs"
       ],
       "design_system": "design-system-city",

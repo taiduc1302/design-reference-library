@@ -31,9 +31,9 @@ const view = mountLineChart(document.querySelector('#chart'), {
 | `Sparkline` | `city`; `assisted`: accent line over a fading area, inline SVG | 1 series, 500 points |
 | `DeltaPill` | `city` | one value |
 
-**Data.** `{ categories: (string | number)[], series: [{ name, values: (number | null)[], role? }] }`. `role` is `primary` (first series by default), `series` or `benchmark`. `null` is a gap; an empty list draws an empty state. Categories that are all rising numbers give a continuous axis. The delta pill also takes `{ value, previous }` or `{ delta }`.
+**Data.** `{ categories: (string | number)[], series: [{ name, values: (number | null)[], role? }] }`. `role` is `primary` (first series by default), `series` or `benchmark`. `null` is a gap; an empty list draws an empty state. Values are 0 or between 1e-100 and 1e100 in size; anything else is refused. The default format prints one decimal: small values need `format: { decimals }` or a function. Categories that are all rising numbers give a continuous axis. The delta pill also takes `{ value, previous }` or `{ delta }`.
 
-**Options of every chart:** `style`, `title` (also the accessible name), `description` (replaces the generated text alternative), `format: { decimals, prefix, suffix, compact, sign, grouping }` or a function, `locale` / `decimal`. `LineChart` and `BarChart` also take `width`, `height` and `table: true` (adds a visually hidden data table).
+**Options of every chart:** `style`, `title` (also the accessible name), `description` (replaces the generated text alternative), `format: { decimals, prefix, suffix, compact, sign, grouping }` or a function, `locale` / `decimal`. `LineChart` and `BarChart` also take `width`, `height` and `table: true` (adds a visually hidden data table); line charts take `maxLabelChars` (2 or more) for the category labels. `highlight` must name one of the categories.
 
 | Chart | Further options |
 |---|---|
@@ -42,12 +42,12 @@ const view = mountLineChart(document.querySelector('#chart'), {
 | `LineChart`, `peaches` | `axis: 'data' \| 'zero'` (zero in view, with its line), `callouts: true \| false \| { high, low }` (captions, default PEAK and LOW), `changeMarks`, `changeLabels: [rise, fall]`, `subtitle`, `badge`, `header`, `colors: { line, high, low, accent }` |
 | `BarChart`, `city` | `orientation`, `reference: number \| { value, label }`, `highlight: category`, `sort`, `rampStep` (grey ramp by distance from the reference), `subtitle` |
 | `BarChart`, `assisted` | `surface` (default `'paper'`), `sort`, `highlight: category \| 'max' \| false` (default: the largest value), `colors: { bar, highlight }` |
-| `BarChart`, `peaches` | `focusSeries: name` (the other part is dimmed and loses its percentages), `highlight: category` (the other rows are dimmed), `subtitle`, `hint` (small caption top right), `colors: { first, second }` |
+| `BarChart`, `peaches` | `focusSeries: name` (the other part is dimmed and loses its percentages), `highlight: category` (the other rows are dimmed), `sort` (by the share of the first part, or of the one in focus), `subtitle`, `hint` (small caption top right), `colors: { first, second }` |
 | `Sparkline`, `city` | `width`, `height`, `fluid`, `markers: 'extremes' \| 'selected' \| 'none'`, `selected: category`, `lowerIsBetter`, `axisLabels`, `colors`, `animate` |
 | `Sparkline`, `assisted` | `surface`, `width` (300), `height` (42), `fluid`, `colors: { line }` |
 | `DeltaPill` | `at: category`, `highlight: 'top3' \| 'sign' \| 'none'`, `lowerIsBetter`, `colors`, `width`, `height` |
 
-`assisted` and `peaches` also take `id` (prefix of the gradient and clip-path ids; default: a hash of the chart's data and size, so two charts on one page never share an id) and `measure: (text, cssFont) => px`. The `assisted` plot is laid out from the width of its axis labels: a mounted chart measures them with a canvas, a string render estimates them unless you pass a measurer (for example from a server-side canvas).
+`assisted` and `peaches` also take `id` (prefix of the gradient and clip-path ids; default: a hash of the finished drawing, in a mounted chart with the number of the mount, so two different charts on one page never share an id; when the same chart is written twice as a string and the first copy may be hidden, give each an `id`) and `measure: (text, cssFont) => px`. The `assisted` plot is laid out from the width of its axis labels: a mounted chart measures them with a canvas, a string render estimates them unless you pass a measurer (for example from a server-side canvas).
 
 An area chart is `LineChart` with `style: 'assisted', area: true`.
 

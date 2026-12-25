@@ -8,6 +8,8 @@
  * around them.
  */
 
+import { MAGNITUDE, drawable } from './scale.mjs';
+
 export class KitChartError extends TypeError {
   constructor(fn, message) { super(`${fn}: ${message}`); this.name = 'KitChartError'; }
 }
@@ -36,9 +38,8 @@ export function sizeOption(fn, options, env, def, min) {
 }
 
 /**
- * Prefix of the element ids a chart writes (gradients, clip paths). options.id must be safe inside id="…" and url(#…);
- * without it the prefix is a hash of the chart's own data and size, so two different charts on one page never share an id
- * and the same input always gives the same markup.
+ * Prefix of the element ids a chart writes (gradients, clip paths, patterns). options.id must be safe inside id="…" and
+ * url(#…); without it the prefix is a hash of `seed`. Charts take theirs from markId and sealIds below.
  */
 export function chartId(fn, options, seed) {
   const given = options?.id;
@@ -50,6 +51,20 @@ export function chartId(fn, options, seed) {
   for (const ch of JSON.stringify(seed)) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193); }
   return `kc${(h >>> 0).toString(36)}`;
 }
+
+/** Stands for the id prefix in the markup of a string render until sealIds knows the whole drawing. */
+const ID_SLOT = '\u0000id\u0000';
+/**
+ * Id prefix for a drawing: options.id, or in a mounted chart a prefix with the number of the mount (no other mounted chart
+ * has it), or a placeholder that sealIds replaces by a hash of the finished drawing. Two string renders that differ in
+ * anything (data, size, colours, padding, labels) therefore never point at each other's gradient or clip path, and the
+ * same input always gives the same markup.
+ */
+export function markId(fn, options, env, seed) {
+  if (options?.id !== undefined && options.id !== null) return chartId(fn, options, seed);
+  return env?.mounted && env.serial ? `${chartId(fn, options, seed)}-${env.serial}` : ID_SLOT;
+}
+export const sealIds = (fn, markup) => (markup.includes(ID_SLOT) ? markup.replaceAll(ID_SLOT, chartId(fn, {}, markup)) : markup);
 
 /** A CSS colour that is safe inside an attribute: hex, a colour name, rgb() or rgba(). */
 export const COLOR = /^(#[0-9a-f]{3,8}|[a-z]{3,20}|rgba?\([\d\s.,%/]+\))$/i;
@@ -71,13 +86,29 @@ export function oneOf(fn, name, value, allowed, fallback) {
   return v;
 }
 
+/** options.maxLabelChars: how many characters of a category label are printed before it ends in an ellipsis. */
+export function labelChars(fn, options, fallback) {
+  const v = options?.maxLabelChars ?? fallback;
+  if (!Number.isInteger(v) || v < 2) fail(fn, `options.maxLabelChars must be a whole number of 2 or more, got ${show(v)}`);
+  return v;
+}
+
+/** options.highlight names a category: the label it names, or null when it is not set. A name that no row has is refused. */
+export function highlightOption(fn, value, labels) {
+  if (value === undefined || value === null || value === false || !labels.length) return null;
+  const label = String(value);
+  if (!labels.includes(label)) fail(fn, `options.highlight ${show(value)} is not one of data.categories`);
+  return label;
+}
+
 // ------------------------------------------------------------------ data shapes
 export const ROLES = Object.freeze(['primary', 'benchmark', 'series']);
 const isLabel = (c) => typeof c === 'string' || (typeof c === 'number' && Number.isFinite(c));
 
-function numberOrNull(fn, v, path) {
+export function numberOrNull(fn, v, path) {
   if (v === null || v === undefined || (typeof v === 'number' && Number.isNaN(v))) return null;
   if (typeof v !== 'number' || !Number.isFinite(v)) fail(fn, `${path} must be a finite number or null (missing), got ${show(v)}`);
+  if (!drawable(v)) fail(fn, `${path} is ${v}: the charts draw 0 and sizes from ${MAGNITUDE.min} to ${MAGNITUDE.max}. Give the values in another unit`);
   return v;
 }
 
@@ -240,6 +271,7 @@ function setHtml(el, html) {
 }
 
 const easeCubicOut = (k) => 1 - (1 - k) ** 3;
+let mounts = 0;
 
 /**
  * Mount a chart built by `build(data, options, env)` → { html, canvas, width, height, points, hit, duration }.
@@ -261,9 +293,10 @@ export function mountChart(fn, build, target, data, options = {}) {
   let lastWidth = 0;
   let viaKeyboard = false;
   let paints = 0;
+  const serial = ++mounts;
   const reduced = () => state.options.animate === false || !!mq?.matches;
   // repaint: this instance has been drawn before (styles whose entrance is a CSS animation play it once, not on every resize)
-  const env = () => ({ mounted: true, measure, width: target.clientWidth || undefined, reduce: reduced(), progress, repaint: paints > 0, hover: active >= 0 && model?.points?.[active] ? model.points[active].hit ?? { index: active } : null });
+  const env = () => ({ mounted: true, serial, measure, width: target.clientWidth || undefined, reduce: reduced(), progress, repaint: paints > 0, hover: active >= 0 && model?.points?.[active] ? model.points[active].hit ?? { index: active } : null });
   const q = (sel) => target.querySelector(sel);
 
   function paintCanvas() {
