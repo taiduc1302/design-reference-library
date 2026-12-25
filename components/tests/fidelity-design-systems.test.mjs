@@ -299,3 +299,10 @@ test('contrast computations: WCAG reference values and catalogued ratios', () =>
   const n1 = peaches.contrast.find((r) => r.fg === 'accent' && r.bg === 'surface-warm-strong');
   assert.ok(n1.ratio >= 3.27 && n1.ratio < 3.29 && !n1.pass);
 });
+
+test('generatePalette names a missing input instead of failing inside the engine', () => {
+  for (const bad of [undefined, null, 'navy', 7]) {
+    assert.throws(() => generatePalette(bad), { name: 'TypeError', message: 'input must be an object with primary, secondary and tertiary' }, String(bad));
+  }
+  assert.equal(generatePalette.length, 1);
+});
