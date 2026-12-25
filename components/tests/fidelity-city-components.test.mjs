@@ -102,6 +102,26 @@ test('peak card: a missing city is an error; null still means "no city selected"
   assert.equal(computePeakCardModel({ ...BASE_PEAK_CARDS[0], city: null }).visible, false);
 });
 
+test('peak card: the model reports a current year that was not given or has no row, and a series that is not ten years (CPK-4)', () => {
+  const base = BASE_PEAK_CARDS[2]; // transit, Larkhaven, 2015-2024
+  const shifted = { ...base, series: base.series.map((r) => ({ year: r.year + 1, value: r.value })) }; // 2016-2025
+  assert.deepEqual(computePeakCardModel(base).warnings, []);
+  assert.deepEqual(computePeakCardModel({ ...base, city: null }).warnings, []);
+  // The series ends in another year than the source's 2024 and no currentYear says which year to judge.
+  assert.deepEqual(computePeakCardModel(shifted).warnings, ['currentYear was not given, so the year 2024 of the source is compared with the peak, but the series ends in 2025. Pass currentYear: 2025.']);
+  assert.deepEqual(computePeakCardModel({ ...shifted, currentYear: 2025 }).warnings, []);
+  assert.deepEqual(computePeakCardModel({ ...shifted, currentYear: 2024 }).warnings, []); // a stated choice
+  // No row for the year that is judged: BLANK compares as 0 (N1).
+  assert.deepEqual(computePeakCardModel(PEAK_CARD_STATES.missingCurrentYear[0]).warnings, [
+    'series has no row for 2024 (the default currentYear): its value counts as 0 in the comparison with the peak. Pass currentYear or add the row.',
+    'the heading "10-Year Analysis" is fixed copy, but the series has 8 years.',
+  ]);
+  assert.deepEqual(computePeakCardModel({ ...base, currentYear: 2030 }).warnings, ['series has no row for currentYear 2030: its value counts as 0 in the comparison with the peak.']);
+  // What is drawn does not change: the default still judges 2024.
+  assert.equal(renderPeakCard(shifted, { idPrefix: 'w' }), renderPeakCard({ ...shifted, currentYear: 2024 }, { idPrefix: 'w' }));
+  assert.ok(!renderPeakCard(shifted, { idPrefix: 'w' }).includes('Pass currentYear'));
+});
+
 test('peak card: invalid input throws instead of rendering blanks', () => {
   assert.throws(() => computePeakCardModel({ dimension: 'noise', city: 'X', series: [] }), RangeError);
   assert.throws(() => computePeakCardModel({ dimension: 'transit', city: 'X', series: [] }), /at least one/);

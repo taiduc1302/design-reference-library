@@ -32,7 +32,7 @@
     "series": {
       "type": "array",
       "minItems": 1,
-      "description": "The dimension's value per year, any order, one row per year. Peak = best value, low = worst value; when several years tie, the latest year is named. RANGE = |peak - low|.",
+      "description": "The dimension's value per year, any order, one row per year. Peak = best value, low = worst value; when several years tie, the latest year is named. RANGE = |peak - low|. The copy says \"10-Year Analysis\" for any number of rows (warnings names a series that is not ten rows).",
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -55,7 +55,7 @@
     "currentYear": {
       "type": "integer",
       "default": 2024,
-      "description": "Year compared with the peak to pick the action and status: \"near peak\" when its value is at least 95 % of the peak (emissions: at most 105 % of the best). If the series has no row for this year the value counts as 0, which reads as far below the peak (emissions: as on target). The default is the source's hard-coded 2024: pass it whenever your series ends in another year."
+      "description": "Year compared with the peak to pick the action and status: \"near peak\" when its value is at least 95 % of the peak (emissions: at most 105 % of the best). If the series has no row for this year the value counts as 0, which reads as far below the peak (emissions: as on target). The default is the source's hard-coded 2024: pass it whenever your series ends in another year. computePeakCardModel(input).warnings says when the default does not fit the series or the year has no row."
     }
   },
   "x-throws": [
@@ -171,7 +171,7 @@
     {
       "pointer": "/currentYear",
       "mutation": "remove",
-      "result": "2024 is compared with the peak instead of the last year; here that flips the status.",
+      "result": "2024 is compared with the peak instead of the last year; here that flips the status. Nothing on the card says so; computePeakCardModel(input).warnings does.",
       "contains": [
         "Strong network",
         "Expand coverage &amp; increase peak frequency."
@@ -182,7 +182,7 @@
       "mutation": {
         "set": 2030
       },
-      "result": "No row for that year: the value counts as 0, so the card reports a decline.",
+      "result": "No row for that year: the value counts as 0, so the card reports a decline (also reported in warnings).",
       "contains": [
         "Network degradation"
       ]
