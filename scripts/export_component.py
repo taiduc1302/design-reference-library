@@ -12,7 +12,9 @@
   - SOURCE.md and, when present, USAGE.md / input.schema.json of each item, and the licence files to keep,
   - examples/<id>.html: a page that mounts the item with its default fixture (open it through a local web server),
   - NOTICE.md: attribution text for your project,
-  - MANIFEST.json: library commit, items, every file with its SHA-256, licences.
+  - MANIFEST.json: library commit, items, every file with its SHA-256, licences,
+  - skill/design-reference-library/: the consumer skill (SKILL.md), the report an agent fills in after it built
+    from the library, and the scripts that check the page and the report. They run without this checkout.
 --flatten drops the directory prefix shared by all copied files (for example components/fidelity/); relative
   positions between the files are unchanged.
 Re-running --out on an existing export adds the new items and refreshes all of them from this checkout. Files you
@@ -45,6 +47,7 @@ MANIFEST = 'MANIFEST.json'
 NOTICE = 'NOTICE.md'
 EXAMPLES = 'examples'
 MANIFEST_VERSION = 1
+SKILL_ROOT = builder.SKILL_DIR.split('/')[0]  # the consumer skill keeps its library path in every export, flattened or not
 FIXTURE_PATH = builder.FIXTURE_PATH
 
 
@@ -170,7 +173,7 @@ def mapper(files: list[str], flatten: bool):
         if prefix and rel.startswith(prefix + '/'):
             return rel[len(prefix) + 1:]
         return rel
-    reserved = {MANIFEST.lower(), NOTICE.lower(), EXAMPLES.lower()}
+    reserved = {MANIFEST.lower(), NOTICE.lower(), EXAMPLES.lower(), SKILL_ROOT}
     clash = sorted({f for f in files if to_export(f).split('/')[0].lower() in reserved})
     if clash:
         raise ExportError(f'library paths would collide with generated files: {clash[:3]}; export without --flatten')
@@ -415,11 +418,17 @@ def export(ids: list[str], out: Path, flatten: bool, force: bool, dry_run: bool)
 
     library_files = sorted({f for item in items for f in item['export_files']})
     prefix, to_export = mapper(library_files, flatten)
+    skill = index.get('consumer_skill') or {}
+    skill_files = list(skill.get('files') or [])
+    gone = [f for f in skill_files if not (ROOT / f).is_file()]
+    if gone or sorted(skill_files) != builder.skill_files():
+        raise ExportError(f'{builder.INDEX} is stale (consumer skill files changed{": " + ", ".join(gone[:3]) if gone else ""}). '
+                          'Run python scripts/build_library_index.py first.')
     old_prefix = (previous or {}).get('layout', {}).get('stripped_prefix', prefix)
     if old_prefix != prefix:
         raise ExportError(f'{root} was exported with "{old_prefix}/" dropped from the paths; with {", ".join(ids)} it would be "{prefix}/", which '
                           'would move the files your project already imports. Export all items together into an empty folder, or without --flatten.')
-    revision = library_revision(library_files)
+    revision = library_revision(library_files + skill_files)
 
     planned: dict[str, dict] = {}  # export path -> {source|content, kind}
     for rel in library_files:
@@ -427,6 +436,10 @@ def export(ids: list[str], out: Path, flatten: bool, force: bool, dry_run: bool)
         if target in planned:
             raise ExportError(f'two library files map to {target}')
         planned[target] = {'source': rel, 'kind': 'library'}
+    for rel in skill_files:  # not flattened: SKILL.md finds its scripts beside it, wherever the folder is
+        if rel in planned:
+            raise ExportError(f'a library file maps to the consumer skill path {rel}')
+        planned[rel] = {'source': rel, 'kind': 'skill'}
     for item in items:
         planned[f'{EXAMPLES}/{item["id"]}.html'] = {'content': example_html(item, to_export).encode('utf-8'), 'kind': 'generated', 'item': item['id']}
     planned[NOTICE] = {'content': notice_md(index, items, revision, to_export).encode('utf-8'), 'kind': 'generated'}
@@ -481,6 +494,8 @@ def export(ids: list[str], out: Path, flatten: bool, force: bool, dry_run: bool)
         'layout': {'root': EXPORT_DIR, 'flatten': flatten, 'stripped_prefix': prefix},
         'items': [{
             'id': item['id'], 'kind': item['kind'], 'title': item['title'],
+            'tags': item['tags'], 'use_for': item['use_for'], 'not_for': item.get('not_for'), 'limits': item.get('limits') or [],
+            'checks_not_run': len(item.get('not_run') or []), 'design_system': item.get('design_system'),
             'entrypoint': to_export(item['entrypoint']) if item['entrypoint'] else None,
             'css': [to_export(f) for f in item['css']],
             'fonts': [to_export(f) for f in item['fonts']['files']],
@@ -500,6 +515,7 @@ def export(ids: list[str], out: Path, flatten: bool, force: bool, dry_run: bool)
         } for item in items],
         'licences': list(notices.values()),
         'notice': NOTICE,
+        'consumer_skill': {k: skill[k] for k in ('folder', 'skill', 'report_template', 'picker', 'page_check', 'report_check') if k in skill} or None,
         'files': files_out,
     }
     stale = sorted(set(old_hashes) - set(planned))
@@ -518,6 +534,8 @@ def export(ids: list[str], out: Path, flatten: bool, force: bool, dry_run: bool)
     if stale:
         print('no longer part of the export (left in place, remove them yourself if unused):\n  ' + '\n  '.join(stale))
     print(f'next: serve the project over HTTP and open {EXPORT_DIR}/{EXAMPLES}/<id>.html; keep {EXPORT_DIR}/{NOTICE} with the code')
+    if skill:
+        print(f'for an agent: {EXPORT_DIR}/{skill["skill"]} says how to build from this copy and how to check and report the result')
     return 0
 
 

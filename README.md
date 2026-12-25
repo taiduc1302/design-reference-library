@@ -55,6 +55,8 @@ Start with [`docs/USING_THIS_LIBRARY.md`](docs/USING_THIS_LIBRARY.md): a table f
 
 - [`components/kit/`](components/kit/README.md): stat cards, headers, controls, a report shell, line and bar charts, sparklines and change pills for your own data and wording. They draw the same pixels as the source-based ports.
 - [`catalog/library-index.json`](catalog/library-index.json): the same list for tools and agents.
+- [`skill/design-reference-library/SKILL.md`](skill/design-reference-library/SKILL.md): the skill for an AI agent that builds in another repository (pick, read, export, mount, verify), with a PASS/FAIL report it must fill in and two scripts that check the page and the report. Every export carries it.
+- [`docs/AGENTS_SNIPPET.md`](docs/AGENTS_SNIPPET.md): the block to paste into the `AGENTS.md` or `CLAUDE.md` of a repository that uses the library.
 - [`docs/RENDERING_FIGURES.md`](docs/RENDERING_FIGURES.md): JSON to PNG, HTML or SVG from the command line.
 
 ## Start with an appropriate reference
