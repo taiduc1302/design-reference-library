@@ -93,6 +93,15 @@ test('peak card: no city renders nothing; markup has ids, no inline script or st
   assert.match(renderPeakCard(BASE_PEAK_CARDS[0], { idPrefix: 'p' }), /community programs &amp; infrastructure/);
 });
 
+test('peak card: a missing city is an error; null still means "no city selected" (CPK-2)', () => {
+  const { city: _left, ...noMember } = BASE_PEAK_CARDS[0];
+  const required = { name: 'TypeError', message: 'city is required: pass the name, or null when no city is selected (the card then renders nothing)' };
+  assert.throws(() => renderPeakCard(noMember), required);
+  assert.throws(() => computePeakCardModel({ ...BASE_PEAK_CARDS[0], city: undefined }), required);
+  assert.equal(renderPeakCard({ ...BASE_PEAK_CARDS[0], city: null }), '');
+  assert.equal(computePeakCardModel({ ...BASE_PEAK_CARDS[0], city: null }).visible, false);
+});
+
 test('peak card: invalid input throws instead of rendering blanks', () => {
   assert.throws(() => computePeakCardModel({ dimension: 'noise', city: 'X', series: [] }), RangeError);
   assert.throws(() => computePeakCardModel({ dimension: 'transit', city: 'X', series: [] }), /at least one/);

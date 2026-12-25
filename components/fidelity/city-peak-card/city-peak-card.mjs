@@ -85,7 +85,8 @@ export const DIMENSIONS = Object.freeze({
  *
  * @param {object} input
  * @param {'livability'|'affordability'|'transit'|'emissions'|'greenSpace'} input.dimension
- * @param {string|null} input.city  SELECTEDVALUE('City Lookup'[City]); null renders nothing (BLANK()).
+ * @param {string|null} input.city  SELECTEDVALUE('City Lookup'[City]); null renders nothing (BLANK()). The name is not printed,
+ *   but the member is required: leaving it out throws, so that an empty host is never an accident.
  * @param {{year:number, value:number}[]} input.series  the dimension measure per year for the city
  * @param {number} [input.currentYear=2024]  the source hard-codes 'City Metrics'[Year] = 2024
  */
@@ -93,7 +94,8 @@ export function computePeakCardModel(input) {
   if (!input || typeof input !== 'object') throw new TypeError('input must be an object');
   const dim = DIMENSIONS[input.dimension];
   if (!dim) throw new RangeError(`dimension must be one of ${Object.keys(DIMENSIONS).join(', ')}`);
-  const CurrentCity = input.city == null ? null : requireText(input.city, 'city');
+  if (input.city === undefined) throw new TypeError('city is required: pass the name, or null when no city is selected (the card then renders nothing)');
+  const CurrentCity = input.city === null ? null : requireText(input.city, 'city');
   const series = yearSeries(input.series, 'series');
   if (series.length === 0) throw new RangeError('series must contain at least one year');
   const currentYear = input.currentYear === undefined ? 2024 : requireYear(input.currentYear, 'currentYear');

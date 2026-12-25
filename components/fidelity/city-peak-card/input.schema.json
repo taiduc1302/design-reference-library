@@ -27,7 +27,7 @@
         "null"
       ],
       "pattern": "\\S",
-      "description": "Acts only as a switch: with a name the card renders, with null or without the member the function returns an empty string (the source measure returns BLANK when no city is selected). The name itself is never printed. An empty or blank string throws."
+      "description": "Acts only as a switch: with a name the card renders, with null the function returns an empty string (the source measure returns BLANK when no city is selected). The name itself is never printed. Leaving the member out throws, and so does an empty or blank string."
     },
     "series": {
       "type": "array",
@@ -83,6 +83,13 @@
       "when": "unknown dimension",
       "error": "RangeError",
       "message": "dimension must be one of livability, affordability, transit, emissions, greenSpace"
+    },
+    {
+      "pointer": "/city",
+      "mutation": "remove",
+      "when": "member left out (null is the way to say \"no city selected\")",
+      "error": "TypeError",
+      "message": "city is required: pass the name, or null when no city is selected (the card then renders nothing)"
     },
     {
       "pointer": "/city",
@@ -155,17 +162,10 @@
   "x-fallbacks": [
     {
       "pointer": "/city",
-      "mutation": "remove",
-      "schemaValid": false,
-      "result": "Nothing is rendered: the function returns an empty string and mount leaves the host empty.",
-      "equals": ""
-    },
-    {
-      "pointer": "/city",
       "mutation": {
         "set": null
       },
-      "result": "Nothing is rendered (empty string).",
+      "result": "Nothing is rendered: the function returns an empty string and mount leaves the host empty. This is the only way to get an empty card.",
       "equals": ""
     },
     {

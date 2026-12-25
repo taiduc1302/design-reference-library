@@ -77,7 +77,7 @@ The same input is `examples[1]` of [`input.schema.json`](./input.schema.json); `
 | `mountPeakCard` | `mountPeakCard(target, input, options = {})` | 2 | Mount into a DOM element. |
 <!-- usage:end api -->
 
-- **`renderPeakCard(input, { idPrefix })`** returns one `<article class="cpk" data-dimension="…">` as a string, or `''` when `city` is null or absent. `idPrefix` (optional) is the stem of the ids that link the card to its heading and analysis; default `cpk-<n>` from a counter that grows with every call. It must start with a letter and hold only letters, digits, `-` and `_` (at most 64 characters); anything else throws `TypeError`.
+- **`renderPeakCard(input, { idPrefix })`** returns one `<article class="cpk" data-dimension="…">` as a string, or `''` when `city` is null. Without the `city` member it throws. `idPrefix` (optional) is the stem of the ids that link the card to its heading and analysis; default `cpk-<n>` from a counter that grows with every call. It must start with a letter and hold only letters, digits, `-` and `_` (at most 64 characters); anything else throws `TypeError`.
 - **`mountPeakCard(target, input, options)`** renders into `target` (replacing its children) and returns `{ update(nextInput), destroy() }`. `update` takes a complete input. `destroy` removes the listeners (one of them on `document`, for Esc) and empties `target`: call it when you remove the card. Throws `TypeError: target must be a DOM element` when `target` has no `replaceChildren`.
 - **`computePeakCardModel(input)`** returns the values keyed by the source DAX variable names (`PeakYear`, `PeakValue`, `LowYear`, `Range`, `IsImproving`, `ActionPlan`, …) and the formatted strings (`peakText`, `lowText`, `rangeText`, `statusText`), plus `visible`.
 - No events or callbacks.
@@ -91,7 +91,7 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 | Field | Type | Required | Default | Meaning, units, formatting, behaviour when missing |
 |---|---|---|---|---|
 | `dimension` | "livability" \| "affordability" \| "transit" \| "emissions" \| "greenSpace" | yes | – | Selects the icon, every label, the unit ("%" for greenSpace, none otherwise), the action and status copy, and the rule for "best": the highest value, except emissions where the lowest value is the peak. |
-| `city` | string \| null | yes | – | Acts only as a switch: with a name the card renders, with null or without the member the function returns an empty string (the source measure returns BLANK when no city is selected). The name itself is never printed. An empty or blank string throws. Limits: not blank. |
+| `city` | string \| null | yes | – | Acts only as a switch: with a name the card renders, with null the function returns an empty string (the source measure returns BLANK when no city is selected). The name itself is never printed. Leaving the member out throws, and so does an empty or blank string. Limits: not blank. |
 | `series` | array of object | yes | – | The dimension's value per year, any order, one row per year. Peak = best value, low = worst value; when several years tie, the latest year is named. RANGE = \|peak - low\|. Limits: at least 1 items. |
 | `series[].year` | integer | yes | – | Calendar year (any integer). Printed as "2024: 74.6". |
 | `series[].value` | number | yes | – | Score for that year, printed with one decimal (rounded half away from zero). Scale is not checked; the copy says "pts" ("%" for greenSpace). |
@@ -106,6 +106,7 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 | `the input` = `null` | input is not an object | `TypeError` | `input must be an object` |
 | `dimension` missing | missing or not one of the five keys | `RangeError` | `dimension must be one of livability, affordability, transit, emissions, greenSpace` |
 | `dimension` = `"safety"` | unknown dimension | `RangeError` | `dimension must be one of livability, affordability, transit, emissions, greenSpace` |
+| `city` missing | member left out (null is the way to say "no city selected") | `TypeError` | `city is required: pass the name, or null when no city is selected (the card then renders nothing)` |
 | `city` = `""` | empty or blank string (null is accepted) | `TypeError` | `city must be a non-empty string` |
 | `series` missing | missing or not an array (checked even when city is null) | `TypeError` | `series must be an array` |
 | `series` = `[]` | empty series | `RangeError` | `series must contain at least one year` |
@@ -120,8 +121,7 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 <!-- usage:begin fallbacks input.schema.json -->
 | Input | Result (no error) |
 |---|---|
-| `city` missing | Nothing is rendered: the function returns an empty string and mount leaves the host empty. |
-| `city` = `null` | Nothing is rendered (empty string). |
+| `city` = `null` | Nothing is rendered: the function returns an empty string and mount leaves the host empty. This is the only way to get an empty card. |
 | `currentYear` missing | 2024 is compared with the peak instead of the last year; here that flips the status. |
 | `currentYear` = `2030` | No row for that year: the value counts as 0, so the card reports a decline. |
 | `series` = `[{"year": 2025, "value": 70.2}]` | One row: peak and low are the same year and RANGE is 0.0. |
