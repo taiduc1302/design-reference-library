@@ -260,17 +260,54 @@ const segments = (body) => body.map((s) => (typeof s === 'string' ? escapeHtml(s
   : s.strong !== undefined ? `<span class="cnp-strong">${escapeHtml(s.strong)}</span>`
     : `<span class="cnp-em" data-tone="${tone(s.tone)}">${escapeHtml(s.em)}</span>`)).join('');
 
+// A view is free text from the caller. A missing part used to print "undefined" or end in the engine's own TypeError.
+const str = (value, path) => {
+  if (typeof value !== 'string') throw new TypeError(`${path} must be a string`);
+};
+const obj = (value, path) => {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${path} must be an object`);
+};
+function checkBody(body, path) {
+  if (!Array.isArray(body)) throw new TypeError(`${path} must be an array`);
+  body.forEach((s, i) => {
+    if (typeof s === 'string') return;
+    if (!s || typeof s !== 'object' || Array.isArray(s)) throw new TypeError(`${path}[${i}] must be a string, { em, tone } or { strong }`);
+    if (s.strong !== undefined) str(s.strong, `${path}[${i}].strong`); else str(s.em, `${path}[${i}].em`);
+  });
+}
+function checkView(view) {
+  str(view.title, 'title');
+  str(view.subtitle, 'subtitle');
+  obj(view.badge, 'badge');
+  str(view.badge.text, 'badge.text');
+  if (!Array.isArray(view.cards)) throw new TypeError('cards must be an array');
+  view.cards.forEach((c, i) => {
+    obj(c, `cards[${i}]`);
+    for (const key of ['label', 'meta', 'title']) str(c[key], `cards[${i}].${key}`);
+    checkBody(c.body, `cards[${i}].body`);
+  });
+  obj(view.footer, 'footer');
+  str(view.footer.label, 'footer.label');
+  str(view.footer.title, 'footer.title');
+  checkBody(view.footer.body, 'footer.body');
+}
+
 let counter = 0;
 
 /**
  * Render a panel view ({title, subtitle, badge, cards, footer} or {empty}).
  * The measures return plain text when there is nothing to report; that text is
- * rendered in the panel's place (D6).
+ * rendered in the panel's place (D6). Every text of the view must be a string and
+ * every part present: a TypeError names the first one that is not.
  */
 export function renderNotificationsPanel(view, { idPrefix, label } = {}) {
   if (!view || typeof view !== 'object') throw new TypeError('view must be an object');
   const e = escapeHtml;
-  if (view.empty !== undefined) return `<p class="cnp-empty">${e(view.empty)}</p>`;
+  if (view.empty !== undefined) {
+    str(view.empty, 'empty');
+    return `<p class="cnp-empty">${e(view.empty)}</p>`;
+  }
+  checkView(view);
   const id = idStem(idPrefix, `cnp-${++counter}`);
   const cards = view.cards.map((c) => `<li class="cnp-card" data-tone="${tone(c.tone)}"><div class="cnp-card-top"><div class="cnp-tag">${icon(c.icon, c.tone)}<span class="cnp-label">${e(c.label)}</span></div><span class="cnp-meta">${e(c.meta)}</span></div>`
     + `<h3 class="cnp-title">${e(c.title)}</h3><p class="cnp-text">${segments(c.body)}</p></li>`).join('');

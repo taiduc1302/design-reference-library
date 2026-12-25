@@ -322,6 +322,36 @@ test('page-2 panel: mover > 2, baseline <> 0, strength >= 70, weakest dimension'
   assert.equal(computePage2NotificationsModel(PAGE2_STATES.allCities).subtitle, 'All Cities • 2023');
 });
 
+test('panel shell: a view with a missing part is refused by name; no "undefined" in the panel (CNP-1)', () => {
+  const view = () => structuredClone({ ...computeInsightsPanelModel(INSIGHTS_STATES.base), vars: undefined });
+  const broken = (edit) => { const v = view(); edit(v); return v; };
+  const refuses = (edit, message) => assert.throws(() => renderNotificationsPanel(broken(edit), { idPrefix: 'v' }), { name: 'TypeError', message }, message);
+  assert.ok(view().cards.length >= 1);
+  refuses((v) => { delete v.title; }, 'title must be a string');
+  refuses((v) => { v.subtitle = 7; }, 'subtitle must be a string');
+  refuses((v) => { delete v.badge; }, 'badge must be an object');
+  refuses((v) => { delete v.badge.text; }, 'badge.text must be a string');
+  refuses((v) => { delete v.cards; }, 'cards must be an array');
+  refuses((v) => { v.cards = 'none'; }, 'cards must be an array');
+  refuses((v) => { v.cards[0] = null; }, 'cards[0] must be an object');
+  for (const key of ['label', 'meta', 'title']) refuses((v) => { delete v.cards[0][key]; }, `cards[0].${key} must be a string`);
+  refuses((v) => { delete v.cards[0].body; }, 'cards[0].body must be an array');
+  refuses((v) => { v.cards[0].body = 'Swell above 3.5 m.'; }, 'cards[0].body must be an array');
+  refuses((v) => { v.cards[0].body[0] = 5; }, 'cards[0].body[0] must be a string, { em, tone } or { strong }');
+  refuses((v) => { v.cards[0].body[1] = { tone: 'blue' }; }, 'cards[0].body[1].em must be a string');
+  refuses((v) => { delete v.footer; }, 'footer must be an object');
+  refuses((v) => { delete v.footer.label; }, 'footer.label must be a string');
+  refuses((v) => { delete v.footer.title; }, 'footer.title must be a string');
+  refuses((v) => { delete v.footer.body; }, 'footer.body must be an array');
+  refuses((v) => { v.footer.body = [{ strong: null }]; }, 'footer.body[0].strong must be a string');
+  assert.throws(() => renderNotificationsPanel({ empty: 5 }), { name: 'TypeError', message: 'empty must be a string' });
+  // Complete views are drawn as before, the empty state too; an empty string is a caller's choice.
+  for (const html of [renderNotificationsPanel(view(), { idPrefix: 'v' }), renderInsightsPanel(INSIGHTS_STATES.base, { idPrefix: 'v' })]) assert.ok(!html.includes('undefined'));
+  assert.equal(renderNotificationsPanel(view(), { idPrefix: 'v' }), renderInsightsPanel(INSIGHTS_STATES.base, { idPrefix: 'v' }));
+  assert.equal(renderNotificationsPanel({ empty: '' }), '<p class="cnp-empty"></p>');
+  assert.doesNotThrow(() => renderNotificationsPanel(broken((v) => { v.cards = []; v.cards.length = 0; v.subtitle = ''; }), { idPrefix: 'v' }));
+});
+
 test('panels: escaped markup, labelled sections, no inline styles or scripts', () => {
   const html = renderNotificationsComplete({ ...COMPLETE_STATES.base, cities: COMPLETE_STATES.base.cities.map((c, i) => (i === 2 ? { ...c, name: '<img src=x onerror=alert(1)>' } : c)) }, { idPrefix: 'n' });
   assert.ok(!html.includes('<img'));
