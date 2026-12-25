@@ -83,10 +83,10 @@ The same arguments are `examples[1]` of [`city-metric-image.input.schema.json`](
 <!-- usage:begin api -->
 | Export | Signature | `length` | Source comment |
 |---|---|---|---|
-| `METRIC_PARAMETER_ORDER` | constant (array) | – | 'Parameter'[Parameter Order] 0-4 → metric (note: |
+| `METRIC_PARAMETER_ORDER` | constant (array) | – | 'Parameter'[Parameter Order] 0-4 → metric (note: green space is 3 and emissions 4 in the field parameter). |
 | `METRIC_PLACEHOLDERS` | constant (object) | – | Original placeholder art (simple glyphs on the City navy; not from the source). |
 | `metricForParameterOrder` | `metricForParameterOrder(order)` | 1 | The metric key for SELECTEDVALUE('Parameter'[Parameter Order]); null (BLANK) for no single selection or another value. |
-| `selectMetricImage` | `selectMetricImage(order, images = METRIC_PLACEHOLDERS)` | 1 | The image URL the measure would return, taken from `images` (default: |
+| `selectMetricImage` | `selectMetricImage(order, images = METRIC_PLACEHOLDERS)` | 1 | The image URL the measure would return, taken from `images` (default: the placeholders). |
 <!-- usage:end api -->
 
 - **`selectMetricImage(order, images)`** returns a string (the URL) or `null`. It never throws. `images` is optional; leaving it out selects `METRIC_PLACEHOLDERS`.

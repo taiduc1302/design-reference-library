@@ -86,11 +86,11 @@ The `input` literal is `examples[1]` of [`input.schema.json`](./input.schema.jso
 | `PILL_COLORS` | constant (object) | – | _BgColor / _TextColor of the measure, by state. |
 | `computeYoyPillModel` | `computeYoyPillModel(input)` | 1 |  |
 | `yoyPillSvg` | `yoyPillSvg(input)` | 1 | The SVG document of SVGOutput (same elements, attributes and whitespace as the measure; a long change is squeezed to fit, D4). |
-| `renderYoyPill` | `renderYoyPill(input)` | 1 | The measure's return value: |
-| `yoyPillLabel` | `yoyPillLabel(input)` | 1 | Text alternative: |
-| `renderYoyPillImage` | `renderYoyPillImage(input)` | 1 | &lt;img&gt; markup at the table image size (CSS: |
+| `renderYoyPill` | `renderYoyPill(input)` | 1 | The measure's return value: an encoded SVG data URI (D1). |
+| `yoyPillLabel` | `yoyPillLabel(input)` | 1 | Text alternative: the value and what it means (the source image has none; D3). |
+| `renderYoyPillImage` | `renderYoyPillImage(input)` | 1 | &lt;img&gt; markup at the table image size (CSS: .cyp). |
 | `mountYoyPill` | `mountYoyPill(target, input)` | 2 |  |
-| `pillSvg` | `pillSvg(text, state = 'neutral', colors = PILL_COLORS)` | 1 | The pill of the measure for any text and state: |
+| `pillSvg` | `pillSvg(text, state = 'neutral', colors = PILL_COLORS)` | 1 | The pill of the measure for any text and state: the same SVG document as yoyPillSvg above (which is unchanged). |
 <!-- usage:end api -->
 
 All functions take the same input object.

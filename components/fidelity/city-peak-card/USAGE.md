@@ -73,7 +73,7 @@ The same input is `examples[1]` of [`input.schema.json`](./input.schema.json); `
 | `SOURCE` | constant (object) | – |  |
 | `DIMENSIONS` | constant (object) | – | Per-measure differences, copied from the five DAX files. |
 | `computePeakCardModel` | `computePeakCardModel(input)` | 1 | Mirror of the measure VARs. |
-| `renderPeakCard` | `renderPeakCard(input, { idPrefix } = {})` | 1 | Returns escaped HTML; an empty string when no city is selected (source: |
+| `renderPeakCard` | `renderPeakCard(input, { idPrefix } = {})` | 1 | Returns escaped HTML; an empty string when no city is selected (source: BLANK()). |
 | `mountPeakCard` | `mountPeakCard(target, input, options = {})` | 2 | Mount into a DOM element. |
 <!-- usage:end api -->
 

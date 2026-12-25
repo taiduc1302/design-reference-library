@@ -124,12 +124,12 @@ The same input is `examples[1]` of [`design-system-pbi-theme.input.schema.json`]
 | `relativeLuminance` | `relativeLuminance(hex)` | 1 |  |
 | `contrastRatio` | `contrastRatio(a, b)` | 2 |  |
 | `ratio` | `ratio(a, b)` | 2 | Contrast truncated to 2 decimals (a failure is never rounded up to a pass). |
-| `adjustForContrast` | `adjustForContrast(color, backgrounds, target, darker)` | 4 | accessibility.md: |
-| `isWarm` | `isWarm(h, s)` | 2 | Choice N-pbi-3: |
+| `adjustForContrast` | `adjustForContrast(color, backgrounds, target, darker)` | 4 | accessibility.md: change lightness only (hue and saturation kept) until every background passes. |
+| `isWarm` | `isWarm(h, s)` | 2 | Choice N-pbi-3: "warm" = hue in [0, 70) or [330, 360) and saturation &gt;= 20 %. |
 | `generatePalette` | `generatePalette(input)` | 1 | Generate the 37-slot palette (+ focus and on_accent) for one background mode. |
 | `paletteToCssVariables` | `paletteToCssVariables(palette)` | 1 | CSS custom properties (name -&gt; value) for a generated palette, matching pbi-theme.css names. |
 | `TEXT_CLASSES_PT` | constant (object) | – | Documented text-class sizes (visual-types.md) and the documented scale formula, for comparison. |
-| `scaleByFormula` | `scaleByFormula(base, height)` | 2 | visual-types.md "Scale formula: |
+| `scaleByFormula` | `scaleByFormula(base, height)` | 2 | visual-types.md "Scale formula: size_new = size_base * (resolution_height / 720). Round to nearest 0.5pt." |
 <!-- usage:end api -->
 
 - **`generatePalette(input)`** returns `{ palette, meta }`. `palette` has the 37 slots named in `SLOT_IDS` plus `focus` and `on_accent`, each a lower-case `#rrggbb` string. `meta` has `warm_secondary` (boolean), `data_hue_shifts` (derived chart colours whose hue was moved by 30° steps to keep them apart) and `accessibility_adjustments` (`{ token, before, after, target }` for every colour an accessibility mode changed) and `warnings` (sentences; empty unless the primary is a grey, black or white). The input is described below.

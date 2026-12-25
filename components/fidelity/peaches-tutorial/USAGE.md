@@ -151,7 +151,7 @@ In [`input.schema.json`](./input.schema.json), `examples[0]` is the fixture `TUT
 | `PANEL_WIDTH` | constant (number) | – | .tg-panel width in the page 1-3 measures. |
 | `DEFAULT_LABELS` | constant (object) | – |  |
 | `computeTutorialModel` | `computeTutorialModel(input)` | 1 | Normalise a guide. |
-| `renderTutorialGuide` | `renderTutorialGuide(input, options = {})` | 1 | HTML of the guide layer (`.wpt`), hidden unless `open: |
+| `renderTutorialGuide` | `renderTutorialGuide(input, options = {})` | 1 | HTML of the guide layer (`.wpt`), hidden unless `open: true`. |
 | `renderHowToReadButton` | `renderHowToReadButton(options = {})` | 0 | The report's "How to Read" image button as a disclosure button (theme art; press = measure 003.1). |
 | `mountTutorialGuide` | `mountTutorialGuide(host, input, options = {})` | 2 | Mount a guide over `host` (the area the report's guide visual covers; it is made a containing block if static). |
 <!-- usage:end api -->

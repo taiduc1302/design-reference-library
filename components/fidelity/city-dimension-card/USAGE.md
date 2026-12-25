@@ -97,7 +97,7 @@ The same input is `examples[1]` of [`input.schema.json`](./input.schema.json); `
 | `SOURCE` | constant (object) | – |  |
 | `CARD_DIMENSIONS` | constant (object) | – | Per-measure strings, copied from the six DAX files. |
 | `computeDimensionCardModel` | `computeDimensionCardModel(input)` | 1 |  |
-| `dimensionSparklineSvg` | `dimensionSparklineSvg(input, { animate = true } = {})` | 1 | SVG_Raw of the measures (`animate: |
+| `dimensionSparklineSvg` | `dimensionSparklineSvg(input, { animate = true } = {})` | 1 | SVG_Raw of the measures (`animate: false` draws the end state for reduced motion). |
 | `renderDimensionCard` | `renderDimensionCard(input, { idPrefix, animate = true } = {})` | 1 |  |
 | `mountDimensionCard` | `mountDimensionCard(target, input, options = {})` | 2 | Hover (as source), keyboard focus or touch tap reveal the Quick Guide; Esc dismisses; reduced motion → still sparkline. |
 <!-- usage:end api -->

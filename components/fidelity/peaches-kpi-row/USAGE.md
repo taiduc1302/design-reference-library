@@ -88,7 +88,7 @@ The same input is `examples[1]` of [`input.schema.json`](./input.schema.json); `
 | `computeKpiRowModel` | `computeKpiRowModel(input)` | 1 | Derive every display value the source DAX computes. |
 | `escapeHtml` | `escapeHtml(value)` | 1 |  |
 | `renderPeachesKpiRow` | `renderPeachesKpiRow(input, options)` | 2 | Render the KPI row as an HTML string (all dynamic values escaped). |
-| `toggleExplanation` | `toggleExplanation(tiles, tile, attribute = 'data-explain')` | 2 | A tap on a tile that explains itself: |
+| `toggleExplanation` | `toggleExplanation(tiles, tile, attribute = 'data-explain')` | 2 | A tap on a tile that explains itself: opens it, or closes it when it is open. |
 | `wireDismissReset` | `wireDismissReset(target, selector)` | 2 | Takes `data-dismissed` back when a mouse moves over a tile or the focus leaves it. |
 | `mountPeachesKpiRow` | `mountPeachesKpiRow(target, input, options = {})` | 2 | Mount into a DOM element. |
 <!-- usage:end api -->

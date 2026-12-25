@@ -117,7 +117,7 @@ The same input is `examples[1]` of [`input.schema.json`](./input.schema.json); `
 | `escapeHtml` | `escapeHtml(value)` | 1 |  |
 | `formatNumber` | `formatNumber(value, decimals = 0)` | 1 | Fixed decimals, en-US grouping, never "-0". |
 | `withUnit` | `withUnit(formatted, unit)` | 2 | "91%", "0.5 days", "4.5 h" |
-| `formatDelta` | `formatDelta(metric, labels = DEFAULT_LABELS)` | 1 | Change from the "without" state to the "with" state, e.g. |
+| `formatDelta` | `formatDelta(metric, labels = DEFAULT_LABELS)` | 1 | Change from the "without" state to the "with" state, e.g. "+53 pts vs without". |
 | `splitGeometry` | `splitGeometry(values, scale, width = BAR_W)` | 2 | Segment rectangles and gap positions of the split bar (viewBox units) for part values. |
 | `dotDelays` | `dotDelays(from, to, total, step = MOTION.dotStep)` | 3 | Per-dot transition delays (ms) for a change from `from` to `to` open dots. |
 | `washGeometry` | `washGeometry(panel, origin)` | 2 | Circle that grows from `origin` (centre of the chosen option) until it covers `panel`. |

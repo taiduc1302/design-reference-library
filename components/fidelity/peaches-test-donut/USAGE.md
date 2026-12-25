@@ -73,9 +73,9 @@ The same input is `examples[1]` of [`input.schema.json`](./input.schema.json); `
 | Export | Signature | `length` | Source comment |
 |---|---|---|---|
 | `SOURCE` | constant (object) | – |  |
-| `DONUT` | constant (object) | – | Ring constants of the measure: |
+| `DONUT` | constant (object) | – | Ring constants of the measure: radius 90, stroke 24, dash lengths on 565 units (2πr = 565.49, truncated by the author). |
 | `SEGMENT_COLORS` | constant (array) | – | Arc colours in source order. |
-| `apportion` | `apportion(values, total)` | 2 | Largest-remainder rounding of shares to whole units that sum to `total` (ties: |
+| `apportion` | `apportion(values, total)` | 2 | Largest-remainder rounding of shares to whole units that sum to `total` (ties: earlier segment first). |
 | `computeDonutModel` | `computeDonutModel(input)` | 1 |  |
 | `donutSvg` | `donutSvg(input, options = {})` | 1 | The measure's &lt;svg&gt; element (same elements, attributes and indentation), plus a title for assistive technology. |
 | `renderTestDonut` | `renderTestDonut(input, options = {})` | 1 | The measure's 400 x 400 tile (`.wtd`) with the donut. |

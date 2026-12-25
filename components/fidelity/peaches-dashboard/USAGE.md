@@ -125,7 +125,7 @@ The same input, with the rows written out, is `examples[1]` of [`input.schema.js
 | `LAYOUTS` | constant (object) | – | Absolute boxes per page (report-layouts/peaches.json). |
 | `normaliseState` | `normaliseState(input = {})` | 0 | Normalised page state. |
 | `modelFor` | `modelFor(data)` | 1 |  |
-| `computePage` | `computePage(input)` | 1 | JSON-serialisable model of one page (QA: |
+| `computePage` | `computePage(input)` | 1 | JSON-serialisable model of one page (QA: the DAX reconstruction is fed from these values), with `warnings`: sentences about input that is drawn but probably not meant (an unknown country, a year without rows, data that do not start in 2010). |
 | `renderVisual` | `renderVisual(key, input, options = {})` | 2 | One visual of a page as HTML (QA harness, static export). |
 | `drawCharts` | `drawCharts(root, input, options = {})` | 2 | Draw the script-built charts of a rendered page or visual at their real size. |
 | `renderPeachesPage` | `renderPeachesPage(input, options = {})` | 1 | One report page as an HTML string. |
