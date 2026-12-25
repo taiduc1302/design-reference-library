@@ -64,6 +64,7 @@
 | D15 | No | The page reset's `min-width: 0` is restored to `auto` on the waffle and Production KPI flex children so long names lay out as upstream | Host-CSS isolation must not change the author's flex layout |
 | D16 | No | Fonts the cover requests but the vendored subset lacks (Cormorant 400, Jost 200/700) fall back to the nearest vendored weight; the 180 × 40 Welcome link images are fitted into their 154 × 34 boxes (no Welcome screenshot to check — ASSUMED) | Vendored OFL subset only (VF-03) |
 | D17 | No | Empty filter contexts show 0 where DAX would concatenate a BLANK (e.g. `$M`) in the Map Header and the trade tower | Not reachable with the fixtures' states; documented |
+| D18 | No | Trend chart in a narrow container (less than 30 px from year to year, about 510 px of chart for 15 years): a year or value label that would touch one already placed, or a PEAK / LOW call-out, is left out; the best, the worst and the latest years are placed first, and the tooltip still gives every year. At the report's own size (566 px, 34 px per year) every label is drawn as before | The measure's script draws at one size and labels every point; in the stacked layout of D4 the labels ran into each other (measured at 390 and 320 px) |
 
 ## Observations (kept as source behaviour)
 

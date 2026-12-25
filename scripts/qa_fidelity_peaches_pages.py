@@ -511,6 +511,34 @@ def behaviour(browser, base, harness, report, block_foreign):
         check(f'{page_name}: taps 1, 2, 3 on {tile} open, close and open its explanation', seen == [True, False, True], str(seen))
         touch.context.close()
 
+    # Narrow pages: the year and value labels of the trend chart must not run into each other or under a PEAK / LOW call-out.
+    overlaps = """() => {
+      const svg = document.querySelector("[data-chart='trend'] svg");
+      if (!svg) return ['no trend chart'];
+      const box = (el) => { const r = el.getBoundingClientRect(); return { text: el.textContent, l: r.left, r: r.right, t: r.top, b: r.bottom }; };
+      const texts = [...svg.querySelectorAll('text')];
+      const years = texts.filter((t) => t.classList.contains('wt-yr')).map(box);
+      const values = texts.filter((t) => !t.classList.contains('wt-yr') && !t.closest('.wt-tip-box') && t.getAttribute('font-size') === '10px').map(box);
+      const pills = [...svg.querySelectorAll('.wt-tip-box rect')].map(box);
+      const hit = (a, b) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > 0.5 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 0.5;
+      const out = [];
+      for (const list of [years, values]) for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) if (hit(list[i], list[j])) out.push(list[i].text + ' on ' + list[j].text);
+      for (const v of values) for (const p of pills) if ((v.l + v.r) / 2 > p.l && (v.l + v.r) / 2 < p.r && hit(v, p)) out.push(v.text + ' under a call-out');
+      if (!years.length || !pills.length) out.push('no year labels or call-outs found');
+      return out;
+    }"""
+    for width in (390, 320):
+        for metric in (None, 'Export Value', 'Trade Balance'):
+            pg = browser.new_context(viewport={'width': width, 'height': 900}).new_page()
+            pg.goto(f'{base}{harness}?state=base&page=Overview', wait_until='networkidle')
+            pg.wait_for_timeout(800)
+            if metric:
+                pg.locator(f".wopd-bs__cell[data-value='{metric}']").first.click()
+                pg.wait_for_timeout(800)
+            found = pg.evaluate(overlaps)
+            check(f'trend chart at {width} px, {metric or "Production"}: no label runs into another', not found, '; '.join(found[:4]))
+            pg.context.close()
+
     for pname in ('Overview', 'Trade', 'Production', 'Tabular View'):
         shots = {}
         for side, q in (('plain', ''), ('hostile', '&hostile=1')):
