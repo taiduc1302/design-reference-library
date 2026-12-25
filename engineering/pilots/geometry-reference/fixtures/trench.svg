@@ -1,0 +1,6 @@
+<!-- The reference trench as a plan, typed by hand: millimetres, y downwards, on a page 10 m wide and 15 m high.
+     A survey point (east, north) stands at x = east * 1000, y = 15000 - north * 1000. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10000 15000">
+  <polygon id="outline" points="2400,12300 8400,4300 6400,2800 400,10800" fill="none" stroke="black" stroke-width="40"/>
+  <line id="centreline" x1="2000" y1="12000" x2="8000" y2="4000" stroke="black" stroke-width="40"/>
+</svg>
