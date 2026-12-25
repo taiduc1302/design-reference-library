@@ -29,11 +29,13 @@ export const RADAR_AXES = Object.freeze([
 /**
  * Mirror of the measure VARs. The source converts degrees with π ≈ 3.14159.
  * @param {object} input
- * @param {string|null} [input.city]  only used for the accessible name (the measure reads but never prints it)
+ * @param {string|null} [input.city]  only used for the accessible name (the measure reads but never prints it); a value that is
+ *   neither a string nor null throws, an empty or blank string means no city
  * @param {{livability, affordability, transit, emissions, greenSpace}} input.scores  0-100 (not clamped, as in the source)
  */
 export function computeRadarModel(input) {
   if (!input || typeof input !== 'object') throw new TypeError('input must be an object');
+  if (input.city != null && typeof input.city !== 'string') throw new TypeError('city must be a string or null');
   const scores = input.scores;
   if (!scores || typeof scores !== 'object') throw new TypeError('scores must be an object');
   const CenterX = 250;
@@ -53,7 +55,7 @@ export function computeRadarModel(input) {
   });
   const pts = (x, y) => axes.map((a) => `${a[x]},${a[y]}`).join(' ');
   return {
-    city: input.city == null ? null : String(input.city),
+    city: input.city == null || input.city.trim() === '' ? null : input.city,
     CenterX, CenterY, MaxRadius, LabelOffset, axes,
     rings: [0.25, 0.5, 0.75, 1].map((f) => ({ r: f === 1 ? MaxRadius : MaxRadius * f, labelY: CenterY - (f === 1 ? MaxRadius : MaxRadius * f) - 5, text: `${f * 100}%` })),
     OuterPentagon: pts('outerX', 'outerY'),

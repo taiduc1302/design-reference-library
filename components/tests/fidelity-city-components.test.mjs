@@ -351,6 +351,19 @@ test('radar: geometry follows the measure (π ≈ 3.14159, radius 180, labels at
   assert.deepEqual(computeRadarModel(BASE_RADAR).axes.map((a) => a.valueText), ['69%', '63%', '41%', '35%', '38%']);
 });
 
+test('radar: a city that is not text is refused instead of being named "[object Object]" (CRD-1)', () => {
+  const notText = { name: 'TypeError', message: 'city must be a string or null' };
+  for (const city of [{ name: 'Larkhaven' }, 5, ['Larkhaven'], true]) {
+    assert.throws(() => computeRadarModel({ ...BASE_RADAR, city }), notText, JSON.stringify(city));
+    assert.throws(() => renderRadar({ ...BASE_RADAR, city }), notText);
+  }
+  // A name is used as it is; null, a missing member and an empty string give the name without a city.
+  assert.match(renderRadar({ ...BASE_RADAR, city: 'Port Maren' }, { idPrefix: 'r1' }), /<title id='r1-t'>Port Maren: performance by dimension — /);
+  for (const city of [null, undefined, '', '  ']) {
+    assert.match(renderRadar({ ...BASE_RADAR, city }, { idPrefix: 'r1' }), /<title id='r1-t'>performance by dimension — /, JSON.stringify(city));
+  }
+});
+
 test('radar: unique ids per instance, accessible title, reduced-motion variant', () => {
   const a = renderRadar(BASE_RADAR, { idPrefix: 'a' });
   const b = renderRadar(BASE_RADAR, { idPrefix: 'b' });

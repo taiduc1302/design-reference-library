@@ -87,7 +87,7 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 <!-- usage:begin input input.schema.json -->
 | Field | Type | Required | Default | Meaning, units, formatting, behaviour when missing |
 |---|---|---|---|---|
-| `city` | string \| null | no | – | Used only in the accessible name of the chart ("Port Maren: performance by dimension — …"). Missing, null or empty: the name starts with "performance by dimension". Not validated: a non-string is converted with String(). |
+| `city` | string \| null | no | – | Used only in the accessible name of the chart ("Port Maren: performance by dimension — …"). Missing, null, empty or blank: the name starts with "performance by dimension". Any other value that is not a string throws. |
 | `scores` | object | yes | – | One value per axis, all five required. 0 is the centre, 100 the outer ring. Values are not clamped: above 100 the point is drawn outside the dashed pentagon (and may leave the image), below 0 it crosses the centre. Each value is printed next to its point as a whole number with a percent sign, whatever its unit. |
 | `scores.transit` | number | yes | – | Top axis, labelled "Transit Quality". |
 | `scores.livability` | number | yes | – | Upper right axis, labelled "Livability Index". |
@@ -102,6 +102,7 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 | Input | Why | Error | Message |
 |---|---|---|---|
 | `the input` = `null` | input is not an object | `TypeError` | `input must be an object` |
+| `city` = `{"name": "Port Maren"}` | not a string and not null (an object, a number, a list) | `TypeError` | `city must be a string or null` |
 | `scores` missing | missing or not an object | `TypeError` | `scores must be an object` |
 | `scores.transit` missing | missing or not a finite number | `TypeError` | `scores.transit must be a finite number` |
 | `scores.livability` missing | missing or not a finite number | `TypeError` | `scores.livability must be a finite number` |
@@ -117,6 +118,7 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 | Input | Result (no error) |
 |---|---|
 | `city` missing | The accessible name has no city prefix. |
+| `city` = `"  "` | A blank name counts as no city. |
 | `scores.transit` = `150` | Not clamped: the label reads 150% and the point lies outside the chart (y = -20 in the 500-unit drawing, so it is cut off). |
 | `scores.greenSpace` = `0` | The point sits on the centre; its label reads 0%. |
 <!-- usage:end fallbacks -->
