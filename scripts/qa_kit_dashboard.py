@@ -11,7 +11,8 @@
    no horizontal page overflow, no content outside its item, no console errors, no non-local requests.
 3. Interaction: hover / keyboard focus / Esc / tap on every disclosure; shell navigation callbacks; the filter
    panel by keyboard (values, summary, Clear, Apply, events) and as the pane of the shell at 1440 and 390 px;
-   the notification panel's scrolling list and its pane.
+   the notification panel's scrolling list and its pane; the data table (sort by click and keyboard, filter,
+   pages, selection, sticky first column, cards at 390 px).
 4. Hostile host CSS: the items page must not change.
 
 Usage:
@@ -90,7 +91,7 @@ def equivalence(browser, base, report, only):
     page.goto(f'{base}{HARNESS}?case=stat-card/livability&state=base&side=kit', wait_until='networkidle')
     cases = page.evaluate(f"""async () => {{
         const {{ CASES }} = await import('{KIT}/qa/equivalence.mjs');
-        return Object.entries(CASES).map(([id, c]) => ({{ id, item: c.item, size: c.size, states: c.states, disclose: c.disclose ?? null, focus: c.focus ?? null,
+        return Object.entries(CASES).filter(([, c]) => !c.kitOnly).map(([id, c]) => ({{ id, item: c.item, size: c.size, states: c.states, disclose: c.disclose ?? null, focus: c.focus ?? null,
             settle: c.settle ?? 150, settleFor: c.settleFor ?? {{}}, motion: c.motion ?? 'reduce', dpr: c.dpr ?? 2 }}));
     }}""")
     page.close()
@@ -277,6 +278,8 @@ def interaction(browser, base, report, only):
         filter_panel(browser, base, check)
     if not only or 'notification-panel' in only:
         notification_panel(browser, base, check)
+    if not only or 'data-table' in only:
+        data_table(browser, base, check)
 
     if not only or only & {'toggle', 'tile-slicer', 'report-shell'}:
         page = open_page(browser, f'{base}{KIT}/examples/items.html', 1280)
@@ -421,6 +424,71 @@ def notification_panel(browser, base, check):
         check(f'report shell {width}: Esc closes the notification pane and focus returns to the bell', page.locator('.kd-panel').count() == 0 and page.evaluate("document.activeElement.dataset.action") == 'notifications')
         check(f'report shell {width}: notification pane without console errors', not page.errors, page.errors[:2])
         page.close()
+
+
+def data_table(browser, base, check):
+    """The data table by mouse and keyboard at 1280 px, and as cards at 390 px."""
+    url = f'{base}{KIT}/examples/items.html?item=data-table'
+    page = open_page(browser, url, 1280)
+    page.evaluate("window.__ev = []; document.addEventListener('kd-table-change', (e) => window.__ev.push(e.detail))")
+    t = "[data-item='data-table'] [data-variant='base']"
+    first = lambda sel=t: page.evaluate(f"[...document.querySelectorAll(`{sel} tbody tr`)].map((r) => r.dataset.row)")
+    status = lambda sel=t: page.inner_text(f'{sel} .kd-table__status')
+    check('data table: starts sorted as the state says, five rows of nine', first() == ['saltmarsh', 'marrow', 'kestrel', 'lantern', 'circular'] and status() == '2 selected · 1–5 of 9 rows', f'{first()} {status()}')
+    page.click(f"{t} [data-table-sort='riders']")
+    check('data table: a click on a header sorts ascending and moves aria-sort', first()[0] == 'outer' and page.get_attribute(f"{t} th:has([data-table-sort='riders'])", 'aria-sort') == 'ascending'
+          and page.get_attribute(f"{t} th:has([data-table-sort='punctuality'])", 'aria-sort') == 'none' and page.evaluate("document.activeElement.dataset.tableSort") == 'riders', first())
+    page.keyboard.press('Enter')
+    check('data table: Enter on the focused header sorts descending', first()[0] == 'circular' and page.get_attribute(f"{t} th:has([data-table-sort='riders'])", 'aria-sort') == 'descending', first())
+    page.keyboard.press('Space')
+    check('data table: Space again returns to the original order', first()[0] == 'kestrel' and page.get_attribute(f"{t} th:has([data-table-sort='riders'])", 'aria-sort') == 'none', first())
+    num = page.evaluate(f"(() => {{ const c = document.querySelector(`{t} tbody td[data-num]`); const s = getComputedStyle(c); return [s.textAlign, s.fontVariantNumeric]; }})()")
+    check('data table: numbers are right-aligned with tabular figures', num[0] == 'right' and 'tabular-nums' in num[1], num)
+    page.focus(f'{t} [data-table-filter]')
+    page.keyboard.type('cat')
+    check('data table: typing filters the rows, the field keeps the focus and its text', len(first()) == 5 and status() == '2 selected · 1–5 of 5 matching rows (9 in all)'
+          and page.evaluate("document.activeElement.value") == 'cat' and page.locator(f'{t} .kd-table__pager').count() == 0, status())
+    page.keyboard.type('zz')
+    check('data table: no match shows the empty state with a way out', page.locator(f'{t} .kd-table__empty').count() == 1 and status().endswith('0 rows'), status())
+    page.focus(f'{t} [data-table-clear]')
+    page.keyboard.press('Enter')
+    check('data table: Clear filter brings the rows back and focus goes to the filter field', len(first()) == 5 and page.input_value(f'{t} [data-table-filter]') == ''
+          and page.evaluate("document.activeElement.hasAttribute('data-table-filter')"))
+    page.focus(f"{t} [data-table-page='next']")
+    page.keyboard.press('Enter')
+    check('data table: Next by keyboard shows the second page and stays focused', page.inner_text(f'{t} .kd-table__page') == 'Page 2 of 2' and len(first()) == 4 and status() == '2 selected · 6–9 of 9 rows'
+          and page.evaluate("document.activeElement.dataset.tablePage") == 'next' and page.get_attribute(f"{t} [data-table-page='next']", 'aria-disabled') == 'true', status())
+    page.focus(f"{t} [data-table-select='outer']")
+    page.keyboard.press('Space')
+    check('data table: Space on a row checkbox selects it; the count follows and focus stays', status().startswith('3 selected') and page.evaluate("document.activeElement.dataset.tableSelect") == 'outer'
+          and page.evaluate("document.activeElement.checked") is True and page.locator(f"{t} tr[data-row='outer'][data-selected]").count() == 1, status())
+    page.check(f'{t} [data-table-select-page]')
+    check('data table: the header checkbox selects the page', status().startswith('6 selected') and page.locator(f'{t} tbody input:checked').count() == 4, status())
+    ev = page.evaluate('window.__ev')
+    check('data table: every change is reported with its reason and the state', [e['reason'] for e in ev][:4] == ['sort', 'sort', 'sort', 'filter'] and ev[-1]['reason'] == 'select' and len(ev[-1]['state']['selected']) == 6, [e['reason'] for e in ev])
+    wide = "[data-item='data-table'] [data-variant='wide']"
+    sticky = page.evaluate(f"""(() => {{ const s = document.querySelector(`{wide} .kd-table__scroll`); const cell = s.querySelector('tbody th'); const last = s.querySelector('tbody td:last-child');
+        const before = [cell.getBoundingClientRect().left, last.getBoundingClientRect().left]; s.scrollLeft = 300;
+        return [s.scrollWidth > s.clientWidth, s.getAttribute('tabindex'), before[0] - cell.getBoundingClientRect().left, before[1] - last.getBoundingClientRect().left, getComputedStyle(cell).backgroundColor]; }})()""")
+    check('data table: a wide table scrolls under its first column, and the scrolling region is a Tab stop', sticky[0] and sticky[1] == '0' and abs(sticky[2]) < 1 and sticky[3] > 250 and sticky[4] != 'rgba(0, 0, 0, 0)', sticky)
+    check('data table: no console errors', not page.errors, page.errors[:2])
+    page.close()
+
+    page = open_page(browser, url, 390)
+    cards = page.evaluate(f"""(() => {{ const root = document.querySelector(`{t}`); const rows = [...root.querySelectorAll('tbody tr')]; const td = root.querySelector('tbody td[data-num]');
+        const r = rows.map((e) => e.getBoundingClientRect()); const sc = root.querySelector('.kd-table__scroll');
+        return {{ display: getComputedStyle(rows[0]).display, head: getComputedStyle(root.querySelector('thead')).display, stacked: r.every((b, i) => i === 0 || b.top >= r[i - 1].bottom), inside: r.every((b) => b.left >= 0 && b.right <= innerWidth),
+            label: getComputedStyle(td, '::before').content, sideways: sc.scrollWidth - sc.clientWidth, page: document.documentElement.scrollWidth - innerWidth, sortby: getComputedStyle(root.querySelector('.kd-table__sortby')).display, sticky: getComputedStyle(root.querySelector('tbody th')).position }}; }})()""")
+    check('data table 390: every row is a card with labelled values and nothing scrolls sideways', cards['display'] == 'block' and cards['head'] == 'none' and cards['stacked'] and cards['inside'] and cards['label'] == '"On time"'
+          and cards['sideways'] <= 0 and cards['page'] <= 0 and cards['sticky'] == 'static', cards)
+    page.select_option(f'{t} [data-table-sortby]', 'riders:desc')
+    check('data table 390: "Sort by" stands in for the hidden header row', cards['sortby'] != 'none' and first()[0] == 'circular', first())
+    box = page.evaluate(f"(() => {{ const b = document.querySelector(`{t} tbody .kd-table__sel`).getBoundingClientRect(); return [b.width, b.height]; }})()")
+    page.click(f"{t} [data-table-select='circular']")
+    check('data table 390: a card is selected by its checkbox (32 px target) and the count follows', min(box) >= 24 and status().startswith('3 selected'), f'{box} {status()}')
+    page.screenshot(path=str(OUT / 'data-table-cards-390.png'), full_page=False)
+    check('data table 390: no console errors', not page.errors, page.errors[:2])
+    page.close()
 
 
 def hostile(browser, base, report, only):

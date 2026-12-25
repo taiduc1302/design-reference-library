@@ -258,6 +258,39 @@ export const FERRY_INSIGHTS = Object.freeze({
   },
 });
 
+// ---------------------------------------------------------------- data table
+const VESSELS = ['Double-ended', 'Catamaran', 'Double-ended', 'Catamaran', 'Catamaran', 'Electric shuttle', 'Catamaran', 'Double-ended', 'Catamaran'];
+const routeRows = FERRY.routes.map((r, i) => ({
+  id: r.id, route: r.name, punctuality: r.punctuality, change: Math.round((r.punctuality - r.prev.punctuality) * 10) / 10, riders: Math.round(r.ridership * 1000),
+  availability: r.availability, emissions: r.emissions, emissionsChange: r.emissions - r.prev.emissions, vessel: VESSELS[i],
+  sailings: 310 + ((i * 137) % 190), cancelled: (i * 7) % 11, crew: 12 + ((i * 5) % 9), fuel: Math.round(r.emissions * 0.37 * 10) / 10,
+}));
+const ROUTE_COLUMNS = [
+  { key: 'route', label: 'Route' },
+  { key: 'punctuality', label: 'On time', format: { decimals: 1, suffix: ' %' } },
+  { key: 'change', label: 'Change', format: { decimals: 1, signed: true, suffix: ' pts' }, tone: { goodWhen: 'up' } },
+  { key: 'riders', label: 'Passengers', format: { decimals: 0 } },
+  { key: 'vessel', label: 'Vessel class', sortable: false },
+];
+export const FERRY_TABLES = Object.freeze({
+  base: { caption: `Routes, ${FERRY.season.toLowerCase()}`, columns: ROUTE_COLUMNS, rows: routeRows, state: { sort: { key: 'punctuality', dir: 'desc' }, pageSize: 5, selected: ['kestrel', 'saltmarsh'] }, features: { selection: true } },
+  wide: {
+    caption: 'Every measure by route', rows: routeRows, state: { pageSize: 6 },
+    columns: [...ROUTE_COLUMNS.slice(0, 4), { key: 'availability', label: 'Fleet availability', format: { decimals: 1, suffix: ' %' } }, { key: 'emissions', label: 'Emissions per crossing', format: { suffix: ' kg' } },
+      { key: 'emissionsChange', label: 'Emissions change', format: { signed: true, suffix: ' kg' }, tone: { goodWhen: 'down' } }, { key: 'sailings', label: 'Sailings', format: {} }, { key: 'cancelled', label: 'Cancelled', format: {} },
+      { key: 'crew', label: 'Crew', format: {}, align: 'center' }, { key: 'fuel', label: 'Fuel per crossing', format: { decimals: 1, suffix: ' l', decimal: ',', group: ' ' } }, ROUTE_COLUMNS[4]],
+  },
+  plain: { caption: 'Top three by passengers', columns: ROUTE_COLUMNS.slice(0, 4), rows: [...routeRows].sort((a, b) => b.riders - a.riders).slice(0, 3), features: { filter: false, pagination: false, stickyFirst: false } },
+  missingAndLong: {
+    caption: 'Routes with long names and gaps in the data, as a stress test for wrapping and for missing values',
+    columns: [{ key: 'route', label: 'Route operated under the public service contract' }, { key: 'punctuality', label: 'On-time departures within five minutes', format: { decimals: 1, suffix: ' %' } }, { key: 'note', label: 'Note', sortable: false }],
+    rows: [{ route: LONG, punctuality: 80.9, note: 'Night sailings run on the outer routes only, weather permitting' }, { route: 'Gull Rock', punctuality: null, note: null }, { route: 'Saltmarsh Shuttle', punctuality: 95.6 }],
+    features: { selection: true },
+  },
+  noMatch: { caption: 'Routes', columns: ROUTE_COLUMNS, rows: routeRows, state: { filter: 'hovercraft' } },
+  empty: { caption: 'Cancelled sailings today', columns: ROUTE_COLUMNS, rows: [], empty: { title: 'No cancellations', text: 'Every sailing of today has left or is on time.' } },
+});
+
 // ---------------------------------------------------------------- report shell (the dashboard page)
 /** A neutral placeholder where a chart from components/kit/charts (or any chart markup) goes. */
 export function chartSlot(label, w, h) {

@@ -4,12 +4,12 @@ The ports in [`components/fidelity/`](../fidelity/) reproduce specific published
 
 | Kit | What it holds | Look taken from |
 |---|---|---|
-| [`dashboard/`](./dashboard/README.md) | stat card, page header, chart header, toggle, tile slicer, filter panel, notification panel, insight panel, report shell | City Sustainability Scorecard |
+| [`dashboard/`](./dashboard/README.md) | stat card, page header, chart header, toggle, tile slicer, filter panel, notification panel, insight panel, data table, report shell | City Sustainability Scorecard |
 | [`charts/`](./charts/README.md) | line chart, bar and column chart, sparkline, delta pill | City Sustainability Scorecard |
 
 Rules both kits follow:
 
-- **No copies.** A kit imports the port's drawing functions and stylesheet. Fed the source report's content, a kit item gives the port's own output: the QA scripts require 0 changed pixels.
+- **No copies.** A kit imports the port's drawing functions and stylesheet. Fed the source report's content, a kit item gives the port's own output: the QA scripts require 0 changed pixels. Where a port's function holds the author's wording (the dashboard kit's three panels), the kit writes the same markup itself and a test compares the strings. The dashboard kit's data table is original code and has no port to be compared with.
 - `render…(…)` returns an HTML string without touching the DOM; `mount…(target, …)` adds the behaviour and returns `{ update, destroy }`.
 - Every caller string is escaped. Wrong input throws an error that names the path of the value and what was expected.
 - All example data is a fictional ferry operator, "Harbourline Ferry Network".

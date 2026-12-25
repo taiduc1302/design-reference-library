@@ -10,6 +10,7 @@ import * as reportShell from '../kit/dashboard/report-shell.mjs';
 import * as filterPanel from '../kit/dashboard/filter-panel.mjs';
 import * as notificationPanel from '../kit/dashboard/notification-panel.mjs';
 import * as insightPanel from '../kit/dashboard/insight-panel.mjs';
+import * as dataTable from '../kit/dashboard/data-table.mjs';
 import { KIT_RENDERERS, renderKitItem } from '../kit/dashboard/items.mjs';
 import * as F from '../kit/dashboard/examples/ferry.mjs';
 import * as native from '../fidelity/city-dashboard/city-native.mjs';
@@ -21,6 +22,7 @@ const { renderReportShell, SHELL_NAV_ICONS } = reportShell;
 const { renderFilterPanel, renderFilterOverlay, filterValues, EXAMPLE_FILTER_PANEL } = filterPanel;
 const { renderNotificationPanel, renderNotificationOverlay, EXAMPLE_NOTIFICATION_PANEL } = notificationPanel;
 const { renderInsightPanel, EXAMPLE_INSIGHT_PANEL } = insightPanel;
+const { renderDataTable, tableView, nextTableState, formatNumber, EXAMPLE_DATA_TABLE } = dataTable;
 
 const count = (html, needle) => html.split(needle).length - 1;
 const clone = (v) => JSON.parse(JSON.stringify(v));
@@ -31,7 +33,7 @@ const HOSTILE = `<img src=x onerror=alert(1)>"'&`;
 test('every render function is pure and deterministic with the examples', () => {
   assert.equal(typeof globalThis.document, 'undefined');
   assert.equal(typeof globalThis.window, 'undefined');
-  const examples = { 'stat-card': EXAMPLE_STAT_CARD, 'page-header': EXAMPLE_PAGE_HEADER, 'chart-header': EXAMPLE_CHART_HEADER, toggle: EXAMPLE_TOGGLE, 'tile-slicer': EXAMPLE_TILE_SLICER, 'filter-panel': EXAMPLE_FILTER_PANEL, 'notification-panel': EXAMPLE_NOTIFICATION_PANEL, 'insight-panel': EXAMPLE_INSIGHT_PANEL };
+  const examples = { 'stat-card': EXAMPLE_STAT_CARD, 'page-header': EXAMPLE_PAGE_HEADER, 'chart-header': EXAMPLE_CHART_HEADER, toggle: EXAMPLE_TOGGLE, 'tile-slicer': EXAMPLE_TILE_SLICER, 'filter-panel': EXAMPLE_FILTER_PANEL, 'notification-panel': EXAMPLE_NOTIFICATION_PANEL, 'insight-panel': EXAMPLE_INSIGHT_PANEL, 'data-table': EXAMPLE_DATA_TABLE };
   assert.deepEqual(Object.keys(examples).sort(), Object.keys(KIT_RENDERERS).sort(), 'every registered item has an example');
   for (const [type, input] of Object.entries(examples)) {
     const html = renderKitItem(type, input, { idPrefix: 'x' });
@@ -102,6 +104,9 @@ test('caller strings are escaped in every item; only html slots are trusted', ()
     renderNotificationPanel({ title: HOSTILE, subtitle: HOSTILE, badge: HOSTILE, items: [{ title: HOSTILE, label: HOSTILE, meta: HOSTILE, body: [HOSTILE, { value: HOSTILE }, { strong: HOSTILE }] }], footer: { title: HOSTILE, label: HOSTILE, body: HOSTILE }, empty: HOSTILE }),
     renderNotificationPanel({ title: 'T', items: [], empty: HOSTILE }),
     renderInsightPanel({ title: HOSTILE, body: [HOSTILE, { value: HOSTILE }, { strong: HOSTILE }], explanation: HOSTILE }),
+    renderDataTable({ caption: HOSTILE, columns: [{ key: 'a', label: HOSTILE }, { key: 'n', label: HOSTILE, format: { prefix: '<b>', suffix: '<i>' } }], rows: [{ id: HOSTILE, a: HOSTILE, n: 1 }], state: { filter: 'img', selected: [HOSTILE] }, features: { selection: true }, labels: { filter: HOSTILE, selectRow: HOSTILE, next: HOSTILE } }),
+    renderDataTable({ caption: 'T', columns: [{ key: 'a', label: 'A' }], rows: [], empty: { title: HOSTILE, text: HOSTILE } }),
+    renderDataTable({ caption: 'T', columns: [{ key: 'a', label: 'A' }], rows: [{ a: 'x' }], state: { filter: HOSTILE }, labels: { noMatchTitle: HOSTILE, clearFilter: HOSTILE } }),
     renderReportShell({ nav: { title: HOSTILE.slice(0, 20), pages: [{ id: 'p', label: HOSTILE }] }, header: { title: HOSTILE }, actions: [{ id: 'f', label: HOSTILE, icon: 'filter' }], brand: { lines: ['<b>&"\''], monogram: '<i>' }, support: { label: '<b>"\'&', action: { id: 'g', label: '<b>"\'&' } }, visuals: [] }),
   ];
   for (const [i, html] of outputs.entries()) {
@@ -386,4 +391,124 @@ test('insight panel: highlighted values, the rule colour, the explanation and th
   throwsKit(() => renderInsightPanel({ title: 'T', body: 'B' }, { headingLevel: 7 }), 'opts.headingLevel');
   for (const [name, input] of Object.entries(F.FERRY_INSIGHTS)) assert.doesNotMatch(renderInsightPanel(input), /undefined|NaN|\[object/, name);
   assert.match(renderReportShell({ nav: { pages: [{ id: 'a', label: 'A' }] }, header: { title: 'T' }, visuals: [{ id: 'why', x: 236, y: 98, w: 471, h: 210, item: { type: 'insight-panel', input: EXAMPLE_INSIGHT_PANEL } }] }), /data-kd-type='insight-panel'[^>]*><section class="cpi">/, 'the shell takes it as an item');
+});
+
+// ------------------------------------------------------------------ data table (original code, no port)
+const routes = () => clone(F.FERRY_TABLES.base);
+const order = (input) => tableView(input).rows.map((r) => r.id);
+
+test('data table: original work with its ideas named, nothing copied', () => {
+  const d = dataTable.DERIVED_FROM;
+  assert.equal(d.original, true);
+  assert.deepEqual(d.copied, []);
+  const matrix = JSON.parse(readFileSync(new URL('../../catalog/high-star-opportunity-matrix.json', import.meta.url), 'utf8'));
+  for (const idea of d.ideasFrom) assert.ok(matrix.records.some((r) => r.id === idea.split(' ')[0]), `${idea} is a record of the sweep`);
+});
+
+test('data table: columns from a definition, numbers right-aligned with tabular figures, every cell labelled', () => {
+  const html = renderDataTable(EXAMPLE_DATA_TABLE, { idPrefix: 't' });
+  assert.match(html, /<table role='table' id='t-grid' aria-labelledby='t-cap' aria-describedby='t-status'>/);
+  assert.equal(count(html, "role='columnheader' scope='col'"), 5);
+  assert.match(html, /<th role='rowheader' scope='row' class='kd-table__first' data-label='Route' data-align='start'>Marrow Point – Old Quay<\/th>/, 'the first column names the row');
+  assert.match(html, /<td role='cell' data-label='On time' data-align='end' data-num=''>94\.8 %<\/td>/);
+  assert.match(html, /<td role='cell' data-label='Change' data-align='end' data-num='' data-tone='bad'>−2\.4 pts<\/td>/);
+  assert.match(html, /<td role='cell' data-label='Passengers' data-align='end' data-num=''>184,200<\/td>/);
+  assert.match(html, /data-label='Vessel class' data-align='start'>–<\/td>/, 'a missing value is a dash');
+  assert.doesNotMatch(html, /undefined|NaN|null|\[object/);
+  const css = readFileSync(new URL('../kit/dashboard/kit-table.css', import.meta.url), 'utf8');
+  assert.match(css, /\[data-align='end'\] \{ text-align: right; \}/);
+  assert.match(css, /\[data-num\] \{ font-variant-numeric: tabular-nums; \}/);
+  assert.match(css, /@container \(max-width: 520px\)[\s\S]*content: attr\(data-label\)/, 'narrow: each value carries its column label');
+  assert.match(css, /\.kd-table__first \{ position: sticky; left: 0;/);
+  assert.equal(formatNumber(-1234567.891, { decimals: 2 }), '−1,234,567.89');
+  assert.equal(formatNumber(-0.04, { decimals: 1, signed: true }), '0.0', 'a rounded zero has no sign');
+  assert.equal(formatNumber(1234.5, { decimals: 1, group: ' ', decimal: ',', prefix: '€ ' }), '€ 1 234,5');
+});
+
+test('data table: sorting by state, with aria-sort, missing values last and ties in the given order', () => {
+  const t = routes();
+  t.state = { sort: { key: 'punctuality', dir: 'asc' }, pageSize: 20 };
+  assert.deepEqual(order(t).slice(0, 2), ['outer', 'skerries']);
+  const html = renderDataTable(t);
+  assert.equal(count(html, "aria-sort='ascending'"), 1);
+  assert.equal(count(html, "aria-sort='none'"), 3);
+  assert.match(html, /<th role='columnheader' scope='col' data-align='start'><span>Vessel class<\/span><\/th>/, 'a column that cannot be sorted has no button and no aria-sort');
+  const view = tableView(t);
+  assert.deepEqual(nextTableState(view, { type: 'sort', key: 'punctuality' }).sort, { key: 'punctuality', dir: 'desc' });
+  assert.equal(nextTableState(tableView({ ...t, state: { sort: { key: 'punctuality', dir: 'desc' } } }), { type: 'sort', key: 'punctuality' }).sort, null, 'third press: original order');
+  assert.deepEqual(nextTableState(view, { type: 'sort', key: 'route' }).sort, { key: 'route', dir: 'asc' });
+  assert.equal(nextTableState(view, { type: 'sort', key: 'vessel' }), view.state, 'not sortable: no change');
+  const gaps = { caption: 'T', columns: [{ key: 'n', label: 'N' }, { key: 'v', label: 'V', format: {} }], rows: [{ n: 'a', v: 2 }, { n: 'b', v: null }, { n: 'c', v: 10 }, { n: 'd', v: 2 }] };
+  assert.deepEqual(order({ ...gaps, state: { sort: { key: 'v', dir: 'asc' } } }), ['0', '3', '2', '1']);
+  assert.deepEqual(order({ ...gaps, state: { sort: { key: 'v', dir: 'desc' } } }), ['2', '0', '3', '1'], 'the gap stays last, the tie keeps its order');
+  const names = { caption: 'T', columns: [{ key: 'n', label: 'N' }], rows: [{ n: 'Route 10' }, { n: 'route 9' }, { n: 'Route 2' }], state: { sort: { key: 'n', dir: 'asc' } } };
+  assert.deepEqual(order(names), ['2', '1', '0'], 'text sorts without regard to case and with numbers as numbers');
+});
+
+test('data table: text filter, pages and the counts that are shown', () => {
+  const t = routes();
+  t.state = { filter: 'CATAMARAN', pageSize: 3 };
+  const v = tableView(t);
+  assert.equal(v.matched, 5);
+  assert.equal(v.total, 9);
+  assert.equal(v.pages, 2);
+  assert.equal(v.rows.length, 3);
+  assert.match(renderDataTable(t), /role='status' aria-live='polite'>0 selected · 1–3 of 5 matching rows \(9 in all\)</);
+  assert.match(renderDataTable(t), /data-table-page='prev' data-kd-focus='prev' aria-disabled='true'>Previous<\/button><span class='kd-table__page'>Page 1 of 2<\/span><button type='button' class='kd-table__btn' data-table-page='next' data-kd-focus='next' aria-disabled='false'>/);
+  const second = tableView({ ...t, state: nextTableState(v, { type: 'page', page: 'next' }) });
+  assert.deepEqual([second.state.page, second.rows.length, second.from, second.to], [2, 2, 4, 5]);
+  assert.equal(nextTableState(second, { type: 'page', page: 'next' }).page, 2, 'no page after the last');
+  assert.equal(tableView({ ...t, state: { ...t.state, page: 99 } }).state.page, 2, 'a page beyond the end is the last page');
+  assert.equal(nextTableState(second, { type: 'filter', value: 'double' }).page, 1, 'a new filter starts at page 1');
+  assert.equal(tableView({ ...t, state: { filter: 'catamaran 94.8' } }).matched, 1, 'every word must be found; numbers are searched as drawn');
+  assert.doesNotMatch(renderDataTable({ ...t, features: { pagination: false } }), /kd-table__pager/);
+  assert.equal(tableView({ ...t, state: {}, features: { pagination: false } }).rows.length, 9);
+  assert.doesNotMatch(renderDataTable({ ...t, features: { filter: false } }), /type='search'/);
+});
+
+test('data table: selection with a count, across pages and filters', () => {
+  const t = routes();
+  const html = renderDataTable(t);
+  assert.match(html, /role='status' aria-live='polite'>2 selected · 1–5 of 9 rows</);
+  assert.equal(count(html, "type='checkbox' data-table-select="), 5);
+  assert.match(html, /<tr role='row' data-row='saltmarsh' data-selected><td role='cell' class='kd-table__sel'><input type='checkbox' data-table-select='saltmarsh' data-kd-focus='sel-saltmarsh' aria-label='Select Saltmarsh Shuttle' checked>/);
+  assert.match(html, /data-table-select-page data-kd-focus='sel-page' aria-label='Select all rows on this page' aria-checked='mixed' data-mixed>/);
+  // "outer" is on the second page of this order.
+  const v = tableView({ ...t, state: { ...t.state, selected: ['kestrel', 'outer'] } });
+  assert.equal(v.pageSelection, 'some');
+  const all = nextTableState(v, { type: 'select-page', checked: true });
+  assert.equal(all.selected.length, 5 + 1, 'the page, plus the row chosen on another page');
+  assert.equal(tableView({ ...t, state: all }).pageSelection, 'all');
+  assert.deepEqual(nextTableState(tableView({ ...t, state: all }), { type: 'select-page', checked: false }).selected, ['outer'], 'clearing the page keeps the other page');
+  assert.deepEqual(nextTableState(v, { type: 'select', id: 'kestrel', checked: false }).selected, ['outer']);
+  assert.deepEqual(nextTableState(v, { type: 'select', id: 'marrow', checked: true }).selected, ['kestrel', 'outer', 'marrow']);
+  assert.equal(tableView({ ...t, state: { selected: ['kestrel', 'gone'], filter: 'zzz' } }).selectedCount, 1, 'an id that is not a row is dropped; a filter keeps the selection');
+  assert.doesNotMatch(renderDataTable({ ...t, features: {} }), /checkbox|selected ·/, 'no selection unless asked for');
+});
+
+test('data table: empty states, and wrong input named by its path', () => {
+  const none = renderDataTable(F.FERRY_TABLES.empty);
+  assert.match(none, /<div class='kd-table__empty'><strong>No cancellations<\/strong><span>Every sailing of today/);
+  assert.doesNotMatch(none, /<table|type='search'|kd-table__pager/);
+  assert.match(none, /role='status' aria-live='polite'>0 rows</);
+  const miss = renderDataTable(F.FERRY_TABLES.noMatch);
+  assert.match(miss, /<tbody role='rowgroup'><\/tbody>/);
+  assert.match(miss, /<strong>No rows match the filter<\/strong>.*data-table-clear data-kd-focus='clear'>Clear filter<\/button>/);
+  assert.match(miss, /value='hovercraft'/);
+  for (const [name, input] of Object.entries(F.FERRY_TABLES)) assert.doesNotMatch(renderDataTable(input), /undefined|NaN|\[object/, name);
+  const bad = (change, path, pattern) => { const b = routes(); change(b); throwsKit(() => renderDataTable(b), path, pattern); };
+  bad((b) => { delete b.caption; }, 'table.caption');
+  bad((b) => { b.columns = []; }, 'table.columns', /1 to 24/);
+  bad((b) => { b.columns[1].key = 'route'; }, 'table.columns[1].key', /unique/);
+  bad((b) => { b.columns[1].key = "x' onclick='1"; }, 'table.columns[1].key', /identifier/);
+  bad((b) => { b.columns[1].align = 'right'; }, 'table.columns[1].align', /start, end, center/);
+  bad((b) => { b.columns[1].format.decimals = 9; }, 'table.columns[1].format.decimals');
+  bad((b) => { b.columns[0].tone = { goodWhen: 'up' }; }, 'table.columns[0].tone', /numeric column/);
+  bad((b) => { b.rows[2].punctuality = '88,2'; }, 'table.rows[2].punctuality', /finite number/);
+  bad((b) => { b.rows[1].id = 'kestrel'; }, 'table.rows[1].id', /unique/);
+  bad((b) => { b.rows[0].route = { name: 'x' }; }, 'table.rows[0].route');
+  bad((b) => { b.state.sort = { key: 'vessel' }; }, 'table.state.sort.key', /sortable column keys route, punctuality/);
+  bad((b) => { b.state.pageSize = 0; }, 'table.state.pageSize');
+  bad((b) => { b.labels = { nxt: 'Weiter' }; }, 'table.labels.nxt', /one of filter, sortBy/);
+  assert.match(renderDataTable({ ...routes(), labels: { next: 'Weiter', page: 'Seite {page} von {pages}' } }), /Seite 1 von 2<\/span>.*>Weiter<\/button>/);
 });

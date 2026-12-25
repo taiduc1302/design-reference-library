@@ -3567,8 +3567,8 @@
       "kind": "kit",
       "title": "Dashboard kit",
       "catalog_title": "Dashboard",
-      "use_for": "Stat cards, page and chart headers, toggle, tile slicer, a filter panel (single and multiple choice, Clear, Apply), a notification panel, an insight panel and a scaling report shell for your own data, in the City scorecard look.",
-      "not_for": "Tables: not built yet. The filter panel reports the choice; it does not filter your data. Notifications that need a button. A generated insight: the insight panel shows the sentence you give it.",
+      "use_for": "Stat cards, page and chart headers, toggle, tile slicer, a filter panel (single and multiple choice, Clear, Apply), a notification panel, an insight panel, a data table (sort, filter, pages, selection, cards on narrow screens) and a scaling report shell for your own data, in the City scorecard look.",
+      "not_for": "A table with a filter per column, grouped rows or graphics in cells. The filter panel reports the choice; it does not filter your data. Notifications that need a button. A generated insight: the insight panel shows the sentence you give it.",
       "tags": [
         "kpi-card",
         "page-shell",
@@ -3584,6 +3584,7 @@
       "exports": {
         "render": [
           "renderChartHeader",
+          "renderDataTable",
           "renderFilterOverlay",
           "renderFilterPanel",
           "renderInsightPanel",
@@ -3598,6 +3599,7 @@
         ],
         "mount": [
           "mountChartHeader",
+          "mountDataTable",
           "mountFilterPanel",
           "mountInsightPanel",
           "mountNotificationPanel",
@@ -3611,7 +3613,10 @@
         "function": [
           "KitInputError",
           "filterValues",
+          "formatNumber",
+          "nextTableState",
           "readFilterValues",
+          "tableView",
           "wireFilterPanel"
         ],
         "constant": [
@@ -3619,6 +3624,7 @@
           "CHART_HEADER_PILLS",
           "CHART_HEADER_SIZE",
           "EXAMPLE_CHART_HEADER",
+          "EXAMPLE_DATA_TABLE",
           "EXAMPLE_FILTER_PANEL",
           "EXAMPLE_INSIGHT_PANEL",
           "EXAMPLE_NOTIFICATION_PANEL",
@@ -3643,6 +3649,7 @@
           "STAT_CARD_ICONS",
           "STAT_CARD_PALETTE",
           "STAT_CARD_SIZE",
+          "TABLE_LABELS",
           "TILE_ARTWORK",
           "TILE_SLICER_SIZE",
           "TOGGLE_SIZE",
@@ -3678,6 +3685,7 @@
           "components/kit/dashboard/filter-panel.mjs",
           "components/kit/dashboard/notification-panel.mjs",
           "components/kit/dashboard/insight-panel.mjs",
+          "components/kit/dashboard/data-table.mjs",
           "components/kit/dashboard/report-shell.mjs",
           "components/kit/dashboard/items.mjs",
           "components/fidelity/city-dashboard/city-page-html.mjs",
@@ -3706,6 +3714,7 @@
           "components/kit/dashboard/kit-dashboard.css",
           "components/kit/dashboard/kit-city.css",
           "components/kit/dashboard/kit-panels.css",
+          "components/kit/dashboard/kit-table.css",
           "components/fidelity/city-dashboard/city-dashboard.css",
           "components/fidelity/city-dashboard/city-report.css",
           "components/fidelity/city-performance-insight/city-performance-insight.css",
@@ -3751,6 +3760,7 @@
           "components/fidelity/city-yoy-pill/city-yoy-pill.mjs",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
           "components/kit/dashboard/controls.mjs",
+          "components/kit/dashboard/data-table.mjs",
           "components/kit/dashboard/filter-panel.mjs",
           "components/kit/dashboard/index.mjs",
           "components/kit/dashboard/insight-panel.mjs",
@@ -3759,6 +3769,7 @@
           "components/kit/dashboard/kit-core.mjs",
           "components/kit/dashboard/kit-dashboard.css",
           "components/kit/dashboard/kit-panels.css",
+          "components/kit/dashboard/kit-table.css",
           "components/kit/dashboard/notification-panel.mjs",
           "components/kit/dashboard/page-header.mjs",
           "components/kit/dashboard/report-shell.mjs",
@@ -3793,6 +3804,7 @@
         "components/kit/dashboard/filter-panel.mjs",
         "components/kit/dashboard/notification-panel.mjs",
         "components/kit/dashboard/insight-panel.mjs",
+        "components/kit/dashboard/data-table.mjs",
         "components/kit/dashboard/report-shell.mjs",
         "components/kit/dashboard/items.mjs",
         "components/fidelity/city-dashboard/city-page-html.mjs",
@@ -3897,6 +3909,7 @@
         "note": "renderReportShell(EXAMPLE_REPORT_SHELL) returned a non-empty string in Node without DOM globals.",
         "render_functions": {
           "renderChartHeader": "RENDERED",
+          "renderDataTable": "RENDERED",
           "renderFilterOverlay": "RENDERED",
           "renderFilterPanel": "RENDERED",
           "renderInsightPanel": "RENDERED",
@@ -3935,6 +3948,7 @@
       },
       "limits": [
         "html slots and overlay of the report shell are trusted markup: never pass raw user input.",
+        "The data table is original code without a port behind it: there is no source to compare it with.",
         "Type is the source report's: 9-12 px in many places.",
         "No fidelity status: a kit is a generalisation of the ports, not a port."
       ],
@@ -3979,6 +3993,7 @@
         "components/kit/dashboard/LICENSE-the-world-of-peaches.txt",
         "components/kit/dashboard/README.md",
         "components/kit/dashboard/controls.mjs",
+        "components/kit/dashboard/data-table.mjs",
         "components/kit/dashboard/examples/ferry.mjs",
         "components/kit/dashboard/filter-panel.mjs",
         "components/kit/dashboard/fixtures.mjs",
@@ -3989,6 +4004,7 @@
         "components/kit/dashboard/kit-core.mjs",
         "components/kit/dashboard/kit-dashboard.css",
         "components/kit/dashboard/kit-panels.css",
+        "components/kit/dashboard/kit-table.css",
         "components/kit/dashboard/notification-panel.mjs",
         "components/kit/dashboard/page-header.mjs",
         "components/kit/dashboard/report-shell.mjs",
@@ -5162,6 +5178,7 @@
         "filter-panel",
         "notifications",
         "insight-panel",
+        "table",
         "cover-page",
         "chart-line",
         "chart-bar",

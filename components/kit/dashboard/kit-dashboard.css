@@ -2,3 +2,4 @@
    stylesheets (no copies) and adds the kit's small generic layer. */
 @import url('kit-city.css');
 @import url('kit-panels.css');
+@import url('kit-table.css');

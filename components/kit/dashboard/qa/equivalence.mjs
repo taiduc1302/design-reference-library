@@ -24,6 +24,8 @@ import { renderNotificationPanel, notificationPanelBody, renderNotificationOverl
 import { renderPerformanceInsight } from '../../../fidelity/city-performance-insight/city-performance-insight.mjs';
 import { BASE_INSIGHT, INSIGHT_STATES } from '../../../fidelity/city-performance-insight/fixtures.mjs';
 import { renderInsightPanel, insightPanelBody } from '../insight-panel.mjs';
+import { renderDataTable } from '../data-table.mjs';
+import { FERRY_TABLES } from '../examples/ferry.mjs';
 
 const CITY_CSS = ['/components/fidelity/city-dashboard/city-dashboard.css', '/components/fidelity/city-dashboard/city-report.css'];
 const KIT_CSS = ['/components/kit/dashboard/kit-dashboard.css'];
@@ -95,8 +97,18 @@ function notesCase(compute, fixtures) {
 const page2View = (s) => { const { data, city, year } = filterState(s); return N.computePage2NotificationsModel({ city, year, current: contextScores(data, { city, year }), previous: contextScores(data, { city, year: year - 1 }) }); };
 
 const INSIGHTS = { base: BASE_INSIGHT, ...INSIGHT_STATES };
+const TABLE_STATES = { base: [620, 420], wide: [620, 460], cards: [390, 900] };
 
 export const CASES = {
+  // Original item without a port: nothing to compare with (`kitOnly`), but host-page CSS must not change it.
+  'data-table/ferry': {
+    item: 'data-table', kitOnly: true, size: [620, 460], states: ['wide', 'base'], kitCss: KIT_CSS,
+    kit: (s) => at(TABLE_STATES[s][0], renderDataTable(FERRY_TABLES[s], { idPrefix: 'eq' })),
+  },
+  'data-table/ferry-cards': {
+    item: 'data-table', kitOnly: true, size: [390, 900], states: ['cards'], kitCss: KIT_CSS,
+    kit: () => at(390, renderDataTable(FERRY_TABLES.base, { idPrefix: 'eq' })),
+  },
   // The insight card in its container on the Performance page (471 × 210).
   'insight-panel/performance': {
     item: 'insight-panel', size: [471, 210], states: Object.keys(INSIGHTS), portCss: ['/components/fidelity/city-performance-insight/city-performance-insight.css'], kitCss: KIT_CSS,

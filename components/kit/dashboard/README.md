@@ -33,6 +33,7 @@ Live pages (serve the repository root over HTTP): [`examples/items.html`](./exam
 | `Toggle` | 2–6 `{ id, label }`, `active` | 220 × 25 |
 | `TileSlicer` | title, 2–8 `{ id, label, image? / art? / colors? }`, `active` | 369 × 345 |
 | `FilterPanel` | title, 1–8 groups of single choice (a select) or multiple choice (checkboxes), summary of what is active, Clear, optional Apply | 234 × 720 as the report's pane; as a block it is as tall as its content |
+| `DataTable` | caption, 1–24 columns (key, label, align, number format, sortable), up to 5000 rows; sort, text filter, pages, sticky first column, selection, empty states | fluid; a card per row at 520 px and less |
 | `InsightPanel` | headline, text with highlighted values, optional explanation line, rule colour | 471 × 210 in the report; as tall as its content otherwise |
 | `NotificationPanel` | title, subtitle, badge, 0–8 toned cards (label, meta, title, text with highlighted values), a light closing card, an empty state | 280 × 720; `height: 'auto'` follows the content |
 | `ReportShell` | navigation (1–12 pages), header, up to 3 actions, background frames, positioned visuals, a kit panel as the pane over the page | 1280 × 720, scales |
@@ -62,6 +63,37 @@ mountFilterPanel(element, {
 - `renderFilterPanel` is a block for a page column: it takes the width of its container, also at 390 px. In a report shell pass `overlay: { item: { type: 'filter-panel', input } }`: the panel is then the report's pane, a modal dialog with the dimmed page and a close button; below 1000 px it is a sheet at the left edge that stays in view while the page scrolls. The shell moves focus into the pane and back, keeps Tab inside it, and reports the choice through `onFilter` and a request to close through `onAction('close')`.
 - The pane is the author's 220 × 700 px box as a minimum. More groups make it longer and its frame scrolls.
 - Contrast: hints (10 px at 50 % white) and the footnote (8 px at 40 % white) are the author's and are below 4.5:1 on the navy. Do not put anything a reader must see there.
+
+## Data table
+
+```js
+import { mountDataTable } from './components/kit/dashboard/index.mjs';
+
+const table = mountDataTable(element, {
+  caption: 'Routes, summer 2026',
+  columns: [
+    { key: 'route', label: 'Route' },                                                    // first column: names the row, stays in view
+    { key: 'punctuality', label: 'On time', format: { decimals: 1, suffix: ' %' } },     // numeric: right-aligned, tabular figures
+    { key: 'change', label: 'Change', format: { decimals: 1, signed: true, suffix: ' pts' }, tone: { goodWhen: 'up' } },
+    { key: 'vessel', label: 'Vessel class', sortable: false },
+  ],
+  rows: [{ id: 'kestrel', route: 'Kestrel Sound', punctuality: 92.4, change: 3.3, vessel: 'Double-ended' }],
+  state: { sort: { key: 'punctuality', dir: 'desc' }, pageSize: 10 },
+  features: { selection: true },
+}, { onChange: (state, { reason }) => save(state) });   // state: { sort, filter, page, pageSize, selected }
+```
+
+- This item is original code, not a port: there is nothing of the City report in it but the colours and the focus ring. Ideas came from the descriptions of TanStack Table (one plain state object), Blueprint and Ant Design (fixed first column, selection count) and bootstrap-table (card view); no code was copied or read.
+- **State.** The table is a function of rows and one state object. The mounted table keeps that state and reports every change (`onChange`, event `kd-table-change`); `update(nextInput)` brings new rows and keeps the reader's sort, filter and selection unless `nextInput.state` is given. Without a browser, `tableView(input)` gives the rows of the page and the counts and `nextTableState(view, action)` the next state.
+- **Sorting.** A header is a button: a click, Enter or Space goes ascending, descending, original order; the header cell carries `aria-sort`. Numbers sort as numbers, text without regard to case and with digits as numbers; missing values are always last.
+- **Filter.** Every word typed must occur in the row, in any column, as it is drawn ("94.8", not 94.8000). The field keeps its focus while the rows change.
+- **Pages.** Previous and Next with "Page 2 of 5"; a button at the end is `aria-disabled` and keeps the focus. `features.pagination: false` shows every row.
+- **Selection** (`features.selection`). A checkbox per row and one for the page (mixed when part of it is chosen). The selection survives sorting, filtering and paging; the status line says "3 selected · 1–10 of 48 rows" and is a live region.
+- **Sticky first column.** When the columns need more room than there is, the region scrolls sideways under the first column and becomes a Tab stop.
+- **Narrow container (520 px and less, so also 390 px screens).** No sideways scrolling: each row is a card, the first cell its title, every other cell a line with the column label at the left. The header row is hidden there; a "Sort by" select takes its place. The select-the-page checkbox is not offered in the card view.
+- **Empty.** No rows at all: `empty.title` and `empty.text`. No row matches the filter: a message with a "Clear filter" button.
+- **Text.** Every cell, label and caption is escaped. `labels` replaces the English wording of the controls (see `TABLE_LABELS`).
+- Limits: one text filter for all columns (no filter per column), no grouping, no column resizing or reordering, no virtual scrolling (5000 rows are sorted and filtered in memory; only a page is drawn), cells hold text, not markup. `roles` are written out so that the table keeps its meaning for assistive technology when the card view changes its display; that was not tested with a screen reader.
 
 ## Insight panel
 
@@ -125,6 +157,6 @@ The panels are the exception to "import, do not copy": the port's `renderFilterP
 ## Checks
 
 - `node --test components/tests/kit-dashboard.test.mjs`
-- `python scripts/qa_kit_dashboard.py` — pixel equivalence with the port, the example pages at 1440 / 1024 / 768 / 390 / 320 px with and without reduced motion, interaction (the filter panel by keyboard, the scrolling notification list, and both as the pane of the shell at 1440 and 390 px), hostile host CSS. Evidence: [`docs/evidence/kit-dashboard/`](../../../docs/evidence/kit-dashboard/).
+- `python scripts/qa_kit_dashboard.py` — pixel equivalence with the port, the example pages at 1440 / 1024 / 768 / 390 / 320 px with and without reduced motion, interaction (the filter panel by keyboard, the scrolling notification list, both as the pane of the shell at 1440 and 390 px, the data table by mouse and keyboard and as cards at 390 px), hostile host CSS. Evidence: [`docs/evidence/kit-dashboard/`](../../../docs/evidence/kit-dashboard/).
 
-Not built: tables.
+Not built: a filter per column, grouped rows and cells with graphics in the table (the port's ranking table has in-cell images: [`city-ranking-cells`](../../fidelity/city-ranking-cells/)).

@@ -99,6 +99,7 @@ export const STACK_DEFAULTS = Object.freeze({
   'tile-slicer': Object.freeze({ surface: true }),
   'chart-header': Object.freeze({ height: 'auto' }),
   'insight-panel': Object.freeze({ height: 'auto', surface: true }),
+  'data-table': Object.freeze({ height: 'auto' }),
 });
 
 /** Kit panels that can lie over the page as the report's pane: type → render(input, opts). */
