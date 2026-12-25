@@ -107,13 +107,13 @@ The same input is `examples[1]` of all three schemas; `examples[0]` is the first
 | `gapCellSvg` | `gapCellSvg(input)` | 1 |  |
 | `yoyCellSvg` | `yoyCellSvg(input)` | 1 |  |
 | `computeSparklineModel` | `computeSparklineModel(input)` | 1 | "Page 1 - Ranking Display Sparkline": |
-| `sparklineCellSvg` | `sparklineCellSvg(input, { animate = true } = {})` | 1 | The SVG of SVGImageURL ('%23' written as '#'). |
+| `sparklineCellSvg` | `sparklineCellSvg(input, options = {})` | 1 | The SVG of SVGImageURL ('%23' written as '#'). |
 | `renderGapCell` | `renderGapCell(input)` | 1 | The measures' return values as encoded data URIs (D1); '' where the sparkline measure returns BLANK(). |
 | `renderYoyCell` | `renderYoyCell(input)` | 1 |  |
 | `renderSparklineCell` | `renderSparklineCell(input, options)` | 2 |  |
-| `gapCellLabel` | `gapCellLabel(input, { metric } = {})` | 1 | Text alternatives (the source images have none; D4). |
-| `yoyCellLabel` | `yoyCellLabel(input, { metric } = {})` | 1 |  |
-| `sparklineCellLabel` | `sparklineCellLabel(input, { metric } = {})` | 1 |  |
+| `gapCellLabel` | `gapCellLabel(input, options = {})` | 1 | Text alternatives (the source images have none; D4). |
+| `yoyCellLabel` | `yoyCellLabel(input, options = {})` | 1 |  |
+| `sparklineCellLabel` | `sparklineCellLabel(input, options = {})` | 1 |  |
 | `renderGapCellImage` | `renderGapCellImage(input, opts)` | 2 | &lt;img&gt; strings at the table image size (CSS: |
 | `renderYoyCellImage` | `renderYoyCellImage(input, opts)` | 2 |  |
 | `renderSparklineCellImage` | `renderSparklineCellImage(input, opts = {})` | 1 |  |
@@ -126,7 +126,7 @@ Each cell exists in five forms; `X` stands for `Gap`, `Yoy` or `Sparkline`:
 - **`renderXCell(input)`** (`renderGapCell`, `renderYoyCell`, `renderSparklineCell`) returns only the data URI, for your own `<img>` or a CSS background.
 - **`xCellSvg(input)`** (`gapCellSvg`, `yoyCellSvg`, `sparklineCellSvg`) returns the SVG text.
 - **`xCellLabel(input, { metric })`** (`gapCellLabel`, `yoyCellLabel`, `sparklineCellLabel`) returns the text alternative.
-- **`computeGapModel`, `computeYoyModel`, `computeSparklineModel`** return the values keyed by the source DAX variable names: for the pills `CurrentYear`, `CurrentValue`, `Gap` or `Change`, `IsTop3Positive`, `IsTop3Negative`, `Top3Positive`, `Top3Negative` (city names), `state` (`top`, `bottom`, `none`) and `FormattedValue`; for the sparkline `rows`, `Points`, `YMinValue`, `YMaxValue`, `SelectedX`, `SelectedY`, `BulletColor`, `GradID` and `visible`.
+- **`computeGapModel`, `computeYoyModel`, `computeSparklineModel`** return the values keyed by the source DAX variable names: for the pills `CurrentYear`, `CurrentValue`, `Gap` or `Change`, `IsTop3Positive`, `IsTop3Negative`, `Top3Positive`, `Top3Negative` (city names), `state` (`top`, `bottom`, `none`) and `FormattedValue`; for the sparkline `rows`, `Points`, `YMinValue`, `YMaxValue`, `SelectedX`, `SelectedY`, `BulletColor`, `GradID` and `visible`. Each model also has `warnings`: a list of sentences about input that is drawn as the source draws it but whose colours or numbers mislead (no value for the year, six cities or fewer, benchmarks without the year shown, a selected year that has no place in the image). It is empty for ordinary input and never printed. `dotVisible` of the sparkline is false when the dot lies outside the image.
 - **`mountRankingCell(target, kind, input, options)`** renders one cell into `target` (for example a `<td>`, replacing its children) and returns `{ update(nextInput), destroy() }`. `kind` is `'gap'`, `'yoy'` or `'sparkline'`; anything else throws `RangeError: kind must be gap, yoy or sparkline`. The sparkline is drawn without animation when the user prefers reduced motion and is redrawn when that preference changes; `options.animate` overrides it, `options.metric` is passed on. `destroy` removes the media-query listener and empties `target`. Throws `TypeError: target must be a DOM element` when `target` has no `replaceChildren`.
 - No events or callbacks. `daxSub` is the helper for subtraction with missing values; `CELL_COLORS`, `SPARK_YEARS` and `SOURCE` are frozen constants.
 
@@ -146,14 +146,14 @@ The three cells of a row take the same object. One schema per cell records what 
 | `cities.<key>[].value` | number | yes | – | The metric for that city and year (any unit; one decimal is printed). |
 | `selectedYear` | integer \| null | no | `null` | The year picked in a year filter; the cell then shows that year. null or missing: the latest year for which the row city has a row. |
 | `year` | integer | no | – | Overrides `selectedYear` and the latest-year rule. Rarely needed. |
-| `benchmarks` | object | no | – | Optional benchmark per year (key: the year, value: a finite number) to use in place of the mean of all cities. Only the entry for the year shown is read and checked. |
+| `benchmarks` | object \| null | no | `null` | Optional benchmark per year (key: the year, value: a finite number) to use in place of the mean of all cities; null means none. Only the entry for the year shown is read and checked. Without an entry for that year the mean is used, and computeGapModel(input).warnings says so. |
 | `benchmarks.<key>` | number | no | – | Benchmark for the year named by the key. |
 <!-- usage:end input -->
 
 <!-- usage:begin throws input.schema.json -->
 | Input | Why | Error | Message |
 |---|---|---|---|
-| `the input` = `null` | input is not an object | `TypeError` | `input must be an object` |
+| `the input` = `null` | input is not an object (null, a string, an array) | `TypeError` | `input must be an object` |
 | `city` missing | missing or null | `TypeError` | `city is required` |
 | `city` = `""` | empty, blank or not a string | `TypeError` | `city must be a non-empty string` |
 | `city` = `"Nowhere"` | not a key of `cities` (a rule JSON Schema cannot express) | `RangeError` | `city "Nowhere" is not in cities` |
@@ -166,6 +166,7 @@ The three cells of a row take the same object. One schema per cell records what 
 | `selectedYear` = `"2024"` | not an integer (null is accepted) | `TypeError` | `selectedYear must be an integer year` |
 | `year` = `"2024"` | not an integer | `TypeError` | `year must be an integer year` |
 | `benchmarks` = `{"2024": "60"}` | the benchmark of the year shown is not a finite number | `TypeError` | `benchmarks[2024] must be a finite number` |
+| `benchmarks` = `[60]` | neither an object nor null | `TypeError` | `benchmarks must be an object { year: value }` |
 <!-- usage:end throws -->
 
 Accepted silently:
@@ -176,8 +177,10 @@ Accepted silently:
 | `selectedYear` missing | The latest year of the row city is shown (2024 here, the same cell). |
 | `benchmarks` = `{"2024": 60}` | The gap is taken against 60 instead of the mean of the eight cities (69.4). |
 | `year` = `2020` | `year` wins over `selectedYear`: the 2020 gap, one of the three largest that year (blue). |
-| `selectedYear` = `1999` | No city has a row for that year: an empty pill. All cities tie, so every cell is blue. |
+| `selectedYear` = `1999` | No city has a row for that year: an empty pill. All cities tie, so every cell is blue (source behaviour); the text alternative says "no value", and computeGapModel(input).warnings names the year. |
 | `city` = `"Tidewater Union"` | Red marks the three smallest gaps of the table, here -2.9. |
+| `benchmarks` = `null` | The same as leaving it out: the mean of all cities. |
+| `benchmarks` = `{"2019": 60}` | No entry for the year shown: the mean of all cities, and a sentence in computeGapModel(input).warnings. |
 <!-- usage:end fallbacks -->
 
 ### YoY cell
@@ -199,7 +202,7 @@ Accepted silently:
 <!-- usage:begin throws input-yoy.schema.json -->
 | Input | Why | Error | Message |
 |---|---|---|---|
-| `the input` = `null` | input is not an object | `TypeError` | `input must be an object` |
+| `the input` = `null` | input is not an object (null, a string, an array) | `TypeError` | `input must be an object` |
 | `city` missing | missing or null | `TypeError` | `city is required` |
 | `city` = `""` | empty, blank or not a string | `TypeError` | `city must be a non-empty string` |
 | `city` = `"Nowhere"` | not a key of `cities` (a rule JSON Schema cannot express) | `RangeError` | `city "Nowhere" is not in cities` |
@@ -223,6 +226,7 @@ Accepted silently:
 | `city` = `"Tidewater Union"` | Red marks the three smallest changes of the table, not falls: +0.2 is red here because five ports rose more. |
 | `city` = `"Gull Sound"` | Neither among the three largest nor the three smallest: dark text, no pill colour. |
 | `benchmarks` = `{"2024": 60}` | Ignored: the same cell. |
+| `selectedYear` = `1999` | No city has a row for that year: an empty pill, blue because all cities tie (source behaviour); computeYoyModel(input).warnings names the year. |
 <!-- usage:end fallbacks -->
 
 ### Sparkline cell
@@ -236,7 +240,7 @@ Accepted silently:
 | `cities.<key>[].year` | integer | yes | – | Calendar year. |
 | `cities.<key>[].value` | number | yes | – | The metric for that city and year (any unit; one decimal is printed). |
 | `selectedYear` | integer \| null | no | `null` | The year picked in a year filter: a dot marks it, blue when the value did not fall from the year before (a missing year before counts as 0), red when it fell. null or missing: no dot. A year outside 2015 to 2024 puts the dot outside the image. |
-| `year` | integer | no | – | Checked (it must be an integer) but not used by this cell. |
+| `year` | integer | no | – | Accepted for symmetry with the pills; this cell neither reads nor checks it. |
 | `benchmarks` | object | no | – | Accepted for symmetry with the gap cell; this cell neither reads nor checks it. |
 | `benchmarks.<key>` | number | no | – | Not read by this cell. |
 <!-- usage:end input -->
@@ -244,7 +248,7 @@ Accepted silently:
 <!-- usage:begin throws input-sparkline.schema.json -->
 | Input | Why | Error | Message |
 |---|---|---|---|
-| `the input` = `null` | input is not an object | `TypeError` | `input must be an object` |
+| `the input` = `null` | input is not an object (null, a string, an array) | `TypeError` | `input must be an object` |
 | `city` = `""` | empty, blank or not a string | `TypeError` | `city must be a non-empty string` |
 | `city` = `"Nowhere"` | not a key of `cities` (a rule JSON Schema cannot express) | `RangeError` | `city "Nowhere" is not in cities` |
 | `cities` missing | missing, null or an array | `TypeError` | `cities must be an object { city: [{year, value}] }` |
@@ -254,7 +258,6 @@ Accepted silently:
 | `cities.Ansel Quay[0].value` missing | a row without a finite number | `TypeError` | `cities[Ansel Quay][0].value must be a finite number` |
 | `cities.Ansel Quay` = `[{"year": 2016, "value": 55.9}, {"year": 2016, "value": 5…` | two rows for the same year (a rule JSON Schema cannot express) | `RangeError` | `cities[Ansel Quay] has two rows for 2016` |
 | `selectedYear` = `"2024"` | not an integer (null is accepted) | `TypeError` | `selectedYear must be an integer year` |
-| `year` = `"2024"` | not an integer, although this cell does not use it | `TypeError` | `year must be an integer year` |
 | `cities` = `{"Lantern Rock": [{"year": 2025, "value": 66.9}, {"year":…` | no city has a year between 2015 and 2024 (a rule JSON Schema cannot express) | `RangeError` | `cities have no year between 2015 and 2024` |
 <!-- usage:end throws -->
 
@@ -267,11 +270,12 @@ Accepted silently:
 | `city` = `null` | Nothing is rendered (empty string). |
 | `selectedYear` missing | The line without a dot. |
 | `selectedYear` = `2020` | The value rose from 2019: a blue dot. |
-| `selectedYear` = `1999` | A year outside 2015 to 2024: the dot is placed outside the image, yet the text alternative says "marked". |
+| `selectedYear` = `1999` | A year outside 2015 to 2024: the source places the dot outside the image, so nothing is marked and the text alternative does not say so; computeSparklineModel(input).warnings names the year. |
 | `year` = `2020` | Ignored: 2024 stays marked. |
+| `year` = `"2020"` | Not checked either: the same cell. |
 <!-- usage:end fallbacks -->
 
-Not validated in any cell: the scale of the values, gaps between years, and a `benchmarks` that is not a plain object (an array or null is ignored). A city whose latest row is older than the others' is shown for its own latest year against that year's benchmark, and for every other row its missing value counts as 0, the smallest of all (SOURCE.md N4).
+Not validated in any cell: the scale of the values and gaps between years. A city whose latest row is older than the others' is shown for its own latest year against that year's benchmark, and for every other row its missing value counts as 0, the smallest of all (SOURCE.md N4).
 
 ## Hard-wired copy
 
@@ -283,7 +287,7 @@ Nothing visible except the numbers; the fixed text is in the text alternatives. 
 - `<city>: <metric> <change> from <year - 1> to <year> (text alternative of the YoY cell)`
 - `, among the three largest changes / , among the three smallest changes`
 - `<city> <metric> trend 2015–2024 (text alternative of the sparkline cell)`
-- `; <year> marked, down from <year - 1> / ; <year> marked, not down from <year - 1>`
+- `; <year> marked, down from <year - 1> / ; <year> marked, not down from <year - 1> (only when the dot lies inside the image)`
 - `no value (in a text alternative when the cell is empty)`
 - `2015–2024 (the fixed window of the sparkline)`
 <!-- usage:end hard-wired -->
@@ -329,7 +333,7 @@ Every `render…`, `…Svg`, `…Label` and `compute…` function works without 
 - "Three largest" keeps ties: four or more cells can be blue (SOURCE.md, `TOPN`).
 - A missing previous year counts as 0, so the first year of a series shows the value itself as the change and is usually blue (SOURCE.md N3).
 - A missing year inside 2015–2024 pulls the sparkline far below the image at that point (SOURCE.md N5).
-- A selected year outside 2015–2024 leaves the sparkline's dot outside the image while the text alternative says "marked".
+- A selected year outside 2015–2024, or one for which the city has no row, puts the sparkline's dot outside the image (source behaviour). The text alternative then does not say "marked", and `warnings` names the year.
 - The source writes raw SVG after `data:image/svg+xml;utf8,`; here the URI is percent-encoded (SOURCE.md D1).
 - Defects found while writing this file are listed in [`docs/handoff/usage-docs.md`](../../../docs/handoff/usage-docs.md).
 
