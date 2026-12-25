@@ -353,12 +353,18 @@
           "css": ".cpk { --cpk-accent: rgb(1, 2, 3); }",
           "selector": ".cpk-icon",
           "property": "stroke",
-          "expectNot": "rgb(1, 2, 3)"
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ".cpk { --cpk-accent: rgb(1, 2, 3); }",
+          "selector": ".cpk-action",
+          "property": "background-color",
+          "expectNot": "rgba(74, 155, 155, 0.12)"
         }
       ],
       "cssVars": {
         "--cpk-bg": "Card background and the background of the slide-up analysis.",
-        "--cpk-accent": "Left rule and title of the Action block, focus outline. The icon stroke and the Action block tint are literals (#4A9B9B) and do not follow it.",
+        "--cpk-accent": "Icon stroke, tint (12 %), left rule and title of the Action block, focus outline. In a browser without color-mix() the tint stays the source teal.",
         "--cpk-font": "Font stack. The default has no generic system-ui step: off Windows it falls back to the browser's sans-serif.",
         "--cpk-min-height": "Minimum card height; keeps the slide-up working in an auto-height host. Lower it only if the host has a fixed height."
       }

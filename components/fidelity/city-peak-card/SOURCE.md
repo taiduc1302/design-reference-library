@@ -30,6 +30,7 @@ Every declaration of the `<style>` block and every inline style is kept (12 px p
 | D2 | No | The card fills its host; `min-height: 213px` (`--cpk-min-height`) keeps the slide-up working when the host has no height | The HTML Content visual always gives the measure a sized box |
 | D3 | No | Card is focusable (`tabindex=0`, labelled by its dimension, described by the analysis); the analysis also slides up on keyboard focus and touch tap; Esc dismisses hover, focus and tap; inset 2 px focus outline; transitions off under reduced motion; forced-colors borders | Hover-only disclosure in the source |
 | D4 | No | Semantic `article`/`h3`/`p` elements | Accessibility; identical pixels |
+| D7 | No | The icon stroke and the Action tint read `--cpk-accent` (default `#4A9B9B`; the tint is `color-mix(in srgb, var(--cpk-accent) 12%, transparent)` after the source literal as a fallback) | The source repeats the literal teal in four places; an override of the accent recoloured only two of them. Default pixels unchanged |
 | D5 | No | Below 150 px container width the peak value drops to 15 px and long values wrap | The source has no narrow rule; the report never renders it narrower than 184 px |
 | D6 | No | Input is a typed yearly series; empty, duplicate-year or non-numeric series throw. `city: null` is the measure's “no city selected” (nothing is rendered); an input without the `city` member throws | The component never invents years, and an empty host is never an accident |
 

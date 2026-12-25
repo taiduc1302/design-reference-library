@@ -122,6 +122,18 @@ test('peak card: the model reports a current year that was not given or has no r
   assert.ok(!renderPeakCard(shifted, { idPrefix: 'w' }).includes('Pass currentYear'));
 });
 
+test('peak card: the icon and the Action tint take their colour from --cpk-accent (CPK-3)', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = (await readFile(new URL('../fidelity/city-peak-card/city-peak-card.css', import.meta.url), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
+  const rule = (selector) => css.split('}').find((r) => r.trim().startsWith(`${selector} {`)) ?? '';
+  assert.match(rule('.cpk .cpk-icon'), /stroke:\s*var\(--cpk-accent\)/);
+  // The source tint first (for a browser without color-mix), then the same tint computed from the accent.
+  assert.match(rule('.cpk .cpk-action'), /background:\s*rgba\(74,155,155,0\.12\);\s*background:\s*color-mix\(in srgb, var\(--cpk-accent\) 12%, transparent\)/);
+  assert.match(css, /--cpk-accent:\s*#4A9B9B;/);
+  // The markup keeps the source attribute, so the icon is teal without the stylesheet too.
+  assert.match(renderPeakCard(BASE_PEAK_CARDS[0], { idPrefix: 'c3' }), /<svg class='cpk-icon' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='#4A9B9B'/);
+});
+
 test('peak card: invalid input throws instead of rendering blanks', () => {
   assert.throws(() => computePeakCardModel({ dimension: 'noise', city: 'X', series: [] }), RangeError);
   assert.throws(() => computePeakCardModel({ dimension: 'transit', city: 'X', series: [] }), /at least one/);

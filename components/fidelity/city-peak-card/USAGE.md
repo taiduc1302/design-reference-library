@@ -155,7 +155,7 @@ The exact strings are the `DIMENSIONS` export. The thresholds are fixed too: "ne
 | Property | Default | Declared on | Effect |
 |---|---|---|---|
 | `--cpk-bg` | `#0A1628` | `.cpk` | Card background and the background of the slide-up analysis. |
-| `--cpk-accent` | `#4A9B9B` | `.cpk` | Left rule and title of the Action block, focus outline. The icon stroke and the Action block tint are literals (#4A9B9B) and do not follow it. |
+| `--cpk-accent` | `#4A9B9B` | `.cpk` | Icon stroke, tint (12 %), left rule and title of the Action block, focus outline. In a browser without color-mix() the tint stays the source teal. |
 | `--cpk-font` | `Segoe UI, sans-serif` | `.cpk` | Font stack. The default has no generic system-ui step: off Windows it falls back to the browser's sans-serif. |
 | `--cpk-min-height` | `213px` (`var()` fallback) | not declared: set it on the root element or any ancestor | Minimum card height; keeps the slide-up working in an auto-height host. Lower it only if the host has a fixed height. |
 <!-- usage:end css-vars -->
