@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/taiduc1302/design-reference-library/components/fidelity/peaches-kpi-row/input.schema.json",
   "title": "Peaches KPI row input",
-  "description": "Input of computeKpiRowModel, renderPeachesKpiRow and mountPeachesKpiRow (peaches-kpi-row.mjs). The code ignores unknown members; this schema rejects them to catch typos. Numbers must be finite JavaScript numbers (numeric strings throw); the code checks neither sign nor range.",
+  "description": "Input of computeKpiRowModel, renderPeachesKpiRow and mountPeachesKpiRow (peaches-kpi-row.mjs). The code ignores unknown members; this schema rejects them to catch typos. Numbers must be finite JavaScript numbers (numeric strings throw). Tonnes, dollars and the country count must not be negative; the two years are integers from 1 up. The code does not check that a leader is smaller than its total.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -25,12 +25,14 @@
       "description": "Singular noun placed in the four explanation sentences (\"Global kelp production reached …\"). Missing or null: \"peach\". An empty or blank string throws."
     },
     "productionYear": {
-      "type": "number",
-      "description": "Year of the production figures. Printed rounded to a whole number in the hero footer and explanation; the hero change reads \"vs <productionYear - 1>\". Not checked to be an integer or a plausible year."
+      "type": "integer",
+      "description": "Year of the production figures. Printed rounded to a whole number in the hero footer and explanation; the hero change reads \"vs <productionYear - 1>\". A fraction, 0 or a negative year throws.",
+      "minimum": 1
     },
     "tradeYear": {
-      "type": "number",
-      "description": "Year of the trade figures. Only <tradeYear - 1> is printed (\"vs 2024\" on the three cards)."
+      "type": "integer",
+      "description": "Year of the trade figures. Only <tradeYear - 1> is printed (\"vs 2024\" on the three cards). A fraction, 0 or a negative year throws.",
+      "minimum": 1
     },
     "activeMetric": {
       "enum": [
@@ -56,15 +58,18 @@
       "properties": {
         "tonnes": {
           "type": "number",
-          "description": "Total production in tonnes. Printed in millions with one decimal (26 480 000 → \"26.5M\"); anything below 50 000 prints \"0.0M\". Also the denominator of the leader share and of the EXPORTED ratio."
+          "description": "Total production in tonnes. Printed in millions with one decimal (26 480 000 → \"26.5M\"); anything below 50 000 prints \"0.0M\". Also the denominator of the leader share and of the EXPORTED ratio. A negative number throws.",
+          "minimum": 0
         },
         "previousTonnes": {
           "type": "number",
-          "description": "Previous-year production in tonnes. Change = (tonnes - previousTonnes) / previousTonnes, printed with a sign and at most one decimal (\"+2.2%\", \"-7%\"); 0 here prints \"+0%\"."
+          "description": "Previous-year production in tonnes. Change = (tonnes - previousTonnes) / previousTonnes, printed with a sign and at most one decimal (\"+2.2%\", \"-7%\"); 0 here prints \"+0%\". A negative number throws.",
+          "minimum": 0
         },
         "producingCountries": {
-          "type": "number",
-          "description": "Count printed as \"<n> countries\" (rounded to a whole number) in the hero footer and explanation."
+          "type": "integer",
+          "description": "Count printed as \"<n> countries\" in the hero footer and explanation. A fraction or a negative number throws.",
+          "minimum": 0
         },
         "leader": {
           "type": "object",
@@ -82,7 +87,8 @@
             },
             "tonnes": {
               "type": "number",
-              "description": "Leader production in tonnes. Printed in millions with at most one decimal (\"16.9M t\") and as a whole-percent share of production.tonnes (\"64% share\")."
+              "description": "Leader production in tonnes. Printed in millions with at most one decimal (\"16.9M t\") and as a whole-percent share of production.tonnes (\"64% share\"). A negative number throws; a leader larger than the total is not checked (the share goes above 100 %).",
+              "minimum": 0
             }
           }
         }
@@ -100,11 +106,13 @@
       "properties": {
         "usd": {
           "type": "number",
-          "description": "Export value in US dollars. Printed in billions with one decimal (\"$2.6B\"); below 50 million prints \"$0.0B\". The dollar sign and the B suffix are fixed."
+          "description": "Export value in US dollars. Printed in billions with one decimal (\"$2.6B\"); below 50 million prints \"$0.0B\". The dollar sign and the B suffix are fixed. A negative number throws.",
+          "minimum": 0
         },
         "previousUsd": {
           "type": "number",
-          "description": "Previous-year export value. Change printed with sign and one decimal (\"+6.5%\"); 0 here prints \"+0.0%\"."
+          "description": "Previous-year export value. Change printed with sign and one decimal (\"+6.5%\"); 0 here prints \"+0.0%\". A negative number throws.",
+          "minimum": 0
         },
         "leader": {
           "type": "object",
@@ -122,7 +130,8 @@
             },
             "usd": {
               "type": "number",
-              "description": "Leader export value in US dollars, printed in billions with one decimal (\"$1.0B\") and as a share of exports.usd with one decimal (\"38.6% share\")."
+              "description": "Leader export value in US dollars, printed in billions with one decimal (\"$1.0B\") and as a share of exports.usd with one decimal (\"38.6% share\"). A negative number throws.",
+              "minimum": 0
             },
             "flagUrl": {
               "type": [
@@ -147,11 +156,13 @@
       "properties": {
         "usd": {
           "type": "number",
-          "description": "Import value in US dollars, printed in billions with one decimal (\"$2.9B\")."
+          "description": "Import value in US dollars, printed in billions with one decimal (\"$2.9B\"). A negative number throws.",
+          "minimum": 0
         },
         "previousUsd": {
           "type": "number",
-          "description": "Previous-year import value; change printed with sign and one decimal (\"+7.8%\")."
+          "description": "Previous-year import value; change printed with sign and one decimal (\"+7.8%\"). A negative number throws.",
+          "minimum": 0
         },
         "leader": {
           "type": "object",
@@ -169,7 +180,8 @@
             },
             "usd": {
               "type": "number",
-              "description": "Leader import value in US dollars. Unlike the export leader it is printed in whole millions with thousands separators (\"$431M\", \"$1,235M\"), plus the share of imports.usd with one decimal."
+              "description": "Leader import value in US dollars. Unlike the export leader it is printed in whole millions with thousands separators (\"$431M\", \"$1,235M\"), plus the share of imports.usd with one decimal. A negative number throws.",
+              "minimum": 0
             },
             "flagUrl": {
               "type": [
@@ -193,11 +205,13 @@
       "properties": {
         "exportTonnes": {
           "type": "number",
-          "description": "Exported quantity in tonnes. VOLUME = (exportTonnes + importTonnes) in millions with one decimal (\"3.8M tons\"); EXPORTED = exportTonnes / production.tonnes as a whole percent (\"7%\")."
+          "description": "Exported quantity in tonnes. VOLUME = (exportTonnes + importTonnes) in millions with one decimal (\"3.8M tons\"); EXPORTED = exportTonnes / production.tonnes as a whole percent (\"7%\"). A negative number throws.",
+          "minimum": 0
         },
         "importTonnes": {
           "type": "number",
-          "description": "Imported quantity in tonnes; only used in VOLUME."
+          "description": "Imported quantity in tonnes; only used in VOLUME. A negative number throws.",
+          "minimum": 0
         }
       }
     },
@@ -219,7 +233,7 @@
         "null"
       ],
       "additionalProperties": false,
-      "description": "Overrides for the ten fixed labels; unlisted keys keep their default. A value of null or undefined is printed as the word \"null\" / \"undefined\" (recorded in docs/handoff/usage-docs.md), so pass strings only.",
+      "description": "Overrides for the ten fixed labels; unlisted keys keep their default. A null or undefined entry keeps the default text; any other value that is not a string throws (labels.hero must be a string). An empty string prints no text.",
       "properties": {
         "hero": {
           "type": "string",
@@ -505,6 +519,87 @@
       "when": "not one of the four metric names (case-sensitive)",
       "error": "RangeError",
       "message": "activeMetric must be one of Production, Export Value, Import Value, Trade Balance"
+    },
+    {
+      "pointer": "/productionYear",
+      "mutation": {
+        "set": 2025.5
+      },
+      "when": "not an integer",
+      "error": "TypeError",
+      "message": "productionYear must be an integer year"
+    },
+    {
+      "pointer": "/productionYear",
+      "mutation": {
+        "set": 0
+      },
+      "when": "0 or a negative year (the row would print \"vs -1\")",
+      "error": "RangeError",
+      "message": "productionYear must be 1 or later"
+    },
+    {
+      "pointer": "/tradeYear",
+      "mutation": {
+        "set": 2025.5
+      },
+      "when": "not an integer",
+      "error": "TypeError",
+      "message": "tradeYear must be an integer year"
+    },
+    {
+      "pointer": "/tradeYear",
+      "mutation": {
+        "set": -2025
+      },
+      "when": "0 or a negative year",
+      "error": "RangeError",
+      "message": "tradeYear must be 1 or later"
+    },
+    {
+      "pointer": "/production/tonnes",
+      "mutation": {
+        "set": -8420000
+      },
+      "when": "negative tonnes (the same check on every tonnes and usd member)",
+      "error": "RangeError",
+      "message": "production.tonnes must not be negative"
+    },
+    {
+      "pointer": "/production/producingCountries",
+      "mutation": {
+        "set": 8.5
+      },
+      "when": "a count that is not a whole number",
+      "error": "TypeError",
+      "message": "production.producingCountries must be a whole number"
+    },
+    {
+      "pointer": "/exports/usd",
+      "mutation": {
+        "set": -1380000000
+      },
+      "when": "negative dollars",
+      "error": "RangeError",
+      "message": "exports.usd must not be negative"
+    },
+    {
+      "pointer": "/imports/leader/usd",
+      "mutation": {
+        "set": -298000000
+      },
+      "when": "negative dollars",
+      "error": "RangeError",
+      "message": "imports.leader.usd must not be negative"
+    },
+    {
+      "pointer": "/tradeVolume/importTonnes",
+      "mutation": {
+        "set": -1
+      },
+      "when": "negative tonnes",
+      "error": "RangeError",
+      "message": "tradeVolume.importTonnes must not be negative"
     }
   ],
   "x-fallbacks": [

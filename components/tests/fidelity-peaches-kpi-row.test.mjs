@@ -117,6 +117,29 @@ test('invalid input fails loudly instead of rendering placeholders', () => {
   assert.throws(() => computeKpiRowModel({ ...BASE_INPUT, sourceLabel: undefined }), /sourceLabel/);
 });
 
+test('amounts, counts and years outside their range are refused (KPI-6)', () => {
+  const set = (path, value) => {
+    const copy = structuredClone(BASE_INPUT);
+    const keys = path.split('.');
+    keys.slice(0, -1).reduce((o, k) => o[k], copy)[keys.at(-1)] = value;
+    return copy;
+  };
+  for (const path of ['production.tonnes', 'production.previousTonnes', 'production.leader.tonnes', 'exports.usd', 'exports.previousUsd', 'exports.leader.usd',
+    'imports.usd', 'imports.previousUsd', 'imports.leader.usd', 'tradeVolume.exportTonnes', 'tradeVolume.importTonnes', 'production.producingCountries']) {
+    assert.throws(() => computeKpiRowModel(set(path, -1)), { name: 'RangeError', message: `${path} must not be negative` }, path);
+    assert.doesNotThrow(() => computeKpiRowModel(set(path, 0)), path);
+  }
+  assert.throws(() => computeKpiRowModel(set('production.producingCountries', 8.5)), { name: 'TypeError', message: 'production.producingCountries must be a whole number' });
+  for (const path of ['productionYear', 'tradeYear']) {
+    assert.throws(() => computeKpiRowModel(set(path, 2024.5)), { name: 'TypeError', message: `${path} must be an integer year` });
+    assert.throws(() => computeKpiRowModel(set(path, 0)), { name: 'RangeError', message: `${path} must be 1 or later` });
+    assert.throws(() => computeKpiRowModel(set(path, -2024)), { name: 'RangeError', message: `${path} must be 1 or later` });
+    assert.throws(() => computeKpiRowModel(set(path, '2024')), { name: 'TypeError', message: `${path} must be a finite number` });
+  }
+  // The author's figures and the stress fixtures are inside every range.
+  for (const input of [BASE_INPUT, ...Object.values(STRESS_INPUTS)]) assert.doesNotThrow(() => computeKpiRowModel(input));
+});
+
 test('zero previous values follow DIVIDE(...,0) and show 0 change', () => {
   const m = computeKpiRowModel({ ...BASE_INPUT, exports: { ...BASE_INPUT.exports, previousUsd: 0 } });
   assert.equal(m._EDF, '+0.0%');

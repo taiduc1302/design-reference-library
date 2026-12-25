@@ -95,6 +95,24 @@ function requireNumber(value, path) {
   return value;
 }
 
+/** A quantity or a value in money: tonnes and dollars are never below zero. The source measure has no check; it prints "-338% share". */
+function requireAmount(value, path) {
+  if (requireNumber(value, path) < 0) throw new RangeError(`${path} must not be negative`);
+  return value;
+}
+
+function requireCount(value, path) {
+  if (!Number.isInteger(requireAmount(value, path))) throw new TypeError(`${path} must be a whole number`);
+  return value;
+}
+
+/** A calendar year: the row prints it and the year before it ("vs 2024"), so 2024.5 and 0 are refused. */
+function requireCalendarYear(value, path) {
+  if (!Number.isInteger(requireNumber(value, path))) throw new TypeError(`${path} must be an integer year`);
+  if (value < 1) throw new RangeError(`${path} must be 1 or later`);
+  return value;
+}
+
 /**
  * A map of caller texts (labels, aliases). A missing, null or undefined entry is left out, so the default stays;
  * any other value that is not a string is refused: it would be printed as "null" or "[object Object]".
@@ -147,8 +165,8 @@ export function idStem(idPrefix, fallback) {
  *
  * @param {object} input
  * @param {string} [input.subject='peach'] noun used in the explanatory copy
- * @param {number} input.productionYear
- * @param {number} input.tradeYear
+ * @param {number} input.productionYear  an integer, 1 or later
+ * @param {number} input.tradeYear  an integer, 1 or later
  * @param {'Production'|'Export Value'|'Import Value'|'Trade Balance'} [input.activeMetric='Production']
  * @param {{tonnes:number, previousTonnes:number, producingCountries:number, leader:{name:string, tonnes:number}}} input.production
  * @param {{usd:number, previousUsd:number, leader:{name:string, usd:number, flagUrl?:string}}} input.exports
@@ -158,12 +176,14 @@ export function idStem(idPrefix, fallback) {
  * @param {string} [input.heroImageUrl]
  * @param {object} [input.labels]
  * @param {Record<string,string>} [input.aliases]
+ *
+ * Tonnes, dollars and the country count must not be negative (RangeError); the count is a whole number.
  */
 export function computeKpiRowModel(input) {
   if (!input || typeof input !== 'object') throw new TypeError('input must be an object');
   const subject = input.subject == null ? 'peach' : requireText(input.subject, 'subject');
-  const prodYear = requireNumber(input.productionYear, 'productionYear');
-  const tradeYear = requireNumber(input.tradeYear, 'tradeYear');
+  const prodYear = requireCalendarYear(input.productionYear, 'productionYear');
+  const tradeYear = requireCalendarYear(input.tradeYear, 'tradeYear');
   const active = input.activeMetric ?? 'Production';
   if (!METRICS.includes(active)) throw new RangeError(`activeMetric must be one of ${METRICS.join(', ')}`);
   const p = input.production ?? {};
@@ -173,21 +193,21 @@ export function computeKpiRowModel(input) {
   const aliases = { ...DEFAULT_ALIASES, ...textMap(input.aliases, 'aliases') };
   const shortName = (name) => aliases[name] ?? name;
 
-  const _Prod = requireNumber(p.tonnes, 'production.tonnes');
-  const _ProdPrev = requireNumber(p.previousTonnes, 'production.previousTonnes');
-  const _ProdCnt = requireNumber(p.producingCountries, 'production.producingCountries');
+  const _Prod = requireAmount(p.tonnes, 'production.tonnes');
+  const _ProdPrev = requireAmount(p.previousTonnes, 'production.previousTonnes');
+  const _ProdCnt = requireCount(p.producingCountries, 'production.producingCountries');
   const _TopC = requireText(p.leader?.name, 'production.leader.name');
-  const _TopV = requireNumber(p.leader?.tonnes, 'production.leader.tonnes');
-  const _Exp = requireNumber(e.usd, 'exports.usd');
-  const _ExpP = requireNumber(e.previousUsd, 'exports.previousUsd');
+  const _TopV = requireAmount(p.leader?.tonnes, 'production.leader.tonnes');
+  const _Exp = requireAmount(e.usd, 'exports.usd');
+  const _ExpP = requireAmount(e.previousUsd, 'exports.previousUsd');
   const _TE1R = requireText(e.leader?.name, 'exports.leader.name');
-  const _TE1V = requireNumber(e.leader?.usd, 'exports.leader.usd');
-  const _Imp = requireNumber(i.usd, 'imports.usd');
-  const _ImpP = requireNumber(i.previousUsd, 'imports.previousUsd');
+  const _TE1V = requireAmount(e.leader?.usd, 'exports.leader.usd');
+  const _Imp = requireAmount(i.usd, 'imports.usd');
+  const _ImpP = requireAmount(i.previousUsd, 'imports.previousUsd');
   const _TI1R = requireText(i.leader?.name, 'imports.leader.name');
-  const _TI1V = requireNumber(i.leader?.usd, 'imports.leader.usd');
-  const _EQ = requireNumber(v.exportTonnes, 'tradeVolume.exportTonnes');
-  const _IQ = requireNumber(v.importTonnes, 'tradeVolume.importTonnes');
+  const _TI1V = requireAmount(i.leader?.usd, 'imports.leader.usd');
+  const _EQ = requireAmount(v.exportTonnes, 'tradeVolume.exportTonnes');
+  const _IQ = requireAmount(v.importTonnes, 'tradeVolume.importTonnes');
   const sourceLabel = requireText(input.sourceLabel, 'sourceLabel');
 
   const _ProdD = divide(_Prod - _ProdPrev, _ProdPrev);

@@ -109,36 +109,36 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 | Field | Type | Required | Default | Meaning, units, formatting, behaviour when missing |
 |---|---|---|---|---|
 | `subject` | string \| null | no | `"peach"` | Singular noun placed in the four explanation sentences ("Global kelp production reached …"). Missing or null: "peach". An empty or blank string throws. Limits: not blank. |
-| `productionYear` | number | yes | – | Year of the production figures. Printed rounded to a whole number in the hero footer and explanation; the hero change reads "vs &lt;productionYear - 1&gt;". Not checked to be an integer or a plausible year. |
-| `tradeYear` | number | yes | – | Year of the trade figures. Only &lt;tradeYear - 1&gt; is printed ("vs 2024" on the three cards). |
+| `productionYear` | integer | yes | – | Year of the production figures. Printed rounded to a whole number in the hero footer and explanation; the hero change reads "vs &lt;productionYear - 1&gt;". A fraction, 0 or a negative year throws. Limits: ≥ 1. |
+| `tradeYear` | integer | yes | – | Year of the trade figures. Only &lt;tradeYear - 1&gt; is printed ("vs 2024" on the three cards). A fraction, 0 or a negative year throws. Limits: ≥ 1. |
 | `activeMetric` | "Production" \| "Export Value" \| "Import Value" \| "Trade Balance" \| null | no | `"Production"` | Tile marked as selected (data-active="true", aria-current="true"). A selected card gets the warm background and a border; the hero tile gets the attributes but no visual change. Missing or null: "Production". |
 | `production` | object | yes | – | Hero tile figures. |
-| `production.tonnes` | number | yes | – | Total production in tonnes. Printed in millions with one decimal (26 480 000 → "26.5M"); anything below 50 000 prints "0.0M". Also the denominator of the leader share and of the EXPORTED ratio. |
-| `production.previousTonnes` | number | yes | – | Previous-year production in tonnes. Change = (tonnes - previousTonnes) / previousTonnes, printed with a sign and at most one decimal ("+2.2%", "-7%"); 0 here prints "+0%". |
-| `production.producingCountries` | number | yes | – | Count printed as "&lt;n&gt; countries" (rounded to a whole number) in the hero footer and explanation. |
+| `production.tonnes` | number | yes | – | Total production in tonnes. Printed in millions with one decimal (26 480 000 → "26.5M"); anything below 50 000 prints "0.0M". Also the denominator of the leader share and of the EXPORTED ratio. A negative number throws. Limits: ≥ 0. |
+| `production.previousTonnes` | number | yes | – | Previous-year production in tonnes. Change = (tonnes - previousTonnes) / previousTonnes, printed with a sign and at most one decimal ("+2.2%", "-7%"); 0 here prints "+0%". A negative number throws. Limits: ≥ 0. |
+| `production.producingCountries` | integer | yes | – | Count printed as "&lt;n&gt; countries" in the hero footer and explanation. A fraction or a negative number throws. Limits: ≥ 0. |
 | `production.leader` | object | yes | – | Largest producer. |
 | `production.leader.name` | string | yes | – | Printed as "#1 &lt;name&gt;" and twice in the explanation. Not shortened by aliases and not truncated: a long name wraps inside the hero. Limits: not blank. |
-| `production.leader.tonnes` | number | yes | – | Leader production in tonnes. Printed in millions with at most one decimal ("16.9M t") and as a whole-percent share of production.tonnes ("64% share"). |
+| `production.leader.tonnes` | number | yes | – | Leader production in tonnes. Printed in millions with at most one decimal ("16.9M t") and as a whole-percent share of production.tonnes ("64% share"). A negative number throws; a leader larger than the total is not checked (the share goes above 100 %). Limits: ≥ 0. |
 | `exports` | object | yes | – | EXPORT VALUE card. |
-| `exports.usd` | number | yes | – | Export value in US dollars. Printed in billions with one decimal ("$2.6B"); below 50 million prints "$0.0B". The dollar sign and the B suffix are fixed. |
-| `exports.previousUsd` | number | yes | – | Previous-year export value. Change printed with sign and one decimal ("+6.5%"); 0 here prints "+0.0%". |
+| `exports.usd` | number | yes | – | Export value in US dollars. Printed in billions with one decimal ("$2.6B"); below 50 million prints "$0.0B". The dollar sign and the B suffix are fixed. A negative number throws. Limits: ≥ 0. |
+| `exports.previousUsd` | number | yes | – | Previous-year export value. Change printed with sign and one decimal ("+6.5%"); 0 here prints "+0.0%". A negative number throws. Limits: ≥ 0. |
 | `exports.leader` | object | yes | – | Largest exporter. |
 | `exports.leader.name` | string | yes | – | Looked up in aliases, then printed as "&lt;NAME&gt; LEADS" (upper-cased by CSS, one line, ellipsis when too long) and in the explanation. Limits: not blank. |
-| `exports.leader.usd` | number | yes | – | Leader export value in US dollars, printed in billions with one decimal ("$1.0B") and as a share of exports.usd with one decimal ("38.6% share"). |
+| `exports.leader.usd` | number | yes | – | Leader export value in US dollars, printed in billions with one decimal ("$1.0B") and as a share of exports.usd with one decimal ("38.6% share"). A negative number throws. Limits: ≥ 0. |
 | `exports.leader.flagUrl` | string \| null | no | – | 16 × 11 px image after the leader name. Accepted: https: URLs, relative paths (img/flag.png, ./flag.png, ../flag.png, /flag.png) and data:image/(png\|jpeg\|webp\|svg+xml) URIs. Anything else (http:, //host paths, a path with a backslash, tab or line break, a path with a colon, other data types, non-strings) is dropped without an error. Missing or null: no image. |
 | `imports` | object | yes | – | IMPORT VALUE card. |
-| `imports.usd` | number | yes | – | Import value in US dollars, printed in billions with one decimal ("$2.9B"). |
-| `imports.previousUsd` | number | yes | – | Previous-year import value; change printed with sign and one decimal ("+7.8%"). |
+| `imports.usd` | number | yes | – | Import value in US dollars, printed in billions with one decimal ("$2.9B"). A negative number throws. Limits: ≥ 0. |
+| `imports.previousUsd` | number | yes | – | Previous-year import value; change printed with sign and one decimal ("+7.8%"). A negative number throws. Limits: ≥ 0. |
 | `imports.leader` | object | yes | – | Largest importer. |
 | `imports.leader.name` | string | yes | – | Looked up in aliases, then printed as "&lt;NAME&gt; LEADS" and in the explanation. Limits: not blank. |
-| `imports.leader.usd` | number | yes | – | Leader import value in US dollars. Unlike the export leader it is printed in whole millions with thousands separators ("$431M", "$1,235M"), plus the share of imports.usd with one decimal. |
+| `imports.leader.usd` | number | yes | – | Leader import value in US dollars. Unlike the export leader it is printed in whole millions with thousands separators ("$431M", "$1,235M"), plus the share of imports.usd with one decimal. A negative number throws. Limits: ≥ 0. |
 | `imports.leader.flagUrl` | string \| null | no | – | Same rules as exports.leader.flagUrl. |
 | `tradeVolume` | object | yes | – | Bottom lines of the TRADE BALANCE card. The balance itself is derived: exports.usd - imports.usd, printed as "$0.3B" (green, surplus) or "-$0.3B" (red, deficit); its change is (balance - previous balance) / \|previous balance\|. |
-| `tradeVolume.exportTonnes` | number | yes | – | Exported quantity in tonnes. VOLUME = (exportTonnes + importTonnes) in millions with one decimal ("3.8M tons"); EXPORTED = exportTonnes / production.tonnes as a whole percent ("7%"). |
-| `tradeVolume.importTonnes` | number | yes | – | Imported quantity in tonnes; only used in VOLUME. |
+| `tradeVolume.exportTonnes` | number | yes | – | Exported quantity in tonnes. VOLUME = (exportTonnes + importTonnes) in millions with one decimal ("3.8M tons"); EXPORTED = exportTonnes / production.tonnes as a whole percent ("7%"). A negative number throws. Limits: ≥ 0. |
+| `tradeVolume.importTonnes` | number | yes | – | Imported quantity in tonnes; only used in VOLUME. A negative number throws. Limits: ≥ 0. |
 | `sourceLabel` | string | yes | – | Data source named in the hero footer ("9 countries · &lt;sourceLabel&gt; 2025"). Required so that a deployment never cites a source by default. Limits: not blank. |
 | `heroImageUrl` | string \| null | no | – | Background image of the hero tile (cover, anchored 80 % from the left, under a dark gradient). Same URL rules as flagUrl. Missing, null or rejected: the tile keeps its dark background (--wop-hero-bg). |
-| `labels` | object \| null | no | – | Overrides for the ten fixed labels; unlisted keys keep their default. A value of null or undefined is printed as the word "null" / "undefined" (recorded in docs/handoff/usage-docs.md), so pass strings only. |
+| `labels` | object \| null | no | – | Overrides for the ten fixed labels; unlisted keys keep their default. A null or undefined entry keeps the default text; any other value that is not a string throws (labels.hero must be a string). An empty string prints no text. |
 | `labels.hero` | string | no | `"GLOBAL PRODUCTION"` | Hero tile heading. |
 | `labels.heroUnit` | string | no | `"TONNES"` | Unit after the hero heading, printed as "· TONNES". |
 | `labels.exports` | string | no | `"EXPORT VALUE"` | Heading of the first card. |
@@ -190,6 +190,15 @@ Validation runs before anything is rendered; the first failing field is reported
 | `sourceLabel` = `"   "` | blank string | `TypeError` | `sourceLabel must be a non-empty string` |
 | `subject` = `""` | empty string (null and missing are accepted) | `TypeError` | `subject must be a non-empty string` |
 | `activeMetric` = `"Sales"` | not one of the four metric names (case-sensitive) | `RangeError` | `activeMetric must be one of Production, Export Value, Import Value, Trade Balance` |
+| `productionYear` = `2025.5` | not an integer | `TypeError` | `productionYear must be an integer year` |
+| `productionYear` = `0` | 0 or a negative year (the row would print "vs -1") | `RangeError` | `productionYear must be 1 or later` |
+| `tradeYear` = `2025.5` | not an integer | `TypeError` | `tradeYear must be an integer year` |
+| `tradeYear` = `-2025` | 0 or a negative year | `RangeError` | `tradeYear must be 1 or later` |
+| `production.tonnes` = `-8420000` | negative tonnes (the same check on every tonnes and usd member) | `RangeError` | `production.tonnes must not be negative` |
+| `production.producingCountries` = `8.5` | a count that is not a whole number | `TypeError` | `production.producingCountries must be a whole number` |
+| `exports.usd` = `-1380000000` | negative dollars | `RangeError` | `exports.usd must not be negative` |
+| `imports.leader.usd` = `-298000000` | negative dollars | `RangeError` | `imports.leader.usd must not be negative` |
+| `tradeVolume.importTonnes` = `-1` | negative tonnes | `RangeError` | `tradeVolume.importTonnes must not be negative` |
 <!-- usage:end throws -->
 
 ### What is accepted silently
@@ -209,7 +218,7 @@ Validation runs before anything is rendered; the first failing field is reported
 | `production.tonnes` = `48200` | No automatic unit scaling: a small total prints as zero millions. |
 <!-- usage:end fallbacks -->
 
-Not validated at all: negative quantities (a negative total prints shares such as `-338%`), fractional years (rounded), a leader larger than its total (share above 100 %).
+Not validated: a leader larger than its total (the share goes above 100 %), a leader that is not in fact the largest, a `tradeYear` far from `productionYear`. Since 2026-12-25 negative tonnes or dollars, a fractional count and a year that is not an integer from 1 up throw (KPI-6); the source measure has no such check.
 
 ## Hard-wired copy
 
