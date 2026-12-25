@@ -34,6 +34,44 @@
       "license": "MIT",
       "fork_status": "NOT_PRESENT_AT_LAST_CHECK",
       "source_interest": "Semantic tokens and accessible palette systems"
+    },
+    {
+      "upstream": "seunghan91/ios26-design-system",
+      "upstream_sha": "e7e9249f2831dd7c52a9e04ff67f06fee4caeaad",
+      "desired_fork": "taiduc1302/ios26-design-system",
+      "license": "MIT",
+      "fork_status": "NOT_PRESENT_AT_LAST_CHECK",
+      "source_interest": "Token/spec reference and two diverged branches; preserve all branches when manually forking; verify Apple asset rights.",
+      "last_checked_on": "2026-11-30",
+      "branch_pins": [
+        {
+          "branch": "main",
+          "sha": "e7e9249f2831dd7c52a9e04ff67f06fee4caeaad"
+        },
+        {
+          "branch": "feat/react-package",
+          "sha": "84d5f8cf33e0788104481dd6e01438a14e8b8fb1"
+        },
+        {
+          "branch": "fix/tokens-dark-mode",
+          "sha": "3ad846dd65f48a8d2ec245eca4d8595b2ca55e6f"
+        }
+      ]
+    },
+    {
+      "upstream": "seunghan91/ios27-design-system",
+      "upstream_sha": "a112a1b76f57435ad223d926a948d88e12f4a8e7",
+      "desired_fork": "taiduc1302/ios27-design-system",
+      "license": "MIT",
+      "fork_status": "NOT_PRESENT_AT_LAST_CHECK",
+      "source_interest": "Primary Apple-inspired web reference; React implementation, CSS tokens, navigation and forms.",
+      "last_checked_on": "2026-11-30",
+      "branch_pins": [
+        {
+          "branch": "main",
+          "sha": "a112a1b76f57435ad223d926a948d88e12f4a8e7"
+        }
+      ]
     }
   ]
 }

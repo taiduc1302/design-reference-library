@@ -70,6 +70,8 @@ Start with [`docs/USING_THIS_LIBRARY.md`](docs/USING_THIS_LIBRARY.md): a table f
 | Professional product landing page | [`patterns/website/`](patterns/website/) | Original starter demo (`LEGACY_GENERIC`) |
 | Keyboard-controlled HTML presentation | [`patterns/presentations/`](patterns/presentations/) | Original starter demo (`LEGACY_GENERIC`) |
 | KPI, status, callout, table, sparkline primitives | [`components/`](components/) | `LEGACY_GENERIC`; isolated Chromium checked; production/browser/CSP QA pending |
+| Apple-inspired web navigation, controls and tokens | [iOS 27 / iOS 26 review](docs/APPLE_DESIGN_SYSTEM_RESEARCH_2026-11-30.md) | Source reviewed; not installed or tested |
+| Apple HIG catalog and fintech/chart inspirations | [License-restricted source review](docs/APPLE_DESIGN_SYSTEM_RESEARCH_2026-11-30.md) | Reference only; no code reuse approved |
 
 Structured metadata: [`catalog/references.json`](catalog/references.json), [`catalog/components.json`](catalog/components.json), and pinned upstream commits in [`catalog/upstreams.json`](catalog/upstreams.json).
 
