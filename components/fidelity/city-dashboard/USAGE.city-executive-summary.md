@@ -169,14 +169,14 @@ Schema: [`city-executive-summary.input.schema.json`](./city-executive-summary.in
 | `data.cities[].country` | string | no | – | Not used by this page. |
 | `data.cities[].region` | string | no | – | Not used by this page. |
 | `data.rows` | array of object | yes | – | One row per city and year. The trend sentence compares 2015 with 2024 (fixed), so the page expects those ten years. |
-| `data.rows[].city` | string | yes | – | City the row belongs to. A city that `cities` does not list counts in the averages of all cities only. Limits: pattern `[^\s\uFEFF]`. |
+| `data.rows[].city` | string | yes | – | City the row belongs to. A city that `cities` does not list counts in the averages of all cities only. Limits: not blank. |
 | `data.rows[].year` | integer | yes | – | Calendar year. |
 | `data.rows[].LivabilityComposite` | number \| null | no | – | Livability score; higher is better. Drives the first two cards and metric 0. Missing or null: no value for that city and year (the row is skipped in every average); anything else that is no finite number throws. |
 | `data.rows[].HousingAffordabilityIndex` | number \| null | no | – | Housing cost index; lower is better. Metric 1. Missing or null: no value for that city and year (the row is skipped in every average); anything else that is no finite number throws. |
 | `data.rows[].TransitScore` | number \| null | no | – | Transit score; higher is better. Metric 2. Missing or null: no value for that city and year (the row is skipped in every average); anything else that is no finite number throws. |
 | `data.rows[].GreenSpacePct` | number \| null | no | – | Green space in per cent; higher is better. Metric 3 (no tile). Missing or null: no value for that city and year (the row is skipped in every average); anything else that is no finite number throws. |
 | `data.rows[].EmissionsIndex` | number \| null | no | – | Emissions index; lower is better. Metric 4. Missing or null: no value for that city and year (the row is skipped in every average); anything else that is no finite number throws. |
-| `city` | string \| null | no | `null` | The selected city, one of data.cities. null or missing: "All Cities" (averages over every city, no rank). A name that is not listed throws; a listed city without a row for the year has empty cards. Limits: pattern `[^\s\uFEFF]`. |
+| `city` | string \| null | no | `null` | The selected city, one of data.cities. null or missing: "All Cities" (averages over every city, no rank). A name that is not listed throws; a listed city without a row for the year has empty cards. Limits: not blank. |
 | `year` | integer \| null | no | `null` | The selected year for the four cards and for the Compare and Ranking views. null or missing: the cards average all years, the views use the latest year of the data, and the header prints the current calendar year (source behaviour) unless allYearsLabel is given. A year without any row throws. |
 | `metricOrder` | integer \| null | no | `0` | The metric of the tiles and of the Trend, Compare and Ranking views: 0 Livability Index, 1 Housing Affordability, 2 Transit Quality, 3 Green Space, 4 Emissions. Green Space has no tile, so with 3 no tile is marked. The four cards do not depend on it. null or missing: 0. Another value throws. Limits: ≥ 0, ≤ 4. |
 | `view` | "Trend" \| "Compare" \| "Ranking" | no | `"Trend"` | Which of the three views the right-hand panel shows. Any other value shows Trend. |
@@ -186,7 +186,7 @@ Schema: [`city-executive-summary.input.schema.json`](./city-executive-summary.in
 | `tileImages.2` | string | no | – | Image URL for the tile of metric 2. Shown with an empty text alternative (the tile has a text label). |
 | `tileImages.4` | string | no | – | Image URL for the tile of metric 4. Shown with an empty text alternative (the tile has a text label). |
 | `decimal` | string | no | `"."` | Decimal separator of the chart labels, the Compare columns and the Ranking table (the source screenshot uses a comma). The cards and sentences always use a full stop. |
-| `allYearsLabel` | string \| null | no | `null` | Text for the header after "Year:" when no year is selected, for example "All years". Without it the header prints the current calendar year, as the source does. Limits: pattern `[^\s\uFEFF]`. |
+| `allYearsLabel` | string \| null | no | `null` | Text for the header after "Year:" when no year is selected, for example "All years". Without it the header prints the current calendar year, as the source does. Limits: not blank. |
 <!-- usage:end input -->
 
 ### What throws

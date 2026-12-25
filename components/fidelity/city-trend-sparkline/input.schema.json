@@ -16,7 +16,7 @@
         "string",
         "null"
       ],
-      "pattern": "\\S",
+      "pattern": "[^\\s\\uFEFF]",
       "description": "With null nothing is drawn (the functions return an empty string). Leaving the member out throws, so that an empty cell is never an accident. The name is not shown; it only feeds the gradient id inside the SVG. An empty or blank string throws."
     },
     "year": {

@@ -14,7 +14,7 @@
         "string",
         "null"
       ],
-      "pattern": "\\S",
+      "pattern": "[^\\s\\uFEFF]",
       "default": null,
       "description": "Name printed at the start of the headline. With null or without the member the headline starts with \"No City\" (the source's text for no selection). An empty or blank string throws."
     },

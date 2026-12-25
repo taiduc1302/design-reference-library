@@ -20,7 +20,7 @@
         "string",
         "null"
       ],
-      "pattern": "\\S",
+      "pattern": "[^\\s\\uFEFF]",
       "default": "peach",
       "description": "Singular noun placed in the four explanation sentences (\"Global kelp production reached …\"). Missing or null: \"peach\". An empty or blank string throws."
     },
@@ -82,7 +82,7 @@
           "properties": {
             "name": {
               "type": "string",
-              "pattern": "\\S",
+              "pattern": "[^\\s\\uFEFF]",
               "description": "Printed as \"#1 <name>\" and twice in the explanation. Not shortened by aliases and not truncated: a long name wraps inside the hero."
             },
             "tonnes": {
@@ -125,7 +125,7 @@
           "properties": {
             "name": {
               "type": "string",
-              "pattern": "\\S",
+              "pattern": "[^\\s\\uFEFF]",
               "description": "Looked up in aliases, then printed as \"<NAME> LEADS\" (upper-cased by CSS, one line, ellipsis when too long) and in the explanation."
             },
             "usd": {
@@ -175,7 +175,7 @@
           "properties": {
             "name": {
               "type": "string",
-              "pattern": "\\S",
+              "pattern": "[^\\s\\uFEFF]",
               "description": "Looked up in aliases, then printed as \"<NAME> LEADS\" and in the explanation."
             },
             "usd": {
@@ -217,7 +217,7 @@
     },
     "sourceLabel": {
       "type": "string",
-      "pattern": "\\S",
+      "pattern": "[^\\s\\uFEFF]",
       "description": "Data source named in the hero footer (\"9 countries · <sourceLabel> 2025\"). Required so that a deployment never cites a source by default."
     },
     "heroImageUrl": {

@@ -26,7 +26,7 @@
         "string",
         "null"
       ],
-      "pattern": "\\S",
+      "pattern": "[^\\s\\uFEFF]",
       "description": "Acts only as a switch: with a name the card renders, with null the function returns an empty string (the source measure returns BLANK when no city is selected). The name itself is never printed. Leaving the member out throws, and so does an empty or blank string."
     },
     "series": {

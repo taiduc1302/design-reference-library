@@ -31,7 +31,7 @@
             "properties": {
               "city": {
                 "type": "string",
-                "pattern": "\\S",
+                "pattern": "[^\\s\\uFEFF]",
                 "description": "City name; the key that `rows[].city` and the selected `city` must match exactly."
               },
               "state": {

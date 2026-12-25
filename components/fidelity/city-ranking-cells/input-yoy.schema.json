@@ -12,7 +12,7 @@
   "properties": {
     "city": {
       "type": "string",
-      "pattern": "\\S",
+      "pattern": "[^\\s\\uFEFF]",
       "description": "The city of this table row; it must be a key of `cities`."
     },
     "cities": {

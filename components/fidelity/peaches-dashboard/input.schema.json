@@ -33,7 +33,7 @@
             "properties": {
               "name": {
                 "type": "string",
-                "pattern": "\\S",
+                "pattern": "[^\\s\\uFEFF]",
                 "description": "Name as printed. A few official names are shortened for display as in the source (\"United States of America\" becomes \"USA\")."
               },
               "continent": {
@@ -197,7 +197,7 @@
     },
     "sourceLabel": {
       "type": "string",
-      "pattern": "\\S",
+      "pattern": "[^\\s\\uFEFF]",
       "description": "Short name of the data source, printed as \"<n> countries · <sourceLabel> <year>\" in the KPI row and as \"<sourceLabel> Data\" on the Welcome page. A value that is not a non-empty string throws on the Overview page.",
       "default": "SYNTH"
     },

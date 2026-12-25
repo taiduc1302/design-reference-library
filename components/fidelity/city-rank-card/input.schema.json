@@ -23,7 +23,7 @@
     },
     "city": {
       "type": "string",
-      "pattern": "\\S",
+      "pattern": "[^\\s\\uFEFF]",
       "description": "The city the card is about. It must equal one `cities[].name` exactly (case and spaces included). It is not printed."
     },
     "year": {
@@ -47,7 +47,7 @@
         "properties": {
           "name": {
             "type": "string",
-            "pattern": "\\S",
+            "pattern": "[^\\s\\uFEFF]",
             "description": "City name, unique in the list."
           },
           "current": {

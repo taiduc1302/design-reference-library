@@ -24,7 +24,7 @@
     },
     "city": {
       "type": "string",
-      "pattern": "\\S",
+      "pattern": "[^\\s\\uFEFF]",
       "description": "Required, but never printed: it only forms the id of the gradient inside the sparkline image (letters, digits, \"_\" and \".\" are kept). null, a missing member or a blank string throws; unlike the peak card, this card has no \"no city\" state."
     },
     "year": {

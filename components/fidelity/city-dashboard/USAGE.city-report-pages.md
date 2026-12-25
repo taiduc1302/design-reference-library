@@ -202,12 +202,12 @@ Schema: [`city-report-pages.input.schema.json`](./city-report-pages.input.schema
 |---|---|---|---|---|
 | `data` | object | yes | – | The model: the list of cities and one row of five scores per city and year. Needed by every page except Welcome; without it those pages throw. |
 | `data.cities` | array of object | yes | – | The cities of the City filter and of the counts ("out of 6 cities"). A city without rows is listed but has no values. |
-| `data.cities[].city` | string | yes | – | Name; the key that rows refer to, printed as it is. Limits: pattern `[^\s\uFEFF]`. |
+| `data.cities[].city` | string | yes | – | Name; the key that rows refer to, printed as it is. Limits: not blank. |
 | `data.cities[].state` | string | no | – | Not printed by these pages (a column of the source model). |
 | `data.cities[].country` | string | no | – | Not printed by these pages. |
 | `data.cities[].region` | string | no | – | Not printed by these pages. |
 | `data.rows` | array of object | yes | – | One row per city and year. May be empty: the pages show their frames without values. The source report covers 2015 to 2024 and several texts assume that span (see limits). |
-| `data.rows[].city` | string | yes | – | Must equal the city member of an entry of cities; a row for a city that is not listed still counts in the all-cities averages (computeReportWarnings names it). Limits: pattern `[^\s\uFEFF]`. |
+| `data.rows[].city` | string | yes | – | Must equal the city member of an entry of cities; a row for a city that is not listed still counts in the all-cities averages (computeReportWarnings names it). Limits: not blank. |
 | `data.rows[].year` | integer | yes | – | Calendar year. |
 | `data.rows[].LivabilityComposite` | number \| null | no | – | Livability score, higher is better. A missing or null score is a blank: the visuals that need it stay empty. |
 | `data.rows[].HousingAffordabilityIndex` | number \| null | no | – | Housing affordability index. The source treats a lower value as better in its texts ("less affordable than average"). |
@@ -215,7 +215,7 @@ Schema: [`city-report-pages.input.schema.json`](./city-report-pages.input.schema
 | `data.rows[].GreenSpacePct` | number \| null | no | – | Green space in per cent, higher is better. |
 | `data.rows[].EmissionsIndex` | number \| null | no | – | Emissions index, lower is better. |
 | `page` | "Welcome" \| "Executive Summary" \| "Performance" \| "Ranking" \| "Temporal Analysis" \| "10 Year Overview" | no | `"Welcome"` | The page to show. Any other value shows Welcome. 10 Year Overview is not in the sidebar; a button on the Performance and Temporal Analysis pages leads to it. |
-| `city` | string \| null | no | `null` | City filter. null or missing: all cities (averages; the rank cards and some sentences stay empty or say "Select a city to compare"). A name that is not in the data, or a city without rows, leaves the visuals empty on every page. Limits: pattern `[^\s\uFEFF]`. |
+| `city` | string \| null | no | `null` | City filter. null or missing: all cities (averages; the rank cards and some sentences stay empty or say "Select a city to compare"). A name that is not in the data, or a city without rows, leaves the visuals empty on every page. Limits: not blank. |
 | `year` | integer \| null | no | `null` | Year filter of the Executive Summary, Performance and Ranking pages. null or missing: all years are averaged, and the page header prints the current calendar year unless allYearsLabel is given (see limits). A year without rows leaves the visuals empty. |
 | `periodYear` | integer \| null | no | `null` | Year filter of the Temporal Analysis and 10 Year Overview pages, which normally show the whole period. Set by the filter pane on those pages. null: all years. |
 | `metricOrder` | 0 \| 1 \| 2 \| 3 \| 4 | no | `0` | Executive Summary page: the selected metric tile. 0 Livability Index, 1 Housing Affordability, 2 Transit Quality, 3 Green Space, 4 Emissions. Another value throws. |
@@ -239,7 +239,7 @@ Schema: [`city-report-pages.input.schema.json`](./city-report-pages.input.schema
 | `welcomeLink.label` | string | no | `"LEARN MORE"` | Text drawn on the button and its accessible name. |
 | `tileImages` | object | no | – | Executive Summary page: pictures for the five metric tiles, keyed by metricOrder ("0" to "4"). Without it the tiles show this library's own drawings. |
 | `tileImages.<key>` | string | no | – | Image address for one tile. |
-| `allYearsLabel` | string \| null | no | `null` | Text for the header of these three pages after "Year:" when no year is selected, for example "All years". Without it the header prints the current calendar year, as the source does. Limits: pattern `[^\s\uFEFF]`. |
+| `allYearsLabel` | string \| null | no | `null` | Text for the header of these three pages after "Year:" when no year is selected, for example "All years". Without it the header prints the current calendar year, as the source does. Limits: not blank. |
 <!-- usage:end input -->
 
 ### What throws

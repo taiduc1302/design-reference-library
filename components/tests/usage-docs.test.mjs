@@ -547,3 +547,20 @@ print(json.dumps(out))
   assert.deepEqual(cssHooks(`:root, .sys { --a: 1; }\n.sys[data-mode="dark"] { --a: 2; }\n@media (min-width: 600px) { .sys-card--wide, .sys-card--tall:hover { margin: 0 0.5rem; } }\n.sys-card:where(:not([class*="sys-card--"])) { color: red; }\n[data-sys-contrast="aa.1"] { --a: 3; }`),
     out.hooks);
 });
+
+// "\S" depends on the engine: JavaScript counts a byte order mark (U+FEFF) as white space, as String.trim does in the code, Python does not.
+test('a text that must not be blank is refused by every validator when it is a lone byte order mark', () => {
+  const patterns = new Set();
+  const walk = (node) => {
+    if (node === null || typeof node !== 'object') return;
+    if (typeof node.pattern === 'string' && !new RegExp(node.pattern).test(' ') && new RegExp(node.pattern).test('a b')) patterns.add(node.pattern);
+    Object.values(node).forEach(walk);
+  };
+  for (const { inputs } of loaded) for (const { schema } of inputs) walk(schema);
+  assert.ok(patterns.size > 0, 'the schemas were read');
+  const code = "import json, re, sys\nprint(json.dumps([p for p in json.load(sys.stdin) if re.search(p, '\\ufeff')]))";
+  const run = runPython(['-c', code], JSON.stringify([...patterns]));
+  assert.equal(run.status, 0, run.stderr);
+  assert.deepEqual(JSON.parse(run.stdout), []);
+  for (const p of patterns) assert.equal(new RegExp(p).test('\ufeff'), false, p);
+});

@@ -14,7 +14,7 @@
         "string",
         "null"
       ],
-      "pattern": "\\S",
+      "pattern": "[^\\s\\uFEFF]",
       "default": null,
       "description": "The city of this table row; it must be a key of `cities`. With null or without the member nothing is rendered (an empty string): the source measure returns BLANK when no single city is in context."
     },
