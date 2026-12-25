@@ -224,9 +224,9 @@
     {
       "pointer": "/producers",
       "mutation": "remove",
-      "when": "missing or null (reported as too few rows)",
-      "error": "RangeError",
-      "message": "producers must contain at least 4 countries with production > 0"
+      "when": "missing or null",
+      "error": "TypeError",
+      "message": "producers must be an array"
     },
     {
       "pointer": "/producers",
@@ -258,9 +258,9 @@
       "mutation": {
         "set": "Maren Isles"
       },
-      "when": "not an array: the raw JavaScript error surfaces (no validation)",
+      "when": "not an array (a string, a number, an object)",
       "error": "TypeError",
-      "message": "(input.producers ?? []).map is not a function"
+      "message": "producers must be an array"
     },
     {
       "pointer": "/producers/0/name",

@@ -143,9 +143,9 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 | `globalProductionTonnes` missing | missing or not a finite number | `TypeError` | `globalProductionTonnes must be a finite number` |
 | `globalImportTonnes` missing | missing or not a finite number (both flows) | `TypeError` | `globalImportTonnes must be a finite number` |
 | `globalExportTonnes` missing | missing or not a finite number, export flow only | `TypeError` | `globalExportTonnes must be a finite number` |
-| `producers` missing | missing or null (reported as too few rows) | `RangeError` | `producers must contain at least 4 countries with production > 0` |
+| `producers` missing | missing or null | `TypeError` | `producers must be an array` |
 | `producers` = `[{"name": "A", "productionTonnes": 3, "exportTonnes": 1},…` | fewer than four rows with production above 0 | `RangeError` | `producers must contain at least 4 countries with production > 0` |
-| `producers` = `"Maren Isles"` | not an array: the raw JavaScript error surfaces (no validation) | `TypeError` | `(input.producers ?? []).map is not a function` |
+| `producers` = `"Maren Isles"` | not an array (a string, a number, an object) | `TypeError` | `producers must be an array` |
 | `producers[0].name` missing | missing, not a string, or blank | `TypeError` | `producers[0].name must be a non-empty string` |
 | `producers[0].productionTonnes` missing | missing or not a finite number | `TypeError` | `producers[0].productionTonnes must be a finite number` |
 | `producers[0].exportTonnes` missing | missing or not a finite number | `TypeError` | `producers[0].exportTonnes must be a finite number` |

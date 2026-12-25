@@ -71,7 +71,8 @@ export function computeTowerModel(input) {
   const globalProd = num(input.globalProductionTonnes, 'globalProductionTonnes');
   const tradedQty = isImp ? num(input.globalImportTonnes, 'globalImportTonnes') : num(input.globalExportTonnes, 'globalExportTonnes');
   if (!isImp) num(input.globalImportTonnes, 'globalImportTonnes');
-  const producers = (input.producers ?? []).map((p, i) => ({
+  if (!Array.isArray(input.producers)) throw new TypeError('producers must be an array');
+  const producers = input.producers.map((p, i) => ({
     name: text(p?.name, `producers[${i}].name`),
     prod: num(p?.productionTonnes, `producers[${i}].productionTonnes`),
     exp: num(p?.exportTonnes, `producers[${i}].exportTonnes`),

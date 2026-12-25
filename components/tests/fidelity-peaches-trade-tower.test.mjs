@@ -61,6 +61,17 @@ test('markup is escaped and keeps the three rows plus ranking', () => {
   for (const ref of html.matchAll(/aria-(?:labelledby|describedby)="([^"]+)"/g)) assert.ok(html.includes(`id="${ref[1]}"`));
 });
 
+test('producers that are not a list are refused by name, like the two trade lists (TWR-2)', () => {
+  const notArray = { name: 'TypeError', message: 'producers must be an array' };
+  for (const producers of ['Maren Isles', 7, { 0: BASE_TOWER.producers[0] }, null, undefined]) {
+    assert.throws(() => computeTowerModel({ ...BASE_TOWER, producers }), notArray, JSON.stringify(producers));
+  }
+  const { producers: _left, ...without } = BASE_TOWER;
+  assert.throws(() => computeTowerModel(without), notArray);
+  // A list that is too short is still a RangeError.
+  assert.throws(() => computeTowerModel({ ...BASE_TOWER, producers: [] }), { name: 'RangeError', message: 'producers must contain at least 4 countries with production > 0' });
+});
+
 test('invalid or too-small inputs throw instead of rendering blanks', () => {
   assert.throws(() => computeTowerModel({ ...BASE_TOWER, flow: 'both' }), RangeError);
   assert.throws(() => computeTowerModel({ ...BASE_TOWER, producers: BASE_TOWER.producers.slice(0, 3) }), /at least 4/);
