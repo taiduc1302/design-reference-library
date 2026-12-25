@@ -7,7 +7,7 @@
 // page backgrounds: src/StaticResources/RegisteredResources/Page_{28484639000939793,307821296436392078,
 //   45182024128923196,6040743503529796055}.svg — vector parts only (no embedded rasters, no event logo).
 // The Executive Summary page is the existing VF-05 port (city-dashboard.mjs), reused unchanged.
-import { renderExecutiveSummary, VIEWS } from './city-dashboard.mjs';
+import { renderExecutiveSummary, VIEWS, ownIds } from './city-dashboard.mjs';
 import { renderPageHeader, escapeHtml } from './city-page-html.mjs';
 import { renderPageNavigator, renderNavIcons, renderTutorialButton, FILTER_ICON, BELL_ICON, PAGES } from './city-native.mjs';
 import { SIDEBAR_ART, EMBLEM } from './city-art.mjs';
@@ -329,12 +329,13 @@ export function renderCityReport(state, opts = {}) {
   const page = REPORT_PAGES.includes(state.page) ? state.page : 'Welcome';
   if (page === 'Executive Summary') {
     // The VF-05 Executive Summary markup, with the open panel added inside its canvas.
-    const html = renderExecutiveSummary({ ...state, view: VIEWS.includes(state.view) ? state.view : 'Trend' }, opts);
+    const html = renderExecutiveSummary({ ...state, view: VIEWS.includes(state.view) ? state.view : 'Trend' }, { ...opts, idPrefix: undefined });
     const panel = renderPanel(state, page, opts);
-    return panel ? html.replace(/<\/div><\/div><\/div>$/, `${panel}</div></div></div>`) : html;
+    return ownIds(panel ? html.replace(/<\/div><\/div><\/div>$/, `${panel}</div></div></div>`) : html, opts.idPrefix);
   }
   const inner = page === 'Welcome' ? RENDER.Welcome(state, opts) : pageFrameSvg(page) + RENDER[page](state, opts);
-  return wrap(page, inner, page === 'Welcome' ? '' : renderPanel(state, page, opts));
+  // The frame, the sidebar and cover art and the panel titles carry fixed ids: with a prefix they become this report's own.
+  return ownIds(wrap(page, inner, page === 'Welcome' ? '' : renderPanel(state, page, opts)), opts.idPrefix);
 }
 
 let mounts = 0;

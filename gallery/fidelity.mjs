@@ -40,7 +40,7 @@ const LIVE = {
       import('../components/fidelity/city-dashboard/fixtures.mjs'),
     ]);
     const host = el('div', undefined, 'live-host live-host--wide');
-    mountExecutiveSummary(host, BASE);
+    mountExecutiveSummary(host, BASE, { idPrefix: 'gallery-ces' }); // the City report below is on the same page
     return host;
   },
   async 'assisted-report'() {
