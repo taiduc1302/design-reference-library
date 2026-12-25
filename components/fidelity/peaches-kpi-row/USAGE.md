@@ -87,7 +87,7 @@ The same input is `examples[1]` of [`input.schema.json`](./input.schema.json); `
 | `idStem` | `idStem(idPrefix, fallback)` | 2 | Stem of the ids and `aria-*` references a component writes. |
 | `computeKpiRowModel` | `computeKpiRowModel(input)` | 1 | Derive every display value the source DAX computes. |
 | `escapeHtml` | `escapeHtml(value)` | 1 |  |
-| `renderPeachesKpiRow` | `renderPeachesKpiRow(input, { idPrefix } = {})` | 1 | Render the KPI row as an HTML string (all dynamic values escaped). |
+| `renderPeachesKpiRow` | `renderPeachesKpiRow(input, options)` | 2 | Render the KPI row as an HTML string (all dynamic values escaped). |
 | `mountPeachesKpiRow` | `mountPeachesKpiRow(target, input, options = {})` | 2 | Mount into a DOM element. |
 <!-- usage:end api -->
 
@@ -125,7 +125,7 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 | `exports.leader` | object | yes | – | Largest exporter. |
 | `exports.leader.name` | string | yes | – | Looked up in aliases, then printed as "&lt;NAME&gt; LEADS" (upper-cased by CSS, one line, ellipsis when too long) and in the explanation. Limits: not blank. |
 | `exports.leader.usd` | number | yes | – | Leader export value in US dollars, printed in billions with one decimal ("$1.0B") and as a share of exports.usd with one decimal ("38.6% share"). |
-| `exports.leader.flagUrl` | string \| null | no | – | 16 × 11 px image after the leader name. Accepted: https: URLs, paths that start with /, ./ or ../, and data:image/(png\|jpeg\|webp\|svg+xml) URIs. Anything else (http:, a bare relative path such as img/flag.png, other data types, non-strings) is dropped without an error. Missing or null: no image. |
+| `exports.leader.flagUrl` | string \| null | no | – | 16 × 11 px image after the leader name. Accepted: https: URLs, relative paths (img/flag.png, ./flag.png, ../flag.png, /flag.png) and data:image/(png\|jpeg\|webp\|svg+xml) URIs. Anything else (http:, //host paths, a path with a backslash, tab or line break, a path with a colon, other data types, non-strings) is dropped without an error. Missing or null: no image. |
 | `imports` | object | yes | – | IMPORT VALUE card. |
 | `imports.usd` | number | yes | – | Import value in US dollars, printed in billions with one decimal ("$2.9B"). |
 | `imports.previousUsd` | number | yes | – | Previous-year import value; change printed with sign and one decimal ("+7.8%"). |
@@ -200,7 +200,8 @@ Validation runs before anything is rendered; the first failing field is reported
 | `subject` missing | The copy says "peach". |
 | `activeMetric` missing | The hero tile is the selected one. |
 | `heroImageUrl` missing | No &lt;img&gt;; the hero keeps its dark background. |
-| `heroImageUrl` = `"img/hero.jpg"` | A bare relative path is rejected without an error: no &lt;img&gt;. |
+| `heroImageUrl` = `"img/hero.jpg"` | A bare relative path is used as it is. |
+| `heroImageUrl` = `"/\\evil.example/hero.jpg"` | A path with a backslash is dropped without an error (a browser would read it as another host): no &lt;img&gt;. |
 | `exports.leader.flagUrl` = `"http://example.invalid/flag.png"` | http: is rejected without an error: no flag image. |
 | `labels` missing | Default labels; the landmark is named "Key indicators". |
 | `aliases` missing | Leader names are printed in full (built-in aliases still apply). |

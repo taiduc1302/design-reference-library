@@ -9,7 +9,8 @@
  * replaced by the typed input below. See SOURCE.md for deviations.
  *
  * Every caller-supplied value is HTML-escaped. Image URLs are accepted only as
- * https:, relative paths or data:image/(png|jpeg|webp|svg+xml) URLs.
+ * https:, relative paths (`img/a.png`, `./a.png`, `../a.png`, `/a.png`) or
+ * data:image/(png|jpeg|webp|svg+xml) URLs; anything else is dropped.
  */
 
 export const SOURCE = Object.freeze({
@@ -94,6 +95,22 @@ function requireNumber(value, path) {
   return value;
 }
 
+/**
+ * A map of caller texts (labels, aliases). A missing, null or undefined entry is left out, so the default stays;
+ * any other value that is not a string is refused: it would be printed as "null" or "[object Object]".
+ */
+function textMap(value, path) {
+  if (value === null || value === undefined) return {};
+  if (typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${path} must be an object of strings`);
+  const out = {};
+  for (const [key, text] of Object.entries(value)) {
+    if (text === null || text === undefined) continue;
+    if (typeof text !== 'string') throw new TypeError(`${path === 'labels' ? `labels.${key}` : `${path}[${JSON.stringify(key)}]`} must be a string`);
+    out[key] = text;
+  }
+  return out;
+}
+
 function requireText(value, path) {
   if (typeof value !== 'string' || value.trim() === '') throw new TypeError(`${path} must be a non-empty string`);
   return value;
@@ -104,8 +121,11 @@ export function safeImageUrl(url) {
   if (typeof url !== 'string') return null;
   const trimmed = url.trim();
   if (/^data:image\/(png|jpeg|webp|svg\+xml)[;,]/i.test(trimmed)) return trimmed;
+  // A browser reads "\" as "/" and drops tabs and line breaks inside a URL: `/\host/x` and `/<tab>/host/x` are `//host/x`.
+  if (/[\u0000-\u001f\u007f\\]/.test(trimmed)) return null;
   if (/^https:\/\//i.test(trimmed)) return trimmed;
   if (/^\.{0,2}\/(?!\/)[^:]*$/.test(trimmed)) return trimmed; // `//host/…` names another host: not a path
+  if (/^[\w~-][^:]*$/.test(trimmed)) return trimmed; // bare relative path: `img/flag.png`; no colon, so no scheme
   return null;
 }
 
@@ -150,7 +170,7 @@ export function computeKpiRowModel(input) {
   const e = input.exports ?? {};
   const i = input.imports ?? {};
   const v = input.tradeVolume ?? {};
-  const aliases = { ...DEFAULT_ALIASES, ...(input.aliases ?? {}) };
+  const aliases = { ...DEFAULT_ALIASES, ...textMap(input.aliases, 'aliases') };
   const shortName = (name) => aliases[name] ?? name;
 
   const _Prod = requireNumber(p.tonnes, 'production.tonnes');
@@ -182,7 +202,7 @@ export function computeKpiRowModel(input) {
   return {
     subject,
     activeMetric: active,
-    labels: { ...DEFAULT_LABELS, ...(input.labels ?? {}) },
+    labels: { ...DEFAULT_LABELS, ...textMap(input.labels, 'labels') },
     heroImageUrl: safeImageUrl(input.heroImageUrl),
     _ProdYear: formatFixed(prodYear, '0'),
     _PrevPY: formatFixed(prodYear - 1, '0'),
@@ -267,7 +287,8 @@ function card({ id, label, active, value, valueTone, delta, deltaText, vsYear, b
 let instanceCounter = 0;
 
 /** Render the KPI row as an HTML string (all dynamic values escaped). */
-export function renderPeachesKpiRow(input, { idPrefix } = {}) {
+export function renderPeachesKpiRow(input, options) {
+  const { idPrefix } = options ?? {};
   const m = computeKpiRowModel(input);
   const L = m.labels;
   const id = idStem(idPrefix, `wop-kpi-${++instanceCounter}`);

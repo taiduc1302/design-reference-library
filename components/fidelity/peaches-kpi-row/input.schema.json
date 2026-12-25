@@ -129,7 +129,7 @@
                 "string",
                 "null"
               ],
-              "description": "16 × 11 px image after the leader name. Accepted: https: URLs, paths that start with /, ./ or ../, and data:image/(png|jpeg|webp|svg+xml) URIs. Anything else (http:, a bare relative path such as img/flag.png, other data types, non-strings) is dropped without an error. Missing or null: no image."
+              "description": "16 × 11 px image after the leader name. Accepted: https: URLs, relative paths (img/flag.png, ./flag.png, ../flag.png, /flag.png) and data:image/(png|jpeg|webp|svg+xml) URIs. Anything else (http:, //host paths, a path with a backslash, tab or line break, a path with a colon, other data types, non-strings) is dropped without an error. Missing or null: no image."
             }
           }
         }
@@ -537,10 +537,21 @@
       "mutation": {
         "set": "img/hero.jpg"
       },
-      "result": "A bare relative path is rejected without an error: no <img>.",
-      "notContains": [
+      "result": "A bare relative path is used as it is.",
+      "contains": [
         "wop-hero-bg",
         "img/hero.jpg"
+      ]
+    },
+    {
+      "pointer": "/heroImageUrl",
+      "mutation": {
+        "set": "/\\evil.example/hero.jpg"
+      },
+      "result": "A path with a backslash is dropped without an error (a browser would read it as another host): no <img>.",
+      "notContains": [
+        "wop-hero-bg",
+        "evil.example"
       ]
     },
     {

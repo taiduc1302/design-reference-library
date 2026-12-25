@@ -10,6 +10,14 @@ To add one: write the entry in the manifest, the schema and the page, run `pytho
 - KPI-3, first half: `//host/x.png` passed as a relative image path. It is now dropped.
 - TCH-1 for the City dimension, peak and rank cards and the dashboard kit: a second tap did not close the explanation on a touch screen, because the tapped tile keeps `:hover`.
 
+## Fixed on 2026-12-25
+
+- KPI-3, second half: a bare relative path (`img/flag.png`) is now a relative path, as the header comment always said.
+- KPI-3, a new case of the fault closed on 2026-12-23: `/\\host/x.png` and a path with a tab or line break passed as relative paths, but a browser reads "\\" as "/" and drops tabs and line breaks, so they name another host (`new URL('/\\evil.example/x.png', base).host` is `evil.example`). `safeImageUrl` now drops any URL with a backslash or a control character. It is the one function behind the image URLs of every port and of the dashboard kit.
+- KPI-4: `labels` and `aliases` values that are not strings are refused with their path (`labels.hero must be a string`); a `null` or `undefined` entry keeps the default text. An empty string is still the caller's choice.
+- KPI-5: `renderPeachesKpiRow(input, null)` treats `null` as no options.
+- KPI-2 is source behaviour, not a defect of the port: the measure prints "Growth of " and the absolute change in both explanations (`dax/Page-1---001---KPI-Row.dax`, lines 121 and 131). Recorded as observation N4 in the item's `SOURCE.md`; the wording is unchanged, so the port still matches the source when a value fell.
+
 ## Open defects
 
 None of these stops normal use. Items marked "may be source behaviour" need a look at the source before a change.
@@ -18,10 +26,6 @@ None of these stops normal use. Items marked "may be source behaviour" need a lo
 - PPG-1 `peaches-dashboard` Overview at 390 and 320 px: in "Production 14y Trend" the value labels of neighbouring years overlap. Seen in `docs/evidence/vf-05-peaches/demo-overview-390.png`; no check measures it.
 - CNP-1 `city-notifications-panel.mjs` (`renderNotificationsPanel`): missing texts print "undefined", a missing `badge`, `cards`, `body` or `footer` ends in the engine's own TypeError. The schema catches both.
 - CNP-2 same file: the option `label` sets `aria-label`, which has no effect because `aria-labelledby` is always present.
-- KPI-2 `peaches-kpi-row.mjs:274,282`: card explanations print "Growth of <abs %>" when the value fell. Input: `STRESS_INPUTS.surplusAndDecline` (exports -5.5 %). Actual: "Veloria leads global peach exports at $1.0B. Growth of 5.5% reflects rising demand." Expected: wording that follows the sign (may be source behaviour; then a recorded observation in SOURCE.md).
-- KPI-3 `peaches-kpi-row.mjs` (`safeImageUrl`): a bare relative path `img/flag.png` is rejected, although the header comment says "relative paths". Use `./img/flag.png`.
-- KPI-4 `peaches-kpi-row.mjs:171` `labels: { hero: null }` prints the word "null" (`undefined` prints "undefined"); `aliases: { Veloria: { a: 1 } }` prints "[object Object] Leads". No type check on label/alias values.
-- KPI-5 `peaches-kpi-row.mjs:225` `renderPeachesKpiRow(input, null)` throws "Cannot destructure property 'idPrefix' of … as it is null" instead of treating null as no options.
 - KPI-6 no range validation: negative tonnes/usd, fractional or zero years are accepted and printed ("-338%" share, "vs -1").
 - TWR-2 `computeTowerModel`: `producers: 'Maren Isles'` (not an array) throws the raw `TypeError: (input.producers ?? []).map is not a function`; a missing `producers` is reported as `RangeError: producers must contain at least 4 countries with production > 0` while `exporters`/`importers` report `TypeError: … must be an array`. Expected: one consistent "producers must be an array".
 - TWR-3 `computeTowerModel` rankRows in single-country mode: the selected country is always followed by ranks 1 and 2, so `selectedCountry: { name: <the leader> }` prints the leader twice ("1 Tidewater Union", "1 Tidewater Union", "2 Brightwater"). Expected: no duplicate (may be source behaviour; then an observation in SOURCE.md).

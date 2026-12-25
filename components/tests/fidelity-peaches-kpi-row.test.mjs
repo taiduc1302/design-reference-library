@@ -131,3 +131,47 @@ test('unique ids per instance keep aria references valid', () => {
     assert.ok(a.includes(`id="${ref[1]}"`), `missing target for ${ref[1]}`);
   }
 });
+
+// ---- 2026-12-25: image paths, label and alias values, null options (KPI-3, KPI-4, KPI-5)
+
+test('safeImageUrl: a path that a browser would read as another host is dropped', () => {
+  // A browser reads "\" as "/" and drops tabs and line breaks inside a URL, so each of these is //evil.example/x.png.
+  for (const url of ['/\\evil.example/x.png', '/\\\\evil.example/x.png', './\\evil.example/x.png', '\\\\evil.example\\x.png',
+    '/\t/evil.example/x.png', '/\n/evil.example/x.png', 'https://good.example\\@evil.example/x.png', 'img\\..\\x.png']) {
+    assert.equal(safeImageUrl(url), null, JSON.stringify(url));
+  }
+  assert.equal(new URL('/\\evil.example/x.png', 'https://site.example/page').host, 'evil.example', 'the reason for the rule');
+});
+
+test('safeImageUrl: a bare relative path is a relative path (KPI-3), and everyday URLs still pass', () => {
+  for (const url of ['img/flag.png', 'flag.png', 'assets/flags/tidewater-union.svg', './img/flag.png', '../img/flag.png', '/img/flag.png',
+    '/x.png?a=b#c', 'https://example.org/a.png', 'data:image/png;base64,AAAA', 'data:image/svg+xml,%3Csvg%3E%3C/svg%3E']) {
+    assert.equal(safeImageUrl(url), url, url);
+  }
+  assert.equal(safeImageUrl('  img/flag.png  '), 'img/flag.png');
+  for (const url of ['javascript:alert(1)', 'JaVaScRiPt:alert(1)', 'vbscript:x', 'http://example.org/a.png', '//host/x.png', 'data:text/html,x',
+    'img/a:b.png', ':x', '', null, undefined, 42, {}]) {
+    assert.equal(safeImageUrl(url), null, JSON.stringify(url));
+  }
+});
+
+test('labels and aliases: a wrong value is refused with its path, a missing one takes the default (KPI-4)', () => {
+  assert.throws(() => computeKpiRowModel({ ...BASE_INPUT, labels: { hero: 7 } }), { name: 'TypeError', message: /labels\.hero must be a string/ });
+  assert.throws(() => computeKpiRowModel({ ...BASE_INPUT, labels: { volume: { a: 1 } } }), /labels\.volume must be a string/);
+  assert.throws(() => computeKpiRowModel({ ...BASE_INPUT, labels: 'x' }), /labels must be an object/);
+  assert.throws(() => computeKpiRowModel({ ...BASE_INPUT, aliases: { [BASE_INPUT.exports.leader.name]: { a: 1 } } }), /aliases\[.+\] must be a string/);
+  assert.throws(() => computeKpiRowModel({ ...BASE_INPUT, aliases: [] }), /aliases must be an object/);
+  const html = renderPeachesKpiRow({ ...BASE_INPUT, labels: { hero: null, heroUnit: undefined, exports: 'SHIPPED' } }, { idPrefix: 'k4' });
+  assert.ok(!/\bnull\b|undefined|\[object Object\]/.test(html), 'no "null", "undefined" or "[object Object]" in the markup');
+  assert.ok(html.includes('GLOBAL PRODUCTION') && html.includes('TONNES') && html.includes('SHIPPED'));
+  // An empty string is a caller's choice (no text), not a missing value.
+  assert.ok(!renderPeachesKpiRow({ ...BASE_INPUT, labels: { volume: '' } }, { idPrefix: 'k4b' }).includes('>VOLUME<'));
+  assert.equal(renderPeachesKpiRow({ ...BASE_INPUT, labels: {}, aliases: {} }, { idPrefix: 'same' }), renderPeachesKpiRow(BASE_INPUT, { idPrefix: 'same' }));
+});
+
+test('options: null and undefined mean no options (KPI-5)', () => {
+  const strip = (html) => html.replace(/wop-kpi-\d+/g, 'wop-kpi-N');
+  assert.equal(strip(renderPeachesKpiRow(BASE_INPUT, null)), strip(renderPeachesKpiRow(BASE_INPUT)));
+  assert.equal(strip(renderPeachesKpiRow(BASE_INPUT, undefined)), strip(renderPeachesKpiRow(BASE_INPUT, {})));
+  assert.throws(() => renderPeachesKpiRow(BASE_INPUT, { idPrefix: 'a b' }), TypeError);
+});

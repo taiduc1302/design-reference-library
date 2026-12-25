@@ -41,7 +41,7 @@ Mapping of upstream class names to adaptation classes: `row→wop-row`, `hero→
 | D8 | No | Footer source label (`FAOSTAT` literal upstream) and the noun in the copy (`peach`) are inputs | Synthetic data must not cite a real source |
 | D9 | No | `section`/`article`/`h3`/`p` instead of `div`s; screen-reader-only “up/down/deficit” words | Accessible structure; identical pixels at reference size |
 
-Source observations kept as-is (not deviations): **N1** “HOW TO READ” title `#C96A3A` on `#F5EFE6` = 3.28:1 (computed), below WCAG AA for 9 px text — override `--wop-acc` where AA is required; **N2** the hero always shows the “trending up” glyph; **N3** in the author's screenshot KPI values sit ~2–3 CSS px lower than in Chromium with the same markup (Power BI visual or a different Jost build); not reproduced.
+Source observations kept as-is (not deviations): **N1** “HOW TO READ” title `#C96A3A` on `#F5EFE6` = 3.28:1 (computed), below WCAG AA for 9 px text — override `--wop-acc` where AA is required; **N2** the hero always shows the “trending up” glyph; **N3** in the author's screenshot KPI values sit ~2–3 CSS px lower than in Chromium with the same markup (Power BI visual or a different Jost build); not reproduced. **N4** the export and import explanations print “Growth of” and the absolute change even when the value fell (measure lines 121 and 131: `"Growth of " & FORMAT(ABS(…))`): with exports down 5.5 % the card reads “Growth of 5.5% reflects rising demand.” Kept, so that the port matches the source; a caller whose values can fall should know it.
 
 ## Evidence (2026-12-09, Chromium 151.0.7922.34 via Playwright, Windows 11)
 
