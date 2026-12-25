@@ -59,7 +59,8 @@ To update later, run the same export again. Files you changed are not overwritte
 | Machine-readable tokens with provenance (JS or JSON). | `token-data` | `design-tokens-data` | - |
 | Palette generator from brand colours. | `color-engine` | `design-system-pbi-theme` | - |
 | Light and dark mode values. | `light-dark` | `design-system-city`, `design-system-pbi-theme` | - |
-| Font families and type scale. | `typography` | `design-system-pbi-theme`, `design-system-peaches` | - |
+| Font families and type scale. | `typography` | `kit-type`, `design-system-pbi-theme`, `design-system-peaches` | - |
+| Icons as inline SVG. | `icon` | `kit-icons` | - |
 | Logic without a visual of its own (selection, formatting, palette maths). | `logic-helper` | `city-metric-image` | - |
 | Command-line helper run from a library checkout. | `tooling` | `render-cli` | - |
 | For the agent that builds in another project: the skill, the report it fills in and the checks of its page. | `consumer-check` | `check-consumer-page`, `check-consumer-report`, `consumer-skill` | - |
@@ -90,6 +91,8 @@ SSR "yes" means that the render function returns its HTML string in plain Node, 
 | `with-without-toggle` | component | One two-option control that flips a scenario panel between a without and a with state: copy, up to four stat tiles, a split bar and a dot chart change together. | A plain on/off setting for one named feature (use a switch); comparisons of more than two states. | - | yes | ORIGINAL_CONCEPT / VISUALLY_CHECKED |
 | `kit-charts` | kit | Line, area, bar and column charts, share bars, sparklines and change pills for your own data, in the City scorecard, Assisted Report or Peaches look. | Radar, donut, heatmap, waterfall or stacked bar charts; column charts in the Assisted Report or Peaches look. | - | yes | - / - |
 | `kit-dashboard` | kit | Stat cards, page and chart headers, toggle, tile slicer, a filter panel (single and multiple choice, Clear, Apply), a notification panel, an insight panel, a data table (sort, filter, pages, selection, cards on narrow screens) and a scaling report shell for your own data, in the City scorecard look. | A table with a filter per column, grouped rows or graphics in cells. The filter panel reports the choice; it does not filter your data. Notifications that need a button. A generated insight: the insight panel shows the sentence you give it. | - | yes | - / - |
+| `kit-icons` | kit | 82 named icons (navigation, actions, status, data, objects) as inline SVG strings in the text colour, with or without a text alternative. | Brand marks and logos, flags, illustrations; a state shown by the icon alone. | - | yes | - / - |
+| `kit-type` | kit | Inter as a vendored default typeface with a six-step scale, tabular figures and a slashed zero, so that text has the same width on every machine. | The ports: their text boxes are measured for Segoe UI, Jost or Instrument Sans. Italic text; scripts other than Latin and Cyrillic. | - | yes | - / - |
 | `design-system-city` | design-system | Neutral light content with a dark navy navigation panel: --city-* colours, chart roles and focus tokens. | A categorical chart palette: chart-1..6 alias semantic colours (accent, positive, negative, warning, benchmark, inactive). | - | n/a | SOURCE_ADAPTATION_PENDING / VISUALLY_CHECKED |
 | `design-system-pbi-theme` | design-system | A 37-slot semantic palette (light and dark) generated from three brand colours, with mood, border and text-class tables, 21 shape presets and 9 button presets. | A fixed brand palette: pbi-theme.css is the engine output for the documented example inputs; run generatePalette with your own colours. | - | yes (import only) | SOURCE_ADAPTATION_PENDING / VISUALLY_CHECKED |
 | `design-system-peaches` | design-system | Warm editorial light theme: author colours, Jost and Cormorant Garamond type, radii and shadows as --peach-* custom properties. | Dark mode (no dark source theme). | - | n/a | SOURCE_ADAPTATION_PENDING / VISUALLY_CHECKED |
@@ -127,15 +130,17 @@ SSR "yes" means that the render function returns its HTML string in plain Node, 
 | `peaches-trade-tower` | width | - | - | yes | yes | yes | 9 (`--u*`, `--wtt-*`) | 6 |
 | `peaches-tutorial` | aspect | - | - | yes | yes | yes | 5 (`--wpt-*`) | 7 |
 | `with-without-toggle` | fluid | min-width: 760px, min-width: 420px | - | yes | yes | yes | 26 (`--wwt-*`) | 9 |
-| `kit-charts` | fluid | max-width: 999px, min-width: 999.02px, max-width: 520px, max-width: 300px, max-width: 240px, max-width: 150px | max-width: 1180px, max-width: 1000px, max-width: 900px, max-width: 720px, max-width: 560px | yes | yes | yes | 2 (`--fill*`, `--kc-*`) | 6 |
-| `kit-dashboard` | fluid | min-width: 1000px, max-width: 999px, max-width: 640px, max-width: 520px, max-width: 400px, max-width: 300px, max-width: 240px, max-width: 150px | - | yes | yes | yes | - | 6 |
+| `kit-charts` | fluid | max-width: 999px, min-width: 999.02px, max-width: 520px, max-width: 300px, max-width: 240px, max-width: 150px | max-width: 1180px, max-width: 1000px, max-width: 900px, max-width: 720px, max-width: 560px, max-width: 30rem | yes | yes | yes | 2 (`--fill*`, `--kc-*`) | 6 |
+| `kit-dashboard` | fluid | min-width: 1000px, max-width: 999px, max-width: 640px, max-width: 520px, max-width: 400px, max-width: 300px, max-width: 240px, max-width: 150px | max-width: 30rem | yes | yes | yes | - | 6 |
+| `kit-icons` | fluid | - | - | yes | - | - | - | 4 |
+| `kit-type` | fluid | - | max-width: 30rem | - | - | - | - | 4 |
 | `design-system-city` | - | - | - | - | - | - | 69 (`--city-*`) | 8 |
 | `design-system-pbi-theme` | - | - | - | yes | yes | yes | 99 (`--hover-*`, `--line-*`, `--pbi-*`, `--subtitle-*`, `--title-*`) | 8 |
 | `design-system-peaches` | - | - | - | - | - | - | 61 (`--peach-*`) | 8 |
 | `design-tokens-data` | - | - | - | - | - | - | - | 8 |
-| `assisted-report` | page | - | max-width: 1180px, max-width: 1000px, max-width: 900px, max-width: 720px, max-width: 560px | yes | yes | yes | 35 (`--ar-*`) | 8 |
+| `assisted-report` | page | - | max-width: 1180px, max-width: 1000px, max-width: 900px, max-width: 720px, max-width: 560px, max-width: 30rem | yes | yes | yes | 35 (`--ar-*`) | 8 |
 | `city-executive-summary` | fluid | max-width: 999px, max-width: 520px | - | yes | yes | yes | 3 (`--cty-*`) | 6 |
-| `city-report-pages` | fluid | max-width: 999px, max-width: 520px, max-width: 300px, max-width: 240px, max-width: 150px | - | yes | yes | yes | 5 (`--ctu-*`, `--cty-*`, `--ox*`) | 6 |
+| `city-report-pages` | fluid | max-width: 999px, max-width: 520px, max-width: 300px, max-width: 240px, max-width: 150px | max-width: 30rem | yes | yes | yes | 5 (`--ctu-*`, `--cty-*`, `--ox*`) | 6 |
 | `peaches-report-pages` | fluid | max-width: 999px, min-width: 999.02px, max-width: 900px, max-width: 560px, max-width: 520px | - | yes | yes | yes | 24 (`--u*`, `--wop-*`, `--wopd-*`, `--wtt-*`) | 6 |
 <!-- END GENERATED: behaviour-table -->
 

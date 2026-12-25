@@ -45,7 +45,7 @@ CATALOG = 'catalog/visual-fidelity/patterns.json'
 LIBRARY_URL = 'https://github.com/taiduc1302/design-reference-library'
 ORIGIN = 'http://drl.localhost'          # never contacted: every request is fulfilled from disk or aborted
 VIRTUAL = '/__drl__/'
-FONT_DIR = 'components/fidelity/fonts'
+FONT_DIRS = ('components/fidelity/fonts', 'components/kit/type')
 FORMATS = ('.png', '.html', '.svg')
 MAX_PIXELS = 16384                       # Chromium texture limit per side
 DEFAULT_SETTLE_MS = 2500                 # animated mode: entrance animations of the ports last <= 2 s
@@ -417,7 +417,7 @@ def font_license_for(font_file: Path):
 
 
 def embed_urls(css: str, root: Path, warnings: list, fonts: dict) -> str:
-    """Replace url(http://drl.localhost/...) by data: URIs. Fonts only from the vendored OFL folder."""
+    """Replace url(http://drl.localhost/...) by data: URIs. Fonts only from the folders with vendored OFL fonts."""
     def repl(match):
         url = match.group(2)
         if not url.startswith(ORIGIN + '/'):
@@ -429,7 +429,7 @@ def embed_urls(css: str, root: Path, warnings: list, fonts: dict) -> str:
             return 'url("data:,")'
         mime = MIME.get(path.suffix.lower(), 'application/octet-stream')
         if mime.startswith('font/'):
-            licence = font_license_for(path) if Path(rel).parent.as_posix() == FONT_DIR else None
+            licence = font_license_for(path) if Path(rel).parent.as_posix() in FONT_DIRS else None
             if licence is None:
                 warnings.append(f'font not embedded (only vendored OFL fonts with a licence file are): {rel}')
                 return 'url("data:,")'

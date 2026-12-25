@@ -1,0 +1,6 @@
+/* Icon kit. Optional: an icon is drawn without it too. Colour is the text colour of the parent. */
+.ki { display: inline-block; flex: none; vertical-align: -0.1875em; }
+/* loader-circle while something loads: renderIcon('loader-circle', { className: 'ki--spin', label: 'Loading' }) */
+.ki--spin { animation: ki-spin 1s linear infinite; }
+@keyframes ki-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ki--spin { animation: none; } }

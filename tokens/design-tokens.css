@@ -1,6 +1,8 @@
 /* Original semantic starter tokens for this design library.
  * Individual products should override --accent and typography in their own scope.
  */
+@import url('../components/kit/type/type.css');
+
 :root {
   color-scheme: light;
   --canvas: #f5f6f8;

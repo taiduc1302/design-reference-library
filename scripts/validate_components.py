@@ -26,6 +26,11 @@ for component in components['components']:
     assert f'export function {component["export"]}' in source, f'export not found: {name}'
     assert component['status'] in {'PROTOTYPED', 'CODE_TESTED', 'VISUALLY_CHECKED', 'ADOPTED'}
     assert component['source_category'] == 'ORIGINAL_CODE_INFORMED_BY_REFERENCES'
+for source in upstreams.get('vendored', []):
+    assert re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', source['upstream'])
+    assert re.fullmatch(r'[0-9a-f]{40}', source['upstream_sha'])
+    assert source['license'] in {'ISC AND MIT', 'ISC', 'MIT', 'OFL-1.1'} and source['paths']
+    assert any((ROOT / source['used_in']).glob('LICENSE-*.txt')) or any((ROOT / source['used_in']).glob('OFL-*.txt')), f"no licence copy in {source['used_in']}"
 for upstream in upstreams['forks']:
     assert re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', upstream['upstream'])
     assert upstream['desired_fork'].startswith('taiduc1302/')

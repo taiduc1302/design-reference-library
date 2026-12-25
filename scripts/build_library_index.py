@@ -246,6 +246,8 @@ def describe_licence(rel: str) -> dict:
     head = text[:1200]
     if 'SIL OPEN FONT LICENSE' in text.upper():
         spdx = 'OFL-1.1'
+    elif text.startswith('ISC License'):
+        spdx = 'ISC AND MIT' if 'The MIT License' in text else 'ISC'
     elif re.search(r'\bMIT License\b', head) or 'Permission is hereby granted, free of charge' in head:
         spdx = 'MIT'
     else:
@@ -411,10 +413,16 @@ def token_data_seeds(pattern_seeds: list[dict], entries: list[dict]) -> list[dic
     return seeds
 
 
+def kit_pins() -> dict[str, dict]:
+    """Repository name -> pin, for every source a kit may carry a licence copy of: the forks and the vendored sources."""
+    pinned = json.loads(read('catalog/upstreams.json'))
+    return {f['upstream'].split('/')[1]: f for f in pinned['forks'] + pinned.get('vendored', [])}
+
+
 def kit_origin(folder: str) -> tuple[dict | None, dict]:
     """Upstream pin and licence copies of a kit: every LICENSE-<repository name>.txt next to it that catalog/upstreams.json
     pins. The first one is the kit's own upstream; `files` holds all, so that each copy is exported and noticed."""
-    pins = {f['upstream'].split('/')[1]: f for f in json.loads(read('catalog/upstreams.json'))['forks']}
+    pins = kit_pins()
     copies = [p for p in sorted((ROOT / folder).glob('LICENSE-*.txt')) if p.stem[len('LICENSE-'):] in pins]
     if copies:
         path = copies[0]
@@ -429,7 +437,7 @@ def kit_origin(folder: str) -> tuple[dict | None, dict]:
 def kit_upstreams(seed: dict) -> None:
     """A kit whose meta entry says "several_upstreams": true is drawn from every upstream it carries a licence copy
     of (one style each): it names them all in `upstreams`, as the token data item does, and has no single `upstream`."""
-    pins = {f['upstream'].split('/')[1]: f for f in json.loads(read('catalog/upstreams.json'))['forks']}
+    pins = kit_pins()
     copies = [f for f in seed['licence'].get('files') or [] if posixpath.basename(f)[len('LICENSE-'):-len('.txt')] in pins]
     if len(copies) < 2:
         raise BuildError(f"{seed['id']}: several_upstreams needs two or more pinned LICENSE-<repository>.txt copies beside the kit, found {len(copies)}")

@@ -1,0 +1,47 @@
+/*
+ * Type kit: Inter as the default face of pages built with this library, so that text and figures have the same width
+ * on every machine. Vendored, no network request.
+ * Inter (c) 2020 The Inter Project Authors, SIL OFL 1.1 - OFL-Inter.txt.
+ * Source: google/fonts@1179807583d55291a13604e30b6affd988d08bb4 ofl/inter/Inter[opsz,wght].ttf, weights 400-700,
+ * optical size axis kept, built with scripts/build_kit_type.py. The Cyrillic file is loaded only by a page that has Cyrillic text.
+ */
+@font-face {
+  font-family: 'Inter';
+  src: url('./inter-latin-400-700.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+2212, U+2215, U+2248, U+2260, U+2264-2265;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('./inter-cyrillic-400-700.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+.kt {
+  --kt-font: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family: var(--kt-font);
+  font-optical-sizing: auto;
+  line-height: 1.5;
+}
+/* Figures that stand under each other or change in place: every digit has one width. */
+.kt-num { font-variant-numeric: tabular-nums; }
+/* Codes and ids: a zero that cannot be read as the letter O. */
+.kt-code { font-variant-numeric: tabular-nums slashed-zero; }
+
+.kt-display { font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.5rem); font-weight: 650; line-height: 1.12; letter-spacing: -0.018em; }
+.kt-title { font-size: clamp(1.25rem, 1.1rem + 0.7vw, 1.5rem); font-weight: 650; line-height: 1.25; letter-spacing: -0.011em; }
+.kt-heading { font-size: 1.0625rem; font-weight: 600; line-height: 1.35; }
+.kt-body { font-size: 1rem; font-weight: 400; line-height: 1.55; }
+.kt-small { font-size: 0.875rem; font-weight: 400; line-height: 1.45; }
+.kt-label { font-size: 0.75rem; font-weight: 600; line-height: 1.35; letter-spacing: 0.01em; }
+
+.kt-specimen { display: grid; gap: 0.75rem; min-width: 0; }
+.kt-specimen__row { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 1rem; align-items: baseline; }
+.kt-specimen__row > * { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.kt-specimen__row > dt { font-size: 0.75rem; opacity: 0.75; }
+@media (max-width: 30rem) { .kt-specimen__row { grid-template-columns: minmax(0, 1fr); gap: 0.125rem; } }

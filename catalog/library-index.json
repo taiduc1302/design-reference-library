@@ -87,16 +87,17 @@
     "color-engine": "Palette generator from brand colours.",
     "light-dark": "Light and dark mode values.",
     "typography": "Font families and type scale.",
+    "icon": "Icons as inline SVG.",
     "logic-helper": "Logic without a visual of its own (selection, formatting, palette maths).",
     "tooling": "Command-line helper run from a library checkout.",
     "consumer-check": "For the agent that builds in another project: the skill, the report it fills in and the checks of its page.",
     "uncategorised": "Not classified yet: the item has no entry in catalog/library-index.meta.json."
   },
   "counts": {
-    "items": 30,
+    "items": 32,
     "by_kind": {
       "component": 16,
-      "kit": 2,
+      "kit": 4,
       "design-system": 3,
       "token-data": 1,
       "page": 4,
@@ -131,13 +132,14 @@
       "token-data": 1,
       "color-engine": 1,
       "light-dark": 2,
-      "typography": 2,
+      "typography": 3,
+      "icon": 1,
       "logic-helper": 1,
       "tooling": 1,
       "consumer-check": 3
     },
-    "ssr_safe": 24,
-    "ssr_safe_with_render": 21,
+    "ssr_safe": 26,
+    "ssr_safe_with_render": 23,
     "approved": 0
   },
   "items": [
@@ -3437,21 +3439,26 @@
       },
       "css": [
         "components/fidelity/fonts/fonts.css",
+        "components/kit/type/type.css",
         "components/kit/charts/kit-charts.css"
       ],
       "fonts": {
         "families": [
           "Cormorant Garamond",
           "Instrument Sans",
+          "Inter",
           "Jost"
         ],
         "stylesheets": [
-          "components/fidelity/fonts/fonts.css"
+          "components/fidelity/fonts/fonts.css",
+          "components/kit/type/type.css"
         ],
         "files": [
           "components/fidelity/fonts/cormorant-garamond-latin-700.woff2",
           "components/fidelity/fonts/instrument-sans-latin-400-700.woff2",
-          "components/fidelity/fonts/jost-latin-300-600.woff2"
+          "components/fidelity/fonts/jost-latin-300-600.woff2",
+          "components/kit/type/inter-cyrillic-400-700.woff2",
+          "components/kit/type/inter-latin-400-700.woff2"
         ],
         "system_fonts_named": [
           "Segoe UI"
@@ -3480,6 +3487,7 @@
         ],
         "styles": [
           "components/fidelity/fonts/fonts.css",
+          "components/kit/type/type.css",
           "components/kit/charts/kit-charts.css",
           "components/fidelity/city-dashboard/city-dashboard.css",
           "components/fidelity/city-dashboard/city-report.css",
@@ -3497,7 +3505,9 @@
         "assets": [
           "components/fidelity/fonts/jost-latin-300-600.woff2",
           "components/fidelity/fonts/cormorant-garamond-latin-700.woff2",
-          "components/fidelity/fonts/instrument-sans-latin-400-700.woff2"
+          "components/fidelity/fonts/instrument-sans-latin-400-700.woff2",
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-cyrillic-400-700.woff2"
         ],
         "closure": [
           "components/fidelity/assisted-report/assisted-report.css",
@@ -3534,7 +3544,10 @@
           "components/kit/charts/kit-charts.css",
           "components/kit/charts/line.mjs",
           "components/kit/charts/peaches.mjs",
-          "components/kit/charts/spark.mjs"
+          "components/kit/charts/spark.mjs",
+          "components/kit/type/inter-cyrillic-400-700.woff2",
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/type.css"
         ],
         "companions": [],
         "items": [
@@ -3633,6 +3646,11 @@
           "copyright": "Copyright (c) 2026 Gus Bavia"
         },
         {
+          "file": "components/kit/type/OFL-Inter.txt",
+          "spdx": "OFL-1.1",
+          "copyright": "Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)"
+        },
+        {
           "file": "LICENSE",
           "spdx": "MIT",
           "copyright": "Copyright (c) 2026 taiduc1302"
@@ -3703,7 +3721,8 @@
           "max-width: 1000px",
           "max-width: 900px",
           "max-width: 720px",
-          "max-width: 560px"
+          "max-width: 560px",
+          "max-width: 30rem"
         ],
         "reduced_motion": true,
         "forced_colors": true,
@@ -3778,7 +3797,11 @@
         "components/kit/charts/kit-charts.css",
         "components/kit/charts/line.mjs",
         "components/kit/charts/peaches.mjs",
-        "components/kit/charts/spark.mjs"
+        "components/kit/charts/spark.mjs",
+        "components/kit/type/OFL-Inter.txt",
+        "components/kit/type/inter-cyrillic-400-700.woff2",
+        "components/kit/type/inter-latin-400-700.woff2",
+        "components/kit/type/type.css"
       ],
       "design_system": "design-system-city",
       "design_systems": [
@@ -3889,12 +3912,20 @@
         "host": "fluid"
       },
       "css": [
+        "components/kit/type/type.css",
         "components/kit/dashboard/kit-dashboard.css"
       ],
       "fonts": {
-        "families": [],
-        "stylesheets": [],
-        "files": [],
+        "families": [
+          "Inter"
+        ],
+        "stylesheets": [
+          "components/kit/type/type.css"
+        ],
+        "files": [
+          "components/kit/type/inter-cyrillic-400-700.woff2",
+          "components/kit/type/inter-latin-400-700.woff2"
+        ],
         "system_fonts_named": [
           "Segoe UI"
         ]
@@ -3935,6 +3966,7 @@
           "components/fidelity/city-ranking-cells/city-ranking-cells.mjs"
         ],
         "styles": [
+          "components/kit/type/type.css",
           "components/kit/dashboard/kit-dashboard.css",
           "components/kit/dashboard/kit-city.css",
           "components/kit/dashboard/kit-panels.css",
@@ -3950,7 +3982,10 @@
           "components/fidelity/city-trend-sparkline/city-trend-sparkline.css",
           "components/fidelity/city-notifications-panel/city-notifications-panel.css"
         ],
-        "assets": [],
+        "assets": [
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-cyrillic-400-700.woff2"
+        ],
         "closure": [
           "components/fidelity/city-dashboard/city-art.mjs",
           "components/fidelity/city-dashboard/city-dashboard.css",
@@ -3997,7 +4032,10 @@
           "components/kit/dashboard/notification-panel.mjs",
           "components/kit/dashboard/page-header.mjs",
           "components/kit/dashboard/report-shell.mjs",
-          "components/kit/dashboard/stat-card.mjs"
+          "components/kit/dashboard/stat-card.mjs",
+          "components/kit/type/inter-cyrillic-400-700.woff2",
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/type.css"
         ],
         "companions": [],
         "items": [
@@ -4095,6 +4133,11 @@
           "copyright": "Copyright (c) 2026 Gus Bavia"
         },
         {
+          "file": "components/kit/type/OFL-Inter.txt",
+          "spdx": "OFL-1.1",
+          "copyright": "Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)"
+        },
+        {
           "file": "LICENSE",
           "spdx": "MIT",
           "copyright": "Copyright (c) 2026 taiduc1302"
@@ -4158,7 +4201,9 @@
           "max-width: 240px",
           "max-width: 150px"
         ],
-        "viewport_queries": [],
+        "viewport_queries": [
+          "max-width: 30rem"
+        ],
         "reduced_motion": true,
         "forced_colors": true,
         "focus_styles": true,
@@ -4232,12 +4277,355 @@
         "components/kit/dashboard/notification-panel.mjs",
         "components/kit/dashboard/page-header.mjs",
         "components/kit/dashboard/report-shell.mjs",
-        "components/kit/dashboard/stat-card.mjs"
+        "components/kit/dashboard/stat-card.mjs",
+        "components/kit/type/OFL-Inter.txt",
+        "components/kit/type/inter-cyrillic-400-700.woff2",
+        "components/kit/type/inter-latin-400-700.woff2",
+        "components/kit/type/type.css"
       ],
       "design_system": "design-system-city",
       "design_systems": [
         "design-system-city"
       ]
+    },
+    {
+      "id": "kit-icons",
+      "kind": "kit",
+      "title": "Icon kit",
+      "catalog_title": "Icons",
+      "use_for": "82 named icons (navigation, actions, status, data, objects) as inline SVG strings in the text colour, with or without a text alternative.",
+      "not_for": "Brand marks and logos, flags, illustrations; a state shown by the icon alone.",
+      "tags": [
+        "icon"
+      ],
+      "curated": true,
+      "exportable": true,
+      "entrypoint": "components/kit/icons/index.mjs",
+      "exports": {
+        "render": [
+          "renderIcon"
+        ],
+        "mount": [
+          "mountIcon"
+        ],
+        "compute": [],
+        "function": [
+          "iconGroups",
+          "resolveIconName"
+        ],
+        "constant": [
+          "EXAMPLE_ICON",
+          "ICON_NAMES",
+          "SOURCE"
+        ]
+      },
+      "primary": {
+        "render": "renderIcon",
+        "mount": "mountIcon",
+        "fixture_module": "components/kit/icons/fixtures.mjs",
+        "fixture": "EXAMPLE_ICON",
+        "fixture_selected_by": "meta",
+        "host": "fluid",
+        "render_args": [
+          "input",
+          {
+            "value": {
+              "size": 48,
+              "label": "Ferry"
+            }
+          }
+        ],
+        "mount_args": [
+          "input",
+          {
+            "value": {
+              "size": 48,
+              "label": "Ferry"
+            }
+          }
+        ]
+      },
+      "css": [
+        "components/kit/icons/kit-icons.css"
+      ],
+      "fonts": {
+        "families": [],
+        "stylesheets": [],
+        "files": [],
+        "system_fonts_named": []
+      },
+      "dependencies": {
+        "modules": [
+          "components/kit/icons/index.mjs",
+          "components/kit/icons/lucide.mjs"
+        ],
+        "styles": [
+          "components/kit/icons/kit-icons.css"
+        ],
+        "assets": [],
+        "closure": [
+          "components/kit/icons/index.mjs",
+          "components/kit/icons/kit-icons.css",
+          "components/kit/icons/lucide.mjs"
+        ],
+        "companions": [],
+        "items": [],
+        "external": []
+      },
+      "fixtures": "components/kit/icons/fixtures.mjs",
+      "fixtures_closure": [
+        "components/kit/icons/fixtures.mjs",
+        "components/kit/icons/index.mjs",
+        "components/kit/icons/lucide.mjs"
+      ],
+      "demo": null,
+      "source_doc": "components/kit/icons/README.md",
+      "usage_doc": null,
+      "input_schema": null,
+      "design_doc": null,
+      "licence": {
+        "spdx": "ISC AND MIT",
+        "copyright": "Copyright (c) 2026 Lucide Icons and Contributors",
+        "file": "components/kit/icons/LICENSE-lucide.txt"
+      },
+      "notices": [
+        {
+          "file": "components/kit/icons/LICENSE-lucide.txt",
+          "spdx": "ISC AND MIT",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors"
+        },
+        {
+          "file": "LICENSE",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 taiduc1302"
+        }
+      ],
+      "upstream": {
+        "repository": "lucide-icons/lucide",
+        "commit": "d12716834ef2abe45c351e72f023ab69b6738fe2",
+        "url": "https://github.com/lucide-icons/lucide/tree/d12716834ef2abe45c351e72f023ab69b6738fe2"
+      },
+      "status": {
+        "fidelity": null,
+        "qa": null,
+        "reviewer_verdict": null,
+        "approved": false
+      },
+      "deviations": {
+        "total": 0,
+        "material": 0,
+        "material_ids": [],
+        "material_accepted": 0
+      },
+      "not_run": [
+        "Owner's visual verdict",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "Real Windows contrast theme"
+      ],
+      "evidence": [],
+      "reference_size": null,
+      "ssr": {
+        "safe": true,
+        "scope": "import+render",
+        "note": "renderIcon(EXAMPLE_ICON) returned a non-empty string in Node without DOM globals.",
+        "render_functions": {
+          "renderIcon": "RENDERED"
+        }
+      },
+      "signals": {
+        "container_queries": [],
+        "viewport_queries": [],
+        "reduced_motion": true,
+        "forced_colors": false,
+        "focus_styles": false,
+        "aria_markup": true,
+        "print_styles": false
+      },
+      "custom_properties": {
+        "count": 0,
+        "prefixes": [],
+        "names": []
+      },
+      "limits": [
+        "The drawings are those of one Lucide commit; Lucide has renamed icons since, common older names are kept as aliases."
+      ],
+      "export_files": [
+        "LICENSE",
+        "components/kit/icons/LICENSE-lucide.txt",
+        "components/kit/icons/README.md",
+        "components/kit/icons/fixtures.mjs",
+        "components/kit/icons/index.mjs",
+        "components/kit/icons/kit-icons.css",
+        "components/kit/icons/lucide.mjs"
+      ],
+      "design_system": null,
+      "design_systems": []
+    },
+    {
+      "id": "kit-type",
+      "kind": "kit",
+      "title": "Type kit",
+      "catalog_title": "Type",
+      "use_for": "Inter as a vendored default typeface with a six-step scale, tabular figures and a slashed zero, so that text has the same width on every machine.",
+      "not_for": "The ports: their text boxes are measured for Segoe UI, Jost or Instrument Sans. Italic text; scripts other than Latin and Cyrillic.",
+      "tags": [
+        "typography"
+      ],
+      "curated": true,
+      "exportable": true,
+      "entrypoint": "components/kit/type/index.mjs",
+      "exports": {
+        "render": [
+          "renderTypeSpecimen"
+        ],
+        "mount": [],
+        "compute": [],
+        "function": [
+          "whenFontReady"
+        ],
+        "constant": [
+          "EXAMPLE_SPECIMEN",
+          "FONT_FAMILY",
+          "FONT_STACK",
+          "SOURCE",
+          "TYPE_STEPS"
+        ]
+      },
+      "primary": {
+        "render": "renderTypeSpecimen",
+        "mount": null,
+        "fixture_module": "components/kit/type/fixtures.mjs",
+        "fixture": "EXAMPLE_SPECIMEN",
+        "fixture_selected_by": "meta",
+        "host": "fluid"
+      },
+      "css": [
+        "components/kit/type/type.css"
+      ],
+      "fonts": {
+        "families": [
+          "Inter"
+        ],
+        "stylesheets": [
+          "components/kit/type/type.css"
+        ],
+        "files": [
+          "components/kit/type/inter-cyrillic-400-700.woff2",
+          "components/kit/type/inter-latin-400-700.woff2"
+        ],
+        "system_fonts_named": [
+          "Segoe UI"
+        ]
+      },
+      "dependencies": {
+        "modules": [
+          "components/kit/type/index.mjs"
+        ],
+        "styles": [
+          "components/kit/type/type.css"
+        ],
+        "assets": [
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-cyrillic-400-700.woff2"
+        ],
+        "closure": [
+          "components/kit/type/index.mjs",
+          "components/kit/type/inter-cyrillic-400-700.woff2",
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/type.css"
+        ],
+        "companions": [],
+        "items": [],
+        "external": []
+      },
+      "fixtures": "components/kit/type/fixtures.mjs",
+      "fixtures_closure": [
+        "components/kit/type/fixtures.mjs",
+        "components/kit/type/index.mjs"
+      ],
+      "demo": null,
+      "source_doc": "components/kit/type/README.md",
+      "usage_doc": null,
+      "input_schema": null,
+      "design_doc": null,
+      "licence": {
+        "spdx": null,
+        "copyright": null,
+        "file": null
+      },
+      "notices": [
+        {
+          "file": "components/kit/type/OFL-Inter.txt",
+          "spdx": "OFL-1.1",
+          "copyright": "Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)"
+        },
+        {
+          "file": "LICENSE",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 taiduc1302"
+        }
+      ],
+      "upstream": null,
+      "status": {
+        "fidelity": null,
+        "qa": null,
+        "reviewer_verdict": null,
+        "approved": false
+      },
+      "deviations": {
+        "total": 0,
+        "material": 0,
+        "material_ids": [],
+        "material_accepted": 0
+      },
+      "not_run": [
+        "Owner's visual verdict",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "Real Windows contrast theme"
+      ],
+      "evidence": [],
+      "reference_size": null,
+      "ssr": {
+        "safe": true,
+        "scope": "import+render",
+        "note": "renderTypeSpecimen(EXAMPLE_SPECIMEN) returned a non-empty string in Node without DOM globals.",
+        "render_functions": {
+          "renderTypeSpecimen": "RENDERED"
+        }
+      },
+      "signals": {
+        "container_queries": [],
+        "viewport_queries": [
+          "max-width: 30rem"
+        ],
+        "reduced_motion": false,
+        "forced_colors": false,
+        "focus_styles": false,
+        "aria_markup": false,
+        "print_styles": false
+      },
+      "custom_properties": {
+        "count": 0,
+        "prefixes": [],
+        "names": []
+      },
+      "limits": [
+        "Weights 400 to 700, roman only."
+      ],
+      "export_files": [
+        "LICENSE",
+        "components/kit/type/OFL-Inter.txt",
+        "components/kit/type/README.md",
+        "components/kit/type/fixtures.mjs",
+        "components/kit/type/index.mjs",
+        "components/kit/type/inter-cyrillic-400-700.woff2",
+        "components/kit/type/inter-latin-400-700.woff2",
+        "components/kit/type/type.css"
+      ],
+      "design_system": null,
+      "design_systems": []
     },
     {
       "id": "design-system-city",
@@ -4942,17 +5330,22 @@
       },
       "css": [
         "components/fidelity/fonts/fonts.css",
+        "components/kit/type/type.css",
         "components/fidelity/assisted-report/assisted-report.css"
       ],
       "fonts": {
         "families": [
-          "Instrument Sans"
+          "Instrument Sans",
+          "Inter"
         ],
         "stylesheets": [
-          "components/fidelity/fonts/fonts.css"
+          "components/fidelity/fonts/fonts.css",
+          "components/kit/type/type.css"
         ],
         "files": [
-          "components/fidelity/fonts/instrument-sans-latin-400-700.woff2"
+          "components/fidelity/fonts/instrument-sans-latin-400-700.woff2",
+          "components/kit/type/inter-cyrillic-400-700.woff2",
+          "components/kit/type/inter-latin-400-700.woff2"
         ],
         "system_fonts_named": []
       },
@@ -4968,12 +5361,15 @@
         ],
         "styles": [
           "components/fidelity/fonts/fonts.css",
+          "components/kit/type/type.css",
           "components/fidelity/assisted-report/assisted-report.css"
         ],
         "assets": [
           "components/fidelity/fonts/jost-latin-300-600.woff2",
           "components/fidelity/fonts/cormorant-garamond-latin-700.woff2",
-          "components/fidelity/fonts/instrument-sans-latin-400-700.woff2"
+          "components/fidelity/fonts/instrument-sans-latin-400-700.woff2",
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-cyrillic-400-700.woff2"
         ],
         "closure": [
           "components/fidelity/assisted-report/assisted-report.css",
@@ -4987,7 +5383,10 @@
           "components/fidelity/fonts/cormorant-garamond-latin-700.woff2",
           "components/fidelity/fonts/fonts.css",
           "components/fidelity/fonts/instrument-sans-latin-400-700.woff2",
-          "components/fidelity/fonts/jost-latin-300-600.woff2"
+          "components/fidelity/fonts/jost-latin-300-600.woff2",
+          "components/kit/type/inter-cyrillic-400-700.woff2",
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/type.css"
         ],
         "companions": [],
         "items": [],
@@ -5027,6 +5426,11 @@
           "file": "components/fidelity/fonts/OFL-Jost.txt",
           "spdx": "OFL-1.1",
           "copyright": "Copyright 2020 The Jost Project Authors (https://github.com/indestructible-type)"
+        },
+        {
+          "file": "components/kit/type/OFL-Inter.txt",
+          "spdx": "OFL-1.1",
+          "copyright": "Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)"
         },
         {
           "file": "LICENSE",
@@ -5098,7 +5502,8 @@
           "max-width: 1000px",
           "max-width: 900px",
           "max-width: 720px",
-          "max-width: 560px"
+          "max-width: 560px",
+          "max-width: 30rem"
         ],
         "reduced_motion": true,
         "forced_colors": true,
@@ -5174,7 +5579,11 @@
         "components/fidelity/fonts/cormorant-garamond-latin-700.woff2",
         "components/fidelity/fonts/fonts.css",
         "components/fidelity/fonts/instrument-sans-latin-400-700.woff2",
-        "components/fidelity/fonts/jost-latin-300-600.woff2"
+        "components/fidelity/fonts/jost-latin-300-600.woff2",
+        "components/kit/type/OFL-Inter.txt",
+        "components/kit/type/inter-cyrillic-400-700.woff2",
+        "components/kit/type/inter-latin-400-700.woff2",
+        "components/kit/type/type.css"
       ],
       "design_system": null,
       "design_systems": []
@@ -5481,14 +5890,22 @@
         "host": "fluid"
       },
       "css": [
+        "components/kit/type/type.css",
         "components/fidelity/city-dashboard/city-dashboard.css",
         "components/fidelity/city-dashboard/city-report.css",
         "components/fidelity/city-tutorial/city-tutorial.css"
       ],
       "fonts": {
-        "families": [],
-        "stylesheets": [],
-        "files": [],
+        "families": [
+          "Inter"
+        ],
+        "stylesheets": [
+          "components/kit/type/type.css"
+        ],
+        "files": [
+          "components/kit/type/inter-cyrillic-400-700.woff2",
+          "components/kit/type/inter-latin-400-700.woff2"
+        ],
         "system_fonts_named": [
           "Segoe UI"
         ]
@@ -5518,6 +5935,7 @@
           "components/fidelity/city-ranking-cells/city-ranking-cells.mjs"
         ],
         "styles": [
+          "components/kit/type/type.css",
           "components/fidelity/city-dashboard/city-dashboard.css",
           "components/fidelity/city-dashboard/city-report.css",
           "components/fidelity/city-tutorial/city-tutorial.css",
@@ -5530,7 +5948,10 @@
           "components/fidelity/city-trend-sparkline/city-trend-sparkline.css",
           "components/fidelity/city-notifications-panel/city-notifications-panel.css"
         ],
-        "assets": [],
+        "assets": [
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-cyrillic-400-700.woff2"
+        ],
         "closure": [
           "components/fidelity/city-dashboard/city-art.mjs",
           "components/fidelity/city-dashboard/city-dashboard.css",
@@ -5563,7 +5984,10 @@
           "components/fidelity/city-tutorial/city-tutorial.css",
           "components/fidelity/city-yoy-pill/city-yoy-pill.css",
           "components/fidelity/city-yoy-pill/city-yoy-pill.mjs",
-          "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
+          "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
+          "components/kit/type/inter-cyrillic-400-700.woff2",
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/type.css"
         ],
         "companions": [
           "components/fidelity/city-dashboard/city-report-tutorial.mjs",
@@ -5619,6 +6043,11 @@
           "file": "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
           "spdx": "MIT",
           "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "components/kit/type/OFL-Inter.txt",
+          "spdx": "OFL-1.1",
+          "copyright": "Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)"
         },
         {
           "file": "LICENSE",
@@ -5685,7 +6114,9 @@
           "max-width: 240px",
           "max-width: 150px"
         ],
-        "viewport_queries": [],
+        "viewport_queries": [
+          "max-width: 30rem"
+        ],
         "reduced_motion": true,
         "forced_colors": true,
         "focus_styles": true,
@@ -5757,7 +6188,11 @@
         "components/fidelity/city-yoy-pill/city-yoy-pill.css",
         "components/fidelity/city-yoy-pill/city-yoy-pill.mjs",
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
-        "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
+        "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
+        "components/kit/type/OFL-Inter.txt",
+        "components/kit/type/inter-cyrillic-400-700.woff2",
+        "components/kit/type/inter-latin-400-700.woff2",
+        "components/kit/type/type.css"
       ],
       "design_system": "design-system-city",
       "design_systems": [

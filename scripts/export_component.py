@@ -376,6 +376,7 @@ def notice_md(index: dict, items: list[dict], revision: dict, to_export) -> str:
     lines += [
         '', '## Conditions', '',
         '- MIT: the copyright notice and the permission notice (the licence file) must be included in all copies or substantial portions of the code.',
+        '- ISC (Lucide icons): the copyright notice and the permission notice must appear in all copies; the file holds the MIT notice of the icons that come from Feather too.',
         '- SIL OFL 1.1 (fonts): keep the copyright notice and the licence with the font files; the fonts may be bundled and embedded, but not sold on their own.',
         '- The export contains no upstream photographs, flags, video, audio, datasets or logos. Placeholder art is original to design-reference-library; icons and markup taken from the upstream source are covered by its MIT licence. Do not hot-link upstream media.',
         '- Fidelity status: `SOURCE_ADAPTATION_PENDING` means the port has paired evidence but no reviewer verdict; it is not `SOURCE_FAITHFUL`. `VISUALLY_CHECKED` is isolated Chromium QA of the library demo, not QA of your project.',

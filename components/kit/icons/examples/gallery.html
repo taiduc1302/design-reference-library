@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Icon kit: all icons</title>
+<link rel="stylesheet" href="../../type/type.css">
+<link rel="stylesheet" href="../kit-icons.css">
+<style>
+  body { margin: 0; padding: 1.25rem clamp(0.75rem, 3vw, 2.5rem) 3rem; background: #F6F7F9; color: #1F2733; }
+  h1 { margin: 0; } h2 { margin: 1.75rem 0 0.5rem; text-transform: capitalize; } p { margin: 0.25rem 0 0; max-width: 70ch; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 0.5rem; }
+  li { display: grid; justify-items: center; gap: 0.5rem; min-width: 0; padding: 0.875rem 0.5rem 0.625rem; background: #fff; border: 1px solid #DEE2E8; border-radius: 0.5rem; }
+  li span { display: flex; align-items: end; gap: 0.625rem; } li code { font: inherit; overflow-wrap: anywhere; text-align: center; }
+</style>
+</head>
+<body class="kt">
+<h1 class="kt-title">Icon kit</h1>
+<p class="kt-body">Each icon at 16, 20 and 24 px. Drawings: Lucide, ISC and MIT.</p>
+<p class="kt-body" id="inline"></p>
+<main id="groups"></main>
+<script type="module">
+import { iconGroups, renderIcon } from '../index.mjs';
+document.querySelector('#inline').innerHTML = `${renderIcon('triangle-alert', { size: '1.125em' })} In a line of text, and ${renderIcon('loader-circle', { size: '1.125em', className: 'ki--spin' })} while something loads.`;
+document.querySelector('#groups').innerHTML = [...iconGroups()].map(([group, names]) =>
+  `<section><h2 class="kt-heading">${group}</h2><ul>${names.map((n) => `<li data-icon="${n}"><span>${[16, 20, 24].map((size) => renderIcon(n, { size })).join('')}</span><code class="kt-label">${n}</code></li>`).join('')}</ul></section>`).join('');
+</script>
+</body>
+</html>

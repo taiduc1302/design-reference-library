@@ -31,6 +31,7 @@
     "color-engine": "Palette generator from brand colours.",
     "light-dark": "Light and dark mode values.",
     "typography": "Font families and type scale.",
+    "icon": "Icons as inline SVG.",
     "logic-helper": "Logic without a visual of its own (selection, formatting, palette maths).",
     "tooling": "Command-line helper run from a library checkout.",
     "consumer-check": "For the agent that builds in another project: the skill, the report it fills in and the checks of its page.",
@@ -686,6 +687,69 @@
         "Real Windows contrast theme",
         "Touch devices",
         "Project-specific adoption QA"
+      ]
+    },
+    "kit-icons": {
+      "title": "Icon kit",
+      "use_for": "82 named icons (navigation, actions, status, data, objects) as inline SVG strings in the text colour, with or without a text alternative.",
+      "not_for": "Brand marks and logos, flags, illustrations; a state shown by the icon alone.",
+      "tags": [
+        "icon"
+      ],
+      "primary": {
+        "render": "renderIcon",
+        "mount": "mountIcon",
+        "fixture": "EXAMPLE_ICON",
+        "host": "fluid",
+        "render_args": [
+          "input",
+          {
+            "value": {
+              "size": 48,
+              "label": "Ferry"
+            }
+          }
+        ],
+        "mount_args": [
+          "input",
+          {
+            "value": {
+              "size": 48,
+              "label": "Ferry"
+            }
+          }
+        ]
+      },
+      "limits": [
+        "The drawings are those of one Lucide commit; Lucide has renamed icons since, common older names are kept as aliases."
+      ],
+      "not_run": [
+        "Owner's visual verdict",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "Real Windows contrast theme"
+      ]
+    },
+    "kit-type": {
+      "title": "Type kit",
+      "use_for": "Inter as a vendored default typeface with a six-step scale, tabular figures and a slashed zero, so that text has the same width on every machine.",
+      "not_for": "The ports: their text boxes are measured for Segoe UI, Jost or Instrument Sans. Italic text; scripts other than Latin and Cyrillic.",
+      "tags": [
+        "typography"
+      ],
+      "primary": {
+        "render": "renderTypeSpecimen",
+        "fixture": "EXAMPLE_SPECIMEN",
+        "host": "fluid"
+      },
+      "limits": [
+        "Weights 400 to 700, roman only."
+      ],
+      "not_run": [
+        "Owner's visual verdict",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "Real Windows contrast theme"
       ]
     }
   }

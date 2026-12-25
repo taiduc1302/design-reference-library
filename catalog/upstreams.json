@@ -73,5 +73,27 @@
         }
       ]
     }
+  ],
+  "vendored": [
+    {
+      "upstream": "lucide-icons/lucide",
+      "upstream_sha": "d12716834ef2abe45c351e72f023ab69b6738fe2",
+      "license": "ISC AND MIT",
+      "checked_on": "2026-12-25",
+      "paths": [
+        "icons/*.svg (82 files, named in scripts/build_kit_icons.py)"
+      ],
+      "used_in": "components/kit/icons/"
+    },
+    {
+      "upstream": "google/fonts",
+      "upstream_sha": "1179807583d55291a13604e30b6affd988d08bb4",
+      "license": "OFL-1.1",
+      "checked_on": "2026-12-25",
+      "paths": [
+        "ofl/inter/Inter[opsz,wght].ttf"
+      ],
+      "used_in": "components/kit/type/"
+    }
   ]
 }
