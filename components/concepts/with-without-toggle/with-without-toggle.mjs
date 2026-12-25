@@ -75,7 +75,7 @@ const ID = /^[a-z][a-z0-9-]{0,31}$/;
 function uniqueIds(items, path) {
   const seen = new Set();
   for (const [i, item] of items.entries()) {
-    if (typeof item.id !== 'string' || !ID.test(item.id)) throw new TypeError(`${path}[${i}].id must match ${ID}`);
+    if (typeof item?.id !== 'string' || !ID.test(item.id)) throw new TypeError(`${path}[${i}].id must match ${ID}`); // also a row that is null or not an object
     if (seen.has(item.id)) throw new RangeError(`${path}[${i}].id "${item.id}" is not unique`);
     seen.add(item.id);
   }
