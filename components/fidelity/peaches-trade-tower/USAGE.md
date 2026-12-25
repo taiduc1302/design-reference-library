@@ -4,7 +4,7 @@ A narrow white column (198 × 551 px at source size) with three stacked tiles an
 
 ## When to use it, when not
 
-Use it beside a map or chart when you have, for one commodity: world production, world exports and imports in tonnes, a list of producers, and per-country trade values in US dollars for at least three countries.
+Use it beside a map or chart when you have, for one commodity: world production, world exports or imports in tonnes (both if the reader can switch the flow), a list of producers, and per-country trade values in US dollars for at least three countries.
 
 Do not use it when
 - the subject is not production and trade between countries: every heading and sentence is fixed English copy with no label option (see [Hard-wired copy](#hard-wired-copy)). For other domains use the domain-neutral kit in `components/kit/` (built separately; not part of this folder);
@@ -109,18 +109,18 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 |---|---|---|---|---|
 | `flow` | "export" \| "import" \| null | no | `"export"` | Which trade flow the tower describes. It selects the ranked list (exporters or importers), the traded quantity (globalExportTonnes or globalImportTonnes), the words EXPORTER / IMPORTER and exports / imports, and the accent colour (data-flow on the root). Missing or null: "export". |
 | `globalProductionTonnes` | number | yes | – | World production in tonnes. Printed in millions with one decimal ("8.4M tonnes"); denominator of TRADE PENETRATION and of each producer's share. 0 prints "0%" everywhere it divides. |
-| `globalExportTonnes` | number | unless flow is "import" | – | World exported quantity in tonnes. Numerator of TRADE PENETRATION in the export flow; printed in millions with one decimal from 1 000 000 ("2.3M tonnes"), otherwise in whole thousands ("950K tonnes"). Not read in the import flow. |
-| `globalImportTonnes` | number | yes | – | World imported quantity in tonnes. Numerator of TRADE PENETRATION in the import flow. Validated in both flows, although the export flow never prints it. |
+| `globalExportTonnes` | number \| null | in the export flow | – | World exported quantity in tonnes. Numerator of TRADE PENETRATION in the export flow; printed in millions with one decimal from 1 000 000 ("2.3M tonnes"), otherwise in whole thousands ("950K tonnes"). Not read in the import flow, where it may be left out or null; a value that is given must still be a number. |
+| `globalImportTonnes` | number \| null | in the import flow | – | World imported quantity in tonnes. Numerator of TRADE PENETRATION in the import flow. Not read in the export flow, where it may be left out or null; a value that is given must still be a number. |
 | `producers` | array of object | yes | – | Producing countries, any order. Rows with productionTonnes ≤ 0 are dropped; the four largest fill the UNTAPPED table. Fewer than four remaining rows throw. Limits: at least 4 items. |
 | `producers[].name` | string | yes | – | Country name; one line with an ellipsis when too long. Shortened by aliases and by a built-in map (United States of America → USA, Russian Federation → Russia, Türkiye → Turkey). Limits: not blank. |
 | `producers[].productionTonnes` | number | yes | – | Production in tonnes; printed as a whole-percent share of globalProductionTonnes ("37%"). |
 | `producers[].exportTonnes` | number | yes | – | Exported quantity in tonnes; exportTonnes / productionTonnes is the EXP% column (whole percent), red when below 5 %. |
-| `exporters` | array of object | yes | – | Exporting countries with their trade, any order; sorted by valueUsd, rows with valueUsd ≤ 0 dropped. Must be an array in both flows; needs at least three remaining rows in the export flow. |
+| `exporters` | array of object \| null | in the export flow | – | Exporting countries with their trade, any order; sorted by valueUsd, rows with valueUsd ≤ 0 dropped. The export flow needs at least three remaining rows. The import flow does not read the list: it may be left out or null, but a list that is given is checked row by row. |
 | `exporters[].name` | string | yes | – | Country name; shortened by aliases; one line with an ellipsis in the ranking, wraps in the large tile. Limits: not blank. |
 | `exporters[].valueUsd` | number | yes | – | Trade value in US dollars per year. Printed as "$1.08B" from one billion (up to two decimals), otherwise "$187.5M" (up to one decimal); the selected country also uses "$…K" and plain dollars. The percentage in the ranking is the share of the sum of the whole list. |
 | `exporters[].quantityTonnes` | number | yes | – | Traded quantity in tonnes, printed in the explanation as "352K tonnes" or "1.2M tonnes". For the selected country it is also the numerator of its penetration. |
 | `exporters[].flagUrl` | string \| null | no | – | 24 × 15 px image after the country in the third tile; only the flag of the displayed country (leader or selected) is used. Accepted: https: URLs, paths starting with /, ./ or ../, data:image/(png\|jpeg\|webp\|svg+xml). Anything else is dropped without an error. |
-| `importers` | array of object | yes | – | Importing countries, same shape and rules as exporters. Must be an array in both flows; needs at least three remaining rows in the import flow. |
+| `importers` | array of object \| null | in the import flow | – | Importing countries, same shape and rules as exporters. The import flow needs at least three remaining rows; the export flow does not read the list. |
 | `importers[].name` | string | yes | – | Country name; shortened by aliases; one line with an ellipsis in the ranking, wraps in the large tile. Limits: not blank. |
 | `importers[].valueUsd` | number | yes | – | Trade value in US dollars per year. Printed as "$1.08B" from one billion (up to two decimals), otherwise "$187.5M" (up to one decimal); the selected country also uses "$…K" and plain dollars. The percentage in the ranking is the share of the sum of the whole list. |
 | `importers[].quantityTonnes` | number | yes | – | Traded quantity in tonnes, printed in the explanation as "352K tonnes" or "1.2M tonnes". For the selected country it is also the numerator of its penetration. |
@@ -141,20 +141,22 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 | `the input` = `null` | input is not an object | `TypeError` | `input must be an object` |
 | `flow` = `"both"` | not "export" or "import" | `RangeError` | `flow must be "export" or "import"` |
 | `globalProductionTonnes` missing | missing or not a finite number | `TypeError` | `globalProductionTonnes must be a finite number` |
-| `globalImportTonnes` missing | missing or not a finite number (both flows) | `TypeError` | `globalImportTonnes must be a finite number` |
-| `globalExportTonnes` missing | missing or not a finite number, export flow only | `TypeError` | `globalExportTonnes must be a finite number` |
+| `globalImportTonnes` missing | import flow: missing, null or not a finite number | `TypeError` | `globalImportTonnes must be a finite number` |
+| `globalExportTonnes` missing | export flow: missing, null or not a finite number | `TypeError` | `globalExportTonnes must be a finite number` |
+| `globalExportTonnes` = `"2260000"` | given but not a number, also in the import flow that does not read it (the same for globalImportTonnes in the export flow) | `TypeError` | `globalExportTonnes must be a finite number` |
 | `producers` missing | missing or null | `TypeError` | `producers must be an array` |
 | `producers` = `[{"name": "A", "productionTonnes": 3, "exportTonnes": 1},…` | fewer than four rows with production above 0 | `RangeError` | `producers must contain at least 4 countries with production > 0` |
 | `producers` = `"Maren Isles"` | not an array (a string, a number, an object) | `TypeError` | `producers must be an array` |
 | `producers[0].name` missing | missing, not a string, or blank | `TypeError` | `producers[0].name must be a non-empty string` |
 | `producers[0].productionTonnes` missing | missing or not a finite number | `TypeError` | `producers[0].productionTonnes must be a finite number` |
 | `producers[0].exportTonnes` missing | missing or not a finite number | `TypeError` | `producers[0].exportTonnes must be a finite number` |
-| `exporters` missing | missing or not an array (both flows) | `TypeError` | `exporters must be an array` |
+| `exporters` missing | export flow: missing, null or not an array | `TypeError` | `exporters must be an array` |
 | `exporters[0].name` missing | missing, not a string, or blank | `TypeError` | `exporters[0].name must be a non-empty string` |
 | `exporters[0].valueUsd` missing | missing or not a finite number | `TypeError` | `exporters[0].valueUsd must be a finite number` |
 | `exporters[0].quantityTonnes` missing | missing or not a finite number | `TypeError` | `exporters[0].quantityTonnes must be a finite number` |
 | `exporters` = `[{"name": "A", "valueUsd": 2, "quantityTonnes": 1}, {"nam…` | export flow with fewer than three rows of value above 0 | `RangeError` | `exporters must contain at least 3 countries with value > 0` |
-| `importers` missing | missing or not an array (both flows) | `TypeError` | `importers must be an array` |
+| `exporters` = `"Skerry Republic"` | given but not an array, also in the import flow that does not read it | `TypeError` | `exporters must be an array` |
+| `importers` missing | import flow: missing, null or not an array | `TypeError` | `importers must be an array` |
 | `importers[0].name` missing | missing, not a string, or blank | `TypeError` | `importers[0].name must be a non-empty string` |
 | `importers[0].valueUsd` missing | missing or not a finite number | `TypeError` | `importers[0].valueUsd must be a finite number` |
 | `importers[0].quantityTonnes` missing | missing or not a finite number | `TypeError` | `importers[0].quantityTonnes must be a finite number` |
@@ -176,7 +178,10 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 | `importers[2].flagUrl` missing | No flag image. |
 | `importers[2].flagUrl` = `"http://example.invalid/flag.png"` | http: is rejected without an error: no flag image. |
 | `aliases` missing | Names are printed in full (built-in aliases still apply). |
-| `globalExportTonnes` missing | Accepted in the import flow, where it is not read. |
+| `globalExportTonnes` missing | Accepted in the import flow, which does not read it. |
+| `exporters` missing | Accepted in the import flow, which does not read the list. |
+| `importers` missing | Accepted in the export flow (the first example), which does not read the list. |
+| `globalImportTonnes` missing | Accepted in the export flow, which does not read it. |
 <!-- usage:end fallbacks -->
 
 Not validated: negative quantities, producers whose production exceeds `globalProductionTonnes` (shares above 100 %), duplicate country names (each row is ranked separately).
@@ -250,7 +255,7 @@ Known gaps:
 
 - Exactly four producers and three ranked countries are shown; longer lists only affect the percentages (the ranking percentage is a share of the whole list's value).
 - With a selected country the ranking is "selected, #1, #2": a selected #1 or #2 is listed twice, and #3 disappears.
-- `exporters` and `importers` must both be arrays in either flow; `globalImportTonnes` is validated in both flows while `globalExportTonnes` is only needed for the export flow.
+- Each flow needs its own pair: `globalExportTonnes` and `exporters` for the export flow, `globalImportTonnes` and `importers` for the import flow. The other pair may be left out; if you switch the flow with `update`, pass both.
 - Money and quantity scales are fixed (`$…B`, `$…M`, `K tonnes`, `M tonnes`), US number format, no locale option. A value of 999.96 million prints `$1000M`.
 - Only the displayed country's flag is used; flags on other rows are ignored.
 - The source's Jost font is not loaded on purpose (the published report renders the system font).

@@ -2,15 +2,12 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/taiduc1302/design-reference-library/components/fidelity/peaches-trade-tower/input.schema.json",
   "title": "Peaches trade tower input",
-  "description": "Input of computeTowerModel, renderTradeTower and mountTradeTower (peaches-trade-tower.mjs). The code ignores unknown members; this schema rejects them to catch typos. Numbers must be finite JavaScript numbers; sign, range and consistency between totals and lists are not checked.",
+  "description": "Input of computeTowerModel, renderTradeTower and mountTradeTower (peaches-trade-tower.mjs). The code ignores unknown members; this schema rejects them to catch typos. Each flow needs its own world total and its own list (export: globalExportTonnes and exporters; import: globalImportTonnes and importers); the other pair may be left out, but a value that is given is checked. Numbers must be finite JavaScript numbers; sign, range and consistency between totals and lists are not checked.",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "globalProductionTonnes",
-    "globalImportTonnes",
-    "producers",
-    "exporters",
-    "importers"
+    "producers"
   ],
   "properties": {
     "flow": {
@@ -27,13 +24,20 @@
       "description": "World production in tonnes. Printed in millions with one decimal (\"8.4M tonnes\"); denominator of TRADE PENETRATION and of each producer's share. 0 prints \"0%\" everywhere it divides."
     },
     "globalExportTonnes": {
-      "type": "number",
-      "x-required": "unless flow is \"import\"",
-      "description": "World exported quantity in tonnes. Numerator of TRADE PENETRATION in the export flow; printed in millions with one decimal from 1 000 000 (\"2.3M tonnes\"), otherwise in whole thousands (\"950K tonnes\"). Not read in the import flow."
+      "type": [
+        "number",
+        "null"
+      ],
+      "x-required": "in the export flow",
+      "description": "World exported quantity in tonnes. Numerator of TRADE PENETRATION in the export flow; printed in millions with one decimal from 1 000 000 (\"2.3M tonnes\"), otherwise in whole thousands (\"950K tonnes\"). Not read in the import flow, where it may be left out or null; a value that is given must still be a number."
     },
     "globalImportTonnes": {
-      "type": "number",
-      "description": "World imported quantity in tonnes. Numerator of TRADE PENETRATION in the import flow. Validated in both flows, although the export flow never prints it."
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "World imported quantity in tonnes. Numerator of TRADE PENETRATION in the import flow. Not read in the export flow, where it may be left out or null; a value that is given must still be a number.",
+      "x-required": "in the import flow"
     },
     "producers": {
       "type": "array",
@@ -65,18 +69,26 @@
       }
     },
     "exporters": {
-      "type": "array",
-      "description": "Exporting countries with their trade, any order; sorted by valueUsd, rows with valueUsd ≤ 0 dropped. Must be an array in both flows; needs at least three remaining rows in the export flow.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "description": "Exporting countries with their trade, any order; sorted by valueUsd, rows with valueUsd ≤ 0 dropped. The export flow needs at least three remaining rows. The import flow does not read the list: it may be left out or null, but a list that is given is checked row by row.",
       "items": {
         "$ref": "#/$defs/partner"
-      }
+      },
+      "x-required": "in the export flow"
     },
     "importers": {
-      "type": "array",
-      "description": "Importing countries, same shape and rules as exporters. Must be an array in both flows; needs at least three remaining rows in the import flow.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "description": "Importing countries, same shape and rules as exporters. The import flow needs at least three remaining rows; the export flow does not read the list.",
       "items": {
         "$ref": "#/$defs/partner"
-      }
+      },
+      "x-required": "in the import flow"
     },
     "selectedCountry": {
       "type": [
@@ -131,18 +143,31 @@
     ]
   },
   "then": {
+    "required": [
+      "globalImportTonnes",
+      "importers"
+    ],
     "properties": {
+      "globalImportTonnes": {
+        "type": "number"
+      },
       "importers": {
+        "type": "array",
         "minItems": 3
       }
     }
   },
   "else": {
     "required": [
-      "globalExportTonnes"
+      "globalExportTonnes",
+      "exporters"
     ],
     "properties": {
+      "globalExportTonnes": {
+        "type": "number"
+      },
       "exporters": {
+        "type": "array",
         "minItems": 3
       }
     }
@@ -209,7 +234,7 @@
     {
       "pointer": "/globalImportTonnes",
       "mutation": "remove",
-      "when": "missing or not a finite number (both flows)",
+      "when": "import flow: missing, null or not a finite number",
       "error": "TypeError",
       "message": "globalImportTonnes must be a finite number"
     },
@@ -217,7 +242,16 @@
       "pointer": "/globalExportTonnes",
       "mutation": "remove",
       "example": 0,
-      "when": "missing or not a finite number, export flow only",
+      "when": "export flow: missing, null or not a finite number",
+      "error": "TypeError",
+      "message": "globalExportTonnes must be a finite number"
+    },
+    {
+      "pointer": "/globalExportTonnes",
+      "mutation": {
+        "set": "2260000"
+      },
+      "when": "given but not a number, also in the import flow that does not read it (the same for globalImportTonnes in the export flow)",
       "error": "TypeError",
       "message": "globalExportTonnes must be a finite number"
     },
@@ -286,7 +320,8 @@
     {
       "pointer": "/exporters",
       "mutation": "remove",
-      "when": "missing or not an array (both flows)",
+      "example": 0,
+      "when": "export flow: missing, null or not an array",
       "error": "TypeError",
       "message": "exporters must be an array"
     },
@@ -333,9 +368,18 @@
       "message": "exporters must contain at least 3 countries with value > 0"
     },
     {
+      "pointer": "/exporters",
+      "mutation": {
+        "set": "Skerry Republic"
+      },
+      "when": "given but not an array, also in the import flow that does not read it",
+      "error": "TypeError",
+      "message": "exporters must be an array"
+    },
+    {
       "pointer": "/importers",
       "mutation": "remove",
-      "when": "missing or not an array (both flows)",
+      "when": "import flow: missing, null or not an array",
       "error": "TypeError",
       "message": "importers must be an array"
     },
@@ -483,9 +527,37 @@
     {
       "pointer": "/globalExportTonnes",
       "mutation": "remove",
-      "result": "Accepted in the import flow, where it is not read.",
+      "result": "Accepted in the import flow, which does not read it.",
       "contains": [
         "data-flow=\"import\""
+      ]
+    },
+    {
+      "pointer": "/exporters",
+      "mutation": "remove",
+      "result": "Accepted in the import flow, which does not read the list.",
+      "contains": [
+        "data-flow=\"import\"",
+        "GLOBAL RANKING"
+      ]
+    },
+    {
+      "pointer": "/importers",
+      "mutation": "remove",
+      "example": 0,
+      "result": "Accepted in the export flow (the first example), which does not read the list.",
+      "contains": [
+        "data-flow=\"export\"",
+        "TOP EXPORTER"
+      ]
+    },
+    {
+      "pointer": "/globalImportTonnes",
+      "mutation": "remove",
+      "example": 0,
+      "result": "Accepted in the export flow, which does not read it.",
+      "contains": [
+        "data-flow=\"export\""
       ]
     }
   ],

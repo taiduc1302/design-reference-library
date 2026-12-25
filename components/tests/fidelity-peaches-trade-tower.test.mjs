@@ -72,6 +72,26 @@ test('producers that are not a list are refused by name, like the two trade list
   assert.throws(() => computeTowerModel({ ...BASE_TOWER, producers: [] }), { name: 'RangeError', message: 'producers must contain at least 4 countries with production > 0' });
 });
 
+test('each flow needs its own total and list; the other side may be left out but is checked when given (TWR-4)', () => {
+  const strip = (html) => html.replace(/wtt-\d+/g, 'wtt-N');
+  const without = (input, ...keys) => Object.fromEntries(Object.entries(input).filter(([k]) => !keys.includes(k)));
+  const imp = TOWER_STATES.importFlow;
+  // The side a flow does not read can be left out: the tower is the same.
+  assert.equal(strip(renderTradeTower(without(BASE_TOWER, 'importers', 'globalImportTonnes'))), strip(renderTradeTower(BASE_TOWER)));
+  assert.equal(strip(renderTradeTower(without(imp, 'exporters', 'globalExportTonnes'))), strip(renderTradeTower(imp)));
+  assert.equal(strip(renderTradeTower({ ...imp, exporters: null, globalExportTonnes: null })), strip(renderTradeTower(imp)));
+  // The side it reads is required, with the same two messages in both flows.
+  assert.throws(() => computeTowerModel(without(BASE_TOWER, 'globalExportTonnes')), { name: 'TypeError', message: 'globalExportTonnes must be a finite number' });
+  assert.throws(() => computeTowerModel(without(imp, 'globalImportTonnes')), { name: 'TypeError', message: 'globalImportTonnes must be a finite number' });
+  assert.throws(() => computeTowerModel(without(BASE_TOWER, 'exporters')), { name: 'TypeError', message: 'exporters must be an array' });
+  assert.throws(() => computeTowerModel(without(imp, 'importers')), { name: 'TypeError', message: 'importers must be an array' });
+  // A value that is given is checked, also on the side the flow does not read.
+  assert.throws(() => computeTowerModel({ ...imp, globalExportTonnes: '2.3M' }), { name: 'TypeError', message: 'globalExportTonnes must be a finite number' });
+  assert.throws(() => computeTowerModel({ ...BASE_TOWER, globalImportTonnes: '2.3M' }), { name: 'TypeError', message: 'globalImportTonnes must be a finite number' });
+  assert.throws(() => computeTowerModel({ ...imp, exporters: 'Veloria' }), { name: 'TypeError', message: 'exporters must be an array' });
+  assert.throws(() => computeTowerModel({ ...BASE_TOWER, importers: [{ name: '' }] }), { name: 'TypeError', message: 'importers[0].name must be a non-empty string' });
+});
+
 test('invalid or too-small inputs throw instead of rendering blanks', () => {
   assert.throws(() => computeTowerModel({ ...BASE_TOWER, flow: 'both' }), RangeError);
   assert.throws(() => computeTowerModel({ ...BASE_TOWER, producers: BASE_TOWER.producers.slice(0, 3) }), /at least 4/);

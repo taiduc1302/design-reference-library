@@ -38,6 +38,9 @@ const moneyFull = (v) => (v >= 1e9 ? money(v) : v >= 1e6 ? '$' + formatFixed(v /
 /** _FmtQty / _FmtSelQty */
 const tonnes = (q) => (q >= 1e6 ? formatFixed(q / 1e6, '0.#') + 'M' : formatFixed(q / 1e3, '0.#') + 'K') + ' tonnes';
 
+/** What the current flow does not read may be left out (undefined or null); a value that is given is checked all the same. */
+const given = (value) => value !== undefined && value !== null;
+
 function partners(list, path) {
   if (!Array.isArray(list)) throw new TypeError(`${path} must be an array`);
   return list.map((p, i) => ({
@@ -52,11 +55,11 @@ function partners(list, path) {
  * @param {object} input
  * @param {'export'|'import'} [input.flow='export']  Trade Flow slicer (import only when import is the sole selection)
  * @param {number} input.globalProductionTonnes
- * @param {number} input.globalExportTonnes
- * @param {number} input.globalImportTonnes
+ * @param {number} [input.globalExportTonnes]  required in the export flow
+ * @param {number} [input.globalImportTonnes]  required in the import flow
  * @param {{name:string, productionTonnes:number, exportTonnes:number}[]} input.producers  all producers (top 4 by production are shown)
- * @param {{name:string, valueUsd:number, quantityTonnes:number, flagUrl?:string}[]} input.exporters  all exporting countries
- * @param {{name:string, valueUsd:number, quantityTonnes:number, flagUrl?:string}[]} input.importers  all importing countries
+ * @param {{name:string, valueUsd:number, quantityTonnes:number, flagUrl?:string}[]} [input.exporters]  all exporting countries; required in the export flow
+ * @param {{name:string, valueUsd:number, quantityTonnes:number, flagUrl?:string}[]} [input.importers]  all importing countries; required in the import flow
  * @param {{name:string, productionTonnes:number}} [input.selectedCountry]  single-country mode (name must be in the flow list or have zero trade)
  */
 export function computeTowerModel(input) {
@@ -69,8 +72,10 @@ export function computeTowerModel(input) {
   const gapAlias = (name) => ({ 'United States of America': 'USA', 'Russian Federation': 'Russia', 'Türkiye': 'Turkey', ...(input.aliases ?? {}) })[name] ?? name;
 
   const globalProd = num(input.globalProductionTonnes, 'globalProductionTonnes');
+  // Each flow needs its own total and list. The other side is not read, so it may be left out, but not be wrong.
   const tradedQty = isImp ? num(input.globalImportTonnes, 'globalImportTonnes') : num(input.globalExportTonnes, 'globalExportTonnes');
-  if (!isImp) num(input.globalImportTonnes, 'globalImportTonnes');
+  if (isImp && given(input.globalExportTonnes)) num(input.globalExportTonnes, 'globalExportTonnes');
+  if (!isImp && given(input.globalImportTonnes)) num(input.globalImportTonnes, 'globalImportTonnes');
   if (!Array.isArray(input.producers)) throw new TypeError('producers must be an array');
   const producers = input.producers.map((p, i) => ({
     name: text(p?.name, `producers[${i}].name`),
@@ -78,8 +83,9 @@ export function computeTowerModel(input) {
     exp: num(p?.exportTonnes, `producers[${i}].exportTonnes`),
   })).filter((p) => p.prod > 0).sort((a, b) => b.prod - a.prod);
   if (producers.length < 4) throw new RangeError('producers must contain at least 4 countries with production > 0');
-  const exporters = partners(input.exporters, 'exporters').filter((p) => p.valueUsd > 0).sort((a, b) => b.valueUsd - a.valueUsd);
-  const importers = partners(input.importers, 'importers').filter((p) => p.valueUsd > 0).sort((a, b) => b.valueUsd - a.valueUsd);
+  const traders = (list, path, read) => (read || given(list) ? partners(list, path) : []).filter((p) => p.valueUsd > 0).sort((a, b) => b.valueUsd - a.valueUsd);
+  const exporters = traders(input.exporters, 'exporters', !isImp);
+  const importers = traders(input.importers, 'importers', isImp);
   const ranked = isImp ? importers : exporters;
   if (ranked.length < 3) throw new RangeError(`${isImp ? 'importers' : 'exporters'} must contain at least 3 countries with value > 0`);
 
