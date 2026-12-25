@@ -691,3 +691,49 @@ test('performance insight: an array is not an input, and the model names a score
     ['scores.transit is 1e+21, outside 0 to 100 (and 1 more): the source has no range check and draws it as it is.']);
   assert.match(renderPerformanceInsight(odd), /\(1000000000000000000000\.0%\)/, 'printed in full, without an exponent');
 });
+
+import { mountDimensionCard } from '../fidelity/city-dimension-card/city-dimension-card.mjs';
+
+const transitCard = (rows, more = {}) => ({ dimension: 'transit', city: 'Larkhaven', series: { transit: rows.map(([year, value]) => ({ year, value })) }, ...more });
+const axisTexts = (input) => [...dimensionSparklineSvg(input).matchAll(/<text x='(\d+)'[^>]*text-anchor='(\w+)'>(\d+)</g)].map((m) => `${m[3]} ${m[2]} ${m[1]}`);
+const altOf = (input) => renderDimensionCard(input).match(/ alt="([^"]*)"/)[1];
+
+test('dimension card: the fixed year labels stay as in the source; the model says so, yearLabels "data" names the last year (CDC-1)', () => {
+  const short = transitCard([[2018, 60], [2019, 62], [2020, 61]]);
+  assert.deepEqual(axisTexts(short), ['2015 start 5', '2020 middle 46', '2024 end 46'], 'default: the literals of the measure');
+  assert.deepEqual(computeDimensionCardModel(short).warnings,
+    ['the last label is the literal 2024 of the source, but the data ends in 2020: "2024" stands under the point of 2020. Pass yearLabels: "data".']);
+  const named = (rows) => axisTexts(transitCard(rows, { yearLabels: 'data' }));
+  assert.deepEqual(named([[2018, 60], [2019, 62], [2020, 61]]), ['2015 start 5', '2020 end 46']);
+  assert.deepEqual(named([[2015, 60], [2022, 61]]), ['2015 start 5', '2020 middle 46', '2022 end 62']);
+  assert.deepEqual(named([[2016, 61]]), ['2016 end 13'], 'no label where two would touch');
+  assert.deepEqual(named([[2015, 61]]), ['2015 start 5']);
+  assert.deepEqual(computeDimensionCardModel({ ...short, yearLabels: 'data' }).warnings, []);
+  for (const card of BASE_CARDS) assert.equal(dimensionSparklineSvg({ ...card, yearLabels: 'data' }), dimensionSparklineSvg(card), 'data up to 2024: the same drawing');
+  assert.equal(altOf(short), 'Avg Transit Score 2018–2020', 'the text alternative names the years that have data');
+  assert.equal(altOf(transitCard([[2021, 61]])), 'Avg Transit Score 2021');
+  assert.throws(() => computeDimensionCardModel({ ...short, yearLabels: 'years' }), { name: 'RangeError', message: 'yearLabels must be "source" or "data"' });
+});
+
+test('dimension card: a selected year outside 2015 to 2024 is not called marked (CDC-2)', () => {
+  const late = transitCard([[2023, 60], [2024, 62], [2026, 64]], { year: 2026 });
+  assert.equal(altOf(late), 'Avg Transit Score 2023–2024', 'the dot is outside the image');
+  assert.equal(altOf({ ...late, year: 2024 }), 'Avg Transit Score 2023–2024, 2024 marked');
+  const model = computeDimensionCardModel(late);
+  assert.equal(model.valueText, '64.0');
+  assert.deepEqual(model.warnings, ['year 2026 is outside 2015 to 2024, the years of the sparkline: its value is printed, but no dot marks it.']);
+  for (const card of BASE_CARDS) assert.deepEqual(computeDimensionCardModel(card).warnings, []);
+});
+
+test('dimension card: null options, an array as input, a score outside 0 to 100 (OPT-1, CPI-1, CPI-2)', () => {
+  const card = BASE_CARDS[1];
+  const plain = (html) => html.replace(/cdc-\d+/g, 'cdc');
+  assert.equal(plain(renderDimensionCard(card, null)), plain(renderDimensionCard(card)));
+  assert.equal(dimensionSparklineSvg(card, null), dimensionSparklineSvg(card));
+  const host = { replaceChildren() {}, addEventListener() {}, removeEventListener() {}, ownerDocument: { addEventListener() {}, removeEventListener() {}, createElement: () => ({ content: null, set innerHTML(html) { host.html = html; } }) } };
+  mountDimensionCard(host, card, null).destroy();
+  assert.equal(plain(host.html), plain(renderDimensionCard(card)));
+  assert.throws(() => computeDimensionCardModel([]), { name: 'TypeError', message: 'input must be an object' });
+  assert.deepEqual(computeDimensionCardModel(transitCard([[2023, 60], [2024, 620]])).warnings,
+    ['series.transit for 2024 is 620, outside 0 to 100: the source has no range check and draws it as it is.']);
+});

@@ -33,13 +33,22 @@
         "null"
       ],
       "default": null,
-      "description": "Selected year. Its value is the headline and a dot marks it on the line. It must have a row in the series (for \"overall\": in all five). With null or without the member there is no dot and the headline is the mean of every row of the series. The dot compares with year - 1; a missing previous year counts as 0."
+      "description": "Selected year. Its value is the headline and a dot marks it on the line. It must have a row in the series (for \"overall\": in all five). With null or without the member there is no dot and the headline is the mean of every row of the series. The dot compares with year - 1; a missing previous year counts as 0. A year outside 2015 to 2024 has no place on the axis: its value is printed, but no dot marks it."
+    },
+    "yearLabels": {
+      "type": "string",
+      "enum": [
+        "source",
+        "data"
+      ],
+      "default": "source",
+      "description": "The label under the last point of the line. \"source\": the literal \"2024\" of the source, whatever year that point has. \"data\": the year of the last point; \"2015\" and \"2020\" stay at their places on the axis and are left out where they would touch it. For a history that runs to 2024 both draw the same."
     },
     "series": {
       "type": "object",
       "additionalProperties": false,
       "minProperties": 1,
-      "description": "The yearly series, keyed by dimension. Give the one the card shows, or all five (which \"overall\" needs). At least one row must lie in 2015 to 2024: that window, and the axis labels 2015, 2020 and 2024, are fixed.",
+      "description": "The yearly series, keyed by dimension. Give the one the card shows, or all five (which \"overall\" needs). At least one row must lie in 2015 to 2024: that window is fixed, and so are the labels 2015, 2020 and 2024 (see yearLabels for a history that ends earlier).",
       "properties": {
         "livability": {
           "type": "array",
@@ -247,7 +256,7 @@
       "mutation": {
         "set": null
       },
-      "when": "input is not an object",
+      "when": "input is not an object (null, a string, an array)",
       "error": "TypeError",
       "message": "input must be an object"
     },
@@ -301,6 +310,15 @@
       "when": "the series has no row for the selected year (a rule JSON Schema cannot express)",
       "error": "RangeError",
       "message": "series has no row for 2031"
+    },
+    {
+      "pointer": "/yearLabels",
+      "mutation": {
+        "set": "years"
+      },
+      "when": "not one of the two words",
+      "error": "RangeError",
+      "message": "yearLabels must be \"source\" or \"data\""
     },
     {
       "pointer": "/series",
@@ -544,9 +562,10 @@
       },
       "contains": [
         ">49.5</div>",
-        "points%3D%2754%2C20%27"
+        "points%3D%2754%2C20%27",
+        "alt=\"Avg Emissions Index 2021, 2021 marked\""
       ],
-      "result": "One row: a single point; the labels 2015, 2020 and 2024 are still printed and \"2024\" sits under that point."
+      "result": "One row: a single point; the labels 2015, 2020 and 2024 are still printed and \"2024\" sits under that point (computeDimensionCardModel(input).warnings says so). The text alternative names 2021 only."
     },
     {
       "pointer": "/series/livability",
@@ -566,6 +585,41 @@
         "Green Space %"
       ],
       "result": "The only dimension with a unit: \"%\" follows the value."
+    },
+    {
+      "pointer": "/yearLabels",
+      "mutation": {
+        "set": "data"
+      },
+      "contains": [
+        "%3E2015%3C%2Ftext%3E",
+        "%3E2020%3C%2Ftext%3E",
+        "%3E2024%3C%2Ftext%3E"
+      ],
+      "result": "This history runs to 2024: the same three labels."
+    },
+    {
+      "pointer": "/series/emissions",
+      "mutation": {
+        "set": [
+          {
+            "year": 2020,
+            "value": 46.9
+          },
+          {
+            "year": 2021,
+            "value": 49.5
+          },
+          {
+            "year": 2026,
+            "value": 45.4
+          }
+        ]
+      },
+      "contains": [
+        "alt=\"Avg Emissions Index 2020–2021, 2021 marked\""
+      ],
+      "result": "Rows after 2024 are not drawn; the text alternative names the years that are."
     }
   ],
   "examples": [
