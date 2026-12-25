@@ -359,7 +359,7 @@
           "css": ".cpk { --cpk-accent: rgb(1, 2, 3); }",
           "selector": ".cpk-action",
           "property": "background-color",
-          "expectNot": "rgba(74, 155, 155, 0.12)"
+          "expect": "color(srgb 0.00392157 0.00784314 0.0117647 / 0.12)"
         }
       ],
       "cssVars": {
