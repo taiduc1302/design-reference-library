@@ -105,6 +105,16 @@ test('line chart: monotone path, labels at ends and extremes, accessible descrip
   assert.match(renderLineChart({ series: [], axis: {} }), /no data/);
 });
 
+test('metric tile images: a URL that names another host without https is dropped, a relative path is kept', () => {
+  const srcs = (tileImages) => [...renderExecutiveSummary({ ...BASE, tileImages }).matchAll(/<img src='([^']*)' alt=''>/g)].map((m) => m[1]);
+  assert.deepEqual(srcs({ 0: 'https://img.example/a.webp', 1: './b.png', 2: '../c.jpg', 4: '/static/d.png' }), ['https://img.example/a.webp', './b.png', '../c.jpg', '/static/d.png']);
+  assert.deepEqual(srcs({ 0: 'img/a.png' }), ['img/a.png'], 'a bare relative path, as in the other ports');
+  for (const bad of ['//other.example/x.png', '/\\other.example/x.png', '/a\tb.png', 'http://other.example/x.png', 'javascript:alert(1)', 'data:text/html,x', '', 5, null]) {
+    assert.deepEqual(srcs({ 0: bad }), [], String(bad));
+  }
+  assert.equal(renderExecutiveSummary({ ...BASE, tileImages: {} }), renderExecutiveSummary(BASE), 'no images: the placeholder art, unchanged');
+});
+
 test('page assembly uses the report geometry and every state renders', () => {
   assert.deepEqual([EXEC_LAYOUT.livability.x, EXEC_LAYOUT.livability.y, EXEC_LAYOUT.livability.w, EXEC_LAYOUT.livability.h], [243, 114.44, 222, 173]);
   assert.ok(EXEC_LAYOUT.toggle.z > EXEC_LAYOUT.lineHeader.z, 'toggle must stay above the chart header');

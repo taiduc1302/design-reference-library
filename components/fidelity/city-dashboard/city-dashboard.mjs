@@ -9,6 +9,7 @@ import { renderPageHeader, renderLivabilityCard, renderRankCard, renderDimension
 import { renderPageNavigator, renderNavIcons, renderViewToggle, renderMetricTiles, renderTutorialButton, renderLineChart, renderColumnChart, renderRankTable, FILTER_ICON, BELL_ICON } from './city-native.mjs';
 import { SIDEBAR_ART, EMBLEM, TILE_ART } from './city-art.mjs';
 import { renderRankTableWithCells } from './city-rank-table.mjs';
+import { safeImageUrl } from '../city-shared/city-shared.mjs';
 
 export const SOURCE = {
   repository: 'https://github.com/gusbavia/city-sustainability-scorecard',
@@ -114,10 +115,9 @@ export function renderExecutiveSummary(input, { hrefFor } = {}) {
 }
 
 function tileArt(images, order) {
-  const url = images?.[order];
-  if (typeof url === 'string' && /^(https:\/\/|data:image\/(png|jpeg|webp);base64,|\.{0,2}\/)/i.test(url) && !/["'<>\s]/.test(url)) {
-    return `<img src='${escapeHtml(url)}' alt=''>`;
-  }
+  // The image URL rule of every other port (https, a relative path, an image data URI); "//host/x.png" and "/\\host" name another host and are dropped.
+  const url = safeImageUrl(images?.[order] ?? null);
+  if (url !== null && !/["'<>\s]/.test(url)) return `<img src='${escapeHtml(url)}' alt=''>`;
   return TILE_ART[order] ?? '';
 }
 
