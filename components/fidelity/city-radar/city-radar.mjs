@@ -72,9 +72,13 @@ let counter = 0;
 
 /**
  * @param {object} input  see computeRadarModel
- * @param {{idPrefix?:string, animate?:boolean}} [options]  animate=false omits the SMIL entry animation (reduced motion)
+ * @param {{idPrefix?:string, animate?:boolean, fit?:'source'|'contain'}} [options]  animate=false omits the SMIL entry animation
+ *   (reduced motion). fit: 'source' (default) is the measure's box: the chart is as wide as the host and the box, 95 % of the
+ *   host's height, cuts what does not fit (a host wider than tall loses the top and bottom). 'contain' scales the chart to
+ *   the smaller side of the host, so nothing is cut.
  */
-export function renderRadar(input, { idPrefix, animate = true } = {}) {
+export function renderRadar(input, { idPrefix, animate = true, fit } = {}) {
+  if (fit != null && fit !== 'source' && fit !== 'contain') throw new RangeError('fit must be "source" or "contain"');
   const m = computeRadarModel(input);
   const id = idStem(idPrefix, `crd-${++counter}`);
   const n = (v) => escapeXml(String(v));
@@ -92,7 +96,7 @@ export function renderRadar(input, { idPrefix, animate = true } = {}) {
     + `<text class='crd-sub' x='0' y='14' text-anchor='${a.labelAnchor}' font-size='9' font-weight='400' fill='#666666'>${escapeXml(a.label[1])}</text></g>`).join('');
   const summary = m.axes.map((a) => `${a.label.join(' ')} ${a.valueText}`).join(', ');
   const title = `${m.city ? `${m.city}: ` : ''}performance by dimension — ${summary}`;
-  return `<div class="crd"><div class="crd-box">`
+  return `<div class="crd"${fit === 'contain' ? ' data-fit="contain"' : ''}><div class="crd-box">`
     + `<svg class="crd-svg" viewBox='0 0 500 500' role='img' aria-labelledby='${id}-t'><title id='${id}-t'>${escapeXml(title)}</title>`
     + '<defs>'
     + `<linearGradient id='${id}-grad' x1='0%' y1='0%' x2='0%' y2='100%'>`

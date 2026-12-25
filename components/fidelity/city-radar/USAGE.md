@@ -68,15 +68,16 @@ The same input is `examples[1]` of [`input.schema.json`](./input.schema.json); `
 | `SOURCE` | constant (object) | – |  |
 | `RADAR_AXES` | constant (array) | – | Axis order and angles of the measure (degrees, SVG y down), with its label copy and anchors. |
 | `computeRadarModel` | `computeRadarModel(input)` | 1 | Mirror of the measure VARs. |
-| `renderRadar` | `renderRadar(input, { idPrefix, animate = true } = {})` | 1 |  |
+| `renderRadar` | `renderRadar(input, { idPrefix, animate = true, fit } = {})` | 1 |  |
 | `fitRadarLabels` | `fitRadarLabels(root)` | 1 | Squeeze every axis label that is wider than its room (`data-room` on its group) so that it stays inside the drawing. |
 | `mountRadar` | `mountRadar(target, input, options = {})` | 2 | Mount into a host; follows prefers-reduced-motion (no SMIL entry animation when reduced) and keeps the axis labels inside the drawing. |
 <!-- usage:end api -->
 
-- **`renderRadar(input, { idPrefix, animate })`** returns `<div class="crd"><div class="crd-box"><svg class="crd-svg" role="img" …>` as a string.
+- **`renderRadar(input, { idPrefix, animate, fit })`** returns `<div class="crd"><div class="crd-box"><svg class="crd-svg" role="img" …>` as a string.
   - `idPrefix` (optional) is the stem of the ids of the title, the gradient and the glow filter; default `crd-<n>` from a counter that grows with every call. It must start with a letter and hold only letters, digits, `-` and `_` (at most 64 characters); anything else throws `TypeError`. Use a different one per chart on the page.
   - `animate` (default `true`) keeps the SMIL entry animation (polygon fades in over 0.8 s, dots grow one after another until 1.2 s); `false` draws the final state.
-- **`mountRadar(target, input, options)`** renders into `target` (replacing its children) and returns `{ update(nextInput), destroy() }`. It turns the animation off when the user prefers reduced motion and re-renders when that preference changes; `options.animate` overrides the preference, `options.idPrefix` is passed on. `destroy` removes the media-query listener and empties `target`. Throws `TypeError: target must be a DOM element` when `target` has no `replaceChildren`.
+  - `fit` (default `'source'`): `'contain'` scales the chart to the smaller side of its host so that nothing is cut; see [Sizing and responsive behaviour](#sizing-and-responsive-behaviour). Any other value throws `RangeError`.
+- **`mountRadar(target, input, options)`** renders into `target` (replacing its children) and returns `{ update(nextInput), destroy() }`. It turns the animation off when the user prefers reduced motion and re-renders when that preference changes; `options.animate` overrides the preference, `options.idPrefix` and `options.fit` are passed on. `destroy` removes the media-query listener and empties `target`. Throws `TypeError: target must be a DOM element` when `target` has no `replaceChildren`.
 - **`computeRadarModel(input)`** returns the geometry: `axes[]` (`key`, `score`, `dataX`, `dataY`, `labelX`, `labelY`, `valueText`, …), `rings[]`, `OuterPentagon`, `DataPolygon` (point strings) and the constants `CenterX`, `CenterY`, `MaxRadius`.
 - No events or callbacks; no hover or tooltip.
 - **`fitRadarLabels(root)`** squeezes every axis label that is wider than its room in the drawing and returns how many it changed; labels that fit are left alone. It needs a browser. `mountRadar` calls it after each render and once more when the page's fonts have loaded.
@@ -155,7 +156,7 @@ None of the six is declared by the stylesheet: each is read with the source colo
 
 Measured in Chromium:
 - The chart is a square as wide as the host minus 20 px (10 px side padding): 495 px in the 515 px source container, 338 px in a 358 px host.
-- The chart is centred in a box 95 % as high as the host and **clipped** to it. A host that is wider than tall cuts the chart top and bottom (a 800 × 300 host shows the middle 285 px of a 780 px chart). Keep the host about square or taller than wide: the source container is 515 × 508, which clips 6 px top and bottom (empty margin).
+- The chart is centred in a box 95 % as high as the host and **clipped** to it, as in the source. A host that is wider than tall cuts the chart top and bottom (a 800 × 300 host shows the middle 285 px of a 780 px chart). Keep the host about square or taller than wide (the source container is 515 × 508, which clips 6 px top and bottom, empty margin), or pass the option `fit: 'contain'`: the chart is then scaled to the smaller side of the host and centred, and nothing is cut (measured: a 285 px chart in the 800 × 300 host).
 - A host without a height grows to fit the chart. `--crd-min-height` (240 px) is a floor: a 200 × 200 host is overflowed by 40 px.
 - `.crd` is a size container: in a shrink-to-fit host (`inline-block` without width) it collapses to 0 px wide.
 - No breakpoints. Text is part of the SVG and scales with it: the 9 px axis sub-labels are about 6 px in a 358 px host.

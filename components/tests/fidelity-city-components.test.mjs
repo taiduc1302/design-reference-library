@@ -485,6 +485,24 @@ test('radar: a label wider than its room is squeezed to fit after mounting; Sego
   assert.equal(fitRadarLabels(null), 0);
 });
 
+test('radar: fit "contain" scales the chart to the smaller side of its host; the default stays the source box (CRD-4)', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = (await readFile(new URL('../fidelity/city-radar/city-radar.css', import.meta.url), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
+  const plain = renderRadar(BASE_RADAR, { idPrefix: 'f4' });
+  assert.ok(plain.startsWith('<div class="crd"><div class="crd-box">'));
+  assert.equal(renderRadar(BASE_RADAR, { idPrefix: 'f4', fit: 'source' }), plain);
+  assert.equal(renderRadar(BASE_RADAR, { idPrefix: 'f4', fit: null }), plain);
+  const contained = renderRadar(BASE_RADAR, { idPrefix: 'f4', fit: 'contain' });
+  assert.ok(contained.startsWith('<div class="crd" data-fit="contain"><div class="crd-box">'));
+  assert.equal(contained.replace(' data-fit="contain"', ''), plain); // the drawing is the same
+  assert.throws(() => renderRadar(BASE_RADAR, { fit: 'cover' }), { name: 'RangeError', message: 'fit must be "source" or "contain"' });
+  // Source box: 95 % of the host's height, the chart as wide as the host (cut when the host is wider than tall).
+  assert.match(css, /\.crd \.crd-box \{[^}]*height: 95%; overflow: hidden;/);
+  // "contain": the whole host, and the SVG fills the box, so its viewBox is fitted to the smaller side.
+  assert.match(css, /\.crd\[data-fit="contain"\] \.crd-box \{ height: 100%; \}/);
+  assert.match(css, /\.crd\[data-fit="contain"\] \.crd-svg \{ width: 100%; height: 100%; max-width: none; \}/);
+});
+
 test('radar: unique ids per instance, accessible title, reduced-motion variant', () => {
   const a = renderRadar(BASE_RADAR, { idPrefix: 'a' });
   const b = renderRadar(BASE_RADAR, { idPrefix: 'b' });
