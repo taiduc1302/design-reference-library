@@ -16,12 +16,14 @@
  *     nav:      { title?, ariaLabel?, pages: 1–12 of { id, label, icon?, href? } },
  *     support?: { label?, action?: { id, label, icon? } } — sidebar section with one action button,
  *     header:   page-header input ({ title, context }),
- *     actions?: 0–3 of { id, label, icon: 'filter' | 'bell' | { paths }, badge?, popup?: boolean },
+ *     actions?: 0–3 of { id, label, icon: 'filter' | 'bell' | { paths }, badge?, popup?: boolean,
+ *                        expanded?: boolean (aria-expanded: the pane this button opens is showing) },
  *     frames?:  background shapes: { x, y, w, h, kind?: 'card' | 'outline' },
  *     visuals:  [{ id, x, y, w, h, z?, html | item: { type, input, opts? }, as?, pad?, label?,
  *                  stack?: { span?: 1 | 2, height?: px | 'auto', order?, surface?, hide? } }
  *                | { pane: id, visuals: [...] }],
- *     overlay?: trusted markup laid over the canvas (your own panel or dialog)
+ *     overlay?: { item: { type: 'filter-panel', input, opts? } } — a kit panel as the pane over the page —
+ *               or trusted markup laid over the canvas (your own panel or dialog)
  *   }
  * `html` slots are trusted markup (charts, your own components); everything else is escaped. `item` renders
  * another kit item into the frame (see items.mjs for the types).
@@ -34,6 +36,7 @@ import { derivedFrom, escapeHtml, safeLinkUrl, object, text, number, oneOf, list
 import { pageHeaderBody } from './page-header.mjs';
 import { wireControls } from './controls.mjs';
 import { renderKitItem } from './items.mjs';
+import { renderFilterOverlay, wireFilterPanel } from './filter-panel.mjs';
 
 export const DERIVED_FROM = derivedFrom('city', {
   fidelityId: 'city-dashboard',
@@ -94,6 +97,16 @@ export const STACK_DEFAULTS = Object.freeze({
   'tile-slicer': Object.freeze({ surface: true }),
   'chart-header': Object.freeze({ height: 'auto' }),
 });
+
+/** Kit panels that can lie over the page as the report's pane: type → render(input, opts). */
+export const SHELL_OVERLAYS = Object.freeze({ 'filter-panel': renderFilterOverlay });
+function overlayHtml(overlay) {
+  if (typeof overlay === 'string') return overlay;
+  if (isMissing(overlay)) return '';
+  const item = object(object(overlay, 'shell.overlay').item, 'shell.overlay.item');
+  if (!Object.hasOwn(SHELL_OVERLAYS, item.type)) throw new KitInputError('shell.overlay.item.type', `one of ${Object.keys(SHELL_OVERLAYS).join(', ')}`, item.type);
+  return SHELL_OVERLAYS[item.type](item.input, item.opts ?? {});
+}
 
 const r2 = (v) => Math.round(v * 100) / 100;
 const boxStyle = (b, extra = '') => `style='--x:${b.x};--y:${b.y};--w:${b.w};--h:${b.h};--z:${b.z ?? 0}${extra}'`;
@@ -218,7 +231,7 @@ export function renderReportShell(input, opts = {}) {
     object(a, p);
     const slot = G.actionSlots[actions.length - 1 - j];
     const id = ident(a.id, `${p}.id`);
-    return visual(`action-${j}`, { ...slot, z: 3000 + 500 * j }, `<button type='button' class='cty-ico' data-action='${escapeHtml(id)}'${a.popup ? " aria-haspopup='dialog'" : ''} aria-label='${escapeHtml(text(a.label, `${p}.label`))}'>${actionIcon(a, p)}</button>`,
+    return visual(`action-${j}`, { ...slot, z: 3000 + 500 * j }, `<button type='button' class='cty-ico' data-action='${escapeHtml(id)}'${a.popup ? " aria-haspopup='dialog'" : ''}${typeof a.expanded === 'boolean' ? ` aria-expanded='${a.expanded}'` : ''} aria-label='${escapeHtml(text(a.label, `${p}.label`))}'>${actionIcon(a, p)}</button>`,
       ` data-kd-action='${j === actions.length - 1 ? 'last' : j === 0 ? 'first' : 'mid'}'`);
   }).join('');
   const actionsRow = actionsHtml ? `<div class='kd-actions'>${actionsHtml}</div>` : '';
@@ -234,7 +247,7 @@ export function renderReportShell(input, opts = {}) {
     actionHtml +
     visual('header', G.header, pageHeaderBody(input.header, opts), " role='banner'") +
     actionsRow + body +
-    (typeof input.overlay === 'string' ? input.overlay : '') +
+    overlayHtml(input.overlay) +
     '</div></div></div>';
 }
 
@@ -260,7 +273,9 @@ export function fitShell(target, { maxScale = 1.5 } = {}) {
 
 /**
  * Mount the shell. Options: onNavigate(pageId), onAction(actionId), onSelect({ control, id, visual }),
- * maxScale. The shell is controlled: callbacks report intent, `update(nextInput)` re-renders (focus is kept
+ * onFilter({ values }) and onFilterChange({ values, group, reason }) for a filter panel in `overlay`, maxScale.
+ * A pane in `overlay` is closed by the caller: its close button, the dimmed page and Esc call
+ * onAction('close'). Focus moves into a pane when it appears and back to the button that opened it. The shell is controlled: callbacks report intent, `update(nextInput)` re-renders (focus is kept
  * on the same control). Toggles and tile groups move their own selection; cards open on tap, Esc closes.
  * Returns { update, destroy }.
  */
@@ -281,14 +296,27 @@ export function mountReportShell(target, input, opts = {}) {
     const v = el.closest?.('[data-kd-id]');
     return v ? `[data-kd-id='${v.dataset.kdId}'] [tabindex='0']` : null;
   };
+  let opener = null;
   function paint() {
     const activeEl = doc.activeElement;
-    const keep = activeEl && target.contains(activeEl) ? selectorFor(activeEl) : null;
+    const inside = activeEl && target.contains(activeEl);
+    const hadPane = !!target.querySelector('.kd-panel');
+    const paneKey = inside && activeEl.closest('.kd-panel') ? activeEl.getAttribute('data-kd-focus') : null;
+    const keep = inside && !activeEl.closest('.kd-panel') ? selectorFor(activeEl) : null;
     const tpl = doc.createElement('template');
     tpl.innerHTML = renderReportShell(current, opts); // caller values escaped; html slots are trusted by contract
     target.replaceChildren(tpl.content);
     fitShell(target, opts);
-    if (keep) target.querySelector(keep)?.focus();
+    const pane = target.querySelector('.kd-panel');
+    if (pane && !hadPane) {
+      opener = keep;
+      pane.querySelector('select, input, button')?.focus();
+    } else if (pane && paneKey !== null) {
+      [...pane.querySelectorAll('[data-kd-focus]')].find((el) => el.getAttribute('data-kd-focus') === paneKey)?.focus();
+    } else if (!pane && hadPane && opener) {
+      target.querySelector(opener)?.focus();
+      opener = null;
+    } else if (keep) target.querySelector(keep)?.focus();
   }
   const onClick = (event) => {
     const el = event.target.closest?.('[data-page], [data-action]');
@@ -303,6 +331,7 @@ export function mountReportShell(target, input, opts = {}) {
   const unwire = [
     wireDisclosures(target, '.cty-card, .cty-disclose'),
     wireControls(target, { onSelect: (sel) => opts.onSelect?.({ control: sel.control, id: sel.id, visual: sel.element.closest('[data-kd-id]')?.dataset.kdId ?? null }) }),
+    wireFilterPanel(target, { onChange: (d) => opts.onFilterChange?.(d), onApply: (d) => opts.onFilter?.(d), onClose: () => opts.onAction?.('close') }),
   ];
   paint();
   ro?.observe(target);

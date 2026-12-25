@@ -6,6 +6,7 @@
 import { mountStatCard } from '../stat-card.mjs';
 import { mountPageHeader, mountChartHeader } from '../page-header.mjs';
 import { mountToggle, mountTileSlicer } from '../controls.mjs';
+import { mountFilterPanel } from '../filter-panel.mjs';
 import * as F from './ferry.mjs';
 
 const each = (mount, inputs, opts = {}) => Object.entries(inputs).map(([name, input]) => ({ name, mount: (target, extra = {}) => mount(target, input, { ...opts, ...extra }) }));
@@ -18,4 +19,5 @@ export const DEMOS = [
   { item: 'chart-header', title: 'Chart header (pill, title with trend icon, delta line, subline)', cell: 560, variants: each(mountChartHeader, F.FERRY_CHART_HEADERS) },
   { item: 'toggle', title: 'Toggle group', cell: 220, variants: each(mountToggle, F.FERRY_TOGGLES) },
   { item: 'tile-slicer', title: 'Tile slicer', cell: 369, variants: each(mountTileSlicer, F.FERRY_TILES) },
+  { item: 'filter-panel', title: 'Filter panel (single and multiple choice, Clear, Apply)', cell: 234, variants: each(mountFilterPanel, F.FERRY_FILTERS) },
 ];

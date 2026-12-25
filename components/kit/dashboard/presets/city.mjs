@@ -11,6 +11,9 @@ import { formatDax, daxText, isBlank, METRICS } from '../../../fidelity/city-das
 import { HEADER_VARIANTS, DIM_TIPS } from '../../../fidelity/city-dashboard/city-page-html.mjs';
 import { computeExecutiveModel, EXEC_LAYOUT, VIEWS, TILE_ORDERS } from '../../../fidelity/city-dashboard/city-dashboard.mjs';
 import { PAGES, renderLineChart, renderColumnChart } from '../../../fidelity/city-dashboard/city-native.mjs';
+import { PANEL_LAYOUT } from '../../../fidelity/city-dashboard/city-report.mjs';
+import { filterPanelValues } from '../../../fidelity/city-dashboard/city-report-data.mjs';
+import { years as dataYears } from '../../../fidelity/city-dashboard/city-data.mjs';
 import { renderRankTableWithCells } from '../../../fidelity/city-dashboard/city-rank-table.mjs';
 
 /** Options that reproduce the source: a BLANK measure prints nothing (the kit's own default is an en dash). */
@@ -246,6 +249,34 @@ export function cityExecutiveShell(input, { hrefFor = () => null } = {}) {
       { ...at('toggle'), item: { type: 'toggle', input: { ariaLabel: 'Chart view', options: VIEWS.map((v) => ({ id: v, label: v })), active: view } } },
       { pane: view, visuals: views[view] },
     ],
+  };
+}
+// ---------------------------------------------------------------- filter pane → filter panel
+export const CITY_FILTER_COPY = Object.freeze({
+  title: 'Filters & Settings', subtitle: Object.freeze(['Select city and year to explore', 'performance metrics across time']),
+  city: Object.freeze({ label: 'City', hint: 'Compare individual city or view all' }),
+  year: Object.freeze({ label: 'Year', hint: 'Historical data from 2015 to 2024' }),
+  summary: 'Active Filters', footnote: Object.freeze({ label: 'Last refreshed', value: '16/01/2026' }), close: 'Close filters',
+});
+/** Where the author laid a slicer over the measure (its visual container on the canvas). */
+const slicerAt = (b) => ({ x: b.x, y: b.y, w: b.w, h: b.h });
+
+/**
+ * The filter pane ("Filter Panel - Complete" with the City and Year slicers) as filter-panel input.
+ * `state` = { data, city, year }: `year` is the year the page filters by (null = all years).
+ */
+export function cityFilterPanel(state) {
+  const c = CITY_FILTER_COPY;
+  const v = filterPanelValues({ city: state.city ?? null, year: state.year ?? null });
+  const L = PANEL_LAYOUT.filter;
+  return {
+    title: c.title, subtitle: [...c.subtitle],
+    groups: [
+      { id: 'city', ...c.city, options: state.data.cities.map((x) => ({ id: x.city, label: x.city })), value: state.city ?? null, none: { option: 'All', summary: v.SelectedCity }, at: slicerAt(L.city) },
+      { id: 'year', ...c.year, options: dataYears(state.data).map((y) => ({ id: String(y), label: String(y) })), value: isBlank(state.year) ? null : String(state.year), none: { option: 'All', summary: String(v.SelectedYear) }, at: slicerAt(L.year) },
+    ],
+    summary: { label: c.summary }, footnote: { ...c.footnote },
+    actions: { clear: false, close: c.close },
   };
 }
 export { PAGES as CITY_PAGES };

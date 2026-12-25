@@ -112,6 +112,23 @@ export function ident(value, path, { fallback } = {}) {
   return s;
 }
 
+const stems = new Map();
+/**
+ * Stem of the ids an item writes (`aria-labelledby` and the like): `opts.idPrefix` when given (letters,
+ * digits, "-" and "_", starting with a letter), otherwise `<name>-<n>` with a counter per name, so that two
+ * items on one page never share an id.
+ */
+export function idPrefixOf(opts, name) {
+  const given = opts?.idPrefix;
+  if (given === null || given === undefined) {
+    const n = (stems.get(name) ?? 0) + 1;
+    stems.set(name, n);
+    return `${name}-${n}`;
+  }
+  if (typeof given !== 'string' || !/^[A-Za-z][\w-]{0,63}$/.test(given)) throw new KitInputError('opts.idPrefix', 'an id stem (a letter, then letters, digits, "-" or "_"; at most 64 characters)', given);
+  return given;
+}
+
 // ---------------------------------------------------------------- URLs and colours
 /** Link targets: https:, http:, mailto:, site-relative paths, `#fragment` and `?query`. Anything else → null. */
 export function safeLinkUrl(url) {
@@ -228,13 +245,20 @@ export function host(html, { item, scope = 'cty', bare = false, width, height, b
 
 // ---------------------------------------------------------------- mounting
 /** Render into `target` and return `{ update(nextInput), destroy() }`. `wire(target)` may return an unwire function. */
-export function mountItem(target, render, input, opts = {}, wire) {
+export function mountItem(target, render, input, opts = {}, wire, { keepFocus = false } = {}) {
   if (!target || typeof target.replaceChildren !== 'function') throw new TypeError('target must be a DOM element');
   let current = input;
+  let stem = null;
   const paint = () => {
+    // `keepFocus`: controls carry data-kd-focus; after a re-render the same control has the focus again.
+    const active = keepFocus ? target.ownerDocument.activeElement : null;
+    const key = active && target.contains(active) ? active.getAttribute('data-kd-focus') : null;
     const tpl = target.ownerDocument.createElement('template');
-    tpl.innerHTML = render(current, opts); // every caller value is escaped by the render function
+    tpl.innerHTML = render(current, stem === null ? opts : { ...opts, idPrefix: stem }); // every caller value is escaped by the render function
     target.replaceChildren(tpl.content);
+    // The ids of the first paint stay: a later paint must not hand out new ones.
+    if (keepFocus && stem === null) stem = target.querySelector('[data-kd-stem]')?.getAttribute('data-kd-stem') ?? null;
+    if (key !== null) [...target.querySelectorAll('[data-kd-focus]')].find((el) => el.getAttribute('data-kd-focus') === key)?.focus();
   };
   paint();
   const unwire = wire ? wire(target, opts) : null;

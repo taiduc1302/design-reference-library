@@ -175,6 +175,45 @@ export const FERRY_TILES = Object.freeze({
   art: { title: 'Port placeholder scenes', subtitle: 'The repository art the port ships for its own tiles', active: 'a', tiles: [{ id: 'a', label: 'Skyline', art: 'skyline' }, { id: 'b', label: 'Transit', art: 'transit' }, { id: 'c', label: 'Park', art: 'park' }] },
 });
 
+// ---------------------------------------------------------------- filter panel
+const SEASONS = [{ id: 'summer-2026', label: 'Summer 2026' }, { id: 'winter-2025', label: 'Winter 2025–26' }, { id: 'summer-2025', label: 'Summer 2025' }];
+const routeOptions = FERRY.routes.map((r) => ({ id: r.id, label: r.name }));
+/** The dashboard's filters as filter-panel input. `values` = { season, route: [ids] } as the panel reports them. */
+export function ferryFilter(values = {}) {
+  return {
+    title: 'Filters',
+    subtitle: ['Choose routes and a season', 'to narrow every figure on the page'],
+    groups: [
+      { id: 'season', label: 'Season', hint: 'Timetable periods since 2025', options: SEASONS, value: values.season ?? null, none: { option: 'All seasons', summary: 'All seasons' } },
+      { id: 'route', label: 'Routes', type: 'multiple', hint: 'Leave empty for the whole network', options: routeOptions, value: values.route ?? [], none: { summary: 'All routes' } },
+    ],
+    footnote: { label: 'Last refreshed', value: '30/06/2026' },
+  };
+}
+export const FERRY_FILTERS = Object.freeze({
+  base: ferryFilter({ season: 'summer-2026', route: ['kestrel', 'tidewater'] }),
+  withApply: { ...ferryFilter({ route: ['skerries', 'outer', 'gullrock'] }), actions: { clear: 'Reset', apply: 'Apply filters', close: 'Close filters' } },
+  singleOnly: {
+    title: 'Period', groups: [
+      { id: 'season', label: 'Season', options: SEASONS, value: 'winter-2025', none: { option: false } },
+      { id: 'direction', label: 'Direction', options: [{ id: 'out', label: 'Outbound' }, { id: 'back', label: 'Return' }] },
+    ], summary: false, actions: { clear: false },
+  },
+  long: {
+    title: 'Filters and settings for the operations review of the summer timetable',
+    subtitle: 'Choose from the groups below to narrow every figure on the page to the routes, vessels and timetable periods you want to compare',
+    groups: [
+      { id: 'route', label: 'Routes operated under the public service contract', type: 'multiple', hint: 'Night services run on the outer routes only, weather permitting', value: [routeOptions[8].id],
+        options: [...routeOptions.slice(0, 8), { id: 'outer', label: LONG }] },
+      { id: 'vessel', label: 'Vessel class', hint: 'Double-ended ferries, catamarans and the reserve fleet', value: 'cat', none: { option: 'Every class in service during the period', summary: 'Every class' },
+        options: [{ id: 'de', label: 'Double-ended vehicle ferry (240 passengers, 60 cars)' }, { id: 'cat', label: 'Passenger catamaran' }, { id: 'res', label: 'Reserve fleet' }] },
+      { id: 'season', label: 'Season', options: SEASONS, color: '#7FD1AE' },
+    ],
+    summary: { label: 'Filters in effect on this page', many: '{count} routes' }, footnote: { label: 'Operations log, fictional', value: null },
+    actions: { apply: 'Apply' },
+  },
+});
+
 // ---------------------------------------------------------------- report shell (the dashboard page)
 /** A neutral placeholder where a chart from components/kit/charts (or any chart markup) goes. */
 export function chartSlot(label, w, h) {
@@ -184,6 +223,8 @@ export function chartSlot(label, w, h) {
     `<text x='${w / 2}' y='${h / 2 - 4}' text-anchor='middle' font-family='Segoe UI, system-ui, sans-serif' font-size='13' font-weight='600' fill='#605E5C'>${safe}</text>` +
     `<text x='${w / 2}' y='${h / 2 + 14}' text-anchor='middle' font-family='Segoe UI, system-ui, sans-serif' font-size='11' fill='#8A8886'>chart slot — pass chart HTML/SVG here</text></svg>`;
 }
+
+const filterWording = (v) => { const n = v.route?.length ?? 0; return n === 0 ? 'All routes' : n === 1 ? FERRY.routes.find((r) => r.id === v.route[0]).name : `${n} routes`; };
 
 export const FERRY_PAGES = Object.freeze([
   { id: 'overview', label: 'Overview', icon: 'home' },
@@ -198,7 +239,7 @@ const EXTRA_PAGES = [{ id: 'crew', label: 'Crew rosters' }, { id: 'long', label:
 /**
  * The Overview page as report-shell input.
  * `state`: { page?, metric?: tile id, view?: toggle id, pages?: number of nav pages (1–8), actions?: 0–3,
- *            height?: canvas height, longNames?: boolean }.
+ *            height?: canvas height, longNames?: boolean, panel?: 'filter', filters?: { season, route } }.
  */
 export function ferryDashboard(state = {}) {
   const view = state.view ?? 'trend';
@@ -206,7 +247,7 @@ export function ferryDashboard(state = {}) {
   const count = state.pages ?? FERRY_PAGES.length;
   const pages = [...FERRY_PAGES, ...EXTRA_PAGES].slice(0, count);
   const actions = [
-    { id: 'filter', label: 'Filters: choose a route or season', icon: 'filter', popup: true },
+    { id: 'filter', label: 'Filters: choose a route or season', icon: 'filter', popup: true, expanded: state.panel === 'filter' },
     { id: 'notifications', label: 'Service notices', icon: 'bell', popup: true },
     { id: 'export', label: 'Export this page', icon: { paths: ['M12 3v12', 'M7 10l5 5 5-5', 'M4 21h16'] } },
   ].slice(0, state.actions ?? 2);
@@ -220,8 +261,9 @@ export function ferryDashboard(state = {}) {
     brand: { lines: ['HARBOUR-', 'LINE FERRY', 'NETWORK'], monogram: 'HF' },
     nav: { title: 'Choose a Page', pages },
     support: { label: 'SUPPORT', action: { id: 'guide', label: 'Guide' } },
-    header: state.longNames ? FERRY_PAGE_HEADERS.long : FERRY_PAGE_HEADERS.base,
+    header: state.longNames ? FERRY_PAGE_HEADERS.long : (state.filters ? { ...FERRY_PAGE_HEADERS.base, context: [{ label: 'Routes', value: filterWording(state.filters) }, ...FERRY_PAGE_HEADERS.base.context.slice(1, 2), { label: 'Season', value: SEASONS.find((s) => s.id === state.filters.season)?.label ?? 'All seasons' }] } : FERRY_PAGE_HEADERS.base),
     actions,
+    overlay: state.panel === 'filter' ? { item: { type: 'filter-panel', input: ferryFilter(state.filters) } } : undefined,
     frames: [
       { x: 236, y: 110, w: 234, h: 182 }, { x: 491, y: 110, w: 234, h: 182 }, { x: 746, y: 110, w: 234, h: 182 }, { x: 1001, y: 110, w: 234, h: 182 },
       { x: 236, y: 315, w: 401, h: 369 }, { x: 656, y: 315, w: 584, h: 369 },

@@ -7,6 +7,7 @@ import * as statCard from '../kit/dashboard/stat-card.mjs';
 import * as pageHeader from '../kit/dashboard/page-header.mjs';
 import * as controls from '../kit/dashboard/controls.mjs';
 import * as reportShell from '../kit/dashboard/report-shell.mjs';
+import * as filterPanel from '../kit/dashboard/filter-panel.mjs';
 import { KIT_RENDERERS, renderKitItem } from '../kit/dashboard/items.mjs';
 import * as F from '../kit/dashboard/examples/ferry.mjs';
 import * as native from '../fidelity/city-dashboard/city-native.mjs';
@@ -15,6 +16,7 @@ const { renderStatCard, EXAMPLE_STAT_CARD } = statCard;
 const { renderPageHeader, renderChartHeader, EXAMPLE_PAGE_HEADER, EXAMPLE_CHART_HEADER } = pageHeader;
 const { renderToggle, renderTileSlicer, EXAMPLE_TOGGLE, EXAMPLE_TILE_SLICER } = controls;
 const { renderReportShell, SHELL_NAV_ICONS } = reportShell;
+const { renderFilterPanel, renderFilterOverlay, filterValues, EXAMPLE_FILTER_PANEL } = filterPanel;
 
 const count = (html, needle) => html.split(needle).length - 1;
 const clone = (v) => JSON.parse(JSON.stringify(v));
@@ -25,7 +27,7 @@ const HOSTILE = `<img src=x onerror=alert(1)>"'&`;
 test('every render function is pure and deterministic with the examples', () => {
   assert.equal(typeof globalThis.document, 'undefined');
   assert.equal(typeof globalThis.window, 'undefined');
-  const examples = { 'stat-card': EXAMPLE_STAT_CARD, 'page-header': EXAMPLE_PAGE_HEADER, 'chart-header': EXAMPLE_CHART_HEADER, toggle: EXAMPLE_TOGGLE, 'tile-slicer': EXAMPLE_TILE_SLICER };
+  const examples = { 'stat-card': EXAMPLE_STAT_CARD, 'page-header': EXAMPLE_PAGE_HEADER, 'chart-header': EXAMPLE_CHART_HEADER, toggle: EXAMPLE_TOGGLE, 'tile-slicer': EXAMPLE_TILE_SLICER, 'filter-panel': EXAMPLE_FILTER_PANEL };
   assert.deepEqual(Object.keys(examples).sort(), Object.keys(KIT_RENDERERS).sort(), 'every registered item has an example');
   for (const [type, input] of Object.entries(examples)) {
     const html = renderKitItem(type, input, { idPrefix: 'x' });
@@ -75,7 +77,7 @@ test('every item records the pinned source, and the licence copies sit next to t
     assert.match(licence, /MIT License/);
     assert.match(licence, /Copyright \(c\) 2026 Gus Bavia/);
   }
-  for (const [name, mod] of Object.entries({ statCard, pageHeader, controls, reportShell })) {
+  for (const [name, mod] of Object.entries({ statCard, pageHeader, controls, reportShell, filterPanel })) {
     const d = mod.DERIVED_FROM;
     assert.equal(d.commit, UPSTREAMS.city.commit, name);
     assert.ok(d.paths.length > 0 && existsSync(new URL(`../../${d.module}`, import.meta.url)), name);
@@ -92,6 +94,7 @@ test('caller strings are escaped in every item; only html slots are trusted', ()
     renderChartHeader({ pill: { text: HOSTILE }, title: [HOSTILE, { text: HOSTILE, tone: 'accent' }], headline: HOSTILE, sub: HOSTILE }),
     renderToggle({ ariaLabel: HOSTILE, options: [{ id: 'a', label: HOSTILE }, { id: 'b', label: 'B' }] }),
     renderTileSlicer({ title: HOSTILE, subtitle: HOSTILE, tiles: [{ id: 'a', label: HOSTILE }, { id: 'b', label: 'B' }] }),
+    renderFilterPanel({ title: HOSTILE, subtitle: [HOSTILE], groups: [{ id: 'a', label: HOSTILE, hint: HOSTILE, options: [{ id: HOSTILE, label: HOSTILE }], value: HOSTILE, none: { option: HOSTILE, summary: HOSTILE } }, { id: 'b', type: 'multiple', label: HOSTILE, options: [{ id: HOSTILE, label: HOSTILE }], value: [HOSTILE] }], summary: { label: HOSTILE, many: HOSTILE }, footnote: { label: HOSTILE, value: HOSTILE }, actions: { clear: HOSTILE, apply: HOSTILE, close: HOSTILE } }),
     renderReportShell({ nav: { title: HOSTILE.slice(0, 20), pages: [{ id: 'p', label: HOSTILE }] }, header: { title: HOSTILE }, actions: [{ id: 'f', label: HOSTILE, icon: 'filter' }], brand: { lines: ['<b>&"\''], monogram: '<i>' }, support: { label: '<b>"\'&', action: { id: 'g', label: '<b>"\'&' } }, visuals: [] }),
   ];
   for (const [i, html] of outputs.entries()) {
@@ -234,4 +237,79 @@ test('names from Object.prototype are refused like any unknown name', () => {
     throwsKit(() => icon(name, { bell: '<path/>' }, 'icon'), 'icon', /one of the icons bell/);
   }
   throwsKit(() => palette({ good: '#fff' }, { constructor: '#000' }), 'opts.palette.constructor', /colour roles good/);
+});
+
+// ------------------------------------------------------------------ filter panel
+test('filter panel: single and multiple choice, the chosen values and what is written for them', () => {
+  const html = renderFilterPanel(EXAMPLE_FILTER_PANEL, { idPrefix: 'fp' });
+  assert.deepEqual(filterValues(EXAMPLE_FILTER_PANEL), { season: 'summer-2026', route: ['kestrel', 'tidewater'] });
+  assert.match(html, /<select data-filter='season'[^>]*><option value=''>All seasons<\/option><option value='summer-2026' selected>/);
+  assert.equal(count(html, "type='checkbox'"), 5);
+  assert.equal(count(html, ' checked>'), 2);
+  assert.match(html, /data-filter-summary='route'[^>]*>Kestrel Sound, Tidewater Loop</, 'two chosen labels are written out');
+  assert.match(html, /data-filter-count='route'>\(2\)</);
+  const three = clone(EXAMPLE_FILTER_PANEL);
+  three.groups[1].value = ['kestrel', 'marrow', 'skerries'];
+  assert.match(renderFilterPanel(three), /data-filter-summary='route'[^>]*>3 selected</);
+  three.groups[1].value = [];
+  three.groups[0].value = null;
+  const none = renderFilterPanel(three);
+  assert.match(none, /data-filter-summary='route'[^>]*>All routes</);
+  assert.match(none, /data-filter-action='clear'[^>]*aria-disabled='true'/, 'nothing chosen: nothing to clear');
+  assert.deepEqual(filterValues(three), { season: null, route: [] });
+});
+
+test('filter panel: names, descriptions and states are in the markup for assistive technology', () => {
+  const html = renderFilterPanel(EXAMPLE_FILTER_PANEL, { idPrefix: 'fp' });
+  const ids = [...html.matchAll(/ id='([^']*)'/g)].map((m) => m[1]);
+  assert.equal(new Set(ids).size, ids.length, 'every id once');
+  for (const ref of [...html.matchAll(/ aria-(?:labelledby|describedby)='([^']*)'/g)].map((m) => m[1])) assert.ok(ids.includes(ref), `${ref} points at an element`);
+  assert.match(html, /class='kd-filter' role='group' aria-labelledby='fp-title'/);
+  assert.match(html, /id='fp-title' role='heading' aria-level='2'>Filters</);
+  assert.match(html, /<div class='kd-filter__list' role='group' aria-labelledby='fp-label-1' aria-describedby='fp-hint-1'/);
+  assert.match(html, /<select data-filter='season' data-kd-focus='g0' aria-describedby='fp-hint-0'>/);
+  assert.match(html, /role='status' aria-live='polite'/, 'the summary of active filters is announced');
+  assert.match(html, /data-filter-action='clear'[^>]*aria-disabled='false'/);
+  assert.match(html, /data-filter-mode='instant'/);
+  const staged = renderFilterPanel({ ...clone(EXAMPLE_FILTER_PANEL), actions: { apply: 'Apply' } });
+  assert.match(staged, /data-filter-mode='apply'/);
+  assert.match(staged, /data-filter-action='apply'[^>]*aria-disabled='true'>Apply</, 'Apply waits for a change');
+  const a = renderFilterPanel(EXAMPLE_FILTER_PANEL);
+  const b = renderFilterPanel(EXAMPLE_FILTER_PANEL);
+  assert.equal([...a.matchAll(/ id='([^']*)'/g)].filter((m) => b.includes(` id='${m[1]}'`)).length, 0, 'two panels on one page share no id');
+});
+
+test('filter panel: optional parts leave nothing behind, wrong parts are named', () => {
+  const bare = renderFilterPanel({ title: 'T', groups: [{ id: 'g', label: 'G', options: [{ id: 'a' }, { id: 'b', label: 'B' }], none: { option: false } }], summary: false, actions: { clear: false } });
+  assert.doesNotMatch(bare, /undefined|null|NaN|\[object|<option value=''>|kd-filter__actions|role='status'|aria-describedby/);
+  assert.match(bare, /<option value='a' selected>a<\/option>/, 'a required choice starts at the first option; a missing label shows the id');
+  const bad = (change, path, pattern) => { const b = clone(EXAMPLE_FILTER_PANEL); change(b); throwsKit(() => renderFilterPanel(b), path, pattern); };
+  bad((b) => { delete b.title; }, 'filter.title');
+  bad((b) => { b.groups = []; }, 'filter.groups', /1 to 8/);
+  bad((b) => { b.groups[0].value = 'spring-2031'; }, 'filter.groups[0].value', /option ids of group "season"/);
+  bad((b) => { b.groups[0].value = ['summer-2026']; }, 'filter.groups[0].value', /single choice/);
+  bad((b) => { b.groups[1].value = 'kestrel'; }, 'filter.groups[1].value', /an array/);
+  bad((b) => { b.groups[1].id = 'season'; }, 'filter.groups[1].id', /unique/);
+  bad((b) => { b.groups[1].options.push({ id: 'kestrel', label: 'Again' }); }, 'filter.groups[1].options[5].id', /unique/);
+  bad((b) => { b.groups[0].type = 'range'; }, 'filter.groups[0].type', /single, multiple/);
+  bad((b) => { b.groups[0].color = 'red;x:y'; }, 'filter.groups[0].color', /colour/);
+  throwsKit(() => renderFilterPanel(EXAMPLE_FILTER_PANEL, { idPrefix: "x' onload='1" }), 'opts.idPrefix');
+  for (const [name, input] of Object.entries(F.FERRY_FILTERS)) assert.doesNotMatch(renderFilterPanel(input), /undefined|NaN|\[object/, name);
+});
+
+test('filter panel over a report shell: a dialog with the port\'s parts, opened from plain data', () => {
+  const pane = renderFilterOverlay(EXAMPLE_FILTER_PANEL, { idPrefix: 'fp' });
+  assert.match(pane, /^<div class='cty-panel kd-panel' data-panel='filter' role='dialog' aria-modal='true' aria-labelledby='fp-title'>/);
+  for (const part of ['dim', 'backdrop', 'panel', 'close']) assert.equal(count(pane, `data-visual='${part}'`), 1, part);
+  assert.match(pane, /class='cty-close' data-action='close' aria-label='Close filters'/);
+  assert.doesNotMatch(pane, /data-visual='slicer-/, 'controls sit under their labels unless the caller places them');
+  const placed = renderFilterOverlay({ ...clone(EXAMPLE_FILTER_PANEL), groups: [{ ...EXAMPLE_FILTER_PANEL.groups[0], at: { x: 222.5, y: 144.44, w: 183.33, h: 43.33 } }] });
+  assert.match(placed, /data-visual='slicer-0' style='--x:222.5;--y:144.44;--w:183.33;--h:43.33;--z:0'><label class='cty-slicer'>/);
+  assert.doesNotMatch(renderFilterPanel({ ...clone(EXAMPLE_FILTER_PANEL), groups: [{ ...EXAMPLE_FILTER_PANEL.groups[0], at: { x: 222.5, y: 144.44, w: 183.33, h: 43.33 } }] }), /slicer-0/, 'the block form keeps the control in its group');
+  const shell = renderReportShell({ ...F.ferryDashboard({ panel: 'filter', filters: { season: null, route: ['marrow'] } }) });
+  assert.equal(count(shell, "role='dialog'"), 1);
+  assert.match(shell, /data-action='filter' aria-haspopup='dialog' aria-expanded='true'/);
+  assert.match(renderReportShell(F.ferryDashboard()), /data-action='filter' aria-haspopup='dialog' aria-expanded='false'/);
+  assert.doesNotMatch(renderReportShell(F.ferryDashboard()), /kd-panel/);
+  throwsKit(() => renderReportShell({ ...F.ferryDashboard(), overlay: { item: { type: 'toString', input: {} } } }), 'shell.overlay.item.type', /one of filter-panel/);
 });

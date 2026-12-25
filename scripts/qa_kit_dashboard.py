@@ -9,7 +9,8 @@
 2. Generality: components/kit/dashboard/examples/items.html (fictional Harbourline Ferry Network data
    with stress states) and examples/ferry-dashboard.html at 1440/1024/768/390/320 x reduced motion:
    no horizontal page overflow, no content outside its item, no console errors, no non-local requests.
-3. Interaction: hover / keyboard focus / Esc / tap on every disclosure; shell navigation callbacks.
+3. Interaction: hover / keyboard focus / Esc / tap on every disclosure; shell navigation callbacks; the filter
+   panel by keyboard (values, summary, Clear, Apply, events) and as the pane of the shell at 1440 and 390 px.
 4. Hostile host CSS: the items page must not change.
 
 Usage:
@@ -175,7 +176,8 @@ def generality(browser, base, report, only):
     targets = [('items', f'{KIT}/examples/items.html' + (f"?item={next(iter(only))}" if len(only) == 1 else ''), '.demo-host'),
                ('ferry-dashboard', f'{KIT}/examples/ferry-dashboard.html', '.cty'),
                ('ferry-dashboard-8-pages-long', f'{KIT}/examples/ferry-dashboard.html?pages=8&actions=3&long=1', '.cty'),
-               ('ferry-dashboard-2-pages', f'{KIT}/examples/ferry-dashboard.html?pages=2&actions=0', '.cty')]
+               ('ferry-dashboard-2-pages', f'{KIT}/examples/ferry-dashboard.html?pages=2&actions=0', '.cty'),
+               ('ferry-dashboard-filter-pane', f'{KIT}/examples/ferry-dashboard.html?panel=filter', '.cty')]
     for name, path, host in targets:
         for width in WIDTHS:
             for motion in ('no-preference', 'reduce'):
@@ -269,6 +271,9 @@ def interaction(browser, base, report, only):
         check(f"{d['item']}: second tap hides it", not tp.evaluate(revealed, [tile, d['reveal']]))
         touch.close()
 
+    if not only or 'filter-panel' in only:
+        filter_panel(browser, base, check)
+
     if not only or only & {'toggle', 'tile-slicer', 'report-shell'}:
         page = open_page(browser, f'{base}{KIT}/examples/items.html', 1280)
         page.click("[data-item='toggle'] .demo-cell:first-child .cty-toggle__btn[data-view='routes']")
@@ -310,6 +315,75 @@ def interaction(browser, base, report, only):
         page.wait_for_timeout(700)
         check('report shell: card hover reveals the explanation', page.evaluate(revealed, ["[data-kd-id='card-punctuality'] .cty-card", '.cty-flip__tip']))
         check('report shell: no console errors, no non-local requests', not page.errors and not page.foreign, (page.errors + page.foreign)[:2])
+        page.close()
+
+
+def filter_panel(browser, base, check):
+    """The filter panel by keyboard, and as the pane of the report shell."""
+    page = open_page(browser, f'{base}{KIT}/examples/items.html?item=filter-panel', 1280)
+    page.evaluate("window.__ev = []; for (const n of ['kd-filter-change', 'kd-filter-apply', 'kd-filter-close']) document.addEventListener(n, (e) => window.__ev.push([n, e.detail]))")
+    cell = "[data-item='filter-panel'] [data-variant='base']"
+    summary = lambda group, c=cell: page.inner_text(f"{c} [data-filter-summary='{group}']")
+    events = lambda name: page.evaluate(f"window.__ev.filter((e) => e[0] === '{name}').map((e) => e[1])")
+    page.focus(f'{cell} select')
+    page.keyboard.press('ArrowDown')
+    ev = events('kd-filter-apply')
+    check('filter panel: an arrow key on the select changes the choice and reports the values', len(ev) == 1 and ev[0]['values'] == {'season': 'winter-2025', 'route': ['kestrel', 'tidewater']}, ev[-1:])
+    check('filter panel: the summary follows the select', summary('season') == 'Winter 2025–26', summary('season'))
+    page.keyboard.press('Tab')
+    first = page.evaluate("[document.activeElement.type, document.activeElement.value, document.activeElement.checked]")
+    ring = page.evaluate("getComputedStyle(document.activeElement.nextElementSibling).outlineStyle")
+    check('filter panel: Tab moves to the first checkbox, which shows a focus ring', first == ['checkbox', 'kestrel', True] and ring != 'none', f'{first} {ring}')
+    page.keyboard.press('Space')
+    ev = events('kd-filter-apply')
+    check('filter panel: Space clears the checkbox; values, summary and count follow', ev[-1]['values']['route'] == ['tidewater'] and summary('route') == 'Tidewater Loop'
+          and page.inner_text(f"{cell} [data-filter-count='route']") == '(1)', ev[-1:])
+    page.focus(f"{cell} [data-filter-action='clear']")
+    page.keyboard.press('Enter')
+    ev = events('kd-filter-change')
+    check('filter panel: Clear by keyboard empties every group and says so', ev[-1]['reason'] == 'clear' and ev[-1]['values'] == {'season': None, 'route': []} and summary('route') == 'All routes' and summary('season') == 'All seasons'
+          and page.get_attribute(f"{cell} [data-filter-action='clear']", 'aria-disabled') == 'true' and page.locator(f'{cell} input:checked').count() == 0, ev[-1:])
+    staged = "[data-item='filter-panel'] [data-variant='withApply']"
+    before = len(events('kd-filter-apply'))
+    page.focus(f"{staged} input[value='kestrel']")
+    page.keyboard.press('Space')
+    check('filter panel with Apply: a change waits (no values reported, summary unchanged, Apply enabled)', len(events('kd-filter-apply')) == before and summary('route', staged) == '3 selected'
+          and page.get_attribute(f"{staged} [data-filter-action='apply']", 'aria-disabled') == 'false')
+    page.focus(f"{staged} [data-filter-action='apply']")
+    page.keyboard.press('Enter')
+    ev = events('kd-filter-apply')
+    check('filter panel with Apply: Apply reports the values and updates the summary', len(ev) == before + 1 and len(ev[-1]['values']['route']) == 4 and summary('route', staged) == '4 selected'
+          and page.get_attribute(f"{staged} [data-filter-action='apply']", 'aria-disabled') == 'true', ev[-1:])
+    page.keyboard.press('Escape')
+    check('filter panel with a close button: Esc asks to close', len(events('kd-filter-close')) == 1)
+    page.evaluate(f"window.__handles['filter-panel/base'].update({{ title: 'Filters', groups: [{{ id: 'season', label: 'Season', options: [{{ id: 'a', label: 'A' }}] }}] }})")
+    check('filter panel: update() draws the new input', page.locator(f'{cell} [data-filter-group]').count() == 1)
+    check('filter panel: no console errors', not page.errors, page.errors[:2])
+    page.close()
+
+    for width in (1440, 390):
+        page = open_page(browser, f'{base}{KIT}/examples/ferry-dashboard.html', width)
+        page.wait_for_timeout(300)
+        page.focus("[data-action='filter']")
+        page.keyboard.press('Enter')
+        inside = page.evaluate("!!document.activeElement.closest('.kd-panel')")
+        check(f'report shell {width}: the filter button opens the pane as a dialog and focus moves into it', page.locator(".kd-panel[role='dialog'][aria-modal='true']").count() == 1 and inside
+              and page.get_attribute("[data-action='filter']", 'aria-expanded') == 'true')
+        box = page.evaluate("(() => { const r = document.querySelector('.kd-panel [data-visual=panel]').getBoundingClientRect(); return [r.left, r.right, r.top, r.bottom, innerWidth, document.documentElement.scrollWidth]; })()")
+        check(f'report shell {width}: the pane is inside the window and the page does not scroll sideways', box[0] >= -0.5 and box[1] <= box[4] + 0.5 and box[5] <= box[4], [round(v) for v in box])
+        page.keyboard.press('Shift+Tab')
+        check(f'report shell {width}: Tab stays inside the pane', page.evaluate("!!document.activeElement.closest('.kd-panel')"))
+        page.focus(".kd-panel input[value='marrow']")
+        page.keyboard.press('Space')
+        check(f'report shell {width}: a choice reaches onFilter, the page updates and focus stays on the control', 'marrow' in page.inner_text('#log') and 'Marrow Point' in page.inner_text("[data-visual='header']")
+              and page.evaluate("document.activeElement.value") == 'marrow' and page.evaluate("document.activeElement.checked") is True, page.inner_text('#log'))
+        page.screenshot(path=str(OUT / f'ferry-dashboard-filter-pane-open-{width}.png'))
+        page.keyboard.press('Escape')
+        check(f'report shell {width}: Esc closes the pane and focus returns to the filter button', page.locator('.kd-panel').count() == 0 and page.evaluate("document.activeElement.dataset.action") == 'filter')
+        page.click("[data-action='filter']")
+        page.mouse.click(width - 20, 300)
+        check(f'report shell {width}: a click on the dimmed page closes the pane', page.locator('.kd-panel').count() == 0)
+        check(f'report shell {width}: no console errors, no non-local requests', not page.errors and not page.foreign, (page.errors + page.foreign)[:2])
         page.close()
 
 

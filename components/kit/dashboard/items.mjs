@@ -6,6 +6,7 @@ import { KitInputError } from './kit-core.mjs';
 import { renderStatCard } from './stat-card.mjs';
 import { renderPageHeader, renderChartHeader } from './page-header.mjs';
 import { renderToggle, renderTileSlicer } from './controls.mjs';
+import { renderFilterPanel } from './filter-panel.mjs';
 
 /** type → render(input, opts). Every renderer accepts `opts.bare` (fragment for a shell frame). */
 export const KIT_RENDERERS = Object.freeze({
@@ -14,6 +15,7 @@ export const KIT_RENDERERS = Object.freeze({
   'chart-header': renderChartHeader,
   toggle: renderToggle,
   'tile-slicer': renderTileSlicer,
+  'filter-panel': renderFilterPanel,
 });
 
 export function renderKitItem(type, input, opts = {}, path = 'item') {

@@ -607,8 +607,8 @@
     },
     "kit-dashboard": {
       "title": "Dashboard kit",
-      "use_for": "Stat cards, page and chart headers, toggle, tile slicer and a scaling report shell for your own data, in the City scorecard look.",
-      "not_for": "Filter, notification or insight panels with free wording, and tables: not built yet.",
+      "use_for": "Stat cards, page and chart headers, toggle, tile slicer, a filter panel (single and multiple choice, Clear, Apply) and a scaling report shell for your own data, in the City scorecard look.",
+      "not_for": "Notification or insight panels with free wording, and tables: not built yet. The filter panel reports the choice; it does not filter your data.",
       "tags": [
         "kpi-card",
         "page-shell",
