@@ -275,8 +275,9 @@ def check_against_export(build: dict, rows: dict, folder: str) -> list[str]:
         problems.append(f'Build: "Library items used" names {", ".join(unknown)}, not in the export (it holds {", ".join(exported)})')
     commit = plain(build.get('Library commit', ''))
     real = (manifest.get('library') or {}).get('commit')
-    if real and commit and not hint_in(build.get('Library commit', '')) and not (len(commit) >= 7 and real.startswith(commit.split()[0])):
-        problems.append(f'Build: "Library commit" is {commit}, the export was made from {real[:12]}')
+    stated = commit.split()[0].strip('.,;()') if commit else ''
+    if real and stated and not hint_in(build.get('Library commit', '')) and not (len(stated) >= 7 and real.startswith(stated)):
+        problems.append(f'Build: "Library commit" is {stated}, the export was made from {real[:12]} (give at least 7 characters of it)')
     hashes = {f['path']: f['sha256'] for f in manifest.get('files', [])}
     needed = [manifest.get('notice') or 'NOTICE.md'] + [entry['file'] for entry in manifest.get('licences', [])]
     bad = []

@@ -320,6 +320,9 @@ test('an export carries the skill; the item list reads a checkout and an exporte
   assert.match(unknown.stdout, /^PROBLEM: Build: "Library items used" names kit-charts, not in the export/m);
   const stale = checkReport(folder, report({ build: { ...base, 'Library commit': '0000000aaaa' } }), '--export', folder);
   assert.match(stale.stdout, /^PROBLEM: Build: "Library commit" is 0000000aaaa, the export was made from/m);
+  const short = checkReport(folder, report({ build: { ...base, 'Library commit': `${commit.slice(0, 4)} (from MANIFEST.json)` } }), '--export', folder);
+  assert.match(short.stdout, /^PROBLEM: Build: "Library commit" is [0-9a-f]{4}, .*at least 7 characters/m);
+  assert.equal(checkReport(folder, report({ build: { ...base, 'Library commit': `${commit} (from MANIFEST.json)` } }), '--export', folder).status, 0);
   unlinkSync(join(root, manifest.licences[0].file));
   const gone = checkReport(folder, report({ build: base }), '--export', folder);
   assert.equal(gone.status, 2);
