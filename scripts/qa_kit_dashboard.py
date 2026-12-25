@@ -8,7 +8,9 @@
    Disclosures are also compared in their hover state.
 2. Generality: components/kit/dashboard/examples/items.html (fictional Harbourline Ferry Network data
    with stress states) and examples/ferry-dashboard.html at 1440/1024/768/390/320 x reduced motion:
-   no horizontal page overflow, no content outside its item, no console errors, no non-local requests.
+   no horizontal page overflow, no content outside its item, no console errors, no non-local requests. A
+   named, focusable region that scrolls sideways may hold wider content; every run first proves on a page that
+   overflows on purpose (self_check) that nothing else is let through.
 3. Interaction: hover / keyboard focus / Esc / tap on every disclosure; shell navigation callbacks; the filter
    panel by keyboard (values, summary, Clear, Apply, events) and as the pane of the shell at 1440 and 390 px;
    the notification panel's scrolling list and its pane; the data table (sort by click and keyboard, filter,
@@ -126,7 +128,17 @@ def equivalence(browser, base, report, only):
 
 OVERFLOW_JS = """(sel) => {
     // Element boxes that leave their demo host horizontally (also when an ancestor would clip them).
+    // One exemption: what a reader can bring into view inside a deliberate sideways scroll region. Such a region
+    // is written as one (a named `role=region` that is a Tab stop, with overflow-x auto or scroll), fits its host
+    // itself, and holds the content to its right, not to its left. A box that only clips, or that scrolls
+    // sideways as a by-product of `overflow-y: auto`, is no scroll region. self_check() proves both sides.
     const out = [];
+    const region = (el, host, box) => {
+        const s = el.closest('[role="region"][tabindex="0"]:is([aria-label], [aria-labelledby])');
+        if (!s || s === el || !host.contains(s) || !['auto', 'scroll'].includes(getComputedStyle(s).overflowX)) return null;
+        const b = s.getBoundingClientRect();
+        return b.left >= box.left - 0.6 && b.right <= box.right + 0.6 ? { left: b.left - s.scrollLeft, right: b.left - s.scrollLeft + s.scrollWidth } : null;
+    };
     for (const host of document.querySelectorAll(sel)) {
         const box = host.getBoundingClientRect();
         for (const el of host.querySelectorAll('*')) {
@@ -144,6 +156,8 @@ OVERFLOW_JS = """(sel) => {
             const left = r.left + (bare ? parseFloat(cs.paddingLeft) : 0);
             const right = r.right - (bare ? parseFloat(cs.paddingRight) : 0);
             if (right > box.right + 0.6 || left < box.left - 0.6) {
+                const scroll = region(el, host, box);
+                if (scroll && left >= scroll.left - 0.6 && right <= scroll.right + 0.6) { window.__scrolled = (window.__scrolled ?? 0) + 1; continue; }
                 const name = (typeof el.className === 'string' && el.className) || el.tagName.toLowerCase();
                 out.push((host.closest('[data-variant]')?.dataset.variant ?? host.dataset.visual ?? '') + ': ' + name + ' ' + Math.round(r.left - box.left) + '..' + Math.round(r.right - box.left) + ' of ' + Math.round(box.width));
             }
@@ -151,6 +165,39 @@ OVERFLOW_JS = """(sel) => {
     }
     return [...new Set(out)];
 }"""
+
+
+def self_check(browser, report):
+    """The overflow check on a page that is wrong on purpose: real overflow must be found."""
+    def check(name, ok, detail=''):
+        report['self_check'].append({'check': name, 'pass': bool(ok), 'detail': str(detail)})
+        print(f"self {name}: {'PASS' if ok else 'FAIL'} {detail}", flush=True)
+        if not ok:
+            report['failures'].append(f'self-check {name} {detail}')
+
+    wide = "<i style='display:block;width:300px;height:9px;background:red'></i>"
+    named = "role='region' tabindex='0' aria-label='Wide'"
+    cases = {  # host 200 px wide: name -> (markup, must be reported)
+        'plain': (wide, True),
+        'clipped': (f"<div style='overflow:hidden'>{wide}</div>", True),
+        'by-product-of-overflow-y': (f"<div tabindex='0' aria-label='List' style='overflow-y:auto;height:40px'>{wide}</div>", True),
+        'region-without-a-name': (f"<div role='region' tabindex='0' style='overflow-x:auto'>{wide}</div>", True),
+        'region-without-a-tab-stop': (f"<div role='region' aria-label='Wide' style='overflow-x:auto'>{wide}</div>", True),
+        'region-that-only-clips': (f"<div {named} style='overflow-x:hidden'>{wide}</div>", True),
+        'region-wider-than-its-host': (f"<div {named} style='overflow-x:auto;width:260px'>{wide}</div>", True),
+        'content-left-of-the-region': (f"<div {named} style='overflow-x:auto'><i style='display:block;margin-left:-40px;width:120px;height:9px;background:red'></i></div>", True),
+        'beside-a-region': (f"<div {named} style='overflow-x:auto'>{wide}</div>{wide}", True),
+        'scroll-region': (f"<div {named} style='overflow-x:auto'>{wide}</div>", False),
+        'scrolled-region': (f"<div {named} style='overflow-x:auto' data-scroll='80'>{wide}</div>", False),
+        'fits': ("<i style='display:block;width:200px;height:9px;background:green'></i>", False),
+    }
+    page = browser.new_page(viewport={'width': 900, 'height': 900})
+    page.set_content("<!doctype html><title>x</title>" + ''.join(f"<div data-variant='{k}'><div class='host' style='width:200px'>{m}</div></div>" for k, (m, _) in cases.items()))
+    page.evaluate("for (const el of document.querySelectorAll('[data-scroll]')) el.scrollLeft = Number(el.dataset.scroll)")
+    found = {line.split(':')[0] for line in page.evaluate(OVERFLOW_JS, '.host')}
+    expected = {k for k, (_, bad) in cases.items() if bad}
+    check('overflow: every box that overflows on purpose is reported, a deliberate scroll region is not', found == expected, f'missed {sorted(expected - found)}, wrongly reported {sorted(found - expected)}')
+    page.close()
 
 
 _CONTEXTS = {}
@@ -191,6 +238,7 @@ def generality(browser, base, report, only):
                     'page_overflow_x': page.evaluate('document.documentElement.scrollWidth - innerWidth'),
                     'outside_host': page.evaluate(OVERFLOW_JS, host),
                     'ellipsised_spans': page.evaluate('window.__cut ?? 0'),
+                    'in_scroll_region': page.evaluate('window.__scrolled ?? 0'),
                     'items': page.locator('.demo-host > *').count() if name == 'items' else page.locator('.cty-v').count(),
                     'transitions': page.evaluate("[...new Set([...document.querySelectorAll('.cty-flip__face, .wop-ov, .wtt-tip, .cdc-overlay, .cpk-overlay')].map((e) => getComputedStyle(e).transitionDuration))]"),
                     'errors': page.errors[:3], 'external_requests': page.foreign[:3],
@@ -316,6 +364,10 @@ def interaction(browser, base, report, only):
         check('report shell: tile calls onSelect', 'm2' in page.inner_text('#log') and page.get_attribute(".cty-tile[data-order='m2']", 'aria-checked') == 'true')
         page.click("[data-action='filter']")
         check('report shell: header action calls onAction', 'filter' in page.inner_text('#log'))
+        check('report shell: the open filter pane covers the page', page.locator(".kd-panel[data-panel='filter']").count() == 1 and page.evaluate("!!document.activeElement.closest('.kd-panel')"))
+        page.click('.kd-panel .cty-close')
+        check('report shell: the close button closes the pane and focus returns to the filter button', page.locator('.kd-panel').count() == 0 and 'close' in page.inner_text('#log')
+              and page.evaluate("document.activeElement.dataset.action") == 'filter' and page.get_attribute("[data-action='filter']", 'aria-expanded') == 'false')
         page.click("[data-action='guide']")
         check('report shell: sidebar action calls onAction', 'guide' in page.inner_text('#log'))
         page.hover("[data-kd-id='card-punctuality'] .cty-card")
@@ -463,9 +515,10 @@ def data_table(browser, base, check):
     check('data table: Space on a row checkbox selects it; the count follows and focus stays', status().startswith('3 selected') and page.evaluate("document.activeElement.dataset.tableSelect") == 'outer'
           and page.evaluate("document.activeElement.checked") is True and page.locator(f"{t} tr[data-row='outer'][data-selected]").count() == 1, status())
     page.check(f'{t} [data-table-select-page]')
-    check('data table: the header checkbox selects the page', status().startswith('6 selected') and page.locator(f'{t} tbody input:checked').count() == 4, status())
+    # Page 2 of the original order is saltmarsh, gullrock, circular, outer; saltmarsh was chosen before, kestrel is on page 1.
+    check('data table: the header checkbox selects the page', status().startswith('5 selected') and page.locator(f'{t} tbody input:checked').count() == 4, status())
     ev = page.evaluate('window.__ev')
-    check('data table: every change is reported with its reason and the state', [e['reason'] for e in ev][:4] == ['sort', 'sort', 'sort', 'filter'] and ev[-1]['reason'] == 'select' and len(ev[-1]['state']['selected']) == 6, [e['reason'] for e in ev])
+    check('data table: every change is reported with its reason and the state', [e['reason'] for e in ev][:4] == ['sort', 'sort', 'sort', 'filter'] and ev[-1]['reason'] == 'select' and sorted(ev[-1]['state']['selected']) == ['circular', 'gullrock', 'kestrel', 'outer', 'saltmarsh'], [e['reason'] for e in ev])
     wide = "[data-item='data-table'] [data-variant='wide']"
     sticky = page.evaluate(f"""(() => {{ const s = document.querySelector(`{wide} .kd-table__scroll`); const cell = s.querySelector('tbody th'); const last = s.querySelector('tbody td:last-child');
         const before = [cell.getBoundingClientRect().left, last.getBoundingClientRect().left]; s.scrollLeft = 300;
@@ -553,7 +606,7 @@ def main():
     from playwright.sync_api import sync_playwright
     server, base = serve()
     report = {'compared_with': 'components/fidelity (ports in this repository)', 'threshold': 'max channel difference > 24 counts as a differing pixel',
-              'equivalence': [], 'generality': [], 'interaction': [], 'hostile_css': [], 'failures': []}
+              'self_check': [], 'equivalence': [], 'generality': [], 'interaction': [], 'hostile_css': [], 'failures': []}
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True)
@@ -564,6 +617,7 @@ def main():
                 items = page.evaluate(f"Promise.all([import('{KIT}/examples/demos.mjs'), import('{KIT}/qa/equivalence.mjs')]).then(([d, q]) => [...d.DEMOS, ...Object.values(q.CASES)].map((x) => x.item))")
                 page.close()
                 known_names(ap, '--only', args.only, sorted(set(items)))
+            self_check(browser, report)
             if 'eq' in steps:
                 equivalence(browser, base, report, only)
             if 'gen' in steps:
