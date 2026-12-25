@@ -682,3 +682,12 @@ test('FORMAT of the City measures prints no exponent and no stray digits for a v
   assert.equal(formatScore(-1e21, '+0.0;-0.0'), '-1000000000000000000000.0');
   assert.equal(formatScore(700000000.25, '0.00'), '700000000.25');
 });
+
+test('performance insight: an array is not an input, and the model names a score outside 0 to 100 (CPI-1, CPI-2)', () => {
+  for (const bad of [[], [1], null, 'x']) assert.throws(() => computePerformanceInsightModel(bad), { name: 'TypeError', message: 'input must be an object' });
+  assert.deepEqual(computePerformanceInsightModel(BASE_INSIGHT).warnings, []);
+  const odd = { ...BASE_INSIGHT, scores: { ...BASE_INSIGHT.scores, transit: 1e21, greenSpace: -3 } };
+  assert.deepEqual(computePerformanceInsightModel(odd).warnings,
+    ['scores.transit is 1e+21, outside 0 to 100 (and 1 more): the source has no range check and draws it as it is.']);
+  assert.match(renderPerformanceInsight(odd), /\(1000000000000000000000\.0%\)/, 'printed in full, without an exponent');
+});

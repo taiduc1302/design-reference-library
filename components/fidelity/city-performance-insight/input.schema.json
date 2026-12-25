@@ -28,7 +28,7 @@
         "emissions",
         "greenSpace"
       ],
-      "description": "The five scores, each a finite number. The sentence assumes a 0-100 scale (it prints \"%\" and its thresholds are 50 and 70 for the mean, 200 for the variance) but no range is checked.",
+      "description": "The five scores, each a finite number. The sentence assumes a 0-100 scale (it prints \"%\" and its thresholds are 50 and 70 for the mean, 200 for the variance) but no range is checked; computePerformanceInsightModel(input).warnings names a score outside it.",
       "properties": {
         "livability": {
           "type": "number",
@@ -59,7 +59,16 @@
       "mutation": {
         "set": null
       },
-      "when": "input is not an object (null, undefined, a string, a number)",
+      "when": "input is not an object (null, undefined, a string, a number, an array)",
+      "error": "TypeError",
+      "message": "input must be an object"
+    },
+    {
+      "pointer": "",
+      "mutation": {
+        "set": []
+      },
+      "when": "an array instead of the object",
       "error": "TypeError",
       "message": "input must be an object"
     },
@@ -179,7 +188,7 @@
       "contains": [
         "(-12.0%)"
       ],
-      "result": "No range check: a negative value is printed as it is."
+      "result": "No range check: a negative value is printed as it is (computePerformanceInsightModel(input).warnings names it)."
     },
     {
       "pointer": "/scores/transit",
