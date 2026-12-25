@@ -9,6 +9,7 @@ import * as controls from '../kit/dashboard/controls.mjs';
 import * as reportShell from '../kit/dashboard/report-shell.mjs';
 import * as filterPanel from '../kit/dashboard/filter-panel.mjs';
 import * as notificationPanel from '../kit/dashboard/notification-panel.mjs';
+import * as insightPanel from '../kit/dashboard/insight-panel.mjs';
 import { KIT_RENDERERS, renderKitItem } from '../kit/dashboard/items.mjs';
 import * as F from '../kit/dashboard/examples/ferry.mjs';
 import * as native from '../fidelity/city-dashboard/city-native.mjs';
@@ -19,6 +20,7 @@ const { renderToggle, renderTileSlicer, EXAMPLE_TOGGLE, EXAMPLE_TILE_SLICER } = 
 const { renderReportShell, SHELL_NAV_ICONS } = reportShell;
 const { renderFilterPanel, renderFilterOverlay, filterValues, EXAMPLE_FILTER_PANEL } = filterPanel;
 const { renderNotificationPanel, renderNotificationOverlay, EXAMPLE_NOTIFICATION_PANEL } = notificationPanel;
+const { renderInsightPanel, EXAMPLE_INSIGHT_PANEL } = insightPanel;
 
 const count = (html, needle) => html.split(needle).length - 1;
 const clone = (v) => JSON.parse(JSON.stringify(v));
@@ -29,7 +31,7 @@ const HOSTILE = `<img src=x onerror=alert(1)>"'&`;
 test('every render function is pure and deterministic with the examples', () => {
   assert.equal(typeof globalThis.document, 'undefined');
   assert.equal(typeof globalThis.window, 'undefined');
-  const examples = { 'stat-card': EXAMPLE_STAT_CARD, 'page-header': EXAMPLE_PAGE_HEADER, 'chart-header': EXAMPLE_CHART_HEADER, toggle: EXAMPLE_TOGGLE, 'tile-slicer': EXAMPLE_TILE_SLICER, 'filter-panel': EXAMPLE_FILTER_PANEL, 'notification-panel': EXAMPLE_NOTIFICATION_PANEL };
+  const examples = { 'stat-card': EXAMPLE_STAT_CARD, 'page-header': EXAMPLE_PAGE_HEADER, 'chart-header': EXAMPLE_CHART_HEADER, toggle: EXAMPLE_TOGGLE, 'tile-slicer': EXAMPLE_TILE_SLICER, 'filter-panel': EXAMPLE_FILTER_PANEL, 'notification-panel': EXAMPLE_NOTIFICATION_PANEL, 'insight-panel': EXAMPLE_INSIGHT_PANEL };
   assert.deepEqual(Object.keys(examples).sort(), Object.keys(KIT_RENDERERS).sort(), 'every registered item has an example');
   for (const [type, input] of Object.entries(examples)) {
     const html = renderKitItem(type, input, { idPrefix: 'x' });
@@ -79,7 +81,7 @@ test('every item records the pinned source, and the licence copies sit next to t
     assert.match(licence, /MIT License/);
     assert.match(licence, /Copyright \(c\) 2026 Gus Bavia/);
   }
-  for (const [name, mod] of Object.entries({ statCard, pageHeader, controls, reportShell, filterPanel, notificationPanel })) {
+  for (const [name, mod] of Object.entries({ statCard, pageHeader, controls, reportShell, filterPanel, notificationPanel, insightPanel })) {
     const d = mod.DERIVED_FROM;
     assert.equal(d.commit, UPSTREAMS.city.commit, name);
     assert.ok(d.paths.length > 0 && existsSync(new URL(`../../${d.module}`, import.meta.url)), name);
@@ -99,6 +101,7 @@ test('caller strings are escaped in every item; only html slots are trusted', ()
     renderFilterPanel({ title: HOSTILE, subtitle: [HOSTILE], groups: [{ id: 'a', label: HOSTILE, hint: HOSTILE, options: [{ id: HOSTILE, label: HOSTILE }], value: HOSTILE, none: { option: HOSTILE, summary: HOSTILE } }, { id: 'b', type: 'multiple', label: HOSTILE, options: [{ id: HOSTILE, label: HOSTILE }], value: [HOSTILE] }], summary: { label: HOSTILE, many: HOSTILE }, footnote: { label: HOSTILE, value: HOSTILE }, actions: { clear: HOSTILE, apply: HOSTILE, close: HOSTILE } }),
     renderNotificationPanel({ title: HOSTILE, subtitle: HOSTILE, badge: HOSTILE, items: [{ title: HOSTILE, label: HOSTILE, meta: HOSTILE, body: [HOSTILE, { value: HOSTILE }, { strong: HOSTILE }] }], footer: { title: HOSTILE, label: HOSTILE, body: HOSTILE }, empty: HOSTILE }),
     renderNotificationPanel({ title: 'T', items: [], empty: HOSTILE }),
+    renderInsightPanel({ title: HOSTILE, body: [HOSTILE, { value: HOSTILE }, { strong: HOSTILE }], explanation: HOSTILE }),
     renderReportShell({ nav: { title: HOSTILE.slice(0, 20), pages: [{ id: 'p', label: HOSTILE }] }, header: { title: HOSTILE }, actions: [{ id: 'f', label: HOSTILE, icon: 'filter' }], brand: { lines: ['<b>&"\''], monogram: '<i>' }, support: { label: '<b>"\'&', action: { id: 'g', label: '<b>"\'&' } }, visuals: [] }),
   ];
   for (const [i, html] of outputs.entries()) {
@@ -365,4 +368,22 @@ test('notification panel: empty state, more than three cards, sizes and the pane
   const shell = renderReportShell(F.ferryDashboard({ panel: 'notifications' }));
   assert.equal(count(shell, "role='dialog'"), 1);
   assert.match(shell, /data-action='notifications' aria-haspopup='dialog' aria-expanded='true'/);
+});
+
+// ------------------------------------------------------------------ insight panel
+test('insight panel: highlighted values, the rule colour, the explanation and the heading level', () => {
+  const html = renderInsightPanel(EXAMPLE_INSIGHT_PANEL, { bare: true });
+  assert.match(html, /^<section class="cpi"><div class="cpi-box"><h3 class="cpi-head">Kestrel Sound runs ahead of the network<\/h3><p class="cpi-text">On-time departures reached <span class="cpi-em">92\.4 %<\/span>, <span class="cpi-em" data-tone="good">3\.3 points above<\/span>/);
+  assert.match(html, /<span class="cpi-strong">3 of 4 measures<\/span> beat the average\.<\/p><p class="cpi-text kd-insight__why">Each measure is compared/);
+  const plain = renderInsightPanel({ title: 'T', body: 'B' }, { bare: true, headingLevel: 2 });
+  assert.equal(plain, '<section class="cpi"><div class="cpi-box"><h2 class="cpi-head">T</h2><p class="cpi-text">B</p></div></section>', 'no explanation: no second paragraph');
+  assert.match(renderInsightPanel({ title: 'T', body: 'B', tone: 'bad' }, { bare: true }), /^<section class="cpi" data-kd-tone="bad">/);
+  throwsKit(() => renderInsightPanel({ body: 'B' }), 'insight.title');
+  throwsKit(() => renderInsightPanel({ title: 'T' }), 'insight.body', /text or an array/);
+  throwsKit(() => renderInsightPanel({ title: 'T', body: [{ em: 'x' }] }), 'insight.body[0]', /value, strong/);
+  throwsKit(() => renderInsightPanel({ title: 'T', body: [{ value: 'x', tone: 'blue' }] }), 'insight.body[0].tone', /accent, good, bad/);
+  throwsKit(() => renderInsightPanel({ title: 'T', body: 'B', tone: 'warm' }), 'insight.tone');
+  throwsKit(() => renderInsightPanel({ title: 'T', body: 'B' }, { headingLevel: 7 }), 'opts.headingLevel');
+  for (const [name, input] of Object.entries(F.FERRY_INSIGHTS)) assert.doesNotMatch(renderInsightPanel(input), /undefined|NaN|\[object/, name);
+  assert.match(renderReportShell({ nav: { pages: [{ id: 'a', label: 'A' }] }, header: { title: 'T' }, visuals: [{ id: 'why', x: 236, y: 98, w: 471, h: 210, item: { type: 'insight-panel', input: EXAMPLE_INSIGHT_PANEL } }] }), /data-kd-type='insight-panel'[^>]*><section class="cpi">/, 'the shell takes it as an item');
 });

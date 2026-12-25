@@ -21,6 +21,9 @@ import * as N from '../../../fidelity/city-notifications-panel/city-notification
 import { INSIGHTS_STATES, COMPLETE_STATES, PAGE2_STATES } from '../../../fidelity/city-notifications-panel/fixtures.mjs';
 import { contextScores } from '../../../fidelity/city-dashboard/city-report-data.mjs';
 import { renderNotificationPanel, notificationPanelBody, renderNotificationOverlay } from '../notification-panel.mjs';
+import { renderPerformanceInsight } from '../../../fidelity/city-performance-insight/city-performance-insight.mjs';
+import { BASE_INSIGHT, INSIGHT_STATES } from '../../../fidelity/city-performance-insight/fixtures.mjs';
+import { renderInsightPanel, insightPanelBody } from '../insight-panel.mjs';
 
 const CITY_CSS = ['/components/fidelity/city-dashboard/city-dashboard.css', '/components/fidelity/city-dashboard/city-report.css'];
 const KIT_CSS = ['/components/kit/dashboard/kit-dashboard.css'];
@@ -91,7 +94,17 @@ function notesCase(compute, fixtures) {
 /** The view the port's report computes for its Performance page (renderPanel → renderPage2Notifications). */
 const page2View = (s) => { const { data, city, year } = filterState(s); return N.computePage2NotificationsModel({ city, year, current: contextScores(data, { city, year }), previous: contextScores(data, { city, year: year - 1 }) }); };
 
+const INSIGHTS = { base: BASE_INSIGHT, ...INSIGHT_STATES };
+
 export const CASES = {
+  // The insight card in its container on the Performance page (471 × 210).
+  'insight-panel/performance': {
+    item: 'insight-panel', size: [471, 210], states: Object.keys(INSIGHTS), portCss: ['/components/fidelity/city-performance-insight/city-performance-insight.css'], kitCss: KIT_CSS,
+    port: (s) => `<kit-host style='display:block;width:471px;height:210px'>${renderPerformanceInsight(INSIGHTS[s])}</kit-host>`,
+    kit: (s) => at(471, renderInsightPanel(P.cityPerformanceInsight(INSIGHTS[s]), { height: 210 })),
+    portBody: (s) => renderPerformanceInsight(INSIGHTS[s]),
+    kitBody: (s) => insightPanelBody(P.cityPerformanceInsight(INSIGHTS[s])),
+  },
   'notification-panel/complete': notesCase(N.computeNotificationsModel, COMPLETE_STATES),
   'notification-panel/page-2': notesCase(N.computePage2NotificationsModel, PAGE2_STATES),
   'notification-panel/insights': notesCase(N.computeInsightsPanelModel, INSIGHTS_STATES),

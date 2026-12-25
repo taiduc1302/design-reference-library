@@ -241,6 +241,23 @@ export const FERRY_NOTICES = Object.freeze({
   empty: { title: 'Service notices', subtitle: 'All routes', items: [], empty: 'No notices for the routes you chose.' },
 });
 
+// ---------------------------------------------------------------- insight panel
+export const FERRY_INSIGHTS = Object.freeze({
+  base: {
+    title: `${K.name} runs ahead of the network`,
+    body: ['On-time departures reached ', { value: `${f1(K.punctuality)} %` }, ', ', { value: `${f1(Math.abs(gap))} points above`, tone: 'good' }, ' the network average, while ', { value: 'emissions per crossing' }, ` (${K.emissions} kg) stay the weak point. `, { strong: '3 of 4 measures' }, ' beat the average.'],
+    explanation: 'Each measure is compared with the mean of the nine routes for the same months.',
+  },
+  adverse: { tone: 'bad', title: 'North Skerries is falling behind', body: ['Punctuality dropped ', { value: '4.8 points', tone: 'bad' }, ' after the spare vessel was withdrawn. ', { strong: '1 of 4 measures' }, ' beats the average.'] },
+  good: { tone: 'good', title: 'Saltmarsh Shuttle on shore power', body: ['Emissions per crossing fell to ', { value: '122 kg', tone: 'good' }, ', the lowest of the network.'], explanation: ['Shore power since ', { strong: 'March 2026' }, '.'] },
+  plain: { title: 'Nine routes in service', body: 'No route was withdrawn during the period.' },
+  long: {
+    title: `${LONG}: the largest year-on-year change in on-time departures across the whole network`,
+    body: ['Night sailings are exposed to fog and tidal restrictions at the outer berth, so punctuality swings more than on any daytime route: ', { value: 'between 71.2 % and 93.8 % from one month to the next', tone: 'bad' }, '. ', { strong: 'Compare like with like' }, ': use the same months of the previous year, not the previous quarter, before drawing a conclusion about the trend.'],
+    explanation: 'Scheduled sailings include those later cancelled for weather; a cancelled sailing counts as late.',
+  },
+});
+
 // ---------------------------------------------------------------- report shell (the dashboard page)
 /** A neutral placeholder where a chart from components/kit/charts (or any chart markup) goes. */
 export function chartSlot(label, w, h) {

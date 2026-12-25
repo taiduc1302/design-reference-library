@@ -60,6 +60,12 @@
 .cty.kd .cnp .cnp-meta { flex: none; }
 .cty.kd .cnp .kd-notes__empty { display: block; padding: 12px; border: 1px dashed rgba(255, 255, 255, 0.25); border-radius: 8px; color: rgba(255, 255, 255, 0.8); font-size: 12px; line-height: 1.4; }
 
+/* ---------------------------------------------------------------- insight panel */
+.cty.kd .cpi[data-kd-tone='good'] .cpi-box { border-left-color: #059669; }
+.cty.kd .cpi[data-kd-tone='bad'] .cpi-box { border-left-color: #DC2626; }
+.cty.kd .cpi :is(.cpi-head, .cpi-text) { overflow-wrap: anywhere; }
+.cty.kd .cpi .kd-insight__why { margin-top: 6px; font-size: 12px; color: #64748B; }
+
 @media (forced-colors: active) {
   .cty .kd-box--filter, .cty .kd-panel .kd-sheet { border: 1px solid CanvasText; }
   .cty .kd-check input { opacity: 1; position: static; appearance: auto; }

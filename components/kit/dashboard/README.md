@@ -33,6 +33,7 @@ Live pages (serve the repository root over HTTP): [`examples/items.html`](./exam
 | `Toggle` | 2–6 `{ id, label }`, `active` | 220 × 25 |
 | `TileSlicer` | title, 2–8 `{ id, label, image? / art? / colors? }`, `active` | 369 × 345 |
 | `FilterPanel` | title, 1–8 groups of single choice (a select) or multiple choice (checkboxes), summary of what is active, Clear, optional Apply | 234 × 720 as the report's pane; as a block it is as tall as its content |
+| `InsightPanel` | headline, text with highlighted values, optional explanation line, rule colour | 471 × 210 in the report; as tall as its content otherwise |
 | `NotificationPanel` | title, subtitle, badge, 0–8 toned cards (label, meta, title, text with highlighted values), a light closing card, an empty state | 280 × 720; `height: 'auto'` follows the content |
 | `ReportShell` | navigation (1–12 pages), header, up to 3 actions, background frames, positioned visuals, a kit panel as the pane over the page | 1280 × 720, scales |
 
@@ -61,6 +62,21 @@ mountFilterPanel(element, {
 - `renderFilterPanel` is a block for a page column: it takes the width of its container, also at 390 px. In a report shell pass `overlay: { item: { type: 'filter-panel', input } }`: the panel is then the report's pane, a modal dialog with the dimmed page and a close button; below 1000 px it is a sheet at the left edge that stays in view while the page scrolls. The shell moves focus into the pane and back, keeps Tab inside it, and reports the choice through `onFilter` and a request to close through `onAction('close')`.
 - The pane is the author's 220 × 700 px box as a minimum. More groups make it longer and its frame scrolls.
 - Contrast: hints (10 px at 50 % white) and the footnote (8 px at 40 % white) are the author's and are below 4.5:1 on the navy. Do not put anything a reader must see there.
+
+## Insight panel
+
+```js
+renderInsightPanel({
+  title: 'Kestrel Sound runs ahead of the network',
+  body: ['On-time departures reached ', { value: '92.4 %' }, ', ', { value: '3.3 points above', tone: 'good' }, ' the network average.'],
+  explanation: 'Each measure is compared with the mean of the nine routes for the same months.',
+});
+```
+
+- `{ value }` highlights a figure in the accent blue; `tone: 'good'` or `'bad'` makes it green or red. `{ strong }` is semibold text. `tone` on the panel colours the rule at the left.
+- The kit writes what you give it: the sentence is yours. The port composes the author's sentence from five scores; `cityPerformanceInsight` in the City preset shows that mapping.
+- `headingLevel` (2–6, default 3) fits the headline into your page's outline.
+- Colour is never the only carrier here: say "above" or "fell" in the words too.
 
 ## Notification panel
 
@@ -104,11 +120,11 @@ renderNotificationPanel({
 
 The generic functions added to `city-dashboard/` for the kit (`renderNavigator`, `renderToggleGroup`, `renderTileSlicer`, `shellFrameSvg` and others) return the port's markup for the report's own lists.
 
-The panels are the exception to "import, do not copy": the port's `renderFilterPanel` holds the author's wording and its `renderNotificationsPanel` needs every part, so `filter-panel.mjs` and `notification-panel.mjs` write the same markup from the input. A test compares the two strings for the report's own content, and the QA script the pixels.
+The panels are the exception to "import, do not copy": the port's `renderFilterPanel` holds the author's wording and its `renderNotificationsPanel` needs every part, and its `renderPerformanceInsight` composes the author's sentence, so `filter-panel.mjs`, `notification-panel.mjs` and `insight-panel.mjs` write the same markup from the input. A test compares the two strings for the report's own content, and the QA script the pixels.
 
 ## Checks
 
 - `node --test components/tests/kit-dashboard.test.mjs`
 - `python scripts/qa_kit_dashboard.py` — pixel equivalence with the port, the example pages at 1440 / 1024 / 768 / 390 / 320 px with and without reduced motion, interaction (the filter panel by keyboard, the scrolling notification list, and both as the pane of the shell at 1440 and 390 px), hostile host CSS. Evidence: [`docs/evidence/kit-dashboard/`](../../../docs/evidence/kit-dashboard/).
 
-Not built: an insight panel for free content, tables. The port [`city-performance-insight`](../../fidelity/city-performance-insight/) keeps the author's wording.
+Not built: tables.

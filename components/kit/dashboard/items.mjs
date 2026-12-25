@@ -8,6 +8,7 @@ import { renderPageHeader, renderChartHeader } from './page-header.mjs';
 import { renderToggle, renderTileSlicer } from './controls.mjs';
 import { renderFilterPanel } from './filter-panel.mjs';
 import { renderNotificationPanel } from './notification-panel.mjs';
+import { renderInsightPanel } from './insight-panel.mjs';
 
 /** type → render(input, opts). Every renderer accepts `opts.bare` (fragment for a shell frame). */
 export const KIT_RENDERERS = Object.freeze({
@@ -18,6 +19,7 @@ export const KIT_RENDERERS = Object.freeze({
   'tile-slicer': renderTileSlicer,
   'filter-panel': renderFilterPanel,
   'notification-panel': renderNotificationPanel,
+  'insight-panel': renderInsightPanel,
 });
 
 export function renderKitItem(type, input, opts = {}, path = 'item') {

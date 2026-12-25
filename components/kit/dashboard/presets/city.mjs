@@ -12,6 +12,7 @@ import { HEADER_VARIANTS, DIM_TIPS } from '../../../fidelity/city-dashboard/city
 import { computeExecutiveModel, EXEC_LAYOUT, VIEWS, TILE_ORDERS } from '../../../fidelity/city-dashboard/city-dashboard.mjs';
 import { PAGES, renderLineChart, renderColumnChart } from '../../../fidelity/city-dashboard/city-native.mjs';
 import { PANEL_LAYOUT } from '../../../fidelity/city-dashboard/city-report.mjs';
+import { computePerformanceInsightModel } from '../../../fidelity/city-performance-insight/city-performance-insight.mjs';
 import { filterPanelValues } from '../../../fidelity/city-dashboard/city-report-data.mjs';
 import { years as dataYears } from '../../../fidelity/city-dashboard/city-data.mjs';
 import { renderRankTableWithCells } from '../../../fidelity/city-dashboard/city-rank-table.mjs';
@@ -292,6 +293,17 @@ export function cityNotifications(view) {
     title: view.title, subtitle: view.subtitle, badge: { text: view.badge.text, tone: NOTE_TONE[view.badge.tone] },
     items: view.cards.map((c) => ({ tone: NOTE_TONE[c.tone], icon: c.icon, label: c.label, meta: c.meta, title: c.title, body: noteBody(c.body) })),
     footer: { icon: view.footer.icon, label: view.footer.label, title: view.footer.title, body: noteBody(view.footer.body) },
+  };
+}
+// ---------------------------------------------------------------- performance insight → insight panel
+/** "Page 2 - Insight - Performance Analysis" as insight-panel input. `input` = { city, scores } of the port. */
+export function cityPerformanceInsight(input) {
+  const m = computePerformanceInsightModel(input);
+  return {
+    title: `${m.SelectedCityName} demonstrates ${m.OverallCategory} urban performance `,
+    body: ['Excels in ', { value: m.StrongestDimension }, ` (${m.maxText}%), while `, { value: m.WeakestDimension }, ` (${m.minText}%) presents the key development opportunity. `,
+      ...(m.IsBalanced ? ['Performance is ', { value: 'well-balanced', tone: 'good' }, ' across metrics.'] : [{ value: 'Variance', tone: 'bad' }, ' suggests focused intervention potential.']),
+      ' ', { strong: `${m.DimensionsAboveAvg}/5 dimensions` }, ' exceed baseline.'],
   };
 }
 export { PAGES as CITY_PAGES };

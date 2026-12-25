@@ -9,5 +9,6 @@ export { renderPageHeader, mountPageHeader, EXAMPLE_PAGE_HEADER, PAGE_HEADER_PAL
 export { renderToggle, mountToggle, EXAMPLE_TOGGLE, TOGGLE_SIZE, renderTileSlicer, mountTileSlicer, EXAMPLE_TILE_SLICER, TILE_ARTWORK, TILE_SLICER_SIZE } from './controls.mjs';
 export { renderFilterPanel, renderFilterOverlay, mountFilterPanel, wireFilterPanel, readFilterValues, filterValues, EXAMPLE_FILTER_PANEL, FILTER_PANEL_SIZE, FILTER_GROUP_COLORS } from './filter-panel.mjs';
 export { renderNotificationPanel, renderNotificationOverlay, mountNotificationPanel, EXAMPLE_NOTIFICATION_PANEL, NOTIFICATION_PANEL_SIZE, NOTIFICATION_ICONS, NOTIFICATION_TONES } from './notification-panel.mjs';
+export { renderInsightPanel, mountInsightPanel, EXAMPLE_INSIGHT_PANEL, INSIGHT_PANEL_SIZE, INSIGHT_TONES } from './insight-panel.mjs';
 export { renderReportShell, mountReportShell, SHELL_GEOMETRY, SHELL_NAV_ICONS, SHELL_OVERLAYS, STACK_DEFAULTS } from './report-shell.mjs';
 export { KIT_RENDERERS, renderKitItem } from './items.mjs';
