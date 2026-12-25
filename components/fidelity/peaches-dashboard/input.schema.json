@@ -144,21 +144,29 @@
         "number",
         "null"
       ],
-      "description": "Year of the Year slicer. null, missing or not a number: the latest year that has any row. A year without rows shows zeros and \"(none)\"; on the Trade page it throws. Default: the latest year in the data."
+      "description": "Year of the Year slicer. null, missing or not a number: the latest year that has any row (2024, the end of the source's Year table, when no row exists). A year without rows shows zeros, \"(none)\" and dashes, and computePage(input).warnings names it. Default: the latest year in the data."
+    },
+    "firstYear": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "default": 2010,
+      "description": "First year of the trend chart (Overview page) and of the growth rate in the map header (Trade page). The source starts both in 2010 whatever the data hold; pass the first year of your data when it is another one. computePage(input).warnings says so when the two differ. The CAGR card of the Production page and the growth line of the Trade insight always start with the first row."
     },
     "continent": {
       "type": [
         "string",
         "null"
       ],
-      "description": "Region slicer: restricts every visual to the countries of one continent. A name that no country has selects nothing (zeros)."
+      "description": "Region slicer: restricts every visual to the countries of one continent. A name that no country has selects nothing (zeros); computePage(input).warnings names it."
     },
     "country": {
       "type": [
         "string",
         "null"
       ],
-      "description": "Region slicer: one country; wins over continent. A name that is not in countries selects nothing (zeros), without an error."
+      "description": "Region slicer: one country; wins over continent. A name that is not in countries selects nothing (zeros) without an error; computePage(input).warnings names it."
     },
     "metric": {
       "enum": [
@@ -214,7 +222,7 @@
         "Design by Gus Bavia",
         "the-world-of-peaches · MIT"
       ],
-      "description": "Two short lines at the foot of the sidebar. Pass an array: a string is read character by character. A third entry is ignored. Keep the author's credit somewhere on your page if you replace it (MIT notice)."
+      "description": "Two short lines at the foot of the sidebar. Anything but an array of strings (or null) throws. A third entry is ignored. Keep the author's credit somewhere on your page if you replace it (MIT notice)."
     },
     "heroImageUrl": {
       "type": "string",
@@ -414,6 +422,24 @@
       "when": "not a string (Overview page)",
       "error": "TypeError",
       "message": "sourceLabel must be a non-empty string"
+    },
+    {
+      "pointer": "/credit",
+      "mutation": {
+        "set": "Harbourline"
+      },
+      "when": "a string instead of an array, or an entry that is not a string",
+      "error": "TypeError",
+      "message": "credit must be an array of strings"
+    },
+    {
+      "pointer": "/firstYear",
+      "mutation": {
+        "set": "2015"
+      },
+      "when": "not a whole number",
+      "error": "TypeError",
+      "message": "firstYear must be a whole year"
     }
   ],
   "x-fallbacks": [
@@ -462,11 +488,23 @@
       "mutation": {
         "set": 2030
       },
-      "result": "A year without rows: zeros and \"(none)\" as the leader, no error on this page.",
+      "result": "A year without rows: zeros and \"(none)\" as the leader; computePage(input).warnings says so.",
       "contains": [
         "0.0M",
         "(none)",
-        "0 countries"
+        "0 countries",
+        "aria-label='Year: 2030'"
+      ]
+    },
+    {
+      "pointer": "/firstYear",
+      "mutation": {
+        "set": 2015
+      },
+      "result": "The trend chart and its growth start in 2015.",
+      "contains": [
+        "Production 10y Trend",
+        "(2015 — 2025)"
       ]
     },
     {
@@ -509,7 +547,8 @@
       "result": "A name that is not in the data: nothing is selected, zeros are shown.",
       "contains": [
         "0 countries",
-        "(none)"
+        "(none)",
+        "aria-label='Region: Atlantis'"
       ]
     },
     {

@@ -3,7 +3,7 @@
 // Measures: dax/Page-3---001---Trade-Insight.dax, Page-3---002---Trade-Bar-Chart.dax, Page-3---003---Map-Header-Combo.dax,
 // Page-3---004---Map-Value.dax, Page-3---005---KPI-Trade-Tower.dax (reused component). Hidden by default and not rendered:
 // 09000 Page 3 - Tutorial Guide, 10000 close icon (SOURCE.md D7).
-import { sum, perCountry, fmt, divide, roundHalfAway, substituteAll, SUBST_INSIGHT, CONTINENTS, TRADE_FLOWS } from './peaches-data.mjs';
+import { sum, perCountry, fmt, divide, roundHalfAway, substituteAll, SUBST_INSIGHT, CONTINENTS, TRADE_FLOWS, FIRST_YEAR } from './peaches-data.mjs';
 import { esc } from './peaches-measures.mjs';
 import { renderButtonSlicer, renderTileMap, sharedLayout } from './peaches-native.mjs';
 import { INSIGHT_ART } from './peaches-art.mjs';
@@ -34,7 +34,7 @@ export function tradeInsight(model, ctx, flow) {
   const regionVals = all.filter((r) => model.byName.get(r.name).continent === contextRegion);
   const [c1, c2, c3] = regionVals;
   const selVal = single ? n0(sum(model, 't', element, latest, ctx.set)) * 1000 : 0;
-  const minYear = Math.min(...model.trade.map((r) => r.year));
+  const minYear = model.trade.reduce((m, r) => (m == null || r.year < m ? r.year : m), null); // null: no trade row at all
   return {
     flow, isImport, single, singleRegion, latest, selCountryRaw: single ? ctx.names[0] : '', selRegion,
     globalVal, topRegionName: topRegion.name, topRegionVal: topRegion.value,
@@ -65,14 +65,16 @@ export function tradeBars(model, ctx, flow) {
   };
 }
 
-/** dax/Page-3---003---Map-Header-Combo.dax - values in the filter context. */
-export function mapHeader(model, ctx, flow) {
+/** dax/Page-3---003---Map-Header-Combo.dax - values in the filter context. `firstYear` is the measure's _StartYear. */
+export function mapHeader(model, ctx, flow, firstYear = FIRST_YEAR) {
   const v = (el, y) => n0(sum(model, 't', el, y, ctx.set)) * 1000;
   const latest = ctx.year;
+  const startYear = Math.min(firstYear, latest);
   return {
-    flow, latest, startYear: 2010,
+    flow, latest, startYear,
+    noRows: !model.trade.some((r) => r.year === latest && (!ctx.set || ctx.set.has(r.country))), // no period to grow over
     expVal: v('Export value', latest), impVal: v('Import value', latest), expPrev: v('Export value', latest - 1), impPrev: v('Import value', latest - 1),
-    expStart: v('Export value', 2010), impStart: v('Import value', 2010),
+    expStart: v('Export value', startYear), impStart: v('Import value', startYear),
   };
 }
 
@@ -96,6 +98,7 @@ export function towerInput(model, ctx, flow) {
   })).filter((p) => p.valueUsd > 0);
   const input = {
     flow: flow === 'Import' ? 'import' : 'export',
+    sparse: true, // a year or a dataset with few countries: a tower with the rows there are (the component alone would throw)
     globalProductionTonnes: n0(sum(model, 'p', 'Production', y)),
     globalExportTonnes: n0(sum(model, 't', 'Export quantity', y)),
     globalImportTonnes: n0(sum(model, 't', 'Import quantity', y)),
@@ -142,12 +145,13 @@ export function renderTradeInsight(t, { art = INSIGHT_ART } = {}) {
   const growthUp = growthPct >= 0;
   const fmtGrowth = (growthUp ? '+' : '') + fmt(growthPct * 100, '0.#') + '%';
   const rank = t.selRank == null ? '' : fmt(t.selRank, '0');
-  const title = `${esc(t.single ? selCountry : t.singleRegion ? t.selRegion : t.topRegionName)}<br>${flowWord}`;
-  const sub = t.single ? `#${rank} globally · ${fmt(selShare * 100, '0.#')}% of world ${flowLower}`
+  const none = !t.single && t.totalRanked === 0; // nobody trades in this year: the measure would still name a leading region
+  const title = none ? `No ${flowLower}<br>recorded` : `${esc(t.single ? selCountry : t.singleRegion ? t.selRegion : t.topRegionName)}<br>${flowWord}`;
+  const sub = none ? `No country has a value for ${fmt(t.latest, '0')}` : t.single ? `#${rank} globally · ${fmt(selShare * 100, '0.#')}% of world ${flowLower}`
     : t.singleRegion ? `${fmt(regShare * 100, '0.#')}% of global peach ${flowLower} · ${fmt(t.regCountryCount, '0')} active countries`
       : `${fmt(topShare * 100, '0.#')}% of global peach ${flowLower}`;
-  const value = t.single ? fmtSelVal : t.singleRegion ? fmtRegVal : fmtRegionVal;
-  const desc = t.single
+  const value = none ? '–' : t.single ? fmtSelVal : t.singleRegion ? fmtRegVal : fmtRegionVal;
+  const desc = none ? '' : t.single
     ? `${selCountry} ${flowLower} ${fmtSelVal} in peaches (${fmtSelQty} tonnes) · ranked #${rank} of ${fmt(t.totalRanked, '0')} ${flowLower}rs worldwide · ${selDelta >= 0 ? 'up' : 'down'} ${fmt(Math.abs(selDelta) * 100, '0.#')}% year-over-year.`
     : t.singleRegion
       ? `${t.selRegion} accounts for ${fmt(regShare * 100, '0.#')}% of global ${flowLower} (${fmtRegVal}) · led by ${C1}, ${C2} and ${C3}. ${C1} alone represents ${fmtC1Val} (${fmtC1Qty} tonnes).`
@@ -155,8 +159,8 @@ export function renderTradeInsight(t, { art = INSIGHT_ART } = {}) {
         ? `${t.topRegionName} dominates peach imports · led by ${C1}, ${C2} and ${C3}. ${C1} alone accounts for ${fmtC1Val} (${fmtC1Qty} tonnes).`
         : `${t.topRegionName} leads global peach exports · driven by ${C1}, ${C2} and ${C3}. ${C1} alone ships ${fmtC1Val} (${fmtC1Qty} tonnes) worldwide.`;
   const measure = `${flowWord} measure ${imp ? 'spending on peaches bought from abroad' : 'revenue from peaches sold abroad'}, in US dollars. `;
-  const insightTitle = t.single ? `${selCountry} Trade Profile` : t.singleRegion ? `${t.selRegion} Trade Profile` : imp ? 'The Demand Engine' : 'The Export Powerhouse';
-  const insightText = t.single
+  const insightTitle = none ? 'No data' : t.single ? `${selCountry} Trade Profile` : t.singleRegion ? `${t.selRegion} Trade Profile` : imp ? 'The Demand Engine' : 'The Export Powerhouse';
+  const insightText = none ? `${measure}No country has a value for ${fmt(t.latest, '0')}.` : t.single
     ? `${measure}${selCountry} ${flowLower} ${fmtSelVal} · ranking #${rank} of ${fmt(t.totalRanked, '0')} globally. ${selDelta >= 0 ? 'Up' : 'Down'} ${fmt(Math.abs(selDelta) * 100, '0.#')}% from ${fmt(t.latest - 1, '0')}.`
     : t.singleRegion
       ? `${measure}${t.selRegion} controls ${fmt(regShare * 100, '0.#')}% of global ${flowLower} (${fmtRegVal}) · led by ${C1} at ${fmtC1Val} and ${C2} at ${fmtC2Val}.`
@@ -168,7 +172,7 @@ export function renderTradeInsight(t, { art = INSIGHT_ART } = {}) {
   const gradBase = imp ? 'rgba(61,42,16,' : 'rgba(74,32,16,';
   const [h1, h2] = imp ? ['#3D2A10', '#5A3D18'] : ['#4A2010', '#6B3520'];
   const rgb = imp ? '212,168,106' : '201,106,58';
-  const growthTag = `<div style='display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,0.35);padding:4px 12px;border-radius:999px;margin-top:8px;'>` +
+  const growthTag = none || t.minYear == null ? '' : `<div style='display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,0.35);padding:4px 12px;border-radius:999px;margin-top:8px;'>` +
     `<svg width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='${growthUp ? '#4A7A3B' : '#C62828'}' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='${growthUp ? '18 15 12 9 6 15' : '6 9 12 15 18 9'}'/></svg>` +
     `<span style='font-size:11px;font-weight:600;color:rgba(255,255,255,0.9);'>${fmtGrowth}</span>` +
     `<span style='font-size:9px;font-weight:400;color:rgba(255,255,255,0.45);letter-spacing:0.5px;'>${fmt(t.latest - t.minYear, '0')}-year growth</span></div>`;
@@ -244,10 +248,11 @@ export function renderMapHeader(h) {
   const cagr = imp ? impCAGR : expCAGR; const cagrUp = cagr >= 0;
   const bal = h.expVal - h.impVal; const balUp = bal >= 0;
   const m = money;
+  const cagrText = h.noRows ? '–' : (cagrUp ? '+' : '') + fmt(cagr, '0.0%');
   const fmtD = (d, up) => (up ? '+' : '') + fmt(d, '0.#%') + ' vs ' + fmt(h.latest - 1, '0');
   const fmtBal = (balUp ? '+' : '-') + '$' + (Math.abs(bal) >= 1e9 ? fmt(Math.abs(bal) / 1e9, '0.##') + 'B' : fmt(Math.abs(bal) / 1e6, '0.#') + 'M');
   const grn = '#4A7A3B'; const red = '#C62828'; const acc = '#C96A3A';
-  const balC = balUp ? grn : red; const cagrC = cagrUp ? grn : red;
+  const balC = balUp ? grn : red; const cagrC = h.noRows ? '#6B5D52' : cagrUp ? grn : red;
   const expDC = expUp ? grn : acc; const impDC = impUp ? grn : acc;
   const sEnd = "' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>";
   const selIco = `<svg width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='${imp ? impDC : expDC}${sEnd}${(imp ? impUp : expUp) ? P_UP : P_DN}`;
@@ -255,7 +260,7 @@ export function renderMapHeader(h) {
   const selFlowName = imp ? 'import' : 'export';
   const tip = `This card responds to the Trade Flow slicer (currently: ${selFlowName}). Main value: total ${selFlowName} in USD (source: FAOSTAT in 1000 USD units). ` +
     `The % compares ${fmt(h.latest, '0')} vs ${fmt(h.latest - 1, '0')} (prior year was ${m(imp ? h.impPrev : h.expPrev)}). ` +
-    `CAGR: average annual growth from ${fmt(h.startYear, '0')} to ${fmt(h.latest, '0')} (${fmt(imp ? impCAGR : expCAGR, '0.0%')}/year). Trade Balance: exports minus imports (${fmtBal}).`;
+    `CAGR: average annual growth from ${fmt(h.startYear, '0')} to ${fmt(h.latest, '0')} (${h.noRows ? 'no trade rows for this selection' : fmt(cagr, '0.0%') + '/year'}). Trade Balance: exports minus imports (${fmtBal}).`;
   return `<div class='wmh-row'>
 <div class='wmh-card'>
  <div class='wmh-kpi' style='justify-content:flex-start;gap:6px'>
@@ -274,7 +279,7 @@ export function renderMapHeader(h) {
   <div style='display:flex;align-items:center;gap:6px'>${selIco}<span style='font-size:11px;font-weight:500;color:${imp ? impDC : expDC}'>${imp ? fmtD(impD, impUp) : fmtD(expD, expUp)}</span></div>
  </div>
  <div class='wmh-btm'>
-  <div class='wmh-btm-row'><span class='wmh-btm-lbl'>${fmt(numYears, '0')}-YEAR CAGR</span><span class='wmh-btm-val' style='color:${cagrC}'>${(cagrUp ? '+' : '') + fmt(cagr, '0.0%')}</span></div>
+  <div class='wmh-btm-row'><span class='wmh-btm-lbl'>${fmt(numYears, '0')}-YEAR CAGR</span><span class='wmh-btm-val' style='color:${cagrC}'>${cagrText}</span></div>
   <div class='wmh-btm-row'><span class='wmh-btm-lbl'>TRADE BALANCE</span><div style='display:flex;align-items:center;gap:5px'>${balIco}<span class='wmh-btm-val' style='color:${balC}'>${fmtBal}</span></div></div>
  </div>
  <div class='wmh-ov'><div class='wmh-ov-lbl' style='color:${imp ? '#D4A86A' : acc}'>HOW TO READ</div><div class='wmh-ov-txt'>${esc(tip)}</div></div>
@@ -300,7 +305,7 @@ export const TRADE = {
   compute(model, ctx, s) {
     const tower = towerInput(model, ctx, s.tradeFlow);
     return {
-      insight: tradeInsight(model, ctx, s.tradeFlow), bars: tradeBars(model, ctx, s.tradeFlow), mapHeader: mapHeader(model, ctx, s.tradeFlow),
+      insight: tradeInsight(model, ctx, s.tradeFlow), bars: tradeBars(model, ctx, s.tradeFlow), mapHeader: mapHeader(model, ctx, s.tradeFlow, s.firstYear),
       map: tradeMapValues(model, ctx, s.tradeFlow), tower, towerModel: computeTowerModel(tower), insightArt: s.insightArt ?? null,
       insightArtUrl: safeArt(s.insightArt).art ?? INSIGHT_ART,
     };

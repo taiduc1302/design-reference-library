@@ -23,7 +23,7 @@
 
 | File | Content |
 |---|---|
-| `peaches-dashboard.mjs` | `renderPeachesPage(input)`, `mountPeachesDashboard(target, input, { onChange, onAction })` → `{ update, destroy, state }`, `renderVisual(key, input)`, `drawCharts(root, input)`, `computePage(input)` (JSON values the QA feeds to the DAX), `LAYOUTS`, `PAGES`, `PAGE_MODULES`, `normaliseState` |
+| `peaches-dashboard.mjs` | `renderPeachesPage(input)`, `mountPeachesDashboard(target, input, { onChange, onAction })` → `{ update, destroy, state }`, `renderVisual(key, input)`, `drawCharts(root, input)`, `computePage(input)` (JSON values the QA feeds to the DAX, and `warnings` about input that is drawn but probably not meant), `LAYOUTS`, `PAGES`, `PAGE_MODULES`, `normaliseState` |
 | `peaches-page-overview.mjs`, `peaches-page-trade.mjs`, `peaches-page-production.mjs` | One module per page (`OVERVIEW`, `TRADE`, `PRODUCTION`, `TABULAR`, `WELCOME`): `layout` (abs boxes, z, container folder), `compute(model, ctx, state)`, `visuals`, optional `afterRender` / `bind`. Visual keys — Overview: `kpi`, `trend`, `metric`, `share`, `map`; Trade: `insight`, `bars`, `flow`, `mapHeader`, `tmap`, `tower`; Production: `kpi2`, `waffle`, `prodMetric`, `viewMode`, `volume`; Tabular View: `tabular`; Welcome: `cover`, `explore`, `link1`, `link2` |
 | `peaches-data.mjs` | Model (`createModel`, `context`, `sum`, `perCountry`), DAX helpers (`fmt` = FORMAT, `roundHalfAway` = ROUND, `divide` = DIVIDE), Overview measure semantics |
 | `peaches-measures.mjs` | Overview HTML measures: trend chart (header + the inline script ported to `buildTrendSvg` / `trendTooltip`), continental share ring |
@@ -32,7 +32,7 @@
 | `peaches-dashboard.css` | Measure `<style>` blocks (prefixed `wt-`, `wtb-`, `wmh-`, `wti-`, `wk-`, `wf-`, `wv-`, `wtv-`, `wc-`; scoped under `.wopd`), native-visual styles, stacked layout, reduced motion, forced colours |
 | `fixtures.mjs` | `buildDataset()` (79 fictional countries × 2010–2024, FAOSTAT shape), `BASE` / `REPLICA` and stress `STATES` |
 
-`input` = `{ data, page, year, continent, country, metric, prodMetric, viewMode, tradeFlow, heroImageUrl?, insightArt?, sourceLabel?, credit? }`. `data` = `{ countries: [{ name, continent, flagUrl? }], production: [{ country, year, element: 'Production'|'Area harvested'|'Yield', value }], trade: [{ country, year, element: 'Export value'|'Import value'|'Export quantity'|'Import quantity', value }] }` (units: t, ha, kg/ha, 1000 USD). Unknown continents and countries throw; image URLs are allow-listed (`https:`, relative, `data:image/…`); every string is escaped.
+`input` = `{ data, page, year, firstYear?, continent, country, metric, prodMetric, viewMode, tradeFlow, heroImageUrl?, insightArt?, sourceLabel?, credit? }`. `data` = `{ countries: [{ name, continent, flagUrl? }], production: [{ country, year, element: 'Production'|'Area harvested'|'Yield', value }], trade: [{ country, year, element: 'Export value'|'Import value'|'Export quantity'|'Import quantity', value }] }` (units: t, ha, kg/ha, 1000 USD). Unknown continents and countries throw; image URLs are allow-listed (`https:`, relative, `data:image/…`); every string is escaped.
 
 ## What was ported
 
@@ -63,7 +63,7 @@
 | D14 | No | Waffle auto-advance (5 s) pauses on hover and focus and is off under reduced motion; pager dots and table pager are buttons; tabular toolbar is keyboard-operable (Enter collapses a group) | Moving content must be pausable; keyboard access |
 | D15 | No | The page reset's `min-width: 0` is restored to `auto` on the waffle and Production KPI flex children so long names lay out as upstream | Host-CSS isolation must not change the author's flex layout |
 | D16 | No | Fonts the cover requests but the vendored subset lacks (Cormorant 400, Jost 200/700) fall back to the nearest vendored weight; the 180 × 40 Welcome link images are fitted into their 154 × 34 boxes (no Welcome screenshot to check — ASSUMED) | Vendored OFL subset only (VF-03) |
-| D17 | No | Empty filter contexts show 0 where DAX would concatenate a BLANK (e.g. `$M`) in the Map Header and the trade tower | Not reachable with the fixtures' states; documented |
+| D17 | No | Empty filter contexts show 0 where DAX would concatenate a BLANK (e.g. `$M`) in the Map Header and the trade tower. A selection or a year without rows (2026-12-25): the CAGR card and the map header's CAGR print "–" (the measures print "CAGR —", "0.%" and "-year growth", or raise 0 to the power 1 / BLANK), the trade tower is drawn with the rows there are, the Trade Insight says that no country has a value when nobody trades, the cover's year range is the bare dash of the measure, and the Year slicer names the year asked for. Without any row the year is 2024, the end of the source's Year table | Not reachable in the source's data model; the port printed "Infinity" or stopped |
 | D18 | No | Trend chart in a narrow container (less than 30 px from year to year, about 510 px of chart for 15 years): a year or value label that would touch one already placed, or a PEAK / LOW call-out, is left out; the best, the worst and the latest years are placed first, and the tooltip still gives every year. At the report's own size (566 px, 34 px per year) every label is drawn as before | The measure's script draws at one size and labels every point; in the stacked layout of D4 the labels ran into each other (measured at 390 and 320 px) |
 
 ## Observations (kept as source behaviour)
@@ -76,6 +76,8 @@
 - **N7** The production screenshot caught the waffle mid-crossfade (ghost of the next slide, partly drawn dots).
 - **N8** The Tabular View measure ignores the Region slicer and prints trade values, which are in 1000 USD, as dollars (e.g. "$110.2K"); DAX TOPN keeps ties, so the waffle's top 5 can hold six countries. All kept.
 - **N5** Contrast (computed): muted `#98989D` on white 2.87:1, `#737378` 4.69:1, accent `#C96A3A` on white 3.75:1, import accent `#D4A86A` 2.19:1, nav labels `#A09080` on the sidebar ≈ 4.2:1 — low contrast by design upstream.
+
+- **N9** The trend chart (`_MinYear`) and the map header (`_StartYear`) start in 2010 whatever the data hold (`dax/Page-1---002---Overview-Trend-Chart.dax`, `dax/Page-3---003---Map-Header-Combo.dax`): with data that start later the left part is empty and the growth is 0 %. Kept as the default; the input `firstYear` (not in the source) moves the start, and `computePage(input).warnings` says when it differs from the first year of the data.
 
 ## Evidence
 

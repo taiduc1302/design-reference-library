@@ -6,7 +6,8 @@
 // The data is a typed, fictional dataset in the FAOSTAT shape (see fixtures.mjs); nothing here fetches data.
 
 export const CONTINENTS = Object.freeze(['Europe', 'Asia', 'Americas', 'Africa', 'Oceania']);
-export const FIRST_YEAR = 2010; // _MinYear in the trend chart; the Year table is 2010..2024
+export const FIRST_YEAR = 2010; // _MinYear in the trend chart; the Year table is 2010..2024. The page input firstYear replaces it.
+export const LAST_YEAR = 2024; // end of the Year table: the year shown when the data have no row at all
 // FAOSTAT reports China both as a total and as its parts; the trend chart drops the parts (dax Page-1---002).
 export const CHINA_EXCL_PROD = Object.freeze(['China, mainland', 'China, Taiwan Province of']);
 export const CHINA_EXCL_TRADE = Object.freeze(['China, mainland', 'China, Taiwan Province of', 'China, Hong Kong SAR', 'China, Macao SAR']);
@@ -103,7 +104,7 @@ export function createModel(data) {
 
 /** Filter context of the Year and Continent/Country slicers. */
 export function context(model, { year = null, continent = null, country = null } = {}) {
-  const yr = year ?? model.years[model.years.length - 1];
+  const yr = year ?? model.years[model.years.length - 1] ?? LAST_YEAR;
   let set = null;
   if (country) set = new Set(model.countries.filter((c) => c.name === country).map((c) => c.name));
   else if (continent) set = new Set(model.countries.filter((c) => c.continent === continent).map((c) => c.name));
@@ -170,15 +171,16 @@ export function overviewKpiInput(model, ctx, metric, extras = {}) {
   };
 }
 
-/** dax/Page-1---002---Overview-Trend-Chart.dax: _Tbl, _ValsStr, start/end values and the header strings. */
-export function overviewTrend(model, ctx, metric) {
+/** dax/Page-1---002---Overview-Trend-Chart.dax: _Tbl, _ValsStr, start/end values and the header strings. `firstYear` is the measure's _MinYear. */
+export function overviewTrend(model, ctx, metric, firstYear = FIRST_YEAR) {
   const isProd = metric === 'Production';
   const isExport = metric === 'Export Value';
   const isImport = metric === 'Import Value';
   const isBalance = !isProd && !isExport && !isImport;
   const maxYear = ctx.year;
+  const start = Math.min(firstYear, maxYear); // an earlier year in the slicer: a chart of that one year
   const years = [];
-  for (let y = FIRST_YEAR; y <= maxYear; y++) years.push(y);
+  for (let y = start; y <= maxYear; y++) years.push(y);
   const tbl = years.map((y) => ({
     year: y,
     P: sum(model, 'p', 'Production', y, ctx.set, CHINA_EXCL_PROD),
@@ -201,7 +203,7 @@ export function overviewTrend(model, ctx, metric) {
   const growthPct = isBalance ? (balChg >= 0 ? '+$' : '-$') + (Math.abs(balChg) >= 1e6 ? fmt(Math.abs(balChg) / 1e6, '0.#') + 'B' : fmt(Math.abs(balChg) / 1e3, '0') + 'M')
     : (growthUp ? '+' : '') + fmt(growthNum, '0.#') + '%';
   const fmtEnd = (v) => (isProd ? fmt(v / 1e6, '0.#') + 'M' : isBalance ? money(v, '0.0') : '$' + fmt(v / 1e6, '0.0') + 'B');
-  const nYr = fmt(maxYear - FIRST_YEAR, '0');
+  const nYr = fmt(maxYear - start, '0');
   return {
     metric, isProd, isBalance, isCurrency: !isProd, valsStr, yrsStr,
     vals: valsStr.split(',').map((s) => (s === '' ? NaN : Number(s))), years,
@@ -211,7 +213,7 @@ export function overviewTrend(model, ctx, metric) {
     title: `${isProd ? 'Production' : isExport ? 'Export Value' : isImport ? 'Import Value' : 'Trade Balance'} ${nYr}y Trend`,
     subtitle: isProd ? 'Total tonnes produced per year' : isExport ? 'Export value (USD) per year' : isImport ? 'Import value (USD) per year' : 'Export minus import value per year',
     badge: isProd ? 'PRODUCTION' : isExport ? 'EXPORT' : isImport ? 'IMPORT' : 'BALANCE',
-    yearRange: `${FIRST_YEAR} — ${maxYear}`,
+    yearRange: `${start} — ${maxYear}`,
   };
 }
 

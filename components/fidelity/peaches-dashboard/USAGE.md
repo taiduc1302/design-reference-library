@@ -9,7 +9,7 @@ Use it when you want this report as a whole, for data that has the same meaning:
 Do not use it when
 - your subject is not peaches and the text matters: the word "peach", the titles, labels and every explanation sentence are fixed (see [Hard-wired copy](#hard-wired-copy)). The data model is general, the wording is not. For your own data and wording use the dashboard kit in `components/kit/`;
 - you need one visual only: the KPI row and the trade tower are separate items with their own usage pages ([`peaches-kpi-row`](../peaches-kpi-row/USAGE.md), [`peaches-trade-tower`](../peaches-trade-tower/USAGE.md)); the other visuals can be drawn one by one with `renderVisual`, but they are not packaged for reuse;
-- you have fewer than four producing countries or fewer than three trading countries: the Trade page throws;
+- you have fewer than four producing countries or fewer than three trading countries: the pages draw, but the tower of the Trade page keeps its shape with fewer rows and the sentences are written for several countries;
 - you need a world map: the source's map is replaced by a tile map with one hexagon per country.
 
 ## Files to load
@@ -126,9 +126,9 @@ The same input, with the rows written out, is `examples[1]` of [`input.schema.js
 | `normaliseState` | `normaliseState(input = {})` | 0 | Normalised page state. |
 | `modelFor` | `modelFor(data)` | 1 |  |
 | `computePage` | `computePage(input)` | 1 | JSON-serialisable model of one page (QA: |
-| `renderVisual` | `renderVisual(key, input, { idPrefix = 'wopd' } = {})` | 2 | One visual of a page as HTML (QA harness, static export). |
-| `drawCharts` | `drawCharts(root, input, { idPrefix = 'wopd' } = {})` | 2 | Draw the script-built charts of a rendered page or visual at their real size. |
-| `renderPeachesPage` | `renderPeachesPage(input, { idPrefix } = {})` | 1 | One report page as an HTML string. |
+| `renderVisual` | `renderVisual(key, input, options = {})` | 2 | One visual of a page as HTML (QA harness, static export). |
+| `drawCharts` | `drawCharts(root, input, options = {})` | 2 | Draw the script-built charts of a rendered page or visual at their real size. |
+| `renderPeachesPage` | `renderPeachesPage(input, options = {})` | 1 | One report page as an HTML string. |
 | `mountPeachesDashboard` | `mountPeachesDashboard(target, input, options = {})` | 2 | Mounts the dashboard with its interactions; returns { update, destroy, state }. |
 <!-- usage:end api -->
 
@@ -140,7 +140,7 @@ The same input, with the rows written out, is `examples[1]` of [`input.schema.js
   The handle has `update(patch)` (merged into the state, then the page is drawn again; it does not call `onChange`), the read-only `state`, and `destroy()`. Call `destroy()` when you remove the page: one listener lives on `document` and a `ResizeObserver` watches `target`. Throws `TypeError: target must be a DOM element`, and everything listed under [What throws](#what-throws).
 - **`renderPeachesPage(input, { idPrefix })`** returns one page as a string. The script-drawn charts (the trend chart of the Overview page and the others a page draws after layout) are empty boxes in that string until `drawCharts` runs in a browser.
 - **`drawCharts(root, input, { idPrefix })`** draws those charts into markup that `renderPeachesPage` produced, at their real size. Use the same `idPrefix`.
-- **`computePage(input)`** returns the JSON model of one page: the normalised `state` (without `data`), the filter context `ctx` and the values of every visual, keyed like the source measures where that helps.
+- **`computePage(input)`** returns the JSON model of one page: the normalised `state` (without `data`), the filter context `ctx` and the values of every visual, keyed like the source measures where that helps, and `warnings`: a list of sentences about input that is drawn but probably not what you meant (an unknown country or continent, a year or a table without rows, data that do not start in `firstYear`). The list is empty for ordinary input and is never printed on the page: read it in a test or log it.
 - **`renderVisual(key, input, { idPrefix })`** returns one visual of the current page as a string; `key` is a name from the table below. Throws `RangeError: unknown visual <key> on page <page>`.
 - **`normaliseState(input)`** returns the state with every default filled in; **`modelFor(data)`** returns the indexed model, cached per `data` object (pass the same object again and it is not rebuilt).
 - `PAGES`, `PAGE_MODULES`, `LAYOUTS` and `SOURCE` are frozen tables.
@@ -180,15 +180,16 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 | `data.trade[].element` | "Export value" \| "Import value" \| "Export quantity" \| "Import quantity" | yes | – | What the value measures. Values in 1000 USD, quantities in tonnes. A row with any other element is ignored without a word. |
 | `data.trade[].value` | number | yes | – | The value. Two rows for the same country, year and element are added up. Negative values are not refused. |
 | `page` | "Welcome" \| "Overview" \| "Production" \| "Trade" \| "Tabular View" | no | `"Overview"` | The page to show. Any other value shows Overview. |
-| `year` | number \| null | no | – | Year of the Year slicer. null, missing or not a number: the latest year that has any row. A year without rows shows zeros and "(none)"; on the Trade page it throws. Default: the latest year in the data. |
-| `continent` | string \| null | no | – | Region slicer: restricts every visual to the countries of one continent. A name that no country has selects nothing (zeros). |
-| `country` | string \| null | no | – | Region slicer: one country; wins over continent. A name that is not in countries selects nothing (zeros), without an error. |
+| `year` | number \| null | no | – | Year of the Year slicer. null, missing or not a number: the latest year that has any row (2024, the end of the source's Year table, when no row exists). A year without rows shows zeros, "(none)" and dashes, and computePage(input).warnings names it. Default: the latest year in the data. |
+| `firstYear` | integer \| null | no | `2010` | First year of the trend chart (Overview page) and of the growth rate in the map header (Trade page). The source starts both in 2010 whatever the data hold; pass the first year of your data when it is another one. computePage(input).warnings says so when the two differ. The CAGR card of the Production page and the growth line of the Trade insight always start with the first row. |
+| `continent` | string \| null | no | – | Region slicer: restricts every visual to the countries of one continent. A name that no country has selects nothing (zeros); computePage(input).warnings names it. |
+| `country` | string \| null | no | – | Region slicer: one country; wins over continent. A name that is not in countries selects nothing (zeros) without an error; computePage(input).warnings names it. |
 | `metric` | "Production" \| "Export Value" \| "Import Value" \| "Trade Balance" | no | `"Production"` | Overview page: the metric of the trend chart, the regional share and the map, and the highlighted KPI card. Any other value counts as Production. |
 | `prodMetric` | "Production" \| "Harvested" \| "Yield" | no | `"Production"` | Production page: the metric of the waffle or table and of the volume chart. |
 | `viewMode` | "Waffle" \| "Table" | no | `"Waffle"` | Production page: top countries as a waffle chart or as a table. |
 | `tradeFlow` | "Export" \| "Import" | no | `"Export"` | Trade page: which flow the tower, the map, the bars and the insight card describe. |
 | `sourceLabel` | string | no | `"SYNTH"` | Short name of the data source, printed as "&lt;n&gt; countries · &lt;sourceLabel&gt; &lt;year&gt;" in the KPI row and as "&lt;sourceLabel&gt; Data" on the Welcome page. A value that is not a non-empty string throws on the Overview page. Limits: not blank. |
-| `credit` | array of string \| null | no | `["Design by Gus Bavia", "the-world-of-peaches · MIT"]` | Two short lines at the foot of the sidebar. Pass an array: a string is read character by character. A third entry is ignored. Keep the author's credit somewhere on your page if you replace it (MIT notice). Limits: at most 2 items. |
+| `credit` | array of string \| null | no | `["Design by Gus Bavia", "the-world-of-peaches · MIT"]` | Two short lines at the foot of the sidebar. Anything but an array of strings (or null) throws. A third entry is ignored. Keep the author's credit somewhere on your page if you replace it (MIT notice). Limits: at most 2 items. |
 | `heroImageUrl` | string | no | – | Picture behind the first KPI card of the Overview page (the source shows a photograph there). An https URL, a relative path or a data:image URL; anything else, or leaving it out, gives a plain tile. |
 | `insightArt` | string | no | – | Picture of the insight card on the Trade page. Same rules as heroImageUrl; default: the library's own drawing. |
 | `cover` | object | no | – | Welcome page: replaces any of the five cover texts. |
@@ -225,6 +226,8 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 | `data.trade[0].year` missing | year or value missing or not a number | `TypeError` | `trade[0] needs numeric year and value` |
 | `data.trade[0].value` missing | as above | `TypeError` | `trade[0] needs numeric year and value` |
 | `sourceLabel` = `5` | not a string (Overview page) | `TypeError` | `sourceLabel must be a non-empty string` |
+| `credit` = `"Harbourline"` | a string instead of an array, or an entry that is not a string | `TypeError` | `credit must be an array of strings` |
+| `firstYear` = `"2015"` | not a whole number | `TypeError` | `firstYear must be a whole year` |
 <!-- usage:end throws -->
 
 Thrown by the Trade page only, from the trade tower it embeds: `RangeError: producers must contain at least 4 countries with production > 0` and `RangeError: exporters must contain at least 3 countries with value > 0` (`importers` for the import flow). They also come up after mounting, when the reader picks a year that has too few rows.
@@ -238,7 +241,8 @@ Thrown by the Trade page only, from the trade tower it embeds: `RangeError: prod
 | `page` = `"Summary"` | An unknown page name: the Overview page. |
 | `year` missing | The latest year of the data (2025 here). |
 | `year` = `2019` | Every visual for 2019; the trend chart runs from 2010 to that year. |
-| `year` = `2030` | A year without rows: zeros and "(none)" as the leader, no error on this page. |
+| `year` = `2030` | A year without rows: zeros and "(none)" as the leader; computePage(input).warnings says so. |
+| `firstYear` = `2015` | The trend chart and its growth start in 2015. |
 | `continent` missing | All regions. |
 | `continent` = `"Europe"` | The two European countries only. |
 | `country` = `"Tidewater"` | One country; the KPI row still says "Global" and "1 countries". |
@@ -337,9 +341,9 @@ Known gaps:
 
 ## Limits and deviations worth knowing
 
-- The trend chart always starts in 2010 and ends at the chosen year. Earlier rows are never shown, and a model that starts later has an empty left part.
-- A selection without production rows (an unknown country, a continent without countries, an empty `production`) prints "Infinity" in the CAGR card of the Production page; an empty `production` prints "Infinity — -Infinity" on the cover (open defects PPG-2, PPG-3).
-- A model without any row fails with the engine's own `TypeError` (PPG-5).
+- The trend chart starts in 2010, as in the source, and ends at the chosen year. When your data start in another year pass `firstYear`; `computePage(input).warnings` says when the two differ. The growth rate in the map header of the Trade page follows the same option.
+- A selection or a year without rows is drawn, not refused: zeros, "(none)", and "–" where the source would divide by nothing. `computePage(input).warnings` names an unknown country or continent, a year without rows and an empty table; the page itself does not say it.
+- Fewer than four producers or three traders in the chosen year: the tower of the Trade page lists the ones there are (`towerModel.warnings` counts the missing rows).
 - With one country selected the KPI row still says "Global" and "1 countries".
 - Photographs, flags, the world map and the event branding of the source are replaced by this library's own drawings (deviations D1, D2, D13).
 - Defects found while writing this file are listed in [`docs/handoff/usage-docs.md`](../../../docs/handoff/usage-docs.md).
