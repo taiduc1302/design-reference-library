@@ -1,6 +1,6 @@
 {
   "generated_by": "python scripts/qa_usage_examples.py",
-  "date": "2026-12-24",
+  "date": "2026-12-25",
   "browser": "Chromium 151.0.7922.34 (Playwright, headless)",
   "platform": "win32",
   "viewports": [
@@ -211,8 +211,16 @@
               "css": ".cpk { --cpk-accent: rgb(1, 2, 3); }",
               "selector": ".cpk-icon",
               "property": "stroke",
-              "expectNot": "rgb(1, 2, 3)",
-              "got": "rgb(74, 155, 155)",
+              "expect": "rgb(1, 2, 3)",
+              "got": "rgb(1, 2, 3)",
+              "ok": true
+            },
+            {
+              "css": ".cpk { --cpk-accent: rgb(1, 2, 3); }",
+              "selector": ".cpk-action",
+              "property": "background-color",
+              "expect": "color(srgb 0.00392157 0.00784314 0.0117647 / 0.12)",
+              "got": "color(srgb 0.00392157 0.00784314 0.0117647 / 0.12)",
               "ok": true
             }
           ]
@@ -391,6 +399,62 @@
               "property": "stroke",
               "expect": "rgb(1, 2, 3)",
               "got": "rgb(1, 2, 3)",
+              "ok": true
+            },
+            {
+              "css": ":root { --crd-accent: rgb(1, 2, 3); }",
+              "selector": ".crd-data",
+              "property": "stroke",
+              "expect": "rgb(1, 2, 3)",
+              "got": "rgb(1, 2, 3)",
+              "ok": true
+            },
+            {
+              "css": "#radar { --crd-accent: rgb(1, 2, 3); }",
+              "selector": ".crd-value",
+              "property": "fill",
+              "expect": "rgb(1, 2, 3)",
+              "got": "rgb(1, 2, 3)",
+              "ok": true
+            },
+            {
+              "css": "#radar { --crd-grid: rgb(1, 2, 3); --crd-text: rgb(4, 5, 6); }",
+              "selector": ".crd-ring-4",
+              "property": "stroke",
+              "expect": "rgb(1, 2, 3)",
+              "got": "rgb(1, 2, 3)",
+              "ok": true
+            },
+            {
+              "css": "#radar { --crd-grid: rgb(1, 2, 3); --crd-text: rgb(4, 5, 6); }",
+              "selector": ".crd-name",
+              "property": "fill",
+              "expect": "rgb(4, 5, 6)",
+              "got": "rgb(4, 5, 6)",
+              "ok": true
+            },
+            {
+              "css": "body { color: red; }",
+              "selector": ".crd-ring-label-4",
+              "property": "fill",
+              "expect": "rgb(102, 102, 102)",
+              "got": "rgb(102, 102, 102)",
+              "ok": true
+            },
+            {
+              "css": "body { color: red; }",
+              "selector": ".crd-ring-label",
+              "property": "fill",
+              "expect": "rgb(153, 153, 153)",
+              "got": "rgb(153, 153, 153)",
+              "ok": true
+            },
+            {
+              "css": "body { color: red; }",
+              "selector": ".crd-dot",
+              "property": "stroke",
+              "expect": "rgb(255, 255, 255)",
+              "got": "rgb(255, 255, 255)",
               "ok": true
             }
           ]
