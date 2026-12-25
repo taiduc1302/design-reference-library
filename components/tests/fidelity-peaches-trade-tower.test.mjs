@@ -92,6 +92,28 @@ test('each flow needs its own total and list; the other side may be left out but
   assert.throws(() => computeTowerModel({ ...BASE_TOWER, importers: [{ name: '' }] }), { name: 'TypeError', message: 'importers[0].name must be a non-empty string' });
 });
 
+test('selected country: a short form is refused, a name found in no list is reported (TWR-5)', () => {
+  const select = (name, base = BASE_TOWER) => ({ ...base, selectedCountry: { name, productionTonnes: 1_010_000 } });
+  // A listed country, and a producer that does not import: drawn as the source draws it, nothing to report.
+  assert.deepEqual(computeTowerModel(BASE_TOWER).warnings, []);
+  assert.deepEqual(computeTowerModel(TOWER_STATES.singleCountry).warnings, []);
+  const quiet = computeTowerModel(select('Marisol', TOWER_STATES.importFlow));
+  assert.equal(quiet.topTip, 'Marisol: $0 (0K tonnes), #– of 6.');
+  assert.deepEqual(quiet.warnings, []);
+  // A name that is in none of the three lists: the tile is unchanged (zero trade, as in the source), and the model says so.
+  const typo = computeTowerModel(select('Marisoll'));
+  assert.equal(typo.topTip, 'Marisoll: $0 (0K tonnes), #– of 9.');
+  assert.equal(typo.rankRows[0].pos, '');
+  assert.deepEqual(typo.warnings, ['selectedCountry.name "Marisoll" is in none of the lists (producers, exporters, importers): it is shown with $0 and no rank. Check the spelling.']);
+  // The short form of a listed country can only be a mistake.
+  const wide = { ...BASE_TOWER, exporters: [{ name: 'United States of America', valueUsd: 2e9, quantityTonnes: 1e6 }, ...BASE_TOWER.exporters] };
+  assert.equal(computeTowerModel(select('United States of America', wide)).topValue, 'USA');
+  assert.throws(() => computeTowerModel(select('USA', wide)), { name: 'RangeError', message: 'selectedCountry.name must be the full name "United States of America", not its short form "USA"' });
+  assert.throws(() => computeTowerModel({ ...select('Vel'), aliases: { Veloria: 'Vel' } }), { name: 'RangeError', message: 'selectedCountry.name must be the full name "Veloria", not its short form "Vel"' });
+  // The warning is not drawn.
+  assert.ok(!renderTradeTower(select('Marisoll'), { idPrefix: 't5' }).includes('Check the spelling'));
+});
+
 test('invalid or too-small inputs throw instead of rendering blanks', () => {
   assert.throws(() => computeTowerModel({ ...BASE_TOWER, flow: 'both' }), RangeError);
   assert.throws(() => computeTowerModel({ ...BASE_TOWER, producers: BASE_TOWER.producers.slice(0, 3) }), /at least 4/);

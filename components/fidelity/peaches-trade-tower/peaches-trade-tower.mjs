@@ -60,7 +60,10 @@ function partners(list, path) {
  * @param {{name:string, productionTonnes:number, exportTonnes:number}[]} input.producers  all producers (top 4 by production are shown)
  * @param {{name:string, valueUsd:number, quantityTonnes:number, flagUrl?:string}[]} [input.exporters]  all exporting countries; required in the export flow
  * @param {{name:string, valueUsd:number, quantityTonnes:number, flagUrl?:string}[]} [input.importers]  all importing countries; required in the import flow
- * @param {{name:string, productionTonnes:number}} [input.selectedCountry]  single-country mode (name must be in the flow list or have zero trade)
+ * @param {{name:string, productionTonnes:number}} [input.selectedCountry]  single-country mode: the full name as written in the
+ *   lists. A country that is not in the list of the flow has zero trade, as in the source; the short (alias) form of a listed name throws.
+ * @returns {object} the display strings, and `warnings`: sentences about input that is drawn as the source draws it but is probably
+ *   not meant (never printed by renderTradeTower).
  */
 export function computeTowerModel(input) {
   if (!input || typeof input !== 'object') throw new TypeError('input must be an object');
@@ -98,12 +101,21 @@ export function computeTowerModel(input) {
   const r = [t1, t2, t3].map((p) => ({ name: short(p.name), val: money(p.valueUsd), v: p.valueUsd, flagUrl: p.flagUrl, qty: p.quantityTonnes }));
   const verb = isImp ? 'imports' : 'exports';
 
+  const warnings = [];
   const sel = input.selectedCountry ?? null;
   let single = null;
   if (sel) {
     const name = text(sel.name, 'selectedCountry.name');
     const prod = num(sel.productionTonnes, 'selectedCountry.productionTonnes');
-    const row = ranked.find((p) => p.name === name) ?? { valueUsd: 0, quantityTonnes: 0, flagUrl: safeImageUrl(sel.flagUrl) };
+    const listed = ranked.find((p) => p.name === name);
+    if (!listed) {
+      // The source shows a country without trade in this flow as $0. A name that no list holds is drawn the same way; it may be a typo.
+      const known = [...input.producers, ...(input.exporters ?? []), ...(input.importers ?? [])].map((p) => p.name);
+      const full = known.find((n) => n !== name && short(n) === name);
+      if (full) throw new RangeError(`selectedCountry.name must be the full name ${JSON.stringify(full)}, not its short form ${JSON.stringify(name)}`);
+      if (!known.includes(name)) warnings.push(`selectedCountry.name ${JSON.stringify(name)} is in none of the lists (producers, exporters, importers): it is shown with $0 and no rank. Check the spelling.`);
+    }
+    const row = listed ?? { valueUsd: 0, quantityTonnes: 0, flagUrl: safeImageUrl(sel.flagUrl) };
     const selVal = row.valueUsd;
     single = {
       name: short(name),
@@ -144,6 +156,7 @@ export function computeTowerModel(input) {
       : `${r[0].name} leads at ${r[0].val} (${tonnes(r[0].qty)}).`,
     rankTitle: single ? 'GLOBAL RANKING' : 'TOP 3 RANKING',
     rankRows: rankRows.map(([pos, name, val, v]) => ({ pos, name, val, pct: totalTradeVal > 0 ? formatFixed(divide(v, totalTradeVal) * 100, '0.#') : '0' })),
+    warnings,
   };
 }
 

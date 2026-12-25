@@ -96,7 +96,7 @@ The same input is `examples[1]` of [`input.schema.json`](./input.schema.json); `
 
 - **`renderTradeTower(input, { idPrefix })`** returns one `<section class="wtt" data-flow="export|import">` as a string. `idPrefix` (optional) is the stem of the ids linking tiles to their headings and explanations; default `wtt-<n>` from a counter that grows with every call. It must start with a letter and hold only letters, digits, `-` and `_` (at most 64 characters); anything else throws `TypeError`.
 - **`mountTradeTower(target, input, options)`** renders into `target` (replacing its children) and returns `{ update(nextInput), destroy() }`. `update` needs a complete input and re-renders everything (focus inside the tower and a tapped-open explanation are lost; the fade-in animation runs again). `destroy` removes the two listeners and empties `target`. Throws `TypeError: target must be a DOM element` when `target` has no `replaceChildren`.
-- **`computeTowerModel(input)`** returns the display strings (`k1Value`, `k1Delta`, `gap[]`, `topLabel`, `rankRows[]`, …). Useful for tests and for building another view.
+- **`computeTowerModel(input)`** returns the display strings (`k1Value`, `k1Delta`, `gap[]`, `topLabel`, `rankRows[]`, …) and `warnings`, a list of sentences about input that is drawn as the source draws it but is probably not what you meant (today: a selected country that is in none of the lists). The list is empty for ordinary input and is never printed on the tower: read it in a test or log it. Useful for tests and for building another view.
 - No events or callbacks. The flow and the selected country are inputs: change them with `update`.
 - `SOURCE` and `TOWER_ALIASES` are frozen constants.
 
@@ -126,7 +126,7 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 | `importers[].quantityTonnes` | number | yes | – | Traded quantity in tonnes, printed in the explanation as "352K tonnes" or "1.2M tonnes". For the selected country it is also the numerator of its penetration. |
 | `importers[].flagUrl` | string \| null | no | – | 24 × 15 px image after the country in the third tile; only the flag of the displayed country (leader or selected) is used. Accepted: https: URLs, paths starting with /, ./ or ../, data:image/(png\|jpeg\|webp\|svg+xml). Anything else is dropped without an error. |
 | `selectedCountry` | object \| null | no | – | Single-country mode. The first tile shows "&lt;country %&gt; / &lt;global %&gt;", the third tile shows this country instead of the leader, and the ranking becomes GLOBAL RANKING: this country first, then ranks 1 and 2 (a selected leader therefore appears twice). Missing or null: the leader view (TOP EXPORTER / TOP 3 RANKING). |
-| `selectedCountry.name` | string | yes | – | Must equal a name in the list of the current flow (exact match, before aliases). An unknown name is not an error: value $0, "0K tonnes", rank "–", empty rank cell. Limits: not blank. |
+| `selectedCountry.name` | string | yes | – | The full name as it is written in the lists (exact match, before aliases). A country that is not in the list of the current flow has no trade there: value $0, "0K tonnes", rank "–", empty rank cell, as in the source. A name that is in none of the three lists is drawn the same way and reported in computeTowerModel(input).warnings (it may be misspelt). The short form of a listed name ("USA" for "United States of America", or one of your aliases) throws. Limits: not blank. |
 | `selectedCountry.productionTonnes` | number | yes | – | The country's production in tonnes; denominator of its own penetration. 0 or less: the country percentage is left out and the explanation prints "–". |
 | `selectedCountry.flagUrl` | string \| null | no | – | Used only when the matching list row has no flagUrl. Same URL rules as the list rows. |
 | `aliases` | object \| null | no | – | Full name → short name, merged over the built-in map (USA, Russia, Iran, Turkey, China). |
@@ -162,6 +162,7 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 | `importers[0].quantityTonnes` missing | missing or not a finite number | `TypeError` | `importers[0].quantityTonnes must be a finite number` |
 | `importers` = `[{"name": "A", "valueUsd": 2, "quantityTonnes": 1}, {"nam…` | import flow: three rows but one has value 0 (a rule JSON Schema cannot express) | `RangeError` | `importers must contain at least 3 countries with value > 0` |
 | `selectedCountry.name` missing | selectedCountry given without a name | `TypeError` | `selectedCountry.name must be a non-empty string` |
+| `selectedCountry.name` = `"Ansel Quay"` | the short (alias) form of a country that is in one of the lists (a rule JSON Schema cannot express) | `RangeError` | `selectedCountry.name must be the full name "Ansel Quay Free Port", not its short form "Ansel Quay"` |
 | `selectedCountry.productionTonnes` missing | selectedCountry given without its production | `TypeError` | `selectedCountry.productionTonnes must be a finite number` |
 <!-- usage:end throws -->
 
@@ -172,7 +173,7 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 |---|---|
 | `flow` missing | Export flow. In this example the selected country is not an exporter, so it shows $0 and no rank. |
 | `selectedCountry` missing | Leader view: TOP IMPORTER and TOP 3 RANKING. |
-| `selectedCountry.name` = `"Atlantis"` | Unknown country: zero value, no rank, empty rank cell. |
+| `selectedCountry.name` = `"Atlantis"` | A name that is in none of the lists: zero value, no rank, empty rank cell. Nothing on the tile says so; computeTowerModel(input).warnings does. |
 | `selectedCountry.name` = `"Tidewater Union"` | Selecting the leader lists it twice in GLOBAL RANKING. |
 | `selectedCountry.productionTonnes` = `0` | No country percentage; the explanation prints a dash. |
 | `importers[2].flagUrl` missing | No flag image. |
