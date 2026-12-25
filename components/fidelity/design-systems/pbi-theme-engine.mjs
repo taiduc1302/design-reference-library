@@ -129,7 +129,9 @@ export const isWarm = (h, s) => s >= 20 && (h < 70 || h >= 330);
  * Generate the 37-slot palette (+ focus and on_accent) for one background mode.
  * @param {{primary:string, secondary:string, tertiary:string, mode?:'light'|'dark', accessibility?:string}} input
  */
-export function generatePalette({ primary, secondary, tertiary, mode = 'light', accessibility = 'none' }) {
+export function generatePalette(input) {
+  if (!input || typeof input !== 'object') throw new TypeError('input must be an object with primary, secondary and tertiary');
+  const { primary, secondary, tertiary, mode = 'light', accessibility = 'none' } = input;
   if (mode !== 'light' && mode !== 'dark') throw new TypeError(`mode must be light or dark, got ${mode}`);
   if (UNSUPPORTED_ACCESSIBILITY.includes(accessibility)) {
     throw new RangeError(`${accessibility}: the source gives qualitative guidance only; not implemented (SOURCE.md)`);

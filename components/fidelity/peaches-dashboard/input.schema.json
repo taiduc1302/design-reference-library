@@ -1,0 +1,4118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/taiduc1302/design-reference-library/components/fidelity/peaches-dashboard/input.schema.json",
+  "title": "Peaches report pages input",
+  "description": "Input of renderPeachesPage, computePage and mountPeachesDashboard (peaches-dashboard.mjs): the data model and the page state. One object holds both; the mount keeps the state and changes it when the reader uses the sidebar, the slicers or the metric buttons. Every text on the pages is about peaches (see hard-wired copy): the data model is general, the wording is not. The code ignores unknown members; this schema rejects them to catch typos.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "data"
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "countries",
+        "production",
+        "trade"
+      ],
+      "description": "The model: a list of countries and two fact tables in long form, one row per country, year and element. Missing, null or without one of the three arrays: the page throws.",
+      "properties": {
+        "countries": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Every country of the model. The Trade page needs at least four countries with production above zero and three with export (or import) value above zero in the chosen year; with fewer it throws (open defect PPG-4).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "continent"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "\\S",
+                "description": "Name as printed. A few official names are shortened for display as in the source (\"United States of America\" becomes \"USA\")."
+              },
+              "continent": {
+                "enum": [
+                  "Europe",
+                  "Asia",
+                  "Americas",
+                  "Africa",
+                  "Oceania"
+                ],
+                "description": "One of the five continents of the source; the region slicer, the regional share and the tile map are built from them."
+              },
+              "flagUrl": {
+                "type": "string",
+                "description": "Image for the top exporter or importer on the Trade page and in the KPI row. An https URL, a relative path or a data:image URL; anything else is dropped and no flag is drawn."
+              }
+            }
+          }
+        },
+        "production": {
+          "type": "array",
+          "description": "Production facts. May be empty: the pages then show zeros, and two of them print \"Infinity\" (open defects PPG-2, PPG-3).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "country",
+              "year",
+              "element",
+              "value"
+            ],
+            "properties": {
+              "country": {
+                "type": "string",
+                "description": "Must be the name of an entry of countries, spelled the same; otherwise the page throws."
+              },
+              "year": {
+                "type": "number",
+                "description": "Calendar year. Years before 2010 are stored but never shown by the trend chart, which always starts at 2010."
+              },
+              "element": {
+                "enum": [
+                  "Production",
+                  "Area harvested",
+                  "Yield"
+                ],
+                "description": "What the value measures. Production in tonnes, Area harvested in hectares, Yield in kg per hectare (printed as t/ha). A row with any other element is ignored without a word."
+              },
+              "value": {
+                "type": "number",
+                "description": "The value. Two rows for the same country, year and element are added up. Negative values are not refused."
+              }
+            }
+          }
+        },
+        "trade": {
+          "type": "array",
+          "description": "Trade facts. May be empty on every page but Trade.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "country",
+              "year",
+              "element",
+              "value"
+            ],
+            "properties": {
+              "country": {
+                "type": "string",
+                "description": "Must be the name of an entry of countries, spelled the same; otherwise the page throws."
+              },
+              "year": {
+                "type": "number",
+                "description": "Calendar year. Years before 2010 are stored but never shown by the trend chart, which always starts at 2010."
+              },
+              "element": {
+                "enum": [
+                  "Export value",
+                  "Import value",
+                  "Export quantity",
+                  "Import quantity"
+                ],
+                "description": "What the value measures. Values in 1000 USD, quantities in tonnes. A row with any other element is ignored without a word."
+              },
+              "value": {
+                "type": "number",
+                "description": "The value. Two rows for the same country, year and element are added up. Negative values are not refused."
+              }
+            }
+          }
+        }
+      }
+    },
+    "page": {
+      "enum": [
+        "Welcome",
+        "Overview",
+        "Production",
+        "Trade",
+        "Tabular View"
+      ],
+      "default": "Overview",
+      "description": "The page to show. Any other value shows Overview."
+    },
+    "year": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "Year of the Year slicer. null, missing or not a number: the latest year that has any row. A year without rows shows zeros and \"(none)\"; on the Trade page it throws. Default: the latest year in the data."
+    },
+    "continent": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Region slicer: restricts every visual to the countries of one continent. A name that no country has selects nothing (zeros)."
+    },
+    "country": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Region slicer: one country; wins over continent. A name that is not in countries selects nothing (zeros), without an error."
+    },
+    "metric": {
+      "enum": [
+        "Production",
+        "Export Value",
+        "Import Value",
+        "Trade Balance"
+      ],
+      "default": "Production",
+      "description": "Overview page: the metric of the trend chart, the regional share and the map, and the highlighted KPI card. Any other value counts as Production."
+    },
+    "prodMetric": {
+      "enum": [
+        "Production",
+        "Harvested",
+        "Yield"
+      ],
+      "default": "Production",
+      "description": "Production page: the metric of the waffle or table and of the volume chart."
+    },
+    "viewMode": {
+      "enum": [
+        "Waffle",
+        "Table"
+      ],
+      "default": "Waffle",
+      "description": "Production page: top countries as a waffle chart or as a table."
+    },
+    "tradeFlow": {
+      "enum": [
+        "Export",
+        "Import"
+      ],
+      "default": "Export",
+      "description": "Trade page: which flow the tower, the map, the bars and the insight card describe."
+    },
+    "sourceLabel": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Short name of the data source, printed as \"<n> countries · <sourceLabel> <year>\" in the KPI row and as \"<sourceLabel> Data\" on the Welcome page. A value that is not a non-empty string throws on the Overview page.",
+      "default": "SYNTH"
+    },
+    "credit": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 2,
+      "default": [
+        "Design by Gus Bavia",
+        "the-world-of-peaches · MIT"
+      ],
+      "description": "Two short lines at the foot of the sidebar. Pass an array: a string is read character by character. A third entry is ignored. Keep the author's credit somewhere on your page if you replace it (MIT notice)."
+    },
+    "heroImageUrl": {
+      "type": "string",
+      "description": "Picture behind the first KPI card of the Overview page (the source shows a photograph there). An https URL, a relative path or a data:image URL; anything else, or leaving it out, gives a plain tile."
+    },
+    "insightArt": {
+      "type": "string",
+      "description": "Picture of the insight card on the Trade page. Same rules as heroImageUrl; default: the library's own drawing."
+    },
+    "cover": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Welcome page: replaces any of the five cover texts.",
+      "properties": {
+        "tagline": {
+          "type": "string",
+          "default": "A Peach Atlas Report",
+          "description": "Small line above the title."
+        },
+        "title": {
+          "type": "string",
+          "default": "Peach & Harvest",
+          "description": "Cover title."
+        },
+        "subtitle": {
+          "type": "string",
+          "default": "Global Peach Production & Trade Analysis",
+          "description": "Line under the title."
+        },
+        "badge": {
+          "type": "string",
+          "default": "Report template · fictional data",
+          "description": "Label of the badge."
+        },
+        "badgeNote": {
+          "type": "string",
+          "default": "(DEMO)",
+          "description": "Small note after the badge."
+        }
+      }
+    },
+    "coverLinks": {
+      "type": "array",
+      "maxItems": 2,
+      "description": "Welcome page: the two link buttons. Default: the source repository and its licence. Fewer than two entries: the default is used for the missing one.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label",
+          "href"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "Text of the button and its accessible name."
+          },
+          "href": {
+            "type": "string",
+            "description": "An https URL, a relative path starting with / or ./ or ../, or a #fragment. Anything else becomes \"#\". Opens in a new tab."
+          },
+          "icon": {
+            "type": "string",
+            "description": "Inside of a 16 × 16 SVG made of plain shapes (path, rect, circle, ellipse, line, polyline, polygon) with single-quoted attributes. Anything else, or leaving it out, gives the document icon."
+          }
+        }
+      }
+    }
+  },
+  "x-throws": [
+    {
+      "pointer": "",
+      "mutation": {
+        "set": null
+      },
+      "when": "input is missing or not an object",
+      "error": "TypeError",
+      "message": "input.data is required (see fixtures.mjs buildDataset)"
+    },
+    {
+      "pointer": "/data",
+      "mutation": "remove",
+      "when": "no data",
+      "error": "TypeError",
+      "message": "input.data is required (see fixtures.mjs buildDataset)"
+    },
+    {
+      "pointer": "/data/countries",
+      "mutation": "remove",
+      "when": "one of the three arrays is missing or not an array",
+      "error": "TypeError",
+      "message": "data must have countries, production and trade arrays"
+    },
+    {
+      "pointer": "/data/production",
+      "mutation": "remove",
+      "when": "as above (pass an empty array when you have no production rows)",
+      "error": "TypeError",
+      "message": "data must have countries, production and trade arrays"
+    },
+    {
+      "pointer": "/data/trade",
+      "mutation": "remove",
+      "when": "as above",
+      "error": "TypeError",
+      "message": "data must have countries, production and trade arrays"
+    },
+    {
+      "pointer": "/data/countries/0/name",
+      "mutation": "remove",
+      "when": "missing, blank or not a string",
+      "error": "TypeError",
+      "message": "countries[0].name must be a non-empty string"
+    },
+    {
+      "pointer": "/data/countries/0/continent",
+      "mutation": "remove",
+      "when": "missing",
+      "error": "RangeError",
+      "message": "countries[0].continent must be one of Europe, Asia, Americas, Africa, Oceania"
+    },
+    {
+      "pointer": "/data/countries/0/continent",
+      "mutation": {
+        "set": "Atlantis"
+      },
+      "when": "not one of the five (also \"America\", \"europe\")",
+      "error": "RangeError",
+      "message": "countries[0].continent must be one of Europe, Asia, Americas, Africa, Oceania"
+    },
+    {
+      "pointer": "/data/production/0/country",
+      "mutation": "remove",
+      "when": "missing",
+      "error": "RangeError",
+      "message": "production[0].country \"undefined\" is not in countries"
+    },
+    {
+      "pointer": "/data/production/0/country",
+      "mutation": {
+        "set": "Maren"
+      },
+      "when": "a name that is not in countries (a rule JSON Schema cannot express)",
+      "error": "RangeError",
+      "message": "production[0].country \"Maren\" is not in countries",
+      "schemaValid": true
+    },
+    {
+      "pointer": "/data/production/0/year",
+      "mutation": "remove",
+      "when": "year or value missing or not a number",
+      "error": "TypeError",
+      "message": "production[0] needs numeric year and value"
+    },
+    {
+      "pointer": "/data/production/0/value",
+      "mutation": "remove",
+      "when": "as above",
+      "error": "TypeError",
+      "message": "production[0] needs numeric year and value"
+    },
+    {
+      "pointer": "/data/production/0/value",
+      "mutation": {
+        "set": "2400000"
+      },
+      "when": "a number written as a string",
+      "error": "TypeError",
+      "message": "production[0] needs numeric year and value"
+    },
+    {
+      "pointer": "/data/trade/0/country",
+      "mutation": "remove",
+      "when": "missing",
+      "error": "RangeError",
+      "message": "trade[0].country \"undefined\" is not in countries"
+    },
+    {
+      "pointer": "/data/trade/0/year",
+      "mutation": "remove",
+      "when": "year or value missing or not a number",
+      "error": "TypeError",
+      "message": "trade[0] needs numeric year and value"
+    },
+    {
+      "pointer": "/data/trade/0/value",
+      "mutation": "remove",
+      "when": "as above",
+      "error": "TypeError",
+      "message": "trade[0] needs numeric year and value"
+    },
+    {
+      "pointer": "/sourceLabel",
+      "mutation": {
+        "set": 5
+      },
+      "when": "not a string (Overview page)",
+      "error": "TypeError",
+      "message": "sourceLabel must be a non-empty string"
+    }
+  ],
+  "x-fallbacks": [
+    {
+      "pointer": "/page",
+      "mutation": "remove",
+      "result": "The Overview page.",
+      "contains": [
+        "data-page='Overview'"
+      ]
+    },
+    {
+      "pointer": "/page",
+      "mutation": {
+        "set": "Summary"
+      },
+      "result": "An unknown page name: the Overview page.",
+      "schemaValid": false,
+      "contains": [
+        "data-page='Overview'"
+      ]
+    },
+    {
+      "pointer": "/year",
+      "mutation": "remove",
+      "result": "The latest year of the data (2025 here).",
+      "contains": [
+        "vs 2024",
+        "in 2025"
+      ]
+    },
+    {
+      "pointer": "/year",
+      "mutation": {
+        "set": 2019
+      },
+      "result": "Every visual for 2019; the trend chart runs from 2010 to that year.",
+      "contains": [
+        "vs 2018",
+        "9.5M",
+        "Production 9y Trend"
+      ]
+    },
+    {
+      "pointer": "/year",
+      "mutation": {
+        "set": 2030
+      },
+      "result": "A year without rows: zeros and \"(none)\" as the leader, no error on this page.",
+      "contains": [
+        "0.0M",
+        "(none)",
+        "0 countries"
+      ]
+    },
+    {
+      "pointer": "/continent",
+      "mutation": "remove",
+      "result": "All regions.",
+      "contains": [
+        "5 countries"
+      ]
+    },
+    {
+      "pointer": "/continent",
+      "mutation": {
+        "set": "Europe"
+      },
+      "result": "The two European countries only.",
+      "contains": [
+        "2 countries",
+        "4.7M",
+        "Maren Isles"
+      ]
+    },
+    {
+      "pointer": "/country",
+      "mutation": {
+        "set": "Tidewater"
+      },
+      "result": "One country; the KPI row still says \"Global\" and \"1 countries\".",
+      "contains": [
+        "1 countries",
+        "100% share",
+        "-1% vs 2024"
+      ]
+    },
+    {
+      "pointer": "/country",
+      "mutation": {
+        "set": "Atlantis"
+      },
+      "result": "A name that is not in the data: nothing is selected, zeros are shown.",
+      "contains": [
+        "0 countries",
+        "(none)"
+      ]
+    },
+    {
+      "pointer": "/metric",
+      "mutation": "remove",
+      "result": "Production.",
+      "contains": [
+        "Production 15y Trend"
+      ]
+    },
+    {
+      "pointer": "/metric",
+      "mutation": {
+        "set": "Export Value"
+      },
+      "result": "The trend chart, share and map switch to export value.",
+      "contains": [
+        "Export Value 15y Trend",
+        "Export value (USD) per year"
+      ]
+    },
+    {
+      "pointer": "/prodMetric",
+      "mutation": "remove",
+      "result": "No effect on the Overview page; Production on the Production page.",
+      "contains": [
+        "data-page='Overview'"
+      ]
+    },
+    {
+      "pointer": "/viewMode",
+      "mutation": "remove",
+      "result": "No effect on the Overview page; the waffle on the Production page.",
+      "contains": [
+        "data-page='Overview'"
+      ]
+    },
+    {
+      "pointer": "/tradeFlow",
+      "mutation": "remove",
+      "result": "No effect on the Overview page; exports on the Trade page.",
+      "contains": [
+        "data-page='Overview'"
+      ]
+    },
+    {
+      "pointer": "/sourceLabel",
+      "mutation": "remove",
+      "result": "The source's placeholder.",
+      "contains": [
+        "5 countries · SYNTH 2025"
+      ]
+    },
+    {
+      "pointer": "/credit",
+      "mutation": "remove",
+      "result": "The author's credit.",
+      "contains": [
+        "Design by Gus Bavia",
+        "the-world-of-peaches · MIT"
+      ],
+      "notContains": [
+        "Harbourline Ferry Network"
+      ]
+    },
+    {
+      "pointer": "/credit",
+      "mutation": {
+        "set": null
+      },
+      "result": "The same as leaving it out.",
+      "contains": [
+        "Design by Gus Bavia"
+      ]
+    },
+    {
+      "pointer": "/credit",
+      "mutation": {
+        "set": [
+          "Harbourline"
+        ]
+      },
+      "result": "One line; the second stays empty.",
+      "contains": [
+        "Harbourline"
+      ],
+      "notContains": [
+        "fictional data",
+        "Design by Gus Bavia"
+      ]
+    },
+    {
+      "pointer": "/data/production/0/element",
+      "mutation": "remove",
+      "result": "A row without a known element is ignored: here the first country loses its 2010 production.",
+      "contains": [
+        "5 countries"
+      ],
+      "schemaValid": false
+    },
+    {
+      "pointer": "/data/trade/0/element",
+      "mutation": "remove",
+      "result": "As above for a trade row.",
+      "contains": [
+        "5 countries"
+      ],
+      "schemaValid": false
+    },
+    {
+      "pointer": "/data/production",
+      "mutation": {
+        "set": []
+      },
+      "result": "No production rows: the Overview page shows zeros.",
+      "contains": [
+        "0.0M",
+        "0 countries"
+      ]
+    },
+    {
+      "pointer": "/heroImageUrl",
+      "mutation": {
+        "set": "javascript:alert(1)"
+      },
+      "result": "An address that is not https, relative or data:image is dropped.",
+      "schemaValid": true,
+      "notContains": [
+        "javascript:"
+      ]
+    },
+    {
+      "pointer": "/page",
+      "mutation": {
+        "set": "Trade"
+      },
+      "result": "The Trade page for the same state.",
+      "contains": [
+        "data-page='Trade'",
+        "TRADE PENETRATION",
+        "Maren Isles leads at $810.1M",
+        "15-YEAR CAGR"
+      ]
+    },
+    {
+      "pointer": "/page",
+      "mutation": {
+        "set": "Production"
+      },
+      "result": "The Production page.",
+      "contains": [
+        "data-page='Production'",
+        "TOP PRODUCER",
+        "Brightwater",
+        "505.4K ha"
+      ]
+    },
+    {
+      "pointer": "/page",
+      "mutation": {
+        "set": "Tabular View"
+      },
+      "result": "The Tabular View page.",
+      "contains": [
+        "data-page='Tabular View'",
+        "Explore 5 countries"
+      ]
+    },
+    {
+      "pointer": "/page",
+      "mutation": {
+        "set": "Welcome"
+      },
+      "result": "The Welcome page (cover).",
+      "contains": [
+        "data-page='Welcome'",
+        "Harbourline freight ledger Data",
+        "10.5M"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "data": {
+        "countries": [
+          {
+            "name": "Maren Isles",
+            "continent": "Europe"
+          }
+        ],
+        "production": [
+          {
+            "country": "Maren Isles",
+            "year": 2025,
+            "element": "Production",
+            "value": 3200000
+          }
+        ],
+        "trade": []
+      }
+    },
+    {
+      "page": "Overview",
+      "year": 2025,
+      "continent": null,
+      "country": null,
+      "metric": "Production",
+      "prodMetric": "Production",
+      "viewMode": "Waffle",
+      "tradeFlow": "Export",
+      "sourceLabel": "Harbourline freight ledger",
+      "credit": [
+        "Harbourline Ferry Network",
+        "fictional data"
+      ],
+      "data": {
+        "countries": [
+          {
+            "name": "Maren Isles",
+            "continent": "Europe"
+          },
+          {
+            "name": "Skerry Union",
+            "continent": "Europe"
+          },
+          {
+            "name": "Tidewater",
+            "continent": "Americas"
+          },
+          {
+            "name": "Brightwater",
+            "continent": "Asia"
+          },
+          {
+            "name": "Lantern Rock",
+            "continent": "Oceania"
+          }
+        ],
+        "production": [
+          {
+            "country": "Maren Isles",
+            "year": 2010,
+            "element": "Production",
+            "value": 2400000
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2010,
+            "element": "Area harvested",
+            "value": 114286
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2010,
+            "element": "Yield",
+            "value": 21000
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2011,
+            "element": "Production",
+            "value": 2448000
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2011,
+            "element": "Area harvested",
+            "value": 116571
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2011,
+            "element": "Yield",
+            "value": 21000
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2012,
+            "element": "Production",
+            "value": 2496960
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2012,
+            "element": "Area harvested",
+            "value": 118903
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2012,
+            "element": "Yield",
+            "value": 21000
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2013,
+            "element": "Production",
+            "value": 2546899
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2013,
+            "element": "Area harvested",
+            "value": 121281
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2013,
+            "element": "Yield",
+            "value": 21000
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2014,
+            "element": "Production",
+            "value": 2597837
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2014,
+            "element": "Area harvested",
+            "value": 123707
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2014,
+            "element": "Yield",
+            "value": 21000
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2015,
+            "element": "Production",
+            "value": 2649794
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2015,
+            "element": "Area harvested",
+            "value": 126181
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2015,
+            "element": "Yield",
+            "value": 21000
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2016,
+            "element": "Production",
+            "value": 2702790
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2016,
+            "element": "Area harvested",
+            "value": 128704
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2016,
+            "element": "Yield",
+            "value": 21000
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2017,
+            "element": "Production",
+            "value": 2756846
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2017,
+            "element": "Area harvested",
+            "value": 131278
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2017,
+            "element": "Yield",
+            "value": 21000
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2018,
+            "element": "Production",
+            "value": 2811983
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2018,
+            "element": "Area harvested",
+            "value": 133904
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2018,
+            "element": "Yield",
+            "value": 21000
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2019,
+            "element": "Production",
+            "value": 2868222
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2019,
+            "element": "Area harvested",
+            "value": 136582
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2019,
+            "element": "Yield",
+            "value": 21000
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2020,
+            "element": "Production",
+            "value": 2925587
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2020,
+            "element": "Area harvested",
+            "value": 139314
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2020,
+            "element": "Yield",
+            "value": 21000
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2021,
+            "element": "Production",
+            "value": 2984098
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2021,
+            "element": "Area harvested",
+            "value": 142100
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2021,
+            "element": "Yield",
+            "value": 21000
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2022,
+            "element": "Production",
+            "value": 3043780
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2022,
+            "element": "Area harvested",
+            "value": 144942
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2022,
+            "element": "Yield",
+            "value": 21000
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2023,
+            "element": "Production",
+            "value": 3104656
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2023,
+            "element": "Area harvested",
+            "value": 147841
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2023,
+            "element": "Yield",
+            "value": 21000
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2024,
+            "element": "Production",
+            "value": 3166749
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2024,
+            "element": "Area harvested",
+            "value": 150798
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2024,
+            "element": "Yield",
+            "value": 21000
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2025,
+            "element": "Production",
+            "value": 3230084
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2025,
+            "element": "Area harvested",
+            "value": 153814
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2025,
+            "element": "Yield",
+            "value": 21000
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2010,
+            "element": "Production",
+            "value": 900000
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2010,
+            "element": "Area harvested",
+            "value": 51429
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2010,
+            "element": "Yield",
+            "value": 17500
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2011,
+            "element": "Production",
+            "value": 931500
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2011,
+            "element": "Area harvested",
+            "value": 53229
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2011,
+            "element": "Yield",
+            "value": 17500
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2012,
+            "element": "Production",
+            "value": 964102
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2012,
+            "element": "Area harvested",
+            "value": 55092
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2012,
+            "element": "Yield",
+            "value": 17500
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2013,
+            "element": "Production",
+            "value": 997846
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2013,
+            "element": "Area harvested",
+            "value": 57020
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2013,
+            "element": "Yield",
+            "value": 17500
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2014,
+            "element": "Production",
+            "value": 1032771
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2014,
+            "element": "Area harvested",
+            "value": 59015
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2014,
+            "element": "Yield",
+            "value": 17500
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2015,
+            "element": "Production",
+            "value": 1068918
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2015,
+            "element": "Area harvested",
+            "value": 61081
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2015,
+            "element": "Yield",
+            "value": 17500
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2016,
+            "element": "Production",
+            "value": 1106330
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2016,
+            "element": "Area harvested",
+            "value": 63219
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2016,
+            "element": "Yield",
+            "value": 17500
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2017,
+            "element": "Production",
+            "value": 1145051
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2017,
+            "element": "Area harvested",
+            "value": 65431
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2017,
+            "element": "Yield",
+            "value": 17500
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2018,
+            "element": "Production",
+            "value": 1185128
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2018,
+            "element": "Area harvested",
+            "value": 67722
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2018,
+            "element": "Yield",
+            "value": 17500
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2019,
+            "element": "Production",
+            "value": 1226608
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2019,
+            "element": "Area harvested",
+            "value": 70092
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2019,
+            "element": "Yield",
+            "value": 17500
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2020,
+            "element": "Production",
+            "value": 1269539
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2020,
+            "element": "Area harvested",
+            "value": 72545
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2020,
+            "element": "Yield",
+            "value": 17500
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2021,
+            "element": "Production",
+            "value": 1313973
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2021,
+            "element": "Area harvested",
+            "value": 75084
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2021,
+            "element": "Yield",
+            "value": 17500
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2022,
+            "element": "Production",
+            "value": 1359962
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2022,
+            "element": "Area harvested",
+            "value": 77712
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2022,
+            "element": "Yield",
+            "value": 17500
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2023,
+            "element": "Production",
+            "value": 1407560
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2023,
+            "element": "Area harvested",
+            "value": 80432
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2023,
+            "element": "Yield",
+            "value": 17500
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2024,
+            "element": "Production",
+            "value": 1456825
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2024,
+            "element": "Area harvested",
+            "value": 83247
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2024,
+            "element": "Yield",
+            "value": 17500
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2025,
+            "element": "Production",
+            "value": 1507814
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2025,
+            "element": "Area harvested",
+            "value": 86161
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2025,
+            "element": "Yield",
+            "value": 17500
+          },
+          {
+            "country": "Tidewater",
+            "year": 2010,
+            "element": "Production",
+            "value": 1500000
+          },
+          {
+            "country": "Tidewater",
+            "year": 2010,
+            "element": "Area harvested",
+            "value": 78947
+          },
+          {
+            "country": "Tidewater",
+            "year": 2010,
+            "element": "Yield",
+            "value": 19000
+          },
+          {
+            "country": "Tidewater",
+            "year": 2011,
+            "element": "Production",
+            "value": 1485000
+          },
+          {
+            "country": "Tidewater",
+            "year": 2011,
+            "element": "Area harvested",
+            "value": 78158
+          },
+          {
+            "country": "Tidewater",
+            "year": 2011,
+            "element": "Yield",
+            "value": 19000
+          },
+          {
+            "country": "Tidewater",
+            "year": 2012,
+            "element": "Production",
+            "value": 1470150
+          },
+          {
+            "country": "Tidewater",
+            "year": 2012,
+            "element": "Area harvested",
+            "value": 77376
+          },
+          {
+            "country": "Tidewater",
+            "year": 2012,
+            "element": "Yield",
+            "value": 19000
+          },
+          {
+            "country": "Tidewater",
+            "year": 2013,
+            "element": "Production",
+            "value": 1455449
+          },
+          {
+            "country": "Tidewater",
+            "year": 2013,
+            "element": "Area harvested",
+            "value": 76603
+          },
+          {
+            "country": "Tidewater",
+            "year": 2013,
+            "element": "Yield",
+            "value": 19000
+          },
+          {
+            "country": "Tidewater",
+            "year": 2014,
+            "element": "Production",
+            "value": 1440894
+          },
+          {
+            "country": "Tidewater",
+            "year": 2014,
+            "element": "Area harvested",
+            "value": 75837
+          },
+          {
+            "country": "Tidewater",
+            "year": 2014,
+            "element": "Yield",
+            "value": 19000
+          },
+          {
+            "country": "Tidewater",
+            "year": 2015,
+            "element": "Production",
+            "value": 1426485
+          },
+          {
+            "country": "Tidewater",
+            "year": 2015,
+            "element": "Area harvested",
+            "value": 75078
+          },
+          {
+            "country": "Tidewater",
+            "year": 2015,
+            "element": "Yield",
+            "value": 19000
+          },
+          {
+            "country": "Tidewater",
+            "year": 2016,
+            "element": "Production",
+            "value": 1412220
+          },
+          {
+            "country": "Tidewater",
+            "year": 2016,
+            "element": "Area harvested",
+            "value": 74327
+          },
+          {
+            "country": "Tidewater",
+            "year": 2016,
+            "element": "Yield",
+            "value": 19000
+          },
+          {
+            "country": "Tidewater",
+            "year": 2017,
+            "element": "Production",
+            "value": 1398098
+          },
+          {
+            "country": "Tidewater",
+            "year": 2017,
+            "element": "Area harvested",
+            "value": 73584
+          },
+          {
+            "country": "Tidewater",
+            "year": 2017,
+            "element": "Yield",
+            "value": 19000
+          },
+          {
+            "country": "Tidewater",
+            "year": 2018,
+            "element": "Production",
+            "value": 1384117
+          },
+          {
+            "country": "Tidewater",
+            "year": 2018,
+            "element": "Area harvested",
+            "value": 72848
+          },
+          {
+            "country": "Tidewater",
+            "year": 2018,
+            "element": "Yield",
+            "value": 19000
+          },
+          {
+            "country": "Tidewater",
+            "year": 2019,
+            "element": "Production",
+            "value": 1370276
+          },
+          {
+            "country": "Tidewater",
+            "year": 2019,
+            "element": "Area harvested",
+            "value": 72120
+          },
+          {
+            "country": "Tidewater",
+            "year": 2019,
+            "element": "Yield",
+            "value": 19000
+          },
+          {
+            "country": "Tidewater",
+            "year": 2020,
+            "element": "Production",
+            "value": 1356573
+          },
+          {
+            "country": "Tidewater",
+            "year": 2020,
+            "element": "Area harvested",
+            "value": 71399
+          },
+          {
+            "country": "Tidewater",
+            "year": 2020,
+            "element": "Yield",
+            "value": 19000
+          },
+          {
+            "country": "Tidewater",
+            "year": 2021,
+            "element": "Production",
+            "value": 1343007
+          },
+          {
+            "country": "Tidewater",
+            "year": 2021,
+            "element": "Area harvested",
+            "value": 70685
+          },
+          {
+            "country": "Tidewater",
+            "year": 2021,
+            "element": "Yield",
+            "value": 19000
+          },
+          {
+            "country": "Tidewater",
+            "year": 2022,
+            "element": "Production",
+            "value": 1329577
+          },
+          {
+            "country": "Tidewater",
+            "year": 2022,
+            "element": "Area harvested",
+            "value": 69978
+          },
+          {
+            "country": "Tidewater",
+            "year": 2022,
+            "element": "Yield",
+            "value": 19000
+          },
+          {
+            "country": "Tidewater",
+            "year": 2023,
+            "element": "Production",
+            "value": 1316282
+          },
+          {
+            "country": "Tidewater",
+            "year": 2023,
+            "element": "Area harvested",
+            "value": 69278
+          },
+          {
+            "country": "Tidewater",
+            "year": 2023,
+            "element": "Yield",
+            "value": 19000
+          },
+          {
+            "country": "Tidewater",
+            "year": 2024,
+            "element": "Production",
+            "value": 1303119
+          },
+          {
+            "country": "Tidewater",
+            "year": 2024,
+            "element": "Area harvested",
+            "value": 68585
+          },
+          {
+            "country": "Tidewater",
+            "year": 2024,
+            "element": "Yield",
+            "value": 19000
+          },
+          {
+            "country": "Tidewater",
+            "year": 2025,
+            "element": "Production",
+            "value": 1290088
+          },
+          {
+            "country": "Tidewater",
+            "year": 2025,
+            "element": "Area harvested",
+            "value": 67899
+          },
+          {
+            "country": "Tidewater",
+            "year": 2025,
+            "element": "Yield",
+            "value": 19000
+          },
+          {
+            "country": "Brightwater",
+            "year": 2010,
+            "element": "Production",
+            "value": 3100000
+          },
+          {
+            "country": "Brightwater",
+            "year": 2010,
+            "element": "Area harvested",
+            "value": 129167
+          },
+          {
+            "country": "Brightwater",
+            "year": 2010,
+            "element": "Yield",
+            "value": 24000
+          },
+          {
+            "country": "Brightwater",
+            "year": 2011,
+            "element": "Production",
+            "value": 3146500
+          },
+          {
+            "country": "Brightwater",
+            "year": 2011,
+            "element": "Area harvested",
+            "value": 131104
+          },
+          {
+            "country": "Brightwater",
+            "year": 2011,
+            "element": "Yield",
+            "value": 24000
+          },
+          {
+            "country": "Brightwater",
+            "year": 2012,
+            "element": "Production",
+            "value": 3193697
+          },
+          {
+            "country": "Brightwater",
+            "year": 2012,
+            "element": "Area harvested",
+            "value": 133071
+          },
+          {
+            "country": "Brightwater",
+            "year": 2012,
+            "element": "Yield",
+            "value": 24000
+          },
+          {
+            "country": "Brightwater",
+            "year": 2013,
+            "element": "Production",
+            "value": 3241603
+          },
+          {
+            "country": "Brightwater",
+            "year": 2013,
+            "element": "Area harvested",
+            "value": 135067
+          },
+          {
+            "country": "Brightwater",
+            "year": 2013,
+            "element": "Yield",
+            "value": 24000
+          },
+          {
+            "country": "Brightwater",
+            "year": 2014,
+            "element": "Production",
+            "value": 3290227
+          },
+          {
+            "country": "Brightwater",
+            "year": 2014,
+            "element": "Area harvested",
+            "value": 137093
+          },
+          {
+            "country": "Brightwater",
+            "year": 2014,
+            "element": "Yield",
+            "value": 24000
+          },
+          {
+            "country": "Brightwater",
+            "year": 2015,
+            "element": "Production",
+            "value": 3339580
+          },
+          {
+            "country": "Brightwater",
+            "year": 2015,
+            "element": "Area harvested",
+            "value": 139149
+          },
+          {
+            "country": "Brightwater",
+            "year": 2015,
+            "element": "Yield",
+            "value": 24000
+          },
+          {
+            "country": "Brightwater",
+            "year": 2016,
+            "element": "Production",
+            "value": 3389674
+          },
+          {
+            "country": "Brightwater",
+            "year": 2016,
+            "element": "Area harvested",
+            "value": 141236
+          },
+          {
+            "country": "Brightwater",
+            "year": 2016,
+            "element": "Yield",
+            "value": 24000
+          },
+          {
+            "country": "Brightwater",
+            "year": 2017,
+            "element": "Production",
+            "value": 3440519
+          },
+          {
+            "country": "Brightwater",
+            "year": 2017,
+            "element": "Area harvested",
+            "value": 143355
+          },
+          {
+            "country": "Brightwater",
+            "year": 2017,
+            "element": "Yield",
+            "value": 24000
+          },
+          {
+            "country": "Brightwater",
+            "year": 2018,
+            "element": "Production",
+            "value": 3492127
+          },
+          {
+            "country": "Brightwater",
+            "year": 2018,
+            "element": "Area harvested",
+            "value": 145505
+          },
+          {
+            "country": "Brightwater",
+            "year": 2018,
+            "element": "Yield",
+            "value": 24000
+          },
+          {
+            "country": "Brightwater",
+            "year": 2019,
+            "element": "Production",
+            "value": 3544509
+          },
+          {
+            "country": "Brightwater",
+            "year": 2019,
+            "element": "Area harvested",
+            "value": 147688
+          },
+          {
+            "country": "Brightwater",
+            "year": 2019,
+            "element": "Yield",
+            "value": 24000
+          },
+          {
+            "country": "Brightwater",
+            "year": 2020,
+            "element": "Production",
+            "value": 3597677
+          },
+          {
+            "country": "Brightwater",
+            "year": 2020,
+            "element": "Area harvested",
+            "value": 149903
+          },
+          {
+            "country": "Brightwater",
+            "year": 2020,
+            "element": "Yield",
+            "value": 24000
+          },
+          {
+            "country": "Brightwater",
+            "year": 2021,
+            "element": "Production",
+            "value": 3651642
+          },
+          {
+            "country": "Brightwater",
+            "year": 2021,
+            "element": "Area harvested",
+            "value": 152152
+          },
+          {
+            "country": "Brightwater",
+            "year": 2021,
+            "element": "Yield",
+            "value": 24000
+          },
+          {
+            "country": "Brightwater",
+            "year": 2022,
+            "element": "Production",
+            "value": 3706416
+          },
+          {
+            "country": "Brightwater",
+            "year": 2022,
+            "element": "Area harvested",
+            "value": 154434
+          },
+          {
+            "country": "Brightwater",
+            "year": 2022,
+            "element": "Yield",
+            "value": 24000
+          },
+          {
+            "country": "Brightwater",
+            "year": 2023,
+            "element": "Production",
+            "value": 3762013
+          },
+          {
+            "country": "Brightwater",
+            "year": 2023,
+            "element": "Area harvested",
+            "value": 156751
+          },
+          {
+            "country": "Brightwater",
+            "year": 2023,
+            "element": "Yield",
+            "value": 24000
+          },
+          {
+            "country": "Brightwater",
+            "year": 2024,
+            "element": "Production",
+            "value": 3818443
+          },
+          {
+            "country": "Brightwater",
+            "year": 2024,
+            "element": "Area harvested",
+            "value": 159102
+          },
+          {
+            "country": "Brightwater",
+            "year": 2024,
+            "element": "Yield",
+            "value": 24000
+          },
+          {
+            "country": "Brightwater",
+            "year": 2025,
+            "element": "Production",
+            "value": 3875719
+          },
+          {
+            "country": "Brightwater",
+            "year": 2025,
+            "element": "Area harvested",
+            "value": 161488
+          },
+          {
+            "country": "Brightwater",
+            "year": 2025,
+            "element": "Yield",
+            "value": 24000
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2010,
+            "element": "Production",
+            "value": 310000
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2010,
+            "element": "Area harvested",
+            "value": 20000
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2010,
+            "element": "Yield",
+            "value": 15500
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2011,
+            "element": "Production",
+            "value": 322400
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2011,
+            "element": "Area harvested",
+            "value": 20800
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2011,
+            "element": "Yield",
+            "value": 15500
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2012,
+            "element": "Production",
+            "value": 335296
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2012,
+            "element": "Area harvested",
+            "value": 21632
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2012,
+            "element": "Yield",
+            "value": 15500
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2013,
+            "element": "Production",
+            "value": 348708
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2013,
+            "element": "Area harvested",
+            "value": 22497
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2013,
+            "element": "Yield",
+            "value": 15500
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2014,
+            "element": "Production",
+            "value": 362656
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2014,
+            "element": "Area harvested",
+            "value": 23397
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2014,
+            "element": "Yield",
+            "value": 15500
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2015,
+            "element": "Production",
+            "value": 377162
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2015,
+            "element": "Area harvested",
+            "value": 24333
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2015,
+            "element": "Yield",
+            "value": 15500
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2016,
+            "element": "Production",
+            "value": 392249
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2016,
+            "element": "Area harvested",
+            "value": 25306
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2016,
+            "element": "Yield",
+            "value": 15500
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2017,
+            "element": "Production",
+            "value": 407939
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2017,
+            "element": "Area harvested",
+            "value": 26319
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2017,
+            "element": "Yield",
+            "value": 15500
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2018,
+            "element": "Production",
+            "value": 424256
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2018,
+            "element": "Area harvested",
+            "value": 27371
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2018,
+            "element": "Yield",
+            "value": 15500
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2019,
+            "element": "Production",
+            "value": 441227
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2019,
+            "element": "Area harvested",
+            "value": 28466
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2019,
+            "element": "Yield",
+            "value": 15500
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2020,
+            "element": "Production",
+            "value": 458876
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2020,
+            "element": "Area harvested",
+            "value": 29605
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2020,
+            "element": "Yield",
+            "value": 15500
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2021,
+            "element": "Production",
+            "value": 477231
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2021,
+            "element": "Area harvested",
+            "value": 30789
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2021,
+            "element": "Yield",
+            "value": 15500
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2022,
+            "element": "Production",
+            "value": 496320
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2022,
+            "element": "Area harvested",
+            "value": 32021
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2022,
+            "element": "Yield",
+            "value": 15500
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2023,
+            "element": "Production",
+            "value": 516173
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2023,
+            "element": "Area harvested",
+            "value": 33301
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2023,
+            "element": "Yield",
+            "value": 15500
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2024,
+            "element": "Production",
+            "value": 536820
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2024,
+            "element": "Area harvested",
+            "value": 34634
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2024,
+            "element": "Yield",
+            "value": 15500
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2025,
+            "element": "Production",
+            "value": 558292
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2025,
+            "element": "Area harvested",
+            "value": 36019
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2025,
+            "element": "Yield",
+            "value": 15500
+          }
+        ],
+        "trade": [
+          {
+            "country": "Maren Isles",
+            "year": 2010,
+            "element": "Export value",
+            "value": 520000
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2010,
+            "element": "Import value",
+            "value": 90000
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2010,
+            "element": "Export quantity",
+            "value": 358621
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2010,
+            "element": "Import quantity",
+            "value": 62069
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2011,
+            "element": "Export value",
+            "value": 535600
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2011,
+            "element": "Import value",
+            "value": 92700
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2011,
+            "element": "Export quantity",
+            "value": 369379
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2011,
+            "element": "Import quantity",
+            "value": 63931
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2012,
+            "element": "Export value",
+            "value": 551668
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2012,
+            "element": "Import value",
+            "value": 95481
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2012,
+            "element": "Export quantity",
+            "value": 380461
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2012,
+            "element": "Import quantity",
+            "value": 65849
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2013,
+            "element": "Export value",
+            "value": 568218
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2013,
+            "element": "Import value",
+            "value": 98345
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2013,
+            "element": "Export quantity",
+            "value": 391875
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2013,
+            "element": "Import quantity",
+            "value": 67824
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2014,
+            "element": "Export value",
+            "value": 585265
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2014,
+            "element": "Import value",
+            "value": 101296
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2014,
+            "element": "Export quantity",
+            "value": 403631
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2014,
+            "element": "Import quantity",
+            "value": 69859
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2015,
+            "element": "Export value",
+            "value": 602823
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2015,
+            "element": "Import value",
+            "value": 104335
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2015,
+            "element": "Export quantity",
+            "value": 415740
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2015,
+            "element": "Import quantity",
+            "value": 71955
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2016,
+            "element": "Export value",
+            "value": 620907
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2016,
+            "element": "Import value",
+            "value": 107465
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2016,
+            "element": "Export quantity",
+            "value": 428212
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2016,
+            "element": "Import quantity",
+            "value": 74114
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2017,
+            "element": "Export value",
+            "value": 639534
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2017,
+            "element": "Import value",
+            "value": 110689
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2017,
+            "element": "Export quantity",
+            "value": 441058
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2017,
+            "element": "Import quantity",
+            "value": 76337
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2018,
+            "element": "Export value",
+            "value": 658720
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2018,
+            "element": "Import value",
+            "value": 114009
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2018,
+            "element": "Export quantity",
+            "value": 454290
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2018,
+            "element": "Import quantity",
+            "value": 78627
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2019,
+            "element": "Export value",
+            "value": 678482
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2019,
+            "element": "Import value",
+            "value": 117430
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2019,
+            "element": "Export quantity",
+            "value": 467919
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2019,
+            "element": "Import quantity",
+            "value": 80986
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2020,
+            "element": "Export value",
+            "value": 698837
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2020,
+            "element": "Import value",
+            "value": 120952
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2020,
+            "element": "Export quantity",
+            "value": 481956
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2020,
+            "element": "Import quantity",
+            "value": 83415
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2021,
+            "element": "Export value",
+            "value": 719802
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2021,
+            "element": "Import value",
+            "value": 124581
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2021,
+            "element": "Export quantity",
+            "value": 496415
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2021,
+            "element": "Import quantity",
+            "value": 85918
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2022,
+            "element": "Export value",
+            "value": 741396
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2022,
+            "element": "Import value",
+            "value": 128318
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2022,
+            "element": "Export quantity",
+            "value": 511307
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2022,
+            "element": "Import quantity",
+            "value": 88496
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2023,
+            "element": "Export value",
+            "value": 763638
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2023,
+            "element": "Import value",
+            "value": 132168
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2023,
+            "element": "Export quantity",
+            "value": 526647
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2023,
+            "element": "Import quantity",
+            "value": 91150
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2024,
+            "element": "Export value",
+            "value": 786547
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2024,
+            "element": "Import value",
+            "value": 136133
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2024,
+            "element": "Export quantity",
+            "value": 542446
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2024,
+            "element": "Import quantity",
+            "value": 93885
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2025,
+            "element": "Export value",
+            "value": 810143
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2025,
+            "element": "Import value",
+            "value": 140217
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2025,
+            "element": "Export quantity",
+            "value": 558719
+          },
+          {
+            "country": "Maren Isles",
+            "year": 2025,
+            "element": "Import quantity",
+            "value": 96701
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2010,
+            "element": "Export value",
+            "value": 140000
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2010,
+            "element": "Import value",
+            "value": 210000
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2010,
+            "element": "Export quantity",
+            "value": 87500
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2010,
+            "element": "Import quantity",
+            "value": 131250
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2011,
+            "element": "Export value",
+            "value": 147000
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2011,
+            "element": "Import value",
+            "value": 220500
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2011,
+            "element": "Export quantity",
+            "value": 91875
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2011,
+            "element": "Import quantity",
+            "value": 137813
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2012,
+            "element": "Export value",
+            "value": 154350
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2012,
+            "element": "Import value",
+            "value": 231525
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2012,
+            "element": "Export quantity",
+            "value": 96469
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2012,
+            "element": "Import quantity",
+            "value": 144703
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2013,
+            "element": "Export value",
+            "value": 162068
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2013,
+            "element": "Import value",
+            "value": 243101
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2013,
+            "element": "Export quantity",
+            "value": 101292
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2013,
+            "element": "Import quantity",
+            "value": 151938
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2014,
+            "element": "Export value",
+            "value": 170171
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2014,
+            "element": "Import value",
+            "value": 255256
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2014,
+            "element": "Export quantity",
+            "value": 106357
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2014,
+            "element": "Import quantity",
+            "value": 159535
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2015,
+            "element": "Export value",
+            "value": 178679
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2015,
+            "element": "Import value",
+            "value": 268019
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2015,
+            "element": "Export quantity",
+            "value": 111675
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2015,
+            "element": "Import quantity",
+            "value": 167512
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2016,
+            "element": "Export value",
+            "value": 187613
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2016,
+            "element": "Import value",
+            "value": 281420
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2016,
+            "element": "Export quantity",
+            "value": 117258
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2016,
+            "element": "Import quantity",
+            "value": 175888
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2017,
+            "element": "Export value",
+            "value": 196994
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2017,
+            "element": "Import value",
+            "value": 295491
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2017,
+            "element": "Export quantity",
+            "value": 123121
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2017,
+            "element": "Import quantity",
+            "value": 184682
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2018,
+            "element": "Export value",
+            "value": 206844
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2018,
+            "element": "Import value",
+            "value": 310266
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2018,
+            "element": "Export quantity",
+            "value": 129277
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2018,
+            "element": "Import quantity",
+            "value": 193916
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2019,
+            "element": "Export value",
+            "value": 217186
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2019,
+            "element": "Import value",
+            "value": 325779
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2019,
+            "element": "Export quantity",
+            "value": 135741
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2019,
+            "element": "Import quantity",
+            "value": 203612
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2020,
+            "element": "Export value",
+            "value": 228045
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2020,
+            "element": "Import value",
+            "value": 342068
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2020,
+            "element": "Export quantity",
+            "value": 142528
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2020,
+            "element": "Import quantity",
+            "value": 213792
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2021,
+            "element": "Export value",
+            "value": 239448
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2021,
+            "element": "Import value",
+            "value": 359171
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2021,
+            "element": "Export quantity",
+            "value": 149655
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2021,
+            "element": "Import quantity",
+            "value": 224482
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2022,
+            "element": "Export value",
+            "value": 251420
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2022,
+            "element": "Import value",
+            "value": 377130
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2022,
+            "element": "Export quantity",
+            "value": 157137
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2022,
+            "element": "Import quantity",
+            "value": 235706
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2023,
+            "element": "Export value",
+            "value": 263991
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2023,
+            "element": "Import value",
+            "value": 395986
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2023,
+            "element": "Export quantity",
+            "value": 164994
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2023,
+            "element": "Import quantity",
+            "value": 247491
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2024,
+            "element": "Export value",
+            "value": 277190
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2024,
+            "element": "Import value",
+            "value": 415786
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2024,
+            "element": "Export quantity",
+            "value": 173244
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2024,
+            "element": "Import quantity",
+            "value": 259866
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2025,
+            "element": "Export value",
+            "value": 291050
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2025,
+            "element": "Import value",
+            "value": 436575
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2025,
+            "element": "Export quantity",
+            "value": 181906
+          },
+          {
+            "country": "Skerry Union",
+            "year": 2025,
+            "element": "Import quantity",
+            "value": 272859
+          },
+          {
+            "country": "Tidewater",
+            "year": 2010,
+            "element": "Export value",
+            "value": 260000
+          },
+          {
+            "country": "Tidewater",
+            "year": 2010,
+            "element": "Import value",
+            "value": 180000
+          },
+          {
+            "country": "Tidewater",
+            "year": 2010,
+            "element": "Export quantity",
+            "value": 200000
+          },
+          {
+            "country": "Tidewater",
+            "year": 2010,
+            "element": "Import quantity",
+            "value": 138462
+          },
+          {
+            "country": "Tidewater",
+            "year": 2011,
+            "element": "Export value",
+            "value": 262600
+          },
+          {
+            "country": "Tidewater",
+            "year": 2011,
+            "element": "Import value",
+            "value": 181800
+          },
+          {
+            "country": "Tidewater",
+            "year": 2011,
+            "element": "Export quantity",
+            "value": 202000
+          },
+          {
+            "country": "Tidewater",
+            "year": 2011,
+            "element": "Import quantity",
+            "value": 139846
+          },
+          {
+            "country": "Tidewater",
+            "year": 2012,
+            "element": "Export value",
+            "value": 265226
+          },
+          {
+            "country": "Tidewater",
+            "year": 2012,
+            "element": "Import value",
+            "value": 183618
+          },
+          {
+            "country": "Tidewater",
+            "year": 2012,
+            "element": "Export quantity",
+            "value": 204020
+          },
+          {
+            "country": "Tidewater",
+            "year": 2012,
+            "element": "Import quantity",
+            "value": 141245
+          },
+          {
+            "country": "Tidewater",
+            "year": 2013,
+            "element": "Export value",
+            "value": 267878
+          },
+          {
+            "country": "Tidewater",
+            "year": 2013,
+            "element": "Import value",
+            "value": 185454
+          },
+          {
+            "country": "Tidewater",
+            "year": 2013,
+            "element": "Export quantity",
+            "value": 206060
+          },
+          {
+            "country": "Tidewater",
+            "year": 2013,
+            "element": "Import quantity",
+            "value": 142657
+          },
+          {
+            "country": "Tidewater",
+            "year": 2014,
+            "element": "Export value",
+            "value": 270557
+          },
+          {
+            "country": "Tidewater",
+            "year": 2014,
+            "element": "Import value",
+            "value": 187309
+          },
+          {
+            "country": "Tidewater",
+            "year": 2014,
+            "element": "Export quantity",
+            "value": 208121
+          },
+          {
+            "country": "Tidewater",
+            "year": 2014,
+            "element": "Import quantity",
+            "value": 144084
+          },
+          {
+            "country": "Tidewater",
+            "year": 2015,
+            "element": "Export value",
+            "value": 273263
+          },
+          {
+            "country": "Tidewater",
+            "year": 2015,
+            "element": "Import value",
+            "value": 189182
+          },
+          {
+            "country": "Tidewater",
+            "year": 2015,
+            "element": "Export quantity",
+            "value": 210202
+          },
+          {
+            "country": "Tidewater",
+            "year": 2015,
+            "element": "Import quantity",
+            "value": 145524
+          },
+          {
+            "country": "Tidewater",
+            "year": 2016,
+            "element": "Export value",
+            "value": 275995
+          },
+          {
+            "country": "Tidewater",
+            "year": 2016,
+            "element": "Import value",
+            "value": 191074
+          },
+          {
+            "country": "Tidewater",
+            "year": 2016,
+            "element": "Export quantity",
+            "value": 212304
+          },
+          {
+            "country": "Tidewater",
+            "year": 2016,
+            "element": "Import quantity",
+            "value": 146980
+          },
+          {
+            "country": "Tidewater",
+            "year": 2017,
+            "element": "Export value",
+            "value": 278755
+          },
+          {
+            "country": "Tidewater",
+            "year": 2017,
+            "element": "Import value",
+            "value": 192984
+          },
+          {
+            "country": "Tidewater",
+            "year": 2017,
+            "element": "Export quantity",
+            "value": 214427
+          },
+          {
+            "country": "Tidewater",
+            "year": 2017,
+            "element": "Import quantity",
+            "value": 148450
+          },
+          {
+            "country": "Tidewater",
+            "year": 2018,
+            "element": "Export value",
+            "value": 281543
+          },
+          {
+            "country": "Tidewater",
+            "year": 2018,
+            "element": "Import value",
+            "value": 194914
+          },
+          {
+            "country": "Tidewater",
+            "year": 2018,
+            "element": "Export quantity",
+            "value": 216571
+          },
+          {
+            "country": "Tidewater",
+            "year": 2018,
+            "element": "Import quantity",
+            "value": 149934
+          },
+          {
+            "country": "Tidewater",
+            "year": 2019,
+            "element": "Export value",
+            "value": 284358
+          },
+          {
+            "country": "Tidewater",
+            "year": 2019,
+            "element": "Import value",
+            "value": 196863
+          },
+          {
+            "country": "Tidewater",
+            "year": 2019,
+            "element": "Export quantity",
+            "value": 218737
+          },
+          {
+            "country": "Tidewater",
+            "year": 2019,
+            "element": "Import quantity",
+            "value": 151433
+          },
+          {
+            "country": "Tidewater",
+            "year": 2020,
+            "element": "Export value",
+            "value": 287202
+          },
+          {
+            "country": "Tidewater",
+            "year": 2020,
+            "element": "Import value",
+            "value": 198832
+          },
+          {
+            "country": "Tidewater",
+            "year": 2020,
+            "element": "Export quantity",
+            "value": 220924
+          },
+          {
+            "country": "Tidewater",
+            "year": 2020,
+            "element": "Import quantity",
+            "value": 152948
+          },
+          {
+            "country": "Tidewater",
+            "year": 2021,
+            "element": "Export value",
+            "value": 290074
+          },
+          {
+            "country": "Tidewater",
+            "year": 2021,
+            "element": "Import value",
+            "value": 200820
+          },
+          {
+            "country": "Tidewater",
+            "year": 2021,
+            "element": "Export quantity",
+            "value": 223134
+          },
+          {
+            "country": "Tidewater",
+            "year": 2021,
+            "element": "Import quantity",
+            "value": 154477
+          },
+          {
+            "country": "Tidewater",
+            "year": 2022,
+            "element": "Export value",
+            "value": 292975
+          },
+          {
+            "country": "Tidewater",
+            "year": 2022,
+            "element": "Import value",
+            "value": 202829
+          },
+          {
+            "country": "Tidewater",
+            "year": 2022,
+            "element": "Export quantity",
+            "value": 225365
+          },
+          {
+            "country": "Tidewater",
+            "year": 2022,
+            "element": "Import quantity",
+            "value": 156022
+          },
+          {
+            "country": "Tidewater",
+            "year": 2023,
+            "element": "Export value",
+            "value": 295904
+          },
+          {
+            "country": "Tidewater",
+            "year": 2023,
+            "element": "Import value",
+            "value": 204857
+          },
+          {
+            "country": "Tidewater",
+            "year": 2023,
+            "element": "Export quantity",
+            "value": 227619
+          },
+          {
+            "country": "Tidewater",
+            "year": 2023,
+            "element": "Import quantity",
+            "value": 157582
+          },
+          {
+            "country": "Tidewater",
+            "year": 2024,
+            "element": "Export value",
+            "value": 298863
+          },
+          {
+            "country": "Tidewater",
+            "year": 2024,
+            "element": "Import value",
+            "value": 206905
+          },
+          {
+            "country": "Tidewater",
+            "year": 2024,
+            "element": "Export quantity",
+            "value": 229895
+          },
+          {
+            "country": "Tidewater",
+            "year": 2024,
+            "element": "Import quantity",
+            "value": 159158
+          },
+          {
+            "country": "Tidewater",
+            "year": 2025,
+            "element": "Export value",
+            "value": 301852
+          },
+          {
+            "country": "Tidewater",
+            "year": 2025,
+            "element": "Import value",
+            "value": 208974
+          },
+          {
+            "country": "Tidewater",
+            "year": 2025,
+            "element": "Export quantity",
+            "value": 232194
+          },
+          {
+            "country": "Tidewater",
+            "year": 2025,
+            "element": "Import quantity",
+            "value": 160750
+          },
+          {
+            "country": "Brightwater",
+            "year": 2010,
+            "element": "Export value",
+            "value": 95000
+          },
+          {
+            "country": "Brightwater",
+            "year": 2010,
+            "element": "Import value",
+            "value": 310000
+          },
+          {
+            "country": "Brightwater",
+            "year": 2010,
+            "element": "Export quantity",
+            "value": 63333
+          },
+          {
+            "country": "Brightwater",
+            "year": 2010,
+            "element": "Import quantity",
+            "value": 206667
+          },
+          {
+            "country": "Brightwater",
+            "year": 2011,
+            "element": "Export value",
+            "value": 98800
+          },
+          {
+            "country": "Brightwater",
+            "year": 2011,
+            "element": "Import value",
+            "value": 322400
+          },
+          {
+            "country": "Brightwater",
+            "year": 2011,
+            "element": "Export quantity",
+            "value": 65867
+          },
+          {
+            "country": "Brightwater",
+            "year": 2011,
+            "element": "Import quantity",
+            "value": 214933
+          },
+          {
+            "country": "Brightwater",
+            "year": 2012,
+            "element": "Export value",
+            "value": 102752
+          },
+          {
+            "country": "Brightwater",
+            "year": 2012,
+            "element": "Import value",
+            "value": 335296
+          },
+          {
+            "country": "Brightwater",
+            "year": 2012,
+            "element": "Export quantity",
+            "value": 68501
+          },
+          {
+            "country": "Brightwater",
+            "year": 2012,
+            "element": "Import quantity",
+            "value": 223531
+          },
+          {
+            "country": "Brightwater",
+            "year": 2013,
+            "element": "Export value",
+            "value": 106862
+          },
+          {
+            "country": "Brightwater",
+            "year": 2013,
+            "element": "Import value",
+            "value": 348708
+          },
+          {
+            "country": "Brightwater",
+            "year": 2013,
+            "element": "Export quantity",
+            "value": 71241
+          },
+          {
+            "country": "Brightwater",
+            "year": 2013,
+            "element": "Import quantity",
+            "value": 232472
+          },
+          {
+            "country": "Brightwater",
+            "year": 2014,
+            "element": "Export value",
+            "value": 111137
+          },
+          {
+            "country": "Brightwater",
+            "year": 2014,
+            "element": "Import value",
+            "value": 362656
+          },
+          {
+            "country": "Brightwater",
+            "year": 2014,
+            "element": "Export quantity",
+            "value": 74091
+          },
+          {
+            "country": "Brightwater",
+            "year": 2014,
+            "element": "Import quantity",
+            "value": 241771
+          },
+          {
+            "country": "Brightwater",
+            "year": 2015,
+            "element": "Export value",
+            "value": 115582
+          },
+          {
+            "country": "Brightwater",
+            "year": 2015,
+            "element": "Import value",
+            "value": 377162
+          },
+          {
+            "country": "Brightwater",
+            "year": 2015,
+            "element": "Export quantity",
+            "value": 77055
+          },
+          {
+            "country": "Brightwater",
+            "year": 2015,
+            "element": "Import quantity",
+            "value": 251442
+          },
+          {
+            "country": "Brightwater",
+            "year": 2016,
+            "element": "Export value",
+            "value": 120205
+          },
+          {
+            "country": "Brightwater",
+            "year": 2016,
+            "element": "Import value",
+            "value": 392249
+          },
+          {
+            "country": "Brightwater",
+            "year": 2016,
+            "element": "Export quantity",
+            "value": 80137
+          },
+          {
+            "country": "Brightwater",
+            "year": 2016,
+            "element": "Import quantity",
+            "value": 261499
+          },
+          {
+            "country": "Brightwater",
+            "year": 2017,
+            "element": "Export value",
+            "value": 125014
+          },
+          {
+            "country": "Brightwater",
+            "year": 2017,
+            "element": "Import value",
+            "value": 407939
+          },
+          {
+            "country": "Brightwater",
+            "year": 2017,
+            "element": "Export quantity",
+            "value": 83342
+          },
+          {
+            "country": "Brightwater",
+            "year": 2017,
+            "element": "Import quantity",
+            "value": 271959
+          },
+          {
+            "country": "Brightwater",
+            "year": 2018,
+            "element": "Export value",
+            "value": 130014
+          },
+          {
+            "country": "Brightwater",
+            "year": 2018,
+            "element": "Import value",
+            "value": 424256
+          },
+          {
+            "country": "Brightwater",
+            "year": 2018,
+            "element": "Export quantity",
+            "value": 86676
+          },
+          {
+            "country": "Brightwater",
+            "year": 2018,
+            "element": "Import quantity",
+            "value": 282838
+          },
+          {
+            "country": "Brightwater",
+            "year": 2019,
+            "element": "Export value",
+            "value": 135215
+          },
+          {
+            "country": "Brightwater",
+            "year": 2019,
+            "element": "Import value",
+            "value": 441227
+          },
+          {
+            "country": "Brightwater",
+            "year": 2019,
+            "element": "Export quantity",
+            "value": 90143
+          },
+          {
+            "country": "Brightwater",
+            "year": 2019,
+            "element": "Import quantity",
+            "value": 294151
+          },
+          {
+            "country": "Brightwater",
+            "year": 2020,
+            "element": "Export value",
+            "value": 140623
+          },
+          {
+            "country": "Brightwater",
+            "year": 2020,
+            "element": "Import value",
+            "value": 458876
+          },
+          {
+            "country": "Brightwater",
+            "year": 2020,
+            "element": "Export quantity",
+            "value": 93749
+          },
+          {
+            "country": "Brightwater",
+            "year": 2020,
+            "element": "Import quantity",
+            "value": 305917
+          },
+          {
+            "country": "Brightwater",
+            "year": 2021,
+            "element": "Export value",
+            "value": 146248
+          },
+          {
+            "country": "Brightwater",
+            "year": 2021,
+            "element": "Import value",
+            "value": 477231
+          },
+          {
+            "country": "Brightwater",
+            "year": 2021,
+            "element": "Export quantity",
+            "value": 97499
+          },
+          {
+            "country": "Brightwater",
+            "year": 2021,
+            "element": "Import quantity",
+            "value": 318154
+          },
+          {
+            "country": "Brightwater",
+            "year": 2022,
+            "element": "Export value",
+            "value": 152098
+          },
+          {
+            "country": "Brightwater",
+            "year": 2022,
+            "element": "Import value",
+            "value": 496320
+          },
+          {
+            "country": "Brightwater",
+            "year": 2022,
+            "element": "Export quantity",
+            "value": 101399
+          },
+          {
+            "country": "Brightwater",
+            "year": 2022,
+            "element": "Import quantity",
+            "value": 330880
+          },
+          {
+            "country": "Brightwater",
+            "year": 2023,
+            "element": "Export value",
+            "value": 158182
+          },
+          {
+            "country": "Brightwater",
+            "year": 2023,
+            "element": "Import value",
+            "value": 516173
+          },
+          {
+            "country": "Brightwater",
+            "year": 2023,
+            "element": "Export quantity",
+            "value": 105455
+          },
+          {
+            "country": "Brightwater",
+            "year": 2023,
+            "element": "Import quantity",
+            "value": 344115
+          },
+          {
+            "country": "Brightwater",
+            "year": 2024,
+            "element": "Export value",
+            "value": 164509
+          },
+          {
+            "country": "Brightwater",
+            "year": 2024,
+            "element": "Import value",
+            "value": 536820
+          },
+          {
+            "country": "Brightwater",
+            "year": 2024,
+            "element": "Export quantity",
+            "value": 109673
+          },
+          {
+            "country": "Brightwater",
+            "year": 2024,
+            "element": "Import quantity",
+            "value": 357880
+          },
+          {
+            "country": "Brightwater",
+            "year": 2025,
+            "element": "Export value",
+            "value": 171090
+          },
+          {
+            "country": "Brightwater",
+            "year": 2025,
+            "element": "Import value",
+            "value": 558292
+          },
+          {
+            "country": "Brightwater",
+            "year": 2025,
+            "element": "Export quantity",
+            "value": 114060
+          },
+          {
+            "country": "Brightwater",
+            "year": 2025,
+            "element": "Import quantity",
+            "value": 372195
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2010,
+            "element": "Export value",
+            "value": 12000
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2010,
+            "element": "Import value",
+            "value": 160000
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2010,
+            "element": "Export quantity",
+            "value": 7059
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2010,
+            "element": "Import quantity",
+            "value": 94118
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2011,
+            "element": "Export value",
+            "value": 12720
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2011,
+            "element": "Import value",
+            "value": 169600
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2011,
+            "element": "Export quantity",
+            "value": 7482
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2011,
+            "element": "Import quantity",
+            "value": 99765
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2012,
+            "element": "Export value",
+            "value": 13483
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2012,
+            "element": "Import value",
+            "value": 179776
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2012,
+            "element": "Export quantity",
+            "value": 7931
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2012,
+            "element": "Import quantity",
+            "value": 105751
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2013,
+            "element": "Export value",
+            "value": 14292
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2013,
+            "element": "Import value",
+            "value": 190563
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2013,
+            "element": "Export quantity",
+            "value": 8407
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2013,
+            "element": "Import quantity",
+            "value": 112096
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2014,
+            "element": "Export value",
+            "value": 15150
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2014,
+            "element": "Import value",
+            "value": 201996
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2014,
+            "element": "Export quantity",
+            "value": 8912
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2014,
+            "element": "Import quantity",
+            "value": 118821
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2015,
+            "element": "Export value",
+            "value": 16059
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2015,
+            "element": "Import value",
+            "value": 214116
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2015,
+            "element": "Export quantity",
+            "value": 9446
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2015,
+            "element": "Import quantity",
+            "value": 125951
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2016,
+            "element": "Export value",
+            "value": 17022
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2016,
+            "element": "Import value",
+            "value": 226963
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2016,
+            "element": "Export quantity",
+            "value": 10013
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2016,
+            "element": "Import quantity",
+            "value": 133508
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2017,
+            "element": "Export value",
+            "value": 18044
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2017,
+            "element": "Import value",
+            "value": 240581
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2017,
+            "element": "Export quantity",
+            "value": 10614
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2017,
+            "element": "Import quantity",
+            "value": 141518
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2018,
+            "element": "Export value",
+            "value": 19126
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2018,
+            "element": "Import value",
+            "value": 255016
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2018,
+            "element": "Export quantity",
+            "value": 11251
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2018,
+            "element": "Import quantity",
+            "value": 150009
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2019,
+            "element": "Export value",
+            "value": 20274
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2019,
+            "element": "Import value",
+            "value": 270317
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2019,
+            "element": "Export quantity",
+            "value": 11926
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2019,
+            "element": "Import quantity",
+            "value": 159010
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2020,
+            "element": "Export value",
+            "value": 21490
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2020,
+            "element": "Import value",
+            "value": 286536
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2020,
+            "element": "Export quantity",
+            "value": 12641
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2020,
+            "element": "Import quantity",
+            "value": 168550
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2021,
+            "element": "Export value",
+            "value": 22780
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2021,
+            "element": "Import value",
+            "value": 303728
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2021,
+            "element": "Export quantity",
+            "value": 13400
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2021,
+            "element": "Import quantity",
+            "value": 178663
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2022,
+            "element": "Export value",
+            "value": 24146
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2022,
+            "element": "Import value",
+            "value": 321951
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2022,
+            "element": "Export quantity",
+            "value": 14204
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2022,
+            "element": "Import quantity",
+            "value": 189383
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2023,
+            "element": "Export value",
+            "value": 25595
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2023,
+            "element": "Import value",
+            "value": 341269
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2023,
+            "element": "Export quantity",
+            "value": 15056
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2023,
+            "element": "Import quantity",
+            "value": 200746
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2024,
+            "element": "Export value",
+            "value": 27131
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2024,
+            "element": "Import value",
+            "value": 361745
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2024,
+            "element": "Export quantity",
+            "value": 15959
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2024,
+            "element": "Import quantity",
+            "value": 212791
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2025,
+            "element": "Export value",
+            "value": 28759
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2025,
+            "element": "Import value",
+            "value": 383449
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2025,
+            "element": "Export quantity",
+            "value": 16917
+          },
+          {
+            "country": "Lantern Rock",
+            "year": 2025,
+            "element": "Import quantity",
+            "value": 225558
+          }
+        ]
+      }
+    }
+  ]
+}

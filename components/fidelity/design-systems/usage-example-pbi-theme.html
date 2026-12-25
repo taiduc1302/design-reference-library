@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PBI theme - usage example (fictional brand)</title>
+<link rel="stylesheet" href="./pbi-theme.css">
+<style>
+  /* Layout only; every colour, radius, font and size comes from pbi-theme.css. */
+  body { margin: 0; }
+  #report { min-height: 100vh; box-sizing: border-box; padding: 16px; background: var(--pbi-canvas); color: var(--pbi-text-primary); font-family: var(--pbi-font); }
+  .ex-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 12px; }
+  .ex-card { flex: 1 1 200px; }
+  .ex-plain { background: var(--pbi-surface); border: var(--pbi-border-width) solid var(--pbi-border-color); box-shadow: var(--pbi-shadow); } /* a card of your own on the default shape */
+  .ex-card .pbi-shape__subtitle { font-size: var(--pbi-text-callout); font-weight: 700; color: var(--pbi-text-primary); }
+  .ex-dots { display: flex; gap: 6px; padding: 0; margin: 0; list-style: none; }
+  .ex-dots li { inline-size: 22px; block-size: 22px; border-radius: 50%; }
+</style>
+</head>
+<body>
+<!-- class="pbi-theme" scopes the theme; data-border picks one of the four documented border styles. -->
+<div class="pbi-theme" id="report" data-border="rounded">
+  <header class="pbi-shape pbi-shape--report-header">
+    <p class="pbi-shape__title">Harbourline Ferry Network</p>
+    <p class="pbi-shape__subtitle">Fleet report · week 23</p>
+  </header>
+  <div class="ex-row">
+    <section class="pbi-shape ex-card ex-plain">
+      <p class="pbi-shape__title">On-time sailings</p>
+      <p class="pbi-shape__subtitle">91.4%</p>
+    </section>
+    <section class="pbi-shape pbi-shape--metric-highlight ex-card">
+      <p class="pbi-shape__title">Vessels in service</p>
+      <p class="pbi-shape__subtitle">14 of 16</p>
+    </section>
+    <section class="pbi-shape pbi-shape--info-card ex-card">
+      <p class="pbi-shape__title">Notice</p>
+      <p class="pbi-shape__subtitle">Skerry Point pier closed</p>
+    </section>
+  </div>
+  <div class="ex-row">
+    <span class="pbi-shape pbi-shape--badge">Draft</span>
+    <button type="button" class="pbi-btn pbi-btn--brand">Publish</button>
+    <button type="button" class="pbi-btn pbi-btn--surface">Export</button>
+    <button type="button" class="pbi-btn">Cancel</button>
+    <ul class="ex-dots" aria-label="Chart colours 1 to 8"></ul>
+  </div>
+</div>
+<script type="module">
+import { generatePalette, paletteToCssVariables } from './pbi-theme-engine.mjs';
+
+// Fictional brand: Harbourline navy, signal orange and sea teal. Without this script the page shows the
+// palette pbi-theme.css was generated for (#20252e, #f5b833, #3b82f6).
+const input = {
+  primary: '#12324a',
+  secondary: '#e8833a',
+  tertiary: '#2a9d8f',
+  mode: 'light',
+  accessibility: 'wcag-aa',
+};
+
+const { palette, meta } = generatePalette(input);
+const report = document.querySelector('#report');
+// Set the 39 engine values on the element that carries class="pbi-theme": the semantic names
+// (--pbi-accent, --pbi-chart-1 and so on) are resolved there.
+for (const [name, value] of Object.entries(paletteToCssVariables(palette))) report.style.setProperty(name, value);
+if (input.mode === 'dark') report.dataset.mode = 'dark';
+
+report.querySelector('.ex-dots').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<li style="background: var(--pbi-chart-${n})"></li>`).join('');
+console.info(`${meta.accessibility_adjustments.length} colours changed for contrast`);
+</script>
+</body>
+</html>

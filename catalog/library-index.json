@@ -1860,8 +1860,8 @@
       ],
       "demo": "components/fidelity/city-tutorial/demo.html",
       "source_doc": "components/fidelity/city-tutorial/SOURCE.md",
-      "usage_doc": null,
-      "input_schema": null,
+      "usage_doc": "components/fidelity/city-tutorial/USAGE.md",
+      "input_schema": "components/fidelity/city-tutorial/input.schema.json",
       "design_doc": null,
       "licence": {
         "spdx": "MIT",
@@ -1958,9 +1958,11 @@
         "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt",
         "components/fidelity/city-shared/city-shared.mjs",
         "components/fidelity/city-tutorial/SOURCE.md",
+        "components/fidelity/city-tutorial/USAGE.md",
         "components/fidelity/city-tutorial/city-tutorial.css",
         "components/fidelity/city-tutorial/city-tutorial.mjs",
         "components/fidelity/city-tutorial/fixtures.mjs",
+        "components/fidelity/city-tutorial/input.schema.json",
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
       ]
@@ -2894,8 +2896,8 @@
       ],
       "demo": "components/fidelity/peaches-tutorial/demo.html",
       "source_doc": "components/fidelity/peaches-tutorial/SOURCE.md",
-      "usage_doc": null,
-      "input_schema": null,
+      "usage_doc": "components/fidelity/peaches-tutorial/USAGE.md",
+      "input_schema": "components/fidelity/peaches-tutorial/input.schema.json",
       "design_doc": null,
       "licence": {
         "spdx": "MIT",
@@ -3039,8 +3041,10 @@
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
         "components/fidelity/peaches-tutorial/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-tutorial/SOURCE.md",
+        "components/fidelity/peaches-tutorial/USAGE.md",
         "components/fidelity/peaches-tutorial/fixtures.mjs",
         "components/fidelity/peaches-tutorial/guides.mjs",
+        "components/fidelity/peaches-tutorial/input.schema.json",
         "components/fidelity/peaches-tutorial/peaches-tutorial.css",
         "components/fidelity/peaches-tutorial/peaches-tutorial.mjs"
       ]
@@ -4020,7 +4024,7 @@
       "fixtures_closure": [],
       "demo": "components/fidelity/design-systems/specimen.html",
       "source_doc": "components/fidelity/design-systems/SOURCE.md",
-      "usage_doc": null,
+      "usage_doc": "components/fidelity/design-systems/USAGE.design-system-city.md",
       "input_schema": null,
       "design_doc": "components/fidelity/design-systems/DESIGN-city.md",
       "licence": {
@@ -4104,6 +4108,7 @@
         "components/fidelity/design-systems/DESIGN-city.md",
         "components/fidelity/design-systems/LICENSE-city-sustainability-scorecard.txt",
         "components/fidelity/design-systems/SOURCE.md",
+        "components/fidelity/design-systems/USAGE.design-system-city.md",
         "components/fidelity/design-systems/city.css"
       ]
     },
@@ -4182,8 +4187,8 @@
       "fixtures_closure": [],
       "demo": "components/fidelity/design-systems/specimen.html",
       "source_doc": "components/fidelity/design-systems/SOURCE.md",
-      "usage_doc": null,
-      "input_schema": null,
+      "usage_doc": "components/fidelity/design-systems/USAGE.design-system-pbi-theme.md",
+      "input_schema": "components/fidelity/design-systems/design-system-pbi-theme.input.schema.json",
       "design_doc": "components/fidelity/design-systems/DESIGN-pbi-theme.md",
       "licence": {
         "spdx": "MIT",
@@ -4270,6 +4275,8 @@
         "components/fidelity/design-systems/DESIGN-pbi-theme.md",
         "components/fidelity/design-systems/LICENSE-pbi-theme.txt",
         "components/fidelity/design-systems/SOURCE.md",
+        "components/fidelity/design-systems/USAGE.design-system-pbi-theme.md",
+        "components/fidelity/design-systems/design-system-pbi-theme.input.schema.json",
         "components/fidelity/design-systems/pbi-theme-engine.mjs",
         "components/fidelity/design-systems/pbi-theme.css"
       ]
@@ -4342,7 +4349,7 @@
       "fixtures_closure": [],
       "demo": "components/fidelity/design-systems/specimen.html",
       "source_doc": "components/fidelity/design-systems/SOURCE.md",
-      "usage_doc": null,
+      "usage_doc": "components/fidelity/design-systems/USAGE.design-system-peaches.md",
       "input_schema": null,
       "design_doc": "components/fidelity/design-systems/DESIGN-peaches.md",
       "licence": {
@@ -4438,6 +4445,7 @@
         "components/fidelity/design-systems/DESIGN-peaches.md",
         "components/fidelity/design-systems/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/design-systems/SOURCE.md",
+        "components/fidelity/design-systems/USAGE.design-system-peaches.md",
         "components/fidelity/design-systems/peaches.css",
         "components/fidelity/fonts/OFL-CormorantGaramond.txt",
         "components/fidelity/fonts/OFL-InstrumentSans.txt",
@@ -5300,8 +5308,8 @@
       ],
       "demo": "components/fidelity/city-dashboard/report-demo.html",
       "source_doc": "components/fidelity/city-dashboard/SOURCE.md",
-      "usage_doc": null,
-      "input_schema": null,
+      "usage_doc": "components/fidelity/city-dashboard/USAGE.city-report-pages.md",
+      "input_schema": "components/fidelity/city-dashboard/city-report-pages.input.schema.json",
       "design_doc": null,
       "licence": {
         "spdx": "MIT",
@@ -5426,6 +5434,7 @@
         "LICENSE",
         "components/fidelity/city-dashboard/LICENSE-city-sustainability-scorecard.txt",
         "components/fidelity/city-dashboard/SOURCE.md",
+        "components/fidelity/city-dashboard/USAGE.city-report-pages.md",
         "components/fidelity/city-dashboard/city-art.mjs",
         "components/fidelity/city-dashboard/city-dashboard.css",
         "components/fidelity/city-dashboard/city-dashboard.mjs",
@@ -5436,6 +5445,7 @@
         "components/fidelity/city-dashboard/city-report-data.mjs",
         "components/fidelity/city-dashboard/city-report-html.mjs",
         "components/fidelity/city-dashboard/city-report-native.mjs",
+        "components/fidelity/city-dashboard/city-report-pages.input.schema.json",
         "components/fidelity/city-dashboard/city-report-tutorial.mjs",
         "components/fidelity/city-dashboard/city-report.css",
         "components/fidelity/city-dashboard/city-report.mjs",
@@ -5602,8 +5612,8 @@
       ],
       "demo": "components/fidelity/peaches-dashboard/demo.html",
       "source_doc": "components/fidelity/peaches-dashboard/SOURCE.md",
-      "usage_doc": null,
-      "input_schema": null,
+      "usage_doc": "components/fidelity/peaches-dashboard/USAGE.md",
+      "input_schema": "components/fidelity/peaches-dashboard/input.schema.json",
       "design_doc": null,
       "licence": {
         "spdx": "MIT",
@@ -5761,7 +5771,9 @@
         "components/fidelity/fonts/jost-latin-300-600.woff2",
         "components/fidelity/peaches-dashboard/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-dashboard/SOURCE.md",
+        "components/fidelity/peaches-dashboard/USAGE.md",
         "components/fidelity/peaches-dashboard/fixtures.mjs",
+        "components/fidelity/peaches-dashboard/input.schema.json",
         "components/fidelity/peaches-dashboard/peaches-art.mjs",
         "components/fidelity/peaches-dashboard/peaches-dashboard.css",
         "components/fidelity/peaches-dashboard/peaches-dashboard.mjs",

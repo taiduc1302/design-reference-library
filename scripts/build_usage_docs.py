@@ -14,6 +14,13 @@ are rewritten, from sources that tests execute:
     fallbacks <schema.json>  the schema's `x-fallbacks` list (input that is accepted and what is rendered instead)
     css-vars [sheet.css]     every custom property the stylesheet(s) declare or read, with the default found
                              in the CSS and the effect text from the manifest
+    css-groups [sheet.css]   the same properties by group (manifest `cssGroups`: title, pattern, effect, override),
+                             for a design system or a page with too many properties for one row each; every
+                             property must fall into exactly one group
+    classes [sheet.css]      class names and data attributes the stylesheet(s) select on, with the manifest
+                             `classes` text; a key ending in `*` documents a family (`.pbi-shape--*`)
+    listing <name>           a table read from an exported constant (manifest `listings`: module, from, each,
+                             columns), for the steps of a tutorial or the visuals of a page
     example <file>           the file, verbatim, in a fenced block
     hard-wired               the manifest's list of copy that cannot be changed through the input
     renders <schema.json>    strings the second-domain example prints (manifest `exampleRenders`)
@@ -336,15 +343,8 @@ def css_custom_properties(css: str) -> dict:
 
 
 def css_vars_block(entry: dict, arg: str | None, _node) -> str:
-    sheets = [arg] if arg else entry.get('stylesheets', [])
     effects = entry.get('cssVars', {})
-    props: dict = {}
-    for sheet in sheets:
-        for name, info in css_custom_properties(read(FIDELITY / entry['folder'] / sheet)).items():
-            merged = props.setdefault(name, {'declared': [], 'fallbacks': [], 'read': False})
-            merged['declared'] += [v for v in info['declared'] if v not in merged['declared']]
-            merged['fallbacks'] += [v for v in info['fallbacks'] if v not in merged['fallbacks']]
-            merged['read'] = merged['read'] or info['read']
+    props = merged_custom_properties(entry, [arg] if arg else entry.get('stylesheets', []))
     if not arg:
         missing = [n for n in props if n not in effects]
         stale = [n for n in effects if n not in props]
@@ -368,6 +368,120 @@ def css_vars_block(entry: dict, arg: str | None, _node) -> str:
             default = 'none'
             where = 'not declared, read without a fallback'
         rows.append(f"| `{name}` | {cell(default)} | {cell(where)} | {cell(effects.get(name, ''))} |")
+    return '\n'.join(rows) + '\n'
+
+
+def merged_custom_properties(entry: dict, sheets: list[str]) -> dict:
+    props: dict = {}
+    for sheet in sheets:
+        for name, info in css_custom_properties(read(FIDELITY / entry['folder'] / sheet)).items():
+            merged = props.setdefault(name, {'declared': [], 'fallbacks': [], 'read': False})
+            merged['declared'] += [v for v in info['declared'] if v not in merged['declared']]
+            merged['fallbacks'] += [v for v in info['fallbacks'] if v not in merged['fallbacks']]
+            merged['read'] = merged['read'] or info['read']
+    return props
+
+
+def group_custom_properties(entry: dict, props: dict) -> list[tuple[dict, list[str]]]:
+    """[(group, [property names])] in manifest order; raises unless every property is in exactly one group."""
+    groups = entry.get('cssGroups', [])
+    members: list[list[str]] = [[] for _ in groups]
+    for name in props:
+        hits = [i for i, group in enumerate(groups) if re.search(group['pattern'], name)]
+        if len(hits) != 1:
+            titles = [groups[i]['title'] for i in hits]
+            raise DocError(f"{entry['id']}: {name} must match exactly one cssGroups pattern, matches {titles or 'none'}")
+        members[hits[0]].append(name)
+    empty = [group['title'] for group, names in zip(groups, members) if not names]
+    if empty:
+        raise DocError(f"{entry['id']}: cssGroups without a property in the stylesheets: {empty}")
+    return list(zip(groups, members))
+
+
+def css_groups_block(entry: dict, arg: str | None, _node) -> str:
+    props = merged_custom_properties(entry, [arg] if arg else entry.get('stylesheets', []))
+    rows = ['| Group | Properties and defaults | Declared on | What it is for | Override |', '|---|---|---|---|---|']
+    for group, names in group_custom_properties(entry, props):
+        shown, first, later = [], [], []
+        for name in names:
+            info = props[name]
+            if info['declared']:
+                value, selector = info['declared'][0]
+                shown.append(f'{code(name)} {code(value)}')
+                if selector not in first:
+                    first.append(selector)
+                later += [sel for _, sel in info['declared'][1:] if sel not in later and sel not in first]
+            elif info['fallbacks']:
+                shown.append(f"{code(name)} {code(info['fallbacks'][0])} (`var()` fallback)")
+            else:
+                shown.append(f'{code(name)} (no default)')
+        where = ', '.join(code(sel) for sel in first) if first else 'not declared: set it on any ancestor'
+        if later:
+            where += '; set again on ' + ', '.join(code(sel) for sel in later)
+        rows.append(f"| {cell(group['title'])} ({len(names)}) | {cell(', '.join(shown))} | {cell(where)} | {cell(group['effect'])} | {cell(group['override'])} |")
+    return '\n'.join(rows) + '\n'
+
+
+def css_hooks(css: str) -> list[str]:
+    """Class names (`.name`) and data attributes (`[data-x="v"]`) the style rules select on, in order of first use."""
+    css = strip_css_comments(css)
+    hooks: list[str] = []
+    last = 0
+    for m in re.finditer(r'[{};]', css):
+        if m.group(0) == '{':
+            prelude = css[last:m.start()].strip()
+            if not prelude.startswith('@'):
+                prelude = re.sub(r'"[^"]*"|\'[^\']*\'', lambda q: q.group(0).replace('.', '\0'), prelude)
+                for hit in re.finditer(r'\.(-?[A-Za-z_][\w-]*)|\[(data-[\w-]+)(?:=("[^"]*"|\'[^\']*\'))?\]', prelude):
+                    hook = f'.{hit.group(1)}' if hit.group(1) else f'[{hit.group(2)}' + (f'="{hit.group(3)[1:-1]}"]' if hit.group(3) else ']')
+                    hook = hook.replace('\0', '.')
+                    if hook not in hooks:
+                        hooks.append(hook)
+        last = m.end()
+    return hooks
+
+
+def match_hooks(entry: dict, hooks: list[str]) -> list[tuple[str, list[str]]]:
+    """[(manifest key, [hooks])]; an exact key wins over a family key (`.pbi-shape--*`)."""
+    keys = list(entry.get('classes', {}))
+    members: dict = {key: [] for key in keys}
+    for hook in hooks:
+        if hook in members:
+            members[hook].append(hook)
+            continue
+        families = [key for key in keys if key.endswith('*') and hook.startswith(key[:-1])]
+        if len(families) != 1:
+            raise DocError(f"{entry['id']}: {hook} must be a key of the manifest `classes` or match exactly one family, matches {families or 'none'}")
+        members[families[0]].append(hook)
+    unused = [key for key in keys if not members[key]]
+    if unused:
+        raise DocError(f"{entry['id']}: manifest `classes` keys that occur in no stylesheet: {unused}")
+    return [(key, members[key]) for key in keys]
+
+
+def classes_block(entry: dict, arg: str | None, _node) -> str:
+    sheets = [arg] if arg else entry.get('stylesheets', [])
+    hooks: list[str] = []
+    for sheet in sheets:
+        hooks += [h for h in css_hooks(read(FIDELITY / entry['folder'] / sheet)) if h not in hooks]
+    if not hooks:
+        return 'The stylesheet selects on no class name and no data attribute: it only declares custom properties.\n'
+    texts = entry.get('classes', {})
+    rows = ['| Class or attribute | Use |', '|---|---|']
+    for key, found in match_hooks(entry, hooks):
+        shown = code(key) if not key.endswith('*') else f'{code(key)} ({len(found)}): ' + ', '.join(code(h) for h in found)
+        rows.append(f'| {cell(shown)} | {cell(texts[key])} |')
+    return '\n'.join(rows) + '\n'
+
+
+def listing_block(entry: dict, arg: str | None, node: dict) -> str:
+    listing = node.get('listings', {}).get(arg or '')
+    if not listing:
+        raise DocError(f"{entry['id']}: no manifest `listings` entry named {arg}")
+    if not listing['rows']:
+        raise DocError(f"{entry['id']}: listing {arg} has no rows")
+    rows = ['| ' + ' | '.join(cell(h) for h in listing['headings']) + ' |', '|' + '---|' * len(listing['headings'])]
+    rows += ['| ' + ' | '.join(cell(value) for value in row) + ' |' for row in listing['rows']]
     return '\n'.join(rows) + '\n'
 
 
@@ -400,7 +514,8 @@ def renders_block(entry: dict, arg: str | None, _node) -> str:
 
 
 BUILDERS = {'api': api_block, 'input': input_block, 'throws': throws_block, 'fallbacks': fallbacks_block,
-            'css-vars': css_vars_block, 'example': example_block, 'hard-wired': hard_wired_block, 'renders': renders_block}
+            'css-vars': css_vars_block, 'css-groups': css_groups_block, 'classes': classes_block, 'listing': listing_block,
+            'example': example_block, 'hard-wired': hard_wired_block, 'renders': renders_block}
 
 
 def node_exports() -> dict:
@@ -442,7 +557,8 @@ def sync_examples(entry: dict, node: dict, check: bool) -> list[str]:
     for example in entry.get('examples', []):
         ref = example.get('input')
         if ref:
-            wanted.setdefault(ref['schema'], {})[ref.get('index', 1)] = node['exampleInputs'][ref['schema']]
+            index = ref.get('index', 1)
+            wanted.setdefault(ref['schema'], {})[index] = node['exampleInputs'][f"{ref['schema']}#{index}"]
     stale = []
     for name, by_index in wanted.items():
         path = FIDELITY / entry['folder'] / name

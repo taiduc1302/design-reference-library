@@ -1,0 +1,1137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/taiduc1302/design-reference-library/components/fidelity/peaches-tutorial/input.schema.json",
+  "title": "Peaches tutorial guide input",
+  "description": "Input of computeTutorialModel, renderTutorialGuide and mountTutorialGuide (peaches-tutorial.mjs). Three forms: the key of one of the four source guides as a string (\"overview\", \"production\", \"trade\", \"tabular\"); an object { guide: key }; or a guide of your own, in the panel variant (title, items, note) or the card variant (title, sections, tip). The code ignores unknown members and the members of the other variant; this schema rejects unknown members to catch typos.",
+  "type": [
+    "string",
+    "object"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "type": "string"
+      },
+      "then": {
+        "enum": [
+          "overview",
+          "production",
+          "trade",
+          "tabular"
+        ]
+      }
+    },
+    {
+      "if": {
+        "type": "object",
+        "required": [
+          "guide"
+        ]
+      },
+      "then": {},
+      "else": {
+        "if": {
+          "type": "object"
+        },
+        "then": {
+          "required": [
+            "title"
+          ],
+          "if": {
+            "properties": {
+              "variant": {
+                "const": "card"
+              }
+            },
+            "required": [
+              "variant"
+            ]
+          },
+          "then": {
+            "required": [
+              "sections"
+            ]
+          },
+          "else": {
+            "required": [
+              "items"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "properties": {
+    "guide": {
+      "enum": [
+        "overview",
+        "production",
+        "trade",
+        "tabular"
+      ],
+      "description": "Key of a source guide (the same as passing the key as a string). When this member is present every other member is ignored. overview, production and trade are side panels, tabular is a card."
+    },
+    "variant": {
+      "enum": [
+        "panel",
+        "card"
+      ],
+      "default": "panel",
+      "description": "panel: a 340 px side panel on the right of the host with a list of items, each an icon, a title, a description and an optional tip. card: a card that fills the host, with titled sections of short marked items, rich text and a tip box at the bottom."
+    },
+    "badge": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Small upper-case label above the title. An empty string throws; leave it out for the default.",
+      "default": "HOW TO READ"
+    },
+    "title": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Heading of the guide and accessible name of the dialog. Long titles wrap.",
+      "x-required": "yes, for a guide of your own"
+    },
+    "subtitle": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Line under the title; in a panel it is also the dialog's description. Left out: no line. An empty string throws."
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "x-required": "yes, in a panel",
+      "description": "Panel only: the explained visuals, top to bottom. The list scrolls inside the panel when it is taller than the host. Ignored in a card.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "description"
+        ],
+        "properties": {
+          "icon": {
+            "enum": [
+              "info",
+              "book",
+              "plusSquare",
+              "layers",
+              "arrowLeft",
+              "trend",
+              "pulse",
+              "donut",
+              "pin",
+              "podium",
+              "field",
+              "bars",
+              "tiles",
+              "gauge",
+              "columns",
+              "sheet",
+              "grid",
+              "search",
+              "chevron",
+              "table",
+              "alert"
+            ],
+            "default": "plusSquare",
+            "description": "One of the 21 line icons of the source guides (the GUIDE_ICONS export)."
+          },
+          "title": {
+            "type": "string",
+            "pattern": "\\S",
+            "description": "Name of the visual."
+          },
+          "description": {
+            "type": "string",
+            "pattern": "\\S",
+            "description": "What it shows. Plain text; long words break."
+          },
+          "tip": {
+            "type": "string",
+            "pattern": "\\S",
+            "description": "Optional hint in italic accent colour under the description. An empty string throws."
+          }
+        }
+      }
+    },
+    "note": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Panel only: closing note under the items. Ignored in a card."
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "x-required": "yes, in a card",
+      "description": "Card only: titled groups of items. The card body scrolls when it is taller than the host. Ignored in a panel.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "items"
+        ],
+        "properties": {
+          "icon": {
+            "enum": [
+              "info",
+              "book",
+              "plusSquare",
+              "layers",
+              "arrowLeft",
+              "trend",
+              "pulse",
+              "donut",
+              "pin",
+              "podium",
+              "field",
+              "bars",
+              "tiles",
+              "gauge",
+              "columns",
+              "sheet",
+              "grid",
+              "search",
+              "chevron",
+              "table",
+              "alert"
+            ],
+            "default": "grid",
+            "description": "Icon beside the section title."
+          },
+          "title": {
+            "type": "string",
+            "pattern": "\\S",
+            "description": "Section heading."
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "description": "Rows of the section. A row is either a text row (description, optionally with mark and label) or a status legend (rag).",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "rag"
+                  ],
+                  "properties": {
+                    "rag": {
+                      "type": "array",
+                      "minItems": 1,
+                      "description": "A status legend: coloured chips in a row. When rag is an array the other members of the row are ignored.",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "tone",
+                          "label",
+                          "text"
+                        ],
+                        "properties": {
+                          "tone": {
+                            "enum": [
+                              "green",
+                              "amber",
+                              "red"
+                            ],
+                            "description": "Chip colour."
+                          },
+                          "label": {
+                            "type": "string",
+                            "pattern": "\\S",
+                            "description": "Chip label."
+                          },
+                          "text": {
+                            "type": "string",
+                            "pattern": "\\S",
+                            "description": "Explanation under the label. Type the bullet yourself if you want one (the source writes \"● …\")."
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "description"
+                  ],
+                  "dependentRequired": {
+                    "mark": [
+                      "label"
+                    ],
+                    "label": [
+                      "mark"
+                    ]
+                  },
+                  "properties": {
+                    "mark": {
+                      "type": "string",
+                      "pattern": "\\S",
+                      "description": "One or two characters in a small square in front of the row. mark and label go together: one without the other throws."
+                    },
+                    "tone": {
+                      "enum": [
+                        "warm",
+                        "accentStrong",
+                        "accentSoft",
+                        "green"
+                      ],
+                      "default": "warm",
+                      "description": "Colour of the mark square. Used only with mark and label."
+                    },
+                    "label": {
+                      "type": "string",
+                      "pattern": "\\S",
+                      "description": "Bold label after the mark."
+                    },
+                    "description": {
+                      "description": "Text of the row: a string, or an array of strings and marked runs ({ pill }, { strong }, { text, tone }).",
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "\\S"
+                        },
+                        {
+                          "type": "array",
+                          "minItems": 1,
+                          "items": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "properties": {
+                                  "pill": {
+                                    "type": "string",
+                                    "pattern": "\\S",
+                                    "description": "A small rounded label inside the sentence, e.g. the name of a button."
+                                  },
+                                  "strong": {
+                                    "type": "string",
+                                    "pattern": "\\S",
+                                    "description": "A bold run."
+                                  },
+                                  "text": {
+                                    "type": "string",
+                                    "pattern": "\\S",
+                                    "description": "A coloured run; needs tone."
+                                  },
+                                  "tone": {
+                                    "enum": [
+                                      "accent",
+                                      "warm",
+                                      "ink",
+                                      "green",
+                                      "red"
+                                    ],
+                                    "description": "Colour. For a pill: accent, warm (default) or ink. For a coloured run: accent, green or red, and it is required there. Any other combination throws."
+                                  },
+                                  "weight": {
+                                    "enum": [
+                                      500,
+                                      600
+                                    ],
+                                    "default": 500,
+                                    "description": "Font weight of a coloured run. Ignored for pill and strong."
+                                  }
+                                },
+                                "oneOf": [
+                                  {
+                                    "required": [
+                                      "pill"
+                                    ],
+                                    "properties": {
+                                      "tone": {
+                                        "enum": [
+                                          "accent",
+                                          "warm",
+                                          "ink"
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "required": [
+                                      "strong"
+                                    ]
+                                  },
+                                  {
+                                    "required": [
+                                      "text",
+                                      "tone"
+                                    ],
+                                    "properties": {
+                                      "tone": {
+                                        "enum": [
+                                          "accent",
+                                          "green",
+                                          "red"
+                                        ]
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "tip": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text"
+      ],
+      "description": "Card only: tip box at the bottom of the card. Ignored in a panel.",
+      "properties": {
+        "icon": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "A character in front of the tip, normally an emoji.",
+          "default": "💡"
+        },
+        "text": {
+          "description": "Tip text, in the same form as a row description.",
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "pill": {
+                        "type": "string",
+                        "pattern": "\\S",
+                        "description": "A small rounded label inside the sentence, e.g. the name of a button."
+                      },
+                      "strong": {
+                        "type": "string",
+                        "pattern": "\\S",
+                        "description": "A bold run."
+                      },
+                      "text": {
+                        "type": "string",
+                        "pattern": "\\S",
+                        "description": "A coloured run; needs tone."
+                      },
+                      "tone": {
+                        "enum": [
+                          "accent",
+                          "warm",
+                          "ink",
+                          "green",
+                          "red"
+                        ],
+                        "description": "Colour. For a pill: accent, warm (default) or ink. For a coloured run: accent, green or red, and it is required there. Any other combination throws."
+                      },
+                      "weight": {
+                        "enum": [
+                          500,
+                          600
+                        ],
+                        "default": 500,
+                        "description": "Font weight of a coloured run. Ignored for pill and strong."
+                      }
+                    },
+                    "oneOf": [
+                      {
+                        "required": [
+                          "pill"
+                        ],
+                        "properties": {
+                          "tone": {
+                            "enum": [
+                              "accent",
+                              "warm",
+                              "ink"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "required": [
+                          "strong"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "text",
+                          "tone"
+                        ],
+                        "properties": {
+                          "tone": {
+                            "enum": [
+                              "accent",
+                              "green",
+                              "red"
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "x-throws": [
+    {
+      "pointer": "",
+      "mutation": {
+        "set": null
+      },
+      "when": "input is neither a string nor an object",
+      "error": "TypeError",
+      "message": "input must be a guide key or a guide object"
+    },
+    {
+      "pointer": "",
+      "mutation": {
+        "set": "welcome"
+      },
+      "when": "a string that is not one of the four keys",
+      "error": "RangeError",
+      "message": "guide must be one of overview, production, trade, tabular"
+    },
+    {
+      "pointer": "",
+      "mutation": {
+        "set": {
+          "guide": "cover"
+        }
+      },
+      "when": "an unknown key in { guide }",
+      "error": "RangeError",
+      "message": "guide must be one of overview, production, trade, tabular"
+    },
+    {
+      "pointer": "/guide",
+      "mutation": "remove",
+      "example": 4,
+      "when": "an object with neither guide nor title",
+      "error": "TypeError",
+      "message": "title must be a non-empty string"
+    },
+    {
+      "pointer": "/variant",
+      "mutation": {
+        "set": "modal"
+      },
+      "when": "unknown variant",
+      "error": "RangeError",
+      "message": "variant must be \"panel\" or \"card\""
+    },
+    {
+      "pointer": "/variant",
+      "mutation": "remove",
+      "example": 2,
+      "when": "a card without variant is read as a panel, which needs items",
+      "error": "TypeError",
+      "message": "items must be a non-empty array"
+    },
+    {
+      "pointer": "/title",
+      "mutation": "remove",
+      "when": "missing, empty, blank or not a string",
+      "error": "TypeError",
+      "message": "title must be a non-empty string"
+    },
+    {
+      "pointer": "/title",
+      "mutation": {
+        "set": "  "
+      },
+      "when": "blank",
+      "error": "TypeError",
+      "message": "title must be a non-empty string"
+    },
+    {
+      "pointer": "/subtitle",
+      "mutation": {
+        "set": ""
+      },
+      "when": "empty string (leave the member out instead)",
+      "error": "TypeError",
+      "message": "subtitle must be a non-empty string"
+    },
+    {
+      "pointer": "/badge",
+      "mutation": {
+        "set": ""
+      },
+      "when": "empty string",
+      "error": "TypeError",
+      "message": "badge must be a non-empty string"
+    },
+    {
+      "pointer": "/note",
+      "mutation": {
+        "set": ""
+      },
+      "when": "empty string",
+      "error": "TypeError",
+      "message": "note must be a non-empty string"
+    },
+    {
+      "pointer": "/items",
+      "mutation": "remove",
+      "when": "a panel without items",
+      "error": "TypeError",
+      "message": "items must be a non-empty array"
+    },
+    {
+      "pointer": "/items",
+      "mutation": {
+        "set": []
+      },
+      "when": "empty list",
+      "error": "TypeError",
+      "message": "items must be a non-empty array"
+    },
+    {
+      "pointer": "/items/0/title",
+      "mutation": "remove",
+      "when": "missing or blank",
+      "error": "TypeError",
+      "message": "items[0].title must be a non-empty string"
+    },
+    {
+      "pointer": "/items/0/description",
+      "mutation": "remove",
+      "when": "missing or blank",
+      "error": "TypeError",
+      "message": "items[0].description must be a non-empty string"
+    },
+    {
+      "pointer": "/items/0/icon",
+      "mutation": {
+        "set": "star"
+      },
+      "when": "not one of the 21 icon names",
+      "error": "RangeError",
+      "message": "items[0].icon must be one of info, book, plusSquare, layers, arrowLeft, trend, pulse, donut, pin, podium, field, bars, tiles, gauge, columns, sheet, grid, search, chevron, table, alert"
+    },
+    {
+      "pointer": "/items/0/tip",
+      "mutation": {
+        "set": ""
+      },
+      "when": "empty string",
+      "error": "TypeError",
+      "message": "items[0].tip must be a non-empty string"
+    },
+    {
+      "pointer": "/sections",
+      "mutation": "remove",
+      "example": 2,
+      "when": "a card without sections",
+      "error": "TypeError",
+      "message": "sections must be a non-empty array"
+    },
+    {
+      "pointer": "/sections/0/title",
+      "mutation": "remove",
+      "example": 2,
+      "when": "missing or blank",
+      "error": "TypeError",
+      "message": "sections[0].title must be a non-empty string"
+    },
+    {
+      "pointer": "/sections/0/items",
+      "mutation": "remove",
+      "example": 2,
+      "when": "missing or empty",
+      "error": "TypeError",
+      "message": "sections[0].items must be a non-empty array"
+    },
+    {
+      "pointer": "/sections/0/items/0/description",
+      "mutation": "remove",
+      "example": 2,
+      "when": "a text row without description",
+      "error": "TypeError",
+      "message": "sections[0].items[0].description must be a string or a non-empty array"
+    },
+    {
+      "pointer": "/sections/0/items/0/mark",
+      "mutation": "remove",
+      "example": 2,
+      "when": "label without mark",
+      "error": "TypeError",
+      "message": "sections[0].items[0].mark must be a non-empty string"
+    },
+    {
+      "pointer": "/sections/0/items/0/label",
+      "mutation": "remove",
+      "example": 2,
+      "when": "mark without label",
+      "error": "TypeError",
+      "message": "sections[0].items[0].label must be a non-empty string"
+    },
+    {
+      "pointer": "/sections/0/items/0/tone",
+      "mutation": {
+        "set": "blue"
+      },
+      "example": 2,
+      "when": "unknown mark tone",
+      "error": "RangeError",
+      "message": "sections[0].items[0].tone must be one of warm, accentStrong, accentSoft, green"
+    },
+    {
+      "pointer": "/sections/0/items/1/description",
+      "mutation": {
+        "set": [
+          {
+            "em": "route"
+          }
+        ]
+      },
+      "example": 2,
+      "when": "a run that is not a string, { pill }, { strong } or { text, tone }",
+      "error": "TypeError",
+      "message": "sections[0].items[1].description[0] must be a string, {pill}, {strong} or {text, tone}"
+    },
+    {
+      "pointer": "/sections/0/items/1/description",
+      "mutation": {
+        "set": [
+          {
+            "text": "late"
+          }
+        ]
+      },
+      "example": 2,
+      "when": "a coloured run without tone",
+      "error": "RangeError",
+      "message": "sections[0].items[1].description[0].tone must be one of accent, green, red"
+    },
+    {
+      "pointer": "/sections/0/items/1/description",
+      "mutation": {
+        "set": [
+          {
+            "text": "late",
+            "tone": "red",
+            "weight": 700
+          }
+        ]
+      },
+      "example": 2,
+      "when": "a weight other than 500 or 600",
+      "error": "RangeError",
+      "message": "sections[0].items[1].description[0].weight must be 500 or 600"
+    },
+    {
+      "pointer": "/sections/0/items/1/description",
+      "mutation": {
+        "set": [
+          {
+            "pill": "Route",
+            "tone": "green"
+          }
+        ]
+      },
+      "example": 2,
+      "when": "a pill tone other than accent, warm, ink",
+      "error": "RangeError",
+      "message": "sections[0].items[1].description[0].tone must be one of accent, warm, ink"
+    },
+    {
+      "pointer": "/sections/1/items/0/rag",
+      "mutation": {
+        "set": []
+      },
+      "example": 2,
+      "when": "empty legend",
+      "error": "TypeError",
+      "message": "sections[1].items[0].rag must not be empty"
+    },
+    {
+      "pointer": "/sections/1/items/0/rag/0/tone",
+      "mutation": {
+        "set": "blue"
+      },
+      "example": 2,
+      "when": "unknown chip colour",
+      "error": "RangeError",
+      "message": "sections[1].items[0].rag[0].tone must be one of green, amber, red"
+    },
+    {
+      "pointer": "/sections/1/items/0/rag/0/label",
+      "mutation": "remove",
+      "example": 2,
+      "when": "missing or blank",
+      "error": "TypeError",
+      "message": "sections[1].items[0].rag[0].label must be a non-empty string"
+    },
+    {
+      "pointer": "/tip/text",
+      "mutation": "remove",
+      "example": 2,
+      "when": "a tip without text",
+      "error": "TypeError",
+      "message": "tip.text must be a string or a non-empty array"
+    },
+    {
+      "pointer": "/tip",
+      "mutation": {
+        "set": "Group by vessel"
+      },
+      "example": 2,
+      "when": "a string instead of { text }",
+      "error": "TypeError",
+      "message": "tip.text must be a string or a non-empty array"
+    },
+    {
+      "pointer": "/tip/icon",
+      "mutation": {
+        "set": ""
+      },
+      "example": 2,
+      "when": "empty string",
+      "error": "TypeError",
+      "message": "tip.icon must be a non-empty string"
+    }
+  ],
+  "x-fallbacks": [
+    {
+      "pointer": "/variant",
+      "mutation": "remove",
+      "result": "A panel (the default).",
+      "contains": [
+        "data-variant=\"panel\""
+      ]
+    },
+    {
+      "pointer": "/badge",
+      "mutation": "remove",
+      "result": "The badge reads HOW TO READ.",
+      "contains": [
+        "HOW TO READ"
+      ]
+    },
+    {
+      "pointer": "/subtitle",
+      "mutation": "remove",
+      "result": "No line under the title; the dialog has no description.",
+      "notContains": [
+        "wpt-sub",
+        "aria-describedby"
+      ]
+    },
+    {
+      "pointer": "/note",
+      "mutation": "remove",
+      "result": "No closing note.",
+      "notContains": [
+        "All figures on this page are invented."
+      ]
+    },
+    {
+      "pointer": "/items/0/icon",
+      "mutation": "remove",
+      "result": "The plus-in-a-square icon.",
+      "contains": [
+        "On-time sailings"
+      ]
+    },
+    {
+      "pointer": "/items/0/tip",
+      "mutation": "remove",
+      "result": "No tip box for that item.",
+      "notContains": [
+        "Hover the figure to see last week."
+      ]
+    },
+    {
+      "pointer": "/title",
+      "mutation": {
+        "set": "<b>Fleet</b> & ports"
+      },
+      "result": "Markup in any text is escaped, never interpreted.",
+      "contains": [
+        "&lt;b&gt;Fleet&lt;/b&gt; &amp; ports"
+      ],
+      "notContains": [
+        "<b>Fleet"
+      ]
+    },
+    {
+      "pointer": "",
+      "mutation": {
+        "set": {
+          "guide": "trade",
+          "title": "ignored"
+        }
+      },
+      "result": "With guide, the other members are ignored: the source Trade guide is shown.",
+      "schemaValid": true,
+      "contains": [
+        "data-guide=\"trade\"",
+        "Trade Guide"
+      ],
+      "notContains": [
+        "ignored"
+      ]
+    },
+    {
+      "pointer": "/sections",
+      "mutation": {
+        "set": [
+          {
+            "title": "x",
+            "items": [
+              {
+                "description": "y"
+              }
+            ]
+          }
+        ]
+      },
+      "result": "A panel ignores sections (the schema accepts the member).",
+      "contains": [
+        "data-variant=\"panel\"",
+        "On-time sailings"
+      ],
+      "notContains": [
+        ">x<"
+      ]
+    },
+    {
+      "pointer": "/tip",
+      "mutation": "remove",
+      "result": "No tip box at the bottom of the card.",
+      "example": 2,
+      "notContains": [
+        "wpt-tip",
+        "compare crews"
+      ]
+    },
+    {
+      "pointer": "/tip/icon",
+      "mutation": {
+        "set": "!"
+      },
+      "result": "The character replaces the light bulb.",
+      "example": 2,
+      "contains": [
+        "compare crews"
+      ],
+      "notContains": [
+        "💡"
+      ]
+    },
+    {
+      "pointer": "/sections/0/icon",
+      "mutation": "remove",
+      "result": "The grid icon.",
+      "example": 2,
+      "contains": [
+        "Controls"
+      ]
+    },
+    {
+      "pointer": "/sections/0/items/0/tone",
+      "mutation": "remove",
+      "result": "A warm (cream) mark square.",
+      "example": 2,
+      "contains": [
+        "Search"
+      ]
+    },
+    {
+      "pointer": "/subtitle",
+      "mutation": "remove",
+      "result": "No line under the card title.",
+      "example": 2,
+      "notContains": [
+        "How to read the weekly sailings table"
+      ]
+    },
+    {
+      "pointer": "/note",
+      "mutation": {
+        "set": "A note"
+      },
+      "result": "A card ignores note and items.",
+      "example": 2,
+      "contains": [
+        "data-variant=\"card\""
+      ],
+      "notContains": [
+        "A note"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "variant": "panel",
+      "title": "Orchard Operations Guide for the Northern Valley Cooperative",
+      "subtitle": "Every visual on this synthetic page, explained in plain words.",
+      "items": [
+        {
+          "icon": "plusSquare",
+          "title": "Harvest Volume Card With An Unusually Long Heading That Wraps",
+          "description": "Fictional tonnes picked this season across all member orchards, compared with the previous season.",
+          "tip": "A rising arrow means more fruit than last year."
+        },
+        {
+          "icon": "bars",
+          "title": "Grade Mix",
+          "description": "Share of first, second and processing grade. Supercalifragilisticexpialidociouslylongwordwithoutbreaks."
+        },
+        {
+          "icon": "pin",
+          "title": "Orchard Map",
+          "description": "Each dot is a fictional orchard; darker means higher yield.",
+          "tip": "Hover a dot for its numbers."
+        }
+      ],
+      "note": "All names and numbers on this page are invented for the demo."
+    },
+    {
+      "variant": "panel",
+      "badge": "HOW TO READ",
+      "title": "Fleet Page Guide",
+      "subtitle": "Each visual on this page explained.",
+      "items": [
+        {
+          "icon": "gauge",
+          "title": "On-time sailings",
+          "description": "Share of sailings that left within five minutes of the timetable, for the week chosen above.",
+          "tip": "Hover the figure to see last week."
+        },
+        {
+          "icon": "bars",
+          "title": "Sailings by route",
+          "description": "One bar per route; the darker part is the cancelled sailings."
+        },
+        {
+          "icon": "pin",
+          "title": "Port map",
+          "description": "Each dot is a port. A ring marks a port with a service notice.",
+          "tip": "Skerry Point is closed in week 23."
+        }
+      ],
+      "note": "All figures on this page are invented."
+    },
+    {
+      "variant": "card",
+      "title": "Sailings Table Guide",
+      "subtitle": "How to read the weekly sailings table",
+      "sections": [
+        {
+          "icon": "search",
+          "title": "Controls",
+          "items": [
+            {
+              "mark": "S",
+              "tone": "warm",
+              "label": "Search",
+              "description": "Type a route or a vessel name to filter the rows."
+            },
+            {
+              "mark": "G",
+              "tone": "accentStrong",
+              "label": "Group by",
+              "description": [
+                {
+                  "pill": "Route",
+                  "tone": "accent"
+                },
+                " groups by route; ",
+                {
+                  "pill": "Vessel"
+                },
+                " by vessel."
+              ]
+            }
+          ]
+        },
+        {
+          "icon": "alert",
+          "title": "Status",
+          "items": [
+            {
+              "rag": [
+                {
+                  "tone": "green",
+                  "label": "On time",
+                  "text": "● Left within 5 minutes"
+                },
+                {
+                  "tone": "amber",
+                  "label": "Late",
+                  "text": "● 5 to 30 minutes late"
+                },
+                {
+                  "tone": "red",
+                  "label": "Cancelled",
+                  "text": "● Did not sail"
+                }
+              ]
+            },
+            {
+              "description": [
+                "A ",
+                {
+                  "text": "red",
+                  "tone": "red",
+                  "weight": 600
+                },
+                " row always has a notice in the last column."
+              ]
+            }
+          ]
+        }
+      ],
+      "tip": {
+        "text": [
+          {
+            "strong": "Tip:"
+          },
+          " group by ",
+          {
+            "strong": "Vessel"
+          },
+          " to compare crews."
+        ]
+      }
+    },
+    "trade",
+    {
+      "guide": "tabular"
+    }
+  ]
+}

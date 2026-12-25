@@ -223,3 +223,20 @@ test('two Executive Summary pages on one page can have their own ids', () => {
   assert.equal(a.replaceAll('a-cty-', 'cty-'), plain, 'only the ids change');
   assert.equal(renderExecutiveSummary(BASE, {}), plain, 'no prefix: the markup of before');
 });
+
+test('report: a missing state or data model is named in the error; the Welcome page needs no data', () => {
+  const data = { cities: [{ city: 'Port Maren' }], rows: [{ city: 'Port Maren', year: 2024, LivabilityComposite: 60, HousingAffordabilityIndex: 40, TransitScore: 70, GreenSpacePct: 30, EmissionsIndex: 45 }] };
+  for (const bad of [undefined, null, 'Ranking', 7]) {
+    assert.throws(() => renderCityReport(bad), { name: 'TypeError', message: 'state must be an object' }, String(bad));
+  }
+  for (const page of ['Executive Summary', 'Performance', 'Ranking', 'Temporal Analysis', '10 Year Overview']) {
+    for (const broken of [undefined, null, {}, { cities: data.cities }, { rows: data.rows }, { cities: 'x', rows: [] }]) {
+      assert.throws(() => renderCityReport({ page, data: broken }), { name: 'TypeError', message: 'state.data must have cities and rows arrays' }, `${page} ${JSON.stringify(broken)}`);
+    }
+    assert.equal(typeof renderCityReport({ page, data }, { animate: false }), 'string');
+  }
+  assert.ok(renderCityReport({ page: 'Welcome' }).includes("data-report-page='Welcome'"));
+  assert.ok(renderCityReport({}).includes("data-report-page='Welcome'"), 'no page: Welcome');
+  assert.equal(renderCityReport({ page: 'Welcome', panel: 'filter' }), renderCityReport({ page: 'Welcome' }), 'the Welcome page has no panel');
+  assert.equal(renderCityReport({ page: 'Ranking', data }, null), renderCityReport({ page: 'Ranking', data }), 'null options are no options');
+});

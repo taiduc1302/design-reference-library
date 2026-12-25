@@ -266,13 +266,18 @@ export const SOURCE = Object.freeze({
 });
 
 // ------------------------------------------------------------------ model
+/** The page's tutorial; only own keys count, so "constructor" or "toString" are unknown pages like any other. */
+function tutorialFor(page) {
+  if (typeof page !== 'string' || !Object.hasOwn(TUTORIALS, page)) throw new RangeError(`page must be one of ${Object.keys(TUTORIALS).join(', ')}`);
+  return TUTORIALS[page];
+}
+
 /**
  * @param {{page: keyof TUTORIALS, step?: number}} input  step is 1-based (default 1)
  */
 export function computeTutorialStep(input) {
   if (!input || typeof input !== 'object') throw new TypeError('input must be an object');
-  const t = TUTORIALS[input.page];
-  if (!t) throw new RangeError(`page must be one of ${Object.keys(TUTORIALS).join(', ')}`);
+  const t = tutorialFor(input.page);
   const n = input.step ?? 1;
   if (!Number.isInteger(n) || n < 1 || n > t.count) throw new RangeError(`step must be an integer from 1 to ${t.count}`);
   const s = t.steps[n - 1];
@@ -347,8 +352,9 @@ function renderBlock(b) {
 let counter = 0;
 
 /** One measure's card (the HTML Content visual's content): step label, title, lead, blocks, progress bar. */
-export function renderTutorialCard(measureKey, { idPrefix } = {}) {
-  const def = MEASURE_DEFS[measureKey];
+export function renderTutorialCard(measureKey, options = {}) {
+  const { idPrefix } = options ?? {};
+  const def = Object.hasOwn(MEASURE_DEFS, measureKey) ? MEASURE_DEFS[measureKey] : null;
   if (!def) throw new RangeError(`unknown measure ${measureKey}`);
   const id = idStem(idPrefix, `ctu-${++counter}`);
   return `<div class="ctu-card${def.wide ? ' ctu-card--wide' : ''}" data-measure="${e(measureKey)}">`
@@ -410,7 +416,8 @@ const KEYS_HINT = 'Tutorial dialog. Right and left arrow keys move between steps
  * @param {{page: string, step?: number}} input
  * @param {{idPrefix?: string, layout?: 'canvas' | 'sheet'}} [options]
  */
-export function renderTutorialStep(input, { idPrefix, layout = 'canvas' } = {}) {
+export function renderTutorialStep(input, options = {}) {
+  const { idPrefix, layout = 'canvas' } = options ?? {};
   const m = computeTutorialStep(input);
   if (layout !== 'canvas' && layout !== 'sheet') throw new RangeError('layout must be canvas or sheet');
   const id = idStem(idPrefix, `ctu-${++counter}`);
@@ -439,8 +446,7 @@ const mounted = new WeakSet(); // tutorial layers that a live mount owns
  */
 export function mountTutorial(target, options = {}) {
   if (!target || typeof target.append !== 'function' || !target.ownerDocument) throw new TypeError('target must be a DOM element');
-  const t = TUTORIALS[options.page];
-  if (!t) throw new RangeError(`page must be one of ${Object.keys(TUTORIALS).join(', ')}`);
+  const t = tutorialFor(options.page);
   const layoutOption = options.layout ?? 'auto';
   if (!['auto', 'canvas', 'sheet'].includes(layoutOption)) throw new RangeError('layout must be auto, canvas or sheet');
   const doc = target.ownerDocument;

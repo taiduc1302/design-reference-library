@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>City tutorial - usage example (fictional host page)</title>
+<link rel="stylesheet" href="./city-tutorial.css">
+<style>
+  body { margin: 16px; background: #F3F5F8; font: 14px/1.4 system-ui, sans-serif; }
+  /* The host covers the page the tutorial explains. It keeps the 1280 x 720 proportion of the report canvas. */
+  #page { position: relative; width: 100%; max-width: 1280px; aspect-ratio: 1280 / 720; background: #FFFFFF; border-radius: 12px; overflow: hidden; }
+  .region { position: absolute; box-sizing: border-box; border: 1px dashed #8A9AB0; border-radius: 6px; padding: 4px 6px; font-size: 11px; color: #44546A; overflow: hidden; }
+  .region[data-tutorial-target] { border: 2px solid #0066CC; background: #E3F2FD; }
+  #open { margin-top: 12px; }
+</style>
+</head>
+<body>
+<div id="page"></div>
+<button type="button" id="open">Tutorial</button>
+<script type="module">
+import { mountTutorial, TUTORIALS } from './city-tutorial.mjs';
+
+// Which of the five tutorials, and the step to open at. The step cards and their text are the source's.
+const input = {
+  page: 'ranking',
+  step: 3,
+};
+
+// Fictional host page: one box where each step of this tutorial points (positions on the 1280 x 720 canvas).
+const page = document.querySelector('#page');
+for (const step of TUTORIALS[input.page].steps) {
+  const t = step.target;
+  if (!t || page.querySelector(`[data-key="${t.key}"]`)) continue;
+  const box = document.createElement('div');
+  box.className = 'region';
+  box.dataset.key = t.key;
+  box.textContent = `Harbourline ${t.label.toLowerCase()}`;
+  box.style.cssText = `left:${t.x / 12.8}%;top:${t.y / 7.2}%;width:${t.w / 12.8}%;height:${t.h / 7.2}%`;
+  page.append(box);
+}
+
+let tutorial = null;
+function open(trigger) {
+  tutorial?.destroy();
+  tutorial = mountTutorial(page, {
+    ...input,
+    trigger, // focus returns here when the tutorial closes
+    targetsFor: (step) => (step.target ? page.querySelector(`[data-key="${step.target.key}"]`) : null),
+    onStep: (step) => { document.title = `${step.kicker}: ${step.title}`; },
+    onClose: ({ reason }) => { tutorial = null; console.info(`tutorial closed: ${reason}`); },
+  });
+}
+const button = document.querySelector('#open');
+button.addEventListener('click', () => open(button));
+open(button); // opened at once so the example shows a step; a real page waits for the button
+</script>
+</body>
+</html>

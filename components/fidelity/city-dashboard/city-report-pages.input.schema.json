@@ -1,0 +1,1186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/taiduc1302/design-reference-library/components/fidelity/city-dashboard/city-report-pages.input.schema.json",
+  "title": "City report pages state",
+  "description": "State of renderCityReport and mountCityReport (city-report.mjs): the data model, the page, the filters and a few display switches in one object. The mount keeps this state and changes it when the reader navigates, filters, or opens a panel. Scores are read as numbers on a 0 to 100 scale; nothing checks that. The code ignores unknown members; this schema rejects them to catch typos.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "data"
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cities",
+        "rows"
+      ],
+      "description": "The model: the list of cities and one row of five scores per city and year. Needed by every page except Welcome; without it those pages throw.",
+      "properties": {
+        "cities": {
+          "type": "array",
+          "description": "The cities of the City filter and of the counts (\"out of 6 cities\"). A city without rows is listed but has no values.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "city"
+            ],
+            "properties": {
+              "city": {
+                "type": "string",
+                "description": "Name; the key that rows refer to, printed as it is."
+              },
+              "state": {
+                "type": "string",
+                "description": "Not printed by these pages (a column of the source model)."
+              },
+              "country": {
+                "type": "string",
+                "description": "Not printed by these pages."
+              },
+              "region": {
+                "type": "string",
+                "description": "Not printed by these pages."
+              }
+            }
+          }
+        },
+        "rows": {
+          "type": "array",
+          "description": "One row per city and year. May be empty: the pages show their frames without values. The source report covers 2015 to 2024 and several texts assume that span (see limits).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "city",
+              "year"
+            ],
+            "properties": {
+              "city": {
+                "type": "string",
+                "description": "Must equal the city member of an entry of cities; a row for an unknown or missing city still counts in the all-cities averages."
+              },
+              "year": {
+                "type": "integer",
+                "description": "Calendar year."
+              },
+              "LivabilityComposite": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Livability score, higher is better. A missing or null score is a blank: the visuals that need it stay empty."
+              },
+              "HousingAffordabilityIndex": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Housing affordability index. The source treats a lower value as better in its texts (\"less affordable than average\")."
+              },
+              "TransitScore": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Transit quality score, higher is better."
+              },
+              "GreenSpacePct": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Green space in per cent, higher is better."
+              },
+              "EmissionsIndex": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Emissions index, lower is better."
+              }
+            }
+          }
+        }
+      }
+    },
+    "page": {
+      "enum": [
+        "Welcome",
+        "Executive Summary",
+        "Performance",
+        "Ranking",
+        "Temporal Analysis",
+        "10 Year Overview"
+      ],
+      "default": "Welcome",
+      "description": "The page to show. Any other value shows Welcome. 10 Year Overview is not in the sidebar; a button on the Performance and Temporal Analysis pages leads to it."
+    },
+    "city": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null,
+      "description": "City filter. null or missing: all cities (averages; the rank cards and some sentences stay empty or say \"Select a city to compare\"). A name that is not in the data leaves most visuals empty and makes the 10 Year Overview page throw."
+    },
+    "year": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "default": null,
+      "description": "Year filter of the Executive Summary, Performance and Ranking pages. null or missing: all years are averaged, and the page header prints the current calendar year (see limits). A year without rows leaves the visuals empty."
+    },
+    "periodYear": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "default": null,
+      "description": "Year filter of the Temporal Analysis and 10 Year Overview pages, which normally show the whole period. Set by the filter pane on those pages. null: all years."
+    },
+    "metricOrder": {
+      "enum": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "default": 0,
+      "description": "Executive Summary page: the selected metric tile. 0 Livability Index, 1 Housing Affordability, 2 Transit Quality, 3 Green Space, 4 Emissions. Another number counts as 0."
+    },
+    "view": {
+      "enum": [
+        "Trend",
+        "Compare",
+        "Ranking"
+      ],
+      "default": "Trend",
+      "description": "Executive Summary page: which of the three views is shown below the cards. Another value counts as Trend."
+    },
+    "panel": {
+      "enum": [
+        "filter",
+        "notifications",
+        null
+      ],
+      "default": null,
+      "description": "An open panel over the page: the filter pane (City and Year) or the notifications. Not drawn on the Welcome page. Another value: no panel."
+    },
+    "decimal": {
+      "type": "string",
+      "default": ".",
+      "description": "Decimal separator in the native charts and the history table (\",\" prints 74,8). The HTML cards always print a point."
+    },
+    "pillHighlight": {
+      "enum": [
+        "top3",
+        "all-years"
+      ],
+      "default": "top3",
+      "description": "10 Year Overview page: which year-over-year pills of the history table are coloured. Another value throws on that page."
+    },
+    "axes": {
+      "type": "object",
+      "description": "Temporal Analysis page: fixed value axes per chart, in place of the automatic ones. Keys: livability, affordability, transit, emissions, greenSpace.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "min",
+          "max",
+          "step"
+        ],
+        "description": "The axis of one chart.",
+        "properties": {
+          "min": {
+            "type": "number",
+            "description": "Lowest value of the axis."
+          },
+          "max": {
+            "type": "number",
+            "description": "Highest value of the axis."
+          },
+          "step": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Distance between gridlines."
+          }
+        }
+      }
+    },
+    "welcomeText": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Welcome page: replaces any of the five cover texts.",
+      "properties": {
+        "kicker": {
+          "type": "string",
+          "default": "Source adaptation",
+          "description": "Small line above the title."
+        },
+        "title": {
+          "type": "string",
+          "default": "City Sustainability Scorecard",
+          "description": "Cover title."
+        },
+        "subtitle": {
+          "type": "string",
+          "default": "An interactive analysis of urban performance and livability metrics",
+          "description": "Line under the title."
+        },
+        "footer": {
+          "type": "string",
+          "default": "Synthetic data",
+          "description": "Footer text."
+        },
+        "footerNote": {
+          "type": "string",
+          "default": "(design reference)",
+          "description": "Small note after the footer text."
+        }
+      }
+    },
+    "welcomeLink": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "href"
+      ],
+      "description": "Welcome page: one link button in the corner. Left out: no button.",
+      "properties": {
+        "href": {
+          "type": "string",
+          "description": "An http or https URL or a relative address. Any other scheme (javascript:, data:) and the button is not drawn."
+        },
+        "label": {
+          "type": "string",
+          "default": "LEARN MORE",
+          "description": "Text drawn on the button and its accessible name."
+        }
+      }
+    },
+    "tileImages": {
+      "type": "object",
+      "description": "Executive Summary page: pictures for the five metric tiles, keyed by metricOrder (\"0\" to \"4\"). Without it the tiles show this library's own drawings.",
+      "additionalProperties": {
+        "type": "string",
+        "description": "Image address for one tile."
+      }
+    }
+  },
+  "x-throws": [
+    {
+      "pointer": "",
+      "mutation": {
+        "set": null
+      },
+      "when": "state is missing or not an object",
+      "error": "TypeError",
+      "message": "state must be an object"
+    },
+    {
+      "pointer": "/data",
+      "mutation": "remove",
+      "when": "no data on a page other than Welcome",
+      "error": "TypeError",
+      "message": "state.data must have cities and rows arrays"
+    },
+    {
+      "pointer": "/data/cities",
+      "mutation": "remove",
+      "when": "cities or rows missing or not an array",
+      "error": "TypeError",
+      "message": "state.data must have cities and rows arrays"
+    },
+    {
+      "pointer": "/data/rows",
+      "mutation": "remove",
+      "when": "as above (pass an empty array when you have no rows yet)",
+      "error": "TypeError",
+      "message": "state.data must have cities and rows arrays"
+    }
+  ],
+  "x-fallbacks": [
+    {
+      "pointer": "/page",
+      "mutation": "remove",
+      "result": "The Welcome page.",
+      "contains": [
+        "data-report-page='Welcome'",
+        "Port Scorecard"
+      ]
+    },
+    {
+      "pointer": "/page",
+      "mutation": {
+        "set": "Summary"
+      },
+      "result": "An unknown page name: the Welcome page.",
+      "schemaValid": false,
+      "contains": [
+        "data-report-page='Welcome'"
+      ]
+    },
+    {
+      "pointer": "/city",
+      "mutation": "remove",
+      "result": "All cities: averages, and the insight says \"No City\".",
+      "contains": [
+        ">All Cities<",
+        "No City demonstrates"
+      ]
+    },
+    {
+      "pointer": "/city",
+      "mutation": {
+        "set": "Atlantis"
+      },
+      "result": "A city that is not in the data: the page frame without values (no error on this page).",
+      "contains": [
+        ">Atlantis<"
+      ],
+      "notContains": [
+        "demonstrates"
+      ]
+    },
+    {
+      "pointer": "/year",
+      "mutation": {
+        "set": 2019
+      },
+      "result": "The scores of 2019.",
+      "contains": [
+        ">2019<"
+      ]
+    },
+    {
+      "pointer": "/year",
+      "mutation": {
+        "set": 2030
+      },
+      "result": "A year without rows: the page frame without values.",
+      "contains": [
+        ">2030<"
+      ],
+      "notContains": [
+        "demonstrates"
+      ]
+    },
+    {
+      "pointer": "/periodYear",
+      "mutation": "remove",
+      "result": "No effect on this page.",
+      "contains": [
+        ">2024<"
+      ]
+    },
+    {
+      "pointer": "/metricOrder",
+      "mutation": "remove",
+      "result": "No effect on this page; Livability Index on the Executive Summary page.",
+      "contains": [
+        "City Performance"
+      ]
+    },
+    {
+      "pointer": "/view",
+      "mutation": "remove",
+      "result": "No effect on this page; Trend on the Executive Summary page.",
+      "contains": [
+        "City Performance"
+      ]
+    },
+    {
+      "pointer": "/panel",
+      "mutation": {
+        "set": "filter"
+      },
+      "result": "The filter pane is open over the page, with one option per city and per year of the data.",
+      "contains": [
+        "data-panel='filter'",
+        "Active Filters",
+        "Tidewater Quay",
+        "16/01/2026"
+      ]
+    },
+    {
+      "pointer": "/panel",
+      "mutation": {
+        "set": "notifications"
+      },
+      "result": "The notifications panel is open.",
+      "contains": [
+        "data-panel='notifications'",
+        "City Insights",
+        "3 insights",
+        "Transit Leads"
+      ]
+    },
+    {
+      "pointer": "/panel",
+      "mutation": {
+        "set": "help"
+      },
+      "result": "An unknown panel name: no panel.",
+      "schemaValid": false,
+      "notContains": [
+        "cty-panel"
+      ]
+    },
+    {
+      "pointer": "/welcomeText",
+      "mutation": "remove",
+      "result": "No effect on this page; the default cover texts on the Welcome page.",
+      "contains": [
+        "City Performance"
+      ]
+    },
+    {
+      "pointer": "/welcomeLink",
+      "mutation": "remove",
+      "result": "No effect on this page; no link button on the Welcome page.",
+      "contains": [
+        "City Performance"
+      ]
+    },
+    {
+      "pointer": "/data/rows",
+      "mutation": {
+        "set": []
+      },
+      "result": "No rows: the page frame without values.",
+      "contains": [
+        "City Performance"
+      ],
+      "notContains": [
+        "demonstrates"
+      ]
+    },
+    {
+      "pointer": "/data/cities/0/city",
+      "mutation": "remove",
+      "result": "A city without a name is skipped by the filter pane.",
+      "schemaValid": false,
+      "contains": [
+        "City Performance"
+      ]
+    },
+    {
+      "pointer": "/data/rows/0/city",
+      "mutation": "remove",
+      "result": "A row without a city belongs to no city but still counts in the all-cities averages.",
+      "schemaValid": false,
+      "contains": [
+        "Port Maren demonstrates"
+      ]
+    },
+    {
+      "pointer": "/data/rows/0/year",
+      "mutation": "remove",
+      "result": "A row without a year is in no year.",
+      "schemaValid": false,
+      "contains": [
+        "Port Maren demonstrates"
+      ]
+    },
+    {
+      "pointer": "/data/rows/0/TransitScore",
+      "mutation": {
+        "set": null
+      },
+      "result": "A blank score for one year (2015 here): the 2024 page is unchanged.",
+      "contains": [
+        "79.5%"
+      ]
+    },
+    {
+      "pointer": "/page",
+      "mutation": {
+        "set": "Executive Summary"
+      },
+      "result": "The Executive Summary page (the same markup as the city-executive-summary item).",
+      "contains": [
+        "Executive Summary",
+        ">Livability Index<",
+        "Avg Livability Score",
+        "out of 6 cities"
+      ]
+    },
+    {
+      "pointer": "/page",
+      "mutation": {
+        "set": "Ranking"
+      },
+      "result": "The Ranking page.",
+      "contains": [
+        "City Rankings",
+        "Port Maren is 8.7 points above average",
+        "Brightwater"
+      ]
+    },
+    {
+      "pointer": "/page",
+      "mutation": {
+        "set": "Temporal Analysis"
+      },
+      "result": "The Temporal Analysis page; it ignores year and prints the fixed period.",
+      "contains": [
+        ">2015-2024<",
+        "Livability is improving",
+        "10 of 10 years above avg"
+      ]
+    },
+    {
+      "pointer": "/page",
+      "mutation": {
+        "set": "10 Year Overview"
+      },
+      "result": "The 10 Year Overview page.",
+      "contains": [
+        "Historical Performance Data",
+        "10-Year Analysis"
+      ]
+    },
+    {
+      "pointer": "/welcomeLink/href",
+      "mutation": "remove",
+      "schemaValid": false,
+      "result": "A link without an address is not drawn (Welcome page); no effect on this page.",
+      "contains": [
+        "City Performance"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "page": "Ranking",
+      "city": null,
+      "year": 2024,
+      "data": {
+        "cities": [
+          {
+            "city": "Port Maren"
+          },
+          {
+            "city": "Skerry Point"
+          }
+        ],
+        "rows": [
+          {
+            "city": "Port Maren",
+            "year": 2024,
+            "LivabilityComposite": 74.8,
+            "HousingAffordabilityIndex": 43.1,
+            "TransitScore": 79.5,
+            "GreenSpacePct": 39.9,
+            "EmissionsIndex": 38.4
+          },
+          {
+            "city": "Skerry Point",
+            "year": 2024,
+            "LivabilityComposite": 65.1,
+            "HousingAffordabilityIndex": 36.2,
+            "TransitScore": 68.2,
+            "GreenSpacePct": 46.1,
+            "EmissionsIndex": 35.9
+          }
+        ]
+      }
+    },
+    {
+      "page": "Performance",
+      "city": "Port Maren",
+      "year": 2024,
+      "periodYear": null,
+      "metricOrder": 0,
+      "view": "Trend",
+      "panel": null,
+      "welcomeText": {
+        "kicker": "Harbourline Ferry Network",
+        "title": "Port Scorecard",
+        "subtitle": "Six ports, five dimensions, ten years",
+        "footer": "Fictional data",
+        "footerNote": "(usage example)"
+      },
+      "welcomeLink": {
+        "href": "./usage-example.html",
+        "label": "ABOUT"
+      },
+      "data": {
+        "cities": [
+          {
+            "city": "Port Maren",
+            "region": "Inner Sound"
+          },
+          {
+            "city": "Skerry Point",
+            "region": "Inner Sound"
+          },
+          {
+            "city": "Tidewater Quay",
+            "region": "Outer Isles"
+          },
+          {
+            "city": "Brightwater",
+            "region": "Outer Isles"
+          },
+          {
+            "city": "Lantern Rock",
+            "region": "Outer Isles"
+          },
+          {
+            "city": "Ansel Quay",
+            "region": "Inner Sound"
+          }
+        ],
+        "rows": [
+          {
+            "city": "Port Maren",
+            "year": 2015,
+            "LivabilityComposite": 68,
+            "HousingAffordabilityIndex": 41,
+            "TransitScore": 72,
+            "GreenSpacePct": 38,
+            "EmissionsIndex": 44
+          },
+          {
+            "city": "Port Maren",
+            "year": 2016,
+            "LivabilityComposite": 69.8,
+            "HousingAffordabilityIndex": 40.8,
+            "TransitScore": 73.6,
+            "GreenSpacePct": 38.4,
+            "EmissionsIndex": 42.9
+          },
+          {
+            "city": "Port Maren",
+            "year": 2017,
+            "LivabilityComposite": 68.4,
+            "HousingAffordabilityIndex": 41.9,
+            "TransitScore": 72.9,
+            "GreenSpacePct": 38.2,
+            "EmissionsIndex": 43.3
+          },
+          {
+            "city": "Port Maren",
+            "year": 2018,
+            "LivabilityComposite": 70.3,
+            "HousingAffordabilityIndex": 41.7,
+            "TransitScore": 74.5,
+            "GreenSpacePct": 38.6,
+            "EmissionsIndex": 42.1
+          },
+          {
+            "city": "Port Maren",
+            "year": 2019,
+            "LivabilityComposite": 72.3,
+            "HousingAffordabilityIndex": 41.4,
+            "TransitScore": 76.2,
+            "GreenSpacePct": 39.1,
+            "EmissionsIndex": 40.9
+          },
+          {
+            "city": "Port Maren",
+            "year": 2020,
+            "LivabilityComposite": 68.6,
+            "HousingAffordabilityIndex": 43.5,
+            "TransitScore": 73.9,
+            "GreenSpacePct": 38.4,
+            "EmissionsIndex": 42.5
+          },
+          {
+            "city": "Port Maren",
+            "year": 2021,
+            "LivabilityComposite": 71.9,
+            "HousingAffordabilityIndex": 42.7,
+            "TransitScore": 76.5,
+            "GreenSpacePct": 39.1,
+            "EmissionsIndex": 40.6
+          },
+          {
+            "city": "Port Maren",
+            "year": 2022,
+            "LivabilityComposite": 73.3,
+            "HousingAffordabilityIndex": 42.7,
+            "TransitScore": 77.8,
+            "GreenSpacePct": 39.5,
+            "EmissionsIndex": 39.7
+          },
+          {
+            "city": "Port Maren",
+            "year": 2023,
+            "LivabilityComposite": 72.2,
+            "HousingAffordabilityIndex": 43.6,
+            "TransitScore": 77.3,
+            "GreenSpacePct": 39.3,
+            "EmissionsIndex": 40
+          },
+          {
+            "city": "Port Maren",
+            "year": 2024,
+            "LivabilityComposite": 74.8,
+            "HousingAffordabilityIndex": 43.1,
+            "TransitScore": 79.5,
+            "GreenSpacePct": 39.9,
+            "EmissionsIndex": 38.4
+          },
+          {
+            "city": "Skerry Point",
+            "year": 2015,
+            "LivabilityComposite": 61,
+            "HousingAffordabilityIndex": 35,
+            "TransitScore": 64,
+            "GreenSpacePct": 45,
+            "EmissionsIndex": 39
+          },
+          {
+            "city": "Skerry Point",
+            "year": 2016,
+            "LivabilityComposite": 62.5,
+            "HousingAffordabilityIndex": 34.7,
+            "TransitScore": 65.2,
+            "GreenSpacePct": 45.3,
+            "EmissionsIndex": 38.1
+          },
+          {
+            "city": "Skerry Point",
+            "year": 2017,
+            "LivabilityComposite": 60.8,
+            "HousingAffordabilityIndex": 35.6,
+            "TransitScore": 64.2,
+            "GreenSpacePct": 45,
+            "EmissionsIndex": 38.9
+          },
+          {
+            "city": "Skerry Point",
+            "year": 2018,
+            "LivabilityComposite": 62.4,
+            "HousingAffordabilityIndex": 35.3,
+            "TransitScore": 65.4,
+            "GreenSpacePct": 45.4,
+            "EmissionsIndex": 37.9
+          },
+          {
+            "city": "Skerry Point",
+            "year": 2019,
+            "LivabilityComposite": 64.1,
+            "HousingAffordabilityIndex": 34.8,
+            "TransitScore": 66.8,
+            "GreenSpacePct": 45.7,
+            "EmissionsIndex": 37
+          },
+          {
+            "city": "Skerry Point",
+            "year": 2020,
+            "LivabilityComposite": 60.1,
+            "HousingAffordabilityIndex": 36.7,
+            "TransitScore": 64.1,
+            "GreenSpacePct": 45,
+            "EmissionsIndex": 38.9
+          },
+          {
+            "city": "Skerry Point",
+            "year": 2021,
+            "LivabilityComposite": 63.1,
+            "HousingAffordabilityIndex": 35.8,
+            "TransitScore": 66.4,
+            "GreenSpacePct": 45.6,
+            "EmissionsIndex": 37.2
+          },
+          {
+            "city": "Skerry Point",
+            "year": 2022,
+            "LivabilityComposite": 64.2,
+            "HousingAffordabilityIndex": 35.6,
+            "TransitScore": 67.3,
+            "GreenSpacePct": 45.9,
+            "EmissionsIndex": 36.6
+          },
+          {
+            "city": "Skerry Point",
+            "year": 2023,
+            "LivabilityComposite": 62.8,
+            "HousingAffordabilityIndex": 36.4,
+            "TransitScore": 66.5,
+            "GreenSpacePct": 45.6,
+            "EmissionsIndex": 37.1
+          },
+          {
+            "city": "Skerry Point",
+            "year": 2024,
+            "LivabilityComposite": 65.1,
+            "HousingAffordabilityIndex": 35.8,
+            "TransitScore": 68.2,
+            "GreenSpacePct": 46.1,
+            "EmissionsIndex": 35.9
+          },
+          {
+            "city": "Tidewater Quay",
+            "year": 2015,
+            "LivabilityComposite": 57,
+            "HousingAffordabilityIndex": 48,
+            "TransitScore": 58,
+            "GreenSpacePct": 33,
+            "EmissionsIndex": 52
+          },
+          {
+            "city": "Tidewater Quay",
+            "year": 2016,
+            "LivabilityComposite": 58,
+            "HousingAffordabilityIndex": 47.4,
+            "TransitScore": 58.6,
+            "GreenSpacePct": 33.2,
+            "EmissionsIndex": 51.6
+          },
+          {
+            "city": "Tidewater Quay",
+            "year": 2017,
+            "LivabilityComposite": 55.8,
+            "HousingAffordabilityIndex": 48.1,
+            "TransitScore": 57,
+            "GreenSpacePct": 32.7,
+            "EmissionsIndex": 52.8
+          },
+          {
+            "city": "Tidewater Quay",
+            "year": 2018,
+            "LivabilityComposite": 56.9,
+            "HousingAffordabilityIndex": 47.5,
+            "TransitScore": 57.6,
+            "GreenSpacePct": 32.9,
+            "EmissionsIndex": 52.3
+          },
+          {
+            "city": "Tidewater Quay",
+            "year": 2019,
+            "LivabilityComposite": 58.1,
+            "HousingAffordabilityIndex": 46.8,
+            "TransitScore": 58.4,
+            "GreenSpacePct": 33.1,
+            "EmissionsIndex": 51.8
+          },
+          {
+            "city": "Tidewater Quay",
+            "year": 2020,
+            "LivabilityComposite": 53.6,
+            "HousingAffordabilityIndex": 48.5,
+            "TransitScore": 55.1,
+            "GreenSpacePct": 32.2,
+            "EmissionsIndex": 54.1
+          },
+          {
+            "city": "Tidewater Quay",
+            "year": 2021,
+            "LivabilityComposite": 56.1,
+            "HousingAffordabilityIndex": 47.3,
+            "TransitScore": 56.8,
+            "GreenSpacePct": 32.7,
+            "EmissionsIndex": 52.9
+          },
+          {
+            "city": "Tidewater Quay",
+            "year": 2022,
+            "LivabilityComposite": 56.7,
+            "HousingAffordabilityIndex": 46.9,
+            "TransitScore": 57.1,
+            "GreenSpacePct": 32.8,
+            "EmissionsIndex": 52.7
+          },
+          {
+            "city": "Tidewater Quay",
+            "year": 2023,
+            "LivabilityComposite": 54.8,
+            "HousingAffordabilityIndex": 47.4,
+            "TransitScore": 55.7,
+            "GreenSpacePct": 32.4,
+            "EmissionsIndex": 53.7
+          },
+          {
+            "city": "Tidewater Quay",
+            "year": 2024,
+            "LivabilityComposite": 56.6,
+            "HousingAffordabilityIndex": 46.5,
+            "TransitScore": 56.8,
+            "GreenSpacePct": 32.7,
+            "EmissionsIndex": 52.9
+          },
+          {
+            "city": "Brightwater",
+            "year": 2015,
+            "LivabilityComposite": 73,
+            "HousingAffordabilityIndex": 52,
+            "TransitScore": 77,
+            "GreenSpacePct": 29,
+            "EmissionsIndex": 47
+          },
+          {
+            "city": "Brightwater",
+            "year": 2016,
+            "LivabilityComposite": 74.6,
+            "HousingAffordabilityIndex": 51.7,
+            "TransitScore": 78.3,
+            "GreenSpacePct": 29.4,
+            "EmissionsIndex": 46
+          },
+          {
+            "city": "Brightwater",
+            "year": 2017,
+            "LivabilityComposite": 73,
+            "HousingAffordabilityIndex": 52.7,
+            "TransitScore": 77.4,
+            "GreenSpacePct": 29.1,
+            "EmissionsIndex": 46.7
+          },
+          {
+            "city": "Brightwater",
+            "year": 2018,
+            "LivabilityComposite": 74.7,
+            "HousingAffordabilityIndex": 52.4,
+            "TransitScore": 78.8,
+            "GreenSpacePct": 29.5,
+            "EmissionsIndex": 45.7
+          },
+          {
+            "city": "Brightwater",
+            "year": 2019,
+            "LivabilityComposite": 76.5,
+            "HousingAffordabilityIndex": 52,
+            "TransitScore": 80.3,
+            "GreenSpacePct": 29.9,
+            "EmissionsIndex": 44.6
+          },
+          {
+            "city": "Brightwater",
+            "year": 2020,
+            "LivabilityComposite": 72.6,
+            "HousingAffordabilityIndex": 54,
+            "TransitScore": 77.7,
+            "GreenSpacePct": 29.1,
+            "EmissionsIndex": 46.4
+          },
+          {
+            "city": "Brightwater",
+            "year": 2021,
+            "LivabilityComposite": 75.7,
+            "HousingAffordabilityIndex": 53.1,
+            "TransitScore": 80.1,
+            "GreenSpacePct": 29.8,
+            "EmissionsIndex": 44.7
+          },
+          {
+            "city": "Brightwater",
+            "year": 2022,
+            "LivabilityComposite": 76.9,
+            "HousingAffordabilityIndex": 53,
+            "TransitScore": 81.1,
+            "GreenSpacePct": 30.1,
+            "EmissionsIndex": 43.9
+          },
+          {
+            "city": "Brightwater",
+            "year": 2023,
+            "LivabilityComposite": 75.6,
+            "HousingAffordabilityIndex": 53.8,
+            "TransitScore": 80.4,
+            "GreenSpacePct": 29.8,
+            "EmissionsIndex": 44.4
+          },
+          {
+            "city": "Brightwater",
+            "year": 2024,
+            "LivabilityComposite": 78,
+            "HousingAffordabilityIndex": 53.2,
+            "TransitScore": 82.3,
+            "GreenSpacePct": 30.4,
+            "EmissionsIndex": 43.1
+          },
+          {
+            "city": "Lantern Rock",
+            "year": 2015,
+            "LivabilityComposite": 52,
+            "HousingAffordabilityIndex": 30,
+            "TransitScore": 49,
+            "GreenSpacePct": 51,
+            "EmissionsIndex": 35
+          },
+          {
+            "city": "Lantern Rock",
+            "year": 2016,
+            "LivabilityComposite": 54,
+            "HousingAffordabilityIndex": 29.9,
+            "TransitScore": 50.8,
+            "GreenSpacePct": 51.5,
+            "EmissionsIndex": 33.7
+          },
+          {
+            "city": "Lantern Rock",
+            "year": 2017,
+            "LivabilityComposite": 52.8,
+            "HousingAffordabilityIndex": 31.1,
+            "TransitScore": 50.4,
+            "GreenSpacePct": 51.3,
+            "EmissionsIndex": 34
+          },
+          {
+            "city": "Lantern Rock",
+            "year": 2018,
+            "LivabilityComposite": 54.9,
+            "HousingAffordabilityIndex": 31,
+            "TransitScore": 52.2,
+            "GreenSpacePct": 51.8,
+            "EmissionsIndex": 32.6
+          },
+          {
+            "city": "Lantern Rock",
+            "year": 2019,
+            "LivabilityComposite": 57.1,
+            "HousingAffordabilityIndex": 30.8,
+            "TransitScore": 54.2,
+            "GreenSpacePct": 52.3,
+            "EmissionsIndex": 31.2
+          },
+          {
+            "city": "Lantern Rock",
+            "year": 2020,
+            "LivabilityComposite": 53.6,
+            "HousingAffordabilityIndex": 33,
+            "TransitScore": 52.1,
+            "GreenSpacePct": 51.7,
+            "EmissionsIndex": 32.6
+          },
+          {
+            "city": "Lantern Rock",
+            "year": 2021,
+            "LivabilityComposite": 57.1,
+            "HousingAffordabilityIndex": 32.3,
+            "TransitScore": 55,
+            "GreenSpacePct": 52.5,
+            "EmissionsIndex": 30.5
+          },
+          {
+            "city": "Lantern Rock",
+            "year": 2022,
+            "LivabilityComposite": 58.7,
+            "HousingAffordabilityIndex": 32.4,
+            "TransitScore": 56.5,
+            "GreenSpacePct": 52.9,
+            "EmissionsIndex": 29.4
+          },
+          {
+            "city": "Lantern Rock",
+            "year": 2023,
+            "LivabilityComposite": 57.8,
+            "HousingAffordabilityIndex": 33.4,
+            "TransitScore": 56.3,
+            "GreenSpacePct": 52.8,
+            "EmissionsIndex": 29.5
+          },
+          {
+            "city": "Lantern Rock",
+            "year": 2024,
+            "LivabilityComposite": 60.6,
+            "HousingAffordabilityIndex": 33,
+            "TransitScore": 58.6,
+            "GreenSpacePct": 53.4,
+            "EmissionsIndex": 27.8
+          },
+          {
+            "city": "Ansel Quay",
+            "year": 2015,
+            "LivabilityComposite": 64,
+            "HousingAffordabilityIndex": 44,
+            "TransitScore": 67,
+            "GreenSpacePct": 36,
+            "EmissionsIndex": 49
+          },
+          {
+            "city": "Ansel Quay",
+            "year": 2016,
+            "LivabilityComposite": 64.8,
+            "HousingAffordabilityIndex": 43.3,
+            "TransitScore": 67.4,
+            "GreenSpacePct": 36.1,
+            "EmissionsIndex": 48.8
+          },
+          {
+            "city": "Ansel Quay",
+            "year": 2017,
+            "LivabilityComposite": 62.4,
+            "HousingAffordabilityIndex": 43.9,
+            "TransitScore": 65.5,
+            "GreenSpacePct": 35.6,
+            "EmissionsIndex": 50.1
+          },
+          {
+            "city": "Ansel Quay",
+            "year": 2018,
+            "LivabilityComposite": 63.3,
+            "HousingAffordabilityIndex": 43.2,
+            "TransitScore": 65.9,
+            "GreenSpacePct": 35.7,
+            "EmissionsIndex": 49.8
+          },
+          {
+            "city": "Ansel Quay",
+            "year": 2019,
+            "LivabilityComposite": 64.3,
+            "HousingAffordabilityIndex": 42.4,
+            "TransitScore": 66.4,
+            "GreenSpacePct": 35.9,
+            "EmissionsIndex": 49.5
+          },
+          {
+            "city": "Ansel Quay",
+            "year": 2020,
+            "LivabilityComposite": 59.6,
+            "HousingAffordabilityIndex": 44,
+            "TransitScore": 62.9,
+            "GreenSpacePct": 34.9,
+            "EmissionsIndex": 52
+          },
+          {
+            "city": "Ansel Quay",
+            "year": 2021,
+            "LivabilityComposite": 61.9,
+            "HousingAffordabilityIndex": 42.7,
+            "TransitScore": 64.3,
+            "GreenSpacePct": 35.3,
+            "EmissionsIndex": 51
+          },
+          {
+            "city": "Ansel Quay",
+            "year": 2022,
+            "LivabilityComposite": 62.3,
+            "HousingAffordabilityIndex": 42.2,
+            "TransitScore": 64.4,
+            "GreenSpacePct": 35.4,
+            "EmissionsIndex": 51
+          },
+          {
+            "city": "Ansel Quay",
+            "year": 2023,
+            "LivabilityComposite": 60.2,
+            "HousingAffordabilityIndex": 42.6,
+            "TransitScore": 62.7,
+            "GreenSpacePct": 34.9,
+            "EmissionsIndex": 52.2
+          },
+          {
+            "city": "Ansel Quay",
+            "year": 2024,
+            "LivabilityComposite": 61.8,
+            "HousingAffordabilityIndex": 41.6,
+            "TransitScore": 63.7,
+            "GreenSpacePct": 35.2,
+            "EmissionsIndex": 51.5
+          }
+        ]
+      }
+    }
+  ]
+}

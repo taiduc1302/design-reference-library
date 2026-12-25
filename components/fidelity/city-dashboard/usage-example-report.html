@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>City report pages - usage example (fictional data)</title>
+<link rel="stylesheet" href="./city-dashboard.css">
+<link rel="stylesheet" href="./city-report.css">
+<link rel="stylesheet" href="../city-tutorial/city-tutorial.css">
+<style>
+  body { margin: 0; background: #E9E9EC; }
+  #shell { position: relative; max-width: 1920px; margin: 0 auto; }
+  /* The tutorial is laid over the report: same box, 16:9, and it lets clicks through while it is closed. */
+  #tutorial { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 16 / 9; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="shell"><div id="report"></div><div id="tutorial"></div></div>
+<script type="module">
+import { mountCityReport } from './city-report.mjs';
+import { createReportTutorial } from './city-report-tutorial.mjs';
+
+// Fictional: six ports of the Harbourline Ferry Network scored on the five dimensions of the source, 2015 to 2024.
+// One row per port and year; every score is on a 0 to 100 scale.
+const input = {
+  page: 'Performance',
+  city: 'Port Maren',
+  year: 2024,
+  periodYear: null,
+  metricOrder: 0,
+  view: 'Trend',
+  panel: null,
+  welcomeText: {
+    kicker: 'Harbourline Ferry Network',
+    title: 'Port Scorecard',
+    subtitle: 'Six ports, five dimensions, ten years',
+    footer: 'Fictional data',
+    footerNote: '(usage example)',
+  },
+  welcomeLink: { href: './usage-example.html', label: 'ABOUT' },
+  data: {
+    cities: [
+      { city: 'Port Maren', region: 'Inner Sound' },
+      { city: 'Skerry Point', region: 'Inner Sound' },
+      { city: 'Tidewater Quay', region: 'Outer Isles' },
+      { city: 'Brightwater', region: 'Outer Isles' },
+      { city: 'Lantern Rock', region: 'Outer Isles' },
+      { city: 'Ansel Quay', region: 'Inner Sound' },
+    ],
+    // [city, livability, housing affordability, transit, green space %, emissions] in 2015, and a yearly drift.
+    rows: [['Port Maren', 68, 41, 72, 38, 44, 0.6], ['Skerry Point', 61, 35, 64, 45, 39, 0.3], ['Tidewater Quay', 57, 48, 58, 33, 52, -0.2], ['Brightwater', 73, 52, 77, 29, 47, 0.4], ['Lantern Rock', 52, 30, 49, 51, 35, 0.8], ['Ansel Quay', 64, 44, 67, 36, 49, -0.4]]
+      .flatMap(([city, livability, affordability, transit, greenSpace, emissions, drift]) => [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024].map((year, i) => {
+        const wave = [0, 1.2, -0.8, 0.5, 1.9, -2.4, 0.3, 1.1, -0.6, 1.4][i]; // the same ups and downs for every port
+        return {
+          city,
+          year,
+          LivabilityComposite: Math.round((livability + drift * i + wave) * 10) / 10,
+          HousingAffordabilityIndex: Math.round((affordability + drift * i * 0.5 - wave * 0.4) * 10) / 10,
+          TransitScore: Math.round((transit + drift * i * 1.2 + wave * 0.7) * 10) / 10,
+          GreenSpacePct: Math.round((greenSpace + drift * i * 0.3 + wave * 0.2) * 10) / 10,
+          EmissionsIndex: Math.round((emissions - drift * i * 0.9 - wave * 0.5) * 10) / 10,
+        };
+      })),
+  },
+};
+
+const reportHost = document.querySelector('#report');
+// Optional: the "Tutorial" button of the sidebar opens the City tutorial over the page.
+const tutorial = createReportTutorial(reportHost, document.querySelector('#tutorial'));
+const report = mountCityReport(reportHost, input, {
+  onChange: (state) => { document.title = `${state.page} - ${state.city ?? 'All ports'}`; },
+  onAction: tutorial.onAction, // 'tutorial' opens it; any other action is yours to handle
+});
+// report.update({ page: 'Ranking', city: 'Skerry Point' }) changes part of the state; report.state reads it;
+// report.destroy() and tutorial.destroy() remove the listeners and the markup.
+</script>
+</body>
+</html>

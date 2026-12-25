@@ -325,8 +325,14 @@ const RENDER = {
  * One report page as HTML. `state` = { data, page, city, year, periodYear, metricOrder, view, decimal, axes?,
  * panel?: 'filter'|'notifications', welcomeText?, welcomeLink?: {href,label}, tileImages?, pillHighlight? }.
  */
-export function renderCityReport(state, opts = {}) {
+export function renderCityReport(state, options = {}) {
+  const opts = options ?? {}; // null like undefined
+  if (!state || typeof state !== 'object') throw new TypeError('state must be an object');
   const page = REPORT_PAGES.includes(state.page) ? state.page : 'Welcome';
+  // The Welcome page draws no data and no panel; every other page reads the model.
+  if (page !== 'Welcome' && !(state.data && Array.isArray(state.data.cities) && Array.isArray(state.data.rows))) {
+    throw new TypeError('state.data must have cities and rows arrays');
+  }
   if (page === 'Executive Summary') {
     // The VF-05 Executive Summary markup, with the open panel added inside its canvas.
     const html = renderExecutiveSummary({ ...state, view: VIEWS.includes(state.view) ? state.view : 'Trend' }, { ...opts, idPrefix: undefined });

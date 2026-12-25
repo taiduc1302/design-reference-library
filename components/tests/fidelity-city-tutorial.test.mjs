@@ -159,3 +159,14 @@ test('fixtures and mount guards', () => {
   assert.throws(() => mountTutorial({ append() {}, ownerDocument: {} }, { page: 'x' }), RangeError);
   assert.throws(() => mountTutorial({ append() {}, ownerDocument: {} }, { page: 'ranking', layout: 'grid' }), RangeError);
 });
+
+test('a page name that is a member of Object.prototype is refused like any unknown page; null options mean no options', () => {
+  const unknown = { name: 'RangeError', message: 'page must be one of executive-summary, performance, ranking, temporal-analysis, ten-year-overview' };
+  for (const page of ['constructor', 'toString', '__proto__', 'hasOwnProperty']) {
+    assert.throws(() => computeTutorialStep({ page }), unknown, page);
+    assert.throws(() => renderTutorialStep({ page, step: 1 }), unknown, page);
+  }
+  assert.equal(renderTutorialStep({ page: 'ranking', step: 2 }, null).replace(/ctu-\d+/g, 'ctu-N'), renderTutorialStep({ page: 'ranking', step: 2 }).replace(/ctu-\d+/g, 'ctu-N'));
+  assert.equal(renderTutorialCard('P1-02', null).replace(/ctu-\d+/g, 'ctu-N'), renderTutorialCard('P1-02').replace(/ctu-\d+/g, 'ctu-N'));
+  assert.equal(renderTutorialStep.length, 1);
+});
