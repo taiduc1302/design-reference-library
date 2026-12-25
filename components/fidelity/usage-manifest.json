@@ -6,8 +6,6 @@
     "city-executive-summary",
     "city-report-pages",
     "design-system-pbi-theme",
-    "design-system-peaches",
-    "design-system-city",
     "city-performance-insight",
     "city-dimension-card",
     "city-rank-card",
@@ -682,6 +680,396 @@
         "--cnp-tone": "Internal: set per card from its tone. Do not override.",
         "--cnp-tone-15": "Internal: the faint card outline, set per card from its tone."
       }
+    },
+    {
+      "id": "design-system-city",
+      "catalogIds": [
+        "design-system-city"
+      ],
+      "folder": "design-systems",
+      "doc": "USAGE.design-system-city.md",
+      "modules": [
+        "tokens.mjs"
+      ],
+      "stylesheets": [
+        "city.css"
+      ],
+      "requiredBlocks": [
+        "api",
+        "css-groups",
+        "classes",
+        "listing",
+        "example"
+      ],
+      "sections": [
+        "When to use it, when not",
+        "Files to load",
+        "API",
+        "Custom properties",
+        "Class names and attributes",
+        "What not to override",
+        "Sizing and responsive behaviour",
+        "Interaction and accessibility",
+        "Limits and deviations worth knowing",
+        "Links"
+      ],
+      "examples": [
+        {
+          "file": "usage-example-city.html",
+          "rootSelector": ".ex",
+          "module": false
+        }
+      ],
+      "cssGroups": [
+        {
+          "title": "Surfaces",
+          "pattern": "^--city-(canvas|frame|surface|surface-tint)$",
+          "effect": "Page frame, canvas behind the cards, card fill, tinted fill inside tables.",
+          "override": "Free. Keep the canvas darker than the surface, or the cards lose their edge (the card border is nearly white)."
+        },
+        {
+          "title": "Borders and dividers",
+          "pattern": "^--city-(border-card|divider|border|separator)$",
+          "effect": "Card outline, rule inside a card, control border, separator in the header line.",
+          "override": "Free. The first two are decorative (1.01 to 1.13:1 on white); do not rely on them to mark a boundary."
+        },
+        {
+          "title": "Text",
+          "pattern": "^--city-(heading|text-primary|text-strong|text-secondary|text-context|text-muted)$",
+          "effect": "Page title, KPI values, benchmark values, card labels, header context line, captions.",
+          "override": "Free. `--city-text-muted` fails AA as text (2.84:1 on white): use the contrast class or darken it for anything a reader must read."
+        },
+        {
+          "title": "Accent",
+          "pattern": "^--city-accent(-strong|-soft)?$",
+          "effect": "The one highlight colour: selected series, links, active controls; a stronger and a tinted step.",
+          "override": "Free, as a set of three. `--city-chart-1`, `--city-focus` and `--city-shadow-accent` hold the same blue as literals: change them too."
+        },
+        {
+          "title": "Status",
+          "pattern": "^--city-(positive|positive-strong|negative|negative-strong|negative-soft|warning)$",
+          "effect": "Better (teal), worse (muted red), warning (orange), each as text or mark; one tinted background for worse.",
+          "override": "With care: meaning is carried by colour alone in the source. `--city-positive` (3.25:1), `--city-negative` (4.13:1) and `--city-warning` (2.84:1) fail AA as text on white."
+        },
+        {
+          "title": "Charts",
+          "pattern": "^--city-(chart-inactive|chart-line|chart-benchmark|gridline|axis-label|chart-[1-6])$",
+          "effect": "Series roles: the trend line, the grey of everything not in focus, the benchmark, gridlines and axis labels. `--city-chart-1` to `--city-chart-6` repeat accent, positive, negative, warning, benchmark and inactive as literals.",
+          "override": "Free for the roles. Do not read `--city-chart-1` to `--city-chart-6` as a categorical palette: only four of them can be told apart and two are greys."
+        },
+        {
+          "title": "Dark navigation",
+          "pattern": "^--city-nav-(bg|bg-raised|bg-deep|backdrop|text|text-secondary|text-muted|text-label|divider|accent|negative|warning)$",
+          "effect": "The navy column and the dark cards: three background steps, the dimming colour behind a tutorial, four text steps, a divider and the three signal colours lightened for a dark ground.",
+          "override": "As a set: every `--city-nav-text*` value is tuned to `--city-nav-bg` (5.65 to 18.12:1). A light `--city-nav-bg` makes all of them unreadable."
+        },
+        {
+          "title": "Radii",
+          "pattern": "^--city-radius-",
+          "effect": "Corner radii from the page frame (32 px) and cards (15 px) down to a 2 px hairline.",
+          "override": "Free."
+        },
+        {
+          "title": "Shadows",
+          "pattern": "^--city-shadow-",
+          "effect": "Shadow of a floating panel and the blue glow under an accent button.",
+          "override": "Free. `--city-shadow-accent` holds the accent as a literal rgba value."
+        },
+        {
+          "title": "Font and type scale",
+          "pattern": "^--city-(font|text-(2xs|xs|sm|base|md|lg|xl|2xl|3xl|display))$",
+          "effect": "The font stack (Segoe UI, a system font that is not shipped, then `system-ui`) and ten sizes from 8 to 42 px.",
+          "override": "Sizes: yes, and for a page that scrolls you should (see sizing below). The stack: add your own first family, keep the fallbacks."
+        },
+        {
+          "title": "Focus",
+          "pattern": "^--city-(focus|nav-focus)$",
+          "effect": "Focus ring on light content and on the dark column. Added here: the source defines none.",
+          "override": "Keep at least 3:1 against the ground behind it (both defaults pass)."
+        }
+      ],
+      "classes": {
+        ".city-contrast-aa": "Opt-in on any container: sets six tokens (muted text, positive, negative, warning, chart-4, chart-5) to darker values that pass WCAG AA on white and canvas. Not the author's colours.",
+        "[data-city-contrast=\"aa\"]": "The same variant as an attribute, for markup where a class is awkward."
+      },
+      "listings": {
+        "contrast-failures": {
+          "module": "tokens.mjs",
+          "from": "DESIGN_SYSTEMS.systems.city.contrast",
+          "where": [
+            "pass",
+            false
+          ],
+          "columns": [
+            [
+              "Foreground",
+              "fg",
+              "code"
+            ],
+            [
+              "Background",
+              "bg",
+              "code"
+            ],
+            [
+              "Used as",
+              "kind"
+            ],
+            [
+              "Ratio",
+              "ratio"
+            ],
+            [
+              "Needs",
+              "threshold"
+            ]
+          ]
+        }
+      },
+      "themeProbes": [
+        {
+          "css": ":root { --city-accent: rgb(1, 2, 3); }",
+          "selector": ".ex-link",
+          "property": "color",
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ".ex-main { --city-accent: rgb(1, 2, 3); }",
+          "selector": ".ex-link",
+          "property": "color",
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": "",
+          "selector": ".ex-card:not(.city-contrast-aa) .ex-note",
+          "property": "color",
+          "expect": "rgb(153, 153, 153)"
+        },
+        {
+          "css": "",
+          "selector": ".city-contrast-aa .ex-note",
+          "property": "color",
+          "expect": "rgb(113, 113, 113)"
+        },
+        {
+          "css": "",
+          "selector": ".city-contrast-aa .ex-up",
+          "property": "color",
+          "expect": "rgb(62, 129, 129)"
+        },
+        {
+          "css": ":root { --city-nav-bg: rgb(1, 2, 3); }",
+          "selector": ".ex-nav",
+          "property": "background-color",
+          "expect": "rgb(1, 2, 3)"
+        }
+      ]
+    },
+    {
+      "id": "design-system-peaches",
+      "catalogIds": [
+        "design-system-peaches"
+      ],
+      "folder": "design-systems",
+      "doc": "USAGE.design-system-peaches.md",
+      "modules": [
+        "tokens.mjs"
+      ],
+      "stylesheets": [
+        "peaches.css"
+      ],
+      "requiredStylesheets": [
+        "peaches.css",
+        "../fonts/fonts.css"
+      ],
+      "requiredBlocks": [
+        "api",
+        "css-groups",
+        "classes",
+        "listing",
+        "example"
+      ],
+      "sections": [
+        "When to use it, when not",
+        "Files to load",
+        "API",
+        "Custom properties",
+        "Class names and attributes",
+        "What not to override",
+        "Sizing and responsive behaviour",
+        "Interaction and accessibility",
+        "Limits and deviations worth knowing",
+        "Links"
+      ],
+      "examples": [
+        {
+          "file": "usage-example-peaches.html",
+          "rootSelector": ".ex",
+          "module": false
+        }
+      ],
+      "cssGroups": [
+        {
+          "title": "Surfaces",
+          "pattern": "^--peach-(canvas|surface|surface-warm|surface-warm-strong)$",
+          "effect": "Page canvas, white card, cream card or panel, the stronger cream of an explanation overlay.",
+          "override": "Free. The accent reaches only 3.27:1 on the strong cream; a darker cream lowers it further."
+        },
+        {
+          "title": "Text",
+          "pattern": "^--peach-text-(primary|secondary|muted|faint)$",
+          "effect": "Brown ink for headings and values, a lighter brown for labels, grey for captions, a faint tone for decoration.",
+          "override": "Free. `--peach-text-muted` (2.87:1) and `--peach-text-faint` (2.20:1) fail AA as text on white: use the contrast class or darken them for anything a reader must read."
+        },
+        {
+          "title": "Borders and dividers",
+          "pattern": "^--peach-(border|border-strong|divider)$",
+          "effect": "Card border, the stronger border of a control, the rule inside a card.",
+          "override": "Free. All three are decorative (1.18 to 1.55:1 on white)."
+        },
+        {
+          "title": "Accent",
+          "pattern": "^--peach-accent(-light|-soft|-import)?$",
+          "effect": "The peach orange for the selected thing and for exports, two lighter steps, and the sand tone that marks imports.",
+          "override": "Free, as a set. `--peach-chart-1`, `--peach-theme-maximum` and `--peach-focus` hold the same orange as literals and `--peach-ring-accent` holds it as rgba: change them too."
+        },
+        {
+          "title": "Status",
+          "pattern": "^--peach-(positive|negative|negative-soft|warning)$",
+          "effect": "Rising or surplus (green), falling or deficit (red), a softer red, amber.",
+          "override": "With care: meaning is carried by colour. `--peach-warning` fails AA as text on white (2.83:1)."
+        },
+        {
+          "title": "Chart palette",
+          "pattern": "^--peach-chart-[1-8]$",
+          "effect": "The first eight data colours of the author's report theme, in order.",
+          "override": "Free. `--peach-chart-3` and `--peach-chart-7` are the same amber in the source, so the palette has seven distinct colours."
+        },
+        {
+          "title": "Report theme chrome",
+          "pattern": "^--peach-theme-",
+          "effect": "The neutral greys and the good, bad, neutral, maximum and minimum colours of the Power BI theme that surrounds the warm HTML visuals (native charts, tables, slicers).",
+          "override": "Free, but they are a second palette: use them only to match a native-chart look, not mixed with the warm tokens in one component."
+        },
+        {
+          "title": "Fonts",
+          "pattern": "^--peach-font-",
+          "effect": "Jost for body text, Cormorant Garamond for display headings, Segoe UI for the theme chrome.",
+          "override": "Add your family in front and keep the fallbacks. Jost and Cormorant Garamond come from `../fonts/fonts.css`; without that file the fallbacks (`system-ui`, Georgia) are used."
+        },
+        {
+          "title": "Radii",
+          "pattern": "^--peach-radius-",
+          "effect": "From a full pill and 16 px panels down to a 2 px hairline.",
+          "override": "Free."
+        },
+        {
+          "title": "Shadows and ring",
+          "pattern": "^--peach-(shadow-card|shadow-panel|ring-accent)$",
+          "effect": "Soft card shadow in the ink colour, the shadow of a side panel, the 1 px accent ring of a selected card.",
+          "override": "Free. The card shadow holds the ink and the ring holds the accent as literal rgba values."
+        },
+        {
+          "title": "Type scale",
+          "pattern": "^--peach-text-(2xs|xs|sm|base|md|lg|xl|2xl|display)$",
+          "effect": "Nine sizes from 8 to 52 px.",
+          "override": "Yes, and for a page that scrolls you should (see sizing below)."
+        },
+        {
+          "title": "Focus",
+          "pattern": "^--peach-focus$",
+          "effect": "Focus ring colour. Added here: the source defines none.",
+          "override": "Keep at least 3:1 against the ground behind it."
+        }
+      ],
+      "classes": {
+        ".peach-contrast-aa": "Opt-in on any container: sets nine tokens (muted and faint text, accent, import accent, warning, chart-2, chart-3, chart-7, theme third-level elements) to darker values that pass WCAG AA. Not the author's colours.",
+        "[data-peach-contrast=\"aa\"]": "The same variant as an attribute."
+      },
+      "listings": {
+        "contrast-failures": {
+          "module": "tokens.mjs",
+          "from": "DESIGN_SYSTEMS.systems.peaches.contrast",
+          "where": [
+            "pass",
+            false
+          ],
+          "columns": [
+            [
+              "Foreground",
+              "fg",
+              "code"
+            ],
+            [
+              "Background",
+              "bg",
+              "code"
+            ],
+            [
+              "Used as",
+              "kind"
+            ],
+            [
+              "Ratio",
+              "ratio"
+            ],
+            [
+              "Needs",
+              "threshold"
+            ]
+          ]
+        }
+      },
+      "themeProbes": [
+        {
+          "css": ":root { --peach-accent: rgb(1, 2, 3); }",
+          "selector": "#ports .ex-link",
+          "property": "color",
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ".ex { --peach-text-secondary: rgb(1, 2, 3); }",
+          "selector": ".ex-sub",
+          "property": "color",
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ".ex { --peach-text-primary: rgb(1, 2, 3); }",
+          "selector": ".ex h1",
+          "property": "color",
+          "expect": "rgb(61, 47, 40)"
+        },
+        {
+          "css": "",
+          "selector": "#ports .ex-link",
+          "property": "color",
+          "expect": "rgb(201, 106, 58)"
+        },
+        {
+          "css": "",
+          "selector": ".peach-contrast-aa .ex-link",
+          "property": "color",
+          "expect": "rgb(167, 87, 46)"
+        },
+        {
+          "css": "",
+          "selector": ".peach-contrast-aa .ex-label",
+          "property": "color",
+          "expect": "rgb(112, 112, 118)"
+        },
+        {
+          "css": ":root { --peach-accent: rgb(1, 2, 3); }",
+          "selector": ".peach-contrast-aa .ex-link",
+          "property": "color",
+          "expect": "rgb(167, 87, 46)"
+        },
+        {
+          "css": "",
+          "selector": ".ex h1",
+          "property": "font-family",
+          "expect": "\"Cormorant Garamond\", Georgia, serif"
+        }
+      ]
     }
   ]
 }

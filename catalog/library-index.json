@@ -4002,7 +4002,7 @@
       "fixtures_closure": [],
       "demo": "components/fidelity/design-systems/specimen.html",
       "source_doc": "components/fidelity/design-systems/SOURCE.md",
-      "usage_doc": null,
+      "usage_doc": "components/fidelity/design-systems/USAGE.design-system-city.md",
       "input_schema": null,
       "design_doc": "components/fidelity/design-systems/DESIGN-city.md",
       "licence": {
@@ -4086,6 +4086,7 @@
         "components/fidelity/design-systems/DESIGN-city.md",
         "components/fidelity/design-systems/LICENSE-city-sustainability-scorecard.txt",
         "components/fidelity/design-systems/SOURCE.md",
+        "components/fidelity/design-systems/USAGE.design-system-city.md",
         "components/fidelity/design-systems/city.css"
       ]
     },
@@ -4324,7 +4325,7 @@
       "fixtures_closure": [],
       "demo": "components/fidelity/design-systems/specimen.html",
       "source_doc": "components/fidelity/design-systems/SOURCE.md",
-      "usage_doc": null,
+      "usage_doc": "components/fidelity/design-systems/USAGE.design-system-peaches.md",
       "input_schema": null,
       "design_doc": "components/fidelity/design-systems/DESIGN-peaches.md",
       "licence": {
@@ -4420,6 +4421,7 @@
         "components/fidelity/design-systems/DESIGN-peaches.md",
         "components/fidelity/design-systems/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/design-systems/SOURCE.md",
+        "components/fidelity/design-systems/USAGE.design-system-peaches.md",
         "components/fidelity/design-systems/peaches.css",
         "components/fidelity/fonts/OFL-CormorantGaramond.txt",
         "components/fidelity/fonts/OFL-InstrumentSans.txt",

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>City tokens - usage example (fictional data)</title>
+<link rel="stylesheet" href="./city.css">
+<style>
+  /* Everything below reads --city-* only: no colour, radius or size is typed twice. */
+  body { margin: 0; background: var(--city-frame); font-family: var(--city-font); color: var(--city-text-primary); }
+  .ex { display: flex; flex-wrap: wrap; max-width: 720px; margin: 16px auto; background: var(--city-canvas); border-radius: var(--city-radius-page); overflow: hidden; }
+  .ex-nav { flex: 1 1 150px; padding: 20px 16px; background: var(--city-nav-bg); color: var(--city-nav-text); }
+  .ex-nav p { margin: 0 0 12px; font-size: var(--city-text-sm); color: var(--city-nav-text-label); text-transform: uppercase; letter-spacing: 0.08em; }
+  .ex-nav a { display: block; padding: 8px 10px; border-radius: var(--city-radius-md); font-size: var(--city-text-lg); color: var(--city-nav-text-secondary); text-decoration: none; }
+  .ex-nav a[aria-current] { background: var(--city-nav-bg-raised); color: var(--city-nav-text); }
+  .ex-nav a:focus-visible { outline: 2px solid var(--city-nav-focus); outline-offset: 2px; }
+  .ex-main { flex: 4 1 320px; padding: 20px; }
+  .ex-main h1 { margin: 0; font-size: var(--city-text-2xl); font-weight: 600; color: var(--city-heading); }
+  .ex-context { margin: 2px 0 16px; font-size: var(--city-text-md); color: var(--city-text-context); }
+  .ex-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .ex-card { padding: 14px 16px; background: var(--city-surface); border: 2px solid var(--city-border-card); border-radius: var(--city-radius-card); }
+  .ex-label { margin: 0; font-size: var(--city-text-md); color: var(--city-text-secondary); }
+  .ex-value { margin: 2px 0 8px; font-size: var(--city-text-3xl); font-weight: 700; }
+  .ex-rule { margin: 0 0 8px; border: 0; border-top: 1px solid var(--city-divider); }
+  .ex-up { color: var(--city-positive); } .ex-down { color: var(--city-negative); }
+  .ex-note { margin: 0; font-size: var(--city-text-base); color: var(--city-text-muted); }
+  .ex-link { color: var(--city-accent); font-size: var(--city-text-lg); }
+  .ex-link:focus-visible { outline: 2px solid var(--city-focus); outline-offset: 2px; border-radius: var(--city-radius-xs); }
+</style>
+</head>
+<body>
+<!-- Fictional: on-time sailings of the Harbourline Ferry Network, week 23. -->
+<div class="ex">
+  <nav class="ex-nav" aria-label="Pages">
+    <p>Harbourline</p>
+    <a href="#summary" aria-current="page">Summary</a>
+    <a href="#routes">Routes</a>
+  </nav>
+  <main class="ex-main" id="summary">
+    <h1>Punctuality</h1>
+    <p class="ex-context">Port Maren · week 23</p>
+    <div class="ex-cards">
+      <section class="ex-card">
+        <p class="ex-label">On-time sailings</p>
+        <p class="ex-value">91.4%</p>
+        <hr class="ex-rule">
+        <p class="ex-note"><span class="ex-up">+1.8</span> vs week 22</p>
+      </section>
+      <section class="ex-card">
+        <p class="ex-label">Cancelled</p>
+        <p class="ex-value">7</p>
+        <hr class="ex-rule">
+        <p class="ex-note"><span class="ex-down">+3</span> vs week 22</p>
+      </section>
+      <!-- Opt-in contrast variant: the same markup, muted and status text darkened to WCAG AA. -->
+      <section class="ex-card city-contrast-aa">
+        <p class="ex-label">Average delay</p>
+        <p class="ex-value">4.2 min</p>
+        <hr class="ex-rule">
+        <p class="ex-note"><span class="ex-up">-0.6</span> vs week 22</p>
+      </section>
+    </div>
+    <p><a class="ex-link" href="#routes">All routes</a></p>
+  </main>
+</div>
+</body>
+</html>
