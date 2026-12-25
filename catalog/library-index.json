@@ -55,6 +55,7 @@
     "dependencies.closure": "Everything the entry module and the listed stylesheets load: modules, stylesheets and assets (fonts). Computed from ES imports, CSS @import and url().",
     "dependencies.companions": "Library modules that the item demo loads besides the entry module and its fixtures (optional glue). They are exported with the item but are not needed by the entry module.",
     "pages": "HTML pages that the README, SOURCE or USAGE page of the item links to in its own folder. They are exported with everything they load.",
+    "token_names": "Design systems only: stylesheets that give the tokens the role names of shadcn/ui and the theme names of Tailwind v4 (docs/TOKEN_NAME_MAPPING.md). Exported with the item, loaded only when wanted.",
     "parts": "Kits only: every part with its own mount and render call, read from the kit module and its registry. args: the arguments after the host element; callbacks: the on... options its mount function reports to; example: an example input of the fixture module; module: its input is described in the comment at the top.",
     "ssr.render_functions": "RENDERED: returned a non-empty string for some fixture. DOM_ACCESS: threw on a missing DOM global. NOT_PROBED: no fixture of the fixture module fits its signature.",
     "signals": "Facts found in the item stylesheets and in the modules of its own folder (container and viewport queries, reduced-motion and forced-colours rules, focus styles, ARIA markup). They are not test results; see evidence for those."
@@ -4689,6 +4690,10 @@
       "usage_doc": "components/fidelity/design-systems/USAGE.design-system-city.md",
       "input_schema": null,
       "design_doc": "components/fidelity/design-systems/DESIGN-city.md",
+      "token_names": [
+        "components/fidelity/design-systems/shadcn-city.css",
+        "components/fidelity/design-systems/tailwind-city.css"
+      ],
       "pages": [
         "components/fidelity/design-systems/usage-example-city.html"
       ],
@@ -4775,6 +4780,8 @@
         "components/fidelity/design-systems/SOURCE.md",
         "components/fidelity/design-systems/USAGE.design-system-city.md",
         "components/fidelity/design-systems/city.css",
+        "components/fidelity/design-systems/shadcn-city.css",
+        "components/fidelity/design-systems/tailwind-city.css",
         "components/fidelity/design-systems/tokens.mjs",
         "components/fidelity/design-systems/usage-example-city.html"
       ],
@@ -4859,6 +4866,10 @@
       "usage_doc": "components/fidelity/design-systems/USAGE.design-system-pbi-theme.md",
       "input_schema": "components/fidelity/design-systems/design-system-pbi-theme.input.schema.json",
       "design_doc": "components/fidelity/design-systems/DESIGN-pbi-theme.md",
+      "token_names": [
+        "components/fidelity/design-systems/shadcn-pbi-theme.css",
+        "components/fidelity/design-systems/tailwind-pbi-theme.css"
+      ],
       "pages": [
         "components/fidelity/design-systems/usage-example-pbi-theme.html"
       ],
@@ -4951,6 +4962,8 @@
         "components/fidelity/design-systems/design-system-pbi-theme.input.schema.json",
         "components/fidelity/design-systems/pbi-theme-engine.mjs",
         "components/fidelity/design-systems/pbi-theme.css",
+        "components/fidelity/design-systems/shadcn-pbi-theme.css",
+        "components/fidelity/design-systems/tailwind-pbi-theme.css",
         "components/fidelity/design-systems/usage-example-pbi-theme.html"
       ],
       "design_system": null,
@@ -5027,6 +5040,10 @@
       "usage_doc": "components/fidelity/design-systems/USAGE.design-system-peaches.md",
       "input_schema": null,
       "design_doc": "components/fidelity/design-systems/DESIGN-peaches.md",
+      "token_names": [
+        "components/fidelity/design-systems/shadcn-peaches.css",
+        "components/fidelity/design-systems/tailwind-peaches.css"
+      ],
       "pages": [
         "components/fidelity/design-systems/usage-example-peaches.html"
       ],
@@ -5125,6 +5142,8 @@
         "components/fidelity/design-systems/SOURCE.md",
         "components/fidelity/design-systems/USAGE.design-system-peaches.md",
         "components/fidelity/design-systems/peaches.css",
+        "components/fidelity/design-systems/shadcn-peaches.css",
+        "components/fidelity/design-systems/tailwind-peaches.css",
         "components/fidelity/design-systems/tokens.mjs",
         "components/fidelity/design-systems/usage-example-peaches.html",
         "components/fidelity/fonts/OFL-CormorantGaramond.txt",

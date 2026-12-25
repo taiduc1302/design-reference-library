@@ -79,7 +79,7 @@ def load(lib: Path, kind: str) -> tuple[list[dict], dict]:
                 'id': i['id'], 'kind': i['kind'], 'title': i['title'], 'tags': i['tags'], 'use_for': i['use_for'], 'not_for': i.get('not_for'),
                 'limits': i.get('limits') or [], 'entrypoint': i.get('entrypoint'), 'css': i.get('css') or [], 'primary': i.get('primary'),
                 'usage_doc': i.get('usage_doc'), 'input_schema': i.get('input_schema'), 'source_doc': i.get('source_doc'),
-                'design_doc': i.get('design_doc') or (system or {}).get('design_doc'), 'design_system': i.get('design_system'), 'design_systems': i.get('design_systems') or [], 'parts': i.get('parts') or [], 'pages': i.get('pages') or [],
+                'design_doc': i.get('design_doc') or (system or {}).get('design_doc'), 'design_system': i.get('design_system'), 'design_systems': i.get('design_systems') or [], 'parts': i.get('parts') or [], 'pages': i.get('pages') or [], 'token_names': i.get('token_names') or [],
                 'status': i['status'], 'not_run': len(i.get('not_run') or []), 'example': None, 'fixtures': i.get('fixtures'),
             })
         return items, {'vocabulary': index.get('vocabulary', {}), 'commit': None, 'export_tool': index.get('export_tool')}
@@ -92,7 +92,7 @@ def load(lib: Path, kind: str) -> tuple[list[dict], dict]:
             'id': i['id'], 'kind': i['kind'], 'title': i['title'], 'tags': i.get('tags') or [], 'use_for': i.get('use_for') or i['title'], 'not_for': i.get('not_for'),
             'limits': i.get('limits') or [], 'entrypoint': i.get('entrypoint'), 'css': i.get('css') or [], 'primary': i.get('primary'),
             'usage_doc': i.get('usage_doc'), 'input_schema': i.get('input_schema'), 'source_doc': i.get('source_doc'),
-            'design_doc': i.get('design_doc') or (system or {}).get('design_doc'), 'design_system': i.get('design_system'), 'design_systems': i.get('design_systems') or [], 'parts': i.get('parts') or [], 'pages': i.get('pages') or [],
+            'design_doc': i.get('design_doc') or (system or {}).get('design_doc'), 'design_system': i.get('design_system'), 'design_systems': i.get('design_systems') or [], 'parts': i.get('parts') or [], 'pages': i.get('pages') or [], 'token_names': i.get('token_names') or [],
             'status': i.get('status') or {}, 'not_run': i.get('checks_not_run'), 'example': i.get('example'), 'fixtures': i.get('fixtures'),
         })
     return items, {'vocabulary': {}, 'commit': (manifest.get('library') or {}).get('commit'), 'export_tool': None}
@@ -110,6 +110,11 @@ def words_of(text: str) -> set[str]:
 def need_words(text: str) -> list[str]:
     words = [stem(w) for w in re.findall(r'[a-z0-9]+', text.lower())]
     return [w for w in dict.fromkeys(words) if len(w) > 2 and w not in SMALL_WORDS]
+
+
+def as_typed(text: str) -> dict:
+    """Stem -> the word of the need as the reader wrote it."""
+    return {stem(w): w for w in reversed(re.findall(r'[a-z0-9]+', text.lower()))}
 
 
 def match(item: dict, words: list[str]) -> dict:
@@ -219,6 +224,8 @@ def show(item: dict, kind: str, info: dict, lib: Path) -> list[str]:
     others = [s for s in item['design_systems'] if s != item['design_system']]
     if others:
         out.append(f"  looks:    also drawn in {', '.join(others)}; see the item's README for the style option")
+    if item['token_names']:
+        out.append(f"  names:    {', '.join(item['token_names'])}  the tokens under the names of shadcn/ui and Tailwind v4, for a project that uses those")
     out += [f'  open:     {page}  (live page; through a local web server)' for page in item['pages']]
     if kind == 'export':
         out.append(f"  example:  {item['example']}  (open it through a local web server, not from file://)")
@@ -259,7 +266,7 @@ def main(argv: list[str] | None = None) -> int:
             for item in chosen:
                 out += show(item, kind, info, lib) + ['']
     else:
-        chosen, fits, words = items, {}, []
+        chosen, fits, words, typed = items, {}, [], as_typed(args.need or '')
         if args.tag:
             chosen = [i for i in chosen if args.tag in i['tags']]
         if args.need:
@@ -276,7 +283,7 @@ def main(argv: list[str] | None = None) -> int:
             out.append(f'design-reference-library at {lib.as_posix()} ({what}): {len(chosen)} of {len(items)} items')
             nowhere = [w for w in words if not any(w in match(item, words)['points'] for item in items)]
             if nowhere:
-                out.append(f"no item is for: {', '.join(nowhere)}. If that is the point of the need, the library has nothing for it: say so, and do not bend another item to fit.")
+                out.append(f"no item is for: {', '.join(typed[w] for w in nowhere)}. If that is the point of the need, the library has nothing for it: say so, and do not bend another item to fit.")
             for item in chosen:
                 out.append(f"{item['id']}  ({item['kind']}; {', '.join(item['tags']) or 'no tags'})")
                 out.append(f"    use for: {item['use_for']}")
@@ -285,8 +292,8 @@ def main(argv: list[str] | None = None) -> int:
                 if words:
                     fit = fits[item['id']]
                     absent = [w for w in words if w not in fit['points'] and w not in fit['against']]
-                    out.append(f"    matches: {', '.join(w + (' (one of its other charts? look)' if w in fit['unsure'] else '') for w in fit['points'])}" + (f"; not found here: {', '.join(absent)}" if absent else '')
-                               + (f"; ITS \"NOT FOR\" NAMES: {', '.join(fit['against'])}" if fit['against'] else ''))
+                    out.append(f"    matches: {', '.join(typed[w] + (' (one of its other charts? look)' if w in fit['unsure'] else '') for w in fit['points'])}" + (f"; not found here: {', '.join(typed[w] for w in absent)}" if absent else '')
+                               + (f"; ITS \"NOT FOR\" NAMES: {', '.join(typed[w] for w in fit['against'])}" if fit['against'] else ''))
             if args.need and more > 0:
                 out.append(f'({more} weaker matches not shown: add --all)')
             if not chosen:

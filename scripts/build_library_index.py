@@ -643,6 +643,9 @@ def build_item(seed: dict, meta: dict, probe: dict, fonts: dict, demo_owners: di
     schema = optional_file(folder, [f'{item_id}.input.schema.json', f'{stem}.input.schema.json', 'input.schema.json'])
     # A design system may carry a DESIGN.md (scripts/build_design_md.py): DESIGN-<name>.md beside its stylesheet.
     design = optional_file(folder, [f"DESIGN-{item_id.removeprefix('design-system-')}.md"]) if seed['kind'] == 'design-system' else None
+    # Its tokens under the names of shadcn/ui and Tailwind (scripts/build_token_bridges.py): stylesheets to load when wanted.
+    look_name = item_id.removeprefix('design-system-')
+    token_names = [f for f in (f'{folder}/shadcn-{look_name}.css', f'{folder}/tailwind-{look_name}.css') if seed['kind'] == 'design-system' and exists(f)]
     docs = [d for d in (seed['source_doc'], usage, schema, design) if d]
     for doc in docs:
         if not exists(doc):
@@ -652,7 +655,7 @@ def build_item(seed: dict, meta: dict, probe: dict, fonts: dict, demo_owners: di
     named = [f for f in [seed['licence'].get('file')] + list(seed['licence'].get('files') or []) if f]
     notice_files = list(dict.fromkeys(named + licence_files_near(runtime + fixtures_closure + companions + page_files, named) + [LIBRARY_LICENCE]))
     notices = [describe_licence(f) for f in notice_files]
-    export_files = sorted(set(runtime) | set(fixtures_closure) | set(companions) | set(docs) | set(page_files) | set(notice_files))
+    export_files = sorted(set(runtime) | set(fixtures_closure) | set(companions) | set(docs) | set(token_names) | set(page_files) | set(notice_files))
 
     # --- exports and SSR, from the Node probe
     exports = {k: [] for k in ('render', 'mount', 'compute', 'function', 'constant')}
@@ -748,6 +751,7 @@ def build_item(seed: dict, meta: dict, probe: dict, fonts: dict, demo_owners: di
         'usage_doc': usage,
         'input_schema': schema,
         'design_doc': design,
+        **({'token_names': token_names} if token_names else {}),
         'pages': pages,
         **({'parts': kit_parts(seed, p, modules, problems)} if seed['kind'] == 'kit' else {}),
         'licence': {k: v for k, v in seed['licence'].items() if k != 'files'},
@@ -923,6 +927,7 @@ def build() -> tuple[dict, list[str], list[str]]:
             'dependencies.closure': 'Everything the entry module and the listed stylesheets load: modules, stylesheets and assets (fonts). Computed from ES imports, CSS @import and url().',
             'dependencies.companions': 'Library modules that the item demo loads besides the entry module and its fixtures (optional glue). They are exported with the item but are not needed by the entry module.',
             'pages': 'HTML pages that the README, SOURCE or USAGE page of the item links to in its own folder. They are exported with everything they load.',
+            'token_names': 'Design systems only: stylesheets that give the tokens the role names of shadcn/ui and the theme names of Tailwind v4 (docs/TOKEN_NAME_MAPPING.md). Exported with the item, loaded only when wanted.',
             'parts': 'Kits only: every part with its own mount and render call, read from the kit module and its registry. args: the arguments after the host element; callbacks: the on... options its mount function reports to; example: an example input of the fixture module; module: its input is described in the comment at the top.',
             'ssr.render_functions': 'RENDERED: returned a non-empty string for some fixture. DOM_ACCESS: threw on a missing DOM global. NOT_PROBED: no fixture of the fixture module fits its signature.',
             'signals': 'Facts found in the item stylesheets and in the modules of its own folder (container and viewport queries, reduced-motion and forced-colours rules, focus styles, ARIA markup). They are not test results; see evidence for those.',

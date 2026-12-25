@@ -20,6 +20,7 @@ Do not use it when
 | `components/fidelity/fonts/fonts.css` | Jost (weights 300 to 600) and Cormorant Garamond (weight 700 only), vendored under the OFL with their two `woff2` files and licence texts in the same folder. Without it `--peach-font-body` falls back to `system-ui` and `--peach-font-display` to Georgia. |
 | `components/fidelity/design-systems/tokens.mjs` | Optional. The same tokens as data (value, role, status, source lines, computed contrast). |
 | `components/fidelity/design-systems/DESIGN-peaches.md` | Optional. The look in plain text, to give to a person or an AI agent together with the stylesheet. |
+| `components/fidelity/design-systems/shadcn-peaches.css`, `tailwind-peaches.css` | Optional. The tokens under the role names of shadcn/ui (background, primary, muted-foreground …) and as a Tailwind v4 `@theme` block, for a project that already uses those names. Table with contrast: `docs/TOKEN_NAME_MAPPING.md` in the library. |
 
 Keep [`LICENSE-the-world-of-peaches.txt`](./LICENSE-the-world-of-peaches.txt) and the OFL texts of the fonts with the copy. This command copies all of it into another project:
 

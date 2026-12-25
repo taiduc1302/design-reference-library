@@ -508,6 +508,7 @@ def export(ids: list[str], out: Path, flatten: bool, force: bool, dry_run: bool)
             'usage_doc': to_export(item['usage_doc']) if item.get('usage_doc') else None,
             'input_schema': to_export(item['input_schema']) if item.get('input_schema') else None,
             'design_doc': to_export(item['design_doc']) if item.get('design_doc') else None,
+            **({'token_names': [to_export(f) for f in item['token_names']]} if item.get('token_names') else {}),
             'pages': [to_export(f) for f in item.get('pages') or []],
             **({'parts': [{**part, 'module': to_export(part['module'])} for part in item['parts']]} if item.get('parts') else {}),
             'ssr_safe': item['ssr']['safe'],
