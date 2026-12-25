@@ -478,7 +478,7 @@ test('radar: a label wider than its room is squeezed to fit after mounting; Sego
   const root = { querySelectorAll: (sel) => (sel === '.crd-name, .crd-sub' ? [fits, wide, stale] : []) };
   assert.equal(fitRadarLabels(root), 1);
   assert.deepEqual(fits.attrs, {});
-  assert.deepEqual(wide.attrs, { textLength: '50.3', lengthAdjust: 'spacingAndGlyphs' });
+  assert.deepEqual(wide.attrs, { textLength: '48.8', lengthAdjust: 'spacingAndGlyphs' }); // the room less 1.5 units for the ink of the outer letters
   assert.deepEqual(stale.attrs, {}); // a fit from an earlier font is taken back
   // Without a DOM that can measure text (Node, string rendering) it does nothing.
   assert.equal(fitRadarLabels({ querySelectorAll: () => [{ parentNode: { getAttribute: () => '50' } }] }), 0);

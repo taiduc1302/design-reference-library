@@ -132,7 +132,8 @@ export function fitRadarLabels(root) {
     text.removeAttribute('lengthAdjust');
     const room = Number(text.parentNode?.getAttribute?.('data-room'));
     if (!(room > 0) || text.getComputedTextLength() <= room) continue;
-    text.setAttribute('textLength', String(room));
+    // 1.5 units less than the room: the ink of the outer letters reaches about 1 unit beyond the text length (measured).
+    text.setAttribute('textLength', String(Math.round((room - 1.5) * 10) / 10));
     text.setAttribute('lengthAdjust', 'spacingAndGlyphs');
     fitted += 1;
   }

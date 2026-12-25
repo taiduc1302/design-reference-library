@@ -156,7 +156,7 @@ None of the six is declared by the stylesheet: each is read with the source colo
 
 Measured in Chromium:
 - The chart is a square as wide as the host minus 20 px (10 px side padding): 495 px in the 515 px source container, 338 px in a 358 px host.
-- The chart is centred in a box 95 % as high as the host and **clipped** to it, as in the source. A host that is wider than tall cuts the chart top and bottom (a 800 × 300 host shows the middle 285 px of a 780 px chart). Keep the host about square or taller than wide (the source container is 515 × 508, which clips 6 px top and bottom, empty margin), or pass the option `fit: 'contain'`: the chart is then scaled to the smaller side of the host and centred, and nothing is cut (measured: a 285 px chart in the 800 × 300 host).
+- The chart is centred in a box 95 % as high as the host and **clipped** to it, as in the source. A host that is wider than tall cuts the chart top and bottom (a 800 × 300 host shows the middle 285 px of a 780 px chart). Keep the host about square or taller than wide (the source container is 515 × 508, which clips 6 px top and bottom, empty margin), or pass the option `fit: 'contain'`: the chart is then scaled to the smaller side of the host and centred, and nothing is cut (measured: a 300 px chart in the 800 × 300 host).
 - A host without a height grows to fit the chart. `--crd-min-height` (240 px) is a floor: a 200 × 200 host is overflowed by 40 px.
 - `.crd` is a size container: in a shrink-to-fit host (`inline-block` without width) it collapses to 0 px wide.
 - No breakpoints. Text is part of the SVG and scales with it: the 9 px axis sub-labels are about 6 px in a 358 px host.
