@@ -47,7 +47,7 @@ export const PAGE_HEADER_SIZE = Object.freeze({ width: 817, height: 63.33 });
 /** The header measure's markup (what the port's renderPageHeader returns), from any title and context items. */
 export function pageHeaderBody(input, opts = {}) {
   object(input, 'pageHeader');
-  const colors = palette(PAGE_HEADER_PALETTE, opts.palette);
+  const colors = palette(PAGE_HEADER_PALETTE, opts.palette, 'opts.palette', opts);
   const placeholder = opts.placeholder ?? '–';
   const items = list(input.context, 'pageHeader.context', { max: 6, fallback: [] }).map((item, i) => {
     const p = `pageHeader.context[${i}]`;
@@ -99,7 +99,7 @@ function inline(value, path, colors, fallback) {
 /** The chart header's markup (what the port's render*Header functions return). */
 export function chartHeaderBody(input, opts = {}) {
   object(input, 'chartHeader');
-  const colors = palette(CHART_HEADER_PALETTE, opts.palette);
+  const colors = palette(CHART_HEADER_PALETTE, opts.palette, 'opts.palette', opts);
   const reserve = number(input.reserve, 'chartHeader.reserve', { min: 0, max: 600, fallback: 0 });
   const pad = (html) => html.replace('padding-right:250px', `padding-right:${reserve}px`);
   let pill = '';

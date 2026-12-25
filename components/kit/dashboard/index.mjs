@@ -3,7 +3,7 @@
  * Every item: render<Item>(input, opts) → markup string (pure, no DOM), mount<Item>(target, input, opts)
  * → { update, destroy }, an EXAMPLE_* input. The input is plain JSON; see README.md for the shapes.
  */
-export { KitInputError, UPSTREAMS } from './kit-core.mjs';
+export { KitInputError, UPSTREAMS, CONTRAST_MODES, contrastRatio } from './kit-core.mjs';
 export { renderStatCard, mountStatCard, EXAMPLE_STAT_CARD, STAT_CARD_ICONS, STAT_CARD_PALETTE, STAT_CARD_SIZE } from './stat-card.mjs';
 export { renderPageHeader, mountPageHeader, EXAMPLE_PAGE_HEADER, PAGE_HEADER_PALETTE, PAGE_HEADER_SIZE, renderChartHeader, mountChartHeader, EXAMPLE_CHART_HEADER, CHART_HEADER_PALETTE, CHART_HEADER_PILLS, CHART_HEADER_SIZE } from './page-header.mjs';
 export { renderToggle, mountToggle, EXAMPLE_TOGGLE, TOGGLE_SIZE, renderTileSlicer, mountTileSlicer, EXAMPLE_TILE_SLICER, TILE_ARTWORK, TILE_SLICER_SIZE } from './controls.mjs';

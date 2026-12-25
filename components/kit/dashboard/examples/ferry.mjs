@@ -291,6 +291,20 @@ export const FERRY_TABLES = Object.freeze({
   empty: { caption: 'Cancelled sailings today', columns: ROUTE_COLUMNS, rows: [], empty: { title: 'No cancellations', text: 'Every sailing of today has left or is on time.' } },
 });
 
+// ---------------------------------------------------------------- every colour role (shown with ?contrast=aa only)
+/** Inputs that put every tone in every place it can stand: what `contrast: 'aa'` promises is measured on them. */
+export const FERRY_TONES = Object.freeze({
+  'stat-card': { icon: 'trophy', tone: 'bad', value: '81.5%', label: 'On-time departures', rows: [{ label: 'Good', value: '+1.2', tone: 'good' }, { label: 'Bad', value: '−4.8', tone: 'bad' }, { label: 'Accent', value: '7 of 9', emphasis: true }, { label: 'Plain', value: '89.1%' }], explanation: { title: 'North Skerries', body: ['Down ', { strong: '4.8 points' }, '.'], notes: [{ term: 'Gap', text: 'Against last summer.' }], footnote: 'Five-minute rule.' } },
+  'chart-header': { pill: { text: 'Every tone', variant: 'gradient' }, title: ['accent', 'good', 'bad', 'muted', 'strong', 'ink'].map((tone) => ({ text: `${tone} `, tone })), sub: ['accent', 'good', 'bad', 'muted', 'strong', 'ink'].map((tone) => ({ text: `${tone} `, tone })) },
+  'insight-panel': { title: 'Every tone', body: ['accent', 'good', 'bad'].map((tone) => ({ value: `${tone} `, tone })), explanation: ['accent', 'good', 'bad'].map((tone) => ({ value: `${tone} `, tone })) },
+  'notification-panel': {
+    title: 'Every tone', subtitle: 'All routes', badge: { text: 'accent', tone: 'accent' },
+    items: ['critical', 'warning', 'info'].map((tone) => ({ tone, label: tone, meta: 'June', title: tone, body: ['critical', 'warning', 'info', 'accent'].map((t) => ({ value: `${t} `, tone: t })) })),
+    footer: { label: 'Closing card', title: 'Every tone', body: ['critical', 'warning', 'info', 'accent'].map((t) => ({ value: `${t} `, tone: t })) },
+  },
+  'tile-slicer': { title: 'Light pictures', subtitle: 'White wording needs a plate here', active: 'b', tiles: [{ id: 'a', label: 'White', colors: ['#FFFFFF', '#FFFFFF'] }, { id: 'b', label: 'White, chosen', colors: ['#FFFFFF', '#FFFFFF'] }, { id: 'c', label: 'Mist', colors: ['#EAF2FB', '#C9D2DA'] }, { id: 'd', label: 'Sand', colors: ['#F6E7C8', '#E9D3A2'] }] },
+});
+
 // ---------------------------------------------------------------- report shell (the dashboard page)
 /** A neutral placeholder where a chart from components/kit/charts (or any chart markup) goes. */
 export function chartSlot(label, w, h) {
@@ -298,7 +312,7 @@ export function chartSlot(label, w, h) {
   return `<svg viewBox='0 0 ${w} ${h}' width='${w}' height='${h}' role='img' aria-label='Chart slot: ${safe}' style='display:block;max-width:100%;height:auto'>` +
     `<rect x='8' y='8' width='${w - 16}' height='${h - 16}' rx='10' fill='#F7F7F9' stroke='#C8C6C4' stroke-dasharray='5 5'/>` +
     `<text x='${w / 2}' y='${h / 2 - 4}' text-anchor='middle' font-family='Segoe UI, system-ui, sans-serif' font-size='13' font-weight='600' fill='#605E5C'>${safe}</text>` +
-    `<text x='${w / 2}' y='${h / 2 + 14}' text-anchor='middle' font-family='Segoe UI, system-ui, sans-serif' font-size='11' fill='#8A8886'>chart slot — pass chart HTML/SVG here</text></svg>`;
+    `<text x='${w / 2}' y='${h / 2 + 14}' text-anchor='middle' font-family='Segoe UI, system-ui, sans-serif' font-size='11' fill='#605E5C'>chart slot — pass chart HTML/SVG here</text></svg>`;
 }
 
 const filterWording = (v) => { const n = v.route?.length ?? 0; return n === 0 ? 'All routes' : n === 1 ? FERRY.routes.find((r) => r.id === v.route[0]).name : `${n} routes`; };

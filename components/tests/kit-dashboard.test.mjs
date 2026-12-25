@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { CASES, normaliseMarkup } from '../kit/dashboard/qa/equivalence.mjs';
-import { KitInputError, UPSTREAMS, safeLinkUrl, resolveTone, color, icon, palette } from '../kit/dashboard/kit-core.mjs';
+import { KitInputError, UPSTREAMS, safeLinkUrl, resolveTone, color, icon, palette, contrastRatio } from '../kit/dashboard/kit-core.mjs';
 import * as statCard from '../kit/dashboard/stat-card.mjs';
 import * as pageHeader from '../kit/dashboard/page-header.mjs';
 import * as controls from '../kit/dashboard/controls.mjs';
@@ -511,4 +511,47 @@ test('data table: empty states, and wrong input named by its path', () => {
   bad((b) => { b.state.pageSize = 0; }, 'table.state.pageSize');
   bad((b) => { b.labels = { nxt: 'Weiter' }; }, 'table.labels.nxt', /one of filter, sortBy/);
   assert.match(renderDataTable({ ...routes(), labels: { next: 'Weiter', page: 'Seite {page} von {pages}' } }), /Seite 1 von 2<\/span>.*>Weiter<\/button>/);
+});
+
+// ------------------------------------------------------------------ contrast (measured on the painted page: scripts/qa_kit_dashboard.py, step aa)
+test('contrast: the option marks the root, leaves the markup alone and is refused when misspelt', () => {
+  const marked = " data-kd-contrast='aa'";
+  for (const [type, input] of Object.entries({ 'stat-card': EXAMPLE_STAT_CARD, 'page-header': EXAMPLE_PAGE_HEADER, 'chart-header': EXAMPLE_CHART_HEADER, toggle: EXAMPLE_TOGGLE, 'tile-slicer': EXAMPLE_TILE_SLICER, 'filter-panel': EXAMPLE_FILTER_PANEL, 'notification-panel': EXAMPLE_NOTIFICATION_PANEL, 'insight-panel': EXAMPLE_INSIGHT_PANEL, 'data-table': EXAMPLE_DATA_TABLE })) {
+    const plain = renderKitItem(type, input, { idPrefix: 'x' });
+    const aa = renderKitItem(type, input, { idPrefix: 'x', contrast: 'aa' });
+    assert.equal(plain.includes('data-kd-contrast'), false, `${type}: nothing without the option`);
+    assert.equal(aa, plain.replace(/>/, `${marked}>`), `${type}: one attribute on the root, nothing else`);
+    assert.equal(renderKitItem(type, input, { idPrefix: 'x', contrast: 'author' }), plain);
+    throwsKit(() => renderKitItem(type, input, { contrast: 'AA' }), 'opts.contrast', /author, aa/);
+  }
+  const page = F.ferryDashboard();
+  assert.match(renderReportShell(page, { contrast: 'aa' }), /^<div class='cty kd kd-shell' data-page='overview' data-kd-contrast='aa'>/);
+  assert.equal(count(renderReportShell(page, { contrast: 'aa' }), 'data-kd-contrast'), 1);
+});
+
+test('contrast: ratios as WCAG defines them, and a caller palette that cannot be read is refused', () => {
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 0.005, `${a} is not ${b}`);
+  near(contrastRatio('#000000'), 21);
+  near(contrastRatio('#999999'), 2.849);
+  near(contrastRatio('#C75B5B'), 4.135);
+  near(contrastRatio('rgb(199, 91, 91)', '#fff'), 4.135);
+  near(contrastRatio('#00000080'), contrastRatio('#7F7F7F'));
+  near(contrastRatio('#FFFFFF80', '#000'), contrastRatio('#808080', '#000'));
+  throwsKit(() => contrastRatio('red'), 'text', /colour/);
+  const own = { palette: { bad: '#C75B5B' } };
+  assert.match(renderStatCard(F.FERRY_STAT_CARDS.weakest, own), /color:#C75B5B/);
+  throwsKit(() => renderStatCard(F.FERRY_STAT_CARDS.weakest, { ...own, contrast: 'aa' }), 'opts.palette.bad', /4\.5:1 on white .*4\.13:1/);
+  throwsKit(() => renderChartHeader(EXAMPLE_CHART_HEADER, { palette: { muted: '#999999' }, contrast: 'aa' }), 'opts.palette.muted');
+  throwsKit(() => renderPageHeader(EXAMPLE_PAGE_HEADER, { palette: { accent: '#6BA8E5' }, contrast: 'aa' }), 'opts.palette.accent');
+  assert.match(renderStatCard(F.FERRY_STAT_CARDS.weakest, { palette: { bad: '#B3541E' }, contrast: 'aa' }), /color:#B3541E/);
+});
+
+test('contrast: every colour of the source that the sheet replaces is one the kit really writes', () => {
+  // A changed colour in a port would leave the rule without effect; the browser check then fails too.
+  const css = readFileSync(new URL('../kit/dashboard/kit-contrast.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const written = [renderStatCard(F.FERRY_STAT_CARDS.weakest), renderPageHeader(EXAMPLE_PAGE_HEADER), renderFilterPanel(EXAMPLE_FILTER_PANEL)].join('');
+  const wanted = [...css.matchAll(/\[(style|stroke)[*]?='([^']+)'\]/g)];
+  assert.ok(wanted.length >= 10, `${wanted.length} colour selectors`);
+  for (const [, attr, value] of wanted) assert.ok(written.includes(attr === 'stroke' ? `stroke='${value}'` : value), `no item writes ${attr} ${value}`);
+  for (const rule of css.split('}').map((r) => r.trim()).filter(Boolean)) assert.ok(rule.startsWith("[data-kd-contrast='aa'] "), `applies without the option: ${rule.slice(0, 80)}`);
 });

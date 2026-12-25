@@ -22,7 +22,8 @@
  *   }
  * Inline content is text or an array of: text | { value, tone?: 'critical' | 'warning' | 'info' | 'accent' }
  * (a highlighted value; default: the card's tone) | { strong }.
- * Options: { bare, width (default 280), height (px, default 720; 'auto' = as tall as the content), idPrefix }.
+ * Options: { bare, width (default 280), height (px, default 720; 'auto' = as tall as the content), contrast,
+ *   idPrefix }.
  */
 import { ICONS, TONES } from '../../fidelity/city-notifications-panel/city-notifications-panel.mjs';
 import { PANEL_LAYOUT } from '../../fidelity/city-dashboard/city-report.mjs';
@@ -106,7 +107,7 @@ export function notificationPanelBody(input, opts = {}) {
 
 export function renderNotificationPanel(input, opts = {}) {
   // The panel sizes itself (--cnp-width, --cnp-height); the host box only carries the kit's style scope.
-  return host(notificationPanelBody(input, opts), { item: 'notification-panel', boxClass: 'kd-box--notes' }, { bare: opts.bare });
+  return host(notificationPanelBody(input, opts), { item: 'notification-panel', boxClass: 'kd-box--notes' }, { bare: opts.bare, contrast: opts.contrast });
 }
 
 export function mountNotificationPanel(target, input, opts = {}) {

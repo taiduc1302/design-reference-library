@@ -14,7 +14,7 @@ import * as F from './ferry.mjs';
 
 const each = (mount, inputs, opts = {}) => Object.entries(inputs).map(([name, input]) => ({ name, mount: (target, extra = {}) => mount(target, input, { ...opts, ...extra }) }));
 
-export const DEMOS = [
+const DEMO_LIST = [
   { item: 'stat-card', title: 'Stat card with flip-up explanation', cell: 222, disclose: '.cty-card', reveal: '.cty-flip__tip',
     variants: [...each(mountStatCard, F.FERRY_STAT_CARDS), ...each(mountStatCard, F.FERRY_STAT_CARD_STRESS),
       { name: 'customPalette', mount: (t, extra = {}) => mountStatCard(t, F.FERRY_STAT_CARD_STRESS.negative, { palette: { good: '#1F6F5C', bad: '#B3541E', accent: '#24364F' }, ...extra }) }] },
@@ -28,3 +28,6 @@ export const DEMOS = [
   { item: 'notification-panel', title: 'Notification panel', cell: 280,
     variants: [...each(mountNotificationPanel, F.FERRY_NOTICES), { name: 'autoHeight', mount: (t, extra = {}) => mountNotificationPanel(t, F.FERRY_NOTICES.titlesOnly, { height: 'auto', ...extra }) }] },
 ];
+const MOUNT = { 'stat-card': mountStatCard, 'chart-header': mountChartHeader, 'insight-panel': mountInsightPanel, 'notification-panel': mountNotificationPanel, 'tile-slicer': mountTileSlicer };
+/** `contrast`: one more state per item, shown only with ?contrast=aa — every colour role in every place it can stand. */
+export const DEMOS = DEMO_LIST.map((d) => ({ ...d, contrast: MOUNT[d.item] ? each(MOUNT[d.item], { everyTone: F.FERRY_TONES[d.item] }) : [] }));

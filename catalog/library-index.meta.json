@@ -677,6 +677,7 @@
         "html slots and overlay of the report shell are trusted markup: never pass raw user input.",
         "The data table is original code without a port behind it: there is no source to compare it with.",
         "Type is the source report's: 9-12 px in many places.",
+        "Part of the default text colours is the source report's and below 4.5:1; pass contrast: 'aa' for a page that people read.",
         "No fidelity status: a kit is a generalisation of the ports, not a port."
       ],
       "not_run": [

@@ -1,0 +1,43 @@
+/* Dashboard kit — the `contrast: 'aa'` option: text that the author's colours leave below 4.5:1 gets a colour
+   of the same hue that reaches it. Nothing here applies without `data-kd-contrast='aa'`, which an item writes on
+   its root when it gets the option and which a page may set once on any ancestor (for example <html>).
+   Text only: the focus ring, borders, dots and icons of one colour family follow their text, all others stay the
+   author's. scripts/qa_kit_dashboard.py (step `aa`) measures every text of every item against what is painted
+   behind it. Imported last: it overrides the family sheets. */
+
+/* Stat card: row labels #999999 (2.85:1), the muted red #C75B5B as text and under white text (4.14:1), and the
+   notes of the explanation at 85–90 % opacity. */
+[data-kd-contrast='aa'] .cty-flip__face [style*='color:#999999'] { color: #666666 !important; }
+[data-kd-contrast='aa'] .cty-flip__face [style*='color:#C75B5B'] { color: #B04242 !important; }
+[data-kd-contrast='aa'] .cty-flip__face svg[stroke='#C75B5B'] { stroke: #B04242; }
+[data-kd-contrast='aa'] .cty-flip__tip[style*='background:#C75B5B'] { background: #B04242 !important; }
+[data-kd-contrast='aa'] .cty-flip__tip [style*='opacity:0.'] { opacity: 1 !important; }
+
+/* Page header: the labels on the grey of a stacked page (4.45:1) and the dots between the items (1.48:1). */
+[data-kd-contrast='aa'] :is(.kd-box--header, .cty-v[data-visual='header']) :is([style*='color: #64748B'], [style*='color: #CBD5E1']) { color: #566579 !important; }
+
+/* Tile slicer: white wording over a picture at 46 % gets a dark plate, so any picture will do. */
+[data-kd-contrast='aa'] .cty-tile .cty-tile__label { left: 4px; top: 4px; right: auto; max-width: calc(100% - 8px); box-sizing: border-box; padding: 3px 5px; border-radius: 5px; background: rgba(5, 20, 38, 0.84); }
+
+/* Filter panel: hints, the summary's heading and the footnote (40–65 % white), and buttons with nothing to do. */
+[data-kd-contrast='aa'] .kd-filter :is([style*='color:rgba(255,255,255,0.4)'], [style*='color:rgba(255,255,255,0.5)'], [style*='color:rgba(255,255,255,0.6)'], [style*='color:rgba(255,255,255,0.65)']) { color: rgba(255, 255, 255, 0.85) !important; }
+[data-kd-contrast='aa'] .kd-filter .kd-filter__n { color: rgba(255, 255, 255, 0.85); }
+[data-kd-contrast='aa'] .kd-filter .kd-filter__btn[aria-disabled='true'] { opacity: 1; border: 1px dashed rgba(255, 255, 255, 0.45); background: transparent; color: rgba(255, 255, 255, 0.85); }
+/* The pane lets 30 % of the page through; 8 % keeps the text clear of whatever lies under it. */
+[data-kd-contrast='aa'] .kd-panel .cty-panel__backdrop { background: rgba(0, 45, 72, 0.92); }
+
+/* Notification panel: white on the red badge (2.78:1), the date (3.76:1), the tones on the other kind of card. */
+[data-kd-contrast='aa'] .cnp .cnp-badge[data-tone='red'] { color: #0A1628; }
+[data-kd-contrast='aa'] .cnp .cnp-meta { color: rgba(255, 255, 255, 0.75); }
+[data-kd-contrast='aa'] .cnp .cnp-card:not(.cnp-card--light) .cnp-em[data-tone='brand'] { color: #8CC5FF; }
+[data-kd-contrast='aa'] .cnp .cnp-card--light .cnp-em[data-tone='red'] { color: #B91C1C; }
+[data-kd-contrast='aa'] .cnp .cnp-card--light .cnp-em[data-tone='amber'] { color: #8A4B00; }
+[data-kd-contrast='aa'] .cnp .cnp-card--light .cnp-em[data-tone='blue'] { color: #1D5FA8; }
+
+/* Insight panel: the green (3.77:1), the red and the explanation line on a light grey page. */
+[data-kd-contrast='aa'] .cpi .cpi-em[data-tone='good'] { color: #047857; }
+[data-kd-contrast='aa'] .cpi .cpi-em[data-tone='bad'] { color: #B91C1C; }
+[data-kd-contrast='aa'] .cpi .cpi-text.kd-insight__why { color: #566579; }
+
+/* Data table: Previous or Next with nowhere to go (2.64:1). */
+[data-kd-contrast='aa'] .kd-table .kd-table__btn[aria-disabled='true'] { border-style: dashed; color: var(--kd-t-muted); }

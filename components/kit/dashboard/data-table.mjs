@@ -30,7 +30,7 @@
  *     labels?: wording of the controls (see TABLE_LABELS)
  *   }
  * A row's id is `row.id`, or its position in `rows` when it has none.
- * Options: { bare, width, height, idPrefix, placeholder (missing cell, default '–') }.
+ * Options: { bare, width, height, contrast, idPrefix, placeholder (missing cell, default '–') }.
  *
  * mountDataTable(target, input, { onChange(state, { reason }) }) keeps the state itself (sort, filter, page,
  * selection) and reports every change; `update(nextInput)` takes new rows, and a new state when

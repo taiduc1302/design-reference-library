@@ -19,7 +19,7 @@
  *     rows?:      0–4 of { label, value, emphasis?: boolean, tone?: role | { delta, goodWhen } },
  *     explanation: { title?, body: text | [text | { strong }], notes?: [{ term, text }], footnote?: text }
  *   }
- * Options: { bare, width, height, palette: { good, bad, accent }, placeholder }.
+ * Options: { bare, width, height, contrast, palette: { good, bad, accent }, placeholder }.
  */
 import { flipCard, CARD_ICONS, TIP_HEAD, TIP_P } from '../../fidelity/city-dashboard/city-page-html.mjs';
 import { derivedFrom, escapeHtml, object, text, oneOf, list, ident, rich, strongSegment, icon, palette, resolveTone, host, mountItem, wireDisclosures, isMissing } from './kit-core.mjs';
@@ -66,7 +66,7 @@ function explanationHtml(x, path) {
 /** The flip markup without its focusable wrapper (what the port's measure functions return). */
 export function statCardBody(input, opts = {}) {
   object(input, 'statCard');
-  const colors = palette(STAT_CARD_PALETTE, opts.palette);
+  const colors = palette(STAT_CARD_PALETTE, opts.palette, 'opts.palette', opts);
   const placeholder = opts.placeholder ?? '–';
   const tone = resolveTone(input.tone, ROLES, 'statCard.tone', 'accent');
   const main = colors[tone];

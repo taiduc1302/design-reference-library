@@ -16,6 +16,8 @@
    the notification panel's scrolling list and its pane; the data table (sort by click and keyboard, filter,
    pages, selection, sticky first column, cards at 390 px).
 4. Hostile host CSS: the items page must not change.
+5. Contrast: with `contrast: 'aa'` every text of every item reaches 4.5:1 against what is painted behind it (a
+   screenshot with the text made transparent), at rest, with explanations open, scrolled, and under the pointer.
 
 Usage:
     python scripts/qa_kit_dashboard.py [--only stat-card,page-header,...] [--evidence]
@@ -167,8 +169,193 @@ OVERFLOW_JS = """(sel) => {
 }"""
 
 
+# ---------------------------------------------------------------- contrast of every text, on what is painted behind it
+# Every run of text (text nodes, SVG text, ::before / ::after wording, form fields and their placeholder) with its
+# colour, the opacity of its ancestors and the part of its boxes that no clipping ancestor hides.
+TEXTS_JS = """(scope) => {
+    const root = scope ? document.querySelector(scope) : document.body;
+    const ids = window.__kdIds ??= new Map();
+    const idOf = (key, sub) => { let m = ids.get(key); if (!m) ids.set(key, m = {}); return m[sub] ??= ids.size + '/' + sub; };
+    const clips = new Map();
+    const clipOf = (el) => { // what the ancestors of `el`, itself included, leave visible
+        if (!el || el === document.documentElement) return { l: -1e6, t: -1e6, r: 1e6, b: 1e6 };
+        if (clips.has(el)) return clips.get(el);
+        const up = clipOf(el.parentElement);
+        const s = getComputedStyle(el);
+        const b = el.getBoundingClientRect();
+        const x = s.overflowX !== 'visible' && !el.ownerSVGElement, y = s.overflowY !== 'visible' && !el.ownerSVGElement;
+        const c = { l: x ? Math.max(up.l, b.left) : up.l, r: x ? Math.min(up.r, b.right) : up.r, t: y ? Math.max(up.t, b.top) : up.t, b: y ? Math.min(up.b, b.bottom) : up.b };
+        clips.set(el, c);
+        return c;
+    };
+    const srOnly = (el) => { for (let e = el; e && e !== document.body; e = e.parentElement) { const b = e.getBoundingClientRect(); if (getComputedStyle(e).overflowX !== 'visible' && b.width <= 2 && b.height <= 2) return true; } return false; };
+    const opacity = (el) => { let o = 1; for (let e = el; e; e = e.parentElement) o *= Number(getComputedStyle(e).opacity); return o; };
+    const out = [];
+    const add = (id, el, text, colour, fillOpacity, boxes) => {
+        if (!el.checkVisibility({ visibilityProperty: true }) || srOnly(el)) return;
+        const c = { ...clipOf(el) };
+        // A table's fixed columns cover what scrolls under them (with the 1 px line they draw at their right).
+        const own = el.closest('th, td');
+        for (const cell of own?.parentElement?.children ?? []) if (cell !== own && getComputedStyle(cell).position === 'sticky') c.l = Math.max(c.l, cell.getBoundingClientRect().right + 1.5);
+        const parts = boxes.map((b) => ({ l: Math.max(b.left, c.l), t: Math.max(b.top, c.t), r: Math.min(b.right, c.r), b: Math.min(b.bottom, c.b), h: b.bottom - b.top, y: b.top }))
+            .filter((b) => b.r - b.l >= 2 && b.b - b.t >= 2).map((b) => {
+                const pad = b.h * 0.18; // the glyphs, not the ascent and descent around them
+                return [b.l + scrollX, Math.max(b.t, b.y + pad) + scrollY, b.r + scrollX, Math.min(b.b, b.y + b.h - pad) + scrollY]; }).filter((b) => b[3] - b[1] >= 1);
+        const cell = el.closest('[data-variant]') ?? el.closest('[data-kd-id], [data-visual]');
+        const cls = el.getAttribute('class') || (el.getAttribute('style') ?? '').slice(0, 60) || el.tagName.toLowerCase();
+        out.push({ id, text: text.trim().slice(0, 40), where: (cell?.dataset.variant ?? cell?.dataset.kdId ?? cell?.dataset.visual ?? '') + ' ' + cls, colour, alpha: opacity(el) * fillOpacity, boxes: parts });
+    };
+    const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) {
+        const node = walk.currentNode, el = node.parentElement;
+        if (!node.data.trim() || el.closest('script, style, option, template, title, defs') || (el.closest('figcaption, body > header, h2') && !el.closest('.kd, .cty'))) continue;
+        const s = getComputedStyle(el);
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        add(idOf(node, 't'), el, node.data, el.ownerSVGElement ? s.fill : s.color, el.ownerSVGElement ? Number(s.fillOpacity) : 1, [...range.getClientRects()]);
+    }
+    for (const el of root.querySelectorAll('*')) {
+        if (!el.closest('.kd, .cty, [data-measure]')) continue;
+        for (const pseudo of ['::before', '::after']) {
+            const s = getComputedStyle(el, pseudo);
+            if (/^"\\s*"$|^none$|^normal$/.test(s.content) || s.display === 'none' || !/[\\p{L}\\p{N}]/u.test(s.content)) continue;
+            const b = el.getBoundingClientRect(); // a pseudo-element has no box of its own to ask for: the element's box
+            add(idOf(el, pseudo), el, s.content, s.color, 1, [b]);
+        }
+        if (el.matches('select, input:is([type=search], [type=text])')) {
+            const b = el.getBoundingClientRect(); // without the arrow or the clear button at the right
+            const empty = el.tagName === 'INPUT' && !el.value;
+            const s = empty ? getComputedStyle(el, '::placeholder') : getComputedStyle(el);
+            add(idOf(el, empty ? 'placeholder' : 'value'), el, empty ? el.placeholder : el.tagName === 'SELECT' ? el.selectedOptions[0]?.label ?? '' : el.value, s.color, empty ? Number(s.opacity) : 1,
+                [{ left: b.left + 8, right: b.left + b.width * 0.7, top: b.top + b.height * 0.2, bottom: b.bottom - b.height * 0.2 }]);
+        }
+    }
+    return out;
+}"""
+HIDE_TEXT = """*, *::before, *::after, *::placeholder { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; caret-color: transparent !important; transition: none !important; }
+svg text, svg tspan { fill: transparent !important; }"""
+# Moves every scrolling box to its k-th position, so that text outside its window is measured too.
+SCROLL_JS = """([scope, k]) => { let more = false;
+    for (const el of (scope ? document.querySelector(scope) : document.body).querySelectorAll('*')) {
+        const s = getComputedStyle(el);
+        for (const [axis, full, seen, pos, part] of [['overflowX', 'scrollWidth', 'clientWidth', 'scrollLeft', 0.25], ['overflowY', 'scrollHeight', 'clientHeight', 'scrollTop', 0.6]]) {
+            if (!/auto|scroll/.test(s[axis]) || el[full] <= el[seen] + 1) continue;
+            const step = el[seen] * part; // sideways in small steps: a fixed first column covers part of the window
+            el[pos] = k * step;
+            if (k * step < el[full] - el[seen]) more = true;
+        }
+    }
+    return more; }"""
+
+
+def luminance(rgb):
+    import numpy as np
+    c = np.asarray(rgb, dtype=float) / 255
+    c = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+    return c @ np.array([0.2126, 0.7152, 0.0722])
+
+
+def text_contrast(page, scope='', shot_path=None):
+    """{id: {ratio, where, text}} for all text below `scope`: the lowest contrast of the text's colour with any
+    pixel painted behind it (a screenshot with the text made transparent), and the ids no pass could see."""
+    import io
+    import re
+    import numpy as np
+    from PIL import Image
+    seen, lowest = {}, {}
+    k = 0
+    while True:
+        more = page.evaluate(SCROLL_JS, [scope, k])
+        texts = page.evaluate(TEXTS_JS, scope)
+        style = page.add_style_tag(content=HIDE_TEXT)
+        img = np.asarray(Image.open(io.BytesIO(page.screenshot(full_page=True, path=str(shot_path) if shot_path and k == 0 else None))).convert('RGB'))
+        style.evaluate('(el) => el.remove()')
+        for t in texts:
+            seen[t['id']] = t
+            m = re.match(r'rgba?\(([\d.]+), ([\d.]+), ([\d.]+)(?:, ([\d.]+))?\)', t['colour'])
+            if not m:
+                lowest[t['id']] = {**t, 'ratio': 0, 'why': f"colour {t['colour']} not understood"}
+                continue
+            colour = np.array([float(v) for v in m.groups()[:3]])
+            alpha = float(m.group(4) or 1) * t['alpha']
+            for x0, y0, x1, y1 in t['boxes']:
+                area = img[max(0, round(y0)):max(round(y1), round(y0) + 1), max(0, round(x0)):max(round(x1), round(x0) + 1)]
+                if not area.size:
+                    continue
+                back = np.unique(area.reshape(-1, 3), axis=0).astype(float)
+                a, b = luminance(alpha * colour + (1 - alpha) * back), luminance(back)
+                ratios = (np.maximum(a, b) + 0.05) / (np.minimum(a, b) + 0.05)
+                at = int(ratios.argmin())
+                if ratios[at] < lowest.get(t['id'], {'ratio': 99})['ratio']:
+                    lowest[t['id']] = {'ratio': float(ratios[at]), 'where': t['where'], 'text': t['text'], 'colour': t['colour'], 'behind': [int(v) for v in back[at]], 'box': [round(v) for v in (x0, y0, x1, y1)]}
+        if not more or k > 40:
+            break
+        k += 1
+    page.evaluate(SCROLL_JS, [scope, 0])
+    return lowest, [t for i, t in seen.items() if i not in lowest]
+
+
+def aa(browser, base, report, only):
+    """`contrast: 'aa'`: every text of every item reaches 4.5:1 — at rest, with its explanation open, in every
+    scroll position and under the pointer. At 390 px the attribute is set once on the page instead of per item."""
+    fail = report['failures']
+    item = f'&item={next(iter(only))}' if len(only) == 1 else ''
+    items, page_url = f'{KIT}/examples/items.html', f'{KIT}/examples/ferry-dashboard.html'
+    targets = [('items', f'{items}?contrast=aa{item}', '', 1440), ('items', f'{items}?contrast=page{item}', '', 390)]
+    for name, query, scope in (('ferry-dashboard', '', '#page'), ('ferry-dashboard-filter-pane', '&panel=filter', '.kd-panel'), ('ferry-dashboard-notification-pane', '&panel=notifications', '.kd-panel')):
+        if not only or 'report-shell' in only or (scope == '.kd-panel' and f"{query.split('=')[1].rstrip('s')}-panel" in only):
+            targets += [(name, f'{page_url}?contrast=aa{query}', scope, w) for w in (1440, 390)]
+    hovers = ['.cty-toggle__btn[aria-pressed=false]', '.cty-tile[aria-checked=false]', '.kd-check', '.kd-filter__btn', '.kd-table tbody tr:not([data-selected])', '.kd-table tbody tr[data-selected]',
+              '.kd-table__sort', '.kd-table__btn', '.cty-nav__item:not([aria-current])', '.cty-tutorial']
+    unseen, everywhere = {}, set()
+    for name, path, scope, width in targets:
+        page = open_page(browser, base + path, width, 'reduce')
+        page.wait_for_timeout(150)
+        lowest, missed = text_contrast(page, scope)
+        if page.evaluate("(s) => { const c = (s ? document.querySelector(s) : document).querySelectorAll('.cty-card'); for (const e of c) e.setAttribute('data-open', 'true'); return c.length; }", scope):
+            page.wait_for_timeout(50)
+            opened, _ = text_contrast(page, scope)
+            lowest = {i: min((r for r in (lowest.get(i), opened.get(i)) if r), key=lambda r: r['ratio']) for i in {*lowest, *opened}}
+            page.evaluate("for (const e of document.querySelectorAll('.cty-card')) e.removeAttribute('data-open')")
+        everywhere |= {(name, t['where'], t['text']) for t in lowest.values()}
+        unseen.update({(name, t['where'], t['text']): t for t in missed if t['id'] not in lowest})
+        texts = len(lowest)
+        hovered = 0
+        for sel in hovers if width == 1440 else []:
+            spot = page.locator(f'{scope} {sel}'.strip()).first
+            if spot.count():
+                spot.hover()
+                spot.evaluate("(el) => { document.querySelector('[data-measure]')?.removeAttribute('data-measure'); el.setAttribute('data-measure', ''); }")
+                under, _ = text_contrast(page, '[data-measure]')
+                lowest.update({f'hover {sel} {i}': {**r, 'where': f"under the pointer: {r['where']}"} for i, r in under.items()})
+                hovered += 1
+        low = sorted((r for r in lowest.values() if r['ratio'] < 4.5), key=lambda r: r['ratio'])
+        least = min(lowest.values(), key=lambda r: r['ratio'])
+        report['contrast_aa'].append({'page': name, 'width': width, 'texts': texts, 'hovered_controls': hovered, 'lowest': round(least['ratio'], 2), 'lowest_text': f"{least['where']}: {least['text']}", 'below_4_5': low})
+        print(f"aa {name:34} {width:5} {texts:4} texts, {hovered} under the pointer, lowest {least['ratio']:.2f}:1 ({least['where'][:40]}: {least['text'][:24]}): {'PASS' if not low else 'FAIL'}", flush=True)
+        for r in low:
+            print(f"     {r['ratio']:.2f}:1 {r['where']} | {r['text']} | {r['colour']} on {r.get('behind')} at {r.get('box')}")
+        fail.extend(f"contrast aa, {name} {width}px: {r['ratio']:.2f}:1 {r['where']}: {r['text']}" for r in low)
+        if page.errors:
+            fail.append(f'contrast aa, {name} {width}px: console errors {page.errors[:2]}')
+        page.screenshot(path=str(OUT / f'aa-{name}-{width}.png'), full_page=True)
+        page.close()
+    never = [k for k in unseen if k not in everywhere]  # cut by an ellipsis at one width is fine, seen at no width is not
+    print(f"aa texts that were visible at no width: {never or 'none'}: {'PASS' if not never else 'FAIL'}")
+    fail.extend(f'contrast aa: never visible, not measured: {k}' for k in never)
+    if not only or 'stat-card' in only:  # the same measurement finds the author's known low colours without the option
+        page = open_page(browser, f'{base}{items}?item=stat-card', 1440, 'reduce')
+        lowest, _ = text_contrast(page)
+        low = [r['ratio'] for r in lowest.values() if r['ratio'] < 4.5]
+        ok = bool(low) and round(min(low), 2) == 2.85
+        print(f"aa without the option the stat cards keep the author's colours: {len(low)} of {len(lowest)} texts below 4.5:1, lowest {min(low or [0]):.2f}:1: {'PASS' if ok else 'FAIL'}")
+        if not ok:
+            fail.append("contrast: the author's look no longer measures 2.85:1 on the stat card labels")
+        page.close()
+
+
 def self_check(browser, report):
-    """The overflow check on a page that is wrong on purpose: real overflow must be found."""
+    """The two measuring functions on pages that are wrong on purpose: real overflow and low contrast must be found."""
     def check(name, ok, detail=''):
         report['self_check'].append({'check': name, 'pass': bool(ok), 'detail': str(detail)})
         print(f"self {name}: {'PASS' if ok else 'FAIL'} {detail}", flush=True)
@@ -197,6 +384,27 @@ def self_check(browser, report):
     found = {line.split(':')[0] for line in page.evaluate(OVERFLOW_JS, '.host')}
     expected = {k for k, (_, bad) in cases.items() if bad}
     check('overflow: every box that overflows on purpose is reported, a deliberate scroll region is not', found == expected, f'missed {sorted(expected - found)}, wrongly reported {sorted(found - expected)}')
+    page.close()
+
+    texts = {  # name -> (markup, expected ratio)
+        'grey on white': ("<p style='color:#999999'>text</p>", 2.85),
+        'black on white': ("<p style='color:#000'>text</p>", 21),
+        'white on the author\'s red': ("<p style='background:rgb(199,91,91);color:#fff'>text</p>", 4.14),
+        'half-transparent white on black': ("<p style='background:#000;color:rgba(255,255,255,.5)'>text</p>", 5.32),
+        'opacity of an ancestor': ("<div style='background:#000'><p style='opacity:.5;color:#fff'>text</p></div>", 5.32),
+        'on a sibling drawing': ("<svg width='90' height='30' style='position:absolute;left:0;top:0'><rect width='90' height='30' fill='#001E3F'/></svg><p style='position:relative;color:#fff'>text</p>", 16.7),
+        'svg text': ("<svg width='90' height='30'><text x='5' y='20' fill='#999999'>text</text></svg>", 2.85),
+        'scrolled out of sight': ("<div style='height:20px;overflow:auto'><p>black</p><p style='color:#999999'>grey</p></div>", 2.85),
+    }
+    page = browser.new_page(viewport={'width': 900, 'height': 900})
+    page.set_content("<!doctype html><title>x</title><style>body{background:#fff;font:14px sans-serif} p{margin:0;line-height:20px}</style>" + ''.join(f"<div data-variant=\"{k}\" style='position:relative;margin:4px'>{m}</div>" for k, (m, _) in texts.items()))
+    lowest, hidden = text_contrast(page)
+    got = {}
+    for v in lowest.values():
+        name = next(k for k in texts if v['where'].startswith(k))
+        got[name] = min(got.get(name, 99), round(v['ratio'], 2))
+    wrong = {k: (got.get(k), want) for k, (_, want) in texts.items() if abs((got.get(k) or 0) - want) > 0.06}
+    check('contrast: known colour pairs are measured as they are', not wrong and not hidden, f'{wrong or got}')
     page.close()
 
 
@@ -590,7 +798,7 @@ def copy_evidence():
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--only', default='', help='comma-separated kit item ids')
-    ap.add_argument('--steps', default='eq,gen,act,host', help='which parts to run: eq (equivalence), gen (generality), act (interaction), host (hostile CSS)')
+    ap.add_argument('--steps', default='eq,gen,aa,act,host', help='which parts to run: eq (equivalence), gen (generality), aa (contrast of the option), act (interaction), host (hostile CSS)')
     ap.add_argument('--evidence', action='store_true', help='copy the evidence set to docs/evidence/kit-dashboard (full run only)')
     args = ap.parse_args()
     if args.evidence and (args.only or args.steps != ap.get_default('steps')):
@@ -606,7 +814,7 @@ def main():
     from playwright.sync_api import sync_playwright
     server, base = serve()
     report = {'compared_with': 'components/fidelity (ports in this repository)', 'threshold': 'max channel difference > 24 counts as a differing pixel',
-              'self_check': [], 'equivalence': [], 'generality': [], 'interaction': [], 'hostile_css': [], 'failures': []}
+              'self_check': [], 'contrast_aa': [], 'equivalence': [], 'generality': [], 'interaction': [], 'hostile_css': [], 'failures': []}
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True)
@@ -622,6 +830,8 @@ def main():
                 equivalence(browser, base, report, only)
             if 'gen' in steps:
                 generality(browser, base, report, only)
+            if 'aa' in steps:
+                aa(browser, base, report, only)
             if 'act' in steps:
                 interaction(browser, base, report, only)
             if 'host' in steps:

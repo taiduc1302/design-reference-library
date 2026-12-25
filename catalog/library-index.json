@@ -3836,6 +3836,7 @@
         "compute": [],
         "function": [
           "KitInputError",
+          "contrastRatio",
           "filterValues",
           "formatNumber",
           "nextTableState",
@@ -3847,6 +3848,7 @@
           "CHART_HEADER_PALETTE",
           "CHART_HEADER_PILLS",
           "CHART_HEADER_SIZE",
+          "CONTRAST_MODES",
           "EXAMPLE_CHART_HEADER",
           "EXAMPLE_DATA_TABLE",
           "EXAMPLE_FILTER_PANEL",
@@ -3939,6 +3941,7 @@
           "components/kit/dashboard/kit-city.css",
           "components/kit/dashboard/kit-panels.css",
           "components/kit/dashboard/kit-table.css",
+          "components/kit/dashboard/kit-contrast.css",
           "components/fidelity/city-dashboard/city-dashboard.css",
           "components/fidelity/city-dashboard/city-report.css",
           "components/fidelity/city-performance-insight/city-performance-insight.css",
@@ -3990,6 +3993,7 @@
           "components/kit/dashboard/insight-panel.mjs",
           "components/kit/dashboard/items.mjs",
           "components/kit/dashboard/kit-city.css",
+          "components/kit/dashboard/kit-contrast.css",
           "components/kit/dashboard/kit-core.mjs",
           "components/kit/dashboard/kit-dashboard.css",
           "components/kit/dashboard/kit-panels.css",
@@ -4174,6 +4178,7 @@
         "html slots and overlay of the report shell are trusted markup: never pass raw user input.",
         "The data table is original code without a port behind it: there is no source to compare it with.",
         "Type is the source report's: 9-12 px in many places.",
+        "Part of the default text colours is the source report's and below 4.5:1; pass contrast: 'aa' for a page that people read.",
         "No fidelity status: a kit is a generalisation of the ports, not a port."
       ],
       "export_files": [
@@ -4225,6 +4230,7 @@
         "components/kit/dashboard/insight-panel.mjs",
         "components/kit/dashboard/items.mjs",
         "components/kit/dashboard/kit-city.css",
+        "components/kit/dashboard/kit-contrast.css",
         "components/kit/dashboard/kit-core.mjs",
         "components/kit/dashboard/kit-dashboard.css",
         "components/kit/dashboard/kit-panels.css",
