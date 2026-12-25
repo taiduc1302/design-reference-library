@@ -299,6 +299,9 @@ let counter = 0;
  * The measures return plain text when there is nothing to report; that text is
  * rendered in the panel's place (D6). Every text of the view must be a string and
  * every part present: a TypeError names the first one that is not.
+ *
+ * `label` (option) is the accessible name of the section in place of its heading, for a page that
+ * shows several panels with the same heading. Without it the section is named by its <h2>.
  */
 export function renderNotificationsPanel(view, { idPrefix, label } = {}) {
   if (!view || typeof view !== 'object') throw new TypeError('view must be an object');
@@ -308,13 +311,16 @@ export function renderNotificationsPanel(view, { idPrefix, label } = {}) {
     return `<p class="cnp-empty">${e(view.empty)}</p>`;
   }
   checkView(view);
+  if (label != null && typeof label !== 'string') throw new TypeError('label must be a string');
   const id = idStem(idPrefix, `cnp-${++counter}`);
+  // aria-labelledby wins over aria-label: with both, the label would never be read.
+  const name = label ? `aria-label="${e(label)}"` : `aria-labelledby="${id}-h"`;
   const cards = view.cards.map((c) => `<li class="cnp-card" data-tone="${tone(c.tone)}"><div class="cnp-card-top"><div class="cnp-tag">${icon(c.icon, c.tone)}<span class="cnp-label">${e(c.label)}</span></div><span class="cnp-meta">${e(c.meta)}</span></div>`
     + `<h3 class="cnp-title">${e(c.title)}</h3><p class="cnp-text">${segments(c.body)}</p></li>`).join('');
   const f = view.footer;
   const footer = `<li class="cnp-card cnp-card--light"><div class="cnp-tag cnp-tag--light">${icon(f.icon, 'brand')}<span class="cnp-label">${e(f.label)}</span></div>`
     + `<h3 class="cnp-title">${e(f.title)}</h3><p class="cnp-text">${segments(f.body)}</p></li>`;
-  return `<section class="cnp" aria-labelledby="${id}-h"${label ? ` aria-label="${e(label)}"` : ''}><div class="cnp-panel">`
+  return `<section class="cnp" ${name}><div class="cnp-panel">`
     + `<header class="cnp-head"><h2 class="cnp-h" id="${id}-h">${e(view.title)}</h2><div class="cnp-sub"><span class="cnp-context">${e(view.subtitle)}</span><span class="cnp-badge" data-tone="${tone(view.badge.tone)}">${e(view.badge.text)}</span></div></header>`
     + `<ul class="cnp-cards" role="list">${cards}${footer}</ul></div></section>`;
 }

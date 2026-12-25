@@ -352,6 +352,22 @@ test('panel shell: a view with a missing part is refused by name; no "undefined"
   assert.doesNotThrow(() => renderNotificationsPanel(broken((v) => { v.cards = []; v.cards.length = 0; v.subtitle = ''; }), { idPrefix: 'v' }));
 });
 
+test('panel shell: the label option is the accessible name of the section (CNP-2)', () => {
+  const view = computeInsightsPanelModel(INSIGHTS_STATES.base);
+  const plain = renderNotificationsPanel(view, { idPrefix: 'n' });
+  assert.match(plain, /<section class="cnp" aria-labelledby="n-h">/);
+  assert.ok(!plain.includes('aria-label='));
+  // aria-labelledby wins over aria-label, so a label next to it would never be read.
+  const named = renderNotificationsPanel(view, { idPrefix: 'n', label: 'Larkhaven, ten-year insights <2015-2024>' });
+  assert.match(named, /<section class="cnp" aria-label="Larkhaven, ten-year insights &lt;2015-2024&gt;">/);
+  assert.ok(!named.includes('aria-labelledby'));
+  assert.match(named, /<h2 class="cnp-h" id="n-h">/); // the heading stays, with its id
+  assert.equal(renderNotificationsPanel(view, { idPrefix: 'n', label: '' }), plain);
+  assert.equal(renderNotificationsPanel(view, { idPrefix: 'n', label: null }), plain);
+  assert.throws(() => renderNotificationsPanel(view, { idPrefix: 'n', label: 5 }), { name: 'TypeError', message: 'label must be a string' });
+  assert.match(renderInsightsPanel(INSIGHTS_STATES.base, { idPrefix: 'n', label: 'Insights' }), /<section class="cnp" aria-label="Insights">/);
+});
+
 test('panels: escaped markup, labelled sections, no inline styles or scripts', () => {
   const html = renderNotificationsComplete({ ...COMPLETE_STATES.base, cities: COMPLETE_STATES.base.cities.map((c, i) => (i === 2 ? { ...c, name: '<img src=x onerror=alert(1)>' } : c)) }, { idPrefix: 'n' });
   assert.ok(!html.includes('<img'));
