@@ -10,6 +10,11 @@
 //   - every custom property in the doc exists in a stylesheet and every one in the stylesheets is in the doc;
 //   - the embedded HTML example is the tested file, its imports and stylesheets exist, it requests nothing external;
 //   - relative links resolve and the generated blocks are current (scripts/build_usage_docs.py --check).
+// Pages, tutorials and design systems add:
+//   - `accepts`: demo fixtures too large to keep in a schema are still accepted by it and rendered;
+//   - `cssGroups`: every custom property of the stylesheets falls into exactly one documented group;
+//   - `classes`: every class name and data attribute the stylesheets select on is documented, and nothing else;
+//   - `listings`: tables read from exported constants (steps of a tutorial, visuals of a page) have rows.
 // Run: node --test components/tests/usage-docs.test.mjs   (needs `python` with jsonschema 4.x on PATH, or PYTHON=...)
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -17,7 +22,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { pick, extractLiteral, mutate } from '../../scripts/usage_docs_lib.mjs';
+import { pick, extractLiteral, mutate, listingRows, listingValue } from '../../scripts/usage_docs_lib.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const FIDELITY = path.join(ROOT, 'components', 'fidelity');
@@ -75,7 +80,7 @@ const jobs = [];
 for (const entry of manifest.entries) {
   const dir = path.join(FIDELITY, entry.folder);
   const modules = {};
-  for (const file of new Set([...(entry.modules ?? []), ...(entry.inputs ?? []).flatMap((i) => [i.module, i.fixture?.module].filter(Boolean))])) {
+  for (const file of new Set([...(entry.modules ?? []), ...(entry.inputs ?? []).flatMap((i) => [i.module, i.fixture?.module, ...(i.accepts ?? []).map((a) => a.module)].filter(Boolean)), ...Object.values(entry.listings ?? {}).map((l) => l.module)])) {
     modules[file] = await import(pathToFileURL(path.join(dir, file)));
   }
   const inputs = (entry.inputs ?? []).map((input) => {
@@ -96,7 +101,13 @@ for (const entry of manifest.entries) {
         if (instance !== undefined) jobs.push({ id: `${key}#${kind}${i}`, schema: rel(schemaFile), instance });
       });
     }
-    return { ...input, schemaName: input.schema, schemaFile, schema, key, examples, members, base };
+    const accepted = (input.accepts ?? []).map((a) => {
+      const value = pick(modules[a.module], a.path);
+      const instance = value === undefined ? undefined : JSON.parse(JSON.stringify(value));
+      if (instance !== undefined) jobs.push({ id: `${key}#accepts-${a.module}#${a.path}`, schema: rel(schemaFile), instance });
+      return { ...a, instance };
+    });
+    return { ...input, schemaName: input.schema, schemaFile, schema, key, examples, members, base, accepted };
   });
   loaded.push({ entry, dir, modules, inputs, doc: text(path.join(dir, entry.doc)) });
 }
@@ -134,6 +145,25 @@ function generatedBlock(doc, kind, arg) {
   const end = doc.indexOf(`<!-- usage:end ${kind} -->`, start);
   assert.ok(end > start, `unterminated ${kind} block`);
   return doc.slice(start + head.length, end);
+}
+
+/** Class names and data attributes the style rules select on (mirrors css_hooks in scripts/build_usage_docs.py). */
+function cssHooks(css) {
+  const hooks = [];
+  const plain = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  let last = 0;
+  for (const m of plain.matchAll(/[{};]/g)) {
+    if (m[0] === '{') {
+      const prelude = plain.slice(last, m.index).trim();
+      if (!prelude.startsWith('@')) {
+        for (const hit of prelude.replace(/"[^"]*"|'[^']*'/g, (q) => q.replaceAll('.', '\u0000')).matchAll(/\.(-?[A-Za-z_][\w-]*)|\[(data-[\w-]+)(?:=("[^"]*"|'[^']*'))?\]/g)) {
+          hooks.push((hit[1] ? `.${hit[1]}` : `[${hit[2]}${hit[3] ? `="${hit[3].slice(1, -1)}"]` : ']'}`).replaceAll('\u0000', '.'));
+        }
+      }
+    }
+    last = m.index + 1;
+  }
+  return [...new Set(hooks)];
 }
 
 const withoutGenerated = (doc) => doc.replace(/<!-- usage:begin [\s\S]*?<!-- usage:end [a-z-]+ -->/g, '');
@@ -190,6 +220,18 @@ for (const unit of loaded) {
         if (input.compute) assert.equal(typeof call(unit, input, input.compute, example), 'object', `${input.compute} must return an object`);
       });
     });
+
+    if (input.accepted.length) {
+      test(`${label}: the schema accepts the demo fixtures and they render`, () => {
+        for (const a of input.accepted) {
+          const where = `${a.module}#${a.path}`;
+          assert.notEqual(a.instance, undefined, `${where}: fixture export not found`);
+          const v = verdict(`${input.key}#accepts-${a.module}#${a.path}`);
+          assert.ok(v.valid, `${where} rejected by the schema: ${v.errors.join('; ')}`);
+          assertRenders(unit, input, a.instance, where);
+        }
+      });
+    }
 
     test(`${label}: documented errors are thrown with the documented message`, () => {
       for (const [i, item] of (input.schema['x-throws'] ?? []).entries()) {
@@ -301,8 +343,53 @@ for (const unit of loaded) {
     }
     for (const prop of inCss) assert.ok(inDoc.has(prop), `${prop} occurs in the stylesheet but not in the doc`);
     for (const sheet of entry.tokenSheets ?? []) assert.ok(existsSync(path.join(dir, sheet)), `${sheet} does not exist`);
-    assert.deepEqual(Object.keys(entry.cssVars ?? {}).sort(), [...inCss].sort(), 'manifest cssVars');
+    if (entry.cssGroups) {
+      assert.equal(entry.cssVars, undefined, 'use cssVars or cssGroups, not both');
+      const used = new Set();
+      for (const prop of inCss) {
+        const hits = entry.cssGroups.filter((g) => new RegExp(g.pattern).test(prop));
+        assert.equal(hits.length, 1, `${prop} must match exactly one cssGroups pattern, matches ${JSON.stringify(hits.map((g) => g.title))}`);
+        used.add(hits[0]);
+      }
+      for (const g of entry.cssGroups) {
+        assert.ok(used.has(g), `cssGroups "${g.title}" matches no property of the stylesheets`);
+        assert.ok(g.title && g.effect && g.override, `cssGroups "${g.title}" needs title, effect and override`);
+        assert.ok(doc.includes(`| ${g.title} (`), `the css-groups table lacks the group "${g.title}"`);
+      }
+    } else {
+      assert.deepEqual(Object.keys(entry.cssVars ?? {}).sort(), [...inCss].sort(), 'manifest cssVars');
+    }
   });
+
+  if (entry.classes) {
+    test(`${name}: class names and data attributes in the doc and in the stylesheets match`, () => {
+      const hooks = new Set((entry.stylesheets ?? []).flatMap((sheet) => cssHooks(text(path.join(dir, sheet)))));
+      assert.ok(hooks.size, 'the stylesheets select on no class or data attribute; remove `classes`');
+      const keys = Object.keys(entry.classes);
+      const table = generatedBlock(doc, 'classes');
+      assert.ok(table, 'no classes block');
+      const used = new Set();
+      for (const hook of hooks) {
+        const key = keys.includes(hook) ? hook : keys.filter((k) => k.endsWith('*') && hook.startsWith(k.slice(0, -1)));
+        assert.ok(typeof key === 'string' || key.length === 1, `${hook} occurs in the stylesheet but is not documented (or matches several families)`);
+        used.add(typeof key === 'string' ? key : key[0]);
+        assert.ok(table.includes(`\`${hook}\``), `the classes table lacks ${hook}`);
+      }
+      for (const key of keys) assert.ok(used.has(key), `${key} is documented but occurs in no stylesheet of this entry`);
+    });
+  }
+
+  for (const [listing, spec] of Object.entries(entry.listings ?? {})) {
+    test(`${name}: listing ${listing} is read from ${spec.module}#${spec.from}`, () => {
+      const { headings, rows } = listingRows(unit.modules[spec.module], spec);
+      assert.ok(rows.length, 'listing has no rows');
+      const table = generatedBlock(doc, 'listing', listing);
+      assert.ok(table, `${entry.doc} has no listing ${listing} block`);
+      assert.equal(table.trim().split('\n').length, rows.length + 2, 'rows in the doc');
+      assert.ok(headings.every((h) => table.includes(h)), 'headings in the doc');
+      for (const row of rows) assert.ok(!row.every((value) => value === '–'), 'a listing row has no value at all: check the column paths');
+    });
+  }
 
   test(`${name}: sections, links and embedded examples`, () => {
     const headings = [...doc.matchAll(/^#{2,3} (.+)$/gm)].map((m) => m[1]);
@@ -331,7 +418,8 @@ for (const unit of loaded) {
 
       const refs = [...html.matchAll(/<link[^>]+href="([^"]+)"/g), ...html.matchAll(/<script[^>]+src="([^"]+)"/g),
         ...html.matchAll(/\bfrom\s+'([^']+)'/g), ...html.matchAll(/\bimport\s+'([^']+)'/g)].map((m) => m[1]);
-      assert.ok(refs.length >= 2, 'example must load a stylesheet and a module');
+      // `module: false` marks a stylesheet-only example (a design system's tokens need no script).
+      assert.ok(refs.length >= (example.module === false ? 1 : 2), 'example must load a stylesheet and a module');
       for (const ref of refs) {
         assert.ok(/^\.{1,2}\//.test(ref), `${ref}: use a relative path so the folder can be served anywhere`);
         assert.ok(existsSync(path.resolve(dir, ref)), `${ref} does not exist`);
@@ -367,3 +455,85 @@ for (const unit of loaded) {
     });
   }
 }
+
+// ------------------------------------------------------------------ the format itself (pages, tutorials, design systems)
+test('listingRows reads a table from an exported constant', () => {
+  const ns = {
+    TOURS: {
+      harbour: { title: 'Harbour', open: true, steps: [{ n: 1, title: 'Quay', buttons: [{ text: 'NEXT' }, { text: 'CLOSE' }], target: { label: 'Berth map' } }, { n: 2, title: 'Gate', buttons: [], target: null }] },
+      depot: { title: 'Depot', open: false, steps: [{ n: 1, title: 'Yard', buttons: [{ text: 'CLOSE' }] }] },
+    },
+    LIST: [{ id: 'a', box: { x: 1, y: 2 } }, { id: 'b', box: {} }],
+  };
+  const steps = listingRows(ns, { from: 'TOURS', each: 'steps', columns: [['Tour', '$key', 'code'], ['Open', '^.open'], ['Step', 'n'], ['Title', 'title'], ['Buttons', 'buttons[].text'], ['Points at', 'target.label']] });
+  assert.deepEqual(steps.headings, ['Tour', 'Open', 'Step', 'Title', 'Buttons', 'Points at']);
+  assert.deepEqual(steps.rows, [
+    ['`harbour`', 'yes', '1', 'Quay', 'NEXT, CLOSE', 'Berth map'],
+    ['`harbour`', 'yes', '2', 'Gate', '–', '–'],
+    ['`depot`', 'no', '1', 'Yard', 'CLOSE', '–'],
+  ]);
+  const tours = listingRows(ns, { from: 'TOURS', columns: [['Tour', '$key'], ['Steps', 'steps|count'], ['Titles', 'steps[].title', 'code']] });
+  assert.deepEqual(tours.rows, [['harbour', '2', '`Quay`, `Gate`'], ['depot', '1', '`Yard`']]);
+  const list = listingRows(ns, { from: 'LIST', columns: [['#', '$index'], ['Id', 'id'], ['Box members', 'box|keys', 'code']] });
+  assert.deepEqual(list.rows, [['0', 'a', '`x`, `y`'], ['1', 'b', '–']]);
+  const open = listingRows(ns, { from: 'TOURS', where: ['open', true], columns: [['Tour', '$key']] });
+  assert.deepEqual(open.rows, [['harbour']]);
+  const lastSteps = listingRows(ns, { from: 'TOURS', each: 'steps', where: ['target', null], columns: [['Tour', '$key'], ['Step', 'title']] });
+  assert.deepEqual(lastSteps.rows, [['harbour', 'Gate']]);
+  assert.equal(listingValue('$value.title', { key: 'k', index: 0, value: { title: 'T' }, row: {} }), 'T');
+  assert.throws(() => listingRows(ns, { from: 'MISSING', columns: [] }), /is not an array or object/);
+  assert.throws(() => listingRows(ns, { from: 'TOURS', each: 'title', columns: [] }), /is not an array/);
+  assert.throws(() => listingValue('steps|size', { row: {} }), /unknown listing filter/);
+});
+
+test('css-groups, classes and listing blocks of the generator: coverage rules', () => {
+  const script = `
+import json, sys
+sys.path.insert(0, 'scripts')
+import build_usage_docs as b
+css = '''
+/* .not-a-class { } */
+:root, .sys { --sys-ink: #111; --sys-paper: #fff; --sys-radius: 4px; }
+.sys[data-mode="dark"] { --sys-ink: #eee; }
+@media (min-width: 600px) { .sys-card--wide, .sys-card--tall:hover { margin: 0 0.5rem; } }
+.sys-card:where(:not([class*="sys-card--"])) { color: var(--sys-ink); border-radius: var(--sys-radius, 2px); }
+[data-sys-contrast="aa.1"] { --sys-ink: #000; }
+'''
+out = {'hooks': b.css_hooks(css)}
+props = b.css_custom_properties(css)
+entry = {'id': 't', 'cssGroups': [{'title': 'Colour', 'pattern': '^--sys-(ink|paper)$', 'effect': 'e', 'override': 'o'}, {'title': 'Shape', 'pattern': '^--sys-radius$', 'effect': 'e', 'override': 'o'}],
+         'classes': {'.sys': 'root', '.sys-card': 'card', '.sys-card--*': 'variants', '[data-mode="dark"]': 'dark', '[data-sys-contrast="aa.1"]': 'contrast'}}
+out['groups'] = [[g['title'], names] for g, names in b.group_custom_properties(entry, props)]
+out['classes'] = b.match_hooks(entry, out['hooks'])
+def error(fn):
+    try:
+        fn()
+    except b.DocError as exc:
+        return str(exc)
+    return None
+out['ungrouped'] = error(lambda: b.group_custom_properties({'id': 't', 'cssGroups': entry['cssGroups'][:1]}, props))
+out['twice'] = error(lambda: b.group_custom_properties({'id': 't', 'cssGroups': entry['cssGroups'] + [{'title': 'All', 'pattern': '^--sys-', 'effect': 'e', 'override': 'o'}]}, props))
+out['emptyGroup'] = error(lambda: b.group_custom_properties({'id': 't', 'cssGroups': entry['cssGroups'] + [{'title': 'Motion', 'pattern': '^--sys-ease$', 'effect': 'e', 'override': 'o'}]}, props))
+out['undocumented'] = error(lambda: b.match_hooks({'id': 't', 'classes': {'.sys': 'root'}}, out['hooks']))
+out['unused'] = error(lambda: b.match_hooks({'id': 't', 'classes': {**entry['classes'], '.sys-gone': 'x'}}, out['hooks']))
+out['noListing'] = error(lambda: b.listing_block({'id': 't'}, 'steps', {'listings': {}}))
+out['listing'] = b.listing_block({'id': 't'}, 'steps', {'listings': {'steps': {'headings': ['A', 'B'], 'rows': [['1', 'x|y']]}}})
+print(json.dumps(out))
+`;
+  const proc = runPython(['-c', script]);
+  assert.equal(proc.status, 0, proc.stderr);
+  const out = JSON.parse(proc.stdout);
+  assert.deepEqual(out.hooks, ['.sys', '[data-mode="dark"]', '.sys-card--wide', '.sys-card--tall', '.sys-card', '[data-sys-contrast="aa.1"]']);
+  assert.deepEqual(out.groups, [['Colour', ['--sys-ink', '--sys-paper']], ['Shape', ['--sys-radius']]]);
+  assert.deepEqual(out.classes, [['.sys', ['.sys']], ['.sys-card', ['.sys-card']], ['.sys-card--*', ['.sys-card--wide', '.sys-card--tall']], ['[data-mode="dark"]', ['[data-mode="dark"]']], ['[data-sys-contrast="aa.1"]', ['[data-sys-contrast="aa.1"]']]]);
+  assert.match(out.ungrouped, /--sys-radius must match exactly one cssGroups pattern, matches none/);
+  assert.match(out.twice, /--sys-ink must match exactly one cssGroups pattern, matches \['Colour', 'All'\]/);
+  assert.match(out.emptyGroup, /cssGroups without a property in the stylesheets: \['Motion'\]/);
+  assert.match(out.undocumented, /\[data-mode="dark"\] must be a key of the manifest .classes. or match exactly one family/);
+  assert.match(out.unused, /keys that occur in no stylesheet: \['\.sys-gone'\]/);
+  assert.match(out.noListing, /no manifest .listings. entry named steps/);
+  assert.equal(out.listing, '| A | B |\n|---|---|\n| 1 | x\\|y |\n');
+  // The Node mirror used by the per-entry test agrees with the generator.
+  assert.deepEqual(cssHooks(`:root, .sys { --a: 1; }\n.sys[data-mode="dark"] { --a: 2; }\n@media (min-width: 600px) { .sys-card--wide, .sys-card--tall:hover { margin: 0 0.5rem; } }\n.sys-card:where(:not([class*="sys-card--"])) { color: red; }\n[data-sys-contrast="aa.1"] { --a: 3; }`),
+    out.hooks);
+});
