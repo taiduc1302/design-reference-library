@@ -69,7 +69,8 @@ The same input is `examples[1]` of [`input.schema.json`](./input.schema.json); `
 | `RADAR_AXES` | constant (array) | – | Axis order and angles of the measure (degrees, SVG y down), with its label copy and anchors. |
 | `computeRadarModel` | `computeRadarModel(input)` | 1 | Mirror of the measure VARs. |
 | `renderRadar` | `renderRadar(input, { idPrefix, animate = true } = {})` | 1 |  |
-| `mountRadar` | `mountRadar(target, input, options = {})` | 2 | Mount into a host; follows prefers-reduced-motion (no SMIL entry animation when reduced). |
+| `fitRadarLabels` | `fitRadarLabels(root)` | 1 | Squeeze every axis label that is wider than its room (`data-room` on its group) so that it stays inside the drawing. |
+| `mountRadar` | `mountRadar(target, input, options = {})` | 2 | Mount into a host; follows prefers-reduced-motion (no SMIL entry animation when reduced) and keeps the axis labels inside the drawing. |
 <!-- usage:end api -->
 
 - **`renderRadar(input, { idPrefix, animate })`** returns `<div class="crd"><div class="crd-box"><svg class="crd-svg" role="img" …>` as a string.
@@ -78,6 +79,7 @@ The same input is `examples[1]` of [`input.schema.json`](./input.schema.json); `
 - **`mountRadar(target, input, options)`** renders into `target` (replacing its children) and returns `{ update(nextInput), destroy() }`. It turns the animation off when the user prefers reduced motion and re-renders when that preference changes; `options.animate` overrides the preference, `options.idPrefix` is passed on. `destroy` removes the media-query listener and empties `target`. Throws `TypeError: target must be a DOM element` when `target` has no `replaceChildren`.
 - **`computeRadarModel(input)`** returns the geometry: `axes[]` (`key`, `score`, `dataX`, `dataY`, `labelX`, `labelY`, `valueText`, …), `rings[]`, `OuterPentagon`, `DataPolygon` (point strings) and the constants `CenterX`, `CenterY`, `MaxRadius`.
 - No events or callbacks; no hover or tooltip.
+- **`fitRadarLabels(root)`** squeezes every axis label that is wider than its room in the drawing and returns how many it changed; labels that fit are left alone. It needs a browser. `mountRadar` calls it after each render and once more when the page's fonts have loaded.
 - `RADAR_AXES` (frozen: axis order, angle, labels) and `SOURCE`.
 
 ## Input
@@ -140,9 +142,14 @@ The labels are the frozen `RADAR_AXES` export; there is no label option.
 | Property | Default | Declared on | Effect |
 |---|---|---|---|
 | `--crd-min-height` | `240px` (`var()` fallback) | not declared: set it on the root element or any ancestor | Minimum height of the chart block (keeps it visible in a host without height). A host shorter than this is overflowed. |
+| `--crd-accent` | `#0066CC` (`var()` fallback) | not declared: set it on the root element or any ancestor | Outline and area of the data polygon, value dots and value labels. |
+| `--crd-dot-ring` | `white` (`var()` fallback) | not declared: set it on the root element or any ancestor | Ring around each value dot. Set it to your background colour on a dark host. |
+| `--crd-text` | `#1a1a1a` (`var()` fallback) | not declared: set it on the root element or any ancestor | First line of each axis label ("Transit"). |
+| `--crd-muted` | `#999999` (`var()` fallback) | not declared: set it on the root element or any ancestor | Second line of each axis label and the ring labels. The 25, 50 and 75 % labels are lighter (#999999) than the rest (#666666) until you set it. |
+| `--crd-grid` | `#e8e8e8` (`var()` fallback) | not declared: set it on the root element or any ancestor | Rings, spokes and the dashed outer pentagon. They are five greys (#e8e8e8 to #c0c0c0) until you set it; then all take the one colour. |
 <!-- usage:end css-vars -->
 
-That is the only custom property (not declared, so it can be set on any ancestor). Colours are SVG attributes in the markup: blue `#0066CC` for the polygon outline, dots and values; greys `#e8e8e8`–`#c0c0c0` for rings, spokes and pentagon; `#1a1a1a` / `#666666` / `#999999` for text. Because the SVG is inline, ordinary CSS rules override those attributes; only three elements have class names: `.crd-data` (the polygon — measured: `.crd .crd-data { stroke: … }` takes effect), `.crd-stop-a` and `.crd-stop-b` (gradient stops, `stop-color` and `stop-opacity` set in the stylesheet). The rest must be addressed by element and attribute, e.g. `.crd-svg circle[fill='#0066CC']`. The blue equals `--city-accent` of [`design-systems/city.css`](../design-systems/city.css); the radar does not read `--city-*`.
+None of the six is declared by the stylesheet: each is read with the source colour as its fallback, so you can set them on the chart, on a wrapper or on `:root` (measured). The colours are also SVG attributes in the markup (the look of the string without the stylesheet): blue `#0066CC` for the polygon outline, dots and values; greys `#e8e8e8`–`#c0c0c0` for rings, spokes and pentagon; `#1a1a1a` / `#666666` / `#999999` for text. Every coloured element has a class (`.crd-data`, `.crd-dot`, `.crd-value`, `.crd-name`, `.crd-sub`, `.crd-ring-1` … `.crd-ring-4`, `.crd-ring-label`, `.crd-spoke`, `.crd-outline`, `.crd-stop-a`, `.crd-stop-b`) for finer rules. The area under the polygon is the accent at 40 % to 10 % opacity. The matching token file is [`design-systems/city.css`](../design-systems/city.css): `--crd-accent` = `--city-accent`; the chart does not read `--city-*` itself.
 
 ## Sizing and responsive behaviour
 
@@ -152,7 +159,7 @@ Measured in Chromium:
 - A host without a height grows to fit the chart. `--crd-min-height` (240 px) is a floor: a 200 × 200 host is overflowed by 40 px.
 - `.crd` is a size container: in a shrink-to-fit host (`inline-block` without width) it collapses to 0 px wide.
 - No breakpoints. Text is part of the SVG and scales with it: the 9 px axis sub-labels are about 6 px in a 358 px host.
-- With Segoe UI the outer labels span x = 2 … 499 of the 500-unit drawing (measured): they just fit. A wider fallback font cuts "Emissions" and "Livability" at the image edge.
+- With Segoe UI the outer labels span x = 2 … 499 of the 500-unit drawing (measured): they just fit. In a wider font "Emissions" and "Livability" would be cut at the image edge (measured before the repair: 12 px in Verdana, 6 px in Tahoma). `mountRadar` therefore measures the labels after rendering and squeezes the ones that are too wide (`textLength`); with `renderRadar` alone call `fitRadarLabels(host)` in the browser after you insert the string, or keep a font as narrow as Segoe UI.
 
 ## Interaction and accessibility
 

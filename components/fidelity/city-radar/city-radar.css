@@ -31,8 +31,25 @@
 .crd *, .crd *::before, .crd *::after { box-sizing: border-box; margin: 0; padding: 0; border: 0; letter-spacing: inherit; text-transform: inherit; }
 .crd .crd-box { font-family: inherit; font-size: 16px; font-weight: 400; font-style: normal; line-height: normal; color: #000; background: transparent; padding: 0px 10px 0px 10px; height: 95%; overflow: hidden; display: flex; align-items: center; justify-content: center; }
 .crd .crd-svg { display: inline; max-width: 100%; height: auto; overflow: hidden; }
-.crd .crd-stop-a { stop-color: #0066CC; stop-opacity: 0.4; }
-.crd .crd-stop-b { stop-color: #0066CC; stop-opacity: 0.1; }
+.crd .crd-stop-a { stop-color: var(--crd-accent, #0066CC); stop-opacity: 0.4; }
+.crd .crd-stop-b { stop-color: var(--crd-accent, #0066CC); stop-opacity: 0.1; }
+
+/*
+ * Colours. The measure writes them as SVG attributes; the rules below repeat each one as the fallback of a custom
+ * property, so the default look is the source's and a host can set --crd-accent, --crd-text, --crd-muted, --crd-grid
+ * and --crd-dot-ring on the chart or on any ancestor.
+ */
+.crd .crd-data { stroke: var(--crd-accent, #0066CC); }
+.crd .crd-dot { fill: var(--crd-accent, #0066CC); stroke: var(--crd-dot-ring, white); }
+.crd .crd-value { fill: var(--crd-accent, #0066CC); }
+.crd .crd-name { fill: var(--crd-text, #1a1a1a); }
+.crd .crd-ring-label { fill: var(--crd-muted, #999999); }
+.crd .crd-sub, .crd .crd-ring-label-4 { fill: var(--crd-muted, #666666); }
+.crd .crd-ring-1 { stroke: var(--crd-grid, #e8e8e8); }
+.crd .crd-ring-2 { stroke: var(--crd-grid, #e0e0e0); }
+.crd .crd-ring-3, .crd .crd-spoke { stroke: var(--crd-grid, #d8d8d8); }
+.crd .crd-ring-4 { stroke: var(--crd-grid, #d0d0d0); }
+.crd .crd-outline { stroke: var(--crd-grid, #c0c0c0); }
 .crd text { font-family: inherit; text-transform: none; }
 
 @media (forced-colors: active) {

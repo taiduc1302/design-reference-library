@@ -52,6 +52,11 @@ export function computeRadarModel(input) {
       labelX: CenterX + LabelOffset * Math.cos(angle), labelY: CenterY + LabelOffset * Math.sin(angle),
       valueText: formatDax(score, '0') + '%',
     };
+  }).map((a) => {
+    // Room of the two-line label, from its anchor to the nearer edge of the 500-unit drawing (not in the measure:
+    // its labels fit in Segoe UI by 1 to 2 units; fitRadarLabels uses this for other fonts).
+    const x = a.labelX + a.labelDx;
+    return { ...a, labelRoom: a.labelAnchor === 'start' ? 500 - x : a.labelAnchor === 'end' ? x : 2 * Math.min(x, 500 - x) };
   });
   const pts = (x, y) => axes.map((a) => `${a[x]},${a[y]}`).join(' ');
   return {
@@ -75,14 +80,16 @@ export function renderRadar(input, { idPrefix, animate = true } = {}) {
   const n = (v) => escapeXml(String(v));
   const anim = (s) => (animate ? s : '');
   const ringStroke = ['#e8e8e8', '#e0e0e0', '#d8d8d8', '#d0d0d0'];
-  const rings = m.rings.map((ring, i) => `<circle cx='${m.CenterX}' cy='${m.CenterY}' r='${n(ring.r)}' fill='none' stroke='${ringStroke[i]}' stroke-width='${i === 3 ? '1.5' : '1'}' />`
-    + `<text x='${m.CenterX}' y='${n(ring.labelY)}' text-anchor='middle' font-size='8'${i === 3 ? " font-weight='600'" : ''} fill='${i === 3 ? '#666666' : '#999999'}'>${ring.text}</text>`).join('');
-  const spokes = m.axes.map((a) => `<line x1='${m.CenterX}' y1='${m.CenterY}' x2='${n(a.outerX)}' y2='${n(a.outerY)}' stroke='#d8d8d8' stroke-width='1' />`).join('');
-  const dots = m.axes.map((a) => `<circle cx='${n(a.dataX)}' cy='${n(a.dataY)}' r='5' fill='#0066CC' stroke='white' stroke-width='2'>${anim(`<animate attributeName='r' from='0' to='5' dur='0.5s' begin='${a.begin}' fill='freeze' />`)}</circle>`
-    + `<text x='${n(a.value.dx === 0 ? a.dataX : a.dataX + a.value.dx)}' y='${n(a.dataY + a.value.dy)}' text-anchor='${a.value.anchor}' font-size='10' font-weight='600' fill='#0066CC'>${escapeXml(a.valueText)}</text>`).join('');
-  const labels = m.axes.map((a) => `<g transform='translate(${n(a.labelDx ? a.labelX + a.labelDx : a.labelX)},${n(a.labelY)})'>`
-    + `<text x='0' y='0' text-anchor='${a.labelAnchor}' font-size='12' font-weight='600' fill='#1a1a1a'>${escapeXml(a.label[0])}</text>`
-    + `<text x='0' y='14' text-anchor='${a.labelAnchor}' font-size='9' font-weight='400' fill='#666666'>${escapeXml(a.label[1])}</text></g>`).join('');
+  // The colours stay as attributes (the look of the string without the stylesheet); the classes let city-radar.css
+  // replace them with the --crd-* custom properties.
+  const rings = m.rings.map((ring, i) => `<circle class='crd-ring crd-ring-${i + 1}' cx='${m.CenterX}' cy='${m.CenterY}' r='${n(ring.r)}' fill='none' stroke='${ringStroke[i]}' stroke-width='${i === 3 ? '1.5' : '1'}' />`
+    + `<text class='crd-ring-label${i === 3 ? ' crd-ring-label-4' : ''}' x='${m.CenterX}' y='${n(ring.labelY)}' text-anchor='middle' font-size='8'${i === 3 ? " font-weight='600'" : ''} fill='${i === 3 ? '#666666' : '#999999'}'>${ring.text}</text>`).join('');
+  const spokes = m.axes.map((a) => `<line class='crd-spoke' x1='${m.CenterX}' y1='${m.CenterY}' x2='${n(a.outerX)}' y2='${n(a.outerY)}' stroke='#d8d8d8' stroke-width='1' />`).join('');
+  const dots = m.axes.map((a) => `<circle class='crd-dot' cx='${n(a.dataX)}' cy='${n(a.dataY)}' r='5' fill='#0066CC' stroke='white' stroke-width='2'>${anim(`<animate attributeName='r' from='0' to='5' dur='0.5s' begin='${a.begin}' fill='freeze' />`)}</circle>`
+    + `<text class='crd-value' x='${n(a.value.dx === 0 ? a.dataX : a.dataX + a.value.dx)}' y='${n(a.dataY + a.value.dy)}' text-anchor='${a.value.anchor}' font-size='10' font-weight='600' fill='#0066CC'>${escapeXml(a.valueText)}</text>`).join('');
+  const labels = m.axes.map((a) => `<g transform='translate(${n(a.labelDx ? a.labelX + a.labelDx : a.labelX)},${n(a.labelY)})' data-room='${n(Math.round(a.labelRoom * 10) / 10)}'>`
+    + `<text class='crd-name' x='0' y='0' text-anchor='${a.labelAnchor}' font-size='12' font-weight='600' fill='#1a1a1a'>${escapeXml(a.label[0])}</text>`
+    + `<text class='crd-sub' x='0' y='14' text-anchor='${a.labelAnchor}' font-size='9' font-weight='400' fill='#666666'>${escapeXml(a.label[1])}</text></g>`).join('');
   const summary = m.axes.map((a) => `${a.label.join(' ')} ${a.valueText}`).join(', ');
   const title = `${m.city ? `${m.city}: ` : ''}performance by dimension — ${summary}`;
   return `<div class="crd"><div class="crd-box">`
@@ -98,7 +105,7 @@ export function renderRadar(input, { idPrefix, animate = true } = {}) {
     + '</filter>'
     + '</defs>'
     + rings + spokes
-    + `<polygon points='${n(m.OuterPentagon)}' fill='none' stroke='#c0c0c0' stroke-width='1.5' stroke-dasharray='4,3' />`
+    + `<polygon class='crd-outline' points='${n(m.OuterPentagon)}' fill='none' stroke='#c0c0c0' stroke-width='1.5' stroke-dasharray='4,3' />`
     + `<polygon class='crd-data' points='${n(m.DataPolygon)}' fill='url(#${id}-grad)' stroke='#0066CC' stroke-width='2.5' stroke-linejoin='round' filter='url(#${id}-glow)'>`
     + anim("<animate attributeName='opacity' from='0' to='1' dur='0.8s' fill='freeze' />")
     + '</polygon>'
@@ -106,14 +113,42 @@ export function renderRadar(input, { idPrefix, animate = true } = {}) {
     + '</svg></div></div>';
 }
 
-/** Mount into a host; follows prefers-reduced-motion (no SMIL entry animation when reduced). */
+/**
+ * Squeeze every axis label that is wider than its room (`data-room` on its group) so that it stays inside the drawing.
+ * The measure's labels fit in Segoe UI with 1 to 2 units to spare; in a wider fallback font "Livability" and "Emissions"
+ * were cut at the image edge. Labels that fit are not touched. Needs a browser (it measures the text): call it after
+ * inserting renderRadar markup; mountRadar calls it for you. Returns the number of labels it squeezed.
+ * @param {Element|null} root  an element that contains the radar
+ */
+export function fitRadarLabels(root) {
+  let fitted = 0;
+  for (const text of root?.querySelectorAll?.('.crd-name, .crd-sub') ?? []) {
+    if (typeof text.getComputedTextLength !== 'function') continue;
+    text.removeAttribute('textLength');
+    text.removeAttribute('lengthAdjust');
+    const room = Number(text.parentNode?.getAttribute?.('data-room'));
+    if (!(room > 0) || text.getComputedTextLength() <= room) continue;
+    text.setAttribute('textLength', String(room));
+    text.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+    fitted += 1;
+  }
+  return fitted;
+}
+
+/** Mount into a host; follows prefers-reduced-motion (no SMIL entry animation when reduced) and keeps the axis labels inside the drawing. */
 export function mountRadar(target, input, options = {}) {
   if (!target || typeof target.replaceChildren !== 'function') throw new TypeError('target must be a DOM element');
   const media = target.ownerDocument.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)');
   let current = input;
-  const render = (data) => { current = data; replaceWithHtml(target, renderRadar(data, { ...options, animate: options.animate ?? !media?.matches })); };
+  const render = (data) => {
+    current = data;
+    replaceWithHtml(target, renderRadar(data, { ...options, animate: options.animate ?? !media?.matches }));
+    fitRadarLabels(target);
+  };
   const onChange = () => render(current);
   render(input);
+  // A web font that arrives later changes the widths: measure once more.
+  target.ownerDocument.fonts?.ready?.then?.(() => fitRadarLabels(target));
   media?.addEventListener?.('change', onChange);
   return { update: render, destroy() { media?.removeEventListener?.('change', onChange); target.replaceChildren(); } };
 }

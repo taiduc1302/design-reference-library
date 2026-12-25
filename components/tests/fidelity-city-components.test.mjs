@@ -411,7 +411,7 @@ test('panels: escaped markup, labelled sections, no inline styles or scripts', (
 });
 
 // ---------------------------------------------------------------- radar
-import { computeRadarModel, renderRadar, SOURCE as RADAR_SOURCE } from '../fidelity/city-radar/city-radar.mjs';
+import { computeRadarModel, renderRadar, fitRadarLabels, SOURCE as RADAR_SOURCE } from '../fidelity/city-radar/city-radar.mjs';
 import { BASE_RADAR, RADAR_STATES } from '../fidelity/city-radar/fixtures.mjs';
 
 test('radar: geometry follows the measure (π ≈ 3.14159, radius 180, labels at 210)', () => {
@@ -438,6 +438,51 @@ test('radar: a city that is not text is refused instead of being named "[object 
   for (const city of [null, undefined, '', '  ']) {
     assert.match(renderRadar({ ...BASE_RADAR, city }, { idPrefix: 'r1' }), /<title id='r1-t'>performance by dimension — /, JSON.stringify(city));
   }
+});
+
+test('radar: colours are custom properties with the source values as fallbacks (CRD-3)', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = (await readFile(new URL('../fidelity/city-radar/city-radar.css', import.meta.url), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const part of ['stroke: var(--crd-accent, #0066CC)', 'fill: var(--crd-accent, #0066CC)', 'stop-color: var(--crd-accent, #0066CC)', 'stroke: var(--crd-dot-ring, white)',
+    'fill: var(--crd-text, #1a1a1a)', 'fill: var(--crd-muted, #666666)', 'fill: var(--crd-muted, #999999)',
+    'stroke: var(--crd-grid, #e8e8e8)', 'stroke: var(--crd-grid, #e0e0e0)', 'stroke: var(--crd-grid, #d8d8d8)', 'stroke: var(--crd-grid, #d0d0d0)', 'stroke: var(--crd-grid, #c0c0c0)']) {
+    assert.ok(css.includes(part), `stylesheet lacks "${part}"`);
+  }
+  // Every coloured element has a class for those rules and keeps the source attribute (the look without the stylesheet).
+  const html = renderRadar(BASE_RADAR, { idPrefix: 'c3', animate: false });
+  const count = (re) => (html.match(re) ?? []).length;
+  assert.equal(count(/<circle class='crd-ring crd-ring-[1-4]' /g), 4);
+  assert.equal(count(/<text class='crd-ring-label( crd-ring-label-4)?' /g), 4);
+  assert.equal(count(/<line class='crd-spoke' /g), 5);
+  assert.equal(count(/<polygon class='crd-outline' /g), 1);
+  assert.equal(count(/<circle class='crd-dot' [^>]*fill='#0066CC' stroke='white'/g), 5);
+  assert.equal(count(/<text class='crd-value' [^>]*fill='#0066CC'/g), 5);
+  assert.equal(count(/<text class='crd-name' [^>]*fill='#1a1a1a'/g), 5);
+  assert.equal(count(/<text class='crd-sub' [^>]*fill='#666666'/g), 5);
+});
+
+test('radar: a label wider than its room is squeezed to fit after mounting; Segoe UI widths are left alone (CRD-3)', () => {
+  // Room of each two-line label in the 500-unit drawing, from its anchor to the nearer edge.
+  const m = computeRadarModel(BASE_RADAR);
+  assert.deepEqual(m.axes.map((a) => [a.key, Math.round(a.labelRoom * 10) / 10]), [['transit', 500], ['livability', 50.3], ['greenSpace', 126.6], ['affordability', 126.6], ['emissions', 55.3]]);
+  assert.match(renderRadar(BASE_RADAR, { idPrefix: 'f' }), /<g transform='translate\(449\.7[\d.]*,[\d.]+\)' data-room='50\.3'>/);
+  // A stand-in for the browser's text elements: measured width, room on the parent group.
+  const label = (width, room) => ({
+    attrs: {}, parentNode: { getAttribute: (n) => (n === 'data-room' ? String(room) : null) },
+    getComputedTextLength: () => width,
+    setAttribute(n, v) { this.attrs[n] = v; }, removeAttribute(n) { delete this.attrs[n]; },
+  });
+  const fits = label(49.2, 50.3); // "Livability" in Segoe UI
+  const wide = label(61.7, 50.3); // the same word in a wider fallback font
+  const stale = label(40, 50.3); stale.attrs = { textLength: '50.3', lengthAdjust: 'spacingAndGlyphs' };
+  const root = { querySelectorAll: (sel) => (sel === '.crd-name, .crd-sub' ? [fits, wide, stale] : []) };
+  assert.equal(fitRadarLabels(root), 1);
+  assert.deepEqual(fits.attrs, {});
+  assert.deepEqual(wide.attrs, { textLength: '50.3', lengthAdjust: 'spacingAndGlyphs' });
+  assert.deepEqual(stale.attrs, {}); // a fit from an earlier font is taken back
+  // Without a DOM that can measure text (Node, string rendering) it does nothing.
+  assert.equal(fitRadarLabels({ querySelectorAll: () => [{ parentNode: { getAttribute: () => '50' } }] }), 0);
+  assert.equal(fitRadarLabels(null), 0);
 });
 
 test('radar: unique ids per instance, accessible title, reduced-motion variant', () => {

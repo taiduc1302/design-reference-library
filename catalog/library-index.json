@@ -594,7 +594,7 @@
         "render_functions": {
           "renderInsightsPanel": "RENDERED",
           "renderNotificationsComplete": "RENDERED",
-          "renderNotificationsPanel": "RENDERED",
+          "renderNotificationsPanel": "NOT_PROBED",
           "renderPage2Notifications": "RENDERED"
         }
       },
@@ -1029,7 +1029,9 @@
         "compute": [
           "computeRadarModel"
         ],
-        "function": [],
+        "function": [
+          "fitRadarLabels"
+        ],
         "constant": [
           "RADAR_AXES",
           "SOURCE"
