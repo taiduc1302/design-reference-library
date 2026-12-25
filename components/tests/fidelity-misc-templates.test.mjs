@@ -288,7 +288,8 @@ test('metric image: placeholders are original inline art; caller images win; uns
   assert.equal(selectMetricImage(3), METRIC_PLACEHOLDERS.greenSpace);
   assert.equal(selectMetricImage(4, { emissions: '/img/smoke.png' }), '/img/smoke.png');
   assert.equal(selectMetricImage(0, { livability: 'javascript:alert(1)' }), null);
-  assert.equal(selectMetricImage(2, {}), null);
+  // Until 2026-12-25 a metric left out of `images` gave null, although `images` is documented as partial (MIM-1).
+  assert.equal(selectMetricImage(2, {}), METRIC_PLACEHOLDERS.transit);
 });
 
 // ------------------------------------------------------------------ City defects closed on 2026-12-25, second pass
@@ -350,4 +351,16 @@ test('ranking: null options and an array as input (OPT-1, CPI-1)', () => {
   const host = { replaceChildren() {}, ownerDocument: { createElement: () => ({ content: null, set innerHTML(html) { host.html = html; } }) } };
   mountCell(host, 'sparkline', row, null);
   assert.equal(host.html, trendImage(row));
+});
+
+test('metric image: a metric left out of the images keeps its placeholder, null means no picture (MIM-1, OPT-1)', () => {
+  const images = { emissions: '/img/smoke.png', transit: null, livability: 'http://cdn.example/x.png', greenSpace: undefined };
+  assert.equal(selectMetricImage(4, images), '/img/smoke.png');
+  assert.equal(selectMetricImage(1, images), METRIC_PLACEHOLDERS.affordability, 'left out');
+  assert.equal(selectMetricImage(3, images), METRIC_PLACEHOLDERS.greenSpace, 'undefined is left out');
+  assert.equal(selectMetricImage(2, images), null, 'null: no picture for this metric');
+  assert.equal(selectMetricImage(0, images), null, 'a refused address is not replaced');
+  assert.equal(selectMetricImage(0, null), METRIC_PLACEHOLDERS.livability, 'null images are no images');
+  for (const bad of ['x', 5, ['/a.png']]) assert.throws(() => selectMetricImage(0, bad), { name: 'TypeError', message: 'images must be an object { metric: url }' });
+  assert.equal(selectMetricImage(null, images), null);
 });
