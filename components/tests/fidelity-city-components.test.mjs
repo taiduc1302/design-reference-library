@@ -214,6 +214,13 @@ test('sparkline: edge cases (first year, flat series, names, blank)', () => {
   assert.equal(renderSparklineImage({ ...SPARK_STATES.full, year: 2014 }), '');
 });
 
+test('sparkline: null options mean no options (CTS-3)', () => {
+  assert.equal(sparklineSvg(SPARK_STATES.full, null), sparklineSvg(SPARK_STATES.full));
+  assert.equal(renderSparkline(SPARK_STATES.full, null), renderSparkline(SPARK_STATES.full, {}));
+  assert.equal(renderSparklineImage(SPARK_STATES.full, null), renderSparklineImage(SPARK_STATES.full, undefined));
+  assert.ok(!sparklineSvg(SPARK_STATES.full, { animate: false }).includes('<animate'));
+});
+
 test('sparkline: reduced-motion variant drops SMIL and dash offset', () => {
   const animated = sparklineSvg(SPARK_STATES.full);
   const still = sparklineSvg(SPARK_STATES.full, { animate: false });

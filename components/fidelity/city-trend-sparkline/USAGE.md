@@ -77,7 +77,7 @@ The `input` literal is `examples[1]` of [`input.schema.json`](./input.schema.jso
 |---|---|---|---|
 | `SOURCE` | constant (object) | – |  |
 | `computeSparklineModel` | `computeSparklineModel(input)` | 1 |  |
-| `sparklineSvg` | `sparklineSvg(input, { animate = true } = {})` | 1 | SVG_Raw of the measure. |
+| `sparklineSvg` | `sparklineSvg(input, options = {})` | 1 | SVG_Raw of the measure. |
 | `renderSparkline` | `renderSparkline(input, options)` | 2 | The measure's return value (encoded data URI, D1), or '' where the measure returns BLANK(). |
 | `sparklineLabel` | `sparklineLabel(input)` | 1 |  |
 | `renderSparklineImage` | `renderSparklineImage(input, options)` | 2 |  |
@@ -90,7 +90,7 @@ All functions take the same input object.
 - **`renderSparklineImage(input, { animate })`** returns `<img class="cts" src="data:image/svg+xml;utf8,…" alt="…" width="76" height="22" decoding="sync">` as a string, or `''` when nothing is drawn (no city, or `year` before `startYear`). `animate` (default `true`) keeps the SMIL draw-in; `false` draws the final state. Passing `null` as the second argument throws.
 - **`mountSparkline(target, input, options)`** puts the `<img>` into `target` (replacing its children) and returns `{ update(nextInput), destroy() }`. It turns the animation off when the user prefers reduced motion and re-renders when that preference changes; `options.animate` (boolean) overrides the preference. `destroy` removes that media-query listener. Throws `TypeError: target must be a DOM element` when `target` has no `replaceChildren`.
 - **`computeSparklineModel(input)`** returns `{ visible, rows: [{ year, score, x, y }], YMinValue, YMaxValue, LowYear, PeakYear, Points, … }` (or only `{ visible: false, … }`). Use `rows` when you want the composite scores themselves.
-- `renderSparkline(input, options)` returns only the data URI; `sparklineSvg(input, options)` the SVG text; `sparklineLabel(input)` the text alternative.
+- `renderSparkline(input, options)` returns only the data URI; `sparklineSvg(input, options)` the SVG text; `sparklineLabel(input)` the text alternative. In all of them `options` may be left out or `null`.
 - No events or callbacks. `SOURCE` records the pin.
 
 ## Input

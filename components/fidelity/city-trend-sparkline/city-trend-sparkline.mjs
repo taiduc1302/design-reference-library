@@ -69,9 +69,10 @@ export function computeSparklineModel(input) {
 
 /**
  * SVG_Raw of the measure. `animate: false` drops the SMIL <animate> elements and
- * draws the end state (used for prefers-reduced-motion; D3).
+ * draws the end state (used for prefers-reduced-motion; D3). `options` may be null or left out.
  */
-export function sparklineSvg(input, { animate = true } = {}) {
+export function sparklineSvg(input, options = {}) {
+  const { animate = true } = options ?? {};
   const m = computeSparklineModel(input);
   if (!m.visible) return '';
   const x = escapeXml;
