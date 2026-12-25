@@ -1477,8 +1477,8 @@
       ],
       "demo": "components/fidelity/city-ranking-cells/demo.html",
       "source_doc": "components/fidelity/city-ranking-cells/SOURCE.md",
-      "usage_doc": null,
-      "input_schema": null,
+      "usage_doc": "components/fidelity/city-ranking-cells/USAGE.md",
+      "input_schema": "components/fidelity/city-ranking-cells/input.schema.json",
       "design_doc": null,
       "licence": {
         "spdx": "MIT",
@@ -1576,9 +1576,11 @@
         "LICENSE",
         "components/fidelity/city-ranking-cells/LICENSE-city-sustainability-scorecard.txt",
         "components/fidelity/city-ranking-cells/SOURCE.md",
+        "components/fidelity/city-ranking-cells/USAGE.md",
         "components/fidelity/city-ranking-cells/city-ranking-cells.css",
         "components/fidelity/city-ranking-cells/city-ranking-cells.mjs",
         "components/fidelity/city-ranking-cells/fixtures.mjs",
+        "components/fidelity/city-ranking-cells/input.schema.json",
         "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt",
         "components/fidelity/city-shared/city-shared.mjs",
         "components/fidelity/city-shared/fixtures.mjs",
@@ -2466,8 +2468,8 @@
       ],
       "demo": "components/fidelity/peaches-test-donut/demo.html",
       "source_doc": "components/fidelity/peaches-test-donut/SOURCE.md",
-      "usage_doc": null,
-      "input_schema": null,
+      "usage_doc": "components/fidelity/peaches-test-donut/USAGE.md",
+      "input_schema": "components/fidelity/peaches-test-donut/input.schema.json",
       "design_doc": null,
       "licence": {
         "spdx": "MIT",
@@ -2576,7 +2578,9 @@
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
         "components/fidelity/peaches-test-donut/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-test-donut/SOURCE.md",
+        "components/fidelity/peaches-test-donut/USAGE.md",
         "components/fidelity/peaches-test-donut/fixtures.mjs",
+        "components/fidelity/peaches-test-donut/input.schema.json",
         "components/fidelity/peaches-test-donut/peaches-test-donut.css",
         "components/fidelity/peaches-test-donut/peaches-test-donut.mjs"
       ]

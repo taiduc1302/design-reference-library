@@ -10,8 +10,6 @@
     "design-system-city",
     "city-tutorial",
     "peaches-tutorial",
-    "city-ranking-cells",
-    "peaches-test-donut",
     "city-metric-image",
     "assisted-report",
     "with-without-toggle"
@@ -968,6 +966,208 @@
       "cssVars": {
         "--crk-accent": "The large rank, the background of Rank Insights and the focus outline. The blue of the \"up\" pill (#0066CC on #E6F3FF) is a literal and does not follow it.",
         "--crk-min-height": "Minimum height of the card's content box (the card is 24 px taller: 12 px padding above and below). Keeps the card visible in a host without a height."
+      }
+    },
+    {
+      "id": "peaches-test-donut",
+      "catalogIds": [
+        "peaches-test-donut"
+      ],
+      "folder": "peaches-test-donut",
+      "doc": "USAGE.md",
+      "modules": [
+        "peaches-test-donut.mjs"
+      ],
+      "stylesheets": [
+        "peaches-test-donut.css"
+      ],
+      "tokenSheets": [
+        "../design-systems/peaches.css"
+      ],
+      "inputs": [
+        {
+          "schema": "input.schema.json",
+          "module": "peaches-test-donut.mjs",
+          "render": "renderTestDonut",
+          "compute": "computeDonutModel",
+          "mount": "mountTestDonut",
+          "rootMarker": "<figure class=\"wtd\"",
+          "fixture": {
+            "module": "fixtures.mjs",
+            "path": "DONUT_BASE"
+          }
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example.html",
+          "rootSelector": ".wtd",
+          "input": {
+            "schema": "input.schema.json",
+            "index": 1
+          }
+        }
+      ],
+      "exampleRenders": {
+        "input.schema.json": [
+          "SAILINGS 821. Port Maren 50.2%, Skerry Point 32.6%, Lantern Rock 17.2%",
+          "SAILINGS",
+          "821"
+        ]
+      },
+      "hardWired": [
+        "SHARE (caption when no label is given)",
+        "<label> <valueText>. <part> <share>%, … (text alternative of the drawing)"
+      ],
+      "hardWiredProbes": [],
+      "themeProbes": [
+        {
+          "css": ".wtd { background: rgb(1, 2, 3); }",
+          "selector": ".wtd",
+          "property": "background-color",
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ".wtd { background: rgb(1, 2, 3); }",
+          "selector": ".wtd-svg circle[r=\"65\"]",
+          "property": "fill",
+          "expectNot": "rgb(1, 2, 3)"
+        },
+        {
+          "css": "body { letter-spacing: 5px; }",
+          "selector": ".wtd",
+          "property": "letter-spacing",
+          "expect": "normal"
+        }
+      ],
+      "cssVars": {}
+    },
+    {
+      "id": "city-ranking-cells",
+      "catalogIds": [
+        "city-ranking-cells"
+      ],
+      "folder": "city-ranking-cells",
+      "doc": "USAGE.md",
+      "modules": [
+        "city-ranking-cells.mjs"
+      ],
+      "stylesheets": [
+        "city-ranking-cells.css"
+      ],
+      "tokenSheets": [
+        "../design-systems/city.css"
+      ],
+      "inputs": [
+        {
+          "schema": "input.schema.json",
+          "module": "city-ranking-cells.mjs",
+          "render": "renderGapCellImage",
+          "compute": "computeGapModel",
+          "mount": "mountRankingCell",
+          "rootMarker": "<img class=\"crc\" data-kind=\"gap\"",
+          "fixture": {
+            "module": "fixtures.mjs",
+            "path": "RANKING_ROWS.0"
+          }
+        },
+        {
+          "schema": "input-yoy.schema.json",
+          "module": "city-ranking-cells.mjs",
+          "render": "renderYoyCellImage",
+          "compute": "computeYoyModel",
+          "mount": "mountRankingCell",
+          "rootMarker": "<img class=\"crc\" data-kind=\"yoy\"",
+          "fixture": {
+            "module": "fixtures.mjs",
+            "path": "RANKING_ROWS.0"
+          }
+        },
+        {
+          "schema": "input-sparkline.schema.json",
+          "module": "city-ranking-cells.mjs",
+          "render": "renderSparklineCellImage",
+          "compute": "computeSparklineModel",
+          "mount": "mountRankingCell",
+          "fixture": {
+            "module": "fixtures.mjs",
+            "path": "RANKING_ROWS.0"
+          }
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example.html",
+          "rootSelector": "img.crc",
+          "settleMs": 1800,
+          "input": {
+            "schema": "input.schema.json",
+            "index": 1
+          }
+        },
+        {
+          "file": "usage-example.html",
+          "rootSelector": "img.crc[data-kind=\"yoy\"]",
+          "settleMs": 1800,
+          "input": {
+            "schema": "input-yoy.schema.json",
+            "index": 1
+          }
+        },
+        {
+          "file": "usage-example.html",
+          "rootSelector": "img.crc[data-kind=\"sparkline\"]",
+          "settleMs": 1800,
+          "input": {
+            "schema": "input-sparkline.schema.json",
+            "index": 1
+          }
+        }
+      ],
+      "exampleRenders": {
+        "input.schema.json": [
+          "Lantern Rock 2024: -2.5 vs the all-cities benchmark"
+        ],
+        "input-yoy.schema.json": [
+          "Lantern Rock: -6.6 from 2023 to 2024, among the three smallest changes"
+        ],
+        "input-sparkline.schema.json": [
+          "Lantern Rock trend 2015–2024; 2024 marked, down from 2023"
+        ]
+      },
+      "hardWired": [
+        "<city> <year>: <metric> <gap> vs the all-cities benchmark (text alternative of the gap cell)",
+        ", among the three largest gaps / , among the three smallest gaps",
+        "<city>: <metric> <change> from <year - 1> to <year> (text alternative of the YoY cell)",
+        ", among the three largest changes / , among the three smallest changes",
+        "<city> <metric> trend 2015–2024 (text alternative of the sparkline cell)",
+        "; <year> marked, down from <year - 1> / ; <year> marked, not down from <year - 1>",
+        "no value (in a text alternative when the cell is empty)",
+        "2015–2024 (the fixed window of the sparkline)"
+      ],
+      "hardWiredProbes": [
+        " vs the all-cities benchmark",
+        ", among the three smallest changes",
+        " trend 2015–2024",
+        " marked, down from "
+      ],
+      "themeProbes": [
+        {
+          "css": "table { --crc-width: 120px; }",
+          "selector": "img.crc",
+          "property": "width",
+          "expect": "120px"
+        },
+        {
+          "css": "td { --crc-height: 30px; }",
+          "selector": "img.crc",
+          "property": "height",
+          "expect": "30px"
+        }
+      ],
+      "cssVars": {
+        "--crc-width": "Displayed width of each cell image.",
+        "--crc-height": "Displayed height of each cell image. The pills are drawn 240 × 75 and the sparkline 84 × 22: at 77 × 22 the pills are stretched a little sideways, as in the report. Keep roughly that ratio (object-fit: fill)."
       }
     }
   ]

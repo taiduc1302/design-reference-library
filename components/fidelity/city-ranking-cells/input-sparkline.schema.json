@@ -1,0 +1,948 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/taiduc1302/design-reference-library/components/fidelity/city-ranking-cells/input-sparkline.schema.json",
+  "title": "City ranking sparkline cell input",
+  "description": "Input of computeSparklineModel, sparklineCellSvg, renderSparklineCell, renderSparklineCellImage, sparklineCellLabel and mountRankingCell(target, \"sparkline\", …) (city-ranking-cells.mjs): the row city's values from 2015 to 2024 as a small area line, with a dot on the selected year. The three cells of a table row take the same object. The code ignores unknown members; this schema rejects them to catch typos.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "cities"
+  ],
+  "properties": {
+    "city": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "\\S",
+      "default": null,
+      "description": "The city of this table row; it must be a key of `cities`. With null or without the member nothing is rendered (an empty string): the source measure returns BLANK when no single city is in context."
+    },
+    "cities": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "array",
+        "description": "One city: its rows, one per year. An empty array is a city without values. The key is the city name and must not be blank.",
+        "items": {
+          "$ref": "#/$defs/row"
+        }
+      },
+      "description": "The metric of every city of the table, keyed by city name; each value is that city's yearly rows in any order. Only the row city's values are drawn, but the years of all cities define the x positions, and at least one city must have a year between 2015 and 2024."
+    },
+    "selectedYear": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "default": null,
+      "description": "The year picked in a year filter: a dot marks it, blue when the value did not fall from the year before (a missing year before counts as 0), red when it fell. null or missing: no dot. A year outside 2015 to 2024 puts the dot outside the image."
+    },
+    "year": {
+      "type": "integer",
+      "description": "Checked (it must be an integer) but not used by this cell."
+    },
+    "benchmarks": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number",
+        "description": "Not read by this cell."
+      },
+      "description": "Accepted for symmetry with the gap cell; this cell neither reads nor checks it."
+    }
+  },
+  "$defs": {
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "year",
+        "value"
+      ],
+      "properties": {
+        "year": {
+          "type": "integer",
+          "description": "Calendar year."
+        },
+        "value": {
+          "type": "number",
+          "description": "The metric for that city and year (any unit; one decimal is printed)."
+        }
+      }
+    }
+  },
+  "x-throws": [
+    {
+      "pointer": "",
+      "mutation": {
+        "set": null
+      },
+      "when": "input is not an object",
+      "error": "TypeError",
+      "message": "input must be an object"
+    },
+    {
+      "pointer": "/city",
+      "mutation": {
+        "set": ""
+      },
+      "when": "empty, blank or not a string",
+      "error": "TypeError",
+      "message": "city must be a non-empty string"
+    },
+    {
+      "pointer": "/city",
+      "mutation": {
+        "set": "Nowhere"
+      },
+      "schemaValid": true,
+      "when": "not a key of `cities` (a rule JSON Schema cannot express)",
+      "error": "RangeError",
+      "message": "city \"Nowhere\" is not in cities"
+    },
+    {
+      "pointer": "/cities",
+      "mutation": "remove",
+      "when": "missing, null or an array",
+      "error": "TypeError",
+      "message": "cities must be an object { city: [{year, value}] }"
+    },
+    {
+      "pointer": "/cities",
+      "mutation": {
+        "set": {}
+      },
+      "when": "no city at all",
+      "error": "RangeError",
+      "message": "cities must contain at least one city"
+    },
+    {
+      "pointer": "/cities/Ansel Quay",
+      "mutation": {
+        "set": {
+          "year": 2024,
+          "value": 58.2
+        }
+      },
+      "when": "a city whose value is not an array of rows",
+      "error": "TypeError",
+      "message": "cities[Ansel Quay] must be an array"
+    },
+    {
+      "pointer": "/cities/Ansel Quay/0/year",
+      "mutation": "remove",
+      "when": "a row without an integer year (any city, not only the row city)",
+      "error": "TypeError",
+      "message": "cities[Ansel Quay][0].year must be an integer year"
+    },
+    {
+      "pointer": "/cities/Ansel Quay/0/value",
+      "mutation": "remove",
+      "when": "a row without a finite number",
+      "error": "TypeError",
+      "message": "cities[Ansel Quay][0].value must be a finite number"
+    },
+    {
+      "pointer": "/cities/Ansel Quay",
+      "mutation": {
+        "set": [
+          {
+            "year": 2016,
+            "value": 55.9
+          },
+          {
+            "year": 2016,
+            "value": 56.4
+          }
+        ]
+      },
+      "schemaValid": true,
+      "when": "two rows for the same year (a rule JSON Schema cannot express)",
+      "error": "RangeError",
+      "message": "cities[Ansel Quay] has two rows for 2016"
+    },
+    {
+      "pointer": "/selectedYear",
+      "mutation": {
+        "set": "2024"
+      },
+      "when": "not an integer (null is accepted)",
+      "error": "TypeError",
+      "message": "selectedYear must be an integer year"
+    },
+    {
+      "pointer": "/year",
+      "mutation": {
+        "set": "2024"
+      },
+      "when": "not an integer, although this cell does not use it",
+      "error": "TypeError",
+      "message": "year must be an integer year"
+    },
+    {
+      "pointer": "/cities",
+      "mutation": {
+        "set": {
+          "Lantern Rock": [
+            {
+              "year": 2025,
+              "value": 66.9
+            },
+            {
+              "year": 2026,
+              "value": 67.4
+            }
+          ]
+        }
+      },
+      "schemaValid": true,
+      "when": "no city has a year between 2015 and 2024 (a rule JSON Schema cannot express)",
+      "error": "RangeError",
+      "message": "cities have no year between 2015 and 2024"
+    }
+  ],
+  "x-fallbacks": [
+    {
+      "pointer": "/city",
+      "mutation": "remove",
+      "equals": "",
+      "result": "Nothing is rendered: an empty string, and mount leaves the cell empty."
+    },
+    {
+      "pointer": "/city",
+      "mutation": {
+        "set": null
+      },
+      "equals": "",
+      "result": "Nothing is rendered (empty string)."
+    },
+    {
+      "pointer": "/selectedYear",
+      "mutation": "remove",
+      "contains": [
+        "alt=\"Lantern Rock trend 2015–2024\""
+      ],
+      "notContains": [
+        "%3Ccircle"
+      ],
+      "result": "The line without a dot."
+    },
+    {
+      "pointer": "/selectedYear",
+      "mutation": {
+        "set": 2020
+      },
+      "contains": [
+        "alt=\"Lantern Rock trend 2015–2024; 2020 marked, not down from 2019\"",
+        "fill%3D%27%230066CC%27"
+      ],
+      "result": "The value rose from 2019: a blue dot."
+    },
+    {
+      "pointer": "/selectedYear",
+      "mutation": {
+        "set": 1999
+      },
+      "contains": [
+        "alt=\"Lantern Rock trend 2015–2024; 1999 marked, not down from 1998\"",
+        "cx%3D%27-127%27"
+      ],
+      "result": "A year outside 2015 to 2024: the dot is placed outside the image, yet the text alternative says \"marked\"."
+    },
+    {
+      "pointer": "/year",
+      "mutation": {
+        "set": 2020
+      },
+      "contains": [
+        "alt=\"Lantern Rock trend 2015–2024; 2024 marked, down from 2023\""
+      ],
+      "result": "Ignored: 2024 stays marked."
+    }
+  ],
+  "examples": [
+    {
+      "city": "Larkhaven",
+      "cities": {
+        "Larkhaven": [
+          {
+            "year": 2015,
+            "value": 61.2
+          },
+          {
+            "year": 2016,
+            "value": 59.8
+          },
+          {
+            "year": 2017,
+            "value": 60.9
+          },
+          {
+            "year": 2018,
+            "value": 62.4
+          },
+          {
+            "year": 2019,
+            "value": 63.1
+          },
+          {
+            "year": 2020,
+            "value": 60.2
+          },
+          {
+            "year": 2021,
+            "value": 59.4
+          },
+          {
+            "year": 2022,
+            "value": 60.8
+          },
+          {
+            "year": 2023,
+            "value": 61.5
+          },
+          {
+            "year": 2024,
+            "value": 62.7
+          }
+        ],
+        "Marrowdale": [
+          {
+            "year": 2015,
+            "value": 58.1
+          },
+          {
+            "year": 2016,
+            "value": 59.4
+          },
+          {
+            "year": 2017,
+            "value": 60.2
+          },
+          {
+            "year": 2018,
+            "value": 61.9
+          },
+          {
+            "year": 2019,
+            "value": 64.8
+          },
+          {
+            "year": 2020,
+            "value": 63.2
+          },
+          {
+            "year": 2021,
+            "value": 61.1
+          },
+          {
+            "year": 2022,
+            "value": 59.7
+          },
+          {
+            "year": 2023,
+            "value": 57.3
+          },
+          {
+            "year": 2024,
+            "value": 56.4
+          }
+        ],
+        "Port Elm-Vale": [
+          {
+            "year": 2015,
+            "value": 52.4
+          },
+          {
+            "year": 2016,
+            "value": 53.1
+          },
+          {
+            "year": 2017,
+            "value": 54
+          },
+          {
+            "year": 2018,
+            "value": 55.2
+          },
+          {
+            "year": 2019,
+            "value": 55.9
+          },
+          {
+            "year": 2020,
+            "value": 54.1
+          },
+          {
+            "year": 2021,
+            "value": 55
+          },
+          {
+            "year": 2022,
+            "value": 56.3
+          },
+          {
+            "year": 2023,
+            "value": 57.8
+          },
+          {
+            "year": 2024,
+            "value": 59.6
+          }
+        ],
+        "Quillmere": [
+          {
+            "year": 2015,
+            "value": 66.8
+          },
+          {
+            "year": 2016,
+            "value": 67.2
+          },
+          {
+            "year": 2017,
+            "value": 67.9
+          },
+          {
+            "year": 2018,
+            "value": 68.4
+          },
+          {
+            "year": 2019,
+            "value": 69.1
+          },
+          {
+            "year": 2020,
+            "value": 66.3
+          },
+          {
+            "year": 2021,
+            "value": 66.9
+          },
+          {
+            "year": 2022,
+            "value": 67.7
+          },
+          {
+            "year": 2023,
+            "value": 68.2
+          },
+          {
+            "year": 2024,
+            "value": 68.9
+          }
+        ],
+        "Sablecross": [
+          {
+            "year": 2015,
+            "value": 49.7
+          },
+          {
+            "year": 2016,
+            "value": 49.2
+          },
+          {
+            "year": 2017,
+            "value": 48.8
+          },
+          {
+            "year": 2018,
+            "value": 48.1
+          },
+          {
+            "year": 2019,
+            "value": 47.6
+          },
+          {
+            "year": 2020,
+            "value": 45.9
+          },
+          {
+            "year": 2021,
+            "value": 46.4
+          },
+          {
+            "year": 2022,
+            "value": 46
+          },
+          {
+            "year": 2023,
+            "value": 45.2
+          },
+          {
+            "year": 2024,
+            "value": 44.1
+          }
+        ],
+        "Tidewick": [
+          {
+            "year": 2015,
+            "value": 57.3
+          },
+          {
+            "year": 2016,
+            "value": 57.9
+          },
+          {
+            "year": 2017,
+            "value": 58.6
+          },
+          {
+            "year": 2018,
+            "value": 59
+          },
+          {
+            "year": 2019,
+            "value": 59.4
+          },
+          {
+            "year": 2020,
+            "value": 57.8
+          },
+          {
+            "year": 2021,
+            "value": 58.9
+          },
+          {
+            "year": 2022,
+            "value": 60.1
+          },
+          {
+            "year": 2023,
+            "value": 60.4
+          },
+          {
+            "year": 2024,
+            "value": 60.5
+          }
+        ],
+        "Varrow Heights": [
+          {
+            "year": 2015,
+            "value": 63.5
+          },
+          {
+            "year": 2016,
+            "value": 63.1
+          },
+          {
+            "year": 2017,
+            "value": 62.8
+          },
+          {
+            "year": 2018,
+            "value": 62.2
+          },
+          {
+            "year": 2019,
+            "value": 61.7
+          },
+          {
+            "year": 2020,
+            "value": 59.9
+          },
+          {
+            "year": 2021,
+            "value": 60.3
+          },
+          {
+            "year": 2022,
+            "value": 60
+          },
+          {
+            "year": 2023,
+            "value": 59.1
+          },
+          {
+            "year": 2024,
+            "value": 58.2
+          }
+        ],
+        "Brindleford": [
+          {
+            "year": 2015,
+            "value": 54.6
+          },
+          {
+            "year": 2016,
+            "value": 55.3
+          },
+          {
+            "year": 2017,
+            "value": 56.1
+          },
+          {
+            "year": 2018,
+            "value": 56.9
+          },
+          {
+            "year": 2019,
+            "value": 57.4
+          },
+          {
+            "year": 2020,
+            "value": 56
+          },
+          {
+            "year": 2021,
+            "value": 57.2
+          },
+          {
+            "year": 2022,
+            "value": 58.4
+          },
+          {
+            "year": 2023,
+            "value": 59.9
+          },
+          {
+            "year": 2024,
+            "value": 61.8
+          }
+        ]
+      }
+    },
+    {
+      "city": "Lantern Rock",
+      "selectedYear": 2024,
+      "cities": {
+        "Port Maren": [
+          {
+            "year": 2015,
+            "value": 62.3
+          },
+          {
+            "year": 2016,
+            "value": 63.1
+          },
+          {
+            "year": 2017,
+            "value": 65.8
+          },
+          {
+            "year": 2018,
+            "value": 66.4
+          },
+          {
+            "year": 2019,
+            "value": 68.9
+          },
+          {
+            "year": 2020,
+            "value": 61.2
+          },
+          {
+            "year": 2021,
+            "value": 64.7
+          },
+          {
+            "year": 2022,
+            "value": 69.5
+          },
+          {
+            "year": 2023,
+            "value": 72.8
+          },
+          {
+            "year": 2024,
+            "value": 74.6
+          }
+        ],
+        "Skerry Point": [
+          {
+            "year": 2015,
+            "value": 70.2
+          },
+          {
+            "year": 2016,
+            "value": 70.9
+          },
+          {
+            "year": 2017,
+            "value": 71.5
+          },
+          {
+            "year": 2018,
+            "value": 72
+          },
+          {
+            "year": 2019,
+            "value": 69.8
+          },
+          {
+            "year": 2020,
+            "value": 70.4
+          },
+          {
+            "year": 2021,
+            "value": 73.1
+          },
+          {
+            "year": 2022,
+            "value": 75.6
+          },
+          {
+            "year": 2023,
+            "value": 79
+          },
+          {
+            "year": 2024,
+            "value": 81.3
+          }
+        ],
+        "Lantern Rock": [
+          {
+            "year": 2015,
+            "value": 71
+          },
+          {
+            "year": 2016,
+            "value": 71.4
+          },
+          {
+            "year": 2017,
+            "value": 72.2
+          },
+          {
+            "year": 2018,
+            "value": 72.9
+          },
+          {
+            "year": 2019,
+            "value": 70.1
+          },
+          {
+            "year": 2020,
+            "value": 71.8
+          },
+          {
+            "year": 2021,
+            "value": 72.6
+          },
+          {
+            "year": 2022,
+            "value": 73.9
+          },
+          {
+            "year": 2023,
+            "value": 73.5
+          },
+          {
+            "year": 2024,
+            "value": 66.9
+          }
+        ],
+        "Ansel Quay": [
+          {
+            "year": 2015,
+            "value": 55.3
+          },
+          {
+            "year": 2016,
+            "value": 55.9
+          },
+          {
+            "year": 2017,
+            "value": 56.4
+          },
+          {
+            "year": 2018,
+            "value": 56.8
+          },
+          {
+            "year": 2019,
+            "value": 54
+          },
+          {
+            "year": 2020,
+            "value": 55.1
+          },
+          {
+            "year": 2021,
+            "value": 56.6
+          },
+          {
+            "year": 2022,
+            "value": 57.2
+          },
+          {
+            "year": 2023,
+            "value": 57.7
+          },
+          {
+            "year": 2024,
+            "value": 58.2
+          }
+        ],
+        "Brightwater": [
+          {
+            "year": 2015,
+            "value": 68.4
+          },
+          {
+            "year": 2016,
+            "value": 69
+          },
+          {
+            "year": 2017,
+            "value": 70.3
+          },
+          {
+            "year": 2018,
+            "value": 71.1
+          },
+          {
+            "year": 2019,
+            "value": 68.7
+          },
+          {
+            "year": 2020,
+            "value": 70.5
+          },
+          {
+            "year": 2021,
+            "value": 72.4
+          },
+          {
+            "year": 2022,
+            "value": 74
+          },
+          {
+            "year": 2023,
+            "value": 75.1
+          },
+          {
+            "year": 2024,
+            "value": 77
+          }
+        ],
+        "Tidewater Union": [
+          {
+            "year": 2015,
+            "value": 64.9
+          },
+          {
+            "year": 2016,
+            "value": 64.2
+          },
+          {
+            "year": 2017,
+            "value": 65
+          },
+          {
+            "year": 2018,
+            "value": 65.7
+          },
+          {
+            "year": 2019,
+            "value": 66.1
+          },
+          {
+            "year": 2020,
+            "value": 63.8
+          },
+          {
+            "year": 2021,
+            "value": 64.4
+          },
+          {
+            "year": 2022,
+            "value": 65.9
+          },
+          {
+            "year": 2023,
+            "value": 66.3
+          },
+          {
+            "year": 2024,
+            "value": 66.5
+          }
+        ],
+        "Maren Isles": [
+          {
+            "year": 2015,
+            "value": 59.6
+          },
+          {
+            "year": 2016,
+            "value": 60.8
+          },
+          {
+            "year": 2017,
+            "value": 61.1
+          },
+          {
+            "year": 2018,
+            "value": 60.4
+          },
+          {
+            "year": 2019,
+            "value": 62.7
+          },
+          {
+            "year": 2020,
+            "value": 58.9
+          },
+          {
+            "year": 2021,
+            "value": 60.2
+          },
+          {
+            "year": 2022,
+            "value": 61.6
+          },
+          {
+            "year": 2023,
+            "value": 62
+          },
+          {
+            "year": 2024,
+            "value": 60.7
+          }
+        ],
+        "Gull Sound": [
+          {
+            "year": 2015,
+            "value": 66
+          },
+          {
+            "year": 2016,
+            "value": 66.8
+          },
+          {
+            "year": 2017,
+            "value": 67.4
+          },
+          {
+            "year": 2018,
+            "value": 68.3
+          },
+          {
+            "year": 2019,
+            "value": 68.8
+          },
+          {
+            "year": 2020,
+            "value": 66.9
+          },
+          {
+            "year": 2021,
+            "value": 67.5
+          },
+          {
+            "year": 2022,
+            "value": 68.6
+          },
+          {
+            "year": 2023,
+            "value": 69.4
+          },
+          {
+            "year": 2024,
+            "value": 70.1
+          }
+        ]
+      }
+    }
+  ]
+}
