@@ -15,7 +15,7 @@ const handle = mountReportShell(document.querySelector('#page'), ferryDashboard(
     say(`${control === 'toggle' ? 'View' : 'Metric'}: ${id}`);
   },
   onAction(action) {
-    if (action === 'filter' || action === 'close') { state = { ...state, panel: action === 'filter' ? 'filter' : null }; handle.update(ferryDashboard(state)); }
+    if (['filter', 'notifications', 'close'].includes(action)) { state = { ...state, panel: action === 'close' ? null : action }; handle.update(ferryDashboard(state)); }
     say(`Action: ${action}`);
   },
   onFilter({ values }) { state = { ...state, filters: values }; handle.update(ferryDashboard(state)); say(`Filters: ${JSON.stringify(values)}`); },

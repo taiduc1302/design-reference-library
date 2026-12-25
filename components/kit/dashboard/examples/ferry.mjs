@@ -214,6 +214,33 @@ export const FERRY_FILTERS = Object.freeze({
   },
 });
 
+// ---------------------------------------------------------------- notification panel
+const NOTICES = [
+  { tone: 'critical', label: 'Disruption', meta: 'Today', title: 'North Skerries suspended', body: ['Swell above ', { value: '2.5 m' }, ' at the outer berth. Next review at 14:00.'] },
+  { tone: 'warning', label: 'Punctuality', meta: 'June', title: 'Tidewater Loop is slipping', body: ['On-time departures fell ', { value: '2.4 pts' }, ' against last summer.'] },
+  { tone: 'info', icon: 'trend', label: 'Ridership', meta: 'June', title: 'Lantern Bay Express up', body: ['Passengers rose ', { value: '12 %' }, ' after the evening sailings were added.'] },
+];
+export const FERRY_NOTICES = Object.freeze({
+  base: {
+    title: 'Service notices', subtitle: `${FERRY.network.split(' ')[0]} • ${FERRY.season}`, badge: { text: '3 notices', tone: 'critical' }, items: NOTICES,
+    footer: { label: 'Tip', title: 'Reading these notices', body: ['Open ', { strong: 'Filters' }, ' to see the notices of one route. ', { value: 'Figures are fictional.' }] },
+  },
+  titlesOnly: { title: 'Notices', items: [{ title: 'Gull Rock: timetable change on 1 July' }, { tone: 'warning', title: 'Old Quay ramp closed for inspection' }] },
+  six: {
+    title: 'Service notices', subtitle: 'All routes', badge: '6 notices',
+    items: [...NOTICES, { tone: 'warning', icon: { paths: ['M3 17l1.5 4h15L21 17z', 'M5 17v-5h14v5'] }, label: 'Fleet', meta: 'This week', title: 'Reserve vessel in dry dock', body: 'No spare vessel until the 14th.' },
+      { tone: 'info', label: 'Emissions', meta: 'June', title: 'Saltmarsh Shuttle on shore power', body: ['Emissions per crossing down ', { value: '65 kg' }, '.'] },
+      { tone: 'critical', label: 'Safety', meta: 'Yesterday', title: 'Fog procedure in force at the outer banks', body: 'Night sailings run at reduced speed.' }],
+    footer: { title: 'Six notices scroll inside the panel' },
+  },
+  long: {
+    title: 'Service notices and operational alerts for the summer timetable', subtitle: LONG, badge: { text: '12 open notices across the network' },
+    items: [{ tone: 'critical', label: 'Disruption on the longest open-water route', meta: 'Since Monday 29 June', title: `${LONG}: suspended until further notice`, body: ['The outer berth is closed while the fendering is replaced; passengers are carried by the ', { strong: 'Harbour Circular' }, ' with a connecting coach. Expected delay ', { value: 'between 35 and 50 minutes', tone: 'warning' }, '.'] }],
+    footer: { label: 'How to read a very long closing card', title: 'Notices are listed by severity, then by date', body: 'A notice stays in the list until the operations desk closes it.' },
+  },
+  empty: { title: 'Service notices', subtitle: 'All routes', items: [], empty: 'No notices for the routes you chose.' },
+});
+
 // ---------------------------------------------------------------- report shell (the dashboard page)
 /** A neutral placeholder where a chart from components/kit/charts (or any chart markup) goes. */
 export function chartSlot(label, w, h) {
@@ -239,7 +266,7 @@ const EXTRA_PAGES = [{ id: 'crew', label: 'Crew rosters' }, { id: 'long', label:
 /**
  * The Overview page as report-shell input.
  * `state`: { page?, metric?: tile id, view?: toggle id, pages?: number of nav pages (1–8), actions?: 0–3,
- *            height?: canvas height, longNames?: boolean, panel?: 'filter', filters?: { season, route } }.
+ *            height?: canvas height, longNames?: boolean, panel?: 'filter' | 'notifications', filters?: { season, route } }.
  */
 export function ferryDashboard(state = {}) {
   const view = state.view ?? 'trend';
@@ -248,7 +275,7 @@ export function ferryDashboard(state = {}) {
   const pages = [...FERRY_PAGES, ...EXTRA_PAGES].slice(0, count);
   const actions = [
     { id: 'filter', label: 'Filters: choose a route or season', icon: 'filter', popup: true, expanded: state.panel === 'filter' },
-    { id: 'notifications', label: 'Service notices', icon: 'bell', popup: true },
+    { id: 'notifications', label: 'Service notices', icon: 'bell', popup: true, expanded: state.panel === 'notifications' },
     { id: 'export', label: 'Export this page', icon: { paths: ['M12 3v12', 'M7 10l5 5 5-5', 'M4 21h16'] } },
   ].slice(0, state.actions ?? 2);
   const cards = FERRY_STAT_CARDS;
@@ -263,7 +290,8 @@ export function ferryDashboard(state = {}) {
     support: { label: 'SUPPORT', action: { id: 'guide', label: 'Guide' } },
     header: state.longNames ? FERRY_PAGE_HEADERS.long : (state.filters ? { ...FERRY_PAGE_HEADERS.base, context: [{ label: 'Routes', value: filterWording(state.filters) }, ...FERRY_PAGE_HEADERS.base.context.slice(1, 2), { label: 'Season', value: SEASONS.find((s) => s.id === state.filters.season)?.label ?? 'All seasons' }] } : FERRY_PAGE_HEADERS.base),
     actions,
-    overlay: state.panel === 'filter' ? { item: { type: 'filter-panel', input: ferryFilter(state.filters) } } : undefined,
+    overlay: state.panel === 'filter' ? { item: { type: 'filter-panel', input: ferryFilter(state.filters) } }
+      : state.panel === 'notifications' ? { item: { type: 'notification-panel', input: FERRY_NOTICES.base } } : undefined,
     frames: [
       { x: 236, y: 110, w: 234, h: 182 }, { x: 491, y: 110, w: 234, h: 182 }, { x: 746, y: 110, w: 234, h: 182 }, { x: 1001, y: 110, w: 234, h: 182 },
       { x: 236, y: 315, w: 401, h: 369 }, { x: 656, y: 315, w: 584, h: 369 },

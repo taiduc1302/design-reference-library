@@ -10,7 +10,8 @@
    with stress states) and examples/ferry-dashboard.html at 1440/1024/768/390/320 x reduced motion:
    no horizontal page overflow, no content outside its item, no console errors, no non-local requests.
 3. Interaction: hover / keyboard focus / Esc / tap on every disclosure; shell navigation callbacks; the filter
-   panel by keyboard (values, summary, Clear, Apply, events) and as the pane of the shell at 1440 and 390 px.
+   panel by keyboard (values, summary, Clear, Apply, events) and as the pane of the shell at 1440 and 390 px;
+   the notification panel's scrolling list and its pane.
 4. Hostile host CSS: the items page must not change.
 
 Usage:
@@ -177,7 +178,8 @@ def generality(browser, base, report, only):
                ('ferry-dashboard', f'{KIT}/examples/ferry-dashboard.html', '.cty'),
                ('ferry-dashboard-8-pages-long', f'{KIT}/examples/ferry-dashboard.html?pages=8&actions=3&long=1', '.cty'),
                ('ferry-dashboard-2-pages', f'{KIT}/examples/ferry-dashboard.html?pages=2&actions=0', '.cty'),
-               ('ferry-dashboard-filter-pane', f'{KIT}/examples/ferry-dashboard.html?panel=filter', '.cty')]
+               ('ferry-dashboard-filter-pane', f'{KIT}/examples/ferry-dashboard.html?panel=filter', '.cty'),
+               ('ferry-dashboard-notification-pane', f'{KIT}/examples/ferry-dashboard.html?panel=notifications', '.cty')]
     for name, path, host in targets:
         for width in WIDTHS:
             for motion in ('no-preference', 'reduce'):
@@ -273,6 +275,8 @@ def interaction(browser, base, report, only):
 
     if not only or 'filter-panel' in only:
         filter_panel(browser, base, check)
+    if not only or 'notification-panel' in only:
+        notification_panel(browser, base, check)
 
     if not only or only & {'toggle', 'tile-slicer', 'report-shell'}:
         page = open_page(browser, f'{base}{KIT}/examples/items.html', 1280)
@@ -384,6 +388,38 @@ def filter_panel(browser, base, check):
         page.mouse.click(width - 20, 300)
         check(f'report shell {width}: a click on the dimmed page closes the pane', page.locator('.kd-panel').count() == 0)
         check(f'report shell {width}: no console errors, no non-local requests', not page.errors and not page.foreign, (page.errors + page.foreign)[:2])
+        page.close()
+
+
+def notification_panel(browser, base, check):
+    """The notification panel: a long list scrolls by keyboard; as the pane of the report shell."""
+    page = open_page(browser, f'{base}{KIT}/examples/items.html?item=notification-panel', 1280, 'reduce')
+    lst = "[data-item='notification-panel'] [data-variant='six'] .cnp-cards"
+    sizes = page.evaluate(f"(() => {{ const l = document.querySelector(`{lst}`); const c = [...l.children].map((e) => e.getBoundingClientRect().height); return [l.scrollHeight, l.clientHeight, Math.min(...c)]; }})()")
+    check('notification panel: six cards keep their height and the list scrolls', sizes[0] > sizes[1] and sizes[2] > 50, sizes)
+    page.focus(lst)
+    page.keyboard.press('End')
+    page.wait_for_timeout(400)
+    check('notification panel: the list is a Tab stop and the End key scrolls it', page.evaluate(f"document.querySelector(`{lst}`).scrollTop") > 0)
+    auto = page.evaluate("(() => { const p = document.querySelector(\"[data-variant='autoHeight'] .cnp-panel\"); return [p.getBoundingClientRect().height, p.scrollHeight]; })()")
+    check('notification panel: height auto is as tall as the content', auto[0] < 400 and auto[1] <= auto[0] + 1, auto)
+    check('notification panel: no console errors', not page.errors, page.errors[:2])
+    page.close()
+    for width in (1440, 390):
+        page = open_page(browser, f'{base}{KIT}/examples/ferry-dashboard.html', width, 'reduce')
+        page.wait_for_timeout(300)
+        page.focus("[data-action='notifications']")
+        page.keyboard.press('Enter')
+        box = page.evaluate("(() => { const r = document.querySelector('.kd-panel .cnp').getBoundingClientRect(); return [r.left, r.right, innerWidth, document.documentElement.scrollWidth]; })()")
+        check(f'report shell {width}: the bell opens the notification pane as a dialog, inside the window, focus on its close button',
+              page.locator(".kd-panel[data-panel='notifications'][role='dialog'] .cnp-card").count() == 4 and box[0] >= -0.5 and box[1] <= box[2] + 0.5 and box[3] <= box[2]
+              and page.evaluate("document.activeElement.classList.contains('cty-close')"), [round(v) for v in box])
+        page.screenshot(path=str(OUT / f'ferry-dashboard-notification-pane-open-{width}.png'))
+        page.keyboard.press('Tab')
+        check(f'report shell {width}: Tab stays inside the notification pane', page.evaluate("!!document.activeElement.closest('.kd-panel')"))
+        page.keyboard.press('Escape')
+        check(f'report shell {width}: Esc closes the notification pane and focus returns to the bell', page.locator('.kd-panel').count() == 0 and page.evaluate("document.activeElement.dataset.action") == 'notifications')
+        check(f'report shell {width}: notification pane without console errors', not page.errors, page.errors[:2])
         page.close()
 
 

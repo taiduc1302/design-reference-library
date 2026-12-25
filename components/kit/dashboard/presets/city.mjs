@@ -279,4 +279,19 @@ export function cityFilterPanel(state) {
     actions: { clear: false, close: c.close },
   };
 }
+// ---------------------------------------------------------------- notification panels → notification panel
+const NOTE_TONE = { red: 'critical', amber: 'warning', blue: 'info', brand: 'accent' };
+const noteBody = (body) => body.map((s) => (typeof s === 'string' ? s : s.strong !== undefined ? { strong: s.strong } : { value: s.em, tone: NOTE_TONE[s.tone] }));
+/**
+ * A view of the port's notification measures (computeNotificationsModel, computePage2NotificationsModel,
+ * computeInsightsPanelModel in city-notifications-panel.mjs) as notification-panel input.
+ */
+export function cityNotifications(view) {
+  if (view.empty !== undefined) return { title: 'Notifications', items: [], empty: view.empty };
+  return {
+    title: view.title, subtitle: view.subtitle, badge: { text: view.badge.text, tone: NOTE_TONE[view.badge.tone] },
+    items: view.cards.map((c) => ({ tone: NOTE_TONE[c.tone], icon: c.icon, label: c.label, meta: c.meta, title: c.title, body: noteBody(c.body) })),
+    footer: { icon: view.footer.icon, label: view.footer.label, title: view.footer.title, body: noteBody(view.footer.body) },
+  };
+}
 export { PAGES as CITY_PAGES };

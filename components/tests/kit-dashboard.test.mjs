@@ -8,6 +8,7 @@ import * as pageHeader from '../kit/dashboard/page-header.mjs';
 import * as controls from '../kit/dashboard/controls.mjs';
 import * as reportShell from '../kit/dashboard/report-shell.mjs';
 import * as filterPanel from '../kit/dashboard/filter-panel.mjs';
+import * as notificationPanel from '../kit/dashboard/notification-panel.mjs';
 import { KIT_RENDERERS, renderKitItem } from '../kit/dashboard/items.mjs';
 import * as F from '../kit/dashboard/examples/ferry.mjs';
 import * as native from '../fidelity/city-dashboard/city-native.mjs';
@@ -17,6 +18,7 @@ const { renderPageHeader, renderChartHeader, EXAMPLE_PAGE_HEADER, EXAMPLE_CHART_
 const { renderToggle, renderTileSlicer, EXAMPLE_TOGGLE, EXAMPLE_TILE_SLICER } = controls;
 const { renderReportShell, SHELL_NAV_ICONS } = reportShell;
 const { renderFilterPanel, renderFilterOverlay, filterValues, EXAMPLE_FILTER_PANEL } = filterPanel;
+const { renderNotificationPanel, renderNotificationOverlay, EXAMPLE_NOTIFICATION_PANEL } = notificationPanel;
 
 const count = (html, needle) => html.split(needle).length - 1;
 const clone = (v) => JSON.parse(JSON.stringify(v));
@@ -27,7 +29,7 @@ const HOSTILE = `<img src=x onerror=alert(1)>"'&`;
 test('every render function is pure and deterministic with the examples', () => {
   assert.equal(typeof globalThis.document, 'undefined');
   assert.equal(typeof globalThis.window, 'undefined');
-  const examples = { 'stat-card': EXAMPLE_STAT_CARD, 'page-header': EXAMPLE_PAGE_HEADER, 'chart-header': EXAMPLE_CHART_HEADER, toggle: EXAMPLE_TOGGLE, 'tile-slicer': EXAMPLE_TILE_SLICER, 'filter-panel': EXAMPLE_FILTER_PANEL };
+  const examples = { 'stat-card': EXAMPLE_STAT_CARD, 'page-header': EXAMPLE_PAGE_HEADER, 'chart-header': EXAMPLE_CHART_HEADER, toggle: EXAMPLE_TOGGLE, 'tile-slicer': EXAMPLE_TILE_SLICER, 'filter-panel': EXAMPLE_FILTER_PANEL, 'notification-panel': EXAMPLE_NOTIFICATION_PANEL };
   assert.deepEqual(Object.keys(examples).sort(), Object.keys(KIT_RENDERERS).sort(), 'every registered item has an example');
   for (const [type, input] of Object.entries(examples)) {
     const html = renderKitItem(type, input, { idPrefix: 'x' });
@@ -77,7 +79,7 @@ test('every item records the pinned source, and the licence copies sit next to t
     assert.match(licence, /MIT License/);
     assert.match(licence, /Copyright \(c\) 2026 Gus Bavia/);
   }
-  for (const [name, mod] of Object.entries({ statCard, pageHeader, controls, reportShell, filterPanel })) {
+  for (const [name, mod] of Object.entries({ statCard, pageHeader, controls, reportShell, filterPanel, notificationPanel })) {
     const d = mod.DERIVED_FROM;
     assert.equal(d.commit, UPSTREAMS.city.commit, name);
     assert.ok(d.paths.length > 0 && existsSync(new URL(`../../${d.module}`, import.meta.url)), name);
@@ -95,6 +97,8 @@ test('caller strings are escaped in every item; only html slots are trusted', ()
     renderToggle({ ariaLabel: HOSTILE, options: [{ id: 'a', label: HOSTILE }, { id: 'b', label: 'B' }] }),
     renderTileSlicer({ title: HOSTILE, subtitle: HOSTILE, tiles: [{ id: 'a', label: HOSTILE }, { id: 'b', label: 'B' }] }),
     renderFilterPanel({ title: HOSTILE, subtitle: [HOSTILE], groups: [{ id: 'a', label: HOSTILE, hint: HOSTILE, options: [{ id: HOSTILE, label: HOSTILE }], value: HOSTILE, none: { option: HOSTILE, summary: HOSTILE } }, { id: 'b', type: 'multiple', label: HOSTILE, options: [{ id: HOSTILE, label: HOSTILE }], value: [HOSTILE] }], summary: { label: HOSTILE, many: HOSTILE }, footnote: { label: HOSTILE, value: HOSTILE }, actions: { clear: HOSTILE, apply: HOSTILE, close: HOSTILE } }),
+    renderNotificationPanel({ title: HOSTILE, subtitle: HOSTILE, badge: HOSTILE, items: [{ title: HOSTILE, label: HOSTILE, meta: HOSTILE, body: [HOSTILE, { value: HOSTILE }, { strong: HOSTILE }] }], footer: { title: HOSTILE, label: HOSTILE, body: HOSTILE }, empty: HOSTILE }),
+    renderNotificationPanel({ title: 'T', items: [], empty: HOSTILE }),
     renderReportShell({ nav: { title: HOSTILE.slice(0, 20), pages: [{ id: 'p', label: HOSTILE }] }, header: { title: HOSTILE }, actions: [{ id: 'f', label: HOSTILE, icon: 'filter' }], brand: { lines: ['<b>&"\''], monogram: '<i>' }, support: { label: '<b>"\'&', action: { id: 'g', label: '<b>"\'&' } }, visuals: [] }),
   ];
   for (const [i, html] of outputs.entries()) {
@@ -311,5 +315,54 @@ test('filter panel over a report shell: a dialog with the port\'s parts, opened 
   assert.match(shell, /data-action='filter' aria-haspopup='dialog' aria-expanded='true'/);
   assert.match(renderReportShell(F.ferryDashboard()), /data-action='filter' aria-haspopup='dialog' aria-expanded='false'/);
   assert.doesNotMatch(renderReportShell(F.ferryDashboard()), /kd-panel/);
-  throwsKit(() => renderReportShell({ ...F.ferryDashboard(), overlay: { item: { type: 'toString', input: {} } } }), 'shell.overlay.item.type', /one of filter-panel/);
+  throwsKit(() => renderReportShell({ ...F.ferryDashboard(), overlay: { item: { type: 'toString', input: {} } } }), 'shell.overlay.item.type', /one of filter-panel, notification-panel/);
+});
+
+// ------------------------------------------------------------------ notification panel
+test('notification panel: a missing text leaves no element and no "undefined"', () => {
+  const html = renderNotificationPanel({ title: 'Notices', items: [{ title: 'Ramp closed' }] }, { idPrefix: 'n' });
+  assert.doesNotMatch(html, /undefined|null|NaN|\[object/);
+  for (const part of ['cnp-sub', 'cnp-context', 'cnp-badge', 'cnp-label', 'cnp-meta', 'cnp-text', 'cnp-card--light', 'kd-notes__empty']) assert.equal(html.includes(part), false, `${part} is left out`);
+  assert.match(html, /<li class="cnp-card" data-tone="blue"><div class="cnp-card-top"><div class="cnp-tag"><svg class="cnp-icon"[^>]*stroke="#66B2FF"[^>]*>.+?<\/svg><\/div><\/div><h3 class="cnp-title">Ramp closed<\/h3><\/li>/, 'tone info and its icon are the defaults');
+  assert.match(html, /<section class="cnp" aria-labelledby="n-h"><div class="cnp-panel"><header class="cnp-head"><h2 class="cnp-h" id="n-h">Notices<\/h2><\/header>/);
+  const one = renderNotificationPanel({ title: 'T', subtitle: 'All routes', items: [{ title: 'A', meta: 'Today' }] });
+  assert.match(one, /<div class="cnp-sub"><span class="cnp-context">All routes<\/span><\/div>/);
+  assert.match(one, /<\/div><span class="cnp-meta">Today<\/span><\/div>/);
+  for (const [name, input] of Object.entries(F.FERRY_NOTICES)) assert.doesNotMatch(renderNotificationPanel(input), /undefined|NaN|\[object/, name);
+});
+
+test('notification panel: a missing or wrong part is named', () => {
+  const bad = (change, path, pattern) => { const b = clone(EXAMPLE_NOTIFICATION_PANEL); change(b); throwsKit(() => renderNotificationPanel(b), path, pattern); };
+  throwsKit(() => renderNotificationPanel(undefined), 'notifications', /an object/);
+  bad((b) => { delete b.title; }, 'notifications.title', /non-empty string/);
+  bad((b) => { delete b.items; }, 'notifications.items', /an array/);
+  bad((b) => { delete b.items[1].title; }, 'notifications.items[1].title', /non-empty string/);
+  bad((b) => { b.items[0].tone = 'red'; }, 'notifications.items[0].tone', /critical, warning, info/);
+  bad((b) => { b.items[0].icon = 'rocket'; }, 'notifications.items[0].icon', /one of the icons trend, star/);
+  bad((b) => { b.items[0].body = [{ em: 'x' }]; }, 'notifications.items[0].body[0]', /value, strong/);
+  bad((b) => { b.items[0].body = [{ value: 'x', tone: 'green' }]; }, 'notifications.items[0].body[0].tone');
+  bad((b) => { b.footer = { label: 'Tip' }; }, 'notifications.footer.title');
+  bad((b) => { b.badge = { tone: 'critical' }; }, 'notifications.badge.text');
+  bad((b) => { b.items = Array.from({ length: 9 }, () => ({ title: 'x' })); }, 'notifications.items', /0 to 8/);
+  throwsKit(() => renderNotificationPanel(EXAMPLE_NOTIFICATION_PANEL, { height: 'tall' }), 'opts.height');
+});
+
+test('notification panel: empty state, more than three cards, sizes and the pane over a shell', () => {
+  const empty = renderNotificationPanel({ title: 'Notices', items: [] }, { idPrefix: 'n' });
+  assert.match(empty, /<ul class="cnp-cards" role="list"><li class="kd-notes__empty" role="status">No notifications<\/li><\/ul>/);
+  assert.match(renderNotificationPanel(F.FERRY_NOTICES.empty), /role="status">No notices for the routes you chose\.</);
+  const six = renderNotificationPanel(F.FERRY_NOTICES.six, { idPrefix: 'n' });
+  assert.equal(count(six, '<li class="cnp-card"'), 6);
+  assert.match(six, /<ul class="cnp-cards" role="list" tabindex="0" aria-label="Service notices">/, 'a list that scrolls is a Tab stop with a name');
+  assert.doesNotMatch(renderNotificationPanel(F.FERRY_NOTICES.six, { height: 'auto' }), /tabindex/);
+  assert.doesNotMatch(renderNotificationPanel(EXAMPLE_NOTIFICATION_PANEL), /tabindex|style=/);
+  assert.match(renderNotificationPanel(EXAMPLE_NOTIFICATION_PANEL, { width: 320, height: 'auto' }), /<section class="cnp" aria-labelledby="[^"]*" style="--cnp-width:320px;--cnp-height:auto">/);
+  assert.match(six, /<path d='M3 17l1\.5 4h15L21 17z'\/>/, 'an icon from path data');
+  const pane = renderNotificationOverlay(EXAMPLE_NOTIFICATION_PANEL, { idPrefix: 'n' });
+  assert.match(pane, /^<div class='cty-panel kd-panel' data-panel='notifications' role='dialog' aria-modal='true' aria-labelledby='n-h'>/);
+  assert.match(pane, /id="n-h">Service notices</);
+  assert.match(pane, /aria-label='Close notifications'/);
+  const shell = renderReportShell(F.ferryDashboard({ panel: 'notifications' }));
+  assert.equal(count(shell, "role='dialog'"), 1);
+  assert.match(shell, /data-action='notifications' aria-haspopup='dialog' aria-expanded='true'/);
 });

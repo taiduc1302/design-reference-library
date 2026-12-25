@@ -33,6 +33,7 @@ Live pages (serve the repository root over HTTP): [`examples/items.html`](./exam
 | `Toggle` | 2–6 `{ id, label }`, `active` | 220 × 25 |
 | `TileSlicer` | title, 2–8 `{ id, label, image? / art? / colors? }`, `active` | 369 × 345 |
 | `FilterPanel` | title, 1–8 groups of single choice (a select) or multiple choice (checkboxes), summary of what is active, Clear, optional Apply | 234 × 720 as the report's pane; as a block it is as tall as its content |
+| `NotificationPanel` | title, subtitle, badge, 0–8 toned cards (label, meta, title, text with highlighted values), a light closing card, an empty state | 280 × 720; `height: 'auto'` follows the content |
 | `ReportShell` | navigation (1–12 pages), header, up to 3 actions, background frames, positioned visuals, a kit panel as the pane over the page | 1280 × 720, scales |
 
 The full input of each item is in the comment at the top of its module. `renderKitItem(type, input)` renders an item by name, which lets the shell take a page as plain data: `visuals: [{ id, x, y, w, h, item: { type: 'stat-card', input } }]`.
@@ -61,6 +62,25 @@ mountFilterPanel(element, {
 - The pane is the author's 220 × 700 px box as a minimum. More groups make it longer and its frame scrolls.
 - Contrast: hints (10 px at 50 % white) and the footnote (8 px at 40 % white) are the author's and are below 4.5:1 on the navy. Do not put anything a reader must see there.
 
+## Notification panel
+
+```js
+renderNotificationPanel({
+  title: 'Service notices', badge: { text: '2 notices', tone: 'critical' },
+  items: [
+    { tone: 'critical', label: 'Disruption', meta: 'Today', title: 'North Skerries suspended', body: ['Swell above ', { value: '2.5 m' }, '.'] },
+    { tone: 'warning', title: 'Old Quay ramp closed for inspection' },
+  ],
+});
+```
+
+- Only `title`, `items` and each item's `title` are required. Every other text (subtitle, badge, label, meta, body, the closing card) is left out when you do not give it: no empty element, no "undefined". A part that is required and missing throws an error that names it, for example `notifications.items[1].title`.
+- Tones are `critical`, `warning` and `info` (the author's red, amber and blue); each has a default icon, or name one of `NOTIFICATION_ICONS` or pass `{ paths }`.
+- The author's panel holds three cards. With more, the cards keep their size and the list scrolls; it is then a Tab stop. `height: 'auto'` makes the panel as tall as its content instead.
+- No item and no closing card: the panel shows `empty` (default "No notifications") as a status.
+- In a report shell pass `overlay: { item: { type: 'notification-panel', input } }` for the report's pane at the right edge (a modal dialog; the shell handles focus, Esc and `onAction('close')`).
+- The cards have no buttons or links: this is a panel to read.
+
 ## Report shell
 
 - The shell is controlled: `onNavigate(pageId)`, `onSelect({ control, id, visual })` and `onAction(actionId)` report what the reader did; call `update(nextInput)` to change the page. Focus stays on the same control.
@@ -84,11 +104,11 @@ mountFilterPanel(element, {
 
 The generic functions added to `city-dashboard/` for the kit (`renderNavigator`, `renderToggleGroup`, `renderTileSlicer`, `shellFrameSvg` and others) return the port's markup for the report's own lists.
 
-The filter panel is the exception to "import, do not copy": the port's `renderFilterPanel` holds the author's wording, so `filter-panel.mjs` writes the same markup from the input. A test compares the two strings for the report's own content, and the QA script the pixels.
+The panels are the exception to "import, do not copy": the port's `renderFilterPanel` holds the author's wording and its `renderNotificationsPanel` needs every part, so `filter-panel.mjs` and `notification-panel.mjs` write the same markup from the input. A test compares the two strings for the report's own content, and the QA script the pixels.
 
 ## Checks
 
 - `node --test components/tests/kit-dashboard.test.mjs`
-- `python scripts/qa_kit_dashboard.py` — pixel equivalence with the port, the example pages at 1440 / 1024 / 768 / 390 / 320 px with and without reduced motion, interaction (the filter panel by keyboard, and as the pane of the shell at 1440 and 390 px), hostile host CSS. Evidence: [`docs/evidence/kit-dashboard/`](../../../docs/evidence/kit-dashboard/).
+- `python scripts/qa_kit_dashboard.py` — pixel equivalence with the port, the example pages at 1440 / 1024 / 768 / 390 / 320 px with and without reduced motion, interaction (the filter panel by keyboard, the scrolling notification list, and both as the pane of the shell at 1440 and 390 px), hostile host CSS. Evidence: [`docs/evidence/kit-dashboard/`](../../../docs/evidence/kit-dashboard/).
 
-Not built: notification and insight panels for free content, tables. The ports [`city-notifications-panel`](../../fidelity/city-notifications-panel/) and [`city-performance-insight`](../../fidelity/city-performance-insight/) keep the author's wording.
+Not built: an insight panel for free content, tables. The port [`city-performance-insight`](../../fidelity/city-performance-insight/) keeps the author's wording.

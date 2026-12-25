@@ -48,6 +48,18 @@
   .cty .kd-panel[data-panel='filter'] .kd-sheet .cty-v[data-visual='panel'] { position: relative; left: auto; top: auto; margin: 0 0 0 11.67px; height: auto; min-height: calc(100% - 10px); overflow: visible; }
 }
 
+/* ---------------------------------------------------------------- notification panel
+   No effect while three cards fit the author's 720 px (equivalence with the port is 0.00 %). */
+.cty .kd-box--notes { overflow: visible; }
+/* More cards than fit: they keep their size and the list scrolls (the port squeezes them). */
+.cty.kd .cnp .cnp-card { flex: none; }
+.cty.kd .cnp .cnp-cards { overflow-y: auto; }
+.cty.kd .cnp .cnp-cards:focus-visible { outline: 2px solid #04A8D1; outline-offset: -2px; }
+.cty.kd .cnp :is(.cnp-title, .cnp-text, .cnp-h, .cnp-context, .cnp-label) { overflow-wrap: anywhere; }
+.cty.kd .cnp .cnp-card-top { gap: 8px; }
+.cty.kd .cnp .cnp-meta { flex: none; }
+.cty.kd .cnp .kd-notes__empty { display: block; padding: 12px; border: 1px dashed rgba(255, 255, 255, 0.25); border-radius: 8px; color: rgba(255, 255, 255, 0.8); font-size: 12px; line-height: 1.4; }
+
 @media (forced-colors: active) {
   .cty .kd-box--filter, .cty .kd-panel .kd-sheet { border: 1px solid CanvasText; }
   .cty .kd-check input { opacity: 1; position: static; appearance: auto; }

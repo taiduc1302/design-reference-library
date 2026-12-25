@@ -17,6 +17,10 @@ import { renderPanel } from '../../../fidelity/city-dashboard/city-report.mjs';
 import { renderFilterPanel as portFilterMeasure } from '../../../fidelity/city-dashboard/city-report-html.mjs';
 import { filterPanelValues } from '../../../fidelity/city-dashboard/city-report-data.mjs';
 import { renderFilterOverlay, filterPanelBody } from '../filter-panel.mjs';
+import * as N from '../../../fidelity/city-notifications-panel/city-notifications-panel.mjs';
+import { INSIGHTS_STATES, COMPLETE_STATES, PAGE2_STATES } from '../../../fidelity/city-notifications-panel/fixtures.mjs';
+import { contextScores } from '../../../fidelity/city-dashboard/city-report-data.mjs';
+import { renderNotificationPanel, notificationPanelBody, renderNotificationOverlay } from '../notification-panel.mjs';
 
 const CITY_CSS = ['/components/fidelity/city-dashboard/city-dashboard.css', '/components/fidelity/city-dashboard/city-report.css'];
 const KIT_CSS = ['/components/kit/dashboard/kit-dashboard.css'];
@@ -71,7 +75,32 @@ export const filterMeasureOnly = (html) => html
   .replace('min-height:700px', 'height:700px')
   .replace('overflow:hidden!important;', '');
 
+const NOTES_CSS = ['/components/fidelity/city-notifications-panel/city-notifications-panel.css'];
+/** One of the port's three notification measures against the kit's panel fed by the preset. */
+function notesCase(compute, fixtures) {
+  const states = Object.keys(fixtures).filter((s) => compute(fixtures[s]).empty === undefined);
+  const view = (s) => compute(fixtures[s]);
+  return {
+    item: 'notification-panel', size: [280, 720], states, portCss: NOTES_CSS, kitCss: KIT_CSS,
+    port: (s) => at(280, N.renderNotificationsPanel(view(s), { idPrefix: 'eq' })),
+    kit: (s) => at(280, renderNotificationPanel(P.cityNotifications(view(s)), { idPrefix: 'eq' })),
+    portBody: (s) => N.renderNotificationsPanel(view(s), { idPrefix: 'eq' }),
+    kitBody: (s) => notificationPanelBody(P.cityNotifications(view(s)), { idPrefix: 'eq' }),
+  };
+}
+/** The view the port's report computes for its Performance page (renderPanel → renderPage2Notifications). */
+const page2View = (s) => { const { data, city, year } = filterState(s); return N.computePage2NotificationsModel({ city, year, current: contextScores(data, { city, year }), previous: contextScores(data, { city, year: year - 1 }) }); };
+
 export const CASES = {
+  'notification-panel/complete': notesCase(N.computeNotificationsModel, COMPLETE_STATES),
+  'notification-panel/page-2': notesCase(N.computePage2NotificationsModel, PAGE2_STATES),
+  'notification-panel/insights': notesCase(N.computeInsightsPanelModel, INSIGHTS_STATES),
+  // The notification pane as the report lays it over a page (dimmed page, panel at the right edge, close button).
+  'notification-panel/city-pane': {
+    item: 'notification-panel', size: [1280, 720], states: ['base', 'allCities'], portCss: CITY_CSS, kitCss: KIT_CSS,
+    port: (s) => canvas('cty', renderPanel({ ...filterState(s), panel: 'notifications' }, 'Performance', { idPrefix: 'eq' })),
+    kit: (s) => canvas('cty kd', renderNotificationOverlay(P.cityNotifications(page2View(s)), { idPrefix: 'eq-cnp-report' })),
+  },
   // The filter pane as the report lays it over a page: dimmed page, backdrop, measure, two slicers, close button.
   'filter-panel/city-pane': {
     item: 'filter-panel', size: [1280, 720], states: ['base', 'allCities', 'longLabels'], portCss: CITY_CSS, kitCss: KIT_CSS, focus: "select[data-filter='city']",

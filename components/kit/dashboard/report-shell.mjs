@@ -22,7 +22,8 @@
  *     visuals:  [{ id, x, y, w, h, z?, html | item: { type, input, opts? }, as?, pad?, label?,
  *                  stack?: { span?: 1 | 2, height?: px | 'auto', order?, surface?, hide? } }
  *                | { pane: id, visuals: [...] }],
- *     overlay?: { item: { type: 'filter-panel', input, opts? } } — a kit panel as the pane over the page —
+ *     overlay?: { item: { type: 'filter-panel' | 'notification-panel', input, opts? } } — a kit panel as the
+ *               pane over the page —
  *               or trusted markup laid over the canvas (your own panel or dialog)
  *   }
  * `html` slots are trusted markup (charts, your own components); everything else is escaped. `item` renders
@@ -37,6 +38,7 @@ import { pageHeaderBody } from './page-header.mjs';
 import { wireControls } from './controls.mjs';
 import { renderKitItem } from './items.mjs';
 import { renderFilterOverlay, wireFilterPanel } from './filter-panel.mjs';
+import { renderNotificationOverlay } from './notification-panel.mjs';
 
 export const DERIVED_FROM = derivedFrom('city', {
   fidelityId: 'city-dashboard',
@@ -99,7 +101,7 @@ export const STACK_DEFAULTS = Object.freeze({
 });
 
 /** Kit panels that can lie over the page as the report's pane: type → render(input, opts). */
-export const SHELL_OVERLAYS = Object.freeze({ 'filter-panel': renderFilterOverlay });
+export const SHELL_OVERLAYS = Object.freeze({ 'filter-panel': renderFilterOverlay, 'notification-panel': renderNotificationOverlay });
 function overlayHtml(overlay) {
   if (typeof overlay === 'string') return overlay;
   if (isMissing(overlay)) return '';
