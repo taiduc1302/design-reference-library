@@ -126,7 +126,7 @@ The same input is `examples[1]` of [`input.schema.json`](./input.schema.json); `
 | `valuesFor` | `valuesFor(model, state)` | 2 | Numbers shown in a state, in render order. |
 | `lerpValues` | `lerpValues(a, b, t)` | 3 |  |
 | `figureLabels` | `figureLabels(model, state)` | 2 | Accessible names that describe the final state of each figure. |
-| `renderWithWithoutToggle` | `renderWithWithoutToggle(input, { idPrefix, interactive = false, state, headingLevel = 2 } = {})` | 1 | Render the component as an HTML string. |
+| `renderWithWithoutToggle` | `renderWithWithoutToggle(input, options = {})` | 1 | Render the component as an HTML string. |
 | `mountWithWithoutToggle` | `mountWithWithoutToggle(target, input, options = {})` | 2 | Mount the interactive component into `target` (any static markup already in it is replaced). |
 | `mount` | `mount(…)` | 2 | Re-export. |
 | `render` | `render(…)` | 1 | Re-export. |
@@ -208,6 +208,7 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 | `title` = `"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…` | any text longer than 400 characters | `RangeError` | `title is longer than 400 characters` |
 | `eyebrow` = `""` | an optional text that is given but empty (leave it out or pass null) | `TypeError` | `eyebrow must be a non-empty string` |
 | `initialState` = `"on"` | not one of the two state names | `RangeError` | `initialState must be "without" or "with"` |
+| `labels` = `"With"` | not an object (also an array) | `TypeError` | `labels must be an object` |
 | `labels.with` = `5` | a label that is given but is not a non-blank string | `TypeError` | `labels.with must be a non-empty string` |
 | `states` missing | states missing | `TypeError` | `states.without is required` |
 | `states.without` missing | a state missing or not an object | `TypeError` | `states.without is required` |
@@ -253,7 +254,7 @@ Validation stops at the first fault and names its path.
 | `footnote` missing | No line under the panel. |
 <!-- usage:end fallbacks -->
 
-Not validated: a `labels` value that is not an object (a string there is ignored and the defaults are used); whether the numbers of the two states belong together.
+Not validated: whether the numbers of the two states belong together.
 
 ## Hard-wired copy
 

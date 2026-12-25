@@ -441,6 +441,15 @@
       "message": "initialState must be \"without\" or \"with\""
     },
     {
+      "pointer": "/labels",
+      "mutation": {
+        "set": "With"
+      },
+      "when": "not an object (also an array)",
+      "error": "TypeError",
+      "message": "labels must be an object"
+    },
+    {
       "pointer": "/labels/with",
       "mutation": {
         "set": 5
