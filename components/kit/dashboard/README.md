@@ -21,7 +21,10 @@ const view = mountStatCard(document.querySelector('#card'), {
 
 `kit-dashboard.css` is the only sheet to link: it imports the port's stylesheets.
 
-Live pages (serve the repository root over HTTP): [`examples/items.html`](./examples/items.html) shows every item with stress states, [`examples/ferry-dashboard.html`](./examples/ferry-dashboard.html) is a whole page.
+**See it.** What there is to open depends on the copy you have:
+
+- *An exported copy* (made with `scripts/export_component.py`): `examples/kit-dashboard.html` at the top of the export, a whole page with fictional data. For one item, mount its `EXAMPLE_…` input, for example `mountDataTable(element, EXAMPLE_DATA_TABLE)`; `index.mjs` exports one per item.
+- *The library itself* (serve its root over HTTP): `components/kit/dashboard/examples/items.html` shows every item with stress states, `components/kit/dashboard/examples/ferry-dashboard.html` is the whole page. These pages, the City preset, the tests, the QA script and the evidence pictures named below stay in the library; an export does not hold them.
 
 ## Items
 
@@ -167,7 +170,7 @@ renderNotificationPanel({
 
 "City Sustainability Scorecard" by Gus Bavia, MIT ([licence copy](./LICENSE-city-sustainability-scorecard.txt)), `gusbavia/city-sustainability-scorecard` at `87020be37c73b8b5e34c91407919987e55e75780`. Every module exports `DERIVED_FROM` with the port function it reuses and the source paths. Image and URL checks come from the Peaches KPI row port ([licence copy](./LICENSE-the-world-of-peaches.txt)).
 
-[`presets/city.mjs`](./presets/city.mjs) maps the source report's own content onto these inputs. It exists for the equivalence proof; do not start from it for your own data.
+`presets/city.mjs` (library only) maps the source report's own content onto these inputs. It exists for the equivalence proof; do not start from it for your own data.
 
 The generic functions added to `city-dashboard/` for the kit (`renderNavigator`, `renderToggleGroup`, `renderTileSlicer`, `shellFrameSvg` and others) return the port's markup for the report's own lists.
 
@@ -175,7 +178,9 @@ The panels are the exception to "import, do not copy": the port's `renderFilterP
 
 ## Checks
 
+Run them in the library; an exported copy has neither the scripts nor the pictures.
+
 - `node --test components/tests/kit-dashboard.test.mjs`
-- `python scripts/qa_kit_dashboard.py` — pixel equivalence with the port, the example pages at 1440 / 1024 / 768 / 390 / 320 px with and without reduced motion, interaction (the filter panel by keyboard, the scrolling notification list, both as the pane of the shell at 1440 and 390 px, the data table by mouse and keyboard and as cards at 390 px), hostile host CSS, and with `contrast: 'aa'` the contrast of every text of every item at 1440 and 390 px. Evidence: [`docs/evidence/kit-dashboard/`](../../../docs/evidence/kit-dashboard/).
+- `python scripts/qa_kit_dashboard.py` — pixel equivalence with the port, the example pages at 1440 / 1024 / 768 / 390 / 320 px with and without reduced motion, interaction (the filter panel by keyboard, the scrolling notification list, both as the pane of the shell at 1440 and 390 px, the data table by mouse and keyboard and as cards at 390 px), hostile host CSS, and with `contrast: 'aa'` the contrast of every text of every item at 1440 and 390 px. Evidence: `docs/evidence/kit-dashboard/`.
 
 Not built: a filter per column, grouped rows and cells with graphics in the table (the port's ranking table has in-cell images: [`city-ranking-cells`](../../fidelity/city-ranking-cells/)).

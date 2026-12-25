@@ -571,3 +571,13 @@ test('contrast: every colour of the source that the sheet replaces is one the ki
   for (const [, attr, value] of wanted) assert.ok(written.includes(attr === 'stroke' ? `stroke='${value}'` : value), `no item writes ${attr} ${value}`);
   for (const rule of css.split('}').map((r) => r.trim()).filter(Boolean)) assert.ok(rule.startsWith("[data-kd-contrast='aa'] "), `applies without the option: ${rule.slice(0, 80)}`);
 });
+
+// ------------------------------------------------------------------ README
+test('README: every link works in an exported copy too', () => {
+  const index = JSON.parse(readFileSync(new URL('../../catalog/library-index.json', import.meta.url), 'utf8'));
+  const exported = index.items.find((i) => i.id === 'kit-dashboard').export_files;
+  const readme = readFileSync(new URL('../kit/dashboard/README.md', import.meta.url), 'utf8');
+  const links = [...readme.matchAll(/\]\((?!https?:|#)([^)#]+)/g)].map((m) => new URL(m[1], 'file:///components/kit/dashboard/README.md').pathname.slice(1));
+  assert.ok(links.length >= 3, `${links.length} links`);
+  for (const link of links) assert.ok(exported.some((f) => f === link || (link.endsWith('/') && f.startsWith(link))), `${link} is not part of an export: name it without a link and say where it is`);
+});
