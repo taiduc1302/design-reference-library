@@ -94,14 +94,14 @@ The same input is `examples[1]` of [`input.schema.json`](./input.schema.json); `
 | `denseRank` | `denseRank(values, city, order)` | 3 | RANKX(ALL(City), value, , order, DENSE) for the city; null when the city has no value (BLANK). |
 | `formatSignedPercent` | `formatSignedPercent(ratio)` | 1 | FORMAT(x, "+0.0%;-0.0%;0%"): |
 | `computeRankCardModel` | `computeRankCardModel(input)` | 1 |  |
-| `renderRankCard` | `renderRankCard(input, { idPrefix } = {})` | 1 | Static markup shows the final rank (the source shows 0 until its script runs; D2). |
+| `renderRankCard` | `renderRankCard(input, options = {})` | 1 | Static markup shows the final rank (the source shows 0 until its script runs; D2). |
 | `countUp` | `countUp(el, target, { steps = 60, duration = 1200, schedule = (fn, ms) => setInterval(fn, ms), cancel = (t) => clearInterval(t) } = {})` | 2 | The source script's count-up: |
 | `mountRankCard` | `mountRankCard(target, input, options = {})` | 2 | Hover (as source), focus or touch tap reveal the insights; Esc dismisses; the rank counts up unless reduced motion. |
 <!-- usage:end api -->
 
 - **`renderRankCard(input, { idPrefix })`** returns one `<article class="crk" data-dimension="…">` as a string, with the final rank in it. `idPrefix` (optional) is the stem of the ids that link the card to its title, rank and insights; default `crk-<n>` from a counter that grows with every call. It must start with a letter and hold only letters, digits, `-` and `_` (at most 64 characters); anything else throws `TypeError`.
 - **`mountRankCard(target, input, options)`** renders into `target` (replacing its children), starts the count-up and returns `{ update(nextInput), destroy() }`. The count-up runs unless the user prefers reduced motion; `options.animate` (`true` or `false`) overrides that, `options.idPrefix` is passed on. `update` takes a complete input and counts up again. `destroy` stops the count, removes the listeners (one of them on `document`, for Esc) and empties `target`. Throws `TypeError: target must be a DOM element` when `target` has no `replaceChildren`.
-- **`computeRankCardModel(input)`** returns `CurrentRank`, `PreviousYearRank`, `RankChange` (previous minus current: positive is an improvement), `yoy` (change of the value), `tone` (`up`, `down` or `flat`) and the printed strings `rankText`, `lastText`, `changeText`, `yoyText` (null when there is no percentage), plus `CurrentYear`.
+- **`computeRankCardModel(input)`** returns `CurrentRank`, `PreviousYearRank`, `RankChange` (previous minus current: positive is an improvement), `yoy` (change of the value), `tone` (`up`, `down` or `flat`) and the printed strings `rankText`, `lastText`, `changeText`, `yoyText` (null when there is no percentage), plus `CurrentYear`, and `warnings`: a list of sentences about input that is drawn as the source draws it but is probably not meant (no value for the selected city, a value below zero). It is empty for ordinary input and never printed.
 - `countUp(el, target, options)`, `denseRank(values, city, order)` and `formatSignedPercent(ratio)` are the helpers behind the card: the source's counter (60 steps in 1.2 s, returns a cancel function), the dense rank of one city in a `Map` of values, and the `+0.0%` format.
 - No events or callbacks.
 - `RANK_DIMENSIONS` is the frozen per-dimension table (title, ranking order, insights text); `SOURCE` records the pin.
@@ -115,7 +115,7 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 |---|---|---|---|---|
 | `dimension` | "livability" \| "affordability" \| "transit" \| "emissions" \| "greenSpace" | yes | – | Selects the title, the Rank Insights text and the direction of the ranking: the highest value is #1, except affordability and emissions, where the lowest value is #1. |
 | `city` | string | yes | – | The city the card is about. It must equal one `cities[].name` exactly (case and spaces included). It is not printed. Limits: not blank. |
-| `year` | integer | yes | – | The selected year. Required and checked, but neither printed nor used to pick data: "this year" is `current` and "last year" is `previous` of each row. It is returned as `CurrentYear` by the compute function. |
+| `year` | integer \| null | no | `null` | The selected year. Optional: it is neither printed nor used to pick data, because "this year" is `current` and "last year" is `previous` of each row. When given it is checked and returned as `CurrentYear` by the compute function. |
 | `cities` | array of object | yes | – | Every city that takes part in the ranking, the selected one included, in any order. Ranks are dense: cities with the same value share a rank and the next rank is not skipped. Limits: at least 1 items. |
 | `cities[].name` | string | yes | – | City name, unique in the list. Limits: not blank. |
 | `cities[].current` | object | no | – | The city's values this year, keyed by dimension. Only the member named by `dimension` is read. Missing object, missing member or null: the city has no value this year. |
@@ -146,12 +146,11 @@ What the card derives:
 <!-- usage:begin throws input.schema.json -->
 | Input | Why | Error | Message |
 |---|---|---|---|
-| `the input` = `null` | input is not an object | `TypeError` | `input must be an object` |
+| `the input` = `null` | input is not an object (null, a string, an array) | `TypeError` | `input must be an object` |
 | `dimension` missing | missing or not one of the five keys | `RangeError` | `dimension must be one of livability, affordability, transit, emissions, greenSpace` |
 | `dimension` = `"overall"` | unknown dimension (there is no overall rank card) | `RangeError` | `dimension must be one of livability, affordability, transit, emissions, greenSpace` |
 | `city` missing | missing, null, not a string, empty or blank | `TypeError` | `city must be a non-empty string` |
 | `city` = `"Nowhere"` | no row of `cities` has this name (a rule JSON Schema cannot express) | `RangeError` | `cities has no row for Nowhere` |
-| `year` missing | missing, null or not an integer | `TypeError` | `year must be an integer year` |
 | `year` = `"2025"` | a year written as a string | `TypeError` | `year must be an integer year` |
 | `cities` missing | missing or not an array | `TypeError` | `cities must be an array` |
 | `cities` = `[]` | empty list: the selected city is not in it | `RangeError` | `cities has no row for Lantern Rock` |
@@ -159,6 +158,8 @@ What the card derives:
 | `cities[1].name` = `"Port Maren"` | two rows with the same name (a rule JSON Schema cannot express) | `RangeError` | `cities has two rows for Port Maren` |
 | `cities[1].current.transit` = `"81.3"` | a value that is neither a finite number nor null | `TypeError` | `cities[1].current.transit must be a finite number` |
 | `cities[1].previous.transit` = `"70.4"` | a previous value that is neither a finite number nor null | `TypeError` | `cities[1].previous.transit must be a finite number` |
+| `cities[1].current` = `81.3` | the values of a city are not an object (a number, a string, an array) | `TypeError` | `cities[1].current must be an object of values by dimension, or null` |
+| `cities[1].previous` = `[70.4]` | the same for the year before | `TypeError` | `cities[1].previous must be an object of values by dimension, or null` |
 <!-- usage:end throws -->
 
 ### What is accepted silently
@@ -167,17 +168,19 @@ What the card derives:
 | Input | Result (no error) |
 |---|---|
 | `cities[2].previous` missing | The selected city has no value for the year before: "N/A" as last year's rank and in the pill, and no percentage. |
-| `cities[2].current` missing | The selected city has no value this year: the rank is empty, so the card shows a bare "#", "N/A" in the pill and no percentage. |
+| `cities[2].current` missing | The selected city has no value this year: the rank is empty, so the card shows a bare "#", "N/A" in the pill and no percentage. The accessible name says "Transit Rank: no value", and computeRankCardModel(input).warnings names the city. |
 | `cities[2].current.transit` = `null` | null is "no value": the same bare "#". |
 | `cities[0].current` missing | Another city without a value this year is left out of this year's ranking: the selected city moves up to #3. |
 | `cities[0].current.transit` = `66.9` | A tie: both cities are #3 (dense ranking). |
 | `cities[2].previous.transit` = `66.9` | The value did not change: the percentage reads "0%" without a sign. |
 | `cities[2].current.transit` = `0` | A value of 0: the percentage (change divided by this year's value) is left out. |
 | `dimension` = `"emissions"` | Lowest value first. Rank 4 in both years: a grey dash; the percentage is the change of the value, +4.9%, although the rank did not move. |
+| `year` missing | The same card: the year is not used. |
 | `year` = `1900` | Any integer gives the same card: the year is not used. |
+| `cities[2].current.transit` = `-5` | A value below zero: the percentage divides by it, so a fall reads as a rise (source arithmetic). computeRankCardModel(input).warnings says so. |
 <!-- usage:end fallbacks -->
 
-Not validated: the scale and sign of the values (with a negative value this year the percentage changes its sign: a fall from 72.8 to −5 prints "+1556.0%"); the type of `current` and `previous` (a string or an array there counts as "no value"); whether `year` matches the data.
+Not refused: a value outside 0 to 100. Only one below zero changes the reading: the percentage divides by this year's value, so a fall from 72.8 to −5 prints "+1556.0%" (source arithmetic; `computeRankCardModel(input).warnings` names it). Whether `year` matches the data is not checked: the card does not use it.
 
 ## Hard-wired copy
 
@@ -211,7 +214,7 @@ Everything else is a literal: white card, title `#666666`, labels `#999999`, rul
 
 - Give the host a size and `overflow: hidden` (180 × 184 px in the source). The card is `height: 100%` plus 12 px padding above and below with `box-sizing: content-box`, so it is 24 px taller than its host (measured: 208 px in a 184 px host). Without the clip it covers what lies below it.
 - In a host without a height the content box is at least 184 px (`--crk-min-height`), the card 208 px.
-- Nothing scales: the rank stays at 42 px. Measured in Chromium at 184 px height: a one-digit rank fits from 120 px wide; at 100 px the label wraps and the percentage is cut. A three-digit rank ("#153") fits at 180 px and breaks into two lines ("#" above "153") at 120 px. The Rank Insights text fits at 180 px and is cut at 120 px.
+- From 146 px up nothing scales. In a narrower host the Rank Insights text scrolls inside its panel (with the keyboard: Tab from the open card to the text, then the arrow keys), and below 130 px the rank gets smaller and the percentage may go under the pill, so that a rank up to "#999" and the change stay readable down to 100 px (measured in Chromium at 184 px height; at 80 px the percentage of a three-digit change is cut). The "#" and the number are never separated.
 - A wider host only spreads the two rows; the rank stays centred.
 - `.crk` is a size container, but the stylesheet holds no container query: there are no breakpoints.
 
@@ -236,8 +239,8 @@ Known gaps:
 
 ## Limits and deviations worth knowing
 
-- `year` is required but changes nothing: the caller decides what "current" and "previous" mean.
-- A selected city without a value this year gives a card with a bare "#".
+- `year` changes nothing and may be left out: the caller decides what "current" and "previous" mean.
+- A selected city without a value this year gives a card with a bare "#", as in the source (SOURCE.md N5). Its accessible name is "Transit Rank: no value", and `warnings` names the city.
 - The percentage is relative to this year's value, not last year's (SOURCE.md N1): from 73.5 to 66.9 it reads −9.9%, not −9.0%.
 - A missing previous rank prints "N/A" twice (SOURCE.md N2).
 - The source counts up with an inline script; here that is module code started by `mountRankCard` (SOURCE.md D1, D2).

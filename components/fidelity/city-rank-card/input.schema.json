@@ -8,7 +8,6 @@
   "required": [
     "dimension",
     "city",
-    "year",
     "cities"
   ],
   "properties": {
@@ -28,8 +27,12 @@
       "description": "The city the card is about. It must equal one `cities[].name` exactly (case and spaces included). It is not printed."
     },
     "year": {
-      "type": "integer",
-      "description": "The selected year. Required and checked, but neither printed nor used to pick data: \"this year\" is `current` and \"last year\" is `previous` of each row. It is returned as `CurrentYear` by the compute function."
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "The selected year. Optional: it is neither printed nor used to pick data, because \"this year\" is `current` and \"last year\" is `previous` of each row. When given it is checked and returned as `CurrentYear` by the compute function.",
+      "default": null
     },
     "cities": {
       "type": "array",
@@ -141,7 +144,7 @@
       "mutation": {
         "set": null
       },
-      "when": "input is not an object",
+      "when": "input is not an object (null, a string, an array)",
       "error": "TypeError",
       "message": "input must be an object"
     },
@@ -177,13 +180,6 @@
       "when": "no row of `cities` has this name (a rule JSON Schema cannot express)",
       "error": "RangeError",
       "message": "cities has no row for Nowhere"
-    },
-    {
-      "pointer": "/year",
-      "mutation": "remove",
-      "when": "missing, null or not an integer",
-      "error": "TypeError",
-      "message": "year must be an integer year"
     },
     {
       "pointer": "/year",
@@ -244,6 +240,26 @@
       "when": "a previous value that is neither a finite number nor null",
       "error": "TypeError",
       "message": "cities[1].previous.transit must be a finite number"
+    },
+    {
+      "pointer": "/cities/1/current",
+      "mutation": {
+        "set": 81.3
+      },
+      "when": "the values of a city are not an object (a number, a string, an array)",
+      "error": "TypeError",
+      "message": "cities[1].current must be an object of values by dimension, or null"
+    },
+    {
+      "pointer": "/cities/1/previous",
+      "mutation": {
+        "set": [
+          70.4
+        ]
+      },
+      "when": "the same for the year before",
+      "error": "TypeError",
+      "message": "cities[1].previous must be an object of values by dimension, or null"
     }
   ],
   "x-fallbacks": [
@@ -265,12 +281,13 @@
       "contains": [
         "#<span class=\"crk-number\" data-target=\"\"></span>",
         "<div class=\"crk-last\">#2</div>",
-        "data-tone=\"flat\">N/A</div>"
+        "data-tone=\"flat\">N/A</div>",
+        "aria-label=\"Transit Rank: no value\""
       ],
       "notContains": [
         "crk-pct"
       ],
-      "result": "The selected city has no value this year: the rank is empty, so the card shows a bare \"#\", \"N/A\" in the pill and no percentage."
+      "result": "The selected city has no value this year: the rank is empty, so the card shows a bare \"#\", \"N/A\" in the pill and no percentage. The accessible name says \"Transit Rank: no value\", and computeRankCardModel(input).warnings names the city."
     },
     {
       "pointer": "/cities/2/current/transit",
@@ -339,6 +356,16 @@
     },
     {
       "pointer": "/year",
+      "mutation": "remove",
+      "contains": [
+        "data-target=\"4\">4</span>",
+        "<div class=\"crk-last\">#2</div>",
+        "<span class=\"crk-pct\">-9.9%</span>"
+      ],
+      "result": "The same card: the year is not used."
+    },
+    {
+      "pointer": "/year",
       "mutation": {
         "set": 1900
       },
@@ -348,6 +375,16 @@
         "<span class=\"crk-pct\">-9.9%</span>"
       ],
       "result": "Any integer gives the same card: the year is not used."
+    },
+    {
+      "pointer": "/cities/2/current/transit",
+      "mutation": {
+        "set": -5
+      },
+      "contains": [
+        "<span class=\"crk-pct\">+"
+      ],
+      "result": "A value below zero: the percentage divides by it, so a fall reads as a rise (source arithmetic). computeRankCardModel(input).warnings says so."
     }
   ],
   "examples": [

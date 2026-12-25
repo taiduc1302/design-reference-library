@@ -12,7 +12,7 @@
  * It makes no requests and evaluates no strings; here that behaviour is module
  * code (countUp below) started by mountRankCard - no inline script, no eval.
  */
-import { CITY_SOURCE, idStem, escapeHtml, formatDax, requireNumber, requireText, requireYear, wireDisclosure, replaceWithHtml } from '../city-shared/city-shared.mjs';
+import { CITY_SOURCE, idStem, escapeHtml, formatDax, requireInput, requireNumber, requireText, requireYear, wireDisclosure, replaceWithHtml } from '../city-shared/city-shared.mjs';
 
 export const SOURCE = Object.freeze({
   ...CITY_SOURCE,
@@ -56,24 +56,31 @@ export function formatSignedPercent(ratio) {
  * @param {object} input
  * @param {keyof RANK_DIMENSIONS} input.dimension
  * @param {string} input.city  the selected city
- * @param {number} input.year  the selected year (previous year = year - 1)
- * @param {{name:string, current?:object, previous?:object}[]} input.cities  every city with its dimension values for the year and the year before
+ * @param {number|null} [input.year]  the selected year. The measure uses it to find the year before; here both years are given in
+ *   `cities`, so it is only checked and returned as CurrentYear
+ * @param {{name:string, current?:object|null, previous?:object|null}[]} input.cities  every city with its dimension values for the year and the year before
+ * @returns {object} the measure VARs, the formatted strings, and `warnings`: sentences about input that is drawn as the source draws it
+ *   but is probably not meant (no value for the selected city, a value below zero). Never printed.
  */
 export function computeRankCardModel(input) {
-  if (!input || typeof input !== 'object') throw new TypeError('input must be an object');
+  requireInput(input);
   const dim = Object.hasOwn(RANK_DIMENSIONS, input.dimension) ? RANK_DIMENSIONS[input.dimension] : null; // not an inherited key such as "constructor"
   if (!dim) throw new RangeError(`dimension must be one of ${Object.keys(RANK_DIMENSIONS).join(', ')}`);
   const city = requireText(input.city, 'city');
-  const CurrentYear = requireYear(input.year, 'year');
+  const CurrentYear = input.year == null ? null : requireYear(input.year, 'year');
   if (!Array.isArray(input.cities)) throw new TypeError('cities must be an array');
-  const pick = (obj, path) => (obj == null || obj[input.dimension] == null ? null : requireNumber(obj[input.dimension], path));
+  const pick = (obj, path) => {
+    if (obj == null) return null;
+    if (typeof obj !== 'object' || Array.isArray(obj)) throw new TypeError(`${path} must be an object of values by dimension, or null`);
+    return obj[input.dimension] == null ? null : requireNumber(obj[input.dimension], `${path}.${input.dimension}`);
+  };
   const cur = new Map();
   const prev = new Map();
   input.cities.forEach((c, i) => {
     const name = requireText(c?.name, `cities[${i}].name`);
     if (cur.has(name)) throw new RangeError(`cities has two rows for ${name}`);
-    cur.set(name, pick(c.current, `cities[${i}].current.${input.dimension}`));
-    prev.set(name, pick(c.previous, `cities[${i}].previous.${input.dimension}`));
+    cur.set(name, pick(c.current, `cities[${i}].current`));
+    prev.set(name, pick(c.previous, `cities[${i}].previous`));
   });
   if (!cur.has(city)) throw new RangeError(`cities has no row for ${city}`);
   const CurrentRank = denseRank(cur, city, dim.order);
@@ -85,8 +92,11 @@ export function computeRankCardModel(input) {
   const yoy = value != null && before != null ? value - before : null;
   const yoyText = yoy != null && value !== 0 ? formatSignedPercent(yoy / value) : null;
   const tone = RankChange == null || RankChange === 0 ? 'flat' : RankChange > 0 ? 'up' : 'down';
+  const warnings = [];
+  if (value == null) warnings.push(`cities has no current ${input.dimension} value for ${city}: the card shows "#" without a number, and "N/A" for the change.`);
+  else if (value < 0 && yoy) warnings.push(`the current ${input.dimension} value of ${city} is ${value}: the percentage divides by it, so a value below zero turns its sign.`);
   return {
-    dimension: input.dimension, city, CurrentYear, CurrentRank, PreviousYearRank, RankChange, yoy, yoyText, tone,
+    dimension: input.dimension, city, CurrentYear, CurrentRank, PreviousYearRank, RankChange, yoy, yoyText, tone, warnings,
     rankText: CurrentRank == null ? '' : formatDax(CurrentRank, '0'),
     lastText: PreviousYearRank == null ? 'N/A' : '#' + formatDax(PreviousYearRank, '0'),
     changeText: RankChange == null ? 'N/A' : RankChange > 0 ? '↑' + formatDax(RankChange, '0') : RankChange < 0 ? '↓' + formatDax(Math.abs(RankChange), '0') : '—',
@@ -95,13 +105,16 @@ export function computeRankCardModel(input) {
 
 let counter = 0;
 
-/** Static markup shows the final rank (the source shows 0 until its script runs; D2). */
-export function renderRankCard(input, { idPrefix } = {}) {
+/** Static markup shows the final rank (the source shows 0 until its script runs; D2). `options` may be null or left out. */
+export function renderRankCard(input, options = {}) {
+  const { idPrefix } = options ?? {};
   const m = computeRankCardModel(input);
   const d = RANK_DIMENSIONS[m.dimension];
   const e = escapeHtml;
   const id = idStem(idPrefix, `crk-${++counter}`);
-  return `<article class="crk" data-dimension="${e(m.dimension)}" tabindex="0" aria-labelledby="${id}-t ${id}-n" aria-describedby="${id}-d">`
+  // Without a value the card shows a bare "#" (as the source would); the accessible name says what that means.
+  const name = m.CurrentRank == null ? `aria-label="${e(d.title)}: no value"` : `aria-labelledby="${id}-t ${id}-n"`;
+  return `<article class="crk" data-dimension="${e(m.dimension)}" tabindex="0" ${name} aria-describedby="${id}-d">`
     + '<div class="crk-box"><div class="crk-content">'
     + `<div class="crk-rank" id="${id}-n">#<span class="crk-number" data-target="${e(m.rankText)}">${e(m.rankText)}</span></div>`
     + `<div class="crk-title" id="${id}-t">${e(d.title)}</div>`
@@ -143,7 +156,7 @@ export function mountRankCard(target, input, options = {}) {
     stop();
     replaceWithHtml(target, renderRankCard(data, options));
     const el = target.querySelector('.crk-number');
-    const animate = options.animate ?? !media?.matches;
+    const animate = options?.animate ?? !media?.matches;
     if (el && animate) stop = countUp(el, Number.parseInt(el.getAttribute('data-target'), 10));
   };
   render(input);

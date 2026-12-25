@@ -64,10 +64,26 @@
 .crk .crk-tip-text { font-size: 9px; line-height: 1.5; margin: 0; font-weight: 400; opacity: 0.95; }
 .crk .crk-tip-note { margin-top: 8px; font-size: 8px; opacity: 0.85; line-height: 1.4; }
 
+/* Added (D8): the source card is 180 px wide and has no rule for less. The number never leaves its "#"; in a host narrower
+   than 130 px (102 px without the padding) it gets smaller and the percentage may go under the pill; below 146 px the
+   insights scroll. */
+.crk .crk-rank { white-space: nowrap; }
+@container (max-width: 101px) {
+  .crk .crk-rank { font-size: min(42px, 39cqw); }
+  .crk .crk-yoy { flex-wrap: wrap; justify-content: flex-end; }
+}
+@container (max-width: 117px) {
+  /* 12 px at the bottom are cut by the host (D7). A text that scrolls is a tab stop: only while it is shown, and without moving the host. */
+  .crk .crk-tip { justify-content: flex-start; overflow-y: auto; padding: 8px 8px 24px; scroll-margin-bottom: -12px; visibility: hidden; transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1), visibility 0s 0.4s; }
+  .crk:hover .crk-tip, .crk:focus-visible .crk-tip, .crk[data-open="true"] .crk-tip { visibility: visible; transition-delay: 0s; }
+  .crk:has(.crk-tip:focus-visible) .crk-tip { visibility: visible; transition-delay: 0s; }
+}
+
 /* Source: hover slides the card up. Added: keyboard focus, touch tap, Esc (D3). */
 .crk:hover:not([data-dismissed]) .crk-content, .crk:hover:not([data-dismissed]) .crk-tip,
 .crk:focus-visible:not([data-dismissed]) .crk-content, .crk:focus-visible:not([data-dismissed]) .crk-tip,
 .crk[data-open="true"] .crk-content, .crk[data-open="true"] .crk-tip { transform: translateY(-100%); }
+.crk:has(.crk-tip:focus-visible):not([data-dismissed]) .crk-content, .crk:has(.crk-tip:focus-visible):not([data-dismissed]) .crk-tip { transform: translateY(-100%); } /* narrow card: the focus is on the scrolling text */
 .crk:focus-visible { outline: 2px solid var(--crk-accent); outline-offset: -2px; }
 
 @media (prefers-reduced-motion: reduce) {

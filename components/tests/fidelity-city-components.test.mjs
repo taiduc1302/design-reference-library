@@ -737,3 +737,55 @@ test('dimension card: null options, an array as input, a score outside 0 to 100 
   assert.deepEqual(computeDimensionCardModel(transitCard([[2023, 60], [2024, 620]])).warnings,
     ['series.transit for 2024 is 620, outside 0 to 100: the source has no range check and draws it as it is.']);
 });
+
+import { readFileSync as readSource } from 'node:fs';
+import { mountRankCard } from '../fidelity/city-rank-card/city-rank-card.mjs';
+
+const plainIds = (html) => html.replace(/crk-\d+/g, 'crk');
+const rankInput = (current, previous, more = {}) => ({ dimension: 'transit', city: 'Larkhaven', cities: [{ name: 'Larkhaven', current, previous }, { name: 'Tidewick', current: { transit: 50 }, previous: { transit: 50 } }], ...more });
+
+test('rank card: the year is not used, so it may be left out; when given it must be a year (CRK-1)', () => {
+  const { year, ...rest } = BASE_RANK_CARDS[0];
+  assert.equal(plainIds(renderRankCard(rest)), plainIds(renderRankCard({ ...rest, year })));
+  assert.equal(computeRankCardModel(rest).CurrentYear, null);
+  assert.equal(computeRankCardModel({ ...rest, year }).CurrentYear, year);
+  assert.throws(() => computeRankCardModel({ ...rest, year: '2024' }), { name: 'TypeError', message: 'year must be an integer year' });
+});
+
+test('rank card: a selected city without a value is named as such for a screen reader and in the warnings (CRK-2)', () => {
+  const none = rankInput(null, { transit: 60 });
+  const html = renderRankCard(none);
+  assert.match(html, /#<span class="crk-number" data-target=""><\/span>/, 'drawn as in the source: a bare "#"');
+  assert.match(html, /^<article class="crk" data-dimension="transit" tabindex="0" aria-label="Transit Rank: no value" aria-describedby=/);
+  assert.deepEqual(computeRankCardModel(none).warnings, ['cities has no current transit value for Larkhaven: the card shows "#" without a number, and "N/A" for the change.']);
+  assert.match(renderRankCard(rankInput({ transit: 60 })), /aria-labelledby="crk-\d+-t crk-\d+-n"/);
+  for (const card of BASE_RANK_CARDS) assert.deepEqual(computeRankCardModel(card).warnings, []);
+});
+
+test('rank card: current and previous must be objects, and a value below zero is reported (CRK-3)', () => {
+  for (const bad of ['72.8', 72.8, [72.8], true]) {
+    assert.throws(() => computeRankCardModel(rankInput(bad)), { name: 'TypeError', message: 'cities[0].current must be an object of values by dimension, or null' }, String(bad));
+    assert.throws(() => computeRankCardModel(rankInput({ transit: 1 }, bad)), { name: 'TypeError', message: 'cities[0].previous must be an object of values by dimension, or null' }, String(bad));
+  }
+  const below = computeRankCardModel(rankInput({ transit: -5 }, { transit: 72.8 }));
+  assert.equal(below.yoyText, '+1556.0%', 'the measure divides the change by the current value');
+  assert.deepEqual(below.warnings, ['the current transit value of Larkhaven is -5: the percentage divides by it, so a value below zero turns its sign.']);
+});
+
+test('rank card: null options and an array as input (OPT-1, CPI-1)', () => {
+  const card = BASE_RANK_CARDS[0];
+  assert.equal(plainIds(renderRankCard(card, null)), plainIds(renderRankCard(card)));
+  assert.throws(() => computeRankCardModel([]), { name: 'TypeError', message: 'input must be an object' });
+  const host = { replaceChildren() {}, querySelector: () => null, addEventListener() {}, removeEventListener() {}, ownerDocument: { addEventListener() {}, removeEventListener() {}, createElement: () => ({ content: null, set innerHTML(html) { host.html = html; } }) } };
+  mountRankCard(host, card, null).destroy();
+  assert.equal(plainIds(host.html), plainIds(renderRankCard(card)));
+});
+
+test('rank card: the number stays with its "#", and a narrow card has a rule (CRK-4)', () => {
+  const css = readSource(new URL('../fidelity/city-rank-card/city-rank-card.css', import.meta.url), 'utf8');
+  assert.match(css, /\.crk \.crk-rank \{ white-space: nowrap; \}/);
+  const narrow = [...css.matchAll(/@container \(max-width: (\d+)px\) \{([\s\S]*?)\n\}/g)];
+  for (const [, width] of narrow) assert.ok(Number(width) < 152, 'the 180 px card of the report (152 px inside its padding) is not touched');
+  const rules = narrow.map((m) => m[2]).join('\n');
+  for (const rule of [/crk-rank \{ font-size: min\(42px, \d+cqw\)/, /crk-yoy \{ flex-wrap: wrap/, /crk-tip \{[^}]*overflow-y: auto/]) assert.match(rules, rule);
+});

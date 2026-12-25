@@ -156,7 +156,9 @@ export function wireDisclosure(target, selector) {
   };
   const onReset = (event) => {
     if (event.type === 'pointerleave' && event.pointerType !== 'mouse') return; // a finger "leaves" after every tap
-    if (event.target.matches?.(selector)) event.target.removeAttribute('data-dismissed');
+    // The focus can also leave from inside a tile (a text that scrolls), but not while it only moves within the tile.
+    const tile = event.type === 'focusout' ? event.target.closest?.(selector) : event.target.matches?.(selector) ? event.target : null;
+    if (tile && !tile.contains(event.relatedTarget ?? null)) tile.removeAttribute('data-dismissed');
   };
   const doc = target.ownerDocument;
   target.addEventListener('pointerup', onPointer);
