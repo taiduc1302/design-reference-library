@@ -288,6 +288,15 @@ test('delta pill: sign, highlight rules, missing previous value', () => {
   throwsKit(() => kit.renderDeltaPill(series, { at: 'W99' }), /not one of data\.categories/);
 });
 
+test('delta pill: a long text is squeezed to stay inside the pill, a short one keeps the markup of the report (CYP-2)', () => {
+  const svgOf = (html) => decodeURIComponent(html.match(/src="data:image\/svg\+xml[^,]*,([^"]*)"/)[1].replaceAll('&#39;', "'"));
+  const pill = (delta, format) => svgOf(kit.renderDeltaPill({ delta }, { format: { sign: true, ...format } }));
+  for (const [delta, format] of [[1.5], [-12.3], [100], [-1234.5], [12340.6], [1182000, { compact: true }]]) assert.doesNotMatch(pill(delta, format), /textLength/, String(delta));
+  assert.match(pill(-123456.7), / textLength='61' lengthAdjust='spacingAndGlyphs' fill='#C62828'>-123456\.7<\/text>/, '4.0 + 7 × 7.7 + 2.9 = 60.8 units');
+  assert.match(pill(12.5, { suffix: ' departures' }), / textLength='78' lengthAdjust='spacingAndGlyphs'/, 'at most 78 of the 90 units');
+  assert.match(kit.renderDeltaPill({ delta: 12.5 }, { format: { suffix: ' departures', sign: true } }), /alt="Change: \+12\.5 departures, better"/);
+});
+
 test('sparkline and pill names are escaped', () => {
   const evil = { categories: ['a', 'b'], series: [{ name: '"><script>x</script>', values: [1, 2] }] };
   for (const html of [kit.renderSparkline(evil), kit.renderDeltaPill(evil)]) assert.doesNotMatch(html, /<script/);
