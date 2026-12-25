@@ -4165,8 +4165,8 @@
       "fixtures_closure": [],
       "demo": "components/fidelity/design-systems/specimen.html",
       "source_doc": "components/fidelity/design-systems/SOURCE.md",
-      "usage_doc": null,
-      "input_schema": null,
+      "usage_doc": "components/fidelity/design-systems/USAGE.design-system-pbi-theme.md",
+      "input_schema": "components/fidelity/design-systems/design-system-pbi-theme.input.schema.json",
       "design_doc": "components/fidelity/design-systems/DESIGN-pbi-theme.md",
       "licence": {
         "spdx": "MIT",
@@ -4253,6 +4253,8 @@
         "components/fidelity/design-systems/DESIGN-pbi-theme.md",
         "components/fidelity/design-systems/LICENSE-pbi-theme.txt",
         "components/fidelity/design-systems/SOURCE.md",
+        "components/fidelity/design-systems/USAGE.design-system-pbi-theme.md",
+        "components/fidelity/design-systems/design-system-pbi-theme.input.schema.json",
         "components/fidelity/design-systems/pbi-theme-engine.mjs",
         "components/fidelity/design-systems/pbi-theme.css"
       ]

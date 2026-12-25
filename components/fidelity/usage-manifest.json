@@ -5,7 +5,6 @@
     "peaches-report-pages",
     "city-executive-summary",
     "city-report-pages",
-    "design-system-pbi-theme",
     "city-performance-insight",
     "city-dimension-card",
     "city-rank-card",
@@ -1068,6 +1067,242 @@
           "selector": ".ex h1",
           "property": "font-family",
           "expect": "\"Cormorant Garamond\", Georgia, serif"
+        }
+      ]
+    },
+    {
+      "id": "design-system-pbi-theme",
+      "catalogIds": [
+        "design-system-pbi-theme"
+      ],
+      "folder": "design-systems",
+      "doc": "USAGE.design-system-pbi-theme.md",
+      "modules": [
+        "pbi-theme-engine.mjs"
+      ],
+      "stylesheets": [
+        "pbi-theme.css"
+      ],
+      "requiredBlocks": [
+        "api",
+        "input",
+        "throws",
+        "fallbacks",
+        "css-groups",
+        "classes",
+        "example"
+      ],
+      "sections": [
+        "When to use it, when not",
+        "Files to load",
+        "API",
+        "Input",
+        "Custom properties",
+        "Class names and attributes",
+        "What not to override",
+        "Sizing and responsive behaviour",
+        "Interaction and accessibility",
+        "Limits and deviations worth knowing",
+        "Links"
+      ],
+      "inputs": [
+        {
+          "schema": "design-system-pbi-theme.input.schema.json",
+          "module": "pbi-theme-engine.mjs",
+          "render": "generatePalette",
+          "returns": "json"
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example-pbi-theme.html",
+          "rootSelector": "#report",
+          "input": {
+            "schema": "design-system-pbi-theme.input.schema.json",
+            "index": 1
+          },
+          "uses": [
+            "generatePalette",
+            "paletteToCssVariables"
+          ]
+        }
+      ],
+      "exampleRenders": {
+        "design-system-pbi-theme.input.schema.json": [
+          "accent_500\":\"#e8833a",
+          "accent_700\":\"#b0510c",
+          "data_1\":\"#e57321",
+          "data_2\":\"#2a9d8f",
+          "border_primary\":\"#8e9397",
+          "focus\":\"#b0510c",
+          "on_accent\":\"#1b1f22",
+          "warm_secondary\":true"
+        ]
+      },
+      "cssGroups": [
+        {
+          "title": "Engine: backgrounds",
+          "pattern": "^--pbi-(bg[123]|white)$",
+          "effect": "Three background steps and the card surface, in the hue of the primary colour.",
+          "override": "Only from `generatePalette`, all 39 engine values together (see below)."
+        },
+        {
+          "title": "Engine: text",
+          "pattern": "^--pbi-(text-(black|primary|dark|secondary|muted)|disabled-text|outspace-text)$",
+          "effect": "Five text steps, the text of a disabled control and the text outside the canvas.",
+          "override": "Only from `generatePalette`."
+        },
+        {
+          "title": "Engine: borders and lines",
+          "pattern": "^--pbi-(border-(primary|subtle|light|chrome|disabled)|shadow-color|ref-line)$",
+          "effect": "Border greys, the shadow colour and the reference-line colour. The same values in light and dark mode.",
+          "override": "Only from `generatePalette`. In dark mode these stay light greys (source behaviour)."
+        },
+        {
+          "title": "Engine: accent family",
+          "pattern": "^--pbi-accent-(50|200|400|500|700)$",
+          "effect": "The secondary brand colour (500) with two tints, a softer step and a shade.",
+          "override": "Only from `generatePalette`: the presets mix these steps and expect them to belong to one colour."
+        },
+        {
+          "title": "Engine: status",
+          "pattern": "^--pbi-(good|bad|warn)$",
+          "effect": "Fixed green and red, and a warning colour that is the secondary when it is warm.",
+          "override": "Free: these three are independent of the rest."
+        },
+        {
+          "title": "Engine: data colours",
+          "pattern": "^--pbi-data-[1-8]$",
+          "effect": "Chart palette: the secondary, the tertiary, the primary brought into a lightness band, and five derived hues.",
+          "override": "Free, but then check them against each other yourself: the engine spaces their hues."
+        },
+        {
+          "title": "Engine: filter pane",
+          "pattern": "^--pbi-filter-(bg|text|checkbox)$",
+          "effect": "Background, text and checkbox of a filter pane.",
+          "override": "Only from `generatePalette`."
+        },
+        {
+          "title": "Added: focus and text on the accent",
+          "pattern": "^--pbi-(focus|on-accent)$",
+          "effect": "Focus ring colour and the text colour on an accent fill. Not in the source; computed by the engine from the palette so both stay readable.",
+          "override": "Take them from `generatePalette` whenever the accent or the mode changes: in the stylesheet they are literals for the example brand."
+        },
+        {
+          "title": "Semantic names",
+          "pattern": "^--pbi-(canvas|background|surface|surface-muted|text-heading|border|accent|accent-strong|accent-soft|positive|negative|warning|chart-[1-8])$",
+          "effect": "Readable names that point at engine values with `var()`: canvas, surface, heading text, border, accent, positive, negative, warning, chart-1 to chart-8. Use these in your own markup.",
+          "override": "Do not set them to literals: they stop following the mode and the engine. They are resolved on the element that has `class=\"pbi-theme\"` (or on `:root`)."
+        },
+        {
+          "title": "Mood",
+          "pattern": "^--pbi-(padding|shadow|stroke-width|gridline-opacity|gridline-style|gridline-width|legend-order|row-padding|font|font-weight|font-emphasis|font-emphasis-weight)$",
+          "effect": "Card padding and shadow, line weight, gridlines, legend position, table row padding and the two font stacks. `data-mood` sets all of them at once.",
+          "override": "Free one by one; `data-mood` is the documented way to change them together."
+        },
+        {
+          "title": "Border style",
+          "pattern": "^--pbi-(radius|border-width|border-color)$",
+          "effect": "Corner radius, border width and border colour of cards, shapes and buttons. Set by the mood and again by `data-border`.",
+          "override": "Free; `data-border` is the documented way."
+        },
+        {
+          "title": "Text classes",
+          "pattern": "^--pbi-text-(callout|largelabel|largetitle|hero-section-title|hero-section-subtitle|section-header|section-header-large|report-header-title|report-header-subtitle|heading-[1-4])$",
+          "effect": "Thirteen named sizes in pt for a 1280 × 720 canvas; `data-resolution` swaps in the documented sizes for 1920 × 1080 and 1440 × 1080.",
+          "override": "Free. They are point sizes for a fixed canvas, not for a page that scrolls."
+        },
+        {
+          "title": "Preset internals: title and subtitle",
+          "pattern": "^--(title|subtitle)-(color|bg|size|weight)$",
+          "effect": "Set by each shape preset and read by `.pbi-shape__title` and `.pbi-shape__subtitle`.",
+          "override": "On a single shape, to adjust its title or subtitle. Not on a container: the presets set them again."
+        },
+        {
+          "title": "Preset internals: lines",
+          "pattern": "^--line-(width|color)$",
+          "effect": "Width and colour of the divider and separator shapes.",
+          "override": "On a single divider."
+        },
+        {
+          "title": "Preset internals: hover",
+          "pattern": "^--hover-(bg|color|border)$",
+          "effect": "Hover colours of a button preset.",
+          "override": "On a single button. They have no `pbi-` prefix, so do not reuse these names for your own properties inside the theme."
+        }
+      ],
+      "classes": {
+        ".pbi-theme": "The scope. Put it on a container (or use the `:root` defaults without it). Mode, mood, border and resolution attributes work only on this element.",
+        "[data-mode=\"dark\"]": "On `.pbi-theme`: the dark palette for the example brand, and `color-scheme: dark`.",
+        "[data-mood=\"bold\"]": "On `.pbi-theme`: tighter padding, 4 px radius, a drop shadow, heavier lines, no gridlines, DIN.",
+        "[data-mood=\"minimal\"]": "On `.pbi-theme`: wider padding, 10 px radius, no border, thin dashed gridlines, legend below, Segoe UI Light. Without the attribute the mood is \"professional\".",
+        "[data-border=\"default\"]": "On `.pbi-theme`: 6 px radius, 1 px border.",
+        "[data-border=\"rounded\"]": "On `.pbi-theme`: 12 px radius, 1 px lighter border.",
+        "[data-border=\"sharp\"]": "On `.pbi-theme`: square corners, 1 px border.",
+        "[data-border=\"none\"]": "On `.pbi-theme`: 8 px radius, no border.",
+        "[data-resolution=\"1920x1080\"]": "On `.pbi-theme`: the text-class sizes documented for that canvas.",
+        "[data-resolution=\"1440x1080\"]": "On `.pbi-theme`: the text-class sizes documented for that canvas. Without the attribute the sizes are those for 1280 × 720.",
+        ".pbi-shape": "A shape (a block). Alone it is the default preset: transparent, with the theme radius and padding. Add one modifier class for a named preset.",
+        ".pbi-shape__title": "Title line inside a shape; its size, weight and colour come from the preset.",
+        ".pbi-shape__subtitle": "Subtitle line inside a shape.",
+        ".pbi-shape--*": "The named shape presets of the source (Power BI `visualStyles.shape`). The dividers, separators and accent bars are empty elements; give the bars a length.",
+        ".pbi-btn": "A button. Alone it is the default preset (outline). Add one modifier class for a named preset. Hover, `:disabled` and `:focus-visible` are styled.",
+        ".pbi-btn--*": "The named button presets of the source (Power BI `visualStyles.actionButton`)."
+      },
+      "themeProbes": [
+        {
+          "css": "",
+          "selector": ".pbi-btn--brand",
+          "property": "background-color",
+          "expect": "rgb(232, 131, 58)"
+        },
+        {
+          "css": "",
+          "selector": ".pbi-btn--brand",
+          "property": "color",
+          "expect": "rgb(27, 31, 34)"
+        },
+        {
+          "css": "",
+          "selector": ".ex-dots li",
+          "property": "background-color",
+          "expect": "rgb(229, 115, 33)"
+        },
+        {
+          "css": "",
+          "selector": ".pbi-shape--report-header",
+          "property": "border-top-left-radius",
+          "expect": "12px"
+        },
+        {
+          "css": ".ex-row { --pbi-accent-500: rgb(1, 2, 3); }",
+          "selector": ".pbi-shape--metric-highlight",
+          "property": "border-left-color",
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ".ex-row { --pbi-data-1: rgb(1, 2, 3); }",
+          "selector": ".ex-dots li",
+          "property": "background-color",
+          "expect": "rgb(229, 115, 33)"
+        },
+        {
+          "css": "#report { --pbi-data-1: rgb(1, 2, 3) !important; }",
+          "selector": ".ex-dots li",
+          "property": "background-color",
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": "#report { --title-color: rgb(1, 2, 3); }",
+          "selector": ".pbi-shape--info-card .pbi-shape__title",
+          "property": "color",
+          "expectNot": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ".pbi-shape--info-card { --title-color: rgb(1, 2, 3); }",
+          "selector": ".pbi-shape--info-card .pbi-shape__title",
+          "property": "color",
+          "expect": "rgb(1, 2, 3)"
         }
       ]
     }

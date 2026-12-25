@@ -12,6 +12,7 @@
 //   - relative links resolve and the generated blocks are current (scripts/build_usage_docs.py --check).
 // Pages, tutorials and design systems add:
 //   - `accepts`: demo fixtures too large to keep in a schema are still accepted by it and rendered;
+//   - `returns: "json"`: a documented function that returns data is checked through its JSON text;
 //   - `cssGroups`: every custom property of the stylesheets falls into exactly one documented group;
 //   - `classes`: every class name and data attribute the stylesheets select on is documented, and nothing else;
 //   - `listings`: tables read from exported constants (steps of a tutorial, visuals of a page) have rows.
@@ -127,9 +128,16 @@ const verdict = (id) => verdicts.results[id] ?? assert.fail(`no verdict for ${id
 
 // ------------------------------------------------------------------ shared assertions
 const call = (unit, input, name, value) => unit.modules[input.module][name](value, ...(input.renderArgs ?? []));
+// `returns: "json"`: the documented function returns data, not markup (a palette generator); its JSON text is checked instead.
+const out = (unit, input, value) => {
+  const result = call(unit, input, input.render, value);
+  if (input.returns !== 'json') return result;
+  assert.equal(typeof result, 'object', `${input.render} must return an object`);
+  return JSON.stringify(result);
+};
 
 function assertRenders(unit, input, value, label) {
-  const html = call(unit, input, input.render, value);
+  const html = out(unit, input, value);
   assert.equal(typeof html, 'string', `${label}: ${input.render} must return a string`);
   const seen = visibleText(html);
   for (const bad of ['undefined', 'NaN', '[object Object]']) {
@@ -254,7 +262,7 @@ for (const unit of loaded) {
     test(`${label}: documented fallbacks render as described`, () => {
       for (const [i, item] of (input.schema['x-fallbacks'] ?? []).entries()) {
         const where = `x-fallbacks[${i}] ${item.pointer} ${JSON.stringify(item.mutation)}`;
-        const html = call(unit, input, input.render, mutate(input.base(item), item.pointer, item.mutation));
+        const html = out(unit, input, mutate(input.base(item), item.pointer, item.mutation));
         assert.equal(typeof html, 'string', where);
         if (item.equals !== undefined) assert.equal(html, item.equals, where);
         for (const part of item.contains ?? []) assert.ok(html.includes(part), `${where}: output lacks ${JSON.stringify(part)}`);
@@ -275,14 +283,14 @@ for (const unit of loaded) {
           if (documented('x-throws', p)) continue; // conditionally required: covered by the x-throws test
           const v = verdict(`${input.key}#example${i}-without${p}`);
           assert.ok(v.valid, `schema rejects examples[${i}] without optional ${p}: ${v.errors.join('; ')}`);
-          assert.doesNotThrow(() => call(unit, input, input.render, mutate(input.examples[i], p, 'remove')), `${input.render} throws without optional ${p} (examples[${i}])`);
+          assert.doesNotThrow(() => out(unit, input, mutate(input.examples[i], p, 'remove')), `${input.render} throws without optional ${p} (examples[${i}])`);
         }
       });
     });
 
     if (entry.exampleRenders?.[input.schemaName]) {
       test(`${label}: the second example prints the documented text`, () => {
-        const html = call(unit, input, input.render, input.examples[1]);
+        const html = out(unit, input, input.examples[1]);
         const seen = visibleText(html).replace(/\s+/g, ' ');
         for (const part of entry.exampleRenders[input.schemaName]) {
           assert.ok(seen.includes(part) || html.includes(`"${part}"`), `rendered text (or a quoted attribute value) lacks ${JSON.stringify(part)}`);
@@ -443,7 +451,7 @@ for (const unit of loaded) {
 
   if (entry.hardWiredProbes) {
     test(`${name}: listed hard-wired copy is printed and is not part of the input`, () => {
-      const outputs = unit.inputs.flatMap((input) => input.examples.map((example) => call(unit, input, input.render, example)));
+      const outputs = unit.inputs.flatMap((input) => input.examples.map((example) => out(unit, input, example)));
       const all = outputs.join('\n');
       for (const probe of entry.hardWiredProbes) {
         assert.ok(all.includes(probe), `no example prints ${JSON.stringify(probe)}`);
