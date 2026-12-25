@@ -3262,8 +3262,8 @@
       "kind": "kit",
       "title": "Chart kit",
       "catalog_title": "Charts",
-      "use_for": "Line, bar and column charts, sparklines and change pills for your own data, in the City scorecard look.",
-      "not_for": "Radar, donut, heatmap or area charts; more than one series in a bar chart.",
+      "use_for": "Line, area, bar and column charts, share bars, sparklines and change pills for your own data, in the City scorecard, Assisted Report or Peaches look.",
+      "not_for": "Radar, donut, heatmap, waterfall or stacked bar charts; column charts in the Assisted Report or Peaches look.",
       "tags": [
         "chart-line",
         "chart-bar",
@@ -3289,6 +3289,8 @@
         "compute": [],
         "function": [
           "KitChartError",
+          "assistedAxis",
+          "chartId",
           "describeSeries",
           "labelPlan",
           "numberFormat",
@@ -3296,6 +3298,7 @@
           "seriesData"
         ],
         "constant": [
+          "ASSISTED_SURFACES",
           "BAR_LIMITS",
           "BAR_STYLES",
           "CITY_COLUMN",
@@ -3324,7 +3327,7 @@
           {
             "value": {
               "style": "city",
-              "title": "On-time departures, North Quay versus the network average, 2017â€“2024",
+              "title": "On-time departures, North Quay versus the network average, 2017–2024",
               "axis": "smart",
               "format": {
                 "decimals": 1,
@@ -3338,7 +3341,7 @@
           {
             "value": {
               "style": "city",
-              "title": "On-time departures, North Quay versus the network average, 2017â€“2024",
+              "title": "On-time departures, North Quay versus the network average, 2017–2024",
               "axis": "smart",
               "format": {
                 "decimals": 1,
@@ -3349,12 +3352,23 @@
         ]
       },
       "css": [
+        "components/fidelity/fonts/fonts.css",
         "components/kit/charts/kit-charts.css"
       ],
       "fonts": {
-        "families": [],
-        "stylesheets": [],
-        "files": [],
+        "families": [
+          "Cormorant Garamond",
+          "Instrument Sans",
+          "Jost"
+        ],
+        "stylesheets": [
+          "components/fidelity/fonts/fonts.css"
+        ],
+        "files": [
+          "components/fidelity/fonts/cormorant-garamond-latin-700.woff2",
+          "components/fidelity/fonts/instrument-sans-latin-400-700.woff2",
+          "components/fidelity/fonts/jost-latin-300-600.woff2"
+        ],
         "system_fonts_named": [
           "Segoe UI"
         ]
@@ -3363,25 +3377,32 @@
         "modules": [
           "components/kit/charts/index.mjs",
           "components/kit/charts/core.mjs",
+          "components/kit/charts/assisted.mjs",
           "components/kit/charts/line.mjs",
           "components/kit/charts/bar.mjs",
           "components/kit/charts/spark.mjs",
           "components/kit/charts/ferry.mjs",
+          "components/fidelity/assisted-report/charts.mjs",
           "components/fidelity/city-dashboard/city-native.mjs",
           "components/fidelity/city-dashboard/city-data.mjs",
           "components/fidelity/city-dashboard/city-report-native.mjs",
+          "components/kit/charts/peaches.mjs",
           "components/fidelity/city-trend-sparkline/city-trend-sparkline.mjs",
           "components/fidelity/city-yoy-pill/city-yoy-pill.mjs",
           "components/fidelity/city-shared/city-shared.mjs",
+          "components/fidelity/assisted-report/motion.mjs",
           "components/fidelity/city-dashboard/city-page-html.mjs",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
         ],
         "styles": [
+          "components/fidelity/fonts/fonts.css",
           "components/kit/charts/kit-charts.css",
           "components/fidelity/city-dashboard/city-dashboard.css",
           "components/fidelity/city-dashboard/city-report.css",
           "components/fidelity/city-trend-sparkline/city-trend-sparkline.css",
           "components/fidelity/city-yoy-pill/city-yoy-pill.css",
+          "components/fidelity/assisted-report/assisted-report.css",
+          "components/fidelity/peaches-dashboard/peaches-dashboard.css",
           "components/fidelity/city-performance-insight/city-performance-insight.css",
           "components/fidelity/city-radar/city-radar.css",
           "components/fidelity/city-dimension-card/city-dimension-card.css",
@@ -3389,8 +3410,15 @@
           "components/fidelity/city-peak-card/city-peak-card.css",
           "components/fidelity/city-notifications-panel/city-notifications-panel.css"
         ],
-        "assets": [],
+        "assets": [
+          "components/fidelity/fonts/jost-latin-300-600.woff2",
+          "components/fidelity/fonts/cormorant-garamond-latin-700.woff2",
+          "components/fidelity/fonts/instrument-sans-latin-400-700.woff2"
+        ],
         "closure": [
+          "components/fidelity/assisted-report/assisted-report.css",
+          "components/fidelity/assisted-report/charts.mjs",
+          "components/fidelity/assisted-report/motion.mjs",
           "components/fidelity/city-dashboard/city-dashboard.css",
           "components/fidelity/city-dashboard/city-data.mjs",
           "components/fidelity/city-dashboard/city-native.mjs",
@@ -3408,13 +3436,20 @@
           "components/fidelity/city-trend-sparkline/city-trend-sparkline.mjs",
           "components/fidelity/city-yoy-pill/city-yoy-pill.css",
           "components/fidelity/city-yoy-pill/city-yoy-pill.mjs",
+          "components/fidelity/fonts/cormorant-garamond-latin-700.woff2",
+          "components/fidelity/fonts/fonts.css",
+          "components/fidelity/fonts/instrument-sans-latin-400-700.woff2",
+          "components/fidelity/fonts/jost-latin-300-600.woff2",
+          "components/fidelity/peaches-dashboard/peaches-dashboard.css",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
+          "components/kit/charts/assisted.mjs",
           "components/kit/charts/bar.mjs",
           "components/kit/charts/core.mjs",
           "components/kit/charts/ferry.mjs",
           "components/kit/charts/index.mjs",
           "components/kit/charts/kit-charts.css",
           "components/kit/charts/line.mjs",
+          "components/kit/charts/peaches.mjs",
           "components/kit/charts/spark.mjs"
         ],
         "companions": [],
@@ -3430,16 +3465,20 @@
         "components/kit/charts/fixtures.mjs",
         "components/kit/charts/index.mjs",
         "components/kit/charts/core.mjs",
+        "components/kit/charts/assisted.mjs",
         "components/kit/charts/line.mjs",
         "components/kit/charts/bar.mjs",
         "components/kit/charts/spark.mjs",
         "components/kit/charts/ferry.mjs",
+        "components/fidelity/assisted-report/charts.mjs",
         "components/fidelity/city-dashboard/city-native.mjs",
         "components/fidelity/city-dashboard/city-data.mjs",
         "components/fidelity/city-dashboard/city-report-native.mjs",
+        "components/kit/charts/peaches.mjs",
         "components/fidelity/city-trend-sparkline/city-trend-sparkline.mjs",
         "components/fidelity/city-yoy-pill/city-yoy-pill.mjs",
         "components/fidelity/city-shared/city-shared.mjs",
+        "components/fidelity/assisted-report/motion.mjs",
         "components/fidelity/city-dashboard/city-page-html.mjs",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
       ],
@@ -3451,11 +3490,26 @@
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
-        "file": "components/kit/charts/LICENSE-city-sustainability-scorecard.txt"
+        "file": null
       },
       "notices": [
         {
+          "file": "components/kit/charts/LICENSE-assisted-report.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
           "file": "components/kit/charts/LICENSE-city-sustainability-scorecard.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "components/kit/charts/LICENSE-the-world-of-peaches.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "components/fidelity/assisted-report/LICENSE-assisted-report.txt",
           "spdx": "MIT",
           "copyright": "Copyright (c) 2026 Gus Bavia"
         },
@@ -3470,6 +3524,26 @@
           "copyright": "Copyright (c) 2026 Gus Bavia"
         },
         {
+          "file": "components/fidelity/fonts/OFL-CormorantGaramond.txt",
+          "spdx": "OFL-1.1",
+          "copyright": "Copyright 2015 the Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)"
+        },
+        {
+          "file": "components/fidelity/fonts/OFL-InstrumentSans.txt",
+          "spdx": "OFL-1.1",
+          "copyright": "Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)"
+        },
+        {
+          "file": "components/fidelity/fonts/OFL-Jost.txt",
+          "spdx": "OFL-1.1",
+          "copyright": "Copyright 2020 The Jost Project Authors (https://github.com/indestructible-type)"
+        },
+        {
+          "file": "components/fidelity/peaches-dashboard/LICENSE-the-world-of-peaches.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
           "file": "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
           "spdx": "MIT",
           "copyright": "Copyright (c) 2026 Gus Bavia"
@@ -3480,11 +3554,24 @@
           "copyright": "Copyright (c) 2026 taiduc1302"
         }
       ],
-      "upstream": {
-        "repository": "gusbavia/city-sustainability-scorecard",
-        "commit": "87020be37c73b8b5e34c91407919987e55e75780",
-        "url": "https://github.com/gusbavia/city-sustainability-scorecard/tree/87020be37c73b8b5e34c91407919987e55e75780"
-      },
+      "upstream": null,
+      "upstreams": [
+        {
+          "repository": "gusbavia/assisted-report",
+          "commit": "93d90e32f713d51234150fd0a1725f9531967625",
+          "url": "https://github.com/gusbavia/assisted-report/tree/93d90e32f713d51234150fd0a1725f9531967625"
+        },
+        {
+          "repository": "gusbavia/city-sustainability-scorecard",
+          "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+          "url": "https://github.com/gusbavia/city-sustainability-scorecard/tree/87020be37c73b8b5e34c91407919987e55e75780"
+        },
+        {
+          "repository": "gusbavia/the-world-of-peaches",
+          "commit": "0692068e53acf75550c0290824f0fc0aa6090a8a",
+          "url": "https://github.com/gusbavia/the-world-of-peaches/tree/0692068e53acf75550c0290824f0fc0aa6090a8a"
+        }
+      ],
       "status": {
         "fidelity": null,
         "qa": null,
@@ -3521,17 +3608,24 @@
       "signals": {
         "container_queries": [
           "max-width: 999px",
+          "min-width: 999.02px",
           "max-width: 520px",
           "max-width: 300px",
           "max-width: 240px",
           "max-width: 150px"
         ],
-        "viewport_queries": [],
+        "viewport_queries": [
+          "max-width: 1180px",
+          "max-width: 1000px",
+          "max-width: 900px",
+          "max-width: 720px",
+          "max-width: 560px"
+        ],
         "reduced_motion": true,
         "forced_colors": true,
         "focus_styles": true,
         "aria_markup": true,
-        "print_styles": false
+        "print_styles": true
       },
       "custom_properties": {
         "count": 2,
@@ -3546,11 +3640,17 @@
       },
       "limits": [
         "Sparkline and pill are SVG images: recolour them with options.colors, not CSS.",
-        "Only the City look exists; the Assisted Report and Peaches chart styles are not built.",
+        "Styles: city and city-temporal (all four charts), assisted (line, horizontal bars, sparkline), peaches (one-series line, two-series share bars).",
+        "The assisted plot is laid out from measured label widths: a string render estimates them unless options.measure is given; a mounted chart measures.",
+        "Assisted and Peaches charts are recoloured with options.colors, not CSS custom properties.",
         "No fidelity status: a kit is a generalisation of the ports, not a port."
       ],
       "export_files": [
         "LICENSE",
+        "components/fidelity/assisted-report/LICENSE-assisted-report.txt",
+        "components/fidelity/assisted-report/assisted-report.css",
+        "components/fidelity/assisted-report/charts.mjs",
+        "components/fidelity/assisted-report/motion.mjs",
         "components/fidelity/city-dashboard/LICENSE-city-sustainability-scorecard.txt",
         "components/fidelity/city-dashboard/city-dashboard.css",
         "components/fidelity/city-dashboard/city-data.mjs",
@@ -3570,10 +3670,22 @@
         "components/fidelity/city-trend-sparkline/city-trend-sparkline.mjs",
         "components/fidelity/city-yoy-pill/city-yoy-pill.css",
         "components/fidelity/city-yoy-pill/city-yoy-pill.mjs",
+        "components/fidelity/fonts/OFL-CormorantGaramond.txt",
+        "components/fidelity/fonts/OFL-InstrumentSans.txt",
+        "components/fidelity/fonts/OFL-Jost.txt",
+        "components/fidelity/fonts/cormorant-garamond-latin-700.woff2",
+        "components/fidelity/fonts/fonts.css",
+        "components/fidelity/fonts/instrument-sans-latin-400-700.woff2",
+        "components/fidelity/fonts/jost-latin-300-600.woff2",
+        "components/fidelity/peaches-dashboard/LICENSE-the-world-of-peaches.txt",
+        "components/fidelity/peaches-dashboard/peaches-dashboard.css",
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
+        "components/kit/charts/LICENSE-assisted-report.txt",
         "components/kit/charts/LICENSE-city-sustainability-scorecard.txt",
+        "components/kit/charts/LICENSE-the-world-of-peaches.txt",
         "components/kit/charts/README.md",
+        "components/kit/charts/assisted.mjs",
         "components/kit/charts/bar.mjs",
         "components/kit/charts/core.mjs",
         "components/kit/charts/ferry.mjs",
@@ -3581,6 +3693,7 @@
         "components/kit/charts/index.mjs",
         "components/kit/charts/kit-charts.css",
         "components/kit/charts/line.mjs",
+        "components/kit/charts/peaches.mjs",
         "components/kit/charts/spark.mjs"
       ]
     },

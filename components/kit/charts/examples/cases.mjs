@@ -8,6 +8,7 @@ import { FERRY } from '../ferry.mjs';
 
 const pct = { decimals: 1, suffix: '%' };
 const S = FERRY.stress;
+const PUNCT_GAP = FERRY.punctuality.series[0].values.map((v, i) => (i === 5 ? null : v));
 
 export const CASES = [
   // ---------------------------------------------------------------- line chart
@@ -31,6 +32,32 @@ export const CASES = [
   { id: 'line-city-empty', group: 'Line chart', chart: 'LineChart', style: 'city', title: 'Stress: no data', data: S.empty, options: { style: 'city', title: 'Ridership' } },
   { id: 'line-temporal-many', group: 'Line chart', chart: 'LineChart', style: 'city-temporal', title: 'Stress: 36 points, temporal style', data: S.manyPoints, options: { style: 'city-temporal', title: 'Monthly ridership 2023–2025', subtitle: 'thousand trips; March 2024 missing (strike)', format: { decimals: 0 } } },
 
+  // ---- style "assisted" (Assisted Report)
+  { id: 'line-assisted', group: 'Line chart', chart: 'LineChart', style: 'assisted', title: 'Assisted style: on-time departures', note: 'Dark surface, markers with value labels, a dashed benchmark and a legend; the axis starts at 82.',
+    data: FERRY.punctualityByYear, options: { style: 'assisted', title: 'On-time departures by year, Harbour Loop versus the network average', axis: { min: 82 }, format: pct, table: true } },
+  { id: 'line-assisted-area', group: 'Line chart', chart: 'LineChart', style: 'assisted', title: 'Assisted style: area with the last value marked', note: 'options.area; labels: "last".',
+    data: { categories: FERRY.months, series: [FERRY.ridership.series[0]] }, options: { style: 'assisted', title: 'Monthly ridership 2025, thousand trips', area: true, markers: false, labels: 'last', format: { decimals: 0, suffix: 'K' } } },
+  { id: 'line-assisted-paper', group: 'Line chart', chart: 'LineChart', style: 'assisted', title: 'Assisted style: paper surface', note: 'surface: "paper" — the accent becomes the source\'s deep green.',
+    data: FERRY.ridership, options: { style: 'assisted', surface: 'paper', title: 'Ridership against plan, thousand trips', area: true, format: { decimals: 0 } } },
+  { id: 'line-assisted-many', group: 'Line chart', chart: 'LineChart', style: 'assisted', title: 'Stress: 36 points with a gap (assisted)', note: 'The line and its area stop at the missing month; category labels thin out.',
+    data: S.manyPoints, options: { style: 'assisted', title: 'Monthly ridership 2023–2025, thousand trips', area: true, format: { decimals: 0 } } },
+  { id: 'line-assisted-series', group: 'Line chart', chart: 'LineChart', style: 'assisted', title: 'Stress: four lines and two benchmarks (assisted)', data: S.manySeries, options: { style: 'assisted', title: 'On-time departures by route, 2025', axis: { min: 70 }, markers: false, labels: 'none', format: pct } },
+  { id: 'line-assisted-negative', group: 'Line chart', chart: 'LineChart', style: 'assisted', title: 'Stress: negative and large values (assisted)', note: 'Compact format on the axis and the labels.',
+    data: { categories: S.negative.categories, series: [{ name: 'Passenger-km versus plan', values: S.negative.series[0].values.map((v) => v * 6412000) }] }, options: { style: 'assisted', surface: 'paper', title: 'Passenger-kilometres minus plan by month', markers: false, labels: 'last', format: { decimals: 1, compact: true, sign: true } } },
+  { id: 'line-assisted-long', group: 'Line chart', chart: 'LineChart', style: 'assisted', title: 'Stress: long labels (assisted)', data: S.longLabels, options: { style: 'assisted', title: 'On-time departures by route', axis: { min: 70 }, format: pct } },
+  { id: 'line-assisted-single', group: 'Line chart', chart: 'LineChart', style: 'assisted', title: 'Stress: single point (assisted)', data: S.single, options: { style: 'assisted', title: 'Ridership in January against plan', format: { decimals: 0 } } },
+  { id: 'line-assisted-empty', group: 'Line chart', chart: 'LineChart', style: 'assisted', title: 'Stress: no data (assisted)', data: S.empty, options: { style: 'assisted', title: 'Ridership' } },
+  // ---- style "peaches" (Peaches report trend chart)
+  { id: 'line-peaches', group: 'Line chart', chart: 'LineChart', style: 'peaches', title: 'Peaches style: monthly ridership', note: 'One line; the highest and lowest month are called out, the two largest rises and falls are marked.',
+    data: { categories: FERRY.months, series: [FERRY.ridership.series[0]] }, options: { style: 'peaches', title: 'Ridership by month', subtitle: 'Thousand trips, 2025', badge: 'RIDERSHIP', format: { decimals: 0, suffix: 'K' }, table: true } },
+  { id: 'line-peaches-zero', group: 'Line chart', chart: 'LineChart', style: 'peaches', title: 'Peaches style: values around zero', note: 'axis: "zero" keeps zero in view and draws its line; signed labels.',
+    data: { categories: S.negative.categories, series: [S.negative.series[0]] }, options: { style: 'peaches', title: 'Ridership minus plan', subtitle: 'Thousand trips by month', axis: 'zero', callouts: { high: 'BEST', low: 'WORST' }, format: { decimals: 0, sign: true } } },
+  { id: 'line-peaches-many', group: 'Line chart', chart: 'LineChart', style: 'peaches', title: 'Stress: 36 points with a gap (peaches)', note: 'Labels thin out; the call-outs keep theirs.',
+    data: S.manyPoints, options: { style: 'peaches', title: 'Monthly ridership 2023–2025', subtitle: 'Thousand trips; March 2024 missing (strike)', format: { decimals: 0 } } },
+  { id: 'line-peaches-long', group: 'Line chart', chart: 'LineChart', style: 'peaches', title: 'Stress: long labels and large values (peaches)', data: { categories: S.longLabels.categories, series: [{ name: 'Passenger-kilometres', values: [1167000000, 913000000, 428000000, 391000000] }] }, options: { style: 'peaches', title: 'Passenger-kilometres by route', format: { decimals: 2, compact: true }, changeMarks: false } },
+  { id: 'line-peaches-single', group: 'Line chart', chart: 'LineChart', style: 'peaches', title: 'Stress: single point (peaches)', data: { categories: ['Jan'], series: [{ name: 'Ridership', values: [182] }] }, options: { style: 'peaches', title: 'Ridership in January', format: { decimals: 0 } } },
+  { id: 'line-peaches-empty', group: 'Line chart', chart: 'LineChart', style: 'peaches', title: 'Stress: no data (peaches)', data: S.empty, options: { style: 'peaches', title: 'Ridership' } },
+
   // ---------------------------------------------------------------- bar / column chart
   { id: 'bar-city-column', group: 'Bar and column chart', chart: 'BarChart', style: 'city', title: 'Emissions against target by route', note: 'Columns grow from the reference line; grey ramp by gap, one route highlighted.',
     data: FERRY.emissionsGap, options: { style: 'city', orientation: 'vertical', title: 'Emissions per crossing against the fleet target of 400 kg CO2e, by route', reference: { value: 0, label: 'Target' }, highlight: 'Harbour Loop', rampStep: 50, format: { decimals: 0, sign: true }, table: true } },
@@ -51,6 +78,24 @@ export const CASES = [
   { id: 'bar-city-single', group: 'Bar and column chart', chart: 'BarChart', style: 'city', title: 'Stress: single value', data: { categories: ['Harbour Loop'], series: [{ name: 'Trips', values: [182] }] }, options: { style: 'city', orientation: 'vertical', title: 'Trips in January, thousand', format: { decimals: 0 } } },
   { id: 'bar-city-empty', group: 'Bar and column chart', chart: 'BarChart', style: 'city', title: 'Stress: no data', data: S.empty, options: { style: 'city', orientation: 'horizontal', title: 'Fleet availability' } },
 
+  // ---- style "assisted": horizontal bars
+  { id: 'bar-assisted', group: 'Bar and column chart', chart: 'BarChart', style: 'assisted', title: 'Assisted style: fleet availability', note: 'Paper surface; the largest bar is accented unless options.highlight names another.',
+    data: FERRY.availability, options: { style: 'assisted', title: 'Fleet availability by vessel', sort: 'desc', format: pct, table: true } },
+  { id: 'bar-assisted-dark', group: 'Bar and column chart', chart: 'BarChart', style: 'assisted', title: 'Assisted style: dark surface, one bar highlighted', data: FERRY.emissions, options: { style: 'assisted', surface: 'dark', title: 'Emissions per crossing by route, kg CO2e', highlight: 'Harbour Loop', format: { decimals: 0 } } },
+  { id: 'bar-assisted-negative', group: 'Bar and column chart', chart: 'BarChart', style: 'assisted', title: 'Stress: negative values and a missing one (assisted)', note: 'Bars run left of the zero line; a missing value keeps its row.',
+    data: { categories: FERRY.routes, series: [{ name: 'Gap to target', values: [12, -12, 55, null, -104, -39] }] }, options: { style: 'assisted', title: 'Emissions gap to target by route, kg CO2e', highlight: false, format: { decimals: 0, sign: true } } },
+  { id: 'bar-assisted-long', group: 'Bar and column chart', chart: 'BarChart', style: 'assisted', title: 'Stress: long labels and large values (assisted)', note: 'Names take at most 45 % of the chart and end in an ellipsis.',
+    data: { categories: S.longLabels.categories, series: [{ name: 'Passenger-kilometres', values: [1167000000, 913000000, 428000000, 391000000] }] }, options: { style: 'assisted', title: 'Passenger-kilometres by route', format: { decimals: 2, compact: true } } },
+  { id: 'bar-assisted-empty', group: 'Bar and column chart', chart: 'BarChart', style: 'assisted', title: 'Stress: no data (assisted)', data: S.empty, options: { style: 'assisted', title: 'Fleet availability' } },
+  // ---- style "peaches": share bars (two series)
+  { id: 'bar-peaches', group: 'Bar and column chart', chart: 'BarChart', style: 'peaches', title: 'Peaches style: ticket sales by channel', note: 'Two series: each row shows how the two parts split 100 %.',
+    data: FERRY.ticketChannels, options: { style: 'peaches', title: 'Ticket sales by channel', subtitle: 'Online against counter sales per route, 2025', table: true } },
+  { id: 'bar-peaches-focus', group: 'Bar and column chart', chart: 'BarChart', style: 'peaches', title: 'Peaches style: one series in focus, one row highlighted', note: 'focusSeries dims the other part; highlight dims the other rows.',
+    data: FERRY.ticketChannels, options: { style: 'peaches', title: 'Online share by route', subtitle: 'Share of tickets sold online', hint: 'Channel', focusSeries: 'Online', highlight: 'Harbour Loop' } },
+  { id: 'bar-peaches-long', group: 'Bar and column chart', chart: 'BarChart', style: 'peaches', title: 'Stress: long labels, a missing value and an empty row (peaches)', note: 'The label column widens up to 40 % of the chart; rows without data keep an empty track.',
+    data: { categories: S.longLabels.categories, series: [{ name: 'On time', values: [915, 882, null, 0] }, { name: 'Late or cancelled', values: [85, 118, 153, 0] }] }, options: { style: 'peaches', title: 'Sailings on time by route' } },
+  { id: 'bar-peaches-empty', group: 'Bar and column chart', chart: 'BarChart', style: 'peaches', title: 'Stress: no data (peaches)', data: S.empty, options: { style: 'peaches', title: 'Ticket sales by channel' } },
+
   // ---------------------------------------------------------------- sparkline
   { id: 'spark-city', group: 'Sparkline and delta pill', chart: 'Sparkline', style: 'city', title: 'Weekly ridership', note: 'Low and peak bullets (Overall Trend Sparkline), shown at 228 × 66.',
     data: FERRY.weekly, options: { style: 'city', width: 228, height: 66, format: { decimals: 0 } } },
@@ -60,6 +105,10 @@ export const CASES = [
   { id: 'spark-city-single', group: 'Sparkline and delta pill', chart: 'Sparkline', style: 'city', title: 'Stress: single point, flat, empty', note: 'One point draws no bullets; see the next cards.', data: { categories: ['Jan'], series: [{ name: 'Ridership', values: [182] }] }, options: { style: 'city', width: 152, height: 44 } },
   { id: 'spark-city-flat', group: 'Sparkline and delta pill', chart: 'Sparkline', style: 'city', title: 'Stress: flat series and 500 points', data: { categories: Array.from({ length: 500 }, (_, i) => i), series: [{ name: 'Sensor reading', values: Array.from({ length: 500 }, (_, i) => (i < 250 ? 5 : 5 + Math.sin(i / 9) * 3e6)) }] }, options: { style: 'city', width: 228, height: 66, format: { decimals: 1, compact: true } } },
   { id: 'spark-city-empty', group: 'Sparkline and delta pill', chart: 'Sparkline', style: 'city', title: 'Stress: no data', data: S.empty, options: { style: 'city', title: 'Weekly ridership' } },
+  { id: 'spark-assisted', group: 'Sparkline and delta pill', chart: 'Sparkline', style: 'assisted', title: 'Assisted style: weekly ridership', note: 'Inline SVG on the dark surface, 300 × 42 by default.',
+    data: FERRY.weekly, options: { style: 'assisted', format: { decimals: 0 } } },
+  { id: 'spark-assisted-paper', group: 'Sparkline and delta pill', chart: 'Sparkline', style: 'assisted', title: 'Assisted style: paper surface, a gap, fluid width', data: { categories: FERRY.months, series: [{ name: 'On-time departures', values: PUNCT_GAP }] }, options: { style: 'assisted', surface: 'paper', fluid: true, format: pct } },
+  { id: 'spark-assisted-empty', group: 'Sparkline and delta pill', chart: 'Sparkline', style: 'assisted', title: 'Stress: no data (assisted)', data: S.empty, options: { style: 'assisted', title: 'Weekly ridership' } },
   // ---------------------------------------------------------------- delta pill
   { id: 'pill-city-good', group: 'Sparkline and delta pill', chart: 'DeltaPill', style: 'city', title: 'Month-on-month change, March', note: 'One of the three largest rises of the year: blue.',
     data: { categories: FERRY.months, series: [FERRY.punctuality.series[0]] }, options: { style: 'city', at: 'Mar', width: 114, height: 33 } },

@@ -31,6 +31,8 @@ export const FERRY = Object.freeze({
   /** Emissions per crossing, kg CO2e, as the gap to the fleet target of 400 (negative = better than target). */
   emissionsGap: { categories: ROUTES, series: [{ name: 'Gap to target', values: [12, -12, 55, 130, -104, -39] }], selected: 'Harbour Loop' },
   emissions: { categories: ROUTES, series: [{ name: 'kg CO2e per crossing', values: [412, 388, 455, 530, 296, 361] }] },
+  /** Tickets sold in 2025 by route and sales channel, thousand: two parts of a whole per route. */
+  ticketChannels: { categories: ROUTES, series: [{ name: 'Online', values: [412, 198, 96, 61, 88, 143] }, { name: 'Counter', values: [221, 205, 187, 142, 71, 39] }] },
   /** Share of 2025 trips by route, %. */
   routeShare: { categories: ROUTES, series: [{ name: 'Share of trips', values: [34, 22, 16, 12, 9, 7] }] },
   /** Revenue bridge 2024 → 2025, million. */

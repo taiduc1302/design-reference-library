@@ -549,14 +549,15 @@
     },
     "kit-charts": {
       "title": "Chart kit",
-      "use_for": "Line, bar and column charts, sparklines and change pills for your own data, in the City scorecard look.",
-      "not_for": "Radar, donut, heatmap or area charts; more than one series in a bar chart.",
+      "use_for": "Line, area, bar and column charts, share bars, sparklines and change pills for your own data, in the City scorecard, Assisted Report or Peaches look.",
+      "not_for": "Radar, donut, heatmap, waterfall or stacked bar charts; column charts in the Assisted Report or Peaches look.",
       "tags": [
         "chart-line",
         "chart-bar",
         "sparkline",
         "delta-pill"
       ],
+      "several_upstreams": true,
       "primary": {
         "render": "renderLineChart",
         "mount": "mountLineChart",
@@ -567,7 +568,7 @@
           {
             "value": {
               "style": "city",
-              "title": "On-time departures, North Quay versus the network average, 2017â€“2024",
+              "title": "On-time departures, North Quay versus the network average, 2017–2024",
               "axis": "smart",
               "format": {
                 "decimals": 1,
@@ -581,7 +582,7 @@
           {
             "value": {
               "style": "city",
-              "title": "On-time departures, North Quay versus the network average, 2017â€“2024",
+              "title": "On-time departures, North Quay versus the network average, 2017–2024",
               "axis": "smart",
               "format": {
                 "decimals": 1,
@@ -593,7 +594,9 @@
       },
       "limits": [
         "Sparkline and pill are SVG images: recolour them with options.colors, not CSS.",
-        "Only the City look exists; the Assisted Report and Peaches chart styles are not built.",
+        "Styles: city and city-temporal (all four charts), assisted (line, horizontal bars, sparkline), peaches (one-series line, two-series share bars).",
+        "The assisted plot is laid out from measured label widths: a string render estimates them unless options.measure is given; a mounted chart measures.",
+        "Assisted and Peaches charts are recoloured with options.colors, not CSS custom properties.",
         "No fidelity status: a kit is a generalisation of the ports, not a port."
       ],
       "not_run": [

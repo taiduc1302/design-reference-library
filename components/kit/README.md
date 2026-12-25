@@ -5,7 +5,7 @@ The ports in [`components/fidelity/`](../fidelity/) reproduce specific published
 | Kit | What it holds | Look taken from |
 |---|---|---|
 | [`dashboard/`](./dashboard/README.md) | stat card, page header, chart header, toggle, tile slicer, report shell | City Sustainability Scorecard |
-| [`charts/`](./charts/README.md) | line chart, bar and column chart, sparkline, delta pill | City Sustainability Scorecard |
+| [`charts/`](./charts/README.md) | line chart, bar and column chart, sparkline, delta pill | City Sustainability Scorecard, Assisted Report, Peaches report (one style each) |
 
 Rules both kits follow:
 

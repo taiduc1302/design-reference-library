@@ -417,6 +417,26 @@ def kit_origin(folder: str) -> tuple[dict | None, dict]:
     return None, {'spdx': None, 'copyright': None, 'file': None}
 
 
+def kit_upstreams(seed: dict) -> None:
+    """A kit whose meta entry says "several_upstreams": true is drawn from every upstream it carries a licence copy
+    of (one style each): it names them all in `upstreams`, as the token data item does, and has no single `upstream`."""
+    pins = {f['upstream'].split('/')[1]: f for f in json.loads(read('catalog/upstreams.json'))['forks']}
+    copies = [f for f in seed['licence'].get('files') or [] if posixpath.basename(f)[len('LICENSE-'):-len('.txt')] in pins]
+    if len(copies) < 2:
+        raise BuildError(f"{seed['id']}: several_upstreams needs two or more pinned LICENSE-<repository>.txt copies beside the kit, found {len(copies)}")
+    told = [describe_licence(f) for f in copies]
+
+    def common(key):
+        values = {t[key] for t in told}
+        return values.pop() if len(values) == 1 else 'MIXED'
+    seed['upstream'] = None
+    seed['upstreams'] = []
+    for f in copies:
+        pin = pins[posixpath.basename(f)[len('LICENSE-'):-len('.txt')]]
+        seed['upstreams'].append({'repository': pin['upstream'], 'commit': pin['upstream_sha'], 'url': f"https://github.com/{pin['upstream']}/tree/{pin['upstream_sha']}"})
+    seed['licence'] = {'spdx': common('spdx'), 'copyright': common('copyright'), 'file': None, 'files': copies}
+
+
 def kit_seeds(taken_entrypoints: set[str]) -> list[dict]:
     """Discover components/kit items (folder per item, or one module per item). Absent folder -> no items."""
     base = ROOT / KIT_DIR
@@ -720,6 +740,8 @@ def build() -> tuple[dict, list[str], list[str]]:
     for seed in seeds:
         if seed['kind'] == 'kit':  # kits have no catalog entry: their open checks are curated in the meta file
             seed['not_run'] = list((meta['items'].get(seed['id']) or {}).get('not_run', []))
+            if (meta['items'].get(seed['id']) or {}).get('several_upstreams'):
+                kit_upstreams(seed)
     ids = [s['id'] for s in seeds]
     duplicates = sorted({i for i in ids if ids.count(i) > 1})
     if duplicates:

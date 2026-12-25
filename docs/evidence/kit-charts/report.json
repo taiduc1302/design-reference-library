@@ -680,20 +680,261 @@
         "max_diff": 0,
         "changed_blocks": 0
       }
+    },
+    {
+      "case": "line.assisted.area",
+      "title": "Assisted Report area chart (quarterly revenue)",
+      "size": {
+        "width": 1104,
+        "height": 420
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 31,
+      "compared": "string render with options.measure",
+      "estimate": {
+        "changed_pixel_ratio": 0.00037,
+        "mean_abs_diff": 0.024,
+        "max_diff": 55,
+        "changed_blocks": 0
+      },
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "line.assisted.markers",
+      "title": "Assisted Report line chart with markers (margin by year)",
+      "size": {
+        "width": 588,
+        "height": 300
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 38,
+      "compared": "string render with options.measure",
+      "estimate": {
+        "changed_pixel_ratio": 0.00687,
+        "mean_abs_diff": 0.381,
+        "max_diff": 167,
+        "changed_blocks": 27
+      },
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "bar.assisted",
+      "title": "Assisted Report horizontal bars (revenue by segment)",
+      "size": {
+        "width": 588,
+        "height": 300
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 13,
+      "compared": "string render with options.measure",
+      "estimate": {
+        "changed_pixel_ratio": 0.01593,
+        "mean_abs_diff": 1.871,
+        "max_diff": 223,
+        "changed_blocks": 39
+      },
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "sparkline.assisted.revenue",
+      "title": "Assisted Report KPI sparkline \u2014 revenue",
+      "size": {
+        "width": 302,
+        "height": 42
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 9,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "sparkline.assisted.fcf",
+      "title": "Assisted Report KPI sparkline \u2014 fcf",
+      "size": {
+        "width": 302,
+        "height": 42
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 9,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "line.peaches.production",
+      "title": "Peaches Overview trend chart \u2014 Production",
+      "size": {
+        "width": 566,
+        "height": 191
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 93,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "line.peaches.balance",
+      "title": "Peaches Overview trend chart \u2014 Trade Balance (zero line)",
+      "size": {
+        "width": 566,
+        "height": 191
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 89,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "line.peaches.gaps",
+      "title": "Peaches Overview trend chart \u2014 one country with two missing years",
+      "size": {
+        "width": 566,
+        "height": 191
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 87,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "bar.peaches.first",
+      "title": "Peaches Trade share bars \u2014 Export in focus",
+      "size": {
+        "width": 469,
+        "height": 280
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 14,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "bar.peaches.second",
+      "title": "Peaches Trade share bars \u2014 Import in focus",
+      "size": {
+        "width": 469,
+        "height": 280
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 14,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "bar.peaches.highlight",
+      "title": "Peaches Trade share bars \u2014 one row highlighted",
+      "size": {
+        "width": 469,
+        "height": 280
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 14,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
     }
   ],
   "gallery": [
     {
       "width": 1440,
       "reduced_motion": false,
-      "charts": 33,
+      "charts": 60,
       "page_overflow_px": 0,
       "max_chart_spill_px": 0
     },
     {
       "width": 1440,
       "reduced_motion": true,
-      "charts": 33,
+      "charts": 60,
       "page_overflow_px": 0,
       "max_chart_spill_px": 0,
       "moving_elements": 0
@@ -701,14 +942,14 @@
     {
       "width": 1024,
       "reduced_motion": false,
-      "charts": 33,
+      "charts": 60,
       "page_overflow_px": 0,
       "max_chart_spill_px": 0
     },
     {
       "width": 1024,
       "reduced_motion": true,
-      "charts": 33,
+      "charts": 60,
       "page_overflow_px": 0,
       "max_chart_spill_px": 0,
       "moving_elements": 0
@@ -716,14 +957,14 @@
     {
       "width": 768,
       "reduced_motion": false,
-      "charts": 33,
+      "charts": 60,
       "page_overflow_px": 0,
       "max_chart_spill_px": 0
     },
     {
       "width": 768,
       "reduced_motion": true,
-      "charts": 33,
+      "charts": 60,
       "page_overflow_px": 0,
       "max_chart_spill_px": 0,
       "moving_elements": 0
@@ -731,14 +972,14 @@
     {
       "width": 390,
       "reduced_motion": false,
-      "charts": 33,
+      "charts": 60,
       "page_overflow_px": 0,
       "max_chart_spill_px": 0
     },
     {
       "width": 390,
       "reduced_motion": true,
-      "charts": 33,
+      "charts": 60,
       "page_overflow_px": 0,
       "max_chart_spill_px": 0,
       "moving_elements": 0
@@ -746,14 +987,14 @@
     {
       "width": 320,
       "reduced_motion": false,
-      "charts": 33,
+      "charts": 60,
       "page_overflow_px": 0,
       "max_chart_spill_px": 0
     },
     {
       "width": 320,
       "reduced_motion": true,
-      "charts": 33,
+      "charts": 60,
       "page_overflow_px": 0,
       "max_chart_spill_px": 0,
       "moving_elements": 0
@@ -881,6 +1122,162 @@
       "first": "Jan 23Ridership151"
     },
     {
+      "case": "line-assisted",
+      "points": 10,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "2016Harbour Loop86.4%Network average85.9%"
+    },
+    {
+      "case": "line-assisted-area",
+      "points": 12,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "JanRidership182K"
+    },
+    {
+      "case": "line-assisted-paper",
+      "points": 12,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "JanRidership182Plan180"
+    },
+    {
+      "case": "line-assisted-many",
+      "points": 35,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Jan 23Ridership151"
+    },
+    {
+      "case": "line-assisted-series",
+      "points": 12,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "JanHarbour Loop91.2%North Quay88.4%Lighthouse Line84.1%Island Hopper79.8%Network"
+    },
+    {
+      "case": "line-assisted-negative",
+      "points": 12,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "JanPassenger-km versus plan+12.8M"
+    },
+    {
+      "case": "line-assisted-long",
+      "points": 4,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Harbour Loop via Old Customs Wharf and Breakwater Pier (seasonal timetable)On-ti"
+    },
+    {
+      "case": "line-assisted-single",
+      "points": 1,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 1,
+      "first": "JanRidership182Plan180"
+    },
+    {
+      "case": "line-peaches",
+      "points": 12,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "JanRidership182K"
+    },
+    {
+      "case": "line-peaches-zero",
+      "points": 12,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "JanRidership vs plan+2"
+    },
+    {
+      "case": "line-peaches-many",
+      "points": 35,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Jan 23Ridership151"
+    },
+    {
+      "case": "line-peaches-long",
+      "points": 4,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Harbour Loop via Old Customs Wharf and Breakwater Pier (seasonal timetable)Passe"
+    },
+    {
+      "case": "line-peaches-single",
+      "points": 1,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 1,
+      "first": "JanRidership182"
+    },
+    {
       "case": "bar-city-column",
       "points": 6,
       "tooltip_on_every_step": true,
@@ -987,6 +1384,90 @@
       "focus_visible": true,
       "distinct_tooltips": 1,
       "first": "Harbour LoopTrips182"
+    },
+    {
+      "case": "bar-assisted",
+      "points": 8,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "MV TernAvailability97.4%"
+    },
+    {
+      "case": "bar-assisted-dark",
+      "points": 6,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Harbour Loopkg CO2e per crossing412"
+    },
+    {
+      "case": "bar-assisted-negative",
+      "points": 5,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Harbour LoopGap to target+12"
+    },
+    {
+      "case": "bar-assisted-long",
+      "points": 4,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Harbour Loop via Old Customs Wharf and Breakwater Pier (seasonal timetable)Passe"
+    },
+    {
+      "case": "bar-peaches",
+      "points": 6,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Harbour LoopOnline65% (412)Counter35% (221)"
+    },
+    {
+      "case": "bar-peaches-focus",
+      "points": 6,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Harbour LoopOnline65% (412)Counter35% (221)"
+    },
+    {
+      "case": "bar-peaches-long",
+      "points": 2,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 2,
+      "first": "Harbour Loop via Old Customs Wharf and Breakwater Pier (seasonal timetable)On ti"
     }
   ],
   "hostile": [
@@ -1068,6 +1549,111 @@
       "changed_blocks": 0
     },
     {
+      "case": "line-assisted",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "line-assisted-area",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "line-assisted-paper",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "line-assisted-many",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "line-assisted-series",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "line-assisted-negative",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "line-assisted-long",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "line-assisted-single",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "line-assisted-empty",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "line-peaches",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "line-peaches-zero",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "line-peaches-many",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "line-peaches-long",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "line-peaches-single",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "line-peaches-empty",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
       "case": "bar-city-column",
       "changed_pixel_ratio": 0.0,
       "mean_abs_diff": 0.0,
@@ -1138,6 +1724,69 @@
       "changed_blocks": 0
     },
     {
+      "case": "bar-assisted",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "bar-assisted-dark",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "bar-assisted-negative",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "bar-assisted-long",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "bar-assisted-empty",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "bar-peaches",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "bar-peaches-focus",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "bar-peaches-long",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "bar-peaches-empty",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
       "case": "spark-city",
       "changed_pixel_ratio": 0.0,
       "mean_abs_diff": 0.0,
@@ -1174,6 +1823,27 @@
     },
     {
       "case": "spark-city-empty",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "spark-assisted",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "spark-assisted-paper",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "spark-assisted-empty",
       "changed_pixel_ratio": 0.0,
       "mean_abs_diff": 0.0,
       "max_diff": 0,
@@ -1303,6 +1973,111 @@
       "height": 174
     },
     {
+      "id": "line-assisted",
+      "chart": "line",
+      "style": "assisted",
+      "width": 414,
+      "height": 300
+    },
+    {
+      "id": "line-assisted-area",
+      "chart": "line",
+      "style": "assisted",
+      "width": 414,
+      "height": 300
+    },
+    {
+      "id": "line-assisted-paper",
+      "chart": "line",
+      "style": "assisted",
+      "width": 414,
+      "height": 300
+    },
+    {
+      "id": "line-assisted-many",
+      "chart": "line",
+      "style": "assisted",
+      "width": 414,
+      "height": 300
+    },
+    {
+      "id": "line-assisted-series",
+      "chart": "line",
+      "style": "assisted",
+      "width": 414,
+      "height": 300
+    },
+    {
+      "id": "line-assisted-negative",
+      "chart": "line",
+      "style": "assisted",
+      "width": 414,
+      "height": 300
+    },
+    {
+      "id": "line-assisted-long",
+      "chart": "line",
+      "style": "assisted",
+      "width": 414,
+      "height": 300
+    },
+    {
+      "id": "line-assisted-single",
+      "chart": "line",
+      "style": "assisted",
+      "width": 414,
+      "height": 300
+    },
+    {
+      "id": "line-assisted-empty",
+      "chart": "line",
+      "style": "assisted",
+      "width": 414,
+      "height": 300
+    },
+    {
+      "id": "line-peaches",
+      "chart": "line",
+      "style": "peaches",
+      "width": 414,
+      "height": 263
+    },
+    {
+      "id": "line-peaches-zero",
+      "chart": "line",
+      "style": "peaches",
+      "width": 414,
+      "height": 242
+    },
+    {
+      "id": "line-peaches-many",
+      "chart": "line",
+      "style": "peaches",
+      "width": 414,
+      "height": 242
+    },
+    {
+      "id": "line-peaches-long",
+      "chart": "line",
+      "style": "peaches",
+      "width": 414,
+      "height": 228
+    },
+    {
+      "id": "line-peaches-single",
+      "chart": "line",
+      "style": "peaches",
+      "width": 414,
+      "height": 228
+    },
+    {
+      "id": "line-peaches-empty",
+      "chart": "line",
+      "style": "peaches",
+      "width": 414,
+      "height": 228
+    },
+    {
       "id": "bar-city-column",
       "chart": "bar",
       "style": "city",
@@ -1373,6 +2148,69 @@
       "height": 96
     },
     {
+      "id": "bar-assisted",
+      "chart": "bar",
+      "style": "assisted",
+      "width": 414,
+      "height": 400
+    },
+    {
+      "id": "bar-assisted-dark",
+      "chart": "bar",
+      "style": "assisted",
+      "width": 414,
+      "height": 304
+    },
+    {
+      "id": "bar-assisted-negative",
+      "chart": "bar",
+      "style": "assisted",
+      "width": 414,
+      "height": 304
+    },
+    {
+      "id": "bar-assisted-long",
+      "chart": "bar",
+      "style": "assisted",
+      "width": 414,
+      "height": 208
+    },
+    {
+      "id": "bar-assisted-empty",
+      "chart": "bar",
+      "style": "assisted",
+      "width": 414,
+      "height": 100
+    },
+    {
+      "id": "bar-peaches",
+      "chart": "bar",
+      "style": "peaches",
+      "width": 414,
+      "height": 306
+    },
+    {
+      "id": "bar-peaches-focus",
+      "chart": "bar",
+      "style": "peaches",
+      "width": 414,
+      "height": 306
+    },
+    {
+      "id": "bar-peaches-long",
+      "chart": "bar",
+      "style": "peaches",
+      "width": 414,
+      "height": 242
+    },
+    {
+      "id": "bar-peaches-empty",
+      "chart": "bar",
+      "style": "peaches",
+      "width": 414,
+      "height": 120
+    },
+    {
       "id": "spark-city",
       "chart": "sparkline",
       "style": "city",
@@ -1413,6 +2251,27 @@
       "style": "city",
       "width": 76,
       "height": 22
+    },
+    {
+      "id": "spark-assisted",
+      "chart": "sparkline",
+      "style": "assisted",
+      "width": 300,
+      "height": 42
+    },
+    {
+      "id": "spark-assisted-paper",
+      "chart": "sparkline",
+      "style": "assisted",
+      "width": 414,
+      "height": 42
+    },
+    {
+      "id": "spark-assisted-empty",
+      "chart": "sparkline",
+      "style": "assisted",
+      "width": 300,
+      "height": 42
     },
     {
       "id": "pill-city-good",
@@ -1460,7 +2319,7 @@
   "keyboard_first_tab_stop": "",
   "forced_colors": {
     "emulated": true,
-    "charts": 33,
+    "charts": 60,
     "charts_without_marks": []
   }
 }

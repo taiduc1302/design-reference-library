@@ -5,6 +5,9 @@
    (source page's data and options, port stylesheet only) and the kit chart (same data in the uniform shape,
    port stylesheet + kit-charts.css) are rendered at the port's size in the same Chromium and pixel-diffed.
    Required: 0 changed pixels and a maximum channel difference of 0.
+   Pairs marked `approx` (the Assisted Report style) lay their plot out from measured label widths: there the
+   mounted chart and the string render that is given a real measurer (options.measure) must be at 0, and the plain
+   string render, which estimates the widths, is reported with its difference and held under APPROX_LIMIT.
 2. GENERALITY — components/kit/charts/examples/gallery.html (every chart, every style, the fictional
    "Harbourline Ferry Network" data incl. stress cases) at 1440/1024/768/390/320 px with and without reduced
    motion: no horizontal overflow of the page or of any chart, every chart has an accessible name, no console
@@ -32,6 +35,9 @@ OUT = ROOT / '.qa-output' / 'kit-charts'
 EVIDENCE = ROOT / 'docs' / 'evidence' / 'kit-charts'
 GALLERY = '/components/kit/charts/examples/gallery.html'
 WIDTHS = (1440, 1024, 768, 390, 320)
+# Largest share of changed pixels allowed for a string render with estimated label widths (pairs marked `approx`).
+# Measured on 2026-12-25: see the `estimate` entries of the report.
+APPROX_LIMIT = 0.03
 
 HOSTILE_CSS = ("body{font-family:Georgia,serif;line-height:2;letter-spacing:2px;text-transform:uppercase;color:#f0f;font-size:21px}"
                " div div,div span,div p{padding:3px;margin:4px;line-height:2.2;font-size:20px;font-weight:900;background:yellow}"
@@ -56,7 +62,7 @@ async function run(e, side) {
   const frame = side === 'port' ? e.portFrame : e.kitFrame;
   let slot = t;
   if (frame) { t.innerHTML = frame; slot = t.querySelector('[data-slot]'); }
-  await (side === 'port' ? e.port(slot) : side === 'mounted' ? e.kitMount(slot) : e.kit(slot));
+  await (side === 'port' ? e.port(slot) : side === 'mounted' ? e.kitMount(slot) : side === 'exact' ? e.kitExact(slot) : e.kit(slot));
   await document.fonts.ready;
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 }
@@ -97,7 +103,7 @@ def run_equivalence(browser, base, report, only_cases):
     page = ctx.new_page()
     Watch(page, base, report, 'equivalence')
     page.goto(f'{base}/.qa-output/kit-charts/harness.html?case=__list__')
-    cases = page.evaluate("import('/components/kit/charts/examples/equivalence.mjs').then((m) => Object.entries(m.EQUIVALENCE).map(([k, e]) => ({ key: k, title: e.title, size: e.size, mounted: typeof e.kitMount === 'function' })))")
+    cases = page.evaluate("import('/components/kit/charts/examples/equivalence.mjs').then((m) => Object.entries(m.EQUIVALENCE).map(([k, e]) => ({ key: k, title: e.title, size: e.size, mounted: typeof e.kitMount === 'function', exact: typeof e.kitExact === 'function', approx: !!e.approx })))")
     out = OUT / 'equivalence'
     out.mkdir(parents=True, exist_ok=True)
     for name in sorted(set(only_cases or []) - {c['key'] for c in cases}):
@@ -107,7 +113,7 @@ def run_equivalence(browser, base, report, only_cases):
         if only_cases and key not in only_cases:
             continue
         shots = {}
-        sides = ('port', 'kit', 'mounted') if case['mounted'] else ('port', 'kit')
+        sides = ('port', 'kit') + (('mounted',) if case['mounted'] else ()) + (('exact',) if case['exact'] else ())
         for side in sides:
             page.goto(f'{base}/.qa-output/kit-charts/harness.html?case={key}&side={side}')
             page.wait_for_selector('body[data-ready="1"]', state='attached', timeout=20000)
@@ -115,7 +121,20 @@ def run_equivalence(browser, base, report, only_cases):
             page.screenshot(path=str(shots[side]), clip={'x': 0, 'y': 0, 'width': case['size']['width'], 'height': case['size']['height']})
         result = compare(shots['port'], shots['kit'], out / f'{key}--compare.png')
         ink = page.evaluate("(() => { const t = document.querySelector('#t'); return t.querySelectorAll('svg *, img, table, li, span').length; })()")
-        entry = {'case': key, 'title': case['title'], 'size': case['size'], 'dpr': 2, **result, 'kit_elements': ink}
+        note = ''
+        if case['approx']:
+            # the plain string render estimates label widths: report it, hold it under the limit, require 0 of the exact render
+            if not (case['exact'] and case['mounted']):
+                report['failures'].append(f'equivalence {key}: an approx pair needs kitExact and kitMount')
+                continue
+            exact = compare(shots['port'], shots['exact'], out / f'{key}--compare-exact.png')
+            entry = {'case': key, 'title': case['title'], 'size': case['size'], 'dpr': 2, **exact, 'kit_elements': ink, 'compared': 'string render with options.measure', 'estimate': result}
+            if result['changed_pixel_ratio'] > APPROX_LIMIT:
+                report['failures'].append(f"equivalence {key} (estimated label widths): changed {result['changed_pixel_ratio'] * 100:.3f} %, over the limit of {APPROX_LIMIT * 100:.1f} %")
+            note = f", estimated widths {result['changed_pixel_ratio'] * 100:.2f} % ({result['changed_blocks']} blocks)"
+            result = exact
+        else:
+            entry = {'case': key, 'title': case['title'], 'size': case['size'], 'dpr': 2, **result, 'kit_elements': ink}
         report['equivalence'].append(entry)
         if result['changed_pixel_ratio'] != 0 or result['max_diff'] != 0:
             report['failures'].append(f"equivalence {key}: changed {result['changed_pixel_ratio'] * 100:.3f} %, max channel diff {result['max_diff']}")
@@ -126,7 +145,7 @@ def run_equivalence(browser, base, report, only_cases):
             entry['mounted'] = mounted
             if mounted['changed_pixel_ratio'] != 0 or mounted['max_diff'] != 0:
                 report['failures'].append(f"equivalence {key} (mounted): changed {mounted['changed_pixel_ratio'] * 100:.3f} %, max channel diff {mounted['max_diff']}")
-        print(f"  equivalence {key}: {result['changed_pixel_ratio'] * 100:.2f} % (max diff {result['max_diff']})" + (f", mounted {entry['mounted']['changed_pixel_ratio'] * 100:.2f} % (max diff {entry['mounted']['max_diff']})" if case['mounted'] else ''))
+        print(f"  equivalence {key}: {result['changed_pixel_ratio'] * 100:.2f} % (max diff {result['max_diff']})" + (f", mounted {entry['mounted']['changed_pixel_ratio'] * 100:.2f} % (max diff {entry['mounted']['max_diff']})" if case['mounted'] else '') + note)
     ctx.close()
 
 
@@ -342,7 +361,8 @@ def main():
                 old.unlink()
         EVIDENCE.mkdir(parents=True, exist_ok=True)
         for entry in report['equivalence']:
-            shrink(OUT / 'equivalence' / f"{entry['case']}--compare.png", EVIDENCE / f"equivalence--{entry['case']}.png", 700)
+            # an approx pair shows the comparison that is required to be 0: the string render with a real measurer
+            shrink(OUT / 'equivalence' / f"{entry['case']}--compare{'-exact' if 'estimate' in entry else ''}.png", EVIDENCE / f"equivalence--{entry['case']}.png", 700)
         for src, dst in evidence_shots:
             shrink(src, EVIDENCE / dst)
         (EVIDENCE / 'report.json').write_text(json.dumps(report, indent=2, default=str), encoding='utf-8')
