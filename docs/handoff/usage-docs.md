@@ -50,7 +50,7 @@ Where the source does the same, the default output is unchanged and the caller i
 - TWR-2: `producers` that is missing or not an array throws `TypeError: producers must be an array`.
 - TWR-3: source behaviour (the measure prints the selected country, then always ranks 1 and 2). The default is unchanged; `warnings` says when a country is printed twice, and the new input option `ranking: 'distinct'` avoids it.
 - TWR-4: each flow needs only its own total and list; the other pair may be left out, and a value that is given there is checked.
-- TWR-5: a selected country without trade is drawn with $0 as in the source; `warnings` names a selected country that is in none of the three lists, and the short form of a listed name (`USA`) throws.
+- TWR-5: a selected country without trade is drawn with $0 as in the source; `warnings` names a selected country that is in none of the three lists, and the short form of a listed name (`USA`) throws. The first version of this repair also refused a listed country whose name is the short form of another listed one (FAOSTAT has both "China" and "China, mainland"); a listed name is now always accepted.
 - CPK-2: an input without the `city` member throws; `city: null` still renders nothing, as the source measure does.
 - CPK-3: the icon stroke and the Action tint follow `--cpk-accent` (measured: both change with the property; default colours are the same).
 - CPK-4: source behaviour (literal year 2024, literal "10-Year Analysis"). The card is unchanged; `warnings` names a series that ends in another year while `currentYear` is not given, a judged year without a row and a series that is not ten rows.
