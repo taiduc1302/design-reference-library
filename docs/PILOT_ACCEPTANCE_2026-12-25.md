@@ -1,6 +1,6 @@
 # Pilots of issue #2: acceptance record
 
-Date: 25 December 2026. Criteria: [pilot specifications of 17 November 2026](CHANMENG666_PILOT_ACCEPTANCE_2026-11-17.md). Statuses as in the [QA evidence policy](QA_EVIDENCE_POLICY.md). Host of every run below: Windows 11, Node 24.18.0; other Node versions NOT_RUN. All data is invented. No upstream code was copied or run.
+Date: 25 December 2026. Criteria: [pilot specifications of 17 November 2026](CHANMENG666_PILOT_ACCEPTANCE_2026-11-17.md). Statuses as in the [QA evidence policy](QA_EVIDENCE_POLICY.md). Host of every run below: Windows 11, Node 24.18.0; other Node versions NOT_RUN. All data is invented. No upstream code was copied or run. The two source records in [`catalog/chanmeng666-opportunity-matrix.json`](../catalog/chanmeng666-opportunity-matrix.json) carry the results in their own field `pilot`; their research statuses stay as they were.
 
 ## Evidence receipts (pilot A): PASS
 
@@ -24,3 +24,38 @@ Exit criteria:
 - **Failure modes**: the section "What it does not prove" of the pilot's README.
 
 Still not approved, as in the specification: live procurement actions, portal submission, an automatic winner of a conflict, use in a product without its own tests.
+
+## Geometry (pilot B): ArchLang NOT_RUN, the reference harness PASS
+
+### Why the third-party project was not run
+
+Rule of this pilot: code of a third party runs only after it was read, from a copy outside the repository, with a small list of dependencies and without install scripts. ArchLang was cloned and read about at commit `de8fece3c70618d61ae25e0b272678a2cb179e63`; nothing of it was installed, built or started. What was counted there:
+
+| Fact | Value |
+|---|---|
+| Built files (`dist`) in the repository | none; the packages start from `dist/index.js`, which the build tool `tsup` makes |
+| Code that the entry `src/index.ts` reaches through its imports | at least 513 files, 198,779 lines |
+| The 3D package on top of it | 85 files, 40,772 lines, four further packages at run time |
+| Entries in the lock file | 706, of which 149 are tied to an operating system or processor and 4 run install scripts |
+| Licence | MIT, `LICENSE` read in the root and in the 3D package; parts are adapted from another MIT project (its `THIRD-PARTY-NOTICES.md`) |
+
+About 240,000 lines cannot be read before a run, and the dependency list is not small. Two ways round the dependency list were considered and not tried: Node 24 may be able to start the TypeScript source by itself, and the published core package names only three optional dependencies. Both would run the same unread code. So the result is **NOT_RUN**, not a judgement about the project. Consequence: whether ArchLang keeps 10 m at 10 m is not known. To try again: a machine that holds nothing else and has no network, then the harness below.
+
+Its own description limits it to floor plans, with "no sections, elevations or BIM" in the 3D preview. It is architectural visualisation, not a civil quantity tool.
+
+### The reference harness
+
+Code: [`engineering/pilots/geometry-reference/`](../engineering/pilots/geometry-reference/README.md). Command: `node --test engineering/tests/pilot-geometry-reference.test.mjs`, 13 tests, 0 failures.
+
+| Criterion of the specification | Result | What was seen |
+|---|---|---|
+| 10 m stay 10 m in both coordinate conventions | PASS | millimetres with Y down, metres with Y up, and feet with swapped axes, there and back |
+| Known area and volume against an exact reference | PASS | 25 m² and 26.25 m³, worked out by hand; the code measures in another way |
+| Flipped Y, swapped X/Y, mixed units, changed file | PASS (each fails) | every one gives FAIL with the reading that would fit, or a refusal to hand out numbers |
+| SVG and DXF as exports, GLB on its own | PASS | three readers, each with its own source and its own checks |
+| Plan, section and 3D view from one model | partly | plan and body are compared with the same corners; no section and no 3D view was made |
+
+- **The tests can fail**: 26 single faults in copies of the code each made at least one test fail (separate run, script not in the repository).
+- **A real file as data**: one file that the ArchLang project publishes, `docs-site/public/3d/first-room.glb` at the commit above (SHA-256 `df4a47f54a3ada1c2606a02d28c4707c0cf2b0e6f6200798439e07b34276058e`), was read with the GLB reader outside the repository. The floor measures 4.2 by 3.6 m, as its source text says. The outer walls measure 8.646 m³, the same as by hand (ring of 4.4 x 3.8 less 4.0 x 3.4, 3 m high, less a door of 0.9 x 2.1 and a window of 1.4 x 1.2, 0.2 m thick). This shows that the reader copes with a file it was not written for. It is no acceptance of ArchLang: the reference trench was not drawn with it. The reading also showed that a wall made of touching boxes was refused as open; the rule was corrected and has a test.
+
+Still not approved, as in the specification: surfaces for earthworks, quantities for a price, any claim taken from a rendered view.
