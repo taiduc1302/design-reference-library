@@ -11,8 +11,8 @@ What it does
 2. Section-by-section comparison at 1440 x 900 and 390 x 844: both pages are
    scrolled through once (reveals and charts fire as for a reader), then jumped
    to the same layout-derived scroll position per section, left to settle
-   (scrub 1.4 s, chart entrance 2.2 s), their hero shaders frozen at the same
-   time value (same ShaderLab code on both sides) and captured with CSS
+   (scrub 1.4 s, chart entrance 2.2 s; in the structure pass until two pictures
+   in a row are equal), their hero shaders frozen at the same time value (same ShaderLab code on both sides) and captured with CSS
    animations disabled. Two passes:
      structure - Paper Shaders blocked upstream and the port's warp off, so the
                  paper half is plain on both sides (fidelity of everything else);
@@ -41,6 +41,7 @@ import json
 import shutil
 import subprocess
 import sys
+import time
 from functools import partial
 from http.server import ThreadingHTTPServer
 from pathlib import Path
@@ -55,6 +56,7 @@ PIN = '93d90e32f713d51234150fd0a1725f9531967625'
 DEMO = '/components/fidelity/assisted-report/demo.html'
 SHADER_T = 2.0
 STRUCTURE_LIMIT = 0.03  # a section fails the structure pass above 3 % differing pixels
+REST_LIMIT_S = 30  # how long a section may keep moving before the structure pass gives up on it
 
 # (name, upstream selector, port selector, mode)
 SECTIONS = [
@@ -146,7 +148,26 @@ def read_through(page):
     page.wait_for_timeout(2600)
 
 
-def capture_sections(page, side, width, pass_name, freeze_js):
+def picture_at_rest(page, path, freeze_js):
+    """Take the picture until two in a row are equal; False when the page still moves after REST_LIMIT_S.
+
+    A fixed wait is too short on a busy computer: GSAP counts a frame of over half a second as 33 ms, and the hero of
+    the original came to rest after 4.9 s there, 0.7 s after its picture had been taken (3.7 and 4.2 % for 0.4 %).
+    """
+    last, begun = None, time.monotonic()
+    while time.monotonic() - begun < REST_LIMIT_S:
+        page.evaluate(SETTLE_PARALLAX)
+        page.wait_for_timeout(200)
+        page.evaluate(freeze_js)
+        page.wait_for_timeout(120)
+        now = page.screenshot(path=str(path), animations='disabled')
+        if now == last:
+            return True
+        last = now
+    return False
+
+
+def capture_sections(page, side, width, pass_name, freeze_js, moving):
     shots, positions = {}, {}
     for name, up_sel, port_sel, mode in SECTIONS:
         sel = up_sel if side == 'upstream' else port_sel
@@ -154,12 +175,16 @@ def capture_sections(page, side, width, pass_name, freeze_js):
         positions[name] = y
         page.evaluate(f'window.scrollTo(0, {y})')
         page.wait_for_timeout(4200 if mode == 'zero' else 2700)
-        page.evaluate(SETTLE_PARALLAX)
-        page.wait_for_timeout(200)
-        page.evaluate(freeze_js)
-        page.wait_for_timeout(120)
         path = OUT / f'{pass_name}-{width}-{name}-{side}.png'
-        page.screenshot(path=str(path), animations='disabled')
+        if pass_name == 'structure':
+            if not picture_at_rest(page, path, freeze_js):
+                moving.append(f'structure {width}px {name}: the {side} page still moves after {REST_LIMIT_S} s, nothing to compare')
+        else:  # the upstream background keeps animating here
+            page.evaluate(SETTLE_PARALLAX)
+            page.wait_for_timeout(200)
+            page.evaluate(freeze_js)
+            page.wait_for_timeout(120)
+            page.screenshot(path=str(path), animations='disabled')
         shots[name] = path
     return shots, positions
 
@@ -195,7 +220,7 @@ def run_comparison(browser, up_base, port_base, report):
                 page.mouse.move(width / 2, height / 2)
                 page.wait_for_timeout(800)
                 read_through(page)
-                shots, positions = capture_sections(page, side, width, pass_name, freeze)
+                shots, positions = capture_sections(page, side, width, pass_name, freeze, report['failures'])
                 sides[side] = {'shots': shots, 'positions': positions, 'height': page.evaluate('document.documentElement.scrollHeight'),
                                'errors': list(data['errors']), 'external': data['external']()}
                 ctx.close()
