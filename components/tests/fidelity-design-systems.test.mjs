@@ -205,6 +205,19 @@ test('accent family and data-colour derivations follow the formulas', () => {
   assert.equal(isWarm(140, 67), false);
 });
 
+test('SOURCE.md D4 names exactly the presets whose values the source does not give', () => {
+  const chosen = (list) => Object.entries(list).filter(([, p]) => p.basis === 'choice').map(([name]) => name);
+  const { presets } = json.systems['pbi-theme'];
+  const shapes = chosen(presets.shapes);
+  const buttons = chosen(presets.buttons);
+  assert.deepEqual([shapes.length, Object.keys(presets.shapes).length, buttons.length, Object.keys(presets.buttons).length], [6, 21, 5, 9]);
+  const d4 = text(join(DIR, 'SOURCE.md')).split('\n').find((l) => l.startsWith('| D4 |'));
+  const [, givenShapes, givenButtons] = /11 of 30 presets are not specified in the docs: 6 of the 21 shapes \(([^)]+)\) and 5 of the 9 buttons \(([^)]+)\)\./.exec(d4);
+  const names = (list) => list.replaceAll('`', '').split(', ').sort();
+  assert.deepEqual(names(givenShapes), shapes.sort());
+  assert.deepEqual(names(givenButtons), buttons.sort());
+});
+
 test('a wrong brand colour is named (PBI-2); a grey primary is reported and its palette is unchanged (PBI-3)', () => {
   const good = { primary: '#20252e', secondary: '#f5b833', tertiary: '#3b82f6' };
   for (const name of Object.keys(good)) {
