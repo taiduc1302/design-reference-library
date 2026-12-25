@@ -8,7 +8,6 @@
     "city-performance-insight",
     "city-dimension-card",
     "city-rank-card",
-    "city-tutorial",
     "peaches-tutorial",
     "city-ranking-cells",
     "peaches-test-donut",
@@ -1303,6 +1302,154 @@
           "selector": ".pbi-shape--info-card .pbi-shape__title",
           "property": "color",
           "expect": "rgb(1, 2, 3)"
+        }
+      ]
+    },
+    {
+      "id": "city-tutorial",
+      "catalogIds": [
+        "city-tutorial"
+      ],
+      "folder": "city-tutorial",
+      "doc": "USAGE.md",
+      "modules": [
+        "city-tutorial.mjs"
+      ],
+      "stylesheets": [
+        "city-tutorial.css"
+      ],
+      "tokenSheets": [
+        "../design-systems/city.css"
+      ],
+      "requiredBlocks": [
+        "api",
+        "input",
+        "throws",
+        "fallbacks",
+        "css-vars",
+        "example",
+        "hard-wired",
+        "listing"
+      ],
+      "inputs": [
+        {
+          "schema": "input.schema.json",
+          "module": "city-tutorial.mjs",
+          "render": "renderTutorialStep",
+          "compute": "computeTutorialStep",
+          "mount": "mountTutorial",
+          "renderArgs": [
+            {
+              "idPrefix": "ex"
+            }
+          ],
+          "rootMarker": "class=\"ctu\""
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example.html",
+          "rootSelector": ".ctu",
+          "settleMs": 600,
+          "input": {
+            "schema": "input.schema.json",
+            "index": 1
+          }
+        }
+      ],
+      "exampleRenders": {
+        "input.schema.json": [
+          "Tutorial · Step 3 of 7",
+          "Understanding the Rankings",
+          "Close tutorial",
+          "Next step",
+          "Back to previous step"
+        ]
+      },
+      "listings": {
+        "steps": {
+          "module": "city-tutorial.mjs",
+          "from": "TUTORIALS",
+          "each": "steps",
+          "columns": [
+            [
+              "`page`",
+              "$key",
+              "code"
+            ],
+            [
+              "`step`",
+              "n"
+            ],
+            [
+              "Card title",
+              "title"
+            ],
+            [
+              "Points at (`target.key`)",
+              "target.key",
+              "code"
+            ],
+            [
+              "Buttons",
+              "buttons[].text"
+            ],
+            [
+              "Source measure",
+              "measure",
+              "code"
+            ]
+          ]
+        }
+      },
+      "hardWired": [
+        "Every step card: step label (Tutorial · Step <n> of 7), title, lead, tiles, tips and the progress bar are the text of the 23 source measures (the MEASURES export)",
+        "CLOSE, NEXT, Start Tutorial, Close Tutorial and Explore (button art, drawn as images) and BACK (added)",
+        "Close tutorial, Next step, Start Tutorial, Close Tutorial and Explore, Back to previous step (accessible names of the buttons)",
+        "Close, Next, Back (button text in the sheet layout)",
+        "Tutorial dialog. Right and left arrow keys move between steps; Escape closes the tutorial. (hidden key hint)",
+        "<step label>: <title> (announced after Next or Back)",
+        "Card positions, arrow positions and angles, dimming colour #002F49 at 53 % transparency"
+      ],
+      "hardWiredProbes": [
+        "Tutorial · Step ",
+        "aria-label=\"Close tutorial\"",
+        "aria-label=\"Next step\"",
+        "aria-label=\"Start Tutorial\"",
+        "Right and left arrow keys move between steps; Escape closes the tutorial.",
+        "Welcome to the Urban Livability Dashboard",
+        "Understanding the Rankings"
+      ],
+      "cssVars": {
+        "--ctu-k": "Internal: scale of the overlay (target width / 1280), set by `mountTutorial` on every resize. Do not set it.",
+        "--ctu-z": "Stacking order of the overlay inside its target in the canvas layout. Set it on the target or any ancestor.",
+        "--ctu-transform": "Internal: the scale transform of the 1280 × 720 layer, set by `mountTutorial`. Static markup from `renderTutorialStep` has no transform and is drawn at 1280 × 720.",
+        "--x": "Internal: left edge of a card, arrow or button in canvas px, written inline by the renderer.",
+        "--y": "Internal: top edge, as above.",
+        "--w": "Internal: width, as above.",
+        "--h": "Internal: height, as above.",
+        "--z": "Internal: stacking order of the part inside the overlay, from the source report.",
+        "--ctu-progress": "Internal: width of the progress bar, written inline from the source measure.",
+        "--ctu-sheet-z": "Stacking order of the bottom sheet, which is fixed to the viewport. Raise it when your page has a header above 1000."
+      },
+      "themeProbes": [
+        {
+          "css": "#page { --ctu-z: 77; }",
+          "selector": ".ctu[data-layout='canvas']",
+          "property": "z-index",
+          "expect": "77"
+        },
+        {
+          "css": ":root { --ctu-z: 77; }",
+          "selector": ".ctu[data-layout='canvas']",
+          "property": "z-index",
+          "expect": "77"
+        },
+        {
+          "css": "",
+          "selector": "[data-tutorial-target]",
+          "property": "border-top-width",
+          "expect": "2px"
         }
       ]
     }

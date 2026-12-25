@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/taiduc1302/design-reference-library/components/fidelity/city-tutorial/input.schema.json",
+  "title": "City tutorial step",
+  "description": "Input of computeTutorialStep and renderTutorialStep (city-tutorial.mjs), and the `page` and `step` members of the mountTutorial options: which tutorial and which of its steps. The step cards, their text, positions, arrows and buttons are fixed per page and step; nothing else can be passed in. The code ignores unknown members; this schema rejects them to catch typos.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "page"
+  ],
+  "properties": {
+    "page": {
+      "enum": [
+        "executive-summary",
+        "performance",
+        "ranking",
+        "temporal-analysis",
+        "ten-year-overview"
+      ],
+      "description": "Key of the report page whose tutorial is shown (a key of TUTORIALS, not the page title). Each has seven steps. ten-year-overview repeats the temporal-analysis cards without targets and with square dimming; the source report cannot open it (TUTORIALS['ten-year-overview'].reachable is false)."
+    },
+    "step": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 7,
+      "default": 1,
+      "description": "Step to show, counted from 1. Step 1 has Close and Start Tutorial, steps 2 to 6 have Close and Next and an arrow, step 7 has Close Tutorial and Explore only. From step 2 on a Back button is added (not in the source; in the canvas layout it is visible only while it has keyboard focus). null counts as 1."
+    }
+  },
+  "x-throws": [
+    {
+      "pointer": "",
+      "mutation": {
+        "set": null
+      },
+      "when": "input is not an object (null, a string, no argument)",
+      "error": "TypeError",
+      "message": "input must be an object"
+    },
+    {
+      "pointer": "/page",
+      "mutation": "remove",
+      "when": "missing",
+      "error": "RangeError",
+      "message": "page must be one of executive-summary, performance, ranking, temporal-analysis, ten-year-overview"
+    },
+    {
+      "pointer": "/page",
+      "mutation": {
+        "set": "Ranking"
+      },
+      "when": "the page title instead of the key (keys are lower case with hyphens)",
+      "error": "RangeError",
+      "message": "page must be one of executive-summary, performance, ranking, temporal-analysis, ten-year-overview"
+    },
+    {
+      "pointer": "/page",
+      "mutation": {
+        "set": "constructor"
+      },
+      "when": "any other unknown key",
+      "error": "RangeError",
+      "message": "page must be one of executive-summary, performance, ranking, temporal-analysis, ten-year-overview"
+    },
+    {
+      "pointer": "/step",
+      "mutation": {
+        "set": 0
+      },
+      "when": "below 1",
+      "error": "RangeError",
+      "message": "step must be an integer from 1 to 7"
+    },
+    {
+      "pointer": "/step",
+      "mutation": {
+        "set": 8
+      },
+      "when": "above the last step",
+      "error": "RangeError",
+      "message": "step must be an integer from 1 to 7"
+    },
+    {
+      "pointer": "/step",
+      "mutation": {
+        "set": "3"
+      },
+      "when": "a string",
+      "error": "RangeError",
+      "message": "step must be an integer from 1 to 7"
+    },
+    {
+      "pointer": "/step",
+      "mutation": {
+        "set": 2.5
+      },
+      "when": "a fraction",
+      "error": "RangeError",
+      "message": "step must be an integer from 1 to 7"
+    }
+  ],
+  "x-fallbacks": [
+    {
+      "pointer": "/step",
+      "mutation": "remove",
+      "result": "Step 1: the welcome card with Close and Start Tutorial, no arrow, no Back.",
+      "contains": [
+        "data-step=\"1\"",
+        "data-kind=\"start\"",
+        "City Rankings Dashboard"
+      ],
+      "notContains": [
+        "ctu-arrow",
+        "data-kind=\"back\""
+      ]
+    },
+    {
+      "pointer": "/step",
+      "mutation": {
+        "set": null
+      },
+      "result": "The same as a missing step.",
+      "contains": [
+        "data-step=\"1\""
+      ]
+    },
+    {
+      "pointer": "/step",
+      "mutation": {
+        "set": 7
+      },
+      "result": "The last step: one button, Close Tutorial and Explore (and the added Back).",
+      "contains": [
+        "data-kind=\"finish\"",
+        "data-kind=\"back\"",
+        "Ready to Compare!"
+      ],
+      "notContains": [
+        "data-kind=\"next\"",
+        "data-kind=\"close\"",
+        "ctu-arrow"
+      ]
+    },
+    {
+      "pointer": "/page",
+      "mutation": {
+        "set": "ten-year-overview"
+      },
+      "result": "The Temporal Analysis card of that step with square dimming.",
+      "contains": [
+        "data-radius=\"0\"",
+        "Trend Line Chart"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "page": "executive-summary"
+    },
+    {
+      "page": "ranking",
+      "step": 3
+    }
+  ]
+}

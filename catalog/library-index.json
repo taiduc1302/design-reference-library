@@ -1848,8 +1848,8 @@
       ],
       "demo": "components/fidelity/city-tutorial/demo.html",
       "source_doc": "components/fidelity/city-tutorial/SOURCE.md",
-      "usage_doc": null,
-      "input_schema": null,
+      "usage_doc": "components/fidelity/city-tutorial/USAGE.md",
+      "input_schema": "components/fidelity/city-tutorial/input.schema.json",
       "design_doc": null,
       "licence": {
         "spdx": "MIT",
@@ -1946,9 +1946,11 @@
         "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt",
         "components/fidelity/city-shared/city-shared.mjs",
         "components/fidelity/city-tutorial/SOURCE.md",
+        "components/fidelity/city-tutorial/USAGE.md",
         "components/fidelity/city-tutorial/city-tutorial.css",
         "components/fidelity/city-tutorial/city-tutorial.mjs",
         "components/fidelity/city-tutorial/fixtures.mjs",
+        "components/fidelity/city-tutorial/input.schema.json",
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
       ]
