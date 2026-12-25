@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>With / without toggle - usage example (fictional data)</title>
+<link rel="stylesheet" href="./with-without-toggle.css">
+<style>
+  body { margin: 16px; background: #ffffff; }
+  #compare { max-width: 1040px; margin: 0 auto; } /* the component adapts to this width, not to the viewport */
+</style>
+</head>
+<body>
+<div id="compare"></div>
+<script type="module">
+import { mountWithWithoutToggle } from './with-without-toggle.mjs';
+
+// Fictional: the Friday evening sailing from Port Maren, with walk-up boarding and with timed tickets.
+const input = {
+  eyebrow: 'Harbourline Ferry Network, Port Maren',
+  title: 'The same Friday sailing, two ways',
+  intro: 'The 17:40 to Skerry Point carries the same cars and foot passengers. Compare walk-up boarding with timed tickets that spread arrivals over the hour before departure.',
+  footnote: 'Invented figures for a fictional ferry operator. Not a forecast or a measured result.',
+  initialState: 'with',
+  labels: {
+    group: 'Show the sailing',
+    without: 'Walk-up boarding',
+    with: 'With timed tickets',
+    baseline: 'Walk-up baseline',
+    deltaSuffix: 'vs walk-up',
+    dotsOpen: 'Left behind',
+    dotsClosed: 'On board',
+    staticNote: 'This is the sailing “{state}”. The comparison switch needs JavaScript.',
+  },
+  states: {
+    without: {
+      headline: 'Everyone arrives in the last twenty minutes',
+      summary: 'The queue backs up past the terminal gate, loading starts late and the last cars wait for the next sailing.',
+      announce: 'Walk-up boarding: 64% of sailings leave on time, 9 cars left behind.',
+    },
+    with: {
+      headline: 'Boarding runs to the timetable',
+      summary: 'Ticket slots spread arrivals, the deck crew loads lane by lane and the ramp lifts on the minute.',
+      announce: 'With timed tickets: 91% of sailings leave on time, 1 car left behind.',
+    },
+  },
+  metrics: [
+    { id: 'on-time', label: 'Sailings that leave on time', unit: '%', decimals: 0, without: 64, with: 91 },
+    { id: 'queue', label: 'Longest wait at the gate', unit: 'min', decimals: 0, without: 18, with: 7 },
+  ],
+  split: {
+    label: 'Where the 40 minutes before departure go',
+    unit: 'min',
+    decimals: 0,
+    parts: [
+      { id: 'queue', label: 'Queueing', without: 22, with: 8 },
+      { id: 'loading', label: 'Loading', without: 14, with: 14 },
+      { id: 'spare', label: 'Spare', without: 4, with: 18 },
+    ],
+  },
+  dots: { label: 'Cars left on the quay at departure', without: 9, with: 1 },
+};
+
+const view = mountWithWithoutToggle(document.querySelector('#compare'), input, {
+  idPrefix: 'sailing',
+  onChange: (next, previous) => { document.title = `Showing: ${next}`; }, // called after every switch
+});
+// view.setState('without'), view.toggle(), view.getState(); view.update(nextInput) keeps the state; view.destroy() removes the listeners.
+</script>
+</body>
+</html>

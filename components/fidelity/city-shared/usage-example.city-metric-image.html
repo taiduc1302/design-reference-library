@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>City metric image picker - usage example (fictional data)</title>
+<link rel="stylesheet" href="../design-systems/city.css"><!-- only for the colours of this page; the picker has no stylesheet -->
+<style>
+  body { margin: 16px; font: 13px var(--city-font); color: var(--city-text-primary); background: var(--city-canvas); }
+  #tile { display: block; width: 64px; height: 64px; border-radius: var(--city-radius-md); }
+  .row { display: flex; gap: 8px; margin-top: 12px; }
+  .row img { width: 40px; height: 40px; border-radius: var(--city-radius-sm); }
+</style>
+</head>
+<body>
+<p id="caption"></p>
+<img id="tile" alt="">
+<div class="row" id="defaults" aria-label="The five placeholder tiles"></div>
+<script type="module">
+import { selectMetricImage, metricForParameterOrder, METRIC_PARAMETER_ORDER } from './metric-image.mjs';
+
+// Fictional: the Harbourline Ferry Network shows its own picture for the selected metric (plain colour tiles here).
+const input = {
+  order: 2,
+  images: {
+    livability: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 fill=%22%230066CC%22/%3E%3C/svg%3E',
+    affordability: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 fill=%22%231565C0%22/%3E%3C/svg%3E',
+    transit: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 fill=%22%23357B7B%22/%3E%3C/svg%3E',
+    greenSpace: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 fill=%22%234A9B9B%22/%3E%3C/svg%3E',
+    emissions: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 fill=%22%23C62828%22/%3E%3C/svg%3E',
+  },
+};
+
+// The function returns a URL or null: decide yourself what an empty selection shows.
+const url = selectMetricImage(input.order, input.images);
+const tile = document.querySelector('#tile');
+if (url === null) tile.hidden = true; else tile.src = url; // set the property; in an HTML string, escape the URL
+document.querySelector('#caption').textContent = `Selected metric: ${metricForParameterOrder(input.order) ?? 'none'}`;
+
+// Without the second argument: the placeholder tiles that ship with the library.
+METRIC_PARAMETER_ORDER.forEach((metric, order) => {
+  const img = document.querySelector('#defaults').appendChild(document.createElement('img'));
+  img.src = selectMetricImage(order);
+  img.alt = metric;
+});
+</script>
+</body>
+</html>

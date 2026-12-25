@@ -360,8 +360,8 @@
       "fixtures_closure": [],
       "demo": null,
       "source_doc": "components/fidelity/city-shared/SOURCE-metric-image.md",
-      "usage_doc": null,
-      "input_schema": null,
+      "usage_doc": "components/fidelity/city-shared/USAGE.city-metric-image.md",
+      "input_schema": "components/fidelity/city-shared/city-metric-image.input.schema.json",
       "design_doc": null,
       "licence": {
         "spdx": "MIT",
@@ -440,6 +440,8 @@
         "LICENSE",
         "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt",
         "components/fidelity/city-shared/SOURCE-metric-image.md",
+        "components/fidelity/city-shared/USAGE.city-metric-image.md",
+        "components/fidelity/city-shared/city-metric-image.input.schema.json",
         "components/fidelity/city-shared/city-shared.mjs",
         "components/fidelity/city-shared/metric-image.mjs",
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
@@ -3128,8 +3130,8 @@
       ],
       "demo": "components/concepts/with-without-toggle/demo.html",
       "source_doc": "components/concepts/with-without-toggle/NOTES.md",
-      "usage_doc": null,
-      "input_schema": null,
+      "usage_doc": "components/concepts/with-without-toggle/USAGE.md",
+      "input_schema": "components/concepts/with-without-toggle/input.schema.json",
       "design_doc": null,
       "licence": {
         "spdx": "MIT",
@@ -3240,7 +3242,9 @@
       "export_files": [
         "LICENSE",
         "components/concepts/with-without-toggle/NOTES.md",
+        "components/concepts/with-without-toggle/USAGE.md",
         "components/concepts/with-without-toggle/fixtures.mjs",
+        "components/concepts/with-without-toggle/input.schema.json",
         "components/concepts/with-without-toggle/with-without-toggle.css",
         "components/concepts/with-without-toggle/with-without-toggle.mjs"
       ]
@@ -3672,6 +3676,7 @@
           "components/fidelity/city-dashboard/city-report.mjs",
           "components/fidelity/city-dashboard/city-data.mjs",
           "components/fidelity/city-dashboard/city-rank-table.mjs",
+          "components/fidelity/city-shared/city-shared.mjs",
           "components/fidelity/city-dashboard/city-report-data.mjs",
           "components/fidelity/city-dashboard/city-report-html.mjs",
           "components/fidelity/city-dashboard/city-report-native.mjs",
@@ -3681,7 +3686,6 @@
           "components/fidelity/city-rank-card/city-rank-card.mjs",
           "components/fidelity/city-peak-card/city-peak-card.mjs",
           "components/fidelity/city-notifications-panel/city-notifications-panel.mjs",
-          "components/fidelity/city-shared/city-shared.mjs",
           "components/fidelity/city-ranking-cells/city-ranking-cells.mjs",
           "components/fidelity/city-yoy-pill/city-yoy-pill.mjs",
           "components/fidelity/city-trend-sparkline/city-trend-sparkline.mjs"
@@ -3779,6 +3783,7 @@
         "components/fidelity/city-dashboard/city-report.mjs",
         "components/fidelity/city-dashboard/city-data.mjs",
         "components/fidelity/city-dashboard/city-rank-table.mjs",
+        "components/fidelity/city-shared/city-shared.mjs",
         "components/fidelity/city-dashboard/city-report-data.mjs",
         "components/fidelity/city-dashboard/city-report-html.mjs",
         "components/fidelity/city-dashboard/city-report-native.mjs",
@@ -3788,7 +3793,6 @@
         "components/fidelity/city-rank-card/city-rank-card.mjs",
         "components/fidelity/city-peak-card/city-peak-card.mjs",
         "components/fidelity/city-notifications-panel/city-notifications-panel.mjs",
-        "components/fidelity/city-shared/city-shared.mjs",
         "components/fidelity/city-ranking-cells/city-ranking-cells.mjs",
         "components/fidelity/city-yoy-pill/city-yoy-pill.mjs",
         "components/fidelity/city-trend-sparkline/city-trend-sparkline.mjs"
@@ -4955,8 +4959,8 @@
           "components/fidelity/city-dashboard/city-native.mjs",
           "components/fidelity/city-dashboard/city-art.mjs",
           "components/fidelity/city-dashboard/city-rank-table.mjs",
-          "components/fidelity/city-ranking-cells/city-ranking-cells.mjs",
           "components/fidelity/city-shared/city-shared.mjs",
+          "components/fidelity/city-ranking-cells/city-ranking-cells.mjs",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
         ],
         "styles": [

@@ -115,10 +115,12 @@ const verdicts = JSON.parse(batch.stdout);
 const verdict = (id) => verdicts.results[id] ?? assert.fail(`no verdict for ${id}`);
 
 // ------------------------------------------------------------------ shared assertions
-const call = (unit, input, name, value) => unit.modules[input.module][name](value, ...(input.renderArgs ?? []));
+// `args` (manifest): the function takes positional arguments; the schema describes an object whose members are passed in that order.
+const call = (unit, input, name, value) => unit.modules[input.module][name](...(input.args ? input.args.map((key) => value?.[key]) : [value]), ...(input.renderArgs ?? []));
 
 function assertRenders(unit, input, value, label) {
   const html = call(unit, input, input.render, value);
+  if (html === null && input.nullable) return html; // `nullable` (manifest): the function answers null where it has nothing to return
   assert.equal(typeof html, 'string', `${label}: ${input.render} must return a string`);
   const seen = visibleText(html);
   for (const bad of ['undefined', 'NaN', '[object Object]']) {
@@ -213,10 +215,10 @@ for (const unit of loaded) {
       for (const [i, item] of (input.schema['x-fallbacks'] ?? []).entries()) {
         const where = `x-fallbacks[${i}] ${item.pointer} ${JSON.stringify(item.mutation)}`;
         const html = call(unit, input, input.render, mutate(input.base(item), item.pointer, item.mutation));
-        assert.equal(typeof html, 'string', where);
+        if (!(input.nullable && html === null)) assert.equal(typeof html, 'string', where);
         if (item.equals !== undefined) assert.equal(html, item.equals, where);
-        for (const part of item.contains ?? []) assert.ok(html.includes(part), `${where}: output lacks ${JSON.stringify(part)}`);
-        for (const part of item.notContains ?? []) assert.ok(!html.includes(part), `${where}: output contains ${JSON.stringify(part)}`);
+        for (const part of item.contains ?? []) assert.ok(html?.includes(part), `${where}: output lacks ${JSON.stringify(part)}`);
+        for (const part of item.notContains ?? []) assert.ok(!html?.includes(part), `${where}: output contains ${JSON.stringify(part)}`);
         assert.ok(item.equals !== undefined || item.contains?.length || item.notContains?.length, `${where}: nothing to check`);
         assert.equal(verdict(`${input.key}#x-fallbacks${i}`).valid, item.schemaValid !== false, `${where}: schema verdict`);
       }
