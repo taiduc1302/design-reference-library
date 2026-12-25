@@ -6,6 +6,7 @@ import { labelPlan, resolveAxis } from '../kit/charts/line.mjs';
 import { CASES } from '../kit/charts/examples/cases.mjs';
 import { EQUIVALENCE, comparable } from '../kit/charts/examples/equivalence.mjs';
 import { FERRY } from '../kit/charts/ferry.mjs';
+import { readFileSync } from 'node:fs';
 
 const count = (html, needle) => html.split(needle).length - 1;
 const throwsKit = (fn, pattern) => assert.throws(fn, (e) => e instanceof KitChartError && pattern.test(e.message), `expected KitChartError matching ${pattern}`);
@@ -556,5 +557,13 @@ test('peaches bars: two parts per row, focus, highlight, rows without data, refu
   throwsKit(() => kit.renderBarChart(FERRY.ticketChannels, { style: 'peaches', focusSeries: 'Phone' }), /options\.focusSeries must be the name of one of the two series \("Online" or "Counter"\)/);
   throwsKit(() => kit.renderBarChart(FERRY.ticketChannels, { style: 'peaches', orientation: 'vertical' }), /the "peaches" style draws horizontal share bars only/);
   throwsKit(() => kit.renderBarChart(FERRY.ticketChannels, { style: 'peaches', colors: { third: '#fff' } }), /options\.colors\.third is not a colour role of this chart; use first, second/);
+});
+
+test('the catalogue shows the kit with the options of EXAMPLE_LINE, character for character', () => {
+  // the exported example page is written from these values: a damaged character there is a damaged title for the reader
+  const meta = JSON.parse(readFileSync(new URL('../../catalog/library-index.meta.json', import.meta.url), 'utf8')).items['kit-charts'];
+  for (const key of ['render_args', 'mount_args']) assert.deepEqual(meta.primary[key][1].value, kit.EXAMPLE_LINE.options, `primary.${key}`);
+  const index = JSON.parse(readFileSync(new URL('../../catalog/library-index.json', import.meta.url), 'utf8')).items.find((item) => item.id === 'kit-charts');
+  assert.doesNotMatch(JSON.stringify(index), /\u00e2\u20ac|\u00c3[\u0080-\u00bf]/, 'no UTF-8 text read as Windows-1252 in the generated entry');
 });
 

@@ -3305,7 +3305,7 @@
           {
             "value": {
               "style": "city",
-              "title": "On-time departures, North Quay versus the network average, 2017â€“2024",
+              "title": "On-time departures, North Quay versus the network average, 2017–2024",
               "axis": "smart",
               "format": {
                 "decimals": 1,
@@ -3319,7 +3319,7 @@
           {
             "value": {
               "style": "city",
-              "title": "On-time departures, North Quay versus the network average, 2017â€“2024",
+              "title": "On-time departures, North Quay versus the network average, 2017–2024",
               "axis": "smart",
               "format": {
                 "decimals": 1,
