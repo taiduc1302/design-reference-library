@@ -179,7 +179,7 @@ Contrast was computed for 32 pairs of this system; 15 are below their threshold 
 - The third shadow token is a 1 px ring in the accent at 15 % opacity.
 - Pill: fully rounded (999 px).
 
-The library holds 6 items in this look. Copy one with `python scripts/export_component.py --id <id> --out <folder>`; each has a `SOURCE.md` with its deviations and, where written, a `USAGE.md` with a tested input schema.
+The library holds 7 items in this look. Copy one with `python scripts/export_component.py --id <id> --out <folder>`; each has a `SOURCE.md` with its deviations and, where written, a `USAGE.md` with a tested input schema.
 
 | Id | Kind | Use it for | Not for |
 |---|---|---|---|
@@ -187,6 +187,7 @@ The library holds 6 items in this look. Copy one with `python scripts/export_com
 | `peaches-test-donut` | component | A 400 x 400 px dark tile with a segmented donut and a centre value: the author's test draft, kept for provenance and as a sketch. | Production charts (the Continental Share ring of the Peaches report is the finished form); values that matter without labels. |
 | `peaches-trade-tower` | component | A narrow vertical KPI column: penetration ratio, a short list of entities with bars, a top trader and a three-row ranking. | A single KPI (use the KPI row); more than four producers or three ranks. |
 | `peaches-tutorial` | component | A "How to read" guide beside one page: a trigger button opens a side panel (or a card) that lists the visuals of the page with a short explanation each. | Multi-step product tours (there is no step sequencing) or content users must act on. |
+| `kit-charts` | kit | Line, area, bar and column charts, share bars, sparklines and change pills for your own data, in the City scorecard, Assisted Report or Peaches look. | Radar, donut, heatmap, waterfall or stacked bar charts; column charts in the Assisted Report or Peaches look. |
 | `design-system-peaches` | design-system | Warm editorial light theme: author colours, Jost and Cormorant Garamond type, radii and shadows as --peach-* custom properties. | Dark mode (no dark source theme). |
 | `peaches-report-pages` | page | A five-page analytical report (Overview, Trade, Production, Tabular View, Welcome) with sidebar navigator, Year/Region slicers and metric buttons on a 1280 x 720 canvas. | A different report without re-deriving the layout: the geometry is the author's canvas and the data shape is country x year production and trade. |
 

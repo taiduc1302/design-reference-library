@@ -35,6 +35,42 @@ export function sizeOption(fn, options, env, def, min) {
   return { width: dim('width', def.width), height: dim('height', def.height) };
 }
 
+/**
+ * Prefix of the element ids a chart writes (gradients, clip paths). options.id must be safe inside id="…" and url(#…);
+ * without it the prefix is a hash of the chart's own data and size, so two different charts on one page never share an id
+ * and the same input always gives the same markup.
+ */
+export function chartId(fn, options, seed) {
+  const given = options?.id;
+  if (given !== undefined && given !== null) {
+    if (typeof given !== 'string' || !/^[A-Za-z][\w-]{0,63}$/.test(given)) fail(fn, `options.id must start with a letter and hold only letters, digits, "-" and "_" (at most 64 characters; it becomes part of element ids), got ${show(given)}`);
+    return given;
+  }
+  let h = 0x811c9dc5;
+  for (const ch of JSON.stringify(seed)) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193); }
+  return `kc${(h >>> 0).toString(36)}`;
+}
+
+/** A CSS colour that is safe inside an attribute: hex, a colour name, rgb() or rgba(). */
+export const COLOR = /^(#[0-9a-f]{3,8}|[a-z]{3,20}|rgba?\([\d\s.,%/]+\))$/i;
+/** options.colors for the styles whose colours are SVG attributes: { role: colour | colour[] } with the roles in `allowed`. */
+export function colorsOption(fn, value, allowed) {
+  if (value === undefined || value === null) return {};
+  if (typeof value !== 'object' || Array.isArray(value)) fail(fn, `options.colors must be an object with ${allowed.join(', ')}, got ${show(value)}`);
+  for (const [k, v] of Object.entries(value)) {
+    if (!allowed.includes(k)) fail(fn, `options.colors.${k} is not a colour role of this chart; use ${allowed.join(', ')}`);
+    for (const c of Array.isArray(v) ? v : [v]) if (typeof c !== 'string' || !COLOR.test(c)) fail(fn, `options.colors.${k} must be a CSS colour such as "#0066CC", got ${show(c)}`);
+  }
+  return value;
+}
+
+/** One of a fixed list of words (options.surface, options.labels …). */
+export function oneOf(fn, name, value, allowed, fallback) {
+  const v = value ?? fallback;
+  if (!allowed.includes(v)) fail(fn, `options.${name} must be ${allowed.map((a) => (typeof a === 'string' ? `"${a}"` : String(a))).join(', ').replace(/, ([^,]*)$/, ' or $1')}, got ${show(v)}`);
+  return v;
+}
+
 // ------------------------------------------------------------------ data shapes
 export const ROLES = Object.freeze(['primary', 'benchmark', 'series']);
 const isLabel = (c) => typeof c === 'string' || (typeof c === 'number' && Number.isFinite(c));
@@ -142,6 +178,18 @@ export const approxMeasure = (str, font) => {
   const m = /(\d+(?:\.\d+)?)px/.exec(font ?? '');
   return approxTextWidth(str, m ? Number(m[1]) : 11, /\b([6-9]00|bold)\b/.test(font ?? '') ? 700 : 400);
 };
+/**
+ * Text measurer of a chart: the mounted chart measures with a canvas; a string render uses options.measure
+ * ((text, cssFont) => width in px, for example from a server-side canvas) or, without it, an estimate.
+ * A full-width character measures one em in every case (the Assisted Report layout takes its line height from one).
+ */
+export function measureOption(fn, options, env) {
+  const given = options?.measure;
+  if (given !== undefined && given !== null && typeof given !== 'function') fail(fn, `options.measure must be a function (text, cssFont) => width in CSS pixels, got ${show(given)}`);
+  if (env?.mounted && env.measure) return env.measure;
+  if (given) return (str, font) => { const w = Number(given(String(str), font)); return Number.isFinite(w) && w >= 0 ? w : approxMeasure(str, font); };
+  return (str, font) => (/^[\u3000-\u9fff]$/.test(str) ? Number(/(\d+(?:\.\d+)?)px/.exec(font ?? '')?.[1] ?? 11) : approxMeasure(str, font));
+}
 export const truncate = (label, max) => (label.length > max ? label.slice(0, Math.max(1, max - 1)).trimEnd() + '…' : label);
 
 /** Generated description of a series chart (the text alternative next to role="img"). */
@@ -212,8 +260,10 @@ export function mountChart(fn, build, target, data, options = {}) {
   let raf = 0;
   let lastWidth = 0;
   let viaKeyboard = false;
+  let paints = 0;
   const reduced = () => state.options.animate === false || !!mq?.matches;
-  const env = () => ({ mounted: true, measure, width: target.clientWidth || undefined, reduce: reduced(), progress, hover: active >= 0 && model?.points?.[active] ? model.points[active].hit ?? { index: active } : null });
+  // repaint: this instance has been drawn before (styles whose entrance is a CSS animation play it once, not on every resize)
+  const env = () => ({ mounted: true, measure, width: target.clientWidth || undefined, reduce: reduced(), progress, repaint: paints > 0, hover: active >= 0 && model?.points?.[active] ? model.points[active].hit ?? { index: active } : null });
   const q = (sel) => target.querySelector(sel);
 
   function paintCanvas() {
@@ -224,6 +274,7 @@ export function mountChart(fn, build, target, data, options = {}) {
   function paint() {
     const hadFocus = doc.activeElement && target.contains(doc.activeElement);
     model = build(state.data, state.options, env());
+    paints += 1;
     setHtml(target, model.html);
     const plot = q('.kc__plot');
     if (plot && model.points?.length) {

@@ -25,6 +25,13 @@ import { BASE_CARDS, CARD_STATES } from '../../../fidelity/city-dimension-card/f
 import { renderYoyPillImage } from '../../../fidelity/city-yoy-pill/city-yoy-pill.mjs';
 import { PILL_STATES } from '../../../fidelity/city-yoy-pill/fixtures.mjs';
 import { svgDataUri } from '../../../fidelity/city-shared/city-shared.mjs';
+import { chartSpec, mountChart as mountAssistedChart } from '../../../fidelity/assisted-report/charts.mjs';
+import { FIN } from '../../../fidelity/assisted-report/fixtures.mjs';
+import { buildTrendSvg, trendFmtVal } from '../../../fidelity/peaches-dashboard/peaches-measures.mjs';
+import { overviewTrend, context } from '../../../fidelity/peaches-dashboard/peaches-data.mjs';
+import { tradeBars, renderTradeBars } from '../../../fidelity/peaches-dashboard/peaches-page-trade.mjs';
+import { modelFor, normaliseState } from '../../../fidelity/peaches-dashboard/peaches-dashboard.mjs';
+import { BASE as PEACHES_BASE, STATES as PEACHES_STATES } from '../../../fidelity/peaches-dashboard/fixtures.mjs';
 import { renderLineChart, mountLineChart } from '../line.mjs';
 import { renderSparkline, mountSparkline, renderDeltaPill, mountDeltaPill } from '../spark.mjs';
 import { renderBarChart, mountBarChart } from '../bar.mjs';
@@ -106,6 +113,61 @@ const pill = (key) => {
   });
 };
 
+// ---- Assisted Report charts. The port draws into an element of the page (its size, a canvas for label widths), so
+// its side is mounted; its markup for the string comparison comes from the same spec with the measurer both sides share.
+// `approx`: the kit's plain string render estimates label widths (no canvas), which moves the plot by a few pixels;
+// scripts/qa_kit_charts.py reports that difference and requires 0 for the mounted chart and for the string render
+// that is given a real measurer (options.measure).
+const AR_CSS = ['/components/fidelity/fonts/fonts.css', '/components/fidelity/assisted-report/assisted-report.css'];
+const AR_ID = 'kcq';
+const countChars = (str) => String(str).length * 6; // one measurer for both sides of the string comparison
+const canvasMeasure = (doc) => { const ctx = doc.createElement('canvas').getContext('2d'); return (str, font) => { ctx.font = font; return ctx.measureText(str).width; }; };
+const assistedPair = (render, mount) => ({ chart, title, size, background, data, options }) => {
+  const opts = { style: 'assisted', width: size.width, height: size.height, ...options };
+  return {
+    title, css: AR_CSS, size, background, data, options: opts, approx: true,
+    // the chart box of the source page (.ar-chart) at the compared size, on the panel colour instead of the page colour
+    portFrame: `<div class='ar-root' style='background:none'><div class='ar-chart' data-slot style='height:${size.height}px'></div></div>`,
+    port: (target) => { mountAssistedChart(target, chart, FIN, { reduce: true }); },
+    kit: fill(render(data, opts)),
+    kitExact: (target) => fill(render(data, { ...opts, measure: canvasMeasure(target.ownerDocument) }))(target),
+    kitMount: (target) => mount(target, data, opts),
+    portHtml: () => { const spec = chartSpec(chart, FIN); return spec.draw(spec.layout(size.width, size.height, countChars), 1, null).replaceAll('{id}', AR_ID); },
+    kitHtml: () => render(data, { ...opts, id: AR_ID, measure: countChars }),
+  };
+};
+const assistedLinePair = assistedPair(renderLineChart, mountLineChart);
+const usd = { decimals: 1, prefix: '$', suffix: 'B' };
+
+// ---- Peaches charts (Overview trend chart, Trade share bars). Both sides are plain markup.
+const PEACH_CSS = ['/components/fidelity/fonts/fonts.css', '/components/fidelity/peaches-dashboard/peaches-dashboard.css'];
+const peachState = (state) => { const s = normaliseState(state); const model = modelFor(s.data); return { s, model, ctx: context(model, s) }; };
+const trendPair = (key, state) => {
+  const { s, model, ctx } = peachState({ ...state, page: 'Overview' });
+  const t = overviewTrend(model, ctx, s.metric);
+  const size = { width: 566, height: 191 };
+  return cityLinePair({
+    title: `Peaches Overview trend chart — ${key}`, css: PEACH_CSS, size, background: '#FFFFFF',
+    // the chart element of the visual (.wt-chart) at the size the page gives it; the header above it is page copy
+    portFrame: `<div class='wopd'><div class='wt-chart' data-slot style='width:${size.width}px;height:${size.height}px'></div></div>`,
+    portHtml: () => buildTrendSvg(t, size.width, size.height, { idPrefix: AR_ID }).svg,
+    data: { categories: t.years.map((y) => "'" + String(y).slice(2)), series: [{ name: s.metric, values: t.vals.map((v) => (Number.isNaN(v) ? null : v)) }] },
+    options: { style: 'peaches', id: AR_ID, header: false, ...size, title: t.title, axis: t.isBalance ? 'zero' : 'data', format: (v) => trendFmtVal(v, { isProd: t.isProd, isBal: t.isBalance }) },
+  });
+};
+const sharePair = (key, state) => {
+  const { s, model, ctx } = peachState({ ...state, page: 'Trade' });
+  const b = tradeBars(model, ctx, s.tradeFlow);
+  return cityBarPair({
+    title: `Peaches Trade share bars — ${key}`, css: PEACH_CSS, size: { width: 469, height: 280 }, background: '#F5F5F4',
+    portFrame: "<div class='wopd'><div data-slot style='width:469px;height:280px'></div></div>",
+    portHtml: () => renderTradeBars(b),
+    data: { categories: b.rows.map((r) => r.name), series: [{ name: 'Export', values: b.rows.map((r) => r.exp) }, { name: 'Import', values: b.rows.map((r) => r.imp) }] },
+    options: { style: 'peaches', width: 469, height: 280, title: `${s.tradeFlow.toLowerCase()} SHARE BY CONTINENT`, subtitle: 'Export vs import proportion per region', hint: 'Trade Flow', focusSeries: s.tradeFlow, highlight: b.selContinent || undefined },
+  });
+};
+const ostrel = modelFor(PEACHES_STATES.sparse.data).byName.get('Ostrel');
+
 export const EQUIVALENCE = {
   'line.city': cityLinePair({
     title: 'Executive Summary line chart (lineChart 20caf)',
@@ -138,8 +200,34 @@ export const EQUIVALENCE = {
   'sparkline.city-card.mid-year': cardSpark(CARD_STATES.midYear[0], 'livability 2020'),
   'sparkline.city-card.no-year': cardSpark(CARD_STATES.noYear[0], 'transit, no year'),
   ...Object.fromEntries(['first', 'good', 'bad', 'neutral', 'emissionsGood', 'emissionsBad', 'negativeZero', 'wide'].map((key) => [`delta-pill.city.${key}`, pill(key)])),
+  'line.assisted.area': assistedLinePair({
+    chart: 'revenue-area', title: 'Assisted Report area chart (quarterly revenue)', size: { width: 1104, height: 420 }, background: '#0d0d0d',
+    data: { categories: FIN.quarters, series: [{ name: 'Revenue', values: FIN.revenueByQuarter }] },
+    options: { title: 'Quarterly revenue', area: true, markers: false, labels: 'last', categoryStep: 4, padding: { right: 40 }, format: usd },
+  }),
+  'line.assisted.markers': assistedLinePair({
+    chart: 'margin-line', title: 'Assisted Report line chart with markers (margin by year)', size: { width: 588, height: 300 }, background: '#0d0d0d',
+    data: { categories: FIN.years, series: [{ name: 'Adj. EBITDA margin', values: FIN.marginByYear }] },
+    // padding.right 8 is the source's grid: its last category label reaches 4 px into the panel padding (the kit default makes room for it)
+    options: { title: 'Adjusted EBITDA margin by year', markers: true, labels: 'all', axis: { min: 18 }, padding: { right: 8 }, format: { decimals: 1, suffix: '%' } },
+  }),
+  'bar.assisted': assistedPair(renderBarChart, mountBarChart)({
+    chart: 'segment-bars', title: 'Assisted Report horizontal bars (revenue by segment)', size: { width: 588, height: 300 }, background: '#ffffff',
+    data: { categories: FIN.segments.map((s) => s.name), series: [{ name: 'FY25 revenue', values: FIN.segments.map((s) => s.revenue) }] },
+    options: { title: 'Revenue by segment', sort: 'desc', format: usd },
+  }),
+  ...Object.fromEntries([['revenue', FIN.revenueMonthly], ['fcf', FIN.fcfMonthly]].map(([key, values]) => [`sparkline.assisted.${key}`, { ...assistedPair(renderSparkline, mountSparkline)({
+    chart: `spark-${key}`, title: `Assisted Report KPI sparkline — ${key}`, size: { width: 302, height: 42 }, background: '#0d0d0d',
+    data: { categories: FIN.months, series: [{ name: `Monthly ${key}`, values }] }, options: {},
+  }), approx: false }])),
+  'line.peaches.production': trendPair('Production', PEACHES_BASE),
+  'line.peaches.balance': trendPair('Trade Balance (zero line)', PEACHES_STATES.tradeBalance),
+  'line.peaches.gaps': trendPair('one country with two missing years', { ...PEACHES_STATES.sparse, continent: ostrel.continent, country: 'Ostrel' }),
+  'bar.peaches.first': sharePair('Export in focus', PEACHES_BASE),
+  'bar.peaches.second': sharePair('Import in focus', PEACHES_STATES.importFlow),
+  'bar.peaches.highlight': sharePair('one row highlighted', PEACHES_STATES.europe),
 };
 
 /** Markup with the text alternative removed (it is generated differently by design) — for string comparison. */
-export const comparable = (html) => html.replace(/<desc>[\s\S]*?<\/desc>/g, '').replace(/ aria-label='[^']*'/g, '').replace(/ data-dim='[^']*'/g, '')
+export const comparable = (html) => html.replace(/^<svg [^>]*>([\s\S]*)<\/svg>$/, '$1').replace(/<desc>[\s\S]*?<\/desc>/g, '').replace(/ aria-label='[^']*'/g, '').replace(/ data-dim='[^']*'/g, '')
   .replace(/ data-kc-[a-z]+='[^']*'/g, '').replace(/--cat:min\(50%, ([\d.]+px)\)/g, '--cat:$1').replace(/ alt="[^"]*"/g, '');

@@ -6,6 +6,7 @@
  *   styles  'city'      the scorecard's 84 × 28 sparkline image: grey line, blue gradient area and
  *                       markers 'extremes' (low / peak bullets, "Overall Trend Sparkline") or
  *                       selected: <category> (one dot coloured by its change, "dimension card") + axisLabels
+ *           'assisted'  the Assisted Report's KPI sparkline (assisted.mjs): accent line over a fading area, inline SVG
  * renderDeltaPill(data, options) / mountDeltaPill(target, data, options)
  *   data    { categories, series: [{ name, values }] } with options.at = category (default: the last one),
  *           or the scalar shape { value, previous } / { delta }
@@ -17,6 +18,7 @@
 import { sparklineSvgFromRows } from '../../fidelity/city-trend-sparkline/city-trend-sparkline.mjs';
 import { pillSvg, PILL_COLORS } from '../../fidelity/city-yoy-pill/city-yoy-pill.mjs';
 import { svgDataUri, topnTies } from '../../fidelity/city-shared/city-shared.mjs';
+import { assistedSpark } from './assisted.mjs';
 import { esc, r2, fail, pickStyle, seriesData, numberFormat, shell, mountChart } from './core.mjs';
 
 const SPARK = 'renderSparkline';
@@ -138,7 +140,7 @@ function cityPill(data, o, env) {
 }
 
 // ------------------------------------------------------------------ public API
-export const SPARKLINE_STYLES = { city: citySpark };
+export const SPARKLINE_STYLES = { city: citySpark, assisted: assistedSpark };
 export const SPARKLINE_LIMITS = Object.freeze({ maxSeries: 1, maxPoints: 500 });
 export const DELTA_PILL_STYLES = { city: cityPill };
 
