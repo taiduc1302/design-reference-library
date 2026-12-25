@@ -26,7 +26,7 @@
     "startYear": {
       "type": "integer",
       "default": 2015,
-      "description": "First year of the x axis (hard-coded to 2015 in the source). Pass it whenever your data starts in another year, otherwise the line starts part-way across and the text alternative still says 2015."
+      "description": "First year of the x axis (hard-coded to 2015 in the source). Pass it whenever your data starts in another year, otherwise the line starts part-way across the image. The text alternative names the years that have data, and computeSparklineModel(input).warnings says when the data starts after startYear."
     },
     "series": {
       "type": "object",
@@ -306,9 +306,9 @@
     {
       "pointer": "/startYear",
       "mutation": "remove",
-      "result": "The axis starts in 2015 although the data starts in 2018: the line begins a third of the way across and the text alternative names 2015.",
+      "result": "The axis starts in 2015 although the data starts in 2018: the line begins a third of the way across (as the source would draw it). The text alternative names the years that have data, and computeSparklineModel(input).warnings reports the gap.",
       "contains": [
-        "alt=\"Overall score 2015–2024: low in 2018, peak in 2024\""
+        "alt=\"Overall score 2018–2024: low in 2018, peak in 2024\""
       ]
     }
   ],

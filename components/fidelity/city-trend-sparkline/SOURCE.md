@@ -25,10 +25,10 @@
 | D1 | No | The data URI is fully percent-encoded (the source encodes only `#` as `%23`) | Safe for any caller text; the decoded SVG is identical |
 | D2 | No | `GradID` also drops characters other than letters, digits, `_` and `.` (the source drops spaces and hyphens) | A city name must not break the XML id or `url(#…)`; ids are local to each image |
 | D3 | No | `animate: false` (chosen by `mountSparkline` from `prefers-reduced-motion`) omits the SMIL `<animate>` elements and the dash offset and draws the end state | SMIL inside an `<img>` ignores reduced-motion CSS |
-| D4 | No | `alt` text (“Overall score 2015–2024: low in 2016, peak in 2024”); `<img class="cts">` 76 × 22 shielded from host CSS | The source image has no text alternative |
+| D4 | No | `alt` text (“Overall score 2015–2024: low in 2016, peak in 2024”), which names the first and last year that have data; `<img class="cts">` 76 × 22 shielded from host CSS | The source image has no text alternative |
 | D5 | No | `city: null` or a year before 2015 returns `''` (source: BLANK()) | — |
 
-Source observations kept: **N1** the bullets and area have no initial opacity, so they show for the first second, disappear when their `begin='1s'` animation starts at 0 and fade back in (visible only on first paint). **N2** `ALL('City Metrics'[Year])` takes every year of the model, not only the city's; a year without data for the city counts as BLANK (0) in the score, so a missing emissions value adds 100 (kept: missing values count as 0). **N3** the line `#B8B8B8` on white is 1.98:1 (computed) — decorative; the low/peak bullets carry the meaning.
+Source observations kept: **N1** the bullets and area have no initial opacity, so they show for the first second, disappear when their `begin='1s'` animation starts at 0 and fade back in (visible only on first paint). **N2** `ALL('City Metrics'[Year])` takes every year of the model, not only the city's; a year without data for the city counts as BLANK (0) in the score, so a missing emissions value adds 100 (kept: missing values count as 0). **N4** the x axis runs from the literal 2015 (`XMinYear`) to the row's year whatever the data: a history that starts later is drawn from part-way across. Kept; `computeSparklineModel(input).warnings` says so and names the `startYear` to pass. **N3** the line `#B8B8B8` on white is 1.98:1 (computed) — decorative; the low/peak bullets carry the meaning.
 
 ## Evidence (2026-12-09, Chromium via Playwright, Windows 11)
 

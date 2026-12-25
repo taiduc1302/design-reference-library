@@ -181,7 +181,7 @@ test('yoy pill: SVG keeps the measure markup; data URI is encoded; img is labell
 });
 
 // ---------------------------------------------------------------- trend sparkline
-import { computeSparklineModel, sparklineSvg, renderSparkline, renderSparklineImage, SOURCE as SPARK_SOURCE } from '../fidelity/city-trend-sparkline/city-trend-sparkline.mjs';
+import { computeSparklineModel, sparklineSvg, sparklineLabel, renderSparkline, renderSparklineImage, SOURCE as SPARK_SOURCE } from '../fidelity/city-trend-sparkline/city-trend-sparkline.mjs';
 import { SPARK_STATES } from '../fidelity/city-trend-sparkline/fixtures.mjs';
 
 test('sparkline: points follow 5 + INT(74 * t) and 24 - (4 + INT(16 * s))', () => {
@@ -219,6 +219,23 @@ test('sparkline: null options mean no options (CTS-3)', () => {
   assert.equal(renderSparkline(SPARK_STATES.full, null), renderSparkline(SPARK_STATES.full, {}));
   assert.equal(renderSparklineImage(SPARK_STATES.full, null), renderSparklineImage(SPARK_STATES.full, undefined));
   assert.ok(!sparklineSvg(SPARK_STATES.full, { animate: false }).includes('<animate'));
+});
+
+test('sparkline: the text alternative names the years that have data, and the model says when the axis starts earlier (CTS-2)', () => {
+  const from = (first, input = SPARK_STATES.full) => ({ ...input, series: Object.fromEntries(Object.entries(input.series).map(([d, rows]) => [d, rows.filter((r) => r.year >= first)])) });
+  const late = from(2018); // data 2018-2024, startYear left at the source's 2015
+  assert.equal(sparklineLabel(SPARK_STATES.full), 'Overall score 2015–2024: low in 2016, peak in 2024');
+  assert.match(sparklineLabel(late), /^Overall score 2018–2024: low in \d{4}, peak in \d{4}$/);
+  assert.equal(sparklineLabel({ ...late, startYear: 2018 }), sparklineLabel(late));
+  assert.equal(sparklineLabel(from(2024)), 'Overall score 2024: one year of data');
+  assert.equal(sparklineLabel(SPARK_STATES.first), 'Overall score 2015: one year of data');
+  // The line itself is the measure's: it still starts part-way across (x = 5 + INT(74 * 3 / 9) = 29).
+  assert.equal(computeSparklineModel(late).rows[0].x, 29);
+  assert.equal(sparklineSvg(late), sparklineSvg(late, {}));
+  assert.deepEqual(computeSparklineModel(late).warnings, ['the data starts in 2018, after startYear 2015 (the default of the source): the line starts part-way across the image. Pass startYear: 2018.']);
+  assert.deepEqual(computeSparklineModel({ ...late, startYear: 2018 }).warnings, []);
+  assert.deepEqual(computeSparklineModel(SPARK_STATES.full).warnings, []);
+  assert.deepEqual(computeSparklineModel(SPARK_STATES.noCity).warnings, []);
 });
 
 test('sparkline: reduced-motion variant drops SMIL and dash offset', () => {
