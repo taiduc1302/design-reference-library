@@ -374,6 +374,84 @@ test('escapes every caller string and validates input with named fields', () => 
   assert.throws(() => validateReport(null), TypeError);
 });
 
+/* the keys of every member of a report, with the first two items of each array */
+function memberPaths(value, keys = [], out = []) {
+  if (keys.length) out.push(keys);
+  if (Array.isArray(value)) value.slice(0, 2).forEach((v, i) => memberPaths(v, [...keys, i], out));
+  else if (value && typeof value === 'object') for (const k of Object.keys(value)) memberPaths(value[k], [...keys, k], out);
+  return out;
+}
+const dotted = (keys) => keys.map((k) => (typeof k === 'number' ? `[${k}]` : `.${k}`)).join('').slice(1);
+/* fin members of the author's data.js that no part of the page reads */
+const UNREAD = ['company', 'fiscalYear', 'revenueByYear', 'ebitdaByYear', 'fcfByYear', 'epsByYear', 'months'].map((k) => `fin.${k}`);
+const OPTIONAL = [...UNREAD, 'copy.title', ...[0, 1].flatMap((i) => [`copy.kpis[${i}].chart`, `copy.hero.cube[${i}].tone`, `copy.closing.orbit[${i}].tone`, `fin.waterfall[${i}].type`, `briefing.chapters[${i}].id`]),
+  ...['revenue', 'ebitda', 'freeCashFlow', 'eps'].flatMap((k) => ['prefix', 'suffix', 'delta', 'decimals'].map((m) => `fin.kpi.${k}.${m}`))];
+/* a rule about two members names the one that no longer fits */
+const NAMED_ELSEWHERE = (path) => (/^fin\.kpi(\.\w+)?$/.test(path) ? /^copy\.kpis\[\d\]\.key / : null);
+
+test('every member the page reads: a missing or wrong one throws a TypeError that names its path', () => {
+  const author = renderAssistedReport(REPORT);
+  const paths = memberPaths(REPORT);
+  assert.ok(paths.length > 300, `${paths.length} members`);
+  const faults = [];
+  const attempt = (keys, label, change) => {
+    const report = clone(REPORT), last = keys.at(-1);
+    change(keys.slice(0, -1).reduce((v, k) => v[k], report), last);
+    try {
+      const html = renderAssistedReport(report);
+      const text = html.replace(/<[^>]*>/g, ' ');
+      if (/undefined|NaN|\[object|\bnull\b/.test(text) || /="[^"]*(?:undefined|NaN|\[object|null)[^"]*"/.test(html)) faults.push(`${dotted(keys)} ${label}: prints undefined, null, NaN or [object Object]`);
+      return html;
+    } catch (error) {
+      const named = /^assisted-report: ([^ ]+) /.exec(error.message)?.[1];
+      const path = dotted(keys);
+      const known = named && (path === named || path.startsWith(`${named}.`) || path.startsWith(`${named}[`) || named.startsWith(`${path}.`) || named.startsWith(`${path}[`) || NAMED_ELSEWHERE(path)?.test(`${named} `));
+      if (error.constructor !== TypeError || !known) faults.push(`${path} ${label}: ${error.constructor.name}: ${error.message}`);
+      return null;
+    }
+  };
+  for (const keys of paths) {
+    const path = dotted(keys);
+    if (typeof keys.at(-1) !== 'number') {
+      const html = attempt(keys, 'missing', (parent, k) => { delete parent[k]; });
+      if ((html !== null) !== OPTIONAL.includes(path)) faults.push(`${path} missing: ${html === null ? 'throws although it is optional' : 'accepted although the page reads it'}`);
+      if (UNREAD.includes(path)) assert.equal(html, author, `${path} is read after all`);
+    }
+    for (const wrong of [undefined, null, true, NaN, Infinity, -1, 5, '', ' ', 'text', [], [null], {}, { a: 1 }, () => 'x']) attempt(keys, `= ${typeof wrong === 'function' ? 'a function' : JSON.stringify(wrong) ?? 'undefined'}`, (parent, k) => { parent[k] = wrong; });
+  }
+  assert.deepEqual(faults, []);
+});
+
+test('validation: rules about more than one member, and what is left to the caller', () => {
+  const change = (fn) => { const r = clone(REPORT); fn(r); return () => renderAssistedReport(r); };
+  const refuses = (fn, message) => assert.throws(change(fn), (error) => { assert.equal(error.constructor, TypeError); assert.equal(error.message, `assisted-report: ${message}`); return true; });
+  refuses((r) => { delete r.copy; }, 'copy must be an object');
+  refuses((r) => { delete r.copy.hero; }, 'copy.hero must be an object');
+  refuses((r) => { delete r.copy.segments.headline; }, 'copy.segments.headline must be a non-empty string');
+  refuses((r) => { r.copy.kpis[1].key = 'constructor'; }, 'copy.kpis[1].key must name a member of fin.kpi');
+  refuses((r) => { r.copy.kpis[1].chart = 'toString'; }, 'copy.kpis[1].chart must be one of spark-revenue, spark-ebitda, spark-fcf, spark-eps');
+  refuses((r) => { delete r.fin.epsTrailing; }, 'fin.epsTrailing must be an array of one or more finite numbers');
+  refuses((r) => { r.copy.nav.links[0][0] = 'grwoth'; }, 'copy.nav.links[0][0] must be one of growth, margin, segments, regions, cashflow, summary, aging, transcript, top, chart-revenue, chart-margin, chart-segbars, chart-regions, chart-waterfall, chart-table, chart-aging, closing');
+  refuses((r) => { r.fin.aging.values.pop(); }, 'fin.aging.values must be an array of 5 rows, one per band');
+  refuses((r) => { r.fin.regions[0].share = '42'; }, 'fin.regions[0].share must be a finite number >= 0');
+  refuses((r) => { r.copy.summary.rows[1].pop(); }, 'copy.summary.rows[1] must be an array of 7 cells, one per column');
+  refuses((r) => { r.copy.hero.cube.push(r.copy.hero.cube[0]); }, 'copy.hero.cube must be an array of 1 to 4 faces');
+  refuses((r) => { r.copy.growth.body = [{ hl: 5, strong: 'x' }]; }, 'copy.growth.body[0] must be a string, { hl } or { strong }');
+  refuses((r) => { r.briefing.lines.greeting.cues[0].t1 = 'x'; }, 'briefing.lines.greeting.cues[0] must be { text, t0 >= 0, t1 >= t0 }');
+  // a figure under any name, a tile without a sparkline, years as numbers, empty secondary texts, null as left out
+  const own = change((r) => {
+    r.fin.kpi.onTime = { value: 96.4, prefix: null, suffix: '%', delta: null, decimals: null };
+    r.copy.kpis[3] = { key: 'onTime', label: 'On time', chart: null };
+    delete r.fin.kpi.eps; delete r.fin.epsTrailing;
+    r.fin.years = [2021, 2022, 2023, 2024, 2025];
+    r.copy.hero.tag = ''; r.copy.growth.chart.unit = ''; r.copy.nav.links = []; r.copy.footer = [];
+  })();
+  assert.match(own, /data-prefix="" data-suffix="%" data-decimals="1">96\.4%</);
+  assert.match(own, /<div class="ar-kpi-spark" aria-hidden="true">/);
+  assert.match(own, /Adjusted EBITDA margin by year: 2021 21\.1%/);
+  assert.equal(renderAssistedReport(REPORT, null), renderAssistedReport(REPORT));
+});
+
 test('figures of other companies stay inside the plots and keep their sign', () => {
   const F = clone(FIN);
   F.marginByYear = F.marginByYear.map((v) => v - 12);
