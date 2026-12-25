@@ -38,6 +38,10 @@ For GIS, IFC, 4D/5D, geometry-linked timelines and photo review, consult [the fu
 
 Consult [the Apple design system source review](docs/APPLE_DESIGN_SYSTEM_RESEARCH_2026-11-30.md) and the six pinned entries in `catalog/references.json`. Use iOS 27 as the primary web reference, iOS 26 as a comparison and dark-mode regression lesson. Prefer the existing original component kit and semantic tokens. Apple Catalog and Smart Coder have unresolved license evidence and are reference-only; do not copy their code or prose, install their tooling or bundle Apple-owned assets. No source review grants permission to install third-party dependencies or override project approval gates.
 
+### High-star source sweep (research leads, nothing copied)
+
+[`docs/HIGH_STAR_SOURCE_SWEEP_2026-12-25.md`](docs/HIGH_STAR_SOURCE_SWEEP_2026-12-25.md) and [`catalog/high-star-opportunity-matrix.json`](catalog/high-star-opportunity-matrix.json) list 320 public repositories with 10,000 stars or more (pinned commit, licence as far as checked, what to take and what not) and a ranked list of twenty additions the library lacks. Every record is a `RESEARCH_LEAD`. `copy_rule` `IDEAS_ONLY` means write original code; `VERIFY_THEN_ADAPT` still needs the licence and notice files read at the pinned commit before anything is copied. Check: `python scripts/validate_high_star_sweep.py`.
+
 ## Operating contract
 
 - Start with the user's audience, tasks, success criteria, available data, and required output medium.
