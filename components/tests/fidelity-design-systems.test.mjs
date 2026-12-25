@@ -205,6 +205,18 @@ test('accent family and data-colour derivations follow the formulas', () => {
   assert.equal(isWarm(140, 67), false);
 });
 
+test('a wrong brand colour is named (PBI-2); a grey primary is reported and its palette is unchanged (PBI-3)', () => {
+  const good = { primary: '#20252e', secondary: '#f5b833', tertiary: '#3b82f6' };
+  for (const name of Object.keys(good)) {
+    assert.throws(() => generatePalette({ ...good, [name]: undefined }), { name: 'TypeError', message: `${name} must be a hex colour such as #c96a3a, got undefined` });
+    assert.throws(() => generatePalette({ ...good, [name]: 'orange' }), { name: 'TypeError', message: `${name} must be a hex colour such as #c96a3a, got orange` });
+  }
+  assert.deepEqual(generatePalette(good).meta.warnings, []);
+  assert.deepEqual(generatePalette({ ...good, secondary: '#808080' }).meta.warnings, []); // its saturation scales the accent family: grey stays grey
+  for (const primary of ['#808080', '#000', '#ffffff']) assert.match(generatePalette({ ...good, primary }).meta.warnings.join(), /^primary #[0-9a-f]{6} has no hue: /);
+  assert.equal(generatePalette({ ...good, primary: '#808080' }).palette.text_black, '#1a1414');
+});
+
 test('clash rule shifts derived hues by +30 until distinct', () => {
   const { palette, meta } = generatePalette({ primary: '#ffeeaa', secondary: '#ff0000', tertiary: '#ff3300' });
   assert.ok(meta.data_hue_shifts.length > 0);

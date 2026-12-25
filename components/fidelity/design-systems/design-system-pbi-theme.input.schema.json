@@ -62,23 +62,23 @@
     {
       "pointer": "/primary",
       "mutation": "remove",
-      "when": "a brand colour is missing (the message does not say which)",
+      "when": "a brand colour is missing",
       "error": "TypeError",
-      "message": "not a hex colour: undefined"
+      "message": "primary must be a hex colour such as #c96a3a, got undefined"
     },
     {
       "pointer": "/secondary",
       "mutation": "remove",
       "when": "a brand colour is missing",
       "error": "TypeError",
-      "message": "not a hex colour: undefined"
+      "message": "secondary must be a hex colour such as #c96a3a, got undefined"
     },
     {
       "pointer": "/tertiary",
       "mutation": "remove",
       "when": "a brand colour is missing",
       "error": "TypeError",
-      "message": "not a hex colour: undefined"
+      "message": "tertiary must be a hex colour such as #c96a3a, got undefined"
     },
     {
       "pointer": "/secondary",
@@ -87,7 +87,7 @@
       },
       "when": "a colour name",
       "error": "TypeError",
-      "message": "not a hex colour: orange"
+      "message": "secondary must be a hex colour such as #c96a3a, got orange"
     },
     {
       "pointer": "/secondary",
@@ -96,7 +96,7 @@
       },
       "when": "any CSS colour syntax other than hex",
       "error": "TypeError",
-      "message": "not a hex colour: rgb(232, 131, 58)"
+      "message": "secondary must be a hex colour such as #c96a3a, got rgb(232, 131, 58)"
     },
     {
       "pointer": "/secondary",
@@ -105,7 +105,7 @@
       },
       "when": "hex with an alpha channel (8 or 4 digits)",
       "error": "TypeError",
-      "message": "not a hex colour: #e8833aff"
+      "message": "secondary must be a hex colour such as #c96a3a, got #e8833aff"
     },
     {
       "pointer": "/mode",
@@ -222,10 +222,11 @@
       "mutation": {
         "set": "#808080"
       },
-      "result": "A grey primary has no hue; hue 0 is used with the fixed saturations, so the neutrals turn slightly red.",
+      "result": "A grey primary has no hue; hue 0 is used with the fixed saturations, so the neutrals turn slightly red. meta.warnings says so.",
       "contains": [
         "\"text_black\":\"#1a1414\"",
-        "\"bg1\":\"#fdfcfc\""
+        "\"bg1\":\"#fdfcfc\"",
+        "\"warnings\":[\"primary #808080 has no hue"
       ]
     },
     {

@@ -126,7 +126,8 @@ const hueDist = (a, b) => {
 export const isWarm = (h, s) => s >= 20 && (h < 70 || h >= 330);
 
 /**
- * Generate the 37-slot palette (+ focus and on_accent) for one background mode.
+ * Generate the 37-slot palette (+ focus and on_accent) for one background mode. `meta.warnings` is empty for ordinary brand
+ * colours; it says when the primary is a grey, which has no hue to give to the neutrals.
  * @param {{primary:string, secondary:string, tertiary:string, mode?:'light'|'dark', accessibility?:string}} input
  */
 export function generatePalette(input) {
@@ -137,9 +138,12 @@ export function generatePalette(input) {
     throw new RangeError(`${accessibility}: the source gives qualitative guidance only; not implemented (SOURCE.md)`);
   }
   if (!ACCESSIBILITY_MODES.includes(accessibility)) throw new RangeError(`unknown accessibility mode ${accessibility}`);
-  const P = normHex(primary);
-  const Sx = normHex(secondary);
-  const T = normHex(tertiary);
+  const brand = (name, value) => {
+    try { return normHex(value); } catch { throw new TypeError(`${name} must be a hex colour such as #c96a3a, got ${value}`); }
+  };
+  const P = brand('primary', primary);
+  const Sx = brand('secondary', secondary);
+  const T = brand('tertiary', tertiary);
   const [hp, sp, lp] = hexToHsl(P);
   const [hs, ss, ls] = hexToHsl(Sx);
   const [ht, st, lt] = hexToHsl(T);
@@ -202,7 +206,9 @@ export function generatePalette(input) {
     }
   }
   out.on_accent = contrastRatio('#ffffff', out.accent_500) >= contrastRatio(out.text_primary, out.accent_500) ? '#ffffff' : out.text_primary;
-  return { palette: out, meta: { data_hue_shifts: shifts, accessibility_adjustments: adjustments, warm_secondary: isWarm(hs, ss) } };
+  // The source gives the neutrals fixed saturations and only the primary's hue; a grey has none and counts as hue 0 (N-pbi-13).
+  const warnings = sp === 0 ? [`primary ${P} has no hue: backgrounds, text and borders are tinted with hue 0 (red). Pass a primary with a hue to choose the tint.`] : [];
+  return { palette: out, meta: { data_hue_shifts: shifts, accessibility_adjustments: adjustments, warm_secondary: isWarm(hs, ss), warnings } };
 }
 
 function applyAccessibility(out, mode, light) {

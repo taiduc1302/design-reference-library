@@ -78,6 +78,8 @@ Where the source does the same, the default output is unchanged and the caller i
 - WTD-2: a segment value that is not a finite number is a `TypeError`, values whose sum overflows are refused, and an empty caption no longer leaves a space at the start of the text alternative.
 - WWT-1: a `labels` value of the toggle that is not an object throws `TypeError: labels must be an object`.
 - OPT-1 for `renderTestDonut`, `donutSvg` and `renderWithWithoutToggle` (and the trade tower and the Peaches pages, which had the same fault): `null` is no options. The City functions of the list are still open.
+- PBI-2: a missing or wrong brand colour is named: `primary must be a hex colour such as #c96a3a, got undefined`.
+- PBI-3: source formula (the neutrals take the primary's hue with fixed saturations; the source does not mention greys), palette unchanged. `generatePalette(...).meta.warnings` reports a primary without a hue; recorded as N-pbi-13 in `design-systems/SOURCE.md`.
 
 ## Added on 2026-12-25: usage pages for components
 
@@ -122,7 +124,5 @@ None of these stops normal use.
 - CRP-4 `city-data.mjs` (`PERIOD = { first: 2015, last: 2024 }`) and the Temporal measures: "Period: 2015-2024", "over 10 years" and "of 10 years above avg" are printed for any data (measured with rows from 2021 to 2027: "Best: 2027 … 7 of 10 years above avg"). Source behaviour; recorded here because nothing tells the caller.
 - CRP-5 `city-report.mjs`: the rows are not validated. A score written as a string, a row for a city that is not listed and two rows for one city and year are accepted without a word; `mountCityReport` does not check `target`.
 - CRP-7 `city-report.mjs` (`renderWelcomePage`, option `coverArt`): the art is inserted as markup (`<script>x</script>` passes; measured in Node). It is an option for the page author, not data, but nothing says so in the code comment.
-- PBI-2 `pbi-theme-engine.mjs` (`generatePalette`): a missing brand colour is reported as `not a hex colour: undefined`, without the name of the member.
-- PBI-3 `pbi-theme-engine.mjs`: a grey, black or white `primary` has no hue; hue 0 with the fixed saturations of the source gives reddish neutrals (`#808080` gives `text_black` `#1a1414`). Source formula; a note in SOURCE.md would help.
 - USG-1 `scripts/build_usage_docs.py` (`jsdoc_before`): the "Source comment" column of the api tables stops at the first colon, so a comment that starts "accessibility.md: change lightness only" is shown as "accessibility.md:". Changing the rule rewrites the api table of every usage page, so it was left for one pass after the join.
 - ARP-1 `assisted-report.mjs` (`validateReport`, found while starting the usage page, which is not written yet): only part of the report is validated. A missing `fin.aging.values`, `fin.years`, `copy.hero`, `copy.kpis`, `copy.nav`, `copy.summary`, `copy.footer`, `copy.hero.cube`, `copy.closing.orbit` or a section's `chart` ends in the engine's own `TypeError: Cannot read properties of undefined`; an unknown `copy.kpis[].key` likewise; a missing plain text such as `copy.hero.eyebrow` or `copy.segments.headline` prints "undefined". Expected: the `assisted-report: <field> …` errors the function gives for the fields it does check. The input schema should be written against a completed `validateReport`.

@@ -64,6 +64,7 @@ pbi-theme
 - **N-pbi-10** Protanopia / deuteranopia / tritanopia rules are qualitative ("shift reds toward orange") - not implemented; `generatePalette` throws `RangeError`. "Adjust good/bad if the primary is green/red" gives no rule - defaults kept.
 - **N-pbi-11** `wcag-aa` applies the "Graphical elements / UI borders 3:1" row to `border_primary`, which darkens all borders visibly; literal reading.
 - **N-pbi-12** The Peaches report theme (same author) has the pbi-theme structure but only 13 of the 21 shapes and 6 of the 9 buttons (+ "How to Read", "Close Icon"), and its accent family does not follow the v1.1 formulas (`#fbf6f1` vs engine `#fbf6f3`, hover `#9e4830` vs `accent_700` `#89431f` for `#c96a3a`): it predates or edits the engine. Used only to inform D4.
+- **N-pbi-13** A grey, black or white primary has no hue. `color-engine.md` (L17, L61) derives the neutrals "from primary hue" with fixed saturations and does not mention greys; the engine keeps the formula with the conventional hue 0, so the neutrals come out slightly red (`#808080` gives `text_black` `#1a1414`, `bg1` `#fdfcfc`). `generatePalette` reports it in `meta.warnings` (2026-12-25); the colours are unchanged.
 
 The World of Peaches
 
