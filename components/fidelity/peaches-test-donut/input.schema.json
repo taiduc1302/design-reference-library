@@ -108,8 +108,8 @@
       "pointer": "/segments/0/value",
       "mutation": "remove",
       "when": "missing or not a number",
-      "error": "RangeError",
-      "message": "segments[0].value must be a positive number"
+      "error": "TypeError",
+      "message": "segments[0].value must be a finite number"
     },
     {
       "pointer": "/segments/1/value",
@@ -125,9 +125,28 @@
       "mutation": {
         "set": "268"
       },
-      "when": "a number written as a string (reported as a RangeError, not a TypeError)",
+      "when": "a number written as a string",
+      "error": "TypeError",
+      "message": "segments[1].value must be a finite number"
+    },
+    {
+      "pointer": "/segments",
+      "mutation": {
+        "set": [
+          {
+            "label": "A",
+            "value": 1e+308
+          },
+          {
+            "label": "B",
+            "value": 1e+308
+          }
+        ]
+      },
+      "when": "values whose sum is not a finite number (a rule JSON Schema cannot express)",
       "error": "RangeError",
-      "message": "segments[1].value must be a positive number"
+      "message": "segments: the sum of the values is too large",
+      "schemaValid": true
     },
     {
       "pointer": "/label",
@@ -172,9 +191,9 @@
       },
       "contains": [
         "letter-spacing='2'></text>",
-        "> 821. Port Maren 50.2%"
+        "\">821. Port Maren 50.2%"
       ],
-      "result": "An empty caption line; the text alternative then starts with a space."
+      "result": "An empty caption line; the text alternative starts with the figure."
     },
     {
       "pointer": "/segments",

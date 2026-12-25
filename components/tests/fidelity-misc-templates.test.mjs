@@ -300,6 +300,24 @@ test('donut: text alternative, escaping and validation', () => {
   assert.throws(() => mountTestDonut(null, DONUT_BASE), TypeError);
 });
 
+test('donut: ids are unique and checked, null options are no options (WTD-1)', () => {
+  const id = (html) => /<title id="([^"]+)">/.exec(html)[1];
+  const seen = [donutSvg(DONUT_BASE), donutSvg(DONUT_BASE), donutSvg(DONUT_BASE, null), renderTestDonut(DONUT_BASE), renderTestDonut(DONUT_BASE, null)].map(id);
+  assert.equal(new Set(seen).size, seen.length, seen.join(' '));
+  for (const s of seen) assert.match(s, /^wtd-\d+-t$/);
+  assert.equal(id(donutSvg(DONUT_BASE, { idPrefix: 'harbour' })), 'harbour-t');
+  for (const idPrefix of ['a b', '1a', '"><b>', 5]) assert.throws(() => donutSvg(DONUT_BASE, { idPrefix }), { name: 'TypeError', message: /^idPrefix must start with a letter/ });
+});
+
+test('donut: a value of the wrong type is a TypeError, an endless sum is refused, an empty caption leaves no gap (WTD-2)', () => {
+  const values = (...list) => ({ ...DONUT_BASE, segments: list.map((value, i) => ({ label: `Part ${i + 1}`, value })) });
+  for (const bad of ['5', null, undefined, NaN, Infinity]) assert.throws(() => computeDonutModel(values(1, bad)), { name: 'TypeError', message: 'segments[1].value must be a finite number' });
+  assert.throws(() => computeDonutModel(values(0)), { name: 'RangeError', message: 'segments[0].value must be a positive number' });
+  assert.throws(() => computeDonutModel(values(1e308, 1e308)), { name: 'RangeError', message: 'segments: the sum of the values is too large' });
+  assert.match(donutSvg({ ...values(1), label: '' }), /<title id="[^"]+">63\.2%\. Part 1 100%<\/title>/);
+  assert.match(donutSvg(values(1)), /<title id="[^"]+">SHARE 63\.2%\. Part 1 100%<\/title>/);
+});
+
 // ================================================================ city-shared/metric-image (Field-Parameter---Icon-URL)
 import { METRIC_PARAMETER_ORDER, METRIC_PLACEHOLDERS, metricForParameterOrder, selectMetricImage } from '../fidelity/city-shared/metric-image.mjs';
 

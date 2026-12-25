@@ -77,15 +77,15 @@ The same input is `examples[1]` of [`input.schema.json`](./input.schema.json); `
 | `SEGMENT_COLORS` | constant (array) | – | Arc colours in source order. |
 | `apportion` | `apportion(values, total)` | 2 | Largest-remainder rounding of shares to whole units that sum to `total` (ties: |
 | `computeDonutModel` | `computeDonutModel(input)` | 1 |  |
-| `donutSvg` | `donutSvg(input, { idPrefix = 'wtd' } = {})` | 1 | The measure's &lt;svg&gt; element (same elements, attributes and indentation), plus a title for assistive technology. |
-| `renderTestDonut` | `renderTestDonut(input, { idPrefix } = {})` | 1 | The measure's 400 x 400 tile (`.wtd`) with the donut. |
+| `donutSvg` | `donutSvg(input, options = {})` | 1 | The measure's &lt;svg&gt; element (same elements, attributes and indentation), plus a title for assistive technology. |
+| `renderTestDonut` | `renderTestDonut(input, options = {})` | 1 | The measure's 400 x 400 tile (`.wtd`) with the donut. |
 | `mountTestDonut` | `mountTestDonut(target, input, options = {})` | 2 |  |
 <!-- usage:end api -->
 
 - **`renderTestDonut(input, { idPrefix })`** returns `<figure class="wtd" data-status="test-draft">` with the SVG inside, as a string. `idPrefix` (optional) is the stem of the id of the SVG's `<title>`; default `wtd-<n>` from a counter that grows with every call. It must start with a letter and hold only letters, digits, `-` and `_` (at most 64 characters); anything else throws `TypeError`.
 - **`mountTestDonut(target, input, options)`** renders into `target` (replacing its children) and returns `{ update(nextInput), destroy() }`. `update` takes a complete input; `destroy` empties `target`. It adds no listeners. Throws `TypeError: target must be a DOM element` when `target` has no `replaceChildren`.
 - **`computeDonutModel(input)`** returns `arcs[]` (`label`, `value`, `color`, `length`, `dasharray`, `dashoffset`), `label`, `valueText` and `total` (the sum of the values).
-- **`donutSvg(input, { idPrefix })`** returns the `<svg>` element alone. Here `idPrefix` defaults to `wtd` and is only escaped, not checked: give each drawing on a page its own.
+- **`donutSvg(input, { idPrefix })`** returns the `<svg>` element alone, with the same `idPrefix` rule and default as `renderTestDonut`.
 - **`apportion(values, total)`** is the rounding behind the arcs: whole units that sum to `total`, largest remainder first.
 - No events or callbacks; nothing reacts to the pointer or the keyboard.
 - `DONUT` (ring geometry) and `SEGMENT_COLORS` (the four arc colours in order) are frozen constants; `SOURCE` records the pin and the status `TEST_DRAFT`.
@@ -113,9 +113,10 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 | `segments` missing | missing, not an array, or empty | `RangeError` | `segments must contain 1-4 parts` |
 | `segments` = `[{"label": "A", "value": 1}, {"label": "B", "value": 1}, …` | more than four parts (there are four colours) | `RangeError` | `segments must contain 1-4 parts` |
 | `segments[0].label` missing | missing, not a string, empty or blank | `TypeError` | `segments[0].label must be a non-empty string` |
-| `segments[0].value` missing | missing or not a number | `RangeError` | `segments[0].value must be a positive number` |
+| `segments[0].value` missing | missing or not a number | `TypeError` | `segments[0].value must be a finite number` |
 | `segments[1].value` = `0` | zero or negative | `RangeError` | `segments[1].value must be a positive number` |
-| `segments[1].value` = `"268"` | a number written as a string (reported as a RangeError, not a TypeError) | `RangeError` | `segments[1].value must be a positive number` |
+| `segments[1].value` = `"268"` | a number written as a string | `TypeError` | `segments[1].value must be a finite number` |
+| `segments` = `[{"label": "A", "value": 1e+308}, {"label": "B", "value":…` | values whose sum is not a finite number (a rule JSON Schema cannot express) | `RangeError` | `segments: the sum of the values is too large` |
 | `label` = `5` | not a string | `TypeError` | `label must be a string` |
 | `valueText` missing | missing, not a string, empty or blank | `TypeError` | `valueText must be a non-empty string` |
 | `valueText` = `821` | a number instead of text | `TypeError` | `valueText must be a non-empty string` |
@@ -127,7 +128,7 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 | Input | Result (no error) |
 |---|---|
 | `label` missing | The caption reads "SHARE". |
-| `label` = `""` | An empty caption line; the text alternative then starts with a space. |
+| `label` = `""` | An empty caption line; the text alternative starts with the figure. |
 | `segments` = `[{"label": "All sailings", "value": 7}]` | One part: a closed ring in the first colour. |
 | `segments[2].value` = `0.01` | A share below 0.09 % rounds to 0 units: the arc is not drawn, the text alternative says 0%. |
 | `valueText` = `"1,234,567 sailings"` | Not shortened or scaled: the text is wider than the hole and runs over the ring. |
@@ -172,7 +173,7 @@ Known gaps:
 
 ## Server-side and string rendering
 
-`renderTestDonut`, `donutSvg` and `computeDonutModel` need no DOM, and the string output is complete: there is no behaviour to attach. Pass `idPrefix` for stable ids. `mountTestDonut` re-renders; it does not attach to existing markup. Labels and texts are escaped; an unsafe `idPrefix` is refused by `renderTestDonut`.
+`renderTestDonut`, `donutSvg` and `computeDonutModel` need no DOM, and the string output is complete: there is no behaviour to attach. Pass `idPrefix` for stable ids. `mountTestDonut` re-renders; it does not attach to existing markup. Labels and texts are escaped; an unsafe `idPrefix` is refused.
 
 ## Limits and deviations worth knowing
 

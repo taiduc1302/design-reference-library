@@ -50,8 +50,11 @@ export function computeDonutModel(input) {
   if (!Array.isArray(segs) || segs.length < 1 || segs.length > SEGMENT_COLORS.length) throw new RangeError(`segments must contain 1-${SEGMENT_COLORS.length} parts`);
   segs.forEach((s, i) => {
     if (typeof s?.label !== 'string' || !s.label.trim()) throw new TypeError(`segments[${i}].label must be a non-empty string`);
-    if (typeof s.value !== 'number' || !Number.isFinite(s.value) || s.value <= 0) throw new RangeError(`segments[${i}].value must be a positive number`);
+    if (typeof s.value !== 'number' || !Number.isFinite(s.value)) throw new TypeError(`segments[${i}].value must be a finite number`);
+    if (s.value <= 0) throw new RangeError(`segments[${i}].value must be a positive number`);
   });
+  const total = segs.reduce((s, x) => s + x.value, 0);
+  if (!Number.isFinite(total)) throw new RangeError('segments: the sum of the values is too large');
   const label = input.label ?? 'SHARE';
   if (typeof label !== 'string') throw new TypeError('label must be a string');
   if (typeof input.valueText !== 'string' || !input.valueText.trim()) throw new TypeError('valueText must be a non-empty string');
@@ -62,17 +65,19 @@ export function computeDonutModel(input) {
     offset += lengths[i];
     return arc;
   });
-  const total = segs.reduce((s, x) => s + x.value, 0);
   return { arcs, label, valueText: input.valueText, total };
 }
 
+let counter = 0;
 /** The measure's <svg> element (same elements, attributes and indentation), plus a title for assistive technology. */
-export function donutSvg(input, { idPrefix = 'wtd' } = {}) {
+export function donutSvg(input, options = {}) {
+  const { idPrefix } = options ?? {};
   const m = computeDonutModel(input);
+  const id = idStem(idPrefix, idPrefix == null ? `wtd-${++counter}` : null); // the title's id: a fixed one would repeat on a page with two drawings
   const e = escapeHtml;
   const parts = m.arcs.map((a) => `${a.label} ${Math.round((a.value / m.total) * 1000) / 10}%`).join(', ');
-  return `<svg class="wtd-svg" width='300' height='300' viewBox='0 0 300 300' role="img" aria-labelledby="${e(idPrefix)}-t">`
-    + `<title id="${e(idPrefix)}-t">${e(`${m.label} ${m.valueText}. ${parts}`)}</title>\n`
+  return `<svg class="wtd-svg" width='300' height='300' viewBox='0 0 300 300' role="img" aria-labelledby="${id}-t">`
+    + `<title id="${id}-t">${e(`${[m.label.trim(), m.valueText].filter(Boolean).join(' ')}. ${parts}`)}</title>\n`
     + m.arcs.map((a) => `  <circle cx='150' cy='150' r='90' fill='none' stroke='${a.color}' stroke-width='24' stroke-dasharray='${a.dasharray}' stroke-dashoffset='${a.dashoffset}'/>\n`).join('')
     + "  <circle cx='150' cy='150' r='65' fill='rgba(55,42,35,1)'/>\n"
     + `  <text x='150' y='140' text-anchor='middle' fill='rgba(255,255,255,0.3)' font-size='11' font-family='Jost' letter-spacing='2'>${e(m.label)}</text>\n`
@@ -80,11 +85,9 @@ export function donutSvg(input, { idPrefix = 'wtd' } = {}) {
     + '</svg>';
 }
 
-let counter = 0;
 /** The measure's 400 x 400 tile (`.wtd`) with the donut. */
-export function renderTestDonut(input, { idPrefix } = {}) {
-  const id = idStem(idPrefix, `wtd-${++counter}`);
-  return `<figure class="wtd" data-status="test-draft">\n${donutSvg(input, { idPrefix: id })}\n</figure>`;
+export function renderTestDonut(input, options = {}) {
+  return `<figure class="wtd" data-status="test-draft">\n${donutSvg(input, options)}\n</figure>`;
 }
 
 export function mountTestDonut(target, input, options = {}) {
