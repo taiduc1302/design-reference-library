@@ -3,7 +3,6 @@
   "fictionalDomain": "Harbourline Ferry Network: an invented ferry operator, its invented ports and island states. No real company, place or figure.",
   "notStarted": [
     "peaches-report-pages",
-    "city-executive-summary",
     "city-report-pages",
     "design-system-pbi-theme",
     "design-system-peaches",
@@ -1336,6 +1335,114 @@
         "--wwt-gx": "Internal: x of the glow centre, set by the script.",
         "--wwt-gy": "Internal: y of the glow centre, set by the script.",
         "--wwt-r": "Internal: radius that covers the panel, set by the script."
+      }
+    },
+    {
+      "id": "city-executive-summary",
+      "catalogIds": [
+        "city-executive-summary"
+      ],
+      "folder": "city-dashboard",
+      "doc": "USAGE.city-executive-summary.md",
+      "modules": [
+        "city-dashboard.mjs"
+      ],
+      "stylesheets": [
+        "city-dashboard.css"
+      ],
+      "tokenSheets": [
+        "../design-systems/city.css"
+      ],
+      "inputs": [
+        {
+          "schema": "city-executive-summary.input.schema.json",
+          "module": "city-dashboard.mjs",
+          "render": "renderExecutiveSummary",
+          "mount": "mountExecutiveSummary",
+          "rootMarker": "<div class='cty' data-page='Executive Summary'",
+          "fixture": {
+            "module": "fixtures.mjs",
+            "path": "BASE"
+          }
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example.city-executive-summary.html",
+          "rootSelector": ".cty",
+          "settleMs": 800,
+          "input": {
+            "schema": "city-executive-summary.input.schema.json",
+            "index": 1
+          }
+        }
+      ],
+      "exampleRenders": {
+        "city-executive-summary.input.schema.json": [
+          "Port Maren",
+          "Transit Quality",
+          "63.4",
+          "out of 5 cities",
+          "Lower Tier",
+          "+3.0 vs avg",
+          "-3.8 vs avg",
+          "+19.7%",
+          "YoY (2023–2024): +0.8 pts",
+          "5 of 10 years above avg"
+        ]
+      },
+      "hardWired": [
+        "Executive Summary; City: / Metric: / Year: (header); All Cities (no city selected)",
+        "Choose a Page; Welcome, Executive Summary, Performance, Ranking, Temporal Analysis; Tutorial; SUPPORT (navigation)",
+        "Avg Livability Score, All Cities Avg, Gap; City Rank, Rank Context, out of <n> cities, Performance Tier, Upper Tier / Middle Tier / Lower Tier",
+        "Strongest Dimension, Weakest Dimension, Dimension Value, Gap vs Avg, <gap> vs avg; Housing Affordability / Transit Score / Green Space / Emissions",
+        "Quick Guide, Rank Insights and the explanation paragraph of each card",
+        "Select a Metric Below to Begin; Choose from the metrics below to explore city performance trends and insights; Livability Index, Housing Affordability, Transit Quality, Emissions (tiles)",
+        "Trend, Compare, Ranking (view switch)",
+        "<city> <metric> is improving|declining|stable <pct> over 10 years; YoY (<year - 1>–<year>): <change> pts; <n> of <n> years above avg",
+        "<city> <metric> (<value> pts) <pct> above|below benchmark; <n> cities above avg (<value> pts); <city> leads (<value>)",
+        "Rank: #<n>; Current Value: <value> pts; Biggest YoY gain: <city> (<change> pts); Rank, City, Value, 10y Trend, Yoy, Gap (table)",
+        "Benchmark (chart legend); Filters: choose a city or year; Notifications (button names)"
+      ],
+      "hardWiredProbes": [
+        "Choose a Page",
+        "Temporal Analysis",
+        "Avg Livability Score",
+        "All Cities Avg",
+        "Rank Context",
+        "Performance Tier",
+        "Strongest Dimension",
+        "Weakest Dimension",
+        "Quick Guide",
+        "Rank Insights",
+        "Select a Metric Below to Begin",
+        "over 10 years",
+        "years above avg",
+        "SUPPORT"
+      ],
+      "themeProbes": [
+        {
+          "css": ".cty { --cty-font: monospace; }",
+          "selector": ".cty",
+          "property": "font-family",
+          "expect": "monospace"
+        },
+        {
+          "css": ":root { --cty-font: monospace; }",
+          "selector": ".cty",
+          "property": "font-family",
+          "expectNot": "monospace"
+        }
+      ],
+      "cssVars": {
+        "--cty-k": "Scale of the 1280 × 720 canvas: container width ÷ 1280, at most 1.5. Set by mountExecutiveSummary on every resize; without it the canvas stays at 1:1. Do not set it yourself.",
+        "--cty-font": "Font stack of the page frame, the navigation, tiles, charts and table. The page header carries the source's inline \"Segoe UI\" and does not follow it.",
+        "--cty-font-semibold": "Font stack of the two semibold titles: the navigation title and the title above the metric tiles.",
+        "--x": "Internal: left edge of a visual on the canvas, written into the markup from the report layout.",
+        "--y": "Internal: top edge of a visual on the canvas.",
+        "--w": "Internal: width of a visual on the canvas.",
+        "--h": "Internal: height of a visual on the canvas.",
+        "--z": "Internal: stacking order of a visual, as in the report."
       }
     }
   ]
