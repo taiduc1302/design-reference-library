@@ -3,7 +3,6 @@
   "fictionalDomain": "Harbourline Ferry Network: an invented ferry operator, its invented ports and island states. No real company, place or figure.",
   "notStarted": [
     "city-executive-summary",
-    "city-report-pages",
     "city-performance-insight",
     "city-dimension-card",
     "city-rank-card",
@@ -1794,6 +1793,183 @@
         {
           "css": ":root { --wopd-jost: monospace; }",
           "selector": ".wopd",
+          "property": "font-family",
+          "expectNot": "monospace"
+        }
+      ]
+    },
+    {
+      "id": "city-report-pages",
+      "catalogIds": [
+        "city-report-pages"
+      ],
+      "folder": "city-dashboard",
+      "doc": "USAGE.city-report-pages.md",
+      "modules": [
+        "city-report.mjs",
+        "city-report-tutorial.mjs"
+      ],
+      "stylesheets": [
+        "city-dashboard.css",
+        "city-report.css"
+      ],
+      "requiredStylesheets": [
+        "city-dashboard.css",
+        "city-report.css"
+      ],
+      "tokenSheets": [
+        "../design-systems/city.css"
+      ],
+      "requiredBlocks": [
+        "api",
+        "input",
+        "throws",
+        "fallbacks",
+        "css-vars",
+        "example",
+        "hard-wired",
+        "listing"
+      ],
+      "inputs": [
+        {
+          "schema": "city-report-pages.input.schema.json",
+          "module": "city-report.mjs",
+          "render": "renderCityReport",
+          "mount": "mountCityReport",
+          "renderArgs": [
+            {
+              "idPrefix": "ex",
+              "animate": false
+            }
+          ],
+          "rootMarker": "class='cty'",
+          "accepts": [
+            {
+              "module": "report-fixtures.mjs",
+              "path": "REPORT_STATES.welcome"
+            },
+            {
+              "module": "report-fixtures.mjs",
+              "path": "REPORT_STATES.performance"
+            },
+            {
+              "module": "report-fixtures.mjs",
+              "path": "REPORT_STATES.temporal"
+            }
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example-report.html",
+          "rootSelector": ".cty",
+          "settleMs": 900,
+          "input": {
+            "schema": "city-report-pages.input.schema.json",
+            "index": 1
+          }
+        }
+      ],
+      "exampleRenders": {
+        "city-report-pages.input.schema.json": [
+          "City Performance",
+          "Port Maren",
+          "2024",
+          "Port Maren demonstrates moderate urban performance",
+          "79.5%",
+          "38.4%",
+          "2/5 dimensions exceed baseline.",
+          "Transit Quality 80%",
+          "10-Year Overview"
+        ]
+      },
+      "listings": {
+        "visuals": {
+          "module": "city-report.mjs",
+          "from": "REPORT_LAYOUT",
+          "columns": [
+            [
+              "`page`",
+              "$key",
+              "code"
+            ],
+            [
+              "Visuals (`data-visual` keys)",
+              "$value|keys",
+              "code"
+            ]
+          ]
+        },
+        "sources": {
+          "module": "city-report.mjs",
+          "from": "PAGE_SOURCES",
+          "columns": [
+            [
+              "`page`",
+              "$key",
+              "code"
+            ],
+            [
+              "Source section",
+              "section",
+              "code"
+            ],
+            [
+              "Page background of the source",
+              "background",
+              "code"
+            ]
+          ]
+        }
+      },
+      "hardWired": [
+        "SUPPORT, CITY SUSTAIN-ABILITY, CS (sidebar), Choose a Page, the six page names, Tutorial",
+        "Page titles: Executive Summary, City Performance, City Rankings, Temporal Analysis, 10-Year Overview",
+        "City: <city or All Cities> • Year: <year> / • Period: 2015-2024 (header line; the period is fixed)",
+        "The five dimension names and every sentence of the insight, dimension, rank and peak cards (see the usage pages of those items)",
+        "<Dimension> Bar Chart, <city> is <n> points above average, Select a city to compare (Ranking page)",
+        "<Dimension> is improving ↗ / stable → / declining ↘ over 10 years • Best: … • Worst: … • <n> of 10 years above avg (Temporal Analysis page)",
+        "Historical Performance Data and the column names of the history table; 10-Year Overview (button)",
+        "Filter pane: Active Filters, City, Year, All, Last refreshed 16/01/2026 (a fixed date of the source)",
+        "Notifications: City Insights, <n> insights, No notifications available",
+        "Select an area to explore (Welcome page); LEARN MORE (default link label)"
+      ],
+      "hardWiredProbes": [
+        "Choose a Page",
+        "City Performance",
+        "demonstrates moderate urban performance",
+        "Select a city to compare",
+        ">City:<",
+        ">Year:<",
+        " exceed baseline."
+      ],
+      "cssVars": {
+        "--cty-font": "Font stack of the pages (Segoe UI, a system font that is not shipped, then `system-ui`).",
+        "--cty-font-semibold": "Font stack of the semibold titles.",
+        "--cty-k": "Internal: scale of the canvas, set by the mount from the width of the root (width / 1280, at most 1.5). Do not set it.",
+        "--x": "Internal: left edge of a visual in canvas px, written inline by the renderer.",
+        "--y": "Internal: top edge, as above.",
+        "--w": "Internal: width, as above.",
+        "--h": "Internal: height, as above.",
+        "--z": "Internal: stacking order of a visual, from the source report.",
+        "--ox": "Internal: horizontal offset of the filter pane's parts when the pane is laid out as a sheet below 1000 px.",
+        "--cat": "Internal: width of the category labels of a ranking bar chart, written inline from the longest city name.",
+        "--gap": "Internal: gap between the labels and the bars, as above.",
+        "--p": "Internal: length of one bar as a share of the track (0 to 1), written inline per bar.",
+        "--vl": "Internal: width reserved for the value labels of a bar chart.",
+        "--inner": "Internal: inner padding of the bars (share of the row height).",
+        "--fill": "Internal: colour of one bar (the selected city in blue, the others in grey), written inline."
+      },
+      "themeProbes": [
+        {
+          "css": ".cty { --cty-font: monospace; }",
+          "selector": ".cty",
+          "property": "font-family",
+          "expect": "monospace"
+        },
+        {
+          "css": ":root { --cty-font: monospace; }",
+          "selector": ".cty",
           "property": "font-family",
           "expectNot": "monospace"
         }
