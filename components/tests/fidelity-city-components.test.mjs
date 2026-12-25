@@ -192,6 +192,23 @@ test('yoy pill: SVG keeps the measure markup; data URI is encoded; img is labell
   assert.throws(() => computeYoyPillModel({ ...PILL_STATES.good, year: 2030 }), /no row for 2030/);
 });
 
+test('yoy pill: a change too long for the pill is squeezed to fit; ordinary changes keep the measure markup (CYP-1)', () => {
+  const pill = (change) => yoyPillSvg({ dimension: 'transit', year: 2021, series: [{ year: 2020, value: 0 }, { year: 2021, value: change }] });
+  const textTag = (svg) => /<text [^>]*>/.exec(svg)[0];
+  // Up to eight characters the text is narrower than 60 units: nothing is added to the source element.
+  for (const change of [1.5, -12.3, 100, -1234.5, 12340.6]) assert.ok(!textTag(pill(change)).includes('textLength'), String(change));
+  for (const row of Object.values(PILL_ROWS).flat()) assert.ok(!yoyPillSvg(row).includes('textLength'));
+  // From there on the text gets a fixed length: its width in Segoe UI, at most 78 of the 90 units.
+  assert.match(textTag(pill(-123456.7)), / textLength='61' lengthAdjust='spacingAndGlyphs' fill=/);
+  assert.match(textTag(pill(1234567.8)), / textLength='73' lengthAdjust='spacingAndGlyphs' fill=/);
+  assert.match(textTag(pill(123456789.1)), / textLength='78' lengthAdjust='spacingAndGlyphs' fill=/);
+  // The value itself is not shortened, in the image or in its text alternative.
+  const long = { dimension: 'transit', year: 2021, series: [{ year: 2020, value: 0 }, { year: 2021, value: 123456789 }] };
+  assert.equal(computeYoyPillModel(long).FormattedValue, '+123456789.0');
+  assert.ok(yoyPillSvg(long).includes('>+123456789.0</text>'));
+  assert.ok(renderYoyPillImage(long).includes('alt="2021: +123456789.0 vs 2020'));
+});
+
 // ---------------------------------------------------------------- trend sparkline
 import { computeSparklineModel, sparklineSvg, sparklineLabel, renderSparkline, renderSparklineImage, SOURCE as SPARK_SOURCE } from '../fidelity/city-trend-sparkline/city-trend-sparkline.mjs';
 import { SPARK_STATES } from '../fidelity/city-trend-sparkline/fixtures.mjs';

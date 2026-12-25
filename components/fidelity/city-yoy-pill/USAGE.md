@@ -8,7 +8,7 @@ Use it in a "year / value / change" table where the reader should spot the best 
 
 Do not use it when
 - the change is not between consecutive integer years (it always compares `year` with `year - 1`);
-- changes can be wider than about five characters (`+123.4`): the text is cut off at the pill edge;
+- changes can be nine characters or more (100 000 and above): from there the digits are squeezed to stay inside the pill and soon become hard to read;
 - you need the pill to follow your theme: its colours and font are drawn inside the image and cannot be styled;
 - the direction of "good" matters and your metric is not one of the five source dimensions. The dimension key is only a direction switch (`emissions` = lower is better, the other four = higher is better), so another metric can borrow a key, but that is a workaround; the domain-neutral kit in `components/kit/` (built separately) is the intended route.
 
@@ -85,7 +85,7 @@ The `input` literal is `examples[1]` of [`input.schema.json`](./input.schema.jso
 | `PILL_DIMENSIONS` | constant (object) | – |  |
 | `PILL_COLORS` | constant (object) | – | _BgColor / _TextColor of the measure, by state. |
 | `computeYoyPillModel` | `computeYoyPillModel(input)` | 1 |  |
-| `yoyPillSvg` | `yoyPillSvg(input)` | 1 | The SVG document of SVGOutput (same elements, attributes and whitespace as the measure). |
+| `yoyPillSvg` | `yoyPillSvg(input)` | 1 | The SVG document of SVGOutput (same elements, attributes and whitespace as the measure; a long change is squeezed to fit, D4). |
 | `renderYoyPill` | `renderYoyPill(input)` | 1 | The measure's return value: |
 | `yoyPillLabel` | `yoyPillLabel(input)` | 1 | Text alternative: |
 | `renderYoyPillImage` | `renderYoyPillImage(input)` | 1 | &lt;img&gt; markup at the table image size (CSS: |
@@ -190,6 +190,7 @@ Every function except `mountYoyPill` is pure and needs no DOM; `renderYoyPillIma
 - "Top 3" keeps ties: four years can be blue when two share third place. A series with fewer than three rises colours all of them.
 - A missing previous year is "no previous year", never a multi-year change.
 - `highlight: 'all-years'` exists only to reproduce the published report (see note N1 in SOURCE.md); it colours nearly every row.
+- The pill has room for about eight characters (`+12340.6`). A longer change keeps all its digits but is squeezed (`textLength`) to stay inside the pill; the measure has no such guard.
 - Each pill is a separate SVG document of about 0.6 kB in the `src` attribute.
 - Defects found while writing this file are listed in [`docs/handoff/usage-docs.md`](../../../docs/handoff/usage-docs.md).
 
