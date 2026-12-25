@@ -8,7 +8,6 @@
     "city-performance-insight",
     "city-dimension-card",
     "city-rank-card",
-    "peaches-tutorial",
     "city-ranking-cells",
     "peaches-test-donut",
     "city-metric-image",
@@ -1450,6 +1449,188 @@
           "selector": "[data-tutorial-target]",
           "property": "border-top-width",
           "expect": "2px"
+        }
+      ]
+    },
+    {
+      "id": "peaches-tutorial",
+      "catalogIds": [
+        "peaches-tutorial"
+      ],
+      "folder": "peaches-tutorial",
+      "doc": "USAGE.md",
+      "modules": [
+        "peaches-tutorial.mjs"
+      ],
+      "stylesheets": [
+        "peaches-tutorial.css"
+      ],
+      "requiredStylesheets": [
+        "peaches-tutorial.css",
+        "../fonts/fonts.css"
+      ],
+      "tokenSheets": [
+        "../design-systems/peaches.css"
+      ],
+      "requiredBlocks": [
+        "api",
+        "input",
+        "throws",
+        "fallbacks",
+        "css-vars",
+        "example",
+        "hard-wired",
+        "listing"
+      ],
+      "inputs": [
+        {
+          "schema": "input.schema.json",
+          "module": "peaches-tutorial.mjs",
+          "render": "renderTutorialGuide",
+          "compute": "computeTutorialModel",
+          "mount": "mountTutorialGuide",
+          "renderArgs": [
+            {
+              "idPrefix": "ex",
+              "open": true
+            }
+          ],
+          "rootMarker": "class=\"wpt\"",
+          "fixture": {
+            "module": "fixtures.mjs",
+            "path": "TUTORIAL_STATES.customPanel"
+          },
+          "accepts": [
+            {
+              "module": "fixtures.mjs",
+              "path": "TUTORIAL_STATES.customCard"
+            },
+            {
+              "module": "peaches-tutorial.mjs",
+              "path": "GUIDE_KEYS.0"
+            },
+            {
+              "module": "peaches-tutorial.mjs",
+              "path": "GUIDE_KEYS.3"
+            }
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example.html",
+          "rootSelector": ".wpt-panel",
+          "settleMs": 500,
+          "input": {
+            "schema": "input.schema.json",
+            "index": 1
+          }
+        },
+        {
+          "file": "usage-example-card.html",
+          "rootSelector": ".wpt-card",
+          "settleMs": 500,
+          "input": {
+            "schema": "input.schema.json",
+            "index": 2
+          }
+        }
+      ],
+      "exampleRenders": {
+        "input.schema.json": [
+          "HOW TO READ",
+          "Fleet Page Guide",
+          "Each visual on this page explained.",
+          "On-time sailings",
+          "Hover the figure to see last week.",
+          "Skerry Point is closed in week 23.",
+          "All figures on this page are invented.",
+          "Close guide",
+          "Guide contents"
+        ]
+      },
+      "listings": {
+        "guides": {
+          "module": "peaches-tutorial.mjs",
+          "from": "TUTORIAL_GUIDES",
+          "columns": [
+            [
+              "Key",
+              "$key",
+              "code"
+            ],
+            [
+              "Variant",
+              "variant"
+            ],
+            [
+              "Source page",
+              "page"
+            ],
+            [
+              "Title",
+              "title"
+            ],
+            [
+              "Subtitle",
+              "subtitle"
+            ],
+            [
+              "Items or sections",
+              "items|count"
+            ],
+            [
+              "Sections",
+              "sections|count"
+            ],
+            [
+              "Source measure",
+              "path",
+              "code"
+            ]
+          ]
+        }
+      },
+      "hardWired": [
+        "HOW TO READ (the badge, unless you pass badge)",
+        "Close guide (accessible name of the close button; option labels.close)",
+        "Guide contents (accessible name of the scrolling list; option labels.contents)",
+        "How to read: Learn how to use this report (accessible name of the built-in trigger; option labels.trigger)",
+        "HOW TO READ / Learn how to use this report (drawn inside the trigger art; not changed by labels)",
+        "The four source guides: every title, subtitle, item, tip and note of TUTORIAL_GUIDES"
+      ],
+      "hardWiredProbes": [
+        "aria-label=\"Close guide\"",
+        "aria-label=\"Guide contents\"",
+        "role=\"dialog\""
+      ],
+      "cssVars": {
+        "--wpt-container-font": "Font stack of the layer itself (the source visual's container font).",
+        "--wpt-sans": "Body font of the panel variant (titles, descriptions, tips).",
+        "--wpt-serif": "Serif of the panel variant: the title and the item numbers.",
+        "--wpt-card-serif": "Serif of the card variant's title: Cormorant Garamond from `../fonts/fonts.css`, else Georgia.",
+        "--wpt-focus": "Focus outline colour of the close button and of a scrolling list. The trigger button sits outside `.wpt` and reads the same property from its own ancestors (fallback `#C96A3A`).",
+        "--wpt-z": "Stacking order of the guide layer inside its host.",
+        "--wpt-trigger-width": "Width of the built-in \"How to Read\" button; its height follows from the art's proportion."
+      },
+      "themeProbes": [
+        {
+          "css": ".wpt { --wpt-sans: monospace; }",
+          "selector": ".wpt-panel",
+          "property": "font-family",
+          "expect": "monospace"
+        },
+        {
+          "css": ":root { --wpt-sans: monospace; }",
+          "selector": ".wpt-panel",
+          "property": "font-family",
+          "expectNot": "monospace"
+        },
+        {
+          "css": "#page { --wpt-z: 77; }",
+          "selector": ".wpt",
+          "property": "z-index",
+          "expect": "77"
         }
       ]
     }

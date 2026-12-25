@@ -557,7 +557,8 @@ def sync_examples(entry: dict, node: dict, check: bool) -> list[str]:
     for example in entry.get('examples', []):
         ref = example.get('input')
         if ref:
-            wanted.setdefault(ref['schema'], {})[ref.get('index', 1)] = node['exampleInputs'][ref['schema']]
+            index = ref.get('index', 1)
+            wanted.setdefault(ref['schema'], {})[index] = node['exampleInputs'][f"{ref['schema']}#{index}"]
     stale = []
     for name, by_index in wanted.items():
         path = FIDELITY / entry['folder'] / name

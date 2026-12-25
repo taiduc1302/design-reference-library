@@ -1,11 +1,12 @@
 // Helper for scripts/build_usage_docs.py: imports every module named in
 // components/fidelity/usage-manifest.json and prints, as JSON on stdout,
 //   { entries: { <id>: { modules: { <file>: [{ name, type, length }] }, fixtures: { <schema>: <json value> },
-//                        exampleInputs: { <schema>: <json value> },
+//                        exampleInputs: { "<schema>#<index>": <json value> },
 //                        listings: { <name>: { headings: [..], rows: [[..]] } } } } }
 // `length` is Function.prototype.length (parameters before the first default or rest parameter).
 // Fixture values are JSON round-tripped (undefined members are dropped, frozen objects become plain).
-// exampleInputs holds the `const input = {…}` literal of the entry's usage example file.
+// exampleInputs holds the `const input = {…}` literal of each usage example file, keyed by schema and examples index
+// (an entry may have several example files for one schema).
 // listings holds the rows of the entry's `listings` (a table read from an exported constant, see listingRows).
 //
 //   node scripts/usage_docs_exports.mjs
@@ -40,7 +41,7 @@ for (const entry of manifest.entries) {
   for (const example of entry.examples ?? []) {
     if (!example.input) continue;
     const html = readFileSync(path.join(dir, example.file), 'utf8');
-    record.exampleInputs[example.input.schema] = extractLiteral(html, example.input.name ?? 'input');
+    record.exampleInputs[`${example.input.schema}#${example.input.index ?? 1}`] = extractLiteral(html, example.input.name ?? 'input');
   }
   for (const [name, spec] of Object.entries(entry.listings ?? {})) {
     record.listings[name] = listingRows(await import(pathToFileURL(path.join(dir, spec.module))), spec);

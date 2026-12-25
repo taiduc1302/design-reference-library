@@ -2880,8 +2880,8 @@
       ],
       "demo": "components/fidelity/peaches-tutorial/demo.html",
       "source_doc": "components/fidelity/peaches-tutorial/SOURCE.md",
-      "usage_doc": null,
-      "input_schema": null,
+      "usage_doc": "components/fidelity/peaches-tutorial/USAGE.md",
+      "input_schema": "components/fidelity/peaches-tutorial/input.schema.json",
       "design_doc": null,
       "licence": {
         "spdx": "MIT",
@@ -3025,8 +3025,10 @@
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
         "components/fidelity/peaches-tutorial/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-tutorial/SOURCE.md",
+        "components/fidelity/peaches-tutorial/USAGE.md",
         "components/fidelity/peaches-tutorial/fixtures.mjs",
         "components/fidelity/peaches-tutorial/guides.mjs",
+        "components/fidelity/peaches-tutorial/input.schema.json",
         "components/fidelity/peaches-tutorial/peaches-tutorial.css",
         "components/fidelity/peaches-tutorial/peaches-tutorial.mjs"
       ]
