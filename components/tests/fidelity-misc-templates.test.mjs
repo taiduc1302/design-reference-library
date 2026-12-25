@@ -217,6 +217,13 @@ test('ranking: <img> cells carry escaped text alternatives; hostile names cannot
   assert.ok(gapCellLabel({ city: evil, cities }).startsWith(evil));
 });
 
+test('ranking: a row city without any row has no year, and its YoY text alternative names none', () => {
+  const cities = { ...RANKING_CITIES, Larkhaven: [] };
+  const m = computeYoyModel({ city: 'Larkhaven', cities });
+  assert.deepEqual([m.CurrentYear, m.PrevYear, m.Change, m.FormattedValue], [null, null, null, '']);
+  assert.match(renderYoyCellImage({ city: 'Larkhaven', cities }), /alt="Larkhaven: no value from – to –, among the three largest changes"/);
+});
+
 test('ranking: invalid input throws; mount needs an element', () => {
   assert.throws(() => computeGapModel({ city: 'Nowhere', cities: RANKING_CITIES }), RangeError);
   assert.throws(() => computeGapModel({ city: 'A', cities: { A: [{ year: 2024, value: 'x' }] } }), TypeError);
