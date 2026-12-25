@@ -55,7 +55,7 @@ def load(lib: Path, kind: str) -> tuple[list[dict], dict]:
                 'id': i['id'], 'kind': i['kind'], 'title': i['title'], 'tags': i['tags'], 'use_for': i['use_for'], 'not_for': i.get('not_for'),
                 'limits': i.get('limits') or [], 'entrypoint': i.get('entrypoint'), 'css': i.get('css') or [], 'primary': i.get('primary'),
                 'usage_doc': i.get('usage_doc'), 'input_schema': i.get('input_schema'), 'source_doc': i.get('source_doc'),
-                'design_doc': i.get('design_doc') or (system or {}).get('design_doc'), 'design_system': i.get('design_system'),
+                'design_doc': i.get('design_doc') or (system or {}).get('design_doc'), 'design_system': i.get('design_system'), 'design_systems': i.get('design_systems') or [],
                 'status': i['status'], 'not_run': len(i.get('not_run') or []), 'example': None, 'fixtures': i.get('fixtures'),
             })
         return items, {'vocabulary': index.get('vocabulary', {}), 'commit': None, 'export_tool': index.get('export_tool')}
@@ -68,7 +68,7 @@ def load(lib: Path, kind: str) -> tuple[list[dict], dict]:
             'id': i['id'], 'kind': i['kind'], 'title': i['title'], 'tags': i.get('tags') or [], 'use_for': i.get('use_for') or i['title'], 'not_for': i.get('not_for'),
             'limits': i.get('limits') or [], 'entrypoint': i.get('entrypoint'), 'css': i.get('css') or [], 'primary': i.get('primary'),
             'usage_doc': i.get('usage_doc'), 'input_schema': i.get('input_schema'), 'source_doc': i.get('source_doc'),
-            'design_doc': i.get('design_doc') or (system or {}).get('design_doc'), 'design_system': i.get('design_system'),
+            'design_doc': i.get('design_doc') or (system or {}).get('design_doc'), 'design_system': i.get('design_system'), 'design_systems': i.get('design_systems') or [],
             'status': i.get('status') or {}, 'not_run': i.get('checks_not_run'), 'example': i.get('example'), 'fixtures': i.get('fixtures'),
         })
     return items, {'vocabulary': {}, 'commit': (manifest.get('library') or {}).get('commit'), 'export_tool': None}
@@ -134,6 +134,9 @@ def show(item: dict, kind: str, info: dict, lib: Path) -> list[str]:
         out.append(f"  look:     {item['design_doc']}" + (f"  (design system {item['design_system']})" if item['design_system'] else '') + '  colours, type and what the look is not for')
     elif item['design_system']:
         out.append(f"  look:     design system {item['design_system']} (not in this copy)")
+    others = [s for s in item['design_systems'] if s != item['design_system']]
+    if others:
+        out.append(f"  looks:    also drawn in {', '.join(others)}; see the item's README for the style option")
     if kind == 'export':
         out.append(f"  example:  {item['example']}  (open it through a local web server, not from file://)")
         out.append(f'  library:  {lib.as_posix()}')

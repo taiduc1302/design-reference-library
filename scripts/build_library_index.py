@@ -817,8 +817,13 @@ def build() -> tuple[dict, list[str], list[str]]:
     # The look an item belongs to: the design system that was read from the same source repository.
     systems = {i['upstream']['repository']: i['id'] for i in items if i['kind'] == 'design-system' and i.get('upstream')}
     for item in items:
-        same_source = systems.get((item.get('upstream') or {}).get('repository'))
-        item['design_system'] = same_source if item['kind'] in ('component', 'kit', 'page') else None
+        sources = [item['upstream']] if item.get('upstream') else item.get('upstreams') or []
+        looks = [systems[s['repository']] for s in sources if s['repository'] in systems] if item['kind'] in ('component', 'kit', 'page') else []
+        main_look = (meta['items'].get(item['id']) or {}).get('design_system') or (looks[0] if len(looks) == 1 else None)
+        if looks and main_look not in looks:
+            raise BuildError(f'{item["id"]}: drawn in {len(looks)} looks ({", ".join(looks)}); {META} must name the default one as "design_system"')
+        item['design_system'] = main_look
+        item['design_systems'] = sorted(looks)
     known = {i['id'] for i in items}
     for meta_id in meta['items']:
         if meta_id not in known:
@@ -841,7 +846,8 @@ def build() -> tuple[dict, list[str], list[str]]:
             'approved': 'true only when fidelity is SOURCE_FAITHFUL and the reviewer verdict is ACCEPTED. SOURCE_ADAPTATION_PENDING is not approved.',
             'primary.render_args / primary.mount_args': 'Present only when the call is not render(input) / mount(host, input): the arguments after the host, where "input" is the fixture value and {"value": x} is a literal.',
             'primary.host': 'How the generated example hosts the item: ' + ', '.join(HOST_MODES) + ' (box/aspect/width use reference_size).',
-            'design_system': 'The design-system item read from the same source repository: its DESIGN-*.md describes the look this item is drawn in. null: no such design system, or not a visual item.',
+            'design_system': 'The design-system item read from the same source repository: its DESIGN-*.md describes the look this item is drawn in (its default look when it has several). null: no such design system, or not a visual item.',
+            'design_systems': 'Every design system whose look the item can be drawn in.',
             'with_every_export': 'Tools only. true: the file is part of the consumer skill folder, which every export carries.',
             'ssr.safe': 'true: the entry module imports in Node without DOM globals and, when it exports render*, the primary render function returned a non-empty string for the default fixture. null: CSS only or a tool.',
             'custom_properties': 'Custom properties declared by the stylesheets the item links itself (not those of stylesheets it imports): the values a consumer can override. Components do not read the design-system tokens.',

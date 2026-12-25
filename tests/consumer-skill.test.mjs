@@ -124,7 +124,9 @@ test('the index names the skill, the checks and the snippet; the usual scripts/ 
   }
   assert.equal(index.items.find((i) => i.id === 'render-cli').with_every_export, false);
   assert.equal(index.items.find((i) => i.id === 'city-radar').design_system, 'design-system-city');
-  assert.equal(index.items.find((i) => i.id === 'kit-charts').design_system, 'design-system-city');
+  assert.equal(index.items.find((i) => i.id === 'kit-charts').design_system, 'design-system-city', 'the default look of a kit with several');
+  assert.deepEqual(index.items.find((i) => i.id === 'kit-charts').design_systems, ['design-system-city', 'design-system-peaches']);
+  assert.deepEqual(index.items.find((i) => i.id === 'city-radar').design_systems, ['design-system-city']);
   assert.equal(index.items.find((i) => i.id === 'peaches-kpi-row').design_system, 'design-system-peaches');
   assert.equal(index.items.find((i) => i.id === 'design-system-city').design_system, null);
   for (const name of ['check_consumer_report.py', 'check_consumer_page.py']) {

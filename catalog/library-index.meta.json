@@ -603,6 +603,7 @@
         "delta-pill"
       ],
       "several_upstreams": true,
+      "design_system": "design-system-city",
       "primary": {
         "render": "renderLineChart",
         "mount": "mountLineChart",

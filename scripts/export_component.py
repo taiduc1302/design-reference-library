@@ -495,7 +495,7 @@ def export(ids: list[str], out: Path, flatten: bool, force: bool, dry_run: bool)
         'items': [{
             'id': item['id'], 'kind': item['kind'], 'title': item['title'],
             'tags': item['tags'], 'use_for': item['use_for'], 'not_for': item.get('not_for'), 'limits': item.get('limits') or [],
-            'checks_not_run': len(item.get('not_run') or []), 'design_system': item.get('design_system'),
+            'checks_not_run': len(item.get('not_run') or []), 'design_system': item.get('design_system'), 'design_systems': item.get('design_systems') or [],
             'entrypoint': to_export(item['entrypoint']) if item['entrypoint'] else None,
             'css': [to_export(f) for f in item['css']],
             'fonts': [to_export(f) for f in item['fonts']['files']],

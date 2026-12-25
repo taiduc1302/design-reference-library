@@ -47,7 +47,8 @@
     "approved": "true only when fidelity is SOURCE_FAITHFUL and the reviewer verdict is ACCEPTED. SOURCE_ADAPTATION_PENDING is not approved.",
     "primary.render_args / primary.mount_args": "Present only when the call is not render(input) / mount(host, input): the arguments after the host, where \"input\" is the fixture value and {\"value\": x} is a literal.",
     "primary.host": "How the generated example hosts the item: box, aspect, width, fluid, inline, page (box/aspect/width use reference_size).",
-    "design_system": "The design-system item read from the same source repository: its DESIGN-*.md describes the look this item is drawn in. null: no such design system, or not a visual item.",
+    "design_system": "The design-system item read from the same source repository: its DESIGN-*.md describes the look this item is drawn in (its default look when it has several). null: no such design system, or not a visual item.",
+    "design_systems": "Every design system whose look the item can be drawn in.",
     "with_every_export": "Tools only. true: the file is part of the consumer skill folder, which every export carries.",
     "ssr.safe": "true: the entry module imports in Node without DOM globals and, when it exports render*, the primary render function returned a non-empty string for the default fixture. null: CSS only or a tool.",
     "custom_properties": "Custom properties declared by the stylesheets the item links itself (not those of stylesheets it imports): the values a consumer can override. Components do not read the design-system tokens.",
@@ -323,7 +324,10 @@
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
       ],
-      "design_system": "design-system-city"
+      "design_system": "design-system-city",
+      "design_systems": [
+        "design-system-city"
+      ]
     },
     {
       "id": "city-metric-image",
@@ -469,7 +473,10 @@
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
       ],
-      "design_system": "design-system-city"
+      "design_system": "design-system-city",
+      "design_systems": [
+        "design-system-city"
+      ]
     },
     {
       "id": "city-notifications-panel",
@@ -668,7 +675,10 @@
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
       ],
-      "design_system": "design-system-city"
+      "design_system": "design-system-city",
+      "design_systems": [
+        "design-system-city"
+      ]
     },
     {
       "id": "city-peak-card",
@@ -855,7 +865,10 @@
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
       ],
-      "design_system": "design-system-city"
+      "design_system": "design-system-city",
+      "design_systems": [
+        "design-system-city"
+      ]
     },
     {
       "id": "city-performance-insight",
@@ -1036,7 +1049,10 @@
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
       ],
-      "design_system": "design-system-city"
+      "design_system": "design-system-city",
+      "design_systems": [
+        "design-system-city"
+      ]
     },
     {
       "id": "city-radar",
@@ -1216,7 +1232,10 @@
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
       ],
-      "design_system": "design-system-city"
+      "design_system": "design-system-city",
+      "design_systems": [
+        "design-system-city"
+      ]
     },
     {
       "id": "city-rank-card",
@@ -1405,7 +1424,10 @@
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
       ],
-      "design_system": "design-system-city"
+      "design_system": "design-system-city",
+      "design_systems": [
+        "design-system-city"
+      ]
     },
     {
       "id": "city-ranking-cells",
@@ -1619,7 +1641,10 @@
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
       ],
-      "design_system": "design-system-city"
+      "design_system": "design-system-city",
+      "design_systems": [
+        "design-system-city"
+      ]
     },
     {
       "id": "city-trend-sparkline",
@@ -1803,7 +1828,10 @@
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
       ],
-      "design_system": "design-system-city"
+      "design_system": "design-system-city",
+      "design_systems": [
+        "design-system-city"
+      ]
     },
     {
       "id": "city-tutorial",
@@ -1996,7 +2024,10 @@
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
       ],
-      "design_system": "design-system-city"
+      "design_system": "design-system-city",
+      "design_systems": [
+        "design-system-city"
+      ]
     },
     {
       "id": "city-yoy-pill",
@@ -2181,7 +2212,10 @@
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
       ],
-      "design_system": "design-system-city"
+      "design_system": "design-system-city",
+      "design_systems": [
+        "design-system-city"
+      ]
     },
     {
       "id": "peaches-kpi-row",
@@ -2413,7 +2447,10 @@
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.css",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
       ],
-      "design_system": "design-system-peaches"
+      "design_system": "design-system-peaches",
+      "design_systems": [
+        "design-system-peaches"
+      ]
     },
     {
       "id": "peaches-test-donut",
@@ -2625,7 +2662,10 @@
         "components/fidelity/peaches-test-donut/peaches-test-donut.css",
         "components/fidelity/peaches-test-donut/peaches-test-donut.mjs"
       ],
-      "design_system": "design-system-peaches"
+      "design_system": "design-system-peaches",
+      "design_systems": [
+        "design-system-peaches"
+      ]
     },
     {
       "id": "peaches-trade-tower",
@@ -2814,7 +2854,10 @@
         "components/fidelity/peaches-trade-tower/peaches-trade-tower.css",
         "components/fidelity/peaches-trade-tower/peaches-trade-tower.mjs"
       ],
-      "design_system": "design-system-peaches"
+      "design_system": "design-system-peaches",
+      "design_systems": [
+        "design-system-peaches"
+      ]
     },
     {
       "id": "peaches-tutorial",
@@ -3083,7 +3126,10 @@
         "components/fidelity/peaches-tutorial/peaches-tutorial.css",
         "components/fidelity/peaches-tutorial/peaches-tutorial.mjs"
       ],
-      "design_system": "design-system-peaches"
+      "design_system": "design-system-peaches",
+      "design_systems": [
+        "design-system-peaches"
+      ]
     },
     {
       "id": "with-without-toggle",
@@ -3292,7 +3338,8 @@
         "components/concepts/with-without-toggle/with-without-toggle.css",
         "components/concepts/with-without-toggle/with-without-toggle.mjs"
       ],
-      "design_system": null
+      "design_system": null,
+      "design_systems": []
     },
     {
       "id": "kit-charts",
@@ -3733,7 +3780,11 @@
         "components/kit/charts/peaches.mjs",
         "components/kit/charts/spark.mjs"
       ],
-      "design_system": null
+      "design_system": "design-system-city",
+      "design_systems": [
+        "design-system-city",
+        "design-system-peaches"
+      ]
     },
     {
       "id": "kit-dashboard",
@@ -4183,7 +4234,10 @@
         "components/kit/dashboard/report-shell.mjs",
         "components/kit/dashboard/stat-card.mjs"
       ],
-      "design_system": "design-system-city"
+      "design_system": "design-system-city",
+      "design_systems": [
+        "design-system-city"
+      ]
     },
     {
       "id": "design-system-city",
@@ -4322,7 +4376,8 @@
         "components/fidelity/design-systems/USAGE.design-system-city.md",
         "components/fidelity/design-systems/city.css"
       ],
-      "design_system": null
+      "design_system": null,
+      "design_systems": []
     },
     {
       "id": "design-system-pbi-theme",
@@ -4492,7 +4547,8 @@
         "components/fidelity/design-systems/pbi-theme-engine.mjs",
         "components/fidelity/design-systems/pbi-theme.css"
       ],
-      "design_system": null
+      "design_system": null,
+      "design_systems": []
     },
     {
       "id": "design-system-peaches",
@@ -4668,7 +4724,8 @@
         "components/fidelity/fonts/instrument-sans-latin-400-700.woff2",
         "components/fidelity/fonts/jost-latin-300-600.woff2"
       ],
-      "design_system": null
+      "design_system": null,
+      "design_systems": []
     },
     {
       "id": "design-tokens-data",
@@ -4835,7 +4892,8 @@
         "components/fidelity/design-systems/SOURCE.md",
         "components/fidelity/design-systems/tokens.mjs"
       ],
-      "design_system": null
+      "design_system": null,
+      "design_systems": []
     },
     {
       "id": "assisted-report",
@@ -5118,7 +5176,8 @@
         "components/fidelity/fonts/instrument-sans-latin-400-700.woff2",
         "components/fidelity/fonts/jost-latin-300-600.woff2"
       ],
-      "design_system": null
+      "design_system": null,
+      "design_systems": []
     },
     {
       "id": "city-executive-summary",
@@ -5350,7 +5409,10 @@
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
       ],
-      "design_system": "design-system-city"
+      "design_system": "design-system-city",
+      "design_systems": [
+        "design-system-city"
+      ]
     },
     {
       "id": "city-report-pages",
@@ -5697,7 +5759,10 @@
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
       ],
-      "design_system": "design-system-city"
+      "design_system": "design-system-city",
+      "design_systems": [
+        "design-system-city"
+      ]
     },
     {
       "id": "peaches-report-pages",
@@ -6013,7 +6078,10 @@
         "components/fidelity/peaches-trade-tower/peaches-trade-tower.css",
         "components/fidelity/peaches-trade-tower/peaches-trade-tower.mjs"
       ],
-      "design_system": "design-system-peaches"
+      "design_system": "design-system-peaches",
+      "design_systems": [
+        "design-system-peaches"
+      ]
     },
     {
       "id": "check-consumer-page",
@@ -6121,7 +6189,8 @@
         "Click handlers added from JavaScript are found only when the element has a pointer cursor; motion drawn from JavaScript is not seen."
       ],
       "export_files": [],
-      "design_system": null
+      "design_system": null,
+      "design_systems": []
     },
     {
       "id": "check-consumer-report",
@@ -6226,7 +6295,8 @@
         "It cannot tell whether a written answer is true; it compares only with the page-check results and the export manifest when they are given."
       ],
       "export_files": [],
-      "design_system": null
+      "design_system": null,
+      "design_systems": []
     },
     {
       "id": "consumer-skill",
@@ -6333,7 +6403,8 @@
         "Run on Windows only; the scripts use the Python standard library and no shell, but macOS and Linux were not run."
       ],
       "export_files": [],
-      "design_system": null
+      "design_system": null,
+      "design_systems": []
     },
     {
       "id": "render-cli",
@@ -6434,7 +6505,8 @@
       },
       "limits": [],
       "export_files": [],
-      "design_system": null
+      "design_system": null,
+      "design_systems": []
     }
   ]
 }
