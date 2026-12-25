@@ -13,7 +13,7 @@ To add one: write the entry in the manifest, the schema and the page, run `pytho
 ## Fixed on 2026-12-25
 
 - KPI-3, second half: a bare relative path (`img/flag.png`) is now a relative path, as the header comment always said.
-- KPI-3, a new case of the fault closed on 2026-12-23: `/\\host/x.png` and a path with a tab or line break passed as relative paths, but a browser reads "\\" as "/" and drops tabs and line breaks, so they name another host (`new URL('/\\evil.example/x.png', base).host` is `evil.example`). `safeImageUrl` now drops any URL with a backslash or a control character. It is the one function behind the image URLs of every port and of the dashboard kit.
+- KPI-3, a new case of the fault closed on 2026-12-23: `/\host/x.png` and a path with a tab or line break passed as relative paths, but a browser reads "\" as "/" and drops tabs and line breaks, so they name another host (`new URL('/\evil.example/x.png', base).host` is `evil.example`). `safeImageUrl` now drops any URL with a backslash or a control character. It is the one function behind the image URLs of every port and of the dashboard kit.
 - KPI-4: `labels` and `aliases` values that are not strings are refused with their path (`labels.hero must be a string`); a `null` or `undefined` entry keeps the default text. An empty string is still the caller's choice.
 - KPI-5: `renderPeachesKpiRow(input, null)` treats `null` as no options.
 - KPI-2 is source behaviour, not a defect of the port: the measure prints "Growth of " and the absolute change in both explanations (`dax/Page-1---001---KPI-Row.dax`, lines 121 and 131). Recorded as observation N4 in the item's `SOURCE.md`; the wording is unchanged, so the port still matches the source when a value fell.

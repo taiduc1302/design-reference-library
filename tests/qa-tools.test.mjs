@@ -85,3 +85,14 @@ out = {'files': licence.get('files'), 'exported': [f for f in kit['export_files'
   assert.deepEqual(out.exported, both);
   assert.match(out.lost ?? '', /decision-table/);
 });
+
+test('Peaches pages: only a pair within its limit that differs by blocks alone is captured again', { skip }, () => {
+  const value = ask(`
+import qa_fidelity_peaches_pages as q
+cases = {'blocks only, within the limit': (0.02, 3, 1.0, 0), 'no block differs': (0.02, 0, 1.0, 0), 'only the known blocks differ': (0.16, 4, 1.0, 4),
+  'one more than the known blocks': (0.16, 5, 1.0, 4), 'over the pixel limit': (1.4, 3, 1.0, 0), 'a measure without a block rule': (2.1, 30, 3.0, 0),
+  'such a measure over its limit': (3.4, 30, 3.0, 0)}
+out = {'captures': q.CAPTURES, **{name: q.capture_again(*args) for name, args in cases.items()}}`);
+  assert.deepEqual(value, { captures: 3, 'blocks only, within the limit': true, 'no block differs': false, 'only the known blocks differ': false,
+    'one more than the known blocks': true, 'over the pixel limit': false, 'a measure without a block rule': false, 'such a measure over its limit': false });
+});

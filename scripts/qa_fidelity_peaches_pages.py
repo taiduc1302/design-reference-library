@@ -149,6 +149,15 @@ await document.fonts.ready;
 document.body.dataset.ready = '1';
 </script></body></html>"""
 
+# Captures of one page are not always the same picture. Measured on 2026-12-25 with the source page of the cover
+# alone (no port involved): 14 of 477 loads drew the last figure of the stats row about one device pixel to the left,
+# with the same layout (the same getBoundingClientRect values and loaded fonts). Neither awaiting the animations to
+# their own end, nor main-thread animations, nor animations of 1 ms, nor software drawing, nor Playwright's
+# animations='disabled' changed the rate (about 3 % per load). A full run takes a hundred captures, so about one
+# run in three failed on 2 or 3 changed blocks around one figure, on unchanged code. A difference that is real is
+# there in every capture: so a pair that differs only by blocks is captured again (CAPTURES in all), each attempt
+# is printed and counted in the report, and the measure fails only if every attempt differs.
+CAPTURES = 3
 SETTLE = """() => { for (const a of document.getAnimations()) { const t = a.effect.getComputedTiming(); if (t.iterations === Infinity) { a.pause(); a.currentTime = 0; } else { a.finish(); } } }"""
 
 
@@ -228,6 +237,14 @@ def masked_diff(canvas_img, port_path: Path, masks, out: Path | None = None, thr
     return round(100 * changed / total, 2)
 
 
+
+def capture_again(pct: float, blocks: int, limit: float, known: int) -> bool:
+    """True when a pair of pictures is within its pixel limit and differs only by changed blocks: the one case in
+    which the browser's second way of drawing a text run can be the cause. A pair over its limit is a failure at
+    once, and a measure whose limit is above 1 % has no block rule."""
+    return pct <= limit and limit <= 1 and blocks > known
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--upstream', type=Path, required=True)
@@ -295,30 +312,40 @@ def main():
                         print(f'{key:10} {state:13} RECONSTRUCTION FAILED {exc}')
                         continue
                     (OUT / f'upstream-{name}.html').write_text(upstream_page(html, w, h, spec.get('background', 'transparent')), encoding='utf-8')
-                    shots = {}
-                    for side, url in (('upstream', f'{base}/.qa-output/{args.out}/upstream-{name}.html'),
-                                      ('adaptation', f"{base}{harness}?state={state}&page={spec['page'].replace(' ', '+')}&visual={spec.get('layout', key)}")):
-                        page = browser.new_page(viewport={'width': int(w + 0.999), 'height': int(h + 0.999)}, device_scale_factor=2, reduced_motion='no-preference')
-                        block_foreign(page)
-                        page.goto(url, wait_until='networkidle')
-                        if side == 'adaptation':
-                            page.wait_for_selector('body[data-ready="1"]')
-                        page.evaluate('document.fonts.ready')
-                        page.wait_for_timeout(1700)
-                        page.evaluate(SETTLE)
-                        page.wait_for_timeout(100)
-                        shots[side] = OUT / f'{side}-{name}.png'
-                        page.screenshot(path=str(shots[side]))
-                        page.close()
-                    pct, blocks = compare(shots['upstream'], shots['adaptation'], OUT / f'diff-{name}.png')
                     limit = spec.get('limit', {}).get(state, 1.0)
-                    report['measures'].append({'visual': key, 'page': spec['page'], 'state': state, 'dax': spec['dax'], 'size': [w, h], 'diff_pct': pct, 'limit_pct': limit})
-                    print(f'{key:10} {state:13} diff {pct:6.2f} %')
                     known = 4 if key == 'kpi' else 0  # the name of the data source in the hero card
+                    attempts = []
+                    for attempt in range(1, CAPTURES + 1):
+                        shots = {}
+                        for side, url in (('upstream', f'{base}/.qa-output/{args.out}/upstream-{name}.html'),
+                                          ('adaptation', f"{base}{harness}?state={state}&page={spec['page'].replace(' ', '+')}&visual={spec.get('layout', key)}")):
+                            page = browser.new_page(viewport={'width': int(w + 0.999), 'height': int(h + 0.999)}, device_scale_factor=2, reduced_motion='no-preference')
+                            block_foreign(page)
+                            page.goto(url, wait_until='networkidle')
+                            if side == 'adaptation':
+                                page.wait_for_selector('body[data-ready="1"]')
+                            page.evaluate('document.fonts.ready')
+                            page.wait_for_timeout(1700)
+                            page.evaluate(SETTLE)
+                            page.wait_for_timeout(100)
+                            shots[side] = OUT / f'{side}-{name}.png'
+                            page.screenshot(path=str(shots[side]))
+                            page.close()
+                        pct, blocks = compare(shots['upstream'], shots['adaptation'], OUT / f'diff-{name}.png')
+                        attempts.append({'diff_pct': pct, 'changed_blocks': blocks})
+                        # Only a pair that is within its limit and differs by blocks alone is worth another capture.
+                        if not capture_again(pct, blocks, limit, known):
+                            break
+                        print(f'{key:10} {state:13} capture {attempt}: {blocks} blocks differ ({known} are known)'
+                              + (', capturing again' if attempt < CAPTURES else ''))
+                    report['measures'].append({'visual': key, 'page': spec['page'], 'state': state, 'dax': spec['dax'], 'size': [w, h], 'diff_pct': pct, 'limit_pct': limit,
+                                               'captures': len(attempts), **({'attempts': attempts} if len(attempts) > 1 else {})})
+                    report['captures_repeated'] = report.get('captures_repeated', 0) + len(attempts) - 1
+                    print(f'{key:10} {state:13} diff {pct:6.2f} %' + (f'  (capture {len(attempts)} of {CAPTURES})' if len(attempts) > 1 else ''))
                     if pct > limit:
                         fail.append(f'{name}: {pct} % > {limit} %')
                     elif limit <= 1 and blocks > known:
-                        fail.append(f'{name}: {blocks} blocks differ ({known} are known)')
+                        fail.append(f'{name}: {blocks} blocks differ ({known} are known) in each of {len(attempts)} captures')
 
             # ---- 2. page vs the author's screenshot, frame vs page background
             if run('page'):
@@ -393,6 +420,8 @@ def main():
                 im = im.resize((im.width // 2, im.height // 2), Image.LANCZOS)
             im.quantize(colors=256).save(EVIDENCE / name, optimize=True)
         shutil.copy(OUT / 'report.json', EVIDENCE / 'report.json')
+    if report.get('captures_repeated'):
+        print(f"{report['captures_repeated']} capture(s) repeated because only blocks differed (see CAPTURES); every attempt is in report.json")
     print(f'{len(fail)} failure(s)')
     for f in fail:
         print('  -', f)
