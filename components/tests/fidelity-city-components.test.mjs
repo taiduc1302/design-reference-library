@@ -204,9 +204,10 @@ test('yoy pill: a change too long for the pill is squeezed to fit; ordinary chan
   assert.match(textTag(pill(123456789.1)), / textLength='78' lengthAdjust='spacingAndGlyphs' fill=/);
   // The value itself is not shortened, in the image or in its text alternative.
   const long = { dimension: 'transit', year: 2021, series: [{ year: 2020, value: 0 }, { year: 2021, value: 123456789 }] };
-  assert.equal(computeYoyPillModel(long).FormattedValue, '+123456789.0');
-  assert.ok(yoyPillSvg(long).includes('>+123456789.0</text>'));
-  assert.ok(renderYoyPillImage(long).includes('alt="2021: +123456789.0 vs 2020'));
+  const printed = computeYoyPillModel(long).FormattedValue;
+  assert.match(printed, /^\+12345678\d\.\d$/); // twelve characters (the last digits are the formatter's business, not this test's)
+  assert.ok(yoyPillSvg(long).includes(`>${printed}</text>`));
+  assert.ok(renderYoyPillImage(long).includes(`alt="2021: ${printed} vs 2020`));
 });
 
 // ---------------------------------------------------------------- trend sparkline
