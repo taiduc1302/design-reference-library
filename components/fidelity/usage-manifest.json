@@ -8,7 +8,6 @@
     "design-system-pbi-theme",
     "design-system-peaches",
     "design-system-city",
-    "city-performance-insight",
     "city-dimension-card",
     "city-rank-card",
     "city-tutorial",
@@ -682,6 +681,101 @@
         "--cnp-tone": "Internal: set per card from its tone. Do not override.",
         "--cnp-tone-15": "Internal: the faint card outline, set per card from its tone."
       }
+    },
+    {
+      "id": "city-performance-insight",
+      "catalogIds": [
+        "city-performance-insight"
+      ],
+      "folder": "city-performance-insight",
+      "doc": "USAGE.md",
+      "modules": [
+        "city-performance-insight.mjs"
+      ],
+      "stylesheets": [
+        "city-performance-insight.css"
+      ],
+      "tokenSheets": [
+        "../design-systems/city.css"
+      ],
+      "inputs": [
+        {
+          "schema": "input.schema.json",
+          "module": "city-performance-insight.mjs",
+          "render": "renderPerformanceInsight",
+          "compute": "computePerformanceInsightModel",
+          "mount": "mountPerformanceInsight",
+          "rootMarker": "<section class=\"cpi\">",
+          "fixture": {
+            "module": "fixtures.mjs",
+            "path": "BASE_INSIGHT"
+          }
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example.html",
+          "rootSelector": ".cpi",
+          "input": {
+            "schema": "input.schema.json",
+            "index": 1
+          }
+        }
+      ],
+      "exampleRenders": {
+        "input.schema.json": [
+          "Port Maren demonstrates moderate urban performance",
+          "Excels in transit infrastructure (74.6%), while green space availability (28.1%) presents the key development opportunity.",
+          "Variance suggests focused intervention potential.",
+          "2/5 dimensions exceed baseline."
+        ]
+      },
+      "hardWired": [
+        "<city> demonstrates strong|moderate|developing urban performance (headline)",
+        "No City (headline when no city is given)",
+        "Excels in <strength> (<value>%), while <opportunity> (<value>%) presents the key development opportunity.",
+        "livability / housing affordability / transit infrastructure / green space coverage / emissions control (strength, chosen by the highest score)",
+        "livability / housing affordability / transit quality / green space availability / emissions management (opportunity, chosen by the lowest score)",
+        "Performance is well-balanced across metrics.  /  Variance suggests focused intervention potential.",
+        "<n>/5 dimensions exceed baseline.",
+        "% (after both figures, whatever the unit of the scores)"
+      ],
+      "hardWiredProbes": [
+        " demonstrates ",
+        " urban performance ",
+        "Excels in ",
+        "presents the key development opportunity. ",
+        "Performance is ",
+        ">well-balanced<",
+        " across metrics.",
+        ">Variance<",
+        " suggests focused intervention potential.",
+        "/5 dimensions</span> exceed baseline.",
+        ">transit infrastructure<",
+        ">green space availability<",
+        ">housing affordability<"
+      ],
+      "themeProbes": [
+        {
+          "css": ".cpi .cpi-box { border-left-color: rgb(1, 2, 3); }",
+          "selector": ".cpi-box",
+          "property": "border-left-color",
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": "body { color: rgb(1, 2, 3); font-size: 30px; }",
+          "selector": ".cpi-text",
+          "property": "color",
+          "expectNot": "rgb(1, 2, 3)"
+        },
+        {
+          "css": "body { color: rgb(1, 2, 3); font-size: 30px; }",
+          "selector": ".cpi-text",
+          "property": "font-size",
+          "expect": "13px"
+        }
+      ],
+      "cssVars": {}
     }
   ]
 }

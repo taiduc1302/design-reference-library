@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>City performance insight - usage example (fictional data)</title>
+<link rel="stylesheet" href="./city-performance-insight.css">
+<style>
+  body { margin: 16px; background: #FFFFFF; }
+  #insight { max-width: 471px; } /* 471 x 210 is the source size; the text sets the height */
+</style>
+</head>
+<body>
+<div id="insight"></div>
+<script type="module">
+import { mountPerformanceInsight } from './city-performance-insight.mjs';
+
+// Fictional: the five scores of Port Maren, a port served by the Harbourline Ferry Network.
+const input = {
+  city: 'Port Maren',
+  scores: { livability: 63.4, affordability: 38.9, transit: 74.6, emissions: 47.2, greenSpace: 28.1 },
+};
+
+const view = mountPerformanceInsight(document.querySelector('#insight'), input);
+// view.update(nextInput) re-renders; view.destroy() empties the host.
+</script>
+</body>
+</html>

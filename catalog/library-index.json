@@ -907,8 +907,8 @@
       ],
       "demo": "components/fidelity/city-performance-insight/demo.html",
       "source_doc": "components/fidelity/city-performance-insight/SOURCE.md",
-      "usage_doc": null,
-      "input_schema": null,
+      "usage_doc": "components/fidelity/city-performance-insight/USAGE.md",
+      "input_schema": "components/fidelity/city-performance-insight/input.schema.json",
       "design_doc": null,
       "licence": {
         "spdx": "MIT",
@@ -995,9 +995,11 @@
       "export_files": [
         "LICENSE",
         "components/fidelity/city-performance-insight/SOURCE.md",
+        "components/fidelity/city-performance-insight/USAGE.md",
         "components/fidelity/city-performance-insight/city-performance-insight.css",
         "components/fidelity/city-performance-insight/city-performance-insight.mjs",
         "components/fidelity/city-performance-insight/fixtures.mjs",
+        "components/fidelity/city-performance-insight/input.schema.json",
         "components/fidelity/city-radar/fixtures.mjs",
         "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt",
         "components/fidelity/city-shared/city-shared.mjs",
