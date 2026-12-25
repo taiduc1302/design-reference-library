@@ -9,7 +9,10 @@
 2. Generality: components/kit/dashboard/examples/items.html (fictional Harbourline Ferry Network data
    with stress states) and examples/ferry-dashboard.html at 1440/1024/768/390/320 x reduced motion:
    no horizontal page overflow, no content outside its item, no console errors, no non-local requests.
-3. Interaction: hover / keyboard focus / Esc / tap on every disclosure; shell navigation callbacks.
+3. Interaction: hover / keyboard focus / Esc / tap on every disclosure; shell navigation callbacks; the filter
+   panel by keyboard (values, summary, Clear, Apply, events) and as the pane of the shell at 1440 and 390 px;
+   the notification panel's scrolling list and its pane; the data table (sort by click and keyboard, filter,
+   pages, selection, sticky first column, cards at 390 px).
 4. Hostile host CSS: the items page must not change.
 
 Usage:
@@ -88,7 +91,7 @@ def equivalence(browser, base, report, only):
     page.goto(f'{base}{HARNESS}?case=stat-card/livability&state=base&side=kit', wait_until='networkidle')
     cases = page.evaluate(f"""async () => {{
         const {{ CASES }} = await import('{KIT}/qa/equivalence.mjs');
-        return Object.entries(CASES).map(([id, c]) => ({{ id, item: c.item, size: c.size, states: c.states, disclose: c.disclose ?? null, focus: c.focus ?? null,
+        return Object.entries(CASES).filter(([, c]) => !c.kitOnly).map(([id, c]) => ({{ id, item: c.item, size: c.size, states: c.states, disclose: c.disclose ?? null, focus: c.focus ?? null,
             settle: c.settle ?? 150, settleFor: c.settleFor ?? {{}}, motion: c.motion ?? 'reduce', dpr: c.dpr ?? 2 }}));
     }}""")
     page.close()
@@ -175,7 +178,9 @@ def generality(browser, base, report, only):
     targets = [('items', f'{KIT}/examples/items.html' + (f"?item={next(iter(only))}" if len(only) == 1 else ''), '.demo-host'),
                ('ferry-dashboard', f'{KIT}/examples/ferry-dashboard.html', '.cty'),
                ('ferry-dashboard-8-pages-long', f'{KIT}/examples/ferry-dashboard.html?pages=8&actions=3&long=1', '.cty'),
-               ('ferry-dashboard-2-pages', f'{KIT}/examples/ferry-dashboard.html?pages=2&actions=0', '.cty')]
+               ('ferry-dashboard-2-pages', f'{KIT}/examples/ferry-dashboard.html?pages=2&actions=0', '.cty'),
+               ('ferry-dashboard-filter-pane', f'{KIT}/examples/ferry-dashboard.html?panel=filter', '.cty'),
+               ('ferry-dashboard-notification-pane', f'{KIT}/examples/ferry-dashboard.html?panel=notifications', '.cty')]
     for name, path, host in targets:
         for width in WIDTHS:
             for motion in ('no-preference', 'reduce'):
@@ -269,6 +274,13 @@ def interaction(browser, base, report, only):
         check(f"{d['item']}: second tap hides it", not tp.evaluate(revealed, [tile, d['reveal']]))
         touch.close()
 
+    if not only or 'filter-panel' in only:
+        filter_panel(browser, base, check)
+    if not only or 'notification-panel' in only:
+        notification_panel(browser, base, check)
+    if not only or 'data-table' in only:
+        data_table(browser, base, check)
+
     if not only or only & {'toggle', 'tile-slicer', 'report-shell'}:
         page = open_page(browser, f'{base}{KIT}/examples/items.html', 1280)
         page.click("[data-item='toggle'] .demo-cell:first-child .cty-toggle__btn[data-view='routes']")
@@ -311,6 +323,172 @@ def interaction(browser, base, report, only):
         check('report shell: card hover reveals the explanation', page.evaluate(revealed, ["[data-kd-id='card-punctuality'] .cty-card", '.cty-flip__tip']))
         check('report shell: no console errors, no non-local requests', not page.errors and not page.foreign, (page.errors + page.foreign)[:2])
         page.close()
+
+
+def filter_panel(browser, base, check):
+    """The filter panel by keyboard, and as the pane of the report shell."""
+    page = open_page(browser, f'{base}{KIT}/examples/items.html?item=filter-panel', 1280)
+    page.evaluate("window.__ev = []; for (const n of ['kd-filter-change', 'kd-filter-apply', 'kd-filter-close']) document.addEventListener(n, (e) => window.__ev.push([n, e.detail]))")
+    cell = "[data-item='filter-panel'] [data-variant='base']"
+    summary = lambda group, c=cell: page.inner_text(f"{c} [data-filter-summary='{group}']")
+    events = lambda name: page.evaluate(f"window.__ev.filter((e) => e[0] === '{name}').map((e) => e[1])")
+    page.focus(f'{cell} select')
+    page.keyboard.press('ArrowDown')
+    ev = events('kd-filter-apply')
+    check('filter panel: an arrow key on the select changes the choice and reports the values', len(ev) == 1 and ev[0]['values'] == {'season': 'winter-2025', 'route': ['kestrel', 'tidewater']}, ev[-1:])
+    check('filter panel: the summary follows the select', summary('season') == 'Winter 2025–26', summary('season'))
+    page.keyboard.press('Tab')
+    first = page.evaluate("[document.activeElement.type, document.activeElement.value, document.activeElement.checked]")
+    ring = page.evaluate("getComputedStyle(document.activeElement.nextElementSibling).outlineStyle")
+    check('filter panel: Tab moves to the first checkbox, which shows a focus ring', first == ['checkbox', 'kestrel', True] and ring != 'none', f'{first} {ring}')
+    page.keyboard.press('Space')
+    ev = events('kd-filter-apply')
+    check('filter panel: Space clears the checkbox; values, summary and count follow', ev[-1]['values']['route'] == ['tidewater'] and summary('route') == 'Tidewater Loop'
+          and page.inner_text(f"{cell} [data-filter-count='route']") == '(1)', ev[-1:])
+    page.focus(f"{cell} [data-filter-action='clear']")
+    page.keyboard.press('Enter')
+    ev = events('kd-filter-change')
+    check('filter panel: Clear by keyboard empties every group and says so', ev[-1]['reason'] == 'clear' and ev[-1]['values'] == {'season': None, 'route': []} and summary('route') == 'All routes' and summary('season') == 'All seasons'
+          and page.get_attribute(f"{cell} [data-filter-action='clear']", 'aria-disabled') == 'true' and page.locator(f'{cell} input:checked').count() == 0, ev[-1:])
+    staged = "[data-item='filter-panel'] [data-variant='withApply']"
+    before = len(events('kd-filter-apply'))
+    page.focus(f"{staged} input[value='kestrel']")
+    page.keyboard.press('Space')
+    check('filter panel with Apply: a change waits (no values reported, summary unchanged, Apply enabled)', len(events('kd-filter-apply')) == before and summary('route', staged) == '3 selected'
+          and page.get_attribute(f"{staged} [data-filter-action='apply']", 'aria-disabled') == 'false')
+    page.focus(f"{staged} [data-filter-action='apply']")
+    page.keyboard.press('Enter')
+    ev = events('kd-filter-apply')
+    check('filter panel with Apply: Apply reports the values and updates the summary', len(ev) == before + 1 and len(ev[-1]['values']['route']) == 4 and summary('route', staged) == '4 selected'
+          and page.get_attribute(f"{staged} [data-filter-action='apply']", 'aria-disabled') == 'true', ev[-1:])
+    page.keyboard.press('Escape')
+    check('filter panel with a close button: Esc asks to close', len(events('kd-filter-close')) == 1)
+    page.evaluate(f"window.__handles['filter-panel/base'].update({{ title: 'Filters', groups: [{{ id: 'season', label: 'Season', options: [{{ id: 'a', label: 'A' }}] }}] }})")
+    check('filter panel: update() draws the new input', page.locator(f'{cell} [data-filter-group]').count() == 1)
+    check('filter panel: no console errors', not page.errors, page.errors[:2])
+    page.close()
+
+    for width in (1440, 390):
+        page = open_page(browser, f'{base}{KIT}/examples/ferry-dashboard.html', width)
+        page.wait_for_timeout(300)
+        page.focus("[data-action='filter']")
+        page.keyboard.press('Enter')
+        inside = page.evaluate("!!document.activeElement.closest('.kd-panel')")
+        check(f'report shell {width}: the filter button opens the pane as a dialog and focus moves into it', page.locator(".kd-panel[role='dialog'][aria-modal='true']").count() == 1 and inside
+              and page.get_attribute("[data-action='filter']", 'aria-expanded') == 'true')
+        box = page.evaluate("(() => { const r = document.querySelector('.kd-panel [data-visual=panel]').getBoundingClientRect(); return [r.left, r.right, r.top, r.bottom, innerWidth, document.documentElement.scrollWidth]; })()")
+        check(f'report shell {width}: the pane is inside the window and the page does not scroll sideways', box[0] >= -0.5 and box[1] <= box[4] + 0.5 and box[5] <= box[4], [round(v) for v in box])
+        page.keyboard.press('Shift+Tab')
+        check(f'report shell {width}: Tab stays inside the pane', page.evaluate("!!document.activeElement.closest('.kd-panel')"))
+        page.focus(".kd-panel input[value='marrow']")
+        page.keyboard.press('Space')
+        check(f'report shell {width}: a choice reaches onFilter, the page updates and focus stays on the control', 'marrow' in page.inner_text('#log') and 'Marrow Point' in page.inner_text("[data-visual='header']")
+              and page.evaluate("document.activeElement.value") == 'marrow' and page.evaluate("document.activeElement.checked") is True, page.inner_text('#log'))
+        page.screenshot(path=str(OUT / f'ferry-dashboard-filter-pane-open-{width}.png'))
+        page.keyboard.press('Escape')
+        check(f'report shell {width}: Esc closes the pane and focus returns to the filter button', page.locator('.kd-panel').count() == 0 and page.evaluate("document.activeElement.dataset.action") == 'filter')
+        page.click("[data-action='filter']")
+        page.mouse.click(width - 20, 300)
+        check(f'report shell {width}: a click on the dimmed page closes the pane', page.locator('.kd-panel').count() == 0)
+        check(f'report shell {width}: no console errors, no non-local requests', not page.errors and not page.foreign, (page.errors + page.foreign)[:2])
+        page.close()
+
+
+def notification_panel(browser, base, check):
+    """The notification panel: a long list scrolls by keyboard; as the pane of the report shell."""
+    page = open_page(browser, f'{base}{KIT}/examples/items.html?item=notification-panel', 1280, 'reduce')
+    lst = "[data-item='notification-panel'] [data-variant='six'] .cnp-cards"
+    sizes = page.evaluate(f"(() => {{ const l = document.querySelector(`{lst}`); const c = [...l.children].map((e) => e.getBoundingClientRect().height); return [l.scrollHeight, l.clientHeight, Math.min(...c)]; }})()")
+    check('notification panel: six cards keep their height and the list scrolls', sizes[0] > sizes[1] and sizes[2] > 50, sizes)
+    page.focus(lst)
+    page.keyboard.press('End')
+    page.wait_for_timeout(400)
+    check('notification panel: the list is a Tab stop and the End key scrolls it', page.evaluate(f"document.querySelector(`{lst}`).scrollTop") > 0)
+    auto = page.evaluate("(() => { const p = document.querySelector(\"[data-variant='autoHeight'] .cnp-panel\"); return [p.getBoundingClientRect().height, p.scrollHeight]; })()")
+    check('notification panel: height auto is as tall as the content', auto[0] < 400 and auto[1] <= auto[0] + 1, auto)
+    check('notification panel: no console errors', not page.errors, page.errors[:2])
+    page.close()
+    for width in (1440, 390):
+        page = open_page(browser, f'{base}{KIT}/examples/ferry-dashboard.html', width, 'reduce')
+        page.wait_for_timeout(300)
+        page.focus("[data-action='notifications']")
+        page.keyboard.press('Enter')
+        box = page.evaluate("(() => { const r = document.querySelector('.kd-panel .cnp').getBoundingClientRect(); return [r.left, r.right, innerWidth, document.documentElement.scrollWidth]; })()")
+        check(f'report shell {width}: the bell opens the notification pane as a dialog, inside the window, focus on its close button',
+              page.locator(".kd-panel[data-panel='notifications'][role='dialog'] .cnp-card").count() == 4 and box[0] >= -0.5 and box[1] <= box[2] + 0.5 and box[3] <= box[2]
+              and page.evaluate("document.activeElement.classList.contains('cty-close')"), [round(v) for v in box])
+        page.screenshot(path=str(OUT / f'ferry-dashboard-notification-pane-open-{width}.png'))
+        page.keyboard.press('Tab')
+        check(f'report shell {width}: Tab stays inside the notification pane', page.evaluate("!!document.activeElement.closest('.kd-panel')"))
+        page.keyboard.press('Escape')
+        check(f'report shell {width}: Esc closes the notification pane and focus returns to the bell', page.locator('.kd-panel').count() == 0 and page.evaluate("document.activeElement.dataset.action") == 'notifications')
+        check(f'report shell {width}: notification pane without console errors', not page.errors, page.errors[:2])
+        page.close()
+
+
+def data_table(browser, base, check):
+    """The data table by mouse and keyboard at 1280 px, and as cards at 390 px."""
+    url = f'{base}{KIT}/examples/items.html?item=data-table'
+    page = open_page(browser, url, 1280)
+    page.evaluate("window.__ev = []; document.addEventListener('kd-table-change', (e) => window.__ev.push(e.detail))")
+    t = "[data-item='data-table'] [data-variant='base']"
+    first = lambda sel=t: page.evaluate(f"[...document.querySelectorAll(`{sel} tbody tr`)].map((r) => r.dataset.row)")
+    status = lambda sel=t: page.inner_text(f'{sel} .kd-table__status')
+    check('data table: starts sorted as the state says, five rows of nine', first() == ['saltmarsh', 'marrow', 'kestrel', 'lantern', 'circular'] and status() == '2 selected · 1–5 of 9 rows', f'{first()} {status()}')
+    page.click(f"{t} [data-table-sort='riders']")
+    check('data table: a click on a header sorts ascending and moves aria-sort', first()[0] == 'outer' and page.get_attribute(f"{t} th:has([data-table-sort='riders'])", 'aria-sort') == 'ascending'
+          and page.get_attribute(f"{t} th:has([data-table-sort='punctuality'])", 'aria-sort') == 'none' and page.evaluate("document.activeElement.dataset.tableSort") == 'riders', first())
+    page.keyboard.press('Enter')
+    check('data table: Enter on the focused header sorts descending', first()[0] == 'circular' and page.get_attribute(f"{t} th:has([data-table-sort='riders'])", 'aria-sort') == 'descending', first())
+    page.keyboard.press('Space')
+    check('data table: Space again returns to the original order', first()[0] == 'kestrel' and page.get_attribute(f"{t} th:has([data-table-sort='riders'])", 'aria-sort') == 'none', first())
+    num = page.evaluate(f"(() => {{ const c = document.querySelector(`{t} tbody td[data-num]`); const s = getComputedStyle(c); return [s.textAlign, s.fontVariantNumeric]; }})()")
+    check('data table: numbers are right-aligned with tabular figures', num[0] == 'right' and 'tabular-nums' in num[1], num)
+    page.focus(f'{t} [data-table-filter]')
+    page.keyboard.type('cat')
+    check('data table: typing filters the rows, the field keeps the focus and its text', len(first()) == 5 and status() == '2 selected · 1–5 of 5 matching rows (9 in all)'
+          and page.evaluate("document.activeElement.value") == 'cat' and page.locator(f'{t} .kd-table__pager').count() == 0, status())
+    page.keyboard.type('zz')
+    check('data table: no match shows the empty state with a way out', page.locator(f'{t} .kd-table__empty').count() == 1 and status().endswith('0 rows'), status())
+    page.focus(f'{t} [data-table-clear]')
+    page.keyboard.press('Enter')
+    check('data table: Clear filter brings the rows back and focus goes to the filter field', len(first()) == 5 and page.input_value(f'{t} [data-table-filter]') == ''
+          and page.evaluate("document.activeElement.hasAttribute('data-table-filter')"))
+    page.focus(f"{t} [data-table-page='next']")
+    page.keyboard.press('Enter')
+    check('data table: Next by keyboard shows the second page and stays focused', page.inner_text(f'{t} .kd-table__page') == 'Page 2 of 2' and len(first()) == 4 and status() == '2 selected · 6–9 of 9 rows'
+          and page.evaluate("document.activeElement.dataset.tablePage") == 'next' and page.get_attribute(f"{t} [data-table-page='next']", 'aria-disabled') == 'true', status())
+    page.focus(f"{t} [data-table-select='outer']")
+    page.keyboard.press('Space')
+    check('data table: Space on a row checkbox selects it; the count follows and focus stays', status().startswith('3 selected') and page.evaluate("document.activeElement.dataset.tableSelect") == 'outer'
+          and page.evaluate("document.activeElement.checked") is True and page.locator(f"{t} tr[data-row='outer'][data-selected]").count() == 1, status())
+    page.check(f'{t} [data-table-select-page]')
+    check('data table: the header checkbox selects the page', status().startswith('6 selected') and page.locator(f'{t} tbody input:checked').count() == 4, status())
+    ev = page.evaluate('window.__ev')
+    check('data table: every change is reported with its reason and the state', [e['reason'] for e in ev][:4] == ['sort', 'sort', 'sort', 'filter'] and ev[-1]['reason'] == 'select' and len(ev[-1]['state']['selected']) == 6, [e['reason'] for e in ev])
+    wide = "[data-item='data-table'] [data-variant='wide']"
+    sticky = page.evaluate(f"""(() => {{ const s = document.querySelector(`{wide} .kd-table__scroll`); const cell = s.querySelector('tbody th'); const last = s.querySelector('tbody td:last-child');
+        const before = [cell.getBoundingClientRect().left, last.getBoundingClientRect().left]; s.scrollLeft = 300;
+        return [s.scrollWidth > s.clientWidth, s.getAttribute('tabindex'), before[0] - cell.getBoundingClientRect().left, before[1] - last.getBoundingClientRect().left, getComputedStyle(cell).backgroundColor]; }})()""")
+    check('data table: a wide table scrolls under its first column, and the scrolling region is a Tab stop', sticky[0] and sticky[1] == '0' and abs(sticky[2]) < 1 and sticky[3] > 250 and sticky[4] != 'rgba(0, 0, 0, 0)', sticky)
+    check('data table: no console errors', not page.errors, page.errors[:2])
+    page.close()
+
+    page = open_page(browser, url, 390)
+    cards = page.evaluate(f"""(() => {{ const root = document.querySelector(`{t}`); const rows = [...root.querySelectorAll('tbody tr')]; const td = root.querySelector('tbody td[data-num]');
+        const r = rows.map((e) => e.getBoundingClientRect()); const sc = root.querySelector('.kd-table__scroll');
+        return {{ display: getComputedStyle(rows[0]).display, head: getComputedStyle(root.querySelector('thead')).display, stacked: r.every((b, i) => i === 0 || b.top >= r[i - 1].bottom), inside: r.every((b) => b.left >= 0 && b.right <= innerWidth),
+            label: getComputedStyle(td, '::before').content, sideways: sc.scrollWidth - sc.clientWidth, page: document.documentElement.scrollWidth - innerWidth, sortby: getComputedStyle(root.querySelector('.kd-table__sortby')).display, sticky: getComputedStyle(root.querySelector('tbody th')).position }}; }})()""")
+    check('data table 390: every row is a card with labelled values and nothing scrolls sideways', cards['display'] == 'block' and cards['head'] == 'none' and cards['stacked'] and cards['inside'] and cards['label'] == '"On time"'
+          and cards['sideways'] <= 0 and cards['page'] <= 0 and cards['sticky'] == 'static', cards)
+    page.select_option(f'{t} [data-table-sortby]', 'riders:desc')
+    check('data table 390: "Sort by" stands in for the hidden header row', cards['sortby'] != 'none' and first()[0] == 'circular', first())
+    box = page.evaluate(f"(() => {{ const b = document.querySelector(`{t} tbody .kd-table__sel`).getBoundingClientRect(); return [b.width, b.height]; }})()")
+    page.click(f"{t} [data-table-select='circular']")
+    check('data table 390: a card is selected by its checkbox (32 px target) and the count follows', min(box) >= 24 and status().startswith('3 selected'), f'{box} {status()}')
+    page.screenshot(path=str(OUT / 'data-table-cards-390.png'), full_page=False)
+    check('data table 390: no console errors', not page.errors, page.errors[:2])
+    page.close()
 
 
 def hostile(browser, base, report, only):

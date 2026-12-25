@@ -148,6 +148,8 @@
         "navigation",
         "filter-panel",
         "notifications",
+        "insight-panel",
+        "table",
         "cover-page",
         "chart-line",
         "chart-bar",
@@ -610,14 +612,15 @@
     },
     "kit-dashboard": {
       "title": "Dashboard kit",
-      "use_for": "Stat cards, page and chart headers, toggle, tile slicer and a scaling report shell for your own data, in the City scorecard look.",
-      "not_for": "Filter, notification or insight panels with free wording, and tables: not built yet.",
+      "use_for": "Stat cards, page and chart headers, toggle, tile slicer, a filter panel (single and multiple choice, Clear, Apply), a notification panel, an insight panel, a data table (sort, filter, pages, selection, cards on narrow screens) and a scaling report shell for your own data, in the City scorecard look.",
+      "not_for": "A table with a filter per column, grouped rows or graphics in cells. The filter panel reports the choice; it does not filter your data. Notifications that need a button. A generated insight: the insight panel shows the sentence you give it.",
       "tags": [
         "kpi-card",
         "page-shell",
         "navigation",
         "toggle",
         "filter-panel",
+        "notifications",
         "hover-detail"
       ],
       "primary": {
@@ -628,6 +631,7 @@
       },
       "limits": [
         "html slots and overlay of the report shell are trusted markup: never pass raw user input.",
+        "The data table is original code without a port behind it: there is no source to compare it with.",
         "Type is the source report's: 9-12 px in many places.",
         "No fidelity status: a kit is a generalisation of the ports, not a port."
       ],

@@ -1,3 +1,5 @@
 /* Dashboard kit — one stylesheet for every kit item. Each family file imports the fidelity ports' own
    stylesheets (no copies) and adds the kit's small generic layer. */
 @import url('kit-city.css');
+@import url('kit-panels.css');
+@import url('kit-table.css');

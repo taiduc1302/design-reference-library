@@ -7,6 +7,10 @@ import * as statCard from '../kit/dashboard/stat-card.mjs';
 import * as pageHeader from '../kit/dashboard/page-header.mjs';
 import * as controls from '../kit/dashboard/controls.mjs';
 import * as reportShell from '../kit/dashboard/report-shell.mjs';
+import * as filterPanel from '../kit/dashboard/filter-panel.mjs';
+import * as notificationPanel from '../kit/dashboard/notification-panel.mjs';
+import * as insightPanel from '../kit/dashboard/insight-panel.mjs';
+import * as dataTable from '../kit/dashboard/data-table.mjs';
 import { KIT_RENDERERS, renderKitItem } from '../kit/dashboard/items.mjs';
 import * as F from '../kit/dashboard/examples/ferry.mjs';
 import * as native from '../fidelity/city-dashboard/city-native.mjs';
@@ -15,6 +19,10 @@ const { renderStatCard, EXAMPLE_STAT_CARD } = statCard;
 const { renderPageHeader, renderChartHeader, EXAMPLE_PAGE_HEADER, EXAMPLE_CHART_HEADER } = pageHeader;
 const { renderToggle, renderTileSlicer, EXAMPLE_TOGGLE, EXAMPLE_TILE_SLICER } = controls;
 const { renderReportShell, SHELL_NAV_ICONS } = reportShell;
+const { renderFilterPanel, renderFilterOverlay, filterValues, EXAMPLE_FILTER_PANEL } = filterPanel;
+const { renderNotificationPanel, renderNotificationOverlay, EXAMPLE_NOTIFICATION_PANEL } = notificationPanel;
+const { renderInsightPanel, EXAMPLE_INSIGHT_PANEL } = insightPanel;
+const { renderDataTable, tableView, nextTableState, formatNumber, EXAMPLE_DATA_TABLE } = dataTable;
 
 const count = (html, needle) => html.split(needle).length - 1;
 const clone = (v) => JSON.parse(JSON.stringify(v));
@@ -25,7 +33,7 @@ const HOSTILE = `<img src=x onerror=alert(1)>"'&`;
 test('every render function is pure and deterministic with the examples', () => {
   assert.equal(typeof globalThis.document, 'undefined');
   assert.equal(typeof globalThis.window, 'undefined');
-  const examples = { 'stat-card': EXAMPLE_STAT_CARD, 'page-header': EXAMPLE_PAGE_HEADER, 'chart-header': EXAMPLE_CHART_HEADER, toggle: EXAMPLE_TOGGLE, 'tile-slicer': EXAMPLE_TILE_SLICER };
+  const examples = { 'stat-card': EXAMPLE_STAT_CARD, 'page-header': EXAMPLE_PAGE_HEADER, 'chart-header': EXAMPLE_CHART_HEADER, toggle: EXAMPLE_TOGGLE, 'tile-slicer': EXAMPLE_TILE_SLICER, 'filter-panel': EXAMPLE_FILTER_PANEL, 'notification-panel': EXAMPLE_NOTIFICATION_PANEL, 'insight-panel': EXAMPLE_INSIGHT_PANEL, 'data-table': EXAMPLE_DATA_TABLE };
   assert.deepEqual(Object.keys(examples).sort(), Object.keys(KIT_RENDERERS).sort(), 'every registered item has an example');
   for (const [type, input] of Object.entries(examples)) {
     const html = renderKitItem(type, input, { idPrefix: 'x' });
@@ -75,7 +83,7 @@ test('every item records the pinned source, and the licence copies sit next to t
     assert.match(licence, /MIT License/);
     assert.match(licence, /Copyright \(c\) 2026 Gus Bavia/);
   }
-  for (const [name, mod] of Object.entries({ statCard, pageHeader, controls, reportShell })) {
+  for (const [name, mod] of Object.entries({ statCard, pageHeader, controls, reportShell, filterPanel, notificationPanel, insightPanel })) {
     const d = mod.DERIVED_FROM;
     assert.equal(d.commit, UPSTREAMS.city.commit, name);
     assert.ok(d.paths.length > 0 && existsSync(new URL(`../../${d.module}`, import.meta.url)), name);
@@ -92,6 +100,13 @@ test('caller strings are escaped in every item; only html slots are trusted', ()
     renderChartHeader({ pill: { text: HOSTILE }, title: [HOSTILE, { text: HOSTILE, tone: 'accent' }], headline: HOSTILE, sub: HOSTILE }),
     renderToggle({ ariaLabel: HOSTILE, options: [{ id: 'a', label: HOSTILE }, { id: 'b', label: 'B' }] }),
     renderTileSlicer({ title: HOSTILE, subtitle: HOSTILE, tiles: [{ id: 'a', label: HOSTILE }, { id: 'b', label: 'B' }] }),
+    renderFilterPanel({ title: HOSTILE, subtitle: [HOSTILE], groups: [{ id: 'a', label: HOSTILE, hint: HOSTILE, options: [{ id: HOSTILE, label: HOSTILE }], value: HOSTILE, none: { option: HOSTILE, summary: HOSTILE } }, { id: 'b', type: 'multiple', label: HOSTILE, options: [{ id: HOSTILE, label: HOSTILE }], value: [HOSTILE] }], summary: { label: HOSTILE, many: HOSTILE }, footnote: { label: HOSTILE, value: HOSTILE }, actions: { clear: HOSTILE, apply: HOSTILE, close: HOSTILE } }),
+    renderNotificationPanel({ title: HOSTILE, subtitle: HOSTILE, badge: HOSTILE, items: [{ title: HOSTILE, label: HOSTILE, meta: HOSTILE, body: [HOSTILE, { value: HOSTILE }, { strong: HOSTILE }] }], footer: { title: HOSTILE, label: HOSTILE, body: HOSTILE }, empty: HOSTILE }),
+    renderNotificationPanel({ title: 'T', items: [], empty: HOSTILE }),
+    renderInsightPanel({ title: HOSTILE, body: [HOSTILE, { value: HOSTILE }, { strong: HOSTILE }], explanation: HOSTILE }),
+    renderDataTable({ caption: HOSTILE, columns: [{ key: 'a', label: HOSTILE }, { key: 'n', label: HOSTILE, format: { prefix: '<b>', suffix: '<i>' } }], rows: [{ id: HOSTILE, a: HOSTILE, n: 1 }], state: { filter: 'img', selected: [HOSTILE] }, features: { selection: true }, labels: { filter: HOSTILE, selectRow: HOSTILE, next: HOSTILE } }),
+    renderDataTable({ caption: 'T', columns: [{ key: 'a', label: 'A' }], rows: [], empty: { title: HOSTILE, text: HOSTILE } }),
+    renderDataTable({ caption: 'T', columns: [{ key: 'a', label: 'A' }], rows: [{ a: 'x' }], state: { filter: HOSTILE }, labels: { noMatchTitle: HOSTILE, clearFilter: HOSTILE } }),
     renderReportShell({ nav: { title: HOSTILE.slice(0, 20), pages: [{ id: 'p', label: HOSTILE }] }, header: { title: HOSTILE }, actions: [{ id: 'f', label: HOSTILE, icon: 'filter' }], brand: { lines: ['<b>&"\''], monogram: '<i>' }, support: { label: '<b>"\'&', action: { id: 'g', label: '<b>"\'&' } }, visuals: [] }),
   ];
   for (const [i, html] of outputs.entries()) {
@@ -234,4 +249,266 @@ test('names from Object.prototype are refused like any unknown name', () => {
     throwsKit(() => icon(name, { bell: '<path/>' }, 'icon'), 'icon', /one of the icons bell/);
   }
   throwsKit(() => palette({ good: '#fff' }, { constructor: '#000' }), 'opts.palette.constructor', /colour roles good/);
+});
+
+// ------------------------------------------------------------------ filter panel
+test('filter panel: single and multiple choice, the chosen values and what is written for them', () => {
+  const html = renderFilterPanel(EXAMPLE_FILTER_PANEL, { idPrefix: 'fp' });
+  assert.deepEqual(filterValues(EXAMPLE_FILTER_PANEL), { season: 'summer-2026', route: ['kestrel', 'tidewater'] });
+  assert.match(html, /<select data-filter='season'[^>]*><option value=''>All seasons<\/option><option value='summer-2026' selected>/);
+  assert.equal(count(html, "type='checkbox'"), 5);
+  assert.equal(count(html, ' checked>'), 2);
+  assert.match(html, /data-filter-summary='route'[^>]*>Kestrel Sound, Tidewater Loop</, 'two chosen labels are written out');
+  assert.match(html, /data-filter-count='route'>\(2\)</);
+  const three = clone(EXAMPLE_FILTER_PANEL);
+  three.groups[1].value = ['kestrel', 'marrow', 'skerries'];
+  assert.match(renderFilterPanel(three), /data-filter-summary='route'[^>]*>3 selected</);
+  three.groups[1].value = [];
+  three.groups[0].value = null;
+  const none = renderFilterPanel(three);
+  assert.match(none, /data-filter-summary='route'[^>]*>All routes</);
+  assert.match(none, /data-filter-action='clear'[^>]*aria-disabled='true'/, 'nothing chosen: nothing to clear');
+  assert.deepEqual(filterValues(three), { season: null, route: [] });
+});
+
+test('filter panel: names, descriptions and states are in the markup for assistive technology', () => {
+  const html = renderFilterPanel(EXAMPLE_FILTER_PANEL, { idPrefix: 'fp' });
+  const ids = [...html.matchAll(/ id='([^']*)'/g)].map((m) => m[1]);
+  assert.equal(new Set(ids).size, ids.length, 'every id once');
+  for (const ref of [...html.matchAll(/ aria-(?:labelledby|describedby)='([^']*)'/g)].map((m) => m[1])) assert.ok(ids.includes(ref), `${ref} points at an element`);
+  assert.match(html, /class='kd-filter' role='group' aria-labelledby='fp-title'/);
+  assert.match(html, /id='fp-title' role='heading' aria-level='2'>Filters</);
+  assert.match(html, /<div class='kd-filter__list' role='group' aria-labelledby='fp-label-1' aria-describedby='fp-hint-1'/);
+  assert.match(html, /<select data-filter='season' data-kd-focus='g0' aria-describedby='fp-hint-0'>/);
+  assert.match(html, /role='status' aria-live='polite'/, 'the summary of active filters is announced');
+  assert.match(html, /data-filter-action='clear'[^>]*aria-disabled='false'/);
+  assert.match(html, /data-filter-mode='instant'/);
+  const staged = renderFilterPanel({ ...clone(EXAMPLE_FILTER_PANEL), actions: { apply: 'Apply' } });
+  assert.match(staged, /data-filter-mode='apply'/);
+  assert.match(staged, /data-filter-action='apply'[^>]*aria-disabled='true'>Apply</, 'Apply waits for a change');
+  const a = renderFilterPanel(EXAMPLE_FILTER_PANEL);
+  const b = renderFilterPanel(EXAMPLE_FILTER_PANEL);
+  assert.equal([...a.matchAll(/ id='([^']*)'/g)].filter((m) => b.includes(` id='${m[1]}'`)).length, 0, 'two panels on one page share no id');
+});
+
+test('filter panel: optional parts leave nothing behind, wrong parts are named', () => {
+  const bare = renderFilterPanel({ title: 'T', groups: [{ id: 'g', label: 'G', options: [{ id: 'a' }, { id: 'b', label: 'B' }], none: { option: false } }], summary: false, actions: { clear: false } });
+  assert.doesNotMatch(bare, /undefined|null|NaN|\[object|<option value=''>|kd-filter__actions|role='status'|aria-describedby/);
+  assert.match(bare, /<option value='a' selected>a<\/option>/, 'a required choice starts at the first option; a missing label shows the id');
+  const bad = (change, path, pattern) => { const b = clone(EXAMPLE_FILTER_PANEL); change(b); throwsKit(() => renderFilterPanel(b), path, pattern); };
+  bad((b) => { delete b.title; }, 'filter.title');
+  bad((b) => { b.groups = []; }, 'filter.groups', /1 to 8/);
+  bad((b) => { b.groups[0].value = 'spring-2031'; }, 'filter.groups[0].value', /option ids of group "season"/);
+  bad((b) => { b.groups[0].value = ['summer-2026']; }, 'filter.groups[0].value', /single choice/);
+  bad((b) => { b.groups[1].value = 'kestrel'; }, 'filter.groups[1].value', /an array/);
+  bad((b) => { b.groups[1].id = 'season'; }, 'filter.groups[1].id', /unique/);
+  bad((b) => { b.groups[1].options.push({ id: 'kestrel', label: 'Again' }); }, 'filter.groups[1].options[5].id', /unique/);
+  bad((b) => { b.groups[0].type = 'range'; }, 'filter.groups[0].type', /single, multiple/);
+  bad((b) => { b.groups[0].color = 'red;x:y'; }, 'filter.groups[0].color', /colour/);
+  throwsKit(() => renderFilterPanel(EXAMPLE_FILTER_PANEL, { idPrefix: "x' onload='1" }), 'opts.idPrefix');
+  for (const [name, input] of Object.entries(F.FERRY_FILTERS)) assert.doesNotMatch(renderFilterPanel(input), /undefined|NaN|\[object/, name);
+});
+
+test('filter panel over a report shell: a dialog with the port\'s parts, opened from plain data', () => {
+  const pane = renderFilterOverlay(EXAMPLE_FILTER_PANEL, { idPrefix: 'fp' });
+  assert.match(pane, /^<div class='cty-panel kd-panel' data-panel='filter' role='dialog' aria-modal='true' aria-labelledby='fp-title'>/);
+  for (const part of ['dim', 'backdrop', 'panel', 'close']) assert.equal(count(pane, `data-visual='${part}'`), 1, part);
+  assert.match(pane, /class='cty-close' data-action='close' aria-label='Close filters'/);
+  assert.doesNotMatch(pane, /data-visual='slicer-/, 'controls sit under their labels unless the caller places them');
+  const placed = renderFilterOverlay({ ...clone(EXAMPLE_FILTER_PANEL), groups: [{ ...EXAMPLE_FILTER_PANEL.groups[0], at: { x: 222.5, y: 144.44, w: 183.33, h: 43.33 } }] });
+  assert.match(placed, /data-visual='slicer-0' style='--x:222.5;--y:144.44;--w:183.33;--h:43.33;--z:0'><label class='cty-slicer'>/);
+  assert.doesNotMatch(renderFilterPanel({ ...clone(EXAMPLE_FILTER_PANEL), groups: [{ ...EXAMPLE_FILTER_PANEL.groups[0], at: { x: 222.5, y: 144.44, w: 183.33, h: 43.33 } }] }), /slicer-0/, 'the block form keeps the control in its group');
+  const shell = renderReportShell({ ...F.ferryDashboard({ panel: 'filter', filters: { season: null, route: ['marrow'] } }) });
+  assert.equal(count(shell, "role='dialog'"), 1);
+  assert.match(shell, /data-action='filter' aria-haspopup='dialog' aria-expanded='true'/);
+  assert.match(renderReportShell(F.ferryDashboard()), /data-action='filter' aria-haspopup='dialog' aria-expanded='false'/);
+  assert.doesNotMatch(renderReportShell(F.ferryDashboard()), /kd-panel/);
+  throwsKit(() => renderReportShell({ ...F.ferryDashboard(), overlay: { item: { type: 'toString', input: {} } } }), 'shell.overlay.item.type', /one of filter-panel, notification-panel/);
+});
+
+// ------------------------------------------------------------------ notification panel
+test('notification panel: a missing text leaves no element and no "undefined"', () => {
+  const html = renderNotificationPanel({ title: 'Notices', items: [{ title: 'Ramp closed' }] }, { idPrefix: 'n' });
+  assert.doesNotMatch(html, /undefined|null|NaN|\[object/);
+  for (const part of ['cnp-sub', 'cnp-context', 'cnp-badge', 'cnp-label', 'cnp-meta', 'cnp-text', 'cnp-card--light', 'kd-notes__empty']) assert.equal(html.includes(part), false, `${part} is left out`);
+  assert.match(html, /<li class="cnp-card" data-tone="blue"><div class="cnp-card-top"><div class="cnp-tag"><svg class="cnp-icon"[^>]*stroke="#66B2FF"[^>]*>.+?<\/svg><\/div><\/div><h3 class="cnp-title">Ramp closed<\/h3><\/li>/, 'tone info and its icon are the defaults');
+  assert.match(html, /<section class="cnp" aria-labelledby="n-h"><div class="cnp-panel"><header class="cnp-head"><h2 class="cnp-h" id="n-h">Notices<\/h2><\/header>/);
+  const one = renderNotificationPanel({ title: 'T', subtitle: 'All routes', items: [{ title: 'A', meta: 'Today' }] });
+  assert.match(one, /<div class="cnp-sub"><span class="cnp-context">All routes<\/span><\/div>/);
+  assert.match(one, /<\/div><span class="cnp-meta">Today<\/span><\/div>/);
+  for (const [name, input] of Object.entries(F.FERRY_NOTICES)) assert.doesNotMatch(renderNotificationPanel(input), /undefined|NaN|\[object/, name);
+});
+
+test('notification panel: a missing or wrong part is named', () => {
+  const bad = (change, path, pattern) => { const b = clone(EXAMPLE_NOTIFICATION_PANEL); change(b); throwsKit(() => renderNotificationPanel(b), path, pattern); };
+  throwsKit(() => renderNotificationPanel(undefined), 'notifications', /an object/);
+  bad((b) => { delete b.title; }, 'notifications.title', /non-empty string/);
+  bad((b) => { delete b.items; }, 'notifications.items', /an array/);
+  bad((b) => { delete b.items[1].title; }, 'notifications.items[1].title', /non-empty string/);
+  bad((b) => { b.items[0].tone = 'red'; }, 'notifications.items[0].tone', /critical, warning, info/);
+  bad((b) => { b.items[0].icon = 'rocket'; }, 'notifications.items[0].icon', /one of the icons trend, star/);
+  bad((b) => { b.items[0].body = [{ em: 'x' }]; }, 'notifications.items[0].body[0]', /value, strong/);
+  bad((b) => { b.items[0].body = [{ value: 'x', tone: 'green' }]; }, 'notifications.items[0].body[0].tone');
+  bad((b) => { b.footer = { label: 'Tip' }; }, 'notifications.footer.title');
+  bad((b) => { b.badge = { tone: 'critical' }; }, 'notifications.badge.text');
+  bad((b) => { b.items = Array.from({ length: 9 }, () => ({ title: 'x' })); }, 'notifications.items', /0 to 8/);
+  throwsKit(() => renderNotificationPanel(EXAMPLE_NOTIFICATION_PANEL, { height: 'tall' }), 'opts.height');
+});
+
+test('notification panel: empty state, more than three cards, sizes and the pane over a shell', () => {
+  const empty = renderNotificationPanel({ title: 'Notices', items: [] }, { idPrefix: 'n' });
+  assert.match(empty, /<ul class="cnp-cards" role="list"><li class="kd-notes__empty" role="status">No notifications<\/li><\/ul>/);
+  assert.match(renderNotificationPanel(F.FERRY_NOTICES.empty), /role="status">No notices for the routes you chose\.</);
+  const six = renderNotificationPanel(F.FERRY_NOTICES.six, { idPrefix: 'n' });
+  assert.equal(count(six, '<li class="cnp-card"'), 6);
+  assert.match(six, /<ul class="cnp-cards" role="list" tabindex="0" aria-label="Service notices">/, 'a list that scrolls is a Tab stop with a name');
+  assert.doesNotMatch(renderNotificationPanel(F.FERRY_NOTICES.six, { height: 'auto' }), /tabindex/);
+  assert.doesNotMatch(renderNotificationPanel(EXAMPLE_NOTIFICATION_PANEL), /tabindex|style=/);
+  assert.match(renderNotificationPanel(EXAMPLE_NOTIFICATION_PANEL, { width: 320, height: 'auto' }), /<section class="cnp" aria-labelledby="[^"]*" style="--cnp-width:320px;--cnp-height:auto">/);
+  assert.match(six, /<path d='M3 17l1\.5 4h15L21 17z'\/>/, 'an icon from path data');
+  const pane = renderNotificationOverlay(EXAMPLE_NOTIFICATION_PANEL, { idPrefix: 'n' });
+  assert.match(pane, /^<div class='cty-panel kd-panel' data-panel='notifications' role='dialog' aria-modal='true' aria-labelledby='n-h'>/);
+  assert.match(pane, /id="n-h">Service notices</);
+  assert.match(pane, /aria-label='Close notifications'/);
+  const shell = renderReportShell(F.ferryDashboard({ panel: 'notifications' }));
+  assert.equal(count(shell, "role='dialog'"), 1);
+  assert.match(shell, /data-action='notifications' aria-haspopup='dialog' aria-expanded='true'/);
+});
+
+// ------------------------------------------------------------------ insight panel
+test('insight panel: highlighted values, the rule colour, the explanation and the heading level', () => {
+  const html = renderInsightPanel(EXAMPLE_INSIGHT_PANEL, { bare: true });
+  assert.match(html, /^<section class="cpi"><div class="cpi-box"><h3 class="cpi-head">Kestrel Sound runs ahead of the network<\/h3><p class="cpi-text">On-time departures reached <span class="cpi-em">92\.4 %<\/span>, <span class="cpi-em" data-tone="good">3\.3 points above<\/span>/);
+  assert.match(html, /<span class="cpi-strong">3 of 4 measures<\/span> beat the average\.<\/p><p class="cpi-text kd-insight__why">Each measure is compared/);
+  const plain = renderInsightPanel({ title: 'T', body: 'B' }, { bare: true, headingLevel: 2 });
+  assert.equal(plain, '<section class="cpi"><div class="cpi-box"><h2 class="cpi-head">T</h2><p class="cpi-text">B</p></div></section>', 'no explanation: no second paragraph');
+  assert.match(renderInsightPanel({ title: 'T', body: 'B', tone: 'bad' }, { bare: true }), /^<section class="cpi" data-kd-tone="bad">/);
+  throwsKit(() => renderInsightPanel({ body: 'B' }), 'insight.title');
+  throwsKit(() => renderInsightPanel({ title: 'T' }), 'insight.body', /text or an array/);
+  throwsKit(() => renderInsightPanel({ title: 'T', body: [{ em: 'x' }] }), 'insight.body[0]', /value, strong/);
+  throwsKit(() => renderInsightPanel({ title: 'T', body: [{ value: 'x', tone: 'blue' }] }), 'insight.body[0].tone', /accent, good, bad/);
+  throwsKit(() => renderInsightPanel({ title: 'T', body: 'B', tone: 'warm' }), 'insight.tone');
+  throwsKit(() => renderInsightPanel({ title: 'T', body: 'B' }, { headingLevel: 7 }), 'opts.headingLevel');
+  for (const [name, input] of Object.entries(F.FERRY_INSIGHTS)) assert.doesNotMatch(renderInsightPanel(input), /undefined|NaN|\[object/, name);
+  assert.match(renderReportShell({ nav: { pages: [{ id: 'a', label: 'A' }] }, header: { title: 'T' }, visuals: [{ id: 'why', x: 236, y: 98, w: 471, h: 210, item: { type: 'insight-panel', input: EXAMPLE_INSIGHT_PANEL } }] }), /data-kd-type='insight-panel'[^>]*><section class="cpi">/, 'the shell takes it as an item');
+});
+
+// ------------------------------------------------------------------ data table (original code, no port)
+const routes = () => clone(F.FERRY_TABLES.base);
+const order = (input) => tableView(input).rows.map((r) => r.id);
+
+test('data table: original work with its ideas named, nothing copied', () => {
+  const d = dataTable.DERIVED_FROM;
+  assert.equal(d.original, true);
+  assert.deepEqual(d.copied, []);
+  const matrix = JSON.parse(readFileSync(new URL('../../catalog/high-star-opportunity-matrix.json', import.meta.url), 'utf8'));
+  for (const idea of d.ideasFrom) assert.ok(matrix.records.some((r) => r.id === idea.split(' ')[0]), `${idea} is a record of the sweep`);
+});
+
+test('data table: columns from a definition, numbers right-aligned with tabular figures, every cell labelled', () => {
+  const html = renderDataTable(EXAMPLE_DATA_TABLE, { idPrefix: 't' });
+  assert.match(html, /<table role='table' id='t-grid' aria-labelledby='t-cap' aria-describedby='t-status'>/);
+  assert.equal(count(html, "role='columnheader' scope='col'"), 5);
+  assert.match(html, /<th role='rowheader' scope='row' class='kd-table__first' data-label='Route' data-align='start'>Marrow Point – Old Quay<\/th>/, 'the first column names the row');
+  assert.match(html, /<td role='cell' data-label='On time' data-align='end' data-num=''>94\.8 %<\/td>/);
+  assert.match(html, /<td role='cell' data-label='Change' data-align='end' data-num='' data-tone='bad'>−2\.4 pts<\/td>/);
+  assert.match(html, /<td role='cell' data-label='Passengers' data-align='end' data-num=''>184,200<\/td>/);
+  assert.match(html, /data-label='Vessel class' data-align='start'>–<\/td>/, 'a missing value is a dash');
+  assert.doesNotMatch(html, /undefined|NaN|null|\[object/);
+  const css = readFileSync(new URL('../kit/dashboard/kit-table.css', import.meta.url), 'utf8');
+  assert.match(css, /\[data-align='end'\] \{ text-align: right; \}/);
+  assert.match(css, /\[data-num\] \{ font-variant-numeric: tabular-nums; \}/);
+  assert.match(css, /@container \(max-width: 520px\)[\s\S]*content: attr\(data-label\)/, 'narrow: each value carries its column label');
+  assert.match(css, /\.kd-table__first \{ position: sticky; left: 0;/);
+  assert.equal(formatNumber(-1234567.891, { decimals: 2 }), '−1,234,567.89');
+  assert.equal(formatNumber(-0.04, { decimals: 1, signed: true }), '0.0', 'a rounded zero has no sign');
+  assert.equal(formatNumber(1234.5, { decimals: 1, group: ' ', decimal: ',', prefix: '€ ' }), '€ 1 234,5');
+});
+
+test('data table: sorting by state, with aria-sort, missing values last and ties in the given order', () => {
+  const t = routes();
+  t.state = { sort: { key: 'punctuality', dir: 'asc' }, pageSize: 20 };
+  assert.deepEqual(order(t).slice(0, 2), ['outer', 'skerries']);
+  const html = renderDataTable(t);
+  assert.equal(count(html, "aria-sort='ascending'"), 1);
+  assert.equal(count(html, "aria-sort='none'"), 3);
+  assert.match(html, /<th role='columnheader' scope='col' data-align='start'><span>Vessel class<\/span><\/th>/, 'a column that cannot be sorted has no button and no aria-sort');
+  const view = tableView(t);
+  assert.deepEqual(nextTableState(view, { type: 'sort', key: 'punctuality' }).sort, { key: 'punctuality', dir: 'desc' });
+  assert.equal(nextTableState(tableView({ ...t, state: { sort: { key: 'punctuality', dir: 'desc' } } }), { type: 'sort', key: 'punctuality' }).sort, null, 'third press: original order');
+  assert.deepEqual(nextTableState(view, { type: 'sort', key: 'route' }).sort, { key: 'route', dir: 'asc' });
+  assert.equal(nextTableState(view, { type: 'sort', key: 'vessel' }), view.state, 'not sortable: no change');
+  const gaps = { caption: 'T', columns: [{ key: 'n', label: 'N' }, { key: 'v', label: 'V', format: {} }], rows: [{ n: 'a', v: 2 }, { n: 'b', v: null }, { n: 'c', v: 10 }, { n: 'd', v: 2 }] };
+  assert.deepEqual(order({ ...gaps, state: { sort: { key: 'v', dir: 'asc' } } }), ['0', '3', '2', '1']);
+  assert.deepEqual(order({ ...gaps, state: { sort: { key: 'v', dir: 'desc' } } }), ['2', '0', '3', '1'], 'the gap stays last, the tie keeps its order');
+  const names = { caption: 'T', columns: [{ key: 'n', label: 'N' }], rows: [{ n: 'Route 10' }, { n: 'route 9' }, { n: 'Route 2' }], state: { sort: { key: 'n', dir: 'asc' } } };
+  assert.deepEqual(order(names), ['2', '1', '0'], 'text sorts without regard to case and with numbers as numbers');
+});
+
+test('data table: text filter, pages and the counts that are shown', () => {
+  const t = routes();
+  t.state = { filter: 'CATAMARAN', pageSize: 3 };
+  const v = tableView(t);
+  assert.equal(v.matched, 5);
+  assert.equal(v.total, 9);
+  assert.equal(v.pages, 2);
+  assert.equal(v.rows.length, 3);
+  assert.match(renderDataTable(t), /role='status' aria-live='polite'>0 selected · 1–3 of 5 matching rows \(9 in all\)</);
+  assert.match(renderDataTable(t), /data-table-page='prev' data-kd-focus='prev' aria-disabled='true'>Previous<\/button><span class='kd-table__page'>Page 1 of 2<\/span><button type='button' class='kd-table__btn' data-table-page='next' data-kd-focus='next' aria-disabled='false'>/);
+  const second = tableView({ ...t, state: nextTableState(v, { type: 'page', page: 'next' }) });
+  assert.deepEqual([second.state.page, second.rows.length, second.from, second.to], [2, 2, 4, 5]);
+  assert.equal(nextTableState(second, { type: 'page', page: 'next' }).page, 2, 'no page after the last');
+  assert.equal(tableView({ ...t, state: { ...t.state, page: 99 } }).state.page, 2, 'a page beyond the end is the last page');
+  assert.equal(nextTableState(second, { type: 'filter', value: 'double' }).page, 1, 'a new filter starts at page 1');
+  assert.equal(tableView({ ...t, state: { filter: 'catamaran 94.8' } }).matched, 1, 'every word must be found; numbers are searched as drawn');
+  assert.doesNotMatch(renderDataTable({ ...t, features: { pagination: false } }), /kd-table__pager/);
+  assert.equal(tableView({ ...t, state: {}, features: { pagination: false } }).rows.length, 9);
+  assert.doesNotMatch(renderDataTable({ ...t, features: { filter: false } }), /type='search'/);
+});
+
+test('data table: selection with a count, across pages and filters', () => {
+  const t = routes();
+  const html = renderDataTable(t);
+  assert.match(html, /role='status' aria-live='polite'>2 selected · 1–5 of 9 rows</);
+  assert.equal(count(html, "type='checkbox' data-table-select="), 5);
+  assert.match(html, /<tr role='row' data-row='saltmarsh' data-selected><td role='cell' class='kd-table__sel'><input type='checkbox' data-table-select='saltmarsh' data-kd-focus='sel-saltmarsh' aria-label='Select Saltmarsh Shuttle' checked>/);
+  assert.match(html, /data-table-select-page data-kd-focus='sel-page' aria-label='Select all rows on this page' aria-checked='mixed' data-mixed>/);
+  // "outer" is on the second page of this order.
+  const v = tableView({ ...t, state: { ...t.state, selected: ['kestrel', 'outer'] } });
+  assert.equal(v.pageSelection, 'some');
+  const all = nextTableState(v, { type: 'select-page', checked: true });
+  assert.equal(all.selected.length, 5 + 1, 'the page, plus the row chosen on another page');
+  assert.equal(tableView({ ...t, state: all }).pageSelection, 'all');
+  assert.deepEqual(nextTableState(tableView({ ...t, state: all }), { type: 'select-page', checked: false }).selected, ['outer'], 'clearing the page keeps the other page');
+  assert.deepEqual(nextTableState(v, { type: 'select', id: 'kestrel', checked: false }).selected, ['outer']);
+  assert.deepEqual(nextTableState(v, { type: 'select', id: 'marrow', checked: true }).selected, ['kestrel', 'outer', 'marrow']);
+  assert.equal(tableView({ ...t, state: { selected: ['kestrel', 'gone'], filter: 'zzz' } }).selectedCount, 1, 'an id that is not a row is dropped; a filter keeps the selection');
+  assert.doesNotMatch(renderDataTable({ ...t, features: {} }), /checkbox|selected ·/, 'no selection unless asked for');
+});
+
+test('data table: empty states, and wrong input named by its path', () => {
+  const none = renderDataTable(F.FERRY_TABLES.empty);
+  assert.match(none, /<div class='kd-table__empty'><strong>No cancellations<\/strong><span>Every sailing of today/);
+  assert.doesNotMatch(none, /<table|type='search'|kd-table__pager/);
+  assert.match(none, /role='status' aria-live='polite'>0 rows</);
+  const miss = renderDataTable(F.FERRY_TABLES.noMatch);
+  assert.match(miss, /<tbody role='rowgroup'><\/tbody>/);
+  assert.match(miss, /<strong>No rows match the filter<\/strong>.*data-table-clear data-kd-focus='clear'>Clear filter<\/button>/);
+  assert.match(miss, /value='hovercraft'/);
+  for (const [name, input] of Object.entries(F.FERRY_TABLES)) assert.doesNotMatch(renderDataTable(input), /undefined|NaN|\[object/, name);
+  const bad = (change, path, pattern) => { const b = routes(); change(b); throwsKit(() => renderDataTable(b), path, pattern); };
+  bad((b) => { delete b.caption; }, 'table.caption');
+  bad((b) => { b.columns = []; }, 'table.columns', /1 to 24/);
+  bad((b) => { b.columns[1].key = 'route'; }, 'table.columns[1].key', /unique/);
+  bad((b) => { b.columns[1].key = "x' onclick='1"; }, 'table.columns[1].key', /identifier/);
+  bad((b) => { b.columns[1].align = 'right'; }, 'table.columns[1].align', /start, end, center/);
+  bad((b) => { b.columns[1].format.decimals = 9; }, 'table.columns[1].format.decimals');
+  bad((b) => { b.columns[0].tone = { goodWhen: 'up' }; }, 'table.columns[0].tone', /numeric column/);
+  bad((b) => { b.rows[2].punctuality = '88,2'; }, 'table.rows[2].punctuality', /finite number/);
+  bad((b) => { b.rows[1].id = 'kestrel'; }, 'table.rows[1].id', /unique/);
+  bad((b) => { b.rows[0].route = { name: 'x' }; }, 'table.rows[0].route');
+  bad((b) => { b.state.sort = { key: 'vessel' }; }, 'table.state.sort.key', /sortable column keys route, punctuality/);
+  bad((b) => { b.state.pageSize = 0; }, 'table.state.pageSize');
+  bad((b) => { b.labels = { nxt: 'Weiter' }; }, 'table.labels.nxt', /one of filter, sortBy/);
+  assert.match(renderDataTable({ ...routes(), labels: { next: 'Weiter', page: 'Seite {page} von {pages}' } }), /Seite 1 von 2<\/span>.*>Weiter<\/button>/);
 });

@@ -1,0 +1,75 @@
+/* Dashboard kit — panels: filter panel, notification panel, insight panel. The look is the City port's
+   (city-report.css, city-notifications-panel.css and city-performance-insight.css, imported by kit-city.css,
+   unchanged); this file adds what the generic layer needs: a block form outside the report's pane, the
+   multiple-choice list, Clear and Apply, and room for content the author's fixed boxes were not drawn for.
+   Port styles: gusbavia/city-sustainability-scorecard@87020be (MIT, Copyright (c) 2026 Gus Bavia). */
+
+/* ---------------------------------------------------------------- filter panel */
+/* The measure's own box model (the port sets it on the pane's visual container). */
+.cty .kd-filter, .cty .kd-filter * { box-sizing: border-box; }
+.cty .kd-filter { position: relative; color: #fff; text-align: left; }
+/* The author's box clips; here only sideways, so that a longer panel can grow downwards. */
+.cty .kd-filter[data-kd-layout='sheet'] { overflow-x: clip; }
+/* Block form: the pane's navy (#002D48, which the port lays over the page at 70 %) as a solid surface. */
+.cty .kd-box--filter { background: #002D48; border-radius: 15px; }
+.cty .kd-box--filter .kd-filter { min-height: 100%; }
+.cty .kd-filter .kd-filter__n { flex: none; white-space: nowrap; margin-left: 6px; font-weight: 400; color: rgba(255, 255, 255, 0.65); letter-spacing: 0; }
+.cty .kd-filter :is(div, span) { overflow-wrap: anywhere; }
+
+/* Multiple choice: a list of checkboxes where a single-choice group has its select. */
+.cty .kd-filter__list { display: flex; flex-direction: column; gap: 1px; max-height: 148px; margin: 0 -6px 3px; padding: 0 2px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.35) transparent; }
+.cty .kd-check { display: flex; align-items: flex-start; gap: 8px; position: relative; min-height: 28px; margin: 0; padding: 6px 4px; border-radius: 6px; color: rgba(255, 255, 255, 0.9); font: 400 13px/1.25 var(--cty-font); cursor: pointer; }
+.cty .kd-check:hover { background: rgba(255, 255, 255, 0.08); }
+.cty .kd-check input { position: absolute; left: 4px; top: 6px; width: 16px; height: 16px; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+.cty .kd-check__box { flex: none; width: 16px; height: 16px; border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 4px; background: rgba(255, 255, 255, 0.08); }
+.cty .kd-check input:checked + .kd-check__box { border-color: var(--kd-dot, #66B2FF); background: var(--kd-dot, #66B2FF) no-repeat center / 12px 12px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23002D48' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E"); }
+.cty .kd-check input:focus-visible + .kd-check__box { outline: 2px solid #04A8D1; outline-offset: 2px; }
+.cty .kd-check__text { min-width: 0; overflow-wrap: anywhere; }
+
+/* Clear and Apply. */
+.cty .kd-filter__actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 18px 18px 0; }
+.cty .kd-filter__btn { flex: 1 1 auto; min-height: 32px; padding: 0 12px; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 6px; background: rgba(255, 255, 255, 0.08); color: #fff; font: 600 12px/1 var(--cty-font); text-align: center; cursor: pointer; }
+.cty .kd-filter__btn:hover { background: rgba(255, 255, 255, 0.16); }
+.cty .kd-filter__btn--primary { border-color: #66B2FF; background: #66B2FF; color: #002D48; }
+.cty .kd-filter__btn--primary:hover { background: #8CC5FF; }
+.cty .kd-filter__btn[aria-disabled='true'] { opacity: 0.45; cursor: default; }
+.cty .kd-filter__btn:focus-visible { outline: 2px solid #04A8D1; outline-offset: 1px; }
+.cty .kd-filter__close { position: absolute; top: 16px; right: 12px; width: 30px; height: 30px; }
+
+/* The pane over a report shell. On the canvas the wrapper has no box, so every part sits where the port puts
+   it; a panel longer than the author's 700 px scrolls inside its frame. */
+.cty .kd-panel .kd-sheet { display: contents; }
+.cty .kd-panel .cty-v[data-visual='panel'] { overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.35) transparent; }
+@container (max-width: 999px) {
+  /* Stacked page: a sheet at the left edge that stays in view while the long page scrolls under it. */
+  .cty .kd-panel[data-panel='filter'] .kd-sheet { display: block; position: sticky; top: 0; width: 246.25px; max-width: 100%; height: 720px; max-height: 100vh; max-height: 100dvh; overflow: hidden auto; background: #002D48; }
+  .cty .kd-panel[data-panel='filter'] .kd-sheet .cty-v[data-visual='backdrop'] { display: none; }
+  .cty .kd-panel[data-panel='filter'] .kd-sheet .cty-v[data-visual='panel'] { position: relative; left: auto; top: auto; margin: 0 0 0 11.67px; height: auto; min-height: calc(100% - 10px); overflow: visible; }
+}
+
+/* ---------------------------------------------------------------- notification panel
+   No effect while three cards fit the author's 720 px (equivalence with the port is 0.00 %). */
+.cty .kd-box--notes { overflow: visible; }
+/* More cards than fit: they keep their size and the list scrolls (the port squeezes them). */
+.cty.kd .cnp .cnp-card { flex: none; }
+.cty.kd .cnp .cnp-cards { overflow-y: auto; }
+.cty.kd .cnp .cnp-cards:focus-visible { outline: 2px solid #04A8D1; outline-offset: -2px; }
+.cty.kd .cnp :is(.cnp-title, .cnp-text, .cnp-h, .cnp-context, .cnp-label) { overflow-wrap: anywhere; }
+.cty.kd .cnp .cnp-card-top { gap: 8px; }
+.cty.kd .cnp .cnp-meta { flex: none; }
+.cty.kd .cnp .kd-notes__empty { display: block; padding: 12px; border: 1px dashed rgba(255, 255, 255, 0.25); border-radius: 8px; color: rgba(255, 255, 255, 0.8); font-size: 12px; line-height: 1.4; }
+
+/* ---------------------------------------------------------------- insight panel */
+.cty.kd .cpi[data-kd-tone='good'] .cpi-box { border-left-color: #059669; }
+.cty.kd .cpi[data-kd-tone='bad'] .cpi-box { border-left-color: #DC2626; }
+.cty.kd .cpi :is(.cpi-head, .cpi-text) { overflow-wrap: anywhere; }
+.cty.kd .cpi .kd-insight__why { margin-top: 6px; font-size: 12px; color: #64748B; }
+
+@media (forced-colors: active) {
+  .cty .kd-box--filter, .cty .kd-panel .kd-sheet { border: 1px solid CanvasText; }
+  .cty .kd-check input { opacity: 1; position: static; appearance: auto; }
+  .cty .kd-check__box { display: none; }
+  .cty .kd-filter__btn { border: 1px solid ButtonText; }
+  .cty .kd-filter__btn[aria-disabled='true'] { opacity: 1; color: GrayText; border-color: GrayText; }
+}
