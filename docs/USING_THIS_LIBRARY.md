@@ -4,6 +4,8 @@ For a person or an agent who needs a dashboard part, chart, page or token set in
 
 Read this first: no item has the owner's visual verdict yet, so none is `SOURCE_FAITHFUL`. The checks behind each item ran in Chromium on Windows. Your project still needs its own checks.
 
+**For an AI agent.** The short form of this guide is the skill [`skill/design-reference-library/SKILL.md`](../skill/design-reference-library/SKILL.md): pick, read, export, mount, verify, report. Every export carries it. To make the agents of your repository use the library, paste the block of [`AGENTS_SNIPPET.md`](./AGENTS_SNIPPET.md) into its `AGENTS.md` or `CLAUDE.md`.
+
 ## Steps
 
 1. **Find the item.** Use the first table below, or `python scripts/export_component.py --list`. The machine-readable form is [`catalog/library-index.json`](../catalog/library-index.json).
@@ -18,7 +20,7 @@ Read this first: no item has the owner's visual verdict yet, so none is `SOURCE_
 4. **Open the example** (`examples/<id>.html`) through a local web server. ES modules do not load from `file://`.
 5. **Put your data in.** The input contract is in the item's `USAGE.md` and `input.schema.json` where they exist, otherwise in the comment above its `render…` function. Wrong input throws an error that names the field.
 6. **Keep the notices.** `NOTICE.md` holds a text to paste into your project. The MIT and OFL files must stay with the code.
-7. **Check it in your project**: your real labels (length, language), narrow width, keyboard, contrast on your background.
+7. **Check it in your project**: your real labels (length, language), narrow width, keyboard, contrast on your background. Two scripts help, from a checkout or from the exported copy (see [Checks and the report](#checks-and-the-report)).
 
 **A whole look instead of one item.** Each design system carries a `DESIGN.md` (`DESIGN-city.md`, `DESIGN-peaches.md`, `DESIGN-pbi-theme.md` beside its stylesheet; exported with it and named as `design_doc` in the manifest): colours with their roles, type, radii, shadows, the pairs that fail contrast, what the look is for and not for, and the items of the library that exist in it. Copy it into a project as `DESIGN.md` and tell the agent to build in that look.
 
@@ -60,6 +62,7 @@ To update later, run the same export again. Files you changed are not overwritte
 | Font families and type scale. | `typography` | `design-system-pbi-theme`, `design-system-peaches` | - |
 | Logic without a visual of its own (selection, formatting, palette maths). | `logic-helper` | `city-metric-image` | - |
 | Command-line helper run from a library checkout. | `tooling` | `render-cli` | - |
+| For the agent that builds in another project: the skill, the report it fills in and the checks of its page. | `consumer-check` | `check-consumer-page`, `check-consumer-report`, `consumer-skill` | - |
 <!-- END GENERATED: decision-table -->
 
 ## All items
@@ -95,6 +98,9 @@ SSR "yes" means that the render function returns its HTML string in plain Node, 
 | `city-executive-summary` | page | One 1280 x 720 scorecard page: dark sidebar navigator, four score cards with flip-up explanations, metric tiles and a Trend / Compare / Ranking view switch. | Entities without the five City dimensions and a yearly history; use the single City components for other compositions. | 1280 x 720 | yes | SOURCE_ADAPTATION_PENDING / VISUALLY_CHECKED |
 | `city-report-pages` | page | The whole six-page scorecard report: Welcome, Executive Summary, Performance, Ranking, Temporal Analysis, 10 Year Overview, with filter pane and notification panels as dialogs. | A report with other dimensions or page structure without re-deriving the layout; single visuals (use the City components). | 1280 x 720 | yes | SOURCE_ADAPTATION_PENDING / VISUALLY_CHECKED |
 | `peaches-report-pages` | page | A five-page analytical report (Overview, Trade, Production, Tabular View, Welcome) with sidebar navigator, Year/Region slicers and metric buttons on a 1280 x 720 canvas. | A different report without re-deriving the layout: the geometry is the author's canvas and the data shape is country x year production and trade. | 1280 x 720 | yes | SOURCE_ADAPTATION_PENDING / VISUALLY_CHECKED |
+| `check-consumer-page` | tool | Measure a page built from the library at 1440, 390 and 320 px: overflow, Tab reach, focus mark, requests to other origins, console errors, text alternatives, contrast, placeholder text, reduced motion. | A verdict on loading, empty, error and long-text states, on what a text alternative says, or on other browsers and screen readers. | - | n/a | - / - |
+| `check-consumer-report` | tool | Refuse the PASS/FAIL report of a build when a point is missing or unanswered, or says PASS where the page check measured FAIL or a licence file of the export is gone. | Checking the page: it reads the report, the page-check results and the export manifest only. | - | n/a | - / - |
+| `consumer-skill` | tool | Instructions for an agent in another repository: pick an item, read its usage page and look, export, mount, verify, report. Copied into every export. | Work on the library itself: read AGENTS.md of the library for that. | - | n/a | - / - |
 | `render-cli` | tool | Render an item to an HTML file or PNG from the command line, from a library checkout. | Use from an exported copy: it is a tool of the library checkout and is not exported. | - | n/a | - / - |
 <!-- END GENERATED: item-table -->
 
@@ -133,6 +139,20 @@ SSR "yes" means that the render function returns its HTML string in plain Node, 
 | `peaches-report-pages` | fluid | max-width: 999px, min-width: 999.02px, max-width: 900px, max-width: 560px, max-width: 520px | - | yes | yes | yes | 24 (`--u*`, `--wop-*`, `--wopd-*`, `--wtt-*`) | 6 |
 <!-- END GENERATED: behaviour-table -->
 
+## Checks and the report
+
+Both scripts live in the skill folder and are copied into every export, so they run in a project that has no checkout; `scripts/check_consumer_page.py` and `scripts/check_consumer_report.py` start the same code from the usual place.
+
+```bash
+python skill/design-reference-library/scripts/check_consumer_page.py app/report.html --json page-check.json --screenshots shots
+python skill/design-reference-library/scripts/check_consumer_report.py --new design-report.md
+python skill/design-reference-library/scripts/check_consumer_report.py design-report.md --page-results page-check.json --export ../my-app/vendor
+```
+
+- **The page check** opens your page (a file, which it serves itself, or an address on localhost) in headless Chromium at 1440, 390 and 320 px and prints `PASS`, `FAIL` or `NOT_RUN` for: horizontal overflow, the viewport tag, Tab reach and order, a visible focus mark, requests to other origins, console errors, text alternatives, contrast of HTML text, placeholder text and library fixture names, and motion under reduced motion. It needs Python Playwright with Chromium; without it the exit code is 3 and nothing counts as passed. `--self-test` runs it against a good page and two pages with planted faults. Its docstring lists what it cannot measure.
+- **The report** ([`REPORT_TEMPLATE.md`](../skill/design-reference-library/REPORT_TEMPLATE.md)) has thirteen points: loading, empty, error and long-text states, keyboard and focus, narrow width, contrast, real data, licence notices, no network, text alternatives, reduced motion, console errors. Each gets `PASS`, `FAIL` or `NOT_RUN` and how it was checked.
+- **The report check** refuses (exit code 2) a report with a missing, doubled or unanswered point, one that says `PASS` where the page check measured `FAIL`, and one that says the licence notices are kept while a licence file of the export is gone. Exit code 1 means the report is complete and a point is `FAIL`. It cannot tell whether a written answer is true.
+
 ## In a framework
 
 Every item is an ES module without dependencies. `mount…(element, input)` owns the children of that element: give it an empty element that the framework does not render into, call `update` when the data changes and `destroy` on unmount.
@@ -155,4 +175,4 @@ This React example is an illustration; it was not run in this repository. For se
 
 ## When you maintain the library
 
-After adding or changing an item: edit [`catalog/library-index.meta.json`](../catalog/library-index.meta.json), run `python scripts/build_library_index.py`, then `python scripts/build_design_md.py` (the `DESIGN.md` files list the items of each look), then `npm run check`. `python scripts/qa_consumer_simulation.py` exports the items into an empty folder and opens them there.
+After adding or changing an item: edit [`catalog/library-index.meta.json`](../catalog/library-index.meta.json), run `python scripts/build_library_index.py`, then `python scripts/build_design_md.py` (the `DESIGN.md` files list the items of each look), then `npm run check`. `python scripts/qa_consumer_simulation.py` exports the items into an empty folder and opens them there. After a change in `skill/design-reference-library/` run `python scripts/build_library_index.py` too (the index lists the files of the skill, and the export refuses a stale list), write `REPORT_TEMPLATE.md` again with `check_consumer_report.py --new` when the points changed, and run `python scripts/check_consumer_page.py --self-test`.

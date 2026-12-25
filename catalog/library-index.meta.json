@@ -33,6 +33,7 @@
     "typography": "Font families and type scale.",
     "logic-helper": "Logic without a visual of its own (selection, formatting, palette maths).",
     "tooling": "Command-line helper run from a library checkout.",
+    "consumer-check": "For the agent that builds in another project: the skill, the report it fills in and the checks of its page.",
     "uncategorised": "Not classified yet: the item has no entry in catalog/library-index.meta.json."
   },
   "items": {
@@ -548,6 +549,48 @@
         "tooling"
       ],
       "limits": []
+    },
+    "consumer-skill": {
+      "title": "Consumer skill",
+      "use_for": "Instructions for an agent in another repository: pick an item, read its usage page and look, export, mount, verify, report. Copied into every export.",
+      "not_for": "Work on the library itself: read AGENTS.md of the library for that.",
+      "tags": [
+        "consumer-check"
+      ],
+      "limits": [
+        "Run on Windows only; the scripts use the Python standard library and no shell, but macOS and Linux were not run."
+      ]
+    },
+    "check-consumer-page": {
+      "title": "Consumer page check",
+      "use_for": "Measure a page built from the library at 1440, 390 and 320 px: overflow, Tab reach, focus mark, requests to other origins, console errors, text alternatives, contrast, placeholder text, reduced motion.",
+      "not_for": "A verdict on loading, empty, error and long-text states, on what a text alternative says, or on other browsers and screen readers.",
+      "tags": [
+        "consumer-check"
+      ],
+      "limits": [
+        "Needs Python Playwright with Chromium; without it every check is NOT_RUN (exit code 3).",
+        "Contrast is measured for HTML text on a plain background colour only: not inside SVG or canvas, on pictures, gradients or under opacity.",
+        "Click handlers added from JavaScript are found only when the element has a pointer cursor; motion drawn from JavaScript is not seen."
+      ],
+      "not_run": [
+        "macOS and Linux",
+        "Firefox and WebKit"
+      ]
+    },
+    "check-consumer-report": {
+      "title": "Consumer report check",
+      "use_for": "Refuse the PASS/FAIL report of a build when a point is missing or unanswered, or says PASS where the page check measured FAIL or a licence file of the export is gone.",
+      "not_for": "Checking the page: it reads the report, the page-check results and the export manifest only.",
+      "tags": [
+        "consumer-check"
+      ],
+      "limits": [
+        "It cannot tell whether a written answer is true; it compares only with the page-check results and the export manifest when they are given."
+      ],
+      "not_run": [
+        "macOS and Linux"
+      ]
     },
     "kit-charts": {
       "title": "Chart kit",

@@ -40,6 +40,15 @@ GUIDE = 'docs/USING_THIS_LIBRARY.md'
 PROBE = 'scripts/library_index_probe.mjs'
 KIT_DIR = 'components/kit'
 RENDER_CLI = 'scripts/render_component.py'
+SKILL_DIR = 'skill/design-reference-library'
+AGENTS_SNIPPET = 'docs/AGENTS_SNIPPET.md'
+# Tools of the index: id, the file the record names, the command to start with, default title, travels with every export.
+TOOLS = [
+    ('render-cli', RENDER_CLI, f'python {RENDER_CLI} --help', 'Render CLI', False),
+    ('consumer-skill', f'{SKILL_DIR}/SKILL.md', f'python {SKILL_DIR}/scripts/library_items.py', 'Consumer skill', True),
+    ('check-consumer-page', f'{SKILL_DIR}/scripts/check_consumer_page.py', f'python {SKILL_DIR}/scripts/check_consumer_page.py <url-or-file>', 'Consumer page check', True),
+    ('check-consumer-report', f'{SKILL_DIR}/scripts/check_consumer_report.py', f'python {SKILL_DIR}/scripts/check_consumer_report.py <report.md>', 'Consumer report check', True),
+]
 LIBRARY_LICENCE = 'LICENSE'
 SCHEMA_VERSION = 1
 
@@ -696,30 +705,68 @@ def build_item(seed: dict, meta: dict, probe: dict, fonts: dict, demo_owners: di
     }
 
 
-def tool_item(meta: dict) -> dict | None:
-    if not exists(RENDER_CLI):
-        return None
-    curated = meta['items'].get('render-cli') or {}
-    text = read(RENDER_CLI)
+def skill_files() -> list[str]:
+    """Every file of the consumer skill folder (it is copied whole into each export)."""
+    folder = ROOT / SKILL_DIR
+    if not (folder / 'SKILL.md').is_file():
+        return []
+    return sorted(p.relative_to(ROOT).as_posix() for p in folder.rglob('*') if p.is_file() and '__pycache__' not in p.parts and p.suffix != '.pyc')
+
+
+def tool_summary(path: str) -> str:
+    """First line of a script's docstring, or the description in the front matter of a SKILL.md."""
+    text = read(path)
+    if path.endswith('.md'):
+        match = re.search(r'^description:\s*(.+)$', text, re.MULTILINE)
+        return (match.group(1).strip().split('. ')[0].rstrip('.') + '.') if match else ''
     doc = re.search(r'"""(.*?)"""', text, re.DOTALL)
-    summary = (doc.group(1).strip().splitlines()[0] if doc else '').strip()
-    return {
-        'id': 'render-cli', 'kind': 'tool', 'title': curated.get('title') or 'Render CLI', 'catalog_title': summary or 'Render CLI',
-        'use_for': curated.get('use_for') or summary or 'Render an item from the command line.', 'not_for': curated.get('not_for'),
-        'tags': curated.get('tags') or ['tooling'], 'curated': bool(curated), 'exportable': False,
-        'entrypoint': None, 'command': f'python {RENDER_CLI} --help', 'script': RENDER_CLI,
-        'exports': {k: [] for k in ('render', 'mount', 'compute', 'function', 'constant')}, 'primary': None, 'css': [],
-        'fonts': {'families': [], 'stylesheets': [], 'files': [], 'system_fonts_named': []},
-        'dependencies': {'modules': [], 'styles': [], 'assets': [], 'closure': [RENDER_CLI], 'companions': [], 'items': [], 'external': []},
-        'fixtures': None, 'fixtures_closure': [], 'demo': None, 'source_doc': None,
-        'usage_doc': None, 'input_schema': None, 'design_doc': None,
-        'licence': {'spdx': 'MIT', 'copyright': describe_licence(LIBRARY_LICENCE)['copyright'], 'file': LIBRARY_LICENCE},
-        'notices': [describe_licence(LIBRARY_LICENCE)], 'upstream': None,
-        'status': {'fidelity': None, 'qa': None, 'reviewer_verdict': None, 'approved': False},
-        'deviations': {'total': 0, 'material': 0, 'material_ids': [], 'material_accepted': 0}, 'not_run': [], 'evidence': [],
-        'reference_size': None, 'ssr': {'safe': None, 'scope': 'none', 'note': 'Command-line tool.', 'render_functions': {}},
-        'signals': code_signals([], []), 'custom_properties': custom_properties([]), 'limits': list(curated.get('limits') or []), 'export_files': [],
+    return (doc.group(1).strip().splitlines()[0] if doc else '').strip()
+
+
+def tool_items(meta: dict) -> list[dict]:
+    items = []
+    for tool_id, script, command, title, travels in TOOLS:
+        if not exists(script):
+            continue
+        curated = meta['items'].get(tool_id) or {}
+        summary = tool_summary(script)
+        closure = skill_files() if script.endswith('SKILL.md') else [script]
+        items.append({
+            'id': tool_id, 'kind': 'tool', 'title': curated.get('title') or title, 'catalog_title': summary or title,
+            'use_for': curated.get('use_for') or summary or title, 'not_for': curated.get('not_for'),
+            'tags': curated.get('tags') or ['tooling'], 'curated': bool(curated), 'exportable': False, 'with_every_export': travels,
+            'entrypoint': None, 'command': command, 'script': script,
+            'exports': {k: [] for k in ('render', 'mount', 'compute', 'function', 'constant')}, 'primary': None, 'css': [],
+            'fonts': {'families': [], 'stylesheets': [], 'files': [], 'system_fonts_named': []},
+            'dependencies': {'modules': [], 'styles': [], 'assets': [], 'closure': closure, 'companions': [], 'items': [], 'external': []},
+            'fixtures': None, 'fixtures_closure': [], 'demo': None, 'source_doc': None,
+            'usage_doc': None, 'input_schema': None, 'design_doc': None,
+            'licence': {'spdx': 'MIT', 'copyright': describe_licence(LIBRARY_LICENCE)['copyright'], 'file': LIBRARY_LICENCE},
+            'notices': [describe_licence(LIBRARY_LICENCE)], 'upstream': None,
+            'status': {'fidelity': None, 'qa': None, 'reviewer_verdict': None, 'approved': False},
+            'deviations': {'total': 0, 'material': 0, 'material_ids': [], 'material_accepted': 0}, 'not_run': list(curated.get('not_run') or []), 'evidence': [],
+            'reference_size': None, 'ssr': {'safe': None, 'scope': 'none', 'note': 'Command-line tool.', 'render_functions': {}},
+            'signals': code_signals([], []), 'custom_properties': custom_properties([]), 'limits': list(curated.get('limits') or []), 'export_files': [],
+        })
+    return items
+
+
+def consumer_skill() -> dict | None:
+    """Where the skill for agents in other repositories is, and the files every export carries."""
+    files = skill_files()
+    if not files:
+        return None
+    scripts = f'{SKILL_DIR}/scripts'
+    record = {
+        'folder': SKILL_DIR, 'skill': f'{SKILL_DIR}/SKILL.md', 'report_template': f'{SKILL_DIR}/REPORT_TEMPLATE.md',
+        'picker': f'{scripts}/library_items.py', 'page_check': f'{scripts}/check_consumer_page.py', 'report_check': f'{scripts}/check_consumer_report.py',
+        'agents_snippet': AGENTS_SNIPPET, 'files': files,
+        'note': 'Every export carries the files of the skill folder at the same paths, so the checks run in a project without a checkout.',
     }
+    missing = [path for key, path in record.items() if key not in ('folder', 'files', 'note') and not exists(path)]
+    if missing:
+        raise BuildError(f'consumer skill: missing {", ".join(missing)}')
+    return record
 
 
 def repository_url(patterns: dict) -> str | None:
@@ -759,9 +806,7 @@ def build() -> tuple[dict, list[str], list[str]]:
             items.append(build_item(seed, meta, probe, fonts, demo_owners, problems, notes))
         except BuildError as error:
             raise BuildError(f'{seed["id"]}: {error}') from error
-    tool = tool_item(meta)
-    if tool:
-        items.append(tool)
+    items += tool_items(meta)
 
     entry_owner = {i['entrypoint']: i['id'] for i in items if i['entrypoint']}
     for item in items:
@@ -769,6 +814,11 @@ def build() -> tuple[dict, list[str], list[str]]:
         item['dependencies']['items'] = sorted(used)
         if not item['curated']:
             notes.append(f'{item["id"]}: no entry in {META}; tags guessed: {item["tags"]}')
+    # The look an item belongs to: the design system that was read from the same source repository.
+    systems = {i['upstream']['repository']: i['id'] for i in items if i['kind'] == 'design-system' and i.get('upstream')}
+    for item in items:
+        same_source = systems.get((item.get('upstream') or {}).get('repository'))
+        item['design_system'] = same_source if item['kind'] in ('component', 'kit', 'page') else None
     known = {i['id'] for i in items}
     for meta_id in meta['items']:
         if meta_id not in known:
@@ -783,6 +833,7 @@ def build() -> tuple[dict, list[str], list[str]]:
                     'third_party_notices': 'THIRD_PARTY_NOTICES.md'},
         'guide': GUIDE,
         'export_tool': 'scripts/export_component.py',
+        'consumer_skill': consumer_skill(),
         'sources': [PATTERNS, META] + ([KIT_DIR] if (ROOT / KIT_DIR).is_dir() else []),
         'status_meanings': {
             'fidelity': patterns.get('fidelity_states', {}),
@@ -790,6 +841,8 @@ def build() -> tuple[dict, list[str], list[str]]:
             'approved': 'true only when fidelity is SOURCE_FAITHFUL and the reviewer verdict is ACCEPTED. SOURCE_ADAPTATION_PENDING is not approved.',
             'primary.render_args / primary.mount_args': 'Present only when the call is not render(input) / mount(host, input): the arguments after the host, where "input" is the fixture value and {"value": x} is a literal.',
             'primary.host': 'How the generated example hosts the item: ' + ', '.join(HOST_MODES) + ' (box/aspect/width use reference_size).',
+            'design_system': 'The design-system item read from the same source repository: its DESIGN-*.md describes the look this item is drawn in. null: no such design system, or not a visual item.',
+            'with_every_export': 'Tools only. true: the file is part of the consumer skill folder, which every export carries.',
             'ssr.safe': 'true: the entry module imports in Node without DOM globals and, when it exports render*, the primary render function returned a non-empty string for the default fixture. null: CSS only or a tool.',
             'custom_properties': 'Custom properties declared by the stylesheets the item links itself (not those of stylesheets it imports): the values a consumer can override. Components do not read the design-system tokens.',
             'dependencies.closure': 'Everything the entry module and the listed stylesheets load: modules, stylesheets and assets (fonts). Computed from ES imports, CSS @import and url().',
