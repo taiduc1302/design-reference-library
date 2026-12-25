@@ -551,7 +551,9 @@ def build_item(seed: dict, meta: dict, probe: dict, fonts: dict, demo_owners: di
     usage = optional_file(folder, ['USAGE.md', f'USAGE.{item_id}.md', f'{item_id}.USAGE.md'])
     stem = posixpath.splitext(posixpath.basename(entry))[0] if entry else item_id
     schema = optional_file(folder, [f'{item_id}.input.schema.json', f'{stem}.input.schema.json', 'input.schema.json'])
-    docs = [d for d in (seed['source_doc'], usage, schema) if d]
+    # A design system may carry a DESIGN.md (scripts/build_design_md.py): DESIGN-<name>.md beside its stylesheet.
+    design = optional_file(folder, [f"DESIGN-{item_id.removeprefix('design-system-')}.md"]) if seed['kind'] == 'design-system' else None
+    docs = [d for d in (seed['source_doc'], usage, schema, design) if d]
     for doc in docs:
         if not exists(doc):
             raise BuildError(f'{item_id}: missing {doc}')
@@ -653,6 +655,7 @@ def build_item(seed: dict, meta: dict, probe: dict, fonts: dict, demo_owners: di
         'source_doc': seed['source_doc'],
         'usage_doc': usage,
         'input_schema': schema,
+        'design_doc': design,
         'licence': {k: v for k, v in seed['licence'].items() if k != 'files'},
         'notices': notices,
         'upstream': seed['upstream'],
@@ -689,7 +692,7 @@ def tool_item(meta: dict) -> dict | None:
         'fonts': {'families': [], 'stylesheets': [], 'files': [], 'system_fonts_named': []},
         'dependencies': {'modules': [], 'styles': [], 'assets': [], 'closure': [RENDER_CLI], 'companions': [], 'items': [], 'external': []},
         'fixtures': None, 'fixtures_closure': [], 'demo': None, 'source_doc': None,
-        'usage_doc': None, 'input_schema': None,
+        'usage_doc': None, 'input_schema': None, 'design_doc': None,
         'licence': {'spdx': 'MIT', 'copyright': describe_licence(LIBRARY_LICENCE)['copyright'], 'file': LIBRARY_LICENCE},
         'notices': [describe_licence(LIBRARY_LICENCE)], 'upstream': None,
         'status': {'fidelity': None, 'qa': None, 'reviewer_verdict': None, 'approved': False},

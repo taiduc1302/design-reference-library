@@ -23,7 +23,7 @@ function pathsOf(item) {
   return [
     item.entrypoint, item.script, ...item.css, ...item.fonts.stylesheets, ...item.fonts.files,
     ...item.dependencies.modules, ...item.dependencies.styles, ...item.dependencies.assets, ...item.dependencies.closure, ...item.dependencies.companions,
-    item.fixtures, ...item.fixtures_closure, item.primary?.fixture_module, item.demo, item.source_doc, item.usage_doc, item.input_schema,
+    item.fixtures, ...item.fixtures_closure, item.primary?.fixture_module, item.demo, item.source_doc, item.usage_doc, item.input_schema, item.design_doc,
     item.licence.file, ...item.notices.map((n) => n.file), ...item.evidence, ...item.export_files,
   ].filter((p) => p !== null && p !== undefined);
 }
@@ -55,7 +55,7 @@ test('every item record has the required fields with the right types', () => {
     for (const list of ['css', 'fixtures_closure', 'notices', 'not_run', 'evidence', 'limits', 'export_files']) assert.ok(Array.isArray(item[list]), at(list));
     for (const list of ['families', 'stylesheets', 'files', 'system_fonts_named']) assert.ok(Array.isArray(item.fonts[list]), at(`fonts.${list}`));
     for (const list of ['modules', 'styles', 'assets', 'closure', 'companions', 'items', 'external']) assert.ok(Array.isArray(item.dependencies[list]), at(`dependencies.${list}`));
-    for (const field of ['entrypoint', 'fixtures', 'demo', 'source_doc', 'usage_doc', 'input_schema']) {
+    for (const field of ['entrypoint', 'fixtures', 'demo', 'source_doc', 'usage_doc', 'input_schema', 'design_doc']) {
       assert.ok(item[field] === null || isPath(item[field]), at(field));
     }
     assert.ok(Number.isInteger(item.deviations.total) && Number.isInteger(item.deviations.material), at('deviations'));
@@ -126,7 +126,7 @@ test('closure lists are consistent and contain no external reference', () => {
     assert.deepEqual(d.external, [], `${item.id}: external references`);
     for (const file of [...d.closure, ...d.companions, ...item.fixtures_closure, ...item.notices.map((n) => n.file)]) assert.ok(item.export_files.includes(file), `${item.id}: ${file} not exported`);
     for (const file of d.companions) assert.ok(!d.closure.includes(file), `${item.id}: companion ${file} is already in the closure`);
-    for (const doc of [item.source_doc, item.usage_doc, item.input_schema].filter(Boolean)) assert.ok(item.export_files.includes(doc), `${item.id}: ${doc} not exported`);
+    for (const doc of [item.source_doc, item.usage_doc, item.input_schema, item.design_doc].filter(Boolean)) assert.ok(item.export_files.includes(doc), `${item.id}: ${doc} not exported`);
     for (const id of d.items) assert.ok(byId[id] && d.modules.includes(byId[id].entrypoint), `${item.id}: dependency item ${id}`);
     if (item.fonts.families.length) assert.ok(item.notices.some((n) => n.spdx === 'OFL-1.1'), `${item.id}: fonts need their OFL notice`);
     assert.ok(item.notices.some((n) => n.file === 'LICENSE'), `${item.id}: library licence listed`);

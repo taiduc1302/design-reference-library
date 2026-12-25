@@ -20,6 +20,8 @@ Read this first: no item has the owner's visual verdict yet, so none is `SOURCE_
 6. **Keep the notices.** `NOTICE.md` holds a text to paste into your project. The MIT and OFL files must stay with the code.
 7. **Check it in your project**: your real labels (length, language), narrow width, keyboard, contrast on your background.
 
+**A whole look instead of one item.** Each design system carries a `DESIGN.md` (`DESIGN-city.md`, `DESIGN-peaches.md`, `DESIGN-pbi-theme.md` beside its stylesheet; exported with it and named as `design_doc` in the manifest): colours with their roles, type, radii, shadows, the pairs that fail contrast, what the look is for and not for, and the items of the library that exist in it. Copy it into a project as `DESIGN.md` and tell the agent to build in that look.
+
 To update later, run the same export again. Files you changed are not overwritten without `--force`. `--verify <folder>` lists what differs from the manifest.
 
 ## What to start with
@@ -153,4 +155,4 @@ This React example is an illustration; it was not run in this repository. For se
 
 ## When you maintain the library
 
-After adding or changing an item: edit [`catalog/library-index.meta.json`](../catalog/library-index.meta.json), run `python scripts/build_library_index.py`, then `npm run check`. `python scripts/qa_consumer_simulation.py` exports the items into an empty folder and opens them there.
+After adding or changing an item: edit [`catalog/library-index.meta.json`](../catalog/library-index.meta.json), run `python scripts/build_library_index.py`, then `python scripts/build_design_md.py` (the `DESIGN.md` files list the items of each look), then `npm run check`. `python scripts/qa_consumer_simulation.py` exports the items into an empty folder and opens them there.

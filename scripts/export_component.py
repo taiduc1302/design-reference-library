@@ -491,6 +491,7 @@ def export(ids: list[str], out: Path, flatten: bool, force: bool, dry_run: bool)
             'source_doc': to_export(item['source_doc']) if item.get('source_doc') else None,
             'usage_doc': to_export(item['usage_doc']) if item.get('usage_doc') else None,
             'input_schema': to_export(item['input_schema']) if item.get('input_schema') else None,
+            'design_doc': to_export(item['design_doc']) if item.get('design_doc') else None,
             'ssr_safe': item['ssr']['safe'],
             'status': item['status'],
             'material_deviations': item['deviations']['material'],

@@ -34,7 +34,7 @@ Licence points that are easy to get wrong:
 
 ## What to add to the library first
 
-Twenty additions, in the order of their use to somebody who builds a page from this library today. Each names the leads it would draw on. "Original" means written here without copying; "vendored" means copied under the licence with its notice. Status on 2026-12-25: none of them is built unless a later checkpoint in [`VISUAL_FIDELITY_ROADMAP.md`](VISUAL_FIDELITY_ROADMAP.md) says so.
+Twenty additions, in the order of their use to somebody who builds a page from this library today. Each names the leads it would draw on. "Original" means written here without copying; "vendored" means copied under the licence with its notice. Status on 2026-12-25: No. 1 is built (`components/fidelity/design-systems/DESIGN-*.md`, `scripts/build_design_md.py`); the others are not, unless a later checkpoint in [`VISUAL_FIDELITY_ROADMAP.md`](VISUAL_FIDELITY_ROADMAP.md) says so.
 
 | No. | Addition | Why it is missing today | Leads |
 |---|---|---|---|

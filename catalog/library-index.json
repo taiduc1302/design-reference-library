@@ -202,6 +202,7 @@
       "source_doc": "components/fidelity/city-dimension-card/SOURCE.md",
       "usage_doc": null,
       "input_schema": null,
+      "design_doc": null,
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -359,6 +360,7 @@
       "source_doc": "components/fidelity/city-shared/SOURCE-metric-image.md",
       "usage_doc": null,
       "input_schema": null,
+      "design_doc": null,
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -528,6 +530,7 @@
       "source_doc": "components/fidelity/city-notifications-panel/SOURCE.md",
       "usage_doc": "components/fidelity/city-notifications-panel/USAGE.md",
       "input_schema": "components/fidelity/city-notifications-panel/input.schema.json",
+      "design_doc": null,
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -719,6 +722,7 @@
       "source_doc": "components/fidelity/city-peak-card/SOURCE.md",
       "usage_doc": "components/fidelity/city-peak-card/USAGE.md",
       "input_schema": "components/fidelity/city-peak-card/input.schema.json",
+      "design_doc": null,
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -905,6 +909,7 @@
       "source_doc": "components/fidelity/city-performance-insight/SOURCE.md",
       "usage_doc": null,
       "input_schema": null,
+      "design_doc": null,
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -1080,6 +1085,7 @@
       "source_doc": "components/fidelity/city-radar/SOURCE.md",
       "usage_doc": "components/fidelity/city-radar/USAGE.md",
       "input_schema": "components/fidelity/city-radar/input.schema.json",
+      "design_doc": null,
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -1262,6 +1268,7 @@
       "source_doc": "components/fidelity/city-rank-card/SOURCE.md",
       "usage_doc": null,
       "input_schema": null,
+      "design_doc": null,
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -1466,6 +1473,7 @@
       "source_doc": "components/fidelity/city-ranking-cells/SOURCE.md",
       "usage_doc": null,
       "input_schema": null,
+      "design_doc": null,
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -1656,6 +1664,7 @@
       "source_doc": "components/fidelity/city-trend-sparkline/SOURCE.md",
       "usage_doc": "components/fidelity/city-trend-sparkline/USAGE.md",
       "input_schema": "components/fidelity/city-trend-sparkline/input.schema.json",
+      "design_doc": null,
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -1841,6 +1850,7 @@
       "source_doc": "components/fidelity/city-tutorial/SOURCE.md",
       "usage_doc": null,
       "input_schema": null,
+      "design_doc": null,
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -2029,6 +2039,7 @@
       "source_doc": "components/fidelity/city-yoy-pill/SOURCE.md",
       "usage_doc": "components/fidelity/city-yoy-pill/USAGE.md",
       "input_schema": "components/fidelity/city-yoy-pill/input.schema.json",
+      "design_doc": null,
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -2224,6 +2235,7 @@
       "source_doc": "components/fidelity/peaches-kpi-row/SOURCE.md",
       "usage_doc": "components/fidelity/peaches-kpi-row/USAGE.md",
       "input_schema": "components/fidelity/peaches-kpi-row/input.schema.json",
+      "design_doc": null,
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -2450,6 +2462,7 @@
       "source_doc": "components/fidelity/peaches-test-donut/SOURCE.md",
       "usage_doc": null,
       "input_schema": null,
+      "design_doc": null,
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -2641,6 +2654,7 @@
       "source_doc": "components/fidelity/peaches-trade-tower/SOURCE.md",
       "usage_doc": "components/fidelity/peaches-trade-tower/USAGE.md",
       "input_schema": "components/fidelity/peaches-trade-tower/input.schema.json",
+      "design_doc": null,
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -2866,6 +2880,7 @@
       "source_doc": "components/fidelity/peaches-tutorial/SOURCE.md",
       "usage_doc": null,
       "input_schema": null,
+      "design_doc": null,
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -3105,6 +3120,7 @@
       "source_doc": "components/concepts/with-without-toggle/NOTES.md",
       "usage_doc": null,
       "input_schema": null,
+      "design_doc": null,
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 taiduc1302",
@@ -3409,6 +3425,7 @@
       "source_doc": "components/kit/charts/README.md",
       "usage_doc": null,
       "input_schema": null,
+      "design_doc": null,
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -3770,6 +3787,7 @@
       "source_doc": "components/kit/dashboard/README.md",
       "usage_doc": null,
       "input_schema": null,
+      "design_doc": null,
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -3986,6 +4004,7 @@
       "source_doc": "components/fidelity/design-systems/SOURCE.md",
       "usage_doc": null,
       "input_schema": null,
+      "design_doc": "components/fidelity/design-systems/DESIGN-city.md",
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -4064,6 +4083,7 @@
       ],
       "export_files": [
         "LICENSE",
+        "components/fidelity/design-systems/DESIGN-city.md",
         "components/fidelity/design-systems/LICENSE-city-sustainability-scorecard.txt",
         "components/fidelity/design-systems/SOURCE.md",
         "components/fidelity/design-systems/city.css"
@@ -4146,6 +4166,7 @@
       "source_doc": "components/fidelity/design-systems/SOURCE.md",
       "usage_doc": null,
       "input_schema": null,
+      "design_doc": "components/fidelity/design-systems/DESIGN-pbi-theme.md",
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -4228,6 +4249,7 @@
       ],
       "export_files": [
         "LICENSE",
+        "components/fidelity/design-systems/DESIGN-pbi-theme.md",
         "components/fidelity/design-systems/LICENSE-pbi-theme.txt",
         "components/fidelity/design-systems/SOURCE.md",
         "components/fidelity/design-systems/pbi-theme-engine.mjs",
@@ -4304,6 +4326,7 @@
       "source_doc": "components/fidelity/design-systems/SOURCE.md",
       "usage_doc": null,
       "input_schema": null,
+      "design_doc": "components/fidelity/design-systems/DESIGN-peaches.md",
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -4394,6 +4417,7 @@
       ],
       "export_files": [
         "LICENSE",
+        "components/fidelity/design-systems/DESIGN-peaches.md",
         "components/fidelity/design-systems/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/design-systems/SOURCE.md",
         "components/fidelity/design-systems/peaches.css",
@@ -4460,6 +4484,7 @@
       "source_doc": "components/fidelity/design-systems/SOURCE.md",
       "usage_doc": null,
       "input_schema": null,
+      "design_doc": null,
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -4677,6 +4702,7 @@
       "source_doc": "components/fidelity/assisted-report/SOURCE.md",
       "usage_doc": null,
       "input_schema": null,
+      "design_doc": null,
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -4954,6 +4980,7 @@
       "source_doc": "components/fidelity/city-dashboard/SOURCE.md",
       "usage_doc": null,
       "input_schema": null,
+      "design_doc": null,
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -5255,6 +5282,7 @@
       "source_doc": "components/fidelity/city-dashboard/SOURCE.md",
       "usage_doc": null,
       "input_schema": null,
+      "design_doc": null,
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -5556,6 +5584,7 @@
       "source_doc": "components/fidelity/peaches-dashboard/SOURCE.md",
       "usage_doc": null,
       "input_schema": null,
+      "design_doc": null,
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -5778,6 +5807,7 @@
       "source_doc": null,
       "usage_doc": null,
       "input_schema": null,
+      "design_doc": null,
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 taiduc1302",

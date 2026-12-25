@@ -9,7 +9,7 @@ Before creating or adapting any visual pattern, read [the visual fidelity roadma
 ## First read
 
 1. `README.md`
-2. [`docs/USING_THIS_LIBRARY.md`](docs/USING_THIS_LIBRARY.md): which item fits which need, and the command that copies it into another project. The same list for tools: `catalog/library-index.json`. Kits for your own data: `components/kit/README.md`. No item has the owner's visual verdict yet.
+2. [`docs/USING_THIS_LIBRARY.md`](docs/USING_THIS_LIBRARY.md): which item fits which need, and the command that copies it into another project. The same list for tools: `catalog/library-index.json`. A whole look in one file: `components/fidelity/design-systems/DESIGN-*.md`. Kits for your own data: `components/kit/README.md`. No item has the owner's visual verdict yet.
 3. `catalog/references.json`, `catalog/upstreams.json`
 4. `docs/CURATION_RULES.md` and `THIRD_PARTY_NOTICES.md`
 5. `docs/PROJECT_HANDOFF.md`
