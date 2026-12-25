@@ -152,6 +152,22 @@ test('stat card: missing value, tones, row limits and stress inputs', () => {
   for (const [name, input] of Object.entries({ ...F.FERRY_STAT_CARDS, ...F.FERRY_STAT_CARD_STRESS })) assert.doesNotMatch(renderStatCard(input), /NaN|undefined|\[object/, name);
 });
 
+test('stat card: without an explanation it is the same face, with nothing to open and no Tab stop', () => {
+  for (const explanation of [undefined, null]) {
+    const input = { ...clone(EXAMPLE_STAT_CARD), explanation };
+    const html = renderStatCard(input);
+    assert.doesNotMatch(html, /cty-flip__tip|tabindex|cty-card|undefined|null/);
+    assert.match(html, /<div class='kd-card' role='group' aria-label='On-time departures'>/);
+    const face = (h) => h.match(/<div class='cty-flip__face'.*?<\/div><\/div><\/div>(?=<\/div>)/)[0];
+    assert.equal(face(html), face(renderStatCard(EXAMPLE_STAT_CARD)));
+    assert.equal(count(html, '<div'), count(html, '</div>'));
+    assert.match(renderStatCard({ ...input, tone: 'bad' }, { palette: { bad: '#B3541E' } }), /stroke='#B3541E'/);
+  }
+  // Given but wrong is still an error that names its place.
+  throwsKit(() => renderStatCard({ ...clone(EXAMPLE_STAT_CARD), explanation: 'text' }), 'statCard.explanation', /an object/);
+  throwsKit(() => renderStatCard({ ...clone(EXAMPLE_STAT_CARD), explanation: { title: 'Only a title' } }), 'statCard.explanation.body');
+});
+
 test('controls: two to six options, two to eight tiles, one selection', () => {
   const html = renderToggle(EXAMPLE_TOGGLE);
   assert.equal(count(html, "aria-pressed='true'"), 1);

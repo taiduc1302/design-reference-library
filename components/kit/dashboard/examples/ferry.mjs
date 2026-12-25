@@ -84,6 +84,7 @@ export const FERRY_STAT_CARDS = Object.freeze({
 
 const LONG = 'Outer Banks Night Service (seasonal, weather permitting, reduced winter timetable)';
 export const FERRY_STAT_CARD_STRESS = Object.freeze({
+  noExplanation: { ...FERRY_STAT_CARDS.punctuality, explanation: undefined },
   longLabels: {
     id: 'long', icon: FERRY_ICONS.ferry, tone: 'accent', value: LONG, valueKind: 'text',
     label: 'Route with the largest year-on-year change in on-time departures across the whole network',

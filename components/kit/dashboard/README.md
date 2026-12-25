@@ -27,7 +27,7 @@ Live pages (serve the repository root over HTTP): [`examples/items.html`](./exam
 
 | Item (`render…` / `mount…`) | Input | Reference size |
 |---|---|---|
-| `StatCard` | icon, value, label, up to 4 rows, explanation that flips up on hover, focus or tap | 222 × 173 |
+| `StatCard` | icon, value, label, up to 4 rows; optional explanation that flips up on hover, focus or tap | 222 × 173 |
 | `PageHeader` | title, up to 6 `{ label, value, accent? }` | 817 × 63 |
 | `ChartHeader` | pill, title, headline, sub line; text segments with tones and trend icons | 560 × 159 |
 | `Toggle` | 2–6 `{ id, label }`, `active` | 220 × 25 |
@@ -156,7 +156,7 @@ renderNotificationPanel({
 
 ## Behaviour and accessibility
 
-- The stat card's explanation opens on hover, keyboard focus and tap; Esc closes it. Tap and Esc need the mount function.
+- The stat card's explanation opens on hover, keyboard focus and tap; Esc closes it. Tap and Esc need the mount function. A card without `explanation` looks the same at rest, does not move and is not a Tab stop.
 - Toggles use `aria-pressed`; tiles are a radio group with arrow keys. Every tile is also a Tab stop.
 - A header action of the shell can say that its pane is showing: `expanded: true` writes `aria-expanded`.
 - Long titles in the page header end in an ellipsis on wide pages and wrap in narrow containers.

@@ -530,6 +530,26 @@ def interaction(browser, base, report, only):
         check(f"{d['item']}: second tap hides it", not tp.evaluate(revealed, [tile, d['reveal']]))
         touch.close()
 
+    if not only or 'stat-card' in only:
+        page = browser.new_context(viewport={'width': 1280, 'height': 900}, has_touch=True, reduced_motion='reduce').new_page()
+        page.goto(f'{base}{KIT}/examples/items.html?item=stat-card')
+        page.wait_for_selector('body[data-ready="1"]')
+        # The same card in the same place, first with its explanation, then updated without it.
+        plain = "[data-variant='punctuality'] .kd-box"
+        def pair(name):
+            page.locator(plain).screenshot(path=str(OUT / f'card-{name}-plain.png'))
+            return compare(OUT / 'card-rest-full.png', OUT / f'card-{name}-plain.png', OUT / f'card-{name}.png')
+        page.locator(plain).screenshot(path=str(OUT / 'card-rest-full.png'))
+        stops = page.locator(f'{plain} [tabindex="0"]').count()
+        page.evaluate(f"import('{KIT}/examples/ferry.mjs').then((F) => window.__handles['stat-card/punctuality'].update(F.FERRY_STAT_CARD_STRESS.noExplanation))")
+        check('stat card without explanation: the same picture as the card at rest with one', pair('rest') == (0, 0), pair('rest'))
+        page.hover(plain)
+        page.wait_for_timeout(100)
+        check('stat card without explanation: nothing moves under the pointer', pair('hover') == (0, 0), pair('hover'))
+        page.tap(plain)
+        page.wait_for_timeout(100)
+        check('stat card without explanation: nothing moves on a tap, and it is no Tab stop', pair('tap') == (0, 0) and stops == 1 and page.locator(f'{plain} [tabindex]').count() == 0, pair('tap'))
+        page.context.close()
     if not only or 'filter-panel' in only:
         filter_panel(browser, base, check)
     if not only or 'notification-panel' in only:
