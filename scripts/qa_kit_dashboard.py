@@ -8,12 +8,16 @@
    Disclosures are also compared in their hover state.
 2. Generality: components/kit/dashboard/examples/items.html (fictional Harbourline Ferry Network data
    with stress states) and examples/ferry-dashboard.html at 1440/1024/768/390/320 x reduced motion:
-   no horizontal page overflow, no content outside its item, no console errors, no non-local requests.
+   no horizontal page overflow, no content outside its item, no console errors, no non-local requests. A
+   named, focusable region that scrolls sideways may hold wider content; every run first proves on a page that
+   overflows on purpose (self_check) that nothing else is let through.
 3. Interaction: hover / keyboard focus / Esc / tap on every disclosure; shell navigation callbacks; the filter
    panel by keyboard (values, summary, Clear, Apply, events) and as the pane of the shell at 1440 and 390 px;
    the notification panel's scrolling list and its pane; the data table (sort by click and keyboard, filter,
    pages, selection, sticky first column, cards at 390 px).
 4. Hostile host CSS: the items page must not change.
+5. Contrast: with `contrast: 'aa'` every text of every item reaches 4.5:1 against what is painted behind it (a
+   screenshot with the text made transparent), at rest, with explanations open, scrolled, and under the pointer.
 
 Usage:
     python scripts/qa_kit_dashboard.py [--only stat-card,page-header,...] [--evidence]
@@ -38,7 +42,7 @@ EVIDENCE = ROOT / 'docs' / 'evidence' / 'kit-dashboard'
 EVIDENCE_IMAGES = [  # port, kit and difference in one picture; then the example pages
     'eq-report-shell-executive-summary--base', 'eq-report-shell-executive-summary--ranking', 'eq-stat-card-livability--base-hover',
     'eq-page-header-executive-summary--base', 'eq-chart-header-line--base',
-    'items-1440', 'items-390', 'ferry-dashboard-1440', 'ferry-dashboard-390',
+    'items-1440', 'items-390', 'ferry-dashboard-1440', 'ferry-dashboard-390', 'aa-ferry-dashboard-1440', 'blocks-shell-1440', 'blocks-shell-390',
 ]
 KIT = '/components/kit/dashboard'
 HARNESS = f'{KIT}/qa/harness.html'
@@ -126,7 +130,17 @@ def equivalence(browser, base, report, only):
 
 OVERFLOW_JS = """(sel) => {
     // Element boxes that leave their demo host horizontally (also when an ancestor would clip them).
+    // One exemption: what a reader can bring into view inside a deliberate sideways scroll region. Such a region
+    // is written as one (a named `role=region` that is a Tab stop, with overflow-x auto or scroll), fits its host
+    // itself, and holds the content to its right, not to its left. A box that only clips, or that scrolls
+    // sideways as a by-product of `overflow-y: auto`, is no scroll region. self_check() proves both sides.
     const out = [];
+    const region = (el, host, box) => {
+        const s = el.closest('[role="region"][tabindex="0"]:is([aria-label], [aria-labelledby])');
+        if (!s || s === el || !host.contains(s) || !['auto', 'scroll'].includes(getComputedStyle(s).overflowX)) return null;
+        const b = s.getBoundingClientRect();
+        return b.left >= box.left - 0.6 && b.right <= box.right + 0.6 ? { left: b.left - s.scrollLeft, right: b.left - s.scrollLeft + s.scrollWidth } : null;
+    };
     for (const host of document.querySelectorAll(sel)) {
         const box = host.getBoundingClientRect();
         for (const el of host.querySelectorAll('*')) {
@@ -144,6 +158,8 @@ OVERFLOW_JS = """(sel) => {
             const left = r.left + (bare ? parseFloat(cs.paddingLeft) : 0);
             const right = r.right - (bare ? parseFloat(cs.paddingRight) : 0);
             if (right > box.right + 0.6 || left < box.left - 0.6) {
+                const scroll = region(el, host, box);
+                if (scroll && left >= scroll.left - 0.6 && right <= scroll.right + 0.6) { window.__scrolled = (window.__scrolled ?? 0) + 1; continue; }
                 const name = (typeof el.className === 'string' && el.className) || el.tagName.toLowerCase();
                 out.push((host.closest('[data-variant]')?.dataset.variant ?? host.dataset.visual ?? '') + ': ' + name + ' ' + Math.round(r.left - box.left) + '..' + Math.round(r.right - box.left) + ' of ' + Math.round(box.width));
             }
@@ -151,6 +167,246 @@ OVERFLOW_JS = """(sel) => {
     }
     return [...new Set(out)];
 }"""
+
+
+# ---------------------------------------------------------------- contrast of every text, on what is painted behind it
+# Every run of text (text nodes, SVG text, ::before / ::after wording, form fields and their placeholder) with its
+# colour, the opacity of its ancestors and the part of its boxes that no clipping ancestor hides.
+TEXTS_JS = """(scope) => {
+    const root = scope ? document.querySelector(scope) : document.body;
+    const ids = window.__kdIds ??= new Map();
+    const idOf = (key, sub) => { let m = ids.get(key); if (!m) ids.set(key, m = {}); return m[sub] ??= ids.size + '/' + sub; };
+    const clips = new Map();
+    const clipOf = (el) => { // what the ancestors of `el`, itself included, leave visible
+        if (!el || el === document.documentElement) return { l: -1e6, t: -1e6, r: 1e6, b: 1e6 };
+        if (clips.has(el)) return clips.get(el);
+        const up = clipOf(el.parentElement);
+        const s = getComputedStyle(el);
+        const b = el.getBoundingClientRect();
+        const x = s.overflowX !== 'visible' && !el.ownerSVGElement, y = s.overflowY !== 'visible' && !el.ownerSVGElement;
+        const c = { l: x ? Math.max(up.l, b.left) : up.l, r: x ? Math.min(up.r, b.right) : up.r, t: y ? Math.max(up.t, b.top) : up.t, b: y ? Math.min(up.b, b.bottom) : up.b };
+        clips.set(el, c);
+        return c;
+    };
+    const srOnly = (el) => { for (let e = el; e && e !== document.body; e = e.parentElement) { const b = e.getBoundingClientRect(); if (getComputedStyle(e).overflowX !== 'visible' && b.width <= 2 && b.height <= 2) return true; } return false; };
+    const opacity = (el) => { let o = 1; for (let e = el; e; e = e.parentElement) o *= Number(getComputedStyle(e).opacity); return o; };
+    const out = [];
+    const add = (id, el, text, colour, fillOpacity, boxes) => {
+        if (!el.checkVisibility({ visibilityProperty: true }) || srOnly(el)) return;
+        const c = { ...clipOf(el) };
+        // A table's fixed columns cover what scrolls under them (with the 1 px line they draw at their right).
+        const own = el.closest('th, td');
+        for (const cell of own?.parentElement?.children ?? []) if (cell !== own && getComputedStyle(cell).position === 'sticky') c.l = Math.max(c.l, cell.getBoundingClientRect().right + 1.5);
+        const parts = boxes.map((b) => ({ l: Math.max(b.left, c.l), t: Math.max(b.top, c.t), r: Math.min(b.right, c.r), b: Math.min(b.bottom, c.b), h: b.bottom - b.top, y: b.top }))
+            .filter((b) => b.r - b.l >= 2 && b.b - b.t >= 2).map((b) => {
+                const pad = b.h * 0.18; // the glyphs, not the ascent and descent around them
+                return [b.l + scrollX, Math.max(b.t, b.y + pad) + scrollY, b.r + scrollX, Math.min(b.b, b.y + b.h - pad) + scrollY]; }).filter((b) => b[3] - b[1] >= 1);
+        const cell = el.closest('[data-variant]') ?? el.closest('[data-kd-id], [data-visual]');
+        const cls = el.getAttribute('class') || (el.getAttribute('style') ?? '').slice(0, 60) || el.tagName.toLowerCase();
+        out.push({ id, text: text.trim().slice(0, 40), where: (cell?.dataset.variant ?? cell?.dataset.kdId ?? cell?.dataset.visual ?? '') + ' ' + cls, colour, alpha: opacity(el) * fillOpacity, boxes: parts });
+    };
+    const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) {
+        const node = walk.currentNode, el = node.parentElement;
+        if (!node.data.trim() || el.closest('script, style, option, template, title, defs') || (el.closest('figcaption, body > header, h2') && !el.closest('.kd, .cty'))) continue;
+        const s = getComputedStyle(el);
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        add(idOf(node, 't'), el, node.data, el.ownerSVGElement ? s.fill : s.color, el.ownerSVGElement ? Number(s.fillOpacity) : 1, [...range.getClientRects()]);
+    }
+    for (const el of root.querySelectorAll('*')) {
+        if (!el.closest('.kd, .cty, [data-measure]')) continue;
+        for (const pseudo of ['::before', '::after']) {
+            const s = getComputedStyle(el, pseudo);
+            if (/^"\\s*"$|^none$|^normal$/.test(s.content) || s.display === 'none' || !/[\\p{L}\\p{N}]/u.test(s.content)) continue;
+            const b = el.getBoundingClientRect(); // a pseudo-element has no box of its own to ask for: the element's box
+            add(idOf(el, pseudo), el, s.content, s.color, 1, [b]);
+        }
+        if (el.matches('select, input:is([type=search], [type=text])')) {
+            const b = el.getBoundingClientRect(); // without the arrow or the clear button at the right
+            const empty = el.tagName === 'INPUT' && !el.value;
+            const s = empty ? getComputedStyle(el, '::placeholder') : getComputedStyle(el);
+            const shown = empty ? el.placeholder : el.tagName === 'SELECT' ? el.selectedOptions[0]?.label ?? '' : el.value;
+            if (shown.trim()) add(idOf(el, empty ? 'placeholder' : 'value'), el, shown, s.color, empty ? Number(s.opacity) : 1,
+                [{ left: b.left + 8, right: b.left + b.width * 0.7, top: b.top + b.height * 0.2, bottom: b.bottom - b.height * 0.2 }]);
+        }
+    }
+    return out;
+}"""
+HIDE_TEXT = """*, *::before, *::after, *::placeholder { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; caret-color: transparent !important; transition: none !important; }
+svg text, svg tspan { fill: transparent !important; }"""
+# Moves every scrolling box to its k-th position, so that text outside its window is measured too.
+SCROLL_JS = """([scope, k]) => { let more = false;
+    for (const el of (scope ? document.querySelector(scope) : document.body).querySelectorAll('*')) {
+        const s = getComputedStyle(el);
+        for (const [axis, full, seen, pos, part] of [['overflowX', 'scrollWidth', 'clientWidth', 'scrollLeft', 0.25], ['overflowY', 'scrollHeight', 'clientHeight', 'scrollTop', 0.6]]) {
+            if (!/auto|scroll/.test(s[axis]) || el[full] <= el[seen] + 1) continue;
+            const step = el[seen] * part; // sideways in small steps: a fixed first column covers part of the window
+            el[pos] = k * step;
+            if (k * step < el[full] - el[seen]) more = true;
+        }
+    }
+    return more; }"""
+
+
+def luminance(rgb):
+    import numpy as np
+    c = np.asarray(rgb, dtype=float) / 255
+    c = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+    return c @ np.array([0.2126, 0.7152, 0.0722])
+
+
+def text_contrast(page, scope='', shot_path=None):
+    """{id: {ratio, where, text}} for all text below `scope`: the lowest contrast of the text's colour with any
+    pixel painted behind it (a screenshot with the text made transparent), and the ids no pass could see."""
+    import io
+    import re
+    import numpy as np
+    from PIL import Image
+    seen, lowest = {}, {}
+    k = 0
+    while True:
+        more = page.evaluate(SCROLL_JS, [scope, k])
+        texts = page.evaluate(TEXTS_JS, scope)
+        style = page.add_style_tag(content=HIDE_TEXT)
+        img = np.asarray(Image.open(io.BytesIO(page.screenshot(full_page=True, path=str(shot_path) if shot_path and k == 0 else None))).convert('RGB'))
+        style.evaluate('(el) => el.remove()')
+        for t in texts:
+            seen[t['id']] = t
+            m = re.match(r'rgba?\(([\d.]+), ([\d.]+), ([\d.]+)(?:, ([\d.]+))?\)', t['colour'])
+            if not m:
+                lowest[t['id']] = {**t, 'ratio': 0, 'why': f"colour {t['colour']} not understood"}
+                continue
+            colour = np.array([float(v) for v in m.groups()[:3]])
+            alpha = float(m.group(4) or 1) * t['alpha']
+            for x0, y0, x1, y1 in t['boxes']:
+                area = img[max(0, round(y0)):max(round(y1), round(y0) + 1), max(0, round(x0)):max(round(x1), round(x0) + 1)]
+                if not area.size:
+                    continue
+                back = np.unique(area.reshape(-1, 3), axis=0).astype(float)
+                a, b = luminance(alpha * colour + (1 - alpha) * back), luminance(back)
+                ratios = (np.maximum(a, b) + 0.05) / (np.minimum(a, b) + 0.05)
+                at = int(ratios.argmin())
+                if ratios[at] < lowest.get(t['id'], {'ratio': 99})['ratio']:
+                    lowest[t['id']] = {'ratio': float(ratios[at]), 'where': t['where'], 'text': t['text'], 'colour': t['colour'], 'behind': [int(v) for v in back[at]], 'box': [round(v) for v in (x0, y0, x1, y1)]}
+        if not more or k > 40:
+            break
+        k += 1
+    page.evaluate(SCROLL_JS, [scope, 0])
+    return lowest, [t for i, t in seen.items() if i not in lowest]
+
+
+def aa(browser, base, report, only):
+    """`contrast: 'aa'`: every text of every item reaches 4.5:1 — at rest, with its explanation open, in every
+    scroll position and under the pointer. At 390 px the attribute is set once on the page instead of per item."""
+    fail = report['failures']
+    item = f'&item={next(iter(only))}' if len(only) == 1 else ''
+    items, page_url = f'{KIT}/examples/items.html', f'{KIT}/examples/ferry-dashboard.html'
+    targets = [('items', f'{items}?contrast=aa{item}', '', 1440), ('items', f'{items}?contrast=page{item}', '', 390)]
+    for name, query, scope in (('ferry-dashboard', '', '#page'), ('ferry-dashboard-filter-pane', '&panel=filter', '.kd-panel'), ('ferry-dashboard-notification-pane', '&panel=notifications', '.kd-panel')):
+        if not only or 'report-shell' in only or (scope == '.kd-panel' and f"{query.split('=')[1].rstrip('s')}-panel" in only):
+            targets += [(name, f'{page_url}?contrast=aa{query}', scope, w) for w in (1440, 390)]
+    hovers = ['.cty-toggle__btn[aria-pressed=false]', '.cty-tile[aria-checked=false]', '.kd-check', '.kd-filter__btn', '.kd-table tbody tr:not([data-selected])', '.kd-table tbody tr[data-selected]',
+              '.kd-table__sort', '.kd-table__btn', '.cty-nav__item:not([aria-current])', '.cty-tutorial']
+    unseen, everywhere = {}, set()
+    for name, path, scope, width in targets:
+        page = open_page(browser, base + path, width, 'reduce')
+        page.wait_for_timeout(150)
+        lowest, missed = text_contrast(page, scope)
+        if page.evaluate("(s) => { const c = (s ? document.querySelector(s) : document).querySelectorAll('.cty-card'); for (const e of c) e.setAttribute('data-open', 'true'); return c.length; }", scope):
+            page.wait_for_timeout(50)
+            opened, _ = text_contrast(page, scope)
+            lowest = {i: min((r for r in (lowest.get(i), opened.get(i)) if r), key=lambda r: r['ratio']) for i in {*lowest, *opened}}
+            page.evaluate("for (const e of document.querySelectorAll('.cty-card')) e.removeAttribute('data-open')")
+        everywhere |= {(name, t['where'], t['text']) for t in lowest.values()}
+        unseen.update({(name, t['where'], t['text']): t for t in missed if t['id'] not in lowest})
+        texts = len(lowest)
+        hovered = 0
+        for sel in hovers if width == 1440 else []:
+            spot = page.locator(f'{scope} {sel}'.strip()).first
+            if spot.count():
+                spot.hover()
+                spot.evaluate("(el) => { document.querySelector('[data-measure]')?.removeAttribute('data-measure'); el.setAttribute('data-measure', ''); }")
+                under, _ = text_contrast(page, '[data-measure]')
+                lowest.update({f'hover {sel} {i}': {**r, 'where': f"under the pointer: {r['where']}"} for i, r in under.items()})
+                hovered += 1
+        low = sorted((r for r in lowest.values() if r['ratio'] < 4.5), key=lambda r: r['ratio'])
+        least = min(lowest.values(), key=lambda r: r['ratio'])
+        report['contrast_aa'].append({'page': name, 'width': width, 'texts': texts, 'hovered_controls': hovered, 'lowest': round(least['ratio'], 2), 'lowest_text': f"{least['where']}: {least['text']}", 'below_4_5': low})
+        print(f"aa {name:34} {width:5} {texts:4} texts, {hovered} under the pointer, lowest {least['ratio']:.2f}:1 ({least['where'][:40]}: {least['text'][:24]}): {'PASS' if not low else 'FAIL'}", flush=True)
+        for r in low:
+            print(f"     {r['ratio']:.2f}:1 {r['where']} | {r['text']} | {r['colour']} on {r.get('behind')} at {r.get('box')}")
+        fail.extend(f"contrast aa, {name} {width}px: {r['ratio']:.2f}:1 {r['where']}: {r['text']}" for r in low)
+        if page.errors:
+            fail.append(f'contrast aa, {name} {width}px: console errors {page.errors[:2]}')
+        page.screenshot(path=str(OUT / f'aa-{name}-{width}.png'), full_page=True)
+        page.close()
+    never = [k for k in unseen if k not in everywhere]  # cut by an ellipsis at one width is fine, seen at no width is not
+    print(f"aa texts that were visible at no width: {never or 'none'}: {'PASS' if not never else 'FAIL'}")
+    fail.extend(f'contrast aa: never visible, not measured: {k}' for k in never)
+    if not only or 'stat-card' in only:  # the same measurement finds the author's known low colours without the option
+        page = open_page(browser, f'{base}{items}?item=stat-card', 1440, 'reduce')
+        lowest, _ = text_contrast(page)
+        low = [r['ratio'] for r in lowest.values() if r['ratio'] < 4.5]
+        ok = bool(low) and round(min(low), 2) == 2.85
+        print(f"aa without the option the stat cards keep the author's colours: {len(low)} of {len(lowest)} texts below 4.5:1, lowest {min(low or [0]):.2f}:1: {'PASS' if ok else 'FAIL'}")
+        if not ok:
+            fail.append("contrast: the author's look no longer measures 2.85:1 on the stat card labels")
+        page.close()
+
+
+def self_check(browser, report):
+    """The two measuring functions on pages that are wrong on purpose: real overflow and low contrast must be found."""
+    def check(name, ok, detail=''):
+        report['self_check'].append({'check': name, 'pass': bool(ok), 'detail': str(detail)})
+        print(f"self {name}: {'PASS' if ok else 'FAIL'} {detail}", flush=True)
+        if not ok:
+            report['failures'].append(f'self-check {name} {detail}')
+
+    wide = "<i style='display:block;width:300px;height:9px;background:red'></i>"
+    named = "role='region' tabindex='0' aria-label='Wide'"
+    cases = {  # host 200 px wide: name -> (markup, must be reported)
+        'plain': (wide, True),
+        'clipped': (f"<div style='overflow:hidden'>{wide}</div>", True),
+        'by-product-of-overflow-y': (f"<div tabindex='0' aria-label='List' style='overflow-y:auto;height:40px'>{wide}</div>", True),
+        'region-without-a-name': (f"<div role='region' tabindex='0' style='overflow-x:auto'>{wide}</div>", True),
+        'region-without-a-tab-stop': (f"<div role='region' aria-label='Wide' style='overflow-x:auto'>{wide}</div>", True),
+        'region-that-only-clips': (f"<div {named} style='overflow-x:hidden'>{wide}</div>", True),
+        'region-wider-than-its-host': (f"<div {named} style='overflow-x:auto;width:260px'>{wide}</div>", True),
+        'content-left-of-the-region': (f"<div {named} style='overflow-x:auto'><i style='display:block;margin-left:-40px;width:120px;height:9px;background:red'></i></div>", True),
+        'beside-a-region': (f"<div {named} style='overflow-x:auto'>{wide}</div>{wide}", True),
+        'scroll-region': (f"<div {named} style='overflow-x:auto'>{wide}</div>", False),
+        'scrolled-region': (f"<div {named} style='overflow-x:auto' data-scroll='80'>{wide}</div>", False),
+        'fits': ("<i style='display:block;width:200px;height:9px;background:green'></i>", False),
+    }
+    page = browser.new_page(viewport={'width': 900, 'height': 900})
+    page.set_content("<!doctype html><title>x</title>" + ''.join(f"<div data-variant='{k}'><div class='host' style='width:200px'>{m}</div></div>" for k, (m, _) in cases.items()))
+    page.evaluate("for (const el of document.querySelectorAll('[data-scroll]')) el.scrollLeft = Number(el.dataset.scroll)")
+    found = {line.split(':')[0] for line in page.evaluate(OVERFLOW_JS, '.host')}
+    expected = {k for k, (_, bad) in cases.items() if bad}
+    check('overflow: every box that overflows on purpose is reported, a deliberate scroll region is not', found == expected, f'missed {sorted(expected - found)}, wrongly reported {sorted(found - expected)}')
+    page.close()
+
+    texts = {  # name -> (markup, expected ratio)
+        'grey on white': ("<p style='color:#999999'>text</p>", 2.85),
+        'black on white': ("<p style='color:#000'>text</p>", 21),
+        'white on the author\'s red': ("<p style='background:rgb(199,91,91);color:#fff'>text</p>", 4.14),
+        'half-transparent white on black': ("<p style='background:#000;color:rgba(255,255,255,.5)'>text</p>", 5.32),
+        'opacity of an ancestor': ("<div style='background:#000'><p style='opacity:.5;color:#fff'>text</p></div>", 5.32),
+        'on a sibling drawing': ("<svg width='90' height='30' style='position:absolute;left:0;top:0'><rect width='90' height='30' fill='#001E3F'/></svg><p style='position:relative;color:#fff'>text</p>", 16.7),
+        'svg text': ("<svg width='90' height='30'><text x='5' y='20' fill='#999999'>text</text></svg>", 2.85),
+        'scrolled out of sight': ("<div style='height:20px;overflow:auto'><p>black</p><p style='color:#999999'>grey</p></div>", 2.85),
+    }
+    page = browser.new_page(viewport={'width': 900, 'height': 900})
+    page.set_content("<!doctype html><title>x</title><style>body{background:#fff;font:14px sans-serif} p{margin:0;line-height:20px}</style>" + ''.join(f"<div data-variant=\"{k}\" style='position:relative;margin:4px'>{m}</div>" for k, (m, _) in texts.items()))
+    lowest, hidden = text_contrast(page)
+    got = {}
+    for v in lowest.values():
+        name = next(k for k in texts if v['where'].startswith(k))
+        got[name] = min(got.get(name, 99), round(v['ratio'], 2))
+    wrong = {k: (got.get(k), want) for k, (_, want) in texts.items() if abs((got.get(k) or 0) - want) > 0.06}
+    check('contrast: known colour pairs are measured as they are', not wrong and not hidden, f'{wrong or got}')
+    page.close()
 
 
 _CONTEXTS = {}
@@ -191,6 +447,7 @@ def generality(browser, base, report, only):
                     'page_overflow_x': page.evaluate('document.documentElement.scrollWidth - innerWidth'),
                     'outside_host': page.evaluate(OVERFLOW_JS, host),
                     'ellipsised_spans': page.evaluate('window.__cut ?? 0'),
+                    'in_scroll_region': page.evaluate('window.__scrolled ?? 0'),
                     'items': page.locator('.demo-host > *').count() if name == 'items' else page.locator('.cty-v').count(),
                     'transitions': page.evaluate("[...new Set([...document.querySelectorAll('.cty-flip__face, .wop-ov, .wtt-tip, .cdc-overlay, .cpk-overlay')].map((e) => getComputedStyle(e).transitionDuration))]"),
                     'errors': page.errors[:3], 'external_requests': page.foreign[:3],
@@ -274,12 +531,35 @@ def interaction(browser, base, report, only):
         check(f"{d['item']}: second tap hides it", not tp.evaluate(revealed, [tile, d['reveal']]))
         touch.close()
 
+    if not only or 'stat-card' in only:
+        page = browser.new_context(viewport={'width': 1280, 'height': 900}, has_touch=True, reduced_motion='reduce').new_page()
+        page.goto(f'{base}{KIT}/examples/items.html?item=stat-card')
+        page.wait_for_selector('body[data-ready="1"]')
+        # The same card in the same place, first with its explanation, then updated without it.
+        plain = "[data-variant='punctuality'] .kd-box"
+        def pair(name):
+            page.locator(plain).screenshot(path=str(OUT / f'card-{name}-plain.png'))
+            return compare(OUT / 'card-rest-full.png', OUT / f'card-{name}-plain.png', OUT / f'card-{name}.png')
+        page.locator(plain).screenshot(path=str(OUT / 'card-rest-full.png'))
+        stops = page.locator(f'{plain} [tabindex="0"]').count()
+        page.evaluate(f"import('{KIT}/examples/ferry.mjs').then((F) => window.__handles['stat-card/punctuality'].update(F.FERRY_STAT_CARD_STRESS.noExplanation))")
+        check('stat card without explanation: the same picture as the card at rest with one', pair('rest') == (0, 0), pair('rest'))
+        page.hover(plain)
+        page.wait_for_timeout(100)
+        check('stat card without explanation: nothing moves under the pointer', pair('hover') == (0, 0), pair('hover'))
+        page.tap(plain)
+        page.wait_for_timeout(100)
+        check('stat card without explanation: nothing moves on a tap, and it is no Tab stop', pair('tap') == (0, 0) and stops == 1 and page.locator(f'{plain} [tabindex]').count() == 0, pair('tap'))
+        page.context.close()
     if not only or 'filter-panel' in only:
         filter_panel(browser, base, check)
     if not only or 'notification-panel' in only:
         notification_panel(browser, base, check)
     if not only or 'data-table' in only:
         data_table(browser, base, check)
+    blocks(browser, base, check, only)
+    if not only or 'report-shell' in only or only & {'bar-list', 'status-dot', 'progress-ring', 'timeline', 'empty-state', 'skeleton'}:
+        blocks_in_shell(browser, base, check)
 
     if not only or only & {'toggle', 'tile-slicer', 'report-shell'}:
         page = open_page(browser, f'{base}{KIT}/examples/items.html', 1280)
@@ -316,6 +596,10 @@ def interaction(browser, base, report, only):
         check('report shell: tile calls onSelect', 'm2' in page.inner_text('#log') and page.get_attribute(".cty-tile[data-order='m2']", 'aria-checked') == 'true')
         page.click("[data-action='filter']")
         check('report shell: header action calls onAction', 'filter' in page.inner_text('#log'))
+        check('report shell: the open filter pane covers the page', page.locator(".kd-panel[data-panel='filter']").count() == 1 and page.evaluate("!!document.activeElement.closest('.kd-panel')"))
+        page.click('.kd-panel .cty-close')
+        check('report shell: the close button closes the pane and focus returns to the filter button', page.locator('.kd-panel').count() == 0 and 'close' in page.inner_text('#log')
+              and page.evaluate("document.activeElement.dataset.action") == 'filter' and page.get_attribute("[data-action='filter']", 'aria-expanded') == 'false')
         page.click("[data-action='guide']")
         check('report shell: sidebar action calls onAction', 'guide' in page.inner_text('#log'))
         page.hover("[data-kd-id='card-punctuality'] .cty-card")
@@ -463,9 +747,10 @@ def data_table(browser, base, check):
     check('data table: Space on a row checkbox selects it; the count follows and focus stays', status().startswith('3 selected') and page.evaluate("document.activeElement.dataset.tableSelect") == 'outer'
           and page.evaluate("document.activeElement.checked") is True and page.locator(f"{t} tr[data-row='outer'][data-selected]").count() == 1, status())
     page.check(f'{t} [data-table-select-page]')
-    check('data table: the header checkbox selects the page', status().startswith('6 selected') and page.locator(f'{t} tbody input:checked').count() == 4, status())
+    # Page 2 of the original order is saltmarsh, gullrock, circular, outer; saltmarsh was chosen before, kestrel is on page 1.
+    check('data table: the header checkbox selects the page', status().startswith('5 selected') and page.locator(f'{t} tbody input:checked').count() == 4, status())
     ev = page.evaluate('window.__ev')
-    check('data table: every change is reported with its reason and the state', [e['reason'] for e in ev][:4] == ['sort', 'sort', 'sort', 'filter'] and ev[-1]['reason'] == 'select' and len(ev[-1]['state']['selected']) == 6, [e['reason'] for e in ev])
+    check('data table: every change is reported with its reason and the state', [e['reason'] for e in ev][:4] == ['sort', 'sort', 'sort', 'filter'] and ev[-1]['reason'] == 'select' and sorted(ev[-1]['state']['selected']) == ['circular', 'gullrock', 'kestrel', 'outer', 'saltmarsh'], [e['reason'] for e in ev])
     wide = "[data-item='data-table'] [data-variant='wide']"
     sticky = page.evaluate(f"""(() => {{ const s = document.querySelector(`{wide} .kd-table__scroll`); const cell = s.querySelector('tbody th'); const last = s.querySelector('tbody td:last-child');
         const before = [cell.getBoundingClientRect().left, last.getBoundingClientRect().left]; s.scrollLeft = 300;
@@ -489,6 +774,154 @@ def data_table(browser, base, check):
     page.screenshot(path=str(OUT / 'data-table-cards-390.png'), full_page=False)
     check('data table 390: no console errors', not page.errors, page.errors[:2])
     page.close()
+
+
+def blocks(browser, base, check, only):
+    """The original blocks: what they draw is measured on the page, not read from their markup."""
+    wanted = lambda item: not only or item in only
+    if wanted('bar-list'):
+        for width in (1280, 320):
+            page = open_page(browser, f'{base}{KIT}/examples/items.html?item=bar-list', width)
+            lists = page.evaluate(f"""async () => {{
+                const {{ barListRows }} = await import('{KIT}/bar-list.mjs'); const {{ FERRY_BAR_LISTS }} = await import('{KIT}/examples/ferry.mjs');
+                return Object.entries(FERRY_BAR_LISTS).filter(([, i]) => i.items.length).map(([name, input]) => {{
+                    const cells = [...document.querySelectorAll(`[data-variant="${{name}}"] .kd-bars__cell`)];
+                    const {{ rows, max }} = barListRows(input);
+                    return {{ name, rows: rows.length, cells: cells.length, widths: [...new Set(cells.map((c) => Math.round(c.getBoundingClientRect().width * 10) / 10))],
+                        off: Math.max(...rows.map((r, i) => {{ const bar = cells[i].querySelector('.kd-bars__bar'); const want = (r.value ?? 0) / max * cells[i].getBoundingClientRect().width; return Math.abs((bar?.getBoundingClientRect().width ?? 0) - want); }})),
+                        order: rows.every((r, i) => cells[i].textContent.startsWith(r.label)) }};
+                }}); }}""")
+            check(f'bar list {width}: every bar has the length of its value on one common scale (within 0.1 px)', len(lists) == 4 and all(i['off'] <= 0.1 and len(i['widths']) == 1 and i['cells'] == i['rows'] and i['order'] for i in lists), lists)
+            if width == 1280:
+                page.keyboard.press('Tab')
+                check('bar list: a name with a link is reached with Tab and shows its focus', page.evaluate("(() => { const a = document.activeElement; return a.matches('.kd-bars__row a') && a.getAttribute('href') === '#routes' && getComputedStyle(a).outlineStyle !== 'none'; })()"))
+            check(f'bar list {width}: no console errors', not page.errors, page.errors[:2])
+            page.close()
+    if wanted('status-dot'):
+        page = open_page(browser, f'{base}{KIT}/examples/items.html?item=status-dot', 1280)
+        dots = page.evaluate("""(() => { const all = [...document.querySelectorAll("[data-variant='list'] .kd-status")];
+            return { shapes: new Set(all.map((e) => e.querySelector('svg').innerHTML)).size, tones: new Set(all.map((e) => e.dataset.tone)).size, colours: new Set(all.map((e) => getComputedStyle(e.querySelector('svg')).fill)).size,
+                words: all.every((e) => e.innerText.trim().length > 3), pulsing: document.querySelector('[data-pulse] .kd-status__mark').getAnimations({ subtree: true }).length,
+                hidden: [...document.querySelectorAll("[data-variant='marksOnly'] .kd-status")].map((e) => [e.title, e.querySelector('.cty-sr').textContent, e.querySelector('.cty-sr').getBoundingClientRect().width]) }; })()""")
+        check('status dot: five tones, each with its own shape, its own colour and words', dots['shapes'] == dots['tones'] == dots['colours'] == 5 and dots['words'], dots)
+        check('status dot: hidden words stay for screen readers and as a tooltip', len(dots['hidden']) == 3 and all(t == s and w <= 1 for t, s, w in dots['hidden']), dots['hidden'])
+        check('status dot: a pulse moves', dots['pulsing'] == 1)
+        page.close()
+        page = open_page(browser, f'{base}{KIT}/examples/items.html?item=status-dot', 1280, 'reduce')
+        check('status dot: with reduced motion nothing pulses', page.evaluate("document.getAnimations().length") == 0)
+        page.close()
+    if wanted('progress-ring'):
+        page = open_page(browser, f'{base}{KIT}/examples/items.html?item=progress-ring', 1280, 'reduce')
+        rings = page.evaluate(f"""async () => {{
+            const {{ FERRY_RINGS }} = await import('{KIT}/examples/ferry.mjs');
+            // 720 points on the ring's middle line, clockwise from the top: which of them does the arc's stroke cover?
+            return Object.entries(FERRY_RINGS).map(([name, input]) => {{
+                const ring = document.querySelector(`[data-variant="${{name}}"] .kd-ring`); const svg = ring.querySelector('svg'); const arc = ring.querySelector('.kd-ring__arc'); const mark = ring.querySelector('.kd-ring__mark');
+                let hit = 0; const n = 720;
+                for (let i = 0; i < n; i++) {{ const a = (i + 0.5) / n * 2 * Math.PI; const p = svg.createSVGPoint(); p.x = 50 + 43 * Math.sin(a); p.y = 50 - 43 * Math.cos(a);
+                    if (arc) {{ const q = p.matrixTransform(svg.getScreenCTM()).matrixTransform(arc.getScreenCTM().inverse()); if (arc.isPointInStroke(q)) hit += 1; }} }}
+                const m = mark && (() => {{ const b = mark.getBBox(); const c = svg.createSVGPoint(); c.x = 50; c.y = 7; const at = c.matrixTransform(mark.getCTM()); const o = svg.createSVGPoint(); o.x = 50; o.y = 50; const mid = o.matrixTransform(svg.getCTM()); return (Math.atan2(at.x - mid.x, mid.y - at.y) / (2 * Math.PI) + 1) % 1; }})();
+                const v = ring.querySelector('.kd-ring__value'); const range = document.createRange(); range.selectNodeContents(v); const w = range.getBoundingClientRect().width; const inner = svg.getBoundingClientRect().width * 0.74;
+                return {{ name, painted: hit / n, want: Math.min(1, (input.value ?? 0) / (input.max ?? 100)), target: m, wantTarget: input.target == null ? null : input.target / (input.max ?? 100), text: v.textContent, fits: w <= inner }};
+            }}); }}""")
+        near = lambda a, b: (a is None and b is None) or (a is not None and b is not None and abs(a - b) < 0.004)
+        check('progress ring: the painted arc is the share, the mark stands at the target, the figure fits inside', len(rings) == 7 and all(near(r['painted'], r['want']) and near(r['target'], r['wantTarget']) and r['fits'] for r in rings), rings)
+        check('progress ring: 99.7 of 100 is not called 100%, 124% fills the ring and is still said', [r['text'] for r in rings if r['name'] in ('almost', 'over')] == ['124%', '>99%'], [r['text'] for r in rings])
+        page.close()
+    if wanted('timeline'):
+        for width in (1440, 390):
+            page = open_page(browser, f'{base}{KIT}/examples/items.html?item=timeline', width)
+            tl = page.evaluate("""(() => { const items = [...document.querySelectorAll("[data-variant='base'] .kd-tl__item")]; const r = (e) => e.getBoundingClientRect();
+                const marks = items.map((e) => r(e.querySelector('.kd-tl__mark'))); const lines = items.map((e) => { const s = getComputedStyle(e, '::after'); const b = r(e); return s.content === 'none' || s.content === 'normal' ? null : { x: b.left + parseFloat(s.left) + 1, top: b.top + parseFloat(s.top), bottom: b.bottom - parseFloat(s.bottom) }; });
+                return { n: items.length, joined: lines.slice(0, -1).every((l, i) => l && Math.abs(l.x - (marks[i].left + marks[i].width / 2)) <= 1 && l.top >= marks[i].top && l.top <= marks[i].bottom && l.bottom >= marks[i + 1].top && l.bottom <= marks[i + 1].bottom), last: lines[lines.length - 1],
+                    above: items.every((e) => r(e.querySelector('time')).bottom <= r(e.querySelector('.kd-tl__title')).top + 1), beside: items.every((e) => r(e.querySelector('time')).right < r(e.querySelector('.kd-tl__title')).left),
+                    current: items.map((e) => e.getAttribute('aria-current')), now: document.querySelector("[data-variant='base'] [aria-current] .kd-tl__now")?.textContent }; })()""")
+            check(f'timeline {width}: the line joins one mark to the next and ends at the last', tl['n'] == 4 and tl['joined'] and tl['last'] is None, tl)
+            check(f"timeline {width}: the time stands {'beside' if width > 420 else 'above'} the event; the current one is marked in words", tl['beside' if width > 420 else 'above'] and tl['current'] == [None, None, 'true', None] and tl['now'] == 'Now')
+            check(f'timeline {width}: no console errors', not page.errors, page.errors[:2])
+            page.close()
+    if wanted('empty-state'):
+        page = open_page(browser, f'{base}{KIT}/examples/items.html?item=empty-state', 1280)
+        page.evaluate(f"""async () => {{ const {{ mountEmptyState, EXAMPLE_EMPTY_STATE }} = await import('{KIT}/empty-state.mjs'); const d = document.createElement('div'); d.id = 'es'; d.style.width = '340px'; document.querySelector('#demos').prepend(d);
+            window.__ids = []; window.__es = mountEmptyState(d, EXAMPLE_EMPTY_STATE, {{ onAction: (id) => window.__ids.push(id) }}); }}""")
+        page.keyboard.press('Tab')
+        page.keyboard.press('Enter')
+        page.click("#es [data-action='all']")
+        role = page.evaluate("['#es', \"[data-variant='empty']\"].map((s) => document.querySelector(`${s} .kd-empty`).getAttribute('role'))")
+        page.evaluate("window.__es.update({ title: 'Loaded', actions: [{ id: 'all', label: 'Show all' }] })")
+        focus = page.evaluate("document.activeElement.dataset.action")
+        page.evaluate("window.__es.destroy()")
+        check('empty state: both buttons report their id, by keyboard and by mouse; an update keeps the focus; destroy empties the element', page.evaluate('window.__ids') == ['clear', 'all'] and focus == 'all' and page.evaluate("document.querySelector('#es').childElementCount") == 0, f"{page.evaluate('window.__ids')} {focus}")
+        check('empty state: a filter without a match is announced, an empty list is not', role == ['status', None], role)
+        check('empty state: no console errors', not page.errors, page.errors[:2])
+        page.close()
+    if wanted('skeleton'):
+        for motion in ('no-preference', 'reduce'):
+            page = open_page(browser, f'{base}{KIT}/examples/items.html?item=skeleton', 1280, motion)
+            if motion == 'reduce':
+                check('skeleton: with reduced motion nothing moves', page.evaluate("document.getAnimations().length") == 0)
+                sizes = page.evaluate(f"""async () => {{
+                    const {{ renderSkeleton }} = await import('{KIT}/skeleton.mjs'); const {{ renderKitItem, KIT_RENDERERS }} = await import('{KIT}/items.mjs'); const {{ FERRY_SKELETONS }} = await import('{KIT}/examples/ferry.mjs');
+                    const out = {{ items: Object.keys(KIT_RENDERERS).filter((k) => k !== 'skeleton' && !(k in FERRY_SKELETONS)), off: [], leaks: [], n: 0 }};
+                    for (const width of [900, 620, 340]) for (const [item, input] of Object.entries(FERRY_SKELETONS)) {{
+                        const d = document.createElement('div'); d.style.width = `${{width}}px`; document.body.append(d);
+                        const size = (html) => {{ d.innerHTML = html; const b = [...d.querySelectorAll('.kd-box')].pop().getBoundingClientRect(); return [b.width, b.height]; }};
+                        const real = size(renderKitItem(item, input)), bones = size(renderSkeleton({{ item, input }}));
+                        out.n += 1; if (Math.abs(real[0] - bones[0]) > 1 || Math.abs(real[1] - bones[1]) > 1) out.off.push([item, width, real, bones]);
+                        const words = d.querySelector('.kd-skel__shape').textContent.replace(/\\s/g, ''); if (words) out.leaks.push([item, words.slice(0, 30)]);
+                        d.remove();
+                    }}
+                    return out; }}""")
+                check('skeleton: as wide and as high as the item with the same content, at 900, 620 and 340 px (within 1 px)', sizes['n'] == 42 and not sizes['items'] and not sizes['off'], sizes)
+                check('skeleton: no letter or digit of the content is on the page', not sizes['leaks'], sizes['leaks'])
+            else:
+                check('skeleton: it pulses', page.evaluate("document.getAnimations().length") >= 14)
+                page.keyboard.press('Tab')
+                check('skeleton: nothing in it takes the focus or the pointer', page.evaluate("document.activeElement === document.body && !document.elementFromPoint(...(() => { const b = document.querySelector('.kd-skel__shape select').getBoundingClientRect(); return [b.left + 5, b.top + 5]; })())?.closest('.kd-skel__shape')"))
+                tree = page.locator("[data-variant='data-table'] .demo-host").aria_snapshot()
+                check('skeleton: assistive technology gets one status and nothing of the drawing', tree.strip() == '- status: Loading', tree)
+                tall = page.evaluate("document.querySelector(\"[data-variant='block'] .kd-skel__block\").getBoundingClientRect().height")
+                check('skeleton: a block has the height it is given', tall == 225, tall)
+            check(f'skeleton ({motion}): no console errors', not page.errors, page.errors[:2])
+            page.close()
+
+
+def blocks_in_shell(browser, base, check):
+    """The blocks as visuals of a report page: scaled at 1440 px, stacked at 390 px."""
+    for width in (1440, 390):
+        page = open_page(browser, f'{base}{KIT}/examples/items.html?item=toggle', width, 'reduce')
+        page.evaluate(f"""async () => {{
+            const K = await import('{KIT}/index.mjs');
+            const frame = (id, x, y, w, h, type, input) => ({{ id, x, y, w, h, item: {{ type, input }} }});
+            document.body.replaceChildren(Object.assign(document.createElement('div'), {{ id: 'shell' }})); document.body.style.cssText = 'margin:0;padding:0;max-width:none'; window.__act = [];
+            K.mountReportShell(document.querySelector('#shell'), {{ nav: {{ pages: [{{ id: 'a', label: 'Overview' }}] }}, header: {{ title: 'Blocks in a report page' }}, visuals: [
+                frame('bars', 236, 98, 330, 262, 'bar-list', K.EXAMPLE_BAR_LIST), frame('line', 580, 98, 440, 270, 'timeline', K.EXAMPLE_TIMELINE), frame('ring', 1040, 98, 220, 200, 'progress-ring', K.EXAMPLE_PROGRESS_RING),
+                frame('dots', 1040, 310, 220, 160, 'status-dot', K.EXAMPLE_STATUS_DOT), frame('none', 236, 390, 330, 200, 'empty-state', K.EXAMPLE_EMPTY_STATE), frame('wait', 580, 390, 440, 260, 'skeleton', {{ item: 'bar-list' }}), frame('low', 1040, 490, 220, 160, 'bar-list', K.EXAMPLE_BAR_LIST) ] }}, {{ onAction: (id) => window.__act.push(id) }});
+            await document.fonts.ready; }}""")
+        page.wait_for_timeout(100)
+        res = page.evaluate("""[...document.querySelectorAll('[data-kd-id]')].filter((v) => ['bars', 'line', 'ring', 'dots', 'none', 'wait'].includes(v.dataset.kdId)).map((v) => { const b = v.getBoundingClientRect();
+            const out = [...v.querySelectorAll('*')].filter((e) => !e.closest('svg *, .cty-sr')).filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.right > b.right + 1 || r.bottom > b.bottom + 1 || r.left < b.left - 1); }).length;
+            return { id: v.dataset.kdId, out, w: Math.round(b.width), h: Math.round(b.height) }; })""")
+        page.screenshot(path=str(OUT / f'blocks-shell-{width}.png'), full_page=True)
+        page.click("[data-kd-id='none'] [data-action='clear']")
+        check(f'blocks in a report shell {width}: every block stays inside its frame, the page does not scroll sideways, a button reports through the shell', len(res) == 6 and all(r['out'] == 0 for r in res)
+              and page.evaluate('document.documentElement.scrollWidth - innerWidth') <= 0 and page.evaluate('window.__act') == ['clear'] and not page.errors, f"{res} {page.errors[:2]}")
+        page.set_viewport_size({'width': width, 'height': 900})
+        moved = page.evaluate(f"""async () => {{
+            const {{ renderReportShell }} = await import('{KIT}/index.mjs'); const {{ FERRY_SKELETONS }} = await import('{KIT}/examples/ferry.mjs');
+            const d = document.createElement('div'); document.body.append(d); const off = []; let n = 0;
+            for (const [item, input] of Object.entries(FERRY_SKELETONS)) {{
+                const size = (visual) => {{ d.innerHTML = renderReportShell({{ nav: {{ pages: [{{ id: 'a', label: 'A' }}] }}, header: {{ title: 'T' }}, visuals: [{{ id: 'v', x: 236, y: 98, w: 470, h: 330, item: visual }}] }}); const b = d.querySelector("[data-kd-id='v']").getBoundingClientRect(); return [b.width, b.height]; }};
+                const real = size({{ type: item, input }}), bones = size({{ type: 'skeleton', input: {{ item, input }} }}); n += 1;
+                // Bars are as wide as an average letter: the insight panel's paragraph may wrap one line (19.5 px) earlier or later.
+                if (Math.abs(real[0] - bones[0]) > 1 || Math.abs(real[1] - bones[1]) > (item === 'insight-panel' ? 20 : 1)) off.push([item, real, bones]);
+            }}
+            d.remove(); return {{ n, off }}; }}""")
+        check(f'skeleton in a report shell {width}: its frame has the size the item gets there (within 1 px, the insight panel within one line)', moved['n'] == 14 and not moved['off'], moved)
+        low = page.evaluate("""(() => { const v = document.querySelector("[data-kd-id='low']"); const b = v.querySelector('.kd-bars'); b.scrollTop = 1e4; const last = [...v.querySelectorAll('.kd-bars__row')].pop().getBoundingClientRect(); const f = v.getBoundingClientRect();
+            return { scrolls: b.scrollHeight > b.clientHeight + 1, last: last.top >= f.top && last.bottom <= f.bottom + 1 }; })()""")
+        check(f"blocks in a report shell {width}: {'a frame that is too low scrolls to the last row' if width == 1440 else 'stacked, the same block is as high as it needs'}", low == {'scrolls': width == 1440, 'last': True}, low)
+        page.close()
 
 
 def hostile(browser, base, report, only):
@@ -537,7 +970,7 @@ def copy_evidence():
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--only', default='', help='comma-separated kit item ids')
-    ap.add_argument('--steps', default='eq,gen,act,host', help='which parts to run: eq (equivalence), gen (generality), act (interaction), host (hostile CSS)')
+    ap.add_argument('--steps', default='eq,gen,aa,act,host', help='which parts to run: eq (equivalence), gen (generality), aa (contrast of the option), act (interaction), host (hostile CSS)')
     ap.add_argument('--evidence', action='store_true', help='copy the evidence set to docs/evidence/kit-dashboard (full run only)')
     args = ap.parse_args()
     if args.evidence and (args.only or args.steps != ap.get_default('steps')):
@@ -553,7 +986,7 @@ def main():
     from playwright.sync_api import sync_playwright
     server, base = serve()
     report = {'compared_with': 'components/fidelity (ports in this repository)', 'threshold': 'max channel difference > 24 counts as a differing pixel',
-              'equivalence': [], 'generality': [], 'interaction': [], 'hostile_css': [], 'failures': []}
+              'self_check': [], 'contrast_aa': [], 'equivalence': [], 'generality': [], 'interaction': [], 'hostile_css': [], 'failures': []}
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True)
@@ -564,10 +997,13 @@ def main():
                 items = page.evaluate(f"Promise.all([import('{KIT}/examples/demos.mjs'), import('{KIT}/qa/equivalence.mjs')]).then(([d, q]) => [...d.DEMOS, ...Object.values(q.CASES)].map((x) => x.item))")
                 page.close()
                 known_names(ap, '--only', args.only, sorted(set(items)))
+            self_check(browser, report)
             if 'eq' in steps:
                 equivalence(browser, base, report, only)
             if 'gen' in steps:
                 generality(browser, base, report, only)
+            if 'aa' in steps:
+                aa(browser, base, report, only)
             if 'act' in steps:
                 interaction(browser, base, report, only)
             if 'host' in steps:

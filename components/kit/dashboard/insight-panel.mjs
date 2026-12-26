@@ -18,7 +18,7 @@
  *   }
  * Inline content is text or an array of: text | { value, tone?: 'accent' (default) | 'good' | 'bad' }
  * (a highlighted value) | { strong }.
- * Options: { bare, width, height, headingLevel: 2–6 (default 3) }.
+ * Options: { bare, width, height, contrast, headingLevel: 2–6 (default 3) }.
  */
 import { derivedFrom, escapeHtml, object, text, number, oneOf, rich, host, mountItem } from './kit-core.mjs';
 

@@ -8,6 +8,7 @@ let state = { page: 'overview', metric: 'm0', view: 'trend', pages: num('pages')
 const log = document.querySelector('#log');
 const say = (text) => { log.textContent = text; };
 const handle = mountReportShell(document.querySelector('#page'), ferryDashboard(state), {
+  contrast: q.get('contrast') === 'aa' ? 'aa' : undefined, // ?contrast=aa: every text of the page reaches 4.5:1
   onNavigate(page) { state = { ...state, page }; handle.update(ferryDashboard(state)); say(`Page: ${page}`); },
   onSelect({ control, id }) {
     state = control === 'toggle' ? { ...state, view: id } : { ...state, metric: id };

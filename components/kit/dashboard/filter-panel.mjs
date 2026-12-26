@@ -31,7 +31,7 @@
  *     actions?:  { clear?: label | false (default 'Clear all'), apply?: label (omit: every change applies
  *                  at once), close?: label (a close button; the overlay form sets 'Close filters') }
  *   }
- * Options: { bare, width, height, idPrefix }.
+ * Options: { bare, width, height, contrast, idPrefix }.
  *
  * Values: `{ [groupId]: optionId | null }` for single, `{ [groupId]: [optionId, …] }` for multiple.
  * mountFilterPanel(target, input, { onChange, onApply, onClose }):
@@ -192,7 +192,7 @@ function build(input, opts) {
   const closeBtn = close !== null && layout === 'block' ? `<div class='kd-filter__close'>${renderCloseButton(close)}</div>` : '';
 
   const html = `<div style='${layout === 'sheet' ? SHEET_STYLE : ROOT_STYLE}' class='kd-filter' role='group' aria-labelledby='${stem}-title' data-kd-stem='${stem}' data-kd-layout='${layout}' data-filter-mode='${apply === null ? 'instant' : 'apply'}'>` +
-    head + body + buttons + "<div style='flex:1;min-height:0'></div>" + foot + closeBtn + '</div>';
+    head + body + buttons + `<div style='flex:1;min-height:${layout === 'block' && !foot ? '18px' : '0'}'></div>` + foot + closeBtn + '</div>';
   return { html, placed, stem };
 }
 

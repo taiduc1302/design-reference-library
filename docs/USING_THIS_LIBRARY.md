@@ -42,7 +42,7 @@ To update later, run the same export again. Files you changed are not overwritte
 | Slides with a player. | `presentation` | `kit-deck` | - |
 | Boxes and lines: flow, architecture, sequence, quadrant. | `diagram` | `kit-diagram` | - |
 | Movement on a page, its times and rules. | `motion` | `kit-motion` | - |
-| Loading states. | `loading` | `kit-skeleton` | - |
+| What a page shows without data: loading skeleton, empty state, error. | `loading` | `kit-dashboard`, `kit-skeleton` | - |
 | Geographic or tile map. | `map` | `kit-map` | `peaches-report-pages` |
 | Line or trend chart with axes, markers or call-outs. | `chart-line` | `kit-charts` | `assisted-report`, `city-executive-summary`, `city-report-pages`, `peaches-report-pages` |
 | Bar or column chart. | `chart-bar` | `kit-charts` | `assisted-report`, `city-executive-summary`, `city-report-pages`, `peaches-report-pages` |
@@ -51,9 +51,9 @@ To update later, run the same export again. Files you changed are not overwritte
 | Radar (spider) chart. | `radar` | `city-radar` | `city-report-pages` |
 | Word-sized trend line without axes. | `sparkline` | `city-dimension-card`, `city-ranking-cells`, `city-trend-sparkline`, `kit-charts` | `city-report-pages` |
 | Small pill that shows a change against the previous period. | `delta-pill` | `city-rank-card`, `city-ranking-cells`, `city-yoy-pill`, `kit-charts` | `city-report-pages` |
-| Data table (grouping, sorting, in-cell graphics). | `table` | `city-ranking-cells`, `city-trend-sparkline`, `city-yoy-pill` | `city-executive-summary`, `city-report-pages`, `peaches-report-pages` |
-| Rank of one entity among peers, or a ranked list. | `ranking` | `city-rank-card`, `city-ranking-cells`, `peaches-trade-tower` | `city-executive-summary`, `city-report-pages` |
-| Narrative or generated insight text block. | `insight-panel` | `city-notifications-panel`, `city-performance-insight` | `city-report-pages` |
+| Data table (grouping, sorting, in-cell graphics). | `table` | `city-ranking-cells`, `city-trend-sparkline`, `city-yoy-pill`, `kit-dashboard` | `city-executive-summary`, `city-report-pages`, `peaches-report-pages` |
+| Rank of one entity among peers, or a ranked list. | `ranking` | `city-rank-card`, `city-ranking-cells`, `peaches-trade-tower`, `kit-dashboard` | `city-executive-summary`, `city-report-pages` |
+| Narrative or generated insight text block. | `insight-panel` | `city-notifications-panel`, `city-performance-insight`, `kit-dashboard` | `city-report-pages` |
 | Notification or alert panel. | `notifications` | `city-notifications-panel`, `kit-dashboard` | `city-report-pages` |
 | Filter pane or slicers. | `filter-panel` | `kit-dashboard` | `city-report-pages`, `peaches-report-pages` |
 | Page navigator, sidebar navigation or anchor menu. | `navigation` | `city-tutorial`, `kit-dashboard`, `kit-overlays` | `assisted-report`, `city-executive-summary`, `city-report-pages`, `peaches-report-pages` |
@@ -63,6 +63,7 @@ To update later, run the same export again. Files you changed are not overwritte
 | Public page of a product, a service, a project or a person. | `website` | `kit-site` | - |
 | Before/after or with/without comparison of one scenario. | `comparison` | `with-without-toggle` | - |
 | Explanation overlay revealed on hover, keyboard focus or tap. | `hover-detail` | `city-dimension-card`, `city-peak-card`, `city-rank-card`, `peaches-kpi-row`, `peaches-trade-tower`, `kit-dashboard` | `city-executive-summary`, `city-report-pages`, `peaches-report-pages` |
+| Events in order of time. | `timeline` | `kit-dashboard` | - |
 | Guided tutorial overlay on top of a page. | `tutorial-overlay` | `city-tutorial`, `peaches-tutorial`, `kit-tour` | - |
 | Scroll-driven narrative page. | `scrollytelling` | `assisted-report` | - |
 | Timed captions, guided tour or briefing playback. | `narration` | `assisted-report` | - |
@@ -101,7 +102,7 @@ SSR "yes" means that the render function returns its HTML string in plain Node, 
 | `peaches-tutorial` | component | A "How to read" guide beside one page: a trigger button opens a side panel (or a card) that lists the visuals of the page with a short explanation each. | Multi-step product tours (there is no step sequencing) or content users must act on. | 1012 x 599 | yes | SOURCE_ADAPTATION_PENDING / VISUALLY_CHECKED |
 | `with-without-toggle` | component | One two-option control that flips a scenario panel between a without and a with state: copy, up to four stat tiles, a split bar and a dot chart change together. | A plain on/off setting for one named feature (use a switch); comparisons of more than two states. | - | yes | ORIGINAL_CONCEPT / VISUALLY_CHECKED |
 | `kit-charts` | kit | Line, area, bar and column charts, share bars, sparklines and change pills for your own data, in a neutral look (light and dark, no stylesheet needed) or in the City scorecard, Assisted Report or Peaches look; grouped bars, stacked bars, donut, waterfall, calendar heatmap, bullet and scatter charts, neutral or in the City colours. | Radar, matrix heatmap or stacked areas; stacked bars, donut, waterfall, calendar, bullet or scatter charts in the Assisted Report or Peaches look, or column charts there. | - | yes | - / - |
-| `kit-dashboard` | kit | Stat cards, page and chart headers, toggle, tile slicer, a filter panel (single and multiple choice, Clear, Apply), a notification panel, an insight panel, a data table (sort, filter, pages, selection, cards on narrow screens) and a scaling report shell for your own data, in the City scorecard look. | A table with a filter per column, grouped rows or graphics in cells. The filter panel reports the choice; it does not filter your data. Notifications that need a button. A generated insight: the insight panel shows the sentence you give it. | - | yes | - / - |
+| `kit-dashboard` | kit | Stat cards, page and chart headers, toggle, tile slicer, a filter panel (single and multiple choice, Clear, Apply), a notification panel, an insight panel, a data table (sort, filter, pages, selection, cards on narrow screens), a bar list, status dots, a progress ring, a timeline, empty states, loading skeletons of every item, and a scaling report shell for your own data, in the City scorecard look. | A table with a filter per column, grouped rows or graphics in cells. The filter panel reports the choice; it does not filter your data. Notifications that need a button. A generated insight: the insight panel shows the sentence you give it. | - | yes | - / - |
 | `kit-deck` | kit | A presentation from JSON in nine layouts (title, section, statement, points, steps, number, compare, figure, table) with a player: keys, overview, notes, address per slide. One HTML file or a PDF; readable on a phone. | A file that others edit in PowerPoint; slide animations. | - | yes | - / - |
 | `kit-diagram` | kit | Flow and architecture (with lanes), sequence and quadrant diagrams as SVG from JSON or from the common part of Mermaid. The layout is computed without a browser and checked: no box, line or text covers another. The same content follows as text. | Charts of numbers (chart kit), time spans (schedule kit), drawings placed by hand, more than 60 boxes. | - | yes | - / - |
 | `kit-forms` | kit | Forms from plain JSON: text, numbers with units, dates, choices, files and questions that depend on an answer, with checks, errors and an answer from the server. checkForm runs the same check without a page. | Filters of a dashboard (dashboard kit), forms in several steps, repeating groups, rich text. | - | yes | - / - |
@@ -153,7 +154,7 @@ SSR "yes" means that the render function returns its HTML string in plain Node, 
 | `peaches-tutorial` | aspect | - | - | yes | yes | yes | 5 (`--wpt-*`) | 7 |
 | `with-without-toggle` | fluid | min-width: 760px, min-width: 420px | - | yes | yes | yes | 26 (`--wwt-*`) | 9 |
 | `kit-charts` | fluid | max-width: 999px, min-width: 999.02px, max-width: 520px, max-width: 300px, max-width: 240px, max-width: 150px, max-width: 117px, max-width: 101px | max-width: 1180px, min-width: 1001px, max-width: 1000px, min-width: 901px, max-width: 900px, max-width: 720px, max-width: 560px, max-width: 30rem | yes | yes | yes | 2 (`--fill*`, `--kc-*`) | 6 |
-| `kit-dashboard` | fluid | min-width: 1000px, max-width: 999px, max-width: 640px, max-width: 520px, max-width: 400px, max-width: 300px, max-width: 240px, max-width: 150px, max-width: 117px, max-width: 101px | max-width: 30rem | yes | yes | yes | - | 6 |
+| `kit-dashboard` | fluid | min-width: 1000px, max-width: 999px, max-width: 640px, max-width: 520px, max-width: 420px, max-width: 400px, max-width: 300px, max-width: 260px, max-width: 240px, max-width: 150px, max-width: 117px, max-width: 101px | max-width: 30rem | yes | yes | yes | - | 6 |
 | `kit-deck` | fluid | max-width: 39.99rem | max-width: 30rem | yes | yes | yes | 8 (`--kk-*`) | 5 |
 | `kit-diagram` | fluid | - | max-width: 30rem | - | yes | yes | 12 (`--kd-*`) | 4 |
 | `kit-forms` | fluid | min-width: 34rem | max-width: 30rem | - | yes | yes | 10 (`--kf-*`) | 5 |

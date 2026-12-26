@@ -22,7 +22,7 @@ test('every item with a render function has a default example, and every example
 
 test('kits: every example goes to its own function', async () => {
   const get = async (id) => { const item = index.items.find((i) => i.id === id); return examplesOf(item, await load(item.primary.fixture_module)); };
-  const charts = await get('kit-charts'); assert.deepEqual(charts.map((e) => e.render).sort(), ['renderBarChart', 'renderDeltaPill', 'renderLineChart', 'renderSparkline']); assert.ok(charts.every((e) => e.options));
+  const charts = await get('kit-charts'); assert.deepEqual(charts.map((e) => e.render).sort(), ['renderBarChart', 'renderBulletChart', 'renderCalendarChart', 'renderDeltaPill', 'renderDonutChart', 'renderLineChart', 'renderScatterChart', 'renderSparkline', 'renderStackedBarChart', 'renderWaterfallChart']); assert.ok(charts.every((e) => e.options));
   assert.deepEqual((await get('kit-diagram')).map((e) => [e.id, e.render]), [['default', 'renderDiagram'], ['architecture', 'renderDiagram'], ['quadrant', 'renderDiagram'], ['sequence', 'renderDiagram']]);
   assert.deepEqual((await get('kit-print')).map((e) => e.render), ['renderDocument', 'renderDocument', 'renderDocument']); assert.ok((await get('kit-dashboard')).some((e) => e.mount === 'mountDataTable' || e.render === 'renderDataTable'));
   assert.deepEqual((await get('city-ranking-cells'))[0].before, ['gap']);

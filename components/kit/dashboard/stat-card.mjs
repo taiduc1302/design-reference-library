@@ -17,9 +17,10 @@
  *     valueKind?: 'number' (25 px, default) | 'text' (16 px, for a name),
  *     label:      text,
  *     rows?:      0–4 of { label, value, emphasis?: boolean, tone?: role | { delta, goodWhen } },
- *     explanation: { title?, body: text | [text | { strong }], notes?: [{ term, text }], footnote?: text }
+ *     explanation?: { title?, body: text | [text | { strong }], notes?: [{ term, text }], footnote?: text }
+ *                 (without it the card is its face: nothing flips, and it is no Tab stop)
  *   }
- * Options: { bare, width, height, palette: { good, bad, accent }, placeholder }.
+ * Options: { bare, width, height, contrast, palette: { good, bad, accent }, placeholder }.
  */
 import { flipCard, CARD_ICONS, TIP_HEAD, TIP_P } from '../../fidelity/city-dashboard/city-page-html.mjs';
 import { derivedFrom, escapeHtml, object, text, oneOf, list, ident, rich, strongSegment, icon, palette, resolveTone, host, mountItem, wireDisclosures, isMissing } from './kit-core.mjs';
@@ -65,8 +66,9 @@ function explanationHtml(x, path) {
 
 /** The flip markup without its focusable wrapper (what the port's measure functions return). */
 export function statCardBody(input, opts = {}) {
-  object(input, 'statCard');
-  const colors = palette(STAT_CARD_PALETTE, opts.palette);
+  // The port's cards always have their explanation. Without one the card is the same face, and the empty panel goes.
+  const plain = isMissing(object(input, 'statCard').explanation);
+  const colors = palette(STAT_CARD_PALETTE, opts.palette, 'opts.palette', opts);
   const placeholder = opts.placeholder ?? '–';
   const tone = resolveTone(input.tone, ROLES, 'statCard.tone', 'accent');
   const main = colors[tone];
@@ -77,7 +79,7 @@ export function statCardBody(input, opts = {}) {
     const style = row.emphasis || rowTone ? `font-size:13px;font-weight:700;color:${colors[rowTone ?? 'accent']}` : 'font-size:13px;font-weight:600;color:#333333';
     return [escapeHtml(text(row.label, `${p}.label`)), escapeHtml(text(row.value, `${p}.value`, { fallback: placeholder })), style];
   });
-  return flipCard({
+  const html = flipCard({
     kind: escapeHtml(ident(input.id, 'statCard.id', { fallback: 'stat' })),
     icon: icon(input.icon, STAT_CARD_ICONS, 'statCard.icon').body,
     iconStroke: main,
@@ -85,17 +87,19 @@ export function statCardBody(input, opts = {}) {
     valueStyle: VALUE_STYLE[oneOf(input.valueKind, ['number', 'text'], 'statCard.valueKind', 'number')],
     label: escapeHtml(text(input.label, 'statCard.label')),
     rows,
-    tip: { color: main, html: explanationHtml(input.explanation, 'statCard.explanation') },
+    tip: { color: main, html: plain ? '' : explanationHtml(input.explanation, 'statCard.explanation') },
   });
+  return plain ? html.replace(`<div class='cty-flip__tip' data-tip-color='${main}' style='background:${main}'></div>`, '') : html;
 }
 
-/** The card as HTML. `opts.bare` returns the focusable card for a shell frame; otherwise a standalone box. */
+/** The card as HTML. `opts.bare` returns the card alone for a shell frame; otherwise a standalone box. */
 export function renderStatCard(input, opts = {}) {
   const body = statCardBody(input, opts);
   const label = text(input.ariaLabel, 'statCard.ariaLabel', { fallback: String(input.label) });
   const rows = input.rows?.length ?? 0;
   const height = STAT_CARD_SIZE.height + Math.max(0, rows - 2) * STAT_CARD_SIZE.rowHeight;
-  return host(`<div class='cty-card' tabindex='0' role='group' aria-label='${escapeHtml(label)}'>${body}</div>`, { item: 'stat-card', height }, opts);
+  const card = isMissing(input.explanation) ? "class='kd-card'" : "class='cty-card' tabindex='0'";
+  return host(`<div ${card} role='group' aria-label='${escapeHtml(label)}'>${body}</div>`, { item: 'stat-card', height }, opts);
 }
 
 /** Mount with touch-tap and Esc handling for the explanation. Returns { update(nextInput), destroy() }. */

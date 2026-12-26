@@ -33,7 +33,7 @@ import { EXEC_LAYOUT } from '../../fidelity/city-dashboard/city-dashboard.mjs';
 import { renderNavigator, renderNavIconSet, renderActionButton, INFO_ICON, NAV_ICONS, FILTER_ICON, BELL_ICON } from '../../fidelity/city-dashboard/city-native.mjs';
 import { shellFrameSvg, FRAME_SHAPES } from '../../fidelity/city-dashboard/city-report.mjs';
 import { emblemSvg } from '../../fidelity/city-dashboard/city-art.mjs';
-import { derivedFrom, escapeHtml, safeLinkUrl, object, text, number, oneOf, list, ident, icon, KitInputError, isMissing, wireDisclosures } from './kit-core.mjs';
+import { derivedFrom, escapeHtml, safeLinkUrl, object, text, number, oneOf, list, ident, icon, contrastAttr, KitInputError, isMissing, wireDisclosures } from './kit-core.mjs';
 import { pageHeaderBody } from './page-header.mjs';
 import { wireControls } from './controls.mjs';
 import { renderKitItem } from './items.mjs';
@@ -100,6 +100,11 @@ export const STACK_DEFAULTS = Object.freeze({
   'chart-header': Object.freeze({ height: 'auto' }),
   'insight-panel': Object.freeze({ height: 'auto', surface: true }),
   'data-table': Object.freeze({ height: 'auto' }),
+  'bar-list': Object.freeze({ height: 'auto' }),
+  'status-dot': Object.freeze({ height: 'auto' }),
+  'progress-ring': Object.freeze({ height: 'auto' }),
+  timeline: Object.freeze({ height: 'auto' }),
+  'empty-state': Object.freeze({ height: 'auto' }),
 });
 
 /** Kit panels that can lie over the page as the report's pane: type → render(input, opts). */
@@ -142,7 +147,8 @@ function renderVisuals(visuals, path, ctx) {
     if (!isMissing(v.item)) {
       object(v.item, `${p}.item`);
       type = v.item.type;
-      html = renderKitItem(type, v.item.input, { placeholder: ctx.opts.placeholder, ...(v.item.opts ?? {}), bare: true }, `${p}.item`);
+      html = renderKitItem(type, v.item.input, { placeholder: ctx.opts.placeholder, contrast: ctx.opts.contrast, ...(v.item.opts ?? {}), bare: true }, `${p}.item`);
+      if (type === 'skeleton') type = v.item.input.item; // it stacks like the item it stands for, so that nothing moves when that arrives
     } else if (typeof v.html === 'string') html = v.html;
     else throw new KitInputError(p, 'a visual with `html` (trusted markup) or `item: { type, input }`', v);
     // `as` opts into one of the port's named container styles (e.g. 'table': inset, scrolling); otherwise the
@@ -243,7 +249,7 @@ export function renderReportShell(input, opts = {}) {
   const ctx = { ids: new Set(), height, opts };
   const body = renderVisuals(input.visuals, 'shell.visuals', ctx);
   const rootStyle = height === G.canvas.height ? '' : ` style='--kd-ch:${height}'`;
-  return `<div class='cty kd kd-shell' data-page='${escapeHtml(active ?? '')}'${rootStyle}>` +
+  return `<div class='cty kd kd-shell' data-page='${escapeHtml(active ?? '')}'${contrastAttr(opts)}${rootStyle}>` +
     "<div class='cty__stage'><div class='cty__canvas'>" +
     shellFrameSvg({ support: supportLabel, supportY: r2(actionY - 10.71), parts, emblem, height }) +
     visual('navIcons', G.navIcons, renderNavIconSet(pages, active)) +
@@ -277,7 +283,8 @@ export function fitShell(target, { maxScale = 1.5 } = {}) {
 
 /**
  * Mount the shell. Options: onNavigate(pageId), onAction(actionId), onSelect({ control, id, visual }),
- * onFilter({ values }) and onFilterChange({ values, group, reason }) for a filter panel in `overlay`, maxScale.
+ * onFilter({ values }) and onFilterChange({ values, group, reason }) for a filter panel in `overlay`, maxScale,
+ * contrast ('aa' for the whole page: header, visuals and pane).
  * A pane in `overlay` is closed by the caller: its close button, the dimmed page and Esc call
  * onAction('close'). Focus moves into a pane when it appears and back to the button that opened it. The shell is controlled: callbacks report intent, `update(nextInput)` re-renders (focus is kept
  * on the same control). Toggles and tile groups move their own selection; cards open on tap, Esc closes.

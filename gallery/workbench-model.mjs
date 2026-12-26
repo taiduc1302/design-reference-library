@@ -32,7 +32,7 @@ export function examplesOf(item, fixtures, mod) {
   for (const [name, value] of Object.entries(fixtures)) {
     if (name.startsWith('EXAMPLE_') && name !== p.fixture) {
       // A kit: EXAMPLE_STAT_CARD belongs to renderStatCard when there is one, otherwise to the kit's main function.
-      const camel = name.slice(8).toLowerCase().replace(/(^|_)([a-z\d])/g, (_, __, c) => c.toUpperCase()); const stem = [camel, `${camel}Chart`].find((s) => item.exports.render.includes(`render${s}`)); const known = stem && !(plain(value) && 'kind' in value);
+      const camel = name.slice(8).toLowerCase().replace(/(^|_)([a-z\d])/g, (_, __, c) => c.toUpperCase()); const stem = [camel, `${camel}Chart`].find((s) => item.exports.render.includes(`render${s}`)); const known = stem && !(plain(value) && 'kind' in value && plain(first) && 'kind' in first);
       const call = known ? { render: `render${stem}`, mount: item.exports.mount.includes(`mount${stem}`) ? `mount${stem}` : null, before: [], options: undefined } : { ...main };
       if (name === root) continue;
       add(name.slice(8).toLowerCase().replaceAll('_', '-'), wordsOf(name), { ...call, input: pair(value) ? value.data : value, options: pair(value) ? value.options : call.options });

@@ -21,13 +21,16 @@ const view = mountStatCard(document.querySelector('#card'), {
 
 `kit-dashboard.css` is the only sheet to link: it imports the port's stylesheets.
 
-Live pages (serve the repository root over HTTP): [`examples/items.html`](./examples/items.html) shows every item with stress states, [`examples/ferry-dashboard.html`](./examples/ferry-dashboard.html) is a whole page.
+**See it.** What there is to open depends on the copy you have:
+
+- *An exported copy* (made with `scripts/export_component.py`): `examples/kit-dashboard.html` at the top of the export, a whole page with fictional data. For one item, mount its `EXAMPLE_…` input, for example `mountDataTable(element, EXAMPLE_DATA_TABLE)`; `index.mjs` exports one per item.
+- *The library itself* (serve its root over HTTP): `components/kit/dashboard/examples/items.html` shows every item with stress states, `components/kit/dashboard/examples/ferry-dashboard.html` is the whole page. These pages, the City preset, the tests, the QA script and the evidence pictures named below stay in the library; an export does not hold them.
 
 ## Items
 
 | Item (`render…` / `mount…`) | Input | Reference size |
 |---|---|---|
-| `StatCard` | icon, value, label, up to 4 rows, explanation that flips up on hover, focus or tap | 222 × 173 |
+| `StatCard` | icon, value, label, up to 4 rows; optional explanation that flips up on hover, focus or tap | 222 × 173 |
 | `PageHeader` | title, up to 6 `{ label, value, accent? }` | 817 × 63 |
 | `ChartHeader` | pill, title, headline, sub line; text segments with tones and trend icons | 560 × 159 |
 | `Toggle` | 2–6 `{ id, label }`, `active` | 220 × 25 |
@@ -36,11 +39,36 @@ Live pages (serve the repository root over HTTP): [`examples/items.html`](./exam
 | `DataTable` | caption, 1–24 columns (key, label, align, number format, sortable), up to 5000 rows; sort, text filter, pages, sticky first column, selection, empty states | fluid; a card per row at 520 px and less |
 | `InsightPanel` | headline, text with highlighted values, optional explanation line, rule colour | 471 × 210 in the report; as tall as its content otherwise |
 | `NotificationPanel` | title, subtitle, badge, 0–8 toned cards (label, meta, title, text with highlighted values), a light closing card, an empty state | 280 × 720; `height: 'auto'` follows the content |
+| `BarList` | title, up to 50 `{ label, value, note?, href?, tone? }`; sorted, on one common scale from zero | fluid, 320 px and more |
+| `StatusDot` | `{ label, tone, detail? }`, or a named list of up to 24 | as wide as its words |
+| `ProgressRing` | label, value of a whole, optional target and caption; words under or beside it | 112 px ring, `size` 64–240 |
+| `Timeline` | title, up to 100 events `{ time, title, body?, tone?, current?, group? }` | fluid; the time stands above the event at 420 px and less |
+| `EmptyState` | title, text, kind (`empty`, `search`, `error`), up to 2 actions | fluid, 160 px high or more |
+| `Skeleton` | the name of a kit item (or `block`) whose data is loading, optional sample input | that of the item |
 | `ReportShell` | navigation (1–12 pages), header, up to 3 actions, background frames, positioned visuals, a kit panel as the pane over the page | 1280 × 720, scales |
 
 The full input of each item is in the comment at the top of its module. `renderKitItem(type, input)` renders an item by name, which lets the shell take a page as plain data: `visuals: [{ id, x, y, w, h, item: { type: 'stat-card', input } }]`.
 
-Options shared by the items: `width`, `height`, `bare` (fragment without the host box), `placeholder` for missing values and, on `StatCard`, `PageHeader` and `ChartHeader`, `palette` (colour roles).
+Options shared by the items: `width`, `height`, `bare` (fragment without the host box), `contrast` (next section), `placeholder` for missing values and, on `StatCard`, `PageHeader` and `ChartHeader`, `palette` (colour roles).
+
+## Contrast: use `contrast: 'aa'` when people have to read the page
+
+The default look is the source report's, and part of its text is below the 4.5:1 that WCAG 2 AA asks for: the stat card's row labels (`#999999`, 2.85:1), its red (`#C75B5B`, 4.14:1), the notes in its explanation, white wording on light tiles, hints and footnote of the filter panel, dates and the red badge of the notification panel, the green of the insight panel, disabled buttons. A page with these fails a contrast check.
+
+```js
+mountStatCard(element, input, { contrast: 'aa' });       // one item
+mountReportShell(element, page, { contrast: 'aa' });     // a whole page: header, visuals and pane
+```
+
+```html
+<html data-kd-contrast="aa">                             <!-- or once for every kit item on the page -->
+```
+
+- Use it for every page that goes to readers, and always when the page must pass an accessibility check. Leave it out only when you need the source report's exact colours.
+- Every text of every kit item then reaches at least 4.5:1 on what is painted behind it, also inside an open explanation, under the pointer and on a button with nothing to do. Size, weight and layout do not change; white wording on a tile gets a dark plate, so that any picture works.
+- With your own `palette`, a role below 4.5:1 on white is refused with an error that names it. The attribute on the page cannot check that: it only replaces the source report's colours. `contrastRatio(text, background)` gives you the figure for a colour of your own.
+- `InsightPanel` and `ChartHeader` have no background of their own: the figures hold on white and on the shell's light grey (`#F7F7F9`), not on a darker surface of yours.
+- Text only. The focus ring (`#04A8D1`, 2.78:1 on white), borders and dots keep the source report's colours. Markup in your own `html` slots is yours.
 
 ## Filter panel
 
@@ -62,7 +90,7 @@ mountFilterPanel(element, {
 - For assistive technology: the panel is a group named by its title, a multiple-choice list is a group named by its label and described by its hint, and the summary of active filters is a live region.
 - `renderFilterPanel` is a block for a page column: it takes the width of its container, also at 390 px. In a report shell pass `overlay: { item: { type: 'filter-panel', input } }`: the panel is then the report's pane, a modal dialog with the dimmed page and a close button; below 1000 px it is a sheet at the left edge that stays in view while the page scrolls. The shell moves focus into the pane and back, keeps Tab inside it, and reports the choice through `onFilter` and a request to close through `onAction('close')`.
 - The pane is the author's 220 × 700 px box as a minimum. More groups make it longer and its frame scrolls.
-- Contrast: hints (10 px at 50 % white) and the footnote (8 px at 40 % white) are the author's and are below 4.5:1 on the navy. Do not put anything a reader must see there.
+- Contrast: hints (10 px at 50 % white) and the footnote (8 px at 40 % white) are the author's and are below 4.5:1 on the navy, more so in the pane, which lets the page shine through. Use `contrast: 'aa'`, or put nothing there that a reader must see.
 
 ## Data table
 
@@ -129,6 +157,41 @@ renderNotificationPanel({
 - In a report shell pass `overlay: { item: { type: 'notification-panel', input } }` for the report's pane at the right edge (a modal dialog; the shell handles focus, Esc and `onAction('close')`).
 - The cards have no buttons or links: this is a panel to read.
 
+## Bar list, status dot, progress ring, timeline, empty state
+
+Five small blocks in the kit's look. They are original code without a port behind them; their text reaches 4.5:1 without the `contrast` option.
+
+```js
+import { mountBarList, mountProgressRing, mountEmptyState } from './components/kit/dashboard/index.mjs';
+
+mountBarList(a, { title: 'Passengers by route', valueLabel: 'June 2026', limit: 5, items: [{ label: 'Kestrel Sound', value: 184200 }, { label: 'Gull Rock', value: 27500 }] });
+mountProgressRing(b, { label: 'On-time departures', value: 92.4, decimals: 1, target: 95 });
+mountEmptyState(c, { kind: 'search', title: 'No sailings match these filters', actions: [{ id: 'clear', label: 'Clear filters' }] }, { onAction: (id) => {} });
+```
+
+- **Bar list**: for a ranking with long names. Bars start at zero and share one scale; negative values are refused, missing ones stand last without a bar. `max` sets the value of a full bar (100 for percentages). `limit` shows the first ones and says how many are left out. It is a real list: the values are text, the bars decoration.
+- **Status dot**: the words are required, because colour alone says nothing to many readers; each tone also has its own shape. `hideLabel` keeps them for screen readers and as a tooltip, which touch and keyboard users do not get: use it where the words stand elsewhere on the page. `pulse` stops with reduced motion.
+- **Progress ring**: for one share of one whole. Above the whole the ring is full and the figure says 124%; 99.7% reads ">99%", not 100%. For several shares side by side take a bar list: lengths compare better than arcs.
+- **Timeline**: draws the events in the order you give. `datetime` is the same moment for machines, `group` puts a heading over a run of events (a day, a phase), `current` marks one with the word "Now". The distance between marks is not proportional to time.
+- **Empty state**: say what is missing and what to do about it. `search` and `error` are marked as a status (`role="status"`), so that a screen reader can announce them; an empty list is not.
+- `headingLevel` (2–6, default 3) fits the titles of bar list, timeline and empty state into your page's outline.
+- Bar list, timeline and empty state bring a white surface; put the status dot and the ring on a surface of yours. In a report shell all of them take the width of their frame. Give it enough height too: a bar list, a timeline or an empty state in a frame that is too low scrolls, the other two are cut.
+
+## Skeleton: while the data is loading
+
+```js
+import { mountSkeleton, mountDataTable } from './components/kit/dashboard/index.mjs';
+
+mountSkeleton(element, { item: 'data-table', input: tableWithTypicalWords, label: 'Loading routes' });
+const table = mountDataTable(element, await loadRoutes());   // the same element: nothing moves
+```
+
+- The item draws itself, then its words become bars of the same length and its icons plain shapes. So every item of the kit has a skeleton, with the item's own size.
+- Give `input` the shape you expect: the same number of rows and words of about the same length. Without it a typical shape stands in (`SKELETON_INPUTS`), which is seldom as high as yours. A text that just fits its line can take one line more or less than its bars.
+- `{ item: 'block', height: 225 }` is a plain box for a chart or a part of your own.
+- The drawing is hidden from assistive technology and takes no focus and no click; `label` is there as a status instead. Nothing says "loaded" afterwards: announce it, or move the focus, where a reader waits for it. For less than about a second of waiting show nothing.
+- In a report shell use it as a visual: `item: { type: 'skeleton', input: { item: 'stat-card' } }`.
+
 ## Report shell
 
 - The shell is controlled: `onNavigate(pageId)`, `onSelect({ control, id, visual })` and `onAction(actionId)` report what the reader did; call `update(nextInput)` to change the page. Focus stays on the same control.
@@ -137,7 +200,7 @@ renderNotificationPanel({
 
 ## Behaviour and accessibility
 
-- The stat card's explanation opens on hover, keyboard focus and tap; Esc closes it. Tap and Esc need the mount function.
+- The stat card's explanation opens on hover, keyboard focus and tap; Esc closes it. Tap and Esc need the mount function. A card without `explanation` looks the same at rest, does not move and is not a Tab stop.
 - Toggles use `aria-pressed`; tiles are a radio group with arrow keys. Every tile is also a Tab stop.
 - A header action of the shell can say that its pane is showing: `expanded: true` writes `aria-expanded`.
 - Long titles in the page header end in an ellipsis on wide pages and wrap in narrow containers.
@@ -146,9 +209,9 @@ renderNotificationPanel({
 
 ## Where the look comes from
 
-"City Sustainability Scorecard" by Gus Bavia, MIT ([licence copy](./LICENSE-city-sustainability-scorecard.txt)), `gusbavia/city-sustainability-scorecard` at `87020be37c73b8b5e34c91407919987e55e75780`. Every module exports `DERIVED_FROM` with the port function it reuses and the source paths. Image and URL checks come from the Peaches KPI row port ([licence copy](./LICENSE-the-world-of-peaches.txt)).
+"City Sustainability Scorecard" by Gus Bavia, MIT ([licence copy](./LICENSE-city-sustainability-scorecard.txt)), `gusbavia/city-sustainability-scorecard` at `87020be37c73b8b5e34c91407919987e55e75780`. Every module exports `DERIVED_FROM` with the port function it reuses and the source paths; for the data table and the blocks it says `original: true` and names the projects the idea came from. Image and URL checks come from the Peaches KPI row port ([licence copy](./LICENSE-the-world-of-peaches.txt)).
 
-[`presets/city.mjs`](./presets/city.mjs) maps the source report's own content onto these inputs. It exists for the equivalence proof; do not start from it for your own data.
+`presets/city.mjs` (library only) maps the source report's own content onto these inputs. It exists for the equivalence proof; do not start from it for your own data.
 
 The generic functions added to `city-dashboard/` for the kit (`renderNavigator`, `renderToggleGroup`, `renderTileSlicer`, `shellFrameSvg` and others) return the port's markup for the report's own lists.
 
@@ -156,7 +219,9 @@ The panels are the exception to "import, do not copy": the port's `renderFilterP
 
 ## Checks
 
-- `node --test components/tests/kit-dashboard.test.mjs`
-- `python scripts/qa_kit_dashboard.py` — pixel equivalence with the port, the example pages at 1440 / 1024 / 768 / 390 / 320 px with and without reduced motion, interaction (the filter panel by keyboard, the scrolling notification list, both as the pane of the shell at 1440 and 390 px, the data table by mouse and keyboard and as cards at 390 px), hostile host CSS. Evidence: [`docs/evidence/kit-dashboard/`](../../../docs/evidence/kit-dashboard/).
+Run them in the library; an exported copy has neither the scripts nor the pictures.
 
-Not built: a filter per column, grouped rows and cells with graphics in the table (the port's ranking table has in-cell images: [`city-ranking-cells`](../../fidelity/city-ranking-cells/)).
+- `node --test components/tests/kit-dashboard.test.mjs`
+- `python scripts/qa_kit_dashboard.py` — pixel equivalence with the port, the example pages at 1440 / 1024 / 768 / 390 / 320 px with and without reduced motion, interaction (the filter panel by keyboard, the scrolling notification list, both as the pane of the shell at 1440 and 390 px, the data table by mouse and keyboard and as cards at 390 px; the length of every bar, the painted arc, the line of the timeline and the size of every skeleton against its item), hostile host CSS, and with `contrast: 'aa'` the contrast of every text of every item at 1440 and 390 px. Evidence: `docs/evidence/kit-dashboard/`.
+
+Not built: a tracker and a category bar (the other two blocks of the sweep's list); a filter per column, grouped rows and cells with graphics in the table (the port's ranking table has in-cell images: [`city-ranking-cells`](../../fidelity/city-ranking-cells/)).
