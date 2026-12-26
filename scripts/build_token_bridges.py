@@ -40,6 +40,7 @@ PAIRS += [('muted-foreground', r, TEXT) for r in ('background', 'card', 'popover
 PAIRS += [(fg, bg, GRAPHIC) for fg in ('ring', 'input') for bg in ('background', 'card')] + [('sidebar-ring', 'sidebar', GRAPHIC)]
 # Shown in the document, not enforced: the look decides them.
 SHOWN = [('primary', 'background', TEXT), ('destructive', 'background', TEXT)] + [(f'chart-{n}', 'card', GRAPHIC) for n in range(1, 6)] + [('border', 'card', GRAPHIC)]
+WHITE = '#FFFFFF'  # shadcn/ui's Button and Badge print white on bg-destructive, not destructive-foreground (read at the commit of the lead)
 
 
 class BuildError(Exception):
@@ -126,7 +127,7 @@ def shadcn_css(name: str, system: dict, spec: dict, states: list[dict]) -> str:
     base = states[0]
     sheet = Path(system['css_file']).name
     lines = head(f'{system["title"]} - tokens under the role names of shadcn/ui',
-                 [f'Load after {sheet} and after your own :root block; every value is a reference to a token of {sheet}.', f'Table with contrast: {DOC}'])
+                 [f'Load after {sheet} and after your own :root block; every value is a reference to a token of {sheet}.', f'Table with contrast: {DOC} of the library (an exported copy does not hold it)'])
     pairs = [(role, css_name(system, base, base['roles'][role])) for role in ROLES]
     if 'radius' in spec:
         pairs.append(('radius', css_name(system, base, spec['radius'])))
@@ -141,7 +142,7 @@ def shadcn_css(name: str, system: dict, spec: dict, states: list[dict]) -> str:
 def tailwind_css(name: str, system: dict, spec: dict, states: list[dict]) -> str:
     lines = head(f'{system["title"]} - theme names for Tailwind CSS v4',
                  [f'Import after "tailwindcss", {Path(system["css_file"]).name} and shadcn-{name}.css. A browser ignores this file: only Tailwind reads @theme.',
-                  f'Table with contrast: {DOC}'])
+                  f'Table with contrast: {DOC} of the library (an exported copy does not hold it)'])
     lines.append('@theme inline {')
     lines += [f'  --color-{role}: var(--{role});' for role in ROLES]
     lines += [f'  --{theme}: var({css_name(system, states[0], token)});' for theme, token in spec['tailwind'].items()]
@@ -193,7 +194,9 @@ def document(systems: dict, meta: dict, states: dict) -> str:
             values = [ratio(s['tokens'][s['roles'][fg]]['value'], s['tokens'][s['roles'][bg]]['value']) for s in found]
             enforced = (fg, bg, least) in PAIRS
             lines.append(row([f'`{fg}`', f'`{bg}`'] + [f'{v:.2f}' + ('' if v >= least else ' (below)') for v in values] + [f'{least:g}' if enforced else f'{least:g}, not enforced']))
-        lines += ['', 'The last rows are not enforced: `primary` and `destructive` as text colours, the chart colours and the hairline border are what the look makes them. A row marked "below" needs a label, an underline or a darker colour beside it.', '']
+        white = [ratio(WHITE, s['tokens'][s['roles']['destructive']]['value']) for s in found]
+        lines.append(row(['white (`text-white` of the shadcn/ui Button and Badge)', '`destructive`'] + [f'{v:.2f}' + ('' if v >= TEXT else ' (below)') for v in white] + [f'{TEXT:g}, not enforced']))
+        lines += ['', 'The last rows are not enforced: `primary` and `destructive` as text colours, the chart colours and the hairline border are what the look makes them, and the white label is written in the component. A row marked "below" needs a label, an underline or a darker colour beside it.', '']
     lines += ['## Where the names come from', '',
               'The names are facts about two public projects; no value, code or text of them is in these files.', '',
               '| Lead | Read at | Files read | Licence | Taken |', '|---|---|---|---|---|']
