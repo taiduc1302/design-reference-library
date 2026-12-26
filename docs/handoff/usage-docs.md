@@ -64,20 +64,23 @@ Where the source does the same, the default output is unchanged and the caller i
 
 ### Second pass on 2026-12-25: Peaches pages, tutorial, test donut, theme engine, toggle
 
-- PPG-2: a selection without production rows in the chosen year prints "–" and "no production rows" in the CAGR card (it printed "Infinity", or 100 % down for a country that has earlier rows only). The same repair was needed in the CAGR of the Trade page's map header. The source prints BLANK there ("CAGR —", "0.%", "-year growth"); recorded in deviation D17 of the pages' `SOURCE.md`.
+- PPG-2: a selection without production rows in the chosen year prints "–" and "no production rows" in the CAGR card (it printed "Infinity", or 100 % down for a country that has earlier rows only). The same repair was needed in the CAGR of the Trade page's map header, also for a period of 0 years. What the source would print there ("0.%" and "-2010-year growth", or "-year growth" without any row) was read from the DAX, not run; see deviation D17 of the pages' `SOURCE.md`.
 - PPG-3: with no production rows the Welcome page prints the bare dash that the source measure prints.
 - PPG-4: the Trade page is drawn with a tower of the rows there are; the trade tower has the new input option `sparse` for it and still throws without it. When nobody trades in the chosen year the insight card says so instead of naming a leading region.
 - PPG-5: a model without any row shows 2024, the end of the source's Year table, or the `year` that is given. The two slicers now name a year or a country that is not in their list; before, they showed the first entry while the page was filtered by the other value.
 - PPG-8: a `credit` that is not an array of strings throws `TypeError: credit must be an array of strings`.
 - PPG-9: source behaviour (`_MinYear = 2010` in the trend chart, `_StartYear = 2010` in the map header), unchanged by default; the new input `firstYear` moves the start.
-- For all of these `computePage(input)` returns `warnings`: an unknown country or continent, a year or a table without rows, data that do not start in `firstYear`. The list is empty for the demo fixtures and is never drawn.
+- For all of these `computePage(input)` returns `warnings`: an unknown country or continent, a year, a table or a selection without rows, data that do not start in `firstYear`, a trend chart of one year, and a Trade insight card whose fixed sentences name a rank or countries that do not exist (source behaviour, observation N10). The list is empty for the demo fixtures and is never drawn.
+- An arrow key on a trend chart without points (the chosen year is not after the first one, or nothing is selected) failed inside the engine; it now does nothing. The empty box is source behaviour (N11).
+- A `year`, `firstYear` or row year that is not a whole number from 1 to 9999, and a row that is not an object, throw with their path on every page. Before, 2019.5 failed on the Overview page only and a `null` row inside the engine.
 - WPT-1: `renderTutorialGuide(input, null)`, `renderHowToReadButton(null)` and `mountTutorialGuide(host, input, null)` read `null` as no options.
 - WPT-2: a `null` accessible name of the tutorial guide is the default; a name that is empty or not a string throws and names the entry, before the mount changes the page.
 - WPT-3: the handle of `mountTutorialGuide` has the flag `isOpen`; `open` is only the method. The demo page read `guide.open` as a flag, so it opened the guide on every change of page; it now keeps the state.
 - WTD-1: `donutSvg` without an `idPrefix` numbers its title id (`wtd-1`, `wtd-2`, …) like `renderTestDonut`, and an `idPrefix` is checked.
 - WTD-2: a segment value that is not a finite number is a `TypeError`, values whose sum overflows are refused, and an empty caption no longer leaves a space at the start of the text alternative.
+- The schemas of the tutorial guide and of the toggle refused `null` in optional members that the code reads as left out (`variant`, `badge`, `tip`, …; `labels`, `metrics`, `initialState`). They accept it now, and the usage pages say so.
 - WWT-1: a `labels` value of the toggle that is not an object throws `TypeError: labels must be an object`.
-- OPT-1 for `renderTestDonut`, `donutSvg` and `renderWithWithoutToggle` (and the trade tower and the Peaches pages, which had the same fault): `null` is no options. The City functions of the list are still open.
+- OPT-1 for `renderTestDonut`, `donutSvg` and `renderWithWithoutToggle` (and the trade tower and the Peaches pages with `mountPeachesDashboard`, which had the same fault): `null` is no options. The City functions of the list are still open.
 - PBI-2: a missing or wrong brand colour is named: `primary must be a hex colour such as #c96a3a, got undefined`.
 - PBI-3: source formula (the neutrals take the primary's hue with fixed saturations; the source does not mention greys), palette unchanged. `generatePalette(...).meta.warnings` reports a primary without a hue; recorded as N-pbi-13 in `design-systems/SOURCE.md`.
 - Trade tower: two listed countries with one short form ("China" and "China, mainland") are still printed as two rows named "China", as in the source; `warnings` now names them (observation N5 of the tower's `SOURCE.md`).

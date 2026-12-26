@@ -4,7 +4,7 @@
 //   (catalog/visual-fidelity/report-layouts/peaches.json, `abs` boxes and z order); page backgrounds redrawn (peaches-native.mjs).
 // Each page is a 1280 x 720 canvas scaled to its container; below 1000 px it reflows into a stack (SOURCE.md D4).
 import { idStem, toggleExplanation, wireDismissReset } from '../peaches-kpi-row/peaches-kpi-row.mjs';
-import { createModel, context, FIRST_YEAR, P1_METRICS, P2_METRICS } from './peaches-data.mjs';
+import { createModel, context, isYear, FIRST_YEAR, P1_METRICS, P2_METRICS } from './peaches-data.mjs';
 import { trendTooltip, esc } from './peaches-measures.mjs';
 import { frameSvg, renderPageNavigator, renderDropdownSlicer, renderHowToRead, yearOptions, regionOptions, PAGES } from './peaches-native.mjs';
 import { OVERVIEW } from './peaches-page-overview.mjs';
@@ -39,9 +39,10 @@ export function normaliseState(input = {}) {
   if (!input || !input.data) throw new TypeError('input.data is required (see fixtures.mjs buildDataset)');
   const page = PAGES.includes(input.page) ? input.page : 'Overview';
   const year = Number.isFinite(input.year) ? input.year : null;
+  if (year !== null && !isYear(year)) throw new TypeError('year must be a whole year from 1 to 9999');
   const { credit, firstYear } = input;
   if (credit != null && (!Array.isArray(credit) || credit.some((line) => typeof line !== 'string'))) throw new TypeError('credit must be an array of strings');
-  if (firstYear != null && !Number.isInteger(firstYear)) throw new TypeError('firstYear must be a whole year');
+  if (firstYear != null && !isYear(firstYear)) throw new TypeError('firstYear must be a whole year from 1 to 9999');
   return {
     ...input, page, year, firstYear: firstYear ?? FIRST_YEAR,
     continent: typeof input.continent === 'string' && input.continent ? input.continent : null,
@@ -65,21 +66,41 @@ function pageModel(s) {
   return { mod, model, ctx, m: mod?.compute ? mod.compute(model, ctx, s) : {} };
 }
 /** Input that is drawn without an error but probably not meant: sentences for the caller, never printed on the page. */
-function pageWarnings(s, model, ctx) {
+function pageWarnings(s, model, ctx, m) {
   const out = [];
-  if (s.page !== 'Welcome') {
-    if (s.country && !model.byName.has(s.country)) out.push(`country ${JSON.stringify(s.country)} is not in data.countries: nothing is selected, and the figures that follow the Region slicer are empty.`);
-    else if (!s.country && s.continent && !ctx.names.length) out.push(`continent ${JSON.stringify(s.continent)} has no country in data.countries: nothing is selected, and the figures that follow the Region slicer are empty.`);
-    for (const table of s.page === 'Production' ? ['production'] : ['production', 'trade']) {
-      if (!model[table].some((r) => r.year === ctx.year)) out.push(`data.${table} has no row for ${ctx.year}: its figures are empty.`);
-    }
-  } else if (!model.production.length) out.push('data.production has no row: the cover shows no years and zero totals.');
+  if (s.page === 'Welcome') {
+    const last = model.production.reduce((max, r) => Math.max(max, r.year), 0); // the cover shows the last production year
+    if (!last) out.push('data.production has no row: the cover shows no years and zero totals.');
+    else if (!model.trade.some((r) => r.year === last)) out.push(`data.trade has no row for ${last}, the last year of data.production: the cover shows a trade balance of zero.`);
+    return out;
+  }
+  const name = JSON.stringify(s.country ?? s.continent); // the choice of the Region slicer; a country wins over a continent
+  const selected = (r) => !ctx.set || ctx.set.has(r.country);
+  const chosen = ctx.set?.size > 0;
+  if (s.country && !model.byName.has(s.country)) out.push(`country ${name} is not in data.countries: nothing is selected, and the figures that follow the Region slicer are empty.`);
+  else if (!s.country && s.continent && !ctx.names.length) out.push(`continent ${name} has no country in data.countries: nothing is selected, and the figures that follow the Region slicer are empty.`);
+  for (const table of s.page === 'Production' ? ['production'] : ['production', 'trade']) {
+    const rows = model[table].filter((r) => r.year === ctx.year);
+    if (!rows.length) out.push(`data.${table} has no row for ${ctx.year}: its figures are empty.`);
+    else if (chosen && !rows.some(selected)) out.push(`data.${table} has no row of ${name} for ${ctx.year}: its figures that follow the Region slicer are empty.`);
+  }
+  if (s.page === 'Overview' && ctx.year <= s.firstYear) out.push(`The trend chart is empty: it needs two years, and ${ctx.year} is not after its first year ${s.firstYear}.`);
   // The source starts the trend chart and the Trade page's growth rate in 2010, whatever the data hold (_MinYear, _StartYear).
   const drawn = s.page === 'Trade' ? ['trade', 'The growth rate of the map header'] : s.page === 'Overview' ? [s.metric === 'Production' ? 'production' : 'trade', 'The trend chart'] : null;
-  if (drawn && model[drawn[0]].length) {
-    const start = model[drawn[0]].reduce((min, r) => Math.min(min, r.year), Infinity);
-    if (start > s.firstYear) out.push(`${drawn[1]} starts in ${s.firstYear}, the data in ${start}: the years between are empty and the growth is printed as 0 %. Pass firstYear: ${start}.`);
-    if (start < s.firstYear) out.push(`${drawn[1]} starts in ${s.firstYear}, the data in ${start}: the earlier years are not shown. Pass firstYear: ${start}.`);
+  const rows = drawn && ctx.year > s.firstYear ? model[drawn[0]].filter(selected) : [];
+  if (rows.length) {
+    const start = rows.reduce((min, r) => Math.min(min, r.year), Infinity);
+    const data = chosen ? `the data of ${name}` : 'the data';
+    if (start > s.firstYear) out.push(`${drawn[1]} starts in ${s.firstYear}, ${data} in ${start}: the years between are empty and the growth is printed as 0 %. Pass firstYear: ${start}.`);
+    if (start < s.firstYear) out.push(`${drawn[1]} starts in ${s.firstYear}, ${data} in ${start}: the earlier years are not shown. Pass firstYear: ${start}.`);
+  }
+  // The sentences of the Trade insight card name a rank or three countries, whether or not there are any (SOURCE.md N10).
+  if (s.page === 'Trade') {
+    const t = m.insight;
+    const traders = [t.c1Raw, t.c2Raw, t.c3Raw].filter((c) => c != null).length;
+    const value = `${t.isImport ? 'import' : 'export'} value for ${ctx.year}`;
+    if (t.single && t.selRank == null) out.push(`The Trade insight card prints "#" without a rank: ${JSON.stringify(t.selCountryRaw)} has no ${value}.`);
+    if (!t.single && t.totalRanked && traders < 3) out.push(`The Trade insight card names the three largest countries of ${t.singleRegion ? t.selRegion : t.topRegionName}, but ${traders} of them ${traders === 1 ? 'has' : 'have'} an ${value}: its sentences have empty places.`);
   }
   return out;
 }
@@ -92,7 +113,7 @@ export function computePage(input) {
   const s = normaliseState(input);
   const { model, ctx, m, mod } = pageModel(s);
   if (!mod) return null;
-  return JSON.parse(JSON.stringify({ state: { ...s, data: undefined }, ctx: plainCtx(ctx), ...m, warnings: pageWarnings(s, model, ctx) }));
+  return JSON.parse(JSON.stringify({ state: { ...s, data: undefined }, ctx: plainCtx(ctx), ...m, warnings: pageWarnings(s, model, ctx, m) }));
 }
 /** One visual of a page as HTML (QA harness, static export). */
 export function renderVisual(key, input, options = {}) {
@@ -138,6 +159,7 @@ export function renderPeachesPage(input, options = {}) {
 // ---------------------------------------------------------------- mount
 /** Mounts the dashboard with its interactions; returns { update, destroy, state }. */
 export function mountPeachesDashboard(target, input, options = {}) {
+  options ??= {};
   if (!target || typeof target.replaceChildren !== 'function') throw new TypeError('target must be a DOM element');
   let state = normaliseState(input);
   const idp = idStem(options.idPrefix, `wopd${++counter}`);
@@ -158,7 +180,7 @@ export function mountPeachesDashboard(target, input, options = {}) {
   function drawPageCharts() {
     drawCharts(target, state, { idPrefix: idp });
     const el = target.querySelector("[data-chart='trend']");
-    trendMeta = el?.__meta ?? null;
+    trendMeta = el?.__meta?.vals ? el.__meta : null; // fewer than two values: nothing is drawn, so there is no point to step to
     drawnWidth = el?.offsetWidth ?? 0;
   }
   function render() {

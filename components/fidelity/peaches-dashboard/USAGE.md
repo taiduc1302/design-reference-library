@@ -140,7 +140,7 @@ The same input, with the rows written out, is `examples[1]` of [`input.schema.js
   The handle has `update(patch)` (merged into the state, then the page is drawn again; it does not call `onChange`), the read-only `state`, and `destroy()`. Call `destroy()` when you remove the page: one listener lives on `document` and a `ResizeObserver` watches `target`. Throws `TypeError: target must be a DOM element`, and everything listed under [What throws](#what-throws).
 - **`renderPeachesPage(input, { idPrefix })`** returns one page as a string. The script-drawn charts (the trend chart of the Overview page and the others a page draws after layout) are empty boxes in that string until `drawCharts` runs in a browser.
 - **`drawCharts(root, input, { idPrefix })`** draws those charts into markup that `renderPeachesPage` produced, at their real size. Use the same `idPrefix`.
-- **`computePage(input)`** returns the JSON model of one page: the normalised `state` (without `data`), the filter context `ctx` and the values of every visual, keyed like the source measures where that helps, and `warnings`: a list of sentences about input that is drawn but probably not what you meant (an unknown country or continent, a year or a table without rows, data that do not start in `firstYear`). The list is empty for ordinary input and is never printed on the page: read it in a test or log it.
+- **`computePage(input)`** returns the JSON model of one page: the normalised `state` (without `data`), the filter context `ctx` and the values of every visual, keyed like the source measures where that helps, and `warnings`: a list of sentences about input that is drawn but probably not what you meant (an unknown country or continent, a year, a table or a selection without rows, data that do not start in `firstYear`, a trend chart of one year, a Trade insight sentence with an empty place). The list is empty for ordinary input and is never printed on the page: read it in a test or log it.
 - **`renderVisual(key, input, { idPrefix })`** returns one visual of the current page as a string; `key` is a name from the table below. Throws `RangeError: unknown visual <key> on page <page>`.
 - **`normaliseState(input)`** returns the state with every default filled in; **`modelFor(data)`** returns the indexed model, cached per `data` object (pass the same object again and it is not rebuilt).
 - `PAGES`, `PAGE_MODULES`, `LAYOUTS` and `SOURCE` are frozen tables.
@@ -165,23 +165,23 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 | Field | Type | Required | Default | Meaning, units, formatting, behaviour when missing |
 |---|---|---|---|---|
 | `data` | object | yes | – | The model: a list of countries and two fact tables in long form, one row per country, year and element. Missing, null or without one of the three arrays: the page throws. |
-| `data.countries` | array of object | yes | – | Every country of the model. The Trade page needs at least four countries with production above zero and three with export (or import) value above zero in the chosen year; with fewer it throws (open defect PPG-4). Limits: at least 1 items. |
+| `data.countries` | array of object | yes | – | Every country of the model. With fewer than four producers or three traders in the chosen year the Trade page is drawn with the rows there are, and computePage(input).towerModel.warnings counts the missing ones. Limits: at least 1 items. |
 | `data.countries[].name` | string | yes | – | Name as printed. A few official names are shortened for display as in the source ("United States of America" becomes "USA"). Limits: not blank. |
 | `data.countries[].continent` | "Europe" \| "Asia" \| "Americas" \| "Africa" \| "Oceania" | yes | – | One of the five continents of the source; the region slicer, the regional share and the tile map are built from them. |
 | `data.countries[].flagUrl` | string | no | – | Image for the top exporter or importer on the Trade page and in the KPI row. An https URL, a relative path or a data:image URL; anything else is dropped and no flag is drawn. |
-| `data.production` | array of object | yes | – | Production facts. May be empty: the pages then show zeros, and two of them print "Infinity" (open defects PPG-2, PPG-3). |
+| `data.production` | array of object | yes | – | Production facts. May be empty: the pages then show zeros and dashes, and computePage(input).warnings says so. |
 | `data.production[].country` | string | yes | – | Must be the name of an entry of countries, spelled the same; otherwise the page throws. |
-| `data.production[].year` | number | yes | – | Calendar year. Years before 2010 are stored but never shown by the trend chart, which always starts at 2010. |
+| `data.production[].year` | integer | yes | – | Calendar year; anything but a whole number from 1 to 9999 throws. The trend chart starts in firstYear (2010 unless you pass it) and leaves earlier years out. Limits: ≥ 1, ≤ 9999. |
 | `data.production[].element` | "Production" \| "Area harvested" \| "Yield" | yes | – | What the value measures. Production in tonnes, Area harvested in hectares, Yield in kg per hectare (printed as t/ha). A row with any other element is ignored without a word. |
 | `data.production[].value` | number | yes | – | The value. Two rows for the same country, year and element are added up. Negative values are not refused. |
-| `data.trade` | array of object | yes | – | Trade facts. May be empty on every page but Trade. |
+| `data.trade` | array of object | yes | – | Trade facts. May be empty: the pages then show zeros and dashes, and computePage(input).warnings says so. |
 | `data.trade[].country` | string | yes | – | Must be the name of an entry of countries, spelled the same; otherwise the page throws. |
-| `data.trade[].year` | number | yes | – | Calendar year. Years before 2010 are stored but never shown by the trend chart, which always starts at 2010. |
+| `data.trade[].year` | integer | yes | – | Calendar year; anything but a whole number from 1 to 9999 throws. The trend chart starts in firstYear (2010 unless you pass it) and leaves earlier years out. Limits: ≥ 1, ≤ 9999. |
 | `data.trade[].element` | "Export value" \| "Import value" \| "Export quantity" \| "Import quantity" | yes | – | What the value measures. Values in 1000 USD, quantities in tonnes. A row with any other element is ignored without a word. |
 | `data.trade[].value` | number | yes | – | The value. Two rows for the same country, year and element are added up. Negative values are not refused. |
 | `page` | "Welcome" \| "Overview" \| "Production" \| "Trade" \| "Tabular View" | no | `"Overview"` | The page to show. Any other value shows Overview. |
-| `year` | number \| null | no | – | Year of the Year slicer. null, missing or not a number: the latest year that has any row (2024, the end of the source's Year table, when no row exists). A year without rows shows zeros, "(none)" and dashes, and computePage(input).warnings names it. Default: the latest year in the data. |
-| `firstYear` | integer \| null | no | `2010` | First year of the trend chart (Overview page) and of the growth rate in the map header (Trade page). The source starts both in 2010 whatever the data hold; pass the first year of your data when it is another one. computePage(input).warnings says so when the two differ. The CAGR card of the Production page and the growth line of the Trade insight always start with the first row. |
+| `year` | integer \| null | no | – | Year of the Year slicer, a whole number from 1 to 9999; another number throws. null, missing or not a number: the latest year that has any row (2024, the end of the source's Year table, when no row exists). A year without rows shows zeros, "(none)" and dashes, and computePage(input).warnings names it. Default: the latest year in the data. Limits: ≥ 1, ≤ 9999. |
+| `firstYear` | integer \| null | no | `2010` | First year of the trend chart (Overview page) and of the growth rate in the map header (Trade page). The source starts both in 2010 whatever the data hold; pass the first year of your data when it is another one. computePage(input).warnings says so when the two differ. The trend chart needs two years: when the chosen year is not after firstYear it stays empty, as in the source. The CAGR card of the Production page and the growth line of the Trade insight always start with the first row. Limits: ≥ 1, ≤ 9999. |
 | `continent` | string \| null | no | – | Region slicer: restricts every visual to the countries of one continent. A name that no country has selects nothing (zeros); computePage(input).warnings names it. |
 | `country` | string \| null | no | – | Region slicer: one country; wins over continent. A name that is not in countries selects nothing (zeros) without an error; computePage(input).warnings names it. |
 | `metric` | "Production" \| "Export Value" \| "Import Value" \| "Trade Balance" | no | `"Production"` | Overview page: the metric of the trend chart, the regional share and the map, and the highlighted KPI card. Any other value counts as Production. |
@@ -227,10 +227,14 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 | `data.trade[0].value` missing | as above | `TypeError` | `trade[0] needs numeric year and value` |
 | `sourceLabel` = `5` | not a string (Overview page) | `TypeError` | `sourceLabel must be a non-empty string` |
 | `credit` = `"Harbourline"` | a string instead of an array, or an entry that is not a string | `TypeError` | `credit must be an array of strings` |
-| `firstYear` = `"2015"` | not a whole number | `TypeError` | `firstYear must be a whole year` |
+| `firstYear` = `"2015"` | not a whole number | `TypeError` | `firstYear must be a whole year from 1 to 9999` |
+| `year` = `2019.5` | a number that is not a whole year from 1 to 9999 | `TypeError` | `year must be a whole year from 1 to 9999` |
+| `data.production[0].year` = `2019.5` | as above, in a row of either table | `TypeError` | `production[0].year must be a whole year from 1 to 9999` |
+| `data.production[0]` = `null` | a row that is null or not an object | `TypeError` | `production[0] must be an object` |
+| `data.trade[0]` = `null` | as above | `TypeError` | `trade[0] must be an object` |
 <!-- usage:end throws -->
 
-Thrown by the Trade page only, from the trade tower it embeds: `RangeError: producers must contain at least 4 countries with production > 0` and `RangeError: exporters must contain at least 3 countries with value > 0` (`importers` for the import flow). They also come up after mounting, when the reader picks a year that has too few rows.
+Data that are thin or empty do not throw, on any page: see [What is accepted silently](#what-is-accepted-silently) and `computePage(input).warnings`. The errors of the embedded trade tower about too few producers or traders do not come up here, because the page asks it for the rows there are.
 
 ### What is accepted silently
 
@@ -242,6 +246,7 @@ Thrown by the Trade page only, from the trade tower it embeds: `RangeError: prod
 | `year` missing | The latest year of the data (2025 here). |
 | `year` = `2019` | Every visual for 2019; the trend chart runs from 2010 to that year. |
 | `year` = `2030` | A year without rows: zeros and "(none)" as the leader; computePage(input).warnings says so. |
+| `year` = `2010` | The first year of the chart: the trend chart stays empty (it needs two years); computePage(input).warnings says so. |
 | `firstYear` = `2015` | The trend chart and its growth start in 2015. |
 | `continent` missing | All regions. |
 | `continent` = `"Europe"` | The two European countries only. |
@@ -259,6 +264,7 @@ Thrown by the Trade page only, from the trade tower it embeds: `RangeError: prod
 | `data.production[0].element` missing | A row without a known element is ignored: here the first country loses its 2010 production. |
 | `data.trade[0].element` missing | As above for a trade row. |
 | `data.production` = `[]` | No production rows: the Overview page shows zeros. |
+| `data.trade` = `[]` | No trade rows: zero exports and imports; computePage(input).warnings says so. |
 | `heroImageUrl` = `"javascript:alert(1)"` | An address that is not https, relative or data:image is dropped. |
 | `page` = `"Trade"` | The Trade page for the same state. |
 | `page` = `"Production"` | The Production page. |
@@ -330,8 +336,8 @@ What you can rely on (after `mountPeachesDashboard`):
 - `prefers-reduced-motion: reduce` shows drawn lines, fades and bars in their final state and stops the waffle's 5-second advance; `forced-colors: active` is styled.
 
 Known gaps:
-- On a touch screen a second tap on an explanation does not close it; a tap elsewhere does (open defect TCH-1).
-- In the stack at 390 px the value labels of neighbouring years in the trend chart overlap (PPG-1).
+- In a narrow trend chart (the stack at 390 px) the labels that would run into each other are left out; the tooltip still gives every year (deviation D18).
+- Mounted at 1440 px after the web fonts are already loaded, Chromium paints the title and the sidebar labels beside their places (open defect PPG-10).
 - The tile map carries values as colour only; the numbers are in the Tabular View.
 - Not run: screen readers, Firefox, Safari, a real Windows contrast theme.
 
@@ -342,7 +348,9 @@ Known gaps:
 ## Limits and deviations worth knowing
 
 - The trend chart starts in 2010, as in the source, and ends at the chosen year. When your data start in another year pass `firstYear`; `computePage(input).warnings` says when the two differ. The growth rate in the map header of the Trade page follows the same option.
-- A selection or a year without rows is drawn, not refused: zeros, "(none)", and "–" where the source would divide by nothing. `computePage(input).warnings` names an unknown country or continent, a year without rows and an empty table; the page itself does not say it.
+- A selection or a year without rows is drawn, not refused: zeros, "(none)", and "–" where there is no period to grow over. `computePage(input).warnings` names an unknown country or continent, and a year, a table or a selection without rows; the page itself does not say it.
+- The Trade insight card writes the rank of the selected country, or three countries of the region, into fixed sentences, as the source measure does. Without that many traders the sentence has empty places ("led by , and .", "ranked #"); the warnings name the case. Leave the card out or choose the other trade flow when that can happen.
+- The trend chart needs two years: when the chosen year is not after `firstYear` its box stays empty.
 - Fewer than four producers or three traders in the chosen year: the tower of the Trade page lists the ones there are (`towerModel.warnings` counts the missing rows).
 - With one country selected the KPI row still says "Global" and "1 countries".
 - Photographs, flags, the world map and the event branding of the source are replaced by this library's own drawings (deviations D1, D2, D13).

@@ -8,6 +8,8 @@
 export const CONTINENTS = Object.freeze(['Europe', 'Asia', 'Americas', 'Africa', 'Oceania']);
 export const FIRST_YEAR = 2010; // _MinYear in the trend chart; the Year table is 2010..2024. The page input firstYear replaces it.
 export const LAST_YEAR = 2024; // end of the Year table: the year shown when the data have no row at all
+/** A year the pages can count from: they draw one step per year, so a fraction or a mistyped 20240 must not get in. */
+export const isYear = (value) => Number.isInteger(value) && value >= 1 && value <= 9999;
 // FAOSTAT reports China both as a total and as its parts; the trend chart drops the parts (dax Page-1---002).
 export const CHINA_EXCL_PROD = Object.freeze(['China, mainland', 'China, Taiwan Province of']);
 export const CHINA_EXCL_TRADE = Object.freeze(['China, mainland', 'China, Taiwan Province of', 'China, Hong Kong SAR', 'China, Macao SAR']);
@@ -82,8 +84,10 @@ export function createModel(data) {
   });
   const byName = new Map(countries.map((c) => [c.name, c]));
   const check = (rows, table) => rows.map((r, i) => {
+    if (r === null || typeof r !== 'object') throw new TypeError(`${table}[${i}] must be an object`);
     if (!byName.has(r.country)) throw new RangeError(`${table}[${i}].country "${r.country}" is not in countries`);
     if (!Number.isFinite(r.year) || !Number.isFinite(r.value)) throw new TypeError(`${table}[${i}] needs numeric year and value`);
+    if (!isYear(r.year)) throw new TypeError(`${table}[${i}].year must be a whole year from 1 to 9999`);
     return r;
   });
   const production = check(data.production, 'production');
@@ -178,7 +182,7 @@ export function overviewTrend(model, ctx, metric, firstYear = FIRST_YEAR) {
   const isImport = metric === 'Import Value';
   const isBalance = !isProd && !isExport && !isImport;
   const maxYear = ctx.year;
-  const start = Math.min(firstYear, maxYear); // an earlier year in the slicer: a chart of that one year
+  const start = Math.min(firstYear, maxYear); // the year of the slicer is not after the first one: one value, which the measure's script does not draw
   const years = [];
   for (let y = start; y <= maxYear; y++) years.push(y);
   const tbl = years.map((y) => ({

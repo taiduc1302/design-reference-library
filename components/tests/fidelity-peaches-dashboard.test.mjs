@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
 import { fmt, roundHalfAway, divide, createModel, context, overviewTrend, continentalShare, overviewKpiInput, displayName, CHINA_EXCL_PROD } from '../fidelity/peaches-dashboard/peaches-data.mjs';
 import { renderTrendHeader, buildTrendSvg, trendFmtVal, trendTooltip, renderContinentalShare, esc } from '../fidelity/peaches-dashboard/peaches-measures.mjs';
 import { tradeInsight, tradeBars, mapHeader, tradeMapValues, renderTradeInsight, renderTradeBars, renderMapHeader } from '../fidelity/peaches-dashboard/peaches-page-trade.mjs';
-import { renderPeachesPage, renderVisual, computePage, normaliseState, LAYOUTS, PAGES, PAGE_MODULES } from '../fidelity/peaches-dashboard/peaches-dashboard.mjs';
+import { renderPeachesPage, renderVisual, computePage, normaliseState, mountPeachesDashboard, LAYOUTS, PAGES, PAGE_MODULES } from '../fidelity/peaches-dashboard/peaches-dashboard.mjs';
 import { frameSvg, renderTileMap, regionOptions, renderDropdownSlicer, renderButtonSlicer } from '../fidelity/peaches-dashboard/peaches-native.mjs';
 import { computeKpiRowModel } from '../fidelity/peaches-kpi-row/peaches-kpi-row.mjs';
 import { computeTowerModel } from '../fidelity/peaches-trade-tower/peaches-trade-tower.mjs';
@@ -298,7 +299,7 @@ test('firstYear moves the start of the trend chart and of the map header; the de
   assert.ok(map.expStart > 0);
   // The reader picks a year before the first one: a chart of that year, not of minus five years.
   assert.equal(page({ year: 2010, firstYear: 2015 }).trend.title, 'Production 0y Trend');
-  for (const firstYear of ['2015', 2015.5, NaN]) assert.throws(() => page({ firstYear }), { name: 'TypeError', message: 'firstYear must be a whole year' });
+  for (const firstYear of ['2015', 2015.5, NaN, 0, 20240]) assert.throws(() => page({ firstYear }), { name: 'TypeError', message: 'firstYear must be a whole year from 1 to 9999' });
 });
 
 test('computePage(input).warnings names what is drawn but probably not meant, and is empty for the fixtures', () => {
@@ -309,6 +310,14 @@ test('computePage(input).warnings names what is drawn but probably not meant, an
   assert.deepEqual(warn({ year: 2030 }), ['data.production has no row for 2030: its figures are empty.', 'data.trade has no row for 2030: its figures are empty.']);
   assert.deepEqual(warn({ year: 2030, page: 'Production' }), ['data.production has no row for 2030: its figures are empty.']);
   assert.deepEqual(warn({ page: 'Welcome', data: { ...BASE.data, production: [] } }), ['data.production has no row: the cover shows no years and zero totals.']);
+  assert.deepEqual(warn({ page: 'Welcome', data: { ...BASE.data, trade: [] } }), ['data.trade has no row for 2024, the last year of data.production: the cover shows a trade balance of zero.']);
+  // The selection is judged, not the whole table.
+  assert.deepEqual(warn({ data: STATES.sparse.data, country: 'Sundar', page: 'Production' }), ['data.production has no row of "Sundar" for 2024: its figures that follow the Region slicer are empty.']);
+  const veloria = { ...BASE.data, production: BASE.data.production.filter((r) => r.country !== 'Veloria' || r.year >= 2018) };
+  assert.deepEqual(warn({ data: veloria }), []);
+  assert.deepEqual(warn({ data: veloria, country: 'Veloria' }), ['The trend chart starts in 2010, the data of "Veloria" in 2018: the years between are empty and the growth is printed as 0 %. Pass firstYear: 2018.']);
+  assert.deepEqual(warn({ firstYear: 2020, year: 2015 }), ['The trend chart is empty: it needs two years, and 2015 is not after its first year 2020.']);
+  assert.deepEqual(warn({ year: 2010 }), ['The trend chart is empty: it needs two years, and 2010 is not after its first year 2010.']);
   const late = since(BASE.data, 2018);
   assert.deepEqual(warn({ data: late }), ['The trend chart starts in 2010, the data in 2018: the years between are empty and the growth is printed as 0 %. Pass firstYear: 2018.']);
   assert.deepEqual(warn({ data: late, page: 'Trade' }), ['The growth rate of the map header starts in 2010, the data in 2018: the years between are empty and the growth is printed as 0 %. Pass firstYear: 2018.']);
@@ -322,6 +331,71 @@ test('a country named like a member of Object.prototype is drawn with its name o
   const data = buildDataset({ names: { Calvera: 'constructor', Veloria: 'toString' } });
   for (const page of PAGES) for (const state of [{}, { country: 'constructor' }, { country: 'toString', tradeFlow: 'Import', viewMode: 'Table' }]) {
     assert.doesNotMatch(renderPeachesPage({ ...BASE, data, page, ...state }, { idPrefix: 'p' }), /native code|\[object/, page);
+  }
+});
+
+test('Trade insight card: names and ranks that do not exist stay empty as in the measure, and the model says so', () => {
+  const asia = BASE.data.countries.filter((c) => c.continent === 'Asia').map((c) => c.name);
+  const without = (names) => ({ ...BASE, page: 'Trade', data: { ...BASE.data, trade: BASE.data.trade.filter((r) => !names.includes(r.country) || r.element.startsWith('Import')) } });
+  const region = { ...without(asia), continent: 'Asia' };
+  assert.match(visible(renderVisual('insight', region)), /· led by ,  and \.  alone represents \$M \(K tonnes\)\./); // the concatenation of the DAX with BLANK names
+  assert.deepEqual(computePage(region).warnings, ['The Trade insight card names the three largest countries of Asia, but 0 of them have an export value for 2024: its sentences have empty places.']);
+  assert.deepEqual(computePage({ ...region, data: without(asia.slice(1)).data }).warnings, ['The Trade insight card names the three largest countries of Asia, but 1 of them has an export value for 2024: its sentences have empty places.']);
+  assert.deepEqual(computePage({ ...region, tradeFlow: 'Import' }).warnings, []);
+  const country = { ...without(asia), country: 'Calvera' };
+  assert.match(visible(renderVisual('insight', country)), /\|# globally · /);
+  assert.deepEqual(computePage(country).warnings, ['The Trade insight card prints "#" without a rank: "Calvera" has no export value for 2024.']);
+});
+
+test('map header: from a year to itself there is no growth rate', () => {
+  for (const state of [{ year: 2010 }, { year: 2015, firstYear: 2015 }]) {
+    assert.match(visible(renderVisual('mapHeader', { ...BASE, page: 'Trade', ...state })), /\|0-YEAR CAGR\|–\|.*\(one year has no growth rate\)/s);
+  }
+});
+
+test('a year that is not a calendar year and a row that is not an object are refused by name on every page', () => {
+  const rows = (table, row) => ({ data: { ...BASE.data, [table]: [row] } });
+  const good = BASE.data.production[0];
+  for (const page of PAGES) {
+    for (const year of [2019.5, 0, -1, 20240]) assert.throws(() => renderPeachesPage({ ...BASE, page, year }), { name: 'TypeError', message: 'year must be a whole year from 1 to 9999' });
+    for (const table of ['production', 'trade']) {
+      for (const row of [null, undefined, 5]) assert.throws(() => renderPeachesPage({ ...BASE, page, ...rows(table, row) }), { name: 'TypeError', message: `${table}[0] must be an object` });
+      assert.throws(() => renderPeachesPage({ ...BASE, page, ...rows(table, { ...good, year: 2019.5 }) }), { name: 'TypeError', message: `${table}[0].year must be a whole year from 1 to 9999` });
+    }
+  }
+  assert.equal(normaliseState({ ...BASE, year: '2020' }).year, null); // not a number: the latest year, as documented
+});
+
+test('mount: null options are no options; an arrow key on a trend chart without points does nothing', (t) => {
+  const events = {}; // the least of a DOM that the mount touches
+  const chart = { dataset: {}, offsetWidth: 566, offsetHeight: 191, querySelector: () => null, insertAdjacentHTML() {}, closest: (s) => (s === "[data-chart='trend']" ? chart : null) };
+  const root = { dataset: {}, clientWidth: 1280, style: { setProperty() {} } };
+  const doc = { activeElement: null, createElement: () => ({ content: {} }), addEventListener() {}, removeEventListener() {} };
+  const target = {
+    ownerDocument: doc, replaceChildren() {}, contains: () => true, removeEventListener() {},
+    addEventListener: (type, fn) => { (events[type] ??= []).push(fn); },
+    querySelector: (s) => (s === '.wopd' ? root : s === "[data-chart='trend']" ? chart : null),
+    querySelectorAll: (s) => (s === "[data-chart='trend']" ? [chart] : []),
+  };
+  globalThis.document = doc;
+  t.after(() => { delete globalThis.document; });
+  const view = mountPeachesDashboard(target, { ...BASE, year: 2010 }, null);
+  assert.equal(view.state.year, 2010);
+  for (const key of ['ArrowRight', 'ArrowLeft', 'Home', 'End']) for (const press of events.keydown) assert.doesNotThrow(() => press({ key, target: chart, preventDefault() {} }), key);
+  assert.equal(chart.dataset.focusIndex, undefined);
+  view.destroy();
+});
+
+test('usage pages and schemas of the Peaches items call a defect open only while the handoff lists it as open', () => {
+  const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+  const open = new Set(read('../../docs/handoff/usage-docs.md').split(/^## Open defects$/m)[1].match(/^- [A-Z]{3}-\d+/gm).map((l) => l.slice(2)));
+  assert.ok(open.size > 0);
+  for (const dir of readdirSync(new URL('../fidelity/', import.meta.url)).filter((d) => d.startsWith('peaches-'))) {
+    for (const file of readdirSync(new URL(`../fidelity/${dir}/`, import.meta.url)).filter((f) => /^USAGE.*\.md$|input.*\.schema\.json$/.test(f))) {
+      for (const [phrase, ids] of read(`../fidelity/${dir}/${file}`).matchAll(/open defects? ((?:[A-Z]{3}-\d+(?:, )?)+)/g)) {
+        for (const id of ids.split(', ')) assert.ok(open.has(id), `${dir}/${file}: "${phrase}" is not in the list of open defects`);
+      }
+    }
   }
 });
 

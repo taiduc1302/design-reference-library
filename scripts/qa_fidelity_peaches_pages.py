@@ -477,6 +477,18 @@ def behaviour(browser, base, harness, report, block_foreign):
     page.keyboard.press('Escape')
     page.wait_for_timeout(300)
     check('Esc hides the trend tooltip', page.evaluate("getComputedStyle(document.querySelector('.wt-hovertip')).opacity") == '0')
+    # the first year has no trend to step through: an empty box, and the arrow keys must not fail
+    shown = page.get_attribute("[data-visual='year'] .wopd-dd__opt[aria-selected='true']", 'data-value')
+    def pick_year(value):
+        page.click("[data-visual='year'] .wopd-dd__btn")
+        page.click(f"[data-visual='year'] .wopd-dd__opt[data-value='{value}']")
+    before = len(errors)
+    pick_year(2010)
+    page.focus("[data-visual='trend'] .wt-chart")
+    for key in ('ArrowRight', 'ArrowLeft', 'Home', 'End'):
+        page.keyboard.press(key)
+    check('arrow keys on the empty trend chart of the first year do not fail', len(errors) == before and page.locator("[data-visual='trend'] .wt-hdot").count() == 0, str(errors[before:][:1]))
+    pick_year(shown)
     # KPI card focus reveal
     page.focus("[data-visual='kpi'] .wop-card[data-metric='Import Value']")
     page.wait_for_timeout(450)

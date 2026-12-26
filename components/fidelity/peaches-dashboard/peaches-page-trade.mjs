@@ -248,11 +248,13 @@ export function renderMapHeader(h) {
   const cagr = imp ? impCAGR : expCAGR; const cagrUp = cagr >= 0;
   const bal = h.expVal - h.impVal; const balUp = bal >= 0;
   const m = money;
-  const cagrText = h.noRows ? '–' : (cagrUp ? '+' : '') + fmt(cagr, '0.0%');
+  // Without rows, or from a year to itself, there is no period: the measure raises to the power 1 / BLANK or 1 / 0 (SOURCE.md D17).
+  const noGrowth = h.noRows ? 'no trade rows for this selection' : numYears > 0 ? '' : 'one year has no growth rate';
+  const cagrText = noGrowth ? '–' : (cagrUp ? '+' : '') + fmt(cagr, '0.0%');
   const fmtD = (d, up) => (up ? '+' : '') + fmt(d, '0.#%') + ' vs ' + fmt(h.latest - 1, '0');
   const fmtBal = (balUp ? '+' : '-') + '$' + (Math.abs(bal) >= 1e9 ? fmt(Math.abs(bal) / 1e9, '0.##') + 'B' : fmt(Math.abs(bal) / 1e6, '0.#') + 'M');
   const grn = '#4A7A3B'; const red = '#C62828'; const acc = '#C96A3A';
-  const balC = balUp ? grn : red; const cagrC = h.noRows ? '#6B5D52' : cagrUp ? grn : red;
+  const balC = balUp ? grn : red; const cagrC = noGrowth ? '#6B5D52' : cagrUp ? grn : red;
   const expDC = expUp ? grn : acc; const impDC = impUp ? grn : acc;
   const sEnd = "' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>";
   const selIco = `<svg width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='${imp ? impDC : expDC}${sEnd}${(imp ? impUp : expUp) ? P_UP : P_DN}`;
@@ -260,7 +262,7 @@ export function renderMapHeader(h) {
   const selFlowName = imp ? 'import' : 'export';
   const tip = `This card responds to the Trade Flow slicer (currently: ${selFlowName}). Main value: total ${selFlowName} in USD (source: FAOSTAT in 1000 USD units). ` +
     `The % compares ${fmt(h.latest, '0')} vs ${fmt(h.latest - 1, '0')} (prior year was ${m(imp ? h.impPrev : h.expPrev)}). ` +
-    `CAGR: average annual growth from ${fmt(h.startYear, '0')} to ${fmt(h.latest, '0')} (${h.noRows ? 'no trade rows for this selection' : fmt(cagr, '0.0%') + '/year'}). Trade Balance: exports minus imports (${fmtBal}).`;
+    `CAGR: average annual growth from ${fmt(h.startYear, '0')} to ${fmt(h.latest, '0')} (${noGrowth || fmt(cagr, '0.0%') + '/year'}). Trade Balance: exports minus imports (${fmtBal}).`;
   return `<div class='wmh-row'>
 <div class='wmh-card'>
  <div class='wmh-kpi' style='justify-content:flex-start;gap:6px'>
