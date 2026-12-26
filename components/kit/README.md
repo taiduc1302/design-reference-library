@@ -55,7 +55,7 @@ The same names after `--look-dark-` hold for the dark theme. **Set both**, or a 
 
 **Your accent must stand apart from the series.** The defaults are orange (2) and green (3): with a green accent a chart of three lines would have two green ones, and a line has nothing but its colour. So the example sets `--look-series-3` as well.
 
-A property of one kit still wins over the look; set it on the kit's own element (`.kf { --kf-accent: … }`), because on `:root` the kit does not see it. The kits do not check your colours: text needs 4.5:1 on its ground, lines and fields 3:1; `scripts/check_consumer_page.py` measures the text on the page you built.
+A property of one kit still wins over the look; set it on the kit's own element (`.kf { --kf-accent: … }`), because on `:root` the kit does not see it, and after the kit's stylesheet. It holds in both themes; `light-dark(#0B6B53, #7CCBB2)` gives each its own colour. The charts in style `plain` take the look only. The kits do not check your colours: text needs 4.5:1 on its ground, lines and fields 3:1; `scripts/check_consumer_page.py` measures the text on the page you built.
 
 A kit draws in the light theme until you say otherwise: hand the same `theme` (`'light'`, `'dark'`, `'auto'`) to every kit on the page.
 

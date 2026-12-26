@@ -10,13 +10,13 @@
 }
 /* Dark on a screen only: paper is white, and a browser prints no ground. */
 @media screen {
-  .kw[data-theme='dark'] {
+  .kw:where([data-theme='dark']) {
     --kw-surface: var(--look-dark-surface, #14181F); --kw-text: var(--look-dark-text, #E8ECF2); --kw-muted: var(--look-dark-muted, #A8B2C0); --kw-line: var(--look-dark-muted, #9AA6B6); --kw-edge: var(--look-dark-edge, #6B7789); --kw-box: var(--look-dark-surface, #1E2530); --kw-lane: var(--look-dark-tint, #191F28); --kw-lane-odd: color-mix(in srgb, var(--kw-lane) 93%, var(--kw-edge)); --kw-soft: var(--look-dark-line, #2C3440);
     --kw-accent: var(--look-dark-accent, #8FB4F8); --kw-accent-box: var(--look-dark-accent-soft, #1D2C4A); --kw-focus: var(--look-dark-accent, #9DBDF7); color-scheme: dark;
   }
 }
 @media screen and (prefers-color-scheme: dark) {
-  .kw[data-theme='auto'] {
+  .kw:where([data-theme='auto']) {
     --kw-surface: var(--look-dark-surface, #14181F); --kw-text: var(--look-dark-text, #E8ECF2); --kw-muted: var(--look-dark-muted, #A8B2C0); --kw-line: var(--look-dark-muted, #9AA6B6); --kw-edge: var(--look-dark-edge, #6B7789); --kw-box: var(--look-dark-surface, #1E2530); --kw-lane: var(--look-dark-tint, #191F28); --kw-lane-odd: color-mix(in srgb, var(--kw-lane) 93%, var(--kw-edge)); --kw-soft: var(--look-dark-line, #2C3440);
     --kw-accent: var(--look-dark-accent, #8FB4F8); --kw-accent-box: var(--look-dark-accent-soft, #1D2C4A); --kw-focus: var(--look-dark-accent, #9DBDF7); color-scheme: dark;
   }
