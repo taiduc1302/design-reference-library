@@ -84,3 +84,4 @@ These SHAs identify the observed upstream state, **not a pinned vendored depende
 
 - Catalog and browser UI: implemented on research PR branch; execution checks are tracked separately.
 - Pilot A/B/C: **NOT_IMPLEMENTED / NOT_TESTED**. These are testable specifications only.
+- Added 25 December 2026: results of pilots A and B are in the [acceptance record](PILOT_ACCEPTANCE_2026-12-25.md). The specification above is unchanged.
