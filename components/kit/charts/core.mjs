@@ -274,7 +274,8 @@ const easeCubicOut = (k) => 1 - (1 - k) ** 3;
 let mounts = 0;
 
 /**
- * Mount a chart built by `build(data, options, env)` → { html, canvas, width, height, points, hit, duration }.
+ * Mount a chart built by `build(data, options, env)` → { html, canvas, width, height, points, hit, duration }, and for
+ * some charts pick(x, y) → index of the point there, or -1, and keys: { ArrowRight: 7, … } (points per key press).
  * Adds: pointer and keyboard tooltips (arrow keys, Home/End, Escape), a focus cursor, a polite live region,
  * responsive width (when options.width is not set), the style's entrance motion unless reduced motion is on.
  * Returns { update(data, options?), destroy() }.
@@ -403,6 +404,7 @@ export function mountChart(fn, build, target, data, options = {}) {
     const cr = (canvas.querySelector('svg') ?? canvas).getBoundingClientRect();
     const x = (ev.clientX - cr.left) * (model.width / cr.width);
     const y = (ev.clientY - cr.top) * (model.height / cr.height);
+    if (model.pick) return model.pick(x, y); // marks whose centre says little about their extent (ring segments)
     if (x < -8 || y < -8 || x > model.width + 8 || y > model.height + 8) return -1;
     let best = -1; let bestD = Infinity;
     model.points.forEach((p, i) => {
@@ -420,7 +422,9 @@ export function mountChart(fn, build, target, data, options = {}) {
     const n = model?.points?.length ?? 0;
     if (!plot || !n) return;
     let next = null;
-    if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') next = active < 0 ? 0 : Math.min(n - 1, active + 1);
+    const stride = model.keys?.[ev.key]; // points in rows and columns: an arrow key moves by its own step, and stays where that leaves the chart
+    if (stride && active >= 0) next = active + stride >= 0 && active + stride < n ? active + stride : active;
+    else if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') next = active < 0 ? 0 : Math.min(n - 1, active + 1);
     else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') next = active < 0 ? n - 1 : Math.max(0, active - 1);
     else if (ev.key === 'Home') next = 0;
     else if (ev.key === 'End') next = n - 1;

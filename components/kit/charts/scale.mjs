@@ -29,7 +29,7 @@ export function niceStep(span, count) {
 }
 
 /**
- * Axis over lo…hi whose ends are multiples of the step: { min, max, step, ticks }.
+ * Axis over lo…hi in at most `count` of the smallest nice steps, with ends on multiples of the step: { min, max, step, ticks }.
  * zero (default true) keeps 0 on the axis; min / max fix an end (then the end need not be a multiple of the step).
  */
 export function niceAxis(lo, hi, { count = 5, zero = true, min, max } = {}) {
@@ -39,15 +39,12 @@ export function niceAxis(lo, hi, { count = 5, zero = true, min, max } = {}) {
     const pad = Math.abs(from) * 0.1 || 1;
     if (min === undefined && !(zero && from === 0)) from -= pad;
     if (max === undefined) to += pad;
+    if (from === to) from -= pad; // both ends fixed at the same place
   }
-  // the ends move outwards to multiples of the step, which can ask for a wider step: settle within a few rounds
-  let step = niceStep(to - from, count);
-  for (let k = 0; k < 4; k++) {
+  // The ends move outwards to multiples of the step, which can take one step too many: then the next wider step.
+  for (let step = niceStep(to - from, count); ; step = niceStep(step * 1.01, 1)) {
     const a = min ?? tidy(Math.floor(from / step + 1e-9) * step);
     const b = max ?? tidy(Math.ceil(to / step - 1e-9) * step);
-    const next = niceStep(b - a, count);
-    if (next === step || k === 3) return { min: a, max: b, step, ticks: ticksBetween(a, b, step) };
-    step = next;
+    if ((b - a) / step <= count + 1e-6) return { min: a, max: b, step, ticks: ticksBetween(a, b, step) };
   }
-  return null;
 }

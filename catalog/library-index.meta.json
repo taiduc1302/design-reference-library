@@ -594,11 +594,12 @@
     },
     "kit-charts": {
       "title": "Chart kit",
-      "use_for": "Line, area, bar and column charts, share bars, sparklines and change pills for your own data, in the City scorecard, Assisted Report or Peaches look.",
-      "not_for": "Radar, donut, heatmap, waterfall or stacked bar charts; column charts in the Assisted Report or Peaches look.",
+      "use_for": "Line, area, bar and column charts, share bars, sparklines and change pills for your own data, in the City scorecard, Assisted Report or Peaches look; stacked bars, donut, waterfall, calendar heatmap, bullet and scatter charts in the City colours.",
+      "not_for": "Radar, matrix heatmap, grouped bars or stacked areas; stacked bars, donut, waterfall, calendar, bullet or scatter charts in the Assisted Report or Peaches look, or column charts there.",
       "tags": [
         "chart-line",
         "chart-bar",
+        "chart-other",
         "sparkline",
         "delta-pill"
       ],

@@ -37,7 +37,7 @@ test('gallery cases cover every exported chart and only fictional ferry data', (
 
 test('EXAMPLE_* inputs render', () => {
   for (const [name, example] of Object.entries(kit).filter(([k]) => k.startsWith('EXAMPLE_'))) {
-    const chart = { LINE: 'LineChart', BAR: 'BarChart', SPARKLINE: 'Sparkline', DELTA_PILL: 'DeltaPill' }[name.slice(8)];
+    const chart = { LINE: 'LineChart', BAR: 'BarChart', SPARKLINE: 'Sparkline', DELTA_PILL: 'DeltaPill', STACKED_BAR: 'StackedBarChart', DONUT: 'DonutChart', WATERFALL: 'WaterfallChart', CALENDAR: 'CalendarChart', BULLET: 'BulletChart', SCATTER: 'ScatterChart' }[name.slice(8)];
     assert.ok(chart && kit[`render${chart}`], `${name} maps to a chart`);
     assert.match(kit[`render${chart}`](example.data, example.options), /^<div class='kc /);
   }

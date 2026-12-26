@@ -1,0 +1,308 @@
+// The chart types that the kit draws with its own code: stacked bars, donut, waterfall, calendar, bullet, scatter.
+// Expected numbers are worked out by hand or by a second, simpler method, never with the code under test.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as kit from '../kit/charts/index.mjs';
+import { KitChartError, approxTextWidth } from '../kit/charts/core.mjs';
+import { niceAxis } from '../kit/charts/scale.mjs';
+import { SLOTS, axisLabels, shareFormat } from '../kit/charts/marks.mjs';
+import { stackOf } from '../kit/charts/stacked.mjs';
+import { donutAngles } from '../kit/charts/donut.mjs';
+import { dayNumber, calendarScale } from '../kit/charts/calendar.mjs';
+import { waterfallSteps } from '../kit/charts/waterfall.mjs';
+import { FERRY } from '../kit/charts/ferry.mjs';
+
+const refuses = (fn, pattern) => assert.throws(fn, (e) => e instanceof KitChartError && pattern.test(e.message), `expected a refusal matching ${pattern}`);
+const count = (html, needle) => html.split(needle).length - 1;
+const desc = (html) => /<desc>([^<]*)<\/desc>/.exec(html)[1];
+const near = (a, b, tolerance = 0.03) => assert.ok(Math.abs(a - b) <= tolerance, `${a} is not ${b}`);
+/** Rectangles of the marks in drawing order, without the keys of the legend. */
+const boxes = (html) => [...html.replace(/<g class='kcx__legend'>.*?<\/g>(?=<path class='kcx__grid')/s, '').matchAll(/class='kcm(?: kcm-cell)?' d='M([-\d.]+) ([-\d.]+)h([-\d.]+)v([-\d.]+)h/g)].map((m) => ({ x: +m[1], y: +m[2], w: +m[3], h: +m[4] }));
+/** Gridlines with their labels: pixel → text. */
+const lines = (html, vertical) => [...html.matchAll(/class='kcx__grid' d='M([-\d.]+) ([-\d.]+)[^']*'\/><text[^>]*>([^<]*)</g)].map((m) => ({ at: +m[vertical ? 2 : 1], text: m[3] }));
+/** Pixels per unit, measured on the drawing from the first and the last gridline. */
+const perUnit = (html, vertical) => { const g = lines(html, vertical); return Math.abs(g.at(-1).at - g[0].at) / (Number(g.at(-1).text) - Number(g[0].text)); };
+
+/** Left and right end of every text, by the width estimate that the string render itself uses. */
+const texts = (html) => [...html.matchAll(/<text[^>]*? x='([-\d.]+)' y='[-\d.]+' text-anchor='(\w+)'>([^<]*)/g)].map((m) => { const w = approxTextWidth(m[3], 10.67); const x0 = +m[1] - { start: 0, middle: w / 2, end: w }[m[2]]; return { text: m[3], x0, x1: x0 + w }; });
+
+// ------------------------------------------------------------------ axis steps
+test('niceAxis: ends and steps worked out by hand', () => {
+  for (const [lo, hi, count, min, max, step] of [
+    [0, 671, 5, 0, 800, 200], // 671 / 5 = 134.2 → 200
+    [0, 447, 5, 0, 500, 100],
+    [-18, 34, 5, -20, 40, 20], // 52 / 5 = 10.4 → 20
+    [0, 12, 5, 0, 12.5, 2.5], // 2.4 → 2.5
+    [0, 13, 5, 0, 15, 5], // 2.6 → 5
+    [-7, 2, 5, -8, 2, 2], // 1.8 → 2
+    [-9, 2, 5, -10, 2.5, 2.5], // 2.2 → 2.5
+    [-3, 2.1, 5, -4, 4, 2], // 1.02 → 2
+    [0, 56.7, 3, 0, 60, 20],
+    [31, 33, 5, 0, 40, 10], // zero belongs to the axis
+    [0, 1397500000, 5, 0, 1500000000, 500000000],
+    [0, 0.00000003, 5, 0, 0.00000003, 0.00000001], // 6e-9 → 1e-8
+  ]) assert.deepEqual((({ min: a, max: b, step: s }) => [a, b, s])(niceAxis(lo, hi, { count })), [min, max, step], `${lo} to ${hi} in ${count} steps`);
+  assert.deepEqual(niceAxis(0, 671).ticks, [0, 200, 400, 600, 800]);
+  assert.deepEqual(niceAxis(54, 92, { zero: false }).ticks, [50, 60, 70, 80, 90, 100]);
+  assert.deepEqual(niceAxis(0.1, 0.3).ticks, [0, 0.1, 0.2, 0.3]);
+});
+
+test('niceAxis: no smaller step of 1, 2, 2.5 or 5 would do (found by trying them all)', () => {
+  const nice = []; for (let e = -4; e <= 7; e++) for (const m of [1, 2, 2.5, 5]) nice.push(m * 10 ** e);
+  let state = 7; const random = () => { state = (state * 16807) % 2147483647; return state / 2147483647; };
+  for (let k = 0; k < 400; k++) {
+    const a = (random() - 0.4) * 10 ** (random() * 6 - 1); const b = (random() - 0.4) * 10 ** (random() * 6 - 1);
+    const lo = Math.min(a, b, 0); const hi = Math.max(a, b, 0); const steps = 2 + Math.floor(random() * 5);
+    const axis = niceAxis(lo, hi, { count: steps });
+    const expected = nice.find((s) => Math.ceil(hi / s) - Math.floor(lo / s) <= steps);
+    near(axis.step / expected, 1, 1e-9);
+    assert.ok(axis.min <= lo && axis.max >= hi && axis.ticks.length <= steps + 1, `${lo} to ${hi}`);
+  }
+});
+
+test('axis labels carry the decimals of the steps, the same on every line of a unit', () => {
+  const of = (ticks, format) => axisLabels('t', { format }, ticks);
+  assert.deepEqual(of([0, 2.5, 5, 7.5]), ['0.0', '2.5', '5.0', '7.5']);
+  assert.deepEqual(of([-20, 0, 20], { sign: true, decimals: 3 }), ['-20', '0', '+20']);
+  assert.deepEqual(of([0, 500000000, 1000000000, 1500000000], { compact: true }), ['0', '500M', '1.0B', '1.5B']);
+  assert.deepEqual(of([0, 50, 100], { suffix: '%' }), ['0%', '50%', '100%']);
+  assert.deepEqual(of([0, 1e-8, 2e-8], { suffix: ' g' }), ['0 g', '1e-8 g', '2e-8 g']);
+});
+
+test('shares are never rounded to nothing or to everything', () => {
+  const pct = shareFormat('t', {});
+  assert.deepEqual([pct(1, 1000), pct(999, 1000), pct(0, 5), pct(5, 5), pct(1, 3), pct(2, 3), pct(1, 200)], ['<1%', '>99%', '0%', '100%', '33%', '67%', '1%']);
+  assert.equal(shareFormat('t', { shareDecimals: 1 })(1, 3000), '<0.1%');
+  refuses(() => shareFormat('t', { shareDecimals: 3 }), /shareDecimals must be 0, 1 or 2/);
+});
+
+test('labels on a coloured part have a contrast of 4.5:1 or more', () => {
+  const lum = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
+  for (const s of SLOTS) { const [a, b] = [lum(s.color), lum(s.ink)].sort((x, y) => y - x); assert.ok((a + 0.05) / (b + 0.05) >= 4.5, `${s.role}: ${((a + 0.05) / (b + 0.05)).toFixed(2)}`); }
+  assert.equal(new Set(SLOTS.map((s) => s.texture)).size, SLOTS.length, 'every part has a texture of its own');
+});
+
+// ------------------------------------------------------------------ stacked bars
+const sales = { categories: ['A', 'B'], series: [{ name: 'Online', values: [40, 10] }, { name: 'Counter', values: [20, 0] }, { name: 'On board', values: [20, 30] }] };
+test('stacked bars: parts stack from zero in the order of the legend, negative ones on the other side', () => {
+  assert.deepEqual(stackOf([24, -9, -3]), { segments: [{ from: 0, to: 24 }, { from: 0, to: -9 }, { from: -9, to: -12 }], up: 24, down: -12, net: 12 });
+  assert.deepEqual(stackOf([0.1, 0.2, null, 0]), { segments: [{ from: 0, to: 0.1 }, { from: 0.1, to: 0.3 }, null, null], up: 0.3, down: 0, net: 0.3 });
+  const html = kit.renderStackedBarChart(sales, { orientation: 'vertical', format: { decimals: 0 } });
+  assert.deepEqual(lines(html, true).map((g) => g.text), ['0', '20', '40', '60', '80']);
+  const unit = perUnit(html, true); const zero = lines(html, true)[0].at;
+  const [a1, a2, a3, b1, b3] = boxes(html);
+  near(a1.h, 40 * unit); near(a1.y + a1.h, zero);
+  near(a2.h, 20 * unit - 2); near(a2.y, zero - 60 * unit); // 2 px of surface below the second part
+  near(a3.y, zero - 80 * unit); near(b1.h, 10 * unit); near(b3.y, zero - 40 * unit);
+  assert.equal(boxes(html).length, 5, 'a part of 0 draws nothing');
+  assert.equal(desc(html), 'A: Online 40, Counter 20, On board 20, Total 80; B: Online 10, Counter 0, On board 30, Total 40.');
+});
+test('stacked bars: horizontal bars have the same lengths, and auto takes them where the names do not fit', () => {
+  const html = kit.renderStackedBarChart(sales, { orientation: 'horizontal', format: { decimals: 0 } });
+  const unit = perUnit(html, false); near(boxes(html)[0].w, 40 * unit); near(boxes(html)[1].w, 20 * unit - 2);
+  assert.match(html, /data-kc-orientation='horizontal'/);
+  const auto = (width) => /data-kc-orientation='(\w+)'/.exec(kit.renderStackedBarChart(FERRY.ticketSales, { width }))[1];
+  assert.deepEqual([auto(700), auto(350)], ['vertical', 'horizontal']);
+});
+test('stacked bars: a missing part is said, never counted as 0', () => {
+  const data = { categories: ['A', 'B'], series: [{ name: 'Online', values: [40, 10] }, { name: 'Counter', values: [null, 5] }] };
+  const html = kit.renderStackedBarChart(data, { format: { decimals: 0 }, table: true });
+  assert.match(html, />40\*</); assert.match(html, /\* a part is missing/);
+  assert.equal(desc(html), 'A: Online 40, Counter no data, Total no data; B: Online 10, Counter 5, Total 15.');
+  const share = kit.renderStackedBarChart(data, { mode: 'share', format: { decimals: 0 } });
+  assert.equal(boxes(share).length, 2, 'only the complete bar is drawn');
+  assert.equal(desc(share), 'A: Online 40 (no share), Counter no data; B: Online 67%, Counter 33%.');
+});
+test('stacked bars: shares, sorting and refusals', () => {
+  const html = kit.renderStackedBarChart(sales, { mode: 'share', orientation: 'vertical' });
+  assert.deepEqual(lines(html, true).map((g) => g.text), ['0%', '25%', '50%', '75%', '100%']);
+  assert.equal(desc(html), 'A: Online 50%, Counter 25%, On board 25%; B: Online 25%, Counter 0%, On board 75%.');
+  const names = (o) => [...kit.renderStackedBarChart({ categories: ['x', 'y', 'z'], series: [{ name: 'S', values: [2, 3, 1] }] }, { orientation: 'horizontal', ...o }).matchAll(/class='kcx__cat'[^>]*>(\w)</g)].map((m) => m[1]).join('');
+  assert.deepEqual([names({}), names({ sort: 'desc' }), names({ sort: 'asc' })], ['xyz', 'yxz', 'zxy']);
+  refuses(() => kit.renderStackedBarChart(FERRY.changeByCause, { mode: 'share' }), /"Fares" has a negative value \(-9\) for "Harbour Loop": shares need parts of 0 or more/);
+  refuses(() => kit.renderStackedBarChart(sales, { mode: 'percent' }), /options\.mode/);
+  refuses(() => kit.renderStackedBarChart(sales, { sort: 'up' }), /options\.sort/);
+  refuses(() => kit.renderStackedBarChart(sales, { patterns: 'yes' }), /options\.patterns must be true or false/);
+  refuses(() => kit.renderStackedBarChart(sales, { words: { sum: 'x' } }), /options\.words\.sum is not a word of this chart; use total/);
+  refuses(() => kit.renderStackedBarChart({ categories: ['A'], series: Array.from({ length: 7 }, (_, i) => ({ name: `s${i}`, values: [1] })) }), /draws at most 6/);
+  refuses(() => kit.renderStackedBarChart({ categories: Array.from({ length: 30 }, (_, i) => `row ${i}`), series: [{ name: 'S', values: Array(30).fill(1) }] }, { orientation: 'horizontal', height: 200 }), /options\.height 200 is too small .* give at least 3\d\d/);
+});
+
+// ------------------------------------------------------------------ donut
+test('donut: angles, shares and the total', () => {
+  assert.deepEqual(donutAngles([2, 1, null, 0, 1]), [[0, 0.5], [0.5, 0.75], null, null, [0.75, 1]]);
+  const html = kit.renderDonutChart({ categories: ['A', 'B', 'C'], series: [{ name: 'Trips', values: [50, 25, 25] }] }, { format: { decimals: 0 } });
+  assert.equal(desc(html), 'A: 50 (50%); B: 25 (25%); C: 25 (25%). Total: 100.');
+  // the first part ends at 6 o'clock: its outer arc ends straight below the centre, half of the 2 px gap to the right
+  const [, x0, , x1] = /class='kcm' d='M([\d.]+) ([\d.]+)A[\d.]+ [\d.]+ 0 0 1 ([\d.]+) /.exec(html).map(Number);
+  near(x0, x1, 0.05);
+});
+test('donut: a missing part makes the total a known total; order, colours and refusals', () => {
+  const data = { categories: ['A', 'B', 'C'], series: [{ name: 'Trips', values: [30, null, 70] }] };
+  const html = kit.renderDonutChart(data, { format: { decimals: 0 }, sort: 'desc', table: true });
+  assert.equal(desc(html), 'C: 70 (70%); A: 30 (30%); B: no data. Known total: 100.');
+  assert.match(html, />Known total</);
+  assert.match(html.slice(html.indexOf("<g style")), /^<g style='--kc-mark:var\(--kc-series-3,/, 'C keeps its own colour after sorting');
+  assert.equal(desc(kit.renderDonutChart({ categories: ['A', 'B'], series: [{ name: 'T', values: [0, 0] }] }, { format: { decimals: 0 } })), 'A: 0; B: 0. Total: 0.');
+  refuses(() => kit.renderDonutChart({ categories: ['A', 'B'], series: [{ name: 'T', values: [3, -1] }] }), /negative \(-1, "B"\)/);
+  refuses(() => kit.renderDonutChart({ categories: ['A'], series: [{ name: 'S', values: [1] }, { name: 'T', values: [1] }] }), /a donut shows the parts of one/);
+  refuses(() => kit.renderDonutChart({ categories: [...'ABCDEFG'], series: [{ name: 'S', values: [1, 1, 1, 1, 1, 1, 1] }] }), /at most 6\. Fold the smallest into "Other"/);
+  refuses(() => kit.renderDonutChart(data, { width: 200, height: 120 }), /give at least \d+/);
+});
+
+// ------------------------------------------------------------------ waterfall
+test('waterfall: the bars hang on the running total', () => {
+  const html = kit.renderWaterfallChart({ steps: [{ name: 'Q1', value: 4 }, { name: 'Q2', value: -7 }, { name: 'Half', type: 'total' }, { name: 'Q3', value: 9 }] }, { orientation: 'vertical', format: { decimals: 0 } });
+  // running totals 4, -3, -3, 6: 9 units in at most 5 steps → a step of 2 from -4 to 6
+  assert.deepEqual(lines(html, true).map((g) => g.text), ['-4', '-2', '0', '2', '4', '6']);
+  const unit = perUnit(html, true); const zero = lines(html, true)[2].at;
+  const [q1, q2, half, q3] = boxes(html);
+  near(q1.y, zero - 4 * unit); near(q1.h, 4 * unit); near(q2.y, zero - 4 * unit); near(q2.h, 7 * unit); near(half.y, zero); near(half.h, 3 * unit); near(q3.y, zero - 6 * unit); near(q3.h, 9 * unit);
+  assert.equal(desc(html), 'Q1: +4, running total 4; Q2: -7, running total -3; Half: total -3; Q3: +9, running total 6.');
+  assert.equal(count(html, "class='kcx__link'"), 3);
+  assert.equal(waterfallSteps('t', { steps: [0.1, 0.2, -0.3].map((value, i) => ({ name: `s${i}`, value })) }, 0).at(-1).to, 0, '0.1 + 0.2 - 0.3 is 0, not 5.6e-17');
+});
+test('waterfall: a total that contradicts the steps, a missing change and wrong options are refused', () => {
+  const steps = (last) => ({ steps: [{ name: 'Start', value: 10, type: 'total' }, { name: 'Up', value: 0.1 }, { name: 'Up again', value: 0.2 }, { name: 'End', value: last, type: 'total' }] });
+  assert.match(desc(kit.renderWaterfallChart(steps(10.3))), /End: total 10\.3/);
+  refuses(() => kit.renderWaterfallChart(steps(10.4)), /"End"\) says 10\.4, but the steps before it add up to 10\.3\. Correct the steps, add one for the difference of 0\.1/);
+  assert.match(desc(kit.renderWaterfallChart(steps(10.4), { tolerance: 0.15 })), /End: total 10\.4/);
+  refuses(() => kit.renderWaterfallChart({ steps: [{ name: 'Up', value: null }] }), /has no value/);
+  refuses(() => kit.renderWaterfallChart({ steps: [{ name: 'Start', type: 'total' }] }), /give its value/);
+  refuses(() => kit.renderWaterfallChart({ steps: [{ name: 'Up', value: 1, type: 'sum' }] }), /type must be "total" or "change"/);
+  refuses(() => kit.renderWaterfallChart({ categories: [] }), /data must be an object like \{ steps/);
+  refuses(() => kit.renderWaterfallChart(steps(10.3), { tolerance: -1 }), /tolerance/);
+});
+test('waterfall: lowerIsBetter turns the colours round, the texture still belongs to the direction', () => {
+  const marks = (o) => [...kit.renderWaterfallChart({ steps: [{ name: 'Up', value: 3 }, { name: 'Down', value: -1 }] }, { legend: false, ...o }).matchAll(/--kc-mark:var\(--kc-(\w+),[^>]*data-kc-t='(\w+)'/g)].map((m) => `${m[1]} ${m[2]}`);
+  assert.deepEqual(marks({}), ['positive hollow', 'negative 1']);
+  assert.deepEqual(marks({ lowerIsBetter: true }), ['negative hollow', 'positive 1']);
+});
+
+// ------------------------------------------------------------------ calendar
+test('calendar: days, weekdays and colour steps', () => {
+  assert.equal(dayNumber('1970-01-02'), 1); assert.equal(dayNumber('2024-02-29') - dayNumber('2024-02-28'), 1);
+  for (const wrong of ['2025-02-29', '2025-13-01', '2025-1-1', '01.02.2025', 'Monday']) assert.equal(dayNumber(wrong), null, wrong);
+  const s = calendarScale(6, 9.4); // 3.4 / 5 = 0.68 → 1: 6 to 10
+  assert.deepEqual(s.limits, [6, 7, 8, 9, 10]); assert.deepEqual([6, 6.99, 7, 9.4, 10].map(s.level), [0, 0, 1, 3, 3]);
+  // 1 March 2025 is a Saturday: with weeks from Monday it stands in the sixth row of the first column, 3 March starts the second
+  const html = kit.renderCalendarChart(kit.EXAMPLE_CALENDAR.data, { width: 557 });
+  const cells = boxes(html).slice(0, 29); const [sat, sun, mon] = cells;
+  near(sun.x, sat.x); near(mon.x - sat.x, 16); near(sat.y - mon.y, 5 * 16); near(sun.y - mon.y, 6 * 16);
+  const sunday = boxes(kit.renderCalendarChart(kit.EXAMPLE_CALENDAR.data, { width: 557, weekStart: 'sunday' }));
+  near(sunday[1].x - sunday[0].x, 16); near(sunday[0].y - sunday[1].y, 6 * 16);
+});
+test('calendar: missing days, order of the dates, text alternative', () => {
+  const data = { categories: ['2025-01-05', '2025-01-01', '2025-01-02'], series: [{ name: 'Trips', values: [5, 1, 3] }] };
+  const html = kit.renderCalendarChart(data, { format: { decimals: 0 } });
+  assert.equal(count(html, "class='kcx__none'"), 3, 'two missing days and the sign in the legend');
+  assert.equal(desc(html), 'Wed, Jan 1, 2025 – Sun, Jan 5, 2025: 5 days, 2 no data. Low 1 (Wed, Jan 1, 2025), high 5 (Sun, Jan 5, 2025). Jan 2025: average 3.');
+  const narrow = kit.renderCalendarChart(FERRY.daily, { width: 330 }); const wide = kit.renderCalendarChart(FERRY.daily, { width: 900 });
+  assert.equal(boxes(narrow).length, 361 + 5, '365 days less 4 without a count, and the legend');
+  assert.ok(Math.max(...boxes(narrow).map((b) => b.x + b.w)) <= 330); assert.equal(count(wide, '>Mon<'), 1); assert.equal(count(narrow, '>Mon<'), 2);
+  const long = kit.renderCalendarChart({ ...data, series: [{ name: 'T', values: [5e9, 1e9, 3e9] }] }, { width: 200, format: { decimals: 0, grouping: true } });
+  assert.ok(Math.max(...boxes(long).map((b) => b.x + b.w)) <= 200, 'the legend stays inside with long numbers');
+});
+test('calendar: refusals', () => {
+  const of = (categories, values, o) => () => kit.renderCalendarChart({ categories, series: [{ name: 'T', values }] }, o);
+  refuses(of(['2025-02-30'], [1]), /categories\[0\] must be a date such as "2025-03-01", got "2025-02-30"/);
+  refuses(of(['2025-02-01', '2025-02-01'], [1, 2]), /repeats the date 2025-02-01/);
+  refuses(of(['2020-01-01', '2025-01-01'], [1, 2]), /runs over 1828 days; the calendar draws at most 800/); // 5 × 365 + 2 leap days + 1
+  refuses(of(['2025-01-01'], [1], { weekStart: 'saturday' }), /weekStart/);
+  refuses(of(['2025-01-01'], [1], { height: 100 }), /options\.height is not used/);
+});
+
+// ------------------------------------------------------------------ bullet
+test('bullet: bar from zero, target line and bands on one scale', () => {
+  const html = kit.renderBulletChart({ categories: ['A', 'B'], series: [{ name: 'Value', values: [60, null] }, { name: 'Target', role: 'benchmark', values: [80, 50] }] }, { ranges: [40, 70], axis: { max: 100 }, format: { decimals: 0 } });
+  assert.deepEqual(lines(html, false).map((g) => g.text), ['0', '20', '40', '60', '80', '100']);
+  const zero = lines(html, false)[0].at; const unit = perUnit(html, false);
+  assert.equal(boxes(html).length, 1); near(boxes(html)[0].x, zero); near(boxes(html)[0].w, 60 * unit);
+  const targets = [...html.matchAll(/class='kcx__target' d='M([\d.]+) /g)].slice(1).map((m) => +m[1]); near(targets[0], zero + 80 * unit); near(targets[1], zero + 50 * unit);
+  const bands = [...html.matchAll(/class='kcx__band' data-kc-band='(\d)' d='M([\d.]+) [\d.]+h([\d.]+)/g)].slice(3, 6).map((m) => [m[1], +m[2], +m[3]]);
+  assert.deepEqual(bands.map((b) => b[0]), ['0', '1', '2']); near(bands[1][1], zero + 40 * unit); near(bands[1][2], 30 * unit); near(bands[2][2], 30 * unit);
+  assert.equal(desc(html), 'A: 60, 40 – 70, Target 80 (-20); B: no data, Target 50.');
+});
+test('bullet: negative values and refusals', () => {
+  const html = kit.renderBulletChart({ categories: ['A'], series: [{ name: 'Value', values: [-3] }] }, { format: { decimals: 0 } });
+  const zero = lines(html, false).find((g) => g.text === '0').at; near(boxes(html)[0].x + boxes(html)[0].w, zero);
+  const data = kit.EXAMPLE_BULLET.data;
+  refuses(() => kit.renderBulletChart(data, { axis: { min: 70 } }), /must hold zero and all values/);
+  refuses(() => kit.renderBulletChart(data, { ranges: [90, 80] }), /ascending numbers/);
+  refuses(() => kit.renderBulletChart(data, { ranges: [80], rangeLabels: ['Good'] }), /must name the 2 bands/);
+  refuses(() => kit.renderBulletChart({ categories: ['A'], series: [1, 2, 3].map((k) => ({ name: `s${k}`, values: [k] })) }), /one value and one target per row/);
+});
+
+// ------------------------------------------------------------------ scatter
+test('scatter: positions, shapes, missing and equal points', () => {
+  const data = { series: [{ name: 'A', points: [{ x: 10, y: 100 }, { x: 20, y: 300, label: 'Peak' }, { x: 15, y: null }] }, { name: 'B', points: [{ x: 20, y: 300 }] }] };
+  const html = kit.renderScatterChart(data, { format: { decimals: 0 }, xLabel: 'Load', yLabel: 'Delay' });
+  const grid = [...html.matchAll(/class='kcx__grid' d='M([\d.]+) ([\d.]+)([HV])[^']*'\/><text[^>]*>([^<]*)</g)];
+  const ys = grid.filter((g) => g[3] === 'H').map((g) => [Number(g[4]), +g[2]]); const xs = grid.filter((g) => g[3] === 'V').map((g) => [Number(g[4]), +g[1]]);
+  const on = (list, v) => list[0][1] + ((v - list[0][0]) / (list.at(-1)[0] - list[0][0])) * (list.at(-1)[1] - list[0][1]);
+  const dots = [...html.slice(html.lastIndexOf('kcx__grid')).matchAll(/kcm-dot' d='M([\d.]+) ([\d.]+)([ahL])/g)].map((m) => [+m[1], +m[2], m[3]]);
+  assert.equal(dots.length, 3, 'the point without y is not drawn'); assert.deepEqual(dots.map((d) => d[2]), ['a', 'a', 'h'], 'circles for the first group, squares for the second');
+  near(dots[0][0] + 4.5, on(xs, 10)); near(dots[0][1], on(ys, 100)); near(dots[1][1], on(ys, 300)); near(dots[2][0] + 4, on(xs, 20)); near(dots[2][1] + 4, on(ys, 300));
+  assert.equal(desc(html), 'A: Load 10, Delay 100; Peak (A): Load 20, Delay 300; B: Load 20, Delay 300. Points without data: 1.');
+});
+test('scatter: many points are summarised, limits and refusals', () => {
+  const points = Array.from({ length: 30 }, (_, i) => ({ x: i, y: 2 * i }));
+  assert.equal(desc(kit.renderScatterChart({ series: [{ name: 'S', points }] }, { format: { decimals: 0 } })), 'S (30): x 0 – 29, y 0 – 58.');
+  refuses(() => kit.renderScatterChart({ series: ['a', 'b', 'c', 'd'].map((name) => ({ name, points: [] })) }), /draws at most 3/);
+  refuses(() => kit.renderScatterChart({ series: [{ name: 'S', points: [{ x: '1', y: 2 }] }] }), /points\[0\]\.x/);
+  refuses(() => kit.renderScatterChart({ series: [{ name: 'S', points }] }, { xAxis: { max: 10 } }), /xAxis leaves points outside the chart: the values run from 0 to 29/);
+  refuses(() => kit.renderScatterChart({ series: [{ name: 'S', points }] }, { labels: ['Nobody'] }), /names "Nobody", which no point has/);
+  refuses(() => kit.renderScatterChart({ series: [{ name: 'S', points: Array.from({ length: 501 }, () => ({ x: 1, y: 1 })) }] }), /at most 500/);
+});
+
+// ------------------------------------------------------------------ all of them
+const TYPES = { StackedBarChart: kit.EXAMPLE_STACKED_BAR, DonutChart: kit.EXAMPLE_DONUT, WaterfallChart: kit.EXAMPLE_WATERFALL, CalendarChart: kit.EXAMPLE_CALENDAR, BulletChart: kit.EXAMPLE_BULLET, ScatterChart: kit.EXAMPLE_SCATTER };
+const rename = (value, name) => JSON.parse(JSON.stringify(value), (k, v) => ((k === 'name' || k === 'label') && typeof v === 'string' ? name + v : v));
+
+test('own chart types: text from the caller is escaped, ids are unique, nothing is drawn outside at 200 to 900 px', () => {
+  for (const [chart, example] of Object.entries(TYPES)) {
+    const render = kit[`render${chart}`];
+    const evil = `<img src=x onerror='a("&")'> `;
+    const html = render(rename(example.data, evil), { ...example.options, title: evil, labels: chart === 'ScatterChart' ? 'all' : undefined, table: true });
+    assert.doesNotMatch(html, /<img/, `${chart}: escaped`);
+    const ids = (h) => [...h.matchAll(/ id='([^']+)'/g)].map((m) => m[1]);
+    const a = ids(render(example.data, { ...example.options, patterns: true })); const b = ids(render(example.data, { ...example.options, patterns: true, title: 'Another' }));
+    for (const id of a) assert.ok(!b.includes(id), `${chart}: ${id} is used by two charts`);
+    for (const width of [200, 320, 390, 557, 900]) {
+      const out = render(example.data, { ...example.options, width });
+      assert.doesNotMatch(out, /NaN|Infinity|undefined/, `${chart} at ${width} px`);
+      for (const q of texts(out)) assert.ok(q.x0 >= -0.6 && q.x1 <= width + 0.6, `${chart} at ${width} px: "${q.text}" runs from ${q.x0} to ${q.x1}`);
+      for (const q of boxes(out)) assert.ok(q.x >= -0.01 && q.x + q.w <= width + 0.01 && q.w >= 0 && q.h >= 0, `${chart} at ${width} px: ${JSON.stringify(q)}`);
+    }
+  }
+});
+test('own chart types: known values are never called "no data" (zeros, a target without a value, a single day)', () => {
+  const o = { format: { decimals: 0 } };
+  const zeros = { categories: ['A', 'B'], series: [{ name: 'S', values: [0, 0] }] };
+  assert.equal(desc(kit.renderStackedBarChart(zeros, { ...o, mode: 'share' })), 'A: 0 (no share); B: 0 (no share).');
+  assert.equal(desc(kit.renderStackedBarChart(zeros, o)), 'A: S 0, Total 0; B: S 0, Total 0.');
+  const goal = kit.renderBulletChart({ categories: ['A'], series: [{ name: 'Value', values: [null] }, { name: 'Target', role: 'benchmark', values: [4] }] }, o);
+  assert.equal(desc(goal), 'A: no data, Target 4.'); assert.equal(count(goal, "class='kcx__target'"), 2, 'the target and its key');
+  assert.equal(desc(kit.renderCalendarChart({ categories: ['2025-01-01'], series: [{ name: 'S', values: [5] }] }, o)), 'Wed, Jan 1, 2025: 5.');
+  assert.equal(desc(kit.renderCalendarChart({ categories: ['2025-01-01', '2025-01-02'], series: [{ name: 'S', values: [5, 7] }] }, { ...o, locale: 'de', words: { days: 'Tage', low: 'Tiefster Wert', high: 'höchster Wert', average: 'Mittel' } })), 'Mi., 1. Jan. 2025 – Do., 2. Jan. 2025: 2 Tage. Tiefster Wert 5 (Mi., 1. Jan. 2025), höchster Wert 7 (Do., 2. Jan. 2025). Jan. 2025: Mittel 6.');
+});
+test('bars: long axis numbers beside short names stay inside the chart', () => {
+  const wide = { decimals: 0, grouping: true, suffix: ' passengers' };
+  const data = { categories: ['A', 'B'], series: [{ name: 'S', values: [-12345678, 12345678] }] };
+  const long = { ...data, categories: ['A name that takes more than a third of the width', 'B'] };
+  for (const [name, html] of Object.entries({
+    stacked: kit.renderStackedBarChart(data, { orientation: 'horizontal', format: wide, width: 390, labels: false }),
+    waterfall: kit.renderWaterfallChart({ steps: [{ name: 'A', value: 12345678 }, { name: 'B', value: -23456789 }] }, { orientation: 'horizontal', format: wide, width: 390 }),
+    bullet: kit.renderBulletChart(data, { format: wide, width: 390 }), 'bullet, names above': kit.renderBulletChart(long, { format: wide, width: 390 }),
+  })) for (const q of texts(html)) assert.ok(q.x0 >= -0.6 && q.x1 <= 390.6, `${name}: "${q.text}" runs from ${q.x0.toFixed(1)} to ${q.x1.toFixed(1)}`);
+});
+test('own chart types: values from 1e-100 to 1e100 draw, others are refused; no data is said', () => {
+  const one = { StackedBarChart: (v) => ({ categories: ['A', 'B'], series: [{ name: 'S', values: [v, v / 3] }] }), DonutChart: (v) => ({ categories: ['A', 'B'], series: [{ name: 'S', values: [v, v / 3] }] }), WaterfallChart: (v) => ({ steps: [{ name: 'A', value: v }, { name: 'B', value: -v / 3 }] }),
+    CalendarChart: (v) => ({ categories: ['2025-01-01', '2025-01-02'], series: [{ name: 'S', values: [v, v / 3] }] }), BulletChart: (v) => ({ categories: ['A', 'B'], series: [{ name: 'S', values: [v, v / 3] }] }), ScatterChart: (v) => ({ series: [{ name: 'S', points: [{ x: v, y: v }, { x: v / 3, y: v }] }] }) };
+  for (const chart of Object.keys(TYPES)) {
+    for (const v of [1e-99, 1e-9, 0.04, 1, 7e12, 1e100]) { const html = kit[`render${chart}`](one[chart](v)); assert.ok(html.length < 9000, `${chart} at ${v}: ${html.length} characters`); assert.doesNotMatch(html, /NaN|Infinity/, `${chart} at ${v}`); }
+    refuses(() => kit[`render${chart}`](one[chart](1e300)), /another unit/);
+    const empty = kit[`render${chart}`](chart === 'WaterfallChart' ? { steps: [] } : { categories: [], series: [] }, { title: 'Trips' });
+    assert.match(empty, /aria-label='Trips: no data'/); assert.match(empty, /data-empty='true'/); assert.match(empty, />No data</);
+  }
+});
