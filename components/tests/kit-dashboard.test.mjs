@@ -477,6 +477,44 @@ test('data table: plain numbers sort by value without a `format` too, before tex
   assert.deepEqual(cells(['1.10', '1.9', '1.2']), ['1.2', '1.9', '1.10'], 'text such as a version keeps the order of versions');
 });
 
+test('data table: the filter finds a number as it is drawn and as it is typed', () => {
+  const rows = [{ id: 'a', n: 'Kestrel', v: 1234.56 }, { id: 'b', n: 'Marrow', v: -2.4 }, { id: 'c', n: 'Two-ended', v: null }, { id: 'd', n: 'Skerries', v: 5 }];
+  const found = (filter, format = { decimals: 1 }) => tableView({ caption: 'T', columns: [{ key: 'n', label: 'N' }, { key: 'v', label: 'V', format }], rows, state: { filter } }).rows.map((r) => r.id).join('');
+  assert.equal(found('1,234.6'), 'a', 'as drawn');
+  assert.equal(found('1234.6'), 'a', 'without the thousands separator');
+  assert.equal(found('kestrel 1234'), 'a', 'together with a word');
+  assert.equal(found('−2.4') + found('-2.4'), 'bb', 'with the minus sign that is drawn and with the hyphen of the keyboard');
+  assert.equal(found('1234.56'), '', 'digits that nobody sees are not searched');
+  const euro = { decimals: 1, group: '.', decimal: ',', prefix: '€ ', suffix: ' k' };
+  assert.equal(found('1.234,6', euro) + found('1234,6', euro) + found('-2,4', euro), 'aab', 'with the signs of the column, and past a prefix');
+  assert.equal(found('12345'), '', 'and nothing else');
+});
+
+test('number format: one sign for thousands and decimals is refused, in the table, the bar list and the function', () => {
+  const table = (format) => () => renderDataTable({ caption: 'T', columns: [{ key: 'v', label: 'V', format }], rows: [{ v: 1234.5 }] });
+  const bars = (format) => () => kit.renderBarList({ title: 'T', format, items: [{ label: 'a', value: 1234.5 }] });
+  for (const same of [{ decimals: 1, group: '.' }, { decimals: 1, decimal: ',' }, { decimals: 2, group: ',', decimal: ',' }]) {
+    throwsKit(table(same), 'table.columns[0].format.decimal', /another sign than `group`/);
+    throwsKit(bars(same), 'barList.format.decimal', /another sign than `group`/);
+    throwsKit(() => formatNumber(1234.5, same), 'format.decimal');
+  }
+  assert.match(table({ decimals: 1, group: '.', decimal: ',' })(), />1\.234,5</);
+  assert.match(table({ decimals: 1, group: false, decimal: ',' })(), />1234,5</);
+  assert.match(table({ group: '.' })(), />1\.235</, 'without decimals there is no decimal sign to mix up');
+  assert.match(bars({ decimals: 1, group: ' ', decimal: ',' })(), />1 234,5</);
+});
+
+test('data table: a row without an id never takes the id of another row', () => {
+  const ids = (...given) => tableView({ caption: 'T', columns: [{ key: 'n', label: 'N' }], rows: given.map((id) => ({ ...(id === undefined ? {} : { id }), n: 'x' })) }).rows.map((r) => r.id);
+  assert.deepEqual(ids(undefined, undefined), ['0', '1'], 'its position');
+  assert.deepEqual(ids(1, undefined), ['1', '#1'], 'the position is taken');
+  assert.deepEqual(ids(undefined, 0, '#0', undefined), ['##0', '0', '#0', '3'], 'before and after the row that has it');
+  throwsKit(() => ids(1, undefined, '1'), 'table.rows[2].id', /unique/);
+  const chosen = tableView({ caption: 'T', columns: [{ key: 'n', label: 'N' }], rows: [{ id: 1, n: 'x' }, { n: 'y' }], features: { selection: true }, state: { selected: ['#1'] } });
+  assert.equal(chosen.selectedCount, 1);
+  assert.match(renderDataTable({ caption: 'T', columns: [{ key: 'n', label: 'N' }], rows: [{ id: 1, n: 'x' }, { n: 'y' }], features: { selection: true }, state: { selected: ['#1'] } }), /data-row='#1' data-selected>/);
+});
+
 test('data table: text filter, pages and the counts that are shown', () => {
   const t = routes();
   t.state = { filter: 'CATAMARAN', pageSize: 3 };
@@ -709,6 +747,8 @@ test('timeline: the given order, times for machines, one event that is now, grou
   const item = (extra) => () => kit.renderTimeline({ title: 'T', items: [{ time: '1', title: 'a', ...extra }] });
   for (const datetime of ['2026', '29 June', '2026-13-01', '2026-06-29 06:10', '2026-06-29T25:00', 5]) throwsKit(item({ datetime }), 'timeline.items[0].datetime');
   for (const datetime of ['2026-06', '2026-06-29', '2026-06-29T06:10Z', '2026-06-29T06:10:30+02:00']) item({ datetime })();
+  for (const datetime of ['2026-02-31', '2026-02-29', '2100-02-29', '2026-04-31T06:10', '2026-11-31T06:10Z', '0000-01-01']) throwsKit(item({ datetime }), 'timeline.items[0].datetime', /a date that exists/);
+  for (const datetime of ['2024-02-29', '2000-02-29T23:59', '2026-12-31', '2026-02']) item({ datetime })();
   throwsKit(() => kit.renderTimeline({ title: 'T', items: [{ time: '1', title: 'a', current: true }, { time: '2', title: 'b', current: true }] }), 'timeline.items[1].current', /one event/);
   throwsKit(() => kit.renderTimeline({ title: 'T', items: [{ title: 'a' }] }), 'timeline.items[0].time');
   assert.match(kit.renderTimeline({ title: 'T', items: [] }), /Nothing to show/);

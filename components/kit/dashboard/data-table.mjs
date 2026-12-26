@@ -17,7 +17,8 @@
  *       align?:    'start' | 'end' | 'center' (default: 'end' for a numeric column, else 'start'),
  *       format?:   { decimals?: 0–6, prefix?, suffix?, signed?: boolean, group?: ',' (default) | ' ' | '.' |
  *                    "'" | false, decimal?: '.' (default) | ',' } — makes the column numeric: values are
- *                    numbers, drawn right-aligned with tabular figures,
+ *                    numbers, drawn right-aligned with tabular figures. With decimals the two signs must
+ *                    differ: for 1.234,5 give both, group '.' and decimal ',',
  *       sortable?: boolean (default true),
  *       tone?:     { goodWhen: 'up' | 'down' } — colours a numeric cell by its sign (use with `signed`)
  *     },                           the first column names the row: it is the row header and stays in view
@@ -31,7 +32,8 @@
  *     empty?:  { title?, text? }   wording when there are no rows at all,
  *     labels?: wording of the controls (see TABLE_LABELS)
  *   }
- * A row's id is `row.id`, or its position in `rows` when it has none.
+ * A row's id is `row.id`. A row without one gets its position in `rows` ('0', '1', …), with a '#' before it when
+ * another row has that very id. Give your own ids when you keep a selection: a position moves with the rows.
  * Options: { bare, width, height, contrast, idPrefix, placeholder (missing cell, default '–') }.
  *
  * mountDataTable(target, input, { onChange(state, { reason }) }) keeps the state itself (sort, filter, page,
@@ -68,12 +70,17 @@ export function numberFormat(value, path) {
   const f = object(value, path);
   const decimals = number(f.decimals, `${path}.decimals`, { min: 0, max: 6, fallback: 0 });
   if (!Number.isInteger(decimals)) throw new KitInputError(`${path}.decimals`, 'a whole number from 0 to 6', decimals);
-  return {
+  return twoSigns({
     decimals, signed: f.signed === true,
     prefix: text(f.prefix, `${path}.prefix`, { fallback: '', max: 12 }), suffix: text(f.suffix, `${path}.suffix`, { fallback: '', max: 12 }),
     group: f.group === false ? '' : oneOf(f.group, [',', ' ', '.', "'"], `${path}.group`, ','),
     decimal: oneOf(f.decimal, ['.', ','], `${path}.decimal`, '.'),
-  };
+  }, path);
+}
+/** A format as it is, unless one sign would stand for both the thousands and the decimals (1.234.5). */
+function twoSigns(f, path) {
+  if (f.decimals > 0 && f.group && f.group === f.decimal) throw new KitInputError(`${path}.decimal`, "another sign than `group`, such as { group: '.', decimal: ',' } or { group: ',', decimal: '.' }", f.decimal);
+  return f;
 }
 function columnsOf(input) {
   const seen = new Set();
@@ -95,7 +102,7 @@ function columnsOf(input) {
 
 /** A number as text: grouped thousands, fixed decimals, a real minus sign. */
 export function formatNumber(value, format = {}) {
-  const f = { decimals: 0, signed: false, prefix: '', suffix: '', group: ',', decimal: '.', ...format };
+  const f = twoSigns({ decimals: 0, signed: false, prefix: '', suffix: '', group: ',', decimal: '.', ...format }, 'format');
   const abs = Math.abs(value).toFixed(f.decimals);
   const [int, frac] = abs.split('.');
   const sign = Number(abs) === 0 ? '' : value < 0 ? '−' : f.signed ? '+' : '';
@@ -103,13 +110,20 @@ export function formatNumber(value, format = {}) {
 }
 
 function rowsOf(input, columns, placeholder) {
-  const ids = new Set();
-  return list(input.rows, 'table.rows', { max: 5000 }).map((r, i) => {
+  const given = new Set();
+  const rows = list(input.rows, 'table.rows', { max: 5000 });
+  rows.forEach((r, i) => {
     const p = `table.rows[${i}]`;
     object(r, p);
-    const id = isMissing(r.id) ? String(i) : text(r.id, `${p}.id`, { max: 200 });
-    if (ids.has(id)) throw new KitInputError(`${p}.id`, 'unique among the rows', id);
-    ids.add(id);
+    if (isMissing(r.id)) return;
+    const id = text(r.id, `${p}.id`, { max: 200 });
+    if (given.has(id)) throw new KitInputError(`${p}.id`, 'unique among the rows', id);
+    given.add(id);
+  });
+  return rows.map((r, i) => {
+    const p = `table.rows[${i}]`;
+    let id = String(isMissing(r.id) ? i : r.id);
+    if (isMissing(r.id)) while (given.has(id)) id = `#${id}`; // never the id of a row that has one
     const values = columns.map((c) => {
       const v = Object.hasOwn(r, c.key) ? r[c.key] : null;
       if (isMissing(v)) return null;
@@ -127,6 +141,20 @@ function compare(a, b) {
   const [x, y] = [typeof a === 'number', typeof b === 'number'];
   if (x && y) return a - b;
   return x || y ? (x ? -1 : 1) : collator.compare(a, b);
+}
+
+/**
+ * What the row filter searches: every cell as it is drawn, and a formatted number also as it is typed on a
+ * keyboard: without its thousands separator and prefix, with a hyphen for the minus sign (−€ 1,234.5 → -1234.5).
+ */
+function searchText(row, columns) {
+  let all = row.cells.join('\n');
+  columns.forEach(({ format }, j) => {
+    if (!format || row.values[j] === null) return;
+    const typed = row.cells[j].replace('−', '-').replace(format.prefix, '').replaceAll(format.group || '\n', '');
+    if (typed !== row.cells[j]) all += `\n${typed}`;
+  });
+  return all.toLowerCase();
 }
 
 /**
@@ -154,7 +182,7 @@ export function tableView(input, opts = {}) {
   const selected = has.selection ? [...new Set(list(st.selected, 'table.state.selected', { fallback: [] }).map((v, i) => text(v, `table.state.selected[${i}]`, { max: 200 })))].filter((id) => known.has(id)) : [];
 
   const words = filter.toLowerCase().split(/\s+/).filter(Boolean);
-  let shown = words.length ? rows.filter((r) => { const hay = r.cells.join('\n').toLowerCase(); return words.every((w) => hay.includes(w)); }) : rows;
+  let shown = words.length ? rows.filter((r) => { const hay = searchText(r, columns); return words.every((w) => hay.includes(w)); }) : rows;
   if (sort) {
     const j = columns.findIndex((c) => c.key === sort.key);
     const dir = sort.dir === 'desc' ? -1 : 1;
