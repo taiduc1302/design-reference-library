@@ -295,8 +295,7 @@ def run_hostile(browser, base, report, evidence_shots):
                 report['failures'].append(f'hostile {case} ({mode}): no chart drawn')
                 continue
             path = out / f'{case}--{mode}.png'
-            el.scroll_into_view_if_needed()
-            el.screenshot(path=str(path))
+            page.locator(f'[data-case="{case}"] [data-kc]').first.screenshot(path=str(path))  # found again when a typeface that has just loaded draws the chart anew
             shots.setdefault(case, {})[mode] = path
         page.focus('[data-case="plain-line"] .kc__plot[tabindex]')
         page.keyboard.press('ArrowRight')
