@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Browser checks of what happens after a mount: focus, keys, reduced motion, several items on one page, destroy().
 
-    python scripts/qa_after_mount.py                      # all parts, about a minute
+    python scripts/qa_after_mount.py                      # all parts, a minute and a half
     python scripts/qa_after_mount.py --only gallery,city  # see PARTS for the names
 
 The port comparisons look at pictures of one mounted item. This script looks at what a picture does not show:
   destroy   every mount function of the ports and the concept: mounted, used with mouse and keyboard, destroyed; then no
             listener on window, document, the host or a media query, no timer, frame or observer of it may be left;
   repeat    the Assisted Report, the City report and the tutorials, 20 times each and destroyed in the middle of their
-            movement: the same count directly afterwards, no nodes kept, and the page's own WebGL canvas still draws;
+            movement: the same count directly afterwards, no WebGL context and no nodes kept (a page may hold about 16
+            contexts, then the browser takes the oldest away);
   city      keyboard focus after a view switch, after new data and inside an iframe; two tutorials; a tutorial shown
             without focus leaves the page's keys alone; Alt+Left stays the browser's own; the button that opened a
             tutorial gets the focus back although new data has redrawn it, a guide with new content keeps it;
@@ -24,6 +25,7 @@ import argparse
 import json
 import re
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -190,7 +192,7 @@ REPEAT = """async () => {
 
 
 def part_repeat(run: Run, only=None):
-    page = run.open(init=[WATCH])
+    page = run.open(init=[WATCH], width=1000, height=420)  # the shaders are drawn by the processor: a large window takes minutes
     names = page.evaluate(REPEAT)
     cdp = page.context.new_cdp_session(page)
     cdp.send('Performance.enable')
@@ -206,11 +208,12 @@ def part_repeat(run: Run, only=None):
         for i in range(20):
             page.evaluate('([name, i]) => { window.__now = window.__repeat[name](i); }', [name, i])
             page.wait_for_timeout(40 if i % 2 else 160)
-            for x, y in ((300, 200), (640, 360), (900, 420)):
+            for x, y in ((300, 100), (640, 200), (900, 300)):
                 page.mouse.move(x, y)
             page.evaluate('window.__now[0]()')
-            page.mouse.move(500, 300)
-            left.append(page.evaluate('() => { window.__now[1](); window.__now = null; return window.__left(window.__before); }'))
+            page.mouse.move(500, 250)
+            left.append(page.evaluate("""() => { const gl = [...document.querySelectorAll('#t canvas')].map((c) => c.getContext('webgl2') ?? c.getContext('webgl')).filter(Boolean);
+                window.__now[1](); window.__now = null; return [...window.__left(window.__before), ...gl.filter((g) => !g.isContextLost()).map(() => 'WebGL context')]; }"""))
             if i in (4, 19):  # after a round of five the browser has every SVG picture; their nodes stay in its cache
                 page.wait_for_timeout(200)
                 kept[i] = nodes()
@@ -434,9 +437,10 @@ def part_demos(run: Run, only=None):
         for value in ('', 'constructor'):
             page = run.open(f'{FIX}/{path}?{name}={value}')
             page.wait_for_timeout(300)
-            seen.append({'text': page.inner_text('body'), 'errors': page.log['errors']})
+            chosen = page.evaluate("[...document.querySelectorAll('select')].map((s) => s.value)")
+            seen.append({'text': page.inner_text('body'), 'chosen': chosen, 'errors': page.log['errors']})
             page.close()
-        run.check(f'demos: {path}?{name}=constructor opens the default state', seen[0] == seen[1] and not seen[0]['errors'] and len(seen[0]['text']) > 100, seen[1]['errors'][:1])
+        run.check(f'demos: {path}?{name}=constructor opens the default state', seen[0] == seen[1] and not seen[0]['errors'] and len(seen[0]['text']) > 100, seen[1]['errors'][:1] or seen[1]['chosen'])
 
 
 PARTS = {'destroy': part_destroy, 'repeat': part_repeat, 'city': part_city, 'report': part_report, 'gallery': part_gallery, 'demos': part_demos}
@@ -459,10 +463,12 @@ def main():
             browser = p.chromium.launch(headless=True)
             run = Run(browser, base)
             for name in parts:
+                start = time.time()
                 try:
                     PARTS[name](run)
                 except Exception as error:  # a part that stops early has checks that did not run
                     run.check(f'{name}: the part ran to its end', False, str(error).split('\n')[0][:300])
+                print(f'     {name}: {time.time() - start:.0f} s', flush=True)
             version = browser.version
             browser.close()
     finally:
