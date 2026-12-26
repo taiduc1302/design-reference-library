@@ -6143,7 +6143,8 @@
       ],
       "fonts": {
         "families": [
-          "Inter"
+          "Inter",
+          "Inter Fallback"
         ],
         "stylesheets": [
           "components/kit/type/type.css"
@@ -6675,7 +6676,8 @@
       ],
       "fonts": {
         "families": [
-          "Inter"
+          "Inter",
+          "Inter Fallback"
         ],
         "stylesheets": [
           "components/kit/type/type.css"

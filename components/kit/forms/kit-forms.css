@@ -1,7 +1,7 @@
 /* Forms kit. Change the look with the custom properties of .kf. */
 .kf {
   --kf-text: #1F2733; --kf-muted: #566070; --kf-surface: #FFFFFF; --kf-line: #DEE2E8; --kf-edge: #7D8898; --kf-accent: #1D4ED8; --kf-on-accent: #FFFFFF; --kf-wrong: #B42318; --kf-wrong-soft: #FEF3F2; --kf-radius: 6px;
-  container-type: inline-size; max-width: 44rem; margin: 0; color: var(--kf-text); color-scheme: light; accent-color: var(--kf-accent); font: 400 1rem/1.5 var(--kf-font, 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif); font-variant-numeric: tabular-nums;
+  container-type: inline-size; max-width: 44rem; margin: 0; color: var(--kf-text); color-scheme: light; accent-color: var(--kf-accent); font: 400 1rem/1.5 var(--kf-font, 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif);
 }
 .kf[data-theme='dark'] { --kf-text: #E8ECF2; --kf-muted: #A8B2C0; --kf-surface: #1A2029; --kf-line: #323B48; --kf-edge: #7C8899; --kf-accent: #9DBDF7; --kf-on-accent: #10192B; --kf-wrong: #FFA197; --kf-wrong-soft: #33201F; color-scheme: dark; }
 @media (prefers-color-scheme: dark) {
@@ -11,7 +11,7 @@
 .kf [hidden] { display: none; }
 .kf :is(h1, h2, h3, h4, h5, h6, p, ul) { margin: 0; font: inherit; }
 .kf .kf-title { font-size: 1.5rem; font-weight: 700; line-height: 1.25; text-wrap: balance; }
-.kf .kf-text { margin-top: 0.25rem; max-width: 65ch; color: var(--kf-muted); }
+.kf .kf-text { margin-top: 0.25rem; max-width: 42em; color: var(--kf-muted); }
 .kf .kf-section { margin-top: 1.75rem; }
 .kf .kf-section > :is(h2, h3, h4, h5, h6) { font-size: 1.125rem; font-weight: 650; line-height: 1.35; }
 .kf .kf-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem 1.5rem; margin-top: 1rem; }
@@ -22,6 +22,7 @@
 .kf .kf-error { font-size: 0.875rem; font-weight: 600; color: var(--kf-wrong); overflow-wrap: anywhere; }
 .kf .kf-error:empty { display: none; }
 .kf .kf-field[data-wrong] { padding-left: 0.75rem; border-left: 3px solid var(--kf-wrong); }
+.kf :is(input, output, .kf-count, .kf-result) { font-variant-numeric: tabular-nums; }
 
 .kf :is(input:not([type='radio'], [type='checkbox'], [type='file']), select, textarea) { display: block; width: 100%; min-height: 2.75rem; margin-top: 0.375rem; padding: 0.5rem 0.75rem; border: 1px solid var(--kf-edge); border-radius: var(--kf-radius); background: var(--kf-surface); color: inherit; font: inherit; }
 .kf textarea { resize: vertical; line-height: 1.5; }

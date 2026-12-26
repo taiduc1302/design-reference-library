@@ -4,7 +4,7 @@
  */
 export const SOURCE = { repository: 'https://github.com/google/fonts', path: 'ofl/inter', commit: '1179807583d55291a13604e30b6affd988d08bb4', licence: 'OFL-1.1', notice: 'OFL-Inter.txt' };
 export const FONT_FAMILY = 'Inter';
-export const FONT_STACK = "'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif";
+export const FONT_STACK = "'Inter', 'Inter Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif";
 
 /** The steps of the scale: class of type.css and what it is for. */
 export const TYPE_STEPS = Object.freeze([

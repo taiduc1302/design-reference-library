@@ -22,6 +22,7 @@ export const list = (v, path, min = 0) => (Array.isArray(v) && v.length >= min ?
 /** Escaped text with **bold** and [words](https://…). Other addresses than https:, http: and mailto: stay plain text. */
 export function richText(value) {
   return esc(value)
+    .replace(/(\d) %/g, '$1\u00A0%') // a number and its sign stay on one line
     .replace(/\*\*(\S(?:[^*]*\S)?)\*\*/g, '<strong>$1</strong>')
     .replace(/\[([^\][]+)\]\(((?:https?:\/\/|mailto:)[^\s()]+)\)/g, '<a href="$2">$1</a>');
 }

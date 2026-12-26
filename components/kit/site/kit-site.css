@@ -1,7 +1,7 @@
 /* Site kit. Change the look with the custom properties of .ku. Rules for bare elements end at .ku-place, where another kit draws. */
 .ku {
   --ku-ground: #FFFFFF; --ku-tint: #F1F4F8; --ku-strong: #14233B; --ku-on-strong: #F4F7FB; --ku-text: #1B2430; --ku-muted: #525D6D; --ku-line: #D9DEE6; --ku-accent: #1D4ED8; --ku-on-accent: #FFFFFF; --ku-link: #1D4ED8; --ku-wide: 72rem; --ku-radius: 8px;
-  color: var(--ku-text); background: var(--ku-ground); color-scheme: light; font: 400 1.0625rem/1.6 var(--ku-font, 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif); font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+  color: var(--ku-text); background: var(--ku-ground); color-scheme: light; font: 400 1.0625rem/1.6 var(--ku-font, 'Inter', 'Inter Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif); overflow-wrap: anywhere;
 }
 .ku[data-theme='dark'] { --ku-ground: #12161D; --ku-tint: #1A2029; --ku-strong: #0B1526; --ku-on-strong: #E8ECF2; --ku-text: #E8ECF2; --ku-muted: #A8B2C0; --ku-line: #323B48; --ku-accent: #9DBDF7; --ku-on-accent: #10192B; --ku-link: #9DBDF7; color-scheme: dark; }
 @media (prefers-color-scheme: dark) {
@@ -18,6 +18,7 @@
 .ku .ku-in { width: min(100% - 2.5rem, var(--ku-wide)); margin: 0 auto; }
 .ku .ku-skip { position: absolute; left: 1rem; top: -4rem; z-index: 2; padding: 0.75rem 1rem; background: var(--ku-ground); }
 .ku .ku-skip:focus { top: 0.5rem; }
+.ku :is(table, .ku-figures, .ku-meta):not(:where(.ku-place *)) { font-variant-numeric: tabular-nums; } /* not in running text: the typeface widens the hyphen with the figures */
 
 .ku .ku-top { border-bottom: 1px solid var(--ku-line); }
 .ku .ku-top .ku-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 2rem; padding: 0.625rem 0; }
@@ -32,7 +33,7 @@
 .ku h3:not(:where(.ku-place *)) { font-size: 1.1875rem; font-weight: 650; line-height: 1.35; text-wrap: balance; }
 .ku .ku-hero { padding: clamp(2.5rem, 7vw, 5.5rem) 0; }
 .ku .ku-say > p:not(.ku-actions) { max-width: 38rem; margin-top: 1.25rem; font-size: 1.1875rem; line-height: 1.55; color: var(--ku-muted); }
-.ku .ku-hero:not(.ku-beside) h1 { max-width: 20ch; }
+.ku .ku-hero:not(.ku-beside) h1 { max-width: 12.5em; } /* em, not ch: the fallback font has another 0, and the lines would break elsewhere until Inter is there */
 .ku .ku-hero figure img { width: 100%; border-radius: var(--ku-radius); }
 .ku .ku-wide { padding-bottom: 0; }
 .ku .ku-wide figure { margin-top: clamp(2rem, 5vw, 3.5rem); }
@@ -51,7 +52,7 @@
 .ku .ku-lead > p { margin-top: 0.75rem; color: var(--ku-muted); }
 .ku :is(.ku-say, .ku-lead, .ku-row, .ku-list, .ku-steps) p { text-wrap: pretty; }
 .ku .ku-lead + * { margin-top: clamp(1.5rem, 3vw, 2.5rem); }
-.ku .ku-prose { max-width: 68ch; }
+.ku .ku-prose { max-width: 44em; }
 .ku .ku-prose > * + * { margin-top: 0.875rem; }
 .ku .ku-text-section .ku-prose > :is(figure, .ku-table, pre, aside, blockquote):not(:first-child), .ku .ku-text-section .ku-prose > :is(figure, .ku-table, pre, aside, blockquote) + * { margin-top: 1.75rem; }
 .ku .ku-text-section .ku-prose > h3 { margin-top: 2rem; }
@@ -72,7 +73,7 @@
 .ku .ku-contents ol { margin-top: 0.75rem; }
 .ku .ku-contents a { display: inline-block; padding: 0.3125rem 0; }
 .ku .ku-small { font-size: 1.125rem; }
-.ku .ku-notes { max-width: 68ch; padding-left: 1.375rem; list-style: decimal; font-size: 0.9375rem; color: var(--ku-muted); }
+.ku .ku-notes { max-width: 44em; padding-left: 1.375rem; list-style: decimal; font-size: 0.9375rem; color: var(--ku-muted); }
 .ku .ku-small + .ku-notes { margin-top: 0.75rem; }
 .ku .ku-notes li + li { margin-top: 0.375rem; }
 .ku .ku-notes li:target { background: color-mix(in srgb, var(--ku-link) 12%, var(--ku-here, var(--ku-ground))); }
