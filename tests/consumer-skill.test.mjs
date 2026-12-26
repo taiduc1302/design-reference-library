@@ -105,7 +105,7 @@ test('SKILL.md has the layout agents expect and names only files that exist', ()
   assert.ok(body.split('\n').length <= 70, `the body is read in full each time: ${body.split('\n').length} lines`);
   for (const [, path] of body.matchAll(/\bSKILL\/([\w./-]+\.\w+)/g)) assert.ok(existsSync(join(ROOT, SKILL, path)), `SKILL/${path}`);
   for (const [, path] of body.matchAll(/\bLIB\/([\w./-]+\.\w+)/g)) assert.ok(existsSync(join(ROOT, path)), `LIB/${path}`);
-  for (const step of ['library_items.py', 'export_component.py', 'check_consumer_page.py', 'check_consumer_report.py', 'USAGE.md', 'DESIGN-', 'NOTICE.md', 'NOT_RUN']) {
+  for (const step of ['library_items.py', 'export_component.py', 'check_consumer_page.py', 'check_consumer_report.py', 'USAGE.md', 'DESIGN-', 'NOTICE.md', 'NOT_RUN', 'build_document_pdf.py --input']) {
     assert.ok(body.includes(step), `the body names ${step}`);
   }
   // Every option the skill tells an agent to type exists in the script it is given to.
@@ -364,6 +364,33 @@ test('page results of another page, of an older state or changed by hand are ref
   refused(other, /not the --json output of check_consumer_page\.py/);
 }));
 
+test('a finding is said to be inside a library item only on markup of the library', async () => {
+  // The browser runs the same lines in --self-test ("owner page"); here they get a page made of plain objects.
+  const lines = /(?:  \/\/ The first class of every selector[\s\S]*?)?  \/\/ Is the element inside markup[\s\S]*?(?=  w\.where = )/.exec(read(PAGE))[0];
+  const page = (styleSheets) => {
+    const w = { up: (el) => el.parent };
+    const document = { styleSheets, body: {}, documentElement: {} };
+    new Function('w', 'document', lines)(w, document);
+    return w;
+  };
+  const el = (classes, parent, ...attributes) => ({ classList: classes, attributes: attributes.map((name) => ({ name })), parent });
+  const sheet = (href, ...selectors) => ({ href, cssRules: selectors.map((selectorText) => ({ selectorText })) });
+  const kit = page([sheet('http://localhost/design-reference-library/components/kit/x/kit-x.css', "[data-theme='dark'] .kx", '.kx, .kx-card', '.kx .is-active', '.kx__a:is(.is-on, .is-off):hover')]);
+  const wrapper = el(['app'], null, 'data-theme');
+  assert.equal(kit.fromLibrary(el(['own'], wrapper)), false, 'data-theme on a wrapper of the page');
+  assert.equal(kit.fromLibrary(el(['is-active'], wrapper)), false, 'a state class of the page');
+  assert.equal(kit.fromLibrary(el(['is-off'], wrapper)), false);
+  assert.equal(kit.fromLibrary(el([], el(['kx'], wrapper))), true);
+  assert.equal(kit.fromLibrary(el(['kx-card'], wrapper)), true);
+  // A chart in the neutral look has no stylesheet: its rules are in the drawing or in the head of the page.
+  const { PLAIN_CSS } = await import(pathToFileURL(join(ROOT, 'components/kit/charts/plain-css.mjs')).href);
+  assert.match(PLAIN_CSS, /^\.kc--plain\{/, 'the rules of the neutral look begin with .kc--plain');
+  const plain = page([sheet(null, 'body', '.own'), sheet(null, '.kc--plain', '.kcx text')]);
+  assert.equal(plain.fromLibrary(el(['kcx'], wrapper)), true);
+  assert.equal(plain.fromLibrary(el(['own'], wrapper)), false);
+  assert.equal(page([sheet(null, 'body', '.own')]).libraryNames, null, 'a page without the library');
+});
+
 test('the page check refuses what it cannot check, and without a browser every check is NOT_RUN', { skip }, () => withFolder((folder) => {
   assert.equal(run(PAGE).status, 2);
   const remote = run(PAGE, 'https://example.org/report.html');
@@ -388,7 +415,7 @@ test('the page check refuses what it cannot check, and without a browser every c
   // A report may not turn that into PASS silently: the results file contradicts nothing, so the answer must be written.
   const source = read(PAGE);
   const markers = JSON.parse(/FIXTURE_MARKERS = (\[[^\]]+\])/.exec(source)[1].replaceAll("'", '"'));
-  const fixtures = ['components/fidelity', 'components/kit'].flatMap(walk).filter((f) => /\.(mjs|json|html)$/.test(f)).map((f) => readFileSync(join(ROOT, f), 'utf8')).join('\n');
+  const fixtures = ['components/fidelity', 'components/kit', 'components/concepts', 'recipes'].flatMap(walk).filter((f) => /\.(mjs|json|html)$/.test(f)).map((f) => readFileSync(join(ROOT, f), 'utf8')).join('\n');
   assert.ok(markers.length >= 4);
   for (const marker of markers) assert.ok(fixtures.includes(marker), `fixture name ${marker} no longer occurs in the library`);
   // The report check knows every check id the page check can print.
@@ -541,6 +568,164 @@ test('--need puts the kit that serves a need before the ports, and a port or not
   assert.doesNotMatch(offers.text, /no item is for/);
 });
 
+/** The output of the item list for many needs, from one Python process. */
+function answers(needs, ...options) {
+  const code = `
+import io, json, runpy, sys
+script, needs, options = sys.argv[1], json.loads(sys.argv[2]), sys.argv[3:]
+main = runpy.run_path(script, run_name='library_items')['main']
+real, out = sys.stdout, []
+for need in needs:
+    sys.stdout = io.TextIOWrapper(io.BytesIO(), encoding='utf-8')
+    main([*options, '--need', need])
+    out.append(sys.stdout.buffer.getvalue().decode('utf-8'))
+sys.stdout = real
+print(json.dumps(out))
+`;
+  const done = spawnSync(python, ['-c', code, join(ROOT, ITEMS), JSON.stringify(needs), ...options], { encoding: 'utf8', cwd: ROOT });
+  assert.equal(done.status, 0, done.stderr);
+  return JSON.parse(done.stdout).map((text) => ({ text, ids: [...text.matchAll(/^([a-z0-9-]+)  \(/gm)].map((m) => m[1]), recipes: [...text.matchAll(/^  ([a-z-]+): /gm)].map((m) => m[1]) }));
+}
+
+test('--need answers people who do not know the names of the parts', { skip }, () => {
+  // need -> 'a' must come first, '~a' among the first three, 'page:a' offered as a whole page, '!page:a' not offered, '-word' said to be absent.
+  const PLAIN = {
+    'a graph that shows how our sales went up and down over the year': 'kit-charts', 'bar chart of revenue per region': 'kit-charts',
+    'page with a chart, a table and figures from my csv file': '~kit-charts ~kit-dashboard', 'printed two-page report with a chart': 'kit-print ~kit-charts page:report',
+    'report for the printer with a graph': 'kit-print ~kit-charts page:report', 'key figures at the top': '~kit-dashboard', 'big numbers at the top of the page': '~kit-dashboard',
+    'work out what it costs': 'kit-forms page:calculator', 'something people can fill in': 'kit-forms', 'booking request with a date': 'kit-forms', 'questions and answers': 'kit-site',
+    'where our shops are': 'kit-map', 'who does what and when': 'kit-schedule', 'plan with start and end dates': 'kit-schedule', 'steps of how an order is handled': '~kit-diagram',
+    'box that pops up when you click': 'kit-overlays', 'one sheet to hand out at the meeting': 'kit-print', 'letter to a customer': 'kit-print', 'share of each product in a circle': 'kit-charts',
+    'list of the ten best customers': 'kit-dashboard', 'table I can sort and search': 'kit-dashboard', 'presentation for the board': 'kit-deck page:talk', 'small arrows that say up or down': 'kit-charts',
+    'how far along we are': '~kit-dashboard page:project-page', 'progress bar': 'kit-dashboard', 'error message for the reader': '~kit-dashboard ~kit-overlays', 'explain the screen to new staff': 'kit-tour',
+    'menu on the left side': 'kit-dashboard', 'calendar with the busy days': 'kit-charts', 'this year against last year': 'kit-charts', 'budget against actual': 'kit-charts', 'where the money goes': '~kit-charts',
+    'company website': 'kit-site page:public-site', 'compare three offers': 'page:comparison', 'wheel that turns while it loads': 'kit-skeleton', 'our own colours': '~design-system-pbi-theme',
+    'history of our company year by year': '~kit-dashboard', 'line chart': 'kit-charts !page:calculator !page:comparison', 'long text to read': 'kit-site page:article', 'video player': '-video',
+    'sign up sheet for a course': 'kit-forms', 'visitors per month': 'kit-charts', 'buttons to switch between months': 'kit-dashboard', 'first steps for new users': 'kit-tour',
+  };
+  const wrong = answers(Object.keys(PLAIN)).flatMap(({ ids, recipes, text }, n) => {
+    const [need, want] = Object.entries(PLAIN)[n];
+    const holds = (w) => (w.startsWith('~') ? ids.slice(0, 3).includes(w.slice(1)) : w.startsWith('page:') ? recipes.includes(w.slice(5)) : w.startsWith('!page:') ? !recipes.includes(w.slice(6))
+      : w.startsWith('-') ? new RegExp(`^no item is for: [^.]*${w.slice(1)}`, 'm').test(text) : ids[0] === w);
+    return want.split(' ').filter((w) => !holds(w)).map((w) => `"${need}" wants ${w}: ${ids.slice(0, 3).join(', ') || 'no item'}; pages: ${recipes.join(', ') || 'none'}`);
+  });
+  assert.deepEqual(wrong, []);
+  const [revenue] = answers(['bar chart of revenue per region']);
+  assert.doesNotMatch(revenue.text, /no item is for/, 'what the chart shows is not asked of the library');
+});
+
+test('"csv" says where the numbers come from, unless an item is made for it', { skip }, () => withFolder((folder) => {
+  assert.doesNotMatch(run(ITEMS, '--need', 'a table from a csv file').stdout, /not found here|no item is for/);
+  assert.equal(run('scripts/export_component.py', '--id', 'kit-type,kit-icons', '--out', folder).status, 0);
+  const manifest = join(folder, 'design-reference-library', 'MANIFEST.json');
+  const data = JSON.parse(readFileSync(manifest, 'utf8'));
+  data.items.find((i) => i.id === 'kit-type').tags = ['csv'];
+  writeFileSync(manifest, JSON.stringify(data));
+  const found = run(ITEMS, '--lib', folder, '--need', 'a csv file').stdout;
+  assert.match(found, / 1 of 2 items.*\n+kit-type /);
+  assert.match(found, /^ +matches: .*csv/m);
+}));
+
+test('a search without an answer does not claim that the library has nothing, least of all in an exported copy', { skip }, () => withFolder((folder) => {
+  assert.equal(run('scripts/export_component.py', '--id', 'kit-print', '--out', folder).status, 0);
+  const [copy] = answers(['tooltip'], '--lib', folder);
+  assert.deepEqual(copy.ids, []);
+  assert.match(copy.text, /this copy holds only the items exported into it, a checkout of the library has more/);
+  const [checkout] = answers(['violin chart']);
+  assert.match(checkout.text, /^no item is for: violin\. .*try another word for it and read the whole list/m);
+  for (const { text } of [copy, checkout]) assert.doesNotMatch(text, /the library has nothing/);
+}));
+
+test('the example of every item and every recipe holds a name that the page check knows as fictional', async () => {
+  const source = read(PAGE);
+  const markers = JSON.parse(/FIXTURE_MARKERS = (\[[^\]]+\])/.exec(source)[1].replaceAll("'", '"'));
+  assert.match(source, /if \(!options\.allowFixtureData\) for \(const marker of options\.fixtureMarkers\) if \(value\.includes\(marker\)\) add\([^\n]*'the name of '/, 'names for assistive technology are searched too');
+  // These examples show figures or fixed copy without any name.
+  const NAMELESS = ['city-peak-card', 'city-rank-card', 'city-yoy-pill', 'city-tutorial', 'peaches-test-donut', 'kit-icons', 'kit-skeleton'];
+  const unknown = [];
+  for (const item of index.items.filter((i) => i.primary?.fixture && i.primary.render && !NAMELESS.includes(i.id))) {
+    const fixtures = await import(pathToFileURL(join(ROOT, item.primary.fixture_module)).href);
+    const input = item.primary.fixture.split(/[.[\]]+/).filter(Boolean).reduce((value, key) => value[key], fixtures);
+    const code = await import(pathToFileURL(join(ROOT, item.entrypoint)).href);
+    const html = String(code[item.primary.render](...(item.primary.render_args ?? ['input']).map((a) => (a === 'input' ? input : a.value)))).replaceAll('&#39;', "'");
+    if (!markers.some((marker) => html.includes(marker))) unknown.push(item.id);
+  }
+  for (const name of Object.keys(JSON.parse(read('recipes/recipes.json')))) if (!markers.some((marker) => read(`recipes/${name}/data.json`).includes(marker))) unknown.push(`recipe ${name}`);
+  assert.deepEqual(unknown, []);
+});
+
+test('the item list says where the look of an item comes from, for every kit and in a copy without it', { skip }, () => withFolder((folder) => {
+  const shown = (id, ...rest) => run(ITEMS, id, ...rest).stdout;
+  for (const item of index.items.filter((i) => i.kind === 'kit' && i.css.length)) {
+    const text = shown(item.id);
+    if (item.design_system) {
+      assert.match(text, new RegExp(`export ${item.design_system} together with it`), item.id);
+      continue;
+    }
+    const sheet = /^  look: +the neutral one of the kits, .* are declared in (\S+); the font is Inter$/m.exec(text)?.[1];
+    if (item.id === 'kit-icons') { assert.equal(sheet, undefined, `${item.id} has no properties of its own`); continue; }
+    assert.ok(sheet, `${item.id}:\n${text}`);
+    assert.match(read(sheet), /--k[a-z]+-[\w-]+:/, `${sheet} declares the properties`);
+  }
+  assert.equal(run('scripts/export_component.py', '--id', 'kit-dashboard', '--out', folder).status, 0);
+  assert.match(shown('kit-dashboard', '--lib', folder), /^  look: +design system design-system-city \(not in this copy: export it from a checkout into the same folder\)$/m);
+  assert.equal(run('scripts/export_component.py', '--id', 'design-system-city', '--out', folder).status, 0);
+  const copied = shown('kit-dashboard', '--lib', folder);
+  assert.match(copied, /^  look: +\S*DESIGN-city\.md /m);
+  assert.doesNotMatch(copied, /together with it/, 'the tokens are in the copy already');
+}));
+
+test('what the item list says about a call is true for every kit: brackets, optional arguments, functions that are no part', { skip }, () => withFolder((folder) => {
+  const shown = (id, ...rest) => run(ITEMS, id, ...rest).stdout;
+  for (const item of index.items.filter((i) => i.kind === 'kit')) {
+    const text = shown(item.id);
+    for (const line of text.split('\n').filter((l) => /^ {4}[a-z-]+: {2}\w+\(/.test(l))) {
+      const call = line.split('  ')[3] ?? line;
+      for (const [open, close] of ['()', '{}']) assert.equal(call.split(open).length, call.split(close).length, `${item.id}: ${line}`);
+    }
+    assert.equal(/^  mount: /m.test(text), item.parts.some((p) => p.mount), `${item.id}: a mount line where something mounts`);
+    const guide = read(item.usage_doc ?? item.source_doc);
+    const also = /^  also: +(.*?)  functions of the same module; their calls are in (\S+)$/m.exec(text);
+    assert.deepEqual(also?.[1].split(', ') ?? [], item.exports.function.filter((name) => !name.endsWith('Error') && new RegExp(`\\b${name}\\(`).test(guide)), item.id);
+    if (also) assert.equal(also[2], item.usage_doc ?? item.source_doc);
+  }
+  // Without these lines the search answers "a dialog", "a tour" and "a loading state" with a kit whose call for it stays unsaid.
+  assert.match(shown('kit-overlays'), /^  also: .*attachMenu, attachTooltip, .*createToaster, openCommandMenu, openDialog/m);
+  assert.match(shown('kit-tour'), /^  also: .*startTour/m);
+  assert.match(shown('kit-skeleton'), /^  also: .*showSkeleton/m);
+  assert.match(shown('kit-motion'), /^  also: .*moveList, reveal/m);
+  assert.match(shown('kit-site'), /renderSiteFile\(site, options\)/);
+  assert.equal(run('scripts/export_component.py', '--id', 'kit-overlays', '--out', folder).status, 0);
+  assert.match(shown('kit-overlays', '--lib', folder), /^  also: .*openDialog/m);
+}));
+
+test('what an agent reads before it opens the skill names every kind of page the kits and recipes make', () => {
+  const SUBJECT = { 'kit-charts': /chart/, 'kit-dashboard': /dashboard/, 'kit-data': /CSV file/, dashboard: /dashboard/, pictures: /picture for a post/, 'kit-deck': /slides/, 'kit-diagram': /diagram/, 'kit-forms': /form\b/, 'kit-map': /map/, 'kit-print': /letter for paper/,
+    'kit-schedule': /schedule/, 'kit-site': /public page/, 'kit-tour': /guided tour/,
+    'project-page': /project page/, 'public-site': /public page/, article: /article/, calculator: /calculator/, comparison: /comparison/, talk: /slides/, report: /report/ };
+  const HELPERS = ['kit-icons', 'kit-motion', 'kit-overlays', 'kit-skeleton', 'kit-type']; // parts of a page that somebody already builds
+  const names = [...index.items.filter((i) => i.kind === 'kit' && !HELPERS.includes(i.id)).map((i) => i.id), ...Object.keys(JSON.parse(read('recipes/recipes.json')))];
+  const description = /^description: (.*)$/m.exec(read(`${SKILL}/SKILL.md`))[1];
+  const blocks = read('docs/AGENTS_SNIPPET.md').match(/^- For a .*$/gm);
+  assert.equal(blocks.length, 2);
+  for (const name of names) {
+    assert.ok(SUBJECT[name], `${name}: say here and in both texts what it is for`);
+    for (const text of [description, ...blocks]) assert.match(text, SUBJECT[name], `${name} in "${text.slice(0, 60)}..."`);
+  }
+});
+
+test('the chart kit names every look a chart can be drawn in, and the skill how to get the look of an item', { skip }, async () => {
+  const kit = await import(pathToFileURL(join(ROOT, 'components/kit/charts/index.mjs')).href);
+  const line = run(ITEMS, 'kit-charts').stdout.split('\n').find((l) => /^ {2}limit: +Styles/.test(l));
+  const looks = new Set(Object.keys(kit).filter((name) => name.endsWith('_STYLES')).flatMap((name) => Object.keys(kit[name])));
+  assert.ok(looks.size >= 5);
+  for (const look of looks) assert.match(line, new RegExp(`\\b${look} \\(`), `the limit names ${look}`);
+  for (const name of Object.keys(kit).filter((n) => n.endsWith('_STYLES'))) for (const look of ['plain', 'city']) assert.ok(look in kit[name], `${name}: "every chart" is true for ${look}`);
+  const skill = read(`${SKILL}/SKILL.md`);
+  assert.match(skill, /--id kit-charts,design-system-city/);
+  assert.match(skill, /style: 'plain'/);
+});
+
 test('a kit prints the call of every part, read from its registry and exports, with the callbacks it reports to', { skip }, async () => {
   for (const id of ['kit-dashboard', 'kit-charts']) {
     const item = index.items.find((i) => i.id === id);
@@ -592,6 +777,61 @@ test('an export carries the live pages its documents link to; other links lead i
   const shown = spawnSync(python, [join(root, ITEMS), 'kit-dashboard'], { encoding: 'utf8', cwd: folder }).stdout;
   assert.match(shown, /^ {4}toggle:  mountToggle\(element, input, \{ onSelect \}\)/m, 'the calls are printed from the copy too');
   assert.match(shown, /^  open: +components\/kit\/dashboard\/examples\/items\.html /m);
+}));
+
+test('line ends that git changes are no change of an exported file; a changed word is', { skip }, () => withFolder((folder) => {
+  assert.equal(run('scripts/export_component.py', '--id', 'kit-icons,design-system-city', '--out', folder).status, 0);
+  const root = join(folder, 'design-reference-library');
+  const manifest = JSON.parse(readFileSync(join(root, 'MANIFEST.json'), 'utf8'));
+  const texts = manifest.files.filter((f) => !readFileSync(join(root, f.path)).includes(0));
+  assert.ok(texts.length > 10);
+  for (const f of texts) assert.ok(!readFileSync(join(root, f.path), 'latin1').includes('\r\n'), `${f.path} has LF line ends, on Windows too`);
+  const css = 'components/fidelity/design-systems/city.css';
+  const original = readFileSync(join(root, css), 'latin1');
+  for (const f of texts) writeFileSync(join(root, f.path), readFileSync(join(root, f.path), 'latin1').replaceAll('\n', '\r\n'), 'latin1');
+  const verified = run('scripts/export_component.py', '--verify', folder);
+  assert.equal(verified.status, 0, verified.stdout);
+  // The report check: the page loaded the file as it now is.
+  writeFileSync(join(folder, 'NOTES.md'), readFileSync(join(root, 'NOTICE.md'), 'utf8'));
+  const build = { 'Library items used': 'design-system-city', 'Library commit': manifest.library.commit.slice(0, 12) };
+  const results = pageResults(folder, { files: [{ path: `/vendor/design-reference-library/${css}`, sha256: sha(readFileSync(join(root, css))) }] });
+  const checked = checkReport(folder, report({ build, change: { 'licence-notices': ['PASS', 'the attribution text is in NOTES.md'] } }), '--export', folder, '--page-results', results);
+  assert.equal(checked.status, 0, checked.stdout + checked.stderr);
+  const again = run('scripts/export_component.py', '--id', 'kit-type', '--out', folder);
+  assert.equal(again.status, 0, again.stderr);
+  // A real change is still seen, whatever the line ends are.
+  writeFileSync(join(root, css), original.replace('#0066CC', '#0066CD').replaceAll('\n', '\r\n'), 'latin1');
+  assert.match(run('scripts/export_component.py', '--verify', folder).stdout, /^MODIFIED {2}components\/fidelity\/design-systems\/city\.css$/m);
+  const refused = run('scripts/export_component.py', '--id', 'kit-type', '--out', folder);
+  assert.equal(refused.status, 2);
+  assert.match(refused.stderr, /city\.css \(changed since the last export\)/);
+  assert.ok(readFileSync(join(root, css), 'latin1').includes('#0066CD'), 'the changed file is still there');
+}));
+
+test('odd folders: any script in the name, the export itself, a file in the way, no item', { skip }, () => withFolder((folder) => {
+  const name = 'проект 図 & co';
+  const exported = run('scripts/export_component.py', '--id', 'kit-icons', '--out', join(folder, name));
+  assert.equal(exported.status, 0, exported.stderr);
+  assert.ok(exported.stdout.includes(name), exported.stdout);
+  assert.equal(run('scripts/export_component.py', '--verify', join(folder, name)).status, 0);
+  const page = join(folder, `${name} page`);
+  const started = run('scripts/start_page.py', '--recipe', 'calculator', '--out', page);
+  assert.equal(started.status, 0, started.stderr);
+  for (const file of ['index.html', 'app.mjs', 'data.json', 'page.css', 'design-reference-library/NOTICE.md']) assert.ok(existsSync(join(page, file)), file);
+  // The export folder given as --out: refreshed, not nested.
+  const root = join(folder, name, 'design-reference-library');
+  assert.equal(run('scripts/export_component.py', '--id', 'kit-type', '--out', root).status, 0);
+  assert.ok(!existsSync(join(root, 'design-reference-library')));
+  assert.deepEqual(JSON.parse(readFileSync(join(root, 'MANIFEST.json'), 'utf8')).items.map((i) => i.id).sort(), ['kit-icons', 'kit-type']);
+  writeFileSync(join(folder, 'a-file'), 'x');
+  for (const out of ['a-file', 'a-file/below']) {
+    const blocked = run('scripts/export_component.py', '--id', 'kit-icons', '--out', join(folder, out));
+    assert.equal(blocked.status, 2);
+    assert.match(blocked.stderr, /^ERROR: .*a-file is a file, not a folder/);
+  }
+  const none = run('scripts/export_component.py', '--id', ' , ', '--out', join(folder, 'empty'));
+  assert.equal(none.status, 2);
+  assert.ok(!existsSync(join(folder, 'empty')));
 }));
 
 test('a flattened export keeps the skill at its own path', { skip }, () => withFolder((folder) => {

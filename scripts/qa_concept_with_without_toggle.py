@@ -253,6 +253,8 @@ def timing_checks(browser, base, report):
     page.goto(f'{base}{DEMO}', wait_until='networkidle')
     page.wait_for_selector('.wwt[data-ready]')
     clip = page.evaluate("(() => { const r = document.querySelector('.wwt').getBoundingClientRect(); return { x: r.x, y: r.y + scrollY, width: r.width, height: r.height }; })()")
+    # The number is read in every frame: on a loaded machine a picture takes longer than the count.
+    page.evaluate("(read) => { window.__seen = []; const el = () => new Function('return ' + read)(); const go = () => { window.__seen.push(el()); if (window.__seen.length < 600) requestAnimationFrame(go); }; go(); }", NUM0)
     page.click('.wwt-opt[data-side="without"]')
     frames, samples = [], []
     start = page.evaluate('performance.now()')
@@ -268,6 +270,7 @@ def timing_checks(browser, base, report):
                         'wash_without': page.evaluate("getComputedStyle(document.querySelector('.wwt-wash[data-for=\"without\"]')).clipPath"),
                         'transitions': page.evaluate(TRANSITIONS) if target in (0, 120) else None})
     t['to_without'] = samples
+    t['values_seen'] = list(dict.fromkeys(page.evaluate('window.__seen')))
     page.click('.wwt-opt[data-side="with"]')
     page.wait_for_timeout(30)
     t['to_with_transitions'] = page.evaluate(TRANSITIONS)
@@ -301,9 +304,9 @@ def timing_checks(browser, base, report):
         problems.append(f'"with" surface duration {to_with.get("wwt-wash:with/clip-path")} != 720')
     if durations.get('wwt-thumb/transform') != 380:
         problems.append(f'thumb duration {durations.get("wwt-thumb/transform")} != 380')
-    mid = samples[2]['metric_0']
-    if not (mid.isdigit() and 38 < int(mid) < 91):
-        problems.append(f'value at ~240 ms is not between the two states: {mid}')
+    seen = t['values_seen']
+    if not all(v.isdigit() for v in seen) or [int(v) for v in seen] != sorted((int(v) for v in seen), reverse=True) or not any(38 < int(v) < 91 for v in seen):
+        problems.append(f'the value does not count down from one state to the other: {seen}')
     if samples[-1]['metric_0'] != '38' or samples[-1]['dots'] != '14':
         problems.append(f'values not final after 1.3 s: {samples[-1]["metric_0"]}, {samples[-1]["dots"]}')
     if t['running_after_1300ms']:

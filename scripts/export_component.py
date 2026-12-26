@@ -18,9 +18,12 @@
     from the library, and the scripts that check the page and the report. They run without this checkout.
 --flatten drops the directory prefix shared by all copied files (for example components/fidelity/); relative
   positions between the files are unchanged.
-Re-running --out on an existing export adds the new items and refreshes all of them from this checkout. Files you
-changed in the export are never overwritten without --force, and nothing is deleted.
+Re-running --out on an existing export adds the new items and refreshes all of them from this checkout (the folder
+design-reference-library/ itself may be given as well). Files you changed in the export are never overwritten without
+--force, and nothing is deleted.
 --verify DIR re-computes the hashes listed in DIR's MANIFEST.json.
+Text files are written with LF line ends, so that an export made on Windows and one made elsewhere are the same. When git
+or an editor of your project changes only the line ends of a file, the file still counts as unchanged.
 
 The tool refuses to write inside this repository except under .qa-output/. It uses no network and no packages.
 Item data comes from catalog/library-index.json (python scripts/build_library_index.py).
@@ -56,16 +59,19 @@ class ExportError(Exception):
     pass
 
 
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open('rb') as handle:
-        for chunk in iter(lambda: handle.read(1 << 20), b''):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
 def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def lf(data: bytes) -> bytes:
+    """Text with LF line ends; a file with a NUL byte (font, picture) stays as it is."""
+    return data if b'\0' in data else data.replace(b'\r\n', b'\n')
+
+
+def is_same(data: bytes, digest: str) -> bool:
+    """Whether the file is the one with this SHA-256, whatever git has done to its line ends (also for a manifest of an
+    older export, which listed the CRLF files of a Windows checkout)."""
+    return digest in (sha256_bytes(data), sha256_bytes(lf(data)), sha256_bytes(lf(data).replace(b'\n', b'\r\n')))
 
 
 def load_index() -> dict:
@@ -98,7 +104,11 @@ def repository_worktrees() -> list[Path]:
 def check_destination(out: Path) -> Path:
     """Resolved export root (<out>/design-reference-library). It must not be inside this repository or one of
     its worktrees (only .qa-output/ of this checkout is allowed), and must not contain the repository."""
-    root = out.resolve() / EXPORT_DIR
+    out = out.resolve()
+    root = out if out.name == EXPORT_DIR and (out / MANIFEST).is_file() else out / EXPORT_DIR  # the export itself was named: refresh it, do not nest a second one
+    blocked = next((p for p in (root, *root.parents) if p.exists() and not p.is_dir()), None)
+    if blocked:
+        raise ExportError(f'{blocked} is a file, not a folder: choose another --out')
     sandbox = ROOT / '.qa-output'
     for tree in repository_worktrees():
         if inside(root, tree) and not (tree == ROOT and inside(root, sandbox)):
@@ -432,7 +442,7 @@ def export(ids: list[str], out: Path, flatten: bool, force: bool, dry_run: bool)
                           'would move the files your project already imports. Export all items together into an empty folder, or without --flatten.')
     revision = library_revision(library_files + skill_files)
 
-    planned: dict[str, dict] = {}  # export path -> {source|content, kind}
+    planned: dict[str, dict] = {}  # export path -> {content, kind, source?}
     for rel in library_files:
         target = to_export(rel)
         if target in planned:
@@ -446,6 +456,10 @@ def export(ids: list[str], out: Path, flatten: bool, force: bool, dry_run: bool)
         planned[f'{EXAMPLES}/{item["id"]}.html'] = {'content': example_html(item, to_export).encode('utf-8'), 'kind': 'generated', 'item': item['id']}
     planned[NOTICE] = {'content': notice_md(index, items, revision, to_export).encode('utf-8'), 'kind': 'generated'}
 
+    for plan in planned.values():
+        if 'source' in plan:
+            plan['content'] = lf((ROOT / plan['source']).read_bytes())
+
     # Never overwrite a file that was changed in the consuming project, or one this tool did not write.
     old_hashes = {f['path']: f['sha256'] for f in (previous or {}).get('files', [])}
     conflicts = []
@@ -455,13 +469,12 @@ def export(ids: list[str], out: Path, flatten: bool, force: bool, dry_run: bool)
             continue
         if dest.is_dir():
             raise ExportError(f'{dest} is a directory')
-        new_hash = sha256(ROOT / plan['source']) if 'source' in plan else sha256_bytes(plan['content'])
-        current = sha256(dest)
-        if current == new_hash:
+        current = dest.read_bytes()
+        if is_same(current, sha256_bytes(plan['content'])):
             continue
         if target not in old_hashes:
             conflicts.append(f'{target} (exists and was not written by this tool)')
-        elif current != old_hashes[target]:
+        elif not is_same(current, old_hashes[target]):
             conflicts.append(f'{target} (changed since the last export)')
     if conflicts and not force:
         raise ExportError('these files would be overwritten:\n  ' + '\n  '.join(conflicts) + '\nRe-run with --force to replace them.')
@@ -470,19 +483,12 @@ def export(ids: list[str], out: Path, flatten: bool, force: bool, dry_run: bool)
     for target in sorted(planned):
         plan = planned[target]
         dest = root / target
-        if 'source' in plan:
-            data_hash, size = sha256(ROOT / plan['source']), (ROOT / plan['source']).stat().st_size
-        else:
-            data_hash, size = sha256_bytes(plan['content']), len(plan['content'])
-        files_out.append({'path': target, 'sha256': data_hash, 'bytes': size, 'kind': plan['kind'],
+        files_out.append({'path': target, 'sha256': sha256_bytes(plan['content']), 'bytes': len(plan['content']), 'kind': plan['kind'],
                           **({'source': plan['source']} if 'source' in plan else {}), **({'item': plan['item']} if plan.get('item') else {})})
         if dry_run:
             continue
         dest.parent.mkdir(parents=True, exist_ok=True)
-        if 'source' in plan:
-            shutil.copyfile(ROOT / plan['source'], dest)
-        else:
-            dest.write_bytes(plan['content'])
+        dest.write_bytes(plan['content'])
 
     notices: dict[str, dict] = {}
     for item in items:
@@ -512,6 +518,7 @@ def export(ids: list[str], out: Path, flatten: bool, force: bool, dry_run: bool)
             **({'token_names': [to_export(f) for f in item['token_names']]} if item.get('token_names') else {}),
             'pages': [to_export(f) for f in item.get('pages') or []],
             **({'parts': [{**part, 'module': to_export(part['module'])} for part in item['parts']]} if item.get('parts') else {}),
+            **({'functions': [f for f in item['exports']['function'] if not f.endswith('Error')]} if item['kind'] == 'kit' else {}),
             'ssr_safe': item['ssr']['safe'],
             'status': item['status'],
             'material_deviations': item['deviations']['material'],
@@ -560,7 +567,7 @@ def verify(folder: Path) -> int:
         path = root / entry['path']
         if not path.is_file():
             problems.append(f'MISSING   {entry["path"]}')
-        elif sha256(path) != entry['sha256']:
+        elif not is_same(path.read_bytes(), entry['sha256']):
             problems.append(f'MODIFIED  {entry["path"]}')
     listed = {entry['path'] for entry in manifest.get('files', [])} | {MANIFEST}
     extra = sorted(p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file() and p.relative_to(root).as_posix() not in listed)
@@ -600,6 +607,13 @@ def list_items() -> int:
     return 0
 
 
+def utf8_output() -> None:
+    """A folder name outside the code page of a Windows console or pipe must not stop the run half-way."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, 'reconfigure'):
+            stream.reconfigure(encoding='utf-8', errors='replace')
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description='Export library items into another project (see the module docstring).')
     parser.add_argument('--list', action='store_true', help='print the items of the index')
@@ -610,6 +624,7 @@ def main() -> int:
     parser.add_argument('--dry-run', action='store_true', help='show what would be written')
     parser.add_argument('--verify', metavar='DIR', help='re-check the SHA-256 of every file listed in the export manifest')
     args = parser.parse_args()
+    utf8_output()
     try:
         if args.list:
             return list_items()
@@ -618,6 +633,8 @@ def main() -> int:
         if not args.id or not args.out:
             parser.error('use --list, --verify DIR, or --id ID[,ID...] --out DIR')
         ids = [i.strip() for i in args.id.split(',') if i.strip()]
+        if not ids:
+            parser.error('--id names no item')
         return export(ids, Path(args.out), args.flatten, args.force, args.dry_run)
     except ExportError as error:
         print(f'ERROR: {error}', file=sys.stderr)

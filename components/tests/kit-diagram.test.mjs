@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import * as kit from '../kit/diagram/index.mjs';
 import { settle } from '../kit/diagram/flow.mjs';
 
@@ -43,7 +43,7 @@ test('300 made-up sequences and quadrants: nothing covers anything, and no point
 
 test('the check finds what it is there for', () => {
   const clean = layoutDiagram(kit.EXAMPLE_FLOW, { width: 1200 }); const spoil = (change) => { const s = structuredClone(clean); change(s); return checkScene(s).join('\n'); };
-  assert.match(spoil((s) => { s.boxes[1].x = s.boxes[0].x + 20; }), /boxes "wind" and "strong" touch/); assert.match(spoil((s) => { s.boxes[0].w = 40; }), /leaves its box "wind"/);
+  assert.match(spoil((s) => { s.boxes[1].x = s.boxes[0].x + 20; s.boxes[1].y = s.boxes[0].y; }), /boxes "wind" and "strong" touch/); assert.match(spoil((s) => { s.boxes[0].w = 40; }), /leaves its box "wind"/);
   assert.match(spoil((s) => { s.lines[0].points[1][0] += 300; }), /runs through box/); assert.match(spoil((s) => { s.labels[1].x = s.labels[0].x; s.labels[1].y = s.labels[0].y; }), /labels .* touch/);
   assert.match(spoil((s) => { s.lines[1].points = structuredClone(s.lines[0].points); }), /run over each other/); assert.match(spoil((s) => { s.width = 200; }), /leaves the sheet/);
 });
@@ -84,4 +84,107 @@ test('plain text: sequence and quadrant', () => {
   assert.throws(() => parseDiagram('sequenceDiagram\nNote over A: x'), /line 2 is not understood/); assert.throws(() => parseDiagram('sequenceDiagram\nloop x\nA->>B: y'), /not closed/);
 });
 
+const flowText = (...lines) => parseDiagram(['flowchart LR', ...lines].join('\n'));
+const REFUSED = [
+  // A line, a shape or a mark that is not drawn: never part of a name, never another shape.
+  ...['A[Start] --- B[Middle]', 'A{x} --- B{y}', 'A(x) --- B(y)', 'A[One] -- text --- B[Two]', 'A[One] --x B[Two]', 'A--xB', 'A---B', 'A--->B', 'A[a] ~~~ B[b]', 'A[a] === B[b]', 'A[a] -.- B[b]', 'A <--> B'].map((l) => [`flowchart LR\n${l}`, /^line 2 has a line that is not drawn here; use -->/]),
+  ...['A((Circle))', 'A(((Stop)))', 'B{{Hexagon}}', 'C[/Input/]', 'C[\\Output\\]', 'C[/Trapezoid\\]', 'D>flag]', 'E@{ shape: circle }', 'A[open --> B'].map((l) => [`flowchart LR\n${l}`, /^line 2 has a node shape that is not drawn here/]),
+  ...['A:::big --> B', 'A[One] B[Two]', 'A --> B %% note', 'class A big'].map((l) => [`flowchart LR\n${l}`, /^line 2 is not understood from "/]),
+  ['flowchart LR\nA["<b>Bold</b>"]', /^line 2 has a text with markup/], ['flowchart LR\nA[x &hearts; y]', /^line 2 has a code that is not known/], ['%%{init: {"theme":"dark"}}%%\nflowchart LR\nA', /^line 1 holds settings/], ['flowchart LR\nsubgraph pub [Public] junk\nA\nend', /^line 2 has a group title/],
+  ['flowchart LR\nA --> B\n\nB --> B', /^line 4 is refused, goes from a node to itself/], ['flowchart LR\nsubgraph a\nA\nend\nA --> B', /^line 5 has the node "B" outside the groups/], ['flowchart LR\nsubgraph a\nA\nend\nsubgraph b\nB\nend\nA --> b', /^line 8 uses the group "b" as a node/], [`flowchart LR\nA --> B\nB[${'x'.repeat(201)}]`, /^line 3 is refused, label has 201/],
+  ['sequenceDiagram\nAlice->>+John: Hello', /^line 2 marks with "\+"/], ['sequenceDiagram\nA->>B: x\nB-->>-A: y', /^line 3 marks with "-"/], ...['A<<->>B: both', 'Note over A,B: then A->>B: again', 'A-xB: lost', 'activate A'].map((l) => [`sequenceDiagram\n${l}`, /^line 2 is not understood/]),
+  ['sequenceDiagram\nA->>B: x\nalt a\nend', /^line 3 is refused, messages must be a list/], ['sequenceDiagram\nA->>B: x\nopt a\nA->>B: y\nelse\nA->>B: z\nend', /^line 5 has "else" in a frame that began with "opt"/],
+  ['quadrantChart\nx-axis Low Reach -->\ny-axis b\nA: [0, 0]', /^line 2 has an arrow without a text/], ['quadrantChart\nx-axis a\ny-axis b\nA:::c: [0.9, 0.0]', /^line 4 is not understood/], ['quadrantChart\nx-axis a\ny-axis b\nA: [1.3, 0]', /^line 4 is refused, x must be a number from 0 to 1/], ['quadrantChart\nA: [0.3, 0]', /^line 1 needs an x-axis and a y-axis/],
+];
+
+test('plain text: what is not drawn is refused with its line, never changed or left out', () => {
+  for (const [text, message] of REFUSED) assert.throws(() => parseDiagram(text), (e) => e instanceof DiagramError && message.test(e.message), text);
+});
+
+test('plain text: lines without spaces, two statements in a line, codes, groups named by several words', () => {
+  assert.deepEqual(flowText('B--yes-->C-.->D==>|go|E').edges, [{ from: 'B', to: 'C', label: 'yes' }, { from: 'C', to: 'D', kind: 'dashed' }, { from: 'D', to: 'E', label: 'go', kind: 'strong' }]);
+  const two = flowText('A[One] --> B[Two]; B[Two] --> node-3["#quot;Three#quot; [x] --> &amp; #35;4"]'); assert.deepEqual([two.nodes.map((n) => n.label), two.edges.length], [['One', 'Two', '"Three" [x] --> & #4'], 2]);
+  const groups = flowText('title May it sail?', 'subgraph Team A', 'title --> B', 'end', 'subgraph Team B', 'C', 'end'); assert.deepEqual([groups.title, groups.lanes.map((l) => l.label), groups.edges], ['May it sail?', ['Team A', 'Team B'], [{ from: 'title', to: 'B' }]]); none(layoutDiagram(groups));
+  assert.deepEqual(parseDiagram('sequenceDiagram\nHarbour office->>B: one; B->>Harbour office: #35;2').messages, [{ from: 'Harbour office', to: 'B', label: 'one' }, { from: 'B', to: 'Harbour office', label: '#2' }]);
+});
+
+test('a frame says in the drawing and in words whether it repeats or depends', () => {
+  const html = renderDiagram('sequenceDiagram\nA->>B: ask\nloop Every minute\nB->>A: ping\nend\nalt ticket valid\nB->>A: go\nelse\nB->>A: stop\nend').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  for (const title of ['Repeat: Every minute', 'If: ticket valid', 'If not: ticket valid']) assert.equal(html.split(title).length, 3, title);
+  assert.match(renderDiagram(kit.EXAMPLE_SEQUENCE, { labels: { if: 'Wenn {when}' } }), /<text [^>]*>Wenn the passenger/); refused({ ...kit.EXAMPLE_SEQUENCE, messages: [{ when: 'x', kind: 'while', messages: [] }] }, /^messages\[0\]\.kind must be one of if, loop, not/);
+});
+
+test('the version in words says all the drawing says: second lines, quarters, the numbers of the messages', () => {
+  const words = (input) => /<details[\s\S]*<\/details>/.exec(renderDiagram(input))[0]; const flow = words({ type: 'flow', nodes: [{ id: 'a', label: 'Valve 7', text: 'closed since March' }, { id: 'b', label: 'Tank', text: 'do not open' }], edges: [{ from: 'a', to: 'b' }, { from: 'b', to: 'a' }] });
+  assert.match(flow, /<li>Valve 7 \(closed since March\) leads to Tank \(do not open\)<\/li><li>Tank leads to Valve 7<\/li>/);
+  for (const e of [kit.EXAMPLE_FLOW, kit.EXAMPLE_ARCHITECTURE]) for (const n of e.nodes) for (const t of [n.label, n.text ?? '']) assert.ok(words(e).includes(t), t);
+  assert.deepEqual([...words(kit.EXAMPLE_SEQUENCE).matchAll(/<li value="(\d+)">/g)].map((m) => m[1]), ['1', '2', '3', '4', '5', '6', '7']);
+  const quarters = words({ ...kit.EXAMPLE_QUADRANT, points: [...kit.EXAMPLE_QUADRANT.points, { label: 'On the line', x: 0.5, y: 0.9 }] }); assert.match(quarters, /<li>Do now \(Fewer closed days: high, Effort: low\)<ul><li>Lighter ferry/); assert.match(quarters, /<li>Leave \([^<]*\)<ul><li>Breakwater[^<]*<\/li><\/ul><\/li><li>On the line/);
+});
+
+const apart = (a, b) => Math.hypot(Math.max(0, a.x - b.x - b.w, b.x - a.x - a.w), Math.max(0, a.y - b.y - b.h, b.y - a.y - a.h));
+test('the words on a line stand at the box it comes from, also on a line that runs backwards', () => {
+  const retry = flowText('A[Write the draft] --> B[Read it aloud] --> C[Send to the editor] --> D{Approved?}', 'D -- yes --> E[Publish]', 'D -- no --> A');
+  for (const input of [retry, kit.EXAMPLE_FLOW]) for (const direction of ['right', 'down']) { const s = layoutDiagram({ ...input, direction }); for (const l of s.labels) { const e = s.lines.find((x) => x.id === l.line); assert.ok(apart(l, s.boxes.find((b) => b.id === e.from)) < 8, l.lines[0].text); } none(s, direction); }
+});
+
+test('a chain has no small steps in its lines', () => {
+  const s = layoutDiagram(parseDiagram(`flowchart TD\n${['Receive the order', 'Check the stock', 'Reserve', 'Pack', 'Invoice', 'Paid', 'Hand over to the carrier', 'Done'].map((l, i) => `n${i}[${l}]`).join(' --> ')}`));
+  assert.ok(s.lines.every((l) => l.points.length === 2));
+});
+
+test('lines that change places between two pairs of boxes do not lie on each other, and a scene names its own problems', () => {
+  const s = layoutDiagram(flowText('A --> C', 'B --> C', 'B -.-> C', 'A --> D', 'B --> D', 'A -.-> D')); none(s); assert.deepEqual(s.problems, []);
+  for (const [name, e] of EXAMPLES) assert.deepEqual(layoutDiagram(e).problems, [], name);
+});
+
+test('a process with branches, drawn downwards: boxes move with their lines rather than leave a small step in them', () => {
+  const process = parseDiagram(`flowchart TD
+    a([Order received]) --> b{In stock?} -- yes --> c[Reserve the goods] --> g[Pack and ship] --> h[Send the invoice] --> i{Paid in 30 days?} -- yes --> l([Close the order])
+    b -- no --> d[Order from the supplier] --> e{Supplier confirms?} -- yes --> c
+    e -- no --> f[Tell the customer] -- customer cancels --> l
+    f -. customer waits .-> d
+    i -- no --> j[Reminder] -. after 14 days .-> i
+    j == third time ==> k[[Collection agency]] --> l`); const s = layoutDiagram(process); none(s);
+  const steps = s.lines.flatMap((l) => l.points.slice(1).map((q, i) => Math.abs(q[0] - l.points[i][0]))).filter(Boolean); assert.ok(Math.min(...steps) >= 24, steps.join(' '));
+  for (const [from, to] of [['a', 'b'], ['c', 'g'], ['g', 'h'], ['h', 'i'], ['j', 'k'], ['k', 'l']]) assert.equal(s.lines.find((l) => l.from === from && l.to === to).points.length, 2, `${from} ${to}`);
+  // A line begins and ends beside the round corner of a box, not on it.
+  const right = layoutDiagram({ ...process, direction: 'right' }); for (const l of right.lines) for (const [id, [, y]] of [[l.from, l.points[0]], [l.to, l.points.at(-1)]]) { const b = right.boxes.find((x) => x.id === id); assert.ok(Math.min(y - b.y, b.y + b.h - y) >= 10, `${l.from} ${l.to}`); }
+});
+
+test('a point stays in its quarter when points are moved apart, and nothing stands over the long name of a scale', () => {
+  const q = (points, more) => ({ type: 'quadrant', x: { label: 'Chance' }, y: { label: 'Hours saved in the office every week', high: 'more than twenty' }, quadrants: { topLeft: 'Do now', topRight: 'Act now', bottomLeft: 'Accept' }, points, ...more });
+  const names = (n, x, y) => Array.from({ length: n }, (_, i) => ({ label: `Risk ${i}`, x, y }));
+  for (const width of [240, 320, 720]) for (const [x, y] of [[0.47, 0.47], [0.49, 0.2], [0.51, 0.52], [0, 1]]) {
+    const s = layoutDiagram(q(names(10, x, y)), { width }); none(s, `${x} ${y} ${width}`); const { plot } = s;
+    for (const d of s.dots) { assert.equal(d.x > plot.x + plot.w / 2, x > 0.5); assert.equal(d.y < plot.y + plot.h / 2, y > 0.5); }
+  }
+  const crowd = layoutDiagram(q(names(40, 0.3, 0.3)), { width: 320 }); none(crowd); assert.ok(crowd.dots.some((d) => d.no > 9) && crowd.dots.every((d) => d.r === 8)); assert.equal(layoutDiagram(q(names(1, 0.3, 0.5)), { width: 260 }).width, 260);
+  // Forty points on one place, also in a corner and in the narrowest drawing: none touches another and none goes farther than the crowd needs.
+  for (const width of [240, 720]) for (const [x, y] of [[0.3, 0.3], [0, 1], [0.49, 0.49]]) { const s = layoutDiagram(q(names(40, x, y)), { width }); none(s, `${x} ${y} ${width}`); const { plot } = s; for (const d of s.dots) assert.ok(Math.hypot(d.x - plot.x - 10 - x * (plot.w - 20), d.y - plot.y - plot.h + 10 + y * (plot.h - 20)) < 130, `${d.id} ${width}`); }
+});
+
+test('the check finds a line that ends short, a line through a head, a title on a text, points and words that are covered', () => {
+  const spoil = (input, change) => { const s = structuredClone(layoutDiagram(input, { width: 1200 })); change(s); return checkScene(s).join('\n'); };
+  assert.match(spoil(kit.EXAMPLE_FLOW, (s) => { s.lines[0].points.at(-1)[0] -= 20; }), /line wind → strong does not end at "strong"/); assert.match(spoil(kit.EXAMPLE_SEQUENCE, (s) => { s.lines[0].points.forEach((p) => { p[1] = 10; }); }), /runs through box "office"/);
+  assert.match(spoil(kit.EXAMPLE_SEQUENCE, (s) => { Object.assign(s.bands[0].lines[0], { x: s.labels[4].x, y: s.labels[4].y + 12 }); }), /title .* touch/); assert.match(spoil(kit.EXAMPLE_QUADRANT, (s) => { s.dots[1].x = s.dots[0].x; s.dots[1].y = s.dots[0].y; }), /points .* touch/);
+  assert.match(spoil({ ...kit.EXAMPLE_QUADRANT, points: [{ label: 'Survey error', x: 0.25, y: 0.5 }] }, (s) => { s.texts.forEach((t) => { delete t.ground; }); }), /struck through/);
+});
+
+test('a word that fits is not cut to make the lines of a text equally long', () => {
+  const joined = (b) => b.lines.map((t) => t.text).join(' '); const e = kit.EXAMPLE_SEQUENCE; const s = layoutDiagram(e, { width: 320 });
+  assert.deepEqual(s.boxes.map(joined), e.participants.map((x) => x.label)); assert.deepEqual(s.labels.map(joined), e.messages.flatMap((m) => m.messages ?? [m]).map((m, i) => `${i + 1}. ${m.label}`));
+});
+
+test('layoutDiagram checks its options like the others', () => {
+  assert.throws(() => layoutDiagram(kit.EXAMPLE_FLOW, { direction: 'down' }), /^DiagramError: options\.direction is not an option/); assert.throws(() => layoutDiagram(kit.EXAMPLE_QUADRANT, { width: 'x' }), /options\.width must be a number/);
+  assert.equal(layoutDiagram(kit.EXAMPLE_FLOW, null).direction, layoutDiagram(kit.EXAMPLE_FLOW).direction); refused(kit.EXAMPLE_FLOW, /^options\.labels must be an object/, { labels: 5 });
+});
+
 test('the stylesheet asks for nothing from outside', () => assert.doesNotMatch(readFileSync(new URL('../kit/diagram/kit-diagram.css', import.meta.url), 'utf8'), /https?:|@import|url\(/));
+
+test('classes and custom properties begin with kw, and no other kit has those', () => {
+  const kits = new URL('../kit/', import.meta.url); const marks = (s) => new Set([...s.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/(?<![\w-])(?:\.|--)(k[a-z])(?![a-z0-9])/g)].map((m) => m[1]));
+  for (const file of readdirSync(kits, { recursive: true }).map((n) => n.replaceAll('\\', '/')).filter((n) => n.endsWith('.css'))) { const found = marks(readFileSync(new URL(file, kits), 'utf8')); if (file.startsWith('diagram/')) assert.deepEqual([...found], ['kw']); else assert.ok(!found.has('kw'), file); }
+  for (const [name, e] of EXAMPLES) for (const [, names] of renderDiagram(e, { width: 300 }).matchAll(/ class="([^"]*)"/g)) assert.match(names, /^kw[\w-]*( kw-[\w-]+)*$/, name);
+});

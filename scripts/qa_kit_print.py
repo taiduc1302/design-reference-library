@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """Check of the print kit: the sheets on the screen and the PDF files read back (headless Chromium, no network).
 
-Screen: example page at 1200, 390 and 320 px without overflow. PDF: page size, page count, text, table heading on every
-page, no row cut in two, headings not alone at the foot, page numbers and footer, bookmarks, title, tags, embedded Inter.
-Failures that must be noticed: a one-pager on two pages, a missing picture, a table wider than the page, a refused document.
+Screen: example page at 1200, 390 and 320 px without overflow, the styles of a table. PDF: page size, page count, text,
+table heading on every page, page numbers and footer, bookmarks, title, tags, embedded Inter; every kind of block at 24
+heights near the foot of a page: a heading stays with what follows it, rows, figures and notes are not cut.
+Pictures and charts inside a single HTML file, and its page size when a browser prints it.
+Failures that must be noticed, for a PDF and an HTML file: a one-pager on two pages, a missing picture, a table wider and
+a figure taller than the page; a refused document, an input that is no JSON, a file that cannot be written.
 
 Requires pypdf besides Playwright. Usage: python scripts/qa_kit_print.py     (files: .qa-output/kit-print/)
 """
+import base64
 import json
 import re
 import subprocess
@@ -23,6 +27,7 @@ from pypdf import PdfReader
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / '.qa-output' / 'kit-print'
 FOOTER = 'Harbourline "works" office'
+NAMES = ['one.png', "R&D's chart.png", 'chart #3 100%.png']
 
 
 class Quiet(SimpleHTTPRequestHandler):
@@ -33,6 +38,38 @@ class Quiet(SimpleHTTPRequestHandler):
 def build(name, *args):
     run = subprocess.run([sys.executable, str(ROOT / 'scripts' / 'build_document_pdf.py'), '--out', str(OUT / name), *args], capture_output=True, encoding='utf-8', errors='replace')
     return run.returncode, run.stdout + run.stderr
+
+
+CHARTS = """import { renderBarChart, renderLineChart } from %s; const data = { categories: ['North Quay', 'Tidewater', 'Lighthouse'], series: [{ name: 'On time', values: [88.1, 95.9, 97.9] }] };
+process.stdout.write(JSON.stringify([renderLineChart(data, { title: 'Line' }), renderBarChart(data, { title: 'Bar', orientation: 'horizontal' }), renderLineChart(data, { title: 'Area', style: 'assisted', area: true })]));"""
+# What only the chart kit's stylesheets give: a line that is not a filled shape, a row of a bar chart, the typeface of the third chart.
+STYLED = """(() => { const s = (q) => getComputedStyle(document.querySelector(q)); return [s('.cty-line__city').fill, s('.cty-bc__row').display, [...document.fonts].some((f) => f.family.includes('Instrument Sans') && f.status === 'loaded')]; })()"""
+PIXEL = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==')
+LONG = 'The pier needs 40 new boards before spring, and the berth beside it a new fender before the next winter season'
+
+
+def charts():
+    """Three charts of the chart kit as markup: SVG, boxes, and one with a typeface of its own."""
+    run = subprocess.run(['node', '--input-type=module', '-e', CHARTS % json.dumps((ROOT / 'components/kit/charts/index.mjs').as_uri())], capture_output=True, encoding='utf-8', check=True)
+    return json.loads(run.stdout)
+
+
+def near_the_foot():
+    """A report whose sections each start on a new page, with a block pushed 1 mm further towards its foot each time. b: first, e: last word."""
+    def blocks(n):
+        line = 'words that fill a line of the page ' * 9
+        yield {'table': {'caption': f'c{n}', 'columns': ['A', 'B'], 'rows': [[f'b{n}', 'x'], ['r', 'x'], ['r', 'x']]}}
+        yield {'table': {'columns': ['A', 'B'], 'rows': [[f'b{n}', line + f'e{n}'], ['r', 'x']]}}
+        yield {'table': {'caption': f'c{n}', 'columns': ['A', 'B'], 'rows': [[f'b{n}', line + f'e{n}'], ['r', 'x']]}}
+        yield {'figure': {'html': f'<div style="height:35mm">b{n}</div>', 'caption': f'e{n}'}}
+        yield {'note': f'b{n} {line} e{n}'}
+        yield f'b{n} {line * 2}'
+    sections = []
+    for kind in range(6):
+        for step in range(24):
+            n = kind * 100 + step
+            sections.append({'title': f'S{n}', 'newPage': True, 'body': [{'html': f'<div style="height:{(213 if kind in (0, 5) else 193) + 2 * step}mm"></div>'}, {'heading': f'h{n}'}, list(blocks(n))[kind]]})
+    return {'kind': 'report', 'title': 'Near the foot', 'sections': sections}
 
 
 def bookmarks(items):
@@ -52,19 +89,33 @@ def main() -> None:
     inputs = {
         'long': {**base, 'columns': [{'title': 'C', 'body': ['Words that go on. ' * 40] * 12}]}, 'missing': {**base, 'columns': [{'title': 'C', 'body': [{'figure': {'src': 'no-such.png', 'alt': 'x'}}]}]},
         'outside': {**base, 'columns': [{'title': 'C', 'body': [{'figure': {'src': 'https://example.org/x.png', 'alt': 'x'}}]}]}, 'refused': {**base, 'colour': 'red'}, 'us': letter,
+        'tall': {'kind': 'report', 'title': 'T', 'sections': [{'title': 'S', 'body': [{'figure': {'html': '<div style="height:300mm">x</div>', 'caption': 'Too tall'}}]}]},
+        'foot': near_the_foot(),
+        'phone': {'kind': 'report', 'title': f'**{LONG}**', 'sections': [{'title': LONG, 'body': [{'figure': {'src': 'pics/phone.svg', 'alt': 'A phone', 'caption': 'Under the phone'}}]}]},
+        'names': {'kind': 'report', 'title': 'T', 'sections': [{'title': 'S', 'body': [{'figure': {'src': f'pics/{n}', 'alt': n}} for n in NAMES] + [{'figure': {'html': '<img alt="a > b" src="pics/one.png"><svg viewBox="0 0 9 9"><image href=\'pics/one.png\' width="9" height="9"/></svg>'}}]}]},
+        'charts': {'kind': 'report', 'title': 'T', 'sections': [{'title': 'S', 'body': [{'figure': {'html': c}} for c in charts()]}]},
         'wide': {'kind': 'report', 'title': 'T', 'sections': [{'title': 'S', 'body': [{'table': {'columns': [f'Column number {i}' for i in range(14)], 'rows': [[f'unbreakable{i}' for i in range(14)]]}}]}]},
     }
+    (OUT / 'pics').mkdir(exist_ok=True)
+    (OUT / 'folder.pdf').mkdir(exist_ok=True)
+    for name in NAMES:
+        (OUT / 'pics' / name).write_bytes(PIXEL)
+    (OUT / 'pics' / 'phone.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="2340"><rect width="1080" height="2340" fill="#1D4ED8"/></svg>', encoding='utf-8')
+    (OUT / 'comma.json').write_text('{"kind": "letter",}', encoding='utf-8')
     for name, value in inputs.items():
         (OUT / f'{name}.json').write_text(json.dumps(value), encoding='utf-8')
-    jobs = {**{k: (f'{k}.pdf', '--example', k, '--footer', FOOTER) for k in ('letter', 'report', 'one-pager')}, **{k: (f'{k}.pdf', '--input', str(OUT / f'{k}.json')) for k in inputs}, 'html': ('report.html', '--example', 'report')}
+    jobs = {**{k: (f'{k}.pdf', '--example', k, '--footer', FOOTER) for k in ('letter', 'report', 'one-pager')}, **{k: (f'{k}.pdf', '--input', str(OUT / f'{k}.json')) for k in inputs}, 'html': ('report.html', '--example', 'report'),
+            **{f'{k} as HTML': (f'{k}.html', '--input', str(OUT / f'{k}.json')) for k in ('long', 'missing', 'outside', 'wide', 'tall', 'names', 'charts')},
+            'comma': ('x.pdf', '--input', str(OUT / 'comma.json')), 'no input': ('x.pdf', '--input', str(OUT / 'no-such.json')), 'locked': ('folder.pdf', '--example', 'letter')}
     with ThreadPoolExecutor(3) as pool:
         done = dict(zip(jobs, pool.map(lambda a: build(*a), jobs.values())))
 
-    for name in ('letter', 'report', 'one-pager', 'us', 'html'):
+    for name in ('letter', 'report', 'one-pager', 'us', 'html', 'foot', 'phone', 'names', 'charts', 'names as HTML', 'charts as HTML'):
         check(f'{name}: made without a problem', done[name][0] == 0, done[name][1][-300:])
-    for name, words in {'long': "takes 3 pages", 'missing': 'no-such.png', 'outside': 'https://example.org/x.png', 'refused': 'colour is not a field here', 'wide': 'wider than the page'}.items():
+    noticed = {'long': r'takes \d+ pages', 'missing': r'local: no-such\.png', 'outside': r'https://example\.org/x\.png', 'wide': 'wider than the page', 'tall': 'taller than the page.*Too tall'}
+    for name, words in {**noticed, **{f'{k} as HTML': v for k, v in noticed.items()}, 'refused': 'colour is not a field here', 'comma': r'comma\.json is not JSON', 'no input': r'no-such\.json cannot be read', 'locked': r'folder\.pdf cannot be written'}.items():
         code, said = done[name]
-        check(f'{name}: noticed and the command fails', code == 1 and (words in said or (name == 'long' and re.search(r'takes \d+ pages', said))), (code, said[-200:]))
+        check(f'{name}: noticed and the command fails', code == 1 and re.search(words, said) and 'Traceback' not in said and said.count('PROBLEM') <= 5, (code, said[-200:]))
 
     readers = {k: PdfReader(OUT / f'{k}.pdf') for k in ('letter', 'report', 'one-pager', 'us')}
     pages = {k: [p.extract_text() for p in r.pages] for k, r in readers.items()}
@@ -80,6 +131,18 @@ def main() -> None:
     titles = [r'^(1 )?Departures on time$', r'^(2 )?North Quay$', r'^What it cost$', r'^What we propose$', r'^(3 )?Closed days one by one$']
     last = [[ln for ln in t.splitlines() if ln.strip() and FOOTER not in ln and not re.fullmatch(r'\s*\d+\s*/\s*\d+\s*', ln)][-1] for t in text]
     check('report: no heading stands alone at the foot of a page', not [ln for ln in last if any(re.match(t, ln.strip()) for t in titles)], last)
+    check('report: the total row, and the address of the letter', re.search(r'All quays 9,559 94\.2 % \+1\.8', text[0]) and 'Quay Street 1 to 48' in pages['letter'][0], text[0][-300:])
+    where = {}
+    for i, sheet in enumerate(PdfReader(OUT / 'foot.pdf').pages):
+        for word in re.findall(r'\b[hcbe]\d+\b', sheet.extract_text()):
+            where.setdefault(word, i)
+    apart = [n for n in range(600) if f'h{n}' in where and len({where[k] for k in (f'h{n}', f'c{n}', f'b{n}', f'e{n}') if k in where}) > 1]
+    check('near the foot: a heading stays with its table, figure, note or text; rows, figures and notes are not cut', len(where) >= 6 * 24 * 2 + 5 * 24 and not apart, (len(where), apart))
+    phone = PdfReader(OUT / 'phone.pdf')
+    check('a tall picture is made smaller: one page with its heading and caption', len(phone.pages) == 1 and 'Under the phone' in phone.pages[0].extract_text(), len(phone.pages))
+    check('a heading of two lines keeps its spaces in the bookmarks, the title of the file has no marks', bookmarks(phone.outline) == [LONG, LONG] and phone.metadata.title == LONG, (bookmarks(phone.outline), phone.metadata.title))
+    single = (OUT / 'names.html').read_text(encoding='utf-8')
+    check('single HTML file: pictures of every name and way are inside', single.count('data:image/png') == len(NAMES) + 2 and 'pics/' not in re.sub(r'alt="[^"]*"', '', single), re.findall(r'.{30}pics/.{20}', single)[:3])
     marks = bookmarks(readers['report'].outline)
     check('report: bookmarks from the headings', any('Closed days one by one' in m for m in marks) and any('What we propose' in m for m in marks), marks)
     check('title and tags', readers['report'].metadata.title == 'Winter season 2026/27' and all('/StructTreeRoot' in r.trailer['/Root'] for r in readers.values()), readers['report'].metadata.title)
@@ -98,9 +161,14 @@ def main() -> None:
             page.on('pageerror', lambda e: trouble.append(str(e)))
             page.on('request', lambda r: trouble.append(r.url) if not r.url.startswith((base_url, 'data:')) else None)
             page.goto(f'{base_url}/components/kit/print/examples/documents.html', wait_until='networkidle')
-            page.wait_for_function("document.documentElement.dataset.ready === '1'", timeout=5000)
+            page.wait_for_function("document.documentElement.dataset.ready === '1'", timeout=30000)
             over = page.evaluate("""() => { const w = document.documentElement.clientWidth; const out = [...document.querySelectorAll('.kp *')].filter((e) => { const r = e.getBoundingClientRect(); return r.right > w + 0.5 || r.left < -0.5; }).map((e) => `${e.tagName} ${e.textContent.slice(0, 30)}`); return [document.documentElement.scrollWidth - w, out.slice(0, 4)]; }""")
             check(f'screen {width}: nothing outside the sheet', over == [0, []] and not trouble, (over, trouble[:3]))
+            if width == 1200:
+                look = page.evaluate("""() => { const s = (q) => getComputedStyle(document.querySelector(`.kp--report ${q}`)); const total = s('.kp-total td'); const head = s('thead th.kp-right'); return [s('td.kp-right').textAlign, head.textAlign, head.fontWeight, head.verticalAlign, total.fontWeight, total.borderBottomStyle, s('thead th').textAlign]; }""")
+                even = page.evaluate("['.kp--one-pager .kp-columns p', '.kp-table td:not(.kp-right)', '.kp-table td.kp-right'].map((q) => getComputedStyle(document.querySelector(q)).fontVariantNumeric)")
+                check('figures under each other share one width, and a hyphen in a sentence keeps its own', even == ['normal', 'normal', 'tabular-nums'], even)
+                check('table: figures at the right, the heading and the total stand out', look == ['right', 'right', '600', 'bottom', '650', 'none', 'left'], look)
             page.screenshot(path=str(OUT / f'screen-{width}.png'))
             page.close()
         page = browser.new_page()
@@ -108,13 +176,24 @@ def main() -> None:
         page.on('request', lambda r: asked.append(r.url) if not r.url.startswith(('file:', 'data:')) else None)
         page.goto((OUT / 'report.html').as_uri(), wait_until='load')
         check('single HTML file: asks for nothing and draws in Inter', not asked and page.evaluate("document.fonts.ready.then(() => [...document.fonts].some((f) => f.status === 'loaded'))"), asked)
+        size = page.pdf(prefer_css_page_size=True)
+        (OUT / 'printed.pdf').write_bytes(size)
+        check('single HTML file: printed on its own paper size', [round(float(v)) for v in PdfReader(OUT / 'printed.pdf').pages[0].mediabox[2:]] in ([595, 842], [596, 842]), PdfReader(OUT / 'printed.pdf').pages[0].mediabox)
+        page.emulate_media(media='print')
+        check('a section on a new page starts at the top of it', page.evaluate("getComputedStyle(document.querySelector('.kp-newpage > h2')).marginTop") == '0px')
+        page.emulate_media(media='null')
+        page.goto((OUT / 'charts.html').as_uri(), wait_until='load')
+        page.evaluate('document.fonts.ready')
+        drawn = page.evaluate(STYLED) + page.evaluate("[[...document.querySelectorAll('.kc')].every((e) => e.getBoundingClientRect().height > 80)]")
+        check('charts of the chart kit are drawn with their styles', drawn == ['none', 'flex', True, True], drawn)
+        page.screenshot(path=str(OUT / 'charts.png'), full_page=True)
         version = browser.version
         browser.close()
     server.shutdown()
     failed = sum(not r['pass'] for r in results)
     (OUT / 'report-checks.json').write_text(json.dumps({'chromium': version, 'checks': results}, indent=2), encoding='utf-8')
     print(f'{len(results)} checks, {failed} failure(s)')
-    sys.exit(1 if failed or len(results) < 24 else 0)
+    sys.exit(1 if failed or len(results) < 49 else 0)
 
 
 if __name__ == '__main__':

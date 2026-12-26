@@ -17,12 +17,13 @@ Read this first: no item has the owner's visual verdict yet, so none is `SOURCE_
    ```
 
    This writes `../my-app/vendor/design-reference-library/` with the code, its whole dependency closure, fonts, licence files, `NOTICE.md`, `MANIFEST.json` and one example page per item. Folder positions are kept, so relative imports work. `--flatten` drops the common prefix.
+   To try an item with your own data first, serve this checkout and open `gallery/workbench.html`: it draws the item, takes your JSON and copies the page code for the exported folder. Country flags are not in the library: `python scripts/get_flags.py --codes ca,es --out <folder>` loads the ones you name, with their licence.
 4. **Open the example** (`examples/<id>.html`) through a local web server. ES modules do not load from `file://`.
 5. **Put your data in.** The input contract is in the item's `USAGE.md` and `input.schema.json` where they exist, otherwise in the comment above its `render…` function. Wrong input throws an error that names the field.
 6. **Keep the notices.** `NOTICE.md` holds a text to paste into your project. The MIT and OFL files must stay with the code.
 7. **Check it in your project**: your real labels (length, language), narrow width, keyboard, contrast on your background. Two scripts help, from a checkout or from the exported copy (see [Checks and the report](#checks-and-the-report)).
 
-**A whole page instead of one item.** `python scripts/start_page.py --list` names the [recipes](../recipes/README.md): a project page, a public site with a form, a talk, a report. `--recipe project-page --out ../my-page` copies one and exports its kits beside it; after that everything the page says is in its `data.json`.
+**A whole page instead of one item.** `python scripts/start_page.py --list` names the [recipes](../recipes/README.md): a project page, a public site with a form, a talk, a report. `--recipe project-page --out ../my-page` copies one and exports its kits beside it; after that you replace the words and figures in its `data.json`, and in `app.mjs` where the page works something out (the calculator).
 
 **A whole look instead of one item.** Each design system carries a `DESIGN.md` (`DESIGN-city.md`, `DESIGN-peaches.md`, `DESIGN-pbi-theme.md` beside its stylesheet; exported with it and named as `design_doc` in the manifest): colours with their roles, type, radii, shadows, the pairs that fail contrast, what the look is for and not for, and the items of the library that exist in it. Copy it into a project as `DESIGN.md` and tell the agent to build in that look.
 
@@ -77,7 +78,7 @@ To update later, run the same export again. Files you changed are not overwritte
 | Icons as inline SVG. | `icon` | `kit-icons` | - |
 | Numbers from a CSV file: reading, grouping, measures. | `data-file` | `kit-data` | - |
 | Logic without a visual of its own (selection, formatting, palette maths). | `logic-helper` | `city-metric-image` | - |
-| Command-line helper run from a library checkout. | `tooling` | `render-cli` | - |
+| Command-line helper run from a library checkout. | `tooling` | `get-flags`, `render-cli` | - |
 | For the agent that builds in another project: the skill, the report it fills in and the checks of its page. | `consumer-check` | `check-consumer-page`, `check-consumer-report`, `consumer-skill` | - |
 <!-- END GENERATED: decision-table -->
 
@@ -110,8 +111,8 @@ SSR "yes" means that the render function returns its HTML string in plain Node, 
 | `kit-deck` | kit | A presentation from JSON in nine layouts (title, section, statement, points, steps, number, compare, figure, table) with a player: keys, overview, notes, address per slide. One HTML file or a PDF; readable on a phone. | A file that others edit in PowerPoint; slide animations. | - | yes | - / - |
 | `kit-diagram` | kit | Flow and architecture (with lanes), sequence and quadrant diagrams as SVG from JSON or from the common part of Mermaid. The layout is computed without a browser and checked: no box, line or text covers another. The same content follows as text. | Charts of numbers (chart kit), time spans (schedule kit), drawings placed by hand, more than 60 boxes. | - | yes | - / - |
 | `kit-forms` | kit | Forms from plain JSON: text, numbers with units, dates, choices, files and questions that depend on an answer, with checks, errors and an answer from the server. checkForm runs the same check without a page. | Filters of a dashboard (dashboard kit), forms in several steps, repeating groups, rich text. | - | yes | - / - |
-| `kit-icons` | kit | 82 named icons (navigation, actions, status, data, objects) as inline SVG strings in the text colour, with or without a text alternative. | Brand marks and logos, flags, illustrations; a state shown by the icon alone. | - | yes | - / - |
-| `kit-map` | kit | Places, lines and areas from GeoJSON with drag, zoom, keyboard, scale bar, attribution and a list of the places; also as a still SVG string. | Drawings with their own coordinates, routing, address search, more than 500 features. | - | yes | - / - |
+| `kit-icons` | kit | 82 named icons (navigation, actions, status, data, objects) as inline SVG strings in the text colour, with or without a text alternative. | Brand marks and logos, illustrations, country flags (get-flags loads those); a state shown by the icon alone. | - | yes | - / - |
+| `kit-map` | kit | Places, lines and areas from GeoJSON with drag, zoom, keyboard, scale bar, attribution and a list of the places; also as still HTML with an inline SVG. | Drawings with their own coordinates, routing, address search, more than 500 features. | - | yes | - / - |
 | `kit-motion` | kit | Rules, times and curves for motion, a reveal for parts further down a page, and a list that travels to its new order after a sort or a filter. | Decoration, loops, numbers that count up, page transitions. | - | yes (import only) | - / - |
 | `kit-overlays` | kit | Tooltip, menu button, modal dialog with an answer, tabs, toasts and a searchable command menu, with the keyboard behaviour of the ARIA Authoring Practices, on the native dialog and popover. | Choosing one value (use a native select), submenus, a guided tour. | - | yes | - / - |
 | `kit-print` | kit | A letter, a report with contents and numbered sections, or a one-page decision paper from JSON, for paper and PDF: tables with a repeated heading row, figures, notes, page numbers. | Slides; forms to fill in; a contract that needs PDF/UA or PDF/A. | - | yes | - / - |
@@ -119,7 +120,7 @@ SSR "yes" means that the render function returns its HTML string in plain Node, 
 | `kit-site` | kit | A public page from plain JSON: head, hero, figures, rows with pictures, lists, steps, comparison, questions, call and footer; as a string or as a whole HTML file with title, description and link preview. Works without script. | Dashboards (dashboard kit), documents for paper (print kit), shops, blogs with many pages. | - | yes | - / - |
 | `kit-skeleton` | kit | Loading states with the geometry of the real component: measured from an example or from what is shown now, or drawn on a server from a saved shape. | Loading shorter than about 300 ms; errors and empty states. | - | yes | - / - |
 | `kit-tour` | kit | Steps that show a page to somebody new: one part is lit, a card beside it explains it; keys, focus and a way out are built in. | Help texts that must be there all the time, long manuals, pages in the look of City or Peaches (use their tutorial ports). | - | yes | - / - |
-| `kit-type` | kit | Inter as a vendored default typeface with a six-step scale, tabular figures and a slashed zero, so that text has the same width on every machine. | The ports: their text boxes are measured for Segoe UI, Jost or Instrument Sans. Italic text; scripts other than Latin and Cyrillic. | - | yes | - / - |
+| `kit-type` | kit | Inter as a vendored default typeface with a six-step scale, tabular figures and a slashed zero, so that text has the same width on every machine. | The ports: their text boxes are measured for Segoe UI, Jost or Instrument Sans. Italic text; scripts other than Latin and Cyrillic; Vietnamese. | - | yes | - / - |
 | `design-system-city` | design-system | Neutral light content with a dark navy navigation panel: --city-* colours, chart roles and focus tokens. | A categorical chart palette: chart-1..6 alias semantic colours (accent, positive, negative, warning, benchmark, inactive). | - | n/a | SOURCE_ADAPTATION_PENDING / VISUALLY_CHECKED |
 | `design-system-pbi-theme` | design-system | A 37-slot semantic palette (light and dark) generated from three brand colours, with mood, border and text-class tables, 21 shape presets and 9 button presets. | A fixed brand palette: pbi-theme.css is the engine output for the documented example inputs; run generatePalette with your own colours. | - | yes (import only) | SOURCE_ADAPTATION_PENDING / VISUALLY_CHECKED |
 | `design-system-peaches` | design-system | Warm editorial light theme: author colours, Jost and Cormorant Garamond type, radii and shadows as --peach-* custom properties. | Dark mode (no dark source theme). | - | n/a | SOURCE_ADAPTATION_PENDING / VISUALLY_CHECKED |
@@ -131,6 +132,7 @@ SSR "yes" means that the render function returns its HTML string in plain Node, 
 | `check-consumer-page` | tool | Measure a page built from the library at 1440, 390 and 320 px: overflow, Tab reach, focus mark, requests to other origins, console errors, text alternatives, contrast, placeholder text, reduced motion. | A verdict on loading, empty, error and long-text states, on what a text alternative says, or on other browsers and screen readers. | - | n/a | - / - |
 | `check-consumer-report` | tool | Refuse the PASS/FAIL report of a build when a point is missing, unanswered or copied, says PASS without or against the measurement, rests on results of another page, or a licence file of the export is gone; tell a finished report with open points (exit code 4) from a pass (0). | Checking the page: it reads the report, the page-check results and the export manifest only. | - | n/a | - / - |
 | `consumer-skill` | tool | Instructions for an agent in another repository: pick an item, read its usage page and look, export, mount, verify, report. Copied into every export. | Work on the library itself: read AGENTS.md of the library for that. | - | n/a | - / - |
+| `get-flags` | tool | Load the country flags you name as SVG files, or as one module of data: addresses, from a pinned commit of flag-icons (MIT), with their licence. For the flagUrl fields of the ports and for pages of your own. | Languages: a flag stands for a country. Use from an exported copy: it is a tool of the library checkout and is not exported. | - | n/a | - / - |
 | `render-cli` | tool | Render an item to an HTML file or PNG from the command line, from a library checkout. | Use from an exported copy: it is a tool of the library checkout and is not exported. | - | n/a | - / - |
 <!-- END GENERATED: item-table -->
 
@@ -161,10 +163,10 @@ SSR "yes" means that the render function returns its HTML string in plain Node, 
 | `kit-dashboard` | fluid | min-width: 1000px, max-width: 999px, max-width: 640px, max-width: 520px, max-width: 420px, max-width: 400px, max-width: 300px, max-width: 260px, max-width: 240px, max-width: 150px, max-width: 117px, max-width: 101px | max-width: 30rem | yes | yes | yes | - | 6 |
 | `kit-data` | - | - | - | - | - | - | - | 1 |
 | `kit-deck` | fluid | max-width: 39.99rem | max-width: 30rem | yes | yes | yes | 8 (`--kk-*`) | 5 |
-| `kit-diagram` | fluid | - | max-width: 30rem | - | yes | yes | 12 (`--kd-*`) | 4 |
+| `kit-diagram` | fluid | - | max-width: 30rem | - | yes | yes | 12 (`--kw-*`) | 4 |
 | `kit-forms` | fluid | min-width: 34rem | max-width: 30rem | - | yes | yes | 10 (`--kf-*`) | 5 |
 | `kit-icons` | fluid | - | - | yes | - | - | - | 4 |
-| `kit-map` | fluid | - | max-width: 30rem | - | yes | yes | 10 (`--kx-*`) | 6 |
+| `kit-map` | fluid | - | max-width: 30rem | - | yes | yes | 15 (`--kx-*`) | 6 |
 | `kit-motion` | - | - | - | yes | - | - | 5 (`--km-*`) | 4 |
 | `kit-overlays` | fluid | - | max-width: 30rem | yes | yes | yes | 16 (`--ko-*`) | 5 |
 | `kit-print` | fluid | - | max-width: 52rem, max-width: 30rem | - | - | - | 5 (`--kp-*`) | 4 |

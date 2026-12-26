@@ -18,6 +18,9 @@ What it does (everything stays under .qa-output/consumer-sim/<random>/, no netwo
 5. Known-bad controls: a third export is broken on purpose (a shared module deleted, a font file deleted, a page
    that asks for another origin) and the same checks must report each fault; an undetected fault fails the run.
 
+6. Draws a figure of its own data with scripts/render_component.py: no title, name or option of the example is left in it, and a
+   wrong call says what to do.
+
 Prints PASS/FAIL per item and writes <sim>/report.json. Exit code 1 when anything fails.
 
 Usage
@@ -381,6 +384,30 @@ def check_project(browser, base: str, shots: Path) -> dict:
 CONTROL_SET = ['city-radar', 'peaches-kpi-row']
 
 
+def check_figure(sim: Path) -> dict:
+    """A figure of the project's own data by scripts/render_component.py: nothing of the example may stay in it, and a wrong call says what to do."""
+    folder = sim / 'figures'
+    folder.mkdir()
+    (folder / 'loans.json').write_text(json.dumps({'categories': ['Fiction', 'Travel'], 'series': [{'name': 'Loans', 'values': [1840, 408]}]}), encoding='utf-8')
+    (folder / 'look.json').write_text(json.dumps({'title': 'Loans by section'}), encoding='utf-8')
+    (folder / 'card.json').write_text(json.dumps({'value': '5,420', 'label': 'Loans'}), encoding='utf-8')
+    figure = lambda *args: run([sys.executable, str(ROOT / 'scripts' / 'render_component.py'), *args], cwd=str(folder))
+    problems = []
+    for variant in ('bar', 'default'):
+        done = figure('--id', 'kit-charts', '--variant', variant, '--input', 'loans.json', '--options', 'look.json', '--out', f'{variant}.html')
+        text = (folder / f'{variant}.html').read_text(encoding='utf-8') if done.returncode == 0 else ''
+        if 'Loans by section' not in text or 'Fiction' not in text:
+            problems.append(f'{variant}: no figure of the own data: {done.stderr.strip()[:200]}')
+        problems += [f'{variant}: "{word}" of the example is in the figure' for word in ('North Quay', 'Harbour Loop', '2017') if word in text]
+    for args, said in ((('--id', 'kit-charts', '--variant', 'bars', '--input', 'loans.json', '--out', 'x.png'), 'Did you mean: bar'),
+                       (('--id', 'kit-dashboard', '--variant', 'stat-card', '--input', 'card.json', '--out', 'x.png'), '--id kit-dashboard --state stat-card --dump-input'),
+                       (('--id', 'kit-dashboard', '--input', 'card.json', '--out', 'x.png'), '--variant NAME takes the function of another one')):
+        done = figure(*args)
+        if done.returncode == 0 or said not in done.stderr:
+            problems.append(f'{" ".join(args)}: exit {done.returncode} without "{said}": {done.stderr.strip()[:200]}')
+    return {'outcome': 'FAIL' if problems else 'PASS', 'problems': problems}
+
+
 def run_controls(sim: Path, node: str, exportable: dict, browser, base: str | None, shots: Path) -> dict:
     """Break a fresh export on purpose; every fault must be reported by the checks used above."""
     results = {}
@@ -536,6 +563,11 @@ def main() -> int:
                     report['project_page'] = check_project(browser, base, shots)
                     report['controls'] = run_controls(sim, node, exportable, browser, base, shots)
                     browser.close()
+                if 'kit-charts' in ids:
+                    report['steps']['figures:own-data'] = check_figure(sim)
+                    if report['steps']['figures:own-data']['problems']:
+                        failures.append('figures:own-data')
+                        print('figures:own-data', *report['steps']['figures:own-data']['problems'], sep='\n  ')
                 browser_ran = True
             except Exception as error:  # noqa: BLE001 - a browser that cannot start is NOT_RUN, not a pass
                 report['not_run'].append(f'Chromium checks ({type(error).__name__}: {str(error)[:160]})')

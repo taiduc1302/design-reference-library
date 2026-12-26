@@ -18,7 +18,8 @@ export const TYPE_STEPS = Object.freeze([
 
 /**
  * Resolves to true when Inter can be measured and drawn, to false when it did not load in `timeout` ms (the fallback
- * face is used then). Call it before text is measured or painted on a canvas.
+ * face is used then). Call it before text is measured or painted on a canvas, with that `text` when it holds other letters
+ * than A to Z: Polish or Cyrillic ones are in files of their own, which load only when they are asked for.
  */
 export async function whenFontReady(doc = globalThis.document, { timeout = 3000, text = 'AZaz09' } = {}) {
   if (!doc?.fonts?.load) return false;

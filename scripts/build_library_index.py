@@ -40,11 +40,13 @@ GUIDE = 'docs/USING_THIS_LIBRARY.md'
 PROBE = 'scripts/library_index_probe.mjs'
 KIT_DIR = 'components/kit'
 RENDER_CLI = 'scripts/render_component.py'
+GET_FLAGS = 'scripts/get_flags.py'
 SKILL_DIR = 'skill/design-reference-library'
 AGENTS_SNIPPET = 'docs/AGENTS_SNIPPET.md'
 # Tools of the index: id, the file the record names, the command to start with, default title, travels with every export.
 TOOLS = [
     ('render-cli', RENDER_CLI, f'python {RENDER_CLI} --help', 'Render CLI', False),
+    ('get-flags', GET_FLAGS, f'python {GET_FLAGS} --list', 'Country flags', False),
     ('consumer-skill', f'{SKILL_DIR}/SKILL.md', f'python {SKILL_DIR}/scripts/library_items.py', 'Consumer skill', True),
     ('check-consumer-page', f'{SKILL_DIR}/scripts/check_consumer_page.py', f'python {SKILL_DIR}/scripts/check_consumer_page.py <url-or-file>', 'Consumer page check', True),
     ('check-consumer-report', f'{SKILL_DIR}/scripts/check_consumer_report.py', f'python {SKILL_DIR}/scripts/check_consumer_report.py <report.md>', 'Consumer report check', True),

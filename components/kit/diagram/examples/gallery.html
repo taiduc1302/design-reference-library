@@ -16,7 +16,7 @@ body[data-theme='dark'] { background: #0B0E13; }
 <main></main>
 <script type="module">
 import { mountDiagram, EXAMPLE_FLOW, EXAMPLE_ARCHITECTURE, EXAMPLE_SEQUENCE, EXAMPLE_QUADRANT } from '../index.mjs';
-const theme = new URLSearchParams(location.search).get('theme') === 'dark' ? 'dark' : 'light'; document.body.dataset.theme = theme;
+const asked = new URLSearchParams(location.search).get('theme'); const theme = ['dark', 'auto'].includes(asked) ? asked : 'light'; document.body.dataset.theme = theme;
 const TEXT = `flowchart TD
   title Boarding, from plain text
   gate([Scan the ticket]) --> valid{Valid today?}

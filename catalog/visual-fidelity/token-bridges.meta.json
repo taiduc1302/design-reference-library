@@ -5,7 +5,7 @@
     {
       "id": "shadcn-ui/ui",
       "commit": "7d685c2bd1f478c9227ccf762c5724d98d15bbcd",
-      "read": ["apps/v4/content/docs/(root)/theming.mdx", "LICENSE.md"],
+      "read": ["apps/v4/content/docs/(root)/theming.mdx", "apps/v4/registry/new-york-v4/ui/button.tsx", "apps/v4/registry/new-york-v4/ui/badge.tsx", "LICENSE.md"],
       "licence": "MIT",
       "taken": "The names of the role variables, that a role and its -foreground form a pair, and that Tailwind reads them as --color-<role>. No value, rule or text was copied."
     },
@@ -109,6 +109,7 @@
         "In dark mode five roles change token, because the engine's own pair fails there: `--pbi-on-accent` on `--pbi-accent` is 1.78:1, `--pbi-text-secondary` on a card 4.43:1.",
         "Dark mode is the engine's: `class=\"pbi-theme\" data-mode=\"dark\"` on the page or a container. Set it together with the class `dark` if your components use `dark:` utilities.",
         "`primary` is a fill. As a text colour the amber is 1.70:1 on the canvas in light mode: do not use `text-primary` for links, take `foreground` with an underline.",
+        "The shadcn/ui Button and Badge write their red label in white (`text-white`), which is 3.76:1 on the engine's red: write `text-destructive-foreground` there instead (4.81:1 light, 4.89:1 dark).",
         "The engine has one radius; the steps `sm` to `xl` stay those of your project."
       ]
     }

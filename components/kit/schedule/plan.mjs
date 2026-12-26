@@ -7,7 +7,7 @@
  *   - `days` are working days of the calendar; without a calendar every day is a working day.
  *   - A milestone is reached at the end of its date. What follows it starts on the next working day.
  *   - `after` means: starts on the first working day after all the named tasks have ended, plus `lag` working days.
- *   - `start` together with `after` and `days` means "not earlier than".
+ *   - `start` together with `after` and `days` means "not earlier than". A `date` of a milestone is fixed, like `start` with `end`.
  */
 export class ScheduleError extends TypeError {
   constructor(message) { super(message); this.name = 'ScheduleError'; }
@@ -74,8 +74,7 @@ function workCalendar(input, origin) {
     next += 1;
   };
   return {
-    given: input !== undefined,
-    works,
+    days: input === undefined ? null : { workdays: [...open].sort(), holidays: [...holidays].sort((a, b) => a - b).map(isoDate) },
     at(i) { while (list.length <= i) step(); return list[i]; },
     index(n) {
       while (next < n) step();
@@ -150,9 +149,10 @@ function inOrder(tasks) {
 
 /**
  * Works out every date. Input: see README.md. Returns plain data:
- * { title, description, start, finish, today, calendar, groups: [{ name, tasks }], tasks } where each task has
+ * { title, description, start, finish, today, calendar: { workdays, holidays } or null, groups: [{ name, tasks }], tasks } where each task has
  * { id, name, group, start, end, days, milestone, done, critical, float, after: [ids], afterNames, lag, baseline, note }.
- * `days` and `float` are working days; `float` is how long the task can slip before the last task ends later.
+ * `days` and `float` are working days; `float` is how long the task can slip before the last task ends later or a fixed
+ * date behind it no longer holds.
  */
 export function resolveSchedule(input) {
   if (!plain(input)) fail('input', `must be an object, got ${show(input)}`);
@@ -173,35 +173,39 @@ export function resolveSchedule(input) {
     });
   const tasks = groups.flatMap((g) => g.tasks);
   if (tasks.length > LIMITS.tasks) fail('tasks', `are ${tasks.length}; one chart holds at most ${LIMITS.tasks}`);
-  // Ids for tasks without one: internal, never shown, and never equal to a given id.
-  tasks.forEach((t, i) => { if (!t.id) { let id = `task-${i + 1}`; while (taken.has(id)) id += '-'; t.id = id; taken.set(id, t); } });
+  // Ids for tasks without one: internal, never shown, never equal to a given id, and the same when tasks are added around them.
+  for (const g of groups) g.tasks.forEach((t) => { if (!t.id) { let id = `${g.name ?? ''}/${t.name}`; while (taken.has(id)) id += '-'; t.id = id; taken.set(id, t); } });
   for (const t of tasks) {
     t.before = t.after.map((id) => taken.get(id) ?? fail(`${t.path}.after`, `names ${show(id)}, which is the id of no task`));
     t.next = [];
     if (criticalPath && t.flagged) fail(`${t.path}.critical`, 'cannot be given together with criticalPath: true, which works it out');
   }
   for (const t of tasks) for (const b of t.before) b.next.push(t);
-  const given = tasks.flatMap((t) => [t.start, t.date]).filter((n) => n !== null && n !== undefined);
+  const given = tasks.flatMap((t) => [['start', t.start], ['date', t.date], ['end', t.end], ['baseline.start', t.baseline?.start], ['baseline.end', t.baseline?.end]].filter(([, n]) => typeof n === 'number').map(([k, n]) => ({ n, path: `${t.path}.${k}`, starts: k === 'start' || k === 'date' }))).sort((a, b) => a.n - b.n);
   const order = inOrder(tasks);
-  if (!tasks.length) return { title, description, start: null, finish: null, today: today === null ? null : isoDate(today), calendar: workCalendar(input.calendar, 0).given, works: () => true, criticalPath, groups: groups.map((g) => ({ name: g.name, tasks: [] })), tasks: [] };
-  const cal = workCalendar(input.calendar, Math.min(...given));
+  if (!tasks.length) return { title, description, start: null, finish: null, today: today === null ? null : isoDate(today), calendar: workCalendar(input.calendar, 0).days, criticalPath, groups: groups.map((g) => ({ name: g.name, tasks: [] })), tasks: [] };
+  const [early, late] = [given[0], given[given.length - 1]];
+  if (late.n - early.n > LIMITS.years * 366) fail(early.path, `${isoDate(early.n)} and ${late.path} ${isoDate(late.n)} are too far apart: a schedule covers at most ${LIMITS.years} years`);
+  const cal = workCalendar(input.calendar, given.find((d) => d.starts).n);
 
   // Forward: es and ef are counts of working days since the first date, so weekends and holidays drop out of the sums.
+  const tooEarly = (t, field) => {
+    const last = t.before.reduce((a, b) => (b.ef > a.ef ? b : a));
+    fail(`${t.path}.${field}`, `${isoDate(t[field])} is too early: "${last.name}" ends on ${isoDate(last.n1)}${t.lag ? ` and lag is ${t.lag}` : ''}`);
+  };
   for (const t of order) {
     const ready = t.before.length ? Math.max(...t.before.map((b) => b.ef)) + t.lag : 0;
     if (t.milestone) {
       const behind = t.before.length ? (t.lag ? cal.at(ready - 1) : Math.max(...t.before.map((b) => b.n1))) : -Infinity;
-      t.n0 = t.n1 = Math.max(behind, t.date ?? -Infinity);
+      if (t.date !== null && behind > t.date) tooEarly(t, 'date');
+      t.n0 = t.n1 = t.date ?? behind;
       t.es = t.ef = Math.max(ready, cal.index(t.n1 + 1));
       t.work = 0;
       continue;
     }
     const wanted = t.start === null ? ready : cal.index(t.start);
     if (t.end !== null) {
-      if (t.start !== null && t.before.length && ready > wanted) {
-        const late = t.before.reduce((a, b) => (b.ef > a.ef ? b : a));
-        fail(`${t.path}.start`, `${isoDate(t.start)} is too early: "${late.name}" ends on ${isoDate(late.n1)}${t.lag ? ` and lag is ${t.lag}` : ''}`);
-      }
+      if (t.start !== null && t.before.length && ready > wanted) tooEarly(t, 'start');
       t.n0 = t.start ?? cal.at(ready);
       t.n1 = t.end;
       if (t.n1 < t.n0) fail(`${t.path}.end`, `${isoDate(t.n1)} is before the start ${isoDate(t.n0)} that after gives`);
@@ -216,11 +220,14 @@ export function resolveSchedule(input) {
       t.work = t.days;
     }
   }
-  // Backward: the latest finish that does not move the end of the schedule.
+  // Backward: the latest finish that does not move the end of the schedule. A fixed start or date does not move at all, and
+  // a task with only its end fixed gets shorter, down to one day, before it holds up what stands in front of it.
   const end = Math.max(...tasks.map((t) => t.ef));
   for (const t of [...order].reverse()) {
-    t.lf = t.next.length ? Math.min(...t.next.map((s) => s.lf - (s.ef - s.es) - s.lag)) : end;
+    t.lf = t.next.length ? Math.min(...t.next.map((s) => s.ls - s.lag)) : end;
     t.float = t.lf - t.ef;
+    const fixed = t.milestone ? t.date !== null : t.end !== null;
+    t.ls = !fixed ? t.lf - (t.ef - t.es) : t.milestone || t.start !== null ? t.es : Math.max(t.es, t.ef - 1);
   }
   const out = new Map(tasks.map((t) => [t, {
     id: t.id, name: t.name, group: null, start: isoDate(t.n0), end: isoDate(t.n1), days: t.work, milestone: t.milestone, done: t.done,
@@ -230,6 +237,6 @@ export function resolveSchedule(input) {
   const resolved = groups.map((g) => ({ name: g.name, tasks: g.tasks.map((t) => Object.assign(out.get(t), { group: g.name })) }));
   return {
     title, description, start: isoDate(Math.min(...tasks.map((t) => t.n0))), finish: isoDate(Math.max(...tasks.map((t) => t.n1))),
-    today: today === null ? null : isoDate(today), calendar: cal.given, works: cal.works, criticalPath, groups: resolved, tasks: resolved.flatMap((g) => g.tasks),
+    today: today === null ? null : isoDate(today), calendar: cal.days, criticalPath, groups: resolved, tasks: resolved.flatMap((g) => g.tasks),
   };
 }

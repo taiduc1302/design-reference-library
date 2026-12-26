@@ -108,8 +108,9 @@ Theme names beside the colours: `--radius-sm` is `--city-radius-sm`, `--radius-m
 | `chart-4` | `card` | 2.84 (below) | 3.04 | 3, not enforced |
 | `chart-5` | `card` | 1.90 (below) | 3.01 | 3, not enforced |
 | `border` | `card` | 1.26 (below) | 1.26 (below) | 3, not enforced |
+| white (`text-white` of the shadcn/ui Button and Badge) | `destructive` | 5.62 | 5.62 | 4.5, not enforced |
 
-The last rows are not enforced: `primary` and `destructive` as text colours, the chart colours and the hairline border are what the look makes them. A row marked "below" needs a label, an underline or a darker colour beside it.
+The last rows are not enforced: `primary` and `destructive` as text colours, the chart colours and the hairline border are what the look makes them, and the white label is written in the component. A row marked "below" needs a label, an underline or a darker colour beside it.
 
 ## The World of Peaches
 
@@ -185,14 +186,16 @@ Theme names beside the colours: `--radius-sm` is `--peach-radius-xs`, `--radius-
 | `chart-4` | `card` | 12.83 | 12.83 | 3, not enforced |
 | `chart-5` | `card` | 4.06 | 4.06 | 3, not enforced |
 | `border` | `card` | 1.18 (below) | 1.18 (below) | 3, not enforced |
+| white (`text-white` of the shadcn/ui Button and Badge) | `destructive` | 5.62 | 5.62 | 4.5, not enforced |
 
-The last rows are not enforced: `primary` and `destructive` as text colours, the chart colours and the hairline border are what the look makes them. A row marked "below" needs a label, an underline or a darker colour beside it.
+The last rows are not enforced: `primary` and `destructive` as text colours, the chart colours and the hairline border are what the look makes them, and the white label is written in the component. A row marked "below" needs a label, an underline or a darker colour beside it.
 
 ## PBI Theme Gen (pbi-theme skill)
 
 - In dark mode five roles change token, because the engine's own pair fails there: `--pbi-on-accent` on `--pbi-accent` is 1.78:1, `--pbi-text-secondary` on a card 4.43:1.
 - Dark mode is the engine's: `class="pbi-theme" data-mode="dark"` on the page or a container. Set it together with the class `dark` if your components use `dark:` utilities.
 - `primary` is a fill. As a text colour the amber is 1.70:1 on the canvas in light mode: do not use `text-primary` for links, take `foreground` with an underline.
+- The shadcn/ui Button and Badge write their red label in white (`text-white`), which is 3.76:1 on the engine's red: write `text-destructive-foreground` there instead (4.81:1 light, 4.89:1 dark).
 - The engine has one radius; the steps `sm` to `xl` stay those of your project.
 
 | Role | Token | Light value | Dark value |
@@ -262,8 +265,9 @@ Theme names beside the colours: `--font-sans` is `--pbi-font`.
 | `chart-4` | `card` | 1.31 (below) | 9.77 | 3, not enforced |
 | `chart-5` | `card` | 1.34 (below) | 9.53 | 3, not enforced |
 | `border` | `card` | 1.53 (below) | 8.38 | 3, not enforced |
+| white (`text-white` of the shadcn/ui Button and Badge) | `destructive` | 3.76 (below) | 3.76 (below) | 4.5, not enforced |
 
-The last rows are not enforced: `primary` and `destructive` as text colours, the chart colours and the hairline border are what the look makes them. A row marked "below" needs a label, an underline or a darker colour beside it.
+The last rows are not enforced: `primary` and `destructive` as text colours, the chart colours and the hairline border are what the look makes them, and the white label is written in the component. A row marked "below" needs a label, an underline or a darker colour beside it.
 
 ## Where the names come from
 
@@ -271,7 +275,7 @@ The names are facts about two public projects; no value, code or text of them is
 
 | Lead | Read at | Files read | Licence | Taken |
 |---|---|---|---|---|
-| [shadcn-ui/ui](https://github.com/shadcn-ui/ui/tree/7d685c2bd1f478c9227ccf762c5724d98d15bbcd) | `7d685c2bd1f4` | `apps/v4/content/docs/(root)/theming.mdx`, `LICENSE.md` | MIT | The names of the role variables, that a role and its -foreground form a pair, and that Tailwind reads them as --color-<role>. No value, rule or text was copied. |
+| [shadcn-ui/ui](https://github.com/shadcn-ui/ui/tree/7d685c2bd1f478c9227ccf762c5724d98d15bbcd) | `7d685c2bd1f4` | `apps/v4/content/docs/(root)/theming.mdx`, `apps/v4/registry/new-york-v4/ui/button.tsx`, `apps/v4/registry/new-york-v4/ui/badge.tsx`, `LICENSE.md` | MIT | The names of the role variables, that a role and its -foreground form a pair, and that Tailwind reads them as --color-<role>. No value, rule or text was copied. |
 | [tailwindlabs/tailwindcss](https://github.com/tailwindlabs/tailwindcss/tree/4a74dde2ee972de7f58548ac6f8b626ffc19f002) | `4a74dde2ee97` | `packages/tailwindcss/theme.css`, `LICENSE` | MIT | The names of the theme namespaces (--color-*, --radius-*, --font-*). No value, rule or text was copied. |
 
 Two more leads of [the source sweep](HIGH_STAR_SOURCE_SWEEP_2026-12-25.md), row 17, were not used:

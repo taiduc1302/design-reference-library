@@ -2,8 +2,13 @@
  * Print kit. On the screen an article is a sheet of paper on a desk; on paper the sheet is the page itself.
  * Sizes are in points and millimetres on purpose: the page is the measure, not the window.
  */
-@page kp-page { margin: 20mm 18mm 18mm; }
 @page kp-page {
+  size: A4; margin: 20mm 18mm 18mm;
+  @bottom-left { content: ''; font: 8pt 'Inter', sans-serif; color: #566070; }
+  @bottom-right { content: counter(page) ' / ' counter(pages); font: 8pt 'Inter', sans-serif; color: #566070; }
+}
+@page kp-letter {
+  size: Letter; margin: 20mm 18mm 18mm;
   @bottom-left { content: ''; font: 8pt 'Inter', sans-serif; color: #566070; }
   @bottom-right { content: counter(page) ' / ' counter(pages); font: 8pt 'Inter', sans-serif; color: #566070; }
 }
@@ -11,7 +16,7 @@
 .kp {
   --kp-text: #1F2733; --kp-muted: #566070; --kp-line: #C9CFD8; --kp-soft: #F1F3F6; --kp-accent: #1D4ED8;
   box-sizing: border-box; width: 210mm; max-width: 100%; min-height: 297mm; margin: 0 auto; padding: 20mm 18mm 18mm; background: #FFFFFF; color: var(--kp-text); color-scheme: light;
-  font: 400 10.5pt/1.5 var(--kp-font, 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif); font-variant-numeric: tabular-nums; overflow-wrap: break-word;
+  font: 400 10.5pt/1.5 var(--kp-font, 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif); overflow-wrap: break-word;
 }
 .kp[data-size='Letter'] { width: 215.9mm; min-height: 279.4mm; }
 .kp-desk { margin: 0; padding: clamp(0px, 3vw, 2rem) 0; background: #E3E7EC; }
@@ -19,12 +24,13 @@
 .kp :is(h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote, table) { margin: 0; }
 .kp :is(p, ul, ol, table, figure, blockquote, aside) + *, .kp section > section { margin-top: 3mm; }
 .kp :is(h1, h2, h3) { text-wrap: balance; }
+.kp :is(p, li, dd) { text-wrap: pretty; }
 .kp h1 { font-size: 21pt; font-weight: 700; line-height: 1.18; letter-spacing: -0.015em; }
 .kp h2 { font-size: 13.5pt; font-weight: 650; line-height: 1.3; margin-top: 8mm; }
 .kp h3 { font-size: 10.5pt; font-weight: 650; line-height: 1.35; margin-top: 5mm; }
 .kp :is(h1, h2, h3) + * { margin-top: 2mm; }
 .kp :is(ul, ol) { padding-left: 5mm; }
-.kp li + li { margin-top: 1mm; }
+.kp li + li:not(.kc *) { margin-top: 1mm; }
 .kp a { color: var(--kp-accent); text-decoration: underline; text-underline-offset: 2px; }
 .kp .kp-lines > * { display: block; }
 .kp .kp-title .kp-subtitle { font-size: 12.5pt; line-height: 1.45; color: var(--kp-muted); margin-top: 2mm; }
@@ -38,11 +44,13 @@
 .kp .kp-table :is(th, td) { padding: 1.3mm 3mm 1.3mm 0; text-align: left; vertical-align: top; font-weight: 400; border-bottom: 0.5pt solid var(--kp-line); }
 .kp .kp-table :is(th, td):last-child { padding-right: 0; }
 .kp .kp-table thead th { font-size: 8.5pt; font-weight: 600; color: var(--kp-muted); border-bottom: 1pt solid var(--kp-text); vertical-align: bottom; }
-.kp .kp-table .kp-right { text-align: right; }
+/* Only here: Inter gives a hyphen the width of a figure as well, which would tear a hyphenated word in a sentence. */
+.kp .kp-table .kp-right { text-align: right; font-variant-numeric: tabular-nums; }
 .kp .kp-table .kp-total > * { font-weight: 650; border-top: 1pt solid var(--kp-text); border-bottom: 0; }
 
-.kp .kp-figure > :is(img, .kp svg) { display: block; max-width: 100%; height: auto; }
-.kp .kp-figure figcaption, .kp blockquote footer { margin-top: 1.5mm; font-size: 9pt; color: var(--kp-muted); }
+/* 200mm: the picture, its caption and a heading above it still fit on one page. */
+.kp .kp-figure > :is(img, svg) { display: block; max-width: 100%; max-height: 200mm; height: auto; }
+.kp .kp-figure > figcaption, .kp blockquote footer { margin-top: 1.5mm; font-size: 9pt; color: var(--kp-muted); }
 .kp .kp-note { padding: 2.5mm 3.5mm; background: var(--kp-soft); font-size: 9.5pt; }
 .kp blockquote { padding-left: 4mm; border-left: 1.5pt solid var(--kp-text); font-size: 11.5pt; }
 
@@ -83,12 +91,14 @@
 }
 @media print {
   .kp { page: kp-page; width: auto; min-height: 0; margin: 0; padding: 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  .kp[data-size='Letter'] { width: auto; min-height: 0; }
+  .kp[data-size='Letter'] { page: kp-letter; width: auto; min-height: 0; }
   .kp + .kp, .kp-newpage { break-before: page; }
+  .kp .kp-newpage > h2 { margin-top: 0; }
   .kp-desk { padding: 0; background: none; }
-  .kp :is(h1, h2, h3) { break-after: avoid; }
+  /* pre-wrap: with it Chromium keeps the space at the end of a line in the bookmarks of the PDF. */
+  .kp :is(h1, h2, h3) { break-after: avoid; white-space: pre-wrap; }
   .kp :is(tr, figure, blockquote, .kp-note, li) { break-inside: avoid; }
-  .kp .kp-table thead { display: table-header-group; }
+  .kp .kp-table thead { display: table-header-group; break-after: avoid; }
   .kp .kp-table caption { break-after: avoid; }
   .kp p { orphans: 3; widows: 3; }
   .kp .kp-break { break-after: page; }

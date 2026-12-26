@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from export_component import EXPORT_DIR, ExportError, export  # noqa: E402
+from export_component import EXPORT_DIR, ExportError, export, utf8_output  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 FILES = ('index.html', 'app.mjs', 'data.json', 'page.css')
@@ -26,6 +26,7 @@ def main() -> int:
     parser.add_argument('--recipe', help='name of a recipe')
     parser.add_argument('--out', help='folder for the page; made when it does not exist')
     args = parser.parse_args()
+    utf8_output()
     recipes = json.loads((ROOT / 'recipes' / 'recipes.json').read_text(encoding='utf-8'))
     if args.list:
         for name, r in recipes.items():
@@ -47,7 +48,7 @@ def main() -> int:
     for name in files:
         text = (ROOT / 'recipes' / args.recipe / name).read_text(encoding='utf-8').replace('../../components/', f'./{EXPORT_DIR}/components/')
         (out / name).write_text(text, encoding='utf-8', newline='\n')
-    print(f'\nThe page is in {out}. Look at it:\n  python -m http.server 8000 --directory "{out}"\n  http://localhost:8000/\nEverything it says is in data.json, its colours in page.css.' + (' Its numbers come from data.csv.' if 'data.csv' in files else ''))
+    print(f'\nThe page is in {out}. Look at it:\n  python -m http.server 8000 --directory "{out}"\n  http://localhost:8000/\nIts words and figures are made up: replace them in data.json, and in app.mjs where the page works something out. Its colours are in page.css.' + (' Its numbers come from data.csv: put your own file in its place.' if 'data.csv' in files else ''))
     return 0
 
 

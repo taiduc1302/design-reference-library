@@ -1,6 +1,6 @@
 ---
 name: design-reference-library
-description: Build a dashboard, report page, KPI card, chart, sparkline, tutorial overlay or token set from design-reference-library instead of improvising a look, then prove the result with a measured PASS/FAIL report. Use when a project's instructions name this library, or when a checkout or an exported copy of it (a folder design-reference-library/ with MANIFEST.json) is at hand and the task is a dashboard, scorecard, KPI, chart or report page.
+description: Build a dashboard (also from a CSV file), KPI card, chart, table, report or letter for paper, slides, a public page, a project page, an article, a form, a price calculator, a comparison of offers, a schedule (Gantt chart), a diagram, a map, a picture for a post or a link, a guided tour or a token set from design-reference-library instead of improvising a look, then prove the result with a measured PASS/FAIL report. Use when a project's instructions name this library, or when a checkout or an exported copy of it (a folder design-reference-library/ with MANIFEST.json) is at hand and the task is one of these.
 ---
 
 # Build from design-reference-library
@@ -16,18 +16,19 @@ python SKILL/scripts/library_items.py --need "kpi card with trend"
 python SKILL/scripts/library_items.py <id>
 ```
 
-The first lists the items that match (without `--need`: all; `--tag <tag>`: one tag). The second prints one item: what it is for and not for, its limits, the module and stylesheets, the call (of a kit: the call of every part), the file that describes its input and the file that describes its look.
+The first lists the items that match (without `--need`: all; `--tag <tag>`: one tag). The second prints one item: what it is for and not for, its limits, the module and stylesheets, the call (of a kit: the call of every part, then the other functions of the module), the file that describes its input, and the look.
 
 - A **kit** (`kit-charts`, `kit-dashboard`, `kit-site`, `kit-forms`, `kit-schedule`, `kit-map`, `kit-diagram`, `kit-print`, `kit-deck`, …) takes your labels and units. A **port** keeps its author's labels, units and thresholds: use one only when your data means the same.
-- One page may need two items (KPI cards from one kit, charts from the other). A line `no item is for: ...` names the words of your need that the library does not serve.
+- One page may need two items (KPI cards from one kit, charts from the other). A line `no item is for: ...` names the words the search found nothing for: say them another way before you believe it.
 - A whole page: the search also names recipes. `python LIB/scripts/start_page.py --recipe <name> --out <folder>` writes the page, its data file and the kits it needs; it takes the place of step 3.
-- If nothing fits, say so. Do not bend an item, and do not improvise a look beside the library.
+- If nothing in the whole list fits either, say so. Do not bend an item, and do not improvise a look beside the library.
 - An exported copy lists only the items exported into it. More items need a checkout.
+- Country flags are not items: `python LIB/scripts/get_flags.py --codes ca,es --out <folder>` loads the ones you name, with their licence (needs a checkout).
 
 ## 2. Read before you write
 
 - The item's `USAGE.md`; where there is none yet, its `SOURCE.md` or `README.md` and the comment above its `render…` function. They give the input fields, what is hard-wired and what throws.
-- The `DESIGN-*.md` of its design system: colour roles, type, the pairs that fail contrast, what the look is not for. What you add around the item (headings, tables, page background) uses these tokens, not new colours or fonts.
+- The look, as the `look:` line of step 1 names it. With a design system: its `DESIGN-*.md` (colour roles, type, the pairs that fail contrast, what the look is not for). Without one: the neutral look of the kits, whose colours are the custom properties in the kit's stylesheet; charts join it with `style: 'plain'`. What you add around the item (headings, tables, page background) uses the same colours and font, not new ones.
 
 ## 3. Copy the item into the project (needs a checkout)
 
@@ -35,14 +36,17 @@ The first lists the items that match (without `--need`: all; `--tag <tag>`: one 
 python LIB/scripts/export_component.py --id <id>[,<id>] --out <folder in the project>
 ```
 
-It writes `<folder>/design-reference-library/`: the code with everything it loads, fonts, licence files, `NOTICE.md`, `MANIFEST.json`, `examples/<id>.html` and this skill. Do not edit exported files: the next export refuses to overwrite a changed file. Restyle through the custom properties the usage page lists.
+Name every item of the page at once, and the design system of the `look:` line with them (`--id kit-charts,design-system-city`): a kit does not bring its tokens and `DESIGN-*.md` along.
+
+It writes `<folder>/design-reference-library/`: the code with everything it loads, fonts, licence files, `NOTICE.md`, `MANIFEST.json`, `examples/<id>.html` and this skill. Do not edit exported files: the next export refuses to overwrite a changed file. Restyle through the custom properties that the stylesheet or the usage page of the item lists.
 
 ## 4. Mount it with the project's data
 
-- Take the call from `examples/<id>.html`. `mount…(element, input)` returns `{ update, destroy }` and owns the children of `element`: give it an empty element that the framework does not render into. `render…(input)` returns an HTML string for server rendering.
+- Take the call from what step 1 prints; `examples/<id>.html` shows one call at work, of a kit one part. `mount…(element, input)` returns a handle with `destroy()` and mostly `update(input)`, and owns the children of `element`: give it an empty element that the framework does not render into, and a width: an item fills its place, and in a flex row without `flex: 1 1 220px` or the like it is 0 px wide. `render…(input)` returns an HTML string for server rendering.
 - ES modules do not load from `file://`. Serve the project (`python -m http.server 8000` in its folder; another number if that port is taken) and open `http://localhost:8000/…`.
+- For paper, a checkout makes the PDF from the same JSON: `python LIB/scripts/build_document_pdf.py --input data.json --out report.pdf` (`kit-print`), `LIB/scripts/build_deck.py` (`kit-deck`). The checks of step 6 look at the page, not at the PDF: open every sheet yourself.
 - Wrong input throws an error that names the field: catch it and show an error state. Decide what the reader sees while data loads and when there is none.
-- Fixture data is fictional. Never show it as real figures.
+- The data of examples and recipes is fictional: never show it as real figures. In a recipe replace the words and figures of `data.json`, and read `app.mjs` for sentences and rules of its own.
 
 ## 5. Keep the notices
 

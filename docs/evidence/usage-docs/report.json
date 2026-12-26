@@ -16,7 +16,7 @@
     "no horizontal overflow",
     "theme probes (1440 only)"
   ],
-  "examples": 25,
+  "examples": 26,
   "failures": 0,
   "results": [
     {
@@ -1829,6 +1829,76 @@
             "right": 390,
             "text": 1671,
             "graphics": 23,
+            "brokenImages": 0,
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "fontsFailed": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "assisted-report",
+      "file": "components/fidelity/assisted-report/usage-example.html",
+      "rootSelector": ".ar-root",
+      "ok": true,
+      "runs": [
+        {
+          "width": 1440,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 1440,
+            "height": 8869.48,
+            "left": 0,
+            "right": 1440,
+            "text": 4568,
+            "graphics": 6,
+            "brokenImages": 0,
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "fontsFailed": []
+          },
+          "themeProbes": [
+            {
+              "css": ".ar-root { --ar-accent-ink: rgb(10, 20, 30); }",
+              "selector": ".ar-btn",
+              "property": "color",
+              "expect": "rgb(10, 20, 30)",
+              "got": "rgb(10, 20, 30)",
+              "ok": true
+            },
+            {
+              "css": ":root { --ar-accent-ink: rgb(10, 20, 30); }",
+              "selector": ".ar-btn",
+              "property": "color",
+              "expectNot": "rgb(10, 20, 30)",
+              "got": "rgb(4, 24, 12)",
+              "ok": true
+            },
+            {
+              "css": ".ar-root { --ar-maxw: 900px; }",
+              "selector": ".ar-wrap",
+              "property": "max-width",
+              "expect": "900px",
+              "got": "900px",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "width": 390,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 390,
+            "height": 7778.02,
+            "left": 0,
+            "right": 390,
+            "text": 4567,
+            "graphics": 6,
             "brokenImages": 0,
             "scrollWidth": 390,
             "innerWidth": 390,

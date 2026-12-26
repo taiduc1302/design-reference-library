@@ -7,7 +7,7 @@
  * Original code.
  */
 import { renderIcon } from '../icons/index.mjs';
-import { DocumentError, esc, fail, fields, figure, list, maybe, plain, richText, table, text } from '../print/blocks.mjs';
+import { DocumentError, esc, fail, fields, figure, heading, list, maybe, plain, plainText, richText, table, text } from '../print/blocks.mjs';
 import { startPlayer } from './player.mjs';
 
 export { DocumentError };
@@ -18,7 +18,7 @@ const fill = (label, values) => label.replace(/\{(\w+)\}/g, (all, k) => values[k
 
 const points = (v, path, tag = 'ul') => `<${tag} class="kk-points">${list(v, path, 1).map((p, i) => `<li>${richText(text(p, `${path}[${i}]`))}</li>`).join('')}</${tag}>`;
 const paragraph = (v, path, cls) => (v === undefined ? '' : `<p class="${cls}">${richText(text(v, path))}</p>`);
-const side = (v, path) => { fields(v, path, ['title', 'points', 'text']); return `<section><h3>${richText(text(v.title, `${path}.title`))}</h3>${paragraph(v.text, `${path}.text`, 'kk-text')}${v.points === undefined ? '' : points(v.points, `${path}.points`)}</section>`; };
+const side = (v, path) => { fields(v, path, ['title', 'points', 'text']); return `<section><h3>${heading(v.title, `${path}.title`)}</h3>${paragraph(v.text, `${path}.text`, 'kk-text')}${v.points === undefined ? '' : points(v.points, `${path}.points`)}</section>`; };
 
 /** layout: [allowed fields, (slide, path, labels) → markup under the title] */
 const LAYOUTS = {
@@ -26,7 +26,7 @@ const LAYOUTS = {
   section: [['text'], (s, at) => paragraph(s.text, `${at}.text`, 'kk-subtitle')],
   statement: [['by'], (s, at) => paragraph(s.by, `${at}.by`, 'kk-meta')],
   points: [['points', 'text'], (s, at) => paragraph(s.text, `${at}.text`, 'kk-text') + points(s.points, `${at}.points`)],
-  steps: [['steps'], (s, at) => `<ol class="kk-steps">${list(s.steps, `${at}.steps`, 2).map((p, i) => { const here = `${at}.steps[${i}]`; fields(p, here, ['title', 'text']); return `<li><h3>${richText(text(p.title, `${here}.title`))}</h3>${paragraph(p.text, `${here}.text`, 'kk-text')}</li>`; }).join('')}</ol>`],
+  steps: [['steps'], (s, at) => `<ol class="kk-steps">${list(s.steps, `${at}.steps`, 2).map((p, i) => { const here = `${at}.steps[${i}]`; fields(p, here, ['title', 'text']); return `<li><h3>${heading(p.title, `${here}.title`)}</h3>${paragraph(p.text, `${here}.text`, 'kk-text')}</li>`; }).join('')}</ol>`],
   number: [['value', 'label', 'text'], (s, at) => `<div class="kk-number"><p class="kk-value">${esc(text(s.value, `${at}.value`))}</p><p class="kk-value__label">${richText(text(s.label, `${at}.label`))}</p></div>${paragraph(s.text, `${at}.text`, 'kk-text')}`],
   compare: [['left', 'right'], (s, at) => `<div class="kk-compare">${side(s.left, `${at}.left`)}${side(s.right, `${at}.right`)}</div>`],
   figure: [['figure', 'source', 'text'], (s, at, labels) => `${paragraph(s.text, `${at}.text`, 'kk-text')}${figure(s.figure, `${at}.figure`)}${s.source === undefined ? '' : `<p class="kk-source">${richText(fill(labels.source, { source: text(s.source, `${at}.source`) }))}</p>`}`],
@@ -56,7 +56,7 @@ export function renderDeck(input) {
     if (typeof id !== 'string' || !/^[A-Za-z][\w-]*$/.test(id)) fail(`${at}.id`, 'must start with a letter and hold only letters, digits, "-" and "_"');
     if (ids.has(id)) fail(`${at}.id`, `"${id}" is used twice`);
     ids.add(id);
-    const title = richText(text(s.title, `${at}.title`)); const notes = maybe(s.notes, `${at}.notes`);
+    const title = heading(s.title, `${at}.title`); const notes = maybe(s.notes, `${at}.notes`);
     const h = i === 0 ? 'h1' : 'h2'; const quote = s.layout === 'statement';
     return `<section class="kk-slide kk-slide--${s.layout}" id="${id}" aria-roledescription="slide" aria-label="${esc(fill(deck.labels.slide, { n: i + 1, all: deck.slides.length }))}"><div class="kk-canvas"><div class="kk-in"><${h} class="kk-title${quote ? ' kk-title--statement' : ''}">${title}</${h}>${body(s, at, deck.labels)}</div><p class="kk-page" aria-hidden="true">${i + 1}</p></div>${notes ? `<aside class="kk-notes" aria-label="${esc(deck.labels.notes)}"><p>${richText(notes)}</p></aside>` : ''}</section>`;
   }).join('');
@@ -68,12 +68,11 @@ export function renderDeck(input) {
 /** options: see startPlayer. Returns the player with `update(input)` added. */
 export function mountDeck(target, input, options) {
   if (!target || typeof target.replaceChildren !== 'function') throw new TypeError('target must be a DOM element');
-  let player;
-  const start = (next, opts) => { target.innerHTML = renderDeck(next); player = startPlayer(target.firstElementChild, opts); };
-  start(input, options);
+  target.innerHTML = renderDeck(input);
+  const player = startPlayer(target.firstElementChild, options);
   return {
-    get player() { return player; },
-    update(next) { const { index, mode } = player; player.destroy(); start(next, { ...options, start: Math.min(index, next.slides.length - 1), mode }); },
+    player,
+    update(next) { const place = target.ownerDocument.createElement('div'); place.innerHTML = renderDeck(next); player.replace(place.firstElementChild); },
     destroy() { player.destroy(); target.replaceChildren(); },
   };
 }
@@ -86,7 +85,7 @@ export function renderDeckPage(input, options) {
   const sheet = list(styles, 'options.styles').map((s) => (typeof s === 'string' ? `<link rel="stylesheet" href="${esc(s)}">` : `<style>${text(s?.css, 'options.styles[].css').replace(/<\/(style)/gi, '<\\/$1')}</style>`)).join('\n');
   const start = "startPlayer(document.querySelector('.kk'), { keys: 'page', address: true });";
   const script = player === undefined ? '' : `<script type="module">\n${typeof player === 'string' ? `import { startPlayer } from ${JSON.stringify(player).replace(/</g, '\\u003c')};` : text(player?.js, 'options.player.js').replace(/<\/(script)/gi, '<\\/$1')}\n${start}\n</script>`;
-  return `<!DOCTYPE html>\n<html lang="${lang}">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${esc(deck.title)}</title>\n${sheet}\n</head>\n<body class="kk-stage" data-theme="${deck.theme}">\n<main>${renderDeck(input)}</main>\n${script}\n</body>\n</html>\n`;
+  return `<!DOCTYPE html>\n<html lang="${lang}">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${esc(plainText(deck.title))}</title>\n${sheet}\n</head>\n<body class="kk-stage" data-theme="${deck.theme}">\n<main>${renderDeck(input)}</main>\n${script}\n</body>\n</html>\n`;
 }
 
 export { EXAMPLE_DECK } from './examples.mjs';

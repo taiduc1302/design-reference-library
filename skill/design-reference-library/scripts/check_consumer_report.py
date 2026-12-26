@@ -450,6 +450,13 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def is_same(path: Path, digest: str | None) -> bool:
+    """Whether the file is the one with this SHA-256. Git may have changed its line ends in between; that is no change."""
+    data = path.read_bytes()
+    text = data if b'\0' in data else data.replace(b'\r\n', b'\n')
+    return digest in [hashlib.sha256(d).hexdigest() for d in (data, text, text.replace(b'\n', b'\r\n'))]
+
+
 def attribution_parts(notice: Path) -> list[str]:
     """What the attribution text of NOTICE.md states: where the code comes from, at which commit, and every copyright line."""
     text = notice.read_text(encoding='utf-8', errors='replace') if notice.is_file() else ''
@@ -505,7 +512,7 @@ def check_against_export(build: dict, rows: dict, folder: str, report: Path, res
         path = root / rel
         if not path.is_file():
             bad.append(f'{rel} is missing')
-        elif rel in hashes and sha256(path) != hashes[rel]:
+        elif rel in hashes and not is_same(path, hashes[rel]):
             bad.append(f'{rel} was changed')
     if bad and rows.get('licence-notices', {}).get('result') == 'PASS':
         problems.append(f'licence-notices: the report says PASS, but in {root.as_posix()}: {"; ".join(bad)}')
@@ -523,7 +530,8 @@ def check_against_export(build: dict, rows: dict, folder: str, report: Path, res
     for data in results:
         for target in data['targets']:
             ours = {f['path'].split(f'/{EXPORT_DIR}/', 1)[1]: f['sha256'] for f in target.get('files', []) if f'/{EXPORT_DIR}/' in f['path']}
-            other = [path for path, digest in ours.items() if hashes.get(path) != digest]
+            other = [path for path, digest in ours.items() if hashes.get(path) != digest
+                     and not (path in hashes and (root / path).is_file() and sha256(root / path) == digest and is_same(root / path, hashes[path]))]
             if other:
                 problems.append(f'{data["name"]}: the page loaded library files that are not the ones of this export: {", ".join(other[:3])}{" and more" if len(other) > 3 else ""}')
             elif not ours:
