@@ -303,3 +303,20 @@ test('rounding: above ten million the decimal digits decide, and no exponent is 
     assert.equal(KPI.roundHalfAway(value, decimals), digits(value, decimals), `${value} to ${decimals} decimals`);
   }
 });
+
+test('rounding: a scaled number above 2 ** 53 keeps its digits (FMT-1)', () => {
+  assert.equal(KPI.formatFixed(8476029729936272, '0.##'), '8476029729936272');
+  assert.equal(KPI.formatFixed(95381923979148.27, '0.##'), '95381923979148.27');
+  assert.equal(KPI.formatFixed(915593250398524.1, '0.0'), '915593250398524.1');
+  assert.equal(KPI.roundHalfAway(1000000000000000.5, 6), 1000000000000000.5);
+  assert.equal(KPI.roundHalfAway(-95381923979148.25, 1), -95381923979148.3);
+  // A number that already has the printed decimals prints as it is, up to 1e15.
+  let seed = 11;
+  const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32);
+  for (let i = 0; i < 30000; i += 1) {
+    const decimals = 1 + (i % 2);
+    const text = String(Number(((1 + 8 * random()) * 10 ** (12 + (i % 3))).toFixed(decimals)));
+    const kept = (text.split('.')[1] ?? '').length;
+    if (kept <= decimals) assert.equal(KPI.formatFixed(Number(text), decimals === 1 ? '0.#' : '0.##'), text);
+  }
+});
