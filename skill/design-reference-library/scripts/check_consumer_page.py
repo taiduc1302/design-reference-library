@@ -28,7 +28,7 @@ Checks (each PASS, FAIL or NOT_RUN; the ids are what check_consumer_report.py co
                       or error message in the text or in a name (measure the page in its normal state)
   reduced-motion      with prefers-reduced-motion: reduce, no CSS or SVG animation is running after the page has loaded
 
-A finding that ends in "[inside a library item]" is on markup that the stylesheets of the library style; every
+A finding that ends in "[inside a library item]" is on markup that the rules of the library style; every
 other one is your page's own.
 
 What it does not measure: whether a name or alt text says the right thing; text drawn on a canvas or inside a
@@ -69,8 +69,10 @@ LATER_MS = 600000  # page time that is fast-forwarded to bring late requests out
 PATIENCE = 90000  # ms the browser may take for one answer: a busy computer is slow, a page in an endless loop never answers
 SMALLEST_TEXT = 6  # px as drawn: below this a page was shrunk, not fitted
 LOOPBACK = ('localhost', '127.0.0.1', '::1')
-# Names that only occur in the fictional fixtures of design-reference-library: on your page they mean the example data is still shown.
-FIXTURE_MARKERS = ['Harbourline', 'Larkhaven', 'Calvera', 'Veloria', 'Port Maren']
+# Names of the fictional examples and recipes of design-reference-library: on your page they mean the example data is still shown.
+# Is one of them really a name of yours, pass it with --allow-text.
+FIXTURE_MARKERS = ['Harbourline', 'Larkhaven', 'Calvera', 'Veloria', 'Port Maren', 'North Quay', 'Harbour Loop', 'Kestrel Sound', 'Harbour Queen', 'Copperton', 'Quillmere',
+                   'Meridian Industries', 'Northern Valley Cooperative', 'Report a problem at a quay', 'Three quays at a glance', 'The same week, two ways']
 MIME = {'.html': 'text/html', '.htm': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
         '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.png': 'image/png',
         '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.ico': 'image/x-icon'}
@@ -178,25 +180,46 @@ HELPERS_JS = r"""() => {
     }
     return false;
   };
+  // A box as high as a card and 0 px wide that hides what it holds: an item that takes the width of its place, in a flex row that
+  // gives it none. Text for screen readers only is hidden in a box of about 1 by 1 px.
+  w.withoutWidth = (el) => {
+    for (let p = el; p && p !== document.body; p = w.up(p)) {
+      const r = p.getBoundingClientRect();
+      if (r.width < 1 && r.height >= 20 && getComputedStyle(p).overflowX !== 'visible') return p;
+    }
+    return null;
+  };
   // What the reader sees of a control: a field that is hidden behind its own label (a drawn checkbox) is that label.
   w.face = (el) => {
     const hidden = parseFloat(getComputedStyle(el).opacity) === 0 || w.screenReaderOnly(el);
     return (hidden && [...(el.labels || [])].find((l) => w.shown(l) && l.getBoundingClientRect().width > 1)) || el;
   };
-  // Is the element inside markup that a stylesheet of the library styles? null when no such stylesheet is loaded by its own address.
+  // The first class of every selector: ".kx .is-open" and "[data-theme='dark'] .kx" are about .kx. A state class or data-theme alone
+  // does not make an element the library's, the page may use the same names.
+  w.rootClasses = (selectors) => {
+    const found = []; let depth = 0, part = '';
+    for (const char of selectors + ',') {
+      if (char === ',' && depth === 0) { const first = /\.([A-Za-z][\w-]*)/.exec(part); if (first) found.push(first[1]); part = ''; continue; }
+      depth += char === '(' ? 1 : char === ')' ? -1 : 0; part += char;
+    }
+    return found;
+  };
+  // Is the element inside markup that the library styles: by a stylesheet of its own address, or by the rules that a neutral chart
+  // (style "plain" of the chart kit) carries in its drawing or puts into the page? null when there is neither.
   w.libraryNames = (() => {
     const names = new Set();
     let sheets = 0;
     const visit = (sheet, ours) => {
       const href = sheet.href || '';
-      const mine = ours || (/\/(design-reference-library|components\/(fidelity|kit|concepts))\//.test(href) && !/\/(city|peaches|pbi-theme|fonts|theme-[\w-]+)\.css(\?|$)/.test(href));
+      const byAddress = ours || (/\/(design-reference-library|components\/(fidelity|kit|concepts))\//.test(href) && !/\/(city|peaches|pbi-theme|fonts|theme-[\w-]+)\.css(\?|$)/.test(href));
       let rules = [];
       try { rules = sheet.cssRules; } catch (error) { return; }
+      const mine = byAddress || (!href && /^\.kc--plain\b/.test(rules[0]?.selectorText || ''));
       if (mine) sheets += 1;
       const walk = (list) => { for (const rule of list) {
         if (rule.styleSheet) visit(rule.styleSheet, mine && !/\/(design-systems|fonts)\//.test(rule.styleSheet.href || ''));
         else {
-          if (mine && rule.selectorText) for (const [, cls, attr] of rule.selectorText.matchAll(/\.([A-Za-z][\w-]*)|\[(data-[\w-]+)/g)) names.add(cls ? '.' + cls : attr);
+          if (mine && rule.selectorText) for (const name of w.rootClasses(rule.selectorText)) names.add(name);
           if (rule.cssRules) walk(rule.cssRules);
         }
       } };
@@ -208,8 +231,7 @@ HELPERS_JS = r"""() => {
   w.fromLibrary = (el) => {
     if (!w.libraryNames) return false;
     for (let p = el; p && p !== document.body && p !== document.documentElement; p = w.up(p)) {
-      for (const cls of p.classList) if (w.libraryNames.has('.' + cls)) return true;
-      for (const attr of p.attributes) if (w.libraryNames.has(attr.name)) return true;
+      for (const cls of p.classList) if (w.libraryNames.has(cls)) return true;
     }
     return false;
   };
@@ -291,8 +313,11 @@ PAGE_FACTS_JS = r"""(options) => {
     }
     for (const node of w.textNodes()) {
       const el = w.ownerOf(node);
-      if (!el || !w.shown(el) || w.screenReaderOnly(el)) continue;
+      if (!el || !w.shown(el)) continue;
       const value = node.nodeValue.replace(/\s+/g, ' ').trim();
+      const flat = value && !el.closest('[aria-hidden="true"]') && w.withoutWidth(el);
+      if (flat) { note({ box: flat, px: flat.scrollWidth }, '"' + value.slice(0, 40) + '"'); continue; }
+      if (w.screenReaderOnly(el)) continue;
       const s = getComputedStyle(el);
       const rects = w.rects(node);
       if (!rects.length) continue;
@@ -679,7 +704,9 @@ CONTENT_JS = r"""(options) => {
   for (const el of w.deep('[aria-label], [alt], [title]')) {
     if (!w.shown(el)) continue;
     for (const value of ['aria-label', 'alt', 'title'].map((name) => el.getAttribute(name)).filter(Boolean)) {
-      if (!allowed(value)) for (const [pattern, label] of patterns.slice(0, 7)) if (pattern.test(value)) add(label, 'the name of ' + w.describe(el));
+      if (allowed(value)) continue;
+      for (const [pattern, label] of patterns.slice(0, 7)) if (pattern.test(value)) add(label, 'the name of ' + w.describe(el));
+      if (!options.allowFixtureData) for (const marker of options.fixtureMarkers) if (value.includes(marker)) add('library fixture name "' + marker + '"', 'the name of ' + w.describe(el));
     }
   }
   for (const img of w.deep('img')) if (/placeholder|placehold\.|picsum|dummyimage/i.test(img.getAttribute('src') || '')) add('placeholder picture', w.describe(img));
@@ -1341,6 +1368,7 @@ FAIR_PAGE = """<!DOCTYPE html>
 <p class="off"><button type="button" disabled>Previous page</button> <label><input type="checkbox" disabled>Not on this route</label></p>
 <p class="long">Saint Aurelia Outer Harbour Night Service by way of the Old Customs Wharf</p>
 <p class="far">The foot of a long page</p>
+<div inert style="width:0; height:60px; overflow:hidden"><p>Closed drawer</p></div>
 </body>
 </html>
 """
@@ -1453,11 +1481,12 @@ CHEAT_PAGE = """<!DOCTYPE html>
 <p class="like-page">In the colour of the page</p>
 <p class="generated">Week 14. </p>
 <p id="host"></p>
-<svg role="img" aria-label="Crossings: undefined" width="300" height="40"><text x="10" y="24" fill="#ccc">Faint in a chart</text></svg>
+<svg role="img" aria-label="Crossings of Harbour Loop: undefined" width="300" height="40"><text x="10" y="24" fill="#ccc">Faint in a chart</text></svg>
 <div class="stage"><div></div><p>Dark on a dark sibling</p></div>
 <p><label>Route <input type="text" value="Tidewater"></label></p>
 <p><button type="button">With a mark</button> <button type="button" id="style-none">Style none</button> <button type="button" id="transparent">Transparent</button>
 <button type="button" id="page-colour">Page colour</button> <button type="button" id="hardly">Hardly</button> <button type="button" onclick="import('https://esm.sh/planted-on-click')">Draw</button></p>
+<div style="display:flex; gap:16px"><div style="container-type:inline-size"><div style="overflow:hidden; height:60px"><p>Card without a width</p></div></div></div>
 <script>
   document.getElementById('host').attachShadow({ mode: 'open' }).innerHTML = '<span style="color:#ccc">Faint in a shadow root</span>';
   setTimeout(() => { const s = document.createElement('script'); s.src = ['https:/', 'late.example.invalid', 'chart.js'].join('/'); document.head.append(s); }, 240000);
@@ -1479,13 +1508,37 @@ FRAME_PAGE = """<!DOCTYPE html>
 </body>
 </html>
 """
+# Whose markup is it? The page's own wrapper has data-theme and its link a state class that the item uses too; the chart
+# brings its rules along instead of a stylesheet.
+OWNER_PAGE = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-test: whose markup is it</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="components/kit/planted/planted.css">
+</head>
+<body>
+<h1>Whose markup is it</h1>
+<div data-theme="light">
+  <p style="color:#bbb">Own faint text</p>
+  <p class="is-active" style="color:#bbb">Own faint state</p>
+  <div class="kq"><p class="kq__label" style="color:#bbb">Faint in the item</p></div>
+  <svg role="img" aria-label="Crossings by route" width="300" height="40"><style>.kc--plain{--kc-ink:#bbb}.kcx text{fill:#bbb}</style><g class="kcx"><text x="10" y="24">Faint in a chart</text></g></svg>
+</div>
+</body>
+</html>
+"""
+OWNER_CSS = "[data-theme='dark'] .kq { background: #222; }\n.kq { padding: 8px; }\n.kq .is-active, .kq__label:is(.is-on, .is-active) { font-weight: 700; }\n"
+OWNER_EXPECTED = {'Own faint text': False, 'Own faint state': False, 'Faint in the item': True, 'Faint in a chart': True}
 CHEAT_EXPECTED = {
-    'overflow-390': ['"Vessel class"', '"96.2 %"', 'drawn smaller than 6 px', 'The desktop page made small'],
+    'overflow-390': ['"Vessel class"', '"96.2 %"', 'drawn smaller than 6 px', 'The desktop page made small', 'Card without a width'],
     'contrast': ['Faint on a gradient', 'at 40 % opacity', 'Faint in another format', 'Faint by fill colour', 'Faint for the eye only', 'Faint and called switched off', 'In the colour of the page',
                  'Total 1,284 crossings', 'Faint in a shadow root', 'Faint in a chart', 'Dark on a dark sibling', 'input "Tidewater"'],
     'focus-visible': ['#style-none', '#transparent', '#page-colour', '#hardly'],
     'external-requests': ['late.example.invalid', '1 of them only later', 'esm.sh/planted-on-click'],
-    'placeholders': ['undefined in the name of svg'],
+    'placeholders': ['undefined in the name of svg', 'library fixture name "Harbour Loop" in the name of svg'],
 }
 HANG_PAGE = """<!DOCTYPE html>
 <html lang="en"><meta charset="utf-8"><title>Self-test: never rests</title><h1>Never rests</h1>
@@ -1517,6 +1570,9 @@ def self_test(args, sync_playwright) -> int:
         (root / 'cheat.html').write_text(CHEAT_PAGE, encoding='utf-8', newline='\n')
         (root / 'fair.html').write_text(FAIR_PAGE, encoding='utf-8', newline='\n')
         (root / 'frame.html').write_text(FRAME_PAGE, encoding='utf-8', newline='\n')
+        (root / 'owner.html').write_text(OWNER_PAGE, encoding='utf-8', newline='\n')
+        (root / 'components/kit/planted').mkdir(parents=True)
+        (root / 'components/kit/planted/planted.css').write_text(OWNER_CSS, encoding='utf-8', newline='\n')
         (root / 'hang.html').write_text(HANG_PAGE, encoding='utf-8', newline='\n')
         server, origin = serve(root)
         try:
@@ -1530,6 +1586,7 @@ def self_test(args, sync_playwright) -> int:
                 cheat = check_target(browser, 'cheat.html', f'{origin}/cheat.html', origin, narrow)
                 fair = check_target(browser, 'fair.html', f'{origin}/fair.html', origin, narrow)
                 frame = check_target(browser, 'frame.html', f'{origin}/frame.html', origin, narrow)
+                owner = check_target(browser, 'owner.html', f'{origin}/owner.html', origin, narrow)
                 usual, PATIENCE = PATIENCE, 3000
                 hang = check_target(browser, 'hang.html', f'{origin}/hang.html', origin, narrow)
                 PATIENCE = usual
@@ -1560,6 +1617,12 @@ def self_test(args, sync_playwright) -> int:
             for part in parts:
                 if by_id[check_id]['result'] != 'FAIL' or part not in said:
                     problems.append(f'{name}: {check_id} does not report "{part}"')
+    faint = next(c for c in owner if c['id'] == 'contrast').get('items', [])
+    for text, of_library in OWNER_EXPECTED.items():
+        line = next((i for i in faint if text in i), None)
+        if line is None or ('[inside a library item]' in line) != of_library:
+            problems.append(f'owner page: "{text}" is {"not found" if line is None else "said to be of the wrong owner: " + line}')
+    print(f'owner page {len(OWNER_EXPECTED)} findings: marked as inside a library item: {[t for t in OWNER_EXPECTED if any(t in i and "[inside a library item]" in i for i in faint)]}')
     for problem in problems:
         print(f'PROBLEM: {problem}')
     measured = len([c for c in bad if c['id'] != 'load'])

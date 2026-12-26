@@ -79,7 +79,7 @@ const kindOf = (name, value) => {
   return 'function';
 };
 
-/** Names of the parameters of a function declaration, without defaults: (target, input, opts = {}) -> [target, input, opts]. */
+/** Names of the parameters of a function declaration, without defaults: (target, input, opts = {}) -> [target, input, opts]. One that is taken apart, ({ styles = [] } = {}), is called options. */
 export function parameterNames(fn) {
   const text = Function.prototype.toString.call(fn);
   const names = [];
@@ -87,7 +87,7 @@ export function parameterNames(fn) {
   let current = '';
   for (const char of text.slice(text.indexOf('(') + 1)) {
     if (depth === 0 && (char === ',' || char === ')')) {
-      const name = current.split('=')[0].trim();
+      const name = /^\s*[{[]/.test(current) ? 'options' : current.split('=')[0].trim();
       if (name) names.push(name);
       current = '';
       if (char === ')') break;

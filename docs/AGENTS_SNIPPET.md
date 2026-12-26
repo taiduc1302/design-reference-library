@@ -10,10 +10,10 @@ If your agent loads skills from a folder (for example `.claude/skills/`), you ca
 
 <!-- snippet:begin checkout -->
 ```markdown
-## Dashboards, charts and report pages: build from design-reference-library
+## Pages, charts, forms and documents: build from design-reference-library
 
 - The library is at `<LIB>`. Items copied from it live in `<vendor>/design-reference-library/`.
-- For a dashboard, KPI card, chart, sparkline, report page or colour and type tokens, read `<LIB>/skill/design-reference-library/SKILL.md` first and build from a library item. Do not improvise a look, add a chart package or link a CDN. If no item fits, say so before you build.
+- For a dashboard, KPI card, chart, table, report or letter for paper, slides, public page, project page, article, form, calculator, comparison, schedule, diagram, map, guided tour or colour and type tokens, read `<LIB>/skill/design-reference-library/SKILL.md` first and build from a library item. Do not improvise a look, add a chart package or link a CDN. If no item fits, say so before you build.
 - The three commands:
   1. Pick: `python <LIB>/skill/design-reference-library/scripts/library_items.py --need "<what you need>"`
   2. Copy: `python <LIB>/scripts/export_component.py --id <id> --out <vendor>`
@@ -28,10 +28,10 @@ Someone ran the export for you; `<vendor>/design-reference-library/` is in the r
 
 <!-- snippet:begin export -->
 ```markdown
-## Dashboards, charts and report pages: build from design-reference-library
+## Pages, charts, forms and documents: build from design-reference-library
 
 - A copy of the library items this project uses is in `<vendor>/design-reference-library/` (`MANIFEST.json` lists them). There is no checkout: other items must be exported by someone who has one.
-- For a dashboard, KPI card, chart, sparkline, report page or colour and type tokens, read `<vendor>/design-reference-library/skill/design-reference-library/SKILL.md` first and build from an item of the copy. Do not improvise a look, add a chart package or link a CDN. If no item fits, say so before you build.
+- For a dashboard, KPI card, chart, table, report or letter for paper, slides, public page, project page, article, form, calculator, comparison, schedule, diagram, map, guided tour or colour and type tokens, read `<vendor>/design-reference-library/skill/design-reference-library/SKILL.md` first and build from an item of the copy. Do not improvise a look, add a chart package or link a CDN. If no item fits, say so before you build.
 - The three commands:
   1. Pick: `python <vendor>/design-reference-library/skill/design-reference-library/scripts/library_items.py --need "<what you need>"`
   2. Read: `python <vendor>/design-reference-library/skill/design-reference-library/scripts/library_items.py <id>` names the usage page, the look and the example of the item.

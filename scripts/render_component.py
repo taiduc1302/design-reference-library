@@ -681,17 +681,25 @@ function statesOf(fx, decl, inline) {
   }
   return states;
 }
+// A kit: which example draws the figure, whose data it takes, and the options. The options of an example (its title, a highlighted
+// name, its decimals) belong to the data of the example: data of the caller get the caller's options only.
+function kitPlan(examples, cfg) {
+  const drawn = cfg.variant ?? cfg.state ?? 'default';
+  const how = examples.find((e) => e.id === drawn);
+  const own = cfg.input !== undefined && !cfg.merge;
+  return { drawn, how, data: cfg.state ?? cfg.variant ?? 'default', options: { ...(own ? {} : how?.options), ...cfg.mountOptions } };
+}
 const frames = (n = 2) => new Promise((r) => { const step = () => (n-- > 0 ? requestAnimationFrame(step) : r()); step(); });
 try {
   const mod = cfg.module ? await import(cfg.module) : {};
   const fx = cfg.fixtures ? await import(cfg.fixtures) : {};
-  let states;
+  let states, plan;
   if (cfg.kit) {
     const { examplesOf } = await import('/gallery/workbench-model.mjs'); const examples = examplesOf(cfg.kit, fx, mod); states = new Map(examples.map((e) => [e.id, e.input]));
-    const wanted = cfg.variant ?? cfg.state ?? 'default'; const how = examples.find((e) => e.id === wanted);
+    plan = kitPlan(examples, cfg); const how = plan.how;
     if (cfg.mode !== 'list') {
-      if (!how) throw Object.assign(new Error(`unknown state "${wanted}"`), { drl: 'unknown-state' });
-      Object.assign(cfg, { mount: how.mount, lead: how.before, call: how.mount ? null : { fn: how.render }, options: { ...how.options, ...cfg.mountOptions } }); out.how = { mount: cfg.mount, lead: cfg.lead, call: cfg.call, options: cfg.options };
+      if (!how) { out.states = examples.map((e) => ({ name: e.id, items: null })); throw Object.assign(new Error(`unknown state "${plan.drawn}"`), { drl: 'unknown-state' }); }
+      Object.assign(cfg, { mount: how.mount, lead: how.before, call: how.mount ? null : { fn: how.render }, options: plan.options }); out.how = { mount: cfg.mount, lead: cfg.lead, call: cfg.call, options: cfg.options };
     }
   } else states = statesOf(fx, cfg.states, cfg.inlineStates);
   out.states = [...states].map(([name, v]) => ({ name, items: Array.isArray(v) ? v.length : null }));
@@ -700,7 +708,7 @@ try {
     let input = cfg.input;
     out.state = null;
     if (cfg.input === undefined || cfg.merge) {
-      const wanted = cfg.state ?? cfg.defaultState ?? out.states[0]?.name;
+      const wanted = plan ? plan.data : cfg.state ?? cfg.defaultState ?? out.states[0]?.name;
       const m = /^(.*)\[(\d+)\]$/.exec(wanted ?? '');
       const name = m && !states.has(wanted) ? m[1] : wanted;
       if (!states.has(name)) throw Object.assign(new Error(`unknown state "${wanted}"`), { drl: 'unknown-state' });
@@ -1351,7 +1359,12 @@ class RenderSession:
             return InputError(f'{spec["id"]}: {msg}')
         if kind == 'component':
             where = f' (item {err["item"] + 1} of the set)' if err.get('item') is not None else ''
-            hint = f'\n  Start from a working input: --id {spec["id"]} --dump-input base.json' + (f' (fixtures: {spec["fixtures"]})' if spec['fixtures'] else '')
+            kit = bool(spec.get('kit'))
+            chosen = (job.get('variant') or job.get('state')) if kit else None
+            which = f' --state {chosen}' if chosen else f' --variant {job["variant"]}' if job.get('variant') else ''
+            hint = f'\n  Start from a working input: --id {spec["id"]}{which} --dump-input base.json' + (f' (fixtures: {spec["fixtures"]})' if spec['fixtures'] else '')
+            if kit and not chosen and job.get('input') is not None:
+                hint += '\n  Without --variant the first example of the kit draws your input. --variant NAME takes the function of another one; --list names them'
             return ComponentError(f'{spec["id"]} rejected the input{where}: {msg} [{err.get("type", "Error")}]{hint}')
         return ComponentError(f'{spec["id"]} could not be rendered: {msg}')
 

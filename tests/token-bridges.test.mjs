@@ -114,6 +114,17 @@ test('a pair the DESIGN file lists as failing is not used for text, and stated r
   }
 });
 
+test('the document says where the white label of the shadcn/ui Button and Badge cannot be read on the red', () => {
+  const doc = read('docs/TOKEN_NAME_MAPPING.md');
+  for (const [name, look] of Object.entries(LOOKS)) {
+    const section = doc.split(`\n## ${catalogue[name].title}\n`)[1].split('\n## ')[0];
+    const found = Object.keys(look.states).map((state) => Math.floor(contrast('#FFFFFF', resolve(name, state).destructive.value) * 100) / 100);
+    const cells = found.map((v) => `${v.toFixed(2)}${v < 4.5 ? ' (below)' : ''}`).join(' | ');
+    assert.ok(section.includes(`| white (\`text-white\` of the shadcn/ui Button and Badge) | \`destructive\` | ${cells} |`), `${name}: ${cells}`);
+    assert.equal(section.includes('write `text-destructive-foreground` there instead'), found.some((v) => v < 4.5), `${name}: the note stands where it is needed`);
+  }
+});
+
 test('the Tailwind block names every role once and only things that exist', () => {
   for (const [name, look] of Object.entries(LOOKS)) {
     const css = read(`${FOLDER}/tailwind-${name}.css`).replace(/\/\*[\s\S]*?\*\//g, '').trim();
