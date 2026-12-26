@@ -16,6 +16,8 @@ A curated, implementation-ready reference library for websites, web applications
 | an AI agent to build it for you | [`skill/design-reference-library/SKILL.md`](skill/design-reference-library/SKILL.md), or the block in [`docs/AGENTS_SNIPPET.md`](docs/AGENTS_SNIPPET.md) for the agent's own repository |
 | the look of a published report, close to its source | [`docs/USING_THIS_LIBRARY.md`](docs/USING_THIS_LIBRARY.md), and the [ports](#source-first-visual-library-visual-fidelity-redesign) below |
 
+![The nine recipes: dashboard, project page, public site, article, comparison, calculator, talk, report, pictures](docs/evidence/recipes/overview.png)
+
 No build step and no package to install for the pages themselves; Python 3 and Node.js 18 run the commands.
 
 ## What belongs here

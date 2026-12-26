@@ -7,7 +7,7 @@ import { fail, nextId, openModal, text, themeName } from './core.mjs';
  * (null when the dialog was dismissed) and the fields of the content by name.
  *
  * openDialog({ title, text?, content?, actions?, kind?, closeLabel?, theme? })
- *   content: a DOM node, for example a <div> with form fields; not a <form>, the dialog is one. actions: [{ id, label, kind?: 'primary'|'danger'|'plain' }].
+ *   content: a DOM node, for example a <div> with form fields; not a <form>, the dialog is one (a form with data-sends="self", as mountForm of the form kit makes, may stand in it). actions: [{ id, label, kind?: 'primary'|'danger'|'plain' }].
  *   kind 'danger': announced as an alert, a click beside the dialog does not close it, and the focus starts on the safe action.
  * Enter in a field presses the primary action, never a dangerous one. The primary action, or without one a dangerous one, asks
  * for the required fields first.
@@ -18,7 +18,9 @@ export function openDialog(options) {
   text(options?.title, 'options.title'); text(closeLabel, 'options.closeLabel'); themeName(theme);
   if (options.text !== undefined) text(options.text, 'options.text');
   if (content !== null && typeof content?.nodeType !== 'number') fail('options.content must be a DOM node; pass words as text');
-  if (content?.matches?.('form') || content?.querySelector?.('form')) fail('options.content must not hold a <form>: the dialog is one already, so pass the fields without it');
+  // A form that sends itself (mountForm of the form kit) says so; any other would leave the page on Enter and keep its fields from `data`.
+  const strange = 'form:not([data-sends="self"])';
+  if (content?.matches?.(strange) || content?.querySelector?.(strange)) fail('options.content must not hold a <form>: the dialog is one already, so pass the fields without it');
   if (!['plain', 'danger'].includes(kind)) fail('options.kind must be "plain" or "danger"');
   const actions = options.actions ?? [{ id: 'ok', label: 'OK', kind: 'primary' }];
   if (!Array.isArray(actions) || !actions.length) fail('options.actions must be a list with at least one action');
