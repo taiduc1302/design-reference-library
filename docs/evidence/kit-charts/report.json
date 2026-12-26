@@ -927,29 +927,29 @@
     {
       "width": 1440,
       "reduced_motion": false,
-      "charts": 87,
+      "charts": 115,
       "page_overflow_px": 0,
-      "max_chart_spill_px": 0.9
+      "max_chart_spill_px": 1
     },
     {
       "width": 1440,
       "reduced_motion": true,
-      "charts": 87,
+      "charts": 115,
       "page_overflow_px": 0,
-      "max_chart_spill_px": 0.9,
+      "max_chart_spill_px": 1,
       "moving_elements": 0
     },
     {
       "width": 1024,
       "reduced_motion": false,
-      "charts": 87,
+      "charts": 115,
       "page_overflow_px": 0,
       "max_chart_spill_px": 0.9
     },
     {
       "width": 1024,
       "reduced_motion": true,
-      "charts": 87,
+      "charts": 115,
       "page_overflow_px": 0,
       "max_chart_spill_px": 0.9,
       "moving_elements": 0
@@ -957,46 +957,46 @@
     {
       "width": 768,
       "reduced_motion": false,
-      "charts": 87,
+      "charts": 115,
       "page_overflow_px": 0,
-      "max_chart_spill_px": 0.9
+      "max_chart_spill_px": 1
     },
     {
       "width": 768,
       "reduced_motion": true,
-      "charts": 87,
+      "charts": 115,
       "page_overflow_px": 0,
-      "max_chart_spill_px": 0.9,
+      "max_chart_spill_px": 1,
       "moving_elements": 0
     },
     {
       "width": 390,
       "reduced_motion": false,
-      "charts": 87,
+      "charts": 115,
       "page_overflow_px": 0,
-      "max_chart_spill_px": 0.9
+      "max_chart_spill_px": 1
     },
     {
       "width": 390,
       "reduced_motion": true,
-      "charts": 87,
+      "charts": 115,
       "page_overflow_px": 0,
-      "max_chart_spill_px": 0.9,
+      "max_chart_spill_px": 1,
       "moving_elements": 0
     },
     {
       "width": 320,
       "reduced_motion": false,
-      "charts": 87,
+      "charts": 115,
       "page_overflow_px": 0,
-      "max_chart_spill_px": 0.9
+      "max_chart_spill_px": 1
     },
     {
       "width": 320,
       "reduced_motion": true,
-      "charts": 87,
+      "charts": 115,
       "page_overflow_px": 0,
-      "max_chart_spill_px": 0.9,
+      "max_chart_spill_px": 1,
       "moving_elements": 0
     }
   ],
@@ -1720,9 +1720,757 @@
       "focus_visible": true,
       "distinct_tooltips": 3,
       "first": "Harbour LoopRoutesChange of the fare, %-12Change in passenger-kilometres1.2B"
+    },
+    {
+      "case": "plain-line",
+      "points": 12,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "JanRidership182Plan180"
+    },
+    {
+      "case": "plain-area",
+      "points": 12,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "JanRidership182"
+    },
+    {
+      "case": "plain-line-many",
+      "points": 12,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "JanHarbour Loop91.2%North Quay88.4%Lighthouse Line84.1%Island Hopper79.8%Network"
+    },
+    {
+      "case": "plain-line-gap",
+      "points": 35,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Jan 23Ridership151"
+    },
+    {
+      "case": "plain-line-labels",
+      "points": 10,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "JanMinutes late3"
+    },
+    {
+      "case": "plain-line-dates",
+      "points": 5,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "2027-01-04Piles driven0"
+    },
+    {
+      "case": "plain-bars",
+      "points": 6,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Harbour LoopGap, kg CO2e+12"
+    },
+    {
+      "case": "plain-bars-grouped",
+      "points": 11,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Q12023470"
+    },
+    {
+      "case": "plain-bars-long",
+      "points": 4,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Island Hopper: Gull Rock, Seal Skerry and Tern IslandPassenger-kilometres291.5MB"
+    },
+    {
+      "case": "plain-stacked",
+      "points": 6,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Harbour LoopOnline412Counter221On board38Total671"
+    },
+    {
+      "case": "plain-stacked-patterns",
+      "points": 12,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "JanHarbour Loop62North Quay40Lighthouse Line29Island Hopper22Estuary Shuttle16Ai"
+    },
+    {
+      "case": "plain-donut",
+      "points": 6,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Harbour LoopTrips, thousand998Share34%"
+    },
+    {
+      "case": "plain-waterfall",
+      "points": 8,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "2024 revenueTotal48.2"
+    },
+    {
+      "case": "plain-calendar",
+      "points": 365,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Wed, Jan 1, 2025Trips, thousand5.2"
+    },
+    {
+      "case": "plain-bullet",
+      "points": 6,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Harbour LoopOn-time departures91.5%Contract target90.0%Difference+1.5%"
+    },
+    {
+      "case": "plain-scatter",
+      "points": 8,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Island HopperIsland routesLoad factor, %54kg CO2e per crossing530"
+    },
+    {
+      "case": "plain-line-dark",
+      "points": 12,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "JanRidership182Plan180"
+    },
+    {
+      "case": "plain-bars-dark",
+      "points": 6,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Harbour LoopGap, kg CO2e+12"
+    },
+    {
+      "case": "plain-bars-grouped-dark",
+      "points": 11,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Q12023470"
+    },
+    {
+      "case": "plain-stacked-dark",
+      "points": 6,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Harbour LoopOnline412Counter221On board38Total671"
+    },
+    {
+      "case": "plain-donut-dark",
+      "points": 6,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Harbour LoopTrips, thousand998Share34%"
+    },
+    {
+      "case": "plain-waterfall-dark",
+      "points": 8,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "2024 revenueTotal48.2"
+    },
+    {
+      "case": "plain-calendar-dark",
+      "points": 365,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Wed, Jan 1, 2025Trips, thousand5.2"
+    },
+    {
+      "case": "plain-bullet-dark",
+      "points": 6,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Harbour LoopOn-time departures91.5%Contract target90.0%Difference+1.5%"
+    },
+    {
+      "case": "plain-scatter-dark",
+      "points": 8,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Island HopperIsland routesLoad factor, %54kg CO2e per crossing530"
     }
   ],
   "hostile": [
+    {
+      "case": "plain-line",
+      "mode": "alone",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-area",
+      "mode": "alone",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-line-many",
+      "mode": "alone",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-line-gap",
+      "mode": "alone",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-line-labels",
+      "mode": "alone",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-line-dates",
+      "mode": "alone",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-line-empty",
+      "mode": "alone",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-bars",
+      "mode": "alone",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-bars-grouped",
+      "mode": "alone",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-bars-long",
+      "mode": "alone",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-stacked",
+      "mode": "alone",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-stacked-patterns",
+      "mode": "alone",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-donut",
+      "mode": "alone",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-waterfall",
+      "mode": "alone",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-calendar",
+      "mode": "alone",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-bullet",
+      "mode": "alone",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-scatter",
+      "mode": "alone",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-spark",
+      "mode": "alone",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-pill",
+      "mode": "alone",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-line-dark",
+      "mode": "alone",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-bars-dark",
+      "mode": "alone",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-bars-grouped-dark",
+      "mode": "alone",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-stacked-dark",
+      "mode": "alone",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-donut-dark",
+      "mode": "alone",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-waterfall-dark",
+      "mode": "alone",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-calendar-dark",
+      "mode": "alone",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-bullet-dark",
+      "mode": "alone",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-scatter-dark",
+      "mode": "alone",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-line",
+      "mode": "alone-hostile",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-area",
+      "mode": "alone-hostile",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-line-many",
+      "mode": "alone-hostile",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-line-gap",
+      "mode": "alone-hostile",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-line-labels",
+      "mode": "alone-hostile",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-line-dates",
+      "mode": "alone-hostile",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-line-empty",
+      "mode": "alone-hostile",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-bars",
+      "mode": "alone-hostile",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-bars-grouped",
+      "mode": "alone-hostile",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-bars-long",
+      "mode": "alone-hostile",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-stacked",
+      "mode": "alone-hostile",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-stacked-patterns",
+      "mode": "alone-hostile",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-donut",
+      "mode": "alone-hostile",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-waterfall",
+      "mode": "alone-hostile",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-calendar",
+      "mode": "alone-hostile",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-bullet",
+      "mode": "alone-hostile",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-scatter",
+      "mode": "alone-hostile",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-spark",
+      "mode": "alone-hostile",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-pill",
+      "mode": "alone-hostile",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-line-dark",
+      "mode": "alone-hostile",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-bars-dark",
+      "mode": "alone-hostile",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-bars-grouped-dark",
+      "mode": "alone-hostile",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-stacked-dark",
+      "mode": "alone-hostile",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-donut-dark",
+      "mode": "alone-hostile",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-waterfall-dark",
+      "mode": "alone-hostile",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-calendar-dark",
+      "mode": "alone-hostile",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-bullet-dark",
+      "mode": "alone-hostile",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-scatter-dark",
+      "mode": "alone-hostile",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
     {
       "case": "line-city",
       "changed_pixel_ratio": 0.0,
@@ -2331,10 +3079,648 @@
       "mean_abs_diff": 0.0,
       "max_diff": 0,
       "changed_blocks": 0
+    },
+    {
+      "case": "plain-line",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-area",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-line-many",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-line-gap",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-line-labels",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-line-dates",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-line-empty",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-bars",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-bars-grouped",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-bars-long",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-stacked",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-stacked-patterns",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-donut",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-waterfall",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-calendar",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-bullet",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-scatter",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-spark",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-pill",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-line-dark",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-bars-dark",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-bars-grouped-dark",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-stacked-dark",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-donut-dark",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-waterfall-dark",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-calendar-dark",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-bullet-dark",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "plain-scatter-dark",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
     }
   ],
   "failures": [],
   "browser": "Chromium 151.0.7922.34 (Playwright, headless)",
+  "paper": {
+    "document": {
+      "pdf_pages": 3,
+      "texts": 140,
+      "text_em": [
+        0.86,
+        0.86,
+        0.86,
+        0.86,
+        0.86,
+        0.86,
+        0.86,
+        0.86
+      ]
+    },
+    "deck light": {
+      "pdf_pages": 8,
+      "texts": 140,
+      "text_em": [
+        0.93,
+        1.01,
+        1.0,
+        1.29,
+        1.0,
+        1.02,
+        1.02,
+        0.76
+      ]
+    },
+    "deck dark": {
+      "pdf_pages": 8,
+      "texts": 140,
+      "text_em": [
+        0.93,
+        1.01,
+        1.0,
+        1.29,
+        1.0,
+        1.02,
+        1.02,
+        0.76
+      ]
+    }
+  },
+  "types": {
+    "texts": {
+      "1440": 990,
+      "390": 928,
+      "320": 878
+    },
+    "pointer": 7,
+    "signs": [
+      {
+        "id": "stacked",
+        "parts": 3,
+        "signs": 3,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "stacked-share",
+        "parts": 3,
+        "signs": 3,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "stacked-negative",
+        "parts": 3,
+        "signs": 3,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "stacked-patterns",
+        "parts": 6,
+        "signs": 6,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "stacked-long",
+        "parts": 2,
+        "signs": 2,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "stacked-empty",
+        "parts": 0,
+        "signs": 0,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "donut",
+        "parts": 6,
+        "signs": 6,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "donut-missing",
+        "parts": 4,
+        "signs": 4,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "donut-long",
+        "parts": 4,
+        "signs": 4,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "donut-one",
+        "parts": 2,
+        "signs": 2,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "donut-empty",
+        "parts": 0,
+        "signs": 0,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "waterfall",
+        "parts": 3,
+        "signs": 3,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "waterfall-columns",
+        "parts": 3,
+        "signs": 3,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "waterfall-negative",
+        "parts": 3,
+        "signs": 3,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "waterfall-long",
+        "parts": 3,
+        "signs": 3,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "waterfall-empty",
+        "parts": 0,
+        "signs": 0,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "calendar",
+        "parts": 5,
+        "signs": 5,
+        "cells": 366,
+        "hidden": 0
+      },
+      {
+        "id": "calendar-month",
+        "parts": 4,
+        "signs": 4,
+        "cells": 34,
+        "hidden": 0
+      },
+      {
+        "id": "calendar-empty",
+        "parts": 0,
+        "signs": 0,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "bullet",
+        "parts": 4,
+        "signs": 4,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "bullet-negative",
+        "parts": 3,
+        "signs": 3,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "bullet-long",
+        "parts": 1,
+        "signs": 1,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "bullet-empty",
+        "parts": 0,
+        "signs": 0,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "scatter",
+        "parts": 3,
+        "signs": 3,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "scatter-many",
+        "parts": 1,
+        "signs": 1,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "scatter-negative",
+        "parts": 1,
+        "signs": 1,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "scatter-empty",
+        "parts": 0,
+        "signs": 0,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "plain-line",
+        "parts": 2,
+        "signs": 2,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "plain-area",
+        "parts": 1,
+        "signs": 1,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "plain-line-many",
+        "parts": 6,
+        "signs": 6,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "plain-line-gap",
+        "parts": 1,
+        "signs": 1,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "plain-line-labels",
+        "parts": 1,
+        "signs": 1,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "plain-line-dates",
+        "parts": 1,
+        "signs": 1,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "plain-line-empty",
+        "parts": 0,
+        "signs": 0,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "plain-bars",
+        "parts": 2,
+        "signs": 2,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "plain-bars-grouped",
+        "parts": 3,
+        "signs": 3,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "plain-bars-long",
+        "parts": 1,
+        "signs": 1,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "plain-stacked",
+        "parts": 3,
+        "signs": 3,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "plain-stacked-patterns",
+        "parts": 6,
+        "signs": 6,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "plain-donut",
+        "parts": 6,
+        "signs": 6,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "plain-waterfall",
+        "parts": 3,
+        "signs": 3,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "plain-calendar",
+        "parts": 5,
+        "signs": 5,
+        "cells": 366,
+        "hidden": 0
+      },
+      {
+        "id": "plain-bullet",
+        "parts": 4,
+        "signs": 4,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "plain-scatter",
+        "parts": 3,
+        "signs": 3,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "plain-spark",
+        "parts": 1,
+        "signs": 1,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "plain-line-dark",
+        "parts": 2,
+        "signs": 2,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "plain-bars-dark",
+        "parts": 2,
+        "signs": 2,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "plain-bars-grouped-dark",
+        "parts": 3,
+        "signs": 3,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "plain-stacked-dark",
+        "parts": 3,
+        "signs": 3,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "plain-donut-dark",
+        "parts": 6,
+        "signs": 6,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "plain-waterfall-dark",
+        "parts": 3,
+        "signs": 3,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "plain-calendar-dark",
+        "parts": 5,
+        "signs": 5,
+        "cells": 366,
+        "hidden": 0
+      },
+      {
+        "id": "plain-bullet-dark",
+        "parts": 4,
+        "signs": 4,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "plain-scatter-dark",
+        "parts": 3,
+        "signs": 3,
+        "cells": 0,
+        "hidden": 0
+      }
+    ],
+    "calendar_keys": [
+      "Wed, Jan 1, ",
+      "Thu, Jan 2, ",
+      "Thu, Jan 9, ",
+      "Wed, Jan 8, ",
+      "Wed, Jan 1, ",
+      "Wed, Jan 1, ",
+      "Wed, Dec 31,",
+      "Wed, Dec 31,"
+    ]
+  },
   "gallery_cases": [
     {
       "id": "line-city",
@@ -2944,221 +4330,227 @@
       "style": "city",
       "width": 76,
       "height": 22
+    },
+    {
+      "id": "plain-line",
+      "chart": "line",
+      "style": "plain",
+      "width": 414,
+      "height": 260
+    },
+    {
+      "id": "plain-area",
+      "chart": "line",
+      "style": "plain",
+      "width": 414,
+      "height": 260
+    },
+    {
+      "id": "plain-line-many",
+      "chart": "line",
+      "style": "plain",
+      "width": 414,
+      "height": 260
+    },
+    {
+      "id": "plain-line-gap",
+      "chart": "line",
+      "style": "plain",
+      "width": 414,
+      "height": 260
+    },
+    {
+      "id": "plain-line-labels",
+      "chart": "line",
+      "style": "plain",
+      "width": 414,
+      "height": 260
+    },
+    {
+      "id": "plain-line-dates",
+      "chart": "line",
+      "style": "plain",
+      "width": 414,
+      "height": 260
+    },
+    {
+      "id": "plain-line-empty",
+      "chart": "line",
+      "style": "plain",
+      "width": 414,
+      "height": 260
+    },
+    {
+      "id": "plain-bars",
+      "chart": "bar",
+      "style": "plain",
+      "width": 414,
+      "height": 188
+    },
+    {
+      "id": "plain-bars-grouped",
+      "chart": "bar",
+      "style": "plain",
+      "width": 414,
+      "height": 240
+    },
+    {
+      "id": "plain-bars-long",
+      "chart": "bar",
+      "style": "plain",
+      "width": 414,
+      "height": 144
+    },
+    {
+      "id": "plain-stacked",
+      "chart": "stacked-bar",
+      "style": "plain",
+      "width": 414,
+      "height": 202
+    },
+    {
+      "id": "plain-stacked-patterns",
+      "chart": "stacked-bar",
+      "style": "plain",
+      "width": 414,
+      "height": 274
+    },
+    {
+      "id": "plain-donut",
+      "chart": "donut",
+      "style": "plain",
+      "width": 414,
+      "height": 188
+    },
+    {
+      "id": "plain-waterfall",
+      "chart": "waterfall",
+      "style": "plain",
+      "width": 414,
+      "height": 254
+    },
+    {
+      "id": "plain-calendar",
+      "chart": "calendar",
+      "style": "plain",
+      "width": 414,
+      "height": 280
+    },
+    {
+      "id": "plain-bullet",
+      "chart": "bullet",
+      "style": "plain",
+      "width": 414,
+      "height": 242
+    },
+    {
+      "id": "plain-scatter",
+      "chart": "scatter",
+      "style": "plain",
+      "width": 414,
+      "height": 320
+    },
+    {
+      "id": "plain-spark",
+      "chart": "sparkline",
+      "style": "plain",
+      "width": 120,
+      "height": 32
+    },
+    {
+      "id": "plain-pill",
+      "chart": "delta-pill",
+      "style": "plain",
+      "width": 35,
+      "height": 20
+    },
+    {
+      "id": "plain-line-dark",
+      "chart": "line",
+      "style": "plain",
+      "width": 382,
+      "height": 240
+    },
+    {
+      "id": "plain-bars-dark",
+      "chart": "bar",
+      "style": "plain",
+      "width": 382,
+      "height": 173
+    },
+    {
+      "id": "plain-bars-grouped-dark",
+      "chart": "bar",
+      "style": "plain",
+      "width": 382,
+      "height": 221
+    },
+    {
+      "id": "plain-stacked-dark",
+      "chart": "stacked-bar",
+      "style": "plain",
+      "width": 382,
+      "height": 186
+    },
+    {
+      "id": "plain-donut-dark",
+      "chart": "donut",
+      "style": "plain",
+      "width": 382,
+      "height": 173
+    },
+    {
+      "id": "plain-waterfall-dark",
+      "chart": "waterfall",
+      "style": "plain",
+      "width": 382,
+      "height": 234
+    },
+    {
+      "id": "plain-calendar-dark",
+      "chart": "calendar",
+      "style": "plain",
+      "width": 382,
+      "height": 258
+    },
+    {
+      "id": "plain-bullet-dark",
+      "chart": "bullet",
+      "style": "plain",
+      "width": 382,
+      "height": 223
+    },
+    {
+      "id": "plain-scatter-dark",
+      "chart": "scatter",
+      "style": "plain",
+      "width": 382,
+      "height": 295
     }
   ],
+  "stress": {
+    "texts": {
+      "drawn": 3996,
+      "texts": 88519,
+      "signs": 0,
+      "with_faults": 0
+    },
+    "signs": {
+      "drawn": 222,
+      "texts": 0,
+      "signs": 507,
+      "with_faults": 0
+    },
+    "late_font": {
+      "early": false,
+      "changed": true,
+      "same": true
+    }
+  },
   "keyboard_first_tab_stop": "",
   "forced_colors": {
     "emulated": true,
-    "charts": 87,
+    "charts": 115,
     "charts_without_marks": []
-  },
-  "types": {
-    "texts": {
-      "1440": 473,
-      "390": 453,
-      "320": 415
-    },
-    "pointer": 7,
-    "signs": [
-      {
-        "id": "stacked",
-        "parts": 3,
-        "signs": 3,
-        "cells": 0,
-        "hidden": 0
-      },
-      {
-        "id": "stacked-share",
-        "parts": 3,
-        "signs": 3,
-        "cells": 0,
-        "hidden": 0
-      },
-      {
-        "id": "stacked-negative",
-        "parts": 3,
-        "signs": 3,
-        "cells": 0,
-        "hidden": 0
-      },
-      {
-        "id": "stacked-patterns",
-        "parts": 6,
-        "signs": 6,
-        "cells": 0,
-        "hidden": 0
-      },
-      {
-        "id": "stacked-long",
-        "parts": 2,
-        "signs": 2,
-        "cells": 0,
-        "hidden": 0
-      },
-      {
-        "id": "stacked-empty",
-        "parts": 0,
-        "signs": 0,
-        "cells": 0,
-        "hidden": 0
-      },
-      {
-        "id": "donut",
-        "parts": 6,
-        "signs": 6,
-        "cells": 0,
-        "hidden": 0
-      },
-      {
-        "id": "donut-missing",
-        "parts": 4,
-        "signs": 4,
-        "cells": 0,
-        "hidden": 0
-      },
-      {
-        "id": "donut-long",
-        "parts": 4,
-        "signs": 4,
-        "cells": 0,
-        "hidden": 0
-      },
-      {
-        "id": "donut-one",
-        "parts": 2,
-        "signs": 2,
-        "cells": 0,
-        "hidden": 0
-      },
-      {
-        "id": "donut-empty",
-        "parts": 0,
-        "signs": 0,
-        "cells": 0,
-        "hidden": 0
-      },
-      {
-        "id": "waterfall",
-        "parts": 3,
-        "signs": 3,
-        "cells": 0,
-        "hidden": 0
-      },
-      {
-        "id": "waterfall-columns",
-        "parts": 3,
-        "signs": 3,
-        "cells": 0,
-        "hidden": 0
-      },
-      {
-        "id": "waterfall-negative",
-        "parts": 3,
-        "signs": 3,
-        "cells": 0,
-        "hidden": 0
-      },
-      {
-        "id": "waterfall-long",
-        "parts": 3,
-        "signs": 3,
-        "cells": 0,
-        "hidden": 0
-      },
-      {
-        "id": "waterfall-empty",
-        "parts": 0,
-        "signs": 0,
-        "cells": 0,
-        "hidden": 0
-      },
-      {
-        "id": "calendar",
-        "parts": 0,
-        "signs": 0,
-        "cells": 366,
-        "hidden": 0
-      },
-      {
-        "id": "calendar-month",
-        "parts": 0,
-        "signs": 0,
-        "cells": 34,
-        "hidden": 0
-      },
-      {
-        "id": "calendar-empty",
-        "parts": 0,
-        "signs": 0,
-        "cells": 0,
-        "hidden": 0
-      },
-      {
-        "id": "bullet",
-        "parts": 1,
-        "signs": 1,
-        "cells": 0,
-        "hidden": 0
-      },
-      {
-        "id": "bullet-negative",
-        "parts": 1,
-        "signs": 1,
-        "cells": 0,
-        "hidden": 0
-      },
-      {
-        "id": "bullet-long",
-        "parts": 1,
-        "signs": 1,
-        "cells": 0,
-        "hidden": 0
-      },
-      {
-        "id": "bullet-empty",
-        "parts": 0,
-        "signs": 0,
-        "cells": 0,
-        "hidden": 0
-      },
-      {
-        "id": "scatter",
-        "parts": 3,
-        "signs": 3,
-        "cells": 0,
-        "hidden": 0
-      },
-      {
-        "id": "scatter-many",
-        "parts": 1,
-        "signs": 1,
-        "cells": 0,
-        "hidden": 0
-      },
-      {
-        "id": "scatter-negative",
-        "parts": 1,
-        "signs": 1,
-        "cells": 0,
-        "hidden": 0
-      },
-      {
-        "id": "scatter-empty",
-        "parts": 0,
-        "signs": 0,
-        "cells": 0,
-        "hidden": 0
-      }
-    ],
-    "calendar_keys": [
-      "Wed, Jan 1, ",
-      "Thu, Jan 2, ",
-      "Thu, Jan 9, ",
-      "Wed, Jan 8, ",
-      "Wed, Jan 1, ",
-      "Wed, Jan 1, ",
-      "Wed, Dec 31,",
-      "Wed, Dec 31,"
-    ]
   }
 }
