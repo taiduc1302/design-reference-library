@@ -46,8 +46,8 @@ export const widthOf = (words, size, weight) => measureText(words, { size, weigh
 /** Lines of one text: { lines, w, h, size, weight, muted, step }. */
 export function block(words, { max, size = 14, weight = 400, muted = false }) {
   let lines = wrapText(words, max / AIR, { size, weight });
-  // Lines of about the same length: the narrowest width that does not need one line more.
-  if (lines.length > 1) { let [lo, hi] = [max / AIR / 2, max / AIR]; while (hi - lo > 2) { const mid = (lo + hi) / 2; if (wrapText(words, mid, { size, weight }).length > lines.length) lo = mid; else hi = mid; } lines = wrapText(words, hi, { size, weight }); }
+  // Lines of about the same length: the narrowest width that does not need one line more, and that cuts no word that fits.
+  if (lines.length > 1) { const longest = Math.max(...words.split(/\s+/).map((w) => measureText(w, { size, weight }))); let [lo, hi] = [Math.min(max / AIR, Math.max(max / AIR / 2, longest)), max / AIR]; while (hi - lo > 2) { const mid = (lo + hi) / 2; if (wrapText(words, mid, { size, weight }).length > lines.length) lo = mid; else hi = mid; } lines = wrapText(words, hi, { size, weight }); }
   return { lines, size, weight, muted, step: Math.round(size * 1.35), w: Math.ceil(Math.max(...lines.map((l) => widthOf(l, size, weight)))), h: lines.length * Math.round(size * 1.35) };
 }
 /** Puts text blocks under each other from `top`, anchored at x. Returns drawable lines { text, x, y, w, size, weight, muted, anchor }. */

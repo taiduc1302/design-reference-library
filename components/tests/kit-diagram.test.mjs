@@ -171,6 +171,11 @@ test('the check finds a line that ends short, a line through a head, a title on 
   assert.match(spoil({ ...kit.EXAMPLE_QUADRANT, points: [{ label: 'Survey error', x: 0.25, y: 0.5 }] }, (s) => { s.texts.forEach((t) => { delete t.ground; }); }), /struck through/);
 });
 
+test('a word that fits is not cut to make the lines of a text equally long', () => {
+  const joined = (b) => b.lines.map((t) => t.text).join(' '); const e = kit.EXAMPLE_SEQUENCE; const s = layoutDiagram(e, { width: 320 });
+  assert.deepEqual(s.boxes.map(joined), e.participants.map((x) => x.label)); assert.deepEqual(s.labels.map(joined), e.messages.flatMap((m) => m.messages ?? [m]).map((m, i) => `${i + 1}. ${m.label}`));
+});
+
 test('layoutDiagram checks its options like the others', () => {
   assert.throws(() => layoutDiagram(kit.EXAMPLE_FLOW, { direction: 'down' }), /^DiagramError: options\.direction is not an option/); assert.throws(() => layoutDiagram(kit.EXAMPLE_QUADRANT, { width: 'x' }), /options\.width must be a number/);
   assert.equal(layoutDiagram(kit.EXAMPLE_FLOW, null).direction, layoutDiagram(kit.EXAMPLE_FLOW).direction); refused(kit.EXAMPLE_FLOW, /^options\.labels must be an object/, { labels: 5 });
