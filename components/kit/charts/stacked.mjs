@@ -79,7 +79,7 @@ function city(norm, o, env) {
   const at = (v) => { const t = (v - axis.min) / (axis.max - axis.min); return vertical ? y1 - t * (y1 - y0) : x0 + t * (x1 - x0); };
   const band = (vertical ? x1 - x0 : y1 - y0) / Math.max(1, n);
   const thick = Math.min(band * 0.6, vertical ? 48 : 20);
-  const names = bandLabels(norm.labels, band, width);
+  const names = bandLabels(rows.map((r) => r.name), band, width);
   const columns = rows.map((r, k) => ({ x: x0 + band * (k + 0.5), y: empty || r.none ? Infinity : at(r.up) })); // a wide total may stand over a lower neighbour, not on a higher one
   const value = (r, k) => (r.values[k] === null ? '–' : share ? `${r.none ? '–' : pct(r.values[k], r.up)} (${fmt(r.values[k])})` : fmt(r.values[k]));
 

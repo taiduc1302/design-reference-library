@@ -171,12 +171,17 @@ export function spacedAxis(count, make, print, plot, width) {
 /** Half of the first and of the last axis label: the room that a horizontal axis needs at its two ends. */
 export const overhang = (labels, width) => (labels.length ? [width(labels[0]) / 2 + 1, width(labels.at(-1)) / 2 + 1] : [0, 0]);
 
-/** Names under columns: every k-th, cut to its slot. fits: all of them stand there uncut. draw: the name of column k at x, or nothing where it is not its turn or it would run over the edge of the chart. */
+/**
+ * Names under columns, in the order of the columns: every k-th; one that is wider than its slot keeps its length where shorter neighbours leave it the room, else it is cut.
+ * fits: all of them stand in their slots uncut. draw: the name of column k at x, or nothing where it is not its turn or it would run over the edge of the chart.
+ */
 export function bandLabels(labels, band, width) {
   const every = Math.max(1, Math.ceil(30 / band));
   const room = band * every - 4;
   return { fits: every === 1 && labels.every((l) => width(l) <= room),
-    draw: (k, name, x, y, W, strong = false) => { if (k % every) return ''; const own = strong ? width.bold : width; const t = fitText(name, room, own); const half = own(t) / 2; return x - half < -0.5 || x + half > W + 0.5 ? '' : label(x, y, t, { cls: strong ? 'kcx__cat kcx__strong' : 'kcx__cat', anchor: 'middle', full: name }); } };
+    draw: (k, name, x, y, W, strong = false) => { if (k % every) return ''; const own = strong ? width.bold : width; const full = own(name) / 2;
+      const whole = x - full >= 0 && x + full <= W && [k - every, k + every].every((i) => labels[i] === undefined || full + Math.min(width(labels[i]), room) / 2 + 4 <= band * every);
+      const t = whole ? name : fitText(name, room, own); const half = own(t) / 2; return x - half < -0.5 || x + half > W + 0.5 ? '' : label(x, y, t, { cls: strong ? 'kcx__cat kcx__strong' : 'kcx__cat', anchor: 'middle', full: name }); } };
 }
 
 /** Visually hidden table for shapes that are not { categories, series }. */

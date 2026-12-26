@@ -1,6 +1,6 @@
 /**
  * The look of style "plain". It travels with the chart: a chart rendered as a string holds these rules in its SVG, a mounted one puts them
- * into the page once. So a plain chart needs no stylesheet, in a page, a slide, a printed document or a mail.
+ * into the page once. So a plain chart needs no stylesheet, in a page, a slide or a printed document.
  *
  * Colours and typeface come from the page's --look-… properties where it sets them (--look-dark-… for theme "dark"), else from the values
  * below. The six series colours were checked as a set with a palette validator, light on #FFFFFF and dark on #1A2029: lightness, chroma,
@@ -21,11 +21,12 @@ export const PLAIN_ROLES = Object.freeze({
 const roles = (dark) => Object.entries(PLAIN_ROLES).map(([role, [name, light, night]]) => `--kc-${role}:var(--look-${dark ? 'dark-' : ''}${name}, ${dark ? night : light})`).join(';');
 const P = '.kc--plain';
 
+const SLIDE = `${P}:is(.kk .kp-figure>*):not([data-kc='sparkline'],[data-kc='delta-pill'])`; // the figure of a slide of the deck kit: the chart grows with the slide
 export const PLAIN_CSS = [
-  `${P}{${roles(false)};position:relative;box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin:0;color:var(--kc-ink)}`,
+  `${P}{${roles(false)};position:relative;display:block;box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin:0;padding:0;border:0;float:none;background:var(--kc-surface, transparent);color:var(--kc-ink);text-align:left;letter-spacing:normal;text-transform:none}`,
   `${P}[data-theme='dark']{${roles(true)}}`,
   `@media (prefers-color-scheme:dark){${P}[data-theme='auto']{${roles(true)}}}`,
-  `${P} .kc__plot{position:relative;max-width:100%}${P} .kc__plot:focus{outline:none}${P} .kc__plot:focus-visible{outline:2px solid var(--kc-focus);outline-offset:2px}`,
+  `${P} :is(.kc__plot,.kc__canvas){display:block;box-sizing:border-box;max-width:100%;margin:0;padding:0;border:0;background:none}${P} .kc__plot{position:relative}${P} .kc__plot:focus{outline:none}${P} .kc__plot:focus-visible{outline:2px solid var(--kc-focus);outline-offset:2px}`,
   `${P} .kc__canvas>svg{display:block;max-width:100%;height:auto;overflow:visible}`,
   `${P} .kc-sr{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}`,
   `${P} .kcx,${P} .kcx text{font:400 12px/1.2 var(--look-font, ${PLAIN_FAMILY});font-variant-numeric:tabular-nums;letter-spacing:normal;word-spacing:normal}`,
@@ -41,6 +42,7 @@ export const PLAIN_CSS = [
   `${P} .kc-tip{position:absolute;left:0;top:0;z-index:3;box-sizing:border-box;max-width:100%;padding:8px 10px;pointer-events:none;opacity:0;visibility:hidden;white-space:nowrap;border:1px solid var(--kc-grid);border-radius:8px;background:var(--kc-plate);color:var(--kc-ink);box-shadow:0 4px 16px rgb(15 23 42 / 0.14);font:400 13px/1.45 var(--look-font, ${PLAIN_FAMILY});font-variant-numeric:tabular-nums}`,
   `${P} .kc-tip[data-on='true']{opacity:1;visibility:visible}${P} .kc-tip .kc-tip__head{margin-bottom:2px;font-weight:600;overflow:hidden;text-overflow:ellipsis}${P} .kc-tip .kc-tip__row{display:flex;align-items:center;gap:6px}${P} .kc-tip .kc-tip__dot{flex:none;width:10px;height:3px;border-radius:2px;background:var(--kc-dot,currentColor)}${P} .kc-tip .kc-tip__dot[data-dashed='true']{background:repeating-linear-gradient(90deg,var(--kc-dot,currentColor) 0 3px,transparent 3px 5px)}${P} .kc-tip .kc-tip__name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--kc-label)}${P} .kc-tip .kc-tip__value{flex:none;margin-left:10px;font-weight:600}`,
   `${P}:is([data-kc='sparkline'],[data-kc='delta-pill']){display:inline-block;width:auto;vertical-align:middle}${P}[data-kc='delta-pill'],${P}[data-kc='delta-pill'] :is(.kc__plot,.kc__canvas){margin:0;padding:0;font:600 13px/1.5 var(--look-font, ${PLAIN_FAMILY})}${P} .kcp-pill{margin:0;padding:0;background:none;letter-spacing:normal;word-spacing:normal;text-transform:none;font:600 13px/1.5 var(--look-font, ${PLAIN_FAMILY});font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--kc-label)}${P} .kcp-pill[data-tone='good']{color:var(--kc-positive)}${P} .kcp-pill[data-tone='bad']{color:var(--kc-negative)}`,
+  `${SLIDE}{flex:1;min-height:0;display:flex}${SLIDE} :is(.kc__plot,.kc__canvas){flex:1;min-width:0;min-height:0;display:flex}${SLIDE} .kc__canvas>svg{flex:1;width:100%;height:100%;min-height:0}`,
   `@media (forced-colors:active){${P} .kcx{forced-color-adjust:none}${P} .kcx text{fill:CanvasText!important}${P} .kcx .kcm{fill:Canvas!important;stroke:CanvasText!important;stroke-width:1}${P} .kcx [data-kc-t='0']>.kcm{fill:CanvasText!important}${P} .kcx [data-kc-t='0']>.kcx__on{fill:Canvas!important;stroke:none!important}${P} .kcx [data-kc-t]:not([data-kc-t='0'])>.kcx__on{paint-order:stroke;stroke:Canvas!important;stroke-width:4px}${P} .kcx :is(.kcm-t,.kcm-size){display:inline}${P} .kcx :is(.kcm-size,.kcx__dot){fill:CanvasText!important}${P} .kcx .kcx__tex{stroke:CanvasText!important}${P} .kcx .kcp-line{stroke:CanvasText!important}${P} .kcx [data-kc-t='0']>.kcp-line{stroke:Highlight!important}${P} .kcx [data-kc-t='1']>.kcp-line{stroke-dasharray:8 3}${P} .kcx [data-kc-t='2']>.kcp-line{stroke-dasharray:2 3}${P} .kcx [data-kc-t='3']>.kcp-line{stroke-dasharray:8 3 2 3}${P} .kcx .kcp-area{display:none}${P} .kcx .kcm-dot{fill:CanvasText!important;stroke:Canvas!important}${P} .kcx :is(.kcx__grid,.kcx__none,.kcm-cell){stroke:GrayText!important}${P} .kcx :is(.kcx__zero,.kcx__link,.kcp-ref){stroke:CanvasText!important}${P} .kcx .kcx__target{stroke:Highlight!important;stroke-width:4}${P} .kcx .kcx__band{fill:Canvas!important;stroke:GrayText}${P} .kcx .kcx__hatch{stroke:GrayText!important;opacity:1}${P} .kcx .kcx__speck{fill:GrayText!important;opacity:1}${P} .kc-cursor{border-color:Highlight}${P} .kc-tip{border-color:CanvasText;box-shadow:none}${P} .kc-tip .kc-tip__dot{background:CanvasText!important}}`,
 ].join('\n');
 

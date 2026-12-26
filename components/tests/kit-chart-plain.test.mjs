@@ -80,6 +80,12 @@ test('noise is no change: a flat sparkline, no direction in the pill, no binary 
   for (const style of ['plain', 'city']) { const seen = []; kit.renderDeltaPill({ value: 12.1, previous: 8.7 }, { style, format: (v) => { seen.push(v); return String(v); } }); assert.deepEqual(seen.filter((v) => String(v).length > 5), [], style); }
 });
 
+test('columns: a name wider than its slot stays whole beside shorter ones and is cut beside another long one', () => {
+  const names = (categories) => textsOf(kit.renderBarChart(one([1, 2, 3, 4, 5, 6], categories), { ...P, orientation: 'vertical', width: 560 })).filter((t) => t.cls.includes('cat')).map((t) => t.s);
+  assert.deepEqual(names(['Quay', 'North', 'Lighthouse Line A', 'Hopper', 'Estuary', 'Airport']), ['Quay', 'North', 'Lighthouse Line A', 'Hopper', 'Estuary', 'Airport']);
+  assert.equal(names(['Quay', 'North', 'Lighthouse Line A', 'Lighthouse Line B', 'Estuary', 'Airport']).filter((s) => s.endsWith('…')).length, 2); assert.equal(names(['Lighthouse Line A', 'N', 'O', 'H', 'E', 'A']).filter((s) => s.endsWith('…')).length, 1, 'at the edge of the chart');
+});
+
 test('pill: a fall has no plus sign; an area without zero on its axis is refused', () => {
   for (const [previous, text] of [[92.5, 'down 2\\.5, worse\'>↓ 2\\.5<'], [89, 'up 1\\.0, better\'>↑ 1\\.0<']]) assert.match(kit.renderDeltaPill({ value: 90, previous }, { ...P, format: { decimals: 1, sign: true } }), new RegExp(text));
   for (const axis of [{ min: 50, max: 100 }, { min: 50 }]) { assert.throws(() => kit.renderLineChart(one([60, 70, 80]), { ...P, area: true, axis }), /options\.axis must hold zero under an area/); assert.match(kit.renderLineChart(one([60, 70, 80]), { ...P, axis }), />50</); }

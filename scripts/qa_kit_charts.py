@@ -13,23 +13,34 @@
    motion: no horizontal overflow of the page or of any chart, every chart has an accessible name, no console
    errors, no request leaves 127.0.0.1.
 3. Keyboard path of the tooltips (focus, arrow keys, Home/End, Escape), a hostile host stylesheet (charts must
-   not change), forced colours (charts stay visible, system colours).
+   not change; those of style "plain" neither with nor without kit-charts.css), forced colours (charts stay visible,
+   system colours).
 4. TYPES — the chart types that the kit draws with its own code (stacked bars, donut, waterfall, calendar, bullet,
    scatter): at 1440/390/320 px no two labels overlap, none is cut off or larger than its part; the pointer finds the
    ring part from the ring and from its legend row; the arrow keys of the calendar move by a day and by a week; in
    forced colours every part has a sign of its own; textures appear only with options.patterns or in forced colours.
+5. STRESS: the inputs of components/tests/kit-chart-stress.mjs, as a string and mounted, at 200 to 900 px with Inter
+   loaded: no text is cut, meets another or is larger than its part; in forced colours every line, band and day step
+   has a sign of its own; a chart mounted before Inter has loaded is drawn again with it.
+6. PAPER: a chart of every type in style "plain" as the figure of a printed document and of a slide, through the
+   pages of build_document_pdf.py and build_deck.py: whole, inside the sheet, with all its text in the PDF; on a slide
+   it grows with the slide.
 
 Nothing from an upstream checkout is needed or executed; the ports' own QA scripts cover port-versus-source.
 
 Usage
-    python scripts/qa_kit_charts.py [--only equivalence,gallery,keyboard,hostile,forced,types] [--case line.city,...] [--evidence]
+    python scripts/qa_kit_charts.py [--only equivalence,gallery,keyboard,hostile,forced,types,stress,paper] [--case line.city,...] [--evidence]
 """
 from __future__ import annotations
 
 import argparse
+import io
 import json
+import re
 import shutil
 import sys
+from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -175,11 +186,18 @@ CHART_AUDIT = """(() => {
 })()"""
 
 
-def open_gallery(browser, base, report, where, width, reduced, query='', **ctx_args):
+def same_size(a, b):
+    from PIL import Image
+    return Image.open(a).size == Image.open(b).size
+
+
+def open_gallery(browser, base, report, where, width, reduced, query='', sheet=True, **ctx_args):
     ctx = browser.new_context(viewport={'width': width, 'height': 900}, device_scale_factor=1, reduced_motion='reduce' if reduced else 'no-preference', **ctx_args)
     page = ctx.new_page()
     Watch(page, base, report, where)
-    page.goto(f'{base}{GALLERY}?qa=1{query}')
+    if not sheet:
+        page.route('**/kit-charts.css', lambda r: r.fulfill(body='', content_type='text/css'))
+    page.goto(f'{base}{GALLERY}?qa=1{query}', timeout=90000)  # more than a hundred charts, and other work may run beside this
     page.wait_for_selector('body[data-ready="1"]', state='attached', timeout=30000)
     if not reduced:
         page.wait_for_timeout(2600)  # entrance motion (2.2 s) settles
@@ -257,16 +275,19 @@ def run_keyboard(browser, base, report):
 
 
 def run_hostile(browser, base, report, evidence_shots):
+    """Every chart under a hostile host stylesheet; those of style "plain", which need no stylesheet, also without kit-charts.css."""
     out = OUT / 'hostile'
     out.mkdir(parents=True, exist_ok=True)
-    shots = {}
-    for mode in ('plain', 'hostile'):
-        ctx, page = open_gallery(browser, base, report, f'hostile ({mode})', 1024, True, query='&bare=1' + ('&hostile=1' if mode == 'hostile' else ''))
-        if mode == 'hostile':
+    shots, tips = {}, {}
+    for mode in ('plain', 'hostile', 'alone', 'alone-hostile'):
+        ctx, page = open_gallery(browser, base, report, f'hostile ({mode})', 1024, True, query='&bare=1' + ('&hostile=1' if 'hostile' in mode else ''), sheet='alone' not in mode)
+        if 'hostile' in mode:
             page.add_style_tag(content=HOSTILE_CSS)
             page.evaluate("window.dispatchEvent(new Event('resize'))")
             page.wait_for_timeout(300)
         cases = page.evaluate("[...document.querySelectorAll('[data-case]')].map((el) => el.dataset.case)")
+        if 'alone' in mode:
+            cases = [c for c in cases if page.evaluate(f"document.querySelector('[data-case=\"{c}\"] [data-kc]')?.dataset.kcStyle === 'plain'")]
         for case in cases:
             el = page.query_selector(f'[data-case="{case}"] [data-kc]')
             if el is None:
@@ -276,9 +297,21 @@ def run_hostile(browser, base, report, evidence_shots):
             el.scroll_into_view_if_needed()
             el.screenshot(path=str(path))
             shots.setdefault(case, {})[mode] = path
+        page.focus('[data-case="plain-line"] .kc__plot[tabindex]')
+        page.keyboard.press('ArrowRight')
+        tips[mode] = page.evaluate("(() => { const t = document.querySelector('[data-case=\"plain-line\"] .kc-tip'); return [t, ...t.querySelectorAll('*')].map((e) => { const b = e.getBoundingClientRect(); const s = getComputedStyle(e); return `${e.className} ${Math.round(b.width)}x${Math.round(b.height)} ${s.color} ${s.textTransform} ${s.fontWeight}`; }).join('; '); })()")
         ctx.close()
+    for mode in ('hostile', 'alone', 'alone-hostile'):
+        if tips[mode] != tips['plain']:
+            report['failures'].append(f"hostile tooltip ({mode}): {tips[mode][:300]} instead of {tips['plain'][:300]}")
+        for case, by_mode in shots.items() if 'alone' in mode else ():
+            if mode in by_mode:
+                other = compare(by_mode['plain'], by_mode[mode], out / f'{case}--{mode}-compare.png') if same_size(by_mode['plain'], by_mode[mode]) else None
+                report['hostile'].append({'case': case, 'mode': mode, **(other or {'size': 'changed'})})
+                if not other or other['changed_pixel_ratio'] > 0 or other['max_diff'] > 0:
+                    report['failures'].append(f"hostile {case} ({mode}): " + ('another size' if not other else f"{other['changed_pixel_ratio'] * 100:.3f} % of pixels changed (max channel difference {other['max_diff']})"))
     for case, pair in shots.items():
-        if len(pair) < 2:
+        if not {'plain', 'hostile'} <= pair.keys():
             report['failures'].append(f'hostile {case}: drawn only {" and ".join(pair)}')
             continue
         from PIL import Image
@@ -291,7 +324,7 @@ def run_hostile(browser, base, report, evidence_shots):
         report['hostile'].append({'case': case, **result})
         if result['changed_pixel_ratio'] > 0 or result['max_diff'] > 0:
             report['failures'].append(f"hostile {case}: {result['changed_pixel_ratio'] * 100:.3f} % of pixels changed under the hostile host stylesheet (max channel difference {result['max_diff']})")
-    print(f"  hostile: {len(shots)} charts compared")
+    print(f"  hostile: {len(shots)} charts compared, {sum('alone' in p for p in shots.values())} of them also without the kit's stylesheet")
 
 
 def run_forced(browser, base, report, evidence_shots):
@@ -322,30 +355,35 @@ def run_forced(browser, base, report, evidence_shots):
     ctx.close()
 
 
-TEXT_AUDIT = """[...document.querySelectorAll('svg.kcx')].map((svg) => {
-  const id = svg.closest('[data-case]').dataset.case;
-  const frame = svg.getBoundingClientRect();
-  const texts = [...svg.querySelectorAll('text')].map((t) => { const b = t.getBoundingClientRect(); return { t: t.firstChild?.data ?? '', x0: b.left, x1: b.right, y0: b.top + 2, y1: b.bottom - 2, on: t.classList.contains('kcx__on') && t.parentNode.querySelector('.kcm').getBoundingClientRect().toJSON() }; });
-  const faults = [];
+# one drawing, in its own units: text that is cut, larger than its part or in touch with other text (the length as the browser set it, the height 0.36 em up and down from the middle of the line)
+TEXTS_OF = """((svg) => {
+  const frame = svg.viewBox.baseVal; const faults = [];
+  const nan = svg.outerHTML.replace(/<style>[\\s\\S]*?<\\/style>/g, '').match(/NaN|Infinity|undefined/); if (nan) faults.push(`the markup holds ${nan[0]}`);
+  const texts = [...svg.querySelectorAll('text')].map((t) => { const w = t.getComputedTextLength(); const x0 = t.x.baseVal[0].value - { start: 0, middle: w / 2, end: w }[getComputedStyle(t).textAnchor]; const y = t.y.baseVal[0].value; const h = parseFloat(getComputedStyle(t).fontSize) * 0.36; const p = t.classList.contains('kcx__on') && t.parentNode.querySelector('.kcm').getBBox();
+    return { t: [...t.childNodes].filter((n) => n.nodeName !== 'title').map((n) => n.textContent).join(''), x0, x1: x0 + w, y0: y - h, y1: y + h, on: p && { left: p.x, right: p.x + p.width, top: p.y, bottom: p.y + p.height } }; });
   texts.forEach((a, i) => {
-    if (a.x0 < frame.left - 1 || a.x1 > frame.right + 1 || a.y0 < frame.top - 1 || a.y1 > frame.bottom + 1) faults.push(`"${a.t}" is cut off at the edge`);
+    if (a.x0 < -0.5 || a.x1 > frame.width + 0.5 || a.y0 < -0.5 || a.y1 > frame.height + 0.5) faults.push(`"${a.t}" is cut off at the edge (${[a.x0, frame.width - a.x1, a.y0, frame.height - a.y1].map((v) => v.toFixed(1)).join(' / ')} px)`);
     if (a.on && (a.x0 < a.on.left - 0.5 || a.x1 > a.on.right + 0.5 || a.y0 < a.on.top - 0.5 || a.y1 > a.on.bottom + 0.5)) faults.push(`"${a.t}" is larger than its part`);
-    for (const b of texts.slice(i + 1)) if (Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 0.5 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 0.5) faults.push(`"${a.t}" and "${b.t}" overlap`);
+    for (const b of texts.slice(i + 1)) if (Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 0 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 0.5) faults.push(`"${a.t}" and "${b.t}" overlap`);
   });
-  return { id, texts: texts.length, faults };
+  return { texts: texts.length, faults };
 })"""
-# what a reader sees of each part in forced colours: its fill or its dashes, and whether its texture (or its growing square) is shown
-SIGN_AUDIT = """[...document.querySelectorAll('svg.kcx')].map((svg) => {
-  const signs = new Map();
-  for (const g of svg.querySelectorAll('.kcx__legend [data-kc-t], g[data-kc-t]')) {
-    const m = g.querySelector('.kcp-line') ?? g.querySelector('.kcm'); if (!m) continue; // a line is told by its dashes
+TEXT_AUDIT = "[...document.querySelectorAll('svg.kcx')].map((svg) => ({ id: svg.closest('[data-case]').dataset.case, ...(" + TEXTS_OF + ")(svg) }))"
+# what a reader sees of each part in forced colours: its fill or its dashes, its texture, the size of a day square. Lines are counted one by one: two benchmarks have one colour
+SIGNS_OF = """((svg) => {
+  const signs = new Map(); const seen = (el) => el && getComputedStyle(el).display !== 'none';
+  svg.querySelectorAll('g[data-kc-t]').forEach((g, i) => {
+    const line = g.querySelector('.kcp-line'); const m = line ?? (svg.matches('.kcx-line') ? null : g.querySelector('.kcm')); if (!m || (line && g.closest('.kcx__legend'))) return; // a line is told by its dashes, a point alone by the name beside it
     const t = g.querySelector('.kcm-t'); const s = getComputedStyle(m);
-    const shape = m.classList.contains('kcp-line') ? s.strokeDasharray : m.classList.contains('kcm-dot') ? (m.getAttribute('d') ?? m.tagName).replace(/[-\\d.\\s]/g, '') : '';
-    signs.set(g.getAttribute('style').split(',')[0], `${s.fill} ${s.stroke} ${t && getComputedStyle(t).display !== 'none' ? t.getAttribute('fill').replace(/.*-/, '') : 'plain'} ${shape}`);
-  }
-  const cells = [...svg.querySelectorAll('.kcm-size')];
-  return { id: svg.closest('[data-case]').dataset.case, parts: signs.size, signs: new Set(signs.values()).size, cells: cells.length, hidden: cells.filter((c) => getComputedStyle(c).display === 'none').length };
+    const shape = line ? s.strokeDasharray : m.classList.contains('kcm-dot') ? (m.getAttribute('d') ?? m.tagName).replace(/[-\\d.\\s]/g, '') : '';
+    signs.set(line ? `line ${i}` : g.getAttribute('style').split(',')[0], `${s.fill} ${s.stroke} ${seen(t) ? t.getAttribute('fill').replace(/.*-/, '') : 'plain'} ${shape}`);
+  });
+  for (const b of svg.querySelectorAll('.kcx__legend .kcx__band')) { const t = b.nextElementSibling; signs.set(`band ${b.dataset.kcBand}`, `${getComputedStyle(b).fill} ${t.matches('.kcm-t') && seen(t) ? t.getAttribute('fill').replace(/.*-/, '') : 'empty'}`); }
+  const cells = [...svg.querySelectorAll('.kcm-size')]; // a calendar has days, which are square, and the steps of its key, which are wide
+  for (const c of cells) { const b = c.previousElementSibling.getBoundingClientRect(); if (b.width > b.height * 1.5) signs.set(`step ${c.parentNode.getAttribute('style')}`, `${getComputedStyle(c).fill} ${Math.round(c.getBoundingClientRect().height * 2)}`); }
+  return { parts: signs.size, signs: new Set(signs.values()).size, cells: cells.length, hidden: cells.filter((c) => !seen(c)).length };
 })"""
+SIGN_AUDIT = "[...document.querySelectorAll('svg.kcx')].map((svg) => ({ id: svg.closest('[data-case]').dataset.case, ...(" + SIGNS_OF + ")(svg) }))"
 
 
 def run_types(browser, base, report):
@@ -405,13 +443,125 @@ def run_types(browser, base, report):
     print(f"  types: {len(entry['signs'])} charts, {entry['texts'][1440]} labels at 1440 px, {entry['texts'][390]} at 390 px, {entry['pointer']} pointer positions, most signs in forced colours {max(c['signs'] for c in entry['signs'])}")
 
 
+BLANK = """<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>kit chart stress</title><link rel='stylesheet' href='/components/kit/type/type.css'>
+<link rel='stylesheet' href='/components/kit/charts/kit-charts.css'><style>body{margin:0;background:#fff}</style></head><body></body></html>"""
+STRESS = """async ({ part, parts, widths, signs }) => {
+  const textsOf = TEXTS_OF; const signsOf = SIGNS_OF;
+  await Promise.all([400, 600].map((w) => document.fonts.load(`${w} 12px Inter`, 'AZaz09')));
+  const kit = await import('/components/kit/charts/index.mjs'); const { STRESS } = await import('/components/tests/kit-chart-stress.mjs');
+  const out = { drawn: 0, texts: 0, signs: 0, faults: [] };
+  const draw = (c, style, width, mounted) => {
+    const host = document.createElement('div'); host.style.width = `${width}px`; document.body.append(host); const name = `${style} ${c.chart} ${c.id} ${width}px ${mounted ? 'mounted' : 'string'}`; let view = null;
+    try { if (mounted) view = kit[`mount${c.chart}`](host, c.data, { ...c.options, style, animate: false }); else host.innerHTML = kit[`render${c.chart}`](c.data, { ...c.options, style, width }); } catch (e) { out.faults.push(`${name}: ${e.message}`); }
+    const svg = host.querySelector('svg.kcx'); if (svg) { out.drawn += 1; if (signs) { const s = signsOf(svg); out.signs += s.parts; if (s.parts !== s.signs) out.faults.push(`${name}: ${s.parts} parts but only ${s.signs} different signs`); if (s.hidden) out.faults.push(`${name}: ${s.hidden} of ${s.cells} day squares are hidden`); } else { const t = textsOf(svg); out.texts += t.texts; if (t.faults.length) out.faults.push(`${name}: ${t.faults[0]}${t.faults.length > 1 ? ` (and ${t.faults.length - 1} more)` : ''}`); } }
+    view?.destroy(); host.remove();
+  };
+  STRESS.filter((c, i) => i % parts === part && c.chart !== 'Sparkline').forEach((c) => { for (const style of c.only ?? ['city', 'plain']) for (const width of widths) for (const mounted of signs ? [false] : [false, true]) draw(c, style, width, mounted); });
+  return out;
+}""".replace('TEXTS_OF', TEXTS_OF).replace('SIGNS_OF', SIGNS_OF)
+
+
+def run_stress(browser, base, report):
+    """The stress inputs in a browser with Inter: text at nine widths, signs in forced colours, the typeface that arrives late."""
+    entry = report['stress'] = {}
+    (OUT / 'blank.html').write_text(BLANK, encoding='utf-8')
+    for name, widths, forced in (('texts', (200, 240, 290, 320, 390, 480, 557, 700, 900), 'none'), ('signs', (560,), 'active')):
+        ctx = browser.new_context(viewport={'width': 1000, 'height': 900}, reduced_motion='reduce', forced_colors=forced)
+        page = ctx.new_page()
+        Watch(page, base, report, f'stress {name}')
+        page.goto(f'{base}/.qa-output/kit-charts/blank.html')
+        result = page.evaluate(STRESS, {'part': 0, 'parts': 1, 'widths': widths, 'signs': forced == 'active'})
+        entry[name] = {'drawn': result['drawn'], 'texts': result['texts'], 'signs': result['signs'], 'with_faults': len(result['faults'])}
+        report['failures'].extend(f'stress {name}: {f}' for f in result['faults'][:40])
+        if len(result['faults']) > 40:
+            report['failures'].append(f"stress {name}: {len(result['faults']) - 40} more drawings with faults")
+        if not result['drawn'] or not (result['texts'] or result['signs']):
+            report['failures'].append(f'stress {name}: nothing was measured')
+        ctx.close()
+    # The page asks for Inter only when the chart is on it: the chart is laid out again once it has arrived.
+    page = browser.new_page(viewport={'width': 1000, 'height': 900}, reduced_motion='reduce')
+    page.goto(f'{base}/.qa-output/kit-charts/blank.html')
+    late = page.evaluate("""async () => {
+      const kit = await import('/components/kit/charts/index.mjs'); const data = { categories: ['Lighthouse Line (summer only)', 'Estuary Shuttle'], series: [{ name: 'Trips', values: [1234567, -7654321] }] }; const o = { style: 'plain', orientation: 'horizontal', format: { decimals: 0, grouping: true } };
+      const draw = () => { const host = document.createElement('div'); host.style.width = '480px'; document.body.append(host); kit.mountBarChart(host, data, o); return host; }; const shape = (host) => [...host.querySelectorAll('text')].map((t) => t.getAttribute('x')).join(' ');
+      const early = document.fonts.check('12px Inter'); const first = draw(); const before = shape(first); await document.fonts.ready; await Promise.all([400, 600].map((w) => document.fonts.load(`${w} 12px Inter`, 'AZaz09'))); await new Promise((r) => setTimeout(r, 100)); return { early, changed: before !== shape(first), same: shape(first) === shape(draw()) };
+    }""")
+    entry['late_font'] = late
+    if late['early'] or not late['same']:
+        report['failures'].append(f'stress: a chart mounted before Inter had loaded keeps the layout of the stand-in typeface ({late})')
+    page.close()
+    print(f"  stress: {entry['texts']['drawn']} drawings with {entry['texts']['texts']} texts, {entry['texts']['with_faults']} with faults; {entry['signs']['signs']} signs in forced colours, {entry['signs']['with_faults']} drawings with faults")
+
+
+CHARTS_FOR_PAPER = """async ({ theme, width }) => { const kit = await import('/components/kit/charts/index.mjs'); return Object.fromEntries([['LineChart', kit.EXAMPLE_LINE], ['BarChart', kit.EXAMPLE_BAR], ['StackedBarChart', kit.EXAMPLE_STACKED_BAR], ['DonutChart', kit.EXAMPLE_DONUT], ['WaterfallChart', kit.EXAMPLE_WATERFALL], ['CalendarChart', kit.EXAMPLE_CALENDAR], ['BulletChart', kit.EXAMPLE_BULLET], ['ScatterChart', kit.EXAMPLE_SCATTER]].map(([name, { data, options }]) => { const { axis, rampStep, ...o } = options; return [name, kit[`render${name}`](data, { ...o, ...(name === 'BulletChart' ? { axis } : {}), style: 'plain', theme, ...(width ? { width } : {}) })]; })); }"""
+
+
+def answer(body, route):
+    route.fulfill(body=body, content_type='text/html; charset=utf-8')
+
+
+def run_paper(browser, base, report):
+    """Chart strings as figures of a printed document and of a deck, in the pages that the two build scripts make."""
+    from pypdf import PdfReader
+    from build_deck import page_of
+    from build_document_pdf import standalone
+    entry = report['paper'] = {}
+    out = OUT / 'paper'
+    out.mkdir(parents=True, exist_ok=True)
+    maker = browser.new_page()
+    maker.goto(f'{base}/components/kit/charts/kit-charts.css')
+    charts = {theme: maker.evaluate(CHARTS_FOR_PAPER, {'theme': theme, 'width': None}) for theme in ('light', 'dark')}
+    maker.close()
+    sheets = {'document': ({'kind': 'report', 'title': 'Charts', 'sections': [{'title': name, 'body': [{'figure': {'html': html, 'caption': f'Figure of a {name}'}}]} for name, html in charts['light'].items()]}, lambda d: standalone(d, None, pdf=True), (820, 390))}
+    for theme in charts:
+        sheets[f'deck {theme}'] = ({'title': 'Charts', 'theme': theme, 'slides': [{'layout': 'figure', 'title': f'A slide with a {name}', 'figure': {'html': html}, 'source': 'fictional data'} for name, html in charts[theme].items()]}, lambda d: page_of(d, 'en', True), (1280, 800, 390))
+    for where, (document, build, widths) in sheets.items():
+        html = build(document)
+        ctx = browser.new_context(viewport={'width': widths[0], 'height': 900}, reduced_motion='reduce')
+        page = ctx.new_page()
+        Watch(page, base, report, f'paper {where}')
+        page.route(f'{base}/sheet', partial(answer, html))
+        page.goto(f'{base}/sheet')
+        page.evaluate("(() => { const deck = document.querySelector('.kk'); if (deck) deck.dataset.mode = 'read'; return document.fonts.ready.then(() => 0); })()")  # every slide at once
+        seen = []
+        for width in widths:
+            page.set_viewport_size({'width': width, 'height': 900})
+            seen.append(page.evaluate("(() => { const textsOf = " + TEXTS_OF + "; return [...document.querySelectorAll('.kc')].map((c) => { const svg = c.querySelector('svg.kcx'); const b = svg.getBoundingClientRect(); const v = svg.viewBox.baseVal; const s = (c.closest('.kk-in') ?? c.closest('.kp')).getBoundingClientRect(); const zoom = Math.min(b.width / v.width, b.height / v.height); const canvas = c.closest('.kk-canvas'); return { chart: c.dataset.kc, in: b.left >= s.left - 1 && b.right <= s.right + 1 && b.top >= s.top - 1 && b.bottom <= s.bottom + 1, text: zoom * 12, em: !canvas ? 14 : canvas.getBoundingClientRect().width < 640 ? 0 : parseFloat(getComputedStyle(canvas).fontSize), ...textsOf(svg) }; }); })()"))
+            page.screenshot(path=str(out / f"{where.replace(' ', '-')}-{width}.png"), full_page=True)
+        for charts_at in seen:
+            if len(charts_at) != len(charts['light']):
+                report['failures'].append(f"paper {where}: {len(charts_at)} of {len(charts['light'])} charts")
+            for c in charts_at:
+                report['failures'].extend(f"paper {where} {c['chart']}: {f}" for f in c['faults'][:3])
+                if not c['in']:
+                    report['failures'].append(f"paper {where} {c['chart']}: runs out of its sheet")
+                if c['em'] and c['text'] < 0.6 * c['em']:
+                    report['failures'].append(f"paper {where} {c['chart']}: its text is {c['text']:.1f} px high beside text of {c['em']:.1f} px")
+        for a, b in zip(seen[0], seen[1]) if where != 'document' else ():
+            if abs(a['text'] / a['em'] - b['text'] / b['em']) > 0.02:
+                report['failures'].append(f"paper {where} {a['chart']}: does not grow with the slide ({a['text'] / a['em']:.2f} em at {widths[0]} px, {b['text'] / b['em']:.2f} em at {widths[1]} px)")
+        page.set_viewport_size({'width': 1280, 'height': 900})
+        pdf = PdfReader(io.BytesIO(page.pdf(prefer_css_page_size=True, print_background=True)))
+        words = re.sub(r'\s', '', ''.join(p.extract_text() for p in pdf.pages))
+        wanted = page.evaluate("[...document.querySelectorAll('svg.kcx text')].map((t) => [...t.childNodes].filter((n) => n.nodeName !== 'title').map((n) => n.textContent).join(''))")
+        lost = sorted({t for t in wanted if re.sub(r'\s', '', t) not in words})
+        entry[where] = {'pdf_pages': len(pdf.pages), 'texts': len(wanted), 'text_em': [round(c['text'] / c['em'], 2) for c in seen[0]]}
+        if lost:
+            report['failures'].append(f'paper {where}: {len(lost)} texts are not in the PDF, for example {lost[:3]}')
+        if where != 'document' and len(pdf.pages) != len(charts['light']):
+            report['failures'].append(f"paper {where}: {len(pdf.pages)} pages for {len(charts['light'])} slides")
+        (out / f"{where.replace(' ', '-')}.pdf").write_bytes(page.pdf(prefer_css_page_size=True, print_background=True))
+        ctx.close()
+    print('  paper: ' + '; '.join(f"{k}: {v['pdf_pages']} pages, {v['texts']} texts, {min(v['text_em'])} to {max(v['text_em'])} em" for k, v in entry.items()))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--only', help='comma-separated parts: equivalence,gallery,keyboard,hostile,forced,types')
+    parser.add_argument('--only', help='comma-separated parts: equivalence,gallery,keyboard,hostile,forced,types,stress,paper')
     parser.add_argument('--case', help='comma-separated equivalence cases')
     parser.add_argument('--evidence', action='store_true', help='copy small evidence images and the report to docs/evidence/kit-charts')
     args = parser.parse_args()
-    all_parts = ['equivalence', 'gallery', 'keyboard', 'hostile', 'forced', 'types']
+    all_parts = ['equivalence', 'gallery', 'keyboard', 'hostile', 'forced', 'types', 'stress', 'paper']
     parts = known_names(parser, '--only', args.only, all_parts) or all_parts
     if args.case and 'equivalence' not in parts:
         parser.error('--case needs the part equivalence')
@@ -423,23 +573,25 @@ def main():
     report = {'method': 'Equivalence: port chart (source page data, port CSS) vs kit chart (same data, uniform shape, port CSS + kit-charts.css) at the port size, DPR 2, same Chromium; changed = share of pixels whose max channel difference > 24, max_diff = largest channel difference. Gallery: fictional Harbourline Ferry Network data.',
               'equivalence': [], 'gallery': [], 'keyboard': [], 'hostile': [], 'failures': []}
     evidence_shots = []
-    try:
+    run = {'equivalence': lambda b: run_equivalence(b, base, report, args.case.split(',') if args.case else None), 'gallery': lambda b: run_gallery(b, base, report, evidence_shots), 'keyboard': lambda b: run_keyboard(b, base, report),
+           'hostile': lambda b: run_hostile(b, base, report, evidence_shots), 'forced': lambda b: run_forced(b, base, report, evidence_shots), 'types': lambda b: run_types(b, base, report), 'stress': lambda b: run_stress(b, base, report), 'paper': lambda b: run_paper(b, base, report)}
+
+    def work(group):
+        """The parts of one group one after another in a browser of their own."""
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True)
             report['browser'] = f'Chromium {browser.version} (Playwright, headless)'
-            if 'equivalence' in parts:
-                run_equivalence(browser, base, report, args.case.split(',') if args.case else None)
-            if 'gallery' in parts:
-                run_gallery(browser, base, report, evidence_shots)
-            if 'keyboard' in parts:
-                run_keyboard(browser, base, report)
-            if 'hostile' in parts:
-                run_hostile(browser, base, report, evidence_shots)
-            if 'forced' in parts:
-                run_forced(browser, base, report, evidence_shots)
-            if 'types' in parts:
-                run_types(browser, base, report)
+            for part in group:
+                try:
+                    run[part](browser)
+                except Exception as error:  # the other parts still run, and the reason is said
+                    report['failures'].append(f'{part}: stopped: {error}')
             browser.close()
+
+    try:
+        groups = [[p for p in group if p in parts] for group in (['equivalence', 'stress'], ['gallery', 'keyboard', 'forced'], ['paper', 'types', 'hostile'])]
+        with ThreadPoolExecutor(3) as pool:
+            list(pool.map(work, [g for g in groups if g]))
     finally:
         server.shutdown()
     name = 'report.json' if not args.only and not args.case else 'report-partial.json'
