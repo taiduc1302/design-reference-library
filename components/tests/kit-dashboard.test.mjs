@@ -466,6 +466,17 @@ test('data table: sorting by state, with aria-sort, missing values last and ties
   assert.deepEqual(order(names), ['2', '1', '0'], 'text sorts without regard to case and with numbers as numbers');
 });
 
+test('data table: plain numbers sort by value without a `format` too, before text; numbers in quotes stay text', () => {
+  const cells = (values, dir = 'asc') => tableView({ caption: 'T', columns: [{ key: 'n', label: 'N' }, { key: 'v', label: 'V' }], rows: values.map((v, i) => ({ n: `row ${i}`, v })), state: { sort: { key: 'v', dir }, pageSize: 50 } }).rows.map((r) => r.cells[1]);
+  assert.deepEqual(cells([1.5, 1.25, -3, null, -10, 100, 20, 0]), ['-10', '-3', '0', '1.25', '1.5', '20', '100', '–']);
+  assert.deepEqual(cells([1.5, 1.25, -3, null, -10, 100, 20, 0], 'desc'), ['100', '20', '1.5', '1.25', '0', '-3', '-10', '–']);
+  assert.deepEqual(cells([1e21, 5, 1e-7, 0.5]), ['1e-7', '0.5', '5', '1e+21'], 'whatever way a number is written');
+  // One order for a mixed column: without it the result would depend on the order the rows came in.
+  const mixed = [10, 'n/a', 2, 'closed', -1, '7'];
+  for (const values of [mixed, [...mixed].reverse(), [...mixed].sort()]) assert.deepEqual(cells(values), ['-1', '2', '10', '7', 'closed', 'n/a']);
+  assert.deepEqual(cells(['1.10', '1.9', '1.2']), ['1.2', '1.9', '1.10'], 'text such as a version keeps the order of versions');
+});
+
 test('data table: text filter, pages and the counts that are shown', () => {
   const t = routes();
   t.state = { filter: 'CATAMARAN', pageSize: 3 };

@@ -21,7 +21,9 @@
  *       sortable?: boolean (default true),
  *       tone?:     { goodWhen: 'up' | 'down' } — colours a numeric cell by its sign (use with `signed`)
  *     },                           the first column names the row: it is the row header and stays in view
- *     rows:    0–5000 of { id?, [key]: text | number | null },
+ *     rows:    0–5000 of { id?, [key]: text | number | null } — a column sorts its numbers by value, before any
+ *                text; text sorts by its characters, digits in it as whole numbers. So send numbers as numbers:
+ *                '-3' and '1.5' in quotes are text, like a version '1.10',
  *     state?:  { sort?: { key, dir: 'asc' | 'desc' } | null, filter?: text, page?: 1…, pageSize?: 1–500
  *                (default 10), selected?: [row ids] },
  *     features?: { filter?: boolean (default true), pagination?: boolean (default true),
@@ -112,17 +114,19 @@ function rowsOf(input, columns, placeholder) {
       const v = Object.hasOwn(r, c.key) ? r[c.key] : null;
       if (isMissing(v)) return null;
       if (c.format) return number(v, `${p}.${c.key}`);
-      return text(v, `${p}.${c.key}`, { max: 2000 });
+      return typeof v === 'number' ? v : text(v, `${p}.${c.key}`, { max: 2000 });
     });
-    const cells = values.map((v, j) => (v === null ? placeholder : columns[j].format ? formatNumber(v, columns[j].format) : v));
+    const cells = values.map((v, j) => (v === null ? placeholder : columns[j].format ? formatNumber(v, columns[j].format) : String(v)));
     return { id, index: i, values, cells };
   });
 }
 
 const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+/** Numbers by value, then text: one order for a column that holds both. */
 function compare(a, b) {
-  if (typeof a === 'number' && typeof b === 'number') return a - b;
-  return collator.compare(String(a), String(b));
+  const [x, y] = [typeof a === 'number', typeof b === 'number'];
+  if (x && y) return a - b;
+  return x || y ? (x ? -1 : 1) : collator.compare(a, b);
 }
 
 /**
