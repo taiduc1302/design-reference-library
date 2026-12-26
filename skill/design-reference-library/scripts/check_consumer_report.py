@@ -6,18 +6,22 @@
     python check_consumer_report.py design-report.md --page-results page-check.json --export vendor
 
 After an agent built a page from design-reference-library it fills in the report: one row per point with
-PASS, FAIL or NOT_RUN and how that was checked. This script does not look at the page. It checks that
-  - every heading line of "Build" is filled in and every point has exactly one row,
-  - each result is PASS, FAIL or NOT_RUN, and "how it was checked" says something (a command and its
-    output line, what was opened and seen, or why the check could not run),
-  - with --page-results FILE (the --json output of check_consumer_page.py, repeatable): no point says PASS
-    where that script measured FAIL,
-  - with --export DIR (the folder that holds design-reference-library/MANIFEST.json): the items named in
-    the report are in the export, and "licence-notices" does not say PASS while NOTICE.md or a licence
-    file listed in the manifest is missing or changed.
+PASS, FAIL or NOT_RUN and how that was checked. This script does not open the page. It checks that
+  - every heading line of "Build" is filled in, every point has exactly one row, each result is PASS, FAIL or
+    NOT_RUN, and "how it was checked" is an answer of its own: not the hint, not the text of another point; a state
+    quotes what was on screen, "real-data" names the three values that were compared,
+  - a point that check_consumer_page.py measures says PASS only with --page-results FILE (its --json output,
+    repeatable) in which every check of that point is PASS; a measured FAIL is not reported as NOT_RUN,
+  - the results belong to the page of the report, are not older than the files that page loaded, and were not
+    edited: run this script in the folder in which the page check ran,
+  - "licence-notices" says PASS only with --export DIR (the folder that holds design-reference-library/MANIFEST.json),
+    the licence files unchanged and the attribution text in a file the answer names,
+  - a FAIL that stays has its line in "FAIL points that stay": the library item it comes from, the cause and the
+    decision. Only a FAIL that comes from an item can stay; what is wrong on your own markup is repaired.
 
-Exit code: 0 the report is complete and no point is FAIL; 1 complete, but at least one point is FAIL (the
-work is not finished); 2 refused (the report is incomplete or contradicted), or a usage error.
+Exit code: 0 every point is PASS; 4 complete, but not a pass: points stay open, each FAIL with its cause and
+decision, each NOT_RUN with its reason; 1 a FAIL without a decision (the work is not finished); 2 refused (the
+report is incomplete or contradicted), or a usage error. It cannot tell whether a written answer is true.
 Python 3.9+, standard library only, no network.
 """
 from __future__ import annotations
@@ -28,6 +32,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 RESULTS = ('PASS', 'FAIL', 'NOT_RUN')
 EXPORT_DIR = 'design-reference-library'
@@ -35,23 +40,23 @@ EXPORT_DIR = 'design-reference-library'
 # id, what must be true, a hint for "how", ids of check_consumer_page.py checks that measure it (prefix match).
 POINTS = [
     ('state-loading', 'Loading: the reader sees that data is on its way, and the layout does not jump when it arrives.',
-     'delay the data (or read the code path) and say what was on screen', ()),
+     'delay the data and quote what was on screen, or "cannot occur: " and why (the figures are part of the page)', ()),
     ('state-empty', 'Empty: no rows or a missing value is shown as such, not as 0, a blank box or a broken chart.',
-     'feed an empty list and a missing value; say what was on screen', ()),
+     'feed an empty list and a missing value; quote what was on screen for each', ()),
     ('state-error', 'Error: wrong or failed data gives a readable message; the rest of the page still works.',
-     'feed a wrong field or make the request fail; say what was on screen', ()),
+     'feed a wrong field or make the request fail; quote the message on screen', ()),
     ('state-long-text', 'Long text: the longest real label, name and number wrap or shorten without covering anything.',
-     'name the longest real values you used and the widths you looked at', ()),
+     'quote the longest real label and number you used, and name the widths you looked at', ()),
     ('keyboard-focus', 'Keyboard: Tab reaches every control in a sensible order, and the focused control is visibly marked.',
      'check_consumer_page.py: keyboard-reach, focus-order, focus-visible', ('keyboard-reach', 'focus-order', 'focus-visible')),
-    ('narrow-width', 'No horizontal overflow at 390 px (and 320 px), and nothing is cut off there.',
-     'check_consumer_page.py: viewport-meta, overflow-390, overflow-320', ('viewport-meta', 'overflow-')),
+    ('narrow-width', 'No horizontal overflow and nothing cut off at 390 and 320 px, nor at any wider size that was measured.',
+     'check_consumer_page.py: viewport-meta, overflow-390, overflow-320', ('viewport-meta', 'overflow-390', 'overflow-320')),
     ('contrast', 'Text contrast on its real background is at least 4.5:1 (3:1 for large text), chart labels included.',
-     'check_consumer_page.py: contrast (HTML text only); look at chart labels yourself', ('contrast',)),
+     'check_consumer_page.py: contrast; look yourself at text on a canvas or in a picture file', ('contrast',)),
     ('real-data', "The page shows the project's real data: no placeholder text, no library fixture data, no undefined or NaN.",
-     'check_consumer_page.py: placeholders; then compare three values with the data source', ('placeholders',)),
+     'check_consumer_page.py: placeholders; then write down three values of the page beside the same values of the data source', ('placeholders',)),
     ('licence-notices', 'NOTICE.md and the licence files of the export are kept with the code, and the attribution text is in the project.',
-     'name where the attribution text is; run this script with --export', ()),
+     'name the file of the project that holds the attribution text; run this script with --export', ()),
     ('no-network', 'No CDN and no request to another origin at run time: scripts, styles, fonts and pictures are local.',
      'check_consumer_page.py: external-requests', ('external-requests',)),
     ('text-alternatives', 'Every chart and picture has a text alternative that states what it shows; icon-only controls have a name.',
@@ -62,6 +67,9 @@ POINTS = [
      'check_consumer_page.py: console-errors', ('console-errors',)),
 ]
 POINT_IDS = [p[0] for p in POINTS]
+NEVER_THE_ITEM = ('licence-notices', 'no-network', 'real-data')  # an item of the library cannot be the cause of these
+OPEN = 4  # exit code: complete, but points stay open
+IN_ITEM = '[inside a library item]'  # how check_consumer_page.py marks a finding on markup of the library
 BUILD_FIELDS = [
     ('Page checked', 'URL or file of the page you built'),
     ('Library items used', 'item ids, separated by commas'),
@@ -72,10 +80,13 @@ BUILD_FIELDS = [
 VAGUE = {'ok', 'okay', 'yes', 'done', 'checked', 'tested', 'verified', 'works', 'fine', 'good', 'looks good', 'looks fine', 'n/a', 'na', 'none',
          'manually', 'manual', 'visually', 'by eye', 'see above', 'same', 'same as above', 'todo', 'tbd', 'pass', 'fail', 'not run', 'not_run', '-', '?'}
 RESULT_HINT = 'PASS, FAIL or NOT_RUN'
+STAYS = 'FAIL points that stay'
+STAYS_HINT = '"nothing", or one line per point that comes from a library item and has no repair on the page: - contrast: item kit-dashboard; cause: what in the item is wrong; decision: what happens now, and who decided or has to'
+STAYS_LINE = re.compile(r'^[-*]\s+`?([\w-]+)`?\s*:\s*item\s+`?([\w-]+)`?\s*;\s*cause:\s*(.*?)\s*;\s*decision:\s*(.*)$', re.IGNORECASE)
 NOT_DONE = 'Not done, and why'
 NOT_DONE_HINT = 'what is left for a person: for example a screen reader, another browser, a touch device; or "nothing"'
 # The hints of the empty report, in angle brackets. Only these count as unanswered: a tag such as <svg> in an answer is fine.
-HINTS = [f'<{h}>' for h in [RESULT_HINT, NOT_DONE_HINT] + [hint for _, hint in BUILD_FIELDS] + [p[2] for p in POINTS]]
+HINTS = [f'<{h}>' for h in [RESULT_HINT, STAYS_HINT, NOT_DONE_HINT] + [hint for _, hint in BUILD_FIELDS] + [p[2] for p in POINTS]]
 MIN_HOW_WORDS = 4
 
 
@@ -88,9 +99,10 @@ def template() -> str:
         '# Consumer report: built from design-reference-library',
         '',
         'Fill in every line. Result is exactly one of `PASS`, `FAIL`, `NOT_RUN`. "How it was checked" names the command and its output',
-        'line, or what you opened and what you saw; for `NOT_RUN` it says why, and for `FAIL` what is wrong. A point that cannot occur on',
-        'this page (no asynchronous data, no chart) is `PASS` with the reason you know that. Never write `PASS` for a check that did not run.',
-        'Check the finished file: `python check_consumer_report.py <this file>` (exit 0: complete, 1: a point is FAIL, 2: refused).',
+        'line, or what you opened and what you saw, in quotation marks; for `NOT_RUN` it says why, and for `FAIL` what is wrong. A point',
+        'that cannot occur on this page is `PASS` with "cannot occur: " and the reason. Never write `PASS` for a check that did not run.',
+        'Check the finished file: `python check_consumer_report.py <this file> --page-results page-check.json --export <folder>`',
+        '(exit 0: every point PASS, 4: complete with open points, 1: a FAIL without a decision, 2: refused).',
         '',
         '## Build',
         '',
@@ -98,6 +110,7 @@ def template() -> str:
     lines += [f'- {name}: <{hint}>' for name, hint in BUILD_FIELDS]
     lines += ['', '## Points', '', '| Point | What must be true | Result | How it was checked |', '|---|---|---|---|']
     lines += [f'| `{pid}` | {text} | <{RESULT_HINT}> | <{hint}> |' for pid, text, hint, _ in POINTS]
+    lines += ['', f'## {STAYS}', '', f'<{STAYS_HINT}>']
     lines += ['', f'## {NOT_DONE}', '', f'<{NOT_DONE_HINT}>', '']
     return '\n'.join(lines)
 
@@ -133,11 +146,12 @@ def unanswered(text: str) -> str | None:
     return None
 
 
-def parse(text: str) -> tuple[dict, dict, list[str]]:
-    """(build fields, rows by point id, problems found while reading)."""
+def parse(text: str) -> tuple[dict, dict, dict, list[str]]:
+    """(build fields, rows by point id, FAIL points that stay by point id, problems found while reading)."""
     problems: list[str] = []
     build: dict[str, str] = {}
     rows: dict[str, dict] = {}
+    stays: dict[str, dict] = {}
     section = None
     known_fields = {name.lower(): name for name, _ in BUILD_FIELDS}
     for number, raw in enumerate(text.replace('\r\n', '\n').split('\n'), 1):
@@ -145,12 +159,24 @@ def parse(text: str) -> tuple[dict, dict, list[str]]:
         heading = re.match(r'#{1,6}\s+(.*)', line)
         if heading:
             title = heading.group(1).strip().lower()
-            section = 'build' if title == 'build' else 'points' if title == 'points' else 'not-done' if title.startswith('not done') else 'other'
+            section = 'build' if title == 'build' else 'points' if title == 'points' else 'stays' if title == STAYS.lower() else 'not-done' if title.startswith('not done') else 'other'
             if section == 'not-done':
                 build.setdefault(NOT_DONE, '')
             continue
         if section == 'not-done':
             build[NOT_DONE] = (build[NOT_DONE] + ' ' + line).strip()
+            continue
+        if section == 'stays':
+            entry = STAYS_LINE.match(line)
+            if entry:
+                point, item, cause, decision = entry.groups()
+                if point in stays:
+                    problems.append(f'{point}: two lines in "{STAYS}" (line {number})')
+                stays[point] = {'item': item, 'cause': plain(cause), 'decision': plain(decision), 'line': number}
+            elif hint_in(line):
+                problems.append(f'"## {STAYS}" is not answered (write "nothing" when no FAIL stays)')
+            elif line and plain(line).lower().strip(' .') not in ('nothing', 'none'):
+                problems.append(f'line {number}: "{STAYS}" takes lines of the form "- <point>: item <id>; cause: ...; decision: ..."')
             continue
         if section == 'build':
             field = re.match(r'[-*]\s+([^:]+):(.*)', line)
@@ -172,7 +198,7 @@ def parse(text: str) -> tuple[dict, dict, list[str]]:
                 problems.append(f'{first}: the point has two rows (line {rows[first]["line"]} and line {number})')
                 continue
             rows[first] = {'line': number, 'result': plain(cells[2]), 'how': cells[3]}
-    return build, rows, problems
+    return build, rows, stays, problems
 
 
 def check_build(build: dict) -> list[str]:
@@ -220,46 +246,224 @@ def check_rows(rows: dict) -> list[str]:
         elif len(plain(row['how']).split()) < MIN_HOW_WORDS:
             label = {'NOT_RUN': 'why the check did not run', 'FAIL': 'what is wrong'}.get(result, 'the command and its output line, or what you opened and saw')
             problems.append(f'{pid}: "How it was checked" is too short to be checked by a reader ("{plain(row["how"])}"); give {label}')
+        else:
+            problems += weak_answer(pid, result, plain(row['how']))
+    return problems + repeated_answers(rows)
+
+
+def squeeze(text: str) -> str:
+    """Only the words that carry the answer: without the ids of points and checks, quotation marks and punctuation."""
+    ids = sorted(POINT_IDS + [m for p in POINTS for m in p[3]], key=len, reverse=True)
+    text = re.sub('|'.join(re.escape(i) for i in ids), ' ', text.lower())
+    return ' '.join(re.findall(r'[\w%]+', text))
+
+
+def quotes(text: str) -> list[str]:
+    return [q for q in re.findall(r'"([^"]{2,})"|\u201c([^\u201d]{2,})\u201d', text) for q in q if q]
+
+
+def weak_answer(pid: str, result: str, how: str) -> list[str]:
+    """An answer of enough words that still gives a reader nothing to look up."""
+    hint = next(p[2] for p in POINTS if p[0] == pid)
+    if squeeze(how) in squeeze(hint):  # nothing left counts too
+        return [f'{pid}: "How it was checked" repeats the hint of the form; write what you ran or opened, and what it showed']
+    if result != 'PASS' or re.search(r'\bcannot occur\b', how, re.IGNORECASE):
+        if result == 'PASS' and not pid.startswith('state-'):
+            return [f'{pid}: "cannot occur" answers only the four states; this point is measured or compared on every page']
+        return []
+    if pid.startswith('state-') and not quotes(how):
+        return [f'{pid}: PASS needs the words or the label that were on screen, in quotation marks, or "cannot occur: " and why']
+    if pid == 'real-data' and len(re.findall(r'\d[\d.,]*', re.sub(r'\b\w+\.(?:py|json|html|mjs|js|csv)\b', '', how))) + len(quotes(how)) < 3:
+        return [f'{pid}: PASS needs the three values you compared with the data source, for example "1,284 = trips[0].count"']
+    return []
+
+
+def repeated_answers(rows: dict) -> list[str]:
+    first: dict[str, str] = {}
+    problems = []
+    for pid in POINT_IDS:
+        row = rows.get(pid)
+        if not row or unanswered(row['how']) or row['result'] == 'NOT_RUN':
+            continue  # several points may be NOT_RUN for one reason
+        said = squeeze(plain(row['how']))
+        if said in first:
+            problems.append(f'{pid}: "How it was checked" is the answer of {first[said]} again; say what was checked for this point')
+        else:
+            first[said] = pid
     return problems
 
 
-def measured_failures(files: list[str]) -> tuple[dict, list[str]]:
-    """{check id: [detail, ...]} of every FAIL in the given check_consumer_page.py results."""
-    failed: dict[str, list[str]] = {}
-    seen: list[str] = []
+def fingerprint(data: dict) -> str:
+    """The same sum as digest_of() in check_consumer_page.py."""
+    lines = [str(data.get('checked_on')), str(data.get('browser'))]
+    for entry in data['targets']:
+        lines.append(f"target {entry.get('target')} {entry.get('url')}")
+        lines += [f"{c.get('id')} {c.get('result')} {c.get('detail')}" for c in entry.get('checks', [])]
+        lines += [f"{f.get('path')} {f.get('sha256')}" for f in entry.get('files', [])]
+    return hashlib.sha256('\n'.join(lines).encode('utf-8')).hexdigest()
+
+
+def read_results(files: list[str]) -> list[dict]:
+    """The --json files of check_consumer_page.py."""
+    out = []
     for name in files:
         path = Path(name)
         try:
             data = json.loads(path.read_text(encoding='utf-8-sig'))
         except (OSError, json.JSONDecodeError) as error:
             raise Refused(f'--page-results {name}: cannot be read as JSON ({error})') from error
-        if not isinstance(data, dict) or data.get('tool') != 'check_consumer_page' or not isinstance(data.get('targets'), list):
+        if not isinstance(data, dict) or data.get('tool') != 'check_consumer_page' or not isinstance(data.get('targets'), list) or not data['targets']:
             raise Refused(f'--page-results {name}: not the --json output of check_consumer_page.py')
-        for target in data['targets']:
-            for check in target.get('checks', []):
-                seen.append(check['id'])
-                if check.get('result') == 'FAIL':
-                    failed.setdefault(check['id'], []).append(f'{target.get("target", "?")}: {str(check.get("detail", ""))[:160]}')
-    return failed, seen
+        if not data.get('digest'):
+            raise Refused(f'--page-results {name}: written by an older check_consumer_page.py; run the page check again')
+        if data['digest'] != fingerprint(data):
+            raise Refused(f'--page-results {name}: the results were changed after the page check wrote them; run it again')
+        out.append({**data, 'name': name, 'folder': path.resolve().parent})
+    return out
 
 
-def check_against_page(rows: dict, files: list[str]) -> list[str]:
-    failed, _ = measured_failures(files)
-    problems = []
-    for pid, _, _, measures in POINTS:
-        if not measures or rows.get(pid, {}).get('result') != 'PASS':
+def address(text: str) -> tuple[str, str]:
+    """(host or '', path without a leading slash, index.html filled in) of a URL or a file name."""
+    parts = urlsplit(text.replace('\\', '/'))
+    path = parts.path if parts.scheme in ('http', 'https') else text.replace('\\', '/').split('?', 1)[0].split('#', 1)[0]
+    path = re.sub(r'^(\./|/)+', '', path)
+    if not path or path.endswith('/') or '.' not in path.rsplit('/', 1)[-1]:
+        path = (path.rstrip('/') + '/index.html').lstrip('/')
+    return (parts.netloc.lower() if parts.scheme in ('http', 'https') else ''), path
+
+
+def same_page(named: str, target: dict) -> bool:
+    host, path = address(named)
+    for other in (str(target.get('target')), str(target.get('url'))):
+        other_host, other_path = address(other)
+        if host and other_host and host != other_host:
             continue
-        for check_id, details in failed.items():
-            if any(check_id == m or (m.endswith('-') and check_id.startswith(m)) for m in measures):
-                problems.append(f'{pid}: the report says PASS, but check_consumer_page.py measured FAIL for {check_id} ({details[0]})')
-    return problems
+        if path == other_path or path.endswith('/' + other_path) or other_path.endswith('/' + path):
+            return True
+    return False
+
+
+def ids_for(measures: tuple, target: dict) -> list[str]:
+    """The checks behind a point; with the narrow widths go all other widths that were measured."""
+    more = [c.get('id') for c in target.get('checks', []) if str(c.get('id')).startswith('overflow-')] if 'overflow-390' in measures else []
+    return list(dict.fromkeys([*measures, *more]))
+
+
+def check_results(build: dict, rows: dict, results: list[dict]) -> tuple[list[str], list[str]]:
+    """(problems, notes): do the page results belong to this report, and what do they say about its points?"""
+    problems, notes = [], []
+    targets = [(data, target) for data in results for target in data['targets']]
+    page = plain(build.get('Page checked', ''))
+    if results and page and not hint_in(build['Page checked']):
+        named = [word.strip('().') for word in re.split(r'[\s,;]+', page) if re.search(r'[./]', word.strip('().'))] or [page]
+        for data, target in targets:
+            if not any(same_page(name, target) for name in named):
+                problems.append(f'Build: "Page checked" is {page}, but {data["name"]} was measured on {target.get("url")}: that is evidence for another page')
+        for name in named:
+            if not any(same_page(name, target) for _, target in targets):
+                problems.append(f'Build: no page results for {name}')
+    system, day = plain(build.get('Browser and system', '')), plain(build.get('Date', ''))
+    for data in results:
+        browser = re.match(r'(\w+) (\d+)', data.get('browser') or '')
+        if browser and system and not hint_in(build['Browser and system']) and browser.group(0).lower() not in system.lower():
+            problems.append(f'Build: "Browser and system" is "{system}", {data["name"]} was measured with {data["browser"]}')
+        if re.fullmatch(r'\d{4}-\d{2}-\d{2}', day) and str(data.get('checked_on')) > day:
+            problems.append(f'Build: "Date" is {day}, before {data["name"]} was written ({data.get("checked_on")})')
+        used = {k: v for k, v in (data.get('options') or {}).items() if v}
+        if used.get('allow_fixture_data') and rows.get('real-data', {}).get('result') == 'PASS':
+            problems.append(f'real-data: the report says PASS, but the page check ran with --allow-fixture-data ({data["name"]}): the example data of the library was let through')
+        strange = [origin for origin in used.get('allow_origin') or [] if (urlsplit(origin).hostname or '') not in ('localhost', '127.0.0.1', '::1')]
+        if strange and rows.get('no-network', {}).get('result') == 'PASS':
+            problems.append(f'no-network: the report says PASS, but the page check was told to allow {", ".join(strange)} ({data["name"]})')
+        if used.get('allow_text'):
+            notes.append(f'{data["name"]}: these texts were not counted as placeholders: {", ".join(used["allow_text"])}')
+        changed, unknown = [], 0
+        for record in {f['path']: f for t in data['targets'] for f in t.get('files', [])}.values():
+            local = next((base / record['local'] for base in (Path.cwd(), data['folder']) if record.get('local') and (base / record['local']).is_file()), None)
+            if local is None:
+                unknown += 1
+            elif sha256(local) != record['sha256']:
+                changed.append(record['local'])
+        if changed:
+            problems.append(f'{data["name"]} is older than the page: {", ".join(changed[:4])}{" and more" if len(changed) > 4 else ""} changed after the page check; run it again')
+        elif unknown:
+            notes.append(f'{data["name"]}: {unknown} file(s) of the page were not found from here, so it was not checked that they are unchanged')
+    for pid, _, _, measures in POINTS:
+        result = rows.get(pid, {}).get('result')
+        if not measures or result not in RESULTS:
+            continue
+        if result == 'PASS' and not results:
+            problems.append(f'{pid}: PASS needs the measurement: give --page-results with the --json file of check_consumer_page.py, or write NOT_RUN and why')
+            continue
+        for data, target in targets:
+            by_id = {c.get('id'): c for c in target.get('checks', [])}
+            for check_id in ids_for(measures, target):
+                measured = (by_id.get(check_id) or {}).get('result', 'NOT_RUN')
+                detail = str((by_id.get(check_id) or {}).get('detail', 'this check is not in the file'))[:160]
+                if measured == 'FAIL' and result != 'FAIL':
+                    problems.append(f'{pid}: the report says {result}, but check_consumer_page.py measured FAIL for {check_id} ({target.get("target", "?")}: {detail})')
+                elif measured != 'PASS' and result == 'PASS':
+                    problems.append(f'{pid}: the report says PASS, but check_consumer_page.py did not measure {check_id} ({target.get("target", "?")}: {detail}); write NOT_RUN and why')
+    return problems, notes
+
+
+def check_stays(build: dict, rows: dict, stays: dict, results: list[dict]) -> tuple[list[str], list[str]]:
+    """The FAIL points that are left as they are: only what comes from an item of the library, with cause and decision."""
+    problems, notes = [], []
+    used = item_ids(build)
+    for pid, line in stays.items():
+        if pid not in POINT_IDS:
+            problems.append(f'"{STAYS}", line {line["line"]}: {pid} is not a point of this report')
+            continue
+        if rows.get(pid, {}).get('result') != 'FAIL':
+            problems.append(f'{pid}: listed in "{STAYS}", but its result is {rows.get(pid, {}).get("result") or "missing"}')
+            continue
+        if pid in NEVER_THE_ITEM:
+            problems.append(f'{pid}: this FAIL cannot come from a library item; repair it')
+            continue
+        if line['item'] not in used:
+            problems.append(f'{pid}: "{STAYS}" names the item {line["item"]}, which is not in "Library items used"')
+        for part in ('cause', 'decision'):
+            why = unanswered(line[part])
+            if why or len(line[part].split()) < MIN_HOW_WORDS:
+                problems.append(f'{pid}: the {part} in "{STAYS}" {why or "is too short to act on"} ("{line[part]}")')
+        measures = next(p[3] for p in POINTS if p[0] == pid)
+        if not measures:
+            continue
+        if not results:
+            problems.append(f'{pid}: a measured FAIL can stay only with its measurement: give --page-results')
+        if pid == 'console-errors':
+            continue  # an error message names no element
+        for data in results:
+            for target in data['targets']:
+                failed = [c for c in target.get('checks', []) if c.get('id') in ids_for(measures, target) and c.get('result') == 'FAIL']
+                if failed and not target.get('library_styles'):
+                    notes.append(f'{pid}: the page loads no stylesheet from a library folder (a bundled page?), so it was not checked that the failing parts belong to {line["item"]}')
+                    continue
+                own = [i for c in failed for i in (c.get('items') or [str(c.get('detail'))]) if IN_ITEM not in i and 'Tab order:' not in i]
+                if own:
+                    problems.append(f'{pid}: {len(own)} measured failure(s) are not inside a library item, they are your page\'s own; repair them first: {"; ".join(own[:3])[:300]}')
+    return problems, notes
 
 
 def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def check_against_export(build: dict, rows: dict, folder: str) -> list[str]:
+def attribution_file(how: str, root: Path, folders: list[Path]) -> Path | None:
+    """The first file named in the answer that holds the attribution text and is not part of the export."""
+    for name in re.findall(r'[\w./\\-]+', how):
+        for base in folders:
+            path = (base / name.strip('.')).resolve()
+            try:
+                if path.is_file() and root.resolve() not in path.parents and EXPORT_DIR in path.read_text(encoding='utf-8', errors='replace') and path.suffix not in ('.mjs', '.js', '.py'):
+                    return path
+            except OSError:
+                continue
+    return None
+
+
+def check_against_export(build: dict, rows: dict, folder: str, report: Path, results: list[dict]) -> list[str]:
     start = Path(folder)
     root = next((c for c in (start / EXPORT_DIR, start) if (c / 'MANIFEST.json').is_file()), None)
     if root is None:
@@ -291,22 +495,43 @@ def check_against_export(build: dict, rows: dict, folder: str) -> list[str]:
         problems.append(f'licence-notices: the report says PASS, but in {root.as_posix()}: {"; ".join(bad)}')
     elif bad:
         print(f'note: licence files of the export: {"; ".join(bad)}')
+    elif rows.get('licence-notices', {}).get('result') == 'PASS' and not attribution_file(plain(rows['licence-notices']['how']), root, [Path.cwd(), report.resolve().parent]):
+        problems.append('licence-notices: the report says PASS, but names no file of the project that holds the attribution text of NOTICE.md '
+                        f'(looked for the word {EXPORT_DIR} in the files the answer names, from the current folder and from the folder of the report)')
+    # The library files the page loaded must be the ones of this export.
+    for data in results:
+        for target in data['targets']:
+            ours = {f['path'].split(f'/{EXPORT_DIR}/', 1)[1]: f['sha256'] for f in target.get('files', []) if f'/{EXPORT_DIR}/' in f['path']}
+            other = [path for path, digest in ours.items() if hashes.get(path) != digest]
+            if other:
+                problems.append(f'{data["name"]}: the page loaded library files that are not the ones of this export: {", ".join(other[:3])}{" and more" if len(other) > 3 else ""}')
+            elif not ours:
+                print(f'note: {data["name"]}: the page loaded no file from a {EXPORT_DIR}/ folder (a bundled page?), so the results cannot be tied to this export')
     return problems
 
 
-def check(text: str, page_results: list[str], export: str | None) -> tuple[list[str], dict, dict]:
-    build, rows, problems = parse(text)
+def check(path: Path, page_results: list[str], export: str | None) -> dict:
+    text = path.read_text(encoding='utf-8-sig')
+    build, rows, stays, problems = parse(text)
     if not rows and not build:
         problems.append('no "## Build" lines and no "## Points" table found: start from --new FILE')
     problems += check_build(build) + check_rows(rows)
-    if page_results:
-        problems += check_against_page(rows, page_results)
+    results = read_results(page_results)
+    more, notes = check_results(build, rows, results)
+    problems += more
+    more, more_notes = check_stays(build, rows, stays, results)
+    problems += more
     if export:
-        problems += check_against_export(build, rows, export)
-    return problems, build, rows
+        problems += check_against_export(build, rows, export, path, results)
+    elif rows.get('licence-notices', {}).get('result') == 'PASS':
+        problems.append('licence-notices: PASS needs --export with the folder that holds the copy, or write NOT_RUN and why')
+    return {'problems': problems, 'notes': notes + more_notes, 'build': build, 'rows': rows, 'stays': stays}
 
 
 def main(argv: list[str] | None = None) -> int:
+    for stream in (sys.stdout, sys.stderr):  # a Windows console of another code page must not stop the run
+        if hasattr(stream, 'reconfigure'):
+            stream.reconfigure(encoding='utf-8', errors='replace')
     parser = argparse.ArgumentParser(description='Check a consumer report of design-reference-library (see the module docstring).')
     parser.add_argument('report', nargs='?', help='the filled-in report (Markdown)')
     parser.add_argument('--new', metavar='FILE', help='write an empty report to FILE (an existing file is not overwritten)')
@@ -334,32 +559,46 @@ def main(argv: list[str] | None = None) -> int:
         print(f'ERROR: {path} not found', file=sys.stderr)
         return 2
     try:
-        problems, build, rows = check(path.read_text(encoding='utf-8-sig'), args.page_results, args.export)
+        found = check(path, args.page_results, args.export)
     except Refused as error:
         print(f'ERROR: {error}', file=sys.stderr)
         return 2
+    problems, build, rows, stays = found['problems'], found['build'], found['rows'], found['stays']
     counts = {r: sum(1 for pid in POINT_IDS if rows.get(pid, {}).get('result') == r) for r in RESULTS}
-    outcome = 'REFUSED' if problems else 'COMPLETE_WITH_FAILURES' if counts['FAIL'] else 'COMPLETE'
+    undecided = [pid for pid in POINT_IDS if rows.get(pid, {}).get('result') == 'FAIL' and pid not in stays]
+    if problems:
+        outcome, code = 'REFUSED', 2
+    elif undecided:
+        outcome, code = 'COMPLETE_WITH_FAILURES', 1
+    elif counts['FAIL'] or counts['NOT_RUN']:
+        outcome, code = 'COMPLETE_WITH_OPEN_POINTS', OPEN
+    else:
+        outcome, code = 'COMPLETE', 0
     if args.json:
         Path(args.json).write_text(json.dumps({
-            'tool': 'check_consumer_report', 'report': path.as_posix(), 'outcome': outcome, 'counts': counts, 'problems': problems, 'build': build,
-            'points': [{'id': pid, 'result': rows.get(pid, {}).get('result'), 'how': rows.get(pid, {}).get('how')} for pid in POINT_IDS],
+            'tool': 'check_consumer_report', 'report': path.as_posix(), 'outcome': outcome, 'exit_code': code, 'counts': counts, 'problems': problems, 'notes': found['notes'], 'build': build,
+            'points': [{'id': pid, 'result': rows.get(pid, {}).get('result'), 'how': rows.get(pid, {}).get('how'), **({'stays': stays[pid]} if pid in stays else {})} for pid in POINT_IDS],
         }, indent=2, ensure_ascii=False) + '\n', encoding='utf-8', newline='\n')
     for problem in problems:
         print(f'PROBLEM: {problem}')
+    for note in found['notes']:
+        print(f'note: {note}')
     for pid in POINT_IDS:
         row = rows.get(pid)
         if row and row['result'] in ('FAIL', 'NOT_RUN') and not problems:
             print(f'{row["result"]:8} {pid}: {plain(row["how"])[:200]}')
+            if pid in stays:
+                print(f'         stays: item {stays[pid]["item"]}; cause: {stays[pid]["cause"][:200]}; decision: {stays[pid]["decision"][:200]}')
     summary = f'{len(POINT_IDS)} points: PASS {counts["PASS"]}, FAIL {counts["FAIL"]}, NOT_RUN {counts["NOT_RUN"]}'
-    if problems:
+    if code == 2:
         print(f'REFUSED: {path.name}: {len(problems)} problem(s); {summary}')
-        return 2
-    if counts['FAIL']:
-        print(f'COMPLETE_WITH_FAILURES: {path.name}: {summary}. Repair the FAIL points, check again and update the report.')
-        return 1
-    print(f'COMPLETE: {path.name}: {summary}' + ('. NOT_RUN is not a pass: say so when you hand the page over.' if counts['NOT_RUN'] else ''))
-    return 0
+    elif code == 1:
+        print(f'COMPLETE_WITH_FAILURES: {path.name}: {summary}. Repair {", ".join(undecided)} and check again; what comes from a library item and has no repair goes into "{STAYS}".')
+    elif code == OPEN:
+        print(f'COMPLETE_WITH_OPEN_POINTS: {path.name}: {summary}. This is not a pass: name every open point to the person when you hand the page over.')
+    else:
+        print(f'COMPLETE: {path.name}: {summary}')
+    return code
 
 
 if __name__ == '__main__':

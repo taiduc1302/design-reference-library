@@ -10,10 +10,11 @@ Before creating or adapting any visual pattern, read [the visual fidelity roadma
 
 1. `README.md`
 2. [`docs/USING_THIS_LIBRARY.md`](docs/USING_THIS_LIBRARY.md): which item fits which need, and the command that copies it into another project. The same list for tools: `catalog/library-index.json`. A whole look in one file: `components/fidelity/design-systems/DESIGN-*.md`. Kits for your own data: `components/kit/README.md`. No item has the owner's visual verdict yet.
-3. `catalog/references.json`, `catalog/upstreams.json`
-4. `docs/CURATION_RULES.md` and `THIRD_PARTY_NOTICES.md`
-5. `docs/PROJECT_HANDOFF.md`
-6. Only for the old v0.2 components (`LEGACY_GENERIC`): `catalog/components.json`, `components/README.md`, `docs/COMPONENT_PROVENANCE.md`
+3. To build a page from this library, here or in another project: the skill [`skill/design-reference-library/SKILL.md`](skill/design-reference-library/SKILL.md), from picking an item to the checked report
+4. `catalog/references.json`, `catalog/upstreams.json`
+5. `docs/CURATION_RULES.md` and `THIRD_PARTY_NOTICES.md`
+6. `docs/PROJECT_HANDOFF.md`
+7. Only for the old v0.2 components (`LEGACY_GENERIC`): `catalog/components.json`, `components/README.md`, `docs/COMPONENT_PROVENANCE.md`
 
 ## Engineering references
 

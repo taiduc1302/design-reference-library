@@ -17,7 +17,7 @@ If your agent loads skills from a folder (for example `.claude/skills/`), you ca
 - The three commands:
   1. Pick: `python <LIB>/skill/design-reference-library/scripts/library_items.py --need "<what you need>"`
   2. Copy: `python <LIB>/scripts/export_component.py --id <id> --out <vendor>`
-  3. Check: `python <LIB>/skill/design-reference-library/scripts/check_consumer_page.py <page> --json page-check.json`, fill in the report (`check_consumer_report.py --new design-report.md`), then `python <LIB>/skill/design-reference-library/scripts/check_consumer_report.py design-report.md --page-results page-check.json --export <vendor>` must exit 0.
+  3. Check: `python <LIB>/skill/design-reference-library/scripts/check_consumer_page.py <page> --json page-check.json`, fill in the report (`check_consumer_report.py --new design-report.md`), then `python <LIB>/skill/design-reference-library/scripts/check_consumer_report.py design-report.md --page-results page-check.json --export <vendor>`. Exit 0: every point passed. Exit 4: complete, but name every open point to the person, it is not a pass. Anything else: not finished.
 - Keep `NOTICE.md` and the licence files of the copy with the code. Fixture data is fictional: never show it as real.
 ```
 <!-- snippet:end checkout -->
@@ -35,7 +35,7 @@ Someone ran the export for you; `<vendor>/design-reference-library/` is in the r
 - The three commands:
   1. Pick: `python <vendor>/design-reference-library/skill/design-reference-library/scripts/library_items.py --need "<what you need>"`
   2. Read: `python <vendor>/design-reference-library/skill/design-reference-library/scripts/library_items.py <id>` names the usage page, the look and the example of the item.
-  3. Check: `python <vendor>/design-reference-library/skill/design-reference-library/scripts/check_consumer_page.py <page> --json page-check.json`, fill in the report (`check_consumer_report.py --new design-report.md`), then `python <vendor>/design-reference-library/skill/design-reference-library/scripts/check_consumer_report.py design-report.md --page-results page-check.json --export <vendor>` must exit 0.
+  3. Check: `python <vendor>/design-reference-library/skill/design-reference-library/scripts/check_consumer_page.py <page> --json page-check.json`, fill in the report (`check_consumer_report.py --new design-report.md`), then `python <vendor>/design-reference-library/skill/design-reference-library/scripts/check_consumer_report.py design-report.md --page-results page-check.json --export <vendor>`. Exit 0: every point passed. Exit 4: complete, but name every open point to the person, it is not a pass. Anything else: not finished.
 - Do not edit the files of the copy. Keep `NOTICE.md` and the licence files with the code. Fixture data is fictional: never show it as real.
 ```
 <!-- snippet:end export -->
