@@ -12,7 +12,7 @@ test('motion: the stylesheet and the module name the same times and curves', () 
 });
 
 test('motion: wrong calls are refused, a place without animation changes at once', async () => {
-  for (const v of [null, 5, [{}], ['a']]) assert.throws(() => reveal(v), (e) => e instanceof TypeError); await assert.rejects(() => moveList(null, () => {}), MotionError);
+  for (const v of [undefined, null, 5, {}, [{}], ['a'], 'section']) assert.throws(() => reveal(v), (e) => e instanceof MotionError && /^elements must be an element or a list/.test(e.message)); await assert.rejects(() => moveList(null, () => {}), MotionError);
   const doc = { activeElement: null, defaultView: null }; const list = { nodeType: 1, ownerDocument: doc, children: [], contains: () => false };
   await assert.rejects(() => moveList(list, 5), /change must be a function/); await assert.rejects(() => moveList(list, () => {}, { speed: 1 }), /options\.speed is not an option/); await assert.rejects(() => moveList(list, () => {}, { duration: -1 }), /from 0 to 2000/);
   let done = false; await moveList(list, async () => { done = true; }); assert.equal(done, true); assert.equal(motionOff(doc), false); assert.doesNotThrow(() => reveal([]).destroy());

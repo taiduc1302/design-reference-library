@@ -1,6 +1,8 @@
 /* Skeleton kit. One slow change of brightness, no moving shine; with less motion asked for it stands still. */
-.kl { --kl-block: #E3E7EC; position: relative; overflow: hidden; }
+/* The whole width of the place, also where it lays its children out in a row, a grid or columns. */
+.kl { --kl-block: #E3E7EC; position: relative; box-sizing: border-box; flex: none; grid-area: 1 / 1 / -1 / -1; column-span: all; width: 100%; overflow: hidden; }
 [data-theme='dark'] .kl, .kl[data-theme='dark'] { --kl-block: #2A323E; }
+@media (prefers-color-scheme: dark) { [data-theme='auto'] .kl, .kl[data-theme='auto'] { --kl-block: #2A323E; } }
 .kl > i { position: absolute; background: var(--kl-block); animation: kl-wait 1.8s ease-in-out 0.4s infinite; }
 .kl-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @keyframes kl-wait { 50% { opacity: 0.5; } }
