@@ -797,3 +797,13 @@ test('rank card: with reduced motion the insights of a narrow card stay reachabl
   assert.match(reduced, /\.crk \.crk-tip \{ transition: visibility 0s 0\.4s; \}/);
   assert.match(reduced, /\.crk \.crk-content \{ transition: none; \}/);
 });
+
+test('radar, peak card and notification panels: null options are no options (OPT-1); an inherited key is no dimension', () => {
+  const plain = (html) => html.replace(/\b(crd|cpk|cnp)-\d+/g, '$1');
+  const peak = Object.values(BASE_PEAK_CARDS)[0];
+  for (const [render, input] of [[renderRadar, BASE_RADAR], [renderPeakCard, peak], [renderNotificationsComplete, Object.values(COMPLETE_STATES)[0]],
+    [renderPage2Notifications, Object.values(PAGE2_STATES)[0]], [renderInsightsPanel, Object.values(INSIGHTS_STATES)[0]]]) {
+    assert.equal(plain(render(input, null)), plain(render(input)), render.name);
+  }
+  for (const dimension of ['constructor', 'toString', '__proto__']) assert.throws(() => computePeakCardModel({ ...peak, dimension }), { name: 'RangeError', message: /^dimension must be one of / });
+});

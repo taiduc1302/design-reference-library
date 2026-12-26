@@ -213,6 +213,7 @@ Every error names the field. `renderExecutiveSummary`, `mountExecutiveSummary`, 
 | `metricOrder` = `9` | a number other than 0 to 4 | `RangeError` | `metricOrder must be an integer from 0 to 4` |
 | `metricOrder` = `"1"` | not a number | `TypeError` | `metricOrder must be an integer from 0 to 4` |
 | `allYearsLabel` = `" "` | empty, blank or not a string | `TypeError` | `allYearsLabel must be a non-empty string` |
+| `tileImages` = `"./transit.webp"` | tileImages is not an object keyed by metric order (a string, an array) | `TypeError` | `tileImages must be an object { metric order: url }` |
 <!-- usage:end throws -->
 
 ### What is accepted silently

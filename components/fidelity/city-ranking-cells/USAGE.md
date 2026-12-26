@@ -333,7 +333,7 @@ Every `render…`, `…Svg`, `…Label` and `compute…` function works without 
 - "Three largest" keeps ties: four or more cells can be blue (SOURCE.md, `TOPN`).
 - A missing previous year counts as 0, so the first year of a series shows the value itself as the change and is usually blue (SOURCE.md N3).
 - A missing year inside 2015–2024 pulls the sparkline far below the image at that point (SOURCE.md N5).
-- A selected year outside 2015–2024, or one for which the city has no row, puts the sparkline's dot outside the image (source behaviour). The text alternative then does not say "marked", and `warnings` names the year.
+- A selected year outside 2015–2024 puts the sparkline's dot outside the image, and one for which the city has no row puts it outside the image or off the line, because the missing value counts as 0 (source behaviour). The text alternative then does not say "marked", and `warnings` names the year.
 - The source writes raw SVG after `data:image/svg+xml;utf8,`; here the URI is percent-encoded (SOURCE.md D1).
 - Defects found while writing this file are listed in [`docs/handoff/usage-docs.md`](../../../docs/handoff/usage-docs.md).
 

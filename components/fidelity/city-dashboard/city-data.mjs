@@ -62,7 +62,7 @@ export const subtract = (a, b) => (isBlank(a) && isBlank(b) ? BLANK : (isBlank(a
 /**
  * Checks the state of a City page and names the first field that is wrong, instead of a page with empty cards.
  * An empty `rows` or `cities` array is a page that has no data yet, not an error.
- * @param {object} state  { data, city?, year?, periodYear?, metricOrder?, allYearsLabel? }
+ * @param {object} state  { data, city?, year?, periodYear?, metricOrder?, allYearsLabel?, tileImages? }
  * @param {{prefix?: string, strict?: boolean}} [options]  `prefix` before the field names; `strict` (default): a city that is
  *   not listed and a year without a row are errors too (the report draws an empty frame for them and warns)
  */
@@ -88,6 +88,7 @@ export function checkCityState(state, { prefix = '', strict = true } = {}) {
   if (state.year != null) requireYear(state.year, `${prefix}year`);
   if (state.periodYear != null) requireYear(state.periodYear, `${prefix}periodYear`);
   if (state.allYearsLabel != null) requireText(state.allYearsLabel, `${prefix}allYearsLabel`);
+  if (state.tileImages != null && (typeof state.tileImages !== 'object' || Array.isArray(state.tileImages))) throw new TypeError(`${prefix}tileImages must be an object { metric order: url }`);
   const order = state.metricOrder ?? 0;
   if (typeof order !== 'number' || !METRICS[order]) throw new (typeof order === 'number' ? RangeError : TypeError)(`${prefix}metricOrder must be an integer from 0 to 4`);
   if (!strict) return;

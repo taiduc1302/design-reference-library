@@ -195,9 +195,10 @@ const wrap = (page, inner, panel = '') => `<div class='cty' data-page='${escapeH
 
 // ---------------------------------------------------------------- pages
 /** Ids of the cards start with `opts.idPrefix`, so two reports on one page do not share them. */
-const idStart = ({ idPrefix } = {}) => (idPrefix ? `${idPrefix}-` : '');
+const idStart = (opts) => (opts?.idPrefix ? `${opts.idPrefix}-` : '');
 
-export function renderPerformancePage(state, opts = {}) {
+export function renderPerformancePage(state, options = {}) {
+  const opts = options ?? {};
   const L = REPORT_LAYOUT.Performance;
   const year = pageYear(state, 'Performance');
   const city = state.city ?? null;
@@ -214,7 +215,8 @@ export function renderPerformancePage(state, opts = {}) {
     visual('navButton', L.navButton, renderImageButton(NAV_BUTTON_SVG, { label: '10-Year Overview', page: '10 Year Overview' }));
 }
 
-export function renderRankingPage(state, opts = {}) {
+export function renderRankingPage(state, options = {}) {
+  const opts = options ?? {};
   const L = REPORT_LAYOUT.Ranking;
   const year = pageYear(state, 'Ranking');
   const ctx = { city: state.city ?? null, year };
@@ -225,7 +227,8 @@ export function renderRankingPage(state, opts = {}) {
       visual(`${c.dim}Rank`, L[`${c.dim}Rank`], ctx.city === null ? '' : safe(() => renderRankCard(rankCardInput(state.data, c.dim, ctx), { idPrefix: `${idStart(opts)}crk-${c.dim}` })))).join('');
 }
 
-export function renderTemporalPage(state, opts = {}) {
+export function renderTemporalPage(state, options = {}) {
+  const opts = options ?? {};
   const L = REPORT_LAYOUT['Temporal Analysis'];
   const t = temporalMeasures(state.data, { city: state.city ?? null, year: pageYear(state, 'Temporal Analysis') });
   return shell('Temporal Analysis', L, state, { ...opts, headerTitle: 'Temporal Analysis' }) +
@@ -234,7 +237,8 @@ export function renderTemporalPage(state, opts = {}) {
     visual('navButton', L.navButton, renderImageButton(NAV_BUTTON_SVG, { label: '10-Year Overview', page: '10 Year Overview' }));
 }
 
-export function renderOverviewPage(state, opts = {}) {
+export function renderOverviewPage(state, options = {}) {
+  const opts = options ?? {};
   const L = REPORT_LAYOUT['10 Year Overview'];
   const year = pageYear(state, '10 Year Overview');
   const city = state.city ?? null;
@@ -256,7 +260,8 @@ function isWebHref(href) {
 
 /** `opts.coverArt` replaces the drawing: SVG markup written by the author of the page. It is inserted as it is, scripts included, so
  *  never pass text that comes from a user or from data. The texts and the link of `state` are escaped and checked. */
-export function renderWelcomePage(state, opts = {}) {
+export function renderWelcomePage(state, options = {}) {
+  const opts = options ?? {};
   if (opts.coverArt != null && typeof opts.coverArt !== 'string') throw new TypeError('coverArt must be a string of SVG markup');
   const L = REPORT_LAYOUT.Welcome;
   const link = state.welcomeLink;
@@ -289,7 +294,8 @@ function notificationsHtml(state, page, idPrefix) {
   }, "<p class='cnp-empty'>No notifications available</p>");
 }
 
-export function renderPanel(state, page, opts = {}) {
+export function renderPanel(state, page, options = {}) {
+  const opts = options ?? {};
   if (state.panel === 'filter') {
     const P = PANEL_LAYOUT.filter;
     const year = pageYear(state, page);

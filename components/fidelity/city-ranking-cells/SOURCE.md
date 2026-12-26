@@ -48,7 +48,7 @@ Each `compute*Model` mirrors its measure's VARs over a typed table `{ city, citi
 - **N7** — As in the Page-4 sparkline, the area (`fill-opacity` 0.2) and the dot have no initial opacity: they show for the first second, drop to 0 when their `begin='1s'` animations start, then fade in. The gap/YoY SVGs have `width`/`height` but no `viewBox`; Chromium scales them into 77 × 22 (seen in the evidence).
 - **N8 — contrast (computed):** blue `#1565C0` on `#E3F2FD` 5.03:1, red `#C62828` on `#FFEBEE` 4.92:1, neutral `#252423` on white 15.49:1, at about 11.7 px rendered (40 px × 22/75); sparkline line `#BDBDBD` 1.88:1 (decorative; the value is in the YoY/gap cells and the alt text).
 - **N9** — `TOPN(3, …)` twice, with blue tested first: with six cities or fewer every pill is coloured, and for a year without any row all values are BLANK, tie, and every empty cell is blue. Kept.
-- **N10** — `SelectedX`/`SelectedY` have no bounds: a selected year outside 2015 to 2024, or one without a row for the city, puts the dot outside the image. Kept.
+- **N10** — `SelectedX`/`SelectedY` have no bounds: a selected year outside 2015 to 2024 puts the dot outside the image. A year without a row for the city counts as 0: the dot falls outside the image too, or, when the lowest value is small against the range, inside it but off the line. Kept; the text alternative says "marked" in none of these cases.
 
 ## Evidence (2026-12-10, Chromium 151.0.7922.34 via Playwright, Windows 11)
 

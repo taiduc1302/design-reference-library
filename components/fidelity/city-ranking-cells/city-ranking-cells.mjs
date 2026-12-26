@@ -274,7 +274,7 @@ export function sparklineCellLabel(input, options = {}) {
   const m = computeSparklineModel(input);
   if (!m.visible) return '';
   const what = metric ? `${metric} ` : '';
-  const dot = m.dotVisible ? `; ${m.SelectedYear} marked, ${m.up ? 'not down' : 'down'} from ${m.SelectedYear - 1}` : '';
+  const dot = m.dotVisible && m.ValCurrent !== null ? `; ${m.SelectedYear} marked, ${m.up ? 'not down' : 'down'} from ${m.SelectedYear - 1}` : '';
   return `${m.CurrentCity} ${what}trend ${m.XMinYear}–${m.XMaxYear}${dot}`;
 }
 

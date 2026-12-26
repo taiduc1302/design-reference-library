@@ -320,3 +320,13 @@ test('report: the cover art is the markup of the page author, and must be a stri
   assert.equal(page(null), page(undefined));
   for (const bad of [5, {}, ['<svg/>']]) assert.throws(() => page(bad), { name: 'TypeError', message: 'coverArt must be a string of SVG markup' });
 });
+
+import * as reportPages from '../fidelity/city-dashboard/city-report.mjs';
+test('report pages: the exported page functions take null options (OPT-1)', () => {
+  for (const [name, state] of [['Performance', { page: 'Performance' }], ['Ranking', { page: 'Ranking' }], ['Temporal', { page: 'Temporal Analysis' }], ['Overview', { page: '10 Year Overview' }], ['Welcome', { page: 'Welcome' }]]) {
+    const render = reportPages[`render${name}Page`]; const input = { ...REPORT_BASE, ...state }; const plain = (html) => html.replace(/\b(crd|cpk|cnp|cdc|crk)-\d+/g, '$1');
+    assert.equal(plain(render(input, null)), plain(render(input)), name);
+  }
+  const open = { ...REPORT_BASE, page: 'Ranking', panel: 'filter' };
+  assert.equal(reportPages.renderPanel(open, 'Ranking', null), reportPages.renderPanel(open, 'Ranking'));
+});

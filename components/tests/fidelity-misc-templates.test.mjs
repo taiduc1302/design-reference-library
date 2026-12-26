@@ -364,3 +364,13 @@ test('metric image: a metric left out of the images keeps its placeholder, null 
   for (const bad of ['x', 5, ['/a.png']]) assert.throws(() => selectMetricImage(0, bad), { name: 'TypeError', message: 'images must be an object { metric: url }' });
   assert.equal(selectMetricImage(null, images), null);
 });
+
+test('sparkline cell: a selected year without a row is not called marked, wherever its dot lands (CRC-1)', () => {
+  const values = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const cities = Object.fromEntries(['A', 'B', 'C'].map((city, k) => [city, values.map((value, i) => ({ year: 2015 + i, value: value + k })).filter((r) => city !== 'A' || r.year !== 2018)]));
+  const input = { city: 'A', selectedYear: 2018, cities };
+  const model = trendModel(input);
+  assert.equal(model.dotVisible, true, 'the blank counts as 0, and the dot lies inside the image');
+  assert.equal(trendLabel(input), 'A trend 2015–2024');
+  assert.match(trendLabel({ ...input, selectedYear: 2019 }), /; 2019 marked/);
+});

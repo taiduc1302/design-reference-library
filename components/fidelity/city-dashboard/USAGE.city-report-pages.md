@@ -133,13 +133,13 @@ The same state, with the rows written out, is `examples[1]` of [`city-report-pag
 | `shellFrameSvg` | `shellFrameSvg({ support = 'SUPPORT', supportY = 580.4, parts = '', emblem = EMBLEM, height = 720 } = {})` | 0 | The page frame for any content: |
 | `FRAME_SHAPES` | constant (object) | – | Frame shapes of the page SVGs: |
 | `pageYear` | `pageYear(state, page)` | 2 | Year filter seen by a page. |
-| `renderPerformancePage` | `renderPerformancePage(state, opts = {})` | 1 |  |
-| `renderRankingPage` | `renderRankingPage(state, opts = {})` | 1 |  |
-| `renderTemporalPage` | `renderTemporalPage(state, opts = {})` | 1 |  |
-| `renderOverviewPage` | `renderOverviewPage(state, opts = {})` | 1 |  |
-| `renderWelcomePage` | `renderWelcomePage(state, opts = {})` | 1 | `opts.coverArt` replaces the drawing: |
+| `renderPerformancePage` | `renderPerformancePage(state, options = {})` | 1 |  |
+| `renderRankingPage` | `renderRankingPage(state, options = {})` | 1 |  |
+| `renderTemporalPage` | `renderTemporalPage(state, options = {})` | 1 |  |
+| `renderOverviewPage` | `renderOverviewPage(state, options = {})` | 1 |  |
+| `renderWelcomePage` | `renderWelcomePage(state, options = {})` | 1 | `opts.coverArt` replaces the drawing: |
 | `WELCOME_ART` | constant (string) | – | Original placeholder art where the cover video was: |
-| `renderPanel` | `renderPanel(state, page, opts = {})` | 2 |  |
+| `renderPanel` | `renderPanel(state, page, options = {})` | 2 |  |
 | `renderCityReport` | `renderCityReport(state, options = {})` | 1 | One report page as HTML. |
 | `computeReportWarnings` | `computeReportWarnings(state)` | 1 | Sentences about what the page of `state` draws as the source draws it although it is probably not meant. |
 | `mountCityReport` | `mountCityReport(target, input, options = {})` | 2 | Mounts the report with navigation, filters, panels and the pages' interactions; returns { update, state, destroy }. |

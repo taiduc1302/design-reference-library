@@ -176,6 +176,7 @@ test('Executive Summary: an input that is plainly wrong throws and names the fie
     [{ ...state, year: '2024' }, 'TypeError', 'year must be an integer year'], [{ ...state, year: 2030 }, 'RangeError', 'year 2030 has no row in data.rows'],
     [{ ...state, metricOrder: 9 }, 'RangeError', 'metricOrder must be an integer from 0 to 4'], [{ ...state, metricOrder: '1' }, 'TypeError', 'metricOrder must be an integer from 0 to 4'],
     [{ ...state, allYearsLabel: 5 }, 'TypeError', 'allYearsLabel must be a non-empty string'],
+    [{ ...state, tileImages: 'img.png' }, 'TypeError', 'tileImages must be an object { metric order: url }'], [{ ...state, tileImages: ['a.png'] }, 'TypeError', 'tileImages must be an object { metric order: url }'],
   ];
   for (const [input, name, message] of cases) {
     assert.throws(() => renderExecutiveSummary(input), { name, message }, message);

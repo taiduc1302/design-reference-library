@@ -77,7 +77,8 @@ let counter = 0;
  *   host's height, cuts what does not fit (a host wider than tall loses the top and bottom). 'contain' scales the chart to
  *   the smaller side of the host, so nothing is cut.
  */
-export function renderRadar(input, { idPrefix, animate = true, fit } = {}) {
+export function renderRadar(input, options = {}) {
+  const { idPrefix, animate = true, fit } = options ?? {};
   if (fit != null && fit !== 'source' && fit !== 'contain') throw new RangeError('fit must be "source" or "contain"');
   const m = computeRadarModel(input);
   const id = idStem(idPrefix, `crd-${++counter}`);

@@ -327,6 +327,15 @@
       "when": "empty, blank or not a string",
       "error": "TypeError",
       "message": "allYearsLabel must be a non-empty string"
+    },
+    {
+      "pointer": "/tileImages",
+      "mutation": {
+        "set": "./transit.webp"
+      },
+      "when": "tileImages is not an object keyed by metric order (a string, an array)",
+      "error": "TypeError",
+      "message": "tileImages must be an object { metric order: url }"
     }
   ],
   "x-fallbacks": [

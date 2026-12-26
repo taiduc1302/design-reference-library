@@ -66,7 +66,7 @@ Where the source does the same, the default output is unchanged and the caller i
 
 Reproduced on the code before each repair. Where the source does the same (its DAX was read), the drawing is unchanged and the model's `warnings` say so.
 
-- FMT-1, in part: above 10 million `roundHalfAway` rounds on the decimal digits, so `formatFixed(123456789, '0.0')` gives `123456789.0`; up to that limit nothing changed (1,680,008 values compared, halves included, none differs). The rest stays under "Open defects".
+- FMT-1, in part: above 10 million `roundHalfAway` rounds on the decimal digits JavaScript prints for the number, at any size, so `formatFixed(123456789, '0.0')` gives `123456789.0`; up to that limit nothing changed (1,680,008 values compared, halves included, none differs). The rest stays under "Open defects".
 - CTS-4: `computeSparklineModel` without the `city` member throws; `city: null` still draws nothing.
 - CPI-1: an array as input is `input must be an object` in the insight, dimension, rank, ranking and sparkline items and on the Executive Summary.
 - CPI-2: a number of 1e21 or more prints in full, without an exponent. The source has no range check, so a score outside 0 to 100 is still drawn; `warnings` names it.
@@ -84,8 +84,16 @@ Reproduced on the code before each repair. Where the source does the same (its D
 - CRP-2: the 10 Year Overview draws its frame for a city without rows; the sparkline cells stay empty.
 - CRP-4: source behaviour (literals of the measures). The texts are unchanged; `warnings` says when the data does not run from 2015 to 2024.
 - CRP-7: `coverArt` is documented as trusted markup in the code and on the usage page, and must be a string. It is still inserted as it is.
-- OPT-1, the City functions: `null` options are no options.
+- OPT-1, the City functions: `null` options are no options, in the exported page functions of the report, the radar, the peak card and the notification panels too.
 - Two findings of a later reading: a tile image whose address holds a space, a quote, "<" or ">" is shown (escaped) instead of dropped, and the schemas refuse a text that is a lone byte order mark in every engine, as the code does.
+
+After an independent reading of these repairs:
+
+- CRK-4: with reduced motion Tab did not reach the scrolling insights of a narrow card and the focus was lost; it now works as with motion.
+- TWR-5: a selected country that is listed under exactly the given name is accepted, also when another listed name shortens to it ("China" beside "China, mainland").
+- CRC-1: a year without a row is never called "marked"; the dot can lie inside the image, off the line.
+- EXS-1: `tileImages` that is not an object throws. The peak card names an inherited object key (`constructor`) as an unknown dimension.
+- The dashboard kit's `cityExecutiveShell` prints `allYearsLabel`. It checks its input like `renderExecutiveSummary`, so an unlisted city or a year without a row throws there too; before 2026-12-25 it drew a page with empty cards.
 
 ## Added on 2026-12-25: usage pages for components
 
@@ -107,7 +115,7 @@ Repaired while writing them, each with a test that failed before:
 
 None of these stops normal use.
 
-- FMT-1, what is left: up to 10 million `roundHalfAway` (`peaches-kpi-row.mjs`) keeps its old arithmetic, value for value, because it decides the rounding of every port. The fault begins below that limit (measured against the decimal digits, 200,000 numbers per range): a number that already has the printed decimals comes out one last digit too high from 5 million with two decimals (`5523611.76` becomes `5523611.77`) and from 500,000 with three; a number just below a half can be rounded up from about 1 million with one decimal, 100,000 with two and 10,000 with three. The ports themselves were measured to pass numbers up to about 1,300, so no drawing is affected. Rounding on the digits everywhere would repair it and change such results; that needs a decision. `peaches-dashboard/peaches-data.mjs` (line 39) and `components/kit/charts/peaches.mjs` (line 191) hold copies of the old correction, and `formatDax` in `city-dashboard/city-data.mjs` has its own and prints an exponent from 1e21.
+- FMT-1, what is left: up to 10 million `roundHalfAway` (`peaches-kpi-row.mjs`) keeps its old arithmetic, value for value, because it decides the rounding of every port. The fault begins below that limit (measured against the decimal digits, 200,000 numbers per range): a number that already has the printed decimals comes out one last digit too high from 5 million with two decimals (`5523611.76` becomes `5523611.77`) and from 500,000 with three; a number that lies below a half by less than a billionth of its own size is rounded up (`123456.7849` to two decimals gives `123456.79`; in random numbers the first case with two decimals was near 30,000). The ports themselves were measured to pass numbers up to about 1,300, so no drawing is affected. Rounding on the digits everywhere would repair it and change such results; that needs a decision. `peaches-dashboard/peaches-data.mjs` (line 39) and `components/kit/charts/peaches.mjs` (line 191) hold copies of the old correction, and `formatDax` in `city-dashboard/city-data.mjs` has its own and prints an exponent from 1e21.
 - CYP-2 `pillSvg` in `components/fidelity/city-yoy-pill/city-yoy-pill.mjs` (the function the chart kit uses): it has no width guard; `yoyPillSvg` has one since CYP-1.
 - OPT-1 options passed as `null` end in the engine's destructuring `TypeError` in `renderTestDonut`, `donutSvg` and `renderWithWithoutToggle`. The City functions on the first list were repaired on 2026-12-25. Expected: `null` is no options.
 - WTD-1 `donutSvg` (`peaches-test-donut.mjs`): `idPrefix` defaults to the fixed `wtd` and is escaped but not checked, so two drawings made with `donutSvg` share one title id. `renderTestDonut` is not affected.
