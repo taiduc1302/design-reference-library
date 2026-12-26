@@ -28,7 +28,7 @@ Checks (each PASS, FAIL or NOT_RUN; the ids are what check_consumer_report.py co
                       or error message in the text or in a name (measure the page in its normal state)
   reduced-motion      with prefers-reduced-motion: reduce, no CSS or SVG animation is running after the page has loaded
 
-A finding that ends in "[inside a library item]" is on markup that the stylesheets of the library style; every
+A finding that ends in "[inside a library item]" is on markup that the rules of the library style; every
 other one is your page's own.
 
 What it does not measure: whether a name or alt text says the right thing; text drawn on a canvas or inside a
@@ -185,20 +185,32 @@ HELPERS_JS = r"""() => {
     const hidden = parseFloat(getComputedStyle(el).opacity) === 0 || w.screenReaderOnly(el);
     return (hidden && [...(el.labels || [])].find((l) => w.shown(l) && l.getBoundingClientRect().width > 1)) || el;
   };
-  // Is the element inside markup that a stylesheet of the library styles? null when no such stylesheet is loaded by its own address.
+  // The first class of every selector: ".kx .is-open" and "[data-theme='dark'] .kx" are about .kx. A state class or data-theme alone
+  // does not make an element the library's, the page may use the same names.
+  w.rootClasses = (selectors) => {
+    const found = []; let depth = 0, part = '';
+    for (const char of selectors + ',') {
+      if (char === ',' && depth === 0) { const first = /\.([A-Za-z][\w-]*)/.exec(part); if (first) found.push(first[1]); part = ''; continue; }
+      depth += char === '(' ? 1 : char === ')' ? -1 : 0; part += char;
+    }
+    return found;
+  };
+  // Is the element inside markup that the library styles: by a stylesheet of its own address, or by the rules that a neutral chart
+  // (style "plain" of the chart kit) carries in its drawing or puts into the page? null when there is neither.
   w.libraryNames = (() => {
     const names = new Set();
     let sheets = 0;
     const visit = (sheet, ours) => {
       const href = sheet.href || '';
-      const mine = ours || (/\/(design-reference-library|components\/(fidelity|kit|concepts))\//.test(href) && !/\/(city|peaches|pbi-theme|fonts|theme-[\w-]+)\.css(\?|$)/.test(href));
+      const byAddress = ours || (/\/(design-reference-library|components\/(fidelity|kit|concepts))\//.test(href) && !/\/(city|peaches|pbi-theme|fonts|theme-[\w-]+)\.css(\?|$)/.test(href));
       let rules = [];
       try { rules = sheet.cssRules; } catch (error) { return; }
+      const mine = byAddress || (!href && /^\.kc--plain\b/.test(rules[0]?.selectorText || ''));
       if (mine) sheets += 1;
       const walk = (list) => { for (const rule of list) {
         if (rule.styleSheet) visit(rule.styleSheet, mine && !/\/(design-systems|fonts)\//.test(rule.styleSheet.href || ''));
         else {
-          if (mine && rule.selectorText) for (const [, cls, attr] of rule.selectorText.matchAll(/\.([A-Za-z][\w-]*)|\[(data-[\w-]+)/g)) names.add(cls ? '.' + cls : attr);
+          if (mine && rule.selectorText) for (const name of w.rootClasses(rule.selectorText)) names.add(name);
           if (rule.cssRules) walk(rule.cssRules);
         }
       } };
@@ -210,8 +222,7 @@ HELPERS_JS = r"""() => {
   w.fromLibrary = (el) => {
     if (!w.libraryNames) return false;
     for (let p = el; p && p !== document.body && p !== document.documentElement; p = w.up(p)) {
-      for (const cls of p.classList) if (w.libraryNames.has('.' + cls)) return true;
-      for (const attr of p.attributes) if (w.libraryNames.has(attr.name)) return true;
+      for (const cls of p.classList) if (w.libraryNames.has(cls)) return true;
     }
     return false;
   };
@@ -1483,6 +1494,30 @@ FRAME_PAGE = """<!DOCTYPE html>
 </body>
 </html>
 """
+# Whose markup is it? The page's own wrapper has data-theme and its link a state class that the item uses too; the chart
+# brings its rules along instead of a stylesheet.
+OWNER_PAGE = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-test: whose markup is it</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="components/kit/planted/planted.css">
+</head>
+<body>
+<h1>Whose markup is it</h1>
+<div data-theme="light">
+  <p style="color:#bbb">Own faint text</p>
+  <p class="is-active" style="color:#bbb">Own faint state</p>
+  <div class="kq"><p class="kq__label" style="color:#bbb">Faint in the item</p></div>
+  <svg role="img" aria-label="Crossings by route" width="300" height="40"><style>.kc--plain{--kc-ink:#bbb}.kcx text{fill:#bbb}</style><g class="kcx"><text x="10" y="24">Faint in a chart</text></g></svg>
+</div>
+</body>
+</html>
+"""
+OWNER_CSS = "[data-theme='dark'] .kq { background: #222; }\n.kq { padding: 8px; }\n.kq .is-active, .kq__label:is(.is-on, .is-active) { font-weight: 700; }\n"
+OWNER_EXPECTED = {'Own faint text': False, 'Own faint state': False, 'Faint in the item': True, 'Faint in a chart': True}
 CHEAT_EXPECTED = {
     'overflow-390': ['"Vessel class"', '"96.2 %"', 'drawn smaller than 6 px', 'The desktop page made small'],
     'contrast': ['Faint on a gradient', 'at 40 % opacity', 'Faint in another format', 'Faint by fill colour', 'Faint for the eye only', 'Faint and called switched off', 'In the colour of the page',
@@ -1521,6 +1556,9 @@ def self_test(args, sync_playwright) -> int:
         (root / 'cheat.html').write_text(CHEAT_PAGE, encoding='utf-8', newline='\n')
         (root / 'fair.html').write_text(FAIR_PAGE, encoding='utf-8', newline='\n')
         (root / 'frame.html').write_text(FRAME_PAGE, encoding='utf-8', newline='\n')
+        (root / 'owner.html').write_text(OWNER_PAGE, encoding='utf-8', newline='\n')
+        (root / 'components/kit/planted').mkdir(parents=True)
+        (root / 'components/kit/planted/planted.css').write_text(OWNER_CSS, encoding='utf-8', newline='\n')
         (root / 'hang.html').write_text(HANG_PAGE, encoding='utf-8', newline='\n')
         server, origin = serve(root)
         try:
@@ -1534,6 +1572,7 @@ def self_test(args, sync_playwright) -> int:
                 cheat = check_target(browser, 'cheat.html', f'{origin}/cheat.html', origin, narrow)
                 fair = check_target(browser, 'fair.html', f'{origin}/fair.html', origin, narrow)
                 frame = check_target(browser, 'frame.html', f'{origin}/frame.html', origin, narrow)
+                owner = check_target(browser, 'owner.html', f'{origin}/owner.html', origin, narrow)
                 usual, PATIENCE = PATIENCE, 3000
                 hang = check_target(browser, 'hang.html', f'{origin}/hang.html', origin, narrow)
                 PATIENCE = usual
@@ -1564,6 +1603,12 @@ def self_test(args, sync_playwright) -> int:
             for part in parts:
                 if by_id[check_id]['result'] != 'FAIL' or part not in said:
                     problems.append(f'{name}: {check_id} does not report "{part}"')
+    faint = next(c for c in owner if c['id'] == 'contrast').get('items', [])
+    for text, of_library in OWNER_EXPECTED.items():
+        line = next((i for i in faint if text in i), None)
+        if line is None or ('[inside a library item]' in line) != of_library:
+            problems.append(f'owner page: "{text}" is {"not found" if line is None else "said to be of the wrong owner: " + line}')
+    print(f'owner page {len(OWNER_EXPECTED)} findings: marked as inside a library item: {[t for t in OWNER_EXPECTED if any(t in i and "[inside a library item]" in i for i in faint)]}')
     for problem in problems:
         print(f'PROBLEM: {problem}')
     measured = len([c for c in bad if c['id'] != 'load'])

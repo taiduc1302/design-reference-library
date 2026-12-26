@@ -364,6 +364,33 @@ test('page results of another page, of an older state or changed by hand are ref
   refused(other, /not the --json output of check_consumer_page\.py/);
 }));
 
+test('a finding is said to be inside a library item only on markup of the library', async () => {
+  // The browser runs the same lines in --self-test ("owner page"); here they get a page made of plain objects.
+  const lines = /(?:  \/\/ The first class of every selector[\s\S]*?)?  \/\/ Is the element inside markup[\s\S]*?(?=  w\.where = )/.exec(read(PAGE))[0];
+  const page = (styleSheets) => {
+    const w = { up: (el) => el.parent };
+    const document = { styleSheets, body: {}, documentElement: {} };
+    new Function('w', 'document', lines)(w, document);
+    return w;
+  };
+  const el = (classes, parent, ...attributes) => ({ classList: classes, attributes: attributes.map((name) => ({ name })), parent });
+  const sheet = (href, ...selectors) => ({ href, cssRules: selectors.map((selectorText) => ({ selectorText })) });
+  const kit = page([sheet('http://localhost/design-reference-library/components/kit/x/kit-x.css', "[data-theme='dark'] .kx", '.kx, .kx-card', '.kx .is-active', '.kx__a:is(.is-on, .is-off):hover')]);
+  const wrapper = el(['app'], null, 'data-theme');
+  assert.equal(kit.fromLibrary(el(['own'], wrapper)), false, 'data-theme on a wrapper of the page');
+  assert.equal(kit.fromLibrary(el(['is-active'], wrapper)), false, 'a state class of the page');
+  assert.equal(kit.fromLibrary(el(['is-off'], wrapper)), false);
+  assert.equal(kit.fromLibrary(el([], el(['kx'], wrapper))), true);
+  assert.equal(kit.fromLibrary(el(['kx-card'], wrapper)), true);
+  // A chart in the neutral look has no stylesheet: its rules are in the drawing or in the head of the page.
+  const { PLAIN_CSS } = await import(pathToFileURL(join(ROOT, 'components/kit/charts/plain-css.mjs')).href);
+  assert.match(PLAIN_CSS, /^\.kc--plain\{/, 'the rules of the neutral look begin with .kc--plain');
+  const plain = page([sheet(null, 'body', '.own'), sheet(null, '.kc--plain', '.kcx text')]);
+  assert.equal(plain.fromLibrary(el(['kcx'], wrapper)), true);
+  assert.equal(plain.fromLibrary(el(['own'], wrapper)), false);
+  assert.equal(page([sheet(null, 'body', '.own')]).libraryNames, null, 'a page without the library');
+});
+
 test('the page check refuses what it cannot check, and without a browser every check is NOT_RUN', { skip }, () => withFolder((folder) => {
   assert.equal(run(PAGE).status, 2);
   const remote = run(PAGE, 'https://example.org/report.html');
