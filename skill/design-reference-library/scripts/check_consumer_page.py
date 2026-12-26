@@ -41,8 +41,8 @@ long-text states are yours to produce. A page that shows nothing wrong can still
 The --json file records the date, the browser, the options and the SHA-256 of every file of your origin that the
 page loaded, so that check_consumer_report.py can tell when it belongs to another page or an older state.
 
-Exit code: 0 no FAIL; 1 at least one FAIL; 2 usage error; 3 the browser could not be started (every check
-is NOT_RUN: write NOT_RUN in the report, not PASS).
+Exit code: 0 no FAIL; 1 at least one FAIL; 2 usage error; 3 the browser could not be started, or gave
+no answer (what was not measured is NOT_RUN: write NOT_RUN in the report, not PASS).
 Needs Python 3.9+ and Python Playwright with its Chromium (pip install playwright; python -m playwright
 install chromium). Requests to other origins are blocked, so the check itself uses no network.
 """
@@ -66,6 +66,7 @@ from urllib.parse import quote, unquote, urlsplit
 HEIGHTS = {1440: 900, 1280: 800, 1024: 768, 768: 1024, 390: 844, 320: 740}
 DEFAULT_WIDTHS = '1440,390,320'
 LATER_MS = 600000  # page time that is fast-forwarded to bring late requests out
+PATIENCE = 90000  # ms the browser may take for one answer: a busy computer is slow, a page in an endless loop never answers
 SMALLEST_TEXT = 6  # px as drawn: below this a page was shrunk, not fitted
 LOOPBACK = ('localhost', '127.0.0.1', '::1')
 # Names that only occur in the fictional fixtures of design-reference-library: on your page they mean the example data is still shown.
@@ -784,6 +785,7 @@ def open_page(browser, url: str, origin: str, allowed: list[str], width: int, wa
             if request_url[:300] not in log['external']:
                 log['external'].append(request_url[:300])
             route.abort()
+    context.set_default_timeout(PATIENCE)
     context.route('**/*', on_route)
     page = context.new_page()
     if clock:
@@ -819,7 +821,7 @@ def open_page(browser, url: str, origin: str, allowed: list[str], width: int, wa
     page.on('pageerror', lambda error: log['errors'].append(f'page error: {str(error)[:240]}') if f'page error: {str(error)[:240]}' not in log['errors'] else None)
     page.on('response', on_response)
     page.on('requestfailed', on_failed)
-    response = page.goto(url, wait_until='load', timeout=30000)
+    response = page.goto(url, wait_until='load', timeout=60000)
     if response is not None and response.status >= 400:
         raise RuntimeError(f'the page answered HTTP {response.status}')
     try:
@@ -829,6 +831,7 @@ def open_page(browser, url: str, origin: str, allowed: list[str], width: int, wa
     if wait_for:
         page.wait_for_selector(wait_for, state='attached', timeout=15000)
     page.wait_for_timeout(wait_ms)
+    page.wait_for_function('() => true', timeout=PATIENCE)  # evaluate() itself would wait for ever
     page.evaluate(HELPERS_JS)
     return context, page
 
@@ -1484,6 +1487,10 @@ CHEAT_EXPECTED = {
     'external-requests': ['late.example.invalid', '1 of them only later', 'esm.sh/planted-on-click'],
     'placeholders': ['undefined in the name of svg'],
 }
+HANG_PAGE = """<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><title>Self-test: never rests</title><h1>Never rests</h1>
+<script>addEventListener('load', () => setTimeout(() => { for (;;); }, 100));</script></html>
+"""
 FRAME_NOT_RUN = ['keyboard-reach', 'focus-order', 'focus-visible', 'text-alternatives', 'contrast', 'placeholders', 'reduced-motion']
 # What the planted faults must be reported as (a part of one reported line).
 BAD_EXPECTED = {
@@ -1501,6 +1508,7 @@ TRAP_EXPECTED = {'focus-order': ['Tab does not leave'], 'keyboard-reach': ['Tab 
 
 
 def self_test(args, sync_playwright) -> int:
+    global PATIENCE
     with tempfile.TemporaryDirectory(prefix='ccp-selftest-') as folder:
         root = Path(folder)
         (root / 'good.html').write_text(GOOD_PAGE, encoding='utf-8', newline='\n')
@@ -1509,6 +1517,7 @@ def self_test(args, sync_playwright) -> int:
         (root / 'cheat.html').write_text(CHEAT_PAGE, encoding='utf-8', newline='\n')
         (root / 'fair.html').write_text(FAIR_PAGE, encoding='utf-8', newline='\n')
         (root / 'frame.html').write_text(FRAME_PAGE, encoding='utf-8', newline='\n')
+        (root / 'hang.html').write_text(HANG_PAGE, encoding='utf-8', newline='\n')
         server, origin = serve(root)
         try:
             with sync_playwright() as p:
@@ -1521,10 +1530,15 @@ def self_test(args, sync_playwright) -> int:
                 cheat = check_target(browser, 'cheat.html', f'{origin}/cheat.html', origin, narrow)
                 fair = check_target(browser, 'fair.html', f'{origin}/fair.html', origin, narrow)
                 frame = check_target(browser, 'frame.html', f'{origin}/frame.html', origin, narrow)
+                usual, PATIENCE = PATIENCE, 3000
+                hang = check_target(browser, 'hang.html', f'{origin}/hang.html', origin, narrow)
+                PATIENCE = usual
                 browser.close()
         finally:
             server.shutdown()
     problems = []
+    if [(c['id'], c['result']) for c in hang if c['result'] != 'NOT_RUN'] != [('load', 'FAIL')]:
+        problems.append('a page in an endless loop is not reported as FAIL of load and nothing else')
     for name, checks in (('good page', good), ('fair page', fair)):
         for check in checks:
             print(f'{name}  {check["result"]:8} {check["id"]}: {check["detail"][:150]}')
@@ -1618,11 +1632,19 @@ def main(argv: list[str] | None = None) -> int:
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True)
             report['browser'] = f'Chromium {browser.version}'
+            unmeasured = 0
             for number, (target, url, origin, base) in enumerate(resolved, 1):
                 args.shot_name = f'page{number}' if len(resolved) > 1 else 'page'
                 info: dict = {}
-                checks = check_target(browser, target, url, origin, args, info)
-                report['targets'].append({'target': target, 'url': url, 'library_styles': info.get('library_styles', False), 'checks': checks, 'files': file_records(info['files'], url, base)})
+                try:
+                    checks = check_target(browser, target, url, origin, args, info)
+                except Exception as error:  # noqa: BLE001 - what was not measured to the end is NOT_RUN, never a pass
+                    if type(error).__name__ != 'TimeoutError':
+                        raise
+                    unmeasured += 1
+                    checks = [{'id': 'load', 'result': 'NOT_RUN', 'detail': f'the browser gave no answer within {PATIENCE // 1000} s ({str(error).splitlines()[0][:120]}): '
+                                                                          'nothing was measured on this page. Is the computer busy? Run it again'}]
+                report['targets'].append({'target': target, 'url': url, 'library_styles': info.get('library_styles', False), 'checks': checks, 'files': file_records(info.get('files', {}), url, base)})
             browser.close()
     except Exception as error:  # noqa: BLE001 - a browser that cannot start is NOT_RUN, never a pass
         if type(error).__name__ in ('Error', 'TargetClosedError') or 'Executable doesn' in str(error):
@@ -1644,7 +1666,7 @@ def main(argv: list[str] | None = None) -> int:
         Path(args.json).parent.mkdir(parents=True, exist_ok=True)
         Path(args.json).write_text(json.dumps({**report, 'digest': digest_of(report)}, indent=2, ensure_ascii=False) + '\n', encoding='utf-8', newline='\n')
         print(f'wrote {args.json}')
-    return 1 if failed else 0
+    return 1 if failed else 3 if unmeasured else 0
 
 
 if __name__ == '__main__':
