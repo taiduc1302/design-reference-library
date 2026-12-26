@@ -26,7 +26,7 @@ Or text: `parseDiagram` reads the common part of Mermaid's `flowchart`, `sequenc
 
 ## The check
 
-`checkScene(layoutDiagram(input))` returns a list of problems in words, empty when no box, line, label, title or point covers another, no text leaves its box, every line ends at its boxes and no two lines share a stretch. A flow is laid out again with more air when the check finds something. The unit tests run it over 1,200 made-up diagrams; of 26,000 larger random flows it still found two lines on each other in four, all with more than twenty lines. Lines may cross.
+`checkScene(layoutDiagram(input))` returns a list of problems in words, empty when no box, line, label, title or point covers another, no text leaves its box, every line ends at its boxes and no two lines share a stretch. A flow is laid out again with more room when the check finds something. The unit tests run it over 1,200 made-up diagrams; 100,000 larger random flows and 6,000 random quadrants gave none. Should one be left, it stands in `scene.problems`, also after `mountDiagram`. Lines may cross.
 
 Write what happens on a line, not only "uses". More than about fifteen boxes are better as two diagrams.
 

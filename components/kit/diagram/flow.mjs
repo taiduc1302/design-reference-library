@@ -71,14 +71,16 @@ export function settle(want, weight, gaps, lo, hi) {
   return pools.flatMap((p) => new Array(p.n).fill(Math.round(Math.max(lo, Math.min(most, p.v))))).map((v, i) => v + off[i]);
 }
 
-/** The first of a few layouts, each with a little more air between the boxes, in which nothing covers anything; else the best of them. */
+/** Tries: air between the boxes, and room between the lines at the side of a box, so that a line can give way there. */
+const TRIES = [[0, 0], [5, 0], [0, 8], [9, 0], [9, 8], [14, 0], [22, 8]];
+/** The first of these layouts in which nothing covers anything; else the best of them. */
 export function layoutFlow(input, { direction = 'right' } = {}) {
   const read = readFlow(input); let best;
-  for (const air of [0, 5, 9, 14, 22]) { const scene = layoutOnce(read, direction, air); const n = checkScene(scene).length; if (!best || n < best.n) best = { n, scene }; if (!n) break; }
-  return best.scene;
+  for (const [air, loose] of TRIES) { const scene = layoutOnce(read, direction, air, loose); scene.problems = checkScene(scene); if (!best || scene.problems.length < best.problems.length) best = scene; if (!best.problems.length) break; }
+  return best;
 }
 
-function layoutOnce({ lanes, nodes, edges }, direction, air) {
+function layoutOnce({ lanes, nodes, edges }, direction, air, loose) {
   const down = direction === 'down';
   const back = breakCircles(nodes.length, edges);
   const links = edges.map((e, i) => (back.has(i) ? { a: e.to, b: e.from, i } : { a: e.from, b: e.to, i }));
@@ -127,15 +129,15 @@ function layoutOnce({ lanes, nodes, edges }, direction, air) {
     it.blocks = [block(n.label, { max, size: 14, weight: 600 }), ...(n.text ? [block(n.text, { max, size: 12, muted: true })] : [])];
     const w = Math.max(...it.blocks.map((b) => b.w)) + 2 * PAD + (n.kind === 'decision' || n.kind === 'start' || n.kind === 'end' ? 8 : 0);
     const h = it.blocks.reduce((s, b) => s + b.h, 0) + 2 * PAD - 4 + (n.kind === 'store' ? 10 : 0);
-    const sides = Math.max(...['out', 'in'].map((s) => it[s].reduce((a, p) => a + portNeed(p, s), 0))) + 12;
+    const sides = Math.max(...['out', 'in'].map((s) => it[s].reduce((a, p) => a + portNeed(p, s) + loose, 0))) + 12;
     it.c = Math.max(down ? w : h, sides); it.m = down ? h : w; it.c += it.c % 2;
   }
   const rankSize = rows.map((row) => Math.max(0, ...row.map((i) => items[i].m)));
   // Ports: where on its side a line leaves or enters, measured from the middle of the item.
   for (const it of items) for (const side of ['out', 'in']) {
     if (it.node < 0) { it[side].forEach((p) => { p[side] = 0; }); continue; }
-    let at = -it[side].reduce((a, p) => a + portNeed(p, side), 0) / 2;
-    for (const p of it[side]) { const need = portNeed(p, side); p[side] = Math.round(at + need / 2); at += need; }
+    let at = -it[side].reduce((a, p) => a + portNeed(p, side) + loose, 0) / 2;
+    for (const p of it[side]) { const need = portNeed(p, side) + loose; p[side] = Math.round(at + need / 2); at += need; }
   }
 
   // ---- cross axis
@@ -166,10 +168,19 @@ function layoutOnce({ lanes, nodes, edges }, direction, air) {
     const [a, b] = [items[it.in[0].a].at + it.in[0].out, items[it.out[0].b].at + it.out[0].in]; const bends = (v) => (v !== a) + (v !== b);
     for (const v of [a, b]) if (bends(v) < bends(it.at) && (k === 0 || v - items[row[k - 1]].at >= gapOf(row[k - 1], i)) && (k === row.length - 1 || items[row[k + 1]].at - v >= gapOf(i, row[k + 1])) && v >= bounds[it.lane][0] && v <= bounds[it.lane][1]) it.at = v;
   });
-  // A small step in a line looks like a mistake: move the port instead, where its neighbours leave room.
+  // A small step in a line looks like a mistake: move the port instead, or the box with all its lines, where the neighbours leave room.
   const slide = (it, side, p, to) => { const lim = (it.c - portNeed(p, side)) / 2; const others = it[side].filter((q) => q !== p); if (it.node < 0 || Math.abs(to) > lim || others.some((q) => Math.abs(q[side] - to) < (portNeed(p, side) + portNeed(q, side)) / 2 || (q[side] - to) * (q[side] - p[side]) < 0)) return false; p[side] = to; return true; };
   const [from, to] = [(p) => items[p.a].at + p.out, (p) => items[p.b].at + p.in];
-  for (const p of parts) { const d = to(p) - from(p); if (d && Math.abs(d) < 24) slide(items[p.b], 'in', p, p.in - d) || slide(items[p.a], 'out', p, p.out + d) || (slide(items[p.a], 'out', p, p.out + Math.round(d / 2)) && slide(items[p.b], 'in', p, p.in - (to(p) - from(p)))); }
+  const small = (p) => from(p) !== to(p) && Math.abs(to(p) - from(p)) < 24;
+  const cost = (run) => [...new Set(run.flatMap((i) => [...items[i].in, ...items[i].out]))].reduce((s, p) => s + (small(p) ? 3 : from(p) === to(p) ? 0 : 1), 0);
+  const shift = (i, d) => {
+    // The empty places of one straight line move together.
+    const run = [i]; if (items[i].node < 0) { for (let p = items[i].in[0]; items[p.a].node < 0 && from(p) === to(p); p = items[p.a].in[0]) run.push(p.a); for (let p = items[i].out[0]; items[p.b].node < 0 && from(p) === to(p); p = items[p.b].out[0]) run.push(p.b); }
+    const free = (j) => { const it = items[j]; const row = rows[it.rank]; const at = it.at + d; const [lo, hi] = bounds[it.lane]; const [prev, next] = [row[it.k - 1], row[it.k + 1]]; return !((prev !== undefined && at - items[prev].at < gapOf(prev, j)) || (next !== undefined && items[next].at - at < gapOf(j, next)) || at - it.c / 2 < lo || at + it.c / 2 > hi); };
+    if (!run.every(free)) return false;
+    const was = cost(run); const move = (by) => run.forEach((j) => { items[j].at += by; }); move(d); if (cost(run) < was) return true; move(-d); return false;
+  };
+  for (let pass = 0; pass < 4; pass += 1) for (const p of parts) { const d = to(p) - from(p); if (small(p)) shift(p.b, -d) || shift(p.a, d) || slide(items[p.b], 'in', p, p.in - d) || slide(items[p.a], 'out', p, p.out + d) || (slide(items[p.a], 'out', p, p.out + Math.round(d / 2)) && slide(items[p.b], 'in', p, p.in - (to(p) - from(p)))); }
   // Two lines that each end where the other begins cannot both turn first: one of the four ports gives way.
   for (let r = 0; r < count - 1; r += 1) {
     const ps = rows[r].flatMap((i) => items[i].out).filter((p) => from(p) !== to(p));

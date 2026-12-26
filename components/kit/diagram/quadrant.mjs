@@ -43,15 +43,21 @@ export function layoutQuadrant(input, { width = 720 } = {}) {
     const span = (side, mid, from, to) => [side > 0 ? mid + 1 : from + R + 2, side < 0 ? mid - 1 : to - R - 2]; const into = (v, [lo, hi]) => Math.max(lo, Math.min(hi, v));
     const dots = q.points.map((p) => { const [sx, sy] = [span(p.x - 0.5, midX, left, left + w), span(0.5 - p.y, midY, top, top + h)]; return { id: p.id, x: into(Math.round(left + 10 + p.x * (w - 20)), sx), y: into(Math.round(top + h - 10 - p.y * (h - 20)), sy), r: R, strong: p.strong, label: p.label, sx, sy }; });
     // Points that lie on each other are moved apart, step by step, so that each can be seen.
-    for (let pass = 0; pass < 600; pass += 1) {
-      let moved = false;
+    const home = dots.map((d) => [d.x, d.y]); let moved = true;
+    for (let pass = 0; pass < 100 && moved; pass += 1) {
+      moved = false;
       for (let i = 0; i < dots.length; i += 1) for (let j = i + 1; j < dots.length; j += 1) {
         const [a, b] = [dots[i], dots[j]]; const d = Math.hypot(b.x - a.x, b.y - a.y); if (d >= 2 * R + 2) continue;
         const angle = d ? Math.atan2(b.y - a.y, b.x - a.x) : (i * 7 + j) * 2.4; const push = (2 * R + 2 - d) / 2 + 0.5; moved = true;
         for (const [p, s] of [[a, -1], [b, 1]]) { p.x = into(p.x + s * push * Math.cos(angle), p.sx); p.y = into(p.y + s * push * Math.sin(angle), p.sy); }
       }
-      if (!moved) break;
     }
+    // In a crowd that carries them far; there each point takes the free place nearest to its own, one after the other.
+    if (moved || dots.some((d, i) => Math.hypot(d.x - home[i][0], d.y - home[i][1]) > 3 * R)) dots.forEach((d, i) => {
+      const free = (x, y) => { for (let j = 0; j < i; j += 1) if (Math.hypot(dots[j].x - x, dots[j].y - y) < 2 * R + 1) return false; return x === into(x, d.sx) && y === into(y, d.sy); };
+      [d.x, d.y] = home[i];
+      for (let r = 2; r < w && !free(d.x, d.y); r += 2) for (let k = 0, n = Math.ceil(r * 1.6) + 6; k < n; k += 1) { const [x, y] = [home[i][0] + r * Math.cos((k / n) * 2 * Math.PI), home[i][1] + r * Math.sin((k / n) * 2 * Math.PI)]; if (free(x, y)) { d.x = x; d.y = y; break; } }
+    });
     const marks = dots.map((d) => ({ x: d.x - R - 1, y: d.y - R - 1, w: 2 * R + 2, h: 2 * R + 2 }));
     const below = []; const names = []; const full = [...taken];
     for (const d of dots) {

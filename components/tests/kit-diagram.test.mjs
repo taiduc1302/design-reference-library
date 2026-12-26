@@ -133,6 +133,22 @@ test('a chain has no small steps in its lines', () => {
   assert.ok(s.lines.every((l) => l.points.length === 2));
 });
 
+test('lines that change places between two pairs of boxes do not lie on each other, and a scene names its own problems', () => {
+  const s = layoutDiagram(flowText('A --> C', 'B --> C', 'B -.-> C', 'A --> D', 'B --> D', 'A -.-> D')); none(s); assert.deepEqual(s.problems, []);
+  for (const [name, e] of EXAMPLES) assert.deepEqual(layoutDiagram(e).problems, [], name);
+});
+
+test('a process with branches, drawn downwards: a box moves with its lines rather than leave a small step in them', () => {
+  const s = layoutDiagram(parseDiagram(`flowchart TD
+    a([Order received]) --> b{In stock?} -- yes --> c[Reserve the goods] --> g[Pack and ship] --> h[Send the invoice] --> i{Paid in 30 days?} -- yes --> l([Close the order])
+    b -- no --> d[Order from the supplier] --> e{Supplier confirms?} -- yes --> c
+    e -- no --> f[Tell the customer] -- customer cancels --> l
+    f -. customer waits .-> d
+    i -- no --> j[Reminder] -. after 14 days .-> i
+    j == third time ==> k[[Collection agency]] --> l`)); none(s);
+  const steps = s.lines.flatMap((l) => l.points.slice(1).map((q, i) => Math.abs(q[0] - l.points[i][0]))).filter(Boolean); assert.ok(Math.min(...steps) >= 24, steps.join(' '));
+});
+
 test('a point stays in its quarter when points are moved apart, and nothing stands over the long name of a scale', () => {
   const q = (points, more) => ({ type: 'quadrant', x: { label: 'Chance' }, y: { label: 'Hours saved in the office every week', high: 'more than twenty' }, quadrants: { topLeft: 'Do now', topRight: 'Act now', bottomLeft: 'Accept' }, points, ...more });
   const names = (n, x, y) => Array.from({ length: n }, (_, i) => ({ label: `Risk ${i}`, x, y }));
@@ -141,6 +157,8 @@ test('a point stays in its quarter when points are moved apart, and nothing stan
     for (const d of s.dots) { assert.equal(d.x > plot.x + plot.w / 2, x > 0.5); assert.equal(d.y < plot.y + plot.h / 2, y > 0.5); }
   }
   const crowd = layoutDiagram(q(names(40, 0.3, 0.3)), { width: 320 }); none(crowd); assert.ok(crowd.dots.some((d) => d.no > 9) && crowd.dots.every((d) => d.r === 8)); assert.equal(layoutDiagram(q(names(1, 0.3, 0.5)), { width: 260 }).width, 260);
+  // Forty points on one place, also in a corner and in the narrowest drawing: none touches another and none goes farther than the crowd needs.
+  for (const width of [240, 720]) for (const [x, y] of [[0.3, 0.3], [0, 1], [0.49, 0.49]]) { const s = layoutDiagram(q(names(40, x, y)), { width }); none(s, `${x} ${y} ${width}`); const { plot } = s; for (const d of s.dots) assert.ok(Math.hypot(d.x - plot.x - 10 - x * (plot.w - 20), d.y - plot.y - plot.h + 10 + y * (plot.h - 20)) < 130, `${d.id} ${width}`); }
 });
 
 test('the check finds a line that ends short, a line through a head, a title on a text, points and words that are covered', () => {

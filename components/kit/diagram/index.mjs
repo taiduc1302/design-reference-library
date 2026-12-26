@@ -2,7 +2,7 @@
  * Diagram kit: flow and architecture, sequence, quadrant, as SVG that needs no browser to be laid out.
  *   renderDiagram(input, options) → HTML string: the drawing, and the same content as text
  *   mountDiagram(target, input, options) → { update, destroy, scene }: lays the diagram out for the width it has
- *   layoutDiagram(input, options) → scene, the numbers; checkScene(scene) → problems (boxes, lines, texts over each other)
+ *   layoutDiagram(input, options) → scene, the numbers; scene.problems, checkScene(scene) → what covers what, normally nothing
  *   parseDiagram(text) → input, from the common part of Mermaid's flowchart, sequenceDiagram and quadrantChart
  * Original code; the widths of the words come from the type kit.
  */
@@ -45,16 +45,19 @@ function options(value) {
 
 export const layoutDiagram = (input, opts) => layout(input, options(opts));
 
-function layout(input, { width, labels }) {
+/** Every scene carries its own problems, so that whoever draws it can ask. */
+function layout(input, o) { const scene = arrange(input, o); scene.problems ??= checkScene(scene); return scene; }
+
+function arrange(input, { width, labels }) {
   const type = input?.type;
   if (!DIAGRAM_TYPES.includes(type)) fail('type', `must be one of ${DIAGRAM_TYPES.join(', ')}`);
   if (type === 'sequence') return layoutSequence(input, { width, labels });
   if (type === 'quadrant') return layoutQuadrant(input, { width });
   const asked = input.direction ?? 'auto';
   if (asked !== 'auto') return layoutFlow(input, { direction: asked });
-  // "auto": to the right where that fits, else downwards; if neither fits, the one that needs less scrolling.
-  const right = layoutFlow(input, { direction: 'right' }); if (right.width <= width) return right;
-  const down = layoutFlow(input, { direction: 'down' }); return down.width < right.width ? down : right;
+  // "auto": to the right where that fits, else downwards; if neither fits, the one that needs less scrolling. A clean one goes first.
+  const right = layoutFlow(input, { direction: 'right' }); const fits = right.width <= width; if (fits && !right.problems.length) return right;
+  const down = layoutFlow(input, { direction: 'down' }); const more = right.problems.length - down.problems.length; return more > 0 || (!more && !fits && down.width < right.width) ? down : right;
 }
 
 const words = (t) => `<text x="${num(t.x)}" y="${num(t.y)}" font-size="${t.size}"${t.weight === 400 ? '' : ` font-weight="${t.weight}"`}${t.anchor === 'start' ? '' : ` text-anchor="${t.anchor}"`}${t.muted ? ' class="kd-muted"' : ''}>${esc(t.text)}</text>`;
