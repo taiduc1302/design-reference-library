@@ -3,12 +3,12 @@
  *
  * data    { steps: [{ name, value, type?: 'total' }] } — a step adds its value to the running total; a step of type
  *         'total' shows the running total itself. Its value may be left out; when it is given it must be the running total.
- * options orientation 'vertical', 'horizontal' or 'auto' (default: columns while every name fits under its column),
+ * options orientation 'vertical', 'horizontal' or 'auto' (default: columns while every name and number fits its column),
  *         lowerIsBetter (an increase takes the colour of a bad change), tolerance, legend, words
  */
 import { fail, pickStyle, sizeOption, numberFormat, numberOrNull, mountChart, oneOf, r2 } from './core.mjs';
-import { niceAxis, tidy } from './scale.mjs';
-import { colorOf, markStyle, mark, box, textures, flag, needHeight, wordsOption, ruler, fitText, label, axisLabels, legend, swatch, grid, overhang, bandLabels, plainTable, drawing } from './marks.mjs';
+import { niceAxis, plus } from './scale.mjs';
+import { colorOf, markStyle, mark, box, textures, flag, needHeight, wordsOption, ruler, fitText, label, axisLabels, legend, swatch, grid, spacedAxis, overhang, bandLabels, plainTable, drawing } from './marks.mjs';
 
 const FN = 'renderWaterfallChart';
 export const WATERFALL_LIMITS = Object.freeze({ maxSteps: 30 });
@@ -21,7 +21,7 @@ const TOTAL = { role: 'total', color: '#4A5D66', ink: '#FFFFFF', texture: 0 };
 export function waterfallSteps(fn, data, tolerance) {
   if (!data || typeof data !== 'object' || !Array.isArray(data.steps)) fail(fn, 'data must be an object like { steps: [{ name, value }, { name, type: "total" }] }');
   if (data.steps.length > WATERFALL_LIMITS.maxSteps) fail(fn, `data.steps has ${data.steps.length} steps; the chart draws at most ${WATERFALL_LIMITS.maxSteps}. Fold the smallest into "Other"`);
-  let run = 0; let scale = 0;
+  let run = 0; let size = 0; let noise = 0; // the running total is exact, but for values that are themselves the result of a calculation
   return data.steps.map((step, i) => {
     const path = `data.steps[${i}]`;
     if (!step || typeof step !== 'object') fail(fn, `${path} must be an object { name, value, type? }`);
@@ -29,17 +29,19 @@ export function waterfallSteps(fn, data, tolerance) {
     if (step.type !== undefined && step.type !== 'total' && step.type !== 'change') fail(fn, `${path}.type must be "total" or "change" (the default), got ${JSON.stringify(step.type)}`);
     const value = numberOrNull(fn, step.value, `${path}.value ("${step.name}")`);
     const from = run;
+    if (value !== null && !Number.isSafeInteger(value) && Number(value.toPrecision(15)) !== value) noise = 1e-13;
     if (step.type === 'total') {
       // the first total is where the bridge starts; every later one has to be what the steps add up to
       if (i === 0 && value === null) fail(fn, `${path} ("${step.name}") is a total without a value before any step: give its value`);
-      if (i > 0 && value !== null && Math.abs(value - run) > tolerance + scale * 1e-9) fail(fn, `${path} ("${step.name}") says ${value}, but the steps before it add up to ${tidy(run)}. Correct the steps, add one for the difference of ${tidy(value - run)}, or set options.tolerance if it comes from rounding`);
+      const gap = i > 0 && value !== null ? plus(value, -run) : 0;
+      if (Math.abs(gap) > tolerance + size * noise) fail(fn, `${path} ("${step.name}") says ${value}, but the steps before it add up to ${run}. Correct the steps, add one for the difference of ${gap}, or set options.tolerance if it comes from rounding`);
       run = value ?? run;
-      scale = Math.max(scale, Math.abs(run));
+      size = Math.max(size, Math.abs(run));
       return { name: step.name, kind: 'total', from: 0, to: run, value: run };
     }
     if (value === null) fail(fn, `${path} ("${step.name}") has no value: without it the running total after it is not known. Leave the step out or give 0`);
-    run = tidy(run + value);
-    scale = Math.max(scale, Math.abs(value), Math.abs(run));
+    run = plus(run, value);
+    size = Math.max(size, Math.abs(value), Math.abs(run));
     return { name: step.name, kind: value < 0 ? 'decrease' : 'increase', from, to: run, value };
   });
 }
@@ -61,25 +63,26 @@ function city(data, o, env) {
   const textWidth = Math.max(0, ...texts.map(width));
   const names = steps.map((q) => q.name);
 
+  const ends = steps.flatMap((q) => [q.from, q.to]);
+  const axisOf = (count) => niceAxis(Math.min(...ends), Math.max(...ends), { count }); const print = (ticks) => axisLabels(FN, o, ticks);
   const probe = sizeOption(FN, o, env, { width: 557, height: 240 }, { width: 200, height: 120 }).width;
-  const vertical = wanted === 'vertical' || (wanted === 'auto' && bandLabels(names, (probe - 44) / Math.max(1, n), width).fits);
+  const column = n ? (probe - Math.max(44, Math.max(...print(axisOf(5).ticks).map(width)) + 10)) / n : 44; // the width that a column would have
+  const vertical = wanted === 'vertical' || (wanted === 'auto' && bandLabels(names, column, width).fits && textWidth <= column - 4);
   const kinds = ['increase', 'decrease', 'total'].filter((k) => steps.some((q) => q.kind === k));
   const items = (id) => (flag(FN, 'legend', o.legend, true) ? kinds.map((k) => ({ name: words[k], key: swatch(id, slot[k]) })) : []);
   const legendHeight = legend(items(''), { width: probe, text: width }).height;
   const { width: W, height: H } = sizeOption(FN, o, env, { width: 557, height: vertical ? 220 + legendHeight : legendHeight + n * 26 + 24 }, { width: 200, height: 120 });
   const empty = !n;
   if (!empty) needHeight(FN, H, legendHeight + (vertical ? 90 : 28 + n * 10), vertical ? 'the legend and the columns' : `the legend and ${n} bars`);
-  const ends = steps.flatMap((q) => [q.from, q.to]);
-  const axis = empty ? null : niceAxis(Math.min(...ends), Math.max(...ends), { count: vertical ? 5 : Math.max(2, Math.min(5, Math.floor(W / 90))) });
-  const ticks = empty ? [] : axisLabels(FN, o, axis.ticks);
-  const tickWidth = Math.max(0, ...ticks.map(width));
   const nameWidth = vertical ? 0 : Math.min(Math.max(0, ...names.map(width)) + 8, W * 0.38);
   const below = !empty && steps.some((q) => Math.max(q.from, q.to) <= 0 && q.value !== 0);
-  const over = overhang(ticks, width);
-  const x0 = vertical ? tickWidth + 8 : Math.max(nameWidth + (below ? textWidth + 6 : 0), over[0]);
-  const x1 = vertical ? W - 2 : W - Math.max(textWidth + 8, over[1]);
+  const beside = !vertical && W - nameWidth - (below ? textWidth + 6 : 0) - textWidth - 8 >= W * 0.3; // numbers that would leave the bars no room are left to the tooltip and the table
+  const plot = (list) => { const over = overhang(list, width); return vertical ? [Math.max(0, ...list.map(width)) + 8, W - 2] : [Math.max(nameWidth + (below && beside ? textWidth + 6 : 0), over[0]), W - Math.max(beside ? textWidth + 8 : 0, over[1])]; };
   const y0 = legendHeight + (vertical ? 16 : 6);
   const y1 = H - 22 - (vertical && below ? 12 : 0);
+  const upright = Math.max(2, Math.min(5, Math.floor((y1 - y0) / 16)));
+  const { axis, ticks } = empty ? { axis: null, ticks: [] } : vertical ? { axis: axisOf(upright), ticks: print(axisOf(upright).ticks) } : spacedAxis(Math.max(2, Math.min(5, Math.floor(W / 90))), axisOf, print, plot, width);
+  const [x0, x1] = plot(ticks);
   const at = (v) => { const t = (v - axis.min) / (axis.max - axis.min); return vertical ? y1 - t * (y1 - y0) : x0 + t * (x1 - x0); };
   const band = (vertical ? x1 - x0 : y1 - y0) / Math.max(1, n);
   const thick = Math.min(band * 0.6, vertical ? 48 : 18);
@@ -103,10 +106,10 @@ function city(data, o, env) {
       s += `<g${markStyle(c)}>${mark(id, c, vertical ? box(m - thick / 2, lo, thick, len) : box(lo, m - thick / 2, len, thick))}</g>`;
       const under = Math.max(q.from, q.to) <= 0 && q.value !== 0; // a bar on the negative side carries its number on its outer end
       if (vertical) {
-        if (width(texts[k]) <= band + 2) s += label(m, under ? lo + len + 9 : lo - 8, texts[k], { cls: 'kcx__val', anchor: 'middle' });
-        if (k % cut.every === 0) s += label(m, H - 9, cut.text(q.name), { cls: 'kcx__cat', anchor: 'middle', full: q.name });
+        if (width(texts[k]) <= band - 3) s += label(m, under ? lo + len + 9 : lo - 8, texts[k], { cls: 'kcx__val', anchor: 'middle' });
+        s += cut.draw(k, q.name, m, H - 9, W);
       } else {
-        s += label(under ? lo - 5 : lo + len + 5, m, texts[k], { cls: 'kcx__val', anchor: under ? 'end' : 'start' });
+        if (beside) s += label(under ? lo - 5 : lo + len + 5, m, texts[k], { cls: 'kcx__val', anchor: under ? 'end' : 'start' });
         s += label(nameWidth - 8, m, fitText(q.name, nameWidth - 8, width), { cls: 'kcx__cat', anchor: 'end', full: q.name });
       }
     });

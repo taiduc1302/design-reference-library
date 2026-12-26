@@ -109,6 +109,8 @@
 .kc .kcx :is(.kcm-t, .kcm-size) { display: none; }
 .kc .kcx .kcx__tex { fill: none; stroke: rgba(255, 255, 255, 0.75); stroke-width: 2; }
 .kc .kcx .kcx__dot { fill: rgba(255, 255, 255, 0.75); }
+.kc .kcx .kcx__hatch { fill: none; stroke: var(--kc-label, #605E5C); stroke-width: 1; opacity: 0.45; } /* bands of a bullet chart: quieter than the bar on them */
+.kc .kcx .kcx__speck { fill: var(--kc-label, #605E5C); opacity: 0.55; }
 .kc[data-kc-patterns] .kcx :is(.kcm-t, .kcm-size) { display: inline; }
 .kc[data-kc-patterns] .kcx .kcx__on { paint-order: stroke; stroke: var(--kc-mark); stroke-width: 4px; stroke-linejoin: round; }
 .kc[data-kc-patterns] .kcx .kcm-cell { fill: var(--kc-band-3, #EAEFF1); }
@@ -195,6 +197,8 @@
   .kc .kcx :is(.kcx__zero, .kcx__link, .kcx__target) { stroke: CanvasText !important; }
   .kc .kcx .kcx__target { stroke: Highlight !important; stroke-width: 4; }
   .kc .kcx .kcx__band { fill: Canvas !important; stroke: GrayText; stroke-width: 1; }
+  .kc .kcx .kcx__hatch { stroke: GrayText !important; opacity: 1; }
+  .kc .kcx .kcx__speck { fill: GrayText !important; opacity: 1; }
   /* image marks keep the author's colours on a light plate (a dark system theme would hide the grey ink) */
   .kc :is(img.cts, img.cyp) { forced-color-adjust: none; background: #fff; border-radius: 4px; }
   .kc :is(.cty-bc__grid, .cty-bc__ref) { border-left-color: GrayText; }

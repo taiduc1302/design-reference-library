@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import * as kit from '../kit/charts/index.mjs';
 import { PLAIN_CSS, PLAIN_ROLES } from '../kit/charts/plain-css.mjs';
 import { SLOTS } from '../kit/charts/marks.mjs';
+import { textsOf, faultsOf } from './kit-chart-stress.mjs';
 
 const P = { style: 'plain' };
 const one = (values, categories = values.map((_, i) => `C${i + 1}`), name = 'A') => ({ categories, series: [{ name, values }] });
@@ -51,6 +52,32 @@ test('bars: a value at each, the axis only where they do not fit; groups up to t
   assert.throws(() => kit.renderBarChart({ ...three, series: [...three.series, { name: 'Q', values: [1, 2] }] }, P), /draws 3 side by side; the stacked chart takes 6 parts/); assert.throws(() => kit.renderBarChart(three, { ...P, highlight: 'a' }), /highlight needs one series/); assert.throws(() => kit.renderBarChart(three, { style: 'city' }), /draws one/);
   assert.match(kit.renderBarChart(one([3, 4]), { ...P, reference: { value: 5, label: 'Target' } }), /kcp-ref[\s\S]*>Target</); assert.match(kit.renderBarChart(one([1, 2], ['A very long name of a place', 'Another very long name of a place']), { ...P, width: 300 }), /data-kc-orientation='horizontal'/);
   assert.match(kit.renderBarChart({ categories: [], series: [] }, P), /No data/); assert.match(kit.renderBarChart(one([0, 0]), P), />0\.0</);
+});
+
+test('line: two benchmarks have two dashes, in the drawing and in the legend', () => {
+  const data = { categories: ['a', 'b', 'c'], series: [{ name: 'North', values: [1, 2, 9] }, { name: 'Plan', role: 'benchmark', values: [1, 2, 3] }, { name: 'Last year', role: 'benchmark', values: [2, 2, 2] }] }; const html = bare(kit.renderLineChart(data, { ...P, legend: true }));
+  assert.equal(html.split("data-dash=''").length - 1, 2); assert.equal(html.split("data-dash='dots'").length - 1, 2); assert.match(PLAIN_CSS, /\.kcp-line\[data-dash='dots'\]\{[^}]*stroke-dasharray/);
+});
+
+test('the name of the reference line stands whole and free at its line, else in the legend', () => {
+  const long = 'Capacity of the old berth before the extension of the northern quay'; const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+  for (const [draw, top] of [[kit.renderLineChart, 150], [kit.renderBarChart, 14]]) for (const width of [200, 320, 560, 900]) for (const value of [0.6, 0.8, 0.95, 1, 1.05, 1.3].map((f) => f * top)) for (const label of ['Capacity', long]) {
+    const html = draw(one([top * 0.8, top * 0.6, top, top * 0.2, top * 0.5, top * 0.75], months), { ...P, width, reference: { value, label } }); assert.deepEqual(faultsOf(html), [], `${label} at ${value}, ${width} px`);
+    assert.equal(textsOf(html).filter((t) => t.s === label || (t.s.length > 2 && t.s.endsWith('…') && label.startsWith(t.s.slice(0, -1)))).length, 1, `${label} at ${value}, ${width} px is written once`);
+  }
+  const legend = bare(kit.renderLineChart(one([1, 2]), { ...P, width: 200, reference: { value: 2, label: long } })); assert.match(legend, /kcx__legend'><path class='kcp-ref'/); assert.match(legend, new RegExp(`<title>${long}</title>`));
+});
+
+test('bars: an axis without zero is refused; numbers that leave the bars no room give way to the axis', () => {
+  for (const axis of [{ min: 2, max: 20 }, { min: 5 }]) for (const labels of [true, false]) assert.throws(() => kit.renderBarChart(one([12, 9]), { ...P, axis, labels }), /options\.axis must hold zero/); assert.throws(() => kit.renderBarChart(one([-12, -9]), { ...P, axis: { max: -5 } }), /options\.axis must hold zero/);
+  const wide = one([4e9, -4.3e9, 4.6e9], ['Jan', 'Feb', 'Mar']); const html = bare(kit.renderBarChart(wide, { ...P, width: 200, orientation: 'horizontal', format: { decimals: 0, grouping: true } })); assert.match(html, /kcx__grid/);
+  const bars = [...html.matchAll(/class='kcm' d='M([-\d.]+) [-\d.]+L([-\d.]+)/g)].map((m) => Number(m[2]) - Number(m[1])); assert.equal(bars.length, 3); assert.ok(bars[0] > 15 && bars[1] < -15 && bars[2] > bars[0], `${bars}`);
+});
+
+test('noise is no change: a flat sparkline, no direction in the pill, no binary tail for a format function', () => {
+  const [, d] = /class='kcp-line' d='([^']+)'/.exec(bare(kit.renderSparkline(one([0.1 + 0.2, 0.3, 0.3]), P))); assert.equal(new Set([...d.matchAll(/ ([\d.]+)/g)].map((m) => m[1])).size, 1, d);
+  assert.match(kit.renderDeltaPill({ value: 0.1 + 0.2, previous: 0.3 }, P), /data-tone='even'[^>]*aria-label='Change: no change'/); assert.match(kit.renderDeltaPill({ value: 0.1 + 0.2, previous: 0.3 }, { style: 'city' }), /alt="Change: \+?0\.0 \(0\.3 to 0\.3\)"/);
+  for (const style of ['plain', 'city']) { const seen = []; kit.renderDeltaPill({ value: 12.1, previous: 8.7 }, { style, format: (v) => { seen.push(v); return String(v); } }); assert.deepEqual(seen.filter((v) => String(v).length > 5), [], style); }
 });
 
 test('pill and sparkline: said in words, no colour alone', () => {

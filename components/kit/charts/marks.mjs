@@ -5,7 +5,8 @@
  */
 import { esc, r2, fail, numberFormat, measureOption, markId, sealIds, shell, truncate, oneOf } from './core.mjs';
 import { tidy } from './scale.mjs';
-import { PLAIN_CSS, PLAIN_FONT } from './plain-css.mjs';
+import { PLAIN_CSS, PLAIN_FAMILY } from './plain-css.mjs';
+import { measureText } from '../type/measure.mjs';
 
 export const FONT = "400 10.67px 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif";
 
@@ -39,6 +40,10 @@ export const textures = (id, used) => {
 };
 /** A filled shape and, over it, the same shape filled with its texture. */
 export const mark = (id, slot, d, extra = '') => `<path class='kcm' d='${d}'${extra}/>` + (TILE[slot.texture] ? `<path class='kcm-t' d='${d}' fill='url(#${id}-t${slot.texture})'/>` : '');
+// Bands of a bullet chart, from the first (densest) to the last (empty): quiet signs under the value bar, shown where textures are.
+const BAND_TILE = [["width='5' height='5' patternTransform='rotate(45)'", "<path class='kcx__hatch' d='M0 0V5M0 0H5'/>"], ["width='5' height='5' patternTransform='rotate(45)'", "<path class='kcx__hatch' d='M0 0V5'/>"], ["width='6' height='6'", "<circle class='kcx__speck' cx='2' cy='2' r='0.9'/>"]];
+export const bandTextures = (id, used) => { const list = [...new Set(used)].filter((k) => BAND_TILE[k]); return list.length ? `<defs>${list.map((k) => `<pattern id='${id}-b${k}' patternUnits='userSpaceOnUse' ${BAND_TILE[k][0]}>${BAND_TILE[k][1]}</pattern>`).join('')}</defs>` : ''; };
+export const bandTexture = (id, k, d) => (BAND_TILE[k] ? `<path class='kcm-t' d='${d}' fill='url(#${id}-b${k})'/>` : '');
 export const box = (x, y, w, h) => `M${r2(x)} ${r2(y)}h${r2(w)}v${r2(h)}h${r2(-w)}z`;
 
 // ------------------------------------------------------------------ options
@@ -64,10 +69,18 @@ export function needHeight(fn, H, least, what) {
 }
 
 // ------------------------------------------------------------------ text
-/** Width of a text in the chart's label font: canvas when mounted, options.measure, or an estimate. */
+/** Characters that have the width of a digit among the tabular figures of Inter, which style "plain" draws and a canvas cannot measure: '4' stands for them. */
+const TABULAR = /[0-9+\-<>=~×÷±−≈≤≥*]/g;
+/**
+ * Width of a text in the chart's label font: canvas when mounted, options.measure, or the widths of Inter, which are right for style "plain"
+ * and a little more than the City look takes in Segoe UI. ruler(…).bold is the same for weight 600.
+ */
 export function ruler(fn, o, env) {
-  const measure = measureOption(fn, o, env); const font = o.style === 'plain' ? PLAIN_FONT : FONT;
-  return (text) => (text === '' ? 0 : measure(String(text), font));
+  const measure = measureOption(fn, o, env); const known = !!(env?.mounted && env.measure) || !!o.measure; const plain = o.style === 'plain'; const size = plain ? 12 : 10.67;
+  const of = (weight) => { const font = plain ? `${weight} 12px ${env?.face || PLAIN_FAMILY}` : FONT.replace('400', weight);
+    const more = plain && weight > 400 ? 1.02 : 1; // at 600 the space among tabular figures is wider too
+    return (text) => { const t = plain ? String(text).replace(TABULAR, '4') : String(text); return t === '' ? 0 : more * (known ? measure(t, font) : measureText(t, { size, weight })); }; };
+  return Object.assign(of(400), { bold: of(600) });
 }
 /** The text cut to a width, with an ellipsis; at least two characters stay. */
 export function fitText(text, room, width) {
@@ -136,18 +149,34 @@ export const swatch = (id, slot) => (x, y) => `<g${markStyle(slot)}>${mark(id, s
 /** Gridlines and axis labels of a value axis; `at` maps a value to a pixel; spans interrupts the lines ([from, to] pairs). The zero line is drawn by the chart on top. */
 export function grid(axis, labels, { at, vertical, from, to, labelAt, spans = [[from, to]] }) {
   return axis.ticks.map((t, i) => (vertical
-    ? `<path class='kcx__grid' d='${spans.map(([a, b]) => `M${r2(a)} ${r2(at(t))}H${r2(b)}`).join('')}'/>${label(labelAt, at(t), labels[i], { anchor: 'end' })}`
-    : `<path class='kcx__grid' d='${spans.map(([a, b]) => `M${r2(at(t))} ${r2(a)}V${r2(b)}`).join('')}'/>${label(at(t), labelAt, labels[i], { anchor: 'middle' })}`)).join('');
+    ? `<path class='kcx__grid' d='${spans.map(([a, b]) => `M${r2(a)} ${r2(at(t))}H${r2(b)}`).join('')}'/>${labels[i] === '' ? '' : label(labelAt, at(t), labels[i], { anchor: 'end' })}`
+    : `<path class='kcx__grid' d='${spans.map(([a, b]) => `M${r2(at(t))} ${r2(a)}V${r2(b)}`).join('')}'/>${labels[i] === '' ? '' : label(at(t), labelAt, labels[i], { anchor: 'middle' })}`)).join('');
+}
+
+/**
+ * Horizontal value axis whose labels keep 8 px between them: fewer steps where they would meet; where even two steps are too many, labels are left out
+ * from the middle. make(count) → axis, print(ticks) → texts, plot(texts) → [from, to] in px. Returns { axis, ticks }; a text left out is ''.
+ */
+export function spacedAxis(count, make, print, plot, width) {
+  for (let c = count; ; c -= 1) {
+    const axis = make(c); const ticks = print(axis.ticks); const [a, b] = plot(ticks); const last = ticks.length - 1;
+    const clear = (i, k) => ((axis.ticks[k] - axis.ticks[i]) / (axis.max - axis.min)) * (b - a) >= (width(ticks[i]) + width(ticks[k])) / 2 + 8;
+    if (ticks.every((_, i) => !i || clear(i - 1, i))) return { axis, ticks };
+    if (c > 2) continue;
+    let kept = last > 0 && clear(0, last) ? 0 : last;
+    return { axis, ticks: ticks.map((t, i) => { if (i === kept || i === last) return t; if (i < kept || !clear(kept, i) || !clear(i, last)) return ''; kept = i; return t; }) };
+  }
 }
 
 /** Half of the first and of the last axis label: the room that a horizontal axis needs at its two ends. */
 export const overhang = (labels, width) => (labels.length ? [width(labels[0]) / 2 + 1, width(labels.at(-1)) / 2 + 1] : [0, 0]);
 
-/** Every k-th category label, cut to its slot: { every, text(label) }. */
+/** Names under columns: every k-th, cut to its slot. fits: all of them stand there uncut. draw: the name of column k at x, or nothing where it is not its turn or it would run over the edge of the chart. */
 export function bandLabels(labels, band, width) {
   const every = Math.max(1, Math.ceil(30 / band));
   const room = band * every - 4;
-  return { every, text: (l) => fitText(l, room, width), fits: every === 1 && labels.every((l) => width(l) <= room) };
+  return { fits: every === 1 && labels.every((l) => width(l) <= room),
+    draw: (k, name, x, y, W, strong = false) => { if (k % every) return ''; const own = strong ? width.bold : width; const t = fitText(name, room, own); const half = own(t) / 2; return x - half < -0.5 || x + half > W + 0.5 ? '' : label(x, y, t, { cls: strong ? 'kcx__cat kcx__strong' : 'kcx__cat', anchor: 'middle', full: name }); } };
 }
 
 /** Visually hidden table for shapes that are not { categories, series }. */

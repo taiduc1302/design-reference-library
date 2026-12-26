@@ -21,6 +21,7 @@ import { svgDataUri, topnTies } from '../../fidelity/city-shared/city-shared.mjs
 import { assistedSpark } from './assisted.mjs';
 import { plainPill, plainSpark } from './plain.mjs';
 import { esc, r2, fail, pickStyle, seriesData, numberFormat, shell, mountChart } from './core.mjs';
+import { plus } from './scale.mjs';
 
 const SPARK = 'renderSparkline';
 const PILL = 'renderDeltaPill';
@@ -96,7 +97,7 @@ function pillInput(data, o) {
     const s = norm.series[0];
     const at = o.at === undefined ? norm.categories.length - 1 : norm.categories.indexOf(o.at);
     if (at < 0) fail(PILL, `options.at ${JSON.stringify(o.at)} is not one of data.categories`);
-    const changes = s.values.map((v, i) => (i > 0 && v !== null && s.values[i - 1] !== null ? { i, change: v - s.values[i - 1] } : null)).filter(Boolean);
+    const changes = s.values.map((v, i) => (i > 0 && v !== null && s.values[i - 1] !== null ? { i, change: plus(v, -s.values[i - 1]) } : null)).filter(Boolean);
     return { name: o.title ?? s.name, value: s.values[at], previous: at > 0 ? s.values[at - 1] : null, label: norm.labels[at], previousLabel: at > 0 ? norm.labels[at - 1] : null, at, changes, series: true };
   }
   if (!data || typeof data !== 'object' || Array.isArray(data)) fail(PILL, `data must be { categories, series } (with options.at) or { value, previous } or { delta }, got ${JSON.stringify(data)}`);
@@ -117,7 +118,7 @@ function cityPill(data, o, env) {
   if (!['top3', 'sign', 'none'].includes(highlight)) fail(PILL, `options.highlight must be "top3" (the three largest rises and falls of the series), "sign" or "none", got ${JSON.stringify(highlight)}`);
   if (highlight === 'top3' && !m.series) fail(PILL, 'options.highlight "top3" needs the series shape { categories, series } — a single value has no ranking; use "sign"');
   const has = m.previous !== null;
-  const change = has ? m.value - m.previous : null;
+  const change = has ? plus(m.value, -m.previous) : null;
   let state = 'none';
   if (has) {
     const lower = !!o.lowerIsBetter;

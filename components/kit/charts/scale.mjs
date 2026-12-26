@@ -7,8 +7,21 @@
 export const MAGNITUDE = Object.freeze({ min: 1e-100, max: 1e100 });
 export const drawable = (v) => v === 0 || (Math.abs(v) >= MAGNITUDE.min && Math.abs(v) <= MAGNITUDE.max);
 
-/** v without the binary tail of a multiplication: 3 * 0.1 is 0.3. */
-export const tidy = (v) => (v === 0 ? 0 : Number(v.toPrecision(12)));
+/** v without the binary tail of a multiplication or division: 3 * 0.1 is 0.3. A double holds 15 decimal digits. Sums go through plus. */
+export const tidy = (v) => (v === 0 ? 0 : Number(v.toPrecision(15)));
+
+const decimalsOf = (v) => { const [m, e] = String(v).split('e'); return Math.max(0, (m.split('.')[1] ?? '').length - Number(e ?? 0)); };
+/** a + b as on paper: with the decimals of the two numbers, so 0.1 + 0.2 is 0.3 and 12345678901.55 + 0.01 keeps every digit. Where a double cannot hold those decimals, 15 digits stay. */
+export function plus(a, b) {
+  const size = Math.max(Math.abs(a), Math.abs(b));
+  let digits = Math.max(decimalsOf(a), decimalsOf(b));
+  const least = 2 ** (Math.floor(Math.log2(size)) - 52); // the distance between two doubles of this size
+  if (10 ** -digits <= 3 * least) digits = Math.max(0, 14 - Math.floor(Math.log10(size)));
+  return digits > 100 || size === 0 ? a + b : Number((a + b).toFixed(digits)) + 0;
+}
+
+/** Two values that differ by floating-point noise only (0.1 + 0.2 and 0.3): the charts draw them at the same place. */
+export const same = (a, b) => Math.abs(a - b) <= Math.max(Math.abs(a), Math.abs(b)) * 1e-13;
 
 /** Multiples of `step` from min to max, both included. The number of steps is counted first, so the loop always ends. */
 export function ticksBetween(min, max, step) {
@@ -35,7 +48,7 @@ export function niceStep(span, count) {
 export function niceAxis(lo, hi, { count = 5, zero = true, min, max } = {}) {
   let from = min ?? (zero ? Math.min(0, lo) : lo);
   let to = max ?? (zero ? Math.max(0, hi) : hi);
-  if (from === to) { // one value and no zero to measure it against: a tenth of it on both sides
+  if (same(from, to)) { // one value and no zero to measure it against: a tenth of it on both sides
     const pad = Math.abs(from) * 0.1 || 1;
     if (min === undefined && !(zero && from === 0)) from -= pad;
     if (max === undefined) to += pad;

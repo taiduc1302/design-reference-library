@@ -4,11 +4,11 @@
  * data    { categories, series: [{ name, values: (number|null)[] }] } — the parts of each bar, at most six, drawn from the
  *         zero line outwards in the order of the legend. Negative parts stack on the other side of the zero line.
  * options mode 'value' (default) or 'share' (every bar is 100 %), orientation 'vertical', 'horizontal' or 'auto'
- *         (default: columns while every category name fits under its column, otherwise bars), sort, labels, legend, words
+ *         (default: columns while every name fits under its column and every total over it, otherwise bars), sort, labels, legend, words
  */
 import { fail, pickStyle, sizeOption, seriesData, numberFormat, describeSeries, srTable, mountChart, oneOf } from './core.mjs';
-import { niceAxis, tidy } from './scale.mjs';
-import { SLOTS, colorOf, markStyle, mark, box, textures, flag, needHeight, wordsOption, ruler, fitText, label, axisLabels, shareFormat, legend, swatch, grid, overhang, bandLabels, drawing } from './marks.mjs';
+import { niceAxis, plus } from './scale.mjs';
+import { SLOTS, colorOf, markStyle, mark, box, textures, flag, needHeight, wordsOption, ruler, fitText, label, axisLabels, shareFormat, legend, swatch, grid, spacedAxis, overhang, bandLabels, drawing } from './marks.mjs';
 
 const FN = 'renderStackedBarChart';
 export const STACKED_LIMITS = Object.freeze({ maxSeries: 6, maxPoints: 40 });
@@ -20,11 +20,11 @@ export function stackOf(values) {
   const segments = values.map((v) => {
     if (v === null || v === 0) return null;
     const from = v > 0 ? up : down;
-    const to = tidy(from + v);
+    const to = plus(from, v);
     if (v > 0) up = to; else down = to;
     return { from, to };
   });
-  return { segments, up, down, net: tidy(up + down) };
+  return { segments, up, down, net: plus(up, down) };
 }
 
 function city(norm, o, env) {
@@ -52,8 +52,14 @@ function city(norm, o, env) {
   const drawn = norm.empty ? [] : rows.filter((r) => !r.none);
   const n = rows.length;
 
+  const total = (r) => (share || !labels ? '' : fmt(r.net) + (r.missing ? '*' : ''));
+  const totalWidth = Math.max(0, ...drawn.map((r) => width(total(r))));
+  const axisOf = (count) => (share ? { min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1] } : niceAxis(Math.min(...drawn.map((r) => r.down)), Math.max(...drawn.map((r) => r.up)), { count }));
+  const print = (ticks) => (share ? ticks.map((t) => `${t * 100}%`) : axisLabels(FN, o, ticks));
+
   const probe = sizeOption(FN, o, env, { width: 557, height: 240 }, { width: 200, height: 120 }).width;
-  const vertical = wanted === 'vertical' || (wanted === 'auto' && bandLabels(norm.labels, (probe - 44) / Math.max(1, n), width).fits);
+  const column = norm.empty ? 44 : (probe - Math.max(44, Math.max(...print(axisOf(5).ticks).map(width)) + 10)) / Math.max(1, n); // the width that a column would have
+  const vertical = wanted === 'vertical' || (wanted === 'auto' && bandLabels(norm.labels, column, width).fits && totalWidth <= column - 4);
   const mixed = !share && rows.some((r) => r.up > 0 && r.down < 0);
   const notes = share ? [] : [...(mixed && labels ? [{ name: words.net }] : []), ...(labels && drawn.some((r) => r.missing) ? [{ name: words.incomplete }] : [])];
   const items = (id) => [...(flag(FN, 'legend', o.legend, true) ? norm.series.map((s, k) => ({ name: s.name, key: swatch(id, SLOTS[k]) })) : []), ...notes];
@@ -61,35 +67,33 @@ function city(norm, o, env) {
   const { width: W, height: H } = sizeOption(FN, o, env, { width: 557, height: vertical ? 220 + legendHeight : legendHeight + n * 26 + 24 }, { width: 200, height: 120 });
   const empty = norm.empty;
   if (!empty) needHeight(FN, H, legendHeight + (vertical ? 78 : 28 + n * 10), vertical ? 'the legend and the columns' : `the legend and ${n} bars`);
-  const axis = empty ? null : share ? { min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1] } : niceAxis(Math.min(...drawn.map((r) => r.down)), Math.max(...drawn.map((r) => r.up)), { count: vertical ? 5 : Math.max(2, Math.min(5, Math.floor(W / 90))) });
-  const ticks = empty ? [] : share ? axis.ticks.map((t) => `${t * 100}%`) : axisLabels(FN, o, axis.ticks);
-  const total = (r) => (share || !labels ? '' : fmt(r.net) + (r.missing ? '*' : ''));
-  const totalWidth = Math.max(0, ...drawn.map((r) => width(total(r))));
-
   // the plot: columns get their value axis on the left, bars their names
-  const tickWidth = Math.max(0, ...ticks.map(width));
   const nameWidth = vertical ? 0 : Math.min(Math.max(0, ...rows.map((r) => width(r.name))) + 8, W * 0.38);
-  const ends = overhang(ticks, width);
-  const x0 = vertical ? tickWidth + 8 : Math.max(nameWidth, ends[0]);
-  const x1 = vertical ? W - 2 : W - Math.max(totalWidth ? totalWidth + 6 : 0, ends[1]);
+  const beside = !vertical && totalWidth > 0 && W - nameWidth - totalWidth - 6 >= W * 0.3; // totals that would leave the bars no room are left to the tooltip and the table
   const y0 = legendHeight + (vertical && totalWidth ? 16 : 6);
   const y1 = H - 22;
+  const plot = (texts) => { const ends = overhang(texts, width); return vertical ? [Math.max(0, ...texts.map(width)) + 8, W - 2] : [Math.max(nameWidth, ends[0]), W - Math.max(beside ? totalWidth + 6 : 0, ends[1])]; };
+  const upright = Math.max(2, Math.min(5, Math.floor((y1 - y0) / 16)));
+  const { axis, ticks } = empty ? { axis: null, ticks: [] } : vertical ? { axis: axisOf(upright), ticks: print(axisOf(upright).ticks) } : spacedAxis(Math.max(2, Math.min(5, Math.floor(W / 90))), axisOf, print, plot, width);
+  const [x0, x1] = plot(ticks);
   const at = (v) => { const t = (v - axis.min) / (axis.max - axis.min); return vertical ? y1 - t * (y1 - y0) : x0 + t * (x1 - x0); };
   const band = (vertical ? x1 - x0 : y1 - y0) / Math.max(1, n);
   const thick = Math.min(band * 0.6, vertical ? 48 : 20);
   const names = bandLabels(norm.labels, band, width);
+  const columns = rows.map((r, k) => ({ x: x0 + band * (k + 0.5), y: empty || r.none ? Infinity : at(r.up) })); // a wide total may stand over a lower neighbour, not on a higher one
   const value = (r, k) => (r.values[k] === null ? '–' : share ? `${r.none ? '–' : pct(r.values[k], r.up)} (${fmt(r.values[k])})` : fmt(r.values[k]));
 
   const points = [];
   const body = (id) => {
     let s = textures(id, norm.series.map((_, k) => SLOTS[k].texture)) + legend(items(id), { width: W, text: width }).svg;
-    let last = { end: -Infinity, y: 0 }; // the total drawn last
+    // The sign of a column without parts: only where it does not run into the next one. Totals drawn later keep clear of it and of each other.
+    const dash = (width('–') + 3) / 2; const taken = !vertical || band < 2 * dash ? [] : rows.map((r, k) => ({ none: r.none, from: x0 + band * (k + 0.5) - dash, to: x0 + band * (k + 0.5) + dash, y: at(0) - 9 })).filter((t) => t.none);
     s += grid(axis, ticks, vertical ? { at, vertical, from: x0, to: x1, labelAt: x0 - 6 } : { at, vertical, from: y0, to: y1, labelAt: y1 + 12 });
     rows.forEach((r, k) => {
       const mid = (vertical ? x0 : y0) + band * (k + 0.5);
       if (!vertical) s += label(x0 - 8, mid, fitText(r.name, nameWidth - 8, width), { cls: 'kcx__cat', anchor: 'end', full: r.name });
-      else if (k % names.every === 0) s += label(mid, y1 + 13, names.text(r.name), { cls: 'kcx__cat', anchor: 'middle', full: r.name });
-      if (r.none) { s += label(vertical ? mid : at(0) + 5, vertical ? at(0) - 9 : mid, '–', { anchor: vertical ? 'middle' : 'start' }); return; }
+      else s += names.draw(k, r.name, mid, y1 + 13, W);
+      if (r.none) { if (!vertical) s += axis.max > 0 ? label(at(0) + 5, mid, '–') : label(at(0) - 5, mid, '–', { anchor: 'end' }); else if (band >= 2 * dash) s += label(mid, at(0) - 9, '–', { anchor: 'middle' }); return; }
       const scale = share ? 1 / r.up : 1;
       r.segments.forEach((g, j) => {
         if (!g) return;
@@ -104,10 +108,10 @@ function city(norm, o, env) {
         s += `<g${markStyle(SLOTS[j])}>${mark(id, SLOTS[j], vertical ? box(mid - thick / 2, lo, thick, len) : box(lo, mid - thick / 2, len, thick))}` +
           (labels && room ? label(vertical ? mid : lo + len / 2, vertical ? lo + len / 2 : mid, text, { cls: 'kcx__on', anchor: 'middle' }) : '') + '</g>';
       });
-      if (total(r) && vertical) { // a total that would touch the axis moves in; one that would touch its neighbour is left to the tooltip and the table
-        const half = width(total(r)) / 2; const x = Math.max(mid, x0 - 4 + half); const y = at(r.up) - 8;
-        if (x - half > last.end + 3 || Math.abs(y - last.y) > 12) { s += label(x, y, total(r), { cls: 'kcx__val', anchor: 'middle' }); last = { end: x + half, y }; }
-      } else if (total(r)) s += label(at(r.up) + 5, mid, total(r), { cls: 'kcx__val' });
+      if (total(r) && vertical) { // a total that would touch the axis or the edge moves in; one that would touch another total or a column is left to the tooltip and the table
+        const half = width(total(r)) / 2; const x = Math.min(Math.max(mid, x0 - 4 + half), W - half); const y = at(r.up) - 8;
+        if (x - half >= x0 - 4.01 && !taken.some((t) => x - half < t.to + 4 && x + half > t.from - 4 && Math.abs(y - t.y) < 12) && !columns.some((c, j) => j !== k && c.y < y + 5 && x + half > c.x - thick / 2 - 1 && x - half < c.x + thick / 2 + 1)) { s += label(x, y, total(r), { cls: 'kcx__val', anchor: 'middle' }); taken.push({ from: x - half, to: x + half, y }); }
+      } else if (total(r) && beside) s += label(at(r.up) + 5, mid, total(r), { cls: 'kcx__val' });
     });
     return s + `<path class='kcx__zero' d='${vertical ? `M${x0} ${at(0)}H${x1}` : `M${at(0)} ${y0}V${y1}`}'/>`;
   };
