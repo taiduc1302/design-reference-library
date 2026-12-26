@@ -1078,7 +1078,7 @@ def blocks(browser, base, check, only):
                         d.remove();
                     }}
                     return out; }}""")
-                check('skeleton: as wide and as high as the item with the same content, at 900, 620 and 340 px (within 1 px)', sizes['n'] == 42 and not sizes['items'] and not sizes['off'], sizes)
+                check('skeleton: as wide and as high as the item with the same content, at 900, 620 and 340 px (within 1 px)', sizes['n'] == 45 and not sizes['items'] and not sizes['off'], sizes)
                 check('skeleton: no letter or digit of the content is on the page', not sizes['leaks'], sizes['leaks'])
             else:
                 check('skeleton: it pulses', page.evaluate("document.getAnimations().length") >= 14)

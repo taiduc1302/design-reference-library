@@ -140,6 +140,7 @@
 .cty .kd-skel__shape svg:not(.kd-ring__dial svg) { border-radius: 5px; background: currentColor; opacity: 0.15; }
 .cty .kd-skel__shape svg:not(.kd-ring__dial svg) > * { visibility: hidden; }
 .cty .kd-skel__shape :is(.kd-table__arrow, .kd-status__mark::after) { visibility: hidden; }
+.cty .kd-skel__shape .cty-sr { display: none; } /* nobody reads the words of a skeleton: `inert`, hidden from assistive technology */
 .cty .kd-skel__shape .kd-block .kd-track__cell { border: 0; background: #252423; opacity: 0.1; }
 .cty .kd-skel__shape .kd-bars__bar { background: #252423; opacity: 0.07; }
 .cty .kd-skel__shape .cpi .cpi-box { border-left-color: rgba(37, 36, 35, 0.2); }
