@@ -41,7 +41,7 @@ It writes `<folder>/design-reference-library/`: the code with everything it load
 
 ## 4. Mount it with the project's data
 
-- Take the call from what step 1 prints; `examples/<id>.html` shows one call at work, of a kit one part. `mount…(element, input)` returns a handle with `destroy()` and mostly `update(input)`, and owns the children of `element`: give it an empty element that the framework does not render into. `render…(input)` returns an HTML string for server rendering.
+- Take the call from what step 1 prints; `examples/<id>.html` shows one call at work, of a kit one part. `mount…(element, input)` returns a handle with `destroy()` and mostly `update(input)`, and owns the children of `element`: give it an empty element that the framework does not render into, and a width: an item fills its place, and in a flex row without `flex: 1 1 220px` or the like it is 0 px wide. `render…(input)` returns an HTML string for server rendering.
 - ES modules do not load from `file://`. Serve the project (`python -m http.server 8000` in its folder; another number if that port is taken) and open `http://localhost:8000/…`.
 - For paper, a checkout makes the PDF from the same JSON: `python LIB/scripts/build_document_pdf.py --input data.json --out report.pdf` (`kit-print`), `LIB/scripts/build_deck.py` (`kit-deck`). The checks of step 6 look at the page, not at the PDF: open every sheet yourself.
 - Wrong input throws an error that names the field: catch it and show an error state. Decide what the reader sees while data loads and when there is none.

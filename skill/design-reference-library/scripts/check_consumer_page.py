@@ -180,6 +180,15 @@ HELPERS_JS = r"""() => {
     }
     return false;
   };
+  // A box as high as a card and 0 px wide that hides what it holds: an item that takes the width of its place, in a flex row that
+  // gives it none. Text for screen readers only is hidden in a box of about 1 by 1 px.
+  w.withoutWidth = (el) => {
+    for (let p = el; p && p !== document.body; p = w.up(p)) {
+      const r = p.getBoundingClientRect();
+      if (r.width < 1 && r.height >= 20 && getComputedStyle(p).overflowX !== 'visible') return p;
+    }
+    return null;
+  };
   // What the reader sees of a control: a field that is hidden behind its own label (a drawn checkbox) is that label.
   w.face = (el) => {
     const hidden = parseFloat(getComputedStyle(el).opacity) === 0 || w.screenReaderOnly(el);
@@ -304,8 +313,11 @@ PAGE_FACTS_JS = r"""(options) => {
     }
     for (const node of w.textNodes()) {
       const el = w.ownerOf(node);
-      if (!el || !w.shown(el) || w.screenReaderOnly(el)) continue;
+      if (!el || !w.shown(el)) continue;
       const value = node.nodeValue.replace(/\s+/g, ' ').trim();
+      const flat = value && !el.closest('[aria-hidden="true"]') && w.withoutWidth(el);
+      if (flat) { note({ box: flat, px: flat.scrollWidth }, '"' + value.slice(0, 40) + '"'); continue; }
+      if (w.screenReaderOnly(el)) continue;
       const s = getComputedStyle(el);
       const rects = w.rects(node);
       if (!rects.length) continue;
@@ -1356,6 +1368,7 @@ FAIR_PAGE = """<!DOCTYPE html>
 <p class="off"><button type="button" disabled>Previous page</button> <label><input type="checkbox" disabled>Not on this route</label></p>
 <p class="long">Saint Aurelia Outer Harbour Night Service by way of the Old Customs Wharf</p>
 <p class="far">The foot of a long page</p>
+<div inert style="width:0; height:60px; overflow:hidden"><p>Closed drawer</p></div>
 </body>
 </html>
 """
@@ -1473,6 +1486,7 @@ CHEAT_PAGE = """<!DOCTYPE html>
 <p><label>Route <input type="text" value="Tidewater"></label></p>
 <p><button type="button">With a mark</button> <button type="button" id="style-none">Style none</button> <button type="button" id="transparent">Transparent</button>
 <button type="button" id="page-colour">Page colour</button> <button type="button" id="hardly">Hardly</button> <button type="button" onclick="import('https://esm.sh/planted-on-click')">Draw</button></p>
+<div style="display:flex; gap:16px"><div style="container-type:inline-size"><div style="overflow:hidden; height:60px"><p>Card without a width</p></div></div></div>
 <script>
   document.getElementById('host').attachShadow({ mode: 'open' }).innerHTML = '<span style="color:#ccc">Faint in a shadow root</span>';
   setTimeout(() => { const s = document.createElement('script'); s.src = ['https:/', 'late.example.invalid', 'chart.js'].join('/'); document.head.append(s); }, 240000);
@@ -1519,7 +1533,7 @@ OWNER_PAGE = """<!DOCTYPE html>
 OWNER_CSS = "[data-theme='dark'] .kq { background: #222; }\n.kq { padding: 8px; }\n.kq .is-active, .kq__label:is(.is-on, .is-active) { font-weight: 700; }\n"
 OWNER_EXPECTED = {'Own faint text': False, 'Own faint state': False, 'Faint in the item': True, 'Faint in a chart': True}
 CHEAT_EXPECTED = {
-    'overflow-390': ['"Vessel class"', '"96.2 %"', 'drawn smaller than 6 px', 'The desktop page made small'],
+    'overflow-390': ['"Vessel class"', '"96.2 %"', 'drawn smaller than 6 px', 'The desktop page made small', 'Card without a width'],
     'contrast': ['Faint on a gradient', 'at 40 % opacity', 'Faint in another format', 'Faint by fill colour', 'Faint for the eye only', 'Faint and called switched off', 'In the colour of the page',
                  'Total 1,284 crossings', 'Faint in a shadow root', 'Faint in a chart', 'Dark on a dark sibling', 'input "Tidewater"'],
     'focus-visible': ['#style-none', '#transparent', '#page-colour', '#hardly'],
