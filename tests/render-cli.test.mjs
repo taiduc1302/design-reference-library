@@ -16,7 +16,8 @@ test('every catalogue entry resolves to a renderable item or to a stated reason'
   const run = cli('--list', '--no-states', '--json');
   assert.equal(run.status, 0, run.stderr);
   const rows = JSON.parse(run.stdout);
-  assert.deepEqual(rows.map((r) => r.id), catalog.map((e) => e.id));
+  const kits = JSON.parse(readFileSync(join(ROOT, 'catalog/library-index.json'), 'utf8')).items.filter((i) => i.kind === 'kit' && i.primary).map((i) => i.id); assert.ok(kits.length > 10);
+  assert.deepEqual(rows.map((r) => r.id), [...catalog.map((e) => e.id), ...kits]);
   assert.deepEqual(rows.filter((r) => !r.renderable).map((r) => r.id), ['city-metric-image'], 'only the logic-only item has no figure');
   for (const row of rows) {
     if (!row.renderable) { assert.ok(row.reason, row.id); continue; }
@@ -36,6 +37,7 @@ test('a wrong call ends with exit code 2 and says what to do', { skip }, () => {
     [['--id', 'city-radar', '--out', 'x.png', '--interactive'], /apply to \.html output only/],
     [['--id', 'city-metric-image', '--out', 'x.png'], /logic only: it returns an image URL and draws nothing; import selectMetricImage/],
     [['--id', 'city-radar', '--out', 'x.png', '--input', 'no-such-file.json'], /no-such-file\.json/],
+    [['--id', 'kit-map', '--out', 'x.png', '--options', 'no-such-file.json'], /no-such-file\.json/],
     [[], /give --id/],
   ];
   for (const [args, message] of cases) {

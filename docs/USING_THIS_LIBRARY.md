@@ -22,6 +22,8 @@ Read this first: no item has the owner's visual verdict yet, so none is `SOURCE_
 6. **Keep the notices.** `NOTICE.md` holds a text to paste into your project. The MIT and OFL files must stay with the code.
 7. **Check it in your project**: your real labels (length, language), narrow width, keyboard, contrast on your background. Two scripts help, from a checkout or from the exported copy (see [Checks and the report](#checks-and-the-report)).
 
+**A whole page instead of one item.** `python scripts/start_page.py --list` names the [recipes](../recipes/README.md): a project page, a public site with a form, a talk, a report. `--recipe project-page --out ../my-page` copies one and exports its kits beside it; after that everything the page says is in its `data.json`.
+
 **A whole look instead of one item.** Each design system carries a `DESIGN.md` (`DESIGN-city.md`, `DESIGN-peaches.md`, `DESIGN-pbi-theme.md` beside its stylesheet; exported with it and named as `design_doc` in the manifest): colours with their roles, type, radii, shadows, the pairs that fail contrast, what the look is for and not for, and the items of the library that exist in it. Copy it into a project as `DESIGN.md` and tell the agent to build in that look.
 
 To update later, run the same export again. Files you changed are not overwritten without `--force`. `--verify <folder>` lists what differs from the manifest.
@@ -57,6 +59,8 @@ To update later, run the same export again. Files you changed are not overwritte
 | Page navigator, sidebar navigation or anchor menu. | `navigation` | `city-tutorial`, `kit-dashboard`, `kit-overlays` | `assisted-report`, `city-executive-summary`, `city-report-pages`, `peaches-report-pages` |
 | View switch, segmented buttons or metric selector. | `toggle` | `with-without-toggle`, `kit-dashboard` | `city-executive-summary`, `peaches-report-pages` |
 | Tooltip, menu, dialog, toast or command menu. | `overlay` | `kit-overlays` | - |
+| Form with fields, checks and errors. | `form` | `kit-forms` | - |
+| Public page of a product, a service, a project or a person. | `website` | `kit-site` | - |
 | Before/after or with/without comparison of one scenario. | `comparison` | `with-without-toggle` | - |
 | Explanation overlay revealed on hover, keyboard focus or tap. | `hover-detail` | `city-dimension-card`, `city-peak-card`, `city-rank-card`, `peaches-kpi-row`, `peaches-trade-tower`, `kit-dashboard` | `city-executive-summary`, `city-report-pages`, `peaches-report-pages` |
 | Guided tutorial overlay on top of a page. | `tutorial-overlay` | `city-tutorial`, `peaches-tutorial`, `kit-tour` | - |
@@ -100,12 +104,14 @@ SSR "yes" means that the render function returns its HTML string in plain Node, 
 | `kit-dashboard` | kit | Stat cards, page and chart headers, toggle, tile slicer, a filter panel (single and multiple choice, Clear, Apply), a notification panel, an insight panel, a data table (sort, filter, pages, selection, cards on narrow screens) and a scaling report shell for your own data, in the City scorecard look. | A table with a filter per column, grouped rows or graphics in cells. The filter panel reports the choice; it does not filter your data. Notifications that need a button. A generated insight: the insight panel shows the sentence you give it. | - | yes | - / - |
 | `kit-deck` | kit | A presentation from JSON in nine layouts (title, section, statement, points, steps, number, compare, figure, table) with a player: keys, overview, notes, address per slide. One HTML file or a PDF; readable on a phone. | A file that others edit in PowerPoint; slide animations. | - | yes | - / - |
 | `kit-diagram` | kit | Flow and architecture (with lanes), sequence and quadrant diagrams as SVG from JSON or from the common part of Mermaid. The layout is computed without a browser and checked: no box, line or text covers another. The same content follows as text. | Charts of numbers (chart kit), time spans (schedule kit), drawings placed by hand, more than 60 boxes. | - | yes | - / - |
+| `kit-forms` | kit | Forms from plain JSON: text, numbers with units, dates, choices, files and questions that depend on an answer, with checks, errors and an answer from the server. checkForm runs the same check without a page. | Filters of a dashboard (dashboard kit), forms in several steps, repeating groups, rich text. | - | yes | - / - |
 | `kit-icons` | kit | 82 named icons (navigation, actions, status, data, objects) as inline SVG strings in the text colour, with or without a text alternative. | Brand marks and logos, flags, illustrations; a state shown by the icon alone. | - | yes | - / - |
 | `kit-map` | kit | Places, lines and areas from GeoJSON with drag, zoom, keyboard, scale bar, attribution and a list of the places; also as a still SVG string. | Drawings with their own coordinates, routing, address search, more than 500 features. | - | yes | - / - |
 | `kit-motion` | kit | Rules, times and curves for motion, a reveal for parts further down a page, and a list that travels to its new order after a sort or a filter. | Decoration, loops, numbers that count up, page transitions. | - | yes (import only) | - / - |
 | `kit-overlays` | kit | Tooltip, menu button, modal dialog with an answer, tabs, toasts and a searchable command menu, with the keyboard behaviour of the ARIA Authoring Practices, on the native dialog and popover. | Choosing one value (use a native select), submenus, a guided tour. | - | yes | - / - |
 | `kit-print` | kit | A letter, a report with contents and numbered sections, or a one-page decision paper from JSON, for paper and PDF: tables with a repeated heading row, figures, notes, page numbers. | Slides; forms to fill in; a contract that needs PDF/UA or PDF/A. | - | yes | - / - |
 | `kit-schedule` | kit | Gantt chart of whole days: work calendar and holidays, finish-to-start links with lag, float and critical path, progress, baseline and milestones, from JSON or from plain text in Mermaid gantt syntax. | Hours, resources, start-to-start links or negative lag. The contract programme itself: check that in a scheduling tool. | - | yes | - / - |
+| `kit-site` | kit | A public page from plain JSON: head, hero, figures, rows with pictures, lists, steps, comparison, questions, call and footer; as a string or as a whole HTML file with title, description and link preview. Works without script. | Dashboards (dashboard kit), documents for paper (print kit), shops, blogs with many pages. | - | yes | - / - |
 | `kit-skeleton` | kit | Loading states with the geometry of the real component: measured from an example or from what is shown now, or drawn on a server from a saved shape. | Loading shorter than about 300 ms; errors and empty states. | - | yes | - / - |
 | `kit-tour` | kit | Steps that show a page to somebody new: one part is lit, a card beside it explains it; keys, focus and a way out are built in. | Help texts that must be there all the time, long manuals, pages in the look of City or Peaches (use their tutorial ports). | - | yes | - / - |
 | `kit-type` | kit | Inter as a vendored default typeface with a six-step scale, tabular figures and a slashed zero, so that text has the same width on every machine. | The ports: their text boxes are measured for Segoe UI, Jost or Instrument Sans. Italic text; scripts other than Latin and Cyrillic. | - | yes | - / - |
@@ -150,12 +156,14 @@ SSR "yes" means that the render function returns its HTML string in plain Node, 
 | `kit-dashboard` | fluid | min-width: 1000px, max-width: 999px, max-width: 640px, max-width: 520px, max-width: 400px, max-width: 300px, max-width: 240px, max-width: 150px | max-width: 30rem | yes | yes | yes | - | 6 |
 | `kit-deck` | fluid | max-width: 39.99rem | max-width: 30rem | yes | yes | yes | 8 (`--kk-*`) | 5 |
 | `kit-diagram` | fluid | - | max-width: 30rem | - | yes | yes | 12 (`--kd-*`) | 4 |
+| `kit-forms` | fluid | min-width: 34rem | max-width: 30rem | - | yes | yes | 10 (`--kf-*`) | 5 |
 | `kit-icons` | fluid | - | - | yes | - | - | - | 4 |
 | `kit-map` | fluid | - | max-width: 30rem | - | yes | yes | 10 (`--kx-*`) | 6 |
 | `kit-motion` | - | - | - | yes | - | - | 5 (`--km-*`) | 4 |
 | `kit-overlays` | fluid | - | max-width: 30rem | yes | yes | yes | 16 (`--ko-*`) | 5 |
 | `kit-print` | fluid | - | max-width: 52rem, max-width: 30rem | - | - | - | 5 (`--kp-*`) | 4 |
 | `kit-schedule` | fluid | max-width: 72rem, max-width: 44rem, min-width: 44.01rem | max-width: 30rem | yes | yes | yes | 17 (`--ks-*`, `--stop*`) | 6 |
+| `kit-site` | page | - | min-width: 76rem, min-width: 52rem, max-width: 30rem | - | yes | yes | 13 (`--ku-*`) | 5 |
 | `kit-skeleton` | fluid | - | - | yes | yes | - | 1 (`--kl-*`) | 4 |
 | `kit-tour` | fluid | - | max-width: 30rem | - | yes | yes | 8 (`--kt-*`) | 5 |
 | `kit-type` | fluid | - | max-width: 30rem | - | - | - | - | 4 |

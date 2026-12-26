@@ -1,0 +1,3 @@
+/* Yours. The kit takes its colours and type from custom properties: change them here, not in the kit. */
+body { margin: 0; }
+.ku { --ku-accent: #6B3FA0; --ku-link: #6B3FA0; }

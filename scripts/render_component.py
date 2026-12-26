@@ -42,6 +42,8 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG = 'catalog/visual-fidelity/patterns.json'
+KIT_INDEX = 'catalog/library-index.json'                         # the kits (components/kit) are listed there
+KIT_SIZES = {'kit-site': [1440, 900], 'kit-deck': [1280, 720], 'kit-print': [794, 1123], 'kit-icons': [64, 64], 'kit-tour': [420, 260]}
 LIBRARY_URL = 'https://github.com/taiduc1302/design-reference-library'
 ORIGIN = 'http://drl.localhost'          # never contacted: every request is fulfilled from disk or aborted
 VIRTUAL = '/__drl__/'
@@ -249,8 +251,20 @@ def resolve_entry(entry: dict, overrides: dict | None = None) -> dict:
     return spec
 
 
+def resolve_kit(item: dict) -> dict:
+    """A kit from the library index. Its examples are the states; which function draws an example the workbench's model knows."""
+    return {
+        **resolve_entry({'id': item['id'], 'name': item['title'], 'kind': 'kit', 'fidelity_status': 'original kit', 'qa_status': 'see scripts/qa_kit_*.py',
+                         'adaptation': {'entrypoint': item['entrypoint'], 'fixtures': item['primary']['fixture_module'], 'demo': item['demo'], 'exports': ['mount']}},
+                        {item['id']: {'size': KIT_SIZES.get(item['id'], [960, 600]), 'options': None, 'css_after': item['css'], 'default_state': 'default'}}),
+        'kit': {k: item[k] for k in ('primary', 'exports')}, 'usage': item['source_doc'], 'schema': item['input_schema'],
+        'licences': [n['file'] for n in item['notices'] if not n['spdx'].startswith('OFL') and n['file'] != 'LICENSE'],
+    }
+
+
 def resolve_all(root: Path = ROOT) -> dict:
-    return {e['id']: resolve_entry(e) for e in load_catalog(root)['entries']}
+    kits = json.loads((Path(root) / KIT_INDEX).read_text(encoding='utf-8'))['items'] if (Path(root) / KIT_INDEX).is_file() else []
+    return {**{e['id']: resolve_entry(e) for e in load_catalog(root)['entries']}, **{i['id']: resolve_kit(i) for i in kits if i['kind'] == 'kit' and i['primary']}}
 
 
 def get_spec(item_id: str, specs: dict) -> dict:
@@ -385,6 +399,9 @@ def license_block(spec: dict, root: Path = ROOT) -> str:
     own = (Path(root) / 'LICENSE').read_text(encoding='utf-8').strip().splitlines()
     notices = [line for line in own if line.startswith('Copyright')]
     body = '\n'.join(line for line in own if not line.startswith('Copyright') and line.strip() != 'MIT License').strip()
+    if spec.get('licences'):                                    # a kit can hold parts of several authors: every text whole, each once
+        texts = _unique((Path(root) / f).read_text(encoding='utf-8').strip() for f in spec['licences'])
+        return 'Library licence:\n' + '\n'.join(own) + ''.join(f'\n\nLicence of parts of this kit:\n{t}' for t in texts)
     copy = spec['source'].get('license_copy')
     if copy and (Path(root) / copy).is_file():
         up = (Path(root) / copy).read_text(encoding='utf-8').strip().splitlines()
@@ -518,9 +535,9 @@ try {
     const host = hosts[i];
     if (!host || cfg.empty.includes(i)) return;
     if (cfg.call) {
-      let node = mod[cfg.call.fn](...(cfg.call.args ? cfg.call.args.map((k) => input[k]) : [input]));
+      let node = mod[cfg.call.fn](...(cfg.call.args ? cfg.call.args.map((k) => input[k]) : [input]), cfg.options);
       if (cfg.call.prop) node = node[cfg.call.prop];
-      host.replaceChildren(node);
+      if (typeof node === 'string') host.innerHTML = node; else host.replaceChildren(node);
     } else if (cfg.options) {
       const options = { ...cfg.options };
       if ('idPrefix' in options && cfg.items.length > 1) options.idPrefix = `${options.idPrefix}${i + 1}`;
@@ -668,7 +685,15 @@ const frames = (n = 2) => new Promise((r) => { const step = () => (n-- > 0 ? req
 try {
   const mod = cfg.module ? await import(cfg.module) : {};
   const fx = cfg.fixtures ? await import(cfg.fixtures) : {};
-  const states = statesOf(fx, cfg.states, cfg.inlineStates);
+  let states;
+  if (cfg.kit) {
+    const { examplesOf } = await import('/gallery/workbench-model.mjs'); const examples = examplesOf(cfg.kit, fx, mod); states = new Map(examples.map((e) => [e.id, e.input]));
+    const wanted = cfg.variant ?? cfg.state ?? 'default'; const how = examples.find((e) => e.id === wanted);
+    if (cfg.mode !== 'list') {
+      if (!how) throw Object.assign(new Error(`unknown state "${wanted}"`), { drl: 'unknown-state' });
+      Object.assign(cfg, { mount: how.mount, lead: how.before, call: how.mount ? null : { fn: how.render }, options: { ...how.options, ...cfg.mountOptions } }); out.how = { mount: cfg.mount, lead: cfg.lead, call: cfg.call, options: cfg.options };
+    }
+  } else states = statesOf(fx, cfg.states, cfg.inlineStates);
   out.states = [...states].map(([name, v]) => ({ name, items: Array.isArray(v) ? v.length : null }));
   out.exports = Object.keys(mod);
   if (cfg.mode !== 'list') {
@@ -690,7 +715,7 @@ try {
     }
     // Same object for --state X and for --input <dump of X>: plain JSON data only.
     input = JSON.parse(JSON.stringify(input));
-    out.isSet = Array.isArray(input);
+    out.isSet = Array.isArray(input) && !cfg.kit;
     const items = out.isSet ? input : [input];
     out.count = items.length;
     if (cfg.dumpInput) out.input = input;
@@ -713,11 +738,11 @@ try {
         let handle;
         if (cfg.call) {
           if (typeof mod[cfg.call.fn] !== 'function') throw new Error(`module has no export ${cfg.call.fn}`);
-          if (!isObj(items[i])) throw new TypeError('input must be an object');
-          let node = mod[cfg.call.fn](...(cfg.call.args ? cfg.call.args.map((k) => items[i][k]) : [items[i]]));
+          if (!cfg.kit && !isObj(items[i])) throw new TypeError('input must be an object');
+          let node = mod[cfg.call.fn](...(cfg.call.args ? cfg.call.args.map((k) => items[i][k]) : [items[i], ...(cfg.kit ? [options] : [])]));
           handle = node;
           if (cfg.call.prop) node = node[cfg.call.prop];
-          host.append(node);
+          if (typeof node === 'string') host.innerHTML = node; else host.append(node);
         } else {
           if (typeof mod[cfg.mount] !== 'function') throw new Error(`module has no export ${cfg.mount}`);
           handle = options === undefined ? mod[cfg.mount](host, ...cfg.lead, items[i]) : mod[cfg.mount](host, ...cfg.lead, items[i], options);
@@ -1122,14 +1147,14 @@ def runner_config(spec: dict, job: dict, mode: str = 'render') -> dict:
             near = _closest(name, spec['variants'])
             raise InputError(f'{spec["id"]} has no variant "{name}". Variants: {", ".join(spec["variants"])}.' + (f' Did you mean {near[0]}?' if near else ''))
         variant = spec['variants'][name]
-    elif job.get('variant'):
+    elif job.get('variant') and not spec.get('kit'):
         raise InputError(f'{spec["id"]} has no variants; drop --variant')
     cfg = {
         'mode': mode, 'module': '/' + spec['module'] if spec['module'] else None, 'fixtures': '/' + spec['fixtures'] if spec['fixtures'] else None,
         'mount': (variant or {}).get('mount') or spec['mount'], 'lead': (variant or {}).get('lead', []), 'call': spec['call'], 'options': spec['options'],
         'states': (variant or {}).get('states') or spec['states'], 'inlineStates': spec['inline_states'],
         'defaultState': spec['default_state'], 'state': job.get('state'), 'merge': bool(job.get('merge')),
-        'columns': job.get('columns'), 'dumpInput': bool(job.get('dump_input')),
+        'columns': job.get('columns'), 'dumpInput': bool(job.get('dump_input')), 'kit': spec.get('kit'), 'variant': job.get('variant'), 'mountOptions': job.get('options'),
     }
     if 'input' in job and job['input'] is not None:
         cfg['input'] = job['input']
@@ -1258,7 +1283,7 @@ class RenderSession:
     def render(self, item_id: str, out=None, *, state=None, input=None, merge=False, variant=None, width=None, height=None,  # noqa: A002
                scale=2.0, pixel_width=None, background=None, transparent=False, padding=0, theme_css=(), reduced_motion=True,
                wait_ms=0, selector=None, split=False, gap=16, columns=None, css='used', interactive=False, fluid=False,
-               dump_input=None, input_base_dir=None):
+               dump_input=None, input_base_dir=None, options=None):
         """Render one figure. Returns a result dict (a list of them with split=True). See render() below."""
         spec = get_spec(item_id, self.specs)
         if out is None and dump_input is None:
@@ -1287,7 +1312,11 @@ class RenderSession:
             if not Path(path).is_file():
                 raise InputError(f'theme stylesheet not found: {path}')
             themes.append(Path(path).read_text(encoding='utf-8-sig'))
-        if height is None and width is None and spec['auto_height']:
+        if options is not None and not isinstance(options, dict):
+            options = read_input(options, input_base_dir)
+            if not isinstance(options, dict):
+                raise InputError('options must be a JSON object')
+        if height is None and (spec.get('kit') or width is None and spec['auto_height']):
             height = 'auto'
         for name, value in (('padding', padding), ('gap', gap)):
             if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
@@ -1299,7 +1328,7 @@ class RenderSession:
             'state': state, 'merge': merge, 'variant': variant, 'width': w, 'height': h, 'scale': scale, 'padding': padding, 'gap': gap, 'columns': columns,
             'background': check_css_value('background', background) if background is not None else spec['background'], 'transparent': bool(transparent),
             'theme_css': themes, 'reduced_motion': bool(reduced_motion), 'selector': selector, 'dump_input': dump_input is not None or bool(interactive),
-            'interactive': bool(interactive), 'fluid': bool(fluid),
+            'interactive': bool(interactive), 'fluid': bool(fluid), 'options': options,
             'data_label': 'custom input' + (f' merged over fixture state "{state or "default"}"' if merge else '') if input is not None else f'fixture state "{state or "default"}"',
         }
         if input is not None:
@@ -1313,9 +1342,10 @@ class RenderSession:
         kind, msg = err['kind'], err['message']
         if kind == 'unknown-state':
             names = [s['name'] for s in states or []]
-            near = _closest(job.get('state') or '', names)
-            variant = f' (variant {job["variant"]})' if job.get('variant') else ''
-            return InputError(f'{spec["id"]}{variant} has no fixture state "{job.get("state")}".' + (f' Did you mean: {", ".join(near)}?' if near else '')
+            asked = (job.get('variant') if spec.get('kit') else None) or job.get('state')
+            near = _closest(asked or '', names)
+            variant = f' (variant {job["variant"]})' if job.get('variant') and not spec.get('kit') else ''
+            return InputError(f'{spec["id"]}{variant} has no fixture state "{asked}".' + (f' Did you mean: {", ".join(near)}?' if near else '')
                               + f' States: {", ".join(names) or "none"}.')
         if kind in ('bad-state', 'bad-input'):
             return InputError(f'{spec["id"]}: {msg}')
@@ -1417,9 +1447,10 @@ class RenderSession:
         if interactive:
             modules = module_graph(spec['module'], self.root)
             cfg = runner_config(spec, job)
-            boot = {'mount': cfg['mount'], 'lead': cfg['lead'], 'call': cfg['call'], 'options': cfg['options'], 'items': None, 'empty': result.pop('_empty', [])}
+            boot = {'mount': cfg['mount'], 'lead': cfg['lead'], 'call': cfg['call'], 'options': {**(cfg['options'] or {}), **(cfg['mountOptions'] or {})} or None, 'items': None, 'empty': result.pop('_empty', [])}
+            boot.update(page.evaluate('window.__drl.how ?? {}'))
             items = page.evaluate('window.__drl.input')
-            boot['items'] = items if isinstance(items, list) else [items]
+            boot['items'] = items if isinstance(items, list) and not spec.get('kit') else [items]
             scripts = (f'<script type="application/json" id="drl-data">{json_for_script(boot)}</script>\n'
                        f'<script type="module">{BOOTSTRAP_JS.replace("__ENTRY__", MODULE_PREFIX + spec["module"])}</script>\n')
             note = (f'Interactive export: the static render below is replaced at load time by the live component. Its {len(modules)} ES modules are embedded\n'
@@ -1583,6 +1614,7 @@ def render(item_id: str, out=None, *, session: RenderSession | None = None, root
       interactive=False       HTML: embed the ES modules too (import map + data: URLs); the file is live from file://
       fluid=False             HTML: the component follows the window width instead of the rendered width
       dump_input=<path>       write the resolved input JSON (start here to write your own)
+      options=<path|dict>     options for the component's function, laid over the default ones ({"theme": "dark"})
       session=RenderSession   reuse one browser for many figures
     Result keys: id, out, format, state, items, css_size, scale, pixel_size (PNG), bytes, warnings, blocked_requests.
     Raises RenderError (InputError, UnknownIdError, ComponentError, OutputError) with a readable message.
@@ -1594,7 +1626,7 @@ def render(item_id: str, out=None, *, session: RenderSession | None = None, root
 
 
 BATCH_KEYS = {'id', 'out', 'state', 'input', 'merge', 'variant', 'width', 'height', 'scale', 'pixel_width', 'background', 'transparent', 'padding',
-              'theme_css', 'reduced_motion', 'wait_ms', 'selector', 'split', 'gap', 'columns', 'css', 'interactive', 'fluid', 'dump_input'}
+              'theme_css', 'reduced_motion', 'wait_ms', 'selector', 'split', 'gap', 'columns', 'css', 'interactive', 'fluid', 'dump_input', 'options'}
 
 
 def load_batch(spec_path):
@@ -1634,6 +1666,8 @@ def load_batch(spec_path):
             job['input'] = str(base / job['input']) if not Path(job['input']).is_absolute() else job['input']
         elif job.get('input') is not None:
             job['input_base_dir'] = base
+        if isinstance(job.get('options'), str) and not Path(job['options']).is_absolute():
+            job['options'] = str(base / job['options'])
         if job.get('theme_css') is not None:
             sheets = [job['theme_css']] if isinstance(job['theme_css'], str) else job['theme_css']
             job['theme_css'] = [str(base / s) if not Path(s).is_absolute() else s for s in sheets]
@@ -1708,7 +1742,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument('--no-states', action='store_true', help='with --list: do not start the browser to read fixture states')
     p.add_argument('--id', help='catalogue id (see --list)')
     p.add_argument('--state', help='fixture state to render (default: the first one); name[2] picks one item of a set')
-    p.add_argument('--variant', help='for ids with several mount functions, e.g. city-notifications-panel: insights | complete | page2')
+    p.add_argument('--variant', help='for ids with several mount functions, e.g. city-notifications-panel: insights | complete | page2; for a kit the example whose function draws your --input')
+    p.add_argument('--options', metavar='FILE', help='JSON file with options for the function, laid over the default ones, e.g. {"theme": "dark"}')
     p.add_argument('--input', help='JSON file with your data ("-" reads stdin)')
     p.add_argument('--merge', action='store_true', help='lay --input over the base state (--state or the default) instead of replacing it')
     p.add_argument('--dump-input', metavar='FILE', help='write the resolved input JSON to FILE (a starting point for your own data)')
@@ -1783,7 +1818,7 @@ def main(argv=None) -> int:
         result = render(args.id, args.out, state=args.state, input=args.input, merge=args.merge, variant=args.variant, width=args.width, height=height,
                         scale=args.scale, pixel_width=args.pixel_width, background=args.background, transparent=args.transparent, padding=args.padding,
                         theme_css=args.theme_css, reduced_motion=args.reduced_motion, wait_ms=args.wait_ms, selector=args.selector, split=args.split,
-                        gap=args.gap, columns=args.columns, css=args.css, interactive=args.interactive, fluid=args.fluid, dump_input=args.dump_input)
+                        gap=args.gap, columns=args.columns, css=args.css, interactive=args.interactive, fluid=args.fluid, dump_input=args.dump_input, options=args.options)
         if args.json:
             print(json.dumps(result, indent=2))
         else:

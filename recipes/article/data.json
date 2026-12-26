@@ -1,0 +1,25 @@
+{
+  "name": "Harbourline, notes from the timetable team", "home": "#content", "title": "Counting the people on a boat", "description": "Three ways to count passengers on a ferry, what each of them misses, and the one that is good enough.",
+  "hero": { "title": "Counting the people on a boat", "text": "The ticket machine, the ramp and the eye of the crew give three numbers for the same trip. Here is what each of them misses, and which one the timetable needs.", "meta": "Timetable team, 21 April 2027. Six minutes to read." },
+  "sections": [
+    { "type": "contents" },
+    { "type": "text", "title": "Three numbers for one trip", "body": [
+      "On 8 March the 07:40 from North Quay carried 212 people by ticket, 231 by the ramp counter and \"about 220\" by the log of the crew. All three were read the way they should be.",
+      { "table": { "caption": "The 07:40 from North Quay, one week in March", "columns": ["Day", { "label": "Tickets", "align": "right" }, { "label": "Ramp", "align": "right" }, { "label": "Difference", "align": "right" }], "rows": [["Monday", "212", "231", "19"], ["Tuesday", "208", "226", "18"], ["Wednesday", "221", "242", "21"], ["Thursday", "215", "233", "18"], ["Friday", "187", "198", "11"]], "total": ["Week", "1,043", "1,130", "87"] } },
+      "The difference is not an error. It has two causes, and both are the same every day." ] },
+    { "type": "text", "title": "What a ticket misses", "body": [
+      "Children under six travel without one. So does the crew that changes at Café Pier.[^1] On a school morning that makes one passenger in twelve.",
+      { "list": ["**Good for:** money, and the share of each kind of ticket.", "**Not for:** how full the boat is."] } ] },
+    { "type": "text", "title": "What the ramp misses", "body": [
+      "The counter is a beam across the ramp. Two people side by side are one. A pram is two.[^2] Over a week the two mistakes nearly cancel out: against a count by hand the beam was 1.4 % low.",
+      { "note": "In fog the beam counts the fog. On such days the number of the day before is taken, and the table says so." },
+      "This is how a day is put together from the lines of the counter:",
+      { "code": "export function perTrip(lines, trips) {\n  return trips.map((trip) => {\n    const during = lines.filter((l) => l.time >= trip.opens && l.time < trip.closes);\n    return { trip: trip.id, people: during.length, sure: !during.some((l) => l.fog) };\n  });\n}" } ] },
+    { "type": "text", "title": "The one we use", "body": [
+      "The timetable asks one thing: does the next boat have to be larger? For that a number may be 5 % wrong, but it must be there the same evening. The ramp gives it at 21:00, the tickets at the end of the month.[^3]",
+      { "steps": ["The ramp decides the size of the boat.", "The tickets decide the price.", "The log of the crew decides nothing. It explains the days on which the other two disagree."] },
+      { "quote": "First ask what the number is for. Then it is easy to say how exact it has to be.", "by": "Timetable team, rule 1" } ] },
+    { "type": "notes", "items": ["Since 2025 the crew has a card of its own. It is not in the ticket figures.", "Measured on 3 and 4 February 2027, 14 trips, two people counting by hand.", "All trips of March are in the [open data](https://example.com/data) of the network."] }
+  ],
+  "footer": { "text": "A made-up article about the fictional Harbourline Ferry Network." }
+}

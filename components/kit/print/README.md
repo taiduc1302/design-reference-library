@@ -29,7 +29,7 @@ All three take `size`: `"A4"` (default) or `"Letter"`. Dates and numbers are tex
 | `list`, `steps` | texts, with bullets or numbers |
 | `table` | `{ caption?, columns: ["Quay", { label, align: "right" }], rows, total? }`; the first cell of a row is its heading |
 | `figure` | `{ html }` (trusted markup, for example a chart of the chart kit) or `{ src, alt }`, and `caption?` |
-| `note`, `quote` (with `by?`) | text |
+| `note`, `quote` (with `by?`), `code` | text |
 | `pageBreak` | `true` |
 | `html` | trusted markup |
 

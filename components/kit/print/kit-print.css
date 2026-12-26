@@ -32,9 +32,11 @@
 .kp .kp-meta > span + span::before { content: ' · '; }
 
 .kp .kp-table { width: 100%; border-collapse: collapse; font-size: 9.5pt; line-height: 1.4; }
+.kp .kp-code { margin: 0; padding: 2.5mm 3mm; border: 0.5pt solid var(--kp-line); font: 400 8.5pt/1.5 var(--kp-mono, ui-monospace, 'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace); white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; }
+.kp .kp-code code { font: inherit; }
 .kp .kp-table caption { padding-bottom: 1.5mm; text-align: left; font-weight: 600; }
-.kp .kp-table :is(th, .kp td) { padding: 1.3mm 3mm 1.3mm 0; text-align: left; vertical-align: top; font-weight: 400; border-bottom: 0.5pt solid var(--kp-line); }
-.kp .kp-table :is(th, .kp td):last-child { padding-right: 0; }
+.kp .kp-table :is(th, td) { padding: 1.3mm 3mm 1.3mm 0; text-align: left; vertical-align: top; font-weight: 400; border-bottom: 0.5pt solid var(--kp-line); }
+.kp .kp-table :is(th, td):last-child { padding-right: 0; }
 .kp .kp-table thead th { font-size: 8.5pt; font-weight: 600; color: var(--kp-muted); border-bottom: 1pt solid var(--kp-text); vertical-align: bottom; }
 .kp .kp-table .kp-right { text-align: right; }
 .kp .kp-table .kp-total > * { font-weight: 650; border-top: 1pt solid var(--kp-text); border-bottom: 0; }
@@ -77,7 +79,7 @@
   .kp, .kp[data-size='Letter'] { min-height: 0; padding: 1.25rem 1rem 2rem; font-size: 1rem; }
   .kp .kp-table { font-size: 0.875rem; }
   .kp .kp-contents ol { columns: 1; }
-  .kp .kp-table :is(th, .kp td) { padding-right: 0.5rem; }
+  .kp .kp-table :is(th, td) { padding-right: 0.5rem; }
 }
 @media print {
   .kp { page: kp-page; width: auto; min-height: 0; margin: 0; padding: 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; }

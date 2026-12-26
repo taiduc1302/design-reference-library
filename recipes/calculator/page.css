@@ -1,0 +1,4 @@
+/* Yours. The kit takes its colours and type from custom properties: change them here, not in the kit. */
+body { margin: 0; }
+main { max-width: 42rem; margin: 0 auto; padding: 2rem 1.25rem; }
+.kf { --kf-accent: #0B6B53; }

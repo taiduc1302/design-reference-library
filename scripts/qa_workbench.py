@@ -13,7 +13,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import TimeoutError as PlaywrightTimeout, sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / '.qa-output' / 'workbench'
@@ -29,7 +29,7 @@ class Quiet(SimpleHTTPRequestHandler):
 def new_page(browser, base, width=1440, height=900):
     context = browser.new_context(viewport={'width': width, 'height': height}, permissions=['clipboard-read', 'clipboard-write'])
     page = context.new_page()
-    page.set_default_timeout(8000)
+    page.set_default_timeout(20000)
     page.trouble = []
     page.on('pageerror', lambda e: page.trouble.append(str(e)))
     page.on('console', lambda m: page.trouble.append(m.text) if m.type == 'error' else None)
@@ -67,6 +67,10 @@ def items_part(base, ids):
                         code['text'] = page.evaluate('navigator.clipboard.readText()').replace('"./components', '"/components').replace("'./components", "'/components")
                         copy.trouble.clear()
                         copy.goto(f'{base}/__copied.html', wait_until='networkidle')
+                        try:  # on a busy machine the network can be quiet before the module has run
+                            copy.wait_for_function('(id) => document.getElementById(id).childElementCount', arg=item, timeout=12000)
+                        except PlaywrightTimeout:
+                            pass
                         same = copy.evaluate("(id) => document.getElementById(id).childElementCount", item)
                         if not same or copy.trouble:
                             bad.append((name, 'copied code', same, copy.trouble[:2]))

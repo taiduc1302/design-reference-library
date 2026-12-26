@@ -1,0 +1,11 @@
+{
+  "title": "Why we moved the last boat",
+  "slides": [
+    { "layout": "title", "title": "One boat forty minutes later brought back the evening", "subtitle": "What we changed on Line 2 and what it did", "meta": "Harbourline Ferry Network (fictional), team meeting, 9 April 2027", "notes": "Two minutes of history, then the numbers." },
+    { "layout": "statement", "id": "why", "title": "I leave the cinema before the film ends.", "by": "Passenger at Café Pier, October 2026", "notes": "The sentence that started it." },
+    { "layout": "number", "id": "count", "title": "The last boat was the fullest one of the evening", "value": "212 people", "label": "on an average Friday at 21:50", "text": "The four boats before it carried 74 to 96 each." },
+    { "layout": "compare", "id": "choice", "title": "Later costs less than more", "left": { "title": "One more boat", "points": ["One more crew, six evenings a week", "91,000 a year"] }, "right": { "title": "The last boat later", "points": ["The same crew, a longer pause at 20:30", "14,000 a year for the later shift"] } },
+    { "layout": "table", "id": "result", "title": "Twelve Fridays later there are 38 more people on the last boat", "table": { "columns": ["Friday evening", { "label": "Before", "align": "right" }, { "label": "Now", "align": "right" }, { "label": "Change", "align": "right" }], "rows": [["Boats before the last", "341", "352", "+11"], ["Last boat", "212", "250", "+38"]], "total": ["All after 19:00", "553", "602", "+49"] }, "source": "gate counts, twelve Fridays each, October to December and January to March" },
+    { "layout": "points", "id": "next", "title": "Two things are still open", "points": ["The bus at Café Pier leaves at 23:00, five minutes before the boat arrives", "Sundays: we have counted only three"], "notes": "Ask for the bus. That is the reason for this meeting." }
+  ]
+}

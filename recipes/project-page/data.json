@@ -1,0 +1,54 @@
+{
+  "site": {
+    "name": "Old Harbour ramp", "home": "#content", "title": "Old Harbour ramp: where we are", "description": "State of the ramp renewal at Old Harbour, updated every Friday.",
+    "nav": [{ "label": "Schedule", "href": "#schedule" }, { "label": "Place", "href": "#map" }, { "label": "Questions", "href": "#questions" }],
+    "hero": { "title": "The new ramp opens on 4 June", "text": "State of Friday, 16 April 2027. The steel is a week late. The opening day holds: the ramp cannot be set before 13 May anyway.", "actions": [{ "label": "See the schedule", "href": "#schedule" }] },
+    "sections": [
+      { "type": "figures", "items": [
+        { "value": "4 June", "label": "opening day", "note": "unchanged since the start" },
+        { "value": "1.84 million", "label": "spent or ordered", "note": "of 2.10 million approved" },
+        { "value": "9 of 16", "label": "piles are in", "note": "one a day while the wind allows" },
+        { "value": "0", "label": "accidents", "note": "since the first day, 1 March" } ] },
+      { "type": "place", "id": "schedule", "place": "plan", "tone": "tint", "title": "Schedule", "text": "A day lost on the critical path is a day lost for the opening. The thin line is the plan of March." },
+      { "type": "place", "id": "map", "place": "where", "title": "What is closed", "text": "Old Harbour is closed until the opening day. Line 2 stops at Tidewater, ten minutes on foot." },
+      { "type": "place", "place": "decision", "tone": "tint", "title": "When the wind stops the piling", "text": "Agreed with the contractor on 1 March." },
+      { "type": "questions", "id": "questions", "title": "Questions", "items": [
+        { "question": "Is my monthly pass valid at Tidewater?", "answer": "Yes. All passes are valid at all quays." },
+        { "question": "How loud does it get?", "answer": "Piles are driven on weekdays between 8 and 16 o'clock, about twenty minutes for each." } ] }
+    ],
+    "footer": { "text": "Made-up project of the fictional Harbourline Ferry Network. Next update: 23 April." }
+  },
+  "schedule": {
+    "title": "Ramp renewal, March to June 2027", "calendar": { "workdays": [1, 2, 3, 4, 5], "holidays": ["2027-03-26", "2027-03-29"] }, "today": "2027-04-16", "criticalPath": true,
+    "groups": [
+      { "name": "Shore", "tasks": [
+        { "id": "setup", "name": "Fence and site office", "start": "2027-03-01", "days": 4, "done": 1 },
+        { "id": "out", "name": "Take out the old ramp", "after": "setup", "days": 9, "done": 1 },
+        { "id": "steel", "name": "Steel ramp, workshop", "start": "2027-03-08", "days": 34, "done": 0.7, "baseline": { "start": "2027-03-08", "end": "2027-04-16" } } ] },
+      { "name": "Water", "tasks": [
+        { "id": "ground", "name": "Survey and two test piles", "after": "out", "days": 10, "done": 1 },
+        { "id": "piles", "name": "Sixteen piles", "after": "ground", "days": 16, "done": 0.56 },
+        { "id": "cap", "name": "Concrete beam", "after": "piles", "days": 7 },
+        { "id": "set", "name": "Set the ramp", "after": ["steel", "cap"], "lag": 5, "days": 2, "note": "the beam hardens for five working days" } ] },
+      { "name": "Opening", "tasks": [
+        { "id": "paint", "name": "Rails, light and paint", "after": "set", "days": 10 },
+        { "id": "test", "name": "Tests with two boats", "after": "paint", "days": 5 },
+        { "id": "open", "name": "Ramp opens", "after": "test", "milestone": true } ] }
+    ]
+  },
+  "map": {
+    "title": "Old Harbour and Tidewater", "attribution": [{ "text": "Made-up shores of the Harbourline Ferry Network" }],
+    "features": { "type": "FeatureCollection", "features": [
+      { "type": "Feature", "properties": { "name": "West Shore", "tone": "quiet" }, "geometry": { "type": "Polygon", "coordinates": [[[-30.09, 45.005], [-30.09, 45.045], [-30.058, 45.043], [-30.056, 45.03], [-30.047, 45.018], [-30.052, 45.005], [-30.09, 45.005]]] } },
+      { "type": "Feature", "properties": { "name": "Line 2" }, "geometry": { "type": "LineString", "coordinates": [[-30.047, 45.018], [-30.02, 45.012], [-29.99, 45.014]] } },
+      { "type": "Feature", "properties": { "name": "On foot, 10 minutes", "tone": "quiet" }, "geometry": { "type": "LineString", "coordinates": [[-30.056, 45.03], [-30.058, 45.024], [-30.047, 45.018]] } },
+      { "type": "Feature", "properties": { "name": "Old Harbour, closed", "text": "until 4 June", "tone": "strong" }, "geometry": { "type": "Point", "coordinates": [-30.056, 45.03] } },
+      { "type": "Feature", "properties": { "name": "Tidewater", "text": "open" }, "geometry": { "type": "Point", "coordinates": [-30.047, 45.018] } } ] }
+  },
+  "diagram": {
+    "type": "flow", "title": "Wind above 12 m/s", "nodes": [
+      { "id": "wind", "label": "Wind above 12 m/s", "kind": "start" }, { "id": "stop", "label": "Piling stops, work on shore goes on" }, { "id": "long", "label": "Longer than three days?", "kind": "decision" },
+      { "id": "on", "label": "Go on as planned" }, { "id": "meet", "label": "Meeting on the opening day", "kind": "end" } ],
+    "edges": [{ "from": "wind", "to": "stop" }, { "from": "stop", "to": "long" }, { "from": "long", "to": "on", "label": "no" }, { "from": "long", "to": "meet", "label": "yes" }]
+  }
+}

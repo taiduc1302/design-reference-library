@@ -58,20 +58,24 @@ export function figure(f, path) {
   return `<figure class="kp-figure">${body}${caption ? `<figcaption>${richText(caption)}</figcaption>` : ''}</figure>`;
 }
 
-const BLOCKS = ['heading', 'list', 'steps', 'table', 'figure', 'note', 'quote', 'pageBreak', 'html'];
-/** Blocks: a text is a paragraph; an object has exactly one of heading, list, steps, table, figure, note, quote, pageBreak, html. */
-export function blocks(value, path, level) {
+const BLOCKS = ['heading', 'list', 'steps', 'table', 'figure', 'note', 'quote', 'code', 'pageBreak', 'html'];
+/**
+ * Blocks: a text is a paragraph; an object has exactly one of heading, list, steps, table, figure, note, quote, code, pageBreak, html.
+ * Another kit can name fewer kinds (`only`) and draw figures and tables its own way.
+ */
+export function blocks(value, path, level, { only = BLOCKS, drawFigure = figure, drawTable = table } = {}) {
   return list(value, path).map((b, i) => {
     const at = `${path}[${i}]`;
     if (typeof b === 'string') return `<p>${richText(text(b, at))}</p>`;
     if (!plain(b)) fail(at, 'must be a text or an object');
     const keys = Object.keys(b).filter((k) => k !== 'by');
-    if (keys.length !== 1 || !BLOCKS.includes(keys[0]) || (b.by !== undefined && keys[0] !== 'quote')) fail(at, `must have exactly one of ${BLOCKS.join(', ')}`);
+    if (keys.length !== 1 || !only.includes(keys[0]) || (b.by !== undefined && keys[0] !== 'quote')) fail(at, `must have exactly one of ${only.join(', ')}`);
     const [key] = keys; const v = b[key];
     if (key === 'heading') return `<h${level}>${richText(text(v, `${at}.heading`))}</h${level}>`;
     if (key === 'list' || key === 'steps') { const tag = key === 'list' ? 'ul' : 'ol'; return `<${tag}>${list(v, `${at}.${key}`, 1).map((t, j) => `<li>${richText(text(t, `${at}.${key}[${j}]`))}</li>`).join('')}</${tag}>`; }
-    if (key === 'table') return table(v, `${at}.table`);
-    if (key === 'figure') return figure(v, `${at}.figure`);
+    if (key === 'table') return drawTable(v, `${at}.table`);
+    if (key === 'figure') return drawFigure(v, `${at}.figure`);
+    if (key === 'code') return typeof v === 'string' && v.trim() ? `<pre class="kp-code" tabindex="0"><code>${esc(v.replace(/^\n+|\s+$/g, ''))}</code></pre>` : fail(`${at}.code`, 'must be a text');
     if (key === 'note') return `<aside class="kp-note">${richText(text(v, `${at}.note`))}</aside>`;
     if (key === 'quote') { const by = maybe(b.by, `${at}.by`); return `<blockquote><p>${richText(text(v, `${at}.quote`))}</p>${by ? `<footer>${richText(by)}</footer>` : ''}</blockquote>`; }
     if (key === 'pageBreak') return v === true ? '<div class="kp-break"></div>' : fail(`${at}.pageBreak`, 'must be true');

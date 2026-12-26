@@ -84,6 +84,8 @@
     "navigation": "Page navigator, sidebar navigation or anchor menu.",
     "toggle": "View switch, segmented buttons or metric selector.",
     "overlay": "Tooltip, menu, dialog, toast or command menu.",
+    "form": "Form with fields, checks and errors.",
+    "website": "Public page of a product, a service, a project or a person.",
     "comparison": "Before/after or with/without comparison of one scenario.",
     "hover-detail": "Explanation overlay revealed on hover, keyboard focus or tap.",
     "tutorial-overlay": "Guided tutorial overlay on top of a page.",
@@ -101,10 +103,10 @@
     "uncategorised": "Not classified yet: the item has no entry in catalog/library-index.meta.json."
   },
   "counts": {
-    "items": 41,
+    "items": 43,
     "by_kind": {
       "component": 16,
-      "kit": 13,
+      "kit": 15,
       "design-system": 3,
       "token-data": 1,
       "page": 4,
@@ -137,6 +139,8 @@
       "navigation": 7,
       "toggle": 4,
       "overlay": 1,
+      "form": 1,
+      "website": 1,
       "comparison": 1,
       "hover-detail": 9,
       "tutorial-overlay": 3,
@@ -152,8 +156,8 @@
       "tooling": 1,
       "consumer-check": 3
     },
-    "ssr_safe": 35,
-    "ssr_safe_with_render": 31,
+    "ssr_safe": 37,
+    "ssr_safe_with_render": 33,
     "approved": 0
   },
   "items": [
@@ -4736,6 +4740,206 @@
       "design_systems": []
     },
     {
+      "id": "kit-forms",
+      "kind": "kit",
+      "title": "Forms kit",
+      "catalog_title": "Forms",
+      "use_for": "Forms from plain JSON: text, numbers with units, dates, choices, files and questions that depend on an answer, with checks, errors and an answer from the server. checkForm runs the same check without a page.",
+      "not_for": "Filters of a dashboard (dashboard kit), forms in several steps, repeating groups, rich text.",
+      "tags": [
+        "form"
+      ],
+      "curated": true,
+      "exportable": true,
+      "entrypoint": "components/kit/forms/index.mjs",
+      "exports": {
+        "render": [
+          "renderForm"
+        ],
+        "mount": [
+          "mountForm"
+        ],
+        "compute": [],
+        "function": [
+          "FormError",
+          "checkForm",
+          "readNumber"
+        ],
+        "constant": [
+          "EXAMPLE_REPORT",
+          "FIELD_TYPES",
+          "LABELS",
+          "LIMITS"
+        ]
+      },
+      "primary": {
+        "render": "renderForm",
+        "mount": "mountForm",
+        "fixture_module": "components/kit/forms/fixtures.mjs",
+        "fixture": "EXAMPLE_FORM",
+        "fixture_selected_by": "meta",
+        "host": "fluid"
+      },
+      "css": [
+        "components/kit/type/type.css",
+        "components/kit/forms/kit-forms.css"
+      ],
+      "fonts": {
+        "families": [
+          "Inter"
+        ],
+        "stylesheets": [
+          "components/kit/type/type.css"
+        ],
+        "files": [
+          "components/kit/type/inter-cyrillic-400-700.woff2",
+          "components/kit/type/inter-latin-400-700.woff2"
+        ],
+        "system_fonts_named": [
+          "Segoe UI"
+        ]
+      },
+      "dependencies": {
+        "modules": [
+          "components/kit/forms/index.mjs",
+          "components/kit/overlays/core.mjs",
+          "components/kit/forms/check.mjs",
+          "components/kit/forms/examples.mjs"
+        ],
+        "styles": [
+          "components/kit/type/type.css",
+          "components/kit/forms/kit-forms.css"
+        ],
+        "assets": [
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-cyrillic-400-700.woff2"
+        ],
+        "closure": [
+          "components/kit/forms/check.mjs",
+          "components/kit/forms/examples.mjs",
+          "components/kit/forms/index.mjs",
+          "components/kit/forms/kit-forms.css",
+          "components/kit/overlays/core.mjs",
+          "components/kit/type/inter-cyrillic-400-700.woff2",
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/type.css"
+        ],
+        "companions": [],
+        "items": [],
+        "external": []
+      },
+      "fixtures": "components/kit/forms/fixtures.mjs",
+      "fixtures_closure": [
+        "components/kit/forms/fixtures.mjs",
+        "components/kit/forms/examples.mjs"
+      ],
+      "demo": null,
+      "source_doc": "components/kit/forms/README.md",
+      "usage_doc": null,
+      "input_schema": null,
+      "design_doc": null,
+      "licence": {
+        "spdx": null,
+        "copyright": null,
+        "file": null
+      },
+      "notices": [
+        {
+          "file": "components/kit/type/OFL-Inter.txt",
+          "spdx": "OFL-1.1",
+          "copyright": "Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)"
+        },
+        {
+          "file": "LICENSE",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 taiduc1302"
+        }
+      ],
+      "upstream": null,
+      "status": {
+        "fidelity": null,
+        "qa": null,
+        "reviewer_verdict": null,
+        "approved": false
+      },
+      "deviations": {
+        "total": 0,
+        "material": 0,
+        "material_ids": [],
+        "material_accepted": 0
+      },
+      "not_run": [
+        "Owner's visual verdict",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "Real Windows contrast theme",
+        "Touch devices"
+      ],
+      "evidence": [],
+      "reference_size": null,
+      "ssr": {
+        "safe": true,
+        "scope": "import+render",
+        "note": "renderForm(EXAMPLE_FORM) returned a non-empty string in Node without DOM globals.",
+        "render_functions": {
+          "renderForm": "RENDERED"
+        }
+      },
+      "signals": {
+        "container_queries": [
+          "min-width: 34rem"
+        ],
+        "viewport_queries": [
+          "max-width: 30rem"
+        ],
+        "reduced_motion": false,
+        "forced_colors": true,
+        "focus_styles": true,
+        "aria_markup": true,
+        "print_styles": true
+      },
+      "custom_properties": {
+        "count": 10,
+        "prefixes": [
+          "--kf-"
+        ],
+        "names": [
+          "--kf-accent",
+          "--kf-edge",
+          "--kf-line",
+          "--kf-muted",
+          "--kf-on-accent",
+          "--kf-radius",
+          "--kf-surface",
+          "--kf-text",
+          "--kf-wrong",
+          "--kf-wrong-soft"
+        ]
+      },
+      "limits": [
+        "At most 60 fields and 300 options in a choice.",
+        "File types are compared by their ending only.",
+        "Without script, questions that depend on an answer are not shown.",
+        "Original code without a port behind it."
+      ],
+      "export_files": [
+        "LICENSE",
+        "components/kit/forms/README.md",
+        "components/kit/forms/check.mjs",
+        "components/kit/forms/examples.mjs",
+        "components/kit/forms/fixtures.mjs",
+        "components/kit/forms/index.mjs",
+        "components/kit/forms/kit-forms.css",
+        "components/kit/overlays/core.mjs",
+        "components/kit/type/OFL-Inter.txt",
+        "components/kit/type/inter-cyrillic-400-700.woff2",
+        "components/kit/type/inter-latin-400-700.woff2",
+        "components/kit/type/type.css"
+      ],
+      "design_system": null,
+      "design_systems": []
+    },
+    {
       "id": "kit-icons",
       "kind": "kit",
       "title": "Icon kit",
@@ -5884,6 +6088,209 @@
         "components/kit/schedule/kit-schedule.css",
         "components/kit/schedule/plan.mjs",
         "components/kit/schedule/text.mjs",
+        "components/kit/type/OFL-Inter.txt",
+        "components/kit/type/inter-cyrillic-400-700.woff2",
+        "components/kit/type/inter-latin-400-700.woff2",
+        "components/kit/type/type.css"
+      ],
+      "design_system": null,
+      "design_systems": []
+    },
+    {
+      "id": "kit-site",
+      "kind": "kit",
+      "title": "Site kit",
+      "catalog_title": "Site",
+      "use_for": "A public page from plain JSON: head, hero, figures, rows with pictures, lists, steps, comparison, questions, call and footer; as a string or as a whole HTML file with title, description and link preview. Works without script.",
+      "not_for": "Dashboards (dashboard kit), documents for paper (print kit), shops, blogs with many pages.",
+      "tags": [
+        "website"
+      ],
+      "curated": true,
+      "exportable": true,
+      "entrypoint": "components/kit/site/index.mjs",
+      "exports": {
+        "render": [
+          "renderSite",
+          "renderSiteFile"
+        ],
+        "mount": [],
+        "compute": [],
+        "function": [
+          "SiteError",
+          "address",
+          "enlargePictures"
+        ],
+        "constant": [
+          "EXAMPLE_ARTICLE",
+          "EXAMPLE_FERRY",
+          "LABELS",
+          "LIMITS",
+          "SECTION_TYPES"
+        ]
+      },
+      "primary": {
+        "render": "renderSite",
+        "mount": null,
+        "fixture_module": "components/kit/site/fixtures.mjs",
+        "fixture": "EXAMPLE_SITE",
+        "fixture_selected_by": "meta",
+        "host": "page"
+      },
+      "css": [
+        "components/kit/type/type.css",
+        "components/kit/site/kit-site.css"
+      ],
+      "fonts": {
+        "families": [
+          "Inter"
+        ],
+        "stylesheets": [
+          "components/kit/type/type.css"
+        ],
+        "files": [
+          "components/kit/type/inter-cyrillic-400-700.woff2",
+          "components/kit/type/inter-latin-400-700.woff2"
+        ],
+        "system_fonts_named": [
+          "Segoe UI"
+        ]
+      },
+      "dependencies": {
+        "modules": [
+          "components/kit/site/index.mjs",
+          "components/kit/print/blocks.mjs",
+          "components/kit/site/examples.mjs",
+          "components/kit/site/enlarge.mjs"
+        ],
+        "styles": [
+          "components/kit/type/type.css",
+          "components/kit/site/kit-site.css"
+        ],
+        "assets": [
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-cyrillic-400-700.woff2"
+        ],
+        "closure": [
+          "components/kit/print/blocks.mjs",
+          "components/kit/site/enlarge.mjs",
+          "components/kit/site/examples.mjs",
+          "components/kit/site/index.mjs",
+          "components/kit/site/kit-site.css",
+          "components/kit/type/inter-cyrillic-400-700.woff2",
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/type.css"
+        ],
+        "companions": [],
+        "items": [],
+        "external": []
+      },
+      "fixtures": "components/kit/site/fixtures.mjs",
+      "fixtures_closure": [
+        "components/kit/site/fixtures.mjs",
+        "components/kit/site/examples.mjs"
+      ],
+      "demo": null,
+      "source_doc": "components/kit/site/README.md",
+      "usage_doc": null,
+      "input_schema": null,
+      "design_doc": null,
+      "licence": {
+        "spdx": null,
+        "copyright": null,
+        "file": null
+      },
+      "notices": [
+        {
+          "file": "components/kit/type/OFL-Inter.txt",
+          "spdx": "OFL-1.1",
+          "copyright": "Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)"
+        },
+        {
+          "file": "LICENSE",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 taiduc1302"
+        }
+      ],
+      "upstream": null,
+      "status": {
+        "fidelity": null,
+        "qa": null,
+        "reviewer_verdict": null,
+        "approved": false
+      },
+      "deviations": {
+        "total": 0,
+        "material": 0,
+        "material_ids": [],
+        "material_accepted": 0
+      },
+      "not_run": [
+        "Owner's visual verdict",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "Real Windows contrast theme",
+        "Touch devices"
+      ],
+      "evidence": [],
+      "reference_size": null,
+      "ssr": {
+        "safe": true,
+        "scope": "import+render",
+        "note": "renderSite(EXAMPLE_SITE) returned a non-empty string in Node without DOM globals.",
+        "render_functions": {
+          "renderSite": "RENDERED",
+          "renderSiteFile": "RENDERED"
+        }
+      },
+      "signals": {
+        "container_queries": [],
+        "viewport_queries": [
+          "min-width: 76rem",
+          "min-width: 52rem",
+          "max-width: 30rem"
+        ],
+        "reduced_motion": false,
+        "forced_colors": true,
+        "focus_styles": true,
+        "aria_markup": true,
+        "print_styles": true
+      },
+      "custom_properties": {
+        "count": 13,
+        "prefixes": [
+          "--ku-"
+        ],
+        "names": [
+          "--ku-accent",
+          "--ku-ground",
+          "--ku-here",
+          "--ku-line",
+          "--ku-link",
+          "--ku-muted",
+          "--ku-on-accent",
+          "--ku-on-strong",
+          "--ku-radius",
+          "--ku-strong",
+          "--ku-text",
+          "--ku-tint",
+          "--ku-wide"
+        ]
+      },
+      "limits": [
+        "At most 20 sections and 7 links in the head.",
+        "Forms, maps and charts come from the other kits, into a section of the type \"place\".",
+        "Original code without a port behind it."
+      ],
+      "export_files": [
+        "LICENSE",
+        "components/kit/print/blocks.mjs",
+        "components/kit/site/README.md",
+        "components/kit/site/enlarge.mjs",
+        "components/kit/site/examples.mjs",
+        "components/kit/site/fixtures.mjs",
+        "components/kit/site/index.mjs",
+        "components/kit/site/kit-site.css",
         "components/kit/type/OFL-Inter.txt",
         "components/kit/type/inter-cyrillic-400-700.woff2",
         "components/kit/type/inter-latin-400-700.woff2",

@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
+
+const root = fileURLToPath(new URL('../', import.meta.url)); const recipes = JSON.parse(readFileSync(join(root, 'recipes/recipes.json'), 'utf8')); const index = JSON.parse(readFileSync(join(root, 'catalog/library-index.json'), 'utf8'));
+const python = ['python', 'python3', 'py'].find((cmd) => spawnSync(cmd, ['--version'], { encoding: 'utf8' }).status === 0); const run = (...args) => spawnSync(python, [join(root, 'scripts/start_page.py'), ...args], { encoding: 'utf8', env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
+const files = ['app.mjs', 'data.json', 'index.html', 'page.css']; const kit = (name) => import(new URL(`../components/kit/${name}/index.mjs`, import.meta.url)); const data = (name) => JSON.parse(readFileSync(join(root, 'recipes', name, 'data.json'), 'utf8'));
+/** The files a page asks for: links, scripts, imports. */
+const asked = (dir) => ['index.html', 'app.mjs'].flatMap((f) => [...readFileSync(join(dir, f), 'utf8').matchAll(/(?:href="|src="|from ')([^"']+)["']/g)].map((m) => m[1]));
+
+test('every recipe is listed, whole, and asks only for files of the kits it names', () => {
+  const folders = readdirSync(join(root, 'recipes'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name); assert.deepEqual(folders.sort(), Object.keys(recipes).sort());
+  for (const [name, r] of Object.entries(recipes)) {
+    const dir = join(root, 'recipes', name); assert.deepEqual(readdirSync(dir).sort(), files, name); const carried = new Set(r.items.flatMap((id) => index.items.find((i) => i.id === id).dependencies.closure));
+    for (const ref of asked(dir)) { const at = resolve(dir, ref); assert.ok(existsSync(at), `${name}: ${ref}`); if (ref.startsWith('../')) assert.ok(carried.has(at.slice(root.length).replaceAll('\\', '/')), `${name}: ${ref} does not come with ${r.items.join(', ')}`); }
+    assert.ok(readFileSync(join(root, 'recipes/README.md'), 'utf8').includes(`(./${name}/)`), name);
+  }
+});
+
+test('the data is right for its kits, and the sums and dates agree', async () => {
+  const [site, forms, schedule, map, diagram, deck, print] = await Promise.all(['site', 'forms', 'schedule', 'map', 'diagram', 'deck', 'print'].map(kit)); const p = data('project-page'); const s = data('public-site'); const calc = data('calculator'); const offers = data('comparison');
+  for (const html of [site.renderSite(p.site), schedule.renderSchedule(p.schedule), map.renderMap(p.map), diagram.renderDiagram(p.diagram), site.renderSite(s.site), forms.renderForm(s.form), forms.renderForm(calc.form, { values: calc.start }), site.renderSite(offers), site.renderSite(data('article')), deck.renderDeck(data('talk')), print.renderDocument(data('report'))]) assert.ok(html.length > 500);
+  const plan = schedule.resolveSchedule(p.schedule); const tasks = plan.tasks ?? plan.groups.flatMap((g) => g.tasks); assert.equal(tasks.find((t) => t.id === 'open').end, '2027-06-04'); assert.match(p.site.hero.title, /4 June/); assert.equal(tasks.find((t) => t.id === 'set').start, '2027-05-13'); assert.equal(tasks.find((t) => t.id === 'steel').critical, false);
+  // The offers: what is best is the lowest, and the compared price is the offer with what it left out.
+  const [asked, extra, whole] = offers.sections[0].rows.map((r) => r.slice(1).map((v) => Number(String(v.value ?? v).replace(/[^\d]/g, '')))); asked.forEach((v, i) => assert.equal(v + extra[i], whole[i])); const best = (row) => offers.sections[0].rows[row].findIndex((v) => v.best) - 1; assert.equal(whole[best(2)], Math.min(...whole)); assert.equal(asked[best(0)], Math.min(...asked)); assert.equal(offers.sections[0].columns[best(2)], offers.sections[0].pick); assert.match(offers.hero.text, new RegExp(`${whole[0] - whole[2]},000 cheaper`));
+  const n = (v) => Number(String(v).replace(/[,+]/g, '')); const add = (t) => { for (let c = 1; c < t.total.length; c += 1) assert.equal(t.rows.reduce((a, r) => a + n(r[c]), 0), n(t.total[c]), `${t.caption ?? ''} column ${c}`); }; add(data('report').sections[0].body[1].table); const talk = data('talk').slides.find((x) => x.id === 'result').table; add(talk); for (const r of [...talk.rows, talk.total]) assert.equal(n(r[2]) - n(r[1]), n(r[3]), r[0]);
+});
+
+test('start_page writes a folder that stands alone, and never over somebody\'s files', { timeout: 120000 }, () => {
+  const dir = mkdtempSync(join(tmpdir(), 'drl-recipe-'));
+  try {
+    const out = join(dir, 'page'); const r = run('--recipe', 'public-site', '--out', out); assert.equal(r.status, 0, r.stderr); for (const ref of asked(out)) { assert.doesNotMatch(ref, /^\.\.\//); assert.ok(existsSync(resolve(out, ref)), ref); }
+    // The parts bring their own imports with them: follow them all.
+    const seen = new Set(); const follow = (file) => { if (seen.has(file)) return; seen.add(file); assert.ok(existsSync(file), file); for (const [, ref] of readFileSync(file, 'utf8').matchAll(/^(?:import|export)[^'";]*? from '(\.[^']+)'/gm)) follow(resolve(dirname(file), ref)); }; follow(join(out, 'app.mjs')); assert.ok(seen.size > 5); assert.ok(existsSync(join(out, 'design-reference-library/NOTICE.md')));
+    writeFileSync(join(out, 'data.json'), 'mine'); const again = run('--recipe', 'public-site', '--out', out); assert.equal(again.status, 2); assert.match(again.stderr, /already holds .*data\.json/); assert.equal(readFileSync(join(out, 'data.json'), 'utf8'), 'mine');
+    const none = run('--recipe', 'nope', '--out', join(dir, 'x')); assert.equal(none.status, 2); assert.match(none.stderr, /no recipe "nope"; there are project-page/); assert.equal(existsSync(join(dir, 'x')), false); assert.match(run('--list').stdout, /^talk: A talk\./m); const inside = run('--recipe', 'talk', '--out', join(root, 'recipes/new')); assert.equal(inside.status, 2, inside.stdout); assert.equal(existsSync(join(root, 'recipes/new')), false);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

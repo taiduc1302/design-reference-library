@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forms kit: example</title>
+<link rel="stylesheet" href="../../type/type.css">
+<link rel="stylesheet" href="../kit-forms.css">
+<style>
+body { margin: 0; padding: clamp(1rem, 4vw, 2.5rem); background: #FFFFFF; } body.dark { background: #12161D; } main { max-width: 44rem; margin: 0 auto; }
+</style>
+</head>
+<body>
+<main id="form"></main>
+<script type="module">
+import { mountForm, EXAMPLE_REPORT } from '../index.mjs';
+const dark = new URLSearchParams(location.search).get('theme') === 'dark'; document.body.classList.toggle('dark', dark); window.sent = [];
+// The example keeps what it would send; a page of yours sends it here.
+const onSubmit = async (values) => { window.sent.push(values); await new Promise((ok) => setTimeout(ok, 300)); return window.answer?.() ?? { message: 'Thank you. The quay team has your report.' }; };
+window.form = mountForm(document.querySelector('#form'), EXAMPLE_REPORT, { headingLevel: 1, theme: dark ? 'dark' : 'light', onSubmit });
+document.documentElement.dataset.ready = '1';
+</script>
+</body>
+</html>

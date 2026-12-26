@@ -28,6 +28,8 @@
     "navigation": "Page navigator, sidebar navigation or anchor menu.",
     "toggle": "View switch, segmented buttons or metric selector.",
     "overlay": "Tooltip, menu, dialog, toast or command menu.",
+    "form": "Form with fields, checks and errors.",
+    "website": "Public page of a product, a service, a project or a person.",
     "comparison": "Before/after or with/without comparison of one scenario.",
     "hover-detail": "Explanation overlay revealed on hover, keyboard focus or tap.",
     "tutorial-overlay": "Guided tutorial overlay on top of a page.",
@@ -906,6 +908,58 @@
       },
       "limits": [
         "At most 12 steps; startTour needs a browser with the dialog element.",
+        "Original code without a port behind it."
+      ],
+      "not_run": [
+        "Owner's visual verdict",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "Real Windows contrast theme",
+        "Touch devices"
+      ]
+    },
+    "kit-forms": {
+      "title": "Forms kit",
+      "use_for": "Forms from plain JSON: text, numbers with units, dates, choices, files and questions that depend on an answer, with checks, errors and an answer from the server. checkForm runs the same check without a page.",
+      "not_for": "Filters of a dashboard (dashboard kit), forms in several steps, repeating groups, rich text.",
+      "tags": [
+        "form"
+      ],
+      "primary": {
+        "render": "renderForm",
+        "mount": "mountForm",
+        "fixture": "EXAMPLE_FORM",
+        "host": "fluid"
+      },
+      "limits": [
+        "At most 60 fields and 300 options in a choice.",
+        "File types are compared by their ending only.",
+        "Without script, questions that depend on an answer are not shown.",
+        "Original code without a port behind it."
+      ],
+      "not_run": [
+        "Owner's visual verdict",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "Real Windows contrast theme",
+        "Touch devices"
+      ]
+    },
+    "kit-site": {
+      "title": "Site kit",
+      "use_for": "A public page from plain JSON: head, hero, figures, rows with pictures, lists, steps, comparison, questions, call and footer; as a string or as a whole HTML file with title, description and link preview. Works without script.",
+      "not_for": "Dashboards (dashboard kit), documents for paper (print kit), shops, blogs with many pages.",
+      "tags": [
+        "website"
+      ],
+      "primary": {
+        "render": "renderSite",
+        "fixture": "EXAMPLE_SITE",
+        "host": "page"
+      },
+      "limits": [
+        "At most 20 sections and 7 links in the head.",
+        "Forms, maps and charts come from the other kits, into a section of the type \"place\".",
         "Original code without a port behind it."
       ],
       "not_run": [

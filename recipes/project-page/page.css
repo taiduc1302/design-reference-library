@@ -1,0 +1,6 @@
+/* Yours. The kits take their colours and type from custom properties: change them here, not in the kits. */
+body { margin: 0; }
+.ku { --ku-accent: #0B6B53; --ku-link: #0B6B53; --ku-strong: #0F3B31; }
+.ks { --ks-bar: #BFE0D5; --ks-bar-edge: #0B6B53; }
+.kx { --kx-accent: #0B6B53; }
+.kd { --kd-accent: #0B6B53; --kd-accent-box: #E7F3EF; }

@@ -1,0 +1,24 @@
+{
+  "site": {
+    "name": "Harbourline school trips", "home": "#content", "title": "School trips on the water", "description": "Half a day on a ferry for a school class: the bridge, the engine and the bay.",
+    "nav": [{ "label": "The trip", "href": "#trip" }, { "label": "Questions", "href": "#questions" }, { "label": "Ask for a day", "href": "#ask" }],
+    "hero": { "title": "A classroom that leaves the quay at nine", "text": "Half a day on a working ferry, for classes of the third to the eighth year. The crew shows the bridge and the engine; the bay does the rest.", "actions": [{ "label": "Ask for a day", "href": "#ask" }] },
+    "sections": [
+      { "type": "steps", "id": "trip", "tone": "tint", "title": "How the morning goes", "items": [{ "title": "9:00, North Quay", "text": "Life jackets, and who does what on a ship." }, { "title": "9:30, the bridge", "text": "Four at a time, with the master." }, { "title": "10:30, the engine", "text": "Loud. There are ear protectors for all." }, { "title": "11:30, back at the quay", "text": "With a chart of the bay for the classroom." }] },
+      { "type": "compare", "title": "Two sizes", "columns": ["Small class", "Large class"], "rows": [["Children", "up to 18", "19 to 32"], ["Adults who come along", "2", "3"], ["Price", "120", "180"], ["Wheelchair on board", true, true]] },
+      { "type": "questions", "id": "questions", "tone": "tint", "title": "Questions", "items": [{ "question": "What if the weather is bad?", "answer": "We call the day before until noon. You choose another day; it costs nothing." }, { "question": "Do the children need anything?", "answer": "Warm clothes, also in June, and something to eat." }] },
+      { "type": "place", "id": "ask", "place": "form", "title": "Ask for a day", "text": "We answer within two school days." }
+    ],
+    "footer": { "text": "Harbourline is made up. Nobody will take you on board." }
+  },
+  "form": {
+    "submit": "Send the question", "fields": [
+      { "id": "school", "label": "School and class", "required": true, "size": "half", "autocomplete": "organization" },
+      { "id": "children", "type": "number", "label": "Children", "required": true, "whole": true, "min": 1, "max": 32 },
+      { "id": "when", "type": "radio", "label": "When", "required": true, "options": [{ "value": "any", "label": "Any day in the season" }, { "value": "day", "label": "On one day" }] },
+      { "id": "day", "type": "date", "label": "Day", "required": true, "min": "2027-04-12", "max": "2027-10-15", "when": { "field": "when", "is": "day" } },
+      { "id": "email", "type": "email", "label": "E-mail", "required": true, "autocomplete": "email" },
+      { "id": "note", "type": "textarea", "label": "Something we should know", "hint": "A wheelchair, a language, a fear of water", "maxLength": 400, "rows": 3 }
+    ]
+  }
+}

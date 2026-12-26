@@ -1,0 +1,55 @@
+{
+  "project-page": {
+    "title": "One page about a project",
+    "use_for": "People who want to know where a project stands: figures, schedule, map, how a decision is made, questions.",
+    "items": [
+      "kit-site",
+      "kit-schedule",
+      "kit-map",
+      "kit-diagram"
+    ]
+  },
+  "public-site": {
+    "title": "A public page with a form",
+    "use_for": "A service, a product or a person, with one way to get in touch.",
+    "items": [
+      "kit-site",
+      "kit-forms"
+    ]
+  },
+  "article": {
+    "title": "An article",
+    "use_for": "A long text to read on a screen: contents beside it, tables, code, notes at the foot.",
+    "items": [
+      "kit-site"
+    ]
+  },
+  "calculator": {
+    "title": "A calculator",
+    "use_for": "A price, a quantity or a duration that follows a few answers, with the sum shown line by line.",
+    "items": [
+      "kit-forms"
+    ]
+  },
+  "comparison": {
+    "title": "Offers side by side",
+    "use_for": "Three to six offers against the same list, with the best of each line, a recommendation and its reasons.",
+    "items": [
+      "kit-site"
+    ]
+  },
+  "talk": {
+    "title": "A talk",
+    "use_for": "Slides that are shown in a browser, read as a page and printed as a PDF.",
+    "items": [
+      "kit-deck"
+    ]
+  },
+  "report": {
+    "title": "A report for paper",
+    "use_for": "A document of several pages with contents, tables and a figure, for a printer or as a PDF.",
+    "items": [
+      "kit-print"
+    ]
+  }
+}
