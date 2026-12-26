@@ -16,6 +16,10 @@ test('the table: pinned commit, a name and a git id for every code', () => {
   const rows = Object.entries(table.flags); assert.ok(rows.length >= 249); for (const [code, [name, id]] of rows) { assert.match(code, /^[a-z]{2}$/); assert.ok(name.trim()); assert.match(id, /^[0-9a-f]{40}$/); } assert.equal(table.flags.es[0], 'Spain'); for (const [code, names] of Object.entries(table.also)) { assert.ok(table.flags[code], code); for (const n of names) assert.ok(!table.flags[code][0].includes(n), n); }
 });
 
+test('the index names the script, so that a reader of the catalogue finds it', () => {
+  const { items } = JSON.parse(readFileSync(new URL('../catalog/library-index.json', import.meta.url), 'utf8')); const item = items.find((i) => i.script === 'scripts/get_flags.py'); assert.ok(item); assert.equal(item.kind, 'tool'); assert.match(item.use_for, /flags/); assert.ok(item.command.startsWith('python scripts/get_flags.py')); assert.match(items.find((i) => i.id === 'kit-icons').not_for, new RegExp(item.id));
+});
+
 test('list, refusals, and a file that is not the recorded one: nothing is written', () => {
   assert.match(run('--list', 'japan').stdout, /^jp {2}Japan/); for (const [word, code] of [['cote', 'ci'], ['ivory', 'ci'], ['turkey', 'tr'], ['TÜRK', 'tr'], ['cape verde', 'cv'], ['uk', 'gb']]) assert.match(run('--list', word).stdout, new RegExp(`^${code} `, 'm'), word);
   const dir = mkdtempSync(join(tmpdir(), 'drl-flags-')); const [source, out] = [join(dir, 'copy'), join(dir, 'out')];

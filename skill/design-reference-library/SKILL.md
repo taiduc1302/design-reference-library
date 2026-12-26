@@ -21,6 +21,7 @@ The first lists the items that match (without `--need`: all; `--tag <tag>`: one 
 - A **kit** (`kit-dashboard`, `kit-charts`) takes your labels and units. A **port** keeps its author's labels, units and thresholds: use one only when your data means the same.
 - If nothing fits, say so. Do not bend an item, and do not improvise a look beside the library.
 - An exported copy lists only the items exported into it. More items need a checkout.
+- Country flags are not items: `python LIB/scripts/get_flags.py --codes ca,es --out <folder>` loads the ones you name, with their licence (needs a checkout).
 
 ## 2. Read before you write
 
