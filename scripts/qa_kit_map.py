@@ -14,7 +14,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import TimeoutError, sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / '.qa-output' / 'kit-map'
@@ -61,6 +61,15 @@ def main() -> None:
         def settle(page):
             page.evaluate('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))')
 
+        def until(page, expression):
+            # Scrolling and resizing take longer on a busy computer, so these are waited for instead of a fixed time.
+            try:
+                page.wait_for_function(expression, timeout=5000)
+            except TimeoutError:
+                return False
+            settle(page)
+            return True
+
         for width in (1000, 390, 320):
             page = open_page(width)
             page.screenshot(path=str(OUT / f'map-{width}.png'), full_page=True)
@@ -83,13 +92,12 @@ def main() -> None:
         moved = page.evaluate(DOTS)
         check('drag: the map follows the pointer by the same pixels', all(abs(b[0] - a[0] - 60) < 0.3 and abs(b[1] - a[1] - 40) < 0.3 for a, b in zip(dots, moved)), (dots[0], moved[0]))
         page.mouse.move(500, 300)
+        page.evaluate("(() => { const h = document.querySelector('.kx-hint'); window.hinted = false; new MutationObserver(() => { window.hinted ||= h.getClientRects().length > 0; }).observe(h, { attributes: true }); })()")
         page.mouse.wheel(0, 200)
-        page.wait_for_timeout(100)
-        check('wheel alone: the map stays, a hint says how', page.evaluate(DOTS) == moved and page.locator('.kx-hint').is_visible())
+        check('wheel alone: the map stays, a hint says how', until(page, 'window.hinted') and page.evaluate(DOTS) == moved, (page.evaluate('window.hinted'), moved[0], page.evaluate(DOTS)[0]))
         page.evaluate("document.body.style.paddingBottom = '2000px'")
         page.mouse.wheel(0, 200)
-        page.wait_for_timeout(150)
-        check('wheel alone: the page scrolls', page.evaluate('scrollY') >= 150, page.evaluate('scrollY'))
+        check('wheel alone: the page scrolls', until(page, 'scrollY >= 150'), page.evaluate('scrollY'))
         page.evaluate("scrollTo(0, 0); document.body.style.paddingBottom = ''")
         frame = page.locator('.kx-place').bounding_box()
         target = moved[0]
@@ -137,7 +145,7 @@ def main() -> None:
         drawn = math.hypot(dots[0][0] - dots[3][0], dots[0][1] - dots[3][1]) * named / bar[0]
         check('scale bar: a distance measured with it is right within 2 %', abs(drawn / true - 1) < 0.02, (drawn, true, bar))
         page.set_viewport_size({'width': 600, 'height': 800})
-        page.wait_for_timeout(150)
+        until(page, "(() => { const w = document.querySelector('.kx-frame').clientWidth; return w < 620 && [...document.querySelectorAll('.kx-point')].every((c) => c.getAttribute('cx') < w); })()")
         dots, size = page.evaluate(DOTS), page.evaluate("document.querySelector('.kx-frame').clientWidth")
         check('a narrower place: untouched view fits again', len(dots) == 5 and all(0 < x < size for x, _ in dots), (dots, size))
         page.evaluate("window.map.goTo([-30.0, 45.03], 15)")
@@ -159,6 +167,11 @@ def main() -> None:
         check('update keeps the options of the update before', page.evaluate("[document.querySelector('.kx').dataset.theme, document.querySelector('.kx-frame').clientHeight]") == ['dark', 300])
         bad = page.evaluate("['abc', NaN, '12', -5, 99].map((z) => { try { window.map.goTo([10, 50], z); return z; } catch (e) { return e.name; } })")
         check('goTo refuses a zoom that is none', bad == ['MapError'] * 5, bad)
+        page.evaluate("document.documentElement.style.fontSize = '24px'; void window.map.goTo([0, 0], 3.25)")
+        settle(page)
+        bar = page.evaluate("[document.querySelector('.kx-scale rect').getBoundingClientRect().width, document.querySelector('.kx-scale').textContent]")
+        check('scale bar: as long as it says with a larger letter size of the page', bar[1] == '1000 km' and abs(bar[0] - 1e6 * 256 * 2 ** 3.25 / 40075016.686) < 1, bar)
+        page.evaluate("document.documentElement.style.fontSize = ''")
         page.locator('[data-do=in]').focus()
         for _ in range(22):
             page.keyboard.press('Enter')
@@ -190,7 +203,7 @@ def main() -> None:
             page.get_by_role('button', name='Zoom in').click(force=True)
         settle(page)
         check('no closer than the tiles go, old ones are taken away', page.evaluate(VIEW)[2] == 15 and page.locator('.kx-tiles img').count() < 40 and page.get_by_role('button', name='Zoom in').is_disabled(), (page.evaluate(VIEW), page.locator('.kx-tiles img').count()))
-        page.evaluate("window.map.destroy(); const m = window.kit = import('/components/kit/map/index.mjs').then((m) => { window.map = m.mountMap(document.querySelector('#map'), { title: 'One', features: { type: 'FeatureCollection', features: [m.EXAMPLE_MAP.features.features[4]] }, tiles: { url: 'https://tiles.test/{z}/{x}/{y}.png', minZoom: 6, maxZoom: 14 }, attribution: [{ text: 'Test tiles' }] }); return m; }); void 0")
+        page.evaluate("window.map.destroy(); window.kit = import('/components/kit/map/index.mjs').then((m) => { window.map = m.mountMap(document.querySelector('#map'), { title: `Costs $& and $' $$`, features: { type: 'FeatureCollection', features: [m.EXAMPLE_MAP.features.features[4]] }, tiles: { url: 'https://tiles.test/{z}/{x}/{y}.png', minZoom: 6, maxZoom: 12 }, attribution: [{ text: 'Test tiles' }] }); return m; }); void 0")
         page.wait_for_function("document.querySelectorAll('.kx-point').length === 1")
         start = page.evaluate(VIEW)[2]
         for _ in range(12):
@@ -199,7 +212,12 @@ def main() -> None:
         out = page.evaluate(VIEW)[2]
         page.evaluate('void window.map.goTo([10, 50], 0)')
         settle(page)
-        check('tiles set the closest and the furthest view', [start, out, page.evaluate(VIEW)[2]] == [14, 6, 6] and 0 < page.locator('.kx-tiles img').count() < 40, (start, out, page.evaluate(VIEW)[2], page.locator('.kx-tiles img').count()))
+        check('tiles set the closest and the furthest view', [start, out, page.evaluate(VIEW)[2]] == [12, 6, 6] and 0 < page.locator('.kx-tiles img').count() < 40, (start, out, page.evaluate(VIEW)[2], page.locator('.kx-tiles img').count()))
+        page.evaluate("document.querySelector('[data-go]').click()")
+        settle(page)
+        check('a press in the list goes no closer than the tiles', page.evaluate(VIEW)[2] == 12, page.evaluate(VIEW))
+        label = page.locator('.kx-place').get_attribute('aria-label')
+        check('a title with $ is read as it is written', label.startswith("Map: Costs $& and $' $$. Arrow keys"), label)
         page.close()
 
         # Touch, sent as the browser gets it from a screen: a pinch, a scroll of the page, a drag to the side.
@@ -215,8 +233,7 @@ def main() -> None:
         for i in range(1, 41):
             touch('touchMove', (200, 300 - 4 * i))
         touch('touchEnd')
-        page.wait_for_timeout(200)
-        check('one finger up: the page scrolls and the map stays', page.evaluate('scrollY') > 100 and page.evaluate(VIEW) == first, (page.evaluate('scrollY'), first, page.evaluate(VIEW)))
+        check('one finger up: the page scrolls and the map stays', until(page, 'scrollY > 100') and page.evaluate(VIEW) == first, (page.evaluate('scrollY'), first, page.evaluate(VIEW)))
         page.evaluate('scrollTo(0, 0)')
         dots = page.evaluate(DOTS)
         touch('touchStart', (200, 250))
@@ -274,7 +291,7 @@ def main() -> None:
     failed = sum(not r['pass'] for r in results)
     (OUT / 'report.json').write_text(json.dumps({'chromium': version, 'checks': results}, indent=2), encoding='utf-8')
     print(f'{len(results)} checks, {failed} failure(s)')
-    sys.exit(1 if failed or len(results) < 43 else 0)
+    sys.exit(1 if failed or len(results) < 46 else 0)
 
 
 if __name__ == '__main__':
