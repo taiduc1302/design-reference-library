@@ -51,11 +51,11 @@ export function nice(val, round) {
   const v = nf * exp10;
   return exponent >= -20 ? +v.toFixed(exponent < 0 ? -exponent : 0) : v;
 }
-const roundTo = (v, prec) => +(+v).toFixed(Math.min(Math.max(prec, 0), 20));
+const roundTo = (v, prec) => (prec > 20 ? +v : +(+v).toFixed(Math.max(prec, 0)));
+/** Decimals of a number, also of one that is written with an exponent (2e-7 has seven), like getPrecision() of ECharts. */
 function precisionOf(v) {
-  const s = String(v);
-  const i = s.indexOf('.');
-  return i < 0 ? 0 : s.length - i - 1;
+  const [digits, exponent = 0] = String(v).split('e');
+  return Math.max(0, (digits.split('.')[1] ?? '').length - exponent);
 }
 /**
  * Value-axis extent and ticks like ECharts IntervalScale with splitNumber 5:
@@ -70,7 +70,7 @@ export function niceScale(dataMin, dataMax, { min, max, splitNumber = 5 } = {}) 
   if (min === undefined) lo = roundTo(Math.floor(lo / interval) * interval, prec);
   if (max === undefined) hi = roundTo(Math.ceil(hi / interval) * interval, prec);
   const ticks = [];
-  for (let v = lo; v <= hi + interval * 1e-9; v = roundTo(v + interval, prec)) ticks.push(v);
+  for (let v = lo, last; v <= hi + interval * 1e-9 && v !== last; v = roundTo(v + interval, prec)) { ticks.push(v); last = v; } // a step too small to change v ends the axis
   if (ticks[ticks.length - 1] < hi) ticks.push(hi);
   return { min: lo, max: hi, interval, ticks };
 }
@@ -545,6 +545,7 @@ function donut(F, fitLabels) {
   // the source labels the three slices by position; names follow the data when it is replaced
   data.forEach((d, i) => { if (F.regions[i] && F.regions[i].name) d.name = F.regions[i].name; });
   const angles = pieAngles(data.map((d) => d.value));
+  const shareText = (d) => `${+d.value.toFixed(2)}%`; // the given share, as in the tooltip and the text alternative: shares need not add up to 100
   return {
     duration: 2.2,
     label: `Revenue by region, share of ${reportYear(F)} revenue: ${data.map((d) => `${d.name} ${d.value}%`).join(', ')}`,
@@ -553,7 +554,7 @@ function donut(F, fitLabels) {
       let r = R * 0.84;
       if (fitLabels) data.forEach((d, i) => { // pieLabel(): 15 px along the ray, 15 px sideways, 5 px gap, then the text
         const nx = Math.abs(Math.cos(angles[i].mid));
-        const room = W / 2 - 20 - 15 * nx - Math.max(measure(d.name, `12px ${FONT}`), measure(`${angles[i].percent}%`, `12px ${FONT}`));
+        const room = W / 2 - 20 - 15 * nx - Math.max(measure(d.name, `12px ${FONT}`), measure(shareText(d), `12px ${FONT}`));
         if (nx * r > room) r = Math.max(24, room / nx);
       });
       return { W, H, cx: W / 2, cy: H / 2, r0: r === R * 0.84 ? R * 0.62 : r * 0.62 / 0.84, r };
@@ -573,8 +574,7 @@ function donut(F, fitLabels) {
         s += `<polyline points="${lab.points.map(([x, y]) => `${r2(x)},${r2(y)}`).join(' ')}" fill="none" stroke="${PAPER.axis}" stroke-width="1"${op < 1 ? ` opacity="${r2(op)}"` : ''}/>`;
         const anchor = anchorOf(lab.align);
         s += text(lab.x, lab.y - 8.5, d.name, { size: 12, fill: COLORS.NAVY, anchor, opacity: op });
-        // the given share, as in the tooltip and the text alternative: shares need not add up to 100
-        s += text(lab.x, lab.y + 8.5, `${+d.value.toFixed(2)}%`, { size: 12, fill: COLORS.NAVY, anchor, opacity: op });
+        s += text(lab.x, lab.y + 8.5, shareText(d), { size: 12, fill: COLORS.NAVY, anchor, opacity: op });
       });
       return s;
     },
