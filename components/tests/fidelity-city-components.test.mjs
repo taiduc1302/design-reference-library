@@ -789,3 +789,11 @@ test('rank card: the number stays with its "#", and a narrow card has a rule (CR
   const rules = narrow.map((m) => m[2]).join('\n');
   for (const rule of [/crk-rank \{ font-size: min\(42px, \d+cqw\)/, /crk-yoy \{ flex-wrap: wrap/, /crk-tip \{[^}]*overflow-y: auto/]) assert.match(rules, rule);
 });
+
+test('rank card: with reduced motion the insights of a narrow card stay reachable with Tab (CRK-4)', () => {
+  // Without the delay the text is hidden in the moment the card loses the focus, and Tab lands on the page body (measured in Chromium).
+  const css = readSource(new URL('../fidelity/city-rank-card/city-rank-card.css', import.meta.url), 'utf8');
+  const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+  assert.match(reduced, /\.crk \.crk-tip \{ transition: visibility 0s 0\.4s; \}/);
+  assert.match(reduced, /\.crk \.crk-content \{ transition: none; \}/);
+});

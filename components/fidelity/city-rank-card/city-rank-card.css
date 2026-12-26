@@ -87,7 +87,8 @@
 .crk:focus-visible { outline: 2px solid var(--crk-accent); outline-offset: -2px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .crk .crk-content, .crk .crk-tip { transition: none; }
+  .crk .crk-content { transition: none; }
+  .crk .crk-tip { transition: visibility 0s 0.4s; } /* no movement; the delay lets Tab reach the scrolling text of a narrow card before the card has lost the focus */
   .crk .crk-number { animation: none; }
 }
 @media (forced-colors: active) {
