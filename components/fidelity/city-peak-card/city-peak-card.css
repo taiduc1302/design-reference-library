@@ -1,0 +1,91 @@
+/*
+ * City Peak Card - source adaptation (VF-04)
+ *
+ * Adapted from "City Sustainability Scorecard" by Gus Bavia (MIT License,
+ * Copyright (c) 2026 Gus Bavia), gusbavia/city-sustainability-scorecard at
+ * 87020be37c73b8b5e34c91407919987e55e75780: dax/14-helpers/Page-4---*-Peak-Card.dax
+ * (the <style> block and the inline styles of the HTMLCard VAR, moved to
+ * cpk-* classes with the same values).
+ *
+ * The card fills its host like the HTML Content visual (184 x 213 in the report);
+ * a minimum height keeps the slide-up analysis working in an auto-height host.
+ */
+.cpk {
+  --cpk-bg: #0A1628;
+  --cpk-accent: #4A9B9B;
+  --cpk-font: Segoe UI, sans-serif;
+  container-type: inline-size;
+  display: block;
+  box-sizing: border-box;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  min-height: var(--cpk-min-height, 213px);
+  margin: 0;
+  padding: 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--cpk-bg);
+  font-family: var(--cpk-font);
+  font-size: 16px;
+  font-weight: 400;
+  font-style: normal;
+  line-height: normal;
+  letter-spacing: normal;
+  text-align: left;
+  text-transform: none;
+  cursor: pointer;
+}
+.cpk *, .cpk *::before, .cpk *::after { box-sizing: border-box; margin: 0; padding: 0; border: 0; font: inherit; line-height: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; background: none; }
+.cpk strong { font-weight: bold; }
+.cpk svg { display: inline; width: auto; height: auto; max-width: none; overflow: hidden; }
+
+.cpk .cpk-box { position: relative; width: 100%; height: 100%; overflow: hidden; }
+.cpk .cpk-content { height: 100%; transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1); }
+.cpk .cpk-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.cpk .cpk-icon { width: 16px; height: 16px; flex: none; }
+.cpk .cpk-label { font-size: 10px; font-weight: 600; color: #8BA3B8; text-transform: uppercase; min-width: 0; }
+.cpk .cpk-block { margin-bottom: 6px; }
+.cpk .cpk-small { font-size: 8px; color: #7D92A8; }
+.cpk .cpk-peak { font-size: 18px; font-weight: 700; color: #FFFFFF; line-height: 1; }
+.cpk .cpk-low { font-size: 13px; font-weight: 600; color: #C5D3E0; line-height: 1; }
+.cpk .cpk-range { display: flex; justify-content: space-between; padding: 6px 0; border-top: 1px solid rgba(255,255,255,0.1); border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 8px; }
+.cpk .cpk-range-label { font-size: 8px; font-weight: 600; color: #7D92A8; text-transform: uppercase; }
+.cpk .cpk-range-value { font-size: 13px; font-weight: 700; color: #FFFFFF; }
+.cpk .cpk-action { background: rgba(74,155,155,0.12); border-radius: 4px; padding: 8px; border-left: 2px solid var(--cpk-accent); }
+.cpk .cpk-action-title { font-size: 7px; font-weight: 600; color: var(--cpk-accent); margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.5px; }
+.cpk .cpk-action-text { font-size: 8px; line-height: 1.35; color: #B8C9D9; }
+
+.cpk .cpk-tip {
+  position: absolute; top: 100%; left: 0; width: 100%; height: 100%;
+  background: var(--cpk-bg); color: white; padding: 12px;
+  transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+  display: flex; flex-direction: column; justify-content: center; box-sizing: border-box;
+}
+.cpk .cpk-tip-title { font-size: 10px; font-weight: 700; margin-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.3); padding-bottom: 4px; }
+.cpk .cpk-tip-text { font-size: 8px; line-height: 1.4; margin: 0; font-weight: 400; }
+.cpk .cpk-tip-status { margin-top: 8px; font-size: 8px; opacity: 0.9; }
+
+/* Source: hover slides content and analysis up by one card height. Added: keyboard focus and touch tap; Esc dismisses (D3). */
+.cpk:hover:not([data-dismissed]) .cpk-content, .cpk:hover:not([data-dismissed]) .cpk-tip,
+.cpk:focus-visible:not([data-dismissed]) .cpk-content, .cpk:focus-visible:not([data-dismissed]) .cpk-tip,
+.cpk[data-open="true"] .cpk-content, .cpk[data-open="true"] .cpk-tip { transform: translateY(-100%); }
+.cpk:focus-visible { outline: 2px solid var(--cpk-accent); outline-offset: -2px; }
+
+/* Narrow hosts: keep the year:value lines inside the card (source has no rule; D5). */
+@container (max-width: 150px) {
+  .cpk .cpk-peak { font-size: 15px; }
+  .cpk .cpk-peak, .cpk .cpk-low, .cpk .cpk-action-text { overflow-wrap: anywhere; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cpk .cpk-content, .cpk .cpk-tip { transition: none; }
+}
+@media (forced-colors: active) {
+  .cpk { border: 1px solid CanvasText; }
+  .cpk .cpk-range, .cpk .cpk-tip-title { border-color: CanvasText; }
+  .cpk .cpk-action { border-left-color: CanvasText; }
+  .cpk .cpk-icon { stroke: CanvasText; }
+  .cpk:focus-visible { outline-color: Highlight; }
+}

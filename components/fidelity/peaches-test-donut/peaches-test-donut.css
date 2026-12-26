@@ -1,0 +1,35 @@
+/*
+ * Peaches test donut - source adaptation (VF-04, P3). Adapted from "The World of
+ * Peaches" by Gus Bavia (MIT License, Copyright (c) 2026 Gus Bavia),
+ * gusbavia/the-world-of-peaches at 0692068e53acf75550c0290824f0fc0aa6090a8a:
+ * dax/_Test-Donut-SVG.dax (the wrapper's inline style). The SVG text names
+ * 'Jost' and 'Cormorant Garamond' without loading them: load
+ * components/fidelity/fonts/fonts.css for the declared faces (SOURCE.md D1).
+ */
+.wtd {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(400px, 100%);
+  height: auto;
+  aspect-ratio: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgba(55,42,35,1);
+  font-family: Jost, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  font-style: normal;
+  line-height: normal;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-transform: none;
+  text-shadow: none;
+  color: #000;
+}
+.wtd .wtd-svg { display: block; width: 75%; height: 75%; max-width: none; overflow: hidden; margin: 0; padding: 0; }
+@media (forced-colors: active) {
+  .wtd { forced-color-adjust: none; outline: 1px solid CanvasText; }
+}

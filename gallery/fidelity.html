@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Source-first gallery | Design Reference Library</title>
+<link rel="stylesheet" href="../tokens/design-tokens.css">
+<link rel="stylesheet" href="../components/fidelity/fonts/fonts.css">
+<link rel="stylesheet" href="../components/fidelity/peaches-kpi-row/peaches-kpi-row.css">
+<link rel="stylesheet" href="../components/fidelity/peaches-trade-tower/peaches-trade-tower.css">
+<link rel="stylesheet" href="../components/fidelity/peaches-dashboard/peaches-dashboard.css">
+<link rel="stylesheet" href="../components/fidelity/city-dashboard/city-dashboard.css">
+<link rel="stylesheet" href="../components/fidelity/city-dashboard/city-report.css">
+<link rel="stylesheet" href="../components/fidelity/city-peak-card/city-peak-card.css">
+<link rel="stylesheet" href="../components/fidelity/city-yoy-pill/city-yoy-pill.css">
+<link rel="stylesheet" href="../components/fidelity/city-trend-sparkline/city-trend-sparkline.css">
+<link rel="stylesheet" href="../components/fidelity/city-notifications-panel/city-notifications-panel.css">
+<link rel="stylesheet" href="../components/fidelity/city-radar/city-radar.css">
+<link rel="stylesheet" href="../components/fidelity/city-performance-insight/city-performance-insight.css">
+<link rel="stylesheet" href="../components/fidelity/city-dimension-card/city-dimension-card.css">
+<link rel="stylesheet" href="../components/fidelity/city-rank-card/city-rank-card.css">
+<link rel="stylesheet" href="../components/fidelity/city-tutorial/city-tutorial.css">
+<link rel="stylesheet" href="../components/fidelity/peaches-tutorial/peaches-tutorial.css">
+<link rel="stylesheet" href="../components/fidelity/city-ranking-cells/city-ranking-cells.css">
+<link rel="stylesheet" href="../components/fidelity/peaches-test-donut/peaches-test-donut.css">
+<link rel="stylesheet" href="../components/concepts/with-without-toggle/with-without-toggle.css">
+<link rel="stylesheet" href="fidelity.css">
+<script type="module" src="fidelity.mjs"></script></head>
+<body>
+<header class="bar"><div class="wrap"><a href="./">Reference Library / Overview</a><a href="../docs/VISUAL_FIDELITY_ROADMAP.md">Roadmap (VF)</a></div></header>
+<main class="wrap">
+  <div class="intro">
+    <p class="eyebrow">SOURCE-FIRST VISUAL LIBRARY</p>
+    <h1>The original first, then the adaptation.</h1>
+    <p>Each pattern shows the author's published preview, the upstream markup rendered with synthetic data, and the live adaptation at the same proportions. Fidelity status and QA status are separate; only a reviewer can mark a port <strong>SOURCE_FAITHFUL</strong>.</p>
+  </div>
+  <section class="legend" aria-label="Fidelity states">
+    <dl>
+      <div><dt><span class="pill" data-state="SOURCE_FAITHFUL">SOURCE_FAITHFUL</span></dt><dd>Reviewer accepted the comparison and every material deviation.</dd></div>
+      <div><dt><span class="pill" data-state="SOURCE_ADAPTATION_PENDING">SOURCE_ADAPTATION_PENDING</span></dt><dd>Built from source HTML/CSS with paired evidence; awaiting review.</dd></div>
+      <div><dt><span class="pill" data-state="ORIGINAL_CONCEPT">ORIGINAL_CONCEPT</span></dt><dd>Original design informed by a source; not a port.</dd></div>
+      <div><dt><span class="pill" data-state="LEGACY_GENERIC">LEGACY_GENERIC</span></dt><dd>Earlier generic demo; functional reference only.</dd></div>
+    </dl>
+  </section>
+  <p id="status" role="status" aria-live="polite">Loading catalog…</p>
+  <div id="errors" role="alert" hidden></div>
+  <div id="ports"></div>
+  <section aria-labelledby="legacy-title" class="legacy">
+    <h2 id="legacy-title">Legacy generic demos</h2>
+    <p>Kept for functional reference (search, sort, states). They are not adaptations of the upstream designs.</p>
+    <ul id="legacy"></ul>
+  </section>
+  <footer>Upstream work &copy; its authors, used under their licences; see each entry. No analytics; the author screenshot loads from GitHub only when you press its button.</footer>
+  <noscript>JavaScript is required. <a href="../catalog/visual-fidelity/patterns.json">Open the fidelity catalog.</a></noscript>
+</main>
+</body></html>

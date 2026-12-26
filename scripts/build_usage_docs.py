@@ -1,0 +1,500 @@
+#!/usr/bin/env python3
+"""Build the generated parts of the consumer docs (components/fidelity/**/USAGE*.md).
+
+The hand-written text of a USAGE file stays untouched; only the blocks between
+
+    <!-- usage:begin <kind> [argument] -->  ...  <!-- usage:end <kind> -->
+
+are rewritten, from sources that tests execute:
+
+    api [module.mjs]         exports of the module(s): signature (from the source text), Function.length
+                             (from importing the module in Node) and the first JSDoc sentence
+    input <schema.json>      field-by-field table from the JSON Schema (type, required, default, description)
+    throws <schema.json>     the schema's `x-throws` list (input that triggers it, error class, message)
+    fallbacks <schema.json>  the schema's `x-fallbacks` list (input that is accepted and what is rendered instead)
+    css-vars [sheet.css]     every custom property the stylesheet(s) declare or read, with the default found
+                             in the CSS and the effect text from the manifest
+    example <file>           the file, verbatim, in a fenced block
+    hard-wired               the manifest's list of copy that cannot be changed through the input
+    renders <schema.json>    strings the second-domain example prints (manifest `exampleRenders`)
+
+Component list, effect texts and hard-wired strings: components/fidelity/usage-manifest.json.
+
+    python scripts/build_usage_docs.py                  rewrite stale blocks
+    python scripts/build_usage_docs.py --check          exit 1 (and list the files) if a block is stale
+    python scripts/build_usage_docs.py --sync-examples  also set each schema's examples[0] to its fixture
+
+Needs `node` on PATH (the same requirement as `npm test`); installs nothing.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+FIDELITY = ROOT / 'components' / 'fidelity'
+MANIFEST = FIDELITY / 'usage-manifest.json'
+BLOCK = re.compile(r'<!-- usage:begin (?P<kind>[a-z-]+)(?: (?P<arg>[^ ]+))? -->\n(?P<body>.*?)<!-- usage:end (?P=kind) -->', re.S)
+
+
+class DocError(Exception):
+    pass
+
+
+def read(path: Path) -> str:
+    return path.read_bytes().decode('utf-8').replace('\r\n', '\n')
+
+
+def write(path: Path, text: str) -> None:
+    crlf = path.exists() and b'\r\n' in path.read_bytes()
+    path.write_bytes((text.replace('\n', '\r\n') if crlf else text).encode('utf-8'))
+
+
+def cell(text) -> str:
+    """Table cell: pipes escaped; angle brackets outside code spans become entities so Markdown does not treat them as tags."""
+    parts = str(text).replace('\n', ' ').split('`')
+    for i in range(0, len(parts), 2):
+        parts[i] = parts[i].replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+    return '`'.join(parts).replace('|', '\\|')
+
+
+def code(text) -> str:
+    text = str(text)
+    return f'`` {text} ``' if '`' in text else f'`{text}`'
+
+
+# ----------------------------------------------------------------------------- module exports
+
+def match_paren(text: str, start: int) -> int:
+    """Index of the parenthesis closing the one at `start` (strings and template literals are skipped)."""
+    depth = 0
+    quote = None
+    i = start
+    while i < len(text):
+        ch = text[i]
+        if quote:
+            if ch == '\\':
+                i += 1
+            elif ch == quote:
+                quote = None
+        elif ch in '\'"`':
+            quote = ch
+        elif ch in '([{':
+            depth += 1
+        elif ch in ')]}':
+            depth -= 1
+            if depth == 0:
+                return i
+        i += 1
+    raise DocError('unbalanced parenthesis in module source')
+
+
+def jsdoc_before(source: str, pos: int) -> str:
+    """First sentence of the /** ... */ block that ends right before `pos`, or ''."""
+    head = source[:pos].rstrip()
+    if not head.endswith('*/'):
+        return ''
+    start = head.rfind('/**')
+    if start <= 0 or '*/' in head[start:-2]:  # start == 0: the module's header comment, not this export's
+        return ''
+    lines = [re.sub(r'^\s*\*? ?', '', line) for line in head[start + 3:-2].split('\n')]
+    text = []
+    for line in lines:
+        if line.strip().startswith('@'):
+            break
+        text.append(line.strip())
+    summary = ' '.join(t for t in text if t)
+    first = re.match(r'(.+?[.:])(\s|$)', summary)
+    return (first.group(1) if first else summary).strip()
+
+
+def source_signatures(source: str) -> dict:
+    """{name: (position, signature or None, summary)} for the module's export statements."""
+    found = {}
+    for m in re.finditer(r'^export (?:async )?function\s+(\w+)\s*\(', source, re.M):
+        end = match_paren(source, m.end() - 1)
+        args = re.sub(r'\s+', ' ', source[m.end():end]).strip()
+        found[m.group(1)] = (m.start(), f'{m.group(1)}({args})', jsdoc_before(source, m.start()))
+    for m in re.finditer(r'^export (?:const|let) (\w+)\s*=\s*', source, re.M):
+        name, rest = m.group(1), source[m.end():]
+        sig = None
+        arrow = re.match(r'(?:async\s+)?\(', rest)
+        if arrow:
+            end = match_paren(rest, arrow.end() - 1)
+            if re.match(r'\s*=>', rest[end + 1:]):
+                sig = f"{name}({re.sub(r'\\s+', ' ', rest[arrow.end():end]).strip()})"
+        else:
+            single = re.match(r'(?:async\s+)?(\w+)\s*=>', rest)
+            if single:
+                sig = f'{name}({single.group(1)})'
+        found[name] = (m.start(), sig, jsdoc_before(source, m.start()))
+    for m in re.finditer(r'^export \{([^}]*)\}', source, re.M):
+        for part in m.group(1).split(','):
+            name = part.strip().split(' as ')[-1].strip()
+            if name:
+                found.setdefault(name, (m.start(), None, 'Re-export.'))
+    return found
+
+
+def api_block(entry: dict, arg: str | None, node: dict) -> str:
+    modules = [arg] if arg else entry['modules']
+    overrides = entry.get('signatures', {})
+    out = []
+    for file in modules:
+        if file not in node['modules']:
+            raise DocError(f"{entry['id']}: api block names {file}, which is not in the manifest `modules`")
+        sigs = source_signatures(read(FIDELITY / entry['folder'] / file))
+        exports = sorted(node['modules'][file], key=lambda e: (sigs.get(e['name'], (10 ** 9,))[0], e['name']))
+        if len(modules) > 1:
+            out.append(f'`{file}`\n')
+        out.append('| Export | Signature | `length` | Source comment |')
+        out.append('|---|---|---|---|')
+        for e in exports:
+            pos, sig, summary = sigs.get(e['name'], (0, None, ''))
+            if e['type'] == 'function':
+                shown = code(overrides.get(e['name']) or sig or f"{e['name']}(…)")
+                out.append(f"| `{e['name']}` | {cell(shown)} | {e['length']} | {cell(summary)} |")
+            else:
+                out.append(f"| `{e['name']}` | constant ({e['type']}) | – | {cell(summary)} |")
+        out.append('')
+    return '\n'.join(out).rstrip('\n') + '\n'
+
+
+# ----------------------------------------------------------------------------- schema tables
+
+def resolve(schema: dict, root: dict) -> dict:
+    seen = 0
+    while isinstance(schema, dict) and '$ref' in schema:
+        ref = schema['$ref']
+        if not ref.startswith('#/'):
+            raise DocError(f'only local $ref is supported, got {ref}')
+        target = root
+        for part in ref[2:].split('/'):
+            target = target[part.replace('~1', '/').replace('~0', '~')]
+        schema = {**target, **{k: v for k, v in schema.items() if k != '$ref'}}
+        seen += 1
+        if seen > 20:
+            raise DocError('circular $ref')
+    return schema
+
+
+def type_text(schema: dict, root: dict) -> str:
+    schema = resolve(schema, root)
+    if 'const' in schema:
+        return json.dumps(schema['const'], ensure_ascii=False)
+    if 'enum' in schema:
+        return ' \\| '.join(json.dumps(v, ensure_ascii=False) for v in schema['enum'])
+    if 'anyOf' in schema or 'oneOf' in schema:
+        return ' \\| '.join(type_text(s, root) for s in schema.get('anyOf') or schema['oneOf'])
+    t = schema.get('type', 'any')
+    names = t if isinstance(t, list) else [t]
+    parts = []
+    for name in names:
+        if name == 'array' and 'items' in schema:
+            parts.append(f'array of {type_text(schema["items"], root)}')
+        else:
+            parts.append(name)
+    return ' \\| '.join(parts)
+
+
+def limits(schema: dict) -> str:
+    keys = [('minimum', '≥ {}'), ('maximum', '≤ {}'), ('exclusiveMinimum', '> {}'), ('exclusiveMaximum', '< {}'),
+            ('minItems', 'at least {} items'), ('maxItems', 'at most {} items'), ('minLength', 'at least {} characters'),
+            ('minProperties', 'at least {} members'), ('pattern', 'pattern `{}`')]
+    parts = [fmt.format(schema[key]) for key, fmt in keys if key in schema and not (key == 'pattern' and schema[key] == '\\S')]
+    if schema.get('pattern') == '\\S':
+        parts.append('not blank')
+    return ', '.join(parts)
+
+
+def input_rows(schema: dict, root: dict, path: str, required: bool, rows: list) -> None:
+    schema = resolve(schema, root)
+    if path:
+        default = code(json.dumps(schema['default'], ensure_ascii=False)) if 'default' in schema else '–'
+        if 'description' not in schema:
+            raise DocError(f'schema field {path} has no description')
+        extra = limits(schema)
+        desc = schema['description'] + (f' Limits: {extra}.' if extra else '')
+        need = cell(schema['x-required']) if 'x-required' in schema else ('yes' if required else 'no')
+        rows.append(f"| `{path}` | {type_text(schema, root)} | {need} | {default} | {cell(desc)} |")
+    branches = [schema] + [resolve(s, root) for s in schema.get('anyOf', []) + schema.get('oneOf', [])]
+    for branch in branches:
+        for name, sub in branch.get('properties', {}).items():
+            input_rows(sub, root, f'{path}.{name}' if path else name, name in branch.get('required', []), rows)
+        if isinstance(branch.get('additionalProperties'), dict):
+            input_rows(branch['additionalProperties'], root, f'{path}.<key>' if path else '<key>', False, rows)
+        items = branch.get('items')
+        if isinstance(items, dict):
+            items = resolve(items, root)
+            variants = [items] + [resolve(s, root) for s in items.get('anyOf', []) + items.get('oneOf', [])]
+            for variant in variants:
+                for name, sub in variant.get('properties', {}).items():
+                    input_rows(sub, root, f'{path}[].{name}', name in variant.get('required', []), rows)
+
+
+def load_schema(entry: dict, arg: str | None) -> dict:
+    if not arg:
+        raise DocError(f"{entry['id']}: block needs a schema file name")
+    return json.loads(read(FIDELITY / entry['folder'] / arg))
+
+
+def input_block(entry: dict, arg: str | None, _node) -> str:
+    schema = load_schema(entry, arg)
+    if 'description' not in schema:
+        raise DocError(f"{entry['id']}/{arg}: the schema root has no description")
+    rows = ['| Field | Type | Required | Default | Meaning, units, formatting, behaviour when missing |', '|---|---|---|---|---|']
+    input_rows(schema, schema, '', True, rows)
+    return '\n'.join(rows) + '\n'
+
+
+def mutation_text(item: dict) -> str:
+    target = item['pointer'].strip('/').replace('/', '.') or 'the input'
+    target = re.sub(r'\.(\d+)(?=\.|$)', r'[\1]', target)
+    m = item['mutation']
+    if m == 'remove':
+        return f'`{target}` missing'
+    shown = json.dumps(m['set'], ensure_ascii=False)
+    if len(shown) > 60:
+        shown = shown[:57] + '…'
+    return f'`{target}` = {code(shown)}'
+
+
+def throws_block(entry: dict, arg: str | None, _node) -> str:
+    schema = load_schema(entry, arg)
+    rows = ['| Input | Why | Error | Message |', '|---|---|---|---|']
+    for item in schema.get('x-throws', []):
+        rows.append(f"| {cell(mutation_text(item))} | {cell(item['when'])} | `{item['error']}` | {cell(code(item['message']))} |")
+    if len(rows) == 2:
+        rows.append('| – | The function validates nothing; see the fallbacks below | – | – |')
+    return '\n'.join(rows) + '\n'
+
+
+def fallbacks_block(entry: dict, arg: str | None, _node) -> str:
+    schema = load_schema(entry, arg)
+    rows = ['| Input | Result (no error) |', '|---|---|']
+    for item in schema.get('x-fallbacks', []):
+        rows.append(f"| {cell(mutation_text(item))} | {cell(item['result'])} |")
+    if len(rows) == 2:
+        rows.append('| – | None recorded |')
+    return '\n'.join(rows) + '\n'
+
+
+# ----------------------------------------------------------------------------- CSS custom properties
+
+def strip_css_comments(css: str) -> str:
+    return re.sub(r'/\*.*?\*/', '', css, flags=re.S)
+
+
+def css_custom_properties(css: str) -> dict:
+    """{name: {'declared': [(value, selector)], 'fallbacks': [values], 'read': bool}} in order of first appearance."""
+    css = strip_css_comments(css)
+    # Selector of the innermost open rule at every '{' (at-rules included), so a declaration can name where it is set.
+    stack: list[str] = []
+    selector_at: list[tuple[int, str]] = []
+    last = 0
+    for m in re.finditer(r'[{};]', css):
+        ch = m.group(0)
+        if ch == '{':
+            stack.append(re.sub(r'\s+', ' ', css[last:m.start()]).strip())
+            selector_at.append((m.start(), stack[-1]))
+        elif ch == '}':
+            if stack:
+                stack.pop()
+            selector_at.append((m.start(), stack[-1] if stack else ''))
+        last = m.end()
+
+    def selector_for(pos: int) -> str:
+        current = ''
+        for start, selector in selector_at:
+            if start > pos:
+                break
+            current = selector
+        return current
+
+    props: dict = {}
+    events = []
+    for m in re.finditer(r'(?<![\w-])(--[A-Za-z0-9_-]+)\s*:\s*([^;{}]+)', css):
+        events.append((m.start(), 'declared', m.group(1), (m.group(2).strip(), selector_for(m.start()))))
+    for m in re.finditer(r'var\(\s*(--[A-Za-z0-9_-]+)\s*', css):
+        end = match_paren(css, css.index('(', m.start()))
+        rest = css[m.end():end].strip()
+        events.append((m.start(), 'read', m.group(1), rest[1:].strip() if rest.startswith(',') else None))
+    for _, what, name, value in sorted(events, key=lambda e: e[0]):
+        p = props.setdefault(name, {'declared': [], 'fallbacks': [], 'read': False})
+        if what == 'declared':
+            if value not in p['declared']:
+                p['declared'].append(value)
+        else:
+            p['read'] = True
+            if value is not None and value not in p['fallbacks']:
+                p['fallbacks'].append(value)
+    return props
+
+
+def css_vars_block(entry: dict, arg: str | None, _node) -> str:
+    sheets = [arg] if arg else entry.get('stylesheets', [])
+    effects = entry.get('cssVars', {})
+    props: dict = {}
+    for sheet in sheets:
+        for name, info in css_custom_properties(read(FIDELITY / entry['folder'] / sheet)).items():
+            merged = props.setdefault(name, {'declared': [], 'fallbacks': [], 'read': False})
+            merged['declared'] += [v for v in info['declared'] if v not in merged['declared']]
+            merged['fallbacks'] += [v for v in info['fallbacks'] if v not in merged['fallbacks']]
+            merged['read'] = merged['read'] or info['read']
+    if not arg:
+        missing = [n for n in props if n not in effects]
+        stale = [n for n in effects if n not in props]
+        if missing or stale:
+            raise DocError(f"{entry['id']}: manifest cssVars out of step with the stylesheets; undocumented {missing}, not in CSS {stale}")
+    if not props:
+        return 'The stylesheet declares and reads no custom properties.\n'
+    rows = ['| Property | Default | Declared on | Effect |', '|---|---|---|---|']
+    for name, info in props.items():
+        if info['declared']:
+            value, selector = info['declared'][0]
+            default = code(value)
+            where = code(selector)
+            others = [f'{code(v)} on {code(sel)}' for v, sel in info['declared'][1:]]
+            if others:
+                where += '; also ' + ', '.join(others)
+        elif info['fallbacks']:
+            default = code(info['fallbacks'][0]) + ' (`var()` fallback)'
+            where = 'not declared: set it on the root element or any ancestor'
+        else:
+            default = 'none'
+            where = 'not declared, read without a fallback'
+        rows.append(f"| `{name}` | {cell(default)} | {cell(where)} | {cell(effects.get(name, ''))} |")
+    return '\n'.join(rows) + '\n'
+
+
+# ----------------------------------------------------------------------------- other blocks
+
+def example_block(entry: dict, arg: str | None, _node) -> str:
+    if not arg:
+        raise DocError(f"{entry['id']}: example block needs a file name")
+    content = read(FIDELITY / entry['folder'] / arg)
+    if '```' in content:
+        raise DocError(f'{arg} contains a code fence')
+    if not content.endswith('\n'):
+        raise DocError(f'{arg} must end with a newline')
+    lang = {'html': 'html', 'mjs': 'js', 'js': 'js', 'json': 'json', 'css': 'css'}.get(arg.rsplit('.', 1)[-1], '')
+    return f'```{lang}\n{content}```\n'
+
+
+def hard_wired_block(entry: dict, _arg, _node) -> str:
+    items = entry.get('hardWired', [])
+    if not items:
+        return 'None: every visible string comes from the input.\n'
+    return '\n'.join(f'- {code(item)}' for item in items) + '\n'
+
+
+def renders_block(entry: dict, arg: str | None, _node) -> str:
+    items = entry.get('exampleRenders', {}).get(arg or '', [])
+    if not items:
+        raise DocError(f"{entry['id']}: no exampleRenders for {arg}")
+    return 'Text the second example prints (asserted by the test): ' + ', '.join(code(item) for item in items) + '.\n'
+
+
+BUILDERS = {'api': api_block, 'input': input_block, 'throws': throws_block, 'fallbacks': fallbacks_block,
+            'css-vars': css_vars_block, 'example': example_block, 'hard-wired': hard_wired_block, 'renders': renders_block}
+
+
+def node_exports() -> dict:
+    proc = subprocess.run(['node', str(ROOT / 'scripts' / 'usage_docs_exports.mjs')], capture_output=True, cwd=ROOT)
+    if proc.returncode != 0:
+        raise DocError('node scripts/usage_docs_exports.mjs failed:\n' + proc.stderr.decode('utf-8', 'replace'))
+    return json.loads(proc.stdout.decode('utf-8'))['entries']
+
+
+def build_doc(entry: dict, node: dict) -> tuple[Path, str, str]:
+    path = FIDELITY / entry['folder'] / entry['doc']
+    original = read(path)
+    kinds = set()
+
+    def replace(match: re.Match) -> str:
+        kind, arg = match.group('kind'), match.group('arg')
+        if kind not in BUILDERS:
+            raise DocError(f"{path.name}: unknown block kind {kind}")
+        kinds.add(kind)
+        body = BUILDERS[kind](entry, arg, node)
+        head = f'<!-- usage:begin {kind}{" " + arg if arg else ""} -->'
+        return f'{head}\n{body}<!-- usage:end {kind} -->'
+
+    built = BLOCK.sub(replace, original)
+    if original.count('<!-- usage:begin ') != len(BLOCK.findall(original)):
+        raise DocError(f"{entry['folder']}/{entry['doc']}: a usage:begin marker has no matching usage:end")
+    needed = set(entry.get('requiredBlocks', ['api', 'input', 'throws', 'css-vars', 'example', 'hard-wired']))
+    if needed - kinds:
+        raise DocError(f"{entry['folder']}/{entry['doc']}: missing generated blocks {sorted(needed - kinds)}")
+    return path, original, built
+
+
+def sync_examples(entry: dict, node: dict, check: bool) -> list[str]:
+    """examples[0] = the fixture named in the manifest; examples[n] = the `const input` literal of the usage example."""
+    wanted: dict = {}
+    for item in entry.get('inputs', []):
+        if item['schema'] in node['fixtures']:
+            wanted.setdefault(item['schema'], {})[0] = node['fixtures'][item['schema']]
+    for example in entry.get('examples', []):
+        ref = example.get('input')
+        if ref:
+            wanted.setdefault(ref['schema'], {})[ref.get('index', 1)] = node['exampleInputs'][ref['schema']]
+    stale = []
+    for name, by_index in wanted.items():
+        path = FIDELITY / entry['folder'] / name
+        schema = json.loads(read(path))
+        examples = schema.setdefault('examples', [])
+        changed = []
+        for index, value in sorted(by_index.items()):
+            while len(examples) <= index:
+                examples.append(None)
+            if examples[index] != value:
+                examples[index] = value
+                changed.append(index)
+        if changed:
+            what = 'fixture' if changed == [0] else 'fixture / usage example literal'
+            stale.append(f"{str(path.relative_to(ROOT)).replace(chr(92), '/')} (examples{changed} differ from the {what})")
+            if not check:
+                write(path, json.dumps(schema, indent=2, ensure_ascii=False) + '\n')
+    return stale
+
+
+def main() -> int:
+    for stream in (sys.stdout, sys.stderr):  # Windows consoles default to a legacy code page
+        stream.reconfigure(encoding='utf-8', errors='replace')
+    parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    parser.add_argument('--check', action='store_true', help='report stale blocks and exit 1; write nothing')
+    parser.add_argument('--sync-examples', action='store_true', help="set each schema's examples[0] to its fixture value")
+    parser.add_argument('--only', help='build one manifest entry (id)')
+    args = parser.parse_args()
+    manifest = json.loads(read(MANIFEST))
+    if args.only and args.only not in {e['id'] for e in manifest['entries']}:
+        parser.error(f'--only: unknown {args.only}; use one id of {MANIFEST}')
+    try:
+        node = node_exports()
+        stale = []
+        for entry in manifest['entries']:
+            if args.only and entry['id'] != args.only:
+                continue
+            if args.sync_examples or args.check:
+                stale += sync_examples(entry, node[entry['id']], check=args.check or not args.sync_examples)
+            path, original, built = build_doc(entry, node[entry['id']])
+            if built != original:
+                stale.append(str(path.relative_to(ROOT)).replace('\\', '/'))
+                if not args.check:
+                    write(path, built)
+    except DocError as exc:
+        print(f'ERROR {exc}', file=sys.stderr)
+        return 2
+    for item in stale:
+        print(('STALE ' if args.check else 'updated ') + item)
+    print(f"{len(manifest['entries']) if not args.only else 1} usage docs {'checked' if args.check else 'built'}, {len(stale)} {'stale' if args.check else 'changed'}")
+    return 1 if args.check and stale else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

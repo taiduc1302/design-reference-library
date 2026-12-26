@@ -1,0 +1,522 @@
+{
+  "upstream": {
+    "repository": "gusbavia/city-sustainability-scorecard",
+    "commit": "87020be37c73b8b5e34c91407919987e55e75780"
+  },
+  "method": "DAX RETURN string evaluated with the adaptation model values; both rendered at the visual container size, DPR 2; changed = share of pixels whose max channel difference > 24.",
+  "components": [
+    {
+      "component": "yoy-pill",
+      "reference_size": [
+        76,
+        22
+      ],
+      "pairs": [
+        {
+          "state": "first-0",
+          "dax": "dax/10-temporal-analysis/Page-4---Livability-YoY-Pill.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "good-0",
+          "dax": "dax/10-temporal-analysis/Page-4---Livability-YoY-Pill.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "bad-0",
+          "dax": "dax/10-temporal-analysis/Page-4---Livability-YoY-Pill.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "neutral-0",
+          "dax": "dax/10-temporal-analysis/Page-4---Livability-YoY-Pill.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "emissionsGood-0",
+          "dax": "dax/10-temporal-analysis/Page-4---Emissions-YoY-Pill.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "emissionsBad-0",
+          "dax": "dax/10-temporal-analysis/Page-4---Emissions-YoY-Pill.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "negativeZero-0",
+          "dax": "dax/10-temporal-analysis/Page-4---Transit-YoY-Pill.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "allYears-0",
+          "dax": "dax/10-temporal-analysis/Page-4---Livability-YoY-Pill.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "allYearsEmissions-0",
+          "dax": "dax/10-temporal-analysis/Page-4---Emissions-YoY-Pill.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "wide-0",
+          "dax": "dax/10-temporal-analysis/Page-4---Green-Space-YoY-Pill.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "affordability-1",
+          "dax": "dax/10-temporal-analysis/Page-4---Affordability-YoY-Pill.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "affordability-5",
+          "dax": "dax/10-temporal-analysis/Page-4---Affordability-YoY-Pill.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "transit-1",
+          "dax": "dax/10-temporal-analysis/Page-4---Transit-YoY-Pill.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "transit-5",
+          "dax": "dax/10-temporal-analysis/Page-4---Transit-YoY-Pill.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "greenSpace-1",
+          "dax": "dax/10-temporal-analysis/Page-4---Green-Space-YoY-Pill.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "greenSpace-5",
+          "dax": "dax/10-temporal-analysis/Page-4---Green-Space-YoY-Pill.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "good-0-hostile",
+          "dax": "dax/10-temporal-analysis/Page-4---Livability-YoY-Pill.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "good-0-intrinsic",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "emissionsBad-0-intrinsic",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "first-0-intrinsic",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "wide-0-intrinsic",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        }
+      ]
+    },
+    {
+      "component": "trend-sparkline",
+      "reference_size": [
+        76,
+        22
+      ],
+      "pairs": [
+        {
+          "state": "full-0",
+          "dax": "dax/06-html-visuals/Page-4---Overall-Trend-Sparkline.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "first-0",
+          "dax": "dax/06-html-visuals/Page-4---Overall-Trend-Sparkline.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "third-0",
+          "dax": "dax/06-html-visuals/Page-4---Overall-Trend-Sparkline.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "declining-0",
+          "dax": "dax/06-html-visuals/Page-4---Overall-Trend-Sparkline.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "spacedName-0",
+          "dax": "dax/06-html-visuals/Page-4---Overall-Trend-Sparkline.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "flat-0",
+          "dax": "dax/06-html-visuals/Page-4---Overall-Trend-Sparkline.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "noCity-0",
+          "dax": "dax/06-html-visuals/Page-4---Overall-Trend-Sparkline.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "SPARK_ROWS-1",
+          "dax": "dax/06-html-visuals/Page-4---Overall-Trend-Sparkline.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "SPARK_ROWS-4",
+          "dax": "dax/06-html-visuals/Page-4---Overall-Trend-Sparkline.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "SPARK_ROWS-6",
+          "dax": "dax/06-html-visuals/Page-4---Overall-Trend-Sparkline.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "full-0-hostile",
+          "dax": "dax/06-html-visuals/Page-4---Overall-Trend-Sparkline.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "full-0-intrinsic",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "declining-0-intrinsic",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "first-0-intrinsic",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        }
+      ]
+    }
+  ],
+  "viewports": [
+    {
+      "component": "yoy-pill",
+      "width": 1440,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 0
+    },
+    {
+      "component": "yoy-pill",
+      "width": 1440,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 0
+    },
+    {
+      "component": "yoy-pill",
+      "width": 1024,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 0
+    },
+    {
+      "component": "yoy-pill",
+      "width": 1024,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 0
+    },
+    {
+      "component": "yoy-pill",
+      "width": 768,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 0
+    },
+    {
+      "component": "yoy-pill",
+      "width": 768,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 0
+    },
+    {
+      "component": "yoy-pill",
+      "width": 390,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 0
+    },
+    {
+      "component": "yoy-pill",
+      "width": 390,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 0
+    },
+    {
+      "component": "yoy-pill",
+      "width": 320,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 0
+    },
+    {
+      "component": "yoy-pill",
+      "width": 320,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 0
+    },
+    {
+      "component": "trend-sparkline",
+      "width": 1440,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 0,
+      "reduce_check": false
+    },
+    {
+      "component": "trend-sparkline",
+      "width": 1440,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 0,
+      "reduce_check": true
+    },
+    {
+      "component": "trend-sparkline",
+      "width": 1024,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 0,
+      "reduce_check": false
+    },
+    {
+      "component": "trend-sparkline",
+      "width": 1024,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 0,
+      "reduce_check": true
+    },
+    {
+      "component": "trend-sparkline",
+      "width": 768,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 0,
+      "reduce_check": false
+    },
+    {
+      "component": "trend-sparkline",
+      "width": 768,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 0,
+      "reduce_check": true
+    },
+    {
+      "component": "trend-sparkline",
+      "width": 390,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 0,
+      "reduce_check": false
+    },
+    {
+      "component": "trend-sparkline",
+      "width": 390,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 0,
+      "reduce_check": true
+    },
+    {
+      "component": "trend-sparkline",
+      "width": 320,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 0,
+      "reduce_check": false
+    },
+    {
+      "component": "trend-sparkline",
+      "width": 320,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 0,
+      "reduce_check": true
+    }
+  ],
+  "observations": [
+    {
+      "component": "yoy-pill",
+      "check": "raw measure data URI with unencoded #",
+      "raw_natural_width": 0,
+      "encoded_natural_width": 90
+    }
+  ],
+  "failures": [],
+  "browser": "Chromium 151.0.7922.34 (Playwright, headless)"
+}

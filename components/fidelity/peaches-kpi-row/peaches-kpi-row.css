@@ -1,0 +1,154 @@
+/*
+ * Peaches KPI Row - source adaptation (VF-03)
+ *
+ * Adapted from "The World of Peaches" by Gus Bavia (MIT License,
+ * Copyright (c) 2026 Gus Bavia), gusbavia/the-world-of-peaches at
+ * 0692068e53acf75550c0290824f0fc0aa6090a8a:
+ *   html-components/css/Page-1---001---KPI-Row.css
+ *   dax/Page-1---001---KPI-Row.dax (inline styles in the RETURN string)
+ * See SOURCE.md in this folder for the line-by-line mapping and deviations.
+ *
+ * Geometry: every source pixel value is written as `calc(N * var(--u))`.
+ * At the source container size (982 x 210 CSS px) --u is exactly 1px, so the
+ * declarations equal the upstream ones. Wider/narrower containers scale the
+ * whole composition like a Power BI canvas, until the responsive layouts
+ * below take over.
+ */
+.wop-kpi {
+  /* Source colour constants (_Ink, _Sub, _Acc, _Grn, _Red, _Div, _ImpAcc, _Warm, _Border) */
+  --wop-ink: #3D2F28;
+  --wop-sub: #6B5D52;
+  --wop-acc: #C96A3A;
+  --wop-grn: #4A7A3B;
+  --wop-red: #C44B3F;
+  --wop-div: #F0EBE4;
+  --wop-imp-acc: #D4A86A;
+  --wop-warm: #F5EFE6;
+  --wop-border: #D5CEC7;
+  --wop-active-rule: #E8E0D6;
+  --wop-hero-bg: #2C1F17;
+  container-type: inline-size;
+  container-name: wop-kpi;
+  display: block;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  width: 100%;
+  font-family: 'Jost', system-ui, sans-serif;
+  line-height: normal;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wop-kpi *,
+.wop-kpi *::before,
+.wop-kpi *::after { box-sizing: border-box; margin: 0; padding: 0; line-height: inherit; }
+/* Defend against common host resets such as `img { width: 100%; max-width: 100% }`. */
+.wop-kpi img { border: 0; max-width: none; min-width: 0; }
+
+.wop-kpi .wop-row {
+  --u: min(calc(100cqw / 982), 1.6px);
+  display: flex;
+  gap: calc(16 * var(--u));
+  height: calc(210 * var(--u));
+  width: 100%;
+  background: transparent;
+}
+
+.wop-kpi .wop-hero { flex: 2.2; position: relative; border-radius: calc(12 * var(--u)); overflow: hidden; background: var(--wop-hero-bg); }
+.wop-kpi .wop-hero-bg { display: block; position: absolute; top: 0; left: 0; width: 120%; height: 100%; object-fit: cover; object-position: 80% center; opacity: 1; }
+.wop-kpi .wop-hero-ov2 { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(44,31,23,0.55) 0%, rgba(44,31,23,0.30) 40%, rgba(44,31,23,0.08) 100%); }
+.wop-kpi .wop-hero-c { position: relative; padding: calc(24 * var(--u)); display: flex; flex-direction: column; height: 100%; gap: calc(8 * var(--u)); }
+.wop-kpi .wop-card { flex: 1; border-radius: calc(12 * var(--u)); display: flex; flex-direction: column; overflow: hidden; position: relative; background: #fff; }
+.wop-kpi .wop-card[data-active="true"] { background: var(--wop-warm); border: 1px solid var(--wop-border); }
+.wop-kpi .wop-kpi-body { padding: calc(24 * var(--u)); display: flex; flex-direction: column; gap: calc(16 * var(--u)); flex: 1; }
+.wop-kpi .wop-btm { padding: calc(8 * var(--u)) calc(16 * var(--u)) calc(18 * var(--u)) calc(16 * var(--u)); display: flex; flex-direction: column; gap: calc(3 * var(--u)); border-top: 1px solid var(--wop-div); }
+.wop-kpi .wop-card[data-active="true"] .wop-btm { border-top-color: var(--wop-active-rule); }
+.wop-kpi .wop-bot { position: absolute; bottom: 0; left: 0; right: 0; padding: calc(10 * var(--u)) calc(24 * var(--u)) calc(14 * var(--u)); display: flex; align-items: center; gap: calc(6 * var(--u)); }
+.wop-kpi .wop-ov { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: calc(24 * var(--u)); opacity: 0; transition: opacity 0.35s ease; pointer-events: none; background: var(--wop-warm); }
+.wop-kpi .wop-hov { position: absolute; inset: 0; background: linear-gradient(135deg, rgba(44,31,23,0.92), rgba(61,47,40,0.88)); backdrop-filter: blur(2px); display: flex; flex-direction: column; justify-content: center; padding: calc(24 * var(--u)); opacity: 0; transition: opacity 0.35s ease; pointer-events: none; color: #fff; }
+
+/* Source: `.card:hover .ov` / `.hero:hover .hov`. Keyboard focus is an added trigger (deviation D4). */
+.wop-kpi .wop-card:hover .wop-ov,
+.wop-kpi .wop-card:focus-visible .wop-ov,
+.wop-kpi .wop-card[data-explain="true"] .wop-ov,
+.wop-kpi .wop-hero:hover .wop-hov,
+.wop-kpi .wop-hero:focus-visible .wop-hov,
+.wop-kpi .wop-hero[data-explain="true"] .wop-hov { opacity: 1; pointer-events: auto; }
+
+.wop-kpi .wop-hero:focus-visible,
+.wop-kpi .wop-card:focus-visible { outline: 2px solid var(--wop-acc); outline-offset: 3px; }
+
+/* Icons: source width/height attributes, scaled with --u */
+.wop-kpi .wop-i11 { width: calc(11 * var(--u)); height: calc(11 * var(--u)); flex: none; }
+.wop-kpi .wop-i12 { width: calc(12 * var(--u)); height: calc(12 * var(--u)); flex: none; }
+.wop-kpi .wop-i14 { width: calc(14 * var(--u)); height: calc(14 * var(--u)); flex: none; }
+.wop-kpi .wop-flag { display: inline-block; flex: none; width: calc(16 * var(--u)); height: calc(11 * var(--u)); border-radius: calc(2 * var(--u)); object-fit: cover; vertical-align: middle; }
+
+/* Hero text (source inline styles) */
+.wop-kpi .wop-hero-label { font-size: calc(11 * var(--u)); font-weight: 500; color: rgba(255,255,255,0.75); letter-spacing: calc(2 * var(--u)); }
+.wop-kpi .wop-hero-unit { font-weight: 300; color: rgba(255,255,255,0.55); letter-spacing: calc(1 * var(--u)); }
+.wop-kpi .wop-hero-value { font-size: calc(52 * var(--u)); font-weight: 400; color: #fff; line-height: 1; letter-spacing: calc(-0.5 * var(--u)); font-family: 'Cormorant Garamond', Georgia, serif; }
+.wop-kpi .wop-hero-delta { display: flex; align-items: center; gap: calc(6 * var(--u)); }
+.wop-kpi .wop-hero-delta span { font-size: calc(12 * var(--u)); font-weight: 400; color: rgba(255,255,255,0.8); }
+.wop-kpi .wop-hero-leader { display: flex; align-items: center; gap: calc(6 * var(--u)); margin-top: calc(4 * var(--u)); }
+.wop-kpi .wop-hero-leader span { font-size: calc(10 * var(--u)); font-weight: 500; color: rgba(255,255,255,0.7); letter-spacing: calc(0.5 * var(--u)); }
+.wop-kpi .wop-bot span { font-size: calc(10 * var(--u)); font-weight: 400; color: rgba(255,255,255,0.6); }
+.wop-kpi .wop-hov-pill { display: inline-flex; align-items: center; gap: calc(6 * var(--u)); background: rgba(255,255,255,0.15); padding: calc(4 * var(--u)) calc(10 * var(--u)); border-radius: 999px; margin-bottom: calc(12 * var(--u)); width: fit-content; }
+.wop-kpi .wop-hov-pill span { font-size: calc(9 * var(--u)); font-weight: 500; letter-spacing: calc(2 * var(--u)); color: rgba(255,255,255,0.9); }
+.wop-kpi .wop-hov-text { font-size: calc(11 * var(--u)); font-weight: 300; line-height: 1.6; color: rgba(255,255,255,0.9); }
+.wop-kpi .wop-hov-rule { margin-top: calc(16 * var(--u)); height: calc(2 * var(--u)); width: calc(60 * var(--u)); border-radius: 999px; background: linear-gradient(90deg, #F2BFA0, #E8906A, transparent); }
+
+/* KPI card text (source inline styles) */
+.wop-kpi .wop-kpi-label { font-size: calc(10 * var(--u)); font-weight: 500; color: var(--wop-sub); letter-spacing: calc(2.5 * var(--u)); }
+.wop-kpi .wop-kpi-value { font-size: calc(36 * var(--u)); font-weight: 300; color: var(--wop-ink); line-height: 1; letter-spacing: calc(-1 * var(--u)); white-space: nowrap; }
+.wop-kpi .wop-kpi-value[data-tone="negative"] { color: var(--wop-red); }
+.wop-kpi .wop-kpi-value[data-tone="positive-balance"] { color: var(--wop-grn); }
+.wop-kpi .wop-kpi-delta { display: flex; align-items: center; gap: calc(6 * var(--u)); }
+.wop-kpi .wop-delta-pct { font-size: calc(11 * var(--u)); font-weight: 500; }
+.wop-kpi .wop-delta-pct[data-tone="up"] { color: var(--wop-grn); }
+.wop-kpi .wop-delta-pct[data-tone="down"] { color: var(--wop-red); }
+.wop-kpi .wop-delta-vs { font-size: calc(10 * var(--u)); font-weight: 500; color: var(--wop-sub); letter-spacing: calc(1 * var(--u)); }
+.wop-kpi .wop-btm-line { display: flex; align-items: center; gap: calc(5 * var(--u)); min-width: 0; }
+.wop-kpi .wop-btm-line--offset16 { margin-left: calc(16 * var(--u)); }
+.wop-kpi .wop-btm-line--offset17 { margin-left: calc(17 * var(--u)); }
+.wop-kpi .wop-leads { font-size: calc(9 * var(--u)); font-weight: 500; color: var(--wop-sub); text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wop-kpi .wop-strong { font-size: calc(9.5 * var(--u)); font-weight: 600; color: var(--wop-ink); white-space: nowrap; }
+.wop-kpi .wop-share { font-size: calc(8.5 * var(--u)); font-weight: 400; color: var(--wop-sub); white-space: nowrap; }
+.wop-kpi .wop-caps { font-size: calc(8.5 * var(--u)); font-weight: 500; letter-spacing: calc(0.5 * var(--u)); color: var(--wop-sub); }
+.wop-kpi .wop-ov-title { font-size: calc(9 * var(--u)); font-weight: 500; letter-spacing: calc(2 * var(--u)); color: var(--wop-acc); margin-bottom: calc(6 * var(--u)); }
+.wop-kpi .wop-ov-text { font-size: calc(10.5 * var(--u)); font-weight: 300; line-height: 1.65; color: var(--wop-sub); }
+
+/* ---- Responsive adaptations (not in source; deviation D5) ---- */
+/* Tablet: hero spans the width, the three cards sit beneath it. */
+@container wop-kpi (max-width: 900px) {
+  .wop-kpi .wop-row { --u: 1px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); height: auto; }
+  .wop-kpi .wop-hero { grid-column: 1 / -1; min-height: calc(210 * var(--u)); }
+  .wop-kpi .wop-card { min-height: calc(196 * var(--u)); }
+}
+
+/* Phone: single column, slightly larger unit for legibility. */
+@container wop-kpi (max-width: 560px) {
+  .wop-kpi .wop-row { --u: 1.15px; grid-template-columns: minmax(0, 1fr); gap: calc(12 * var(--u)); }
+  .wop-kpi .wop-hero { min-height: calc(230 * var(--u)); }
+  .wop-kpi .wop-card { min-height: 0; }
+  .wop-kpi .wop-kpi-body { gap: calc(12 * var(--u)); }
+  .wop-kpi .wop-btm { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: calc(12 * var(--u)); }
+  .wop-kpi .wop-btm-line--offset16,
+  .wop-kpi .wop-btm-line--offset17 { margin-left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wop-kpi .wop-ov, .wop-kpi .wop-hov { transition: none; }
+}
+
+@media (forced-colors: active) {
+  .wop-kpi .wop-hero, .wop-kpi .wop-card { border: 1px solid CanvasText; }
+  .wop-kpi .wop-ov, .wop-kpi .wop-hov { background: Canvas; color: CanvasText; backdrop-filter: none; }
+  .wop-kpi .wop-hov-text, .wop-kpi .wop-hov-pill span, .wop-kpi .wop-ov-text, .wop-kpi .wop-ov-title { color: CanvasText; }
+}
+
+/* Optional: visually hidden helper for screen-reader-only text */
+.wop-kpi .wop-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }

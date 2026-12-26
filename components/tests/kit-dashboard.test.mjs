@@ -1,0 +1,237 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { CASES, normaliseMarkup } from '../kit/dashboard/qa/equivalence.mjs';
+import { KitInputError, UPSTREAMS, safeLinkUrl, resolveTone, color, icon, palette } from '../kit/dashboard/kit-core.mjs';
+import * as statCard from '../kit/dashboard/stat-card.mjs';
+import * as pageHeader from '../kit/dashboard/page-header.mjs';
+import * as controls from '../kit/dashboard/controls.mjs';
+import * as reportShell from '../kit/dashboard/report-shell.mjs';
+import { KIT_RENDERERS, renderKitItem } from '../kit/dashboard/items.mjs';
+import * as F from '../kit/dashboard/examples/ferry.mjs';
+import * as native from '../fidelity/city-dashboard/city-native.mjs';
+
+const { renderStatCard, EXAMPLE_STAT_CARD } = statCard;
+const { renderPageHeader, renderChartHeader, EXAMPLE_PAGE_HEADER, EXAMPLE_CHART_HEADER } = pageHeader;
+const { renderToggle, renderTileSlicer, EXAMPLE_TOGGLE, EXAMPLE_TILE_SLICER } = controls;
+const { renderReportShell, SHELL_NAV_ICONS } = reportShell;
+
+const count = (html, needle) => html.split(needle).length - 1;
+const clone = (v) => JSON.parse(JSON.stringify(v));
+const throwsKit = (fn, path, pattern = /./) => assert.throws(fn, (e) => e instanceof KitInputError && e.path === path && pattern.test(e.message), `expected KitInputError at ${path}`);
+const HOSTILE = `<img src=x onerror=alert(1)>"'&`;
+
+// ------------------------------------------------------------------ SSR and equivalence (pixels: scripts/qa_kit_dashboard.py)
+test('every render function is pure and deterministic with the examples', () => {
+  assert.equal(typeof globalThis.document, 'undefined');
+  assert.equal(typeof globalThis.window, 'undefined');
+  const examples = { 'stat-card': EXAMPLE_STAT_CARD, 'page-header': EXAMPLE_PAGE_HEADER, 'chart-header': EXAMPLE_CHART_HEADER, toggle: EXAMPLE_TOGGLE, 'tile-slicer': EXAMPLE_TILE_SLICER };
+  assert.deepEqual(Object.keys(examples).sort(), Object.keys(KIT_RENDERERS).sort(), 'every registered item has an example');
+  for (const [type, input] of Object.entries(examples)) {
+    const html = renderKitItem(type, input, { idPrefix: 'x' });
+    assert.match(html, new RegExp(`^<div class='cty kd' data-kd-item='${type}'>`), type);
+    assert.doesNotMatch(html, /NaN|undefined|\[object/, type);
+    assert.equal(renderKitItem(type, input, { idPrefix: 'x' }), html, `${type}: deterministic`);
+    assert.equal(html.includes(renderKitItem(type, input, { idPrefix: 'x', bare: true })), true, `${type}: bare is the inner fragment`);
+  }
+});
+
+test('fed the source report content, each kit body is the port markup', () => {
+  let checked = 0;
+  for (const [id, c] of Object.entries(CASES)) {
+    if (!c.portBody) continue;
+    for (const state of c.states) {
+      assert.equal(normaliseMarkup(c.kitBody(state)), normaliseMarkup(c.portBody(state)), `${id} / ${state}`);
+      checked += 1;
+    }
+  }
+  assert.ok(checked >= 40, `only ${checked} pairs compared`);
+});
+
+test('the generic forms in city-native.mjs return the port markup for the report\'s own lists', () => {
+  const pages = native.PAGES.map((p) => ({ id: p, label: p }));
+  const icons = native.PAGES.map((p) => ({ id: p, ...native.NAV_ICONS[p] }));
+  for (const active of native.PAGES) {
+    assert.equal(native.renderNavigator(pages, active), native.renderPageNavigator(active));
+    assert.equal(native.renderNavIconSet(icons, active), native.renderNavIcons(active));
+  }
+  const views = ['Trend', 'Compare', 'Ranking'];
+  assert.equal(native.renderToggleGroup(views.map((v) => ({ id: v, label: v })), 'Compare'), native.renderViewToggle(views, 'Compare'));
+  const tiles = [{ order: 0, name: 'Overall', art: '<svg></svg>' }, { order: 1, name: 'Transit', art: '<svg></svg>' }];
+  assert.equal(native.renderTileSlicer(tiles.map((t) => ({ id: t.order, label: t.name, art: t.art })), 1), native.renderMetricTiles(tiles, 1));
+  assert.equal(native.renderActionButton({ action: 'tutorial', label: 'Tutorial' }), native.renderTutorialButton());
+  assert.ok(Object.values(controls.TILE_ARTWORK).every((art) => /^<svg/.test(art)), 'every artwork name has a drawing');
+});
+
+// ------------------------------------------------------------------ provenance
+test('every item records the pinned source, and the licence copies sit next to the kit', () => {
+  const pins = JSON.parse(readFileSync(new URL('../../catalog/upstreams.json', import.meta.url), 'utf8'));
+  const text = JSON.stringify(pins);
+  for (const u of Object.values(UPSTREAMS)) {
+    assert.ok(text.includes(u.commit), `${u.repository} pin ${u.commit} is the catalogued one`);
+    const file = new URL(`../../${u.licenseCopy}`, import.meta.url);
+    assert.ok(existsSync(file), u.licenseCopy);
+    const licence = readFileSync(file, 'utf8');
+    assert.match(licence, /MIT License/);
+    assert.match(licence, /Copyright \(c\) 2026 Gus Bavia/);
+  }
+  for (const [name, mod] of Object.entries({ statCard, pageHeader, controls, reportShell })) {
+    const d = mod.DERIVED_FROM;
+    assert.equal(d.commit, UPSTREAMS.city.commit, name);
+    assert.ok(d.paths.length > 0 && existsSync(new URL(`../../${d.module}`, import.meta.url)), name);
+  }
+});
+
+// ------------------------------------------------------------------ escaping
+test('caller strings are escaped in every item; only html slots are trusted', () => {
+  const card = clone(EXAMPLE_STAT_CARD);
+  Object.assign(card, { label: HOSTILE, value: HOSTILE, ariaLabel: HOSTILE, rows: [{ label: HOSTILE, value: HOSTILE }], explanation: { title: HOSTILE, body: [HOSTILE, { strong: HOSTILE }], notes: [{ term: HOSTILE, text: HOSTILE }], footnote: HOSTILE } });
+  const outputs = [
+    renderStatCard(card),
+    renderPageHeader({ title: HOSTILE, context: [{ label: HOSTILE, value: HOSTILE }] }),
+    renderChartHeader({ pill: { text: HOSTILE }, title: [HOSTILE, { text: HOSTILE, tone: 'accent' }], headline: HOSTILE, sub: HOSTILE }),
+    renderToggle({ ariaLabel: HOSTILE, options: [{ id: 'a', label: HOSTILE }, { id: 'b', label: 'B' }] }),
+    renderTileSlicer({ title: HOSTILE, subtitle: HOSTILE, tiles: [{ id: 'a', label: HOSTILE }, { id: 'b', label: 'B' }] }),
+    renderReportShell({ nav: { title: HOSTILE.slice(0, 20), pages: [{ id: 'p', label: HOSTILE }] }, header: { title: HOSTILE }, actions: [{ id: 'f', label: HOSTILE, icon: 'filter' }], brand: { lines: ['<b>&"\''], monogram: '<i>' }, support: { label: '<b>"\'&', action: { id: 'g', label: '<b>"\'&' } }, visuals: [] }),
+  ];
+  for (const [i, html] of outputs.entries()) {
+    assert.doesNotMatch(html, /<img src=x|<b>|<i>/, `output ${i}`);
+    assert.doesNotMatch(html, /'&"|"'&(?!#|amp|lt|gt|quot)/, `output ${i}: raw quotes`);
+  }
+});
+
+test('ids, links, colours, images and icon paths are allow-listed', () => {
+  throwsKit(() => renderToggle({ options: [{ id: "a' onclick='x", label: 'A' }, { id: 'b', label: 'B' }] }), 'toggle.options[0].id', /identifier/);
+  throwsKit(() => renderToggle({ options: [{ id: 'a', label: 'A' }, { id: 'a', label: 'B' }] }), 'toggle.options[1].id', /unique/);
+  throwsKit(() => renderToggle({ ...clone(EXAMPLE_TOGGLE), active: 'nope' }), 'toggle.active', /one of the ids/);
+  const tiles = clone(EXAMPLE_TILE_SLICER);
+  tiles.tiles[0].image = 'javascript:alert(1)';
+  throwsKit(() => renderTileSlicer(tiles), 'tiles.tiles[0].image');
+  tiles.tiles[0] = { id: 'x', label: 'X', colors: ['red;background:url(x)', '#fff'] };
+  throwsKit(() => renderTileSlicer(tiles), 'tiles.tiles[0].colors[0]', /colour/);
+  assert.equal(safeLinkUrl('javascript:alert(1)'), null);
+  assert.equal(safeLinkUrl('data:text/html,x'), null);
+  assert.equal(safeLinkUrl("/a' onclick='x"), null);
+  assert.equal(safeLinkUrl('../report?page=2#top'), '../report?page=2#top');
+  assert.equal(safeLinkUrl('https://example.org/a'), 'https://example.org/a');
+  assert.throws(() => color('expression(1)', 'c'), KitInputError);
+  assert.throws(() => icon({ paths: ["M0 0' onload='x"] }, {}, 'icon'), KitInputError);
+});
+
+test('the tile slicer rejects an idPrefix that is not an identifier', () => {
+  throwsKit(() => renderTileSlicer(EXAMPLE_TILE_SLICER, { idPrefix: "x' onload='alert(1)" }), 'opts.idPrefix', /identifier/);
+  assert.match(renderTileSlicer(EXAMPLE_TILE_SLICER, { idPrefix: 'page1' }), /id='page1-punctuality'/);
+});
+
+// ------------------------------------------------------------------ states
+test('stat card: missing value, tones, row limits and stress inputs', () => {
+  const card = clone(EXAMPLE_STAT_CARD);
+  card.value = null;
+  assert.match(renderStatCard(card), /–/);
+  assert.match(renderStatCard(card, { placeholder: 'n/a' }), /n\/a/);
+  card.rows = Array.from({ length: 5 }, (_, i) => ({ label: `r${i}`, value: i }));
+  throwsKit(() => renderStatCard(card), 'statCard.rows', /0 to 4/);
+  assert.equal(resolveTone({ delta: -2 }, ['good', 'bad'], 't', 'good'), 'bad');
+  assert.equal(resolveTone({ delta: -2, goodWhen: 'down' }, ['good', 'bad'], 't', 'good'), 'good');
+  assert.equal(resolveTone({ delta: null }, ['good', 'bad'], 't', 'bad'), 'good');
+  for (const [name, input] of Object.entries({ ...F.FERRY_STAT_CARDS, ...F.FERRY_STAT_CARD_STRESS })) assert.doesNotMatch(renderStatCard(input), /NaN|undefined|\[object/, name);
+});
+
+test('controls: two to six options, two to eight tiles, one selection', () => {
+  const html = renderToggle(EXAMPLE_TOGGLE);
+  assert.equal(count(html, "aria-pressed='true'"), 1);
+  throwsKit(() => renderToggle({ options: [{ id: 'a', label: 'A' }] }), 'toggle.options', /2 to 6/);
+  const tiles = renderTileSlicer(EXAMPLE_TILE_SLICER);
+  assert.equal(count(tiles, "role='radio'"), 4);
+  assert.equal(count(tiles, "aria-checked='true'"), 1);
+  const nine = { title: 'T', tiles: Array.from({ length: 9 }, (_, i) => ({ id: `t${i}`, label: `T${i}` })) };
+  throwsKit(() => renderTileSlicer(nine), 'tiles.tiles', /2 to 8/);
+  assert.match(renderTileSlicer({ ...nine, tiles: nine.tiles.slice(0, 8) }), /--kd-cols:4/);
+});
+
+// ------------------------------------------------------------------ report shell
+test('report shell: the ferry dashboard renders in every state, with 1 to 12 pages', () => {
+  for (const state of [{}, { view: 'routes' }, { pages: 2, actions: 0 }, { pages: 8, actions: 3, longNames: true }, { height: 1200 }]) {
+    const html = renderReportShell(F.ferryDashboard(state));
+    assert.match(html, /^<div class='cty kd kd-shell'/);
+    assert.doesNotMatch(html, /NaN|undefined|\[object/, JSON.stringify(state));
+    assert.equal(count(html, "aria-current='page'"), 1);
+  }
+  const base = { nav: { pages: [] }, header: { title: 'T' }, visuals: [] };
+  throwsKit(() => renderReportShell(base), 'shell.nav.pages', /1 to 12/);
+  const pages = (n) => Array.from({ length: n }, (_, i) => ({ id: `p${i}`, label: `Page ${i}` }));
+  assert.equal(count(renderReportShell({ ...base, nav: { pages: pages(12) } }), "class='cty-nav__item'"), 12);
+  throwsKit(() => renderReportShell({ ...base, nav: { pages: pages(13) } }), 'shell.nav.pages');
+  assert.ok(Object.keys(SHELL_NAV_ICONS).includes('dot'));
+});
+
+test('report shell: errors name the path of the bad value', () => {
+  const base = () => ({ nav: { pages: [{ id: 'a', label: 'A' }] }, header: { title: 'T' }, visuals: [{ id: 'v', x: 236, y: 98, w: 200, h: 100, html: '<p>slot</p>' }] });
+  assert.match(renderReportShell(base()), /<p>slot<\/p>/);
+  const bad = (change, path, pattern) => { const b = base(); change(b); throwsKit(() => renderReportShell(b), path, pattern); };
+  bad((b) => { b.visuals[0].x = 'left'; }, 'shell.visuals[0].x', /finite number/);
+  bad((b) => { b.visuals[0].w = 0; }, 'shell.visuals[0].w', /between/);
+  bad((b) => { b.visuals.push({ ...b.visuals[0] }); }, 'shell.visuals[1].id', /unique/);
+  bad((b) => { b.nav.pages[0].href = 'javascript:alert(1)'; }, 'shell.nav.pages[0].href');
+  bad((b) => { b.canvas = { height: 100 }; }, 'shell.canvas.height', /480/);
+  bad((b) => { b.actions = [{ id: 'x', label: 'X', icon: 'rocket' }]; }, 'shell.actions[0].icon', /filter, bell/);
+  bad((b) => { delete b.visuals[0].html; b.visuals[0].item = { type: 'gauge', input: {} }; }, 'shell.visuals[0].item.type', /stat-card/);
+});
+
+test('the city preset gives the port\'s charts and table in every view', () => {
+  const inner = (html, key) => html.split(`data-visual='${key}'`)[1]?.split("class='cty-v'")[0].replace(/^[^>]*>/, '');
+  for (const [state, key] of [['base', 'lineChart'], ['compare', 'columnChart'], ['ranking', 'table']]) {
+    const c = CASES['report-shell/executive-summary'];
+    const port = inner(c.port(state), key);
+    assert.ok(port?.length > 300, `${state}: port draws ${key}`);
+    assert.ok(c.kit(state).includes(port.slice(0, port.lastIndexOf('</table>') > 0 ? port.lastIndexOf('</table>') : port.lastIndexOf('</svg>'))), `${state}: ${key} differs from the port`);
+  }
+});
+
+test('tile slicer: every tile draws its own gradient, whatever the ids and the prefix', () => {
+  const two = { title: 'T', tiles: [{ id: 'a b', label: 'A', colors: ['#111111', '#222222'] }, { id: 'a_b', label: 'B', colors: ['#333333', '#444444'] }] };
+  const html = renderTileSlicer(two, { idPrefix: 'my page' });
+  const ids = [...html.matchAll(/<linearGradient id='([^']*)'/g)].map((m) => m[1]);
+  assert.equal(new Set(ids).size, 2, 'similar tile ids do not share a gradient');
+  assert.deepEqual([...html.matchAll(/url\(#([^)]*)\)/g)].map((m) => m[1]), ids);
+  for (const id of ids) assert.doesNotMatch(id, /\s/, 'a space would break url(#...)');
+});
+
+test('report shell: a low canvas keeps the sidebar section inside the frame and clear of the navigation', () => {
+  const shell = (height, pages, support = { label: 'SUPPORT', action: { id: 'help', label: 'Help' } }) => renderReportShell({ canvas: { height }, nav: { pages: Array.from({ length: pages }, (_, i) => ({ id: `p${i}`, label: `Page ${i}` })) }, support, header: { title: 'T' }, visuals: [] });
+  const y = (html, key) => { const m = html.match(new RegExp(`data-visual='${key}' style='--x:[\\d.]+;--y:([\\d.]+);--w:[\\d.]+;--h:([\\d.]+)`)); return { top: Number(m[1]), bottom: Number(m[1]) + Number(m[2]) }; };
+  const label = (html) => Number(html.match(/<text x='29' y='([\d.]+)'/)[1]);
+  assert.equal(y(shell(720, 5), 'tutorial').top, 591.11, "the author's place at the author's height");
+  assert.equal(label(shell(720, 5)), 580.4);
+  assert.equal(y(shell(1200, 5), 'tutorial').top, 591.11, 'a taller canvas keeps it');
+  for (const [height, pages] of [[480, 5], [500, 8], [560, 12], [700, 12]]) {
+    const html = shell(height, pages);
+    assert.ok(y(html, 'tutorial').bottom <= height, `${height} px, ${pages} pages: the button is inside`);
+    assert.ok(label(html) - 12 >= y(html, 'nav').bottom, `${height} px, ${pages} pages: the label is below the navigation`);
+    assert.ok(label(html) < y(html, 'tutorial').top, `${height} px, ${pages} pages: the label is above the button`);
+  }
+  throwsKit(() => shell(480, 12), 'shell.canvas.height', /at least \d+ for 12 pages and a sidebar section/);
+  assert.match(renderReportShell({ canvas: { height: 480 }, nav: { pages: Array.from({ length: 12 }, (_, i) => ({ id: `p${i}`, label: 'P' })) }, header: { title: 'T' }, visuals: [] }), /kd-shell/, 'without the section the low canvas is fine');
+});
+
+test('ids: two on one page keep their own names and shapes', () => {
+  const first = renderTileSlicer(EXAMPLE_TILE_SLICER);
+  const second = renderTileSlicer({ ...clone(EXAMPLE_TILE_SLICER), title: 'Another one' });
+  const ids = (html) => [...html.matchAll(/ id='([^']*)'/g)].map((m) => m[1]);
+  assert.equal(ids(first).filter((id) => ids(second).includes(id)).length, 0, 'no id is used twice');
+  const named = second.match(/aria-labelledby='([^']*)'/)[1];
+  assert.match(second, new RegExp(`id='${named.replace('.', '\\.')}'>Another one<`));
+  assert.match(native.renderTileSlicer([], null), /aria-labelledby='cty-tiles-title'/, 'the port keeps its id');
+  // The frame clips to its own height: shells of different heights must not share the clip.
+  const clip = (height) => renderReportShell({ canvas: { height }, nav: { pages: [{ id: 'a', label: 'A' }] }, header: { title: 'T' }, visuals: [] }).match(/<clipPath id='([^']*)'/)[1];
+  assert.equal(clip(720), 'cty-clip');
+  assert.notEqual(clip(1200), clip(720));
+});
+
+test('names from Object.prototype are refused like any unknown name', () => {
+  for (const name of ['constructor', 'toString', '__proto__']) {
+    throwsKit(() => renderKitItem(name, {}), 'item.type', /one of stat-card/);
+    throwsKit(() => icon(name, { bell: '<path/>' }, 'icon'), 'icon', /one of the icons bell/);
+  }
+  throwsKit(() => palette({ good: '#fff' }, { constructor: '#000' }), 'opts.palette.constructor', /colour roles good/);
+});

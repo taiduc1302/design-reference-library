@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "updated_on": "2026-12-09",
+  "target": "catalog/visual-fidelity/patterns.json entries[]",
+  "note": "Fragment for catalog/visual-fidelity/patterns.json (entries use its schema). ORIGINAL_CONCEPT entries are not ports: source names the reference URL only, and nothing from it was copied. Merge per docs/handoff/web-references.md, which also lists the small guards tests/fidelity.test.mjs and gallery/fidelity.mjs need for an entry without a source repository.",
+  "entries": [
+    {
+      "id": "with-without-toggle",
+      "name": "With / without comparison toggle (original concept)",
+      "vf_item": "WEB-01",
+      "fidelity_status": "ORIGINAL_CONCEPT",
+      "qa_status": "VISUALLY_CHECKED",
+      "reviewer_verdict": "PENDING_OWNER_REVIEW",
+      "source": {
+        "reference_url": "https://fraserlight.com/",
+        "observed_on": "2026-12-09",
+        "license": "none — idea only, nothing copied",
+        "copyright": "Site content belongs to its owner and is not used here",
+        "record": "catalog/web-interaction-references.json",
+        "record_id": "fraserlight-with-without-switch",
+        "notes": "docs/WEB_REFERENCE_NOTES_FRASERLIGHT_2026-12-09.md"
+      },
+      "original_preview": {
+        "kind": "THIRD_PARTY_SITE_NOT_CAPTURED",
+        "url": null,
+        "site_url": "https://fraserlight.com/",
+        "vendored": false,
+        "note": "The reference site has no licence: no screenshot or recording of it is stored or shown. Visit the site to see the original interaction."
+      },
+      "adaptation": {
+        "entrypoint": "components/concepts/with-without-toggle/with-without-toggle.mjs",
+        "style": "components/concepts/with-without-toggle/with-without-toggle.css",
+        "demo": "components/concepts/with-without-toggle/demo.html",
+        "fixtures": "components/concepts/with-without-toggle/fixtures.mjs",
+        "provenance": "components/concepts/with-without-toggle/NOTES.md",
+        "exports": [
+          "renderWithWithoutToggle",
+          "mountWithWithoutToggle",
+          "render",
+          "mount",
+          "normalizeInput"
+        ]
+      },
+      "live_hint": "Pick an option, or Tab to the switch and use the arrow keys, Enter, Home or End.",
+      "evidence": {
+        "report": "docs/evidence/concepts/with-without-toggle/report.json",
+        "adaptation_render": "docs/evidence/concepts/with-without-toggle/demo-1440-with.png",
+        "paired_images": [],
+        "viewport_images": [
+          "docs/evidence/concepts/with-without-toggle/demo-1440-with.png",
+          "docs/evidence/concepts/with-without-toggle/demo-1440-without.png",
+          "docs/evidence/concepts/with-without-toggle/demo-1024-with.png",
+          "docs/evidence/concepts/with-without-toggle/demo-768-with.png",
+          "docs/evidence/concepts/with-without-toggle/demo-390-with.png",
+          "docs/evidence/concepts/with-without-toggle/demo-390-without.png",
+          "docs/evidence/concepts/with-without-toggle/demo-320-with.png",
+          "docs/evidence/concepts/with-without-toggle/demo-320-long-labels.png",
+          "docs/evidence/concepts/with-without-toggle/transition-1440.png",
+          "docs/evidence/concepts/with-without-toggle/focus-1440.png",
+          "docs/evidence/concepts/with-without-toggle/forced-colors-1440-with.png",
+          "docs/evidence/concepts/with-without-toggle/forced-colors-1440-without.png",
+          "docs/evidence/concepts/with-without-toggle/compare-hostile-1440-with.png",
+          "docs/evidence/concepts/with-without-toggle/compare-hostile-390-without.png",
+          "docs/evidence/concepts/with-without-toggle/nojs-390.png"
+        ],
+        "image_layout": "Images show this repository's component only (no paired original: the reference site is not captured). transition-1440.png: frames at about 0, 125, 245, 410, 810 and 1300 ms after choosing \"without\". compare-hostile-*.png stack plain host page (top), hostile host CSS (middle) and difference map (bottom; red = channel difference > 24). Wide images at half size; all quantized to 128 colours.",
+        "summary": {
+          "failures": 0,
+          "widths": [1440, 1024, 768, 390, 320],
+          "hostile_css_max_changed_ratio": 0.0,
+          "durations_ms": { "thumb": 380, "surface_with": 720, "surface_without": 520, "values": 700 }
+        }
+      },
+      "comparison": {
+        "typography": "Reference: one self-hosted neo-grotesque in two weights, very large tightly tracked headlines. Concept: system font stack, moderate fluid sizes (title 22-34 px), weights 500-650; no font files.",
+        "composition": "Reference: full-width section, switch beside the intro, one large illustration below. Concept: header, capsule radio group, then one panel with copy and stat tiles on the left and two figure cards on the right (single column below 760 px of container width).",
+        "hierarchy": "Reference: heading and illustration carry the story; the switch is small. Concept: the panel headline changes with the state; numbers and figures carry the comparison; the control is a full-size target.",
+        "spacing": "Concept: 16-32 px fluid panel padding, 10-20 px gaps, 22 px panel radius, 44 px minimum target height; panel height is constant across states.",
+        "palette": "Reference: dark blue-green night to light paper, warm copper accent. Concept: own light palette (sand and periwinkle surfaces, slate and indigo thumb, amber/indigo/teal data colours validated for CVD and contrast).",
+        "data_density": "Reference: an illustrative diagram with a few words and empty/filled bars. Concept: two stat tiles with deltas, a split bar with values in the legend and a 0-60 dot chart, all from caller input.",
+        "chart_style": "Concept: tall segmented bar with a 2 px non-scaling surface gap and legend values; unit dot chart with filled (open) and ring (closed) dots; no axes.",
+        "interaction": "Reference: aria-pressed toggle button, Space/Enter. Concept: native two-option radio group (arrows, Space) plus Enter flip, Home, End; click on the chosen option does nothing; one debounced polite announcement.",
+        "motion": "Reference: palette custom-property transition (0.65 s on, 0.28 s off) and script-drawn sketch-to-diagram morph. Concept: state surface spreading as a circle from the chosen option (720 / 520 ms), spring thumb (380 ms), copy crossfade, 700 ms value tween, staggered dots; instant under reduced motion."
+      },
+      "deviations": [],
+      "source_observations": [
+        "R1: The reference toggle's accessible name is a fixed instruction that does not change when pressed and omits the visible left label (label-in-name).",
+        "R2: No live announcement; the illustration is one role=img whose label describes both states regardless of the switch.",
+        "R3: Emulated forced colours hide the track and knob, so the state is not perceivable; the off-state sketch becomes very faint.",
+        "R4: Dimmed inactive label about 4.1:1 on the dark surface (computed), below 4.5:1.",
+        "R5: Under reduced motion the reference loads in the 'with' state and swaps instantly.",
+        "R6: In headless Chromium, keyboard toggling coincided with page scroll jumps; cause not determined."
+      ],
+      "not_run": [
+        "Owner design review",
+        "Screen readers (NVDA, JAWS, VoiceOver, TalkBack)",
+        "Firefox and Safari rendering",
+        "Windows High Contrast with a real theme (only emulated forced-colors)",
+        "Touch devices",
+        "Browser zoom and text-only zoom (320 px width covers reflow only)",
+        "A real Content-Security-Policy header",
+        "Right-to-left languages and a dark theme (not designed)",
+        "Project-specific adoption QA"
+      ]
+    }
+  ]
+}

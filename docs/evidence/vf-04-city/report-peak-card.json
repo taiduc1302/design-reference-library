@@ -1,0 +1,304 @@
+{
+  "upstream": {
+    "repository": "gusbavia/city-sustainability-scorecard",
+    "commit": "87020be37c73b8b5e34c91407919987e55e75780"
+  },
+  "method": "DAX RETURN string evaluated with the adaptation model values; both rendered at the visual container size, DPR 2; changed = share of pixels whose max channel difference > 24.",
+  "components": [
+    {
+      "component": "peak-card",
+      "reference_size": [
+        184,
+        213
+      ],
+      "pairs": [
+        {
+          "state": "base-0",
+          "dax": "dax/14-helpers/Page-4---Livability-Peak-Card.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "base-1",
+          "dax": "dax/14-helpers/Page-4---Affordability-Peak-Card.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "base-2",
+          "dax": "dax/14-helpers/Page-4---Transit-Peak-Card.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "base-3",
+          "dax": "dax/14-helpers/Page-4---Emissions-Peak-Card.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "base-4",
+          "dax": "dax/14-helpers/Page-4---Green-Space-Peak-Card.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "declining-0",
+          "dax": "dax/14-helpers/Page-4---Livability-Peak-Card.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "declining-1",
+          "dax": "dax/14-helpers/Page-4---Affordability-Peak-Card.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "declining-2",
+          "dax": "dax/14-helpers/Page-4---Transit-Peak-Card.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "declining-3",
+          "dax": "dax/14-helpers/Page-4---Emissions-Peak-Card.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "declining-4",
+          "dax": "dax/14-helpers/Page-4---Green-Space-Peak-Card.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "ties-0",
+          "dax": "dax/14-helpers/Page-4---Livability-Peak-Card.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "wideValues-0",
+          "dax": "dax/14-helpers/Page-4---Green-Space-Peak-Card.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "wideValues-1",
+          "dax": "dax/14-helpers/Page-4---Emissions-Peak-Card.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "missingCurrentYear-0",
+          "dax": "dax/14-helpers/Page-4---Transit-Peak-Card.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "base-0-hover",
+          "dax": "dax/14-helpers/Page-4---Livability-Peak-Card.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "base-3-hover",
+          "dax": "dax/14-helpers/Page-4---Emissions-Peak-Card.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "base-4-focus",
+          "dax": "dax/14-helpers/Page-4---Green-Space-Peak-Card.dax",
+          "limit": 0.05,
+          "changed_pixel_ratio": 0.03967,
+          "mean_abs_diff": 5.234,
+          "max_diff": 133
+        },
+        {
+          "state": "base-0-hostile",
+          "dax": "dax/14-helpers/Page-4---Livability-Peak-Card.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "base-4-hostile-hover",
+          "dax": "dax/14-helpers/Page-4---Green-Space-Peak-Card.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        }
+      ]
+    }
+  ],
+  "viewports": [
+    {
+      "component": "peak-card",
+      "width": 1440,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "focus_reveals": true,
+      "focus_outline": "solid",
+      "escape_dismisses": true,
+      "transitions": 28
+    },
+    {
+      "component": "peak-card",
+      "width": 1440,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "focus_reveals": true,
+      "focus_outline": "solid",
+      "escape_dismisses": true,
+      "transitions": 0
+    },
+    {
+      "component": "peak-card",
+      "width": 1024,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "focus_reveals": true,
+      "focus_outline": "solid",
+      "escape_dismisses": true,
+      "transitions": 28
+    },
+    {
+      "component": "peak-card",
+      "width": 1024,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "focus_reveals": true,
+      "focus_outline": "solid",
+      "escape_dismisses": true,
+      "transitions": 0
+    },
+    {
+      "component": "peak-card",
+      "width": 768,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "focus_reveals": true,
+      "focus_outline": "solid",
+      "escape_dismisses": true,
+      "transitions": 28
+    },
+    {
+      "component": "peak-card",
+      "width": 768,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "focus_reveals": true,
+      "focus_outline": "solid",
+      "escape_dismisses": true,
+      "transitions": 0
+    },
+    {
+      "component": "peak-card",
+      "width": 390,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "focus_reveals": true,
+      "focus_outline": "solid",
+      "escape_dismisses": true,
+      "transitions": 28
+    },
+    {
+      "component": "peak-card",
+      "width": 390,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "focus_reveals": true,
+      "focus_outline": "solid",
+      "escape_dismisses": true,
+      "transitions": 0
+    },
+    {
+      "component": "peak-card",
+      "width": 320,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "focus_reveals": true,
+      "focus_outline": "solid",
+      "escape_dismisses": true,
+      "transitions": 28
+    },
+    {
+      "component": "peak-card",
+      "width": 320,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "focus_reveals": true,
+      "focus_outline": "solid",
+      "escape_dismisses": true,
+      "transitions": 0
+    }
+  ],
+  "failures": [],
+  "browser": "Chromium 151.0.7922.34 (Playwright, headless)"
+}

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>City Performance Radar - source adaptation (VF-04)</title>
+<link rel="stylesheet" href="../city-shared/demo.css">
+<link rel="stylesheet" href="./city-radar.css">
+<style>.host { aspect-ratio: 515 / 508; }</style>
+</head>
+<body>
+<main class="stage">
+  <h1>Performance radar</h1>
+  <p class="sub">Source adaptation of the page-2 radar of <em>City Sustainability Scorecard</em> by Gus Bavia &middot; synthetic data</p>
+  <div class="grid" id="radars" style="--cell: 300px"></div>
+  <p class="note">Five dimensions on a 0–100 scale; the shape fades in and the dots grow one after another (no motion with reduced motion). Emissions are plotted as raw values, as in the source (a larger shape there means more emissions).
+  All names and values are fictional. Source: <a href="https://github.com/gusbavia/city-sustainability-scorecard/blob/87020be37c73b8b5e34c91407919987e55e75780/dax/06-html-visuals/Page-2---City-Performance-Radar-Elegant-HTML.dax">gusbavia/city-sustainability-scorecard @ 87020be</a> (MIT). Provenance and deviations: <a href="./SOURCE.md">SOURCE.md</a>.</p>
+</main>
+<script type="module">
+  import { mountRadar } from './city-radar.mjs';
+  import { BASE_RADAR, RADAR_STATES } from './fixtures.mjs';
+  const labels = { base: 'Larkhaven', marrowdale: 'Marrowdale', full: 'All 100', low: 'Near zero', overflow: 'Above 100 (not clamped)' };
+  for (const [key, input] of Object.entries({ base: BASE_RADAR, ...RADAR_STATES })) {
+    const figure = document.createElement('figure');
+    figure.append(Object.assign(document.createElement('figcaption'), { textContent: labels[key] }));
+    const host = Object.assign(document.createElement('div'), { className: 'host' });
+    figure.append(host);
+    document.querySelector('#radars').append(figure);
+    mountRadar(host, input, { idPrefix: `demo-${key}` });
+  }
+  document.body.dataset.ready = '1';
+</script>
+</body>
+</html>

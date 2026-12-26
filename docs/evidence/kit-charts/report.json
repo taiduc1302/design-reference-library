@@ -1,0 +1,1466 @@
+{
+  "method": "Equivalence: port chart (source page data, port CSS) vs kit chart (same data, uniform shape, port CSS + kit-charts.css) at the port size, DPR 2, same Chromium; changed = share of pixels whose max channel difference > 24, max_diff = largest channel difference. Gallery: fictional Harbourline Ferry Network data.",
+  "equivalence": [
+    {
+      "case": "line.city",
+      "title": "Executive Summary line chart (lineChart 20caf)",
+      "size": {
+        "width": 560,
+        "height": 225
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 44,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "line.city-temporal.livability",
+      "title": "Temporal Analysis line chart \u2014 Livability is stable \u2192",
+      "size": {
+        "width": 464,
+        "height": 174
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 45,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "line.city-temporal.affordability",
+      "title": "Temporal Analysis line chart \u2014 Housing Affordability is stable \u2192",
+      "size": {
+        "width": 464,
+        "height": 174
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 39,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "line.city-temporal.transit",
+      "title": "Temporal Analysis line chart \u2014 Transit Quality is declining \u2198",
+      "size": {
+        "width": 464,
+        "height": 174
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 37,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "line.city-temporal.emissions",
+      "title": "Temporal Analysis line chart \u2014 Emission Levels improving \u2197",
+      "size": {
+        "width": 464,
+        "height": 174
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 41,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "line.city-temporal.greenSpace",
+      "title": "Temporal Analysis line chart \u2014 Green Space is improving \u2197",
+      "size": {
+        "width": 464,
+        "height": 174
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 45,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "bar.city-column",
+      "title": "Executive Summary column chart, Compare view (clusteredColumnChart 7cc4e)",
+      "size": {
+        "width": 558,
+        "height": 213
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 63,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "bar.city-ranking.livability",
+      "title": "Ranking bar chart \u2014 Livability Bar Chart",
+      "size": {
+        "width": 180,
+        "height": 362
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 66,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "bar.city-ranking.affordability",
+      "title": "Ranking bar chart \u2014 Affordability Bar Chart",
+      "size": {
+        "width": 180,
+        "height": 362
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 65,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "bar.city-ranking.transit",
+      "title": "Ranking bar chart \u2014 Transit Bar Chart",
+      "size": {
+        "width": 180,
+        "height": 362
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 66,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "bar.city-ranking.emissions",
+      "title": "Ranking bar chart \u2014 Emissions Bar Chart",
+      "size": {
+        "width": 180,
+        "height": 362
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 65,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "bar.city-ranking.greenSpace",
+      "title": "Ranking bar chart \u2014 Green Space Bar Chart",
+      "size": {
+        "width": 180,
+        "height": 362
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 65,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "sparkline.city-trend.full",
+      "title": "Overall Trend Sparkline \u2014 full",
+      "size": {
+        "width": 76,
+        "height": 22
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 1,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "sparkline.city-trend.third",
+      "title": "Overall Trend Sparkline \u2014 third",
+      "size": {
+        "width": 76,
+        "height": 22
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 1,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "sparkline.city-trend.first",
+      "title": "Overall Trend Sparkline \u2014 first",
+      "size": {
+        "width": 76,
+        "height": 22
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 1,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "sparkline.city-trend.declining",
+      "title": "Overall Trend Sparkline \u2014 declining",
+      "size": {
+        "width": 76,
+        "height": 22
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 1,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "sparkline.city-trend.flat",
+      "title": "Overall Trend Sparkline \u2014 flat",
+      "size": {
+        "width": 76,
+        "height": 22
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 1,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "sparkline.city-card.overall",
+      "title": "Dimension card sparkline \u2014 overall 2024",
+      "size": {
+        "width": 194,
+        "height": 66
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 1,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "sparkline.city-card.livability",
+      "title": "Dimension card sparkline \u2014 livability 2024",
+      "size": {
+        "width": 194,
+        "height": 66
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 1,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "sparkline.city-card.affordability",
+      "title": "Dimension card sparkline \u2014 affordability 2024",
+      "size": {
+        "width": 194,
+        "height": 66
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 1,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "sparkline.city-card.transit",
+      "title": "Dimension card sparkline \u2014 transit 2024",
+      "size": {
+        "width": 194,
+        "height": 66
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 1,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "sparkline.city-card.emissions",
+      "title": "Dimension card sparkline \u2014 emissions 2024",
+      "size": {
+        "width": 194,
+        "height": 66
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 1,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "sparkline.city-card.greenSpace",
+      "title": "Dimension card sparkline \u2014 greenSpace 2024",
+      "size": {
+        "width": 194,
+        "height": 66
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 1,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "sparkline.city-card.declining-emissions",
+      "title": "Dimension card sparkline \u2014 Marrowdale emissions 2024",
+      "size": {
+        "width": 194,
+        "height": 66
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 1,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "sparkline.city-card.mid-year",
+      "title": "Dimension card sparkline \u2014 livability 2020",
+      "size": {
+        "width": 194,
+        "height": 66
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 1,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "sparkline.city-card.no-year",
+      "title": "Dimension card sparkline \u2014 transit, no year",
+      "size": {
+        "width": 194,
+        "height": 66
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 1,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "delta-pill.city.first",
+      "title": "YoY pill \u2014 first",
+      "size": {
+        "width": 76,
+        "height": 22
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 1,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "delta-pill.city.good",
+      "title": "YoY pill \u2014 good",
+      "size": {
+        "width": 76,
+        "height": 22
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 1,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "delta-pill.city.bad",
+      "title": "YoY pill \u2014 bad",
+      "size": {
+        "width": 76,
+        "height": 22
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 1,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "delta-pill.city.neutral",
+      "title": "YoY pill \u2014 neutral",
+      "size": {
+        "width": 76,
+        "height": 22
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 1,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "delta-pill.city.emissionsGood",
+      "title": "YoY pill \u2014 emissionsGood",
+      "size": {
+        "width": 76,
+        "height": 22
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 1,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "delta-pill.city.emissionsBad",
+      "title": "YoY pill \u2014 emissionsBad",
+      "size": {
+        "width": 76,
+        "height": 22
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 1,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "delta-pill.city.negativeZero",
+      "title": "YoY pill \u2014 negativeZero",
+      "size": {
+        "width": 76,
+        "height": 22
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 1,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    },
+    {
+      "case": "delta-pill.city.wide",
+      "title": "YoY pill \u2014 wide",
+      "size": {
+        "width": 76,
+        "height": 22
+      },
+      "dpr": 2,
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0,
+      "kit_elements": 1,
+      "mounted": {
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0,
+        "changed_blocks": 0
+      }
+    }
+  ],
+  "gallery": [
+    {
+      "width": 1440,
+      "reduced_motion": false,
+      "charts": 33,
+      "page_overflow_px": 0,
+      "max_chart_spill_px": 0
+    },
+    {
+      "width": 1440,
+      "reduced_motion": true,
+      "charts": 33,
+      "page_overflow_px": 0,
+      "max_chart_spill_px": 0,
+      "moving_elements": 0
+    },
+    {
+      "width": 1024,
+      "reduced_motion": false,
+      "charts": 33,
+      "page_overflow_px": 0,
+      "max_chart_spill_px": 0
+    },
+    {
+      "width": 1024,
+      "reduced_motion": true,
+      "charts": 33,
+      "page_overflow_px": 0,
+      "max_chart_spill_px": 0,
+      "moving_elements": 0
+    },
+    {
+      "width": 768,
+      "reduced_motion": false,
+      "charts": 33,
+      "page_overflow_px": 0,
+      "max_chart_spill_px": 0
+    },
+    {
+      "width": 768,
+      "reduced_motion": true,
+      "charts": 33,
+      "page_overflow_px": 0,
+      "max_chart_spill_px": 0,
+      "moving_elements": 0
+    },
+    {
+      "width": 390,
+      "reduced_motion": false,
+      "charts": 33,
+      "page_overflow_px": 0,
+      "max_chart_spill_px": 0
+    },
+    {
+      "width": 390,
+      "reduced_motion": true,
+      "charts": 33,
+      "page_overflow_px": 0,
+      "max_chart_spill_px": 0,
+      "moving_elements": 0
+    },
+    {
+      "width": 320,
+      "reduced_motion": false,
+      "charts": 33,
+      "page_overflow_px": 0,
+      "max_chart_spill_px": 0
+    },
+    {
+      "width": 320,
+      "reduced_motion": true,
+      "charts": 33,
+      "page_overflow_px": 0,
+      "max_chart_spill_px": 0,
+      "moving_elements": 0
+    }
+  ],
+  "keyboard": [
+    {
+      "case": "line-city",
+      "points": 12,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "JanHarbour Loop91.2Network average90.1"
+    },
+    {
+      "case": "line-city-years",
+      "points": 10,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "2016Harbour Loop86,4Network average85,9"
+    },
+    {
+      "case": "line-city-temporal",
+      "points": 12,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "JanRidership182Plan180"
+    },
+    {
+      "case": "line-city-negative",
+      "points": 12,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "JanRidership vs plan+2On plan+0"
+    },
+    {
+      "case": "line-city-large",
+      "points": 12,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "JanPassenger-km1.17BPlan1.15B"
+    },
+    {
+      "case": "line-city-long",
+      "points": 4,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Harbour Loop via Old Customs Wharf and Breakwater Pier (seasonal timetable)On-ti"
+    },
+    {
+      "case": "line-city-many",
+      "points": 35,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Jan 23Ridership151"
+    },
+    {
+      "case": "line-city-series",
+      "points": 12,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "JanHarbour Loop91.2%North Quay88.4%Lighthouse Line84.1%Island Hopper79.8%Network"
+    },
+    {
+      "case": "line-city-single",
+      "points": 1,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 1,
+      "first": "JanRidership182Plan180"
+    },
+    {
+      "case": "line-temporal-many",
+      "points": 35,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Jan 23Ridership151"
+    },
+    {
+      "case": "bar-city-column",
+      "points": 6,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Harbour LoopGap to target+12Target+0"
+    },
+    {
+      "case": "bar-city-column-ref",
+      "points": 8,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "MV TernAvailability97.4%Target 92 %92.0%"
+    },
+    {
+      "case": "bar-city-column-plain",
+      "points": 6,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Harbour Loopkg CO2e per crossing412"
+    },
+    {
+      "case": "bar-city-ranking",
+      "points": 8,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "MV TernAvailability97.4%Target92.0%"
+    },
+    {
+      "case": "bar-city-column-long",
+      "points": 4,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Harbour Loop via Old Customs Wharf and Breakwater Pier (seasonal timetable)On-ti"
+    },
+    {
+      "case": "bar-city-ranking-long",
+      "points": 4,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Harbour Loop via Old Customs Wharf and Breakwater Pier (seasonal timetable)On-ti"
+    },
+    {
+      "case": "bar-city-column-many",
+      "points": 26,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "W1Weekly change+0.0"
+    },
+    {
+      "case": "bar-city-ranking-negative",
+      "points": 6,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Island HopperGap to target+130"
+    },
+    {
+      "case": "bar-city-single",
+      "points": 1,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 1,
+      "first": "Harbour LoopTrips182"
+    }
+  ],
+  "hostile": [
+    {
+      "case": "line-city",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "line-city-years",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "line-city-temporal",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "line-city-negative",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "line-city-large",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "line-city-long",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "line-city-many",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "line-city-series",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "line-city-single",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "line-city-empty",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "line-temporal-many",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "bar-city-column",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "bar-city-column-ref",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "bar-city-column-plain",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "bar-city-ranking",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "bar-city-column-long",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "bar-city-ranking-long",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "bar-city-column-many",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "bar-city-ranking-negative",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "bar-city-single",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "bar-city-empty",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "spark-city",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "spark-city-card",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "spark-city-table",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "spark-city-single",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "spark-city-flat",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "spark-city-empty",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "pill-city-good",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "pill-city-bad",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "pill-city-neutral",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "pill-city-first",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "pill-city-scalar",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "pill-city-empty",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    }
+  ],
+  "failures": [],
+  "browser": "Chromium 151.0.7922.34 (Playwright, headless)",
+  "gallery_cases": [
+    {
+      "id": "line-city",
+      "chart": "line",
+      "style": "city",
+      "width": 414,
+      "height": 225
+    },
+    {
+      "id": "line-city-years",
+      "chart": "line",
+      "style": "city",
+      "width": 414,
+      "height": 225
+    },
+    {
+      "id": "line-city-temporal",
+      "chart": "line",
+      "style": "city-temporal",
+      "width": 414,
+      "height": 174
+    },
+    {
+      "id": "line-city-negative",
+      "chart": "line",
+      "style": "city",
+      "width": 414,
+      "height": 225
+    },
+    {
+      "id": "line-city-large",
+      "chart": "line",
+      "style": "city",
+      "width": 414,
+      "height": 225
+    },
+    {
+      "id": "line-city-long",
+      "chart": "line",
+      "style": "city",
+      "width": 414,
+      "height": 225
+    },
+    {
+      "id": "line-city-many",
+      "chart": "line",
+      "style": "city",
+      "width": 414,
+      "height": 225
+    },
+    {
+      "id": "line-city-series",
+      "chart": "line",
+      "style": "city",
+      "width": 414,
+      "height": 225
+    },
+    {
+      "id": "line-city-single",
+      "chart": "line",
+      "style": "city",
+      "width": 414,
+      "height": 225
+    },
+    {
+      "id": "line-city-empty",
+      "chart": "line",
+      "style": "city",
+      "width": 414,
+      "height": 225
+    },
+    {
+      "id": "line-temporal-many",
+      "chart": "line",
+      "style": "city-temporal",
+      "width": 414,
+      "height": 174
+    },
+    {
+      "id": "bar-city-column",
+      "chart": "bar",
+      "style": "city",
+      "width": 414,
+      "height": 213
+    },
+    {
+      "id": "bar-city-column-ref",
+      "chart": "bar",
+      "style": "city",
+      "width": 414,
+      "height": 213
+    },
+    {
+      "id": "bar-city-column-plain",
+      "chart": "bar",
+      "style": "city",
+      "width": 414,
+      "height": 213
+    },
+    {
+      "id": "bar-city-ranking",
+      "chart": "bar",
+      "style": "city",
+      "width": 414,
+      "height": 294
+    },
+    {
+      "id": "bar-city-column-long",
+      "chart": "bar",
+      "style": "city",
+      "width": 414,
+      "height": 213
+    },
+    {
+      "id": "bar-city-ranking-long",
+      "chart": "bar",
+      "style": "city",
+      "width": 414,
+      "height": 186
+    },
+    {
+      "id": "bar-city-column-many",
+      "chart": "bar",
+      "style": "city",
+      "width": 414,
+      "height": 213
+    },
+    {
+      "id": "bar-city-ranking-negative",
+      "chart": "bar",
+      "style": "city",
+      "width": 414,
+      "height": 240
+    },
+    {
+      "id": "bar-city-single",
+      "chart": "bar",
+      "style": "city",
+      "width": 414,
+      "height": 213
+    },
+    {
+      "id": "bar-city-empty",
+      "chart": "bar",
+      "style": "city",
+      "width": 414,
+      "height": 96
+    },
+    {
+      "id": "spark-city",
+      "chart": "sparkline",
+      "style": "city",
+      "width": 228,
+      "height": 66
+    },
+    {
+      "id": "spark-city-card",
+      "chart": "sparkline",
+      "style": "city",
+      "width": 414,
+      "height": 138
+    },
+    {
+      "id": "spark-city-table",
+      "chart": "sparkline",
+      "style": "city",
+      "width": 76,
+      "height": 22
+    },
+    {
+      "id": "spark-city-single",
+      "chart": "sparkline",
+      "style": "city",
+      "width": 152,
+      "height": 44
+    },
+    {
+      "id": "spark-city-flat",
+      "chart": "sparkline",
+      "style": "city",
+      "width": 228,
+      "height": 66
+    },
+    {
+      "id": "spark-city-empty",
+      "chart": "sparkline",
+      "style": "city",
+      "width": 76,
+      "height": 22
+    },
+    {
+      "id": "pill-city-good",
+      "chart": "delta-pill",
+      "style": "city",
+      "width": 114,
+      "height": 33
+    },
+    {
+      "id": "pill-city-bad",
+      "chart": "delta-pill",
+      "style": "city",
+      "width": 114,
+      "height": 33
+    },
+    {
+      "id": "pill-city-neutral",
+      "chart": "delta-pill",
+      "style": "city",
+      "width": 114,
+      "height": 33
+    },
+    {
+      "id": "pill-city-first",
+      "chart": "delta-pill",
+      "style": "city",
+      "width": 114,
+      "height": 33
+    },
+    {
+      "id": "pill-city-scalar",
+      "chart": "delta-pill",
+      "style": "city",
+      "width": 114,
+      "height": 33
+    },
+    {
+      "id": "pill-city-empty",
+      "chart": "delta-pill",
+      "style": "city",
+      "width": 76,
+      "height": 22
+    }
+  ],
+  "keyboard_first_tab_stop": "",
+  "forced_colors": {
+    "emulated": true,
+    "charts": 33,
+    "charts_without_marks": []
+  }
+}

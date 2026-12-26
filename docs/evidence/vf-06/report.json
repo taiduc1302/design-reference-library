@@ -1,0 +1,808 @@
+{
+  "upstream": {
+    "repository": "gusbavia/assisted-report",
+    "commit": "93d90e32f713d51234150fd0a1725f9531967625"
+  },
+  "failures": [],
+  "method": "Viewport screenshots at DPR 1; pixel counted as changed when any channel differs by more than 24 (compare() of qa_fidelity_peaches_kpi.py).",
+  "browser": "Chromium 151.0.7922.34 (Playwright, headless)",
+  "page_heights": [
+    {
+      "pass": "structure",
+      "width": 1440,
+      "upstream": 9177,
+      "adaptation": 9246
+    },
+    {
+      "pass": "full",
+      "width": 1440,
+      "upstream": 9177,
+      "adaptation": 9246
+    },
+    {
+      "pass": "structure",
+      "width": 390,
+      "upstream": 8662,
+      "adaptation": 8732
+    },
+    {
+      "pass": "full",
+      "width": 390,
+      "upstream": 8662,
+      "adaptation": 8732
+    }
+  ],
+  "upstream_console_errors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: net::ERR_FAILED"
+  ],
+  "comparison_status": "RUN",
+  "sections": [
+    {
+      "pass": "structure",
+      "width": 1440,
+      "section": "hero",
+      "changed_pixel_ratio": 0.00406,
+      "mean_abs_diff": 0.287,
+      "max_diff": 241,
+      "scroll_upstream": 0,
+      "scroll_adaptation": 0
+    },
+    {
+      "pass": "structure",
+      "width": 1440,
+      "section": "growth",
+      "changed_pixel_ratio": 0.00156,
+      "mean_abs_diff": 0.098,
+      "max_diff": 233,
+      "scroll_upstream": 1185,
+      "scroll_adaptation": 1185
+    },
+    {
+      "pass": "structure",
+      "width": 1440,
+      "section": "revenue",
+      "changed_pixel_ratio": 0.00153,
+      "mean_abs_diff": 0.159,
+      "max_diff": 133,
+      "scroll_upstream": 1780.9,
+      "scroll_adaptation": 1780.9
+    },
+    {
+      "pass": "structure",
+      "width": 1440,
+      "section": "margin",
+      "changed_pixel_ratio": 0.00239,
+      "mean_abs_diff": 0.185,
+      "max_diff": 140,
+      "scroll_upstream": 2322.65,
+      "scroll_adaptation": 2322.65
+    },
+    {
+      "pass": "structure",
+      "width": 1440,
+      "section": "segments",
+      "changed_pixel_ratio": 0.00109,
+      "mean_abs_diff": 0.073,
+      "max_diff": 209,
+      "scroll_upstream": 3406,
+      "scroll_adaptation": 3406
+    },
+    {
+      "pass": "structure",
+      "width": 1440,
+      "section": "segbars",
+      "changed_pixel_ratio": 0.00186,
+      "mean_abs_diff": 0.184,
+      "max_diff": 221,
+      "scroll_upstream": 3925.9,
+      "scroll_adaptation": 3925.9
+    },
+    {
+      "pass": "structure",
+      "width": 1440,
+      "section": "regions",
+      "changed_pixel_ratio": 0.00193,
+      "mean_abs_diff": 0.204,
+      "max_diff": 220,
+      "scroll_upstream": 4456.65,
+      "scroll_adaptation": 4456.65
+    },
+    {
+      "pass": "structure",
+      "width": 1440,
+      "section": "waterfall",
+      "changed_pixel_ratio": 0.00168,
+      "mean_abs_diff": 0.123,
+      "max_diff": 108,
+      "scroll_upstream": 5362.9,
+      "scroll_adaptation": 5362.9
+    },
+    {
+      "pass": "structure",
+      "width": 1440,
+      "section": "summary",
+      "changed_pixel_ratio": 0.00061,
+      "mean_abs_diff": 0.046,
+      "max_diff": 209,
+      "scroll_upstream": 6252.9,
+      "scroll_adaptation": 6252.9
+    },
+    {
+      "pass": "structure",
+      "width": 1440,
+      "section": "aging",
+      "changed_pixel_ratio": 0.00739,
+      "mean_abs_diff": 0.435,
+      "max_diff": 115,
+      "scroll_upstream": 7117.9,
+      "scroll_adaptation": 7117.9
+    },
+    {
+      "pass": "structure",
+      "width": 1440,
+      "section": "closing",
+      "changed_pixel_ratio": 0.00306,
+      "mean_abs_diff": 0.27,
+      "max_diff": 211,
+      "scroll_upstream": 7788,
+      "scroll_adaptation": 7788
+    },
+    {
+      "pass": "structure",
+      "width": 1440,
+      "section": "footer",
+      "changed_pixel_ratio": 0.0008,
+      "mean_abs_diff": 0.059,
+      "max_diff": 211,
+      "scroll_upstream": 8277,
+      "scroll_adaptation": 8277
+    },
+    {
+      "pass": "full",
+      "width": 1440,
+      "section": "hero",
+      "changed_pixel_ratio": 0.0043,
+      "mean_abs_diff": 0.343,
+      "max_diff": 241,
+      "scroll_upstream": 0,
+      "scroll_adaptation": 0
+    },
+    {
+      "pass": "full",
+      "width": 1440,
+      "section": "growth",
+      "changed_pixel_ratio": 0.00156,
+      "mean_abs_diff": 0.098,
+      "max_diff": 233,
+      "scroll_upstream": 1185,
+      "scroll_adaptation": 1185
+    },
+    {
+      "pass": "full",
+      "width": 1440,
+      "section": "revenue",
+      "changed_pixel_ratio": 0.00153,
+      "mean_abs_diff": 0.159,
+      "max_diff": 133,
+      "scroll_upstream": 1780.9,
+      "scroll_adaptation": 1780.9
+    },
+    {
+      "pass": "full",
+      "width": 1440,
+      "section": "margin",
+      "changed_pixel_ratio": 0.00239,
+      "mean_abs_diff": 1.2,
+      "max_diff": 140,
+      "scroll_upstream": 2322.65,
+      "scroll_adaptation": 2322.65
+    },
+    {
+      "pass": "full",
+      "width": 1440,
+      "section": "segments",
+      "changed_pixel_ratio": 0.00109,
+      "mean_abs_diff": 6.733,
+      "max_diff": 204,
+      "scroll_upstream": 3406,
+      "scroll_adaptation": 3406
+    },
+    {
+      "pass": "full",
+      "width": 1440,
+      "section": "segbars",
+      "changed_pixel_ratio": 0.00188,
+      "mean_abs_diff": 3.858,
+      "max_diff": 221,
+      "scroll_upstream": 3925.9,
+      "scroll_adaptation": 3925.9
+    },
+    {
+      "pass": "full",
+      "width": 1440,
+      "section": "regions",
+      "changed_pixel_ratio": 0.00185,
+      "mean_abs_diff": 5.428,
+      "max_diff": 220,
+      "scroll_upstream": 4456.65,
+      "scroll_adaptation": 4456.65
+    },
+    {
+      "pass": "full",
+      "width": 1440,
+      "section": "waterfall",
+      "changed_pixel_ratio": 0.00168,
+      "mean_abs_diff": 4.326,
+      "max_diff": 108,
+      "scroll_upstream": 5362.9,
+      "scroll_adaptation": 5362.9
+    },
+    {
+      "pass": "full",
+      "width": 1440,
+      "section": "summary",
+      "changed_pixel_ratio": 0.00058,
+      "mean_abs_diff": 4.928,
+      "max_diff": 204,
+      "scroll_upstream": 6252.9,
+      "scroll_adaptation": 6252.9
+    },
+    {
+      "pass": "full",
+      "width": 1440,
+      "section": "aging",
+      "changed_pixel_ratio": 0.00741,
+      "mean_abs_diff": 4.669,
+      "max_diff": 115,
+      "scroll_upstream": 7117.9,
+      "scroll_adaptation": 7117.9
+    },
+    {
+      "pass": "full",
+      "width": 1440,
+      "section": "closing",
+      "changed_pixel_ratio": 0.00304,
+      "mean_abs_diff": 7.302,
+      "max_diff": 209,
+      "scroll_upstream": 7788,
+      "scroll_adaptation": 7788
+    },
+    {
+      "pass": "full",
+      "width": 1440,
+      "section": "footer",
+      "changed_pixel_ratio": 0.00083,
+      "mean_abs_diff": 7.015,
+      "max_diff": 199,
+      "scroll_upstream": 8277,
+      "scroll_adaptation": 8277
+    },
+    {
+      "pass": "structure",
+      "width": 390,
+      "section": "hero",
+      "changed_pixel_ratio": 0.0026,
+      "mean_abs_diff": 0.181,
+      "max_diff": 124,
+      "scroll_upstream": 0,
+      "scroll_adaptation": 0
+    },
+    {
+      "pass": "structure",
+      "width": 390,
+      "section": "growth",
+      "changed_pixel_ratio": 0.00252,
+      "mean_abs_diff": 0.207,
+      "max_diff": 177,
+      "scroll_upstream": 1126,
+      "scroll_adaptation": 1126
+    },
+    {
+      "pass": "structure",
+      "width": 390,
+      "section": "revenue",
+      "changed_pixel_ratio": 0.00513,
+      "mean_abs_diff": 0.391,
+      "max_diff": 143,
+      "scroll_upstream": 1468.05,
+      "scroll_adaptation": 1468.05
+    },
+    {
+      "pass": "structure",
+      "width": 390,
+      "section": "margin",
+      "changed_pixel_ratio": 0.0053,
+      "mean_abs_diff": 0.42,
+      "max_diff": 140,
+      "scroll_upstream": 2201.1,
+      "scroll_adaptation": 2201.1
+    },
+    {
+      "pass": "structure",
+      "width": 390,
+      "section": "segments",
+      "changed_pixel_ratio": 0.00198,
+      "mean_abs_diff": 0.131,
+      "max_diff": 141,
+      "scroll_upstream": 2947,
+      "scroll_adaptation": 2947
+    },
+    {
+      "pass": "structure",
+      "width": 390,
+      "section": "segbars",
+      "changed_pixel_ratio": 0.00782,
+      "mean_abs_diff": 0.709,
+      "max_diff": 213,
+      "scroll_upstream": 3904.05,
+      "scroll_adaptation": 3904.05
+    },
+    {
+      "pass": "structure",
+      "width": 390,
+      "section": "regions",
+      "changed_pixel_ratio": 0.00616,
+      "mean_abs_diff": 0.543,
+      "max_diff": 213,
+      "scroll_upstream": 4400.1,
+      "scroll_adaptation": 4400.1
+    },
+    {
+      "pass": "structure",
+      "width": 390,
+      "section": "waterfall",
+      "changed_pixel_ratio": 0.01574,
+      "mean_abs_diff": 1.85,
+      "max_diff": 220,
+      "scroll_upstream": 5417.3,
+      "scroll_adaptation": 5417.3
+    },
+    {
+      "pass": "structure",
+      "width": 390,
+      "section": "summary",
+      "changed_pixel_ratio": 0.00234,
+      "mean_abs_diff": 0.204,
+      "max_diff": 168,
+      "scroll_upstream": 6117.25,
+      "scroll_adaptation": 6117.25
+    },
+    {
+      "pass": "structure",
+      "width": 390,
+      "section": "aging",
+      "changed_pixel_ratio": 0.01655,
+      "mean_abs_diff": 1.071,
+      "max_diff": 154,
+      "scroll_upstream": 6860,
+      "scroll_adaptation": 6860
+    },
+    {
+      "pass": "structure",
+      "width": 390,
+      "section": "closing",
+      "changed_pixel_ratio": 0.00543,
+      "mean_abs_diff": 0.489,
+      "max_diff": 157,
+      "scroll_upstream": 7529,
+      "scroll_adaptation": 7529
+    },
+    {
+      "pass": "structure",
+      "width": 390,
+      "section": "footer",
+      "changed_pixel_ratio": 0.00314,
+      "mean_abs_diff": 0.231,
+      "max_diff": 140,
+      "scroll_upstream": 7818,
+      "scroll_adaptation": 7818
+    },
+    {
+      "pass": "full",
+      "width": 390,
+      "section": "hero",
+      "changed_pixel_ratio": 0.0026,
+      "mean_abs_diff": 0.181,
+      "max_diff": 124,
+      "scroll_upstream": 0,
+      "scroll_adaptation": 0
+    },
+    {
+      "pass": "full",
+      "width": 390,
+      "section": "growth",
+      "changed_pixel_ratio": 0.00252,
+      "mean_abs_diff": 0.207,
+      "max_diff": 177,
+      "scroll_upstream": 1126,
+      "scroll_adaptation": 1126
+    },
+    {
+      "pass": "full",
+      "width": 390,
+      "section": "revenue",
+      "changed_pixel_ratio": 0.00513,
+      "mean_abs_diff": 0.391,
+      "max_diff": 143,
+      "scroll_upstream": 1468.05,
+      "scroll_adaptation": 1468.05
+    },
+    {
+      "pass": "full",
+      "width": 390,
+      "section": "margin",
+      "changed_pixel_ratio": 0.0053,
+      "mean_abs_diff": 2.061,
+      "max_diff": 140,
+      "scroll_upstream": 2201.1,
+      "scroll_adaptation": 2201.1
+    },
+    {
+      "pass": "full",
+      "width": 390,
+      "section": "segments",
+      "changed_pixel_ratio": 0.00203,
+      "mean_abs_diff": 4.502,
+      "max_diff": 142,
+      "scroll_upstream": 2947,
+      "scroll_adaptation": 2947
+    },
+    {
+      "pass": "full",
+      "width": 390,
+      "section": "segbars",
+      "changed_pixel_ratio": 0.00787,
+      "mean_abs_diff": 3.382,
+      "max_diff": 213,
+      "scroll_upstream": 3904.05,
+      "scroll_adaptation": 3904.05
+    },
+    {
+      "pass": "full",
+      "width": 390,
+      "section": "regions",
+      "changed_pixel_ratio": 0.00623,
+      "mean_abs_diff": 3.942,
+      "max_diff": 213,
+      "scroll_upstream": 4400.1,
+      "scroll_adaptation": 4400.1
+    },
+    {
+      "pass": "full",
+      "width": 390,
+      "section": "waterfall",
+      "changed_pixel_ratio": 0.01577,
+      "mean_abs_diff": 4.766,
+      "max_diff": 220,
+      "scroll_upstream": 5417.3,
+      "scroll_adaptation": 5417.3
+    },
+    {
+      "pass": "full",
+      "width": 390,
+      "section": "summary",
+      "changed_pixel_ratio": 0.00242,
+      "mean_abs_diff": 4.67,
+      "max_diff": 167,
+      "scroll_upstream": 6117.25,
+      "scroll_adaptation": 6117.25
+    },
+    {
+      "pass": "full",
+      "width": 390,
+      "section": "aging",
+      "changed_pixel_ratio": 0.01652,
+      "mean_abs_diff": 3.595,
+      "max_diff": 154,
+      "scroll_upstream": 6860,
+      "scroll_adaptation": 6860
+    },
+    {
+      "pass": "full",
+      "width": 390,
+      "section": "closing",
+      "changed_pixel_ratio": 0.00532,
+      "mean_abs_diff": 6.354,
+      "max_diff": 154,
+      "scroll_upstream": 7529,
+      "scroll_adaptation": 7529
+    },
+    {
+      "pass": "full",
+      "width": 390,
+      "section": "footer",
+      "changed_pixel_ratio": 0.00309,
+      "mean_abs_diff": 5.89,
+      "max_diff": 127,
+      "scroll_upstream": 7818,
+      "scroll_adaptation": 7818
+    }
+  ],
+  "tour_parity": {
+    "chapters": [
+      {
+        "chapter": "Briefing \u00b7 01/09",
+        "upstream_y": 36,
+        "adaptation_y": 36,
+        "delta_px": 0
+      },
+      {
+        "chapter": "Briefing \u00b7 02/09",
+        "upstream_y": 1915,
+        "adaptation_y": 1915,
+        "delta_px": 0
+      },
+      {
+        "chapter": "Briefing \u00b7 03/09",
+        "upstream_y": 2319,
+        "adaptation_y": 2319,
+        "delta_px": 0
+      },
+      {
+        "chapter": "Briefing \u00b7 04/09",
+        "upstream_y": 4046,
+        "adaptation_y": 4046,
+        "delta_px": 0
+      }
+    ],
+    "upstream_labels": [
+      "Briefing \u00b7 01/09",
+      "Briefing \u00b7 02/09",
+      "Briefing \u00b7 03/09",
+      "Briefing \u00b7 04/09"
+    ],
+    "adaptation_labels": [
+      "Briefing \u00b7 01/09",
+      "Briefing \u00b7 02/09",
+      "Briefing \u00b7 03/09",
+      "Briefing \u00b7 04/09"
+    ],
+    "menu_caption": {
+      "upstream": "Good morning, sir.",
+      "adaptation": "Would you like the full briefing, or shall I detail a specific section?"
+    },
+    "shared_captions": [
+      "A record year: forty-eight point two billion in revenue, up twelve point four percent.",
+      "Adjusted EBITDA margin reached twenty-four point one percent.",
+      "All four segments grew again this year.",
+      "Fiscal twenty-five closed at a fifty-one point two billion annualized run rate.",
+      "Here are the Meridian Industries results for fiscal twenty twenty-five.",
+      "Industrial Automation leads revenue, at eighteen point six billion.",
+      "Let me walk you through.",
+      "Revenue grew for the twentieth consecutive quarter.",
+      "That is five consecutive years of expansion."
+    ]
+  },
+  "tour_parity_status": "RUN",
+  "viewports": [
+    {
+      "width": 1440,
+      "reduced_motion": "no-preference",
+      "fonts": [
+        "Instrument Sans"
+      ],
+      "page_overflow_x": 0,
+      "unrevealed": 0,
+      "charts_rendered": 10,
+      "errors": [],
+      "external_requests": []
+    },
+    {
+      "width": 1440,
+      "reduced_motion": "reduce",
+      "fonts": [
+        "Instrument Sans"
+      ],
+      "page_overflow_x": 0,
+      "unrevealed": 0,
+      "charts_rendered": 10,
+      "scrub_transforms": 0,
+      "reveal_transition": "0s",
+      "static_hero_diff": 0.0,
+      "instant_glide": true,
+      "errors": [],
+      "external_requests": []
+    },
+    {
+      "width": 1024,
+      "reduced_motion": "no-preference",
+      "fonts": [
+        "Instrument Sans"
+      ],
+      "page_overflow_x": 0,
+      "unrevealed": 0,
+      "charts_rendered": 10,
+      "errors": [],
+      "external_requests": []
+    },
+    {
+      "width": 1024,
+      "reduced_motion": "reduce",
+      "fonts": [
+        "Instrument Sans"
+      ],
+      "page_overflow_x": 0,
+      "unrevealed": 0,
+      "charts_rendered": 10,
+      "scrub_transforms": 0,
+      "reveal_transition": "0s",
+      "static_hero_diff": 0.0002,
+      "instant_glide": true,
+      "errors": [],
+      "external_requests": []
+    },
+    {
+      "width": 768,
+      "reduced_motion": "no-preference",
+      "fonts": [
+        "Instrument Sans"
+      ],
+      "page_overflow_x": 0,
+      "unrevealed": 0,
+      "charts_rendered": 10,
+      "errors": [],
+      "external_requests": []
+    },
+    {
+      "width": 768,
+      "reduced_motion": "reduce",
+      "fonts": [
+        "Instrument Sans"
+      ],
+      "page_overflow_x": 0,
+      "unrevealed": 0,
+      "charts_rendered": 10,
+      "scrub_transforms": 0,
+      "reveal_transition": "0s",
+      "static_hero_diff": 0.0002,
+      "instant_glide": true,
+      "errors": [],
+      "external_requests": []
+    },
+    {
+      "width": 390,
+      "reduced_motion": "no-preference",
+      "fonts": [
+        "Instrument Sans"
+      ],
+      "page_overflow_x": 0,
+      "unrevealed": 0,
+      "charts_rendered": 10,
+      "errors": [],
+      "external_requests": []
+    },
+    {
+      "width": 390,
+      "reduced_motion": "reduce",
+      "fonts": [
+        "Instrument Sans"
+      ],
+      "page_overflow_x": 0,
+      "unrevealed": 0,
+      "charts_rendered": 10,
+      "scrub_transforms": 0,
+      "reveal_transition": "0s",
+      "static_hero_diff": 0.00049,
+      "instant_glide": true,
+      "errors": [],
+      "external_requests": []
+    },
+    {
+      "width": 320,
+      "reduced_motion": "no-preference",
+      "fonts": [
+        "Instrument Sans"
+      ],
+      "page_overflow_x": 0,
+      "unrevealed": 0,
+      "charts_rendered": 10,
+      "errors": [],
+      "external_requests": []
+    },
+    {
+      "width": 320,
+      "reduced_motion": "reduce",
+      "fonts": [
+        "Instrument Sans"
+      ],
+      "page_overflow_x": 0,
+      "unrevealed": 0,
+      "charts_rendered": 10,
+      "scrub_transforms": 0,
+      "reveal_transition": "0s",
+      "static_hero_diff": 0.0,
+      "instant_glide": true,
+      "errors": [],
+      "external_requests": []
+    }
+  ],
+  "interaction": {
+    "tabs_to_orb": 11,
+    "orb_focus_outline": "solid 2px",
+    "menu_open": true,
+    "menu_focus": "Full briefing",
+    "greeting_caption": "Would you like the full briefing, or shall I detail a specific section?",
+    "chip_focus": "Overview",
+    "chip_outline": "solid",
+    "trap_wraps_to": "Read aloud with the browser voice",
+    "after_chapter": {
+      "state": "live",
+      "mode": "detail",
+      "label": "Overview \u00b7 in detail",
+      "focus": "ar-vo-orb"
+    },
+    "detail_caption": "The year in overview.",
+    "pause_focus": "ar-vo-pause",
+    "after_pause": {
+      "state": "paused",
+      "reason": "user",
+      "label": "Paused"
+    },
+    "still_paused_after_2_5s": true,
+    "resumed": "live",
+    "after_escape": "idle",
+    "status_text": "Briefing stopped.",
+    "caption_on": true,
+    "caption_after_cc_off": false,
+    "cc_pressed": "false",
+    "hover_pauses": "paused",
+    "hover_still_paused_0_7s": "paused",
+    "hover_resumed_1_5s": "live",
+    "wheel_pauses": "paused",
+    "wheel_resumed": "live",
+    "errors": []
+  },
+  "forced_colors": {
+    "fill": "rgb(0, 0, 0)",
+    "orbBorder": "solid",
+    "grain": "none"
+  },
+  "hostile_css": {
+    "stylesheet": "img{display:block;width:100%;max-width:100%;height:auto} p{margin:1em 0;line-height:1.8;font-size:18px} h1,h2,h3{font-size:24px;font-weight:800;margin:1em 0;letter-spacing:2px} svg{width:100%;height:auto;display:block} section{padding:30px;text-align:center} button{padding:20px;border-radius:12px;background:#eee;font-size:20px} a{color:red;text-decoration:underline} td,th{padding:4px;border:1px solid #ccc} table{border:2px solid red} footer{background:pink;padding:40px} nav{background:pink} div{line-height:2} span{letter-spacing:3px} *{box-sizing:content-box}",
+    "results": [
+      {
+        "width": 1440,
+        "section": "hero",
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0
+      },
+      {
+        "width": 1440,
+        "section": "waterfall",
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0
+      },
+      {
+        "width": 1440,
+        "section": "summary",
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0
+      },
+      {
+        "width": 390,
+        "section": "hero",
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0
+      },
+      {
+        "width": 390,
+        "section": "waterfall",
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0
+      },
+      {
+        "width": 390,
+        "section": "summary",
+        "changed_pixel_ratio": 0.0,
+        "mean_abs_diff": 0.0,
+        "max_diff": 0
+      }
+    ]
+  }
+}

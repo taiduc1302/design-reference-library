@@ -1,0 +1,680 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/taiduc1302/design-reference-library/components/fidelity/peaches-kpi-row/input.schema.json",
+  "title": "Peaches KPI row input",
+  "description": "Input of computeKpiRowModel, renderPeachesKpiRow and mountPeachesKpiRow (peaches-kpi-row.mjs). The code ignores unknown members; this schema rejects them to catch typos. Numbers must be finite JavaScript numbers (numeric strings throw); the code checks neither sign nor range.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "productionYear",
+    "tradeYear",
+    "production",
+    "exports",
+    "imports",
+    "tradeVolume",
+    "sourceLabel"
+  ],
+  "properties": {
+    "subject": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "\\S",
+      "default": "peach",
+      "description": "Singular noun placed in the four explanation sentences (\"Global kelp production reached …\"). Missing or null: \"peach\". An empty or blank string throws."
+    },
+    "productionYear": {
+      "type": "number",
+      "description": "Year of the production figures. Printed rounded to a whole number in the hero footer and explanation; the hero change reads \"vs <productionYear - 1>\". Not checked to be an integer or a plausible year."
+    },
+    "tradeYear": {
+      "type": "number",
+      "description": "Year of the trade figures. Only <tradeYear - 1> is printed (\"vs 2024\" on the three cards)."
+    },
+    "activeMetric": {
+      "enum": [
+        "Production",
+        "Export Value",
+        "Import Value",
+        "Trade Balance",
+        null
+      ],
+      "default": "Production",
+      "description": "Tile marked as selected (data-active=\"true\", aria-current=\"true\"). A selected card gets the warm background and a border; the hero tile gets the attributes but no visual change. Missing or null: \"Production\"."
+    },
+    "production": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tonnes",
+        "previousTonnes",
+        "producingCountries",
+        "leader"
+      ],
+      "description": "Hero tile figures.",
+      "properties": {
+        "tonnes": {
+          "type": "number",
+          "description": "Total production in tonnes. Printed in millions with one decimal (26 480 000 → \"26.5M\"); anything below 50 000 prints \"0.0M\". Also the denominator of the leader share and of the EXPORTED ratio."
+        },
+        "previousTonnes": {
+          "type": "number",
+          "description": "Previous-year production in tonnes. Change = (tonnes - previousTonnes) / previousTonnes, printed with a sign and at most one decimal (\"+2.2%\", \"-7%\"); 0 here prints \"+0%\"."
+        },
+        "producingCountries": {
+          "type": "number",
+          "description": "Count printed as \"<n> countries\" (rounded to a whole number) in the hero footer and explanation."
+        },
+        "leader": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "tonnes"
+          ],
+          "description": "Largest producer.",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "\\S",
+              "description": "Printed as \"#1 <name>\" and twice in the explanation. Not shortened by aliases and not truncated: a long name wraps inside the hero."
+            },
+            "tonnes": {
+              "type": "number",
+              "description": "Leader production in tonnes. Printed in millions with at most one decimal (\"16.9M t\") and as a whole-percent share of production.tonnes (\"64% share\")."
+            }
+          }
+        }
+      }
+    },
+    "exports": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "usd",
+        "previousUsd",
+        "leader"
+      ],
+      "description": "EXPORT VALUE card.",
+      "properties": {
+        "usd": {
+          "type": "number",
+          "description": "Export value in US dollars. Printed in billions with one decimal (\"$2.6B\"); below 50 million prints \"$0.0B\". The dollar sign and the B suffix are fixed."
+        },
+        "previousUsd": {
+          "type": "number",
+          "description": "Previous-year export value. Change printed with sign and one decimal (\"+6.5%\"); 0 here prints \"+0.0%\"."
+        },
+        "leader": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "usd"
+          ],
+          "description": "Largest exporter.",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "\\S",
+              "description": "Looked up in aliases, then printed as \"<NAME> LEADS\" (upper-cased by CSS, one line, ellipsis when too long) and in the explanation."
+            },
+            "usd": {
+              "type": "number",
+              "description": "Leader export value in US dollars, printed in billions with one decimal (\"$1.0B\") and as a share of exports.usd with one decimal (\"38.6% share\")."
+            },
+            "flagUrl": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "16 × 11 px image after the leader name. Accepted: https: URLs, paths that start with /, ./ or ../, and data:image/(png|jpeg|webp|svg+xml) URIs. Anything else (http:, a bare relative path such as img/flag.png, other data types, non-strings) is dropped without an error. Missing or null: no image."
+            }
+          }
+        }
+      }
+    },
+    "imports": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "usd",
+        "previousUsd",
+        "leader"
+      ],
+      "description": "IMPORT VALUE card.",
+      "properties": {
+        "usd": {
+          "type": "number",
+          "description": "Import value in US dollars, printed in billions with one decimal (\"$2.9B\")."
+        },
+        "previousUsd": {
+          "type": "number",
+          "description": "Previous-year import value; change printed with sign and one decimal (\"+7.8%\")."
+        },
+        "leader": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "usd"
+          ],
+          "description": "Largest importer.",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "\\S",
+              "description": "Looked up in aliases, then printed as \"<NAME> LEADS\" and in the explanation."
+            },
+            "usd": {
+              "type": "number",
+              "description": "Leader import value in US dollars. Unlike the export leader it is printed in whole millions with thousands separators (\"$431M\", \"$1,235M\"), plus the share of imports.usd with one decimal."
+            },
+            "flagUrl": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Same rules as exports.leader.flagUrl."
+            }
+          }
+        }
+      }
+    },
+    "tradeVolume": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exportTonnes",
+        "importTonnes"
+      ],
+      "description": "Bottom lines of the TRADE BALANCE card. The balance itself is derived: exports.usd - imports.usd, printed as \"$0.3B\" (green, surplus) or \"-$0.3B\" (red, deficit); its change is (balance - previous balance) / |previous balance|.",
+      "properties": {
+        "exportTonnes": {
+          "type": "number",
+          "description": "Exported quantity in tonnes. VOLUME = (exportTonnes + importTonnes) in millions with one decimal (\"3.8M tons\"); EXPORTED = exportTonnes / production.tonnes as a whole percent (\"7%\")."
+        },
+        "importTonnes": {
+          "type": "number",
+          "description": "Imported quantity in tonnes; only used in VOLUME."
+        }
+      }
+    },
+    "sourceLabel": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Data source named in the hero footer (\"9 countries · <sourceLabel> 2025\"). Required so that a deployment never cites a source by default."
+    },
+    "heroImageUrl": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Background image of the hero tile (cover, anchored 80 % from the left, under a dark gradient). Same URL rules as flagUrl. Missing, null or rejected: the tile keeps its dark background (--wop-hero-bg)."
+    },
+    "labels": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "description": "Overrides for the ten fixed labels; unlisted keys keep their default. A value of null or undefined is printed as the word \"null\" / \"undefined\" (recorded in docs/handoff/usage-docs.md), so pass strings only.",
+      "properties": {
+        "hero": {
+          "type": "string",
+          "default": "GLOBAL PRODUCTION",
+          "description": "Hero tile heading."
+        },
+        "heroUnit": {
+          "type": "string",
+          "default": "TONNES",
+          "description": "Unit after the hero heading, printed as \"· TONNES\"."
+        },
+        "exports": {
+          "type": "string",
+          "default": "EXPORT VALUE",
+          "description": "Heading of the first card."
+        },
+        "imports": {
+          "type": "string",
+          "default": "IMPORT VALUE",
+          "description": "Heading of the second card."
+        },
+        "balance": {
+          "type": "string",
+          "default": "TRADE BALANCE",
+          "description": "Heading of the third card."
+        },
+        "volume": {
+          "type": "string",
+          "default": "VOLUME",
+          "description": "First bottom-line caption of the third card."
+        },
+        "exported": {
+          "type": "string",
+          "default": "EXPORTED",
+          "description": "Second bottom-line caption of the third card."
+        },
+        "whyThisMatters": {
+          "type": "string",
+          "default": "WHY THIS MATTERS",
+          "description": "Pill above the hero explanation."
+        },
+        "howToRead": {
+          "type": "string",
+          "default": "HOW TO READ",
+          "description": "Title of the three card explanations."
+        },
+        "regionLabel": {
+          "type": "string",
+          "default": "Key indicators",
+          "description": "aria-label of the <section> landmark."
+        }
+      }
+    },
+    "aliases": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": {
+        "type": "string",
+        "description": "Short name printed instead of the key."
+      },
+      "description": "Full name → short name for the export and import leaders, merged over the built-in map (United States of America → USA, Russian Federation → Russia, Iran (Islamic Republic of) → Iran). Not applied to production.leader.name."
+    }
+  },
+  "x-throws": [
+    {
+      "pointer": "",
+      "mutation": {
+        "set": null
+      },
+      "when": "input is not an object",
+      "error": "TypeError",
+      "message": "input must be an object"
+    },
+    {
+      "pointer": "/productionYear",
+      "mutation": "remove",
+      "when": "missing or not a finite number",
+      "error": "TypeError",
+      "message": "productionYear must be a finite number"
+    },
+    {
+      "pointer": "/tradeYear",
+      "mutation": "remove",
+      "when": "missing or not a finite number",
+      "error": "TypeError",
+      "message": "tradeYear must be a finite number"
+    },
+    {
+      "pointer": "/production",
+      "mutation": "remove",
+      "when": "missing group: the first member checked is reported",
+      "error": "TypeError",
+      "message": "production.tonnes must be a finite number"
+    },
+    {
+      "pointer": "/production/tonnes",
+      "mutation": "remove",
+      "when": "missing or not a finite number",
+      "error": "TypeError",
+      "message": "production.tonnes must be a finite number"
+    },
+    {
+      "pointer": "/production/tonnes",
+      "mutation": {
+        "set": "8420000"
+      },
+      "when": "numeric string instead of a number",
+      "error": "TypeError",
+      "message": "production.tonnes must be a finite number"
+    },
+    {
+      "pointer": "/production/previousTonnes",
+      "mutation": "remove",
+      "when": "missing or not a finite number",
+      "error": "TypeError",
+      "message": "production.previousTonnes must be a finite number"
+    },
+    {
+      "pointer": "/production/producingCountries",
+      "mutation": "remove",
+      "when": "missing or not a finite number",
+      "error": "TypeError",
+      "message": "production.producingCountries must be a finite number"
+    },
+    {
+      "pointer": "/production/leader",
+      "mutation": "remove",
+      "when": "missing group",
+      "error": "TypeError",
+      "message": "production.leader.name must be a non-empty string"
+    },
+    {
+      "pointer": "/production/leader/name",
+      "mutation": "remove",
+      "when": "missing, not a string, or blank",
+      "error": "TypeError",
+      "message": "production.leader.name must be a non-empty string"
+    },
+    {
+      "pointer": "/production/leader/tonnes",
+      "mutation": "remove",
+      "when": "missing or not a finite number",
+      "error": "TypeError",
+      "message": "production.leader.tonnes must be a finite number"
+    },
+    {
+      "pointer": "/exports",
+      "mutation": "remove",
+      "when": "missing group",
+      "error": "TypeError",
+      "message": "exports.usd must be a finite number"
+    },
+    {
+      "pointer": "/exports/usd",
+      "mutation": "remove",
+      "when": "missing or not a finite number",
+      "error": "TypeError",
+      "message": "exports.usd must be a finite number"
+    },
+    {
+      "pointer": "/exports/previousUsd",
+      "mutation": "remove",
+      "when": "missing or not a finite number",
+      "error": "TypeError",
+      "message": "exports.previousUsd must be a finite number"
+    },
+    {
+      "pointer": "/exports/leader",
+      "mutation": "remove",
+      "when": "missing group",
+      "error": "TypeError",
+      "message": "exports.leader.name must be a non-empty string"
+    },
+    {
+      "pointer": "/exports/leader/name",
+      "mutation": "remove",
+      "when": "missing, not a string, or blank",
+      "error": "TypeError",
+      "message": "exports.leader.name must be a non-empty string"
+    },
+    {
+      "pointer": "/exports/leader/usd",
+      "mutation": "remove",
+      "when": "missing or not a finite number",
+      "error": "TypeError",
+      "message": "exports.leader.usd must be a finite number"
+    },
+    {
+      "pointer": "/imports",
+      "mutation": "remove",
+      "when": "missing group",
+      "error": "TypeError",
+      "message": "imports.usd must be a finite number"
+    },
+    {
+      "pointer": "/imports/usd",
+      "mutation": "remove",
+      "when": "missing or not a finite number",
+      "error": "TypeError",
+      "message": "imports.usd must be a finite number"
+    },
+    {
+      "pointer": "/imports/previousUsd",
+      "mutation": "remove",
+      "when": "missing or not a finite number",
+      "error": "TypeError",
+      "message": "imports.previousUsd must be a finite number"
+    },
+    {
+      "pointer": "/imports/leader",
+      "mutation": "remove",
+      "when": "missing group",
+      "error": "TypeError",
+      "message": "imports.leader.name must be a non-empty string"
+    },
+    {
+      "pointer": "/imports/leader/name",
+      "mutation": "remove",
+      "when": "missing, not a string, or blank",
+      "error": "TypeError",
+      "message": "imports.leader.name must be a non-empty string"
+    },
+    {
+      "pointer": "/imports/leader/usd",
+      "mutation": "remove",
+      "when": "missing or not a finite number",
+      "error": "TypeError",
+      "message": "imports.leader.usd must be a finite number"
+    },
+    {
+      "pointer": "/tradeVolume",
+      "mutation": "remove",
+      "when": "missing group",
+      "error": "TypeError",
+      "message": "tradeVolume.exportTonnes must be a finite number"
+    },
+    {
+      "pointer": "/tradeVolume/exportTonnes",
+      "mutation": "remove",
+      "when": "missing or not a finite number",
+      "error": "TypeError",
+      "message": "tradeVolume.exportTonnes must be a finite number"
+    },
+    {
+      "pointer": "/tradeVolume/importTonnes",
+      "mutation": "remove",
+      "when": "missing or not a finite number",
+      "error": "TypeError",
+      "message": "tradeVolume.importTonnes must be a finite number"
+    },
+    {
+      "pointer": "/sourceLabel",
+      "mutation": "remove",
+      "when": "missing, not a string, or blank",
+      "error": "TypeError",
+      "message": "sourceLabel must be a non-empty string"
+    },
+    {
+      "pointer": "/sourceLabel",
+      "mutation": {
+        "set": "   "
+      },
+      "when": "blank string",
+      "error": "TypeError",
+      "message": "sourceLabel must be a non-empty string"
+    },
+    {
+      "pointer": "/subject",
+      "mutation": {
+        "set": ""
+      },
+      "when": "empty string (null and missing are accepted)",
+      "error": "TypeError",
+      "message": "subject must be a non-empty string"
+    },
+    {
+      "pointer": "/activeMetric",
+      "mutation": {
+        "set": "Sales"
+      },
+      "when": "not one of the four metric names (case-sensitive)",
+      "error": "RangeError",
+      "message": "activeMetric must be one of Production, Export Value, Import Value, Trade Balance"
+    }
+  ],
+  "x-fallbacks": [
+    {
+      "pointer": "/subject",
+      "mutation": "remove",
+      "result": "The copy says \"peach\".",
+      "contains": [
+        "Global peach production reached"
+      ]
+    },
+    {
+      "pointer": "/activeMetric",
+      "mutation": "remove",
+      "result": "The hero tile is the selected one.",
+      "contains": [
+        "data-metric=\"Production\" data-active=\"true\" aria-current=\"true\""
+      ]
+    },
+    {
+      "pointer": "/heroImageUrl",
+      "mutation": "remove",
+      "result": "No <img>; the hero keeps its dark background.",
+      "notContains": [
+        "wop-hero-bg"
+      ]
+    },
+    {
+      "pointer": "/heroImageUrl",
+      "mutation": {
+        "set": "img/hero.jpg"
+      },
+      "result": "A bare relative path is rejected without an error: no <img>.",
+      "notContains": [
+        "wop-hero-bg",
+        "img/hero.jpg"
+      ]
+    },
+    {
+      "pointer": "/exports/leader/flagUrl",
+      "mutation": {
+        "set": "http://example.invalid/flag.png"
+      },
+      "result": "http: is rejected without an error: no flag image.",
+      "notContains": [
+        "wop-flag",
+        "example.invalid"
+      ]
+    },
+    {
+      "pointer": "/labels",
+      "mutation": "remove",
+      "result": "Default labels; the landmark is named \"Key indicators\".",
+      "contains": [
+        "aria-label=\"Key indicators\"",
+        "GLOBAL PRODUCTION"
+      ]
+    },
+    {
+      "pointer": "/aliases",
+      "mutation": "remove",
+      "result": "Leader names are printed in full (built-in aliases still apply).",
+      "contains": [
+        "Skerry Republic Leads"
+      ]
+    },
+    {
+      "pointer": "/production/previousTonnes",
+      "mutation": {
+        "set": 0
+      },
+      "result": "Division by zero is treated as no change.",
+      "contains": [
+        "+0% vs 2024"
+      ]
+    },
+    {
+      "pointer": "/production/tonnes",
+      "mutation": {
+        "set": 48200
+      },
+      "result": "No automatic unit scaling: a small total prints as zero millions.",
+      "contains": [
+        ">0.0M<"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "subject": "peach",
+      "productionYear": 2024,
+      "tradeYear": 2024,
+      "activeMetric": "Production",
+      "production": {
+        "tonnes": 26480000,
+        "previousTonnes": 25910000,
+        "producingCountries": 74,
+        "leader": {
+          "name": "Calvera",
+          "tonnes": 16900000
+        }
+      },
+      "exports": {
+        "usd": 2640000000,
+        "previousUsd": 2480000000,
+        "leader": {
+          "name": "Veloria",
+          "usd": 1020000000,
+          "flagUrl": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2011%22%3E%3Crect%20width%3D%2216%22%20height%3D%2211%22%20fill%3D%22%231f6f5c%22%2F%3E%3Cpath%20d%3D%22M0%2011%2016%200v11z%22%20fill%3D%22%23174f42%22%2F%3E%3Ccircle%20cx%3D%225.5%22%20cy%3D%225.5%22%20r%3D%222.4%22%20fill%3D%22%23f2c14e%22%2F%3E%3C%2Fsvg%3E"
+        }
+      },
+      "imports": {
+        "usd": 2910000000,
+        "previousUsd": 2700000000,
+        "leader": {
+          "name": "Nordhaven",
+          "usd": 431000000,
+          "flagUrl": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2011%22%3E%3Crect%20width%3D%2216%22%20height%3D%2211%22%20fill%3D%22%2324364f%22%2F%3E%3Cpath%20d%3D%22M0%200l6%205.5L0%2011%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%2F%3E%3Crect%20y%3D%229%22%20width%3D%2216%22%20height%3D%222%22%20fill%3D%22%23d4a86a%22%2F%3E%3C%2Fsvg%3E"
+        }
+      },
+      "tradeVolume": {
+        "exportTonnes": 1850000,
+        "importTonnes": 1910000
+      },
+      "sourceLabel": "SYNTH",
+      "heroImageUrl": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20960%20420%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%0A%3Cdefs%3E%0A%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%233a2418%22%2F%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%237a4426%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c47a45%22%2F%3E%3C%2FlinearGradient%3E%0A%3CradialGradient%20id%3D%22p%22%20cx%3D%22.38%22%20cy%3D%22.35%22%20r%3D%22.7%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffd2a8%22%2F%3E%3Cstop%20offset%3D%22.45%22%20stop-color%3D%22%23ec8f5c%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23a4442b%22%2F%3E%3C%2FradialGradient%3E%0A%3CradialGradient%20id%3D%22q%22%20cx%3D%22.4%22%20cy%3D%22.35%22%20r%3D%22.7%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffe0b8%22%2F%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%23f0a064%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23b65a34%22%2F%3E%3C%2FradialGradient%3E%0A%3Cfilter%20id%3D%22b8%22%3E%3CfeGaussianBlur%20stdDeviation%3D%228%22%2F%3E%3C%2Ffilter%3E%0A%3Cfilter%20id%3D%22b22%22%3E%3CfeGaussianBlur%20stdDeviation%3D%2222%22%2F%3E%3C%2Ffilter%3E%0A%3Cfilter%20id%3D%22b2%22%3E%3CfeGaussianBlur%20stdDeviation%3D%221.6%22%2F%3E%3C%2Ffilter%3E%0A%3C%2Fdefs%3E%0A%3Crect%20width%3D%22960%22%20height%3D%22420%22%20fill%3D%22url(%23g)%22%2F%3E%0A%3Cg%20filter%3D%22url(%23b22)%22%20opacity%3D%22.55%22%3E%0A%3Ccircle%20cx%3D%22120%22%20cy%3D%2280%22%20r%3D%2270%22%20fill%3D%22%23f6c48e%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22360%22%20r%3D%2290%22%20fill%3D%22%235b3a22%22%2F%3E%0A%3Ccircle%20cx%3D%22860%22%20cy%3D%2260%22%20r%3D%2280%22%20fill%3D%22%23ffd9a6%22%2F%3E%3Ccircle%20cx%3D%22700%22%20cy%3D%22380%22%20r%3D%2270%22%20fill%3D%22%234c5a2c%22%2F%3E%0A%3C%2Fg%3E%0A%3Cg%20filter%3D%22url(%23b8)%22%20opacity%3D%22.8%22%3E%0A%3Cellipse%20cx%3D%22420%22%20cy%3D%22120%22%20rx%3D%2280%22%20ry%3D%2226%22%20transform%3D%22rotate(-24%20420%20120)%22%20fill%3D%22%234f5b2b%22%2F%3E%0A%3Cellipse%20cx%3D%22760%22%20cy%3D%22300%22%20rx%3D%2295%22%20ry%3D%2228%22%20transform%3D%22rotate(18%20760%20300)%22%20fill%3D%22%233f4a24%22%2F%3E%0A%3Cellipse%20cx%3D%22560%22%20cy%3D%2270%22%20rx%3D%2270%22%20ry%3D%2220%22%20transform%3D%22rotate(12%20560%2070)%22%20fill%3D%22%235e6a32%22%2F%3E%0A%3C%2Fg%3E%0A%3Cpath%20d%3D%22M300%20210%20C%20430%20170%2C%20560%20190%2C%20700%20150%20S%20900%20120%2C%20980%2090%22%20stroke%3D%22%233b2516%22%20stroke-width%3D%2210%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20filter%3D%22url(%23b2)%22%2F%3E%0A%3Cg%20filter%3D%22url(%23b2)%22%3E%0A%3Ccircle%20cx%3D%22560%22%20cy%3D%22250%22%20r%3D%2262%22%20fill%3D%22url(%23p)%22%2F%3E%3Ccircle%20cx%3D%22660%22%20cy%3D%22215%22%20r%3D%2254%22%20fill%3D%22url(%23q)%22%2F%3E%0A%3Ccircle%20cx%3D%22745%22%20cy%3D%22268%22%20r%3D%2258%22%20fill%3D%22url(%23p)%22%2F%3E%3Ccircle%20cx%3D%22845%22%20cy%3D%22190%22%20r%3D%2250%22%20fill%3D%22url(%23q)%22%2F%3E%0A%3Ccircle%20cx%3D%22470%22%20cy%3D%22300%22%20r%3D%2244%22%20fill%3D%22url(%23q)%22%2F%3E%0A%3C%2Fg%3E%0A%3Cg%20fill%3D%22%23fff%22%20opacity%3D%22.18%22%3E%3Ccircle%20cx%3D%22540%22%20cy%3D%22228%22%20r%3D%2214%22%2F%3E%3Ccircle%20cx%3D%22645%22%20cy%3D%22196%22%20r%3D%2212%22%2F%3E%3Ccircle%20cx%3D%22730%22%20cy%3D%22246%22%20r%3D%2213%22%2F%3E%3Ccircle%20cx%3D%22832%22%20cy%3D%22173%22%20r%3D%2211%22%2F%3E%3C%2Fg%3E%0A%3C%2Fsvg%3E"
+    },
+    {
+      "subject": "kelp",
+      "productionYear": 2025,
+      "tradeYear": 2025,
+      "activeMetric": "Export Value",
+      "production": {
+        "tonnes": 8420000,
+        "previousTonnes": 8610000,
+        "producingCountries": 9,
+        "leader": {
+          "name": "Maren Isles",
+          "tonnes": 3150000
+        }
+      },
+      "exports": {
+        "usd": 1380000000,
+        "previousUsd": 1240000000,
+        "leader": {
+          "name": "Skerry Republic",
+          "usd": 512000000,
+          "flagUrl": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 11'%3E%3Crect width='16' height='11' fill='%23134e5e'/%3E%3Cpath d='M0 7h16v4H0z' fill='%23e8c468'/%3E%3C/svg%3E"
+        }
+      },
+      "imports": {
+        "usd": 1120000000,
+        "previousUsd": 1190000000,
+        "leader": {
+          "name": "Tidewater Union",
+          "usd": 298000000
+        }
+      },
+      "tradeVolume": {
+        "exportTonnes": 2260000,
+        "importTonnes": 2140000
+      },
+      "sourceLabel": "Harbourline freight ledger",
+      "heroImageUrl": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 42' preserveAspectRatio='none'%3E%3Crect width='96' height='42' fill='%23123a4a'/%3E%3Cpath d='M0 28q12-8 24 0t24 0 24 0 24 0v14H0z' fill='%231f6f7a'/%3E%3C/svg%3E",
+      "labels": {
+        "regionLabel": "Kelp trade indicators"
+      },
+      "aliases": {
+        "Skerry Republic": "Skerry"
+      }
+    }
+  ]
+}

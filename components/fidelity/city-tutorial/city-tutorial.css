@@ -1,0 +1,207 @@
+/* City Sustainability Scorecard — tutorial walkthrough (VF-04).
+   Source: gusbavia/city-sustainability-scorecard@87020be (MIT). Every declaration of the 23 measures'
+   inline styles moved to ctu-* classes (values unchanged); report behaviour (Background Filter, arrow shape,
+   image buttons) rebuilt from the visual configuration. See SOURCE.md. */
+
+.ctu {
+  --ctu-k: 1;
+  position: absolute;
+  inset: 0;
+  z-index: var(--ctu-z, 10);
+  overflow: hidden;
+  pointer-events: auto;
+  /* Root resets: the overlay must look the same whatever the host page styles. */
+  margin: 0; padding: 0; border: 0; background: none;
+  color: #000000;
+  font: normal 400 16px/1.5 'Segoe UI', sans-serif;
+  letter-spacing: normal; word-spacing: normal; text-transform: none; text-align: left; text-indent: 0;
+  white-space: normal; direction: ltr; visibility: visible; -webkit-text-size-adjust: 100%;
+}
+/* The HTML Content visual lays its content out border-box (MEASURED: the 280 px card is 280 px wide including
+   its padding and border in docs/screenshots/temporal-analysis.png). */
+.ctu, .ctu *, .ctu *::before, .ctu *::after { box-sizing: border-box; }
+.ctu :where(div, p, h2, ul, li, span, strong, button, svg, img) {
+  margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit;
+  line-height: inherit; text-transform: inherit; text-align: inherit; text-decoration: none; text-indent: 0;
+  float: none; width: auto; height: auto; max-width: none; min-width: 0; min-height: 0; max-height: none;
+  list-style: none; box-shadow: none; text-shadow: none; opacity: 1; transform: none; vertical-align: baseline;
+}
+.ctu :where(div, p, h2, ul, li) { display: block; }
+.ctu :where(span, strong) { display: inline; }
+.ctu :where(strong) { font-weight: bolder; }
+.ctu :where(svg) { display: inline; overflow: hidden; }
+.ctu :where(img) { display: inline; border-style: none; }
+.ctu :where(button) { cursor: pointer; appearance: none; -webkit-appearance: none; text-align: center; }
+
+/* ---------------------------------------------------------------- canvas layer (1280 x 720, scaled to the target) */
+.ctu__layer { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform: var(--ctu-transform, none); transform-origin: 0 0; }
+/* Shape "Background Filter": rectangle 1280 x 720, fill #002F49 at 53 % transparency, 30 px corners (0 on 10 Year Overview), no outline. */
+.ctu__dim { position: absolute; inset: 0; background: rgba(0, 47, 73, 0.47); border-radius: 30px; }
+.ctu__dim[data-radius='0'] { border-radius: 0; }
+.ctu-dialog { position: absolute; inset: 0; z-index: 0; outline: none; }
+.ctu-dialog__step { display: contents; }
+
+/* HTML Content visual: 5 px default padding, 16 px text, line-height 1.5, transparent background (vcObjects.background off). */
+.ctu-v {
+  position: absolute; left: calc(var(--x) * 1px); top: calc(var(--y) * 1px); width: calc(var(--w) * 1px); height: calc(var(--h) * 1px);
+  z-index: var(--z); padding: 5px; overflow: hidden; font-size: 16px; line-height: 1.5;
+}
+
+/* ---------------------------------------------------------------- the measures (inline styles, verbatim values) */
+.ctu-card {
+  background: linear-gradient(135deg, #0A1628 0%, #1a2942 100%);
+  border: 1px solid #4A9B9B;
+  border-radius: 6px;
+  padding: 20px;
+  max-width: 280px;
+  margin: 10px auto;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.3);
+  font-family: Segoe UI, sans-serif;
+  color: #ffffff;
+  position: relative;
+}
+.ctu-card--wide { max-width: 290px; }
+.ctu-kicker { font-size: 9px; font-weight: 600; color: #4A9B9B; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; }
+.ctu-title { font-size: 17px; font-weight: 700; margin-bottom: 10px; line-height: 1.2; color: #ffffff; }
+.ctu-title[data-size='16'] { font-size: 16px; }
+.ctu-lead { font-size: 12px; line-height: 1.4; color: #b8c5d6; margin-bottom: 12px; }
+.ctu-lead[data-gap='8'] { margin-bottom: 8px; }
+.ctu-lead[data-gap='10'] { margin-bottom: 10px; }
+.ctu-blue { color: #0066CC; }
+.ctu-spacer { height: 28px; margin-bottom: 0px; }
+.ctu-spacer[data-h='50'] { height: 50px; }
+.ctu-spacer[data-gap='9'] { margin-bottom: 9px; }
+
+/* 02 Filters */
+.ctu-callout { background: rgba(74, 155, 155, 0.1); border-left: 2px solid #4A9B9B; padding: 8px 10px; border-radius: 3px; }
+.ctu-callout--steps { margin-bottom: 10px; }
+.ctu-steps__line { font-size: 11px; color: #ffffff; }
+.ctu-steps__line--icon { margin-bottom: 4px; display: flex; align-items: center; gap: 4px; }
+.ctu-num { color: #4A9B9B; font-weight: 600; }
+.ctu-ico--filter { width: 14px; height: 14px; vertical-align: middle; }
+.ctu-note { font-size: 10px; color: #8a9ab0; font-style: italic; }
+
+/* 03 KPI Cards / 04 Metric Selection */
+.ctu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+.ctu-tile { background: rgba(74, 155, 155, 0.1); padding: 7px; border-radius: 4px; border: 1px solid rgba(74, 155, 155, 0.3); }
+.ctu-tile__label { font-size: 10px; color: #4A9B9B; font-weight: 600; margin-bottom: 2px; }
+.ctu-tile__sub { font-size: 9px; color: #b8c5d6; }
+.ctu-tip { background: rgba(255, 255, 255, 0.05); padding: 7px 9px; border-radius: 4px; font-size: 10px; color: #4A9B9B; }
+.ctu-tile--metric { background: rgba(74, 155, 155, 0.15); padding: 8px; border-radius: 4px; border: 1px solid #4A9B9B; }
+.ctu-tile__name { font-size: 10px; color: #ffffff; font-weight: 600; }
+.ctu-callout--text { font-size: 11px; color: #b8c5d6; line-height: 1.3; }
+
+/* 05 Visualization Modes */
+.ctu-pills { display: flex; gap: 6px; margin-bottom: 12px; justify-content: center; }
+.ctu-pill { background: rgba(74, 155, 155, 0.2); color: #ffffff; padding: 6px 12px; border-radius: 4px; font-weight: 600; font-size: 10px; }
+.ctu-pill[data-active='true'] { background: #4A9B9B; color: #0A1628; }
+.ctu-mode { margin-bottom: 7px; }
+.ctu-mode:last-child { margin-bottom: 0; }
+.ctu-mode__name { font-size: 11px; color: #4A9B9B; font-weight: 600; margin-bottom: 3px; }
+.ctu-mode__text { font-size: 10px; color: #b8c5d6; line-height: 1.3; margin-bottom: 7px; }
+.ctu-mode:last-child .ctu-mode__text { margin-bottom: 0; }
+
+/* 06 Navigation */
+.ctu-pages { background: rgba(74, 155, 155, 0.08); border: 1px solid rgba(74, 155, 155, 0.3); border-radius: 4px; padding: 10px; margin-bottom: 10px; }
+.ctu-pages__item { font-size: 10px; color: #b8c5d6; margin-bottom: 6px; line-height: 1.3; }
+.ctu-pages__item:last-child { margin-bottom: 0; }
+.ctu-pages__name { color: #4A9B9B; font-weight: 600; margin-bottom: 2px; }
+.ctu-hint { background: rgba(255, 255, 255, 0.05); padding: 7px 9px; border-radius: 4px; font-size: 10px; color: #b8c5d6; line-height: 1.3; }
+
+/* 07 Complete */
+.ctu-takeaways { background: rgba(74, 155, 155, 0.1); border-radius: 4px; padding: 10px; margin-bottom: 12px; }
+.ctu-takeaways[data-gap='10'] { margin-bottom: 10px; }
+.ctu-takeaways__title { font-size: 11px; color: #4A9B9B; font-weight: 600; margin-bottom: 6px; }
+.ctu-takeaways__list { font-size: 10px; color: #b8c5d6; line-height: 1.4; }
+.ctu-protip {
+  background: rgba(230, 126, 34, 0.15); border: 1px solid rgba(230, 126, 34, 0.3); border-radius: 4px; padding: 10px; margin-bottom: 12px;
+  display: flex; align-items: center; gap: 10px;
+}
+.ctu-ico--bell { width: 20px; height: 20px; flex-shrink: 0; }
+/* Source keyframes "calmPulse" (opacity 1 / 0.2). Animated as fill-opacity: same pixels, but painted with the icon instead
+   of on a separate compositor layer, which softened the dot's edge against the source's image raster. */
+.ctu-ico__dot { animation: ctu-calm-pulse 6s infinite ease-in-out; }
+@keyframes ctu-calm-pulse { 0%, 15%, 30%, 45%, 100% { fill-opacity: 1; } 7.5%, 22.5%, 37.5% { fill-opacity: 0.2; } }
+.ctu-protip__text { font-size: 10px; color: #E67E22; line-height: 1.4; }
+.ctu-protip__label { font-weight: 600; }
+.ctu-footnote { font-size: 9px; color: #8a9ab0; text-align: center; font-style: italic; }
+
+/* progress indicator */
+.ctu-progress { position: absolute; bottom: 12px; right: 12px; width: 40px; height: 2px; background: rgba(74, 155, 155, 0.2); border-radius: 2px; }
+.ctu-progress__fill { width: var(--ctu-progress, 0%); height: 100%; background: #4A9B9B; border-radius: 2px; }
+
+/* ---------------------------------------------------------------- report shapes and image buttons */
+.ctu-arrow { position: absolute; left: calc(var(--x) * 1px); top: calc(var(--y) * 1px); width: calc(var(--w) * 1px); height: calc(var(--h) * 1px); z-index: var(--z); overflow: visible; pointer-events: none; }
+.ctu-actions { display: contents; }
+.ctu-btn {
+  position: absolute; left: calc(var(--x) * 1px); top: calc(var(--y) * 1px); width: calc(var(--w) * 1px); height: calc(var(--h) * 1px);
+  z-index: var(--z); display: block; color: #ffffff; font: 600 14px/1 'Segoe UI', sans-serif; -webkit-tap-highlight-color: transparent;
+}
+
+/* Image visuals: the report SVG fitted in the box keeping its ratio (contain, centred); hover = press variant. */
+.ctu-btn__img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.ctu-btn__img--hover, .ctu-btn:is(:hover, :active) .ctu-btn__img { display: none; }
+.ctu-btn:is(:hover, :active) .ctu-btn__img--hover { display: block; }
+.ctu-btn__label { display: none; }
+/* Pointer target at least 24 x 24 CSS px at any canvas scale without changing the drawing (D5): Close and Back grow
+   upwards, Next downwards, so stacked buttons never share a hit area. */
+.ctu-btn::before { content: ''; position: absolute; left: 50%; top: 0; width: max(100%, calc(24px / var(--ctu-k))); height: max(100%, calc(24px / var(--ctu-k))); transform: translateX(-50%); }
+.ctu-btn[data-kind='close']::before, .ctu-btn[data-kind='back']::before { top: auto; bottom: 0; }
+.ctu-btn:focus { outline: none; }
+.ctu-btn:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; box-shadow: 0 0 0 2px #0A1628; border-radius: 3px; }
+/* Added Back control (D4): invisible in the canvas until it has keyboard focus. */
+.ctu[data-layout='canvas'] .ctu-btn[data-kind='back']:not(:focus-visible) { opacity: 0; }
+
+/* Visually hidden text (keyboard hint, live announcements). */
+.ctu .ctu-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* ---------------------------------------------------------------- bottom sheet below 1000 px (D6) */
+.ctu[data-layout='sheet'] { position: fixed; inset: 0; z-index: var(--ctu-sheet-z, 1000); overflow: visible; }
+.ctu[data-layout='sheet'] .ctu__layer { position: absolute; inset: 0; width: auto; height: auto; transform: none; }
+.ctu[data-layout='sheet'] .ctu__dim { border-radius: 0; }
+.ctu[data-layout='sheet'] .ctu-dialog {
+  inset: auto 0 0 0; margin: 0 auto; width: 100%; max-width: 560px; max-height: calc(100% - 24px); overflow: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column;
+  background: linear-gradient(135deg, #0A1628 0%, #1a2942 100%); border: 1px solid #4A9B9B; border-bottom: 0; border-radius: 12px 12px 0 0;
+  box-shadow: 0 -6px 24px rgba(0,0,0,0.3); padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.ctu[data-layout='sheet'] .ctu-v { position: static; width: auto; height: auto; padding: 0; overflow: visible; }
+.ctu[data-layout='sheet'] .ctu-card { max-width: none; margin: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; padding: 20px 20px 26px; }
+.ctu[data-layout='sheet'] .ctu-spacer,
+.ctu[data-layout='sheet'] .ctu-arrow { display: none; }
+.ctu[data-layout='sheet'] .ctu-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; padding: 0 20px 16px; }
+.ctu[data-layout='sheet'] .ctu-btn {
+  position: relative; left: auto; top: auto; width: auto; height: auto; min-width: 44px; min-height: 44px; padding: 0 16px; order: 1;
+  display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 5px; color: #ffffff;
+  background: none;
+}
+.ctu[data-layout='sheet'] .ctu-btn .ctu-btn__img { display: none; }
+.ctu[data-layout='sheet'] .ctu-btn::before { content: none; }
+.ctu[data-layout='sheet'] .ctu-btn__label { display: inline; }
+.ctu[data-layout='sheet'] .ctu-btn[data-kind='back'] { order: 0; margin-right: auto; }
+/* Primary buttons: the source teal; dark text as on the source's active pill (white on #4A9B9B is 3.2:1). */
+.ctu[data-layout='sheet'] .ctu-btn:is([data-kind='next'], [data-kind='start'], [data-kind='finish']) { order: 2; background: #4A9B9B; border-color: #4A9B9B; color: #0A1628; }
+.ctu[data-layout='sheet'] .ctu-btn:is([data-kind='close'], [data-kind='back']):hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.5); }
+.ctu[data-layout='sheet'] .ctu-btn:is([data-kind='next'], [data-kind='start'], [data-kind='finish']):hover { background: #3d8282; border-color: #3d8282; color: #ffffff; }
+
+/* ---------------------------------------------------------------- reduced motion, forced colours */
+@media (prefers-reduced-motion: reduce) {
+  .ctu-ico__dot { animation: none; }
+}
+@media (forced-colors: active) {
+  .ctu-card, .ctu[data-layout='sheet'] .ctu-dialog { background: Canvas; border-color: CanvasText; }
+  .ctu[data-layout='sheet'] .ctu-card { background: transparent; }
+  .ctu-tile, .ctu-tip, .ctu-callout, .ctu-pages, .ctu-hint, .ctu-takeaways, .ctu-protip, .ctu-pill { outline: 1px solid CanvasText; outline-offset: -1px; }
+  .ctu-pill[data-active='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .ctu-ico path { stroke: CanvasText; }
+  .ctu-ico__dot { fill: CanvasText; }
+  .ctu-progress { border: 1px solid CanvasText; height: 4px; }
+  .ctu-progress__fill { forced-color-adjust: none; background: Highlight; }
+  .ctu-arrow polygon { fill: Canvas; stroke: CanvasText; stroke-width: 2px; }
+  .ctu .ctu-btn { border: 1px solid ButtonText; background: ButtonFace; color: ButtonText; border-radius: 3px; }
+  .ctu .ctu-btn .ctu-btn__img { display: none; }
+  .ctu-btn__label { display: block; font: 600 9px/1 'Segoe UI', sans-serif; padding-top: 2px; white-space: nowrap; }
+  .ctu[data-layout='sheet'] .ctu-btn__label { font-size: 14px; padding: 0; }
+  .ctu[data-layout='canvas'] .ctu-btn[data-kind='back']:not(:focus-visible) { opacity: 0; }
+  .ctu-btn:focus-visible { outline: 2px solid Highlight; box-shadow: none; }
+}

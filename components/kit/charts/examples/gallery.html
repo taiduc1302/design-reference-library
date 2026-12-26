@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chart kit gallery — Harbourline Ferry Network (fictional data)</title>
+<link rel="stylesheet" href="../kit-charts.css">
+<style>
+  html { background: #F3F2EE; }
+  body { margin: 0; padding: 20px clamp(12px, 3vw, 40px) 48px; color: #23262B; font: 400 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header.g-head { max-width: 76ch; margin: 0 0 8px; }
+  header.g-head h1 { margin: 0 0 6px; font-size: 1.5rem; line-height: 1.2; }
+  header.g-head p { margin: 0 0 6px; color: #4A4F57; }
+  .g-group > h2 { margin: 28px 0 10px; font-size: 1.1rem; }
+  .g-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 14px; align-items: start; }
+  .g-card { min-width: 0; margin: 0; padding: 14px; background: #fff; border: 1px solid #E2E0D8; border-radius: 8px; }
+  .g-card > h3 { margin: 0; font-size: 0.95rem; line-height: 1.3; }
+  .g-card > p { margin: 2px 0 10px; color: #5B6068; font-size: 0.8rem; line-height: 1.4; }
+  .g-card > p code { font-size: 0.78rem; }
+  .g-slot { min-width: 0; }
+  /* ?bare=1 (QA, hostile host CSS): every chart alone in a fixed 440 px box at whole-pixel offsets */
+  .g-bare-page header.g-head, .g-bare .g-group > h2, .g-bare .g-card > h3, .g-bare .g-card > p { display: none !important; }
+  .g-bare .g-group, .g-bare .g-grid { display: block !important; margin: 0 !important; padding: 0 !important; border: 0 !important; }
+  .g-bare .g-card { display: block !important; box-sizing: content-box !important; width: 440px !important; height: 640px !important; overflow: hidden !important; margin: 0 0 10px !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: #fff !important; }
+  /* inline marks: no host line box around them, so they too start on a whole pixel */
+  .g-bare .g-slot { display: flex !important; flex-direction: column !important; align-items: flex-start !important; margin: 0 !important; padding: 0 !important; }
+  body.g-bare-page { padding: 0 !important; margin: 0 !important; }
+  .g-bare .g-slot { width: 440px !important; padding: 0 !important; margin: 0 !important; border: 0 !important; background: none !important; }
+  @media (max-width: 400px) { body { padding-left: 10px; padding-right: 10px; } .g-card { padding: 10px; } }
+</style>
+</head>
+<body>
+<header class="g-head">
+  <h1>Chart kit gallery</h1>
+  <p>Every finished kit chart in each available style, drawn from one fictional dataset — the <strong>Harbourline Ferry Network</strong> (invented operator, routes and numbers) — including the stress cases. The styles keep the colours, strokes, type and label rules of the source-based ports in <code>components/fidelity/</code>.</p>
+  <p>Keyboard: Tab to a chart, then the arrow keys, Home and End read the values; Escape closes the tooltip.</p>
+</header>
+<main id="gallery"></main>
+<script type="module" src="./gallery.mjs"></script>
+</body>
+</html>

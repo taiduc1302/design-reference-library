@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>City radar - usage example (fictional data)</title>
+<link rel="stylesheet" href="./city-radar.css">
+<style>
+  body { margin: 16px; }
+  #radar { max-width: 515px; aspect-ratio: 515 / 508; } /* the chart fills its host; 515 x 508 is the source size */
+</style>
+</head>
+<body>
+<div id="radar"></div>
+<script type="module">
+import { mountRadar } from './city-radar.mjs';
+
+// Fictional: 2024 scores of Port Maren, a port served by the Harbourline Ferry Network.
+const input = {
+  city: 'Port Maren',
+  scores: { livability: 63.4, affordability: 38.6, transit: 74.6, emissions: 46.9, greenSpace: 27.5 },
+};
+
+const view = mountRadar(document.querySelector('#radar'), input);
+// view.update(nextInput) re-renders; view.destroy() removes the reduced-motion listener and the markup.
+</script>
+</body>
+</html>

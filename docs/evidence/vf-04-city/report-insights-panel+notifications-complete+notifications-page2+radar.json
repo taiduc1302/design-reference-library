@@ -1,0 +1,412 @@
+{
+  "upstream": {
+    "repository": "gusbavia/city-sustainability-scorecard",
+    "commit": "87020be37c73b8b5e34c91407919987e55e75780"
+  },
+  "method": "DAX RETURN string evaluated with the adaptation model values; both rendered at the visual container size, DPR 2; changed = share of pixels whose max channel difference > 24.",
+  "components": [
+    {
+      "component": "insights-panel",
+      "reference_size": [
+        280,
+        720
+      ],
+      "pairs": [
+        {
+          "state": "base-0",
+          "dax": "dax/04-html-panels/Page-4---10-Year-Insights-Panel.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "three-0",
+          "dax": "dax/04-html-panels/Page-4---10-Year-Insights-Panel.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "allCities-0",
+          "dax": "dax/04-html-panels/Page-4---10-Year-Insights-Panel.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "longName-0",
+          "dax": "dax/04-html-panels/Page-4---10-Year-Insights-Panel.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "base-0-hostile",
+          "dax": "dax/04-html-panels/Page-4---10-Year-Insights-Panel.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        }
+      ]
+    },
+    {
+      "component": "notifications-complete",
+      "reference_size": [
+        280,
+        720
+      ],
+      "pairs": [
+        {
+          "state": "base-0",
+          "dax": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "oneAlert-0",
+          "dax": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "longNames-0",
+          "dax": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "base-0-hostile",
+          "dax": "dax/04-html-panels/Notifications-Panel---Complete.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        }
+      ]
+    },
+    {
+      "component": "notifications-page2",
+      "reference_size": [
+        280,
+        720
+      ],
+      "pairs": [
+        {
+          "state": "base-0",
+          "dax": "dax/04-html-panels/Page-2---Notifications-Panel.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "declining-0",
+          "dax": "dax/04-html-panels/Page-2---Notifications-Panel.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "allCities-0",
+          "dax": "dax/04-html-panels/Page-2---Notifications-Panel.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "base-0-hostile",
+          "dax": "dax/04-html-panels/Page-2---Notifications-Panel.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        }
+      ]
+    },
+    {
+      "component": "radar",
+      "reference_size": [
+        515,
+        508
+      ],
+      "pairs": [
+        {
+          "state": "BASE_RADAR-0",
+          "dax": "dax/06-html-visuals/Page-2---City-Performance-Radar-Elegant-HTML.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "marrowdale-0",
+          "dax": "dax/06-html-visuals/Page-2---City-Performance-Radar-Elegant-HTML.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "full-0",
+          "dax": "dax/06-html-visuals/Page-2---City-Performance-Radar-Elegant-HTML.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "low-0",
+          "dax": "dax/06-html-visuals/Page-2---City-Performance-Radar-Elegant-HTML.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "overflow-0",
+          "dax": "dax/06-html-visuals/Page-2---City-Performance-Radar-Elegant-HTML.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        },
+        {
+          "state": "BASE_RADAR-0-hostile",
+          "dax": "dax/06-html-visuals/Page-2---City-Performance-Radar-Elegant-HTML.dax",
+          "limit": 0.01,
+          "changed_pixel_ratio": 0.0,
+          "mean_abs_diff": 0.0,
+          "max_diff": 0
+        }
+      ]
+    }
+  ],
+  "viewports": [
+    {
+      "component": "insights-panel",
+      "width": 1440,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 19
+    },
+    {
+      "component": "insights-panel",
+      "width": 1440,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 0
+    },
+    {
+      "component": "insights-panel",
+      "width": 1024,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 19
+    },
+    {
+      "component": "insights-panel",
+      "width": 1024,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 0
+    },
+    {
+      "component": "insights-panel",
+      "width": 768,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 19
+    },
+    {
+      "component": "insights-panel",
+      "width": 768,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 0
+    },
+    {
+      "component": "insights-panel",
+      "width": 390,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 19
+    },
+    {
+      "component": "insights-panel",
+      "width": 390,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 0
+    },
+    {
+      "component": "insights-panel",
+      "width": 320,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 19
+    },
+    {
+      "component": "insights-panel",
+      "width": 320,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 0
+    },
+    {
+      "component": "radar",
+      "width": 1440,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 0,
+      "reduce_check": false
+    },
+    {
+      "component": "radar",
+      "width": 1440,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 0,
+      "reduce_check": true
+    },
+    {
+      "component": "radar",
+      "width": 1024,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 0,
+      "reduce_check": false
+    },
+    {
+      "component": "radar",
+      "width": 1024,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 0,
+      "reduce_check": true
+    },
+    {
+      "component": "radar",
+      "width": 768,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 0,
+      "reduce_check": false
+    },
+    {
+      "component": "radar",
+      "width": 768,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 0,
+      "reduce_check": true
+    },
+    {
+      "component": "radar",
+      "width": 390,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 0,
+      "reduce_check": false
+    },
+    {
+      "component": "radar",
+      "width": 390,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 0,
+      "reduce_check": true
+    },
+    {
+      "component": "radar",
+      "width": 320,
+      "reduced_motion": "no-preference",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 0,
+      "reduce_check": false
+    },
+    {
+      "component": "radar",
+      "width": 320,
+      "reduced_motion": "reduce",
+      "page_overflow_x": 0,
+      "external_requests": [],
+      "errors": [],
+      "content_overflow": [],
+      "transitions": 0,
+      "reduce_check": true
+    }
+  ],
+  "observations": [],
+  "failures": [],
+  "browser": "Chromium 151.0.7922.34 (Playwright, headless)"
+}

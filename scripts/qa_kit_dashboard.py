@@ -1,0 +1,411 @@
+#!/usr/bin/env python3
+"""Browser QA for the dashboard kit (components/kit/dashboard/).
+
+1. Equivalence: every case of components/kit/dashboard/qa/equivalence.mjs renders the SOURCE REPORT'S
+   content with the fidelity port (port stylesheets only) and through the kit's generic API (kit
+   stylesheet only), at the port's reference size, DPR 2. Required: 0.00 % differing pixels at the
+   suite's threshold (max channel difference > 24) AND a maximum channel difference of 0 (bit-identical).
+   Disclosures are also compared in their hover state.
+2. Generality: components/kit/dashboard/examples/items.html (fictional Harbourline Ferry Network data
+   with stress states) and examples/ferry-dashboard.html at 1440/1024/768/390/320 x reduced motion:
+   no horizontal page overflow, no content outside its item, no console errors, no non-local requests.
+3. Interaction: hover / keyboard focus / Esc / tap on every disclosure; shell navigation callbacks.
+4. Hostile host CSS: the items page must not change.
+
+Usage:
+    python scripts/qa_kit_dashboard.py [--only stat-card,page-header,...] [--evidence]
+
+The kit is compared with the ports in this repository, so no upstream checkout is needed. The ports'
+own QA scripts (qa_fidelity_city_dashboard.py, ...) compare them with the pinned upstream.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import shutil
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from qa_fidelity_peaches_kpi import compare as _compare, known_names, serve, ROOT  # noqa: E402
+
+OUT = ROOT / '.qa-output' / 'kit-dashboard'
+EVIDENCE = ROOT / 'docs' / 'evidence' / 'kit-dashboard'
+EVIDENCE_IMAGES = [  # port, kit and difference in one picture; then the example pages
+    'eq-report-shell-executive-summary--base', 'eq-report-shell-executive-summary--ranking', 'eq-stat-card-livability--base-hover',
+    'eq-page-header-executive-summary--base', 'eq-chart-header-line--base',
+    'items-1440', 'items-390', 'ferry-dashboard-1440', 'ferry-dashboard-390',
+]
+KIT = '/components/kit/dashboard'
+HARNESS = f'{KIT}/qa/harness.html'
+WIDTHS = (1440, 1024, 768, 390, 320)
+
+
+def slug(text: str) -> str:
+    return ''.join(ch if ch.isalnum() else '-' for ch in text).strip('-')
+
+
+def compare(a: Path, b: Path, out: Path):
+    stats = _compare(a, b, out)
+    return round(100 * stats['changed_pixel_ratio'], 2), stats['max_diff']
+
+
+_PAGES = {}
+
+
+def shot(browser, url, size, path, *, motion='reduce', settle=150, action=None, dpr=2):
+    # One page per motion/DPR pair: the modules and stylesheets stay in the HTTP cache between cases. Every case
+    # still loads its own document. Hover and focus variants get a page of their own, so that a resting pointer
+    # never reaches the next case.
+    if action or (motion, dpr) not in _PAGES:
+        page = browser.new_page(device_scale_factor=dpr, reduced_motion=motion)
+        if not action:
+            _PAGES[motion, dpr] = page
+    else:
+        page = _PAGES[motion, dpr]
+    errors = []
+    on_error, on_console = (lambda e: errors.append(str(e))), (lambda m: errors.append(m.text) if m.type == 'error' else None)
+    page.on('pageerror', on_error)
+    page.on('console', on_console)
+    page.set_viewport_size({'width': math.ceil(size[0]), 'height': math.ceil(size[1])})
+    page.goto(url)  # the harness sets data-ready after its stylesheets, modules and fonts are in
+    page.wait_for_selector('body[data-ready="1"]')
+    if action:
+        action(page)
+    page.wait_for_timeout(settle)
+    page.screenshot(path=str(path))
+    page.remove_listener('pageerror', on_error)
+    page.remove_listener('console', on_console)
+    if action:
+        page.close()
+    return errors
+
+
+def equivalence(browser, base, report, only):
+    fail = report['failures']
+    page = browser.new_page()
+    page.goto(f'{base}{HARNESS}?case=stat-card/livability&state=base&side=kit', wait_until='networkidle')
+    cases = page.evaluate(f"""async () => {{
+        const {{ CASES }} = await import('{KIT}/qa/equivalence.mjs');
+        return Object.entries(CASES).map(([id, c]) => ({{ id, item: c.item, size: c.size, states: c.states, disclose: c.disclose ?? null, focus: c.focus ?? null,
+            settle: c.settle ?? 150, settleFor: c.settleFor ?? {{}}, motion: c.motion ?? 'reduce', dpr: c.dpr ?? 2 }}));
+    }}""")
+    page.close()
+    for case in cases:
+        if only and case['item'] not in only:
+            continue
+        variants = [('', None)]
+        if case['disclose']:
+            sel = case['disclose']
+            variants.append(('-hover', lambda p, sel=sel: (p.hover(sel, position={'x': 60, 'y': 60}), p.wait_for_timeout(650))))
+        if case['focus']:
+            sel = case['focus']
+            variants.append(('-focus', lambda p, sel=sel: (p.focus(sel), p.keyboard.press('Shift+Tab'), p.keyboard.press('Tab'), p.wait_for_timeout(650))))
+        for state in case['states']:
+            for suffix, action in variants:
+                if suffix and state != case['states'][0]:
+                    continue
+                name = f"{slug(case['id'])}--{slug(state)}{suffix}"
+                paths = {}
+                for side in ('port', 'kit'):
+                    paths[side] = OUT / f'{side}-{name}.png'
+                    errs = shot(browser, f"{base}{HARNESS}?case={case['id']}&state={state}&side={side}", case['size'], paths[side],
+                                motion=case['motion'], settle=case['settleFor'].get(state, case['settle']), action=action, dpr=case['dpr'])
+                    if errs:
+                        fail.append(f'{name} ({side}): console errors {errs[:2]}')
+                pct, max_diff = compare(paths['port'], paths['kit'], OUT / f'eq-{name}.png')
+                report['equivalence'].append({'case': case['id'], 'item': case['item'], 'state': state + suffix, 'size': case['size'], 'diff_pct': pct, 'max_channel_diff': max_diff})
+                print(f"eq {case['id']:34} {state + suffix:18} diff {pct:5.2f} %  max {max_diff}", flush=True)
+                if pct > 0 or max_diff > 0:  # strict: not one pixel may differ, even below the suite's threshold
+                    fail.append(f'equivalence {name}: {pct} % of pixels differ (max channel difference {max_diff})')
+
+
+OVERFLOW_JS = """(sel) => {
+    // Element boxes that leave their demo host horizontally (also when an ancestor would clip them).
+    const out = [];
+    for (const host of document.querySelectorAll(sel)) {
+        const box = host.getBoundingClientRect();
+        for (const el of host.querySelectorAll('*')) {
+            if (el.ownerSVGElement) continue;
+            const r = el.getBoundingClientRect();
+            if (!r.width || !r.height) continue;
+            // Inline text cut by an ellipsis box that itself fits is the kit's documented handling of long titles.
+            const cut = el.parentElement.closest('div, span, li, p, h3');
+            if (getComputedStyle(el).display === 'inline' && cut && host.contains(cut) && getComputedStyle(cut).textOverflow === 'ellipsis'
+                && getComputedStyle(cut).overflowX !== 'visible' && cut.getBoundingClientRect().right <= box.right + 0.6) { window.__cut = (window.__cut ?? 0) + 1; continue; }
+            // Padding of an unpainted box shows nothing: measure what it holds (the kit's ellipsis boxes keep 2 px
+            // of padding, pulled back by a negative margin, so that a clip edge never shaves a glyph).
+            const cs = getComputedStyle(el);
+            const bare = cs.backgroundColor === 'rgba(0, 0, 0, 0)' && cs.backgroundImage === 'none' && parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth) === 0;
+            const left = r.left + (bare ? parseFloat(cs.paddingLeft) : 0);
+            const right = r.right - (bare ? parseFloat(cs.paddingRight) : 0);
+            if (right > box.right + 0.6 || left < box.left - 0.6) {
+                const name = (typeof el.className === 'string' && el.className) || el.tagName.toLowerCase();
+                out.push((host.closest('[data-variant]')?.dataset.variant ?? host.dataset.visual ?? '') + ': ' + name + ' ' + Math.round(r.left - box.left) + '..' + Math.round(r.right - box.left) + ' of ' + Math.round(box.width));
+            }
+        }
+    }
+    return [...new Set(out)];
+}"""
+
+
+_CONTEXTS = {}
+
+
+def open_page(browser, url, width, motion='no-preference', height=900):
+    # One context per motion setting keeps the modules in the HTTP cache; every call still opens a fresh page.
+    if motion not in _CONTEXTS:
+        _CONTEXTS[motion] = browser.new_context(reduced_motion=motion)
+    page = _CONTEXTS[motion].new_page()
+    page.set_viewport_size({'width': width, 'height': height})
+    page.errors, page.foreign = [], []
+    page.on('pageerror', lambda e: page.errors.append(str(e)))
+    page.on('console', lambda m: page.errors.append(m.text) if m.type == 'error' else None)
+    base = url.split('/components/')[0]
+    page.on('request', lambda r: page.foreign.append(r.url) if not r.url.startswith(base) and not r.url.startswith('data:') else None)
+    page.goto(url)
+    page.wait_for_selector('body[data-ready="1"]')
+    return page
+
+
+def generality(browser, base, report, only):
+    """Fictional ferry content, stress states included, at five widths x reduced motion."""
+    fail = report['failures']
+    targets = [('items', f'{KIT}/examples/items.html' + (f"?item={next(iter(only))}" if len(only) == 1 else ''), '.demo-host'),
+               ('ferry-dashboard', f'{KIT}/examples/ferry-dashboard.html', '.cty'),
+               ('ferry-dashboard-8-pages-long', f'{KIT}/examples/ferry-dashboard.html?pages=8&actions=3&long=1', '.cty'),
+               ('ferry-dashboard-2-pages', f'{KIT}/examples/ferry-dashboard.html?pages=2&actions=0', '.cty')]
+    for name, path, host in targets:
+        for width in WIDTHS:
+            for motion in ('no-preference', 'reduce'):
+                page = open_page(browser, base + path, width, motion)
+                page.wait_for_timeout(900 if motion == 'no-preference' else 100)  # the 0.8 s entrance settles
+                res = {
+                    'page': name, 'width': width, 'motion': motion,
+                    'page_overflow_x': page.evaluate('document.documentElement.scrollWidth - innerWidth'),
+                    'outside_host': page.evaluate(OVERFLOW_JS, host),
+                    'ellipsised_spans': page.evaluate('window.__cut ?? 0'),
+                    'items': page.locator('.demo-host > *').count() if name == 'items' else page.locator('.cty-v').count(),
+                    'transitions': page.evaluate("[...new Set([...document.querySelectorAll('.cty-flip__face, .wop-ov, .wtt-tip, .cdc-overlay, .cpk-overlay')].map((e) => getComputedStyle(e).transitionDuration))]"),
+                    'errors': page.errors[:3], 'external_requests': page.foreign[:3],
+                }
+                problems = []
+                if res['page_overflow_x'] > 0:
+                    problems.append(f"horizontal page overflow {res['page_overflow_x']} px")
+                if res['outside_host']:
+                    problems.append(f"content outside its item: {res['outside_host'][:4]}")
+                if res['items'] == 0:
+                    problems.append('nothing rendered')
+                if page.errors:
+                    problems.append(f'console errors {page.errors[:2]}')
+                if page.foreign:
+                    problems.append(f'non-local requests {page.foreign[:2]}')
+                if motion == 'reduce' and any(t not in ('0s', '0s, 0s') for t in res['transitions']):
+                    problems.append(f"transitions not removed under reduced motion: {res['transitions']}")
+                res['pass'] = not problems
+                report['generality'].append(res)
+                print(f"gen {name:30} {width:5} {motion:13} {'PASS' if not problems else 'FAIL ' + '; '.join(problems)}", flush=True)
+                fail.extend(f'{name} {width}px {motion}: {pr}' for pr in problems)
+                if motion == 'no-preference':
+                    page.screenshot(path=str(OUT / f'{name}-{width}.png'), full_page=True)
+                page.close()
+
+
+def interaction(browser, base, report, only):
+    fail = report['failures']
+
+    def check(name, ok, detail=''):
+        report['interaction'].append({'check': name, 'pass': bool(ok), 'detail': str(detail)})
+        print(f"act {name}: {'PASS' if ok else 'FAIL'} {detail}")
+        if not ok:
+            fail.append(f'{name} {detail}')
+
+    demos_page = open_page(browser, f'{base}{KIT}/examples/items.html', 1280)
+    disclosures = demos_page.evaluate(f"""async () => {{
+        const {{ DEMOS }} = await import('{KIT}/examples/demos.mjs');
+        return DEMOS.filter((d) => d.disclose).map((d) => ({{ item: d.item, disclose: d.disclose, reveal: d.reveal }}));
+    }}""")
+    demos_page.close()
+    # A disclosure counts as revealed when its panel covers the tile (centre of the tile hits the panel).
+    revealed = """([tileSel, panelSel]) => { const tile = document.querySelector(tileSel); const panel = tile.querySelector(panelSel); const t = tile.getBoundingClientRect(); const p = panel.getBoundingClientRect();
+        const visible = Number(getComputedStyle(panel).opacity) > 0.5 && getComputedStyle(panel).visibility !== 'hidden';
+        return visible && p.top <= t.top + t.height / 2 && p.bottom >= t.top + t.height / 2 && p.left <= t.left + t.width / 2 && p.right >= t.left + t.width / 2; }"""
+    for d in disclosures:
+        if only and d['item'] not in only:
+            continue
+        tile = f"[data-item='{d['item']}'] .demo-cell:first-child {d['disclose']}"
+        url = f"{base}{KIT}/examples/items.html?item={d['item']}"
+        page = open_page(browser, url, 1280)
+        check(f"{d['item']}: explanation hidden at rest", not page.evaluate(revealed, [tile, d['reveal']]))
+        page.hover(tile)
+        page.wait_for_timeout(700)
+        check(f"{d['item']}: hover reveals the explanation", page.evaluate(revealed, [tile, d['reveal']]))
+        page.keyboard.press('Escape')
+        page.wait_for_timeout(700)
+        check(f"{d['item']}: Esc hides the explanation opened by the mouse", not page.evaluate(revealed, [tile, d['reveal']]))
+        page.mouse.move(2, 2)
+        page.wait_for_timeout(700)
+        page.keyboard.press('Tab')
+        focused = page.evaluate(f"document.activeElement === document.querySelector(`{tile}`)")
+        page.wait_for_timeout(700)
+        check(f"{d['item']}: first Tab stop is the tile and focus reveals the explanation", focused and page.evaluate(revealed, [tile, d['reveal']]))
+        outline = page.evaluate("(() => { const s = getComputedStyle(document.activeElement); return s.outlineStyle !== 'none' || s.boxShadow !== 'none'; })()")
+        check(f"{d['item']}: visible focus indicator", outline)
+        page.keyboard.press('Escape')
+        page.wait_for_timeout(700)
+        check(f"{d['item']}: Esc hides the explanation", not page.evaluate(revealed, [tile, d['reveal']]))
+        check(f"{d['item']}: no console errors", not page.errors, page.errors[:2])
+        page.close()
+        touch = browser.new_context(viewport={'width': 1280, 'height': 900}, has_touch=True)
+        tp = touch.new_page()
+        tp.goto(url, wait_until='networkidle')
+        tp.wait_for_selector('body[data-ready="1"]')
+        tp.tap(tile)
+        tp.wait_for_timeout(700)
+        check(f"{d['item']}: tap reveals the explanation", tp.evaluate(revealed, [tile, d['reveal']]))
+        tp.tap(tile)
+        tp.wait_for_timeout(700)
+        check(f"{d['item']}: second tap hides it", not tp.evaluate(revealed, [tile, d['reveal']]))
+        touch.close()
+
+    if not only or only & {'toggle', 'tile-slicer', 'report-shell'}:
+        page = open_page(browser, f'{base}{KIT}/examples/items.html', 1280)
+        page.click("[data-item='toggle'] .demo-cell:first-child .cty-toggle__btn[data-view='routes']")
+        check('toggle: click moves aria-pressed', page.get_attribute("[data-item='toggle'] .demo-cell:first-child [data-view='routes']", 'aria-pressed') == 'true'
+              and page.get_attribute("[data-item='toggle'] .demo-cell:first-child [data-view='trend']", 'aria-pressed') == 'false')
+        page.focus("[data-item='tile-slicer'] .demo-cell:first-child .cty-tile[data-order='m0']")
+        page.keyboard.press('ArrowRight')
+        check('tile slicer: arrow key moves selection and focus', page.get_attribute("[data-item='tile-slicer'] .demo-cell:first-child [data-order='m1']", 'aria-checked') == 'true'
+              and page.evaluate('document.activeElement.dataset.order') == 'm1')
+        page.close()
+
+        page = open_page(browser, f'{base}{KIT}/examples/ferry-dashboard.html', 1440)
+        page.wait_for_timeout(400)
+        # Chromium paints SVG text at a stale scale after an ancestor transform changes; the kit's fit lays it out again.
+        page.screenshot(path=str(OUT / 'ferry-dashboard-viewport-1440.png'))
+        from PIL import Image
+        import numpy as np
+        rect = page.evaluate("(() => { const t = [...document.querySelectorAll('.cty__frame text')].find((e) => e.textContent === 'SUPPORT'); const b = t.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; })()")
+        img = np.asarray(Image.open(OUT / 'ferry-dashboard-viewport-1440.png').convert('RGB')).astype(int)
+        strip = img[int(rect[1]) - 70:int(rect[3]) + 20, int(rect[0]) - 4:int(rect[2]) + 4]
+        ys = np.nonzero((strip.min(axis=2) > 200).any(axis=1))[0]
+        painted = (int(ys.min()) + int(rect[1]) - 70, int(ys.max()) + int(rect[1]) - 70) if len(ys) else None
+        check('report shell: scaled canvas paints the sidebar label where layout puts it', painted is not None and painted[0] >= rect[1] - 2 and painted[1] <= rect[3] + 2, f'layout {round(rect[1])}..{round(rect[3])}, painted {painted}')
+        page.keyboard.press('Tab')
+        check('report shell: first Tab stop is the navigation', page.evaluate("document.activeElement.classList.contains('cty-nav__item')"))
+        page.click(".cty-nav__item[data-page='routes']")
+        check('report shell: navigation calls onNavigate and the active page moves', page.get_attribute(".cty-nav__item[data-page='routes']", 'aria-current') == 'page' and 'routes' in page.inner_text('#log'))
+        check('report shell: focus stays on the chosen page link after the update', page.evaluate("document.activeElement.dataset.page") == 'routes')
+        page.click(".cty-toggle__btn[data-view='routes']")
+        check('report shell: toggle calls onSelect and the pane changes', 'Ridership' in page.inner_text('.cty-viewpane') and page.get_attribute(".cty-toggle__btn[data-view='routes']", 'aria-pressed') == 'true'
+              and page.evaluate("document.activeElement.dataset.view") == 'routes')
+        page.click(".cty-tile[data-order='m2']")
+        check('report shell: tile calls onSelect', 'm2' in page.inner_text('#log') and page.get_attribute(".cty-tile[data-order='m2']", 'aria-checked') == 'true')
+        page.click("[data-action='filter']")
+        check('report shell: header action calls onAction', 'filter' in page.inner_text('#log'))
+        page.click("[data-action='guide']")
+        check('report shell: sidebar action calls onAction', 'guide' in page.inner_text('#log'))
+        page.hover("[data-kd-id='card-punctuality'] .cty-card")
+        page.wait_for_timeout(700)
+        check('report shell: card hover reveals the explanation', page.evaluate(revealed, ["[data-kd-id='card-punctuality'] .cty-card", '.cty-flip__tip']))
+        check('report shell: no console errors, no non-local requests', not page.errors and not page.foreign, (page.errors + page.foreign)[:2])
+        page.close()
+
+
+def hostile(browser, base, report, only):
+    """Host-page CSS must not change a kit item: first state of every equivalence case, kit side, plain vs hostile."""
+    fail = report['failures']
+    page = browser.new_page()
+    page.goto(f'{base}{HARNESS}?case=stat-card/livability&state=base&side=kit', wait_until='networkidle')
+    cases = page.evaluate(f"""async () => {{
+        const {{ CASES }} = await import('{KIT}/qa/equivalence.mjs');
+        return Object.entries(CASES).map(([id, c]) => ({{ id, item: c.item, size: c.size, state: c.states[0], settle: c.settle ?? 150, motion: c.motion ?? 'reduce' }}));
+    }}""")
+    page.close()
+    for case in cases:
+        if only and case['item'] not in only:
+            continue
+        name = slug(case['id'])
+        paths = {}
+        for side, q in (('plain', ''), ('hostile', '&hostile=1')):
+            paths[side] = OUT / f'hostile-{name}-{side}.png'
+            shot(browser, f"{base}{HARNESS}?case={case['id']}&state={case['state']}&side=kit{q}", case['size'], paths[side], motion=case['motion'], settle=case['settle'], dpr=1)
+        pct, max_diff = compare(paths['plain'], paths['hostile'], OUT / f'hostile-{name}.png')
+        report['hostile_css'].append({'case': case['id'], 'diff_pct': pct, 'max_channel_diff': max_diff})
+        print(f"host {case['id']:34} diff {pct:5.2f} %  max {max_diff}")
+        if pct > 0 or max_diff > 0:
+            fail.append(f'hostile host CSS changes {name}: {pct} % (max channel difference {max_diff})')
+
+
+
+
+def copy_evidence():
+    """report.json and a small set of the pictures of a full run."""
+    from PIL import Image
+    if EVIDENCE.exists():
+        for old in EVIDENCE.glob('*.png'):
+            old.unlink()
+    EVIDENCE.mkdir(parents=True, exist_ok=True)
+    for name in EVIDENCE_IMAGES:
+        im = Image.open(OUT / f'{name}.png').convert('RGB')
+        if im.width > 1280:
+            im = im.resize((1280, round(im.height * 1280 / im.width)), Image.LANCZOS)
+        im.save(EVIDENCE / f'{name}.png', optimize=True)  # full colour: a small palette turns red into brown
+    shutil.copy(OUT / 'report.json', EVIDENCE / 'report.json')
+    print(f'evidence copied to {EVIDENCE.relative_to(ROOT).as_posix()}')
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--only', default='', help='comma-separated kit item ids')
+    ap.add_argument('--steps', default='eq,gen,act,host', help='which parts to run: eq (equivalence), gen (generality), act (interaction), host (hostile CSS)')
+    ap.add_argument('--evidence', action='store_true', help='copy the evidence set to docs/evidence/kit-dashboard (full run only)')
+    args = ap.parse_args()
+    if args.evidence and (args.only or args.steps != ap.get_default('steps')):
+        ap.error('--evidence needs the full run: leave out --only and --steps')
+    only = {s for s in args.only.split(',') if s}
+    steps = set(known_names(ap, '--steps', args.steps, ap.get_default('steps').split(',')))
+    if not steps:
+        ap.error('--steps: name at least one part')
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    OUT.mkdir(parents=True)
+
+    from playwright.sync_api import sync_playwright
+    server, base = serve()
+    report = {'compared_with': 'components/fidelity (ports in this repository)', 'threshold': 'max channel difference > 24 counts as a differing pixel',
+              'equivalence': [], 'generality': [], 'interaction': [], 'hostile_css': [], 'failures': []}
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            report['browser'] = f'Chromium {browser.version} (Playwright, headless)'
+            if only:
+                page = browser.new_page()
+                page.goto(f'{base}{KIT}/examples/items.html')
+                items = page.evaluate(f"Promise.all([import('{KIT}/examples/demos.mjs'), import('{KIT}/qa/equivalence.mjs')]).then(([d, q]) => [...d.DEMOS, ...Object.values(q.CASES)].map((x) => x.item))")
+                page.close()
+                known_names(ap, '--only', args.only, sorted(set(items)))
+            if 'eq' in steps:
+                equivalence(browser, base, report, only)
+            if 'gen' in steps:
+                generality(browser, base, report, only)
+            if 'act' in steps:
+                interaction(browser, base, report, only)
+            if 'host' in steps:
+                hostile(browser, base, report, only)
+            browser.close()
+    finally:
+        server.shutdown()
+
+    (OUT / 'report.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+    print(f"{len(report['failures'])} failure(s)")
+    for f in report['failures']:
+        print('  -', f)
+    if args.evidence:
+        copy_evidence()
+    sys.exit(1 if report['failures'] else 0)
+
+
+if __name__ == '__main__':
+    main()

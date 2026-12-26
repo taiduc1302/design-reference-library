@@ -1,0 +1,269 @@
+{
+  "schema_version": 1,
+  "catalog_date": "2026-12-09",
+  "title": "Website interaction references - running list of interaction tricks",
+  "classification_notice": "Research list, not the promoted design catalog. RESEARCH_LEAD means an idea observed as a visitor on a third-party site: nothing was copied, and RESEARCH_LEAD never means SOURCE_REVIEWED, VISUALLY_CHECKED or ADOPTED. SOURCE_ADAPTATION_PENDING items point at licensed ports already in this repository. Re-implement site ideas only as ORIGINAL_CONCEPT with your own markup, CSS, copy, palette and art.",
+  "privacy": "Generic descriptions only; no private project names, client data or personal details. Third-party screenshots and recordings are never committed.",
+  "statuses": {
+    "RESEARCH_LEAD": "Observed on a third-party website; idea only; not reviewed for reuse; nothing copied.",
+    "SOURCE_ADAPTATION_PENDING": "The trick exists in a licensed source adaptation in this repository (same meaning as in catalog/visual-fidelity/patterns.json)."
+  },
+  "licence_statuses": {
+    "NO_LICENCE_ALL_RIGHTS_RESERVED": "No licence found on the site; assume all rights reserved. Ideas and interaction patterns only.",
+    "MIT": "Upstream repository under the MIT licence; a licence copy sits next to the adaptation."
+  },
+  "items": [
+    {
+      "id": "fraserlight-with-without-switch",
+      "site_url": "https://fraserlight.com/",
+      "location": "home page, comparison section below the three-step section",
+      "captured_on": "2026-12-09",
+      "licence_status": "NO_LICENCE_ALL_RIGHTS_RESERVED",
+      "pattern": "Two-state \"today / with us\" comparison switch",
+      "what_it_does": "One switch flips a whole section between a \"today\" state and a \"with the company\" state: the palette goes from dark to light, a rough hand-sketched illustration of scattered tools, question marks and empty result bars re-assembles into a tidy system diagram with filled bars and answers.",
+      "why_it_works": "A single binary choice with a large visible consequence; the same elements appear in both states, so the visitor compares before and after of one thing instead of reading two lists. The light-on metaphor matches the rest of the site.",
+      "mechanics": "Native button with aria-pressed; the knob slides in about 0.22 s, then about 120 ms later the section state changes. About eleven registered colour custom properties transition together: 0.65 s decelerating when turning on, 0.28 s ease-in when turning off. The illustration is animated by script frame by frame (SVG attributes rewritten), finishing after about 1-1.3 s. Section height stays the same in both states.",
+      "accessibility": "Keyboard: Tab, Space and Enter work; visible 2 px focus ring. Accessible name is a fixed instruction that does not change with state and omits the visible left label. No live announcement; the illustration is one role=img whose label describes both states. Reduced motion: loads in the \"with\" state and swaps instantly. Emulated forced colours: track and knob disappear, so the state is not visible. Dimmed label about 4.1:1 (computed).",
+      "risks": "A script-heavy illustration is costly to build and maintain; easy to overclaim with \"after\" visuals; screen-reader users get no comparison feedback; forced-colours users cannot see the state.",
+      "status": "RESEARCH_LEAD",
+      "implementation": {
+        "path": "components/concepts/with-without-toggle/",
+        "fidelity_status": "ORIGINAL_CONCEPT",
+        "notes": "components/concepts/with-without-toggle/NOTES.md",
+        "summary": "Original design: own scenario, copy, palette and figures; radio group, circular state surface spreading from the chosen option, counted numbers, split bar, dot chart, polite announcement."
+      },
+      "observation": {
+        "method": "Visitor observation: one text fetch and headless Chromium 151 at 1440 and 390 px, with and without reduced motion, plus emulated forced colours.",
+        "notes": "docs/WEB_REFERENCE_NOTES_FRASERLIGHT_2026-12-09.md",
+        "captures_committed": false
+      },
+      "summary_ru": "Переключатель «сегодня / с нами»: одна кнопка превращает тёмную набросочную схему хаоса в светлую аккуратную схему системы.",
+      "summary_en": "A today/with-us switch turns a dark, sketchy picture of chaos into a light, tidy system diagram."
+    },
+    {
+      "id": "fraserlight-visual-style",
+      "site_url": "https://fraserlight.com/",
+      "location": "whole home page",
+      "captured_on": "2026-12-09",
+      "licence_status": "NO_LICENCE_ALL_RIGHTS_RESERVED",
+      "pattern": "Light-metaphor visual system: night palette, paper sections, generated imagery",
+      "what_it_does": "Gives a small consultancy site a calm, premium feel without photography: one sans family in two weights, very large tightly tracked headlines, a deep blue-green night background alternating with light paper sections, one warm accent, film grain and only drawn or generated imagery.",
+      "why_it_works": "A single metaphor (dim to lit) ties typography, colour, motion and the interactive pieces together; restraint (two weights, one accent) keeps a dense story readable.",
+      "mechanics": "Display headings about 73 px with about -0.035 em tracking and line height near 1.04 at desktop width; body 16/24 px; fluid side gutter 16-80 px; content capped at 1,280 px; sections about one viewport tall; headline left, supporting copy in a right-hand column; short UI transitions (about 0.2 s) and longer scene changes (0.65 s) on decelerating curves; smooth-scroll library; grain overlay.",
+      "accessibility": "Large type and generous spacing help reading. No skip link observed. Two width breakpoints and one short-viewport query; no forced-colours rules; reduced-motion rule present.",
+      "risks": "Copying the look would copy a brand; dark sections need contrast checks for secondary text; smooth-scroll libraries can fight keyboard and assistive-technology scrolling.",
+      "status": "RESEARCH_LEAD",
+      "implementation": null,
+      "observation": {
+        "method": "Visitor observation: computed styles and screenshots in headless Chromium at 1440 and 390 px.",
+        "notes": "docs/WEB_REFERENCE_NOTES_FRASERLIGHT_2026-12-09.md",
+        "captures_committed": false
+      },
+      "summary_ru": "Визуальный стиль на метафоре света: тёмные «ночные» секции, светлые «бумажные», один шрифт, один тёплый акцент, только рисованная графика.",
+      "summary_en": "A light-metaphor style: dark night sections, light paper sections, one typeface, one warm accent, drawn imagery only."
+    },
+    {
+      "id": "fraserlight-light-beam-hero",
+      "site_url": "https://fraserlight.com/",
+      "location": "home page hero",
+      "captured_on": "2026-12-09",
+      "licence_status": "NO_LICENCE_ALL_RIGHTS_RESERVED",
+      "pattern": "Volumetric light-beam hero with a two-tone headline",
+      "what_it_does": "Slowly moving light shafts with drifting dust motes fill the hero behind a headline whose first line is dimmed and second line is lit.",
+      "why_it_works": "Sets the mood and the brand metaphor in one screen without a photo; the dim/lit headline reads as \"from unclear to clear\".",
+      "mechanics": "WebGL canvas behind the content; the hero gains ready/lit state classes once the canvas is running; the headline is split into a dim line and a lit line with different text colours. Pointer movement had no clear effect.",
+      "accessibility": "Decorative motion; a reduced-motion rule covers hero reveals. The dimmed headline line is lower contrast by design (not measured).",
+      "risks": "GPU cost and battery use; headless Chromium logs GPU stall warnings; decorative WebGL needs a static fallback.",
+      "status": "RESEARCH_LEAD",
+      "implementation": null,
+      "observation": {
+        "method": "Visitor observation: frames at 0, 0.6 and 1.8 s after load and after pointer movement, headless Chromium 1440 px.",
+        "notes": "docs/WEB_REFERENCE_NOTES_FRASERLIGHT_2026-12-09.md",
+        "captures_committed": false
+      },
+      "summary_ru": "Герой-блок с лучами света и пылинками (WebGL) и заголовком, где первая строка «приглушена», а вторая «освещена».",
+      "summary_en": "Hero with WebGL light beams and dust behind a headline with a dimmed first line and a lit second line."
+    },
+    {
+      "id": "fraserlight-hatched-type-reveal",
+      "site_url": "https://fraserlight.com/",
+      "location": "home page, three-step section",
+      "captured_on": "2026-12-09",
+      "licence_status": "NO_LICENCE_ALL_RIGHTS_RESERVED",
+      "pattern": "Hatched display words that develop into solid type on scroll",
+      "what_it_does": "Three giant step words start as diagonal hatching and fill in to solid letters as they enter the viewport; the closing full stop stays a small hatched accent mark. Some section headings also appear in horizontal slices.",
+      "why_it_works": "Turns a plain numbered list into a memorable moment and echoes the \"coming into focus\" story; the hatching doubles as texture.",
+      "mechanics": "Scroll-triggered reveal of large type; the hatched state and the solid state are layered and the solid one is uncovered progressively (exact technique not inspected).",
+      "accessibility": "The real words are present as text next to the art (not verified with a screen reader); reduced-motion rule covers reveals.",
+      "risks": "Decorative duplicates of headings can be read twice by screen readers; heavy layering at very large sizes.",
+      "status": "RESEARCH_LEAD",
+      "implementation": null,
+      "observation": {
+        "method": "Visitor observation: screenshots before and after scrolling, headless Chromium 1440 px.",
+        "notes": "docs/WEB_REFERENCE_NOTES_FRASERLIGHT_2026-12-09.md",
+        "captures_committed": false
+      },
+      "summary_ru": "Огромные слова из диагональной штриховки, которые при прокрутке «проявляются» в сплошной шрифт.",
+      "summary_en": "Giant hatched words that develop into solid type as you scroll."
+    },
+    {
+      "id": "fraserlight-contour-map-pin",
+      "site_url": "https://fraserlight.com/",
+      "location": "home page, location section",
+      "captured_on": "2026-12-09",
+      "licence_status": "NO_LICENCE_ALL_RIGHTS_RESERVED",
+      "pattern": "Dark contour map with a highlighted river and a pulsing location pin",
+      "what_it_does": "A full-bleed dark terrain map with contour lines, labelled towns, a highlighted river and a border line, with a pulsing accent pin marking the office.",
+      "why_it_works": "Says \"local\" more convincingly than an address line and stays on-brand instead of embedding a default map widget.",
+      "mechanics": "Several full-viewport canvas layers plus an SVG label layer, built from bundled geographic data (map data credited to OpenStreetMap); the pin ring pulses (stopped under reduced motion).",
+      "accessibility": "A role=img container and a status paragraph exist on the page (not verified with a screen reader); place labels are small.",
+      "risks": "Map data licence (ODbL attribution) and bundle size; small labels on a dark ground.",
+      "status": "RESEARCH_LEAD",
+      "implementation": null,
+      "observation": {
+        "method": "Visitor observation: screenshots at three scroll positions, headless Chromium 1440 px.",
+        "notes": "docs/WEB_REFERENCE_NOTES_FRASERLIGHT_2026-12-09.md",
+        "captures_committed": false
+      },
+      "summary_ru": "Тёмная рельефная карта с подсвеченной рекой и пульсирующей меткой офиса вместо стандартного виджета карты.",
+      "summary_en": "A dark contour map with a highlighted river and a pulsing office pin instead of a stock map widget."
+    },
+    {
+      "id": "fraserlight-sunset-sticky-footer",
+      "site_url": "https://fraserlight.com/",
+      "location": "home page footer",
+      "captured_on": "2026-12-09",
+      "licence_status": "NO_LICENCE_ALL_RIGHTS_RESERVED",
+      "pattern": "Sticky \"sunset\" footer reveal",
+      "what_it_does": "At the end of the page the sticky footer is uncovered; while scrolling, a striped sun disc sinks toward a warm horizon glow and a giant partly hatched wordmark rises.",
+      "why_it_works": "Gives the page a clear ending and closes the light metaphor (day ends); rewards scrolling to the contact details.",
+      "mechanics": "Footer with position: sticky under the last section, about one viewport tall; scroll-linked movement of SVG sun slats, a haze layer and the wordmark.",
+      "accessibility": "Reduced-motion rule stops the sun and haze movement; the footer links sit above the art.",
+      "risks": "Extra scroll length before the real end; large decorative wordmark is brand expression and must not be copied.",
+      "status": "RESEARCH_LEAD",
+      "implementation": null,
+      "observation": {
+        "method": "Visitor observation: screenshots at four scroll positions near the end of the page, headless Chromium 1440 px.",
+        "notes": "docs/WEB_REFERENCE_NOTES_FRASERLIGHT_2026-12-09.md",
+        "captures_committed": false
+      },
+      "summary_ru": "«Закатный» липкий футер: при прокрутке солнце садится к горизонту, поднимается крупный логотип.",
+      "summary_en": "A sticky sunset footer: the sun sinks and a large wordmark rises as you scroll to the end."
+    },
+    {
+      "id": "assisted-report-orb-captions",
+      "site_url": "https://github.com/gusbavia/assisted-report/tree/93d90e32f713d51234150fd0a1725f9531967625",
+      "location": "assets/voice.js, index.html",
+      "captured_on": "2026-12-09",
+      "licence_status": "MIT",
+      "licence_copy": "components/fidelity/assisted-report/LICENSE-assisted-report.txt",
+      "pattern": "Briefing orb with a progress arc and cinema captions",
+      "what_it_does": "A small floating orb starts a guided briefing; a ring around it fills as the chapter plays, a label pill names the chapter, and one caption line at a time appears like film subtitles, with a CC button and a chapter menu.",
+      "why_it_works": "One compact control carries start, progress and status, and captions make the narration skimmable and silent-friendly.",
+      "mechanics": "SVG circle with a dash array whose offset follows chapter progress; caption window from slightly before to slightly after each cue; idle / menu / live / paused state machine; menu with full briefing or one chapter.",
+      "accessibility": "The port adds a polite status line for chapter, pause, resume and stop, a pause button, focus management in the menu, Esc to stop and a transcript; the visual caption is aria-hidden to avoid double reading.",
+      "risks": "Narration audio has its own rights (the port uses a silent clock over the cue timings); auto-scrolling tours must stop on user input.",
+      "status": "SOURCE_ADAPTATION_PENDING",
+      "implementation": {
+        "path": "components/fidelity/assisted-report/voice.mjs",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING",
+        "notes": "components/fidelity/assisted-report/SOURCE.md",
+        "summary": "Port of the author's orb, arc, captions and menu with accessibility additions."
+      },
+      "summary_ru": "Шар-кнопка брифинга с дугой прогресса вокруг и «киношными» субтитрами по одной фразе.",
+      "summary_en": "A briefing orb with a progress arc and one-line cinema captions."
+    },
+    {
+      "id": "assisted-report-attention-pause",
+      "site_url": "https://github.com/gusbavia/assisted-report/tree/93d90e32f713d51234150fd0a1725f9531967625",
+      "location": "assets/voice.js",
+      "captured_on": "2026-12-09",
+      "licence_status": "MIT",
+      "licence_copy": "components/fidelity/assisted-report/LICENSE-assisted-report.txt",
+      "pattern": "Attention pause for a guided tour",
+      "what_it_does": "The guided briefing pauses by itself when the reader points at a data panel or scrolls by hand, and resumes a moment after they move away or stop scrolling.",
+      "why_it_works": "Respects the reader taking a closer look: the tour never drags them past what they are studying.",
+      "mechanics": "Pointer entering a chart panel (with recent movement) or manual wheel, touch or scroll keys pause the narration clock; resume after about 1.1 s outside panels or 1.8 s after the last scroll.",
+      "accessibility": "The port also pauses on keyboard focus of a chart panel, adds an explicit pause button that does not auto-resume, and ignores Space/arrows pressed on controls.",
+      "risks": "Implicit pauses can feel random without a visible \"paused\" label; must not trap users in a tour.",
+      "status": "SOURCE_ADAPTATION_PENDING",
+      "implementation": {
+        "path": "components/fidelity/assisted-report/tour.mjs",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING",
+        "notes": "components/fidelity/assisted-report/SOURCE.md",
+        "summary": "Engine constants RESUME_HOVER, RESUME_SCROLL and MOVE_WINDOW; DOM wiring in voice.mjs."
+      },
+      "summary_ru": "Экскурсия сама встаёт на паузу, когда читатель навёл указатель на график или прокручивает страницу.",
+      "summary_en": "The guided tour pauses itself while the reader points at a chart or scrolls by hand."
+    },
+    {
+      "id": "city-flip-up-explanation",
+      "site_url": "https://github.com/gusbavia/city-sustainability-scorecard/tree/87020be37c73b8b5e34c91407919987e55e75780",
+      "location": "dax/05-html-cards/Page-1---Card---*-HTML.dax",
+      "captured_on": "2026-12-09",
+      "licence_status": "MIT",
+      "licence_copy": "components/fidelity/city-dashboard/LICENSE-city-sustainability-scorecard.txt",
+      "pattern": "Flip-up explanation on KPI cards",
+      "what_it_does": "On hover the card face slides up and an explanation panel slides in from below in its place.",
+      "why_it_works": "Keeps the card compact while putting \"what does this mean\" one gesture away, exactly where the number is.",
+      "mechanics": "Face and explanation stacked in an overflow-hidden card; both translate by -100% in 0.4 s on cubic-bezier(0.165, 0.84, 0.44, 1).",
+      "accessibility": "The port adds keyboard focus and touch tap to open, Esc to close, and no transition under reduced motion.",
+      "risks": "Hover-only disclosure in the original; hidden text must stay reachable without a pointer.",
+      "status": "SOURCE_ADAPTATION_PENDING",
+      "implementation": {
+        "path": "components/fidelity/city-dashboard/city-dashboard.css",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING",
+        "notes": "components/fidelity/city-dashboard/SOURCE.md",
+        "summary": "Classes .cty-flip__face and .cty-flip__tip; open on hover, focus-visible or data-open."
+      },
+      "summary_ru": "Карточка KPI при наведении «переворачивается» вверх и показывает объяснение на месте числа.",
+      "summary_en": "A KPI card slides up on hover to show its explanation in place."
+    },
+    {
+      "id": "city-rank-count-up",
+      "site_url": "https://github.com/gusbavia/city-sustainability-scorecard/tree/87020be37c73b8b5e34c91407919987e55e75780",
+      "location": "dax/05-html-cards/Card-Rank---{Livability,Housing,Transit,Emissions,Green-Space}-HTML.dax",
+      "captured_on": "2026-12-09",
+      "licence_status": "MIT",
+      "licence_copy": "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt",
+      "pattern": "Count-up rank number with a scale-in",
+      "what_it_does": "The big rank number counts up from 0 to its value while scaling in with a slight overshoot.",
+      "why_it_works": "Draws the eye to the single most important figure on the card once, then stays still.",
+      "mechanics": "60 steps over 1.2 s (every 20 ms) of min(ceil(target / 60 x step), target), plus a scale-in keyframe on cubic-bezier(0.34, 1.56, 0.64, 1).",
+      "accessibility": "The port renders the final number in static markup, counts only when mounted with motion allowed, and skips the count under reduced motion.",
+      "risks": "Screen readers can catch intermediate numbers; counters on many cards at once become noise.",
+      "status": "SOURCE_ADAPTATION_PENDING",
+      "implementation": {
+        "path": "components/fidelity/city-rank-card/city-rank-card.mjs",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING",
+        "notes": "components/fidelity/city-rank-card/SOURCE.md",
+        "summary": "countUp() with an injectable timer; cancelled on update and destroy."
+      },
+      "summary_ru": "Крупный номер рейтинга «досчитывает» от нуля до значения с лёгким пружинным увеличением.",
+      "summary_en": "The big rank number counts up from zero with a springy scale-in."
+    },
+    {
+      "id": "peaches-kpi-explanation-overlay",
+      "site_url": "https://github.com/gusbavia/the-world-of-peaches/tree/0692068e53acf75550c0290824f0fc0aa6090a8a",
+      "location": "dax/Page-1---001---KPI-Row.dax",
+      "captured_on": "2026-12-09",
+      "licence_status": "MIT",
+      "licence_copy": "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
+      "pattern": "\"Why this matters\" / \"How to read\" hover overlays on KPI tiles",
+      "what_it_does": "Hovering the hero tile or a KPI card fades in an overlay with a one-paragraph plain-language explanation of the number.",
+      "why_it_works": "Pairs every headline number with its interpretation without adding permanent text to a dense row.",
+      "mechanics": "Overlay covering the whole tile, revealed with a 0.35 s opacity fade on hover (the hero overlay is a dark gradient with a light backdrop blur); copy generated from the same values as the tile.",
+      "accessibility": "The port makes tiles focusable (overlay on focus), opens on touch tap, closes with Esc and removes the transition under reduced motion; the overlay is the tile's description.",
+      "risks": "Hover-only in the original; overlay title contrast in the source palette is 3.28:1 (noted in SOURCE.md).",
+      "status": "SOURCE_ADAPTATION_PENDING",
+      "implementation": {
+        "path": "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
+        "fidelity_status": "SOURCE_ADAPTATION_PENDING",
+        "notes": "components/fidelity/peaches-kpi-row/SOURCE.md",
+        "summary": "Overlays .wop-hov and .wop-ov; touch toggle and Esc in mountPeachesKpiRow."
+      },
+      "summary_ru": "При наведении на плитку KPI появляется пояснение «почему это важно / как читать».",
+      "summary_en": "Hovering a KPI tile reveals a short \"why this matters / how to read\" explanation."
+    }
+  ]
+}

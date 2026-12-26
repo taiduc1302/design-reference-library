@@ -1,0 +1,1865 @@
+{
+  "upstream": {
+    "repository": "gusbavia/city-sustainability-scorecard",
+    "commit": "87020be37c73b8b5e34c91407919987e55e75780",
+    "clean_tree": true,
+    "paths": [
+      "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+      "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+      "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+      "dax/02-tutorial-walkthrough/Tutorial-Page-1---04-Metric-Selection.dax",
+      "dax/02-tutorial-walkthrough/Tutorial-Page-1---05-Visualization-Modes.dax",
+      "dax/02-tutorial-walkthrough/Tutorial-Page-1---06-Navigation.dax",
+      "dax/02-tutorial-walkthrough/Tutorial-Page-1---07-Complete.dax",
+      "dax/02-tutorial-walkthrough/Tutorial-Page-2---01-Welcome.dax",
+      "dax/02-tutorial-walkthrough/Tutorial-Page-2---02-Radar-Chart.dax",
+      "dax/02-tutorial-walkthrough/Tutorial-Page-2---03-Performance-Insight.dax",
+      "dax/02-tutorial-walkthrough/Tutorial-Page-2---04-Performance-Cards.dax",
+      "dax/02-tutorial-walkthrough/Tutorial-Page-2---07-Complete.dax",
+      "dax/02-tutorial-walkthrough/Tutorial-Page-3---01-Welcome.dax",
+      "dax/02-tutorial-walkthrough/Tutorial-Page-3---02-Filters.dax",
+      "dax/02-tutorial-walkthrough/Tutorial-Page-3---03-City-Highlight.dax",
+      "dax/02-tutorial-walkthrough/Tutorial-Page-3---04-Rank-Details.dax",
+      "dax/02-tutorial-walkthrough/Tutorial-Page-3---05-Analysis.dax",
+      "dax/02-tutorial-walkthrough/Tutorial-Page-3---06-Complete.dax",
+      "dax/02-tutorial-walkthrough/Tutorial-Page-4---01-Welcome.dax",
+      "dax/02-tutorial-walkthrough/Tutorial-Page-4---02-Line-Chart.dax",
+      "dax/02-tutorial-walkthrough/Tutorial-Page-4---03-Trend-Classification.dax",
+      "dax/02-tutorial-walkthrough/Tutorial-Page-4---04-Overall-Performance.dax",
+      "dax/02-tutorial-walkthrough/Tutorial-Page-4---07-Complete.dax"
+    ],
+    "layout": "catalog/visual-fidelity/report-layouts/city.json (src/Report/sections/00{1..5}_*)",
+    "bookmarks": "src/Report/bookmarks"
+  },
+  "source_checks": [
+    {
+      "check": "23 distinct measures across the tutorial groups",
+      "pass": true,
+      "detail": "23"
+    },
+    {
+      "check": "executive-summary: TUTORIALS geometry equals report-layouts/city.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "executive-summary: Next/Start open the next group, Close/Finish hide all (bookmarks)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "performance: TUTORIALS geometry equals report-layouts/city.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "performance: Next/Start open the next group, Close/Finish hide all (bookmarks)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "ranking: TUTORIALS geometry equals report-layouts/city.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "ranking: Next/Start open the next group, Close/Finish hide all (bookmarks)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "temporal-analysis: TUTORIALS geometry equals report-layouts/city.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "temporal-analysis: Next/Start open the next group, Close/Finish hide all (bookmarks)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "ten-year-overview: TUTORIALS geometry equals report-layouts/city.json",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "ten-year-overview: buttons open the Temporal page bookmarks (N4)",
+      "pass": true,
+      "detail": "group 1 start -> Tutorial 02 - Page 04 shows [], expected [1]; group 2 next -> Tutorial 03 - Page 04 shows [], expected [2]; group 3 next -> Tutorial 04 - Page 04 shows [], expected [3]"
+    }
+  ],
+  "cards": [
+    {
+      "page": "executive-summary",
+      "step": 1,
+      "measure": "Tutorial Page 1 - 01 Welcome",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+      "size": [
+        361.11,
+        221.11
+      ],
+      "clip": {
+        "x": 507,
+        "y": 283,
+        "width": 362,
+        "height": 222
+      },
+      "diff_pct": 0.0,
+      "content_overflow_px": {
+        "upstream": 0,
+        "adaptation": 0
+      }
+    },
+    {
+      "page": "executive-summary",
+      "step": 2,
+      "measure": "Tutorial Page 1 - 02 Filters",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+      "size": [
+        361.0,
+        238.0
+      ],
+      "clip": {
+        "x": 819,
+        "y": 50,
+        "width": 362,
+        "height": 238
+      },
+      "diff_pct": 0.0,
+      "content_overflow_px": {
+        "upstream": 0,
+        "adaptation": 0
+      }
+    },
+    {
+      "page": "executive-summary",
+      "step": 3,
+      "measure": "Tutorial Page 1 - 03 KPI Cards",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+      "size": [
+        361.11,
+        298.89
+      ],
+      "clip": {
+        "x": 381,
+        "y": 273,
+        "width": 362,
+        "height": 300
+      },
+      "diff_pct": 0.0,
+      "content_overflow_px": {
+        "upstream": 0,
+        "adaptation": 0
+      }
+    },
+    {
+      "page": "executive-summary",
+      "step": 4,
+      "measure": "Tutorial Page 1 - 04 Metric Selection",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---04-Metric-Selection.dax",
+      "size": [
+        361.11,
+        298.89
+      ],
+      "clip": {
+        "x": 566,
+        "y": 127,
+        "width": 362,
+        "height": 300
+      },
+      "diff_pct": 0.0,
+      "content_overflow_px": {
+        "upstream": 0,
+        "adaptation": 0
+      }
+    },
+    {
+      "page": "executive-summary",
+      "step": 5,
+      "measure": "Tutorial Page 1 - 05 Visualization Modes",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---05-Visualization-Modes.dax",
+      "size": [
+        342.22,
+        321.11
+      ],
+      "clip": {
+        "x": 667,
+        "y": 354,
+        "width": 343,
+        "height": 322
+      },
+      "diff_pct": 0.0,
+      "content_overflow_px": {
+        "upstream": 0,
+        "adaptation": 0
+      }
+    },
+    {
+      "page": "executive-summary",
+      "step": 6,
+      "measure": "Tutorial Page 1 - 06 Navigation",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---06-Navigation.dax",
+      "size": [
+        326.67,
+        355.56
+      ],
+      "clip": {
+        "x": 197,
+        "y": 203,
+        "width": 328,
+        "height": 356
+      },
+      "diff_pct": 0.0,
+      "content_overflow_px": {
+        "upstream": 0,
+        "adaptation": 0
+      }
+    },
+    {
+      "page": "executive-summary",
+      "step": 7,
+      "measure": "Tutorial Page 1 - 07 Complete",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---07-Complete.dax",
+      "size": [
+        326.67,
+        368.89
+      ],
+      "clip": {
+        "x": 556,
+        "y": 217,
+        "width": 328,
+        "height": 370
+      },
+      "diff_pct": 0.0,
+      "content_overflow_px": {
+        "upstream": 0,
+        "adaptation": 0
+      }
+    },
+    {
+      "page": "performance",
+      "step": 1,
+      "measure": "Tutorial Page 2 - 01 Welcome",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-2---01-Welcome.dax",
+      "size": [
+        361.11,
+        256.67
+      ],
+      "clip": {
+        "x": 521,
+        "y": 254,
+        "width": 362,
+        "height": 258
+      },
+      "diff_pct": 0.0,
+      "content_overflow_px": {
+        "upstream": 0,
+        "adaptation": 0
+      }
+    },
+    {
+      "page": "performance",
+      "step": 2,
+      "measure": "Tutorial Page 1 - 02 Filters",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+      "size": [
+        361.0,
+        238.0
+      ],
+      "clip": {
+        "x": 819,
+        "y": 50,
+        "width": 362,
+        "height": 238
+      },
+      "diff_pct": 0.0,
+      "content_overflow_px": {
+        "upstream": 0,
+        "adaptation": 0
+      }
+    },
+    {
+      "page": "performance",
+      "step": 3,
+      "measure": "Tutorial Page 2 - 02 Radar Chart",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-2---02-Radar-Chart.dax",
+      "size": [
+        361.11,
+        298.89
+      ],
+      "clip": {
+        "x": 638,
+        "y": 421,
+        "width": 362,
+        "height": 299
+      },
+      "diff_pct": 0.0,
+      "content_overflow_px": {
+        "upstream": 0,
+        "adaptation": 0
+      }
+    },
+    {
+      "page": "performance",
+      "step": 4,
+      "measure": "Tutorial Page 2 - 03 Performance Insight",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-2---03-Performance-Insight.dax",
+      "size": [
+        361.11,
+        298.89
+      ],
+      "clip": {
+        "x": 674,
+        "y": 164,
+        "width": 362,
+        "height": 300
+      },
+      "diff_pct": 0.0,
+      "content_overflow_px": {
+        "upstream": 0,
+        "adaptation": 0
+      }
+    },
+    {
+      "page": "performance",
+      "step": 5,
+      "measure": "Tutorial Page 2 - 04 Performance Cards",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-2---04-Performance-Cards.dax",
+      "size": [
+        342.22,
+        321.11
+      ],
+      "clip": {
+        "x": 410,
+        "y": 352,
+        "width": 343,
+        "height": 322
+      },
+      "diff_pct": 0.0,
+      "content_overflow_px": {
+        "upstream": 0,
+        "adaptation": 0
+      }
+    },
+    {
+      "page": "performance",
+      "step": 6,
+      "measure": "Tutorial Page 1 - 06 Navigation",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---06-Navigation.dax",
+      "size": [
+        326.67,
+        355.56
+      ],
+      "clip": {
+        "x": 197,
+        "y": 203,
+        "width": 328,
+        "height": 356
+      },
+      "diff_pct": 0.0,
+      "content_overflow_px": {
+        "upstream": 0,
+        "adaptation": 0
+      }
+    },
+    {
+      "page": "performance",
+      "step": 7,
+      "measure": "Tutorial Page 2 - 07 Complete",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-2---07-Complete.dax",
+      "size": [
+        326.67,
+        458.89
+      ],
+      "clip": {
+        "x": 556,
+        "y": 152,
+        "width": 328,
+        "height": 460
+      },
+      "diff_pct": 0.0,
+      "content_overflow_px": {
+        "upstream": 0,
+        "adaptation": 0
+      }
+    },
+    {
+      "page": "ranking",
+      "step": 1,
+      "measure": "Tutorial Page 3 - 01 Welcome",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-3---01-Welcome.dax",
+      "size": [
+        361.11,
+        256.67
+      ],
+      "clip": {
+        "x": 521,
+        "y": 254,
+        "width": 362,
+        "height": 258
+      },
+      "diff_pct": 0.0,
+      "content_overflow_px": {
+        "upstream": 0,
+        "adaptation": 0
+      }
+    },
+    {
+      "page": "ranking",
+      "step": 2,
+      "measure": "Tutorial Page 3 - 02 Filters",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-3---02-Filters.dax",
+      "size": [
+        300.0,
+        223.33
+      ],
+      "clip": {
+        "x": 845,
+        "y": 52,
+        "width": 301,
+        "height": 224
+      },
+      "diff_pct": 0.0,
+      "content_overflow_px": {
+        "upstream": 4,
+        "adaptation": 4
+      }
+    },
+    {
+      "page": "ranking",
+      "step": 3,
+      "measure": "Tutorial Page 3 - 03 City Highlight",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-3---03-City-Highlight.dax",
+      "size": [
+        361.11,
+        298.89
+      ],
+      "clip": {
+        "x": 638,
+        "y": 421,
+        "width": 362,
+        "height": 299
+      },
+      "diff_pct": 0.0,
+      "content_overflow_px": {
+        "upstream": 0,
+        "adaptation": 0
+      }
+    },
+    {
+      "page": "ranking",
+      "step": 4,
+      "measure": "Tutorial Page 3 - 04 Rank Details",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-3---04-Rank-Details.dax",
+      "size": [
+        361.11,
+        298.89
+      ],
+      "clip": {
+        "x": 746,
+        "y": 280,
+        "width": 363,
+        "height": 300
+      },
+      "diff_pct": 0.0,
+      "content_overflow_px": {
+        "upstream": 0,
+        "adaptation": 0
+      }
+    },
+    {
+      "page": "ranking",
+      "step": 5,
+      "measure": "Tutorial Page 3 - 05 Analysis",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-3---05-Analysis.dax",
+      "size": [
+        342.22,
+        321.11
+      ],
+      "clip": {
+        "x": 920,
+        "y": 17,
+        "width": 343,
+        "height": 322
+      },
+      "diff_pct": 0.0,
+      "content_overflow_px": {
+        "upstream": 0,
+        "adaptation": 0
+      }
+    },
+    {
+      "page": "ranking",
+      "step": 6,
+      "measure": "Tutorial Page 1 - 06 Navigation",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---06-Navigation.dax",
+      "size": [
+        326.67,
+        355.56
+      ],
+      "clip": {
+        "x": 197,
+        "y": 203,
+        "width": 328,
+        "height": 356
+      },
+      "diff_pct": 0.0,
+      "content_overflow_px": {
+        "upstream": 0,
+        "adaptation": 0
+      }
+    },
+    {
+      "page": "ranking",
+      "step": 7,
+      "measure": "Tutorial Page 3 - 06 Complete",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-3---06-Complete.dax",
+      "size": [
+        326.67,
+        458.89
+      ],
+      "clip": {
+        "x": 556,
+        "y": 152,
+        "width": 328,
+        "height": 460
+      },
+      "diff_pct": 0.0,
+      "content_overflow_px": {
+        "upstream": 0,
+        "adaptation": 0
+      }
+    },
+    {
+      "page": "temporal-analysis",
+      "step": 1,
+      "measure": "Tutorial Page 4 - 01 Welcome",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-4---01-Welcome.dax",
+      "size": [
+        361.11,
+        256.67
+      ],
+      "clip": {
+        "x": 521,
+        "y": 254,
+        "width": 362,
+        "height": 258
+      },
+      "diff_pct": 0.0,
+      "content_overflow_px": {
+        "upstream": 0,
+        "adaptation": 0
+      }
+    },
+    {
+      "page": "temporal-analysis",
+      "step": 2,
+      "measure": "Tutorial Page 1 - 02 Filters",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+      "size": [
+        361.0,
+        238.0
+      ],
+      "clip": {
+        "x": 819,
+        "y": 50,
+        "width": 362,
+        "height": 238
+      },
+      "diff_pct": 0.0,
+      "content_overflow_px": {
+        "upstream": 0,
+        "adaptation": 0
+      }
+    },
+    {
+      "page": "temporal-analysis",
+      "step": 3,
+      "measure": "Tutorial Page 4 - 02 Line Chart",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-4---02-Line-Chart.dax",
+      "size": [
+        360.91,
+        298.18
+      ],
+      "clip": {
+        "x": 640,
+        "y": 421,
+        "width": 361,
+        "height": 299
+      },
+      "diff_pct": 0.0,
+      "content_overflow_px": {
+        "upstream": 0,
+        "adaptation": 0
+      }
+    },
+    {
+      "page": "temporal-analysis",
+      "step": 4,
+      "measure": "Tutorial Page 4 - 03 Trend Classification",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-4---03-Trend-Classification.dax",
+      "size": [
+        361.11,
+        298.89
+      ],
+      "clip": {
+        "x": 674,
+        "y": 164,
+        "width": 362,
+        "height": 300
+      },
+      "diff_pct": 0.0,
+      "content_overflow_px": {
+        "upstream": 0,
+        "adaptation": 0
+      }
+    },
+    {
+      "page": "temporal-analysis",
+      "step": 5,
+      "measure": "Tutorial Page 4 - 04 Overall Performance",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-4---04-Overall-Performance.dax",
+      "size": [
+        342.22,
+        321.11
+      ],
+      "clip": {
+        "x": 467,
+        "y": 290,
+        "width": 344,
+        "height": 322
+      },
+      "diff_pct": 0.0,
+      "content_overflow_px": {
+        "upstream": 0,
+        "adaptation": 0
+      }
+    },
+    {
+      "page": "temporal-analysis",
+      "step": 6,
+      "measure": "Tutorial Page 1 - 06 Navigation",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---06-Navigation.dax",
+      "size": [
+        326.67,
+        355.56
+      ],
+      "clip": {
+        "x": 197,
+        "y": 203,
+        "width": 328,
+        "height": 356
+      },
+      "diff_pct": 0.0,
+      "content_overflow_px": {
+        "upstream": 0,
+        "adaptation": 0
+      }
+    },
+    {
+      "page": "temporal-analysis",
+      "step": 7,
+      "measure": "Tutorial Page 4 - 07 Complete",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-4---07-Complete.dax",
+      "size": [
+        326.67,
+        458.89
+      ],
+      "clip": {
+        "x": 556,
+        "y": 152,
+        "width": 328,
+        "height": 460
+      },
+      "diff_pct": 0.0,
+      "content_overflow_px": {
+        "upstream": 0,
+        "adaptation": 0
+      }
+    },
+    {
+      "page": "ten-year-overview",
+      "step": 1,
+      "measure": "Tutorial Page 4 - 01 Welcome",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-4---01-Welcome.dax",
+      "size": [
+        361.11,
+        256.67
+      ],
+      "clip": {
+        "x": 521,
+        "y": 254,
+        "width": 362,
+        "height": 258
+      },
+      "diff_pct": 0.0,
+      "content_overflow_px": {
+        "upstream": 0,
+        "adaptation": 0
+      }
+    },
+    {
+      "page": "ten-year-overview",
+      "step": 2,
+      "measure": "Tutorial Page 1 - 02 Filters",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+      "size": [
+        361.0,
+        238.0
+      ],
+      "clip": {
+        "x": 819,
+        "y": 50,
+        "width": 362,
+        "height": 238
+      },
+      "diff_pct": 0.0,
+      "content_overflow_px": {
+        "upstream": 0,
+        "adaptation": 0
+      }
+    },
+    {
+      "page": "ten-year-overview",
+      "step": 3,
+      "measure": "Tutorial Page 4 - 02 Line Chart",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-4---02-Line-Chart.dax",
+      "size": [
+        360.91,
+        298.18
+      ],
+      "clip": {
+        "x": 640,
+        "y": 421,
+        "width": 361,
+        "height": 299
+      },
+      "diff_pct": 0.0,
+      "content_overflow_px": {
+        "upstream": 0,
+        "adaptation": 0
+      }
+    },
+    {
+      "page": "ten-year-overview",
+      "step": 4,
+      "measure": "Tutorial Page 4 - 03 Trend Classification",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-4---03-Trend-Classification.dax",
+      "size": [
+        361.11,
+        298.89
+      ],
+      "clip": {
+        "x": 674,
+        "y": 164,
+        "width": 362,
+        "height": 300
+      },
+      "diff_pct": 0.0,
+      "content_overflow_px": {
+        "upstream": 0,
+        "adaptation": 0
+      }
+    },
+    {
+      "page": "ten-year-overview",
+      "step": 5,
+      "measure": "Tutorial Page 4 - 04 Overall Performance",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-4---04-Overall-Performance.dax",
+      "size": [
+        342.22,
+        321.11
+      ],
+      "clip": {
+        "x": 467,
+        "y": 290,
+        "width": 344,
+        "height": 322
+      },
+      "diff_pct": 0.0,
+      "content_overflow_px": {
+        "upstream": 0,
+        "adaptation": 0
+      }
+    },
+    {
+      "page": "ten-year-overview",
+      "step": 6,
+      "measure": "Tutorial Page 1 - 06 Navigation",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---06-Navigation.dax",
+      "size": [
+        326.67,
+        355.56
+      ],
+      "clip": {
+        "x": 197,
+        "y": 203,
+        "width": 328,
+        "height": 356
+      },
+      "diff_pct": 0.0,
+      "content_overflow_px": {
+        "upstream": 0,
+        "adaptation": 0
+      }
+    },
+    {
+      "page": "ten-year-overview",
+      "step": 7,
+      "measure": "Tutorial Page 4 - 07 Complete",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-4---07-Complete.dax",
+      "size": [
+        326.67,
+        458.89
+      ],
+      "clip": {
+        "x": 556,
+        "y": 152,
+        "width": 328,
+        "height": 460
+      },
+      "diff_pct": 0.0,
+      "content_overflow_px": {
+        "upstream": 0,
+        "adaptation": 0
+      }
+    }
+  ],
+  "compositions": [
+    {
+      "page": "executive-summary",
+      "step": 1,
+      "measure": "Tutorial Page 1 - 01 Welcome",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---01-Welcome.dax",
+      "size": [
+        1280,
+        720
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "diff_pct": 0.0
+    },
+    {
+      "page": "executive-summary",
+      "step": 2,
+      "measure": "Tutorial Page 1 - 02 Filters",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+      "size": [
+        1280,
+        720
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "diff_pct": 0.0
+    },
+    {
+      "page": "executive-summary",
+      "step": 3,
+      "measure": "Tutorial Page 1 - 03 KPI Cards",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---03-KPI-Cards.dax",
+      "size": [
+        1280,
+        720
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "diff_pct": 0.0
+    },
+    {
+      "page": "executive-summary",
+      "step": 4,
+      "measure": "Tutorial Page 1 - 04 Metric Selection",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---04-Metric-Selection.dax",
+      "size": [
+        1280,
+        720
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "diff_pct": 0.0
+    },
+    {
+      "page": "executive-summary",
+      "step": 5,
+      "measure": "Tutorial Page 1 - 05 Visualization Modes",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---05-Visualization-Modes.dax",
+      "size": [
+        1280,
+        720
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "diff_pct": 0.0
+    },
+    {
+      "page": "executive-summary",
+      "step": 6,
+      "measure": "Tutorial Page 1 - 06 Navigation",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---06-Navigation.dax",
+      "size": [
+        1280,
+        720
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "diff_pct": 0.0
+    },
+    {
+      "page": "executive-summary",
+      "step": 7,
+      "measure": "Tutorial Page 1 - 07 Complete",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---07-Complete.dax",
+      "size": [
+        1280,
+        720
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "diff_pct": 0.0
+    },
+    {
+      "page": "performance",
+      "step": 1,
+      "measure": "Tutorial Page 2 - 01 Welcome",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-2---01-Welcome.dax",
+      "size": [
+        1280,
+        720
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "diff_pct": 0.0
+    },
+    {
+      "page": "performance",
+      "step": 2,
+      "measure": "Tutorial Page 1 - 02 Filters",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+      "size": [
+        1280,
+        720
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "diff_pct": 0.0
+    },
+    {
+      "page": "performance",
+      "step": 3,
+      "measure": "Tutorial Page 2 - 02 Radar Chart",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-2---02-Radar-Chart.dax",
+      "size": [
+        1280,
+        720
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "diff_pct": 0.0
+    },
+    {
+      "page": "performance",
+      "step": 4,
+      "measure": "Tutorial Page 2 - 03 Performance Insight",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-2---03-Performance-Insight.dax",
+      "size": [
+        1280,
+        720
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "diff_pct": 0.0
+    },
+    {
+      "page": "performance",
+      "step": 5,
+      "measure": "Tutorial Page 2 - 04 Performance Cards",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-2---04-Performance-Cards.dax",
+      "size": [
+        1280,
+        720
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "diff_pct": 0.0
+    },
+    {
+      "page": "performance",
+      "step": 6,
+      "measure": "Tutorial Page 1 - 06 Navigation",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---06-Navigation.dax",
+      "size": [
+        1280,
+        720
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "diff_pct": 0.0
+    },
+    {
+      "page": "performance",
+      "step": 7,
+      "measure": "Tutorial Page 2 - 07 Complete",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-2---07-Complete.dax",
+      "size": [
+        1280,
+        720
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "diff_pct": 0.0
+    },
+    {
+      "page": "ranking",
+      "step": 1,
+      "measure": "Tutorial Page 3 - 01 Welcome",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-3---01-Welcome.dax",
+      "size": [
+        1280,
+        720
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "diff_pct": 0.0
+    },
+    {
+      "page": "ranking",
+      "step": 2,
+      "measure": "Tutorial Page 3 - 02 Filters",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-3---02-Filters.dax",
+      "size": [
+        1280,
+        720
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "diff_pct": 0.0
+    },
+    {
+      "page": "ranking",
+      "step": 3,
+      "measure": "Tutorial Page 3 - 03 City Highlight",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-3---03-City-Highlight.dax",
+      "size": [
+        1280,
+        720
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "diff_pct": 0.0
+    },
+    {
+      "page": "ranking",
+      "step": 4,
+      "measure": "Tutorial Page 3 - 04 Rank Details",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-3---04-Rank-Details.dax",
+      "size": [
+        1280,
+        720
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "diff_pct": 0.0
+    },
+    {
+      "page": "ranking",
+      "step": 5,
+      "measure": "Tutorial Page 3 - 05 Analysis",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-3---05-Analysis.dax",
+      "size": [
+        1280,
+        720
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "diff_pct": 0.0
+    },
+    {
+      "page": "ranking",
+      "step": 6,
+      "measure": "Tutorial Page 1 - 06 Navigation",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---06-Navigation.dax",
+      "size": [
+        1280,
+        720
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "diff_pct": 0.0
+    },
+    {
+      "page": "ranking",
+      "step": 7,
+      "measure": "Tutorial Page 3 - 06 Complete",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-3---06-Complete.dax",
+      "size": [
+        1280,
+        720
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "diff_pct": 0.0
+    },
+    {
+      "page": "temporal-analysis",
+      "step": 1,
+      "measure": "Tutorial Page 4 - 01 Welcome",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-4---01-Welcome.dax",
+      "size": [
+        1280,
+        720
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "diff_pct": 0.0
+    },
+    {
+      "page": "temporal-analysis",
+      "step": 2,
+      "measure": "Tutorial Page 1 - 02 Filters",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+      "size": [
+        1280,
+        720
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "diff_pct": 0.0
+    },
+    {
+      "page": "temporal-analysis",
+      "step": 3,
+      "measure": "Tutorial Page 4 - 02 Line Chart",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-4---02-Line-Chart.dax",
+      "size": [
+        1280,
+        720
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "diff_pct": 0.0
+    },
+    {
+      "page": "temporal-analysis",
+      "step": 4,
+      "measure": "Tutorial Page 4 - 03 Trend Classification",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-4---03-Trend-Classification.dax",
+      "size": [
+        1280,
+        720
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "diff_pct": 0.0
+    },
+    {
+      "page": "temporal-analysis",
+      "step": 5,
+      "measure": "Tutorial Page 4 - 04 Overall Performance",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-4---04-Overall-Performance.dax",
+      "size": [
+        1280,
+        720
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "diff_pct": 0.0
+    },
+    {
+      "page": "temporal-analysis",
+      "step": 6,
+      "measure": "Tutorial Page 1 - 06 Navigation",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---06-Navigation.dax",
+      "size": [
+        1280,
+        720
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "diff_pct": 0.0
+    },
+    {
+      "page": "temporal-analysis",
+      "step": 7,
+      "measure": "Tutorial Page 4 - 07 Complete",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-4---07-Complete.dax",
+      "size": [
+        1280,
+        720
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "diff_pct": 0.0
+    },
+    {
+      "page": "ten-year-overview",
+      "step": 1,
+      "measure": "Tutorial Page 4 - 01 Welcome",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-4---01-Welcome.dax",
+      "size": [
+        1280,
+        720
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "diff_pct": 0.0
+    },
+    {
+      "page": "ten-year-overview",
+      "step": 2,
+      "measure": "Tutorial Page 1 - 02 Filters",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---02-Filters.dax",
+      "size": [
+        1280,
+        720
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "diff_pct": 0.0
+    },
+    {
+      "page": "ten-year-overview",
+      "step": 3,
+      "measure": "Tutorial Page 4 - 02 Line Chart",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-4---02-Line-Chart.dax",
+      "size": [
+        1280,
+        720
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "diff_pct": 0.0
+    },
+    {
+      "page": "ten-year-overview",
+      "step": 4,
+      "measure": "Tutorial Page 4 - 03 Trend Classification",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-4---03-Trend-Classification.dax",
+      "size": [
+        1280,
+        720
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "diff_pct": 0.0
+    },
+    {
+      "page": "ten-year-overview",
+      "step": 5,
+      "measure": "Tutorial Page 4 - 04 Overall Performance",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-4---04-Overall-Performance.dax",
+      "size": [
+        1280,
+        720
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "diff_pct": 0.0
+    },
+    {
+      "page": "ten-year-overview",
+      "step": 6,
+      "measure": "Tutorial Page 1 - 06 Navigation",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-1---06-Navigation.dax",
+      "size": [
+        1280,
+        720
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "diff_pct": 0.0
+    },
+    {
+      "page": "ten-year-overview",
+      "step": 7,
+      "measure": "Tutorial Page 4 - 07 Complete",
+      "dax": "dax/02-tutorial-walkthrough/Tutorial-Page-4---07-Complete.dax",
+      "size": [
+        1280,
+        720
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 720
+      },
+      "diff_pct": 0.0
+    }
+  ],
+  "crop": {
+    "masked_diff_pct": 10.23,
+    "threshold": 40,
+    "offset_px": [
+      1,
+      1
+    ],
+    "geometry_screenshot": {
+      "card_left": 680,
+      "card_right": 959,
+      "card_top": 436,
+      "card_bottom": 655,
+      "arrow_top": 431,
+      "arrow_left": 673,
+      "arrow_top_leg_end": 713,
+      "arrow_left_leg_end": 468,
+      "close_bbox": [
+        901,
+        451,
+        938,
+        465
+      ],
+      "next_bbox": [
+        902,
+        471,
+        938,
+        485
+      ],
+      "progress_fill_bbox": [
+        907,
+        641,
+        917,
+        642
+      ],
+      "kicker_bbox": [
+        692,
+        450,
+        817,
+        466
+      ],
+      "title_bbox": [
+        701,
+        485,
+        831,
+        497
+      ],
+      "lead_bbox": [
+        700,
+        515,
+        927,
+        590
+      ]
+    },
+    "geometry_adaptation": {
+      "card_left": 680,
+      "card_right": 959,
+      "card_top": 437,
+      "card_bottom": 656,
+      "arrow_top": 432,
+      "arrow_left": 674,
+      "arrow_top_leg_end": 715,
+      "arrow_left_leg_end": 471,
+      "close_bbox": [
+        903,
+        452,
+        938,
+        465
+      ],
+      "next_bbox": [
+        903,
+        472,
+        938,
+        485
+      ],
+      "progress_fill_bbox": [
+        907,
+        642,
+        918,
+        643
+      ],
+      "kicker_bbox": [
+        692,
+        450,
+        818,
+        467
+      ],
+      "title_bbox": [
+        702,
+        485,
+        832,
+        497
+      ],
+      "lead_bbox": [
+        702,
+        516,
+        928,
+        591
+      ]
+    },
+    "max_delta_px": {
+      "card_left": 0,
+      "card_right": 0,
+      "card_top": 1,
+      "card_bottom": 1,
+      "arrow_top": 1,
+      "arrow_left": 1,
+      "arrow_top_leg_end": 2,
+      "arrow_left_leg_end": 3,
+      "close_bbox": 2,
+      "next_bbox": 1,
+      "progress_fill_bbox": 1,
+      "kicker_bbox": 1,
+      "title_bbox": 1,
+      "lead_bbox": 2
+    },
+    "screenshot": "docs/screenshots/temporal-analysis.png",
+    "boxes_adaptation": {
+      "card": {
+        "x": 680.453125,
+        "y": 436.8125,
+        "w": 280,
+        "h": 219.875
+      },
+      "arrow": {
+        "x": 674.4375,
+        "y": 432.21875,
+        "w": 43.328125,
+        "h": 41.109375,
+        "angle": 90
+      },
+      "close": {
+        "x": 901.765625,
+        "y": 451.765625,
+        "w": 38.234375,
+        "h": 14.703125
+      },
+      "next": {
+        "x": 901.765625,
+        "y": 471.765625,
+        "w": 38.65625,
+        "h": 14.65625
+      }
+    }
+  },
+  "behaviour": [
+    {
+      "check": "crop geometry within 3 px of the author screenshot",
+      "pass": true,
+      "detail": "max 3 px; missing []"
+    },
+    {
+      "check": "open: dialog semantics, labelled by the step title, focus moved into it",
+      "pass": true,
+      "detail": "{'step': 1, 'layout': 'canvas', 'active': 'dialog', 'inside': True, 'label': 'Temporal Analysis', 'modal': 'true', 'role': 'dialog'}"
+    },
+    {
+      "check": "Tab is trapped inside the step (step 1: Close, Start)",
+      "pass": true,
+      "detail": "['close', 'start']"
+    },
+    {
+      "check": "Shift+Tab stays inside",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "Start Tutorial opens step 2 (Next keeps focus on Next)",
+      "pass": true,
+      "detail": "{'step': 2, 'layout': 'canvas', 'active': 'next', 'inside': True, 'label': 'Using the Filter Panel', 'modal': 'true', 'role': 'dialog'}"
+    },
+    {
+      "check": "Enter on Next opens step 3, focus stays on Next",
+      "pass": true,
+      "detail": "{'step': 3, 'layout': 'canvas', 'active': 'next', 'inside': True, 'label': 'Trend Line Chart', 'modal': 'true', 'role': 'dialog'}"
+    },
+    {
+      "check": "step change announced in the status region",
+      "pass": true,
+      "detail": "Tutorial · Step 3 of 7: Trend Line Chart"
+    },
+    {
+      "check": "ArrowRight moves to step 4",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "ArrowLeft moves back to step 3",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "Back is reachable by keyboard and visible when focused",
+      "pass": true,
+      "detail": "{'kind': 'back', 'opacity': '1'}"
+    },
+    {
+      "check": "Back opens step 2",
+      "pass": true,
+      "detail": "{'step': 2, 'layout': 'canvas', 'active': 'back', 'inside': True, 'label': 'Using the Filter Panel', 'modal': 'true', 'role': 'dialog'}"
+    },
+    {
+      "check": "Back is invisible in the canvas without keyboard focus",
+      "pass": true,
+      "detail": "0"
+    },
+    {
+      "check": "hover swaps to the report hover art (sourceUrl selector \"hover\")",
+      "pass": true,
+      "detail": "['none', 'block']"
+    },
+    {
+      "check": "targetsFor marks the step target",
+      "pass": true,
+      "detail": "['filter-icon:filter-icon']"
+    },
+    {
+      "check": "pointer targets extend to 24 px (Close upward, Next downward) and stay separate",
+      "pass": true,
+      "detail": "{'k': 0.921875, 'closeAbove': True, 'nextBelow': True, 'closeHit': 24, 'separate': True}"
+    },
+    {
+      "check": "Esc closes and returns focus to the trigger",
+      "pass": true,
+      "detail": "{'open': False, 'focus': 'open', 'marked': 0}"
+    },
+    {
+      "check": "step 7 is the last step (ArrowRight stops)",
+      "pass": true,
+      "detail": "{'step': 7, 'layout': 'canvas', 'active': 'dialog', 'inside': True, 'label': \"You're Ready to Explore!\", 'modal': 'true', 'role': 'dialog'}"
+    },
+    {
+      "check": "ArrowRight on the last step does nothing",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "Close Tutorial and Explore closes and returns focus to the page trigger",
+      "pass": true,
+      "detail": "{'open': False, 'focus': 'ctud-trigger'}"
+    },
+    {
+      "check": "Close closes",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "onClose reports the reason and step",
+      "pass": true,
+      "detail": "['escape@2', 'finish@7', 'api@2']"
+    },
+    {
+      "check": "no console errors",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "no non-local requests",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "bell pulse runs with prefers-reduced-motion: no-preference",
+      "pass": true,
+      "detail": "1 animation(s)"
+    },
+    {
+      "check": "bell pulse stops with prefers-reduced-motion: reduce",
+      "pass": true,
+      "detail": "0 animation(s)"
+    },
+    {
+      "check": "forced colours: buttons show system-coloured text labels",
+      "pass": true,
+      "detail": "{'label': 'block', 'art': 'none', 'border': 'solid'}"
+    },
+    {
+      "check": "hostile host CSS leaves temporal-analysis unchanged",
+      "pass": true,
+      "detail": "0.0 %"
+    },
+    {
+      "check": "hostile host CSS leaves executive-summary unchanged",
+      "pass": true,
+      "detail": "0.0 %"
+    },
+    {
+      "check": "hostile host CSS leaves performance unchanged",
+      "pass": true,
+      "detail": "0.0 %"
+    },
+    {
+      "check": "sheet: Tab cycles Back, Close, Next",
+      "pass": true,
+      "detail": "['back', 'close', 'next', 'back']"
+    },
+    {
+      "check": "shell 1280: Tutorial button opens the canvas overlay; step 2 arrow points at the shell filter icon",
+      "pass": true,
+      "detail": "{'target': 'filter:filter-icon', 'dx': 4, 'dy': -4}"
+    },
+    {
+      "check": "shell 1280: Esc closes and returns focus to the shell Tutorial button",
+      "pass": true,
+      "detail": "{'open': False, 'focus': 'tutorial'} []"
+    },
+    {
+      "check": "shell 768: the stacked shell gets the bottom sheet",
+      "pass": true,
+      "detail": "sheet, overflow 0"
+    },
+    {
+      "check": "shell 768: Esc closes and returns focus to the shell Tutorial button",
+      "pass": true,
+      "detail": "{'open': False, 'focus': 'tutorial'} []"
+    }
+  ],
+  "viewports": [
+    {
+      "width": 1440,
+      "motion": "no-preference",
+      "layout": "canvas",
+      "frame": 1180,
+      "over": 0,
+      "inside": true,
+      "minTarget": 13.5,
+      "anims": 0,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1440,
+      "motion": "reduce",
+      "layout": "canvas",
+      "frame": 1180,
+      "over": 0,
+      "inside": true,
+      "minTarget": 13.5,
+      "anims": 0,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1024,
+      "motion": "no-preference",
+      "layout": "sheet",
+      "frame": 992,
+      "over": 0,
+      "inside": true,
+      "minTarget": 44,
+      "anims": 0,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 1024,
+      "motion": "reduce",
+      "layout": "sheet",
+      "frame": 992,
+      "over": 0,
+      "inside": true,
+      "minTarget": 44,
+      "anims": 0,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 768,
+      "motion": "no-preference",
+      "layout": "sheet",
+      "frame": 736,
+      "over": 0,
+      "inside": true,
+      "minTarget": 44,
+      "anims": 0,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 768,
+      "motion": "reduce",
+      "layout": "sheet",
+      "frame": 736,
+      "over": 0,
+      "inside": true,
+      "minTarget": 44,
+      "anims": 0,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "motion": "no-preference",
+      "layout": "sheet",
+      "frame": 358,
+      "over": 0,
+      "inside": true,
+      "minTarget": 44,
+      "anims": 0,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "motion": "reduce",
+      "layout": "sheet",
+      "frame": 358,
+      "over": 0,
+      "inside": true,
+      "minTarget": 44,
+      "anims": 0,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 320,
+      "motion": "no-preference",
+      "layout": "sheet",
+      "frame": 288,
+      "over": 0,
+      "inside": true,
+      "minTarget": 44,
+      "anims": 0,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "width": 320,
+      "motion": "reduce",
+      "layout": "sheet",
+      "frame": 288,
+      "over": 0,
+      "inside": true,
+      "minTarget": 44,
+      "anims": 0,
+      "errors": [],
+      "pass": true
+    }
+  ],
+  "failures": [],
+  "browser": "Chromium 151.0.7922.34 (Playwright, headless)"
+}

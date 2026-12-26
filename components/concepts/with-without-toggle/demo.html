@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>With / without comparison toggle - original concept</title>
+<link rel="stylesheet" href="./with-without-toggle.css">
+<style>
+  body { margin: 0; background: #fbfaf8; color: #171a23; font: 400 16px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
+  .demo-stage { width: min(1180px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 48px; }
+  .demo-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid #e3e5ea; }
+  .demo-head h1 { margin: 0; font-size: clamp(20px, 3vw, 26px); line-height: 1.2; font-weight: 650; }
+  .demo-kicker { margin: 0 0 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5a606e; }
+  .demo-head fieldset { display: inline-flex; flex-wrap: wrap; gap: 2px; margin: 0; padding: 2px; border: 1px solid #d3d7df; border-radius: 8px; background: #fff; }
+  .demo-head fieldset:empty { display: none; }
+  .demo-head legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .demo-head label { position: relative; }
+  .demo-head input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+  .demo-head label span { display: block; padding: 6px 12px; border-radius: 6px; font-size: 13px; color: #454b59; }
+  .demo-head input:checked + span { background: #eef0f6; color: #171a23; font-weight: 600; }
+  .demo-head input:focus-visible + span { outline: 2px solid #4338ca; outline-offset: 1px; }
+  .demo-note { max-width: 760px; margin-top: 28px; font-size: 13px; line-height: 1.6; color: #5a606e; }
+  .demo-note a { color: #3730a3; }
+</style>
+</head>
+<body>
+<main class="demo-stage">
+  <header class="demo-head">
+    <div>
+      <p class="demo-kicker">Original concept &middot; fictional data</p>
+      <h1>With / without comparison toggle</h1>
+    </div>
+    <fieldset id="fixture"><legend>Data state</legend></fieldset>
+  </header>
+  <div id="wwt"><!-- wwt:static:start --><section class="wwt" id="demo" data-state="with" data-mode="static" data-figures="yes" aria-labelledby="demo-title">
+<header class="wwt-head"><p class="wwt-eyebrow">Fictional scenario</p><h2 class="wwt-title" id="demo-title">The same week, two ways</h2><p class="wwt-intro">A twelve-person studio takes the same orders and the same enquiries. Compare a week where routine admin waits for whoever is free with one where an AI operator handles it and hands anything unusual to a person.</p></header>
+<div class="wwt-controls"><div class="wwt-switch wwt-switch--static" aria-hidden="true"><div class="wwt-track"><span class="wwt-thumb"></span><span class="wwt-opt" data-side="without"><span class="wwt-opt-text">Without an operator</span></span><span class="wwt-opt" data-side="with"><span class="wwt-opt-text">With an operator</span></span></div></div>
+<p class="wwt-static-note">This is the week “With an operator”. The comparison switch needs JavaScript.</p></div>
+<div class="wwt-panel" data-panel><span class="wwt-wash" data-for="without" aria-hidden="true"></span><span class="wwt-wash" data-for="with" aria-hidden="true"></span><div class="wwt-body"><div class="wwt-story"><div class="wwt-stack wwt-copy"><div class="wwt-variant" data-for="without" aria-hidden="true"><h3 class="wwt-headline">Admin fills the gaps between client work</h3><p class="wwt-summary">Quotes, invoices and follow-ups queue up until someone has a spare hour, so replies slip and small tasks spill into Friday.</p></div><div class="wwt-variant" data-for="with"><h3 class="wwt-headline">Routine admin runs in the background</h3><p class="wwt-summary">The operator drafts quotes, chases invoices and books follow-ups; a person approves anything out of the ordinary. The team gets its afternoons back.</p></div></div><dl class="wwt-metrics" data-count="2"><div class="wwt-metric" data-metric="same-day"><dt class="wwt-metric-label">Enquiries answered the same day</dt><dd class="wwt-metric-value"><span class="wwt-num" data-num="metric-0" aria-hidden="true">91</span><span class="wwt-unit" data-tight aria-hidden="true">%</span><span class="wwt-sr" data-sr="metric-0">91%</span></dd><dd class="wwt-metric-delta"><span class="wwt-stack"><span class="wwt-variant" data-for="without" aria-hidden="true">Baseline week</span><span class="wwt-variant" data-for="with">+53 pts vs without</span></span></dd></div><div class="wwt-metric" data-metric="quote-wait"><dt class="wwt-metric-label">Typical wait for a quote</dt><dd class="wwt-metric-value"><span class="wwt-num" data-num="metric-1" aria-hidden="true">0.5</span><span class="wwt-unit" aria-hidden="true">days</span><span class="wwt-sr" data-sr="metric-1">0.5 days</span></dd><dd class="wwt-metric-delta"><span class="wwt-stack"><span class="wwt-variant" data-for="without" aria-hidden="true">Baseline week</span><span class="wwt-variant" data-for="with">−2.0 days vs without</span></span></dd></div></dl></div><div class="wwt-figures"><figure class="wwt-fig" data-fig="split"><figcaption class="wwt-fig-cap">Where a 37.5-hour week goes, per person</figcaption><div class="wwt-bar" role="img" data-label="split" aria-label="Where a 37.5-hour week goes, per person: Routine admin 4.5 h, Client work 33.0 h"><svg class="wwt-bar-svg" viewBox="0 0 1000 28" preserveAspectRatio="none" focusable="false" aria-hidden="true"><rect class="wwt-seg" data-slot="1" x="0.00" y="0" width="120.00" height="28"/><rect class="wwt-seg" data-slot="2" x="120.00" y="0" width="880.00" height="28"/><line class="wwt-gap" x1="120.00" x2="120.00" y1="0" y2="28" vector-effect="non-scaling-stroke"/></svg></div><ul class="wwt-legend"><li class="wwt-legend-item"><span class="wwt-swatch" data-slot="1" aria-hidden="true"></span><span class="wwt-legend-name">Routine admin</span> <span class="wwt-legend-val"><span class="wwt-num" data-num="split-0" aria-hidden="true">4.5</span><span aria-hidden="true"> h</span><span class="wwt-sr" data-sr="split-0">4.5 h</span></span></li><li class="wwt-legend-item"><span class="wwt-swatch" data-slot="2" aria-hidden="true"></span><span class="wwt-legend-name">Client work</span> <span class="wwt-legend-val"><span class="wwt-num" data-num="split-1" aria-hidden="true">33.0</span><span aria-hidden="true"> h</span><span class="wwt-sr" data-sr="split-1">33.0 h</span></span></li></ul></figure><figure class="wwt-fig" data-fig="dots"><figcaption class="wwt-fig-cap">Loose ends still open on Friday</figcaption><div class="wwt-dots-row"><p class="wwt-dots-count" aria-hidden="true"><span class="wwt-num" data-num="dots">3</span><span class="wwt-dots-of"> / 14</span></p><div class="wwt-dots" role="img" data-label="dots" aria-label="Loose ends still open on Friday: 3 of 14"><span class="wwt-dot" data-open="true"></span><span class="wwt-dot" data-open="true"></span><span class="wwt-dot" data-open="true"></span><span class="wwt-dot" data-open="false"></span><span class="wwt-dot" data-open="false"></span><span class="wwt-dot" data-open="false"></span><span class="wwt-dot" data-open="false"></span><span class="wwt-dot" data-open="false"></span><span class="wwt-dot" data-open="false"></span><span class="wwt-dot" data-open="false"></span><span class="wwt-dot" data-open="false"></span><span class="wwt-dot" data-open="false"></span><span class="wwt-dot" data-open="false"></span><span class="wwt-dot" data-open="false"></span></div></div><p class="wwt-dots-key" aria-hidden="true"><span class="wwt-key"><span class="wwt-dot" data-open="true"></span>Open</span><span class="wwt-key"><span class="wwt-dot" data-open="false"></span>Closed</span></p></figure></div></div></div>
+<p class="wwt-footnote">Illustrative numbers for a fictional team. Not a forecast or a measured result.</p>
+</section><!-- wwt:static:end --></div>
+  <p class="demo-note">Choose an option with a click or tap, or Tab to the switch and use the arrow keys, Enter (flip), Home (without) or End (with). With reduced motion the panel swaps instantly. Without JavaScript the page shows the static &ldquo;with&rdquo; state above. All names and numbers are fictional.
+  This is an original design (<code>ORIGINAL_CONCEPT</code>): the general idea of a two-state comparison switch was observed on a public website; no code, styles, text, images or fonts were copied. Details: <a href="./NOTES.md">NOTES.md</a>.</p>
+</main>
+<script type="module" src="./demo.mjs"></script>
+</body>
+</html>
