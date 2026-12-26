@@ -141,6 +141,36 @@ def main() -> None:
         check('destroy leaves nothing behind', page.locator('#map > *').count() == 0 and not page.trouble, page.trouble[:3])
         page.close()
 
+        # Kinds: each is seen by its shape too, and its button in the key takes it away and brings it back.
+        for width in (1000, 320):
+            page = open_page(width, '?show=kinds')
+            page.screenshot(path=str(OUT / f'kinds-{width}.png'), full_page=True)
+            count = "[document.querySelectorAll('.kx-place .kx-point').length, document.querySelectorAll('.kx-list li').length]"
+            shapes = page.evaluate("[...document.querySelectorAll('.kx-key svg > *')].map((e) => e.tagName + (e.getAttribute('d') ?? '').replace(/[^MLZ]/g, ''))")
+            page.locator('.kx-list summary').click()
+            whole = page.evaluate(count)
+            button = page.get_by_role('button', name='Bicycle parking')
+            small = page.evaluate("[...document.querySelectorAll('.kx-key button')].map((b) => b.getBoundingClientRect()).filter((r) => r.height < 32 || r.width < 32 || r.right > innerWidth).length")
+            button.click()
+            settle(page)
+            less, off = page.evaluate(count), button.get_attribute('aria-pressed')
+            still_open = page.locator('.kx-list').evaluate('(e) => e.open')
+            button.press('Enter')
+            settle(page)
+            check(f'kinds {width}: four shapes in the key, a press takes a kind from map and list and brings it back', len(shapes) == 4 and shapes[0] == 'circle' and whole == [10, 12] and less == [8, 10] and off == 'false' and still_open and page.evaluate(count) == whole and button.get_attribute('aria-pressed') == 'true' and not small and not page.trouble, (shapes, whole, less, off, still_open, small, page.trouble[:2]))
+            page.close()
+        for name, query in (('light', ''), ('dark', '&theme=dark')):
+            page = open_page(query='?show=kinds' + query)
+            lum = '''(() => { const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); return (v) => { c.clearRect(0, 0, 1, 1); c.fillStyle = v; c.fillRect(0, 0, 1, 1); const f = (x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }; const p = c.getImageData(0, 0, 1, 1).data; return 0.2126 * f(p[0]) + 0.7152 * f(p[1]) + 0.0722 * f(p[2]); }; })()'''
+            low = page.evaluate("() => { const lum = " + lum + "; const root = getComputedStyle(document.querySelector('.kx')); const out = []; for (const k of [1, 2, 3, 4]) for (const g of ['--kx-water', '--kx-land', '--kx-surface']) { const [a, b] = [lum(getComputedStyle(document.querySelector('.kx-key .kx-kind-' + k)).fill), lum(root.getPropertyValue(g))].sort((x, y) => y - x); if ((a + 0.05) / (b + 0.05) < 3) out.push([k, g, (a + 0.05) / (b + 0.05)]); } return out; }")
+            page.screenshot(path=str(OUT / f'kinds-{name}.png'), full_page=True)
+            page.close()
+            page = open_page(query='?show=steps' + query)
+            tones = page.evaluate("() => { const lum = " + lum + "; const ground = lum(getComputedStyle(document.querySelector('.kx')).getPropertyValue('--kx-water')); return [...document.querySelectorAll('.kx-key .kx-area')].map((e) => { const [a, b] = [lum(getComputedStyle(e).fill), ground].sort((x, y) => y - x); return Math.round((a + 0.05) / (b + 0.05) * 100) / 100; }); }")
+            check(f'kinds {name}: colours 3:1 on water, land and surface; the steps of an order go one way', not low and len(tones) == 4 and tones == sorted(tones) and tones[-1] > 3, (low, tones))
+            page.screenshot(path=str(OUT / f'steps-{name}.png'), full_page=True)
+            page.close()
+
         # Tiles: the place of a quay inside the tile that covers it must be the place the formula gives.
         page = open_page()
         page.evaluate("""() => import('/components/kit/map/index.mjs').then((m) => { window.map.destroy(); window.map = m.mountMap(document.querySelector('#map'), { ...m.EXAMPLE_MAP, tiles: { url: 'https://tiles.test/{z}/{x}/{y}.png', maxZoom: 15 }, attribution: [{ text: 'Test tiles', href: 'https://tiles.test/about' }] }); })""")
@@ -183,7 +213,7 @@ def main() -> None:
     failed = sum(not r['pass'] for r in results)
     (OUT / 'report.json').write_text(json.dumps({'chromium': version, 'checks': results}, indent=2), encoding='utf-8')
     print(f'{len(results)} checks, {failed} failure(s)')
-    sys.exit(1 if failed or len(results) < 28 else 0)
+    sys.exit(1 if failed or len(results) < 32 else 0)
 
 
 if __name__ == '__main__':

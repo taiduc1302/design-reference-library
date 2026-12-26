@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { renderMap, mountMap, project, unproject, scaleBar, tilesFor, MapError, EXAMPLE_MAP, LIMITS } from '../kit/map/index.mjs';
+import { renderMap, mountMap, project, unproject, scaleBar, tilesFor, MapError, EXAMPLE_MAP, EXAMPLE_KINDS, EXAMPLE_STEPS, LIMITS } from '../kit/map/index.mjs';
 import { fit, zoomAt, placer } from '../kit/map/geo.mjs';
 
 const point = (coordinates, more) => ({ type: 'Feature', properties: { name: 'P', ...more }, geometry: { type: 'Point', coordinates } });
@@ -32,6 +32,18 @@ test('the still map: names, list, escaping, attribution, and no address besides 
   const html = renderMap(EXAMPLE_MAP); for (const n of ['North Quay', 'Café Pier', 'Line 2, winter detour']) assert.ok(html.includes(`>${n}</text>`), n); assert.match(html, /<li><span>North Quay<\/span> <span class="kx-more">closed on 23 days/); assert.doesNotMatch(html, /https?:|<button|<img/);
   const evil = '<img src=x onerror=1>"'; const bad = renderMap(input([point([1, 2], { name: evil, text: evil })], { title: evil, attribution: [{ text: evil, href: 'https://a.org/"><b>' }] }), { labels: { list: evil } }); assert.doesNotMatch(bad, /<img|<b>/);
   assert.equal(renderMap({ title: 'Empty', center: [1, 2] }).includes('kx-point'), false);
+});
+
+test('kinds: a shape and a colour each, a key, and the kind in the list', () => {
+  const html = renderMap(EXAMPLE_KINDS); assert.equal((html.match(/class="kx-point kx-normal kx-kind kx-kind-1"/g) ?? []).length, 5); for (const n of [2, 3, 4]) assert.equal((html.match(new RegExp(`<path class="kx-point kx-normal kx-kind kx-kind-${n}"`, 'g')) ?? []).length, 3, `${n}`);
+  assert.match(html, /<ul class="kx-key" aria-label="Kinds of places"><li><svg/); assert.match(html, /<span>Harbour Café<\/span> <span class="kx-more">Café, daily from 6:30/); assert.doesNotMatch(html, /<button/); assert.match(html, /kx-area kx-quiet"/); assert.doesNotMatch(renderMap(EXAMPLE_MAP), /kx-key|kx-kind/);
+  const steps = renderMap(EXAMPLE_STEPS); assert.deepEqual([...new Set([...steps.matchAll(/kx-area kx-normal kx-step" style="--kx-share:(\d+)%"/g)].map((m) => +m[1]))].sort((a, b) => a - b), [20, 47, 73, 100]); assert.match(steps, /kx-line kx-strong"/);
+  const sized = renderMap(input([point([1, 2], { kind: 'a' }), point([1.1, 2], { kind: 'b' })], { order: true, kinds: [{ id: 'a', label: 'few' }, { id: 'b', label: 'many' }] })); assert.match(sized, /r="4\.5"/); assert.match(sized, /r="11"/);
+});
+
+test('kinds that cannot work are refused', () => {
+  const two = [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }]; const with_ = (more, p) => input([point([1, 2], p)], more); refused(with_({}, { kind: 'a' }), /^features\[0\]\.properties\.kind is "a", which is not in kinds$/); refused(with_({ kinds: two }, { kind: 'c' }), /not in kinds \(a, b\)/); refused(with_({ kinds: two.slice(1) }), /two or more/); refused(with_({ kinds: [...two, two[0]] }), /"a" is there twice/); refused(with_({ kinds: 5 }), /must be a list/); refused(with_({ kinds: [{ id: 'a', label: 'A', color: 'red' }, two[1]] }), /kinds\[0\]\.color is not a field/); refused(with_({ order: true }), /order is about kinds/); refused(with_({ order: 1, kinds: two }), /order must be true or false/);
+  const n = (k) => Array.from({ length: k }, (_, i) => ({ id: `${i}`, label: `${i}` })); refused(with_({ kinds: n(5) }), /more than 4 cannot be told apart.*order: true/); refused(with_({ kinds: n(7), order: true }), /more than 6/); assert.ok(renderMap(with_({ kinds: n(6), order: true })));
 });
 
 test('wrong input is refused with its path', () => {
