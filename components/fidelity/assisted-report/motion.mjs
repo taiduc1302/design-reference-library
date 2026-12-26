@@ -195,11 +195,24 @@ export function moveReadingPosition(el) {
   el.focus({ preventScroll: true });
 }
 
+/** options.repairSource: a large section word that is wider than its column is set smaller until it fits, on one line. */
+export function fitWords(root) {
+  root.querySelectorAll('.ar-divider-word').forEach((el) => {
+    el.style.fontSize = '';
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const room = el.getBoundingClientRect().width, width = range.getBoundingClientRect().width;
+    if (room > 0 && width > room) el.style.fontSize = `${Math.floor(parseFloat(getComputedStyle(el).fontSize) * room / width * 100) / 100}px`;
+  });
+}
+
 /**
  * Wire reveals, scrubbed scroll choreography, parallax, anchor glides, cursor,
  * spotlight and hero mouse parallax inside `root`. Returns { destroy, update, scrollToY }.
+ * repair (options.repairSource): the large section words are fitted to their column, and the dot and the ring begin at the
+ * first movement of the pointer, where it is.
  */
-export function initMotion(root, { reduce, fine, onAnchor } = {}) {
+export function initMotion(root, { reduce, fine, onAnchor, repair = false } = {}) {
   const cleanups = [];
   const on = (target, type, fn, opts) => { target.addEventListener(type, fn, opts); cleanups.push(() => target.removeEventListener(type, fn, opts)); };
   const ios = [];
@@ -328,7 +341,7 @@ export function initMotion(root, { reduce, fine, onAnchor } = {}) {
   };
 
   on(window, 'scroll', () => { applyParallax(); updateScrubs(false); }, { passive: true });
-  const refresh = () => { measure(); updateScrubs(true); };
+  const refresh = () => { if (repair) fitWords(root); measure(); updateScrubs(true); };
   on(window, 'resize', refresh, { passive: true });
   refresh();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
@@ -364,17 +377,23 @@ export function initMotion(root, { reduce, fine, onAnchor } = {}) {
     const dot = root.querySelector('.ar-cur-dot');
     const ring = root.querySelector('.ar-cur-ring');
     if (dot && ring) {
-      root.classList.add('ar-has-cursor');
       const pos = { dx: 0, dy: 0, rx: 0, ry: 0 };
       const paint = () => {
         dot.style.transform = `translate(-50%, -50%) translate3d(${pos.dx}px, ${pos.dy}px, 0px)`;
         ring.style.transform = `translate(-50%, -50%) translate3d(${pos.rx}px, ${pos.ry}px, 0px)`;
       };
-      const dx = follow((v) => { pos.dx = v; paint(); }, { duration: 0.12 });
-      const dy = follow((v) => { pos.dy = v; paint(); }, { duration: 0.12 });
-      const rx = follow((v) => { pos.rx = v; paint(); }, { duration: 0.45 });
-      const ry = follow((v) => { pos.ry = v; paint(); }, { duration: 0.45 });
-      on(window, 'pointermove', (e) => { dx(e.clientX); dy(e.clientY); rx(e.clientX); ry(e.clientY); }, { passive: true });
+      let moveTo = null;
+      const begin = (x, y) => {
+        root.classList.add('ar-has-cursor');
+        Object.assign(pos, { dx: x, dy: y, rx: x, ry: y });
+        const dx = follow((v) => { pos.dx = v; paint(); }, { duration: 0.12, initial: x });
+        const dy = follow((v) => { pos.dy = v; paint(); }, { duration: 0.12, initial: y });
+        const rx = follow((v) => { pos.rx = v; paint(); }, { duration: 0.45, initial: x });
+        const ry = follow((v) => { pos.ry = v; paint(); }, { duration: 0.45, initial: y });
+        moveTo = (px, py) => { dx(px); dy(py); rx(px); ry(py); };
+      };
+      if (!repair) begin(0, 0); // as the source: both wait in the top left corner
+      on(window, 'pointermove', (e) => { if (!moveTo) begin(e.clientX, e.clientY); moveTo(e.clientX, e.clientY); }, { passive: true });
       root.querySelectorAll('a, .ar-btn, .ar-seg-card, .ar-kpi').forEach((el) => {
         on(el, 'pointerenter', () => ring.classList.add('ar-is-hover'));
         on(el, 'pointerleave', () => ring.classList.remove('ar-is-hover'));

@@ -217,6 +217,7 @@ The same input is `examples[1]` of [`input.schema.json`](./input.schema.json); `
 <!-- usage:begin api -->
 | Export | Signature | `length` | Source comment |
 |---|---|---|---|
+| `LABELS` | constant (object) | – | Re-export. |
 | `SOURCE` | constant (object) | – |  |
 | `HERO_SHADER` | constant (object) | – |  |
 | `TARGET_IDS` | constant (array) | – |  |

@@ -10,6 +10,8 @@
  * so it can be tested in Node.
  */
 
+import { LABELS, fill } from './labels.mjs';
+
 /* voice.js caption window: a cue shows from t0 - 0.08 s until t1 + 0.22 s */
 export const CUE_LEAD = 0.08;
 export const CUE_TAIL = 0.22;
@@ -32,11 +34,11 @@ export function tourProgress(mode, idx, count, t, duration) {
   return mode === 'detail' ? f : (idx + f) / count;
 }
 
-export function chapterLabel(mode, i, chapters) {
+export function chapterLabel(mode, i, chapters, labels = LABELS) {
   const c = chapters[i];
   return mode === 'detail'
-    ? `${c.title || c.id} · in detail`
-    : `Briefing · ${String(i + 1).padStart(2, '0')}/${String(chapters.length).padStart(2, '0')}`;
+    ? fill(labels.stateDetail, { title: c.title || c.id })
+    : fill(labels.stateChapter, { n: String(i + 1).padStart(2, '0'), count: String(chapters.length).padStart(2, '0') });
 }
 
 /**
@@ -75,16 +77,18 @@ const TOPIC_TARGETS = ['top', 'chart-revenue', 'chart-margin', 'chart-segbars', 
 /**
  * What a spoken answer asks for: 'full', a chapter number as a string, or null. Without `chapters` the number counts the
  * author's nine; with them it is the chapter whose title was said, or the one that shows the part of the page the words
- * stand for, so a briefing with fewer or other chapters does not start the wrong one.
+ * stand for, so a briefing with fewer or other chapters does not start the wrong one. In another language than English the
+ * words of the source mean nothing: the titles and the name of the full briefing are left.
  */
-export function matchSpokenTopic(heard, chapters) {
+export function matchSpokenTopic(heard, chapters, labels = LABELS) {
   const h = String(heard).toLowerCase();
   if (!chapters) { for (const [rx, target] of TOPIC_RX) if (rx.test(h)) return target; return null; }
   const at = (test) => { const i = chapters.findIndex(test); return i < 0 ? null : String(i); };
   const title = (c) => String(c.title || c.id || '').toLowerCase();
   const said = at((c) => title(c) === h.trim());
   if (said) return said;
-  for (const [rx, target] of TOPIC_RX) {
+  if (h.includes(labels.full.toLowerCase())) return 'full';
+  if (/^en\b/i.test(labels.lang)) for (const [rx, target] of TOPIC_RX) {
     if (!rx.test(h)) continue;
     const i = target === 'full' ? target : at((c) => c.target === TOPIC_TARGETS[target]);
     if (i) return i;
@@ -146,7 +150,7 @@ const noop = () => {};
  *   speechStart(text), speechPause(), speechResume(), speechStop(), speechBusy() -> bool
  *   chapterStart(index, mode)
  */
-export function createTourEngine({ chapters, lines = {}, clock, ui = {} }) {
+export function createTourEngine({ chapters, lines = {}, clock, ui = {}, labels = LABELS }) {
   const u = new Proxy(ui, { get: (t, k) => (typeof t[k] === 'function' ? t[k].bind(t) : noop) });
   const N = chapters.length;
   let state = 'idle';
@@ -184,11 +188,11 @@ export function createTourEngine({ chapters, lines = {}, clock, ui = {} }) {
   function stopLine() { if (line) { line.stop(); line = null; } }
 
   function openMenu(greet) {
-    setState('menu', 'At your service');
+    setState('menu', labels.stateMenu);
     u.openMenu(greet);
     speakLine(greet ? 'greeting' : 'anything');
     const l = lines[greet ? 'greeting' : 'anything'];
-    if (l) u.announce(`${l.text} Choose the full briefing or a section.`);
+    if (l) u.announce(fill(labels.sayMenu, { text: l.text }));
   }
   function closeMenu() {
     u.closeMenu();
@@ -223,14 +227,14 @@ export function createTourEngine({ chapters, lines = {}, clock, ui = {} }) {
     idx = i;
     const ch = chapters[i];
     const detail = mode === 'detail';
-    setState('live', chapterLabel(mode, i, chapters));
+    setState('live', chapterLabel(mode, i, chapters, labels));
     cues = (detail ? ch.detailCues : ch.cues) || [];
     cueIdx = -1;
     if (narration) narration.stop();
     const duration = detail ? ch.detailDuration : ch.duration;
     narration = createNarration({ duration, clock, onEnded: () => chapterEnded(i) });
     u.chapterStart(i, mode);
-    u.announce(detail ? `${ch.title}, in detail.` : `Chapter ${i + 1} of ${N}: ${ch.title}.`);
+    u.announce(detail ? fill(labels.sayDetail, { title: ch.title }) : fill(labels.sayChapter, { n: String(i + 1), count: String(N), title: ch.title }));
     u.glide(i, duration); // upstream: on loadedmetadata, with the full audio duration
     narration.play();
     u.speechStart(detail ? ch.detail : ch.text);
@@ -255,10 +259,10 @@ export function createTourEngine({ chapters, lines = {}, clock, ui = {} }) {
     u.speechStop();
     u.showCue(null);
     u.setProgress(null);
-    setState('idle', msg || 'Guided tour');
-    if (was !== 'idle') u.announce(msg === 'Briefing complete' ? 'Briefing complete.' : 'Briefing stopped.');
+    setState('idle', msg || labels.stateIdle);
+    if (was !== 'idle') u.announce(msg === labels.stateDone ? labels.sayDone : labels.sayStopped);
   }
-  function finish() { stop('Briefing complete'); }
+  function finish() { stop(labels.stateDone); }
 
   function pauseTour(reason = 'attention') {
     if (state !== 'live') return false;
@@ -268,8 +272,8 @@ export function createTourEngine({ chapters, lines = {}, clock, ui = {} }) {
     if (narration) narration.pause();
     u.pauseGlide();
     u.speechPause();
-    setState('paused', reason === 'user' ? 'Paused' : 'Paused · resumes when you step away');
-    u.announce('Briefing paused.');
+    setState('paused', reason === 'user' ? labels.statePaused : labels.stateWaiting);
+    u.announce(labels.sayPaused);
     return true;
   }
 
@@ -278,8 +282,8 @@ export function createTourEngine({ chapters, lines = {}, clock, ui = {} }) {
     clearLater(resumeTimer); resumeTimer = null;
     pauseReason = null;
     state = 'live';
-    setState('live', chapterLabel(mode, idx, chapters));
-    u.announce('Briefing resumed.');
+    setState('live', chapterLabel(mode, idx, chapters, labels));
+    u.announce(labels.sayResumed);
     if (narration && !narration.ended && narration.currentTime > 0) {
       narration.play();
       u.speechResume();
