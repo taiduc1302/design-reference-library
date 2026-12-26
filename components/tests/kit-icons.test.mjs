@@ -42,9 +42,12 @@ test('size, stroke and class are checked, so no option can leave its attribute',
   assert.match(renderIcon('x', { size: 16 }), /width="16" height="16" viewBox="0 0 24 24"/);
   assert.match(renderIcon('x', { size: '1em' }), /width="1em" height="1em"/);
   assert.match(renderIcon('x', { className: 'a b-c' }), /class="ki a b-c"/);
-  for (const size of [0, 7, 257, NaN, Infinity, '16', '1em" onload="x', '', null, {}]) assert.throws(() => renderIcon('x', { size }), RangeError, String(size));
+  for (const size of [0, 7, 257, NaN, Infinity, '16', '0em', '0.1em', '9999em', '1em" onload="x', '', null, {}]) assert.throws(() => renderIcon('x', { size }), RangeError, String(size));
   for (const strokeWidth of [0, 5, NaN, '2', null]) assert.throws(() => renderIcon('x', { strokeWidth }), RangeError, String(strokeWidth));
   for (const label of ['', '  ', 5, {}]) assert.throws(() => renderIcon('x', { label }), TypeError, String(label));
+  assert.match(renderIcon('x', { size: '1.25rem' }), /width="1.25rem"/);
+  assert.throws(() => renderIcon('x', { lable: 'Late' }), { name: 'TypeError', message: /^lable is not an option; use size, label/ });
+  for (const options of ['x', 5, true, ['label']]) assert.throws(() => renderIcon('x', options), { name: 'TypeError', message: 'options must be an object' }, String(options));
   for (const className of ['a"b', '<', 5, null]) assert.throws(() => renderIcon('x', { className }), TypeError, String(className));
 });
 

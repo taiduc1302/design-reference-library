@@ -3,7 +3,7 @@
 
 Input is a folder with the files named in ICONS (download them yourself from
 lucide-icons/lucide at COMMIT, folder icons/; this script does no network access).
-Only the five plain shapes and their number attributes are let through, so nothing
+Only plain shapes (the seven of SHAPES) and their number attributes are let through, so nothing
 that runs or loads can enter the library this way. The git blob id of every source
 file is written beside its drawing: components/tests/kit-icons.test.mjs rebuilds
 each file from the drawing and compares the id, so a changed icon is noticed

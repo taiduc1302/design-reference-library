@@ -38,19 +38,22 @@ function closest(name) {
  * One icon as an SVG string. It takes the text colour (`currentColor`).
  * @param {string} name a name of ICON_NAMES or an alias
  * @param {{ size?: number|string, label?: string, strokeWidth?: number, className?: string }} [options]
- *   size: pixels from 8 to 256, or a CSS length in em or rem ("1em" follows the text); default 24.
+ *   size: pixels from 8 to 256, or a CSS length from 0.5 to 16 em or rem ("1em" follows the text); default 24.
  *   label: text alternative. Without it the icon is hidden from assistive technology, so give one whenever no text
  *   beside the icon says the same. In a button or link that already has a name leave it out.
  */
 export function renderIcon(name, options) {
-  const { size = 24, label = null, strokeWidth = 2, className = '' } = options ?? {};
+  if (options !== null && options !== undefined && (typeof options !== 'object' || Array.isArray(options))) throw new TypeError('options must be an object');
+  // A misspelt label would leave the icon without a name, so a name that is not an option is refused.
+  const { size = 24, label = null, strokeWidth = 2, className = '', ...other } = options ?? {};
+  for (const k of Object.keys(other)) throw new TypeError(`${k} is not an option; use size, label, strokeWidth, className`);
   const key = resolveIconName(name);
   if (!key) {
     const near = closest(name);
     throw new RangeError(`unknown icon ${JSON.stringify(name) ?? String(name)}${near.length ? `; close names: ${near.join(', ')}` : '; see ICON_NAMES'}`);
   }
-  const length = typeof size === 'number' ? (size >= 8 && size <= 256 ? String(size) : null) : /^(\d*\.)?\d+r?em$/.test(size) ? size : null;
-  if (length === null) throw new RangeError('size must be a number from 8 to 256 or a length such as "1em"');
+  const length = typeof size === 'number' ? (size >= 8 && size <= 256 ? String(size) : null) : /^(\d*\.)?\d+r?em$/.test(size) && parseFloat(size) >= 0.5 && parseFloat(size) <= 16 ? size : null;
+  if (length === null) throw new RangeError('size must be a number from 8 to 256 or a length from 0.5 to 16 em or rem, such as "1em"');
   if (typeof strokeWidth !== 'number' || !(strokeWidth >= 0.5 && strokeWidth <= 4)) throw new RangeError('strokeWidth must be a number from 0.5 to 4');
   if (label !== null && (typeof label !== 'string' || !label.trim())) throw new TypeError('label must be a text; leave it out for a decorative icon');
   if (typeof className !== 'string' || !/^[\w -]*$/.test(className)) throw new TypeError('className must be class names separated by spaces');
