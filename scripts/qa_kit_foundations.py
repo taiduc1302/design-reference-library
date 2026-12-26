@@ -110,7 +110,7 @@ def main() -> None:
         page = open_page(TYPE, 1440)
         page.wait_for_function("document.documentElement.dataset.font !== undefined")
         check('type: whenFontReady reports the font', page.evaluate('document.documentElement.dataset.font') == 'ready')
-        faces = page.evaluate("[...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.unicodeRange.slice(0, 6))")
+        faces = page.evaluate("[...document.fonts].filter((f) => f.status === 'loaded' && f.family.replaceAll('\"', '') === 'Inter').map((f) => f.unicodeRange.slice(0, 6))")
         check('type: Latin and Cyrillic files are loaded', len(faces) == 2, faces)
         digits = {d: page.evaluate(WIDTH, [d * 10, 'kt kt-num', '']) for d in '0123456789'}
         check('type: every digit has one width with kt-num', max(digits.values()) - min(digits.values()) < 0.05, digits)

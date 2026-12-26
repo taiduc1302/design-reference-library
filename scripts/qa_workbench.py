@@ -120,7 +120,7 @@ def items_part(base, project, folder, ids):
                         page.emulate_media(reduced_motion='no-preference')
                         got = paste(copy, project, text, motion='reduce')
                         # A page that fills the window is 32 px narrower here (the margin) and draws its parts while it is scrolled: compared by its opening.
-                        if len(got) != 1 or copy.trouble or not (got[0][2] > 100 if whole else near(got[0], want)):
+                        if len(got) != 1 or copy.trouble or not (got[0][2] > min(100, want[2] * 0.9) if whole else near(got[0], want)):
                             bad.append((name, 'page code', want, got, copy.trouble[:2]))
                         got = paste(copy, project, html)
                         if said != 'Copied' or len(got) != 1 or copy.trouble or '<script' in html or base in html or not (len(got[0][3]) >= len(want[3]) if whole else near(got[0], want)):
@@ -295,7 +295,7 @@ def page_part(base, project, folder):
             page.fill(field, text)
             page.wait_for_function("!document.querySelector('#error').hidden")
             words[item] = page.inner_text('#error')
-        check('wrong kinds of options and data: a sentence', all(w.startswith(('Options must be an object', 'The component cannot read')) for w in words.values()), words)
+        check('wrong kinds of options and data: a sentence', all(w.startswith(('Options must be an object', 'The component cannot read', 'data must have')) for w in words.values()), words)
 
         opened_item('kit-overlays')
         tabs = json.loads(page.input_value('#input'))

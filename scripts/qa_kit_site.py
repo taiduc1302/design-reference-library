@@ -233,7 +233,7 @@ def main() -> None:
         check('a dark page prints dark on white', ink == ['rgb(255, 255, 255)', 'rgb(27, 36, 48)'], ink)
         for which in ('light', 'article'):
             text, heads, _ = sheets(which)
-            alone = [h for s in text for h in heads if s.endswith(h)]
+            alone = [h for s in text[:-1] for h in heads if s.endswith(h)]  # the last sheet ends with the foot of the page, whose links have the same names
             split = [v for v, note in (('94.0 %', 'within five minutes'), ('412,000', 'more than the winter')) if which == 'light' and not any(v in s.replace('\u00a0', ' ') and note in s for s in text)]
             check(f'{which} on {len(text)} sheets: no heading alone at the foot, no figure without its note', len(text) > 1 and not alone and not split, (alone, split))
 
