@@ -180,7 +180,7 @@
               "share": {
                 "type": "number",
                 "minimum": 0,
-                "description": "Size of the slice. The label prints its part of the sum of the three; the tooltip and the text alternative print this number with \"%\", so give percentages that add up to 100."
+                "description": "Size of the slice, taken as a part of the sum of the three. The label (up to two decimals), the tooltip and the text alternative print this number with \"%\", so give percentages that add up to 100."
               }
             }
           }
@@ -2679,7 +2679,7 @@
       "mutation": {
         "set": 90
       },
-      "result": "Shares that do not add up to 100: the label prints the part of the sum (63.38%), the text alternative the number given.",
+      "result": "Shares that do not add up to 100: the label and the text alternative print the number given; the slice takes its part of the sum (63.38%).",
       "contains": [
         "Inner Sound 90%"
       ]
