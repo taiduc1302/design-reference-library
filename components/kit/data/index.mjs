@@ -109,19 +109,24 @@ const WORD = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|
 const D2 = '(?:0?[1-9]|[12]\\d|3[01])'; const TWO = new RegExp(`^(?:${D2}/${D2}/|(?:0[1-9]|[12]\\d|3[01])\\.(?:0[1-9]|1[0-2])\\.|${D2}\\.?[ -]${WORD}[ -]'?|${WORD}(?:-'?| '))\\d{2}(?:[ ,]+\\d{1,2}:\\d{2}.*)?$`, 'i'); const CODE = new RegExp(`^(?:${D2}\\.(?:0?[1-9]|1[0-2])\\.|${D2}-${D2}-)\\d{2}$`); const DAYS = /(?<!up)(?:date|datum|day|tag|fecha|дата)$/iu;
 /** Written like a day, but perhaps no real one, or with a year of two digits. */
 const dayLike = (s) => SLASH.test(s) || /^\d{4}([-/.])\d{1,2}\1\d{1,2}(\D|$)/.test(s) || TWO.test(s) || dateOf(s, null) !== null;
-const TIME = '(?:[T ](\\d{2}):(\\d{2})(?::(\\d{2})(?:\\.\\d+)?)?(Z|[-+]\\d{2}:?\\d{2})?)?';
+// 7:40, 07:40:05Z, 9:05:33 AM EST. The name of a zone is left out: a time counts for the day that is written.
+const TIME = '(?:[T ](\\d{1,2}):(\\d{2})(?::(\\d{2})(?:\\.\\d+)?)?(?: ?([AaPp][Mm]))?(Z|[-+]\\d{2}:?\\d{2})?(?: (?:[A-Z]{2,4}T|UTC|MEZ|MESZ)(?:[-+]\\d{1,2}(?::?\\d{2})?)?)?)?';
+/** The hour of a clock with or without am and pm, as two digits, or null. */
+const hourOf = (h, min, half) => { const pm = half?.toLowerCase() === 'pm'; return +min > 59 || (half ? +h < 1 || +h > 12 : +h > 23) ? null : pad(half ? (+h % 12) + (pm ? 12 : 0) : +h); };
+/** 20261001 as banks write a day, or null. Only for a column that is called Date or the like, or that `types` calls one. */
+const eightOf = (s) => { const m = /^((?:1[89]|2[01])\d\d|9999)(\d\d)(\d\d)$/.exec(s); return m && real(+m[1], +m[2], +m[3]) ? `${m[1]}-${m[2]}-${m[3]}` : null; };
 /** An ISO date (2027-03-08, 2027-03, 2027-03-08T07:40), or null. order says how 03/04/2027 is meant. */
 function dateOf(cell, order) {
   const s = cell.trim(); let m = new RegExp(`^(\\d{4})([-/.])(\\d{1,2})\\2(\\d{1,2})${TIME}$`).exec(s);
-  if (m) return real(+m[1], +m[3], +m[4]) && !(+m[5] > 23 || +m[6] > 59) ? `${m[1]}-${pad(m[3])}-${pad(m[4])}${m[5] ? `T${m[5]}:${m[6]}${m[7] ? `:${m[7]}` : ''}${m[8] ?? ''}` : ''}` : null;
+  if (m) { const hour = m[5] && hourOf(m[5], m[6], m[8]); return real(+m[1], +m[3], +m[4]) && hour !== null ? `${m[1]}-${pad(m[3])}-${pad(m[4])}${m[5] ? `T${hour}:${m[6]}${m[7] ? `:${m[7]}` : ''}${m[9] ?? ''}` : ''}` : null; }
   if (MONTH.test(s)) return s;
   const month = (w) => MONTHS.indexOf(w.toLowerCase().slice(0, 3)) + 1;
   m = new RegExp(`^(\\d{1,2})[ -]${WORD}[ ,-]+(\\d{4})$`, 'i').exec(s); if (m) return real(+m[3], month(m[2]), +m[1]) ? `${m[3]}-${pad(month(m[2]))}-${pad(m[1])}` : null;
   m = new RegExp(`^${WORD} (\\d{1,2}),? (\\d{4})$`, 'i').exec(s); if (m) return real(+m[3], month(m[1]), +m[2]) ? `${m[3]}-${pad(month(m[1]))}-${pad(m[2])}` : null;
   m = new RegExp(`^${WORD}[ -](\\d{4})$`, 'i').exec(s); if (m) return `${m[2]}-${pad(month(m[1]))}`;
   m = SLASH.exec(s); if (m && order) {
-    const [d, mo] = order === 'dmy' ? [m[1], m[3]] : [m[3], m[1]]; const half = m[8]?.toLowerCase(); const hour = half ? (+m[5] % 12) + (half === 'pm' ? 12 : 0) : +m[5]; if (!real(+m[4], +mo, +d) || (m[5] && (hour > 23 || +m[6] > 59 || (half && (+m[5] < 1 || +m[5] > 12))))) return null;
-    return `${m[4]}-${pad(mo)}-${pad(d)}${m[5] ? `T${pad(hour)}:${m[6]}${m[7] ? `:${m[7]}` : ''}` : ''}`;
+    const [d, mo] = order === 'dmy' ? [m[1], m[3]] : [m[3], m[1]]; const hour = m[5] && hourOf(m[5], m[6], m[8]); if (!real(+m[4], +mo, +d) || hour === null) return null;
+    return `${m[4]}-${pad(mo)}-${pad(d)}${m[5] ? `T${hour}:${m[6]}${m[7] ? `:${m[7]}` : ''}` : ''}`;
   }
   return null;
 }
@@ -160,19 +165,29 @@ function typeOf(name, cells, mark, dates, wanted) {
   if (wanted === 'number') { const n = numbers(); if (n.bad.length) fail(`column "${name}", ${at(n.bad[0])} is not a number`); if (n.units.length > 1) fail(`column "${name}" holds numbers in ${n.units.map((u) => u || 'no unit').join(' and ')}`); return n.done(); }
   const slash = known.filter((c) => SLASH.test(c.text.trim())); let order = dates; let twoWays = false; let both = null;
   if (slash.length && !order) { const parts = slash.map((c) => SLASH.exec(c.text.trim())); const first = parts.findIndex((p) => +p[1] > 12); const second = parts.findIndex((p) => +p[3] > 12); if (first < 0 !== second < 0) order = first < 0 ? 'mdy' : 'dmy'; else if (first < 0) twoWays = true; else both = [slash[first], slash[second]]; }
-  const days = known.map((c) => dateOf(c.text, order));
+  const eight = wanted === 'date' || DAYS.test(name); const days = known.map((c) => dateOf(c.text, order) ?? (eight ? eightOf(c.text.trim()) : null));
   if (known.length && days.every(Boolean)) { let k = 0; return { type: 'date', values: cells.map((c) => (some.has(c) ? days[k++] : null)), warning: wanted ? undefined : farOff(name, known, days) }; }
   if (wanted === 'date') fail(`column "${name}", ${at(known.find((_, i) => days[i] === null) ?? { line: 1, text: '' })} is not a date${twoWays ? '; say with dates: "dmy" or "mdy" what comes first' : ''}`);
   if (both) return asText(`column "${name}" stays text: ${at(both[0])} begins with the day, ${at(both[1])} with the month`);
   if (twoWays && known.every((c, i) => days[i] || SLASH.test(c.text.trim()))) return asText(`column "${name}", ${at(slash[0])} can be read in two ways, so it stays text; say with dates: "dmy" (day first) or "mdy" (month first)`);
   if (!known.length) return { type: 'text', values: cells.map(() => null), warning: empty ? `column "${name}" is empty` : undefined };
-  const n = numbers(); if (!n.bad.length && n.units.length === 1) return n.done();
-  if (!n.bad.length) return asText(`column "${name}" mixes ${n.units.map((u) => u || 'numbers without a unit').join(' and ')}, so it stays text`);
-  const like = known.filter((c) => dayLike(c.text.trim())); const codes = DAYS.test(name) && known.every((c) => dayLike(c.text.trim()) || CODE.test(c.text.trim())); if (codes || like.length * 2 >= known.length) {
+  const n = numbers(); if (!n.bad.length && n.units.length === 1 && !(eight && days.filter(Boolean).length * 2 >= known.length)) return n.done();
+  if (n.units.length > 1 && !n.bad.length) return asText(`column "${name}" mixes ${n.units.map((u) => u || 'numbers without a unit').join(' and ')}, so it stays text`);
+  const like = known.filter((c, i) => days[i] || dayLike(c.text.trim())); const codes = DAYS.test(name) && known.every((c) => dayLike(c.text.trim()) || CODE.test(c.text.trim())); if (codes || like.length * 2 >= known.length) {
     const odd = known.filter((c, i) => !days[i] && !(twoWays && SLASH.test(c.text.trim()))); const first = odd[0].text.trim(); const short = TWO.test(first) || (codes && CODE.test(first));
     return asText(short ? `column "${name}", ${at(odd[0])} has a year of two digits, so it stays text; write the year with four` : `column "${name}" stays text because ${odd.length} of ${known.length} cells ${odd.length === 1 ? 'is no date' : 'are no dates'}, the first in ${at(odd[0])}`);
   }
   return asText(n.share >= 0.5 ? `column "${name}" stays text because of ${n.bad.length} of ${known.length} cells, the first in ${at(n.bad[0])}` : undefined);
+}
+
+const TOTAL = /^(?:(?:grand|sub)[ -]?)?totals?(?![\p{L}\d])|^(?:gesamt|zwischen)?summe(?!\p{L})|^gesamt$|^sum$|^(?:итого|всего)(?!\p{L})/iu;
+/** A last row of totals, which would double every sum: it alone has no date, and it is called Total, or one of its numbers is the sum of those above. → { date, why } or null */
+function totalsLine(columns, values) {
+  const end = (values[0]?.length ?? 0) - 1; const date = columns.findIndex((c, i) => c.type === 'date' && c.missing === 1 && values[i][end] === null); if (end < 2 || date < 0) return null;
+  const numbers = columns.map((_, i) => i).filter((i) => columns[i].type === 'number' && values[i][end]); if (!numbers.length) return null;
+  const word = columns.findIndex((c, i) => c.type === 'text' && TOTAL.test(values[i][end] ?? '')); if (word >= 0) return { date: columns[date].name, why: `"${columns[word].name}" is ${show(values[word][end])}` };
+  const sum = numbers.find((i) => { const above = values[i].slice(0, end).filter(Boolean); const all = above.reduce((a, v) => a + v, 0); return above.length > 1 && Math.abs(all - values[i][end]) <= 10 ** -columns[i].decimals / 2 + Math.abs(all) * 1e-12; });
+  return sum === undefined ? null : { date: columns[date].name, why: `its "${columns[sum].name}" is the sum of the lines above` };
 }
 
 /**
@@ -213,6 +228,7 @@ export function readCsv(text, options) {
     const same = t.type === 'number' && !types[name] && !t.unit && t.decimals > 1 ? twice(cellsOf[i]) : null; if (same) warnings.push(`column "${name}": ${show(same[0])} and ${show(same[1])} are read as the same number; if they are names, set types: { ${show(name)}: "text" }, if they are numbers, "number"`);
     columns.push({ name, type: t.type, missing: t.values.filter((v) => v === null).length, ...(t.type === 'number' ? { unit: t.unit, decimals: t.decimals, ...(t.grouped ? { grouped: true } : {}) } : {}) }); return t.values;
   });
+  const totals = totalsLine(columns, values); if (totals) warnings.push(`line ${lines.at(-1).line} has no "${totals.date}", which all others have, and ${totals.why}: it looks like a line of totals, and it is counted with the others. If it is one, take it out of the file; if not, write its date`);
   return { columns, rows: lines.map((_, r) => Object.fromEntries(names.map((n, i) => [n, values[i][r]]))), warnings, separator: sep, decimal: mark };
 }
 

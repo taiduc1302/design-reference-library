@@ -14,7 +14,7 @@ A whole page from a file, with filter, figures, charts and table: `python script
 
 ## Reading
 
-`readCsv(text, options)` gives `{ columns, rows, warnings, separator, decimal }`. It finds the separator, the decimal sign, units (`$ € %`), losses in brackets, and dates (`2027-03-08`, `8 March 2027`, `03/08/2027`), which become ISO texts.
+`readCsv(text, options)` gives `{ columns, rows, warnings, separator, decimal }`. It finds the separator, the decimal sign, units (`$ € %`), losses in brackets, and dates (`2027-03-08`, `8 March 2027`, `03/08/2027`, `2027-03-08 7:40`, `2027/03/08 9:05:33 AM EST`; `20270308` in a column that is called Date or the like, elsewhere with `types: { Booked: 'date' }`), which become ISO texts.
 
 **It does not guess.** What can be read in two ways stays text and stands in `warnings`; print them, or ask the person:
 
@@ -29,6 +29,7 @@ A whole page from a file, with filter, figures, charts and table: `python script
 | only `"1,234"` in a file with `,` between its cells | 1234, without a word where nothing in the file speaks for a decimal comma: this one cannot be seen |
 | `"1,2"`, `"2019,2020"` in a file with `,` between its cells | read as 1.2, with a warning, because it may be a list; `types: { Floors: 'text' }` or `decimal: ','` answers it. It does not make 1.2 of `"1,200"` in another column. `"12,14"`, which may be a price, does where fewer columns show a point as in `10.50`; that is asked about too. Prices such as `"12,50"` are not asked about where another column shows `0,5` |
 | `"0,1"`, `"4,05"` or `"1201,315"` as a list of two | read as a number with a decimal comma, and 1.234 beside it as 1234, without a word: this one cannot be seen. Set `types: { Floors: 'text' }` |
+| a last line without a date, where all others have one, that is called `Total` or holds the sum of a column | a row like the others, with a warning that names its line: it doubles every sum. Totals in the middle, two lines of them, or in a file without dates cannot be seen: take them out |
 | `1.1` and `1.10` in one column | read as one number, with a warning; `types: { Chapter: 'text' }` keeps the names apart |
 | `$5` and `€6` in one column, or one `about 6` among numbers | text, with the line of the first such cell |
 | `007`, a whole number of more than 15 digits, `4010-01` | text: a name, not a quantity and not a month |
@@ -57,6 +58,6 @@ A whole page from a file, with filter, figures, charts and table: `python script
 - `missing` says how many rows are in no number of the result. Show it when it is not 0.
 - A month that is not over is shorter than the one before: leave it out with `filterRows`, or say so.
 
-**Limits.** 200,000 rows, 200 columns, UTF-8. No time zones: a time stays as it is written and counts for its day. No joins of two files.
+**Limits.** 200,000 rows, 200 columns, UTF-8. No time zones: a time stays as it is written and counts for its day; `EST` or `GMT+2` behind it is left out. No joins of two files.
 
 **Source and status.** Original code. Tested in Node; the dashboard recipe is checked in Chromium, Firefox and WebKit (what that covers: "Browsers" in `components/kit/README.md` of the library).

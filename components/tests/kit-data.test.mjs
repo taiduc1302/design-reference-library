@@ -95,6 +95,18 @@ test('csv: codes are not months, and a cell that spoils a column of dates is nam
   assert.deepEqual(readCsv('d\n18/03/2026 07:40\n3/4/2026 7:05').rows.map((r) => r.d), ['2026-03-18T07:40', '2026-04-03T07:05']); assert.deepEqual(readCsv('d\n3/18/2026 7:40 PM\n3/4/2026 12:05 AM').rows.map((r) => r.d), ['2026-03-18T19:40', '2026-03-04T00:05']);
 });
 
+test('csv: days as Excel, forms and banks write them', () => {
+  const days = (cells, o, name = 'Date') => readCsv(`${name}\n${cells.join('\n')}`, o).rows.map((r) => r[name]); assert.deepEqual(days(['2026-10-01 7:40', '2026-10-01 17:40', '2026-10-01T07:40:05Z']), ['2026-10-01T07:40', '2026-10-01T17:40', '2026-10-01T07:40:05Z']);
+  assert.deepEqual(days(['2026/10/01 9:05:33 AM EST', '2026/10/01 9:05:33 PM EDT', '2026/10/01 12:05:00 AM GMT+2', '2026/10/01 12:05 pm']), ['2026-10-01T09:05:33', '2026-10-01T21:05:33', '2026-10-01T00:05:00', '2026-10-01T12:05']); for (const bad of ['2026-10-01 24:10', '2026-10-01 13:05 PM', '2026-10-01 7:60', '2026-10-01 7:40 sharp']) assert.equal(types(readCsv(`Date\n${bad}`)), 'text', bad);
+  assert.deepEqual(days(['20261001', '20261130'], undefined, 'Booking date'), ['2026-10-01', '2026-11-30']); assert.deepEqual(days(['20261001'], { types: { Booked: 'date' } }, 'Booked'), ['2026-10-01']); assert.deepEqual(days(['20261001'], undefined, 'Parts'), [20261001]); assert.deepEqual(days(['1', '20261001', '3'], undefined, 'Day'), [1, 20261001, 3]);
+  const odd = readCsv('Date\n20261001\n20261002\n20261301'); assert.equal(types(odd), 'text'); assert.match(odd.warnings.join(), /1 of 3 cells is no date, the first in line 4: "20261301"/);
+});
+
+test('csv: a last line of totals is named, because it doubles every sum', () => {
+  const read = (last, more = '') => readCsv(`Date,Route,V\n2026-10-01,A,5.5\n2026-10-02,B,6\n${more}${last}`).warnings; for (const word of ['Total', 'Grand total', 'TOTAL:', 'Summe', 'Gesamtsumme', 'Итого']) assert.match(read(`,${word},11.50`).join(), /^line 4 has no "Date", which all others have, and "Route" is ".*looks like a line of totals/, word); assert.match(read(',,11.5').join(), /^line 4 .* its "V" is the sum of the lines above/);
+  for (const [last, more] of [[',A,7'], ['2026-10-03,Total,11.5'], [',Total,'], [',,11.5', ',C,0\n'], [',Totally new,3'], [',,0']]) assert.deepEqual(read(last, more), [], last); assert.deepEqual(readCsv('Date,V\n2026-10-01,5\n,5').warnings, []);
+});
+
 test('filterRows: the ends of a time are parts of a date; writeCsv keeps the units', () => {
   const rows = readCsv('D,V\n2026-12-30,1\n2027-01-02,2\n2027-04-02,3').rows; const n = (w) => filterRows(rows, { D: w }).length; assert.deepEqual([n({ from: '2027' }), n({ to: '2026' }), n({ from: '2027-Q1', to: '2027-Q1' }), n({ from: '2027-01-02' })], [2, 1, 1, 2]);
   for (const from of ['01/01/2027', '2027-1', 2027]) refuses(() => n({ from }), /must be a year, a quarter, a month or a day/); refuses(() => filterRows(rows, { V: { from: '2' } }), /must be a number/);
