@@ -434,12 +434,15 @@ export function renderTutorialStep(input, options = {}) {
 // ------------------------------------------------------------------ behaviour
 const FOCUS_ALIAS = { start: 'next' };
 const mounted = new WeakSet(); // tutorial layers that a live mount owns
+const holding = []; // layers that hold the focus of their document, the last one entered at the end
 
 /**
  * Opens the tutorial of a report page over `target` (an element covering the 1280 x 720 canvas; it is made
  * position: relative if static). At 1000 px visual width and above the steps sit at their report positions,
  * scaled with the target; below, each step is a bottom sheet (SOURCE.md D6).
  * Other content of the target stays; a server-rendered step in it (renderTutorialStep) is replaced.
+ * With `focus: false` the step is shown without taking the focus: keys and focus stay with the page until the reader
+ * enters it. Of several open tutorials the last one entered holds the focus.
  * @param {Element} target
  * @param {{page: string, step?: number, onClose?: Function, onStep?: Function, targetsFor?: Function,
  *          trigger?: Element, layout?: 'auto'|'canvas'|'sheet', idPrefix?: string, focus?: boolean}} options
@@ -472,6 +475,9 @@ export function mountTutorial(target, options = {}) {
   const status = root.querySelector('.ctu-sr[role="status"]');
   let marked = null;
   let open = true;
+  const leave = () => { const i = holding.indexOf(root); if (i >= 0) holding.splice(i, 1); };
+  const enter = () => { leave(); holding.push(root); dialog.setAttribute('aria-modal', 'true'); };
+  const holds = () => open && holding.filter((layer) => layer.ownerDocument === doc).at(-1) === root;
 
   function fit() {
     const visual = target.getBoundingClientRect().width;
@@ -513,6 +519,7 @@ export function mountTutorial(target, options = {}) {
   function teardown() {
     if (!open) return false;
     open = false;
+    leave();
     ro?.disconnect();
     doc.removeEventListener('keydown', onKey, true);
     doc.removeEventListener('focusin', onFocusIn);
@@ -548,6 +555,7 @@ export function mountTutorial(target, options = {}) {
   function onClick(event) {
     const btn = event.target.closest?.('.ctu-btn');
     if (!btn || !root.contains(btn)) return;
+    enter(); // Safari does not focus a clicked button
     const { action, kind } = btn.dataset;
     if (action === 'close') close(kind === 'finish' ? 'finish' : 'close');
     else if (action === 'next') api.next({ focusKind: kind, announce: true });
@@ -559,7 +567,7 @@ export function mountTutorial(target, options = {}) {
   }
 
   function onKey(event) {
-    if (!open) return;
+    if (!holds() || event.altKey || event.ctrlKey || event.metaKey) return; // Alt+Left is the browser's way back
     const inside = root.contains(doc.activeElement) || doc.activeElement === doc.body || doc.activeElement == null;
     if (!inside) return;
     const focusKind = doc.activeElement?.dataset?.kind ?? null;
@@ -586,7 +594,9 @@ export function mountTutorial(target, options = {}) {
   }
 
   function onFocusIn(event) {
-    if (open && !root.contains(event.target)) dialog.focus({ preventScroll: true });
+    if (!open) return;
+    if (root.contains(event.target)) enter();
+    else if (holds()) dialog.focus({ preventScroll: true });
   }
 
   const ro = typeof win?.ResizeObserver === 'function' ? new win.ResizeObserver(() => fit()) : null;
@@ -596,7 +606,8 @@ export function mountTutorial(target, options = {}) {
   doc.addEventListener('keydown', onKey, true);
   doc.addEventListener('focusin', onFocusIn);
   const first = computeTutorialStep({ page: options.page, step: index });
-  if (options.focus !== false) dialog.focus({ preventScroll: true });
+  if (options.focus !== false) { enter(); dialog.focus({ preventScroll: true }); }
+  else dialog.setAttribute('aria-modal', 'false'); // until it is entered, screen readers may read the page around it
   mark(first);
   options.onStep?.(first);
   return api;
