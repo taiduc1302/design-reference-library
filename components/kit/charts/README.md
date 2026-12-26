@@ -33,7 +33,7 @@ renderLineChart(data, { style: 'plain', title: 'Ridership', width: 640, theme: '
 - `theme`: `'light'` (default), `'dark'` or `'auto'` (follows the system). The chart paints no ground; it stands on that of the page.
 - Colours and typeface come from the page: `--look-accent`, `--look-text`, `--look-muted`, `--look-line`, `--look-surface`, `--look-font`, `--look-series-2` … `-6`, `--look-good`, `--look-bad`, and the same names after `--look-dark-` for the dark theme. All of them with their values: `PLAIN_ROLES` in [`plain-css.mjs`](./plain-css.mjs). The `--kc-…` properties below are for the other styles.
 - Load Inter for the exact look ([`../type/type.css`](../type/)); without it the system's typeface is taken. A string render lays its text out with the widths of Inter, which are built in; a mounted chart measures the typeface of the page and is drawn again when that has loaded.
-- `LineChart` also takes `axis: 'nice' | 'zero' | { min, max }`, `area: true` (one line, from zero), `labels: 'last' | 'all' | 'none'` and `reference: { value, label }`. The names stand at the ends of the lines while they fit there, otherwise in a legend. Two benchmarks have two kinds of dashes. Dates (`'2027-03-01'`) and rising numbers stand on a true scale.
+- `LineChart` also takes `axis: 'nice' | 'zero' | { min, max }`, `area: true` (one line, from zero), `labels: 'last' | 'all' | 'none'` and `reference: { value, label? }`. The names stand at the ends of the lines while they fit there, otherwise in a legend. Two benchmarks have two kinds of dashes. Dates (`'2027-03-01'`) and rising numbers stand on a true scale.
 - `BarChart` draws one to three series side by side, with `orientation: 'auto' | 'vertical' | 'horizontal'`, `sort`, `highlight` (one bar picked out, the others quiet), `reference` and `labels`. Every bar carries its value; the axis comes back where the values do not fit. A fixed `axis` must hold zero.
 - The name of a `reference` line stands at the line where it is free of bars, values and data lines, otherwise in the legend. The line itself stops at a value.
 - `labels: 'all'` writes the values of the first line beside their points, clear of that line; one that finds no free place is left out, and the tooltip has it. The fixed `axis` of an `area` must hold zero.
@@ -71,7 +71,7 @@ Totals, running totals and differences keep every digit that the values have, up
 | `LineChart`, `city` styles | `axis: 'smart' \| 'data' \| { min, max }`, `subtitle` and `titleColor` (`city-temporal`) |
 | `LineChart`, `assisted` | `surface: 'dark' \| 'paper'`, `axis: 'nice' \| { min, max }`, `area`, `markers`, `labels: 'all' \| 'last' \| 'none'`, `categoryStep` (label every n-th category), `padding: { left, right, top, bottom }`, `legend`, `colors: { series, benchmark }` |
 | `LineChart`, `peaches` | `axis: 'data' \| 'zero'` (zero in view, with its line), `callouts: true \| false \| { high, low }` (captions, default PEAK and LOW), `changeMarks`, `changeLabels: [rise, fall]`, `subtitle`, `badge`, `header`, `colors: { line, high, low, accent }` |
-| `BarChart`, `city` | `orientation`, `reference: number \| { value, label }`, `highlight: category`, `sort`, `rampStep` (grey ramp by distance from the reference), `subtitle` |
+| `BarChart`, `city` | `orientation`, `reference: number \| { value, label? }`, `highlight: category`, `sort`, `rampStep` (grey ramp by distance from the reference), `subtitle` |
 | `BarChart`, `assisted` | `surface` (default `'paper'`), `sort`, `highlight: category \| 'max' \| false` (default: the largest value), `colors: { bar, highlight }` |
 | `BarChart`, `peaches` | `focusSeries: name` (the other part is dimmed and loses its percentages), `highlight: category` (the other rows are dimmed), `sort` (by the share of the first part, or of the one in focus), `subtitle`, `hint` (small caption top right), `colors: { first, second }` |
 | `Sparkline`, `city` | `width`, `height`, `fluid`, `markers: 'extremes' \| 'selected' \| 'none'`, `selected: category`, `lowerIsBetter`, `axisLabels`, `colors`, `animate` |
@@ -102,8 +102,9 @@ The kit's own charts add `--kc-ink` (names and values), `--kc-on-series-1` … `
 - In the calendar Up and Down move by a day, Left and Right by a week. On the donut the pointer finds a part on the ring and in the legend.
 - `prefers-reduced-motion` removes the entrance motion (the kit's own charts have none). `forced-colors` keeps the marks visible: the City charts take system colours; the kit's own charts replace hue by outline and texture; the `assisted` and `peaches` charts keep the author's colours on their own surface (a plate), with the focus ring and tooltip in system colours.
 - A missing value (`null`) is a gap: lines and areas stop and start again, a bar row keeps its place without a bar, and the text alternative says "no data". In a stacked bar the total gets an asterisk, or in share mode the row stays empty; the donut calls its sum the known total; a missing calendar day is an outline. Shares are never rounded to 0 % or 100 % unless that is what they are ("<1%").
+- On a page that is read from the right (`dir="rtl"`) the drawings and their tooltips still run from left to right, in every style.
 - `theme` is for the `plain` style. The `city` and `peaches` looks are light, `assisted` has its dark and its paper surface (`options.surface`).
-- Not run: screen readers, Firefox, Safari, a real Windows contrast theme, touch devices.
+- Not run: screen readers, Firefox, Safari, a page that is read from the right, a real Windows contrast theme, touch devices.
 
 ## Where the look comes from
 

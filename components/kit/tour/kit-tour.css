@@ -1,10 +1,10 @@
 /* Tour kit. Change the look with the custom properties of .kg (guide; .kt belongs to the type kit, which stands on <body>). */
-.kg, .kg-card {
+.kg, .kg-card:where(:not(.kg *)) {
   --kg-surface: var(--look-surface, #FFFFFF); --kg-text: var(--look-text, #1F2733); --kg-muted: var(--look-muted, #566070); --kg-line: var(--look-line, #DEE2E8); --kg-edge: var(--look-edge, #8A95A5); --kg-accent: var(--look-accent, #1D4ED8); --kg-on-accent: var(--look-on-accent, #FFFFFF); --kg-shade: rgb(15 23 42 / 0.6); color-scheme: light;
 }
-.kg[data-theme='dark'], .kg[data-theme='dark'] .kg-card { --kg-surface: var(--look-dark-surface, #1A2029); --kg-text: var(--look-dark-text, #E8ECF2); --kg-muted: var(--look-dark-muted, #A8B2C0); --kg-line: var(--look-dark-line, #323B48); --kg-edge: var(--look-dark-edge, #7C8899); --kg-accent: var(--look-dark-accent, #9DBDF7); --kg-on-accent: var(--look-dark-on-accent, #10192B); --kg-shade: rgb(0 0 0 / 0.72); color-scheme: dark; }
+.kg:where([data-theme='dark']) { --kg-surface: var(--look-dark-surface, #1A2029); --kg-text: var(--look-dark-text, #E8ECF2); --kg-muted: var(--look-dark-muted, #A8B2C0); --kg-line: var(--look-dark-line, #323B48); --kg-edge: var(--look-dark-edge, #7C8899); --kg-accent: var(--look-dark-accent, #9DBDF7); --kg-on-accent: var(--look-dark-on-accent, #10192B); --kg-shade: rgb(0 0 0 / 0.72); color-scheme: dark; }
 @media (prefers-color-scheme: dark) {
-  .kg[data-theme='auto'], .kg[data-theme='auto'] .kg-card { --kg-surface: var(--look-dark-surface, #1A2029); --kg-text: var(--look-dark-text, #E8ECF2); --kg-muted: var(--look-dark-muted, #A8B2C0); --kg-line: var(--look-dark-line, #323B48); --kg-edge: var(--look-dark-edge, #7C8899); --kg-accent: var(--look-dark-accent, #9DBDF7); --kg-on-accent: var(--look-dark-on-accent, #10192B); --kg-shade: rgb(0 0 0 / 0.72); color-scheme: dark; }
+  .kg:where([data-theme='auto']) { --kg-surface: var(--look-dark-surface, #1A2029); --kg-text: var(--look-dark-text, #E8ECF2); --kg-muted: var(--look-dark-muted, #A8B2C0); --kg-line: var(--look-dark-line, #323B48); --kg-edge: var(--look-dark-edge, #7C8899); --kg-accent: var(--look-dark-accent, #9DBDF7); --kg-on-accent: var(--look-dark-on-accent, #10192B); --kg-shade: rgb(0 0 0 / 0.72); color-scheme: dark; }
 }
 .kg { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; overflow: hidden; }
 .kg::backdrop { background: none; }

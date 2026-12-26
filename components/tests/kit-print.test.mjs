@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { renderDocument, renderLetter, renderReport, renderOnePager, renderStandalone, richText, DocumentError, EXAMPLE_LETTER, EXAMPLE_REPORT, EXAMPLE_ONE_PAGER } from '../kit/print/index.mjs';
+import { rulesOf, winner } from './css-weight.mjs';
 
 const report = (body, more = {}) => renderReport({ title: 'T', sections: [{ title: 'S', body }], ...more });
 const refused = (run, message) => assert.throws(run, (e) => e instanceof DocumentError && message.test(e.message), String(message));
@@ -76,6 +77,13 @@ test('every paper size lies upright or on its side, each with a page of its own'
   refused(() => renderLetter({ ...EXAMPLE_LETTER, landscape: true }), /^landscape is not a field here/); refused(() => page({ landscape: 'yes' }), /^landscape must be true or false/);
 });
 
+test('the distance after a text, a list or a table gives way to the one of a heading and of the name under a quote', () => {
+  const rules = rulesOf(readFileSync(new URL('../kit/print/kit-print.css', import.meta.url), 'utf8')).filter((r) => /(^|[ ;])margin(-top)?:/.test(r.body)); const of = (selector) => rules.find((r) => r.selector === selector) ?? assert.fail(`no rule ${selector}`);
+  const after = rules.find((r) => r.selector.endsWith('+ *') && r.selector.includes('blockquote')); for (const kind of ['p', 'ul', 'ol', '.kp-scroll', 'figure', 'aside']) assert.ok(new RegExp(`[(, ]${kind.replace('.', '\\.')}[,)]`).test(after.selector), `${kind} keeps its distance`);
+  assert.equal(winner(rules.find((r) => r.selector.includes('h1, h2, h3, p, ul')), after), after, 'before the margins that are taken away');
+  for (const [selector, size] of [['.kp h2', '8mm'], ['.kp h3', '5mm'], ['.kp :is(h1, h2, h3) + *', '2mm'], ['.kp blockquote footer', '1.5mm']]) { assert.ok(of(selector).body.includes(`margin-top: ${size}`), selector); assert.equal(winner(after, of(selector)), of(selector), selector); }
+});
+
 test('photos: whole pictures in frames of one shape, wrong input is named', () => {
   const draw = (photos) => renderReport({ title: 'T', sections: [{ title: 'S', body: [{ photos }] }] }); const items = [{ src: 'a.jpg', alt: 'Quay "A"', caption: 'Before' }, { src: 'b.jpg', alt: '' }];
   assert.match(draw({ items }), /<div class="kp-photos" style="--kp-ratio:4\/3"><figure class="kp-figure"><img src="a.jpg" alt="Quay &quot;A&quot;"><figcaption>Before<\/figcaption><\/figure><figure class="kp-figure"><img src="b.jpg" alt=""><\/figure><\/div>/);
@@ -85,6 +93,8 @@ test('photos: whole pictures in frames of one shape, wrong input is named', () =
 test('a drawing tells the width it was made for, a table stands in a box that can scroll', () => {
   const one = (block) => renderDocument({ kind: 'report', title: 'T', sections: [{ title: 'S', body: [block] }] });
   assert.match(one({ figure: { html: "<div class='kc'><svg class='a' viewBox='0 0 640 260'></svg></div>" } }), /<figure class="kp-figure" style="--kp-own:640px">/);
+  for (const box of ['0,0,640,400', '0, 0, 640, 400', ' 0 0 640 400 ', '-10-10 640,400', '0 0 6.4e2 400']) assert.match(one({ figure: { html: `<svg data-viewBox="1" height="400" viewBox="${box}"></svg>` } }), /--kp-own:640px/, box);
+  assert.match(one({ figure: { html: '<svg viewBox="" width="120"></svg>' } }), /--kp-own:120px/);
   assert.match(one({ figure: { html: '<svg width="120" height="40"></svg>' } }), /--kp-own:120px/); assert.match(one({ figure: { html: '<svg width="100%"></svg>' } }), /<figure class="kp-figure"><svg/);
   assert.match(one({ table: { columns: ['a'], rows: [['b']] } }), /<div class="kp-scroll"><table class="kp-table">.*<\/table><\/div>/); assert.match(one({ photos: { columns: 4, items: [{ src: 'a.jpg', alt: '' }] } }), /style="--kp-photos:4;--kp-ratio/);
 });

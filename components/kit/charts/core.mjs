@@ -103,6 +103,13 @@ export function highlightOption(fn, value, labels) {
   return label;
 }
 
+/** options.reference.label, the name of a reference line: a text or a number. null says "no name", as leaving it out does. */
+export function referenceLabel(fn, value) {
+  if (value === undefined || value === null) return '';
+  if (typeof value !== 'string' && typeof value !== 'number') fail(fn, `options.reference.label must be a text, got ${show(value)}`);
+  return String(value);
+}
+
 // ------------------------------------------------------------------ data shapes
 export const ROLES = Object.freeze(['primary', 'benchmark', 'series']);
 const isLabel = (c) => typeof c === 'string' || (typeof c === 'number' && Number.isFinite(c));

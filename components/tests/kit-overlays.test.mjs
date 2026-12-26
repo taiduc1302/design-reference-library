@@ -80,6 +80,6 @@ test('the stylesheet asks for nothing from outside and gives every theme the sam
   const css = readFileSync(new URL('../kit/overlays/kit-overlays.css', import.meta.url), 'utf8');
   assert.doesNotMatch(css, /https?:|@import|url\(/);
   const roles = (block) => [...block.matchAll(/(--ko-[\w-]+):/g)].map((m) => m[1]).filter((r) => r !== '--ko-radius').sort();
-  const blocks = [/\.ko \{([\s\S]*?)\n\}/, /\.ko\[data-theme='dark'\] \{([\s\S]*?)\n\}/, /\.ko\[data-theme='auto'\] \{([\s\S]*?)\n {2}\}/].map((r) => r.exec(css)[1]);
+  const blocks = [/\.ko \{([\s\S]*?)\n\}/, /\.ko:where\(\[data-theme='dark'\]\) \{([\s\S]*?)\n\}/, /\.ko:where\(\[data-theme='auto'\]\) \{([\s\S]*?)\n {2}\}/].map((r) => r.exec(css)[1]);
   assert.deepEqual(roles(blocks[1]), roles(blocks[0])); assert.equal(blocks[2].replace(/\s+/g, ' ').trim(), blocks[1].replace(/\s+/g, ' ').trim());
 });

@@ -10,12 +10,12 @@
   container-type: inline-size; box-sizing: border-box; min-width: 0; padding: 1rem; background: var(--ks-surface); color: var(--ks-text); color-scheme: light;
   font: 400 0.875rem/1.4 var(--ks-font, var(--look-font, 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif)); font-variant-numeric: tabular-nums;
 }
-.ks[data-theme='dark'] {
+.ks:where([data-theme='dark']) {
   --ks-surface: var(--look-dark-surface, #14181F); --ks-text: var(--look-dark-text, #E8ECF2); --ks-muted: var(--look-dark-muted, #A8B2C0); --ks-line: var(--look-dark-line, #2C3440); --ks-off: var(--look-dark-tint, #1C222B);
   --ks-bar: var(--look-dark-accent-soft, #26406E); --ks-bar-edge: var(--look-dark-accent, #6592E0); --ks-crit: #5E2A1E; --ks-crit-edge: #E0765F; --ks-mark: var(--look-dark-text, #E8ECF2); --ks-link: var(--look-dark-muted, #8390A2); --ks-base: var(--look-dark-muted, #8390A2); --ks-focus: var(--look-dark-accent, #9DBDF7); color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
-  .ks[data-theme='auto'] {
+  .ks:where([data-theme='auto']) {
     --ks-surface: var(--look-dark-surface, #14181F); --ks-text: var(--look-dark-text, #E8ECF2); --ks-muted: var(--look-dark-muted, #A8B2C0); --ks-line: var(--look-dark-line, #2C3440); --ks-off: var(--look-dark-tint, #1C222B);
     --ks-bar: var(--look-dark-accent-soft, #26406E); --ks-bar-edge: var(--look-dark-accent, #6592E0); --ks-crit: #5E2A1E; --ks-crit-edge: #E0765F; --ks-mark: var(--look-dark-text, #E8ECF2); --ks-link: var(--look-dark-muted, #8390A2); --ks-base: var(--look-dark-muted, #8390A2); --ks-focus: var(--look-dark-accent, #9DBDF7); color-scheme: dark;
   }

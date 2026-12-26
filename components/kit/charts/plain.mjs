@@ -2,7 +2,7 @@
  * Style "plain": the neutral look of the other kits (Inter, one accent, light and dark) for any page. Line and area chart, bars and grouped
  * bars, sparkline and delta pill are drawn here; the kit's own chart types take the same style through marks.mjs. Original code.
  */
-import { esc, r2, fail, sizeOption, numberFormat, describeSeries, srTable, shell, oneOf, highlightOption } from './core.mjs';
+import { esc, r2, fail, sizeOption, numberFormat, describeSeries, srTable, shell, oneOf, highlightOption, referenceLabel } from './core.mjs';
 import { drawable, niceAxis, plus, same } from './scale.mjs';
 import { SLOTS, colorOf, markStyle, textures, flag, needHeight, ruler, fitText, label, axisLabels, legend, swatch, mark, grid, spacedAxis, overhang, bandLabels, drawing } from './marks.mjs';
 import { PLAIN_CSS } from './plain-css.mjs';
@@ -18,7 +18,7 @@ function referenceOption(fn, v) {
   if (v === undefined || v === null || v === false) return null;
   const r = typeof v === 'object' ? v : { value: v };
   if (typeof r.value !== 'number' || !Number.isFinite(r.value) || !drawable(r.value)) fail(fn, `options.reference must be a number or { value, label }, got ${JSON.stringify(v)}`);
-  return { value: r.value, label: r.label === undefined ? '' : String(r.label) };
+  return { value: r.value, label: referenceLabel(fn, r.label) };
 }
 /** The reference line as a row of the legend: for a name that finds no free place at the line itself. */
 const referenceKey = (reference) => ({ name: reference.label, w: 16, key: (x, y) => `<path class='kcp-ref' d='M${r2(x)} ${r2(y)}h16'/>` });
@@ -171,14 +171,15 @@ export function plainBars(norm, o, env, atLine = true) { // atLine as in plainLi
   const cross = (r, k, j) => (vertical ? x0 : y0) + band * (r + 0.5) - ((m - 1) * pitch + thick) / 2 + j * pitch;
 
   const points = []; let drawn = ''; const taken = []; const said = []; // boxes of the bars and their values; of the values alone
+  const up = hi > 0 || lo === 0; // where a dash stands: beyond the zero line, as a value does; before it only where all bars go that way
   if (!norm.empty) rows.forEach((r, k) => {
     const mid = (vertical ? x0 : y0) + band * (k + 0.5);
     if (!vertical) drawn += label(nameWidth - 10, mid, fitText(r.name, nameWidth - 10, nameOf(r)), { cls: r.name === highlight ? 'kcx__cat kcx__strong' : 'kcx__cat', anchor: 'end', full: r.name });
     else drawn += names.draw(k, r.name, mid, H - 9, W, r.name === highlight);
     r.values.forEach((v, j) => {
       const c = cross(k, r, j); const centre = c + thick / 2;
-      if (v === null) { const y = at(0) + (hi > 0 ? -9 : 9); // no value: a dash, where it does not run into the next one
-        if (!vertical) { drawn += hi > 0 ? label(at(0) + 6, centre, '–') : label(at(0) - 6, centre, '–', { anchor: 'end' }); said.push(hi > 0 ? [at(0) + 6, centre - 5, at(0) + 14, centre + 5] : [at(0) - 14, centre - 5, at(0) - 6, centre + 5]); } else if ((m === 1 ? band : pitch) >= width('–') + 3) { drawn += label(centre, y, '–', { anchor: 'middle' }); said.push([centre - 4, y - 5, centre + 4, y + 5]); }
+      if (v === null) { const y = at(0) + (up ? -9 : 9); // no value: a dash, where it does not run into the next one
+        if (!vertical) { drawn += up ? label(at(0) + 6, centre, '–') : label(at(0) - 6, centre, '–', { anchor: 'end' }); said.push(up ? [at(0) + 6, centre - 5, at(0) + 14, centre + 5] : [at(0) - 14, centre - 5, at(0) - 6, centre + 5]); } else if ((m === 1 ? band : pitch) >= width('–') + 3) { drawn += label(centre, y, '–', { anchor: 'middle' }); said.push([centre - 4, y - 5, centre + 4, y + 5]); }
         return; }
       const a = at(0); const b = at(v); const s = slot(r, j); const text = fmt(v); const out = v < 0 ? -1 : 1;
       if (v !== 0) drawn += `<g${markStyle(s)}>${mark('ID', s, bar(vertical, a, b, c, thick))}</g>`;

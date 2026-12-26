@@ -6,7 +6,7 @@
 .kk, .kk-stage {
   --kk-surface: var(--look-surface, #FFFFFF); --kk-text: var(--look-text, #1A212C); --kk-muted: var(--look-muted, #566070); --kk-line: var(--look-line, #C9CFD8); --kk-soft: var(--look-tint, #F1F3F6); --kk-quiet: var(--look-quiet, #AEB8C6); --kk-accent: var(--look-accent, #1D4ED8); --kk-desk: #D9DEE5; color-scheme: light;
 }
-.kk[data-theme='dark'], .kk-stage[data-theme='dark'] {
+:is(.kk, .kk-stage):where([data-theme='dark']) {
   --kk-surface: var(--look-dark-surface, #12161D); --kk-text: var(--look-dark-text, #EDF1F6); --kk-muted: var(--look-dark-muted, #A8B2C0); --kk-line: var(--look-dark-line, #3A4453); --kk-soft: var(--look-dark-tint, #1E2530); --kk-quiet: var(--look-dark-quiet, #56637A); --kk-accent: var(--look-dark-accent, #8FB4F8); --kk-desk: #05070A; color-scheme: dark;
 }
 .kk-stage { margin: 0; background: var(--kk-desk); }
