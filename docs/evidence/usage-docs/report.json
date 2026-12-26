@@ -16,7 +16,7 @@
     "no horizontal overflow",
     "theme probes (1440 only)"
   ],
-  "examples": 7,
+  "examples": 25,
   "failures": 0,
   "results": [
     {
@@ -541,6 +541,1294 @@
             "right": 296,
             "text": 270,
             "graphics": 3,
+            "brokenImages": 0,
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "fontsFailed": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "city-performance-insight",
+      "file": "components/fidelity/city-performance-insight/usage-example.html",
+      "rootSelector": ".cpi",
+      "ok": true,
+      "runs": [
+        {
+          "width": 1440,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 471,
+            "height": 107.69,
+            "left": 16,
+            "right": 487,
+            "text": 255,
+            "graphics": 0,
+            "brokenImages": 0,
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "fontsFailed": []
+          },
+          "themeProbes": [
+            {
+              "css": ".cpi .cpi-box { border-left-color: rgb(1, 2, 3); }",
+              "selector": ".cpi-box",
+              "property": "border-left-color",
+              "expect": "rgb(1, 2, 3)",
+              "got": "rgb(1, 2, 3)",
+              "ok": true
+            },
+            {
+              "css": "body { color: rgb(1, 2, 3); font-size: 30px; }",
+              "selector": ".cpi-text",
+              "property": "color",
+              "expectNot": "rgb(1, 2, 3)",
+              "got": "rgb(71, 85, 105)",
+              "ok": true
+            },
+            {
+              "css": "body { color: rgb(1, 2, 3); font-size: 30px; }",
+              "selector": ".cpi-text",
+              "property": "font-size",
+              "expect": "13px",
+              "got": "13px",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "width": 390,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 358,
+            "height": 150.38,
+            "left": 16,
+            "right": 374,
+            "text": 255,
+            "graphics": 0,
+            "brokenImages": 0,
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "fontsFailed": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "city-dimension-card",
+      "file": "components/fidelity/city-dimension-card/usage-example.html",
+      "rootSelector": ".cdc",
+      "ok": true,
+      "runs": [
+        {
+          "width": 1440,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 222,
+            "height": 215,
+            "left": 16,
+            "right": 238,
+            "text": 140,
+            "graphics": 2,
+            "brokenImages": 0,
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "fontsFailed": []
+          },
+          "themeProbes": [
+            {
+              "css": ".cdc { --cdc-accent: rgb(1, 2, 3); }",
+              "selector": ".cdc-tip",
+              "property": "background-color",
+              "expect": "rgb(1, 2, 3)",
+              "got": "rgb(1, 2, 3)",
+              "ok": true
+            },
+            {
+              "css": ":root { --cdc-accent: rgb(1, 2, 3); }",
+              "selector": ".cdc-tip",
+              "property": "background-color",
+              "expectNot": "rgb(1, 2, 3)",
+              "got": "rgb(0, 102, 204)",
+              "ok": true
+            },
+            {
+              "css": ".cards { --cdc-min-height: 300px; }",
+              "selector": ".cdc",
+              "property": "min-height",
+              "expect": "300px",
+              "got": "300px",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "width": 390,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 222,
+            "height": 215,
+            "left": 16,
+            "right": 238,
+            "text": 140,
+            "graphics": 2,
+            "brokenImages": 0,
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "fontsFailed": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "city-rank-card",
+      "file": "components/fidelity/city-rank-card/usage-example.html",
+      "rootSelector": ".crk",
+      "ok": true,
+      "runs": [
+        {
+          "width": 1440,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 180,
+            "height": 208,
+            "left": 16,
+            "right": 196,
+            "text": 218,
+            "graphics": 0,
+            "brokenImages": 0,
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "fontsFailed": []
+          },
+          "themeProbes": [
+            {
+              "css": ".crk { --crk-accent: rgb(1, 2, 3); }",
+              "selector": ".crk-rank",
+              "property": "color",
+              "expect": "rgb(1, 2, 3)",
+              "got": "rgb(1, 2, 3)",
+              "ok": true
+            },
+            {
+              "css": ":root { --crk-accent: rgb(1, 2, 3); }",
+              "selector": ".crk-rank",
+              "property": "color",
+              "expectNot": "rgb(1, 2, 3)",
+              "got": "rgb(0, 102, 204)",
+              "ok": true
+            },
+            {
+              "css": ".cards { --crk-min-height: 300px; }",
+              "selector": ".crk",
+              "property": "min-height",
+              "expect": "300px",
+              "got": "300px",
+              "ok": true
+            },
+            {
+              "css": ".crk { --crk-accent: rgb(1, 2, 3); }",
+              "selector": ".crk-pill[data-tone=\"down\"]",
+              "property": "color",
+              "expectNot": "rgb(1, 2, 3)",
+              "got": "rgb(199, 91, 91)",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "width": 390,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 180,
+            "height": 208,
+            "left": 16,
+            "right": 196,
+            "text": 218,
+            "graphics": 0,
+            "brokenImages": 0,
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "fontsFailed": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "peaches-test-donut",
+      "file": "components/fidelity/peaches-test-donut/usage-example.html",
+      "rootSelector": ".wtd",
+      "ok": true,
+      "runs": [
+        {
+          "width": 1440,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 400,
+            "height": 400,
+            "left": 16,
+            "right": 416,
+            "text": 99,
+            "graphics": 1,
+            "brokenImages": 0,
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "fontsFailed": []
+          },
+          "themeProbes": [
+            {
+              "css": ".wtd { background: rgb(1, 2, 3); }",
+              "selector": ".wtd",
+              "property": "background-color",
+              "expect": "rgb(1, 2, 3)",
+              "got": "rgb(1, 2, 3)",
+              "ok": true
+            },
+            {
+              "css": ".wtd { background: rgb(1, 2, 3); }",
+              "selector": ".wtd-svg circle[r=\"65\"]",
+              "property": "fill",
+              "expectNot": "rgb(1, 2, 3)",
+              "got": "rgb(55, 42, 35)",
+              "ok": true
+            },
+            {
+              "css": "body { letter-spacing: 5px; }",
+              "selector": ".wtd",
+              "property": "letter-spacing",
+              "expect": "normal",
+              "got": "normal",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "width": 390,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 358,
+            "height": 358,
+            "left": 16,
+            "right": 374,
+            "text": 99,
+            "graphics": 1,
+            "brokenImages": 0,
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "fontsFailed": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "city-ranking-cells",
+      "file": "components/fidelity/city-ranking-cells/usage-example.html",
+      "rootSelector": "img.crc",
+      "ok": true,
+      "runs": [
+        {
+          "width": 1440,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 77,
+            "height": 22,
+            "left": 134.5,
+            "right": 211.5,
+            "text": 0,
+            "graphics": 1,
+            "brokenImages": 0,
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "fontsFailed": []
+          },
+          "themeProbes": [
+            {
+              "css": "table { --crc-width: 120px; }",
+              "selector": "img.crc",
+              "property": "width",
+              "expect": "120px",
+              "got": "120px",
+              "ok": true
+            },
+            {
+              "css": "td { --crc-height: 30px; }",
+              "selector": "img.crc",
+              "property": "height",
+              "expect": "30px",
+              "got": "30px",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "width": 390,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 77,
+            "height": 22,
+            "left": 134.5,
+            "right": 211.5,
+            "text": 0,
+            "graphics": 1,
+            "brokenImages": 0,
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "fontsFailed": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "city-ranking-cells",
+      "file": "components/fidelity/city-ranking-cells/usage-example.html",
+      "rootSelector": "img.crc[data-kind=\"yoy\"]",
+      "ok": true,
+      "runs": [
+        {
+          "width": 1440,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 77,
+            "height": 22,
+            "left": 217.5,
+            "right": 294.5,
+            "text": 0,
+            "graphics": 1,
+            "brokenImages": 0,
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "fontsFailed": []
+          },
+          "themeProbes": [
+            {
+              "css": "table { --crc-width: 120px; }",
+              "selector": "img.crc",
+              "property": "width",
+              "expect": "120px",
+              "got": "120px",
+              "ok": true
+            },
+            {
+              "css": "td { --crc-height: 30px; }",
+              "selector": "img.crc",
+              "property": "height",
+              "expect": "30px",
+              "got": "30px",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "width": 390,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 77,
+            "height": 22,
+            "left": 217.5,
+            "right": 294.5,
+            "text": 0,
+            "graphics": 1,
+            "brokenImages": 0,
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "fontsFailed": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "city-ranking-cells",
+      "file": "components/fidelity/city-ranking-cells/usage-example.html",
+      "rootSelector": "img.crc[data-kind=\"sparkline\"]",
+      "ok": true,
+      "runs": [
+        {
+          "width": 1440,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 77,
+            "height": 22,
+            "left": 134.5,
+            "right": 211.5,
+            "text": 0,
+            "graphics": 1,
+            "brokenImages": 0,
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "fontsFailed": []
+          },
+          "themeProbes": [
+            {
+              "css": "table { --crc-width: 120px; }",
+              "selector": "img.crc",
+              "property": "width",
+              "expect": "120px",
+              "got": "120px",
+              "ok": true
+            },
+            {
+              "css": "td { --crc-height: 30px; }",
+              "selector": "img.crc",
+              "property": "height",
+              "expect": "30px",
+              "got": "30px",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "width": 390,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 77,
+            "height": 22,
+            "left": 134.5,
+            "right": 211.5,
+            "text": 0,
+            "graphics": 1,
+            "brokenImages": 0,
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "fontsFailed": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "city-metric-image",
+      "file": "components/fidelity/city-shared/usage-example.city-metric-image.html",
+      "rootSelector": "#tile",
+      "ok": true,
+      "runs": [
+        {
+          "width": 1440,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 64,
+            "height": 64,
+            "left": 16,
+            "right": 80,
+            "text": 0,
+            "graphics": 1,
+            "brokenImages": 0,
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "fontsFailed": []
+          }
+        },
+        {
+          "width": 390,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 64,
+            "height": 64,
+            "left": 16,
+            "right": 80,
+            "text": 0,
+            "graphics": 1,
+            "brokenImages": 0,
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "fontsFailed": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "with-without-toggle",
+      "file": "components/fidelity/../concepts/with-without-toggle/usage-example.html",
+      "rootSelector": ".wwt",
+      "ok": true,
+      "runs": [
+        {
+          "width": 1440,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 1040,
+            "height": 547.91,
+            "left": 200,
+            "right": 1240,
+            "text": 938,
+            "graphics": 1,
+            "brokenImages": 0,
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "fontsFailed": []
+          },
+          "themeProbes": [
+            {
+              "css": ".wwt { --wwt-ink: rgb(1, 2, 3); }",
+              "selector": ".wwt-title",
+              "property": "color",
+              "expect": "rgb(1, 2, 3)",
+              "got": "rgb(1, 2, 3)",
+              "ok": true
+            },
+            {
+              "css": ":root { --wwt-ink: rgb(1, 2, 3); }",
+              "selector": ".wwt-title",
+              "property": "color",
+              "expectNot": "rgb(1, 2, 3)",
+              "got": "rgb(23, 26, 35)",
+              "ok": true
+            },
+            {
+              "css": ".wwt { --wwt-series-1: rgb(1, 2, 3); }",
+              "selector": ".wwt-seg[data-slot=\"1\"]",
+              "property": "fill",
+              "expect": "rgb(1, 2, 3)",
+              "got": "rgb(1, 2, 3)",
+              "ok": true
+            },
+            {
+              "css": "body { color: rgb(1, 2, 3); }",
+              "selector": ".wwt-title",
+              "property": "color",
+              "expectNot": "rgb(1, 2, 3)",
+              "got": "rgb(23, 26, 35)",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "width": 390,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 358,
+            "height": 968.05,
+            "left": 16,
+            "right": 374,
+            "text": 938,
+            "graphics": 1,
+            "brokenImages": 0,
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "fontsFailed": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "city-executive-summary",
+      "file": "components/fidelity/city-dashboard/usage-example.city-executive-summary.html",
+      "rootSelector": ".cty",
+      "ok": true,
+      "runs": [
+        {
+          "width": 1440,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 1280,
+            "height": 720,
+            "left": 80,
+            "right": 1360,
+            "text": 2052,
+            "graphics": 19,
+            "brokenImages": 0,
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "fontsFailed": []
+          },
+          "themeProbes": [
+            {
+              "css": ".cty { --cty-font: monospace; }",
+              "selector": ".cty",
+              "property": "font-family",
+              "expect": "monospace",
+              "got": "monospace",
+              "ok": true
+            },
+            {
+              "css": ":root { --cty-font: monospace; }",
+              "selector": ".cty",
+              "property": "font-family",
+              "expectNot": "monospace",
+              "got": "\"Segoe UI\", system-ui, -apple-system, \"Helvetica Neue\", Arial, sans-serif",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "width": 390,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 390,
+            "height": 1641.36,
+            "left": 0,
+            "right": 390,
+            "text": 2052,
+            "graphics": 19,
+            "brokenImages": 0,
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "fontsFailed": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "design-system-city",
+      "file": "components/fidelity/design-systems/usage-example-city.html",
+      "rootSelector": ".ex",
+      "ok": true,
+      "runs": [
+        {
+          "width": 1440,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 720,
+            "height": 399,
+            "left": 360,
+            "right": 1080,
+            "text": 357,
+            "graphics": 0,
+            "brokenImages": 0,
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "fontsFailed": []
+          },
+          "themeProbes": [
+            {
+              "css": ":root { --city-accent: rgb(1, 2, 3); }",
+              "selector": ".ex-link",
+              "property": "color",
+              "expect": "rgb(1, 2, 3)",
+              "got": "rgb(1, 2, 3)",
+              "ok": true
+            },
+            {
+              "css": ".ex-main { --city-accent: rgb(1, 2, 3); }",
+              "selector": ".ex-link",
+              "property": "color",
+              "expect": "rgb(1, 2, 3)",
+              "got": "rgb(1, 2, 3)",
+              "ok": true
+            },
+            {
+              "css": "",
+              "selector": ".ex-card:not(.city-contrast-aa) .ex-note",
+              "property": "color",
+              "expect": "rgb(153, 153, 153)",
+              "got": "rgb(153, 153, 153)",
+              "ok": true
+            },
+            {
+              "css": "",
+              "selector": ".city-contrast-aa .ex-note",
+              "property": "color",
+              "expect": "rgb(113, 113, 113)",
+              "got": "rgb(113, 113, 113)",
+              "ok": true
+            },
+            {
+              "css": "",
+              "selector": ".city-contrast-aa .ex-up",
+              "property": "color",
+              "expect": "rgb(62, 129, 129)",
+              "got": "rgb(62, 129, 129)",
+              "ok": true
+            },
+            {
+              "css": ":root { --city-nav-bg: rgb(1, 2, 3); }",
+              "selector": ".ex-nav",
+              "property": "background-color",
+              "expect": "rgb(1, 2, 3)",
+              "got": "rgb(1, 2, 3)",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "width": 390,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 390,
+            "height": 531,
+            "left": 0,
+            "right": 390,
+            "text": 357,
+            "graphics": 0,
+            "brokenImages": 0,
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "fontsFailed": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "design-system-peaches",
+      "file": "components/fidelity/design-systems/usage-example-peaches.html",
+      "rootSelector": ".ex",
+      "ok": true,
+      "runs": [
+        {
+          "width": 1440,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 672,
+            "height": 240.59,
+            "left": 384,
+            "right": 1056,
+            "text": 278,
+            "graphics": 0,
+            "brokenImages": 0,
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "fontsFailed": []
+          },
+          "themeProbes": [
+            {
+              "css": ":root { --peach-accent: rgb(1, 2, 3); }",
+              "selector": "#ports .ex-link",
+              "property": "color",
+              "expect": "rgb(1, 2, 3)",
+              "got": "rgb(1, 2, 3)",
+              "ok": true
+            },
+            {
+              "css": ".ex { --peach-text-secondary: rgb(1, 2, 3); }",
+              "selector": ".ex-sub",
+              "property": "color",
+              "expect": "rgb(1, 2, 3)",
+              "got": "rgb(1, 2, 3)",
+              "ok": true
+            },
+            {
+              "css": ".ex { --peach-text-primary: rgb(1, 2, 3); }",
+              "selector": ".ex h1",
+              "property": "color",
+              "expect": "rgb(61, 47, 40)",
+              "got": "rgb(61, 47, 40)",
+              "ok": true
+            },
+            {
+              "css": "",
+              "selector": "#ports .ex-link",
+              "property": "color",
+              "expect": "rgb(201, 106, 58)",
+              "got": "rgb(201, 106, 58)",
+              "ok": true
+            },
+            {
+              "css": "",
+              "selector": ".peach-contrast-aa .ex-link",
+              "property": "color",
+              "expect": "rgb(167, 87, 46)",
+              "got": "rgb(167, 87, 46)",
+              "ok": true
+            },
+            {
+              "css": "",
+              "selector": ".peach-contrast-aa .ex-label",
+              "property": "color",
+              "expect": "rgb(112, 112, 118)",
+              "got": "rgb(112, 112, 118)",
+              "ok": true
+            },
+            {
+              "css": ":root { --peach-accent: rgb(1, 2, 3); }",
+              "selector": ".peach-contrast-aa .ex-link",
+              "property": "color",
+              "expect": "rgb(167, 87, 46)",
+              "got": "rgb(167, 87, 46)",
+              "ok": true
+            },
+            {
+              "css": "",
+              "selector": ".ex h1",
+              "property": "font-family",
+              "expect": "\"Cormorant Garamond\", Georgia, serif",
+              "got": "\"Cormorant Garamond\", Georgia, serif",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "width": 390,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 390,
+            "height": 372.59,
+            "left": 0,
+            "right": 390,
+            "text": 278,
+            "graphics": 0,
+            "brokenImages": 0,
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "fontsFailed": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "design-system-pbi-theme",
+      "file": "components/fidelity/design-systems/usage-example-pbi-theme.html",
+      "rootSelector": "#report",
+      "ok": true,
+      "runs": [
+        {
+          "width": 1440,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 1440,
+            "height": 900,
+            "left": 0,
+            "right": 1440,
+            "text": 257,
+            "graphics": 0,
+            "brokenImages": 0,
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "fontsFailed": []
+          },
+          "themeProbes": [
+            {
+              "css": "",
+              "selector": ".pbi-btn--brand",
+              "property": "background-color",
+              "expect": "rgb(232, 131, 58)",
+              "got": "rgb(232, 131, 58)",
+              "ok": true
+            },
+            {
+              "css": "",
+              "selector": ".pbi-btn--brand",
+              "property": "color",
+              "expect": "rgb(27, 31, 34)",
+              "got": "rgb(27, 31, 34)",
+              "ok": true
+            },
+            {
+              "css": "",
+              "selector": ".ex-dots li",
+              "property": "background-color",
+              "expect": "rgb(229, 115, 33)",
+              "got": "rgb(229, 115, 33)",
+              "ok": true
+            },
+            {
+              "css": "",
+              "selector": ".pbi-shape--report-header",
+              "property": "border-top-left-radius",
+              "expect": "12px",
+              "got": "12px",
+              "ok": true
+            },
+            {
+              "css": ".ex-row { --pbi-accent-500: rgb(1, 2, 3); }",
+              "selector": ".pbi-shape--metric-highlight",
+              "property": "border-left-color",
+              "expect": "rgb(1, 2, 3)",
+              "got": "rgb(1, 2, 3)",
+              "ok": true
+            },
+            {
+              "css": ".ex-row { --pbi-data-1: rgb(1, 2, 3); }",
+              "selector": ".ex-dots li",
+              "property": "background-color",
+              "expect": "rgb(229, 115, 33)",
+              "got": "rgb(229, 115, 33)",
+              "ok": true
+            },
+            {
+              "css": "#report { --pbi-data-1: rgb(1, 2, 3) !important; }",
+              "selector": ".ex-dots li",
+              "property": "background-color",
+              "expect": "rgb(1, 2, 3)",
+              "got": "rgb(1, 2, 3)",
+              "ok": true
+            },
+            {
+              "css": "#report { --title-color: rgb(1, 2, 3); }",
+              "selector": ".pbi-shape--info-card .pbi-shape__title",
+              "property": "color",
+              "expectNot": "rgb(1, 2, 3)",
+              "got": "rgb(176, 81, 12)",
+              "ok": true
+            },
+            {
+              "css": ".pbi-shape--info-card { --title-color: rgb(1, 2, 3); }",
+              "selector": ".pbi-shape--info-card .pbi-shape__title",
+              "property": "color",
+              "expect": "rgb(1, 2, 3)",
+              "got": "rgb(1, 2, 3)",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "width": 390,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 390,
+            "height": 844,
+            "left": 0,
+            "right": 390,
+            "text": 257,
+            "graphics": 0,
+            "brokenImages": 0,
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "fontsFailed": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "city-tutorial",
+      "file": "components/fidelity/city-tutorial/usage-example.html",
+      "rootSelector": ".ctu",
+      "ok": true,
+      "runs": [
+        {
+          "width": 1440,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 1280,
+            "height": 720,
+            "left": 16,
+            "right": 1296,
+            "text": 344,
+            "graphics": 7,
+            "brokenImages": 0,
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "fontsFailed": []
+          },
+          "themeProbes": [
+            {
+              "css": "#page { --ctu-z: 77; }",
+              "selector": ".ctu[data-layout='canvas']",
+              "property": "z-index",
+              "expect": "77",
+              "got": "77",
+              "ok": true
+            },
+            {
+              "css": ":root { --ctu-z: 77; }",
+              "selector": ".ctu[data-layout='canvas']",
+              "property": "z-index",
+              "expect": "77",
+              "got": "77",
+              "ok": true
+            },
+            {
+              "css": "",
+              "selector": "[data-tutorial-target]",
+              "property": "border-top-width",
+              "expect": "2px",
+              "got": "2px",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "width": 390,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 390,
+            "height": 844,
+            "left": 0,
+            "right": 390,
+            "text": 344,
+            "graphics": 7,
+            "brokenImages": 0,
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "fontsFailed": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "peaches-tutorial",
+      "file": "components/fidelity/peaches-tutorial/usage-example.html",
+      "rootSelector": ".wpt-panel",
+      "ok": true,
+      "runs": [
+        {
+          "width": 1440,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 340,
+            "height": 632,
+            "left": 1084,
+            "right": 1424,
+            "text": 427,
+            "graphics": 7,
+            "brokenImages": 0,
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "fontsFailed": []
+          },
+          "themeProbes": [
+            {
+              "css": ".wpt { --wpt-sans: monospace; }",
+              "selector": ".wpt-panel",
+              "property": "font-family",
+              "expect": "monospace",
+              "got": "monospace",
+              "ok": true
+            },
+            {
+              "css": ":root { --wpt-sans: monospace; }",
+              "selector": ".wpt-panel",
+              "property": "font-family",
+              "expectNot": "monospace",
+              "got": "\"Helvetica Neue\", sans-serif",
+              "ok": true
+            },
+            {
+              "css": "#page { --wpt-z: 77; }",
+              "selector": ".wpt",
+              "property": "z-index",
+              "expect": "77",
+              "got": "77",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "width": 390,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 340,
+            "height": 632,
+            "left": 34,
+            "right": 374,
+            "text": 427,
+            "graphics": 7,
+            "brokenImages": 0,
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "fontsFailed": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "peaches-tutorial",
+      "file": "components/fidelity/peaches-tutorial/usage-example-card.html",
+      "rootSelector": ".wpt-card",
+      "ok": true,
+      "runs": [
+        {
+          "width": 1440,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 1408,
+            "height": 592,
+            "left": 16,
+            "right": 1424,
+            "text": 355,
+            "graphics": 6,
+            "brokenImages": 0,
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "fontsFailed": []
+          }
+        },
+        {
+          "width": 390,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 358,
+            "height": 592,
+            "left": 16,
+            "right": 374,
+            "text": 355,
+            "graphics": 6,
+            "brokenImages": 0,
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "fontsFailed": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "peaches-report-pages",
+      "file": "components/fidelity/peaches-dashboard/usage-example.html",
+      "rootSelector": ".wopd",
+      "ok": true,
+      "runs": [
+        {
+          "width": 1440,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 1440,
+            "height": 810,
+            "left": 0,
+            "right": 1440,
+            "text": 1943,
+            "graphics": 28,
+            "brokenImages": 0,
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "fontsFailed": []
+          },
+          "themeProbes": [
+            {
+              "css": ".wopd { --wopd-jost: monospace; }",
+              "selector": ".wopd",
+              "property": "font-family",
+              "expect": "monospace",
+              "got": "monospace",
+              "ok": true
+            },
+            {
+              "css": ":root { --wopd-jost: monospace; }",
+              "selector": ".wopd",
+              "property": "font-family",
+              "expectNot": "monospace",
+              "got": "Jost, system-ui, sans-serif",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "width": 390,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 390,
+            "height": 1954.23,
+            "left": 0,
+            "right": 390,
+            "text": 1885,
+            "graphics": 28,
+            "brokenImages": 0,
+            "scrollWidth": 390,
+            "innerWidth": 390,
+            "fontsFailed": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "city-report-pages",
+      "file": "components/fidelity/city-dashboard/usage-example-report.html",
+      "rootSelector": ".cty",
+      "ok": true,
+      "runs": [
+        {
+          "width": 1440,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 1440,
+            "height": 810,
+            "left": 0,
+            "right": 1440,
+            "text": 1671,
+            "graphics": 23,
+            "brokenImages": 0,
+            "scrollWidth": 1440,
+            "innerWidth": 1440,
+            "fontsFailed": []
+          },
+          "themeProbes": [
+            {
+              "css": ".cty { --cty-font: monospace; }",
+              "selector": ".cty",
+              "property": "font-family",
+              "expect": "monospace",
+              "got": "monospace",
+              "ok": true
+            },
+            {
+              "css": ":root { --cty-font: monospace; }",
+              "selector": ".cty",
+              "property": "font-family",
+              "expectNot": "monospace",
+              "got": "\"Segoe UI\", system-ui, -apple-system, \"Helvetica Neue\", Arial, sans-serif",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "width": 390,
+          "ok": true,
+          "failures": [],
+          "measured": {
+            "found": true,
+            "width": 390,
+            "height": 2159.56,
+            "left": 0,
+            "right": 390,
+            "text": 1671,
+            "graphics": 23,
             "brokenImages": 0,
             "scrollWidth": 390,
             "innerWidth": 390,
