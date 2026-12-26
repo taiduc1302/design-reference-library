@@ -6,7 +6,7 @@
  * functions the measures use (FORMAT, INT, TOPN with ties, MAXX/MINX year
  * picks) so each component's compute*Model can mirror its measure's VARs.
  */
-import { fixedDigits } from '../rounding.mjs';
+import { fixedDigits } from '../peaches-kpi-row/rounding.mjs';
 import { escapeHtml, safeImageUrl, formatFixed, idStem, toggleExplanation, wireDismissReset } from '../peaches-kpi-row/peaches-kpi-row.mjs';
 
 export { escapeHtml, safeImageUrl, formatFixed, idStem, toggleExplanation, wireDismissReset };

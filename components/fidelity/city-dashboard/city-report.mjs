@@ -387,6 +387,7 @@ export function mountCityReport(target, input, options = {}) {
     const w = root.clientWidth;
     root.dataset.layout = w >= 1000 ? 'canvas' : 'stack';
     root.style.setProperty('--cty-k', String(Math.min(w / 1280, 1.5)));
+    root.toggleAttribute('data-scaled', w !== 1280); // see city-dashboard.css: SVG text in a scaled canvas
   }
   function set(next, { focus } = {}) {
     const merged = { ...state, ...next };

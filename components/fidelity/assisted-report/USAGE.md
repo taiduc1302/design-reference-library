@@ -563,7 +563,7 @@ What you can rely on (after `mountAssistedReport`):
 - `prefers-reduced-motion: reduce`: no reveals, counters, turning cards, moving backgrounds or gliding; the briefing jumps from chapter to chapter. `forced-colors: active` is styled.
 
 Known gaps:
-- The option `reducedMotion: true` on a system that does not ask for it stops the motion made by script only: the film grain, the cube, the scroll line and the idle orb go on (open defect ARP-2).
+- The option `reducedMotion: true` stops all motion, also on a system that does not ask for it: what the script moves and the animations of the stylesheet (class `ar-still` on the root).
 - With a mouse the page replaces the pointer by a dot and a ring. Until the first movement, and always under reduced motion, both sit in the top left corner (ARP-3). To keep the normal pointer: `.ar-root.ar-has-cursor, .ar-root.ar-has-cursor a, .ar-root.ar-has-cursor .ar-btn { cursor: revert; } .ar-cur-dot, .ar-cur-ring { display: none; }`.
 - Small labels are below 4.5:1 contrast in the source's colours (see [Theming](#theming)).
 - Not run: screen readers, Firefox, Safari, touch devices, audible speech, recognition with a microphone.

@@ -176,10 +176,15 @@ export function escapeHtml(value) {
     .replaceAll("'", '&#39;');
 }
 
-/** Half away from zero. This file has no imports, so the rule of components/fidelity/rounding.mjs stands here in short: read at fifteen digits, a half lost to an error of the computation is a half. */
+/** Half away from zero on the printed digits. This file has no imports, so the rule of components/fidelity/peaches-kpi-row/rounding.mjs stands here once more; rounding.test.mjs compares the two. */
 const roundHalfAway = (value, decimals) => {
-  const scaled = Number((Math.abs(value) * 10 ** decimals).toPrecision(15));
-  return Math.sign(value) * Math.floor(scaled + 0.5 + 1e-9) / 10 ** decimals;
+  const size = Math.abs(value);
+  if (size < 1e-6) return 0;
+  const [whole, fraction = ''] = String(size).split('.');
+  if (size >= 2 ** 53 || fraction.length <= decimals) return value;
+  const missing = Math.min(1e-3, Math.max(1e-9, size * 10 ** decimals * 2 ** -51));
+  const up = Number(`0.${fraction.slice(decimals)}`) >= 0.5 - missing;
+  return Math.sign(value) * Number(`${BigInt(whole + fraction.slice(0, decimals)) + (up ? 1n : 0n)}e-${decimals}`);
 };
 
 /** Fixed decimals, en-US grouping, never "-0". */

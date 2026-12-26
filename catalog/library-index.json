@@ -224,7 +224,7 @@
         "modules": [
           "components/fidelity/city-dimension-card/city-dimension-card.mjs",
           "components/fidelity/city-shared/city-shared.mjs",
-          "components/fidelity/rounding.mjs",
+          "components/fidelity/peaches-kpi-row/rounding.mjs",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
         ],
         "styles": [
@@ -236,7 +236,7 @@
           "components/fidelity/city-dimension-card/city-dimension-card.mjs",
           "components/fidelity/city-shared/city-shared.mjs",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
-          "components/fidelity/rounding.mjs"
+          "components/fidelity/peaches-kpi-row/rounding.mjs"
         ],
         "companions": [],
         "items": [
@@ -359,7 +359,7 @@
         "components/fidelity/city-shared/fixtures.mjs",
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
-        "components/fidelity/rounding.mjs"
+        "components/fidelity/peaches-kpi-row/rounding.mjs"
       ],
       "design_system": "design-system-city",
       "design_systems": [
@@ -404,7 +404,7 @@
         "modules": [
           "components/fidelity/city-shared/metric-image.mjs",
           "components/fidelity/city-shared/city-shared.mjs",
-          "components/fidelity/rounding.mjs",
+          "components/fidelity/peaches-kpi-row/rounding.mjs",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
         ],
         "styles": [],
@@ -413,7 +413,7 @@
           "components/fidelity/city-shared/city-shared.mjs",
           "components/fidelity/city-shared/metric-image.mjs",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
-          "components/fidelity/rounding.mjs"
+          "components/fidelity/peaches-kpi-row/rounding.mjs"
         ],
         "companions": [],
         "items": [
@@ -534,7 +534,7 @@
         "components/fidelity/design-systems/city.css",
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
-        "components/fidelity/rounding.mjs"
+        "components/fidelity/peaches-kpi-row/rounding.mjs"
       ],
       "design_system": "design-system-city",
       "design_systems": [
@@ -600,7 +600,7 @@
         "modules": [
           "components/fidelity/city-notifications-panel/city-notifications-panel.mjs",
           "components/fidelity/city-shared/city-shared.mjs",
-          "components/fidelity/rounding.mjs",
+          "components/fidelity/peaches-kpi-row/rounding.mjs",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
         ],
         "styles": [
@@ -612,7 +612,7 @@
           "components/fidelity/city-notifications-panel/city-notifications-panel.mjs",
           "components/fidelity/city-shared/city-shared.mjs",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
-          "components/fidelity/rounding.mjs"
+          "components/fidelity/peaches-kpi-row/rounding.mjs"
         ],
         "companions": [],
         "items": [
@@ -746,7 +746,7 @@
         "components/fidelity/city-shared/fixtures.mjs",
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
-        "components/fidelity/rounding.mjs"
+        "components/fidelity/peaches-kpi-row/rounding.mjs"
       ],
       "design_system": "design-system-city",
       "design_systems": [
@@ -806,7 +806,7 @@
         "modules": [
           "components/fidelity/city-peak-card/city-peak-card.mjs",
           "components/fidelity/city-shared/city-shared.mjs",
-          "components/fidelity/rounding.mjs",
+          "components/fidelity/peaches-kpi-row/rounding.mjs",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
         ],
         "styles": [
@@ -818,7 +818,7 @@
           "components/fidelity/city-peak-card/city-peak-card.mjs",
           "components/fidelity/city-shared/city-shared.mjs",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
-          "components/fidelity/rounding.mjs"
+          "components/fidelity/peaches-kpi-row/rounding.mjs"
         ],
         "companions": [],
         "items": [
@@ -946,7 +946,7 @@
         "components/fidelity/city-shared/fixtures.mjs",
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
-        "components/fidelity/rounding.mjs"
+        "components/fidelity/peaches-kpi-row/rounding.mjs"
       ],
       "design_system": "design-system-city",
       "design_systems": [
@@ -1006,7 +1006,7 @@
         "modules": [
           "components/fidelity/city-performance-insight/city-performance-insight.mjs",
           "components/fidelity/city-shared/city-shared.mjs",
-          "components/fidelity/rounding.mjs",
+          "components/fidelity/peaches-kpi-row/rounding.mjs",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
         ],
         "styles": [
@@ -1018,7 +1018,7 @@
           "components/fidelity/city-performance-insight/city-performance-insight.mjs",
           "components/fidelity/city-shared/city-shared.mjs",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
-          "components/fidelity/rounding.mjs"
+          "components/fidelity/peaches-kpi-row/rounding.mjs"
         ],
         "companions": [],
         "items": [
@@ -1140,7 +1140,7 @@
         "components/fidelity/city-shared/fixtures.mjs",
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
-        "components/fidelity/rounding.mjs"
+        "components/fidelity/peaches-kpi-row/rounding.mjs"
       ],
       "design_system": "design-system-city",
       "design_systems": [
@@ -1201,7 +1201,7 @@
         "modules": [
           "components/fidelity/city-radar/city-radar.mjs",
           "components/fidelity/city-shared/city-shared.mjs",
-          "components/fidelity/rounding.mjs",
+          "components/fidelity/peaches-kpi-row/rounding.mjs",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
         ],
         "styles": [
@@ -1213,7 +1213,7 @@
           "components/fidelity/city-radar/city-radar.mjs",
           "components/fidelity/city-shared/city-shared.mjs",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
-          "components/fidelity/rounding.mjs"
+          "components/fidelity/peaches-kpi-row/rounding.mjs"
         ],
         "companions": [],
         "items": [
@@ -1333,7 +1333,7 @@
         "components/fidelity/city-shared/fixtures.mjs",
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
-        "components/fidelity/rounding.mjs"
+        "components/fidelity/peaches-kpi-row/rounding.mjs"
       ],
       "design_system": "design-system-city",
       "design_systems": [
@@ -1397,7 +1397,7 @@
         "modules": [
           "components/fidelity/city-rank-card/city-rank-card.mjs",
           "components/fidelity/city-shared/city-shared.mjs",
-          "components/fidelity/rounding.mjs",
+          "components/fidelity/peaches-kpi-row/rounding.mjs",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
         ],
         "styles": [
@@ -1409,7 +1409,7 @@
           "components/fidelity/city-rank-card/city-rank-card.mjs",
           "components/fidelity/city-shared/city-shared.mjs",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
-          "components/fidelity/rounding.mjs"
+          "components/fidelity/peaches-kpi-row/rounding.mjs"
         ],
         "companions": [],
         "items": [
@@ -1538,7 +1538,7 @@
         "components/fidelity/city-shared/fixtures.mjs",
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
-        "components/fidelity/rounding.mjs"
+        "components/fidelity/peaches-kpi-row/rounding.mjs"
       ],
       "design_system": "design-system-city",
       "design_systems": [
@@ -1622,7 +1622,7 @@
         "modules": [
           "components/fidelity/city-ranking-cells/city-ranking-cells.mjs",
           "components/fidelity/city-shared/city-shared.mjs",
-          "components/fidelity/rounding.mjs",
+          "components/fidelity/peaches-kpi-row/rounding.mjs",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
         ],
         "styles": [
@@ -1634,7 +1634,7 @@
           "components/fidelity/city-ranking-cells/city-ranking-cells.mjs",
           "components/fidelity/city-shared/city-shared.mjs",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
-          "components/fidelity/rounding.mjs"
+          "components/fidelity/peaches-kpi-row/rounding.mjs"
         ],
         "companions": [],
         "items": [
@@ -1767,7 +1767,7 @@
         "components/fidelity/city-shared/fixtures.mjs",
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
-        "components/fidelity/rounding.mjs"
+        "components/fidelity/peaches-kpi-row/rounding.mjs"
       ],
       "design_system": "design-system-city",
       "design_systems": [
@@ -1831,7 +1831,7 @@
         "modules": [
           "components/fidelity/city-trend-sparkline/city-trend-sparkline.mjs",
           "components/fidelity/city-shared/city-shared.mjs",
-          "components/fidelity/rounding.mjs",
+          "components/fidelity/peaches-kpi-row/rounding.mjs",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
         ],
         "styles": [
@@ -1843,7 +1843,7 @@
           "components/fidelity/city-trend-sparkline/city-trend-sparkline.css",
           "components/fidelity/city-trend-sparkline/city-trend-sparkline.mjs",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
-          "components/fidelity/rounding.mjs"
+          "components/fidelity/peaches-kpi-row/rounding.mjs"
         ],
         "companions": [],
         "items": [
@@ -1964,7 +1964,7 @@
         "components/fidelity/city-trend-sparkline/usage-example.html",
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
-        "components/fidelity/rounding.mjs"
+        "components/fidelity/peaches-kpi-row/rounding.mjs"
       ],
       "design_system": "design-system-city",
       "design_systems": [
@@ -2029,7 +2029,7 @@
         "modules": [
           "components/fidelity/city-tutorial/city-tutorial.mjs",
           "components/fidelity/city-shared/city-shared.mjs",
-          "components/fidelity/rounding.mjs",
+          "components/fidelity/peaches-kpi-row/rounding.mjs",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
         ],
         "styles": [
@@ -2041,7 +2041,7 @@
           "components/fidelity/city-tutorial/city-tutorial.css",
           "components/fidelity/city-tutorial/city-tutorial.mjs",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
-          "components/fidelity/rounding.mjs"
+          "components/fidelity/peaches-kpi-row/rounding.mjs"
         ],
         "companions": [],
         "items": [
@@ -2054,7 +2054,7 @@
         "components/fidelity/city-tutorial/fixtures.mjs",
         "components/fidelity/city-tutorial/city-tutorial.mjs",
         "components/fidelity/city-shared/city-shared.mjs",
-        "components/fidelity/rounding.mjs",
+        "components/fidelity/peaches-kpi-row/rounding.mjs",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
       ],
       "demo": "components/fidelity/city-tutorial/demo.html",
@@ -2173,7 +2173,7 @@
         "components/fidelity/city-tutorial/usage-example.html",
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
-        "components/fidelity/rounding.mjs"
+        "components/fidelity/peaches-kpi-row/rounding.mjs"
       ],
       "design_system": "design-system-city",
       "design_systems": [
@@ -2239,7 +2239,7 @@
         "modules": [
           "components/fidelity/city-yoy-pill/city-yoy-pill.mjs",
           "components/fidelity/city-shared/city-shared.mjs",
-          "components/fidelity/rounding.mjs",
+          "components/fidelity/peaches-kpi-row/rounding.mjs",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
         ],
         "styles": [
@@ -2251,7 +2251,7 @@
           "components/fidelity/city-yoy-pill/city-yoy-pill.css",
           "components/fidelity/city-yoy-pill/city-yoy-pill.mjs",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
-          "components/fidelity/rounding.mjs"
+          "components/fidelity/peaches-kpi-row/rounding.mjs"
         ],
         "companions": [],
         "items": [
@@ -2371,7 +2371,7 @@
         "components/fidelity/city-yoy-pill/usage-example.html",
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
-        "components/fidelity/rounding.mjs"
+        "components/fidelity/peaches-kpi-row/rounding.mjs"
       ],
       "design_system": "design-system-city",
       "design_systems": [
@@ -2449,7 +2449,7 @@
       "dependencies": {
         "modules": [
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
-          "components/fidelity/rounding.mjs"
+          "components/fidelity/peaches-kpi-row/rounding.mjs"
         ],
         "styles": [
           "components/fidelity/fonts/fonts.css",
@@ -2467,7 +2467,7 @@
           "components/fidelity/fonts/jost-latin-300-600.woff2",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.css",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
-          "components/fidelity/rounding.mjs"
+          "components/fidelity/peaches-kpi-row/rounding.mjs"
         ],
         "companions": [],
         "items": [],
@@ -2616,8 +2616,8 @@
         "components/fidelity/peaches-kpi-row/input.schema.json",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.css",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
-        "components/fidelity/peaches-kpi-row/usage-example.html",
-        "components/fidelity/rounding.mjs"
+        "components/fidelity/peaches-kpi-row/rounding.mjs",
+        "components/fidelity/peaches-kpi-row/usage-example.html"
       ],
       "design_system": "design-system-peaches",
       "design_systems": [
@@ -2687,7 +2687,7 @@
         "modules": [
           "components/fidelity/peaches-test-donut/peaches-test-donut.mjs",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
-          "components/fidelity/rounding.mjs"
+          "components/fidelity/peaches-kpi-row/rounding.mjs"
         ],
         "styles": [
           "components/fidelity/fonts/fonts.css",
@@ -2704,9 +2704,9 @@
           "components/fidelity/fonts/instrument-sans-latin-400-700.woff2",
           "components/fidelity/fonts/jost-latin-300-600.woff2",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
+          "components/fidelity/peaches-kpi-row/rounding.mjs",
           "components/fidelity/peaches-test-donut/peaches-test-donut.css",
-          "components/fidelity/peaches-test-donut/peaches-test-donut.mjs",
-          "components/fidelity/rounding.mjs"
+          "components/fidelity/peaches-test-donut/peaches-test-donut.mjs"
         ],
         "companions": [],
         "items": [
@@ -2832,6 +2832,7 @@
         "components/fidelity/fonts/jost-latin-300-600.woff2",
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
+        "components/fidelity/peaches-kpi-row/rounding.mjs",
         "components/fidelity/peaches-test-donut/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-test-donut/SOURCE.md",
         "components/fidelity/peaches-test-donut/USAGE.md",
@@ -2840,8 +2841,7 @@
         "components/fidelity/peaches-test-donut/input.schema.json",
         "components/fidelity/peaches-test-donut/peaches-test-donut.css",
         "components/fidelity/peaches-test-donut/peaches-test-donut.mjs",
-        "components/fidelity/peaches-test-donut/usage-example.html",
-        "components/fidelity/rounding.mjs"
+        "components/fidelity/peaches-test-donut/usage-example.html"
       ],
       "design_system": "design-system-peaches",
       "design_systems": [
@@ -2902,7 +2902,7 @@
         "modules": [
           "components/fidelity/peaches-trade-tower/peaches-trade-tower.mjs",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
-          "components/fidelity/rounding.mjs"
+          "components/fidelity/peaches-kpi-row/rounding.mjs"
         ],
         "styles": [
           "components/fidelity/peaches-trade-tower/peaches-trade-tower.css"
@@ -2910,9 +2910,9 @@
         "assets": [],
         "closure": [
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
+          "components/fidelity/peaches-kpi-row/rounding.mjs",
           "components/fidelity/peaches-trade-tower/peaches-trade-tower.css",
-          "components/fidelity/peaches-trade-tower/peaches-trade-tower.mjs",
-          "components/fidelity/rounding.mjs"
+          "components/fidelity/peaches-trade-tower/peaches-trade-tower.mjs"
         ],
         "companions": [],
         "items": [
@@ -3055,6 +3055,7 @@
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/fixtures.mjs",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
+        "components/fidelity/peaches-kpi-row/rounding.mjs",
         "components/fidelity/peaches-trade-tower/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-trade-tower/SOURCE.md",
         "components/fidelity/peaches-trade-tower/USAGE.md",
@@ -3063,8 +3064,7 @@
         "components/fidelity/peaches-trade-tower/input.schema.json",
         "components/fidelity/peaches-trade-tower/peaches-trade-tower.css",
         "components/fidelity/peaches-trade-tower/peaches-trade-tower.mjs",
-        "components/fidelity/peaches-trade-tower/usage-example.html",
-        "components/fidelity/rounding.mjs"
+        "components/fidelity/peaches-trade-tower/usage-example.html"
       ],
       "design_system": "design-system-peaches",
       "design_systems": [
@@ -3154,7 +3154,7 @@
           "components/fidelity/peaches-tutorial/peaches-tutorial.mjs",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
           "components/fidelity/peaches-tutorial/guides.mjs",
-          "components/fidelity/rounding.mjs"
+          "components/fidelity/peaches-kpi-row/rounding.mjs"
         ],
         "styles": [
           "components/fidelity/fonts/fonts.css",
@@ -3171,10 +3171,10 @@
           "components/fidelity/fonts/instrument-sans-latin-400-700.woff2",
           "components/fidelity/fonts/jost-latin-300-600.woff2",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
+          "components/fidelity/peaches-kpi-row/rounding.mjs",
           "components/fidelity/peaches-tutorial/guides.mjs",
           "components/fidelity/peaches-tutorial/peaches-tutorial.css",
-          "components/fidelity/peaches-tutorial/peaches-tutorial.mjs",
-          "components/fidelity/rounding.mjs"
+          "components/fidelity/peaches-tutorial/peaches-tutorial.mjs"
         ],
         "companions": [],
         "items": [
@@ -3336,6 +3336,7 @@
         "components/fidelity/fonts/jost-latin-300-600.woff2",
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
+        "components/fidelity/peaches-kpi-row/rounding.mjs",
         "components/fidelity/peaches-tutorial/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-tutorial/SOURCE.md",
         "components/fidelity/peaches-tutorial/USAGE.md",
@@ -3346,8 +3347,7 @@
         "components/fidelity/peaches-tutorial/peaches-tutorial.css",
         "components/fidelity/peaches-tutorial/peaches-tutorial.mjs",
         "components/fidelity/peaches-tutorial/usage-example-card.html",
-        "components/fidelity/peaches-tutorial/usage-example.html",
-        "components/fidelity/rounding.mjs"
+        "components/fidelity/peaches-tutorial/usage-example.html"
       ],
       "design_system": "design-system-peaches",
       "design_systems": [
@@ -3739,7 +3739,7 @@
           "components/kit/charts/scatter.mjs",
           "components/kit/charts/spark.mjs",
           "components/kit/charts/ferry.mjs",
-          "components/fidelity/rounding.mjs",
+          "components/fidelity/peaches-kpi-row/rounding.mjs",
           "components/kit/charts/scale.mjs",
           "components/kit/charts/plain-css.mjs",
           "components/fidelity/assisted-report/charts.mjs",
@@ -3810,7 +3810,7 @@
           "components/fidelity/fonts/jost-latin-300-600.woff2",
           "components/fidelity/peaches-dashboard/peaches-dashboard.css",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
-          "components/fidelity/rounding.mjs",
+          "components/fidelity/peaches-kpi-row/rounding.mjs",
           "components/kit/charts/assisted.mjs",
           "components/kit/charts/bar.mjs",
           "components/kit/charts/bullet.mjs",
@@ -3861,7 +3861,7 @@
         "components/kit/charts/scatter.mjs",
         "components/kit/charts/spark.mjs",
         "components/kit/charts/ferry.mjs",
-        "components/fidelity/rounding.mjs",
+        "components/fidelity/peaches-kpi-row/rounding.mjs",
         "components/kit/charts/scale.mjs",
         "components/kit/charts/plain-css.mjs",
         "components/fidelity/assisted-report/charts.mjs",
@@ -4220,7 +4220,7 @@
         "components/fidelity/peaches-dashboard/peaches-dashboard.css",
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
-        "components/fidelity/rounding.mjs",
+        "components/fidelity/peaches-kpi-row/rounding.mjs",
         "components/kit/charts/LICENSE-assisted-report.txt",
         "components/kit/charts/LICENSE-city-sustainability-scorecard.txt",
         "components/kit/charts/LICENSE-the-world-of-peaches.txt",
@@ -4446,7 +4446,7 @@
           "components/fidelity/city-dashboard/city-report.mjs",
           "components/fidelity/city-dashboard/city-report-native.mjs",
           "components/fidelity/city-notifications-panel/city-notifications-panel.mjs",
-          "components/fidelity/rounding.mjs",
+          "components/fidelity/peaches-kpi-row/rounding.mjs",
           "components/fidelity/city-dashboard/city-dashboard.mjs",
           "components/fidelity/city-dashboard/city-data.mjs",
           "components/fidelity/city-dashboard/city-report-data.mjs",
@@ -4518,7 +4518,7 @@
           "components/fidelity/city-yoy-pill/city-yoy-pill.css",
           "components/fidelity/city-yoy-pill/city-yoy-pill.mjs",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
-          "components/fidelity/rounding.mjs",
+          "components/fidelity/peaches-kpi-row/rounding.mjs",
           "components/kit/dashboard/bar-list.mjs",
           "components/kit/dashboard/blocks.mjs",
           "components/kit/dashboard/controls.mjs",
@@ -4596,7 +4596,7 @@
         "components/fidelity/city-dashboard/city-report.mjs",
         "components/fidelity/city-dashboard/city-report-native.mjs",
         "components/fidelity/city-notifications-panel/city-notifications-panel.mjs",
-        "components/fidelity/rounding.mjs",
+        "components/fidelity/peaches-kpi-row/rounding.mjs",
         "components/fidelity/city-dashboard/city-dashboard.mjs",
         "components/fidelity/city-dashboard/city-data.mjs",
         "components/fidelity/city-dashboard/city-report-data.mjs",
@@ -5057,7 +5057,7 @@
         "components/fidelity/city-yoy-pill/city-yoy-pill.mjs",
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
-        "components/fidelity/rounding.mjs",
+        "components/fidelity/peaches-kpi-row/rounding.mjs",
         "components/kit/dashboard/LICENSE-city-sustainability-scorecard.txt",
         "components/kit/dashboard/LICENSE-the-world-of-peaches.txt",
         "components/kit/dashboard/README.md",
@@ -9113,7 +9113,7 @@
           "components/fidelity/city-dashboard/city-art.mjs",
           "components/fidelity/city-dashboard/city-rank-table.mjs",
           "components/fidelity/city-shared/city-shared.mjs",
-          "components/fidelity/rounding.mjs",
+          "components/fidelity/peaches-kpi-row/rounding.mjs",
           "components/fidelity/city-ranking-cells/city-ranking-cells.mjs",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
         ],
@@ -9132,7 +9132,7 @@
           "components/fidelity/city-ranking-cells/city-ranking-cells.mjs",
           "components/fidelity/city-shared/city-shared.mjs",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
-          "components/fidelity/rounding.mjs"
+          "components/fidelity/peaches-kpi-row/rounding.mjs"
         ],
         "companions": [],
         "items": [
@@ -9281,7 +9281,7 @@
         "components/fidelity/city-shared/city-shared.mjs",
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
-        "components/fidelity/rounding.mjs"
+        "components/fidelity/peaches-kpi-row/rounding.mjs"
       ],
       "design_system": "design-system-city",
       "design_systems": [
@@ -9397,7 +9397,7 @@
           "components/fidelity/city-notifications-panel/city-notifications-panel.mjs",
           "components/fidelity/city-shared/city-shared.mjs",
           "components/fidelity/city-dashboard/city-rank-table.mjs",
-          "components/fidelity/rounding.mjs",
+          "components/fidelity/peaches-kpi-row/rounding.mjs",
           "components/fidelity/city-yoy-pill/city-yoy-pill.mjs",
           "components/fidelity/city-trend-sparkline/city-trend-sparkline.mjs",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
@@ -9455,7 +9455,7 @@
           "components/fidelity/city-yoy-pill/city-yoy-pill.css",
           "components/fidelity/city-yoy-pill/city-yoy-pill.mjs",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
-          "components/fidelity/rounding.mjs",
+          "components/fidelity/peaches-kpi-row/rounding.mjs",
           "components/kit/type/inter-cyrillic-400-700.woff2",
           "components/kit/type/inter-latin-400-700.woff2",
           "components/kit/type/inter-latin-ext-400-700.woff2",
@@ -9670,7 +9670,7 @@
         "components/fidelity/city-yoy-pill/city-yoy-pill.mjs",
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
-        "components/fidelity/rounding.mjs",
+        "components/fidelity/peaches-kpi-row/rounding.mjs",
         "components/kit/type/OFL-Inter.txt",
         "components/kit/type/inter-cyrillic-400-700.woff2",
         "components/kit/type/inter-latin-400-700.woff2",
@@ -9770,7 +9770,7 @@
           "components/fidelity/peaches-dashboard/peaches-page-overview.mjs",
           "components/fidelity/peaches-dashboard/peaches-page-trade.mjs",
           "components/fidelity/peaches-dashboard/peaches-page-production.mjs",
-          "components/fidelity/rounding.mjs",
+          "components/fidelity/peaches-kpi-row/rounding.mjs",
           "components/fidelity/peaches-dashboard/peaches-art.mjs",
           "components/fidelity/peaches-trade-tower/peaches-trade-tower.mjs"
         ],
@@ -9801,9 +9801,9 @@
           "components/fidelity/peaches-dashboard/peaches-page-trade.mjs",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.css",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
+          "components/fidelity/peaches-kpi-row/rounding.mjs",
           "components/fidelity/peaches-trade-tower/peaches-trade-tower.css",
-          "components/fidelity/peaches-trade-tower/peaches-trade-tower.mjs",
-          "components/fidelity/rounding.mjs"
+          "components/fidelity/peaches-trade-tower/peaches-trade-tower.mjs"
         ],
         "companions": [],
         "items": [
@@ -10001,10 +10001,10 @@
         "components/fidelity/peaches-kpi-row/fixtures.mjs",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.css",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
+        "components/fidelity/peaches-kpi-row/rounding.mjs",
         "components/fidelity/peaches-trade-tower/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-trade-tower/peaches-trade-tower.css",
-        "components/fidelity/peaches-trade-tower/peaches-trade-tower.mjs",
-        "components/fidelity/rounding.mjs"
+        "components/fidelity/peaches-trade-tower/peaches-trade-tower.mjs"
       ],
       "design_system": "design-system-peaches",
       "design_systems": [

@@ -37,6 +37,10 @@
 /* ---------------------------------------------------------------- canvas */
 .wopd__stage { position: relative; width: 100%; height: calc(720px * var(--wopd-k)); overflow: hidden; }
 .wopd__canvas { position: relative; width: 1280px; height: 720px; transform: scale(var(--wopd-k)); transform-origin: 0 0; background: #F5F5F4; }
+/* Chromium keeps the glyph size and place of SVG text from the layout before the scale was set, so the words of the frame stood
+   beside their icons. With geometricPrecision it measures them without the scale. Only where the canvas is scaled: at 1:1 the
+   letters stay those of the source page. */
+.wopd[data-scaled] .wopd__canvas svg text { text-rendering: geometricPrecision; }
 .wopd__frame { position: absolute; inset: 0; display: block; width: 1280px; height: 720px; }
 .wopd__main { display: contents; }
 .wopd-v {

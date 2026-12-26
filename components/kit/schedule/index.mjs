@@ -154,7 +154,10 @@ function draw(input, options, interactive) {
   const detail = (t) => {
     const parts = [part(range(t.start, t.end), 'ks-dates')];
     if (!t.milestone) parts.push(part(daysText(t.days)));
-    if (t.done !== null) parts.push(part(fill(labels.done, { n: fmt.number.format(Math.round(Number((t.done * 100).toPrecision(15)))) })));
+    if (t.done !== null) { // as in the progress ring: work that is not finished is never "100 %", work that has begun never "0 %"
+      const n = Math.round(Number((t.done * 100).toPrecision(15)));
+      parts.push(part(fill(labels.done, { n: n === 100 && t.done < 1 ? `>${fmt.number.format(99)}` : n === 0 && t.done > 0 ? `<${fmt.number.format(1)}` : fmt.number.format(n) })));
+    }
     if (t.critical) parts.push(part(labels.critical, 'ks-tag'));
     else if (plan.criticalPath) parts.push(part(fill(labels.float, { n: daysText(t.float) })));
     if (t.baseline) parts.push(part(fill(labels.baselineDates, { dates: range(t.baseline.start, t.baseline.end) })));

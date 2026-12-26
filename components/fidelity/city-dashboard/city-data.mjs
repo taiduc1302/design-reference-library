@@ -6,7 +6,7 @@
 //   { cities: [{ city, state?, country?, region? }],
 //     rows: [{ city, year, HousingAffordabilityIndex, TransitScore, GreenSpacePct, EmissionsIndex, LivabilityComposite }] }
 
-import { fixedDigits } from '../rounding.mjs';
+import { fixedDigits } from '../peaches-kpi-row/rounding.mjs';
 import { requireNumber, requireText, requireYear, scaleWarnings } from '../city-shared/city-shared.mjs';
 
 export const METRICS = [

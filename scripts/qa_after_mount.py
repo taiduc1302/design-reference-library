@@ -16,12 +16,14 @@ The port comparisons look at pictures of one mounted item. This script looks at 
   report    Assisted Report: Tab reaches the chart panels, a section link moves the reading position, the option
             reducedMotion stops the shader, the browser voice survives pause and stop, a refused microphone is said;
   gallery   the page can be used by keyboard from the top; a broken catalogue entry is named and hides no other;
-  demos     a state in the address that no fixture has opens the default state.
+  demos     a state in the address that no fixture has opens the default state;
+  scale     words in the drawn frame of a report page stand where the layout says, at 1920 px and after the window changed.
 Nothing leaves the local server. No upstream checkout is needed.
 """
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import re
 import sys
@@ -373,9 +375,14 @@ def part_report(run: Run, only=None):
     page.wait_for_timeout(700)
     draws = page.evaluate('window.__draws')
     run.check('report: the option reducedMotion stops the shader without the system setting', draws == 0, f'{draws} frames in 0.7 s')
+    endless = "[...new Set(document.getAnimations().filter((a) => a.effect.getTiming().iterations === Infinity).map((a) => a.animationName))]"
+    still = page.evaluate(endless)
+    run.check('report: the option reducedMotion stops the animations of the stylesheet too', still == [], still)
     page.evaluate('window.h.destroy()')
     page.evaluate(mount, {})
     page.wait_for_timeout(300)
+    moving = page.evaluate(endless)
+    run.check('report: without the option the same animations run', 'ar-grain' in moving, moving)
     page.evaluate('window.__draws = 0')
     try:  # a busy computer draws two frames in 0.7 s
         page.wait_for_function('window.__draws > 2', timeout=15000)
@@ -443,7 +450,33 @@ def part_demos(run: Run, only=None):
         run.check(f'demos: {path}?{name}=constructor opens the default state', seen[0] == seen[1] and not seen[0]['errors'] and len(seen[0]['text']) > 100, seen[1]['errors'][:1] or seen[1]['chosen'])
 
 
-PARTS = {'destroy': part_destroy, 'repeat': part_repeat, 'city': part_city, 'report': part_report, 'gallery': part_gallery, 'demos': part_demos}
+# ---------------------------------------------------------------- SVG text in a scaled canvas
+def part_scale(run: Run, only=None):
+    """Chromium keeps the size and place of SVG text from the layout before the scale was set; getBoundingClientRect does not
+    show it. So only the words are drawn, black on white: every box of the layout must hold ink, and no ink may lie outside. The style stands there
+    before the mount: a style that comes later makes the browser lay the words out again, and the fault is gone."""
+    from PIL import Image, ImageChops
+    only_words = "html, body { background: #fff !important } body * { visibility: hidden !important } #t svg text { visibility: visible !important; fill: #000 !important } :is(mask, clipPath) * { visibility: visible !important }"
+    boxes = "() => [...document.querySelectorAll('#t .cty__canvas svg text, #t .wopd__canvas svg text')].map((t) => { const b = t.getBoundingClientRect(); return [b.x, b.y, b.right, b.bottom, t.textContent.trim()]; }).filter((b) => b[4] && b[2] > b[0] && b[0] >= 0 && b[3] < innerHeight)"
+    for name in ('city-executive-summary', 'city-report', 'peaches-report'):
+        page = run.open(width=1920, height=1100, reduced_motion='reduce')
+        page.evaluate('Promise.all([...document.fonts].map((f) => f.load()))')  # as on the page of somebody who has the fonts already
+        page.add_style_tag(content=only_words)
+        page.evaluate("async (name) => { await window.__items[name](document.querySelector('#t')); }", name)
+        for width in (1920, 1040):
+            page.set_viewport_size({'width': width, 'height': 1100})
+            page.wait_for_timeout(400)
+            ink = ImageChops.invert(Image.open(io.BytesIO(page.screenshot())).convert('L')).point(lambda v: 255 if v > 110 else 0)
+            words = page.evaluate(boxes)
+            empty = [w[4] for w in words if not ink.crop([round(v) for v in w[:4]]).getbbox()]
+            for w in words:
+                ink.paste(0, (max(0, round(w[0]) - 3), max(0, round(w[1]) - 3), round(w[2]) + 3, round(w[3]) + 3))
+            outside = sum(ink.histogram()[128:])
+            run.check(f'scale: {name} at {width} px draws the words of its frame where the layout has them', len(words) >= 5 and not empty and outside < 5, f'{len(words)} words, without ink: {empty[:4]}, ink outside: {outside} px')
+        page.close()
+
+
+PARTS = {'scale': part_scale, 'destroy': part_destroy, 'repeat': part_repeat, 'city': part_city, 'report': part_report, 'gallery': part_gallery, 'demos': part_demos}
 
 
 def main():

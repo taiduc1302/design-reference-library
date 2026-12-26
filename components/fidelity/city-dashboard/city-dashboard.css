@@ -31,6 +31,10 @@
 /* ---------------------------------------------------------------- canvas */
 .cty__stage { position: relative; width: 100%; height: calc(720px * var(--cty-k)); overflow: hidden; }
 .cty__canvas { position: relative; width: 1280px; height: 720px; transform: scale(var(--cty-k)); transform-origin: 0 0; }
+/* Chromium keeps the glyph size and place of SVG text from the layout before the scale was set, so the words of the frame stood
+   beside their icons. With geometricPrecision it measures them without the scale. Only where the canvas is scaled: at 1:1 the
+   letters stay those of the source page. */
+.cty[data-scaled] .cty__canvas svg text { text-rendering: geometricPrecision; }
 .cty__frame { position: absolute; inset: 0; display: block; width: 1280px; height: 720px; }
 .cty-v { position: absolute; left: calc(var(--x) * 1px); top: calc(var(--y) * 1px); width: calc(var(--w) * 1px); height: calc(var(--h) * 1px); overflow: hidden; z-index: var(--z, 0);
   /* The HTML Content visual's own defaults: 16px text, line-height 1.5 (MEASURED: only this pair puts the

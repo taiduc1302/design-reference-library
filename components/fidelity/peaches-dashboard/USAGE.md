@@ -337,7 +337,6 @@ What you can rely on (after `mountPeachesDashboard`):
 
 Known gaps:
 - In a narrow trend chart (the stack at 390 px) the labels that would run into each other are left out; the tooltip still gives every year (deviation D18).
-- Mounted at 1440 px after the web fonts are already loaded, Chromium paints the title and the sidebar labels beside their places (open defect PPG-10).
 - The tile map carries values as colour only; the numbers are in the Tabular View.
 - Not run: screen readers, Firefox, Safari, a real Windows contrast theme.
 

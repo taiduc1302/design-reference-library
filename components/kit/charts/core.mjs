@@ -8,7 +8,7 @@
  * around them.
  */
 
-import { fixedDigits, roundHalfAway } from '../../fidelity/rounding.mjs';
+import { fixedDigits, roundHalfAway } from '../../fidelity/peaches-kpi-row/rounding.mjs';
 import { MAGNITUDE, drawable } from './scale.mjs';
 import { plainSheet } from './plain-css.mjs';
 
@@ -184,7 +184,7 @@ export function numberFormat(fn, options = {}, defaults = {}) {
       if (u > 0 && roundHalfAway(x / UNITS[u][0], f.decimals) >= 1000) u -= 1;
       x /= UNITS[u][0]; unit = UNITS[u][1];
     }
-    let [int, frac] = fixedDigits(x, f.decimals).split('.');
+    let [int, frac] = (x < 1e21 ? fixedDigits(x, f.decimals) : String(x)).split('.'); // from here on an exponent: the digits would not fit any axis
     if (f.grouping) int = int.replace(/\B(?=(\d{3})+(?!\d))/g, sep.group);
     return (value < 0 ? '-' : f.sign ? '+' : '') + f.prefix + int + (frac ? sep.decimal + frac : '') + unit + f.suffix;
   };

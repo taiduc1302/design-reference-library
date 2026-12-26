@@ -277,6 +277,7 @@ export function fitShell(target, { maxScale = 1.5 } = {}) {
   const k = String(Math.min(w / SHELL_GEOMETRY.canvas.width, maxScale));
   if (root.style.getPropertyValue('--cty-k') === k) return;
   root.style.setProperty('--cty-k', k);
+  root.toggleAttribute('data-scaled', Number(k) !== 1); // see city-dashboard.css: SVG text in a scaled canvas
   const nudge = root.dataset.kdNudge === '1' ? '2' : '1';
   root.dataset.kdNudge = nudge;
   for (const el of root.querySelectorAll('svg text')) el.style.wordSpacing = `0.000${nudge}px`;

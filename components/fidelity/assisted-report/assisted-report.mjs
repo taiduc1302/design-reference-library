@@ -424,6 +424,7 @@ export function mountAssistedReport(host, report, options = {}) {
   host.innerHTML = renderAssistedReport(report, { idPrefix });
   const root = host.querySelector('.ar-root');
   const reduce = options.reducedMotion ?? mq('(prefers-reduced-motion: reduce)');
+  root.classList.toggle('ar-still', reduce); // the stylesheet's own animations stop for the option as for the system setting
   const fine = mq('(pointer: fine)');
   const { fin: F, briefing: B } = report;
 

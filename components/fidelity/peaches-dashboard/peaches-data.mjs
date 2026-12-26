@@ -4,7 +4,7 @@
 // Measures: dax/Page-*.dax. Each function below reproduces the CALCULATE / filter-context logic of one
 // measure's VARs and returns the base values the HTML templates need, keyed like the DAX VARs where useful.
 // The data is a typed, fictional dataset in the FAOSTAT shape (see fixtures.mjs); nothing here fetches data.
-import { fixedDigits, roundHalfAway } from '../rounding.mjs';
+import { fixedDigits, roundHalfAway } from '../peaches-kpi-row/rounding.mjs';
 
 export { roundHalfAway };
 

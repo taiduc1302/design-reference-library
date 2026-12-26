@@ -10,7 +10,7 @@
  * Additions the source does not have: labels of your own (not only years), a number format, label thinning when the
  * points are dense, a single point, an empty state, rows without data, a text alternative, keyboard access (core.mjs).
  */
-import { fixedDigits, roundHalfAway } from '../../fidelity/rounding.mjs';
+import { fixedDigits, roundHalfAway } from '../../fidelity/peaches-kpi-row/rounding.mjs';
 import { esc, r2, fail, sizeOption, numberFormat, describeSeries, srTable, shell, truncate, markId, sealIds, measureOption, colorsOption, oneOf, labelChars, highlightOption } from './core.mjs';
 
 const LINE = 'renderLineChart';

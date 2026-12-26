@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fixedDigits, roundHalfAway } from '../fidelity/rounding.mjs';
+import { fixedDigits, roundHalfAway } from '../fidelity/peaches-kpi-row/rounding.mjs';
 import * as KPI from '../fidelity/peaches-kpi-row/peaches-kpi-row.mjs';
 import { fmt as peachesFmt } from '../fidelity/peaches-dashboard/peaches-data.mjs';
 import { formatDax as cityShared } from '../fidelity/city-shared/city-shared.mjs';
@@ -62,6 +62,8 @@ test('rounding: zero, signs, huge and tiny numbers, and what is no number', () =
   assert.ok(Object.is(roundHalfAway(-0.2), -0));
   assert.deepEqual([-2.5, 2.5, -0.04, 1.5e-7].map((v) => roundHalfAway(v)), [-3, 3, -0, 0]);
   assert.equal(fixedDigits(-2.675, 2), '2.68');
+  assert.equal(fixedDigits(1.5, '2'), '1.50');
+  assert.equal(roundHalfAway(1.255, '2'), 1.26);
   assert.equal(fixedDigits(1.25e-7, 8), '0.00000013');
   assert.equal(fixedDigits(1e21, 1), '1000000000000000000000.0');
   assert.equal(fixedDigits(2 ** 53, 2), '9007199254740992.00');
@@ -70,12 +72,13 @@ test('rounding: zero, signs, huge and tiny numbers, and what is no number', () =
 
 test('rounding: the toggle, which has no imports, rounds like everything else', () => {
   const random = generator(5);
-  for (let i = 0; i < 40000; i += 1) {
-    const decimals = i % 3; const value = Number(((random() - 0.5) * 10 ** (i % 10)).toFixed(i % 5)) * (i % 7 ? 1 : 100 / 3 * 0.03);
-    const want = Number(fixedDigits(value, decimals)) * Math.sign(value);
-    const got = Number(toggleNumber(value, decimals).replaceAll(',', ''));
+  for (let i = 0; i < 60000; i += 1) {
+    const decimals = i % 3; const value = Number(((random() - 0.5) * 10 ** (i % 16)).toFixed(i % 5)) * (i % 7 ? 1 : 100 / 3 * 0.03);
+    const want = roundHalfAway(value, decimals); const got = Number(toggleNumber(value, decimals).replaceAll(',', ''));
     if (got !== (want === 0 ? 0 : want)) assert.equal(got, want, `${value} to ${decimals}`);
   }
+  assert.equal(toggleNumber(36214310203114.73, 2), '36,214,310,203,114.73');
+  assert.equal(toggleNumber(1125899906842624, 0), '1,125,899,906,842,624');
 });
 
 test('rounding: every place that prints a number prints the same one', () => {
@@ -88,4 +91,6 @@ test('rounding: every place that prints a number prints the same one', () => {
   const plan = renderSchedule({ title: 'Paint', tasks: [{ id: 'a', name: 'Paint', start: '2026-03-02', days: 5, done: 0.285 }] });
   assert.match(plan, /29\s?%/);
   assert.doesNotMatch(plan, /28\s?%/);
+  const words = (done) => /(\S+)% done/.exec(renderSchedule({ title: 'Paint', tasks: [{ id: 'a', name: 'Paint', start: '2026-03-02', days: 5, done }] }).replace(/<[^>]+>/g, ' '))[1];
+  assert.deepEqual([0, 0.004, 0.5, 0.996, 1].map((v) => words(v).replaceAll('&lt;', '<').replaceAll('&gt;', '>')), ['0', '<1', '50', '>99', '100']);
 });

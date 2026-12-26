@@ -1,7 +1,7 @@
 import { readCsv, summarise, measure, filterRows, distinct, periodName, writeCsv } from '../../components/kit/data/index.mjs';
 import { mountLineChart, mountBarChart, mountStackedBarChart, renderSparkline, renderDeltaPill } from '../../components/kit/charts/index.mjs';
 import { mountDataTable } from '../../components/kit/dashboard/index.mjs';
-import { roundHalfAway } from '../../components/fidelity/rounding.mjs';
+import { roundHalfAway } from '../../components/fidelity/peaches-kpi-row/rounding.mjs';
 
 // Your numbers are in data.csv, everything the page says about them in data.json: columns, figures, charts. This file joins the two.
 const near = (file) => fetch(new URL(file, import.meta.url)).then((r) => (r.ok ? r : Promise.reject(new Error(`${file}: ${r.status}`))));

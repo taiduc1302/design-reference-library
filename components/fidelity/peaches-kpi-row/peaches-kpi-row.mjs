@@ -12,9 +12,9 @@
  * https:, relative paths (`img/a.png`, `./a.png`, `../a.png`, `/a.png`) or
  * data:image/(png|jpeg|webp|svg+xml) URLs; anything else is dropped.
  */
-import { fixedDigits, roundHalfAway } from '../rounding.mjs';
+import { fixedDigits, roundHalfAway } from './rounding.mjs';
 
-export { roundHalfAway } from '../rounding.mjs';
+export { roundHalfAway } from './rounding.mjs';
 
 export const SOURCE = Object.freeze({
   repository: 'gusbavia/the-world-of-peaches',
@@ -49,7 +49,7 @@ const DEFAULT_LABELS = Object.freeze({
 
 // ---- Number formatting (DAX FORMAT semantics: round half away from zero) ----
 
-/** FORMAT(x, "0.0") / "0" / "0.#" / "0.##" / "#,##0" equivalents. The rounding is the library's one rule (../rounding.mjs). */
+/** FORMAT(x, "0.0") / "0" / "0.#" / "0.##" / "#,##0" equivalents. The rounding is the library's one rule (rounding.mjs). */
 export function formatFixed(value, pattern) {
   if (!Number.isFinite(value)) return '–';
   if (pattern === '#,##0') {

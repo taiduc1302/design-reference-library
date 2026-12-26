@@ -174,6 +174,7 @@ export function mountPeachesDashboard(target, input, options = {}) {
     if (root.dataset.layout !== layout) { root.dataset.layout = layout; drawPageCharts(); }
     else if (layout === 'stack' && target.querySelector("[data-chart='trend']")?.offsetWidth !== drawnWidth) drawPageCharts();
     root.style.setProperty('--wopd-k', String(Math.min(w / 1280, 1.5)));
+    root.toggleAttribute('data-scaled', w !== 1280); // see peaches-dashboard.css: SVG text in a scaled canvas
   }
   let drawnWidth = 0;
   let unbind = null;

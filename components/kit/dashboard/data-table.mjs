@@ -42,7 +42,7 @@
  * Without a browser: `tableView(input)` gives the rows of the current page and the counts,
  * `nextTableState(view, action)` the state after an interaction.
  */
-import { fixedDigits } from '../../fidelity/rounding.mjs';
+import { fixedDigits } from '../../fidelity/peaches-kpi-row/rounding.mjs';
 import { escapeHtml, object, text, number, oneOf, list, ident, host, KitInputError, isMissing, idPrefixOf } from './kit-core.mjs';
 
 /** Provenance: original work of this repository (see the note at the top for where the ideas came from). */

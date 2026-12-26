@@ -862,6 +862,15 @@
   .ar-root .ar-vo-arc .ar-prog { transition: opacity 0.4s; }
 }
 
+/* options.reducedMotion on a system that does not ask for it: the animations of this file stop too */
+.ar-root.ar-still .ar-grain, .ar-root.ar-still .ar-hero-cube, .ar-root.ar-still .ar-scroll-cue::after,
+.ar-root.ar-still .ar-btn-voice.ar-is-live .ar-bv-bars i, .ar-root.ar-still .ar-vo.ar-is-idle .ar-vo-bars i,
+.ar-root.ar-still .ar-vo-menu-hint .ar-dot, .ar-root.ar-still .ar-vo.ar-is-paused .ar-vo-ring { animation: none; }
+.ar-root.ar-still [data-reveal], .ar-root.ar-still .ar-gl-word-in { transition: none; opacity: 1; transform: none; clip-path: none; }
+.ar-root.ar-still .ar-hl { background-size: 100% 72%; }
+.ar-root.ar-still .ar-orbit { width: auto; height: auto; display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+.ar-root.ar-still .ar-orbit .ar-face3d { position: relative; transform: none !important; padding: 1.2rem 1.6rem; }
+
 /* forced colours (Windows High Contrast): keep gradient-clipped text readable */
 @media (forced-colors: active) {
   .ar-root .ar-hero-display, .ar-root .ar-divider-word, .ar-root .ar-closing h2 {

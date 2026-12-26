@@ -17,7 +17,7 @@ Do not use it when
 |---|---|
 | `components/fidelity/fonts/fonts.css` (+ the `woff2` files beside it) | Jost 300–600 for all text, Cormorant Garamond 700 for the hero value. Without it the row falls back to `system-ui` / `Georgia` and the hero value is visibly different. |
 | `components/fidelity/peaches-kpi-row/peaches-kpi-row.css` | All layout and colour; scoped under `.wop-kpi`. Load after `fonts.css` (order only matters for readability; the two do not overlap). |
-| `components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs` | ES module, no dependencies. |
+| `components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs` | ES module; it imports `rounding.mjs` beside it and nothing else. |
 
 The page below works as soon as `components/fidelity/peaches-kpi-row/` and `components/fidelity/fonts/` are served from the same site (any static server; ES modules do not load from `file://`). It is the file [`usage-example.html`](./usage-example.html), embedded by `scripts/build_usage_docs.py` and opened in Chromium by `scripts/qa_usage_examples.py`.
 

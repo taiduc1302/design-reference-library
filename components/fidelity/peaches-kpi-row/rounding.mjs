@@ -3,9 +3,9 @@
  * for the number. No dependencies, no DOM.
  *
  * A computed number often misses a half by the error of the computation: 0.285 * 100 is 28.499999999999996. Such a number
- * counts as the half. "Such" is a distance of at most a billionth of the last printed digit, or of two units in the last
- * binary place of the number where those are larger, and never more than a thousandth of the last printed digit. So no
- * number of up to fifteen digits is moved, unless it lies within that billionth.
+ * counts as the half. "Such" is a distance of at most a billionth of the last printed digit, or of two to four units in the
+ * last binary place of the number where those are larger, and never more than a thousandth of the last printed digit. So
+ * no number of up to fifteen digits is moved, unless it lies within that billionth.
  */
 
 /** The digits of a number below 2 ** 53, before and after the decimal point, without an exponent. */
@@ -29,15 +29,15 @@ function scaledWhole(size, decimals) {
 export function roundHalfAway(value, decimals = 0) {
   const size = Math.abs(value);
   if (!(size < 2 ** 53)) return Number(value);
-  return Math.sign(value) * Number(`${scaledWhole(size, decimals)}e-${decimals}`);
+  return Math.sign(value) * Number(`${scaledWhole(size, Number(decimals))}e-${decimals}`);
 }
 
 /**
  * The size of a number, rounded and with exactly `decimals` digits after the point: fixedDigits(-2.675, 2) is "2.68". The
  * sign is left to the caller, because reports differ on "-0.0". Unlike toFixed it never prints an exponent.
  */
-export function fixedDigits(value, decimals = 0) {
-  const size = Math.abs(value);
+export function fixedDigits(value, places = 0) {
+  const size = Math.abs(value); const decimals = Number(places); // "2" from a form field counts as 2
   if (!Number.isFinite(size)) return String(size);
   const digits = String(scaledWhole(size, decimals)).padStart(decimals + 1, '0');
   return decimals === 0 ? digits : `${digits.slice(0, -decimals)}.${digits.slice(-decimals)}`;
