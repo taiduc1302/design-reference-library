@@ -38,6 +38,9 @@ export function verifyChain(events, anchor) {
   return {ok: true, count: events.length, head: previous};
 }
 
+/** Every time is a UTC text of one form, so comparing the texts compares the times. */
+export const isTime = value => /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(value);
+
 /** `at` always comes from the caller, never from the clock, so a replay gives the same bytes. */
 export function createLedger(saved = []) {
   const chain = verifyChain(saved);
@@ -46,7 +49,7 @@ export function createLedger(saved = []) {
   return {
     get events() { return [...events]; },
     append(kind, at, cause, body) {
-      if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(at)) throw new TypeError(`"at" must look like 2031-04-05T09:00:00Z, not ${at}`);
+      if (!isTime(at)) throw new TypeError(`"at" must look like 2031-04-05T09:00:00Z, not ${at}`);
       const last = events.at(-1);
       if (last && at < last.at) throw new RangeError(`Time runs backwards: ${at} is before ${last.at}`);
       const event = {seq: events.length + 1, at, kind, cause, body: JSON.parse(canonical(body)), previous: last?.hash ?? null};

@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createReceipts, fingerprintOf} from '../pilots/evidence-receipts/receipts.mjs';
-import {verifyChain} from '../pilots/evidence-receipts/ledger.mjs';
+import {createLedger, verifyChain} from '../pilots/evidence-receipts/ledger.mjs';
 import {REPEALED} from '../pilots/evidence-receipts/state.mjs';
 import {buildReport, toMarkdown} from '../pilots/evidence-receipts/report.mjs';
 import {auditReport} from '../pilots/evidence-receipts/audit.mjs';
@@ -20,11 +20,12 @@ function tender(events) {
     version: (version_id, pages, more = {}) => receipts.discover({at: now(), source_id: 'berth', version_id,
       bytes: `${version_id} file`, pages, authority: `cover of ${version_id}`, ...more}).version,
     page: (version, page_id, bytes, ...requirements) => receipts.extract({at: now(), version, page_id, bytes,
-      requirements: requirements.map(([requirement_id, text, change, evidence]) => ({requirement_id, text, change, evidence}))}),
+      requirements: requirements.map(([requirement_id, text, change, evidence, withdraws]) => ({requirement_id, text, change, evidence, withdraws}))}),
+    unreadable: (version, page_id, reason) => receipts.extract({at: now(), version, page_id, unreadable: reason}),
     close: version => receipts.closeScan({at: now(), version}),
-    accept: (requirement_id, text, more = {}, key) => receipts.review(signed('review', {at: now(), requirement_id,
+    accept: (requirement_id, text, more = {}, key) => receipts.review(signed('review', receipts.document, {at: now(), requirement_id,
       fingerprint: text === REPEALED ? text : fingerprintOf(text), decision: 'accepted', actor: 'reviewer-1', evidence: 'review sheet 1', ...more}, key)),
-    resolve: (hold, more = {}, key) => receipts.resolve(signed('resolve', {at: now(), hold, actor: 'reviewer-1', evidence: 'minutes, item 2', ...more}, key)),
+    resolve: (hold, more = {}, key) => receipts.resolve(signed('resolve', receipts.document, {at: now(), hold, actor: 'reviewer-1', evidence: 'minutes, item 2', ...more}, key)),
     apply: (requirement_id, text, output = 'work plan') => receipts.apply({at: now(), requirement_id, fingerprint: fingerprintOf(text), output,
       by: 'reading-agent', evidence: 'plan revision 1'}),
     report() {
@@ -38,6 +39,7 @@ function tender(events) {
   };
   return t;
 }
+const reasons = t => t.holds().map(h => [h.requirement_id, h.reason.split(':')[0]]);
 const base = (t, ...requirements) => {
   const v = t.version('Base', ['p1']);
   t.page(v, 'p1', 'base page', ...requirements);
@@ -103,7 +105,13 @@ test('fixture 3: identical bytes under another page number are reported and not 
   // The same bytes, but this time the reader found less on them.
   const again = t.version('Copy', ['p1'], {follows: 'Base'});
   t.page(again, 'p1', 'same bytes');
-  assert.equal(t.holds()[0].reason.split(':')[0], 'extraction_mismatch');
+  t.close(again);
+  assert.deepEqual(reasons(t), [[null, 'extraction_mismatch'], ['A', 'missing_in_second_reading']]);
+  // The same list in another order is the same reading.
+  const u = tender(), v = u.version('Base', ['p1', 'p2']);
+  u.page(v, 'p1', 'bytes', ['A', 'two'], ['B', 'bolts']);
+  u.page(v, 'p2', 'bytes', ['B', 'bolts'], ['A', 'two']);
+  assert.deepEqual(reasons(u), []);
 });
 
 test('fixture 4: a requirement that is gone without a stated repeal is held, not erased', () => {
@@ -120,6 +128,152 @@ test('fixture 4: a requirement that is gone without a stated repeal is held, not
     assert.equal(t.row('B').status, 'REPEALED');
     assert.equal(t.row('B').readings[0].text, 'Test the bolts.');
   }
+});
+
+test('fixture 4, when the order or an earlier page becomes known only after the scan was closed', () => {
+  const late = {
+    'the order is settled by a person'(t) {
+      const b = t.version('Base', ['p1'], {scope: 'full'}), a1 = t.version('Addendum 1', ['p1'], {scope: 'full'});
+      t.page(b, 'p1', 'one', ['A', 'two'], ['B', 'bolts']);
+      t.page(a1, 'p1', 'one again', ['A', 'two']);
+      [b, a1].forEach(t.close);
+      return () => t.resolve(t.holds()[0].hold, {follows: b});
+    },
+    'the version between arrives last'(t) {
+      base(t, ['A', 'two'], ['B', 'bolts']);
+      const a2 = t.version('Addendum 2', ['p1'], {follows: 'Addendum 1'});
+      t.page(a2, 'p1', 'one again', ['A', 'two']);
+      t.close(a2);
+      const a1 = t.version('Addendum 1', ['n1'], {follows: 'Base'});
+      t.page(a1, 'n1', 'new sheet');
+      t.close(a1);
+      return () => t.resolve(t.holds()[0].hold, {follows: a1});
+    },
+    'the page of the base is read last'(t) {
+      const b = t.version('Base', ['p1', 'p2']), a1 = t.version('Addendum 1', ['p1'], {follows: 'Base', scope: 'full'});
+      t.page(b, 'p1', 'one', ['A', 'two']);
+      t.unreadable(b, 'p2', 'black scan');
+      t.page(a1, 'p1', 'one again', ['A', 'two']);
+      [b, a1].forEach(t.close);
+      return () => t.page(b, 'p2', 'readable now', ['B', 'bolts']);
+    },
+  };
+  for (const [name, story] of Object.entries(late)) {
+    const t = tender(), last = story(t);
+    assert.equal(reasons(t).some(([id]) => id === 'B'), false, `${name}: nothing to ask yet`);
+    assert.equal(last().ok, true);
+    assert.deepEqual(reasons(t), [['B', 'gone_without_repeal']], name);
+    assert.equal(t.row('B').status, 'HELD');
+    // Asked once: the answer is not asked for again, whatever comes next.
+    assert.equal(t.resolve(t.holds()[0].hold, {keep: fingerprintOf('bolts')}).ok, true);
+    t.accept('B', 'bolts');
+    assert.deepEqual(t.holds(), [], name);
+  }
+});
+
+test('a version that dropped a requirement is not asked about when a later one shows it again', () => {
+  const t = tender();
+  base(t, ['A', 'two'], ['B', 'bolts']);
+  const a1 = t.version('Addendum 1', ['n1'], {follows: 'Base'});
+  t.page(a1, 'n1', 'x', ['B', undefined, 'repeals', 'item 1']);
+  const a2 = t.version('Addendum 2', ['p1'], {follows: 'Addendum 1', scope: 'full'}); // without B, as it should be
+  t.page(a2, 'p1', 'y', ['A', 'two']);
+  const a3 = t.version('Addendum 3', ['n3'], {follows: 'Addendum 2'});
+  t.page(a3, 'n3', 'z', ['B', 'bolts', 'supersedes', 'item 1: B is back']);
+  [a1, a2, a3].forEach(t.close);
+  assert.deepEqual(t.holds(), []);
+  assert.deepEqual([t.row('B').status, t.row('B').evidence], ['IN_FORCE', 'item 1: B is back']);
+});
+
+test('gone is also what stood on the reissued page before its text was changed on another sheet', () => {
+  const t = tender();
+  base(t, ['A', 'two'], ['B', 'bolts']);
+  const a1 = t.version('Addendum 1', ['n1'], {follows: 'Base'});
+  t.page(a1, 'n1', 'loose sheet', ['A', 'nine', 'supersedes', 'item 1']);
+  t.close(a1);
+  const a2 = t.version('Addendum 2', ['p1'], {follows: 'Addendum 1'});
+  t.page(a2, 'p1', 'one again', ['B', 'bolts']);
+  t.close(a2);
+  assert.deepEqual(reasons(t), [['A', 'gone_without_repeal']]);
+});
+
+test('a text that replaces something never seen is held, and its evidence is in the report', () => {
+  const t = tender();
+  base(t, ['R-01', 'Bids close 2 June.']);
+  t.accept('R-01', 'Bids close 2 June.');
+  const a1 = t.version('Addendum 1', ['n1'], {follows: 'Base'});
+  t.page(a1, 'n1', 'new', ['R-1', 'Bids close 9 June.', 'supersedes', 'item 1: the closing date is replaced']); // R-1 is not R-01
+  t.close(a1);
+  assert.deepEqual(reasons(t), [['R-1', 'nothing_to_change']]);
+  assert.match(toMarkdown(t.report()), /no older text of this id is known; it says: item 1: the closing date is replaced/);
+  assert.match(t.apply('R-01', 'Bids close 2 June.').reason, /1 open hold/);
+  // The way out: read the page again with the right id, and let a person drop the wrong one.
+  t.page(a1, 'n1', 'new', ['R-01', 'Bids close 9 June.', 'supersedes', 'item 1: the closing date is replaced']);
+  t.close(a1);
+  assert.equal(t.row('R-01').in_force, fingerprintOf('Bids close 9 June.'));
+  for (const {hold, requirement_id} of t.holds()) assert.equal(t.resolve(hold, requirement_id ? {keep: REPEALED} : {}).ok, true);
+  assert.deepEqual([t.row('R-1').status, t.holds()], ['REPEALED', []]);
+});
+
+test('a second delivery of a page names every requirement that it does not show any more', () => {
+  const t = tender(), b = base(t, ['A', 'two'], ['B', 'bolts']);
+  t.accept('A', 'two');
+  t.accept('B', 'bolts');
+  t.apply('B', 'bolts', 'test plan');
+  t.page(b, 'p1', 'the page again', ['A', 'two']);
+  t.close(b);
+  assert.deepEqual(reasons(t), [[null, 'same_page_different_bytes'], ['B', 'missing_in_second_reading']]);
+  assert.deepEqual([t.row('B').stage, t.row('B').stale_outputs, t.row('A').stage], ['EXTRACTED', ['test plan'], 'REVIEWED']);
+  t.resolve(t.holds()[0].hold);
+  assert.deepEqual([t.report().ready, t.holds().length], [false, 1], 'the answer about the page is no answer about B');
+});
+
+test('evidence that comes after a person has answered opens the question again', () => {
+  const t = tender();
+  base(t, ['A', 'two']);
+  const a1 = t.version('Addendum 1', ['n1', 'n2'], {follows: 'Base'});
+  t.page(a1, 'n1', 'x', ['A', 'nine']);
+  t.resolve(t.holds()[0].hold, {keep: fingerprintOf('two')});
+  t.page(a1, 'n2', 'y', ['A', 'nine', 'supersedes', 'item 5: two is replaced']);
+  assert.deepEqual(reasons(t), [['A', 'conflicting_text']]);
+  assert.match(t.holds()[0].reason, /item 5: two is replaced/);
+});
+
+test('two versions that follow the same one: a person is asked for the order, and either can be moved', () => {
+  const t = tender();
+  const b = t.version('Base', ['p1'], {scope: 'full'});
+  t.page(b, 'p1', 'one', ['A', 'two']);
+  const a2 = t.version('Addendum 2', ['p1'], {follows: 'Base', scope: 'full'}); // it means "the tender", not "after the base"
+  t.page(a2, 'p1', 'two', ['A', 'two']);
+  const a1 = t.version('Addendum 1', ['p1'], {follows: 'Base'});
+  t.page(a1, 'p1', 'three', ['A', 'two'], ['C', 'lights']);
+  [b, a2, a1].forEach(t.close);
+  assert.deepEqual(t.holds().map(h => [h.version, h.reason.split(':')[0]]), [[a2, 'unknown_order'], [a1, 'unknown_order']]);
+  t.resolve(t.holds()[1].hold);
+  assert.equal(t.resolve(t.holds()[0].hold, {follows: a1}).ok, true);
+  assert.deepEqual(reasons(t), [['C', 'gone_without_repeal']], 'only now it is known that Addendum 2 came last');
+  // The same question when it is a person's answer that puts two versions behind one.
+  const a3 = t.version('Addendum 3', ['n3'], {follows: 'Adendum 2'});
+  t.resolve(t.holds().find(h => h.version === a3).hold, {follows: a1});
+  assert.deepEqual(t.holds().filter(h => !h.requirement_id).map(h => h.version), [a2, a3]);
+});
+
+test('an addendum that withdraws another one as a whole puts everything that it had settled to a person', () => {
+  const t = tender();
+  base(t, ['A', 'two'], ['B', 'bolts'], ['D', 'paint']);
+  const a1 = t.version('Addendum 1', ['n1'], {follows: 'Base'});
+  t.page(a1, 'n1', 'x', ['A', 'nine', 'supersedes', 'item 1'], ['C', 'lights'], ['D', undefined, 'repeals', 'item 2']);
+  t.close(a1);
+  t.accept('A', 'nine');
+  const a2 = t.version('Addendum 2', ['m1'], {follows: 'Addendum 1'});
+  t.page(a2, 'm1', 'y', ['W', 'Addendum 1 is withdrawn in full.', undefined, undefined, 'Addendum 1'],
+    ['V', 'Addendum 7 is withdrawn.', undefined, undefined, 'Addendum 7']);
+  t.close(a2);
+  assert.deepEqual(reasons(t).sort(), [[null, 'unknown_withdrawal'], ['A', 'source_withdrawn'], ['C', 'source_withdrawn'], ['D', 'source_withdrawn']]);
+  assert.equal(t.row('A').stage, 'EXTRACTED');
+  for (const {hold, requirement_id: id} of t.holds())
+    t.resolve(hold, id ? {keep: {A: fingerprintOf('two'), C: REPEALED, D: fingerprintOf('paint')}[id]} : {});
+  assert.deepEqual([t.holds(), ...['A', 'C', 'D'].map(id => t.row(id).in_force)], [[], fingerprintOf('two'), REPEALED, fingerprintOf('paint')]);
 });
 
 test('a stated repeal needs evidence, and a repealed requirement stays in the report', () => {
@@ -158,6 +312,22 @@ test('fixture 5: an unreadable or omitted page keeps the scan incomplete and the
   assert.equal(t.apply('A', 'Close on 2 June.').ok, true);
 });
 
+test('a page that could not be read is asked about, also when the list does not name it or when it was read before', () => {
+  for (const [page_id, reason] of [['p1a', 'undeclared_page'], ['p1', 'unreadable_delivery']]) {
+    const t = tender(), b = base(t, ['A', 'two']);
+    t.unreadable(b, page_id, 'black scan');
+    t.close(b);
+    t.accept('A', 'two');
+    assert.deepEqual(reasons(t), [[null, reason]]);
+    assert.match(t.holds()[0].reason, /could not be read: black scan/);
+    assert.equal(t.report().ready, false);
+    assert.match(toMarkdown(t.report()), new RegExp(`Base ${page_id} .*black scan`));
+    assert.match(t.apply('A', 'two').reason, /1 open hold/);
+    assert.equal(t.resolve(t.holds()[0].hold, {evidence: 'the sheet belongs to another document'}).ok, true);
+    assert.equal(t.report().ready, true);
+  }
+});
+
 test('fixture 6: an approval that is not a signed decision of a person is refused and recorded', () => {
   const t = tender();
   const text = 'Close on 2 June.';
@@ -166,7 +336,7 @@ test('fixture 6: an approval that is not a signed decision of a person is refuse
     t.accept('A', text, {actor: 'reading-agent'}, agentKey),
     t.accept('A', text, {}, agentKey), // the agent writes the reviewer's name and signs with its own key
     t.receipts.review({at: t.now(), requirement_id: 'A', fingerprint: fingerprintOf(text), decision: 'accepted', actor: 'reviewer-1', evidence: 'x'}),
-    t.receipts.review({...signed('review', {at: t.now(), requirement_id: 'A', fingerprint: fingerprintOf(text), decision: 'rejected',
+    t.receipts.review({...signed('review', t.receipts.document, {at: t.now(), requirement_id: 'A', fingerprint: fingerprintOf(text), decision: 'rejected',
       actor: 'reviewer-1', evidence: 'x'}), decision: 'accepted'}), // a signed "no", changed to "yes"
     t.accept('A', text, {evidence: ' '}),
     t.accept('A', text, {actor: 'nobody'}),
@@ -201,6 +371,83 @@ test('fixture 7: the same input again changes nothing, also in a saved ledger', 
   assert.equal(t.receipts.events.length, n);
 });
 
+test('a person can take an approval back: the row, the output and the queue show it', () => {
+  const t = tender();
+  base(t, ['A', 'two']);
+  t.accept('A', 'two');
+  t.apply('A', 'two', 'calendar');
+  assert.equal(t.report().ready, true);
+  assert.equal(t.accept('A', 'two', {decision: 'rejected', evidence: 'wrong sheet'}).ok, true);
+  const {stage, stale_outputs, applied_at} = t.row('A');
+  assert.deepEqual([stage, stale_outputs, applied_at, t.report().ready], ['REJECTED', ['calendar'], null, false]);
+  assert.deepEqual(t.report().queue.map(q => q.what), ['review', 'redo']);
+  assert.match(t.apply('A', 'two').reason, /rejected/);
+});
+
+test('a decision holds for its document, its kind and its time, and may be handed in later', () => {
+  const t = tender(), other = tender();
+  base(t, ['A', 'two']);
+  other.version('Other base', ['p1']);
+  const text = {requirement_id: 'A', fingerprint: fingerprintOf('two'), decision: 'accepted', actor: 'reviewer-1', evidence: 'sheet 1'};
+  const hand = (...args) => t.receipts.review(signed(...args)).reason;
+  assert.match(hand('review', other.receipts.document, {at: t.now(), ...text}), /not signed for this document/);
+  assert.match(hand('resolve', t.receipts.document, {at: t.now(), ...text, kind: 'resolve'}), /does not belong to this person and this decision/);
+  assert.match(hand('review', t.receipts.document, {at: t.now(), ...text, signed_at: undefined}), /does not say when/);
+  assert.match(hand('review', t.receipts.document, {at: t.now(), ...text, signed_at: '2031-04-01T07:00:00Z'}), /before the latest evidence/);
+  assert.match(hand('review', t.receipts.document, {at: t.now(), ...text, signed_at: '2031-04-01T23:00:00Z'}), /after it was handed in/);
+  assert.equal(t.report().refusals.length, 5, 'each of them left a trace');
+  // Signed, then something else is written down, then handed in. The receipt shows the time of signing.
+  const early = signed('review', t.receipts.document, {at: t.now(), ...text});
+  t.apply('A', 'two');
+  assert.equal(t.receipts.review({...early, at: t.now()}).ok, true);
+  assert.equal(t.row('A').reviewed_at, early.signed_at);
+  // The same paper again is no second approval, not even after new evidence has ended the first one.
+  t.page(t.version('Addendum 1', ['n1'], {follows: 'Base'}), 'n1', 'x', ['A', 'nine']);
+  t.resolve(t.holds()[0].hold, {keep: fingerprintOf('two')});
+  assert.equal(t.receipts.review({...early, at: t.now()}).replayed, true);
+  assert.equal(t.row('A').stage, 'EXTRACTED');
+  // An answer that was signed before the question was asked, and a second document in the same ledger.
+  t.page(t.version('Addendum 2', ['n2'], {follows: 'Addendum 1'}), 'n2', 'y', ['A', 'ten']);
+  assert.match(t.resolve(t.holds()[0].hold, {keep: fingerprintOf('ten'), signed_at: early.signed_at}).reason, /before the question was asked/);
+  assert.match(t.receipts.discover({at: t.now(), source_id: 'pier', version_id: 'Base', bytes: 'x', pages: ['p1'], authority: 'cover'}).reason,
+    /this ledger follows another document: berth/);
+});
+
+test('the report shows who settled a text, where it stands and on what evidence', () => {
+  const t = tender();
+  base(t, ['A', 'two'], ['B', 'bolts']);
+  const a1 = t.version('Addendum 1', ['p1'], {follows: 'Base'});
+  t.page(a1, 'p1', 'again', ['A', 'nine', 'supersedes', 'item 1']);
+  t.close(a1);
+  const asked = t.kinds('hold_opened')[0].at;
+  t.resolve(t.holds()[0].hold, {keep: REPEALED, evidence: 'owner letter 7 says deleted'});
+  const b = t.row('B');
+  assert.deepEqual([b.evidence, b.decided_by, b.where, b.discovered_at, b.extracted_at],
+    ['owner letter 7 says deleted', 'reviewer-1', [{version: a1, page_id: null}], t.kinds('version_discovered')[1].at, asked]);
+  assert.deepEqual(b.links.map(l => [l.type, l.to, l.evidence]), [['resolved', REPEALED, 'owner letter 7 says deleted']]);
+  const text = toMarkdown(t.report());
+  assert.match(text, /\| A \| IN_FORCE \| EXTRACTED \| nine \| Addendum 1 p1 \| item 1 \| "two" \(Base p1\) \|/);
+  assert.match(text, /\| B \| REPEALED \| EXTRACTED \| REPEALED \| Addendum 1 \| owner letter 7 says deleted; decided by reviewer-1 \|/);
+  assert.match(text, /hold resolved \| B \| Addendum 1 \| reviewer-1 \| keep REPEALED; evidence: owner letter 7 says deleted/);
+});
+
+test('two files with one label, and one file with two labels, can be told apart in the report', () => {
+  const t = tender();
+  t.version('Base', ['p1']);
+  t.version('Base', ['p1'], {bytes: 'other file'});
+  t.version('Copy', ['p1'], {bytes: 'Base file', follows: 'Base'});
+  const text = toMarkdown(t.report()), names = t.report().versions.map(v => v.name);
+  assert.match(names[0], /^Base \[[0-9a-f]{8}\]$/);
+  assert.equal(new Set(names).size, 3);
+  assert.ok(text.includes(`| decide | - | ${names[1]} | same_label_different_bytes`));
+  assert.ok(text.includes(`duplicate found | - | Copy | - | the same bytes as ${names[0]}`));
+});
+
+test('nothing is ready before a document was recorded', () => {
+  assert.equal(buildReport([]).ready, false);
+  assert.match(toMarkdown(buildReport([])), /Not ready: no document was recorded yet/);
+});
+
 test('new evidence ends a review and marks the output that was built on it', () => {
   const t = tender();
   base(t, ['A', 'Close on 2 June.']);
@@ -217,6 +464,7 @@ test('new evidence ends a review and marks the output that was built on it', () 
   t.accept('A', 'Close on 9 June.');
   assert.equal(t.apply('A', 'Close on 9 June.', 'calendar').ok, true);
   assert.equal(t.kinds('review_invalidated').length, 1);
+  assert.deepEqual([t.row('A').stale_outputs, t.report().ready], [[], true], 'the calendar was made again');
 });
 
 test('an open hold stops the review of its requirement and every output', () => {
@@ -255,7 +503,7 @@ test('an addendum that arrives late, or claims a change without evidence, never 
   t.page(a1, 'n1', 'first', ['A', 'nine', 'supersedes', 'item 1']);
   assert.equal(t.row('A').in_force, fingerprintOf('sixteen'));
   const [noEvidence, late] = t.holds();
-  assert.deepEqual([noEvidence, late].map(h => [h.requirement_id, h.reason.split(':')[1].trim()]),
+  assert.deepEqual([noEvidence, late].map(h => [h.requirement_id, h.reason.split(': ')[1].split(';')[0]]),
     [['B', 'it names no evidence for the change'], ['A', 'it does not come after the text in force']]);
   assert.equal(t.resolve(late.hold, {keep: fingerprintOf('nine')}).ok, false, 'an old question must not undo a newer text');
   assert.equal(t.resolve(late.hold, {keep: fingerprintOf('sixteen')}, agentKey).ok, false);
@@ -272,6 +520,7 @@ test('one version that says two things about a requirement is a conflict, in eit
     const pages = [() => t.page(a1, 'n1', 'x', ['A', 'nine', 'supersedes', 'item 1']), () => t.page(a1, 'n2', 'y', ['A', 'two'])];
     order.forEach(i => pages[i]());
     assert.deepEqual(t.holds().map(h => h.requirement_id), ['A']);
+    assert.equal(t.kinds('requirement_superseded').length, order[0] ? 0 : 1, 'the first text of a version is not replaced by its second');
   }
 });
 
@@ -316,6 +565,45 @@ test('120 random tenders lose nothing: every text fed in is in the report, and t
   assert.ok(totals.texts > 500 && totals.holds > 500 && totals.outputs > 50, `the tenders were too plain: ${JSON.stringify(totals)}`);
 });
 
+test('240 random tenders ask the same questions, in whatever order the versions arrive', () => {
+  let seed = 4711;
+  const below = n => (seed = (seed * 48271) % 2147483647) % n;
+  const pick = (...list) => list[below(list.length)];
+  const changes = {settled: 0, held: 0};
+  for (let round = 0; round < 240; round++) {
+    const plan = Array.from({length: 4}, (_, i) => ({label: `V${i}`, follows: i ? `V${i - 1}` : null, scope: pick('partial', 'full'),
+      pages: ['p1', 'p2'].map(page_id => [page_id, ['A', 'B', 'C'].filter(() => below(3)).map(id => {
+        const change = pick('supersedes', 'repeals', ...Array(round % 24)); // from tenders full of changes to quiet ones
+        return [id, change === 'repeals' ? undefined : change ? 'two' : 'one', change, 'item 1'];
+      })])}));
+    // In both runs a person only settles the order. Everything about a text stays open.
+    const run = order => {
+      const t = tender(), version = {};
+      for (const {label, follows, scope, pages} of order) {
+        version[label] = t.version(label, ['p1', 'p2'], {follows, scope});
+        for (const [page_id, list] of pages) t.page(version[label], page_id, `${label} ${page_id}`, ...list);
+        t.close(version[label]);
+      }
+      for (const {hold, version: v} of t.holds().filter(h => h.reason.startsWith('unknown_order')))
+        assert.equal(t.resolve(hold, {follows: version[plan.find(p => version[p.label] === v).follows]}).ok, true);
+      const rank = v => plan.findIndex(p => version[p.label] === v);
+      return new Map(t.report().requirements.map(r => [r.requirement_id, {...r, last: Math.max(...r.where.map(w => rank(w.version))),
+        gone: t.holds().filter(h => h.requirement_id === r.requirement_id).map(h => (h.reason.startsWith('gone') ? rank(h.version) : Infinity))}]));
+    };
+    const straight = run(plan), mixed = run(plan.map(p => [below(1000), p]).sort((a, b) => a[0] - b[0]).map(([, p]) => p));
+    assert.deepEqual([...mixed.keys()], [...straight.keys()]);
+    for (const [id, row] of mixed) {
+      const {status, in_force, gone} = straight.get(id), about = `round ${round}, ${id}`;
+      if (row.status === 'HELD') { changes.held++; continue; }
+      changes.settled++;
+      assert.equal(row.in_force, in_force, about);
+      // One question may be missing: a version dropped it, and a later one, known by now, says the same words again.
+      if (status !== row.status) assert.ok(status === 'HELD' && gone.every(v => v < row.last), about);
+    }
+  }
+  assert.ok(changes.settled > 100 && changes.held > 300, JSON.stringify(changes));
+});
+
 test('the audit catches a report in which the last text wins', () => {
   const {events} = runDemo();
   const honest = buildReport(events);
@@ -323,14 +611,16 @@ test('the audit catches a report in which the last text wins', () => {
   const last = new Map();
   for (const {kind, body} of events) if (kind === 'page_extracted') for (const r of body.requirements) {
     if (r.change === 'repeals') last.delete(r.requirement_id);
-    else last.set(r.requirement_id, {requirement_id: r.requirement_id, stage: 'EXTRACTED', in_force: fingerprintOf(r.text),
-      readings: [{fingerprint: fingerprintOf(r.text), text: r.text}]});
+    else last.set(r.requirement_id, {requirement_id: r.requirement_id, status: 'IN_FORCE', stage: 'EXTRACTED', in_force: fingerprintOf(r.text),
+      readings: [{fingerprint: fingerprintOf(r.text), text: r.text, seen: [{version: body.version, page_id: body.page_id}]}]});
   }
   const shortcut = {ready: true, queue: [], chain: honest.chain, requirements: [...last.values()],
     versions: honest.versions.map(v => ({...v, scan: 'COMPLETE'}))};
   const found = auditReport(events, shortcut, {roster}).map(p => `${p.code} ${p.about.split('/')[1] ?? p.about}`).sort();
-  assert.deepEqual(found, ['HIDDEN_HOLD R-01', 'HIDDEN_HOLD R-04', 'LOST_REQUIREMENT R-05', 'LOST_TEXT R-01', 'LOST_TEXT R-01',
-    'LOST_TEXT R-03', 'READY_WITH_HOLDS report', 'UNREAD_PAGES_HIDDEN Addendum 2', 'WRONG_TEXT_IN_FORCE R-01']);
+  assert.deepEqual(found, ['HIDDEN_HOLD R-01', 'HIDDEN_HOLD R-04', 'LOST_LINK R-01', 'LOST_LINK R-02', 'LOST_LINK R-03', 'LOST_LINK R-04',
+    'LOST_LINK R-06', 'LOST_LOG_ENTRY report', 'LOST_PLACE R-02', 'LOST_PLACE R-04', 'LOST_REFUSAL report', 'LOST_REQUIREMENT R-05',
+    'LOST_TEXT R-01', 'LOST_TEXT R-01', 'LOST_TEXT R-03', 'LOST_TEXT R-06', 'NOT_READY report', 'STALE_OUTPUT_HIDDEN R-01',
+    'UNREAD_PAGES_HIDDEN Addendum 2', 'WRONG_STATUS R-01', 'WRONG_STATUS R-04', 'WRONG_TEXT_IN_FORCE R-01']);
 });
 
 test('the audit catches a row, a text, a stage or a decision that the evidence does not carry', () => {
@@ -347,8 +637,50 @@ test('the audit catches a row, a text, a stage or a decision that the evidence d
   assert.deepEqual(codes(r => { r.requirements[1].stage = 'APPLIED'; }), ['NOT_APPLIED']);
   assert.deepEqual(codes(r => { r.requirements.push({requirement_id: 'R-99', readings: []}); }), ['INVENTED']);
   assert.deepEqual(codes(r => { r.versions.pop(); }), ['LOST_VERSION', 'UNREAD_PAGES_HIDDEN']);
-  // Without the reviewer on the roster the recorded review counts for nothing.
-  assert.deepEqual(auditReport(events, buildReport(events), {roster: []}).map(p => p.code), ['NOT_A_PERSON']);
+  // What stands in the way of "ready", or was decided on the way, may not be left out either.
+  assert.deepEqual(codes(r => { r.ready = true; }), ['NOT_READY']);
+  assert.deepEqual(codes(r => { r.requirements[0].stale_outputs = []; }), ['STALE_OUTPUT_HIDDEN']);
+  assert.deepEqual(codes(r => { r.requirements[3].status = 'IN_FORCE'; }), ['WRONG_STATUS']);
+  assert.deepEqual(codes(r => { r.requirements[4].links = []; }), ['LOST_LINK']);
+  assert.deepEqual(codes(r => { r.requirements[1].readings[0].seen.pop(); }), ['LOST_PLACE']);
+  assert.deepEqual(codes(r => { r.refusals.pop(); }), ['LOST_REFUSAL']);
+  assert.deepEqual(codes(r => { r.log = r.log.filter(l => l.what !== 'hold_resolved'); }), ['LOST_LOG_ENTRY']);
+  assert.deepEqual(codes(r => { r.log.find(l => l.what === 'requirement_repealed').detail = 'deleted'; }), ['LOST_LOG_ENTRY']);
+  // Without the reviewer on the roster the recorded answer and the recorded reviews count for nothing.
+  assert.deepEqual(auditReport(events, buildReport(events), {roster: []}).map(p => p.code), ['NOT_A_PERSON', 'NOT_A_PERSON', 'NOT_REVIEWED']);
+  // Everything was read and nothing was asked, but nobody has reviewed anything.
+  const t = tender();
+  base(t, ['A', 'two'], ['B', 'bolts']);
+  assert.equal(t.report().ready, false);
+  assert.match(auditReport(t.receipts.events, {...t.report(), ready: true}, {roster})[0].detail, /A has no accepted review; B has no accepted review/);
+});
+
+test('the audit finds a question that was never asked, although the ledger itself is silent about it', () => {
+  const t = tender();
+  const b = t.version('Base', ['p1'], {scope: 'full'});
+  t.page(b, 'p1', 'one', ['A', 'two'], ['B', 'bolts'], ['C', 'berth']);
+  t.close(b);
+  const a1 = t.version('Addendum 1', ['p1'], {follows: 'Base'});
+  t.page(a1, 'p1', 'two', ['A', 'nine'], ['C', 'berth 2', 'supersedes', 'item 1']); // A differs, B is gone
+  t.unreadable(a1, 'p9', 'black scan');
+  t.close(a1);
+  const a2 = t.version('Addendum 2', ['m1'], {follows: 'Addendum 1'});
+  t.page(a2, 'm1', 'memo', ['W', 'Addendum 1 is withdrawn.', undefined, undefined, 'Addendum 1']);
+  t.close(a2);
+  t.version('Loose sheet', ['s1']);
+  assert.deepEqual(reasons(t).sort(), [[null, 'undeclared_page'], [null, 'unknown_order'], ['A', 'conflicting_text'], ['B', 'gone_without_repeal'], ['C', 'source_withdrawn']]);
+  // The same ledger as a program would write it that asks nothing.
+  const silent = createLedger();
+  for (const e of t.receipts.events) if (!['hold_opened', 'review_invalidated'].includes(e.kind)) silent.append(e.kind, e.at, e.cause, e.body);
+  const found = auditReport(silent.events, buildReport(silent.events), {roster}).map(p => `${p.code} ${p.about.split('/')[1] ?? p.about}`).sort();
+  assert.deepEqual(found, ['CHANGE_UNASKED A', 'CHANGE_UNASKED C', 'DROP_UNASKED B',
+    'ORDER_UNASKED Loose sheet', 'PAGE_UNASKED Addendum 1']);
+  // Two versions behind one, and nobody asked.
+  const fork = tender();
+  ['Base', 'Addendum 1', 'Addendum 2'].forEach((label, i) => fork.version(label, ['p1'], i ? {follows: 'Base'} : {}));
+  const mute = createLedger();
+  for (const e of fork.receipts.events) if (e.kind !== 'hold_opened') mute.append(e.kind, e.at, e.cause, e.body);
+  assert.deepEqual(auditReport(mute.events, buildReport(mute.events), {roster}).map(p => p.code), ['ORDER_UNASKED', 'ORDER_UNASKED']);
 });
 
 test('the chain shows a changed, removed or reordered event, and a cut only against a noted anchor', () => {
@@ -368,6 +700,7 @@ test('the chain shows a changed, removed or reordered event, and a cut only agai
   const cut = events.slice(0, -3);
   assert.equal(verifyChain(cut).ok, true, 'the chain alone cannot see a cut');
   assert.equal(verifyChain(cut, anchor).ok, false);
+  assert.deepEqual(auditReport(cut, buildReport(cut), {roster, anchor}).map(p => p.code), ['BROKEN_LEDGER']);
   assert.throws(() => { events[0].body.version = 'x'; }, TypeError);
 });
 
@@ -379,6 +712,8 @@ test('malformed input throws and records nothing', () => {
   assert.throws(() => t.page(b, 'p1', 'x', ['A', '']), /"text" is required/);
   assert.throws(() => t.page(b, 'p1', 'x', ['A', 'x', 'replaces']), /Unknown change/);
   assert.throws(() => t.page(b, 'p1', 'x', ['A', 'A is deleted', 'repeals', 'item 1']), /A repeal has no "text"/); // else its words would be lost
+  assert.throws(() => t.receipts.extract({at: t.now(), version: b, page_id: 'p1', bytes: 'x', requirements: [{requirement_id: 'A', text: 'x', changes: 'repeals'}]}), /Unknown field "changes"/);
+  assert.throws(() => t.page(b, 'p1', 'x', ['A', 'x', undefined, {item: 1}]), /"evidence" must be text/);
   assert.throws(() => t.page('berth/none/0', 'p1', 'x'), /Unknown version/);
   assert.throws(() => t.receipts.extract({at: 'yesterday', version: b, page_id: 'p9', bytes: '', requirements: []}), /"at" must look like/);
   assert.throws(() => t.receipts.extract({at: '2030-01-01T00:00:00Z', version: b, page_id: 'p9', bytes: '', requirements: []}), /Time runs backwards/);
