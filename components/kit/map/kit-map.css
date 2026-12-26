@@ -50,6 +50,7 @@
 @media (forced-colors: active) {
   .kx .kx-frame, .kx .kx-still { border: 1px solid CanvasText; }
   .kx .kx-area { fill: Canvas; stroke: CanvasText; } .kx .kx-line { stroke: CanvasText; } .kx .kx-point { fill: CanvasText; stroke: Canvas; } .kx .kx-name { fill: CanvasText; stroke: Canvas; }
+  .kx .kx-buttons button[aria-disabled='true'] { color: GrayText; }
   .kx .kx-scale rect { fill: Canvas; } .kx .kx-scale path { stroke: CanvasText; } .kx .kx-scale text { fill: CanvasText; }
   .kx :is(.kx-line, .kx-area).kx-strong { stroke: Highlight; } .kx .kx-point.kx-strong { fill: Highlight; }
 }
