@@ -77,10 +77,10 @@ The same input is `examples[1]` of [`input.schema.json`](./input.schema.json); `
 <!-- usage:begin api -->
 | Export | Signature | `length` | Source comment |
 |---|---|---|---|
+| `roundHalfAway` | `roundHalfAway(…)` | 1 | Re-export. |
 | `SOURCE` | constant (object) | – |  |
 | `METRICS` | constant (array) | – |  |
 | `DEFAULT_ALIASES` | constant (object) | – | Same country-name shortening as the source SUBSTITUTE() chain. |
-| `roundHalfAway` | `roundHalfAway(value, decimals)` | 2 | Round half away from zero. |
 | `formatFixed` | `formatFixed(value, pattern)` | 2 | FORMAT(x, "0.0") / "0" / "0.#" / "0.##" / "#,##0" equivalents. |
 | `formatPercent` | `formatPercent(ratio, decimals)` | 2 | FORMAT(x, "0.0%") / "0%" equivalents. |
 | `divide` | `divide(numerator, denominator)` | 2 | DIVIDE(a, b, 0) |

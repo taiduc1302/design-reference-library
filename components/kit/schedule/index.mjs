@@ -154,7 +154,7 @@ function draw(input, options, interactive) {
   const detail = (t) => {
     const parts = [part(range(t.start, t.end), 'ks-dates')];
     if (!t.milestone) parts.push(part(daysText(t.days)));
-    if (t.done !== null) parts.push(part(fill(labels.done, { n: fmt.number.format(Math.round(t.done * 100)) })));
+    if (t.done !== null) parts.push(part(fill(labels.done, { n: fmt.number.format(Math.round(Number((t.done * 100).toPrecision(15)))) })));
     if (t.critical) parts.push(part(labels.critical, 'ks-tag'));
     else if (plan.criticalPath) parts.push(part(fill(labels.float, { n: daysText(t.float) })));
     if (t.baseline) parts.push(part(fill(labels.baselineDates, { dates: range(t.baseline.start, t.baseline.end) })));

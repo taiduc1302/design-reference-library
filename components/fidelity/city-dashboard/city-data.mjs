@@ -6,6 +6,7 @@
 //   { cities: [{ city, state?, country?, region? }],
 //     rows: [{ city, year, HousingAffordabilityIndex, TransitScore, GreenSpacePct, EmissionsIndex, LivabilityComposite }] }
 
+import { fixedDigits } from '../rounding.mjs';
 import { requireNumber, requireText, requireYear, scaleWarnings } from '../city-shared/city-shared.mjs';
 
 export const METRICS = [
@@ -40,10 +41,8 @@ export function formatDax(value, pattern) {
   const [, prefix, digits, pct, suffix] = m;
   if (pct) v *= 100;
   const decimals = digits.includes('.') ? digits.split('.')[1].length : 0;
-  const factor = 10 ** decimals;
-  const rounded = Math.sign(v) * Math.round(Math.abs(v) * factor + 1e-9) / factor;
   const sign = negative && sections.length === 1 ? '-' : '';
-  return `${prefix}${sign}${Math.abs(rounded).toFixed(decimals)}${pct}${suffix}`;
+  return `${prefix}${sign}${fixedDigits(v, decimals)}${pct}${suffix}`;
 }
 
 /** Implicit DAX number → text conversion (e.g. `[Strongest Dimension Value]` concatenated into HTML). */

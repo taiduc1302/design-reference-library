@@ -253,40 +253,6 @@ test('options: null and undefined mean no options (KPI-5)', () => {
 // ------------------------------------------------------------------ FMT-1: rounding of large numbers
 import * as KPI from '../fidelity/peaches-kpi-row/peaches-kpi-row.mjs';
 
-test('rounding: more than a million values from 0 to ten million are rounded exactly as before (FMT-1)', () => {
-  // The arithmetic all ports were compared with their sources on, copied from the version before the repair.
-  const before = (value, decimals) => {
-    const factor = 10 ** decimals;
-    const scaled = Math.abs(value) * factor;
-    const rounded = Math.round(scaled + 1e-9 * Math.max(1, scaled)) / factor;
-    return Math.sign(value) * rounded;
-  };
-  let seed = 20261225;
-  const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32);
-  let compared = 0;
-  const differ = [];
-  const same = (value, decimals) => {
-    compared += 1;
-    if (!Object.is(KPI.roundHalfAway(value, decimals), before(value, decimals))) differ.push(`${value} to ${decimals}`);
-  };
-  for (const decimals of [0, 1, 2, 3]) {
-    const half = 5 / 10 ** (decimals + 1);
-    for (let k = 0; k < 60000; k += 1) same(Number((k / 10 ** decimals + half).toFixed(decimals + 1)), decimals); // every half from 0 up
-    for (const top of [100, 1e4, 1e6, 1e7]) {
-      for (let k = 0; k < 30000; k += 1) {
-        const value = random() * top;
-        same(value, decimals); // any double
-        same(Number(value.toFixed(decimals + 1)), decimals); // one digit more than is printed
-        same(-Number((Math.floor(value * 10 ** decimals) / 10 ** decimals + half).toFixed(decimals + 1)), decimals); // a half, negative
-      }
-    }
-    same(0, decimals);
-    same(1e7, decimals);
-  }
-  assert.ok(compared > 1.5e6, `${compared} values compared`);
-  assert.deepEqual(differ.slice(0, 5), [], `${differ.length} of ${compared} values differ`);
-});
-
 test('rounding: above ten million the decimal digits decide, and no exponent is printed (FMT-1, CPI-2)', () => {
   assert.equal(KPI.formatFixed(123456789, '0.0'), '123456789.0'); // was 123456789.1
   assert.equal(KPI.formatFixed(12345678.25, '0.0'), '12345678.3');

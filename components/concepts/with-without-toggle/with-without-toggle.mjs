@@ -176,10 +176,16 @@ export function escapeHtml(value) {
     .replaceAll("'", '&#39;');
 }
 
+/** Half away from zero. This file has no imports, so the rule of components/fidelity/rounding.mjs stands here in short: read at fifteen digits, a half lost to an error of the computation is a half. */
+const roundHalfAway = (value, decimals) => {
+  const scaled = Number((Math.abs(value) * 10 ** decimals).toPrecision(15));
+  return Math.sign(value) * Math.floor(scaled + 0.5 + 1e-9) / 10 ** decimals;
+};
+
 /** Fixed decimals, en-US grouping, never "-0". */
 export function formatNumber(value, decimals = 0) {
   if (!Number.isFinite(value)) return '–';
-  const rounded = Number(value.toFixed(decimals));
+  const rounded = roundHalfAway(value, decimals);
   return (Object.is(rounded, -0) ? 0 : rounded).toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 }
 
@@ -191,7 +197,7 @@ export function withUnit(formatted, unit) {
 
 /** Change from the "without" state to the "with" state, e.g. "+53 pts vs without". */
 export function formatDelta(metric, labels = DEFAULT_LABELS) {
-  const diff = Number((metric.values.with - metric.values.without).toFixed(metric.decimals));
+  const diff = roundHalfAway(metric.values.with - metric.values.without, metric.decimals);
   if (diff === 0) return `${labels.noChange} ${labels.deltaSuffix}`;
   const sign = diff > 0 ? '+' : '−';
   return `${sign}${withUnit(formatNumber(Math.abs(diff), metric.decimals), metric.deltaUnit)} ${labels.deltaSuffix}`;

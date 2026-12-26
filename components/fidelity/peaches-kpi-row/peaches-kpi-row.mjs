@@ -12,6 +12,9 @@
  * https:, relative paths (`img/a.png`, `./a.png`, `../a.png`, `/a.png`) or
  * data:image/(png|jpeg|webp|svg+xml) URLs; anything else is dropped.
  */
+import { fixedDigits, roundHalfAway } from '../rounding.mjs';
+
+export { roundHalfAway } from '../rounding.mjs';
 
 export const SOURCE = Object.freeze({
   repository: 'gusbavia/the-world-of-peaches',
@@ -46,59 +49,17 @@ const DEFAULT_LABELS = Object.freeze({
 
 // ---- Number formatting (DAX FORMAT semantics: round half away from zero) ----
 
-/**
- * Round half away from zero. Up to ten million this is the arithmetic every port was compared with its source on: a
- * correction of 1e-9 of the scaled number lifts a half that floating point stores just below (1.005 * 100 is
- * 100.49999999999999). It also lifts a number that lies below a half by less than a billionth of its own size (123456.7849
- * to two decimals is 123456.79). The correction grows with the number, so a larger one is rounded on its decimal digits
- * instead: those JavaScript prints for it.
- */
-export function roundHalfAway(value, decimals) {
-  const size = Math.abs(value);
-  if (size > 1e7) {
-    if (size >= 2 ** 53) return value; // a double of this size is a whole number
-    const [whole, fraction = ''] = String(size).split('.');
-    if (fraction.length <= decimals) return value;
-    // BigInt: the scaled number can pass 2 ** 53, where a double no longer holds every whole number.
-    const digits = BigInt(whole + fraction.slice(0, decimals)) + (fraction[decimals] >= '5' ? 1n : 0n);
-    return Math.sign(value) * Number(`${digits}e-${decimals}`);
-  }
-  const factor = 10 ** decimals;
-  const scaled = size * factor;
-  const rounded = Math.round(scaled + 1e-9 * Math.max(1, scaled)) / factor;
-  return Math.sign(value) * rounded;
-}
-
-/** A rounded number with its decimals. Above ten million they are the digits JavaScript prints: toFixed reads the binary value, and there it can differ in the last one. */
-function printFixed(r, decimals) {
-  if (Math.abs(r) <= 1e7) return r.toFixed(decimals);
-  const [whole, fraction = ''] = String(r).split('.');
-  return decimals === 0 ? whole : `${whole}.${fraction.padEnd(decimals, '0')}`;
-}
-
-/** FORMAT(x, "0.0") / "0" / "0.#" / "0.##" / "#,##0" equivalents. */
+/** FORMAT(x, "0.0") / "0" / "0.#" / "0.##" / "#,##0" equivalents. The rounding is the library's one rule (../rounding.mjs). */
 export function formatFixed(value, pattern) {
   if (!Number.isFinite(value)) return '–';
-  if (Math.abs(value) >= 1e21) { // from here on JavaScript prints an exponent ("1e+21")
-    const whole = BigInt(value);
-    return pattern === '#,##0' ? whole.toLocaleString('en-US') : whole.toString() + (pattern === '0.0' ? '.0' : '');
-  }
   if (pattern === '#,##0') {
     const r = roundHalfAway(value, 0);
-    return (Object.is(r, -0) || r === 0 ? 0 : r).toLocaleString('en-US', { maximumFractionDigits: 0 });
+    return r === 0 ? '0' : BigInt(r).toLocaleString('en-US');
   }
-  if (pattern === '0.##') {
-    const r2 = roundHalfAway(value, 2);
-    return r2 === 0 ? '0' : String(Number(printFixed(r2, 2))); // DAX keeps a trailing "." for whole numbers (D7)
-  }
-  const decimals = pattern === '0' ? 0 : 1;
-  const r = roundHalfAway(value, decimals);
-  if (r === 0) return pattern === '0.0' ? '0.0' : '0';
-  if (pattern === '0.#') {
-    // DAX would print "3." for whole numbers; we drop the trailing separator (deviation D7).
-    return Number.isInteger(r) ? String(r) : printFixed(r, 1);
-  }
-  return printFixed(r, decimals);
+  let text = fixedDigits(value, pattern === '0' ? 0 : pattern === '0.##' ? 2 : 1);
+  // DAX would print "3." for whole numbers; the trailing separator is dropped here (deviation D7).
+  if (pattern === '0.#' || pattern === '0.##') text = text.replace(/\.?0+$/, '');
+  return (value < 0 && Number(text) !== 0 ? '-' : '') + text;
 }
 
 /** FORMAT(x, "0.0%") / "0%" equivalents. */

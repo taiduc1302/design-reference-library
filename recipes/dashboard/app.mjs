@@ -1,6 +1,7 @@
 import { readCsv, summarise, measure, filterRows, distinct, periodName, writeCsv } from '../../components/kit/data/index.mjs';
 import { mountLineChart, mountBarChart, mountStackedBarChart, renderSparkline, renderDeltaPill } from '../../components/kit/charts/index.mjs';
 import { mountDataTable } from '../../components/kit/dashboard/index.mjs';
+import { roundHalfAway } from '../../components/fidelity/rounding.mjs';
 
 // Your numbers are in data.csv, everything the page says about them in data.json: columns, figures, charts. This file joins the two.
 const near = (file) => fetch(new URL(file, import.meta.url)).then((r) => (r.ok ? r : Promise.reject(new Error(`${file}: ${r.status}`))));
@@ -36,7 +37,7 @@ function seriesOf(c) {
 
 // ------------------------------------------------------------------ how a number is written
 const unitOf = (f) => (f.percent ? '%' : f.unit ?? (f.per || !f.value || ['count', 'distinct'].includes(f.how) ? '' : columnOf(f.value)?.unit ?? '')); const sign = (unit) => (/^[$£€¥₹₩]$/.test(unit) ? { prefix: unit } : unit ? { suffix: ` ${unit}` } : {});
-const format = (f) => ({ decimals: f.decimals ?? 0, grouping: true, ...sign(unitOf(f)) }); const plain = (v, digits = 0) => v.toLocaleString('en', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const format = (f) => ({ decimals: f.decimals ?? 0, grouping: true, ...sign(unitOf(f)) }); const plain = (v, digits = 0) => roundHalfAway(v, digits).toLocaleString('en', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 const write = (f, v) => { if (v === null) return '–'; const { prefix = '', suffix = '' } = sign(unitOf(f)); return `${v < 0 ? '−' : ''}${prefix}${plain(Math.abs(v), f.decimals ?? 0)}${suffix}`; };
 const ask = (f) => ({ value: f.value, how: f.how, per: f.per }); const scale = (f, v) => (v === null ? null : f.percent ? v * 100 : v);
 

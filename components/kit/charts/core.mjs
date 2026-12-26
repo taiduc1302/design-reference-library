@@ -8,6 +8,7 @@
  * around them.
  */
 
+import { fixedDigits, roundHalfAway } from '../../fidelity/rounding.mjs';
 import { MAGNITUDE, drawable } from './scale.mjs';
 import { plainSheet } from './plain-css.mjs';
 
@@ -172,8 +173,6 @@ export function numberFormat(fn, options = {}, defaults = {}) {
     sep.decimal = options.decimal;
     if (sep.group === sep.decimal) sep.group = sep.decimal === ',' ? '.' : ',';
   }
-  const k = 10 ** f.decimals;
-  const round = (x) => Math.round(x * k + 1e-9) / k;
   return (value) => {
     if (value === null || value === undefined || Number.isNaN(value)) return '';
     let x = Math.abs(value);
@@ -182,10 +181,10 @@ export function numberFormat(fn, options = {}, defaults = {}) {
       // The unit follows the rounded number: 999,960 with one decimal is 1.0M, not 1000.0K.
       let u = UNITS.findIndex(([size]) => x >= size);
       if (u < 0) u = UNITS.length - 1;
-      if (u > 0 && round(x / UNITS[u][0]) >= 1000) u -= 1;
+      if (u > 0 && roundHalfAway(x / UNITS[u][0], f.decimals) >= 1000) u -= 1;
       x /= UNITS[u][0]; unit = UNITS[u][1];
     }
-    let [int, frac] = round(x).toFixed(f.decimals).split('.');
+    let [int, frac] = fixedDigits(x, f.decimals).split('.');
     if (f.grouping) int = int.replace(/\B(?=(\d{3})+(?!\d))/g, sep.group);
     return (value < 0 ? '-' : f.sign ? '+' : '') + f.prefix + int + (frac ? sep.decimal + frac : '') + unit + f.suffix;
   };

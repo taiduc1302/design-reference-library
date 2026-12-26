@@ -6,7 +6,8 @@
  * functions the measures use (FORMAT, INT, TOPN with ties, MAXX/MINX year
  * picks) so each component's compute*Model can mirror its measure's VARs.
  */
-import { escapeHtml, safeImageUrl, formatFixed, roundHalfAway, idStem, toggleExplanation, wireDismissReset } from '../peaches-kpi-row/peaches-kpi-row.mjs';
+import { fixedDigits } from '../rounding.mjs';
+import { escapeHtml, safeImageUrl, formatFixed, idStem, toggleExplanation, wireDismissReset } from '../peaches-kpi-row/peaches-kpi-row.mjs';
 
 export { escapeHtml, safeImageUrl, formatFixed, idStem, toggleExplanation, wireDismissReset };
 
@@ -117,9 +118,8 @@ export function formatDax(value, pattern) {
     return sign + formatDax(Math.abs(value), section.replace(/^[+-]/, ''));
   }
   if (pattern === '0.00') {
-    if (Math.abs(value) >= 1e21) return `${formatFixed(value, '0')}.00`;
-    const r = roundHalfAway(value, 2);
-    return (r === 0 ? 0 : r).toFixed(2);
+    const text = fixedDigits(value, 2);
+    return (value < 0 && Number(text) !== 0 ? '-' : '') + text;
   }
   return formatFixed(value, pattern);
 }

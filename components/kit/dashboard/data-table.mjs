@@ -42,6 +42,7 @@
  * Without a browser: `tableView(input)` gives the rows of the current page and the counts,
  * `nextTableState(view, action)` the state after an interaction.
  */
+import { fixedDigits } from '../../fidelity/rounding.mjs';
 import { escapeHtml, object, text, number, oneOf, list, ident, host, KitInputError, isMissing, idPrefixOf } from './kit-core.mjs';
 
 /** Provenance: original work of this repository (see the note at the top for where the ideas came from). */
@@ -103,7 +104,7 @@ function columnsOf(input) {
 /** A number as text: grouped thousands, fixed decimals, a real minus sign. */
 export function formatNumber(value, format = {}) {
   const f = twoSigns({ decimals: 0, signed: false, prefix: '', suffix: '', group: ',', decimal: '.', ...format }, 'format');
-  const abs = Math.abs(value).toFixed(f.decimals);
+  const abs = fixedDigits(value, f.decimals);
   const [int, frac] = abs.split('.');
   const sign = Number(abs) === 0 ? '' : value < 0 ? '−' : f.signed ? '+' : '';
   return `${sign}${f.prefix}${f.group ? int.replace(/\B(?=(\d{3})+(?!\d))/g, f.group) : int}${frac ? f.decimal + frac : ''}${f.suffix}`;

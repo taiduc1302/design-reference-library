@@ -10,6 +10,7 @@
  * Additions the source does not have: labels of your own (not only years), a number format, label thinning when the
  * points are dense, a single point, an empty state, rows without data, a text alternative, keyboard access (core.mjs).
  */
+import { fixedDigits, roundHalfAway } from '../../fidelity/rounding.mjs';
 import { esc, r2, fail, sizeOption, numberFormat, describeSeries, srTable, shell, truncate, markId, sealIds, measureOption, colorsOption, oneOf, labelChars, highlightOption } from './core.mjs';
 
 const LINE = 'renderLineChart';
@@ -116,7 +117,7 @@ export function peachesLine(norm, o, env) {
   const ranked = changes.filter((x) => x.pct !== null).sort((a, b) => b.pct - a.pct);
   const mks = (o.changeMarks ?? true) === false ? [] : ranked.length >= 4 ? ranked.slice(0, 2).concat(ranked.slice(-2)) : ranked;
   const dec = numberFormat(LINE, { locale: o.locale, decimal: o.decimal }, { decimals: 1 })(0.5)[1];
-  const pctText = (pct) => (pct >= 0 ? '+' : '') + pct.toFixed(1).replace('.', dec) + '%';
+  const pctText = (pct) => (pct >= 0 ? '+' : '-') + fixedDigits(pct, 1).replace('.', dec) + '%';
   const signed = (diff) => { const s = fmt(diff); return diff > 0 && !s.startsWith('+') ? `+${s}` : s; };
   const usedIdx = callouts ? { [bestIdx]: 1, [worstIdx]: 1 } : {};
   const marks = {};
@@ -191,7 +192,7 @@ export function peachesBars(norm, o, env) {
     // a row without both parts, or with nothing to split, keeps its place and an empty track
     if (x === null || y === null || x + y <= 0) return { label, i, none: true };
     const share = x / (x + y) * 100;
-    const first = Math.floor(share + 0.5 + 1e-9 * Math.max(1, share)); // the port's rounding: half up, safe against float error
+    const first = roundHalfAway(share, 0);
     return { label, i, x, y, share, first, second: 100 - first };
   });
   const header = o.title !== undefined || o.subtitle !== undefined || o.hint !== undefined;

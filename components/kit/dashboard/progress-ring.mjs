@@ -22,6 +22,7 @@
  * 124%. The percentage is not rounded up to 100% or down to 0%: 99.7 of 100 reads ">99%", 0.2 reads "<1%".
  * Options: { bare, width, contrast, size: 64–240 px (default 112), placeholder }.
  */
+import { roundHalfAway } from '../../fidelity/rounding.mjs';
 import { object, text, number, oneOf, KitInputError, isMissing, escapeHtml, host, mountItem } from './kit-core.mjs';
 import { BLOCK_TONES, originalBlock } from './blocks.mjs';
 
@@ -31,7 +32,7 @@ export const DERIVED_FROM = originalBlock(['tremorlabs/tremor-npm']);
 export function formatShare(share, decimals = 0) {
   const unit = 10 ** -decimals;
   const pct = share * 100;
-  const shown = Number(pct.toFixed(decimals));
+  const shown = roundHalfAway(pct, decimals);
   if (pct > 0 && shown === 0) return `<${unit.toFixed(decimals)}%`;
   if (pct < 100 && shown >= 100) return `>${(100 - unit).toFixed(decimals)}%`;
   return `${shown.toFixed(decimals)}%`;

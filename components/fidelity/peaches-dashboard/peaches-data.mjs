@@ -4,6 +4,9 @@
 // Measures: dax/Page-*.dax. Each function below reproduces the CALCULATE / filter-context logic of one
 // measure's VARs and returns the base values the HTML templates need, keyed like the DAX VARs where useful.
 // The data is a typed, fictional dataset in the FAOSTAT shape (see fixtures.mjs); nothing here fetches data.
+import { fixedDigits, roundHalfAway } from '../rounding.mjs';
+
+export { roundHalfAway };
 
 export const CONTINENTS = Object.freeze(['Europe', 'Asia', 'Americas', 'Africa', 'Oceania']);
 export const FIRST_YEAR = 2010; // _MinYear in the trend chart; the Year table is 2010..2024. The page input firstYear replaces it.
@@ -35,12 +38,6 @@ export const SUBST_INSIGHT = [['Russian Federation', 'Russia'], ['United States 
 export const SUBST_SHARE = [['Russian Federation', 'Russia'], ['United States of America', 'USA'], ['Iran (Islamic Republic of)', 'Iran'], ['Bolivia (Plurinational State of)', 'Bolivia'], ['Venezuela (Bolivarian Republic of)', 'Venezuela'], ['China, mainland', 'China']];
 
 // ---------------------------------------------------------------- DAX helpers
-/** ROUND / FORMAT rounding: half away from zero. */
-export function roundHalfAway(v, d = 0) {
-  const f = 10 ** d;
-  const s = Math.abs(v) * f;
-  return Math.sign(v) * Math.floor(s + 0.5 + 1e-9 * Math.max(1, s)) / f;
-}
 /**
  * FORMAT(v, pattern) for the patterns the Peaches measures use: "0", "0.0", "0.00", "0.#", "0.##", "#,##0", "0%",
  * "0.0%". `#` digits are optional; like DAX, a whole number keeps its decimal point ("20.") - this is what the
@@ -53,14 +50,14 @@ export function fmt(v, pattern) {
   const [, intPat, decPat = '', pct] = m;
   let x = pct ? v * 100 : v;
   const neg = x < 0;
-  const r = roundHalfAway(Math.abs(x), decPat.length);
-  let [ip, dp = ''] = r.toFixed(decPat.length).split('.');
+  const text = fixedDigits(x, decPat.length);
+  let [ip, dp = ''] = text.split('.');
   const required = decPat.replace(/#+$/, '').length;
   dp = dp.slice(0, required) + dp.slice(required).replace(/0+$/, '');
   if (intPat.includes(',')) ip = Number(ip).toLocaleString('en-US');
   if (ip === '0' && !intPat.includes('0')) ip = '';
   const body = ip + (decPat ? '.' + dp : '');
-  return (neg && r !== 0 ? '-' : '') + body + pct;
+  return (neg && Number(text) !== 0 ? '-' : '') + body + pct;
 }
 /** DIVIDE(a, b, alt): BLANK numerator gives BLANK (null). */
 export const divide = (a, b, alt = 0) => (a == null ? null : !b ? alt : a / b);
