@@ -2,7 +2,7 @@
 """Check of the map kit in headless Chromium without a network: a local server draws the tiles, each with its own numbers.
 
 Pointer, wheel, keys, buttons, list, resizing, tiles against places, scale bar against the drawing, names over each other,
-contrast, forced colours, print, clean end.
+contrast, forced colours, print, clean end. Touch by the browser's own events, holes by their pixels, and the still map at three widths.
 
 Usage: python scripts/qa_kit_map.py     (pictures and report: .qa-output/kit-map/)
 """
@@ -14,7 +14,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import TimeoutError, sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / '.qa-output' / 'kit-map'
@@ -44,7 +44,7 @@ def main() -> None:
 
         def open_page(width=1000, query='', **options):
             page = browser.new_page(viewport={'width': width, 'height': 800}, **options)
-            page.set_default_timeout(4000)
+            page.set_default_timeout(20000)
             page.trouble, page.tiles = [], []
             page.on('pageerror', lambda e: page.trouble.append(str(e)))
             page.on('request', lambda r: page.trouble.append(r.url) if not r.url.startswith((base, 'data:')) and 'tiles.test' not in r.url else None)
@@ -60,6 +60,15 @@ def main() -> None:
 
         def settle(page):
             page.evaluate('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))')
+
+        def until(page, expression):
+            # Scrolling and resizing take longer on a busy computer, so these are waited for instead of a fixed time.
+            try:
+                page.wait_for_function(expression, timeout=5000)
+            except TimeoutError:
+                return False
+            settle(page)
+            return True
 
         for width in (1000, 390, 320):
             page = open_page(width)
@@ -83,9 +92,13 @@ def main() -> None:
         moved = page.evaluate(DOTS)
         check('drag: the map follows the pointer by the same pixels', all(abs(b[0] - a[0] - 60) < 0.3 and abs(b[1] - a[1] - 40) < 0.3 for a, b in zip(dots, moved)), (dots[0], moved[0]))
         page.mouse.move(500, 300)
+        page.evaluate("(() => { const h = document.querySelector('.kx-hint'); window.hinted = false; new MutationObserver(() => { window.hinted ||= h.getClientRects().length > 0; }).observe(h, { attributes: true }); })()")
         page.mouse.wheel(0, 200)
-        page.wait_for_timeout(100)
-        check('wheel alone: the map stays, a hint says how', page.evaluate(DOTS) == moved and page.locator('.kx-hint').is_visible())
+        check('wheel alone: the map stays, a hint says how', until(page, 'window.hinted') and page.evaluate(DOTS) == moved, (page.evaluate('window.hinted'), moved[0], page.evaluate(DOTS)[0]))
+        page.evaluate("document.body.style.paddingBottom = '2000px'")
+        page.mouse.wheel(0, 200)
+        check('wheel alone: the page scrolls', until(page, 'scrollY >= 150'), page.evaluate('scrollY'))
+        page.evaluate("scrollTo(0, 0); document.body.style.paddingBottom = ''")
         frame = page.locator('.kx-place').bounding_box()
         target = moved[0]
         page.mouse.move(frame['x'] + target[0], frame['y'] + target[1])
@@ -102,6 +115,11 @@ def main() -> None:
         settle(page)
         now = page.evaluate(VIEW)
         check('keys: right, down and plus', now[0] > before[0] and now[1] < before[1] and now[2] == before[2] + 0.5, (before, now))
+        for key in ('ArrowLeft', 'ArrowLeft', 'ArrowUp', 'ArrowUp', '-'):
+            page.keyboard.press(key)
+        settle(page)
+        back = page.evaluate(VIEW)
+        check('keys: left, up and minus', back[0] < before[0] and back[1] > before[1] and back[2] == before[2], (before, back))
         page.keyboard.press('0')
         settle(page)
         check('0 shows everything again', all(abs(a - b) < 1e-6 for a, b in zip(page.evaluate(VIEW), first)), (page.evaluate(VIEW), first))
@@ -119,16 +137,15 @@ def main() -> None:
         page.get_by_role('button', name='Show everything').click()
         settle(page)
         dots = page.evaluate(DOTS)
-        bar = page.evaluate("(() => { const b = document.querySelector('.kx-scale'); return [b.getBoundingClientRect().width, b.textContent]; })()")
+        bar = page.evaluate("(() => { const b = document.querySelector('.kx-scale'); const r = b.querySelector('rect'); return [r.getBoundingClientRect().width, b.textContent]; })()")
         a, b = (-30.05, 45.044), (-29.988, 45.041)
         r = 40075016.686 / (2 * math.pi)
         true = math.hypot(math.radians(b[0] - a[0]) * r * math.cos(math.radians(45.0425)), math.radians(b[1] - a[1]) * r)
         named = float(bar[1].split()[0]) * (1000 if bar[1].endswith('km') else 1)
         drawn = math.hypot(dots[0][0] - dots[3][0], dots[0][1] - dots[3][1]) * named / bar[0]
         check('scale bar: a distance measured with it is right within 2 %', abs(drawn / true - 1) < 0.02, (drawn, true, bar))
-        page.keyboard.press('Home')
         page.set_viewport_size({'width': 600, 'height': 800})
-        page.wait_for_timeout(150)
+        until(page, "(() => { const w = document.querySelector('.kx-frame').clientWidth; return w < 620 && [...document.querySelectorAll('.kx-point')].every((c) => c.getAttribute('cx') < w); })()")
         dots, size = page.evaluate(DOTS), page.evaluate("document.querySelector('.kx-frame').clientWidth")
         check('a narrower place: untouched view fits again', len(dots) == 5 and all(0 < x < size for x, _ in dots), (dots, size))
         page.evaluate("window.map.goTo([-30.0, 45.03], 15)")
@@ -137,6 +154,32 @@ def main() -> None:
         check('update: new content, the chosen view stays', page.evaluate(VIEW)[2] == 15 and page.locator('.kx-point').count() == 1, page.evaluate(VIEW))
         refused = page.evaluate("(() => { try { window.map.update({ title: 'x', features: 5 }); return 'taken'; } catch (e) { return e.name; } })()")
         check('update: a wrong input is refused and the map stays', refused == 'MapError' and page.locator('.kx-point').count() == 1, refused)
+        page.evaluate("import('/components/kit/map/index.mjs').then((m) => { window.map.update(m.EXAMPLE_MAP); window.kit = m; })")
+        page.wait_for_function('window.kit && document.querySelectorAll(".kx-point").length > 1 || window.kit')
+        page.evaluate("document.querySelector('.kx-list').open = true")
+        kept = []
+        for one in ('.kx-place', '[data-do=out]', '.kx-list summary', '.kx-list li:nth-child(5) button'):
+            page.locator(one).focus()
+            page.evaluate('void window.map.update(window.kit.EXAMPLE_MAP)')
+            kept.append(page.evaluate("(q) => document.activeElement === document.querySelector(q) && document.querySelector('.kx-list').open", one))
+        check('update keeps the keyboard focus and the opened list', kept == [True] * 4, kept)
+        page.evaluate("window.map.update(undefined, { theme: 'dark' }); void window.map.update(undefined, { height: 300 })")
+        check('update keeps the options of the update before', page.evaluate("[document.querySelector('.kx').dataset.theme, document.querySelector('.kx-frame').clientHeight]") == ['dark', 300])
+        bad = page.evaluate("['abc', NaN, '12', -5, 99].map((z) => { try { window.map.goTo([10, 50], z); return z; } catch (e) { return e.name; } })")
+        check('goTo refuses a zoom that is none', bad == ['MapError'] * 5, bad)
+        page.evaluate("document.documentElement.style.fontSize = '24px'; void window.map.goTo([0, 0], 3.25)")
+        settle(page)
+        bar = page.evaluate("[document.querySelector('.kx-scale rect').getBoundingClientRect().width, document.querySelector('.kx-scale').textContent]")
+        check('scale bar: as long as it says with a larger letter size of the page', bar[1] == '1000 km' and abs(bar[0] - 1e6 * 256 * 2 ** 3.25 / 40075016.686) < 1, bar)
+        page.evaluate("document.documentElement.style.fontSize = ''")
+        page.locator('[data-do=in]').focus()
+        for _ in range(22):
+            page.keyboard.press('Enter')
+        settle(page)
+        check('at the closest zoom the button is off and keeps the focus', page.evaluate(VIEW)[2] == 20 and page.evaluate("document.activeElement.dataset.do + document.activeElement.ariaDisabled") == 'intrue', page.evaluate(VIEW))
+        page.evaluate("window.map.fit(); const e = document.querySelector('.kx-place'); const go = (n, x, buttons) => e.dispatchEvent(new PointerEvent(n, { clientX: x, clientY: 200, pointerId: 1, pointerType: 'mouse', buttons })); go('pointerdown', 300, 1); go('pointermove', 340, 0); go('pointermove', 380, 0)")
+        settle(page)
+        check('a button let go elsewhere ends the drag', all(abs(x - y) < 1e-9 for x, y in zip(page.evaluate(VIEW), page.evaluate("(() => { window.map.fit(); const v = window.map.view; return [...v.center, v.zoom]; })()"))))
         page.evaluate('window.map.destroy()')
         check('destroy leaves nothing behind', page.locator('#map > *').count() == 0 and not page.trouble, page.trouble[:3])
         page.close()
@@ -155,6 +198,10 @@ def main() -> None:
             settle(page)
             less, off = page.evaluate(count), button.get_attribute('aria-pressed')
             still_open = page.locator('.kx-list').evaluate('(e) => e.open')
+            page.evaluate('void window.map.update()')
+            settle(page)
+            after = [page.evaluate(count), page.evaluate("document.activeElement.dataset.kind + document.activeElement.getAttribute('aria-pressed')")]
+            check(f'kinds {width}: an update keeps the kind away and the keyboard on its button', after == [less, '2false'], (after, less))
             button.press('Enter')
             settle(page)
             check(f'kinds {width}: four shapes in the key, a press takes a kind from map and list and brings it back', len(shapes) == 4 and shapes[0] == 'circle' and whole == [10, 12] and less == [8, 10] and off == 'false' and still_open and page.evaluate(count) == whole and button.get_attribute('aria-pressed') == 'true' and not small and not page.trouble, (shapes, whole, less, off, still_open, small, page.trouble[:2]))
@@ -190,6 +237,68 @@ def main() -> None:
             page.get_by_role('button', name='Zoom in').click(force=True)
         settle(page)
         check('no closer than the tiles go, old ones are taken away', page.evaluate(VIEW)[2] == 15 and page.locator('.kx-tiles img').count() < 40 and page.get_by_role('button', name='Zoom in').is_disabled(), (page.evaluate(VIEW), page.locator('.kx-tiles img').count()))
+        page.evaluate("window.map.destroy(); window.kit = import('/components/kit/map/index.mjs').then((m) => { window.map = m.mountMap(document.querySelector('#map'), { title: `Costs $& and $' $$`, features: { type: 'FeatureCollection', features: [m.EXAMPLE_MAP.features.features[4]] }, tiles: { url: 'https://tiles.test/{z}/{x}/{y}.png', minZoom: 6, maxZoom: 12 }, attribution: [{ text: 'Test tiles' }] }); return m; }); void 0")
+        page.wait_for_function("document.querySelectorAll('.kx-point').length === 1")
+        start = page.evaluate(VIEW)[2]
+        for _ in range(12):
+            page.get_by_role('button', name='Zoom out').click(force=True)
+        settle(page)
+        out = page.evaluate(VIEW)[2]
+        page.evaluate('void window.map.goTo([10, 50], 0)')
+        settle(page)
+        check('tiles set the closest and the furthest view', [start, out, page.evaluate(VIEW)[2]] == [12, 6, 6] and 0 < page.locator('.kx-tiles img').count() < 40, (start, out, page.evaluate(VIEW)[2], page.locator('.kx-tiles img').count()))
+        page.evaluate("document.querySelector('[data-go]').click()")
+        settle(page)
+        check('a press in the list goes no closer than the tiles', page.evaluate(VIEW)[2] == 12, page.evaluate(VIEW))
+        label = page.locator('.kx-place').get_attribute('aria-label')
+        check('a title with $ is read as it is written', label.startswith("Map: Costs $& and $' $$. Arrow keys"), label)
+        page.close()
+
+        # Touch, sent as the browser gets it from a screen: a pinch, a scroll of the page, a drag to the side.
+        page = open_page(400, has_touch=True)
+        page.evaluate("document.body.style.paddingBottom = '2000px'")
+        cdp = page.context.new_cdp_session(page)
+
+        def touch(kind, *points):
+            cdp.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': [{'x': x, 'y': y, 'id': i} for i, (x, y) in enumerate(points)]})
+            page.wait_for_timeout(16)
+        first = page.evaluate(VIEW)
+        touch('touchStart', (200, 300))
+        for i in range(1, 41):
+            touch('touchMove', (200, 300 - 4 * i))
+        touch('touchEnd')
+        check('one finger up: the page scrolls and the map stays', until(page, 'scrollY > 100') and page.evaluate(VIEW) == first, (page.evaluate('scrollY'), first, page.evaluate(VIEW)))
+        page.evaluate('scrollTo(0, 0)')
+        dots = page.evaluate(DOTS)
+        touch('touchStart', (200, 250))
+        for i in range(1, 11):
+            touch('touchMove', (200 + 8 * i, 250))
+        touch('touchEnd')
+        settle(page)
+        side = page.evaluate(DOTS)
+        check('one finger to the side: the map follows it', abs(side[0][0] - dots[0][0] - 80) < 1 and abs(side[0][1] - dots[0][1]) < 1, (dots[0], side[0]))
+        before = page.evaluate(VIEW)[2]
+        touch('touchStart', (150, 250), (250, 250))
+        for i in range(1, 11):
+            touch('touchMove', (150 - 5 * i, 250), (250 + 5 * i, 250))
+        touch('touchEnd')
+        settle(page)
+        check('two fingers from 100 to 200 px: one level closer', abs(page.evaluate(VIEW)[2] - before - 1) < 0.02 and page.evaluate('scrollY') == 0, (before, page.evaluate(VIEW)[2]))
+        page.close()
+
+        # The still map at three widths: a distance measured with its bar; a hole by the colour in its middle.
+        page = open_page()
+        still = page.evaluate("""() => import('/components/kit/map/index.mjs').then((m) => { window.map.destroy(); document.querySelector('main').style.maxWidth = 'none'; return [400, 720, 1300].map((w) => { const box = document.querySelector('#map'); box.style.width = `${w}px`; box.innerHTML = m.renderMap(m.EXAMPLE_MAP);
+          const c = [...box.querySelectorAll('.kx-point')].map((e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }); return [Math.hypot(c[0][0] - c[3][0], c[0][1] - c[3][1]) / box.querySelector('.kx-scale rect').getBoundingClientRect().width, box.querySelector('.kx-scale').textContent, box.querySelector('svg').clientWidth]; }); })""")
+        check('still map: the scale bar is right at every width', all(t == '2 km' and abs(k * 2000 / true - 1) < 0.02 for k, t, _ in still) and len({w for _, _, w in still}) == 3, still)
+        page.evaluate("""() => import('/components/kit/map/index.mjs').then((m) => { const ring = (d) => [[-d, -d], [d, -d], [d, d], [-d, d], [-d, -d]]; const box = document.querySelector('#map'); box.style.width = '720px'; box.innerHTML = m.renderMap({ title: 'Ring', features: { type: 'FeatureCollection', features: [{ type: 'Feature', properties: { name: 'Ring', tone: 'quiet' }, geometry: { type: 'Polygon', coordinates: [ring(2), ring(1)] } }] } }); })""")
+        page.screenshot(path=str(OUT / 'hole.png'))
+        hole = page.evaluate("(() => { const r = document.querySelector('.kx-area').getBoundingClientRect(); const p = document.querySelector('.kx-area'); const q = (k) => p.isPointInFill(new DOMPoint(360, 210 + k)); return [q(0), q(r.height * 0.38), getComputedStyle(p).fillRule]; })()")
+        check('a hole in an area stays open', hole == [False, True, 'evenodd'], hole)
+        page.evaluate("""() => import('/components/kit/map/index.mjs').then((m) => { let s = 5; const rnd = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; }; const box = document.querySelector('#map'); box.style.width = ''; window.hidden = 0;
+          for (let k = 0; k < 60; k += 1) { const h = m.mountMap(box, { title: 'T', features: { type: 'FeatureCollection', features: Array.from({ length: 14 }, (_, i) => ({ type: 'Feature', properties: { name: `Landing ${i}` }, geometry: { type: 'Point', coordinates: [rnd() * 0.2, rnd() * 0.08] } })) } }); const over = [...box.querySelectorAll('.kx-buttons, .kx-scale')].map((e) => e.getBoundingClientRect());
+            for (const n of box.querySelectorAll('.kx-name')) { const r = n.getBoundingClientRect(); if (over.some((b) => r.left < b.right && b.left < r.right && r.top + 2 < b.bottom && b.top < r.bottom - 2)) window.hidden += 1; } h.destroy(); } })""")
+        check('no name lies under the buttons or the scale bar, 60 maps', page.evaluate('window.hidden') == 0, page.evaluate('window.hidden'))
         page.close()
 
         for name, query in (('light', ''), ('dark', '?theme=dark')):
@@ -204,6 +313,9 @@ def main() -> None:
         page = open_page(forced_colors='active')
         check('forced colours: points and lines are seen', page.evaluate("(() => { const s = (q) => getComputedStyle(document.querySelector(q)); return s('.kx-point').fill !== s('.kx-area').fill && s('.kx-line').stroke !== s('.kx-area').fill; })()"))
         page.screenshot(path=str(OUT / 'forced-colours.png'))
+        page.evaluate('void window.map.goTo([-30, 45.03], 20)')
+        settle(page)
+        check('forced colours: a button that is off looks different', page.evaluate("(() => { const c = (k) => getComputedStyle(document.querySelector(`[data-do=${k}]`)).color; return c('in') !== c('out') && c('out') === c('fit'); })()"))
         page.emulate_media(media='print', forced_colors='none')
         check('print: no buttons, the attribution stays', not page.locator('.kx-buttons').is_visible() and page.locator('.kx-thanks').is_visible())
         page.close()
@@ -213,7 +325,7 @@ def main() -> None:
     failed = sum(not r['pass'] for r in results)
     (OUT / 'report.json').write_text(json.dumps({'chromium': version, 'checks': results}, indent=2), encoding='utf-8')
     print(f'{len(results)} checks, {failed} failure(s)')
-    sys.exit(1 if failed or len(results) < 32 else 0)
+    sys.exit(1 if failed or len(results) < 52 else 0)
 
 
 if __name__ == '__main__':

@@ -15,7 +15,7 @@
 .kx .kx-place:focus-visible { outline: 3px solid var(--kx-focus); outline-offset: -3px; }
 .kx .kx-tiles { position: absolute; inset: 0; }
 .kx .kx-tiles img { position: absolute; max-width: none; }
-.kx .kx-draw { display: block; width: 100%; height: 100%; }
+.kx .kx-draw { display: block; width: 100%; height: 100%; direction: ltr; }
 .kx .kx-frame .kx-draw { position: absolute; inset: 0; }
 .kx .kx-still .kx-draw { height: auto; }
 
@@ -42,10 +42,11 @@
 .kx .kx-buttons button { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0; border: 0; background: none; color: var(--kx-text); cursor: pointer; }
 .kx .kx-buttons button + button { border-top: 1px solid var(--kx-shore); }
 .kx .kx-buttons button:hover { background: var(--kx-water); }
-.kx .kx-buttons button:disabled { color: var(--kx-edge); cursor: default; background: none; }
+.kx .kx-buttons button[aria-disabled='true'] { color: var(--kx-edge); cursor: default; background: none; }
 .kx button:focus-visible, .kx summary:focus-visible { outline: 2px solid var(--kx-focus); outline-offset: -2px; }
-.kx .kx-foot { position: absolute; left: 0.5rem; bottom: 0.5rem; pointer-events: none; }
-.kx .kx-scale { display: block; min-width: 3rem; padding: 0 0.25rem 1px; border: 1.5px solid var(--kx-text); border-top: 0; background: color-mix(in srgb, var(--kx-surface) 80%, transparent); font-size: 0.75rem; line-height: 1.3; text-align: center; white-space: nowrap; }
+.kx .kx-scale rect { fill: var(--kx-surface); fill-opacity: 0.8; }
+.kx .kx-scale path { fill: none; stroke: var(--kx-text); stroke-width: 1.5; }
+.kx .kx-scale text { fill: var(--kx-text); font-size: 12px; }
 .kx .kx-hint { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; padding: 0.375rem 0.75rem; border-radius: 6px; background: var(--kx-text); color: var(--kx-surface); pointer-events: none; }
 .kx .kx-hint[hidden] { display: none; }
 .kx .kx-key { display: flex; flex-wrap: wrap; gap: 0 0.25rem; margin: 0.5rem 0 0 -0.3125rem; padding: 0; list-style: none; }
@@ -59,12 +60,14 @@
 .kx .kx-thanks a { color: inherit; }
 .kx .kx-list { margin-top: 0.5rem; }
 .kx .kx-list summary { width: fit-content; min-height: 1.5rem; color: var(--kx-muted); cursor: pointer; }
-.kx .kx-list ul { margin: 0.25rem 0 0; padding-left: 1.25rem; }
+.kx .kx-list ul { margin: 0.25rem 0 0; padding-inline-start: 1.25rem; }
 .kx .kx-list button { min-height: 1.75rem; padding: 0; border: 0; background: none; color: var(--kx-accent); font: inherit; text-decoration: underline; text-underline-offset: 0.15em; cursor: pointer; }
 .kx .kx-more { color: var(--kx-muted); }
 @media (forced-colors: active) {
   .kx .kx-frame, .kx .kx-still { border: 1px solid CanvasText; }
   .kx .kx-area { fill: Canvas; stroke: CanvasText; } .kx .kx-line { stroke: CanvasText; } .kx .kx-point { fill: CanvasText; stroke: Canvas; } .kx .kx-name { fill: CanvasText; stroke: Canvas; }
+  .kx .kx-buttons button[aria-disabled='true'] { color: GrayText; }
+  .kx .kx-scale rect { fill: Canvas; } .kx .kx-scale path { stroke: CanvasText; } .kx .kx-scale text { fill: CanvasText; }
   .kx :is(.kx-line, .kx-area).kx-strong { stroke: Highlight; } .kx .kx-point.kx-strong { fill: Highlight; }
   .kx .kx-key button { border-color: ButtonText; } /* the kinds keep their shapes; lines and areas are told apart by their names and the list */
 }
