@@ -6,6 +6,7 @@ What it does
    generated CSS custom property (var(--city-...), var(--peach-...), var(--pbi-...)) and once
    with the literal value from catalog/visual-fidelity/design-systems.json - and the two
    screenshots are diffed with compare() from qa_fidelity_peaches_kpi.py. Expected: 0 % change.
+   The pbi-theme tokens are painted in both modes.
 2. Specimen page at 1440, 1024, 768, 390 and 320 px in four conditions (light, dark,
    forced-colors, reduced-motion): no horizontal overflow, no element wider than the viewport
    outside scroll regions, no console/page errors, no request outside the local server,
@@ -34,18 +35,18 @@ EVIDENCE = ROOT / 'docs' / 'evidence' / 'vf-07'
 SPECIMEN = '/components/fidelity/design-systems/specimen.html'
 WIDTHS = [(1440, 900), (1024, 768), (768, 1024), (390, 844), (320, 740)]
 CONDITIONS = ['light', 'dark', 'forced-colors', 'reduced-motion']
+SWATCHES = 127  # colours the specimen shows
 
 
 def token_harness(data: dict, literal: bool) -> str:
     cells = []
     for key, sys_ in data['systems'].items():
-        toks = sys_['tokens'] if key != 'pbi-theme' else sys_['modes_tokens']['light']['tokens']
-        for t in toks:
-            if isinstance(t['value'], str) and t['value'].startswith('#') and t.get('css'):
-                if key == 'pbi-theme' and t['group'] != 'engine':
-                    continue
-                fill = t['value'] if literal else f"var({t['css']})"
-                cells.append(f"<i style='background:{fill}' title='{t['css']}'></i>")
+        for mode in (sys_['modes_tokens'] if key == 'pbi-theme' else [None]):
+            for t in sys_['modes_tokens'][mode]['tokens'] if mode else sys_['tokens']:
+                if isinstance(t['value'], str) and t['value'].startswith('#') and t.get('css'):
+                    fill = t['value'] if literal else f"var({t['css']})"
+                    scope = f" class='pbi-theme' data-mode='{mode}'" if mode else ''
+                    cells.append(f"<i{scope} style='background:{fill}' title='{t['css']}'></i>")
     return ("<!DOCTYPE html><html><head><meta charset='utf-8'>"
             "<link rel='stylesheet' href='/components/fidelity/design-systems/city.css'>"
             "<link rel='stylesheet' href='/components/fidelity/design-systems/peaches.css'>"
@@ -102,7 +103,12 @@ def check_page(browser, base, width, height, condition, shots):
     res['overflow_x'] = pg.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth')
     res['wide_elements'] = pg.evaluate(OVERFLOW_JS)
     res['fonts_loaded'] = sorted(set(pg.evaluate("[...document.fonts].filter(f => f.status === 'loaded').map(f => f.family.replace(/\"/g, ''))")))
-    res['swatches'] = pg.locator('.swatch').count()
+    res['swatches'] = pg.evaluate("""() => { const probe = document.body.appendChild(document.createElement('i'));
+        const rgb = (hex) => { probe.style.background = hex; return getComputedStyle(probe).backgroundColor; };
+        const all = [...document.querySelectorAll('.swatch')], out = { shown: all.length, lists: document.querySelectorAll('.swatches').length, wrong: [] };
+        for (const s of all) { const chip = s.querySelector('.chip'), r = chip.getBoundingClientRect();
+            if (!s.dataset.hex || !(r.width > 0 && r.height > 0) || (!matchMedia('(forced-colors: active)').matches && getComputedStyle(chip).backgroundColor !== rgb(s.dataset.hex))) out.wrong.push(s.dataset.hex); }
+        out.empty = [...document.querySelectorAll('.swatches')].filter((l) => !l.childElementCount).length; probe.remove(); return out; }""")
     res['shapes'] = pg.locator('.preset').count()
     res['buttons'] = pg.locator('.buttons button').count()
     res['layout_svgs'] = pg.locator('.layout-frame svg rect').count()
@@ -149,6 +155,8 @@ def problems_for(res, data):
         p.append(f"console/page errors: {res['errors'][:3]}")
     if not {'Jost', 'Cormorant Garamond'} <= set(res['fonts_loaded']):
         p.append(f"vendored fonts not loaded: {res['fonts_loaded']}")
+    if res['swatches']['shown'] != SWATCHES or res['swatches']['empty'] or res['swatches']['wrong']:
+        p.append(f"colour swatches: {res['swatches']} (expected {SWATCHES} shown)")
     if res['shapes'] != 21 or res['buttons'] != 10:
         p.append(f"presets rendered: {res['shapes']} shapes, {res['buttons']} buttons")
     if res['layout_svgs'] < 20:

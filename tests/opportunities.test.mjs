@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {dirname, resolve} from 'node:path';
-import {filterOpportunities, normalizeQuery, priorityCounts, validSourceUrl} from '../gallery/opportunities-model.mjs';
+import {filterOpportunities, normalizeQuery, priorityCounts, sourceLabel, validSourceUrl} from '../gallery/opportunities-model.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const catalog = JSON.parse(readFileSync(resolve(root, 'catalog/chanmeng666-opportunity-matrix.json'), 'utf8'));
@@ -58,4 +58,12 @@ test('public research contains no private repo URLs or client data fields', () =
     assert.equal(row.license_status, 'NOT_FILE_LEVEL_VERIFIED');
     assert.equal(row.security_review, 'NOT_RUN');
   }
+});
+
+test('a source without an owner in its id keeps a name on its link', () => {
+  assert.equal(sourceLabel('chanmeng666/archlang'), 'archlang');
+  assert.equal(sourceLabel('owner/group/tool'), 'group/tool');
+  assert.equal(sourceLabel('archlang'), 'archlang');
+  assert.equal(sourceLabel(undefined), 'Unnamed source');
+  assert.deepEqual(records.map((r) => sourceLabel(r.id)), records.map((r) => r.id.split('/').slice(1).join('/')));
 });

@@ -10,7 +10,7 @@
  * No network access, no dependencies. Provenance and deviations: SOURCE.md.
  */
 import { chartSpec, initCharts } from './charts.mjs';
-import { initMotion, initCounters, counterText } from './motion.mjs';
+import { initMotion, initCounters, counterText, moveReadingPosition } from './motion.mjs';
 import { mountVoice } from './voice.mjs';
 import { ShaderLab } from './shaders.mjs';
 import { PaperWarp } from './paper-warp.mjs';
@@ -325,8 +325,9 @@ export function mountAssistedReport(host, report, options = {}) {
 
   const shaders = [];
   if (options.shaders !== false) {
-    const glow = root.querySelector('.ar-hero-canvas');
-    shaders.push(new ShaderLab(glow, HERO_SHADER).start());
+    const glow = new ShaderLab(root.querySelector('.ar-hero-canvas'), HERO_SHADER);
+    if (reduce) glow._reduced = true; // the class asks the system setting only: one still frame for options.reducedMotion too
+    shaders.push(glow.start());
   }
   let warp = null;
   if (!reduce && options.paperWarp !== false) {
@@ -336,7 +337,9 @@ export function mountAssistedReport(host, report, options = {}) {
   const counters = initCounters(root, { reduce });
   const motion = initMotion(root, {
     reduce, fine,
-    onAnchor: (el) => { if (el.tagName === 'DETAILS') { el.open = true; el.querySelector('summary').focus({ preventScroll: true }); } },
+    onAnchor: (el) => {
+      if (el.tagName === 'DETAILS') { el.open = true; el.querySelector('summary').focus({ preventScroll: true }); } else moveReadingPosition(el);
+    },
   });
   const targets = B.chapters.map((c) => root.querySelector(`[id="${idPrefix}-${c.target}"]`));
   const voice = mountVoice(root, { chapters: B.chapters, lines: B.lines, idPrefix, reduce, targetOf: (i) => targets[i], storageKey: options.storageKey });

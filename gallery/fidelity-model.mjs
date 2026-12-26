@@ -33,9 +33,21 @@ export function entryProblems(entry) {
 
 export function groupByFidelity(entries) {
   const groups = new Map(FIDELITY_STATES.map((state) => [state, []]));
-  for (const entry of entries) groups.get(entry.fidelity_status)?.push(entry);
+  for (const entry of entries) groups.get(entry?.fidelity_status)?.push(entry);
   return groups;
 }
+
+/** Line under the title. `shown` = the entries on the page, not all of the catalogue: one may be unknown or broken. */
+export function statusLine(shown, updatedOn) {
+  const legacy = shown.filter((entry) => entry.fidelity_status === 'LEGACY_GENERIC').length;
+  return `${shown.length - legacy} source-based pattern(s), ${legacy} legacy demo(s) \u00b7 catalog updated ${updatedOn}`;
+}
+
+/** "data_density" as words. */
+export const dimensionLabel = (key) => key.replaceAll('_', ' ');
+
+/** An address as a CSS url("..."): a quote, a backslash or a line break in it cannot end the string. */
+export const cssUrl = (href) => `url("${href.replace(/["\\\n\r\f]/g, encodeURIComponent)}")`;
 
 /**
  * CSS background geometry that shows crop box [x0,y0,x1,y1] of an image of

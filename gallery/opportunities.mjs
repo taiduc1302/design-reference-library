@@ -1,4 +1,4 @@
-import {filterOpportunities, priorityCounts, validSourceUrl} from './opportunities-model.mjs';
+import {filterOpportunities, priorityCounts, sourceLabel, validSourceUrl} from './opportunities-model.mjs';
 
 const catalogUrl = '../catalog/chanmeng666-opportunity-matrix.json';
 const els = Object.fromEntries(['filters','search','priority','target','kind','category','rows','total-count','result-status'].map((id) => [id, document.getElementById(id)]));
@@ -26,7 +26,7 @@ function draw() {
     const sourceCell = document.createElement('td');
     const link = document.createElement('a');
     link.href = validSourceUrl(item.source_url) ? item.source_url : '#';
-    link.textContent = String(item.id).split('/').slice(1).join('/');
+    link.textContent = sourceLabel(item.id);
     link.rel = 'noopener noreferrer';
     link.target = '_blank';
     if (!validSourceUrl(item.source_url)) {
@@ -64,10 +64,11 @@ function draw() {
 }
 
 async function init() {
+  let catalog;
   try {
     const response = await fetch(catalogUrl, {cache: 'no-store'});
     if (!response.ok) throw new Error('HTTP ' + response.status);
-    const catalog = await response.json();
+    catalog = await response.json();
     if (catalog.schema_version !== 1 || !Array.isArray(catalog.records) || !Array.isArray(catalog.targets)) {
       throw new Error('Unexpected catalog format');
     }
@@ -95,7 +96,9 @@ async function init() {
     els['result-status'].textContent = 'Unable to load the research catalog.';
     els.rows.replaceChildren();
     const row = document.createElement('tr');
-    const cell = plain('td', 'Could not read local JSON. Start from the repository root with python -m http.server 8765, then open /gallery/opportunities.html. Raw Markdown inventory remains available.', 'empty');
+    const cell = plain('td', (catalog === undefined
+      ? 'Could not read local JSON. Start from the repository root with python -m http.server 8765, then open /gallery/opportunities.html.'
+      : `The research catalog was read, but its content is not as expected (${error.message}).`) + ' Raw Markdown inventory remains available.', 'empty');
     cell.colSpan = 4;
     row.append(cell);
     els.rows.append(row);

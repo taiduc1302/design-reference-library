@@ -34,7 +34,7 @@ export function normalizeCollection(id, data) {
       links=list(r.source_ids).map(s=>{const x=sources.get(s);if(!x)throw Error("Unknown source ID: "+s);return {label:x.title,url:x.url,detail:x.reuse_status};});
       tags=list(r.source_ids);
     }else if(id==="chan"){
-      summary=r.applicability_note; risk=r.license_status+"; "+r.security_review;
+      summary=r.applicability_note; risk=[r.license_status,r.security_review].filter(Boolean).join("; ");
       links=[{label:r.id,url:r.source_url}]; tags=[r.upstream_kind];
     }else if(id==="dchantlos"){
       category="construction research"; summary=r.requirements; acceptance=r.pilot;
@@ -47,7 +47,7 @@ export function normalizeCollection(id, data) {
     }else if(id==="highstar"){
       summary=r.applicability_note;
       risk=str(r.copy_rule)+(r.copy_rule_reason?" ("+r.copy_rule_reason+")":"")+"; licence: "+str(r.license_file_reading||r.license_api)+"; security review "+str(r.security_review);
-      links=[{label:r.id,url:r.source_url,detail:String(r.stars_observed)+" stars on "+str(r.reviewed_on)}];
+      links=[{label:r.id,url:r.source_url,detail:r.stars_observed===undefined?"":r.stars_observed+" stars"+(r.reviewed_on?" on "+r.reviewed_on:"")}];
       tags=[r.addition_kind,r.upstream_kind,r.license_status];
     }else if(id==="byox"){
       status="DISCOVERY_ONLY"; priority=r.triage; summary="Tutorial directory entry; individual review pending."; risk=r.license_status; tags=[r.language,r.catalog_source_id]; links=[{label:r.title,url:r.url}];

@@ -139,9 +139,10 @@ export const ENTER_TO = { x: 0, y: 0, rotateX: 0, rotateY: 0, scale: 1, autoAlph
 export const HERO_FROM = { rotateX: 0, scale: 1, y: 0, autoAlpha: 1 };
 export const HERO_TO = { rotateX: 10, scale: 0.92, y: -70, autoAlpha: 0.35 };
 
-/** Counter text, charts.js initCounters render(). */
+/** Counter text, charts.js initCounters render(). A figure below zero has its minus before the unit, as in the waterfall. */
 export function counterText(value, { prefix = '', suffix = '', decimals = 1 } = {}) {
-  return prefix + value.toFixed(decimals) + suffix;
+  const digits = Math.abs(value).toFixed(decimals);
+  return (value < 0 && Number(digits) !== 0 ? '\u2212' : '') + prefix + digits + suffix;
 }
 
 /** Parallax offset, motion.js applyParallax (rect includes the current transform, as upstream). */
@@ -174,6 +175,18 @@ export function splitWords(root) {
       el.appendChild(document.createTextNode(' '));
     });
   });
+}
+
+/**
+ * What a link to `el` does besides scrolling: Tab goes on from there. The glide replaces the browser's own jump, so the
+ * place is moved here; like the browser, only an element that can take the focus keeps it.
+ */
+export function moveReadingPosition(el) {
+  if (el.hasAttribute('tabindex')) { el.focus({ preventScroll: true }); return; }
+  el.setAttribute('tabindex', '-1');
+  el.focus({ preventScroll: true });
+  el.blur();
+  el.removeAttribute('tabindex');
 }
 
 /**
@@ -230,8 +243,8 @@ export function initMotion(root, { reduce, fine, onAnchor } = {}) {
     const s = mix(from, ENTER_TO, p);
     el.style.transformOrigin = '50% 100%';
     el.style.transform = gsapTransform({ perspective: 1400, ...s });
+    // Without the visibility: hidden of autoAlpha: it draws the same, but Tab and screen readers would skip the panel.
     el.style.opacity = String(+s.autoAlpha.toFixed(4));
-    el.style.visibility = s.autoAlpha <= 0 ? 'hidden' : '';
   };
   if (!reduce) {
     const sheet = root.querySelector('.ar-hero-sheet');

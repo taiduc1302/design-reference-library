@@ -415,8 +415,9 @@ export function mountCityReport(target, input, options = {}) {
     else if (keep) target.querySelector(keep)?.focus();
   }
   function selectorFor(el) {
+    // With the tag: the page root carries data-page and data-view too, and it cannot take the focus.
     for (const attr of ['data-filter', 'data-view', 'data-order', 'data-page', 'data-action']) {
-      if (el.hasAttribute(attr)) return `[${attr}='${el.getAttribute(attr)}']`;
+      if (el.hasAttribute(attr)) return `${el.localName}[${attr}='${el.getAttribute(attr)}']`;
     }
     const v = el.closest('[data-visual]');
     return v ? `[data-visual='${v.dataset.visual}'] [tabindex='0']` : null;

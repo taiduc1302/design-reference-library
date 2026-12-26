@@ -139,6 +139,8 @@ export function createTourEngine({ chapters, lines = {}, clock, ui = {} }) {
   let hovering = false;
   let resumeTimer = null;
   let pauseReason = null;
+  let endTimer = null; // the next look whether the browser voice has finished a chapter whose clock is over
+  let reading = false; // paused in that moment: the rest of the text is still to be read
   const pending = new Set();
   const later = (fn, ms) => {
     const id = clock.setTimeout(() => { pending.delete(id); fn(); }, ms);
@@ -185,7 +187,7 @@ export function createTourEngine({ chapters, lines = {}, clock, ui = {} }) {
   function chapterEnded(i) {
     if (state === 'idle' || idx !== i) return;
     // opt-in browser voice still talking: hold the chapter until it finishes
-    if (u.speechBusy() === true) { later(() => chapterEnded(i), 200); return; }
+    if (u.speechBusy() === true) { endTimer = later(() => chapterEnded(i), 200); return; }
     u.showCue(null);
     if (mode === 'detail') {
       later(() => { if (state === 'live' && idx === i) openMenu(false); }, GAP_DETAIL);
@@ -224,6 +226,7 @@ export function createTourEngine({ chapters, lines = {}, clock, ui = {} }) {
     pending.forEach((id) => clock.clearTimeout(id)); pending.clear();
     hovering = false;
     pauseReason = null;
+    reading = false;
     u.killGlide();
     closeMenu();
     if (narration) { narration.stop(); narration = null; }
@@ -239,6 +242,8 @@ export function createTourEngine({ chapters, lines = {}, clock, ui = {} }) {
   function pauseTour(reason = 'attention') {
     if (state !== 'live') return false;
     pauseReason = reason;
+    reading = !!(narration && narration.ended) && u.speechBusy() === true;
+    clearLater(endTimer); endTimer = null;
     if (narration) narration.pause();
     u.pauseGlide();
     u.speechPause();
@@ -261,6 +266,10 @@ export function createTourEngine({ chapters, lines = {}, clock, ui = {} }) {
     } else if (narration && !narration.ended) {
       narration.play();
       u.speechResume();
+    } else if (reading) {
+      reading = false;
+      u.speechResume();
+      endTimer = later(() => chapterEnded(idx), 200);
     } else if (mode === 'detail') {
       openMenu(false);
     } else {
