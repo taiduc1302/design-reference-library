@@ -27,6 +27,8 @@ The command copies the recipe's files (`dashboard` also has its `data.csv`), exp
 | [`pictures`](./pictures/) | one message as PNG files for a link preview and for posts (`scripts/build_pictures.py`) | charts |
 | [`report`](./report/) | a document for paper or as a PDF (`scripts/build_document_pdf.py`) | print |
 
+**Numbers on the dashboard.** `"decimals"` of a figure or a chart says how many decimals it prints. Without it a sum, a minimum and a maximum have as many as their column in the file, a mean and a rate (`"per"`) one more, at most two; where all numbers are below 0.1 the largest shows two digits, so that none reads 0. The rows show up to six. Years, and whole numbers in a column that is called ID, Code, Order No. or the like, have no thousands sign, unless the page adds them up. A chart with more groups than it takes puts the rest, and a group that the file itself calls "Other", under "Other". A month is compared with the month before; values that the file lacks in either are counted beside the change.
+
 For a report page in the look of the City Sustainability Scorecard start from [`components/kit/dashboard/examples/ferry-dashboard.html`](../components/kit/dashboard/examples/ferry-dashboard.html).
 
 All people, places and numbers are made up. Original code and texts. Not reviewed by the owner; checked in Chromium only.
