@@ -9,7 +9,7 @@
 | To do | Requirement | Where | Why | Hold |
 | --- | --- | --- | --- | --- |
 | read | - | Addendum 2 | missing: a3; unreadable: a2 | - |
-| decide | R-04 | Addendum 1 | gone_without_repeal: it stood on what this version reissues, is not there any more, and no repeal is stated | 6164f369b80c |
+| decide | R-04 | Addendum 1 | gone_without_repeal: it stands on what this version reissues, but not in this version, and no repeal is stated | 6164f369b80c |
 | decide | R-01 | Addendum 2 p1 | conflicting_text: it differs from the text in force and does not say that it replaces it | df334300964e |
 | review | R-03 | - | nobody has reviewed what is in force | - |
 | review | R-05 | - | nobody has reviewed what is in force | - |
@@ -62,7 +62,7 @@
 | 28 | 2031-04-20T09:01:00Z | page reissued | - | Addendum 1 p2 | - | other bytes than in Base |
 | 29 | 2031-04-20T09:01:00Z | requirement superseded | R-03 | Addendum 1 p2 | - | item 2: "replace page p2" |
 | 30 | 2031-04-20T09:01:00Z | review invalidated | R-03 | - | - | superseded by Addendum 1 |
-| 32 | 2031-04-20T09:10:00Z | hold opened | R-04 | Addendum 1 | - | gone_without_repeal: it stood on what this version reissues, is not there any more, and no repeal is stated |
+| 32 | 2031-04-20T09:10:00Z | hold opened | R-04 | Addendum 1 | - | gone_without_repeal: it stands on what this version reissues, but not in this version, and no repeal is stated |
 | 33 | 2031-04-22T10:00:00Z | hold resolved | R-06 | Addendum 1 a1 | reviewer-1 | keep "Light the ramp at night and in fog."; evidence: answer of the owner to question 3 |
 | 36 | 2031-05-06T09:00:00Z | page reissued | - | Addendum 2 p1 | - | other bytes than in Base |
 | 37 | 2031-05-06T09:00:00Z | requirement conflict | R-01 | Addendum 2 p1 | - | it states no evidence for a change |
@@ -77,4 +77,4 @@
 | 2031-05-07T10:00:00Z | reading-agent | review | R-02 | only a person can make this decision |
 | 2031-05-07T11:05:00Z | reading-agent | apply | R-02 | 2 open hold(s) must be resolved first |
 
-A decision about this document is signed for `4cd39110f70d0ca1805958600c74648abd064630d4f69a99513caff9c6d20aff`. Ledger: 44 events, last hash `dd1a20b3e50fc5b81129f142ac820bf21c5096f187d42c310acdfdc44fff15c6`.
+A decision about this document is signed for `4cd39110f70d0ca1805958600c74648abd064630d4f69a99513caff9c6d20aff`. Ledger: 44 events, last hash `f99b882ac89db94fc6de3907e937f7c0d32bcbeb9d0488858395add3a7eccf97`.
