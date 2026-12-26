@@ -11,6 +11,16 @@
       "check": "contrast: known colour pairs are measured as they are",
       "pass": true,
       "detail": "{'grey on white': 2.85, 'black on white': 21.0, \"white on the author's red\": 4.14, 'half-transparent white on black': 5.28, 'opacity of an ancestor': 5.28, 'on a sibling drawing': 16.7, 'svg text': 2.85, 'scrolled out of sight': 2.85}"
+    },
+    {
+      "check": "long word: text that runs out of its box is reported, text that is cut or breaks is not",
+      "pass": true,
+      "detail": "['x: text of runs-out 240 px out of its box']"
+    },
+    {
+      "check": "focus: a missing, a pale and a partial mark are told from a visible one",
+      "pass": true,
+      "detail": "{'none': (0.0, 1.0), 'pale': (0.0, 2.79), 'dot': (0.38, 21.0), 'dark': (2.07, 5.57), 'inset': (1.93, 5.57), 'gap': (2.2, 5.57)}"
     }
   ],
   "contrast_aa": [
@@ -20,16 +30,16 @@
       "texts": 791,
       "hovered_controls": 8,
       "lowest": 4.61,
-      "lowest_text": "wide input: Filter rows",
+      "lowest_text": "base input: Filter rows",
       "below_4_5": []
     },
     {
       "page": "items",
       "width": 390,
-      "texts": 877,
+      "texts": 879,
       "hovered_controls": 0,
       "lowest": 4.61,
-      "lowest_text": "base input: Filter rows",
+      "lowest_text": "missingAndLong input: Filter rows",
       "below_4_5": []
     },
     {
@@ -38,7 +48,7 @@
       "texts": 86,
       "hovered_controls": 4,
       "lowest": 5.57,
-      "lowest_text": "card-punctuality font-size:10px;line-height:1.4;margin:0;font-weight:400;: Share of sailings that left the berth",
+      "lowest_text": "card-punctuality strong: Gap:",
       "below_4_5": []
     },
     {
@@ -55,9 +65,10 @@
       "width": 1440,
       "texts": 23,
       "hovered_controls": 2,
-      "lowest": 7.77,
+      "lowest": 9.61,
       "lowest_text": "under the pointer: panel kd-check__text: Kestrel Sound",
-      "below_4_5": []
+      "below_4_5": [],
+      "pane_shades": 0
     },
     {
       "page": "ferry-dashboard-filter-pane",
@@ -85,6 +96,64 @@
       "lowest": 5.01,
       "lowest_text": "panel cnp-label: Tip",
       "below_4_5": []
+    }
+  ],
+  "focus_aa": [
+    {
+      "page": "items",
+      "width": 1440,
+      "controls": 24,
+      "weakest": 4.33,
+      "weak": []
+    },
+    {
+      "page": "items",
+      "width": 390,
+      "controls": 23,
+      "weakest": 4.33,
+      "weak": []
+    },
+    {
+      "page": "ferry-dashboard",
+      "width": 1440,
+      "controls": 10,
+      "weakest": 3.93,
+      "weak": []
+    },
+    {
+      "page": "ferry-dashboard",
+      "width": 390,
+      "controls": 10,
+      "weakest": 3.48,
+      "weak": []
+    },
+    {
+      "page": "ferry-dashboard-filter-pane",
+      "width": 1440,
+      "controls": 4,
+      "weakest": 5.12,
+      "weak": []
+    },
+    {
+      "page": "ferry-dashboard-filter-pane",
+      "width": 390,
+      "controls": 4,
+      "weakest": 5.12,
+      "weak": []
+    },
+    {
+      "page": "ferry-dashboard-notification-pane",
+      "width": 1440,
+      "controls": 1,
+      "weakest": 6.08,
+      "weak": []
+    },
+    {
+      "page": "ferry-dashboard-notification-pane",
+      "width": 390,
+      "controls": 1,
+      "weakest": 6.08,
+      "weak": []
     }
   ],
   "equivalence": [
@@ -2072,6 +2141,26 @@
       "errors": [],
       "external_requests": [],
       "pass": true
+    },
+    {
+      "page": "one-long-word",
+      "width": 1440,
+      "motion": "reduce",
+      "page_overflow_x": 0,
+      "outside_host": [],
+      "items": 46,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "page": "one-long-word",
+      "width": 320,
+      "motion": "reduce",
+      "page_overflow_x": 0,
+      "outside_host": [],
+      "items": 46,
+      "errors": [],
+      "pass": true
     }
   ],
   "interaction": [
@@ -2316,6 +2405,31 @@
       "detail": "[]"
     },
     {
+      "check": "filter pane 1440: a long title breaks before the close button",
+      "pass": true,
+      "detail": "{'lines': 7, 'space': 11} "
+    },
+    {
+      "check": "filter pane 390: a long title breaks before the close button",
+      "pass": true,
+      "detail": "{'lines': 7, 'space': 10} "
+    },
+    {
+      "check": "notification pane 1440: a long title breaks before the close button",
+      "pass": true,
+      "detail": "{'lines': 6, 'space': 5} "
+    },
+    {
+      "check": "notification pane 390: a long title breaks before the close button",
+      "pass": true,
+      "detail": "{'lines': 6, 'space': 5} "
+    },
+    {
+      "check": "filter panel 390: a long title breaks before the close button",
+      "pass": true,
+      "detail": "{'lines': 5, 'space': 12} "
+    },
+    {
       "check": "data table: starts sorted as the state says, five rows of nine",
       "pass": true,
       "detail": "['saltmarsh', 'marrow', 'kestrel', 'lantern', 'circular'] 2 selected \u00b7 1\u20135 of 9 rows"
@@ -2366,6 +2480,11 @@
       "detail": "3 selected \u00b7 6\u20139 of 9 rows"
     },
     {
+      "check": "data table: in the header row the box for the page stands without its words",
+      "pass": true,
+      "detail": "['', 'ROUTE', 'ON TIME', 'CHANGE', 'PASSENGERS', 'VESSEL CLASS']"
+    },
+    {
       "check": "data table: the header checkbox selects the page",
       "pass": true,
       "detail": "5 selected \u00b7 6\u20139 of 9 rows"
@@ -2381,6 +2500,11 @@
       "detail": "[True, '0', 0, 300, 'rgb(255, 255, 255)']"
     },
     {
+      "check": "data table: update() keeps the reader's sort, and drops it with its column",
+      "pass": true,
+      "detail": "['ba', 'bca', 'ab', None]"
+    },
+    {
       "check": "data table: no console errors",
       "pass": true,
       "detail": "[]"
@@ -2388,7 +2512,7 @@
     {
       "check": "data table 390: every row is a card with labelled values and nothing scrolls sideways",
       "pass": true,
-      "detail": "{'display': 'block', 'head': 'none', 'stacked': True, 'inside': True, 'label': '\"On time\"', 'sideways': 0, 'page': 0, 'sortby': 'flex', 'sticky': 'static'}"
+      "detail": "{'display': 'block', 'head': ['Select all rows on this page'], 'stacked': True, 'inside': True, 'label': '\"On time\"', 'sideways': 0, 'page': 0, 'sortby': 'flex', 'sticky': 'static'}"
     },
     {
       "check": "data table 390: \"Sort by\" stands in for the hidden header row",
@@ -2399,6 +2523,26 @@
       "check": "data table 390: a card is selected by its checkbox (32 px target) and the count follows",
       "pass": true,
       "detail": "[32, 32] 3 selected \u00b7 1\u20135 of 9 rows"
+    },
+    {
+      "check": "data table 390: the box for the whole page stands above the cards, in line with their boxes, and shows that a part is chosen",
+      "pass": true,
+      "detail": "{'indeterminate': True, 'checked': False, 'area': [334, 32], 'above': True, 'inLine': 0, 'rows': 2}"
+    },
+    {
+      "check": "data table 390: a click on its words selects every card of the page",
+      "pass": true,
+      "detail": "{'indeterminate': False, 'checked': True, 'area': [334, 32], 'above': True, 'inLine': 0, 'rows': 5} 6 selected \u00b7 1\u20135 of 9 rows"
+    },
+    {
+      "check": "data table 390: Space clears them again and the focus stays",
+      "pass": true,
+      "detail": "{'indeterminate': False, 'checked': False, 'area': [334, 32], 'above': True, 'inLine': 0, 'rows': 0} 1 selected \u00b7 1\u20135 of 9 rows"
+    },
+    {
+      "check": "data table 390: without a card, and without selection, there is no box for the page",
+      "pass": true,
+      "detail": "[False, False]"
     },
     {
       "check": "data table 390: no console errors",

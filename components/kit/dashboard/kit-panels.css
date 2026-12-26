@@ -15,6 +15,9 @@
 .cty .kd-box--filter .kd-filter { min-height: 100%; }
 .cty .kd-filter .kd-filter__n { flex: none; white-space: nowrap; margin-left: 6px; font-weight: 400; color: rgba(255, 255, 255, 0.65); letter-spacing: 0; }
 .cty .kd-filter :is(div, span) { overflow-wrap: anywhere; }
+/* The foot: a long choice ends in its ellipsis and a long footnote breaks, instead of widening the panel. */
+.cty .kd-filter [role='status'] { min-width: 0; }
+.cty .kd-filter [style='flex-shrink:0'] { max-width: 60%; }
 
 /* Multiple choice: a list of checkboxes where a single-choice group has its select. */
 .cty .kd-filter__list { display: flex; flex-direction: column; gap: 1px; max-height: 148px; margin: 0 -6px 3px; padding: 0 2px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.35) transparent; }
@@ -29,13 +32,16 @@
 
 /* Clear and Apply. */
 .cty .kd-filter__actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 18px 18px 0; }
-.cty .kd-filter__btn { flex: 1 1 auto; min-height: 32px; padding: 0 12px; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 6px; background: rgba(255, 255, 255, 0.08); color: #fff; font: 600 12px/1 var(--cty-font); text-align: center; cursor: pointer; }
+.cty .kd-filter__btn { flex: 1 1 auto; max-width: 100%; min-height: 32px; padding: 0 12px; overflow-wrap: anywhere; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 6px; background: rgba(255, 255, 255, 0.08); color: #fff; font: 600 12px/1 var(--cty-font); text-align: center; cursor: pointer; }
 .cty .kd-filter__btn:hover { background: rgba(255, 255, 255, 0.16); }
 .cty .kd-filter__btn--primary { border-color: #66B2FF; background: #66B2FF; color: #002D48; }
 .cty .kd-filter__btn--primary:hover { background: #8CC5FF; }
 .cty .kd-filter__btn[aria-disabled='true'] { opacity: 0.45; cursor: default; }
 .cty .kd-filter__btn:focus-visible { outline: 2px solid #04A8D1; outline-offset: 1px; }
 .cty .kd-filter__close { position: absolute; top: 16px; right: 12px; width: 30px; height: 30px; }
+/* A long title breaks before the close button, here and in the two panes of the report shell. */
+.cty .kd-filter:is([data-kd-layout='sheet'], :has(> .kd-filter__close)) > div:first-child > [role='heading'] { padding-right: 32px; }
+.cty.kd .kd-panel .cnp .cnp-h { padding-right: 42px; }
 
 /* The pane over a report shell. On the canvas the wrapper has no box, so every part sits where the port puts
    it; a panel longer than the author's 700 px scrolls inside its frame. */
@@ -55,10 +61,10 @@
 .cty.kd .cnp .cnp-card { flex: none; }
 .cty.kd .cnp .cnp-cards { overflow-y: auto; }
 .cty.kd .cnp .cnp-cards:focus-visible { outline: 2px solid #04A8D1; outline-offset: -2px; }
-.cty.kd .cnp :is(.cnp-title, .cnp-text, .cnp-h, .cnp-context, .cnp-label) { overflow-wrap: anywhere; }
+.cty.kd .cnp :is(.cnp-title, .cnp-text, .cnp-h, .cnp-context, .cnp-label, .cnp-meta) { overflow-wrap: anywhere; }
 .cty.kd .cnp .cnp-card-top { gap: 8px; }
-.cty.kd .cnp .cnp-meta { flex: none; }
-.cty.kd .cnp .kd-notes__empty { display: block; padding: 12px; border: 1px dashed rgba(255, 255, 255, 0.25); border-radius: 8px; color: rgba(255, 255, 255, 0.8); font-size: 12px; line-height: 1.4; }
+.cty.kd .cnp .cnp-meta { flex: none; max-width: 60%; }
+.cty.kd .cnp .kd-notes__empty { display: block; padding: 12px; border: 1px dashed rgba(255, 255, 255, 0.25); border-radius: 8px; color: rgba(255, 255, 255, 0.8); font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
 
 /* ---------------------------------------------------------------- insight panel */
 .cty.kd .cpi[data-kd-tone='good'] .cpi-box { border-left-color: #059669; }

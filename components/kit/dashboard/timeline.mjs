@@ -25,7 +25,15 @@ import { BLOCK_TONES, blockHead, headingLevel, originalBlock } from './blocks.mj
 
 export const DERIVED_FROM = originalBlock(['ColorlibHQ/AdminLTE', 'tabler/tabler']);
 
-const DATETIME = /^\d{4}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01])(T([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?(Z|[+-]([01]\d|2[0-3]):[0-5]\d)?)?)?$/;
+const DATETIME = /^(\d{4})-(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\d|3[01])(?:T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)?)?)?$/;
+/** The pattern, and a day that its month has: 31 February and 29 February 2026 are no dates. */
+function isDatetime(value) {
+  const m = typeof value === 'string' ? DATETIME.exec(value) : null;
+  if (!m) return false;
+  const [year, month, day] = [Number(m[1]), Number(m[2]), Number(m[3] ?? 1)];
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  return year > 0 && day <= [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
+}
 
 export function timelineBody(input, opts = {}) {
   object(input, 'timeline');
@@ -40,7 +48,7 @@ export function timelineBody(input, opts = {}) {
     const p = `timeline.items[${i}]`;
     object(it, p);
     const time = text(it.time, `${p}.time`, { max: 40 });
-    if (!isMissing(it.datetime) && (typeof it.datetime !== 'string' || !DATETIME.test(it.datetime))) throw new KitInputError(`${p}.datetime`, 'a date such as "2026-06-29" or "2026-06-29T06:10"', it.datetime);
+    if (!isMissing(it.datetime) && !isDatetime(it.datetime)) throw new KitInputError(`${p}.datetime`, 'a date that exists, such as "2026-06-29" or "2026-06-29T06:10"', it.datetime);
     let title = e(text(it.title, `${p}.title`));
     if (!isMissing(it.href)) {
       const href = safeLinkUrl(it.href);
