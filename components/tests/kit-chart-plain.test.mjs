@@ -80,6 +80,11 @@ test('noise is no change: a flat sparkline, no direction in the pill, no binary 
   for (const style of ['plain', 'city']) { const seen = []; kit.renderDeltaPill({ value: 12.1, previous: 8.7 }, { style, format: (v) => { seen.push(v); return String(v); } }); assert.deepEqual(seen.filter((v) => String(v).length > 5), [], style); }
 });
 
+test('pill: a fall has no plus sign; an area without zero on its axis is refused', () => {
+  for (const [previous, text] of [[92.5, 'down 2\\.5, worse\'>↓ 2\\.5<'], [89, 'up 1\\.0, better\'>↑ 1\\.0<']]) assert.match(kit.renderDeltaPill({ value: 90, previous }, { ...P, format: { decimals: 1, sign: true } }), new RegExp(text));
+  for (const axis of [{ min: 50, max: 100 }, { min: 50 }]) { assert.throws(() => kit.renderLineChart(one([60, 70, 80]), { ...P, area: true, axis }), /options\.axis must hold zero under an area/); assert.match(kit.renderLineChart(one([60, 70, 80]), { ...P, axis }), />50</); }
+});
+
 test('pill and sparkline: said in words, no colour alone', () => {
   assert.match(bare(kit.renderDeltaPill({ value: 90, previous: 92.5 }, P)), /data-tone='bad'[^>]*aria-label='Change: down 2\.5, worse'>↓ 2\.5</); assert.match(bare(kit.renderDeltaPill({ value: 90, previous: 92.5 }, { ...P, lowerIsBetter: true })), /data-tone='good'/); assert.match(bare(kit.renderDeltaPill({ value: 9 }, P)), /no previous value'>–</); assert.match(bare(kit.renderDeltaPill({ value: 9, previous: 9 }, P)), /data-tone='even'[^>]*no change'>0\.0</);
   const s = bare(kit.renderSparkline(one([1, null, 5, 2]), P)); assert.match(s, /aria-label='A, C1 to C4: 1\.0 to 2\.0, low 1\.0 \(C1\), high 5\.0 \(C3\)'/); assert.match(bare(kit.renderSparkline(one([null, null]), P)), /no data/);

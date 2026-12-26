@@ -56,6 +56,7 @@ export function plainLine(norm, o, env, atLine = true) { // atLine: the name of 
   const area = flag(LINE, 'area', o.area, false); const n = norm.labels.length;
   const solid = norm.series.filter((s) => s.role !== 'benchmark');
   if (area && solid.length > 1) fail(LINE, `options.area fills one line; the data has ${solid.length}. Areas over one another hide each other: use a stacked chart or plain lines`);
+  if (area && (o.axis?.min > 0 || o.axis?.max < 0)) fail(LINE, `options.axis must hold zero under an area, got ${JSON.stringify(o.axis)}: the filled height is read as the value`);
   const slot = norm.series.map((s) => (s.role === 'benchmark' ? BENCHMARKS[norm.series.filter((q) => q.role === 'benchmark').indexOf(s)] : SLOTS[solid.indexOf(s)]));
   const { width: W, height: H } = sizeOption(LINE, o, env, { width: 560, height: 260 }, { width: 200, height: 120 });
   const all = norm.series.flatMap((s) => s.values.filter((v) => v !== null)).concat(reference ? [reference.value] : []);
@@ -205,9 +206,9 @@ export function plainSpark(norm, o, env) {
     `<g${markStyle(SLOTS[0])}>${flag(fn, 'area', o.area, false) ? long.map((r) => `<path class='kcp-area' d='${line(r)}V${r2(H)}H${r2(X(r[0]))}z'/>`).join('') : ''}${long.length ? `<path class='kcp-line' d='${long.map(line).join('')}'/>` : ''}${runs.filter((r) => r.length === 1 && r[0] !== end).map((r) => `<circle class='kcm' cx='${r2(X(r[0]))}' cy='${r2(Y(s.values[r[0]]))}' r='1.5'/>`).join('')}<circle class='kcm kcm-dot' cx='${r2(X(end))}' cy='${r2(Y(s.values[end]))}' r='3'/></g>`), false);
 }
 
-/** The change as text with an arrow: the arrow says up or down, the colour better or worse. m comes from pillInput in spark.mjs. */
+/** The change as text with an arrow: the arrow says up or down (so format.sign is not used), the colour better or worse. m comes from pillInput in spark.mjs. */
 export function plainPill(m, o, env) {
-  const fn = 'renderDeltaPill'; const fmt = numberFormat(fn, o, { decimals: 1 }); const none = m.empty || m.value === null; const has = !none && m.previous !== null; const change = has ? plus(m.value, -m.previous) : null;
+  const fn = 'renderDeltaPill'; const fmt = numberFormat(fn, o.format && typeof o.format === 'object' ? { ...o, format: { ...o.format, sign: false } } : o, { decimals: 1 }); const none = m.empty || m.value === null; const has = !none && m.previous !== null; const change = has ? plus(m.value, -m.previous) : null;
   if (o.highlight !== undefined && !['sign', 'none'].includes(o.highlight)) fail(fn, `options.highlight must be "sign" or "none" in the "plain" style, got ${JSON.stringify(o.highlight)}`);
   const tone = !change || o.highlight === 'none' ? 'even' : (change > 0) !== !!o.lowerIsBetter ? 'good' : 'bad'; const text = !has ? '–' : change === 0 ? fmt(0) : `${change > 0 ? '↑' : '↓'} ${fmt(Math.abs(change))}`;
   const said = o.description ?? (none ? `${m.name}: no data` : !has ? `${m.label ?? m.name}: no previous value` : `${m.series ? m.label : m.name}: ${change === 0 ? 'no change' : `${change > 0 ? 'up' : 'down'} ${fmt(Math.abs(change))}`}${m.series ? ` on ${m.previousLabel}` : ''}${tone === 'good' ? ', better' : tone === 'bad' ? ', worse' : ''}`);
