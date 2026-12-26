@@ -365,6 +365,8 @@ def interaction_checks(browser, port_base, report):
     page.goto(f'{port_base}{DEMO}', wait_until='networkidle')
     page.wait_for_timeout(1000)
     st = lambda: page.evaluate('window.__arDemo.view.engine.state')
+    cues = page.evaluate("""async () => { const { LINES, CHAPTERS } = await import('/components/fidelity/assisted-report/fixtures.mjs');
+        const texts = (list) => list.map((c) => c.text); return { greeting: texts(LINES.greeting.cues), detail: texts(CHAPTERS[0].detailCues) }; }""")
     # ---- keyboard path: orb -> menu -> chapter -> pause -> Esc
     page.focus('body')
     tabs = 0
@@ -411,7 +413,10 @@ def interaction_checks(browser, port_base, report):
     res['caption_after_cc_off'] = page.evaluate("document.querySelector('.ar-vo-cap').classList.contains('ar-is-on')")
     res['cc_pressed'] = page.get_attribute('.ar-vo-cc', 'aria-pressed')
     page.click('.ar-vo-cc')
-    page.wait_for_timeout(1500)  # let the chapter-1 glide (>= 2.2 s) finish before aiming at a tile
+    # Aim at a tile only when the chapter-1 glide (>= 2.2 s, longer on a busy computer) has come to rest.
+    page.evaluate("""() => new Promise((done) => { const start = performance.now(); let y = scrollY, since = start;
+        const look = () => { const now = performance.now(); if (scrollY !== y) { y = scrollY; since = now; }
+            if (now - since > 700 || now - start > 10000) done(); else setTimeout(look, 30); }; look(); })""")
     page.screenshot(path=str(OUT / 'live-1440.png'))
     # ---- pointer attention pause over a data panel, resume 1.1 s after leaving
     box = page.evaluate("(() => { const r = document.querySelector('.ar-kpi').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, r.y]; })()")
@@ -432,7 +437,7 @@ def interaction_checks(browser, port_base, report):
     ctx.close()
     expect = [
         ('menu_open', True), ('menu_focus', 'Full briefing'), ('chip_focus', 'Overview'), ('trap_wraps_to', 'Read aloud with the browser voice'),
-        ('still_paused_after_2_5s', True), ('resumed', 'live'), ('after_escape', 'idle'), ('caption_on', True), ('caption_after_cc_off', False),
+        ('still_paused_after_2_5s', True), ('resumed', 'live'), ('after_escape', 'idle'), ('status_text', 'Briefing stopped.'), ('caption_on', True), ('caption_after_cc_off', False), ('cc_pressed', 'false'),
         ('hover_pauses', 'paused'), ('hover_still_paused_0_7s', 'paused'), ('hover_resumed_1_5s', 'live'), ('wheel_pauses', 'paused'), ('wheel_resumed', 'live'),
     ]
     for key, want in expect:
@@ -442,6 +447,8 @@ def interaction_checks(browser, port_base, report):
     if 'ar-vo-pause' not in res['pause_focus']: report['failures'].append(f'interaction Shift+Tab from orb did not reach pause: {res["pause_focus"]}')
     if res['after_pause']['state'] != 'paused' or res['after_pause']['reason'] != 'user': report['failures'].append(f'interaction pause: {res["after_pause"]}')
     if res['orb_focus_outline'].startswith('none') or res['chip_outline'] == 'none': report['failures'].append('interaction: focus not visible')
+    if res['greeting_caption'] not in cues['greeting']: report['failures'].append(f'interaction greeting caption: {res["greeting_caption"]!r}')
+    if res['detail_caption'] not in cues['detail']: report['failures'].append(f'interaction chapter caption: {res["detail_caption"]!r}')
     if res['errors']: report['failures'].append(f'interaction console errors: {res["errors"][:2]}')
     report['interaction'] = res
     print('interaction: ' + json.dumps({k: res[k] for k in ('tabs_to_orb', 'menu_focus', 'chip_focus', 'after_pause', 'after_escape', 'hover_pauses', 'hover_resumed_1_5s', 'wheel_pauses', 'wheel_resumed')}))
