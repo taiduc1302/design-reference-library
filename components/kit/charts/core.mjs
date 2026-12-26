@@ -446,7 +446,8 @@ export function mountChart(fn, build, target, data, options = {}) {
   const onMotion = () => { paint(); };
   // Drawn with the widths of a stand-in until the page's typeface has loaded. Safari tells when a face begins to load and never that it is done (no 'loadingdone'), the promise is kept everywhere.
   let gone = false;
-  const onFonts = () => { doc.fonts.ready.then(() => { if (!gone && state.options.style === 'plain') paint(); }); };
+  // Every face that loads anywhere on the page is told: a chart that would come out the same stays as it is.
+  const onFonts = () => { doc.fonts.ready.then(() => { if (!gone && state.options.style === 'plain' && build(state.data, state.options, env()).canvas !== model.canvas) paint(); }); };
   target.addEventListener('pointermove', onMove);
   target.addEventListener('pointerleave', onLeave);
   target.addEventListener('keydown', onKey);

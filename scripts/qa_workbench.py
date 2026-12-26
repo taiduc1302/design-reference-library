@@ -44,7 +44,7 @@ def new_page(browser, base, width=1440, height=900):
     page.set_default_timeout(30000)  # a busy computer is not a fault of the page
     page.trouble = []
     page.on('pageerror', lambda e: page.trouble.append(str(e)))
-    page.on('console', lambda m: page.trouble.append(m.text) if m.type == 'error' and 'Content-Security-Policy: The page' not in m.text else None)  # Firefox says that it blocked the script of a pasted text, as it should
+    page.on('console', lambda m: page.trouble.append(m.text) if m.type == 'error' and not any(s in m.text for s in ('Content-Security-Policy: The page', 'Refused to execute a script for an inline event handler')) else None)  # Firefox and Safari say that they blocked the script of a pasted text, as they should
     page.on('request', lambda r: page.trouble.append(r.url) if not r.url.startswith((base, 'data:', 'blob:', 'about:')) else None)
     return page
 
@@ -191,21 +191,22 @@ def page_part(base, project, folder):
         page.wait_for_function("navigator.clipboard.readText().then((t) => t.includes('<svg'))")
         check('the drawn HTML is copied', True)
         page.wait_for_function(DRAWN)
-        # From this window a function that is not in the catalogue; from a neighbour frame and from a page of another origin anything at all.
+        # From this window a function that is not in the catalogue; from a neighbour frame and from a page of another origin anything at all. What the preview answers is
+        # written down: its mark data-turn would not do, because the page draws its own example again after "Copy drawn HTML".
+        page.evaluate("() => { window.answers = []; addEventListener('message', (e) => { if (e.source === document.querySelector('#preview').contentWindow && 'turn' in e.data) answers.push(e.data); }, true); }")
         page.evaluate("document.querySelector('#preview').contentWindow.postMessage({ to: 'workbench-frame', turn: 999, render: 'constructor', input: {} }, location.origin)")
-        try:  # the frame answers when it has time for it
-            page.wait_for_function("document.querySelector('#preview').contentDocument.documentElement.dataset.turn === '999'", timeout=8000)
-        except PlaywrightTimeout:
-            pass
-        page.wait_for_timeout(200)
-        check('a function outside the catalogue is refused', page.frame_locator('#preview').locator('html').get_attribute('data-turn') == '999' and host.locator('svg').count() == 1)
+        page.wait_for_function('answers.some((a) => a.turn === 999)', timeout=8000)
+        answer = page.evaluate('answers.find((a) => a.turn === 999)')
+        page.wait_for_function(DRAWN)
+        check('a function outside the catalogue is refused', answer['ok'] is False and 'not in the catalogue' in answer['error'] and host.locator('svg').count() == 1, (answer, host.locator('svg').count()))
 
         page.evaluate("""() => { const f = document.createElement('iframe'); f.srcdoc = `<script>const to = parent.document.querySelector('#preview').contentWindow;
           to.postMessage({ to: 'workbench-frame', turn: 555, render: 'renderDiagram', input: { type: 'flow', title: 'Forged', nodes: [{ id: 'a', label: 'Forged' }], edges: [] } }, '*');
           for (let turn = 0; turn < 200; turn += 1) parent.postMessage({ from: 'workbench-frame', id: 'kit-diagram', turn, ok: false, error: 'Forged' }, '*'); parent.sent = 1;<\\/script>`; document.body.append(f); }""")
         page.wait_for_function('window.sent === 1')
         page.wait_for_timeout(300)
-        check('a neighbour frame draws nothing and answers nothing', 'Forged' not in host.inner_text() and page.frame_locator('#preview').locator('html').get_attribute('data-turn') == '999' and page.locator('#error').is_hidden())
+        check('a neighbour frame draws nothing and answers nothing', 'Forged' not in host.inner_text() and not page.evaluate('answers.some((a) => a.turn === 555)') and page.locator('#error').is_hidden(),
+              (page.evaluate('answers.map((a) => a.turn)'), page.inner_text('#error'), host.inner_text()[:80]))
         far = new_page(browser, 'http://127.0.0.1')
         far_file = f"far-{base.rsplit(':', 1)[1]}.html"
         (Path(folder) / far_file).write_text(f'<!doctype html><iframe src="{base}/gallery/workbench-frame.html?id=kit-diagram"></iframe>', encoding='utf-8')
