@@ -1,6 +1,7 @@
-/* Yours. The kits take their colours and type from custom properties: change them here, not in the kits. */
+/* Yours. The kits take their colours and type from custom properties: change them here, not in the kits.
+   light-dark(a, b): a for the light theme, b for the dark one (`theme` in data.json). */
 body { margin: 0; }
-.ku { --ku-accent: #0B6B53; --ku-link: #0B6B53; --ku-strong: #0F3B31; }
-.ks { --ks-bar: #BFE0D5; --ks-bar-edge: #0B6B53; }
-.kx { --kx-accent: #0B6B53; }
-.kd { --kd-accent: #0B6B53; --kd-accent-box: #E7F3EF; }
+.ku { --ku-accent: light-dark(#0B6B53, #84D3BA); --ku-link: light-dark(#0B6B53, #84D3BA); --ku-strong: light-dark(#0F3B31, #17513F); }
+.ks[data-theme] { --ks-bar: light-dark(#BFE0D5, #1D4F42); --ks-bar-edge: light-dark(#0B6B53, #5FB89C); }
+.kx[data-theme] { --kx-accent: light-dark(#0B6B53, #84D3BA); }
+.kd[data-theme] { --kd-accent: light-dark(#0B6B53, #84D3BA); --kd-accent-box: light-dark(#E7F3EF, #15392F); }

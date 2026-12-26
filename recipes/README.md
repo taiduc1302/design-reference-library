@@ -7,7 +7,13 @@ python scripts/start_page.py --list
 python scripts/start_page.py --recipe project-page --out ../my-page
 ```
 
-The command copies the four files, exports the kits the page needs beside them (with licences and `NOTICE.md`), and tells you how to look at it. Then change `data.json`: a wrong entry is named with its place. Nothing of yours is overwritten; a second run into the same folder is refused.
+The command copies the four files, exports the kits the page needs beside them (with licences and `NOTICE.md`), and tells you how to look at it. Then change `data.json`; a mistake in it, or a page opened without a web server, is named at the top of the page. Nothing of yours is overwritten; a second run into the same folder is refused.
+
+**Before it goes public.** The page is drawn by script. A link preview, many search engines and readers without script see only what is in `index.html`. For the four recipes with the site kit run `node write.mjs` in the folder, now and after each change of `data.json`: it puts the words, title, description, language and preview into `index.html`. Schedule, map, diagram and form still need script. In the other three write the title into `index.html` yourself.
+
+**Colours and theme.** `"theme": "dark"` or `"auto"` in the site's data reaches the kits inside as well. `page.css` holds your colours as pairs for both themes.
+
+**Newer kits.** From a checkout of the library run `python scripts/export_component.py --id kit-site,kit-forms --out ../my-page` with the kits of your recipe. Your four files stay as they are, and a kit you changed is not overwritten without `--force`.
 
 | Recipe | For | Kits |
 |---|---|---|

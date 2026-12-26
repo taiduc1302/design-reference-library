@@ -1,3 +1,4 @@
-/* Yours. The kit takes its colours and type from custom properties: change them here, not in the kit. */
+/* Yours. The kit takes its colours and type from custom properties: change them here, not in the kit.
+   light-dark(a, b): a for the light theme, b for the dark one (`theme` in data.json). */
 body { margin: 0; }
-.ku { --ku-accent: #1D4E89; --ku-link: #1D4E89; --ku-strong: #142B47; }
+.ku { --ku-accent: light-dark(#1D4E89, #9CC3F0); --ku-link: light-dark(#1D4E89, #9CC3F0); --ku-strong: light-dark(#142B47, #234873); }
