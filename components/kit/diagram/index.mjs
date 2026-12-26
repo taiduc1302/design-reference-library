@@ -8,7 +8,7 @@
  */
 import { DiagramError, fail } from './shared.mjs';
 import { layoutFlow, readFlow } from './flow.mjs';
-import { layoutSequence, readSequence } from './sequence.mjs';
+import { frameTitle, layoutSequence, readSequence } from './sequence.mjs';
 import { layoutQuadrant, readQuadrant } from './quadrant.mjs';
 import { checkScene } from './check.mjs';
 import { parseDiagram } from './text.mjs';
@@ -20,7 +20,7 @@ export { EXAMPLE_FLOW, EXAMPLE_ARCHITECTURE, EXAMPLE_SEQUENCE, EXAMPLE_QUADRANT 
 
 export const DIAGRAM_TYPES = Object.freeze(['flow', 'sequence', 'quadrant']);
 /** Words around the drawing. Replace any with options.labels. */
-export const LABELS = Object.freeze({ asText: 'Read as text', scroll: 'Diagram, scrolls sideways', if: 'If: {when}', reply: '{from} answers {to}: {label}', call: '{from} to {to}: {label}', self: '{from}: {label}', leads: '{from} leads to {to}', leadsWith: '{from} leads to {to}: {label}', alone: '{from}', point: '{label}: {x} {xv}, {y} {yv} (0 to 1)', lane: '{lane}: {names}' });
+export const LABELS = Object.freeze({ asText: 'Read as text', scroll: 'Diagram, scrolls sideways', if: 'If: {when}', not: 'If not: {when}', loop: 'Repeat: {when}', reply: '{from} answers {to}: {label}', call: '{from} to {to}: {label}', self: '{from}: {label}', leads: '{from} leads to {to}', leadsWith: '{from} leads to {to}: {label}', alone: '{from}', point: '{label}: {x} {xv}, {y} {yv} (0 to 1)', quarter: '{quarter} ({y}, {x})', lane: '{lane}: {names}' });
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ESC[c]);
@@ -31,6 +31,7 @@ function options(value) {
   const o = value ?? {}; const allowed = ['width', 'theme', 'headingLevel', 'labels', 'className', 'text'];
   if (typeof o !== 'object' || Array.isArray(o)) fail('options', 'must be an object');
   for (const k of Object.keys(o)) if (!allowed.includes(k)) fail(`options.${k}`, `is not an option; use ${allowed.join(', ')}`);
+  if (o.labels !== undefined && (o.labels === null || typeof o.labels !== 'object' || Array.isArray(o.labels))) fail('options.labels', 'must be an object');
   const { width = 720, theme = 'light', headingLevel = 3, className = '', text = true } = o;
   if (typeof width !== 'number' || !(width > 0 && width < 1e5)) fail('options.width', 'must be a number of pixels');
   if (!['light', 'dark', 'auto'].includes(theme)) fail('options.theme', 'must be "light", "dark" or "auto"');
@@ -42,10 +43,12 @@ function options(value) {
   return { width, theme, headingLevel, className, text, labels };
 }
 
-export function layoutDiagram(input, { width = 720 } = {}) {
+export const layoutDiagram = (input, opts) => layout(input, options(opts));
+
+function layout(input, { width, labels }) {
   const type = input?.type;
   if (!DIAGRAM_TYPES.includes(type)) fail('type', `must be one of ${DIAGRAM_TYPES.join(', ')}`);
-  if (type === 'sequence') return layoutSequence(input, { width });
+  if (type === 'sequence') return layoutSequence(input, { width, labels });
   if (type === 'quadrant') return layoutQuadrant(input, { width });
   const asked = input.direction ?? 'auto';
   if (asked !== 'auto') return layoutFlow(input, { direction: asked });
@@ -98,18 +101,25 @@ function asText(input, labels) {
   const li = (s) => `<li>${esc(s)}</li>`;
   if (input.type === 'sequence') {
     const { participants, messages } = readSequence(input);
-    const one = (m) => li(fill(m.from === m.to ? labels.self : m.kind === 'reply' ? labels.reply : labels.call, { from: participants[m.from].label, to: participants[m.to].label, label: m.label }));
-    return `<ol>${messages.map((m) => (m.when ? `<li>${esc(fill(labels.if, { when: m.when }))}<ol>${m.messages.map(one).join('')}</ol></li>` : one(m))).join('')}</ol>`;
+    const one = (m) => `<li value="${m.no}">${esc(fill(m.from === m.to ? labels.self : m.kind === 'reply' ? labels.reply : labels.call, { from: participants[m.from].label, to: participants[m.to].label, label: m.label }))}</li>`;
+    return `<ol>${messages.map((m) => (m.when ? `<li class="kd-when">${esc(frameTitle(m, labels))}<ol>${m.messages.map(one).join('')}</ol></li>` : one(m))).join('')}</ol>`;
   }
-  if (input.type === 'quadrant') { const q = readQuadrant(input); return `<ul>${q.points.map((p) => li(fill(labels.point, { label: p.label, x: q.x.label ?? q.x.high, y: q.y.label ?? q.y.high, xv: p.x, yv: p.y }))).join('')}</ul>`; }
-  const { lanes, nodes, edges } = readFlow(input); const name = (n) => (n.text ? `${n.label} (${n.text})` : n.label);
+  if (input.type === 'quadrant') {
+    const q = readQuadrant(input); const say = (p) => li(fill(labels.point, { label: p.label, x: q.x.label ?? q.x.high, y: q.y.label ?? q.y.high, xv: p.x, yv: p.y }));
+    // A point on a middle line belongs to no quarter; it stands after them, like the points of a quarter without a name.
+    const of = (p) => (p.x === 0.5 || p.y === 0.5 ? '' : `${p.y > 0.5 ? 'top' : 'bottom'}${p.x > 0.5 ? 'Right' : 'Left'}`);
+    return `<ul>${Object.entries(q.names).map(([c, name]) => { const some = q.points.filter((p) => of(p) === c); return `<li>${esc(fill(labels.quarter, { quarter: name, y: c.startsWith('top') ? q.y.high : q.y.low, x: c.endsWith('Right') ? q.x.high : q.x.low }))}${some.length ? `<ul>${some.map(say).join('')}</ul>` : ''}</li>`; }).join('')}${q.points.filter((p) => !q.names[of(p)]).map(say).join('')}</ul>`;
+  }
+  const { lanes, nodes, edges } = readFlow(input);
+  // The second line of a node is said where the node is named first.
+  const told = new Set(); const name = (n) => { const full = n.text && !told.has(n); told.add(n); return full ? `${n.label} (${n.text})` : n.label; };
   const used = new Set(edges.flatMap((e) => [e.from, e.to]));
-  return `<ul>${lanes.map((l, i) => li(fill(labels.lane, { lane: l.label, names: nodes.filter((n) => n.lane === i).map(name).join(', ') }))).join('')}${edges.map((e) => li(fill(e.label ? labels.leadsWith : labels.leads, { from: nodes[e.from].label, to: nodes[e.to].label, label: e.label }))).join('')}${nodes.filter((n, i) => !used.has(i)).map((n) => li(fill(labels.alone, { from: name(n) }))).join('')}</ul>`;
+  return `<ul>${lanes.map((l, i) => li(fill(labels.lane, { lane: l.label, names: nodes.filter((n) => n.lane === i).map(name).join(', ') }))).join('')}${edges.map((e) => li(fill(e.label ? labels.leadsWith : labels.leads, { from: name(nodes[e.from]), to: name(nodes[e.to]), label: e.label }))).join('')}${nodes.filter((n, i) => !used.has(i)).map((n) => li(fill(labels.alone, { from: name(n) }))).join('')}</ul>`;
 }
 
 function build(input, o) {
   const value = typeof input === 'string' ? parseDiagram(input) : input;
-  const scene = layoutDiagram(value, o); const opt = (k) => (value[k] === undefined ? '' : typeof value[k] === 'string' && value[k].trim() ? value[k].trim() : fail(k, 'must be a text'));
+  const scene = layout(value, o); const opt = (k) => (value[k] === undefined ? '' : typeof value[k] === 'string' && value[k].trim() ? value[k].trim() : fail(k, 'must be a text'));
   const title = opt('title'); const description = opt('description');
   const h = o.headingLevel; const wide = scene.width > o.width;
   const svg = `<svg class="kd-svg" viewBox="0 0 ${scene.width} ${scene.height}" width="${scene.width}" height="${scene.height}" role="img" aria-label="${esc(title || value.type)}">${draw(scene)}</svg>`;

@@ -19,10 +19,10 @@ mountDiagram(target, 'flowchart LR\n A[Read the wind] --> B{Over 14 m/s?} -- no 
 | `type` | Fields besides `title?`, `description?` | Notes |
 |---|---|---|
 | `flow` | `nodes [{ id, label, text?, kind?, lane? }]`, `edges [{ from, to, label?, kind? }]`, `lanes? [{ id, label }]`, `direction?` | node kinds: `step`, `start`, `end`, `decision`, `store`, `external`; line kinds: `normal`, `dashed`, `strong`; `direction` is `auto` (to the right where it fits, else down), `right` or `down`. With `lanes` it is an architecture or a swimlane diagram, and every node names its lane. |
-| `sequence` | `participants [{ id, label }]`, `messages [{ from, to, label, kind? }]` | `kind` is `call` or `reply`; `{ when, messages }` is a frame around some of them. The messages are numbered. |
+| `sequence` | `participants [{ id, label }]`, `messages [{ from, to, label, kind? }]` | `kind` is `call` or `reply`; `{ when, messages, kind? }` is a frame around some of them: `if` (the default), `not` or `loop`, written as "If: …", "If not: …", "Repeat: …". The messages are numbered. |
 | `quadrant` | `x`, `y`: `{ label?, low?, high? }`, `quadrants? { topLeft, topRight, bottomLeft, bottomRight }`, `points [{ label, x, y, strong? }]` | `x` and `y` of a point go from 0 to 1. A name without room beside its point becomes a number with a line under the plot. |
 
-Or text: `parseDiagram` reads the common part of Mermaid's `flowchart`, `sequenceDiagram` and `quadrantChart`. Styles, notes, nested groups and other shapes are refused with their line. A flowchart's `subgraph` becomes a lane, so either all nodes stand in one or none.
+Or text: `parseDiagram` reads the common part of Mermaid's `flowchart`, `sequenceDiagram` and `quadrantChart`. Drawn are `-->`, `-.->` and `==>` with their labels, the shapes `[ ]`, `( )`, `([ ])`, `{ }`, `[( )]` and `[[ ]]`, `->>` and `-->>` (`->` and `-->` get a head too), `alt`, `else`, `opt` and `loop`. Whatever else a line holds (lines without a head, other shapes, styles, notes, activation marks, nested groups) is refused with that line, never left out. A flowchart's `subgraph` becomes a lane, so either all nodes stand in one or none.
 
 ## The check
 

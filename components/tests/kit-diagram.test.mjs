@@ -84,4 +84,47 @@ test('plain text: sequence and quadrant', () => {
   assert.throws(() => parseDiagram('sequenceDiagram\nNote over A: x'), /line 2 is not understood/); assert.throws(() => parseDiagram('sequenceDiagram\nloop x\nA->>B: y'), /not closed/);
 });
 
+const flowText = (...lines) => parseDiagram(['flowchart LR', ...lines].join('\n'));
+const REFUSED = [
+  // A line, a shape or a mark that is not drawn: never part of a name, never another shape.
+  ...['A[Start] --- B[Middle]', 'A{x} --- B{y}', 'A(x) --- B(y)', 'A[One] -- text --- B[Two]', 'A[One] --x B[Two]', 'A--xB', 'A---B', 'A--->B', 'A[a] ~~~ B[b]', 'A[a] === B[b]', 'A[a] -.- B[b]', 'A <--> B'].map((l) => [`flowchart LR\n${l}`, /^line 2 has a line that is not drawn here; use -->/]),
+  ...['A((Circle))', 'A(((Stop)))', 'B{{Hexagon}}', 'C[/Input/]', 'C[\\Output\\]', 'C[/Trapezoid\\]', 'D>flag]', 'E@{ shape: circle }', 'A[open --> B'].map((l) => [`flowchart LR\n${l}`, /^line 2 has a node shape that is not drawn here/]),
+  ...['A:::big --> B', 'A[One] B[Two]', 'A --> B %% note', 'class A big'].map((l) => [`flowchart LR\n${l}`, /^line 2 is not understood from "/]),
+  ['flowchart LR\nA["<b>Bold</b>"]', /^line 2 has a text with markup/], ['flowchart LR\nA[x &hearts; y]', /^line 2 has a code that is not known/], ['%%{init: {"theme":"dark"}}%%\nflowchart LR\nA', /^line 1 holds settings/], ['flowchart LR\nsubgraph pub [Public] junk\nA\nend', /^line 2 has a group title/],
+  ['flowchart LR\nA --> B\n\nB --> B', /^line 4 is refused, goes from a node to itself/], ['flowchart LR\nsubgraph a\nA\nend\nA --> B', /^line 5 has the node "B" outside the groups/], ['flowchart LR\nsubgraph a\nA\nend\nsubgraph b\nB\nend\nA --> b', /^line 8 uses the group "b" as a node/], [`flowchart LR\nA --> B\nB[${'x'.repeat(201)}]`, /^line 3 is refused, label has 201/],
+  ['sequenceDiagram\nAlice->>+John: Hello', /^line 2 marks with "\+"/], ['sequenceDiagram\nA->>B: x\nB-->>-A: y', /^line 3 marks with "-"/], ...['A<<->>B: both', 'Note over A,B: then A->>B: again', 'A-xB: lost', 'activate A'].map((l) => [`sequenceDiagram\n${l}`, /^line 2 is not understood/]),
+  ['sequenceDiagram\nA->>B: x\nalt a\nend', /^line 3 is refused, messages must be a list/], ['sequenceDiagram\nA->>B: x\nopt a\nA->>B: y\nelse\nA->>B: z\nend', /^line 5 has "else" in a frame that began with "opt"/],
+  ['quadrantChart\nx-axis Low Reach -->\ny-axis b\nA: [0, 0]', /^line 2 has an arrow without a text/], ['quadrantChart\nx-axis a\ny-axis b\nA:::c: [0.9, 0.0]', /^line 4 is not understood/], ['quadrantChart\nx-axis a\ny-axis b\nA: [1.3, 0]', /^line 4 is refused, x must be a number from 0 to 1/], ['quadrantChart\nA: [0.3, 0]', /^line 1 needs an x-axis and a y-axis/],
+];
+
+test('plain text: what is not drawn is refused with its line, never changed or left out', () => {
+  for (const [text, message] of REFUSED) assert.throws(() => parseDiagram(text), (e) => e instanceof DiagramError && message.test(e.message), text);
+});
+
+test('plain text: lines without spaces, two statements in a line, codes, groups named by several words', () => {
+  assert.deepEqual(flowText('B--yes-->C-.->D==>|go|E').edges, [{ from: 'B', to: 'C', label: 'yes' }, { from: 'C', to: 'D', kind: 'dashed' }, { from: 'D', to: 'E', label: 'go', kind: 'strong' }]);
+  const two = flowText('A[One] --> B[Two]; B[Two] --> node-3["#quot;Three#quot; [x] --> &amp; #35;4"]'); assert.deepEqual([two.nodes.map((n) => n.label), two.edges.length], [['One', 'Two', '"Three" [x] --> & #4'], 2]);
+  const groups = flowText('title May it sail?', 'subgraph Team A', 'title --> B', 'end', 'subgraph Team B', 'C', 'end'); assert.deepEqual([groups.title, groups.lanes.map((l) => l.label), groups.edges], ['May it sail?', ['Team A', 'Team B'], [{ from: 'title', to: 'B' }]]); none(layoutDiagram(groups));
+  assert.deepEqual(parseDiagram('sequenceDiagram\nHarbour office->>B: one; B->>Harbour office: #35;2').messages, [{ from: 'Harbour office', to: 'B', label: 'one' }, { from: 'B', to: 'Harbour office', label: '#2' }]);
+});
+
+test('a frame says in the drawing and in words whether it repeats or depends', () => {
+  const html = renderDiagram('sequenceDiagram\nA->>B: ask\nloop Every minute\nB->>A: ping\nend\nalt ticket valid\nB->>A: go\nelse\nB->>A: stop\nend').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  for (const title of ['Repeat: Every minute', 'If: ticket valid', 'If not: ticket valid']) assert.equal(html.split(title).length, 3, title);
+  assert.match(renderDiagram(kit.EXAMPLE_SEQUENCE, { labels: { if: 'Wenn {when}' } }), /<text [^>]*>Wenn the passenger/); refused({ ...kit.EXAMPLE_SEQUENCE, messages: [{ when: 'x', kind: 'while', messages: [] }] }, /^messages\[0\]\.kind must be one of if, loop, not/);
+});
+
+test('the version in words says all the drawing says: second lines, quarters, the numbers of the messages', () => {
+  const words = (input) => /<details[\s\S]*<\/details>/.exec(renderDiagram(input))[0]; const flow = words({ type: 'flow', nodes: [{ id: 'a', label: 'Valve 7', text: 'closed since March' }, { id: 'b', label: 'Tank', text: 'do not open' }], edges: [{ from: 'a', to: 'b' }, { from: 'b', to: 'a' }] });
+  assert.match(flow, /<li>Valve 7 \(closed since March\) leads to Tank \(do not open\)<\/li><li>Tank leads to Valve 7<\/li>/);
+  for (const e of [kit.EXAMPLE_FLOW, kit.EXAMPLE_ARCHITECTURE]) for (const n of e.nodes) for (const t of [n.label, n.text ?? '']) assert.ok(words(e).includes(t), t);
+  assert.deepEqual([...words(kit.EXAMPLE_SEQUENCE).matchAll(/<li value="(\d+)">/g)].map((m) => m[1]), ['1', '2', '3', '4', '5', '6', '7']);
+  const quarters = words({ ...kit.EXAMPLE_QUADRANT, points: [...kit.EXAMPLE_QUADRANT.points, { label: 'On the line', x: 0.5, y: 0.9 }] }); assert.match(quarters, /<li>Do now \(Fewer closed days: high, Effort: low\)<ul><li>Lighter ferry/); assert.match(quarters, /<li>Leave \([^<]*\)<ul><li>Breakwater[^<]*<\/li><\/ul><\/li><li>On the line/);
+});
+
+test('layoutDiagram checks its options like the others', () => {
+  assert.throws(() => layoutDiagram(kit.EXAMPLE_FLOW, { direction: 'down' }), /^DiagramError: options\.direction is not an option/); assert.throws(() => layoutDiagram(kit.EXAMPLE_QUADRANT, { width: 'x' }), /options\.width must be a number/);
+  assert.equal(layoutDiagram(kit.EXAMPLE_FLOW, null).direction, layoutDiagram(kit.EXAMPLE_FLOW).direction); refused(kit.EXAMPLE_FLOW, /^options\.labels must be an object/, { labels: 5 });
+});
+
 test('the stylesheet asks for nothing from outside', () => assert.doesNotMatch(readFileSync(new URL('../kit/diagram/kit-diagram.css', import.meta.url), 'utf8'), /https?:|@import|url\(/));
