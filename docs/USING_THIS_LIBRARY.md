@@ -152,7 +152,7 @@ SSR "yes" means that the render function returns its HTML string in plain Node, 
 | `peaches-trade-tower` | width | - | - | yes | yes | yes | 9 (`--u*`, `--wtt-*`) | 6 |
 | `peaches-tutorial` | aspect | - | - | yes | yes | yes | 5 (`--wpt-*`) | 7 |
 | `with-without-toggle` | fluid | min-width: 760px, min-width: 420px | - | yes | yes | yes | 26 (`--wwt-*`) | 9 |
-| `kit-charts` | fluid | max-width: 999px, min-width: 999.02px, max-width: 520px, max-width: 300px, max-width: 240px, max-width: 150px, max-width: 117px, max-width: 101px | max-width: 1180px, max-width: 1000px, max-width: 900px, max-width: 720px, max-width: 560px, max-width: 30rem | yes | yes | yes | 2 (`--fill*`, `--kc-*`) | 6 |
+| `kit-charts` | fluid | max-width: 999px, min-width: 999.02px, max-width: 520px, max-width: 300px, max-width: 240px, max-width: 150px, max-width: 117px, max-width: 101px | max-width: 1180px, min-width: 1001px, max-width: 1000px, min-width: 901px, max-width: 900px, max-width: 720px, max-width: 560px, max-width: 30rem | yes | yes | yes | 2 (`--fill*`, `--kc-*`) | 6 |
 | `kit-dashboard` | fluid | min-width: 1000px, max-width: 999px, max-width: 640px, max-width: 520px, max-width: 400px, max-width: 300px, max-width: 240px, max-width: 150px, max-width: 117px, max-width: 101px | max-width: 30rem | yes | yes | yes | - | 6 |
 | `kit-deck` | fluid | max-width: 39.99rem | max-width: 30rem | yes | yes | yes | 8 (`--kk-*`) | 5 |
 | `kit-diagram` | fluid | - | max-width: 30rem | - | yes | yes | 12 (`--kd-*`) | 4 |
@@ -171,7 +171,7 @@ SSR "yes" means that the render function returns its HTML string in plain Node, 
 | `design-system-pbi-theme` | - | - | - | yes | yes | yes | 99 (`--hover-*`, `--line-*`, `--pbi-*`, `--subtitle-*`, `--title-*`) | 8 |
 | `design-system-peaches` | - | - | - | - | - | - | 61 (`--peach-*`) | 8 |
 | `design-tokens-data` | - | - | - | - | - | - | - | 8 |
-| `assisted-report` | page | - | max-width: 1180px, max-width: 1000px, max-width: 900px, max-width: 720px, max-width: 560px, max-width: 30rem | yes | yes | yes | 35 (`--ar-*`) | 8 |
+| `assisted-report` | page | - | max-width: 1180px, min-width: 1001px, max-width: 1000px, min-width: 901px, max-width: 900px, max-width: 720px, max-width: 560px, max-width: 30rem | yes | yes | yes | 35 (`--ar-*`) | 8 |
 | `city-executive-summary` | fluid | max-width: 999px, max-width: 520px | - | yes | yes | yes | 3 (`--cty-*`) | 6 |
 | `city-report-pages` | fluid | max-width: 999px, max-width: 520px, max-width: 300px, max-width: 240px, max-width: 150px, max-width: 117px, max-width: 101px | max-width: 30rem | yes | yes | yes | 5 (`--ctu-*`, `--cty-*`, `--ox*`) | 6 |
 | `peaches-report-pages` | fluid | max-width: 999px, min-width: 999.02px, max-width: 900px, max-width: 560px, max-width: 520px | - | yes | yes | yes | 24 (`--u*`, `--wop-*`, `--wopd-*`, `--wtt-*`) | 6 |

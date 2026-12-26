@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Assisted Report - usage example (fictional data)</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="./assisted-report.css">
+<style>
+  html, body { margin: 0; background: #030303; } /* the page is as wide as the window; put it in no narrower box */
+</style>
+</head>
+<body>
+<main id="report"></main>
+<script type="module">
+import { mountAssistedReport } from './assisted-report.mjs';
+
+// Fictional report. Money is printed as $...B (receivables as $...M), so give billions and millions.
+const input = {
+  fin: {
+    // Figures for the tiles, under names of your own; copy.kpis picks them.
+    kpi: {
+      revenue: { value: 8.4, prefix: '$', suffix: 'B', delta: '+9.1% on FY25' },
+      ebitda: { value: 2.1, prefix: '$', suffix: 'B', delta: '25.0% margin' },
+      onTime: { value: 96.4, suffix: '%', delta: '+1.1 points' },
+    },
+    revenueMonthly: [0.54, 0.55, 0.61, 0.67, 0.73, 0.80, 0.88, 0.87, 0.75, 0.70, 0.66, 0.64],
+    ebitdaMonthly: [0.09, 0.10, 0.14, 0.17, 0.20, 0.23, 0.28, 0.27, 0.20, 0.16, 0.14, 0.12],
+    quarters: ['Q1 25', 'Q2 25', 'Q3 25', 'Q4 25', 'Q1 26', 'Q2 26', 'Q3 26', 'Q4 26'],
+    revenueByQuarter: [1.6, 2.0, 2.3, 1.8, 1.7, 2.2, 2.5, 2.0],
+    years: ['FY24', 'FY25', 'FY26'],
+    marginByYear: [22.2, 23.4, 25.0],
+    segments: [
+      { name: 'Passengers', revenue: 3.9, growth: 10.2, margin: 27.5 },
+      { name: 'Vehicle decks', revenue: 2.7, growth: 6.4, margin: 26.0 },
+      { name: 'Freight', revenue: 1.8, growth: 10.9, margin: 18.1 },
+    ],
+    regions: [{ name: 'Inner Sound', share: 48 }, { name: 'Outer Isles', share: 33 }, { name: 'Skerry Coast', share: 19 }],
+    // 'total' starts or closes a running sum; every other step is added by its sign.
+    waterfall: [
+      { name: 'Revenue', value: 8.4, type: 'total' },
+      { name: 'Crews', value: -2.9 },
+      { name: 'Fuel and ports', value: -3.4 },
+      { name: 'Adj. EBITDA', value: 2.1, type: 'total' },
+      { name: 'New ships', value: -1.6 },
+      { name: 'Free cash flow', value: 0.5, type: 'total' },
+    ],
+    aging: {
+      buckets: ['Current', '1-30 days', '31-60 days', '61-90 days', '90+ days'],
+      bands: ['> $1M', '$100K - $1M', '< $100K'],
+      values: [[210, 38, 9, 3, 2], [95, 27, 8, 4, 3], [31, 12, 5, 2, 1]],
+    },
+  },
+  copy: {
+    title: 'Harbourline Ferry Network · FY2026 results',
+    nav: { wordmark: 'HARBOURLINE', badge: 'FY2026', links: [['growth', 'Growth'], ['regions', 'Routes'], ['cashflow', 'Cash']] },
+    hero: {
+      eyebrow: 'FY2026 results', display: 'On time.',
+      lead: ['Revenue of ', { strong: '$8.4B' }, ', up 9.1% on the year, and 96 of 100 departures on time.'],
+      cta: 'See the results', voiceIdle: 'Guided briefing', voiceLive: 'Stop the briefing',
+      tag: 'Harbourline Ferry Network', scrollCue: 'Scroll',
+      cube: [ // one to four faces
+        { label: 'Revenue', value: '$8.4B', note: '+9.1% on FY25' },
+        { label: 'Adj. EBITDA', value: '$2.1B', note: '25.0% margin' },
+        { label: 'On time', value: '96.4%', note: '+1.1 points' },
+      ],
+    },
+    kpis: [
+      { key: 'revenue', label: 'Revenue', chart: 'spark-revenue' },
+      { key: 'ebitda', label: 'Adj. EBITDA', chart: 'spark-ebitda' },
+      { key: 'onTime', label: 'On-time departures' }, // no sparkline
+    ],
+    growth: {
+      divider: 'Growth', eyebrow: '01 · Revenue', headline: 'Every quarter beat the one a year before.',
+      body: ['Summer carried the year: ', { hl: '$2.5B in the third quarter' }, ', the best the network has had.'],
+      chart: { title: 'Quarterly revenue', unit: 'USD billions · FY25 and FY26' },
+    },
+    margin: {
+      eyebrow: 'Margin', headline: '2.8 points in two years.',
+      body: ['Longer ships and fuller decks took the margin ', { hl: 'from 22.2% to 25.0%' }, '.'],
+      chart: { title: 'Adj. EBITDA margin', unit: 'Percent of revenue' },
+    },
+    segments: {
+      divider: 'Services', eyebrow: '02 · Services', headline: 'Three services, one timetable.',
+      body: ['Passengers bring in $3.9B and keep ', { hl: 'the best margin at 27.5%' }, '; freight grew fastest.'],
+      chart: { title: 'FY26 revenue by service', unit: 'USD billions' },
+    },
+    regions: {
+      eyebrow: '03 · Routes', headline: 'Almost half of revenue comes from the Inner Sound.',
+      body: ['The Outer Isles follow with ', { hl: '33% of revenue' }, '; the Skerry Coast, opened in FY24, brings 19%.'],
+      chart: { title: 'Revenue by region', unit: 'Share of FY26 revenue' },
+    },
+    cashflow: {
+      eyebrow: '04 · Cash', headline: 'From fares to free cash.',
+      body: ['$8.4B of revenue leaves ', { hl: '$0.5B of free cash flow' }, ' after $1.6B for new ships.'],
+      chart: { title: 'FY26 financial waterfall', unit: 'USD billions' },
+    },
+    summary: {
+      eyebrow: '05 · Three years', headline: 'The network in numbers.',
+      head: ['USD billions', 'FY24', 'FY25', 'FY26', '2-year change'],
+      rows: [
+        ['Revenue', '7.2', '7.7', '8.4', '+16.7%'],
+        ['Adj. EBITDA', '1.6', '1.8', '2.1', '+31.3%'],
+        ['On-time departures', '94.1%', '95.3%', '96.4%', '+2.3 points'],
+      ],
+    },
+    aging: {
+      eyebrow: '06 · Receivables', headline: 'Customers pay on time.',
+      body: ['$450M is owed to the network. ', { hl: '92% is current or less than 30 days late' }, '.'],
+      chart: { title: 'Receivables by invoice size and days overdue', unit: 'USD millions' },
+    },
+    closing: {
+      orbit: [ // one to six faces
+        { label: 'Revenue', value: '$8.4B', note: '+9.1% on FY25' },
+        { label: 'New ships', value: '−$1.6B', note: 'two hulls', tone: 'neg' },
+        { label: 'Adj. EBITDA', value: '$2.1B', note: '25.0% margin' },
+        { label: 'Free cash flow', value: '$0.5B', note: 'after new ships' },
+      ],
+      eyebrow: 'FY2027 outlook', headline: 'Two more ships in March.',
+      body: ['Guidance for FY27: revenue of $8.9B to $9.1B and a margin of 25% or better.'],
+      cta: 'Back to the top',
+    },
+    footer: ['Harbourline Ferry Network · FY2026 results', 'Fictional company. All figures invented.'],
+  },
+  briefing: {
+    // Durations and sentence times in seconds: from your own recording, or a reading time of about 2.5 words a second.
+    chapters: [
+      {
+        title: 'Overview', target: 'top', duration: 6.8, detailDuration: 8.6,
+        text: 'This is the year of the Harbourline network. Revenue reached eight point four billion, up nine percent.',
+        cues: [{ text: 'This is the year of the Harbourline network.', t0: 0, t1: 3 }, { text: 'Revenue reached eight point four billion, up nine percent.', t0: 3, t1: 6.6 }],
+        detail: 'A quarter of revenue stayed as EBITDA. Ninety-six of a hundred ships left on time, one more than the year before.',
+        detailCues: [{ text: 'A quarter of revenue stayed as EBITDA.', t0: 0, t1: 2.8 }, { text: 'Ninety-six of a hundred ships left on time, one more than the year before.', t0: 2.8, t1: 8.4 }],
+      },
+      {
+        title: 'Growth', target: 'chart-revenue', duration: 5.4, detailDuration: 6.4,
+        text: 'Every quarter beat the same quarter of the year before. Summer was the peak.',
+        cues: [{ text: 'Every quarter beat the same quarter of the year before.', t0: 0, t1: 3.8 }, { text: 'Summer was the peak.', t0: 3.8, t1: 5.2 }],
+        detail: 'The third quarter brought two and a half billion. The first is still the quietest, at one point seven.',
+        detailCues: [{ text: 'The third quarter brought two and a half billion.', t0: 0, t1: 3 }, { text: 'The first is still the quietest, at one point seven.', t0: 3, t1: 6.2 }],
+      },
+      {
+        title: 'Routes', target: 'chart-regions', duration: 4.6, detailDuration: 5.2,
+        text: 'The Inner Sound brings in almost half of all revenue.',
+        cues: [{ text: 'The Inner Sound brings in almost half of all revenue.', t0: 0, t1: 4.4 }],
+        detail: 'The Outer Isles follow with a third, and the Skerry Coast with nineteen percent.',
+        detailCues: [{ text: 'The Outer Isles follow with a third, and the Skerry Coast with nineteen percent.', t0: 0, t1: 5 }],
+      },
+      {
+        title: 'Outlook', target: 'closing', duration: 5, detailDuration: 5.8,
+        text: 'Two more ships join in March. That is the briefing. Thank you.',
+        cues: [{ text: 'Two more ships join in March.', t0: 0, t1: 2.6 }, { text: 'That is the briefing. Thank you.', t0: 2.6, t1: 4.8 }],
+        detail: 'We expect revenue of about nine billion, and a margin of twenty-five percent or better.',
+        detailCues: [{ text: 'We expect revenue of about nine billion, and a margin of twenty-five percent or better.', t0: 0, t1: 5.6 }],
+      },
+    ],
+    menuTitle: 'What would you like to hear?',
+    lines: {
+      greeting: { text: 'Good morning. The full briefing, or one section?', duration: 3.4, cues: [{ text: 'Good morning.', t0: 0, t1: 1 }, { text: 'The full briefing, or one section?', t0: 1, t1: 3.2 }] },
+      anything: { text: 'Anything else?', duration: 1.2, cues: [{ text: 'Anything else?', t0: 0, t1: 1 }] },
+    },
+  },
+};
+
+document.title = input.copy.title;
+const view = mountAssistedReport(document.querySelector('#report'), input, {
+  storageKey: 'harbourline-captions', // where the reader's captions on/off choice is kept
+  fitLabels: true, // keeps long names inside the charts on a phone
+});
+// view.engine.start() opens the briefing menu, view.engine.stop() ends the briefing; view.destroy() removes the page.
+</script>
+</body>
+</html>

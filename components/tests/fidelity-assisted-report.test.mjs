@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import { SOURCE, TARGET_IDS, HERO_SHADER, renderAssistedReport, validateReport, escapeHtml } from '../fidelity/assisted-report/assisted-report.mjs';
 import {
   nice, niceScale, smoothPath, crisp, waterfallLayout, heatmapCells, pieAngles, pieLabel, sectorPath, roundRectPath,
-  rotatedRect, chartSpec, waterfallSign, fmtB, escapeXml, fontString,
+  rotatedRect, chartSpec, labelStep, waterfallSign, fmtB, escapeXml, fontString,
 } from '../fidelity/assisted-report/charts.mjs';
 import {
   EASE, gsapTransform, triggerScroll, scrollProgress, ENTER_FROM, HERO_TO, counterText, parallaxOffset, createTween, mix,
 } from '../fidelity/assisted-report/motion.mjs';
 import {
-  cueIndexAt, tourProgress, chapterLabel, glidePlan, glideDuration, matchSpokenTopic, createNarration, createTourEngine,
+  cueIndexAt, tourProgress, chapterLabel, glidePlan, glideDuration, matchSpokenTopic, spokenExamples, createNarration, createTourEngine,
   voiceBars, GAP_FULL, GAP_DETAIL, RESUME_HOVER, RESUME_SCROLL, SCROLL_KEYS,
 } from '../fidelity/assisted-report/tour.mjs';
 import { REPORT, FIN, CHAPTERS, LINES } from '../fidelity/assisted-report/fixtures.mjs';
@@ -372,6 +372,174 @@ test('escapes every caller string and validates input with named fields', () => 
   const t5 = clone(REPORT); t5.fin.regions.pop();
   assert.throws(() => validateReport(t5), /fin\.regions/);
   assert.throws(() => validateReport(null), TypeError);
+});
+
+/* the keys of every member of a report, with the first two items of each array */
+function memberPaths(value, keys = [], out = []) {
+  if (keys.length) out.push(keys);
+  if (Array.isArray(value)) value.slice(0, 2).forEach((v, i) => memberPaths(v, [...keys, i], out));
+  else if (value && typeof value === 'object') for (const k of Object.keys(value)) memberPaths(value[k], [...keys, k], out);
+  return out;
+}
+const dotted = (keys) => keys.map((k) => (typeof k === 'number' ? `[${k}]` : `.${k}`)).join('').slice(1);
+/* fin members of the author's data.js that no part of the page reads */
+const UNREAD = ['company', 'fiscalYear', 'revenueByYear', 'ebitdaByYear', 'fcfByYear', 'epsByYear', 'months'].map((k) => `fin.${k}`);
+const OPTIONAL = [...UNREAD, 'copy.title', ...[0, 1].flatMap((i) => [`copy.kpis[${i}].chart`, `copy.hero.cube[${i}].tone`, `copy.closing.orbit[${i}].tone`, `fin.waterfall[${i}].type`, `briefing.chapters[${i}].id`]),
+  ...['revenue', 'ebitda', 'freeCashFlow', 'eps'].flatMap((k) => ['prefix', 'suffix', 'delta', 'decimals'].map((m) => `fin.kpi.${k}.${m}`))];
+/* a rule about two members names the one that no longer fits */
+const NAMED_ELSEWHERE = (path) => (/^fin\.kpi(\.\w+)?$/.test(path) ? /^copy\.kpis\[\d\]\.key / : null);
+
+test('every member the page reads: a missing or wrong one throws a TypeError that names its path', () => {
+  const author = renderAssistedReport(REPORT);
+  const paths = memberPaths(REPORT);
+  assert.ok(paths.length > 300, `${paths.length} members`);
+  const faults = [];
+  const attempt = (keys, label, change) => {
+    const report = clone(REPORT), last = keys.at(-1);
+    change(keys.slice(0, -1).reduce((v, k) => v[k], report), last);
+    try {
+      const html = renderAssistedReport(report);
+      const text = html.replace(/<[^>]*>/g, ' ');
+      if (/undefined|NaN|\[object|\bnull\b/.test(text) || /="[^"]*(?:undefined|NaN|\[object|null)[^"]*"/.test(html)) faults.push(`${dotted(keys)} ${label}: prints undefined, null, NaN or [object Object]`);
+      return html;
+    } catch (error) {
+      const named = /^assisted-report: ([^ ]+) /.exec(error.message)?.[1];
+      const path = dotted(keys);
+      const known = named && (path === named || path.startsWith(`${named}.`) || path.startsWith(`${named}[`) || named.startsWith(`${path}.`) || named.startsWith(`${path}[`) || NAMED_ELSEWHERE(path)?.test(`${named} `));
+      if (error.constructor !== TypeError || !known) faults.push(`${path} ${label}: ${error.constructor.name}: ${error.message}`);
+      return null;
+    }
+  };
+  for (const keys of paths) {
+    const path = dotted(keys);
+    if (typeof keys.at(-1) !== 'number') {
+      const html = attempt(keys, 'missing', (parent, k) => { delete parent[k]; });
+      if ((html !== null) !== OPTIONAL.includes(path)) faults.push(`${path} missing: ${html === null ? 'throws although it is optional' : 'accepted although the page reads it'}`);
+      if (UNREAD.includes(path)) assert.equal(html, author, `${path} is read after all`);
+    }
+    for (const wrong of [undefined, null, true, NaN, Infinity, -1, 5, '', ' ', 'text', [], [null], {}, { a: 1 }, () => 'x']) attempt(keys, `= ${typeof wrong === 'function' ? 'a function' : JSON.stringify(wrong) ?? 'undefined'}`, (parent, k) => { parent[k] = wrong; });
+  }
+  assert.deepEqual(faults, []);
+});
+
+test('validation: rules about more than one member, and what is left to the caller', () => {
+  const change = (fn) => { const r = clone(REPORT); fn(r); return () => renderAssistedReport(r); };
+  const refuses = (fn, message) => assert.throws(change(fn), (error) => { assert.equal(error.constructor, TypeError); assert.equal(error.message, `assisted-report: ${message}`); return true; });
+  refuses((r) => { delete r.copy; }, 'copy must be an object');
+  refuses((r) => { delete r.copy.hero; }, 'copy.hero must be an object');
+  refuses((r) => { delete r.copy.segments.headline; }, 'copy.segments.headline must be a non-empty string');
+  refuses((r) => { r.copy.kpis[1].key = 'constructor'; }, 'copy.kpis[1].key must name a member of fin.kpi');
+  refuses((r) => { r.copy.kpis[1].chart = 'toString'; }, 'copy.kpis[1].chart must be one of spark-revenue, spark-ebitda, spark-fcf, spark-eps');
+  refuses((r) => { delete r.fin.epsTrailing; }, 'fin.epsTrailing must be an array of one or more finite numbers');
+  refuses((r) => { r.copy.nav.links[0][0] = 'grwoth'; }, 'copy.nav.links[0][0] must be one of growth, margin, segments, regions, cashflow, summary, aging, transcript, top, chart-revenue, chart-margin, chart-segbars, chart-regions, chart-waterfall, chart-table, chart-aging, closing');
+  refuses((r) => { r.fin.aging.values.pop(); }, 'fin.aging.values must be an array of 5 rows, one per band');
+  refuses((r) => { r.fin.regions[0].share = '42'; }, 'fin.regions[0].share must be a finite number >= 0');
+  refuses((r) => { r.copy.summary.rows[1].pop(); }, 'copy.summary.rows[1] must be an array of 7 cells, one per column');
+  refuses((r) => { r.copy.hero.cube.push(r.copy.hero.cube[0]); }, 'copy.hero.cube must be an array of 1 to 4 faces');
+  refuses((r) => { r.copy.growth.body = [{ hl: 5, strong: 'x' }]; }, 'copy.growth.body[0] must be a string, { hl } or { strong }');
+  refuses((r) => { r.briefing.menuTitle = ' '; }, 'briefing.menuTitle must be a non-empty string');
+  refuses((r) => { r.briefing.lines.greeting.cues[0].t1 = 'x'; }, 'briefing.lines.greeting.cues[0] must be { text, t0 >= 0, t1 >= t0 }');
+  // a figure under any name, a tile without a sparkline, years as numbers, empty secondary texts, null as left out
+  const own = change((r) => {
+    r.fin.kpi.onTime = { value: 96.4, prefix: null, suffix: '%', delta: null, decimals: null };
+    r.copy.kpis[3] = { key: 'onTime', label: 'On time', chart: null };
+    delete r.fin.kpi.eps; delete r.fin.epsTrailing;
+    r.fin.years = [2021, 2022, 2023, 2024, 2025];
+    r.copy.hero.tag = ''; r.copy.growth.chart.unit = ''; r.copy.nav.links = []; r.copy.footer = [];
+  })();
+  assert.match(own, /data-prefix="" data-suffix="%" data-decimals="1">96\.4%</);
+  assert.match(own, /<div class="ar-kpi-spark" aria-hidden="true">/);
+  assert.match(own, /Adjusted EBITDA margin by year: 2021 21\.1%/);
+  assert.equal(renderAssistedReport(REPORT, null), renderAssistedReport(REPORT));
+});
+
+test('a shorter report: fewer faces, quarters and chapters; other years', () => {
+  const r = clone(REPORT);
+  const faces = (html, from, to) => html.slice(html.indexOf(from)).split(to)[0].match(/<div class="ar-face3d[^>]*>/g);
+  assert.ok([...faces(renderAssistedReport(r), 'ar-hero-cube"', 'ar-scroll-cue'), ...faces(renderAssistedReport(r), 'ar-orbit"', '</section>')].every((tag) => !tag.includes('style')), 'the author has four and six: the stylesheet places them');
+  r.copy.hero.cube.length = 3; r.copy.closing.orbit.length = 2;
+  assert.deepEqual(faces(renderAssistedReport(r), 'ar-hero-cube"', 'ar-scroll-cue').map((tag) => /style="([^"]*)"/.exec(tag)[1]),
+    ['transform: rotateY(0deg) translateZ(72.17px)', 'transform: rotateY(120deg) translateZ(72.17px)', 'transform: rotateY(240deg) translateZ(72.17px)']);
+  assert.deepEqual(faces(renderAssistedReport(r), 'ar-orbit"', '</section>').map((tag) => /style="([^"]*)"/.exec(tag)[1]),
+    ['transform: rotateY(0deg) translateZ(310px)', 'transform: rotateY(180deg) translateZ(310px)']);
+
+  // one to three tiles or segment cards fill their row; four or more keep the source's grid
+  assert.ok(!renderAssistedReport(REPORT).includes('ar-few'));
+  const three = clone(REPORT); three.copy.kpis.length = 3; three.fin.segments.length = 2;
+  assert.match(renderAssistedReport(three), /class="ar-kpis ar-few"/);
+  assert.match(renderAssistedReport(three), /class="ar-seg-grid ar-few"/);
+
+  // the axis of the quarterly chart: the source's 20 quarters keep one label of four, a short series is not left with one
+  assert.deepEqual([1, 4, 5, 6, 8, 10, 12, 16, 20, 40].map(labelStep), [1, 1, 1, 2, 2, 2, 4, 4, 4, 8]);
+  const labels = (n) => {
+    const spec = chartSpec('revenue-area', { ...FIN, quarters: FIN.quarters.slice(0, n), revenueByQuarter: FIN.revenueByQuarter.slice(0, n) });
+    return [...spec.draw(spec.layout(600, 300, (s) => s.length * 6), 1, null).matchAll(/>(Q\d \d\d)</g)].map((m) => m[1]);
+  };
+  assert.deepEqual(labels(20), ['Q1 21', 'Q1 22', 'Q1 23', 'Q1 24', 'Q1 25']);
+  assert.deepEqual(labels(4), ['Q1 21', 'Q2 21', 'Q3 21', 'Q4 21']);
+
+  // the year in the text alternatives is the last of fin.years
+  r.fin.years = ['FY27', 'FY28', 'FY29', 'FY30', 'FY31'];
+  const html = renderAssistedReport(r);
+  assert.match(html, /aria-label="FY31 revenue by segment: /);
+  assert.match(html, /aria-label="FY31 financial waterfall, USD billions: /);
+  assert.match(html, /aria-label="Revenue by region, share of FY31 revenue: /);
+  assert.ok(!/aria-label="[^"]*FY25/.test(html));
+  const bars = chartSpec('segment-bars', r.fin);
+  assert.equal(bars.tip(bars.layout(600, 300, () => 50), { index: 0 }).rows[0].name, 'FY31 revenue');
+
+  // a spoken answer starts the chapter that shows the topic, wherever it stands in this briefing
+  for (const said of ['Give me the FULL briefing please', 'overview', 'growth', 'margins', 'segments', 'regions', 'cash flow', 'five year', 'overdue', 'outlook', 'digital', 'hello']) {
+    assert.equal(matchSpokenTopic(said, CHAPTERS), matchSpokenTopic(said), said);
+  }
+  const few = [CHAPTERS[0], CHAPTERS[5], { ...CHAPTERS[4], title: 'Revenue by route' }];
+  assert.deepEqual(['full briefing', 'cash flow', 'the regions', 'revenue by route', 'receivables', 'hello'].map((said) => matchSpokenTopic(said, few)), ['full', '1', '2', '2', null, null]);
+  assert.deepEqual(spokenExamples(CHAPTERS), ['segments', 'cash flow']);
+  assert.deepEqual(spokenExamples(few), ['cash flow', 'overview']);
+});
+
+test('a year that ends below zero: the total hangs from the zero line inside the plot', () => {
+  const waterfall = [{ name: 'Revenue', value: 2, type: 'total' }, { name: 'Costs', value: -1.8 }, { name: 'New ships', value: -0.6 }, { name: 'Free cash flow', value: -0.4, type: 'total' }];
+  const last = waterfallLayout(waterfall)[3];
+  assert.deepEqual([last.base, last.len, last.label], [-0.4, 0.4, '−0.4']);
+  const L = chartSpec('cash-waterfall', { ...FIN, waterfall }).layout(600, 300, (s) => s.length * 6);
+  for (const b of L.bars) assert.ok(b.top >= L.gy - 0.01 && b.bottom <= L.gy + L.gh + 0.01 && b.bottom > b.top, `${b.name}: ${b.top} to ${b.bottom}, plot ${L.gy} to ${L.gy + L.gh}`);
+});
+
+test('fitLabels keeps long names, column labels and many bars apart on a phone; without it the drawing is the source\'s', () => {
+  const measure = (s) => s.length * 6.4;
+  const F = clone(FIN);
+  F.regions = [{ name: 'Inner Sound', share: 48 }, { name: 'Outer Isles', share: 33 }, { name: 'Skerry Coast', share: 19 }];
+  F.aging.buckets = ['Current', '1-30 days', '31-60 days', '61-90 days', '90+ days'];
+  F.waterfall = Array.from({ length: 11 }, (_, i) => ({ name: `Step ${i}`, value: 1 }));
+  const W = 310, H = 300;
+
+  // donut: the outer end of each name, from the same leader line the drawing uses
+  const ends = (options) => {
+    const spec = chartSpec('region-donut', F, options), L = spec.layout(W, H, measure);
+    return pieAngles(F.regions.map((r) => r.share)).map((a, i) => {
+      const nx = Math.cos(a.mid), dir = nx >= 0 ? 1 : -1;
+      return L.cx + nx * (L.r + 15) + dir * (15 + 5 + measure(F.regions[i].name));
+    });
+  };
+  assert.ok(ends({}).some((x) => x > W || x < 0), 'the source lets them run off');
+  assert.ok(ends({ fitLabels: true }).every((x) => x >= -0.01 && x <= W + 0.01), String(ends({ fitLabels: true })));
+
+  const heads = (options) => chartSpec('aging-heatmap', F, options).layout(W, 420, measure);
+  assert.deepEqual(heads({}).heads, F.aging.buckets.map((b) => [b]));
+  assert.deepEqual(heads({ fitLabels: true }).heads, [['Current'], ['1-30', 'days'], ['31-60', 'days'], ['61-90', 'days'], ['90+', 'days']]);
+  assert.ok(heads({ fitLabels: true }).gy > heads({}).gy, 'the second line gets its own room');
+
+  const bars = (options) => chartSpec('cash-waterfall', F, options).layout(W, 420, measure).bars;
+  const gaps = (list) => list.slice(1).map((b, i) => b.x - (list[i].x + list[i].w));
+  assert.ok(gaps(bars({})).some((g) => g < 0), 'the source lets them overlap');
+  assert.ok(gaps(bars({ fitLabels: true })).every((g) => g > 0));
+
+  // where there is room the option changes nothing
+  for (const key of ['region-donut', 'aging-heatmap', 'cash-waterfall']) {
+    const draw = (options) => { const s = chartSpec(key, FIN, options); return s.draw(s.layout(900, 420, measure), 1, null); };
+    assert.equal(draw({ fitLabels: true }), draw({}), key);
+  }
 });
 
 test('figures of other companies stay inside the plots and keep their sign', () => {

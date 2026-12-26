@@ -153,6 +153,11 @@
 @media (prefers-reduced-motion: reduce) {
   .ar-root [data-reveal], .ar-root .ar-gl-word-in { transition: none; opacity: 1; transform: none; clip-path: none; }
 }
+/* VF-06 addition: without script nothing reveals the texts of renderAssistedReport(), so they start visible */
+@media (scripting: none) {
+  .ar-root:not(.ar-ready) [data-reveal] { opacity: 1; transform: none; clip-path: none; }
+  .ar-root:not(.ar-ready) .ar-hl { background-size: 100% 72%; }
+}
 
 /* ==========================================================================
    page layout (index.html <style>)
@@ -275,6 +280,11 @@
 .ar-root .ar-kpi-delta { font-size: 0.82rem; color: var(--ar-accent); }
 .ar-root .ar-kpi-spark { height: 42px; margin-top: auto; }
 @media (max-width: 900px) { .ar-root .ar-kpis { grid-template-columns: repeat(2, 1fr); } }
+/* VF-06 addition: the source always has four tiles; one to three fill the strip, and an odd last tile fills its row */
+@media (min-width: 901px) {
+  .ar-root .ar-kpis.ar-few { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+}
+@media (max-width: 900px) { .ar-root .ar-kpis > .ar-kpi:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 
 /* giant divider words */
 .ar-root .ar-divider-word {
@@ -400,6 +410,11 @@
 .ar-root .ar-seg-card .ar-seg-bar i { display: block; height: 100%; background: var(--ar-accent-deep); border-radius: 2px; }
 @media (max-width: 1000px) { .ar-root .ar-seg-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 560px)  { .ar-root .ar-seg-grid { grid-template-columns: 1fr; } }
+/* VF-06 addition: the same for one to three segment cards */
+@media (min-width: 1001px) {
+  .ar-root .ar-seg-grid.ar-few { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+}
+@media (max-width: 1000px) { .ar-root .ar-seg-grid > .ar-seg-card:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 
 /* closing */
 .ar-root .ar-closing { text-align: center; padding: calc(var(--ar-section-y) * 1.15) 0; }

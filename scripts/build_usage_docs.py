@@ -10,7 +10,8 @@ are rewritten, from sources that tests execute:
     api [module.mjs]         exports of the module(s): signature (from the source text), Function.length
                              (from importing the module in Node) and the first JSDoc sentence
     input <schema.json>      field-by-field table from the JSON Schema (type, required, default, description)
-    throws <schema.json>     the schema's `x-throws` list (input that triggers it, error class, message)
+    throws <schema.json>     the schema's `x-throws` list (input that triggers it, error class, message); entries with
+                             the same `group` text share one row, and their messages may differ only in the member's path
     fallbacks <schema.json>  the schema's `x-fallbacks` list (input that is accepted and what is rendered instead)
     css-vars [sheet.css]     every custom property the stylesheet(s) declare or read, with the default found
                              in the CSS and the effect text from the manifest
@@ -281,9 +282,12 @@ def input_block(entry: dict, arg: str | None, _node) -> str:
     return '\n'.join(rows) + '\n'
 
 
+def member_path(pointer: str) -> str:
+    return re.sub(r'\.(\d+)(?=\.|$)', r'[\1]', pointer.strip('/').replace('/', '.')) or 'the input'
+
+
 def mutation_text(item: dict) -> str:
-    target = item['pointer'].strip('/').replace('/', '.') or 'the input'
-    target = re.sub(r'\.(\d+)(?=\.|$)', r'[\1]', target)
+    target = member_path(item['pointer'])
     m = item['mutation']
     if m == 'remove':
         return f'`{target}` missing'
@@ -293,10 +297,31 @@ def mutation_text(item: dict) -> str:
     return f'`{target}` = {code(shown)}'
 
 
+def throws_group(entry: dict, items: list) -> str:
+    """One row for x-throws entries that differ only in the member they name."""
+    def wording(item: dict) -> str:
+        path = member_path(item['pointer'])
+        named = path if path in item['message'] else path.rpartition('.')[0]  # some rules name the object the member is part of
+        return item['message'].replace(named, '<path>') if named else item['message']
+
+    shared = {(item['when'], item['error'], wording(item)) for item in items}
+    if len(shared) != 1 or any(item['mutation'] != 'remove' for item in items):
+        raise DocError(f"{entry['id']}: x-throws group {items[0]['group']!r} must hold absences with one reason and one message, found {sorted(shared)}")
+    when, error, message = shared.pop()
+    more = f' and {len(items) - 1} more of this kind' if len(items) > 1 else ''
+    return f"| {cell(mutation_text(items[0]) + more)} | {cell(when)} | `{error}` | {cell(code(message))} |"
+
+
 def throws_block(entry: dict, arg: str | None, _node) -> str:
     schema = load_schema(entry, arg)
     rows = ['| Input | Why | Error | Message |', '|---|---|---|---|']
+    done = set()
     for item in schema.get('x-throws', []):
+        if 'group' in item:
+            if item['group'] not in done:
+                done.add(item['group'])
+                rows.append(throws_group(entry, [x for x in schema['x-throws'] if x.get('group') == item['group']]))
+            continue
         rows.append(f"| {cell(mutation_text(item))} | {cell(item['when'])} | `{item['error']}` | {cell(code(item['message']))} |")
     if len(rows) == 2:
         rows.append('| – | The function validates nothing; see the fallbacks below | – | – |')

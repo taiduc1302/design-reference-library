@@ -10,7 +10,7 @@
  * pause/resume button; menu focus management; keyboard focus on a chart
  * pauses like the pointer does; sparse screen-reader announcements.
  */
-import { createTourEngine, glidePlan, glideDuration, matchSpokenTopic, SCROLL_KEYS, MOVE_WINDOW, voiceBars } from './tour.mjs';
+import { createTourEngine, glidePlan, glideDuration, matchSpokenTopic, spokenExamples, SCROLL_KEYS, MOVE_WINDOW, voiceBars } from './tour.mjs';
 import { rafTween, EASE } from './motion.mjs';
 
 const ARC_LEN = 2 * Math.PI * 37;
@@ -27,9 +27,9 @@ function storage(key) {
 
 /**
  * Build the briefing UI inside `root` and return its controller.
- * options: { chapters, lines, idPrefix, reduce, targetOf(index) -> Element, storageKey }
+ * options: { chapters, lines, menuTitle, idPrefix, reduce, targetOf(index) -> Element, storageKey }
  */
-export function mountVoice(root, { chapters, lines, idPrefix, reduce, targetOf, storageKey = 'assisted-report-cc' }) {
+export function mountVoice(root, { chapters, lines, menuTitle = 'How shall I proceed, sir?', idPrefix, reduce, targetOf, storageKey = 'assisted-report-cc' }) {
   const cleanups = [];
   const on = (t, type, fn, opts) => { t.addEventListener(type, fn, opts); cleanups.push(() => t.removeEventListener(type, fn, opts)); };
   const SR = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
@@ -63,7 +63,7 @@ export function mountVoice(root, { chapters, lines, idPrefix, reduce, targetOf, 
   menu.innerHTML = `
     <div class="ar-vo-menu-panel" id="${menuId}" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="${menuId}-h">
       <span class="ar-vo-menu-eyebrow">[ The Briefing ]</span>
-      <h3 id="${menuId}-h">How shall I proceed, sir?</h3>
+      <h3 id="${menuId}-h">${esc(menuTitle)}</h3>
       <button class="ar-vo-menu-full" type="button" data-pick="full">Full briefing</button>
       <div class="ar-vo-menu-grid">
         ${chapters.map((c, i) => `<button type="button" data-pick="${i}">${esc(c.title || c.id)}</button>`).join('')}
@@ -119,7 +119,7 @@ export function mountVoice(root, { chapters, lines, idPrefix, reduce, targetOf, 
       rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = false;
       rec.onresult = (e) => {
         const heard = [...e.results].map((r) => r[0].transcript).join(' ');
-        const target = matchSpokenTopic(heard);
+        const target = matchSpokenTopic(heard, chapters);
         if (target && engine.state === 'menu') engine.pick(target);
       };
       const own = rec;
@@ -209,7 +209,7 @@ export function mountVoice(root, { chapters, lines, idPrefix, reduce, targetOf, 
       if (opt.dataset.optin === 'listen') {
         listenOn = !listenOn;
         opt.setAttribute('aria-pressed', String(listenOn));
-        opt.textContent = listenOn ? 'Listening · say “full briefing”, “segments”, “cash flow”…' : 'Answer by voice';
+        opt.textContent = listenOn ? `Listening · say ${['full briefing', ...spokenExamples(chapters)].map((t) => `“${t}”`).join(', ')}…` : 'Answer by voice';
         if (listenOn) listenStart(); else listenStop();
       } else {
         speakOn = !speakOn;
