@@ -5442,21 +5442,21 @@
       "custom_properties": {
         "count": 12,
         "prefixes": [
-          "--kd-"
+          "--kw-"
         ],
         "names": [
-          "--kd-accent",
-          "--kd-accent-box",
-          "--kd-box",
-          "--kd-edge",
-          "--kd-focus",
-          "--kd-lane",
-          "--kd-lane-odd",
-          "--kd-line",
-          "--kd-muted",
-          "--kd-soft",
-          "--kd-surface",
-          "--kd-text"
+          "--kw-accent",
+          "--kw-accent-box",
+          "--kw-box",
+          "--kw-edge",
+          "--kw-focus",
+          "--kw-lane",
+          "--kw-lane-odd",
+          "--kw-line",
+          "--kw-muted",
+          "--kw-soft",
+          "--kw-surface",
+          "--kw-text"
         ]
       },
       "limits": [
