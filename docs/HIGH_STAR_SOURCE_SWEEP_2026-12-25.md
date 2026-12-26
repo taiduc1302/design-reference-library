@@ -34,7 +34,7 @@ Licence points that are easy to get wrong:
 
 ## What to add to the library first
 
-Twenty additions, in the order of their use to somebody who builds a page from this library today. Each names the leads it would draw on. "Original" means written here without copying; "vendored" means copied under the licence with its notice. Status on 2026-12-26: the column "Built" says where each one is. "Built" means written, tested in Chromium and read by a second reader where the README says so; the owner has not reviewed the look. One part is missing: a check of the axis steps of No. 7 against another library. Beyond the twenty: forms (`components/kit/forms/`), public pages (`components/kit/site/`), a CSV file as the source of a page (`components/kit/data/`), whole pages to start from (`recipes/`) and pictures for links and posts (`scripts/build_pictures.py`).
+Twenty additions, in the order of their use to somebody who builds a page from this library today. Each names the leads it would draw on. "Original" means written here without copying; "vendored" means copied under the licence with its notice. Status on 2026-12-26: the column "Built" says where each one is. "Built" means written, tested in Chromium and read by a second reader where the README says so; the owner has not reviewed the look. The axis steps of No. 7 were compared with d3-array 3.2.4 (`components/tests/kit-chart-types.test.mjs`). Beyond the twenty: forms (`components/kit/forms/`), public pages (`components/kit/site/`), a CSV file as the source of a page (`components/kit/data/`), whole pages to start from (`recipes/`) and pictures for links and posts (`scripts/build_pictures.py`).
 
 | No. | Addition | Why it was missing on 2026-12-25 | Leads | Built |
 |---|---|---|---|---|
