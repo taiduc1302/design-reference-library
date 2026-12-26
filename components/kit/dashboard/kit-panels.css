@@ -39,6 +39,9 @@
 .cty .kd-filter__btn[aria-disabled='true'] { opacity: 0.45; cursor: default; }
 .cty .kd-filter__btn:focus-visible { outline: 2px solid #04A8D1; outline-offset: 1px; }
 .cty .kd-filter__close { position: absolute; top: 16px; right: 12px; width: 30px; height: 30px; }
+/* A long title breaks before the close button, here and in the two panes of the report shell. */
+.cty .kd-filter:is([data-kd-layout='sheet'], :has(> .kd-filter__close)) > div:first-child > [role='heading'] { padding-right: 32px; }
+.cty.kd .kd-panel .cnp .cnp-h { padding-right: 42px; }
 
 /* The pane over a report shell. On the canvas the wrapper has no box, so every part sits where the port puts
    it; a panel longer than the author's 700 px scrolls inside its frame. */

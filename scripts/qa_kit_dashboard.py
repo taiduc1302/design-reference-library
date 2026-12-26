@@ -702,6 +702,8 @@ def interaction(browser, base, report, only):
         filter_panel(browser, base, check)
     if not only or 'notification-panel' in only:
         notification_panel(browser, base, check)
+    if not only or {'filter-panel', 'notification-panel'} & only:
+        long_panel_titles(browser, base, check)
     if not only or 'data-table' in only:
         data_table(browser, base, check)
     blocks(browser, base, check, only)
@@ -753,6 +755,24 @@ def interaction(browser, base, report, only):
         page.wait_for_timeout(700)
         check('report shell: card hover reveals the explanation', page.evaluate(revealed, ["[data-kd-id='card-punctuality'] .cty-card", '.cty-flip__tip']))
         check('report shell: no console errors, no non-local requests', not page.errors and not page.foreign, (page.errors + page.foreign)[:2])
+        page.close()
+
+
+def long_panel_titles(browser, base, check):
+    """A title that fills its line ends before the close button: in both panes of the shell and in a filter panel of its own."""
+    places = [(f'{panel} pane', f'ferry-dashboard.html?panel={query}', width) for panel, query in (('filter', 'filter'), ('notification', 'notifications')) for width in (1440, 390)]
+    for name, path, width in [*places, ('filter panel', 'items.html?item=toggle', 390)]:
+        page = open_page(browser, f'{base}{KIT}/examples/{path}', width, 'reduce')
+        got = page.evaluate("""async ([kit, own]) => {
+            if (own) {
+                const { renderFilterPanel } = await import(kit + '/filter-panel.mjs'), d = document.createElement('div'); d.style.width = '280px'; d.className = 'kd-panel-alone'; document.body.prepend(d);
+                d.innerHTML = renderFilterPanel({ title: 'T', groups: [{ id: 'g', label: 'G', options: [{ id: 'a', label: 'A' }] }], actions: { close: 'Close' } });
+            }
+            const root = document.querySelector(own ? '.kd-panel-alone' : '.kd-panel'), title = root.querySelector(".kd-filter [role='heading'], .cnp-h"), x = root.querySelector('.cty-close').getBoundingClientRect();
+            title.textContent = 'x'.repeat(100);
+            const range = document.createRange(); range.selectNodeContents(title); const lines = [...range.getClientRects()];
+            return { lines: lines.length, space: Math.round(x.left - Math.max(...lines.filter((r) => r.bottom > x.top && r.top < x.bottom).map((r) => r.right))) }; }""", [KIT, name == 'filter panel'])
+        check(f'{name} {width}: a long title breaks before the close button', got['lines'] > 1 and got['space'] >= 0 and not page.errors, f"{got} {page.errors[:2] or ''}")
         page.close()
 
 
