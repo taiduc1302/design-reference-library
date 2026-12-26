@@ -123,6 +123,7 @@ const table = mountDataTable(element, {
 - **Sticky first column.** When the columns need more room than there is, the region scrolls sideways under the first column and becomes a Tab stop.
 - **Narrow container (520 px and less, so also 390 px screens).** No sideways scrolling: each row is a card, the first cell its title, every other cell a line with the column label at the left. The column headers are hidden there; a "Sort by" select takes their place. With `features.selection` the checkbox for the whole page stands above the cards, with its words beside it.
 - **Empty.** No rows at all: `empty.title` and `empty.text`. No row matches the filter: a message with a "Clear filter" button.
+- **Colours and theme.** The table takes the page's `--look-…` colours and typeface where they are set (the table of names is in `components/kit/README.md`), a property of its own (`--kd-t-accent`) wins over them. `{ theme: 'dark' }` or `'auto'` as an option draws it dark; the other items of this kit are light only, as the source report is.
 - **Text.** Every cell, label and caption is escaped. `labels` replaces the English wording of the controls (see `TABLE_LABELS`).
 - Limits: one text filter for all columns (no filter per column), no grouping, no column resizing or reordering, no virtual scrolling (5000 rows are sorted and filtered in memory; only a page is drawn), cells hold text, not markup. `roles` are written out so that the table keeps its meaning for assistive technology when the card view changes its display; that was not tested with a screen reader.
 

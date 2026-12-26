@@ -1,6 +1,7 @@
 {
   "title": "Ferry season 2026/27",
   "text": "Three routes of the Harbourline Ferry Network, a made-up company. One row per day and route.",
+  "theme": "light",
   "file": "./data.csv",
   "read": {},
   "date": "Date",

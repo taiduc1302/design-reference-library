@@ -34,7 +34,7 @@
  *   }
  * A row's id is `row.id`. A row without one gets its position in `rows` ('0', '1', …), with a '#' before it when
  * another row has that very id. Give your own ids when you keep a selection: a position moves with the rows.
- * Options: { bare, width, height, contrast, idPrefix, placeholder (missing cell, default '–') }.
+ * Options: { bare, width, height, contrast, theme: 'light' (default) | 'dark' | 'auto', idPrefix, placeholder (missing cell, default '–') }.
  *
  * mountDataTable(target, input, { onChange(state, { reason }) }) keeps the state itself (sort, filter, page,
  * selection) and reports every change; `update(nextInput)` takes new rows, and a new state when
@@ -299,13 +299,14 @@ function sortOptions(v) {
     ['asc', 'desc'].map((d) => `<option value='${e(`${c.key}:${d}`)}'${current === `${c.key}:${d}` ? ' selected' : ''}>${e(`${c.label}, ${d === 'asc' ? L.ascending : L.descending}`)}</option>`).join('')).join('');
 }
 
-function tableHtml(v, stem) {
+function tableHtml(v, stem, opts) {
   const e = escapeHtml;
+  const theme = oneOf(opts.theme, ['light', 'dark', 'auto'], 'opts.theme', 'light');
   const L = v.labels;
   const tools = v.total === 0 ? '' :
     (v.features.filter ? `<label class='kd-table__search'><span class='cty-sr'>${e(L.filter)}</span><input type='search' data-table-filter data-kd-focus='filter' value='${e(v.state.filter)}' placeholder='${e(L.filter)}' aria-controls='${stem}-grid' autocomplete='off'></label>` : '') +
     (v.columns.some((c) => c.sortable) ? `<label class='kd-table__sortby'><span>${e(L.sortBy)}</span><select data-table-sortby data-kd-focus='sortby'>${sortOptions(v)}</select></label>` : '');
-  return `<div class='kd-table' data-kd-stem='${stem}'${v.features.stickyFirst ? " data-sticky-first=''" : ''}${v.features.selection ? " data-selection=''" : ''}>` +
+  return `<div class='kd-table' data-kd-stem='${stem}'${theme === 'light' ? '' : ` data-theme='${theme}'`}${v.features.stickyFirst ? " data-sticky-first=''" : ''}${v.features.selection ? " data-selection=''" : ''}>` +
     `<div class='kd-table__bar'><div class='kd-table__caption' id='${stem}-cap'>${e(v.caption)}</div>${tools}</div>` +
     `<div class='kd-table__status' id='${stem}-status' role='status' aria-live='polite'>${e(statusText(v))}</div>` +
     `<div class='kd-table__live'>${liveHtml(v, stem)}</div></div>`;
@@ -314,7 +315,7 @@ function tableHtml(v, stem) {
 /** The table as HTML for the state in `input.state` (first page, unsorted, unfiltered when there is none). */
 export function renderDataTable(input, opts = {}) {
   const v = tableView(input, opts);
-  return host(tableHtml(v, idPrefixOf(opts, 'kd-table')), { item: 'data-table', boxClass: 'kd-box--table' }, opts);
+  return host(tableHtml(v, idPrefixOf(opts, 'kd-table'), opts), { item: 'data-table', boxClass: 'kd-box--table' }, opts);
 }
 
 // ---------------------------------------------------------------- behaviour
@@ -340,7 +341,7 @@ export function mountDataTable(target, input, opts = {}) {
   const mixed = () => { const box = target.querySelector('[data-table-select-page]'); if (box) box.indeterminate = box.hasAttribute('data-mixed'); };
   function paintAll() {
     const tpl = doc.createElement('template');
-    tpl.innerHTML = host(tableHtml(view, stem), { item: 'data-table', boxClass: 'kd-box--table' }, opts); // every caller value is escaped
+    tpl.innerHTML = host(tableHtml(view, stem, opts), { item: 'data-table', boxClass: 'kd-box--table' }, opts); // every caller value is escaped
     target.replaceChildren(tpl.content);
     mixed();
     fit();

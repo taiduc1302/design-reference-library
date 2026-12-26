@@ -7,7 +7,7 @@
    the ring of every kind of control. Imported last: it overrides the family sheets. */
 
 /* Focus rings on a light surface: #04A8D1 is 2.78:1 on white. On the navy of the sidebar and the panels it stays. */
-[data-kd-contrast='aa'] :is(.cty-ico, .cty-tile, .cty-toggle__btn, .kd-table__scroll, .kd-table button, .kd-table input, .kd-table select, .kd-block a, .kd-block button):focus-visible { outline-color: #0066CC !important; }
+[data-kd-contrast='aa'] :is(.cty-ico, .cty-tile, .cty-toggle__btn, .kd-block a, .kd-block button):focus-visible { outline-color: #0066CC !important; }
 /* The author's ring lies outside these buttons, where the box around them cuts it off: here it lies inside. */
 [data-kd-contrast='aa'] :is(.cty-ico, .cty-close, .cty-toggle__btn):focus-visible { outline-offset: -2px; }
 [data-kd-contrast='aa'] .cty-toggle__btn[aria-pressed='true']:focus-visible { outline-color: #fff !important; outline-offset: -4px; }
@@ -49,5 +49,6 @@
 [data-kd-contrast='aa'] .cpi .cpi-em[data-tone='bad'] { color: #B91C1C; }
 [data-kd-contrast='aa'] .cpi .cpi-text.kd-insight__why { color: #566579; }
 
+[data-kd-contrast='aa'] .kd-table { --kd-t-ring: var(--kd-t-accent); }
 /* Data table: Previous or Next with nowhere to go (2.64:1). */
 [data-kd-contrast='aa'] .kd-table .kd-table__btn[aria-disabled='true'] { border-style: dashed; color: var(--kd-t-muted); }
