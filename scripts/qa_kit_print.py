@@ -35,6 +35,9 @@ class Quiet(SimpleHTTPRequestHandler):
         pass
 
 
+PAPERS = [('A4', 'across'), ('Letter', 'across'), ('A3', 'upright'), ('A3', 'across'), ('Tabloid', 'upright'), ('Tabloid', 'across')]
+WORDS = 'A sentence that is long enough to show where a line of text ends on a wide sheet of paper. ' * 4
+
 def build(name, *args):
     run = subprocess.run([sys.executable, str(ROOT / 'scripts' / 'build_document_pdf.py'), '--out', str(OUT / name), *args], capture_output=True, encoding='utf-8', errors='replace')
     return run.returncode, run.stdout + run.stderr
@@ -94,6 +97,10 @@ def main() -> None:
         'phone': {'kind': 'report', 'title': f'**{LONG}**', 'sections': [{'title': LONG, 'body': [{'figure': {'src': 'pics/phone.svg', 'alt': 'A phone', 'caption': 'Under the phone'}}]}]},
         'names': {'kind': 'report', 'title': 'T', 'sections': [{'title': 'S', 'body': [{'figure': {'src': f'pics/{n}', 'alt': n}} for n in NAMES] + [{'figure': {'html': '<img alt="a > b" src="pics/one.png"><svg viewBox="0 0 9 9"><image href=\'pics/one.png\' width="9" height="9"/></svg>'}}]}]},
         'charts': {'kind': 'report', 'title': 'T', 'sections': [{'title': 'S', 'body': [{'figure': {'html': c}} for c in charts()]}]},
+        **{f'{size}-{way}'.lower(): {'kind': 'report', 'size': size, 'landscape': way == 'across', 'title': 'Photos and a wide table', 'sections': [
+            {'title': 'Pictures', 'body': [WORDS, {'photos': {'columns': 3, 'items': [{'src': 'pics/phone.svg', 'alt': 'A phone', 'caption': f'Photo {i + 1}. What it shows, in words that take two lines under it'} for i in range(5)]}}, 'After the photos.']},
+            {'title': 'Alone', 'body': [{'photos': {'columns': 1, 'items': [{'src': 'pics/one.png', 'alt': 'One'}]}}]},
+            {'title': 'Table', 'body': [{'table': {'columns': [f'Column {i}' for i in range(9)], 'rows': [[f'Value {i}.{j}' for i in range(9)] for j in range(6)]}}]}]} for size, way in PAPERS},
         'wide': {'kind': 'report', 'title': 'T', 'sections': [{'title': 'S', 'body': [{'table': {'columns': [f'Column number {i}' for i in range(14)], 'rows': [[f'unbreakable{i}' for i in range(14)]]}}]}]},
     }
     (OUT / 'pics').mkdir(exist_ok=True)
@@ -110,7 +117,7 @@ def main() -> None:
     with ThreadPoolExecutor(3) as pool:
         done = dict(zip(jobs, pool.map(lambda a: build(*a), jobs.values())))
 
-    for name in ('letter', 'report', 'one-pager', 'us', 'html', 'foot', 'phone', 'names', 'charts', 'names as HTML', 'charts as HTML'):
+    for name in (*(f'{size}-{way}'.lower() for size, way in PAPERS), 'letter', 'report', 'one-pager', 'us', 'html', 'foot', 'phone', 'names', 'charts', 'names as HTML', 'charts as HTML'):
         check(f'{name}: made without a problem', done[name][0] == 0, done[name][1][-300:])
     noticed = {'long': r'takes \d+ pages', 'missing': r'local: no-such\.png', 'outside': r'https://example\.org/x\.png', 'wide': 'wider than the page', 'tall': 'taller than the page.*Too tall'}
     for name, words in {**noticed, **{f'{k} as HTML': v for k, v in noticed.items()}, 'refused': 'colour is not a field here', 'comma': r'comma\.json is not JSON', 'no input': r'no-such\.json cannot be read', 'locked': r'folder\.pdf cannot be written'}.items():
@@ -121,6 +128,8 @@ def main() -> None:
     pages = {k: [p.extract_text() for p in r.pages] for k, r in readers.items()}
     check('one page each: letter and one-pager', len(pages['letter']) == 1 and len(pages['one-pager']) == 1, {k: len(v) for k, v in pages.items()})
     sizes = {k: tuple(round(float(v)) for v in r.pages[0].mediabox[2:]) for k, r in readers.items()}
+    lie = {(s, w): [round(float(v)) for v in PdfReader(OUT / f'{s}-{w}.pdf'.lower()).pages[0].mediabox[2:]] for s, w in PAPERS}; want = {'A4': (595, 842), 'Letter': (612, 792), 'A3': (842, 1191), 'Tabloid': (792, 1224)}
+    check('page sizes: every paper upright and across', all(abs(a - b) <= 1 for (s, w), got in lie.items() for a, b in zip(got, want[s][::-1 if w == 'across' else 1])), lie)
     check('page sizes', all(abs(a - b) <= 1 for a, b in zip(sizes['report'] + sizes['us'], (595, 842, 612, 792))), sizes)
     text = pages['report']; total = len(text)
     check('report: page numbers and footer on every page', total >= 3 and all(re.search(rf'{i + 1}\s*/\s*{total}(?!\d)', t) and FOOTER in t for i, t in enumerate(text)), [t[-60:] for t in text])
@@ -193,7 +202,7 @@ def main() -> None:
     failed = sum(not r['pass'] for r in results)
     (OUT / 'report-checks.json').write_text(json.dumps({'chromium': version, 'checks': results}, indent=2), encoding='utf-8')
     print(f'{len(results)} checks, {failed} failure(s)')
-    sys.exit(1 if failed or len(results) < 49 else 0)
+    sys.exit(1 if failed or len(results) < 57 else 0)
 
 
 if __name__ == '__main__':

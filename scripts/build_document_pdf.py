@@ -6,7 +6,7 @@ Usage:
     python scripts/build_document_pdf.py --example report --out report.pdf --footer "Winter season 2026/27"
     python scripts/build_document_pdf.py --input report.json --out report.html      (one file, fonts inside)
 
-The JSON is the input of renderDocument: { "kind": "letter" | "report" | "one-pager", "size": "A4" | "Letter", ... }.
+The JSON is the input of renderDocument: { "kind": "letter" | "report" | "one-pager", "size": "A4" | "Letter" | "A3" | "Tabloid", "landscape": true, ... }.
 Relative picture addresses are looked up beside the input file. A chart of the chart kit in `html` gets that kit's
 stylesheet. No network: a request that leaves this machine is blocked and makes the command fail. The PDF has a text layer,
 tags, bookmarks from the headings, a title and page numbers. Both files are laid out as pages and checked: a missing
@@ -150,7 +150,7 @@ def save(path: Path, data: bytes) -> None:
         raise SystemExit(f'{path} cannot be written ({error.strerror}): is it open in another program?')
 
 
-def lay_out(html: str, missing: list[str], folder: Path, size: str, single_file: bool) -> dict:
+def lay_out(html: str, missing: list[str], folder: Path, size: str, landscape: bool, single_file: bool) -> dict:
     """Lay `html` out as pages and return {'pdf', 'pages', 'problems'}."""
     from playwright.sync_api import sync_playwright
     problems = []
@@ -162,7 +162,7 @@ def lay_out(html: str, missing: list[str], folder: Path, size: str, single_file:
         page.emulate_media(media='print')
         page.evaluate('Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode().catch(() => {}))])')
         # Measured at the width of the page's text: what is wider is cut off on paper, a figure or row that is taller is cut in two.
-        width, height = {'A4': (210, 297), 'Letter': (215.9, 279.4)}[size]
+        width, height = {'A4': (210, 297), 'Letter': (215.9, 279.4), 'A3': (297, 420), 'Tabloid': (279.4, 431.8)}[size][::-1 if landscape else 1]
         page.set_viewport_size({'width': round((width - 36) / 25.4 * 96), 'height': 1000})
         problems += page.evaluate("""(height) => {
           const right = document.querySelector('.kp').getBoundingClientRect().right + 1; const all = [...document.querySelectorAll('.kp *')];
@@ -194,8 +194,8 @@ def main() -> None:
     folder = args.input.resolve().parent if args.input else KIT
     html = standalone(document, args.example, pdf=not single_file, title=args.title, lang=args.lang, footer=args.footer, page_numbers=not args.no_page_numbers)
     html, missing = with_pictures(with_chart_styles(html), folder)
-    kind, size = re.search(r'class="kp kp--([\w-]+)" data-size="(\w+)"', html).groups()
-    result = lay_out(html, missing, folder, size, single_file)
+    kind, size, landscape = re.search(r'class="kp kp--([\w-]+)" data-size="(\w+)"( data-landscape)?', html).groups()
+    result = lay_out(html, missing, folder, size, bool(landscape), single_file)
     problems = result['problems']
     if kind == 'one-pager' and result['pages'] != 1 and not args.allow_overflow:
         problems.append(f"the one-pager takes {result['pages']} pages: shorten it, or pass --allow-overflow")

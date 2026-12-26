@@ -6679,7 +6679,7 @@
       "kind": "kit",
       "title": "Print kit",
       "catalog_title": "Print",
-      "use_for": "A letter, a report with contents and numbered sections, or a one-page decision paper from JSON, for paper and PDF: tables with a repeated heading row, figures, notes, page numbers.",
+      "use_for": "A letter, a report with contents and numbered sections, or a one-page decision paper from JSON, for paper and PDF: tables with a repeated heading row, figures, photos side by side, notes, page numbers; A4, Letter, A3 or 11 × 17 in, upright or landscape.",
       "not_for": "Slides; forms to fill in; a contract that needs PDF/UA or PDF/A.",
       "tags": [
         "print-document"
@@ -6898,7 +6898,7 @@
         "print_styles": true
       },
       "custom_properties": {
-        "count": 5,
+        "count": 6,
         "prefixes": [
           "--kp-"
         ],
@@ -6907,6 +6907,7 @@
           "--kp-line",
           "--kp-muted",
           "--kp-soft",
+          "--kp-tall",
           "--kp-text"
         ]
       },

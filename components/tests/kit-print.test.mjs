@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { renderDocument, renderLetter, renderReport, renderOnePager, renderStandalone, richText, DocumentError, EXAMPLE_LETTER, EXAMPLE_REPORT, EXAMPLE_ONE_PAGER } from '../kit/print/index.mjs';
 
 const report = (body, more = {}) => renderReport({ title: 'T', sections: [{ title: 'S', body }], ...more });
@@ -53,7 +54,7 @@ test('figures: trusted markup or a picture with a text alternative; script addre
 test('wrong input is refused with the path of the field', () => {
   refused(() => renderDocument({ kind: 'memo' }), /^kind must be one of/); refused(() => renderDocument(null), /^kind/);
   refused(() => renderLetter({ ...EXAMPLE_LETTER, cc: 'x' }), /^cc is not a field here/); refused(() => renderLetter({ ...EXAMPLE_LETTER, from: undefined }), /^from must be an object/); refused(() => renderLetter({ ...EXAMPLE_LETTER, body: [] }), /^body must be a list with at least 1/);
-  refused(() => renderLetter({ ...EXAMPLE_LETTER, to: { lines: ['a', ''] } }), /^to\.lines\[1\] must be a text/); refused(() => renderLetter({ ...EXAMPLE_LETTER, size: 'A5' }), /^size must be "A4" or "Letter"/);
+  refused(() => renderLetter({ ...EXAMPLE_LETTER, to: { lines: ['a', ''] } }), /^to\.lines\[1\] must be a text/); refused(() => renderLetter({ ...EXAMPLE_LETTER, size: 'A5' }), /^size must be one of "A4", "Letter", "A3", "Tabloid"/);
   refused(() => report([{ heading: 'a', note: 'b' }]), /exactly one of/); refused(() => report([{ quote: 'a', by: 5 }]), /by must be a text/); refused(() => report([{ note: 'a', by: 'b' }]), /exactly one of/); refused(() => report([['a']]), /must be a text or an object/); refused(() => report([{ pageBreak: 1 }]), /pageBreak must be true/);
   refused(() => renderOnePager({ ...EXAMPLE_ONE_PAGER, figures: [{ label: 'a', value: 5 }] }), /^figures\[0\]\.value must be a text/);
   refused(() => report(['a'], { contents: 'no' }), /^contents must be true or false/); refused(() => report(['a'], { numbered: 'false' }), /^numbered must be/); refused(() => report(['a'], { contents: true, contentsLabel: { a: 1 } }), /^contentsLabel must be a text/);
@@ -67,4 +68,16 @@ test('the title of a page has no marks, the example report adds up', () => {
   const { rows, total } = EXAMPLE_REPORT.sections[0].body[1].table; const number = (t) => Number(t.replace(',', '').replace('−', '-').replace(' %', ''));
   const all = rows.reduce((a, r) => a + number(r[1]), 0); assert.equal(all, number(total[1]));
   for (const i of [2, 3]) assert.equal((rows.reduce((a, r) => a + number(r[1]) * number(r[i]), 0) / all).toFixed(1), number(total[i]).toFixed(1), `column ${i} is the mean by departures`);
+});
+
+test('every paper size lies upright or on its side, each with a page of its own', () => {
+  const css = readFileSync(new URL('../kit/print/kit-print.css', import.meta.url), 'utf8'); const page = (more) => renderReport({ title: 'T', sections: [{ title: 'S', body: ['a'] }], ...more });
+  for (const size of ['A4', 'Letter', 'A3', 'Tabloid']) { const at = size === 'A4' ? '.kp' : `.kp[data-size='${size}']`; assert.ok(page({ size, landscape: true }).startsWith(`<article class="kp kp--report" data-size="${size}" data-landscape>`)); assert.ok(css.includes(`${at}[data-landscape] { page: kp-${size.toLowerCase()}-wide;`), size); assert.ok(css.includes(`@page kp-${size.toLowerCase()}-wide { size: `)); assert.match(renderStandalone(page({ size }), { title: 'T', footer: 'F' }), new RegExp(`@page kp-${size.toLowerCase()} \\{ @bottom-left \\{ content: "F"`)); }
+  refused(() => renderLetter({ ...EXAMPLE_LETTER, landscape: true }), /^landscape is not a field here/); refused(() => page({ landscape: 'yes' }), /^landscape must be true or false/);
+});
+
+test('photos: whole pictures in frames of one shape, wrong input is named', () => {
+  const draw = (photos) => renderReport({ title: 'T', sections: [{ title: 'S', body: [{ photos }] }] }); const items = [{ src: 'a.jpg', alt: 'Quay "A"', caption: 'Before' }, { src: 'b.jpg', alt: '' }];
+  assert.match(draw({ items }), /<div class="kp-photos" style="--kp-photos:2;--kp-ratio:4\/3"><figure class="kp-figure"><img src="a.jpg" alt="Quay &quot;A&quot;"><figcaption>Before<\/figcaption><\/figure><figure class="kp-figure"><img src="b.jpg" alt=""><\/figure><\/div>/);
+  refused(() => draw({ items: [] }), /photos\.items must be a list with at least 1/); refused(() => draw({ items, columns: 5 }), /photos\.columns must be a whole number from 1 to 4/); refused(() => draw({ items, ratio: '4:3' }), /photos\.ratio must be width\/height/); refused(() => draw({ items: [{ src: 'a.jpg' }] }), /photos\.items\[0\]\.alt must say/); refused(() => draw({ items: [{ html: 'x' }] }), /photos\.items\[0\]\.html is not a field here/);
 });

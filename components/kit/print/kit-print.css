@@ -2,23 +2,30 @@
  * Print kit. On the screen an article is a sheet of paper on a desk; on paper the sheet is the page itself.
  * Sizes are in points and millimetres on purpose: the page is the measure, not the window.
  */
-@page kp-page {
-  size: A4; margin: 20mm 18mm 18mm;
-  @bottom-left { content: ''; font: 8pt 'Inter', sans-serif; color: #566070; }
-  @bottom-right { content: counter(page) ' / ' counter(pages); font: 8pt 'Inter', sans-serif; color: #566070; }
-}
-@page kp-letter {
-  size: Letter; margin: 20mm 18mm 18mm;
-  @bottom-left { content: ''; font: 8pt 'Inter', sans-serif; color: #566070; }
-  @bottom-right { content: counter(page) ' / ' counter(pages); font: 8pt 'Inter', sans-serif; color: #566070; }
-}
+@page kp-a4 { size: A4; margin: 20mm 18mm 18mm; @bottom-left { content: ''; font: 8pt 'Inter', sans-serif; color: #566070; } @bottom-right { content: counter(page) ' / ' counter(pages); font: 8pt 'Inter', sans-serif; color: #566070; } }
+@page kp-a4-wide { size: A4 landscape; margin: 20mm 18mm 18mm; @bottom-left { content: ''; font: 8pt 'Inter', sans-serif; color: #566070; } @bottom-right { content: counter(page) ' / ' counter(pages); font: 8pt 'Inter', sans-serif; color: #566070; } }
+@page kp-letter { size: Letter; margin: 20mm 18mm 18mm; @bottom-left { content: ''; font: 8pt 'Inter', sans-serif; color: #566070; } @bottom-right { content: counter(page) ' / ' counter(pages); font: 8pt 'Inter', sans-serif; color: #566070; } }
+@page kp-letter-wide { size: Letter landscape; margin: 20mm 18mm 18mm; @bottom-left { content: ''; font: 8pt 'Inter', sans-serif; color: #566070; } @bottom-right { content: counter(page) ' / ' counter(pages); font: 8pt 'Inter', sans-serif; color: #566070; } }
+@page kp-a3 { size: A3; margin: 20mm 18mm 18mm; @bottom-left { content: ''; font: 8pt 'Inter', sans-serif; color: #566070; } @bottom-right { content: counter(page) ' / ' counter(pages); font: 8pt 'Inter', sans-serif; color: #566070; } }
+@page kp-a3-wide { size: A3 landscape; margin: 20mm 18mm 18mm; @bottom-left { content: ''; font: 8pt 'Inter', sans-serif; color: #566070; } @bottom-right { content: counter(page) ' / ' counter(pages); font: 8pt 'Inter', sans-serif; color: #566070; } }
+@page kp-tabloid { size: 11in 17in; margin: 20mm 18mm 18mm; @bottom-left { content: ''; font: 8pt 'Inter', sans-serif; color: #566070; } @bottom-right { content: counter(page) ' / ' counter(pages); font: 8pt 'Inter', sans-serif; color: #566070; } }
+@page kp-tabloid-wide { size: 17in 11in; margin: 20mm 18mm 18mm; @bottom-left { content: ''; font: 8pt 'Inter', sans-serif; color: #566070; } @bottom-right { content: counter(page) ' / ' counter(pages); font: 8pt 'Inter', sans-serif; color: #566070; } }
 
 .kp {
   --kp-text: var(--look-text, #1F2733); --kp-muted: var(--look-muted, #566070); --kp-line: var(--look-line, #C9CFD8); --kp-soft: var(--look-tint, #F1F3F6); --kp-accent: var(--look-accent, #1D4ED8);
   box-sizing: border-box; width: 210mm; max-width: 100%; min-height: 297mm; margin: 0 auto; padding: 20mm 18mm 18mm; background: #FFFFFF; color: var(--kp-text); color-scheme: light;
   font: 400 10.5pt/1.5 var(--kp-font, var(--look-font, 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif)); overflow-wrap: break-word;
 }
-.kp[data-size='Letter'] { width: 215.9mm; min-height: 279.4mm; }
+/* --kp-tall: the picture, its caption and a heading above it still fit on one page. */
+.kp[data-landscape] { width: 297mm; min-height: 210mm; --kp-tall: 120mm; }
+.kp[data-size='Letter'] { width: 215.9mm; min-height: 279.4mm; --kp-tall: 190mm; }
+.kp[data-size='Letter'][data-landscape] { width: 279.4mm; min-height: 215.9mm; --kp-tall: 120mm; }
+.kp[data-size='A3'] { width: 297mm; min-height: 420mm; --kp-tall: 290mm; }
+.kp[data-size='A3'][data-landscape] { width: 420mm; min-height: 297mm; --kp-tall: 180mm; }
+.kp[data-size='Tabloid'] { width: 279.4mm; min-height: 431.8mm; --kp-tall: 300mm; }
+.kp[data-size='Tabloid'][data-landscape] { width: 431.8mm; min-height: 279.4mm; --kp-tall: 170mm; }
+/* On a wide sheet a line of text stays as long as one can read; tables, pictures and photos take the whole width. */
+.kp:is([data-landscape], [data-size='A3'], [data-size='Tabloid']) :is(p, ul, ol, blockquote, .kp-note):not(.kp-lines) { max-width: 175mm; }
 .kp-desk { margin: 0; padding: clamp(0px, 3vw, 2rem) 0; background: #E3E7EC; }
 .kp *, .kp *::before { box-sizing: border-box; }
 .kp :is(h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote, table) { margin: 0; }
@@ -48,8 +55,11 @@
 .kp .kp-table .kp-right { text-align: right; font-variant-numeric: tabular-nums; }
 .kp .kp-table .kp-total > * { font-weight: 650; border-top: 1pt solid var(--kp-text); border-bottom: 0; }
 
-/* 200mm: the picture, its caption and a heading above it still fit on one page. */
-.kp .kp-figure > :is(img, svg) { display: block; max-width: 100%; max-height: 200mm; height: auto; }
+.kp .kp-figure > :is(img, svg) { display: block; max-width: 100%; max-height: var(--kp-tall, 200mm); height: auto; }
+.kp .kp-photos { display: grid; grid-template-columns: repeat(var(--kp-photos), minmax(0, 1fr)); gap: 4mm; }
+.kp .kp-photos + * { margin-top: 3mm; }
+.kp .kp-photos > .kp-figure { margin: 0; break-inside: avoid; }
+.kp .kp-photos > .kp-figure > img { width: 100%; aspect-ratio: var(--kp-ratio); object-fit: contain; background: var(--kp-soft); }
 .kp .kp-figure > figcaption, .kp blockquote footer { margin-top: 1.5mm; font-size: 9pt; color: var(--kp-muted); }
 .kp .kp-note { padding: 2.5mm 3.5mm; background: var(--kp-soft); font-size: 9.5pt; }
 .kp blockquote { padding-left: 4mm; border-left: 1.5pt solid var(--kp-text); font-size: 11.5pt; }
@@ -84,14 +94,21 @@
 .kp.kp--one-pager .kp-foot { margin-top: 8mm; padding-top: 2.5mm; border-top: 0.5pt solid var(--kp-line); font-size: 8.5pt; color: var(--kp-muted); }
 
 @media screen and (max-width: 52rem) {
-  .kp, .kp[data-size='Letter'] { min-height: 0; padding: 1.25rem 1rem 2rem; font-size: 1rem; }
+  .kp, .kp[data-size], .kp[data-size][data-landscape] { width: auto; min-height: 0; padding: 1.25rem 1rem 2rem; font-size: 1rem; }
   .kp .kp-table { font-size: 0.875rem; }
   .kp .kp-contents ol { columns: 1; }
+  .kp .kp-photos { grid-template-columns: minmax(0, 1fr); }
   .kp .kp-table :is(th, td) { padding-right: 0.5rem; }
 }
 @media print {
-  .kp { page: kp-page; width: auto; min-height: 0; margin: 0; padding: 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .kp { page: kp-a4; width: auto; min-height: 0; margin: 0; padding: 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .kp[data-landscape] { page: kp-a4-wide; width: auto; min-height: 0; }
   .kp[data-size='Letter'] { page: kp-letter; width: auto; min-height: 0; }
+  .kp[data-size='Letter'][data-landscape] { page: kp-letter-wide; width: auto; min-height: 0; }
+  .kp[data-size='A3'] { page: kp-a3; width: auto; min-height: 0; }
+  .kp[data-size='A3'][data-landscape] { page: kp-a3-wide; width: auto; min-height: 0; }
+  .kp[data-size='Tabloid'] { page: kp-tabloid; width: auto; min-height: 0; }
+  .kp[data-size='Tabloid'][data-landscape] { page: kp-tabloid-wide; width: auto; min-height: 0; }
   .kp + .kp, .kp-newpage { break-before: page; }
   .kp .kp-newpage > h2 { margin-top: 0; }
   .kp-desk { padding: 0; background: none; }

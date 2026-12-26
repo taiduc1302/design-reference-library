@@ -115,7 +115,7 @@ SSR "yes" means that the render function returns its HTML string in plain Node, 
 | `kit-map` | kit | Places, lines and areas from GeoJSON with drag, zoom, keyboard, scale bar, attribution and a list of the places; also as still HTML with an inline SVG. | Drawings with their own coordinates, routing, address search, more than 500 features. | - | yes | - / - |
 | `kit-motion` | kit | Rules, times and curves for motion, a reveal for parts further down a page, and a list that travels to its new order after a sort or a filter. | Decoration, loops, numbers that count up, page transitions. | - | yes (import only) | - / - |
 | `kit-overlays` | kit | Tooltip, menu button, modal dialog with an answer, tabs, toasts and a searchable command menu, with the keyboard behaviour of the ARIA Authoring Practices, on the native dialog and popover. | Choosing one value (use a native select), submenus, a guided tour. | - | yes | - / - |
-| `kit-print` | kit | A letter, a report with contents and numbered sections, or a one-page decision paper from JSON, for paper and PDF: tables with a repeated heading row, figures, notes, page numbers. | Slides; forms to fill in; a contract that needs PDF/UA or PDF/A. | - | yes | - / - |
+| `kit-print` | kit | A letter, a report with contents and numbered sections, or a one-page decision paper from JSON, for paper and PDF: tables with a repeated heading row, figures, photos side by side, notes, page numbers; A4, Letter, A3 or 11 × 17 in, upright or landscape. | Slides; forms to fill in; a contract that needs PDF/UA or PDF/A. | - | yes | - / - |
 | `kit-schedule` | kit | Gantt chart of whole days: work calendar and holidays, finish-to-start links with lag, float and critical path, progress, baseline and milestones, from JSON or from plain text in Mermaid gantt syntax. | Hours, resources, start-to-start links or negative lag. The contract programme itself: check that in a scheduling tool. | - | yes | - / - |
 | `kit-site` | kit | A public page from plain JSON: head, hero, figures, rows with pictures, lists, steps, comparison, questions, call and footer; as a string or as a whole HTML file with title, description and link preview. Works without script. | Dashboards (dashboard kit), documents for paper (print kit), shops, blogs with many pages. | - | yes | - / - |
 | `kit-skeleton` | kit | Loading states with the geometry of the real component: measured from an example or from what is shown now, or drawn on a server from a saved shape. | Loading shorter than about 300 ms; errors and empty states. | - | yes | - / - |
@@ -169,7 +169,7 @@ SSR "yes" means that the render function returns its HTML string in plain Node, 
 | `kit-map` | fluid | - | max-width: 30rem | - | yes | yes | 15 (`--kx-*`) | 6 |
 | `kit-motion` | - | - | - | yes | - | - | 5 (`--km-*`) | 4 |
 | `kit-overlays` | fluid | - | max-width: 30rem | yes | yes | yes | 16 (`--ko-*`) | 5 |
-| `kit-print` | fluid | - | max-width: 52rem, max-width: 30rem | - | - | - | 5 (`--kp-*`) | 4 |
+| `kit-print` | fluid | - | max-width: 52rem, max-width: 30rem | - | - | - | 6 (`--kp-*`) | 4 |
 | `kit-schedule` | fluid | max-width: 72rem, max-width: 44rem, min-width: 44.01rem | max-width: 30rem | yes | yes | yes | 17 (`--ks-*`, `--stop*`) | 6 |
 | `kit-site` | page | - | min-width: 76rem, min-width: 52rem, max-width: 30rem | - | yes | yes | 13 (`--ku-*`) | 5 |
 | `kit-skeleton` | fluid | - | - | yes | yes | - | 1 (`--kl-*`) | 4 |

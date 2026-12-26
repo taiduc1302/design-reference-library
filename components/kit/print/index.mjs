@@ -9,10 +9,10 @@ import { blocks, DocumentError, esc, fail, fields, flag, heading, list, maybe, p
 export { DocumentError, richText };
 
 export const KINDS = Object.freeze(['letter', 'report', 'one-pager']);
-export const SIZES = Object.freeze(['A4', 'Letter']);
+export const SIZES = Object.freeze(['A4', 'Letter', 'A3', 'Tabloid']);
 
-const size = (v) => (v === undefined ? 'A4' : SIZES.includes(v) ? v : fail('size', `must be ${SIZES.map((s) => `"${s}"`).join(' or ')}`));
-const article = (kind, input, body) => `<article class="kp kp--${kind}" data-size="${size(input.size)}">${body}</article>`;
+const size = (v) => (v === undefined ? 'A4' : SIZES.includes(v) ? v : fail('size', `must be one of ${SIZES.map((s) => `"${s}"`).join(', ')}`));
+const article = (kind, input, body) => `<article class="kp kp--${kind}" data-size="${size(input.size)}"${flag(input.landscape, 'landscape') ? ' data-landscape' : ''}>${body}</article>`;
 const lines = (v, path) => list(v, path).map((l, i) => `<span>${esc(text(l, `${path}[${i}]`))}</span>`).join('');
 
 /** { from: { name, lines }, to: { name?, lines }, date, subject, greeting, body: blocks, closing, signature: { name, role? }, enclosures?, size? } */
@@ -30,9 +30,9 @@ export function renderLetter(input) {
 /** Part of the section ids: two reports on one page must not share them, or the contents of one lead into the other. */
 const hash = (s) => { let h = 5381; for (let i = 0; i < s.length; i += 1) h = (h * 33 + s.charCodeAt(i)) >>> 0; return h.toString(36); };
 
-/** { title, subtitle?, meta?: [texts], summary?: blocks, contents?: boolean, numbered?: boolean, sections: [{ title, body: blocks, newPage? }], size? } */
+/** { title, subtitle?, meta?: [texts], summary?: blocks, contents?: boolean, numbered?: boolean, sections: [{ title, body: blocks, newPage? }], size?, landscape? } */
 export function renderReport(input) {
-  fields(input, '', ['kind', 'size', 'title', 'subtitle', 'meta', 'summary', 'contents', 'contentsLabel', 'numbered', 'sections']);
+  fields(input, '', ['kind', 'size', 'landscape', 'title', 'subtitle', 'meta', 'summary', 'contents', 'contentsLabel', 'numbered', 'sections']);
   flag(input.contents, 'contents'); flag(input.numbered, 'numbered');
   const mark = hash(JSON.stringify([input.title, input.sections])); const label = esc(maybe(input.contentsLabel, 'contentsLabel') ?? 'Contents');
   const sections = list(input.sections, 'sections', 1).map((s, i) => {
@@ -47,9 +47,9 @@ export function renderReport(input) {
     + sections.map((s) => `<section id="${s.id}"${s.newPage ? ' class="kp-newpage"' : ''}><h2>${no(s)}${heading(s.title)}</h2>${s.html}</section>`).join(''));
 }
 
-/** { title, lead?, figures?: [{ label, value, note? }], columns: [{ title, body: blocks }], footer?, size? }. Made for one page: check that it is one. */
+/** { title, lead?, figures?: [{ label, value, note? }], columns: [{ title, body: blocks }], footer?, size?, landscape? }. Made for one page: check that it is one. */
 export function renderOnePager(input) {
-  fields(input, '', ['kind', 'size', 'title', 'lead', 'figures', 'columns', 'footer']);
+  fields(input, '', ['kind', 'size', 'landscape', 'title', 'lead', 'figures', 'columns', 'footer']);
   const lead = maybe(input.lead, 'lead'); const footer = maybe(input.footer, 'footer');
   const figures = input.figures === undefined ? '' : `<dl class="kp-figures">${list(input.figures, 'figures', 1).map((f, i) => { fields(f, `figures[${i}]`, ['label', 'value', 'note']); const note = maybe(f.note, `figures[${i}].note`); return `<div><dt>${esc(text(f.label, `figures[${i}].label`))}</dt><dd>${esc(text(f.value, `figures[${i}].value`))}</dd>${note ? `<dd class="kp-figures__note">${esc(note)}</dd>` : ''}</div>`; }).join('')}</dl>`;
   return article('one-pager', input, `<header class="kp-title"><h1>${heading(input.title, 'title')}</h1>${lead ? `<p class="kp-subtitle">${richText(lead)}</p>` : ''}</header>${figures}`
@@ -74,7 +74,7 @@ export function renderStandalone(html, options) {
   if (typeof lang !== 'string' || !/^[A-Za-z]{2,3}(-[A-Za-z0-9]+)*$/.test(lang)) fail('options.lang', 'must be a language tag like "en"');
   const sheet = list(styles, 'options.styles').map((s, i) => (typeof s === 'string' ? `<link rel="stylesheet" href="${esc(s)}">` : typeof s?.css === 'string' ? `<style>${s.css.replace(/<\/(style)/gi, '<\\/$1')}</style>` : fail(`options.styles[${i}]`, 'must be an address or { css }'))).join('\n');
   const foot = `{ @bottom-left { content: ${footer === undefined ? '""' : cssText(text(footer, 'options.footer'))}; } @bottom-right { content: ${pageNumbers ? 'counter(page) " / " counter(pages)' : '""'}; } }`;
-  const pages = `<style>@page kp-page ${foot} @page kp-letter ${foot}</style>`;
+  const pages = `<style>${SIZES.flatMap((s) => [s, `${s}-wide`]).map((s) => `@page kp-${s.toLowerCase()} ${foot}`).join(' ')}</style>`;
   return `<!DOCTYPE html>\n<html lang="${lang}">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${esc(plainText(title))}</title>\n${sheet}\n${pages}\n</head>\n<body class="kp-desk">\n${html}\n</body>\n</html>\n`;
 }
 

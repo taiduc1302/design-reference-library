@@ -19,7 +19,7 @@ In a page of your own link `../type/type.css` and `kit-print.css` and insert `re
 | `report` | `title`, `subtitle?`, `meta?` (texts), `summary?`, `contents?`, `numbered?`, `sections [{ title, body, newPage? }]` |
 | `one-pager` | `title`, `lead?`, `figures? [{ label, value, note? }]`, `columns [{ title, body }]`, `footer?` |
 
-All three take `size`: `"A4"` (default) or `"Letter"`. Dates and numbers are texts: write them as they should be read.
+All three take `size`: `"A4"` (default), `"Letter"`, `"A3"` or `"Tabloid"` (11 × 17 in); a report and a one-pager also `landscape: true`. Dates and numbers are texts: write them as they should be read.
 
 `body` and `summary` are lists of blocks. A text is a paragraph. An object has exactly one of:
 
@@ -29,6 +29,7 @@ All three take `size`: `"A4"` (default) or `"Letter"`. Dates and numbers are tex
 | `list`, `steps` | texts, with bullets or numbers |
 | `table` | `{ caption?, columns: ["Quay", { label, align: "right" }], rows, total? }`; the first cell of a row is its heading |
 | `figure` | `{ html }` (trusted markup, for example a chart of the chart kit with `style: 'plain'`, whose default is the look of a dashboard: the command adds that kit's stylesheet, a page of your own links it) or `{ src, alt }`, and `caption?` |
+| `photos` | `{ columns?: 2, ratio?: "4/3", items: [{ src, alt, caption? }] }`: pictures side by side, each shown whole in a frame of one shape |
 | `note`, `quote` (with `by?`), `code` | text |
 | `pageBreak` | `true` |
 | `html` | trusted markup |
@@ -37,7 +38,7 @@ Texts are escaped. `**bold**` and `[words](https://…)` work in every text of a
 
 ## On paper
 
-- The heading row of a table is repeated on every page; a row, a figure and a note that fit on a page are never cut in two; a heading stays with what follows it. A picture is made at most 200 mm high.
+- The heading row of a table is repeated on every page; a row, a figure and a note that fit on a page are never cut in two; a heading stays with what follows it. A picture is made at most as high as leaves room for its caption and a heading (200 mm on A4, 120 mm on A4 landscape).
 - `size` is the paper size of the browser's print dialog too.
 - The contents list has links but no page numbers: browsers cannot give them yet.
 - Everything is black on white with one blue for links, and no meaning rests on colour.
