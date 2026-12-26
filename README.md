@@ -84,7 +84,7 @@ Start with [`docs/USING_THIS_LIBRARY.md`](docs/USING_THIS_LIBRARY.md): a table f
 | Guided scrollytelling and executive briefings | [Assisted Report](https://github.com/gusbavia/assisted-report) | Source reviewed |
 | Semantic palettes and Power BI themes | [PBI Theme](https://github.com/gusbavia/pbi-theme) | Source reviewed |
 | KPI row from The World of Peaches (hero + three KPI cards) | [`components/fidelity/peaches-kpi-row/`](components/fidelity/peaches-kpi-row/) | Source adaptation; owner review pending |
-| Dashboard, product page or presentation for your own data | [`recipes/`](recipes/README.md) | Original; checked in Chromium, owner review pending |
+| Dashboard, product page or presentation for your own data | [`recipes/`](recipes/README.md) | Original; checked in Chromium, Firefox and WebKit, owner review pending |
 | Modern dashboard shell with states | [`patterns/dashboard/`](patterns/dashboard/) | Old starter demo (`LEGACY_GENERIC`); the recipe `dashboard` replaces it |
 | Professional product landing page | [`patterns/website/`](patterns/website/) | Old starter demo (`LEGACY_GENERIC`); the recipe `public-site` replaces it |
 | Keyboard-controlled HTML presentation | [`patterns/presentations/`](patterns/presentations/) | Old starter demo (`LEGACY_GENERIC`); the recipe `talk` replaces it |

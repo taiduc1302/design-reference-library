@@ -211,7 +211,7 @@ const table = mountDataTable(element, await loadRoutes());   // the same element
 - A header action of the shell can say that its pane is showing: `expanded: true` writes `aria-expanded`.
 - Long titles in the page header end in an ellipsis on wide pages and wrap in narrow containers.
 - Type is the author's: 9–12 px in many places. That is small for body reading.
-- Not run: screen readers, Firefox, Safari, a real Windows contrast theme, touch devices.
+- Checked in Chromium, Firefox and WebKit ([what that covers](../README.md#browsers)). Not run: screen readers, a real Windows contrast theme, touch devices.
 
 ## Where the look comes from
 

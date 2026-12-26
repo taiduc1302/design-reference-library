@@ -73,4 +73,4 @@ In 2,000 random plans the bars of Mermaid 11.17.2 stood on other dates for the l
 - One calendar for all tasks.
 - Float is total float against the end of the last task and against fixed dates: a task in front of a fixed start, end or milestone date can slip as long as that date holds. It is a planning aid: check a contract programme in your scheduling tool.
 
-**Source and status.** Original code, without a port behind it. The text format follows the published syntax of [Mermaid](https://github.com/mermaid-js/mermaid) (read at `ef22d26f0e006097633e95145c004f625708b6da`); no code of it is used. Not reviewed by the owner; checked in Chromium only.
+**Source and status.** Original code, without a port behind it. The text format follows the published syntax of [Mermaid](https://github.com/mermaid-js/mermaid) (read at `ef22d26f0e006097633e95145c004f625708b6da`); no code of it is used. Not reviewed by the owner; checked in Chromium, Firefox and WebKit ([what that covers](../README.md#browsers)).

@@ -33,4 +33,4 @@ Right, down, Page Down and Space go forward, left, up, Page Up and Shift+Space b
 
 `mountDeck` inside a larger page listens only while the focus is in the deck; a click on a slide puts it there. `{ keys: 'page', address: true }` is for a page that is only a deck. Two decks in one page need an `id` for each slide: the default ones are `slide-1`, `slide-2` in both. `update(input)` keeps the slide, the mode and open notes. Notes are on the same screen as the slide: there is no second window for the speaker.
 
-**Source and status.** Original code. Not reviewed by the owner; checked in Chromium only.
+**Source and status.** Original code. Not reviewed by the owner; checked in Chromium, Firefox and WebKit ([what that covers](../README.md#browsers)).

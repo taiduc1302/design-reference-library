@@ -18,4 +18,4 @@ if (!localStorage.getItem(seen)) startTour([
 
 Three to five steps, each about something the reader will do. A page that needs more than that needs clearer labels. Never start a tour over a dialog, and always leave a way to see it again.
 
-**Source and status.** Original code. Not reviewed by the owner; checked in Chromium only.
+**Source and status.** Original code. Not reviewed by the owner; checked in Chromium, Firefox and WebKit ([what that covers](../README.md#browsers)).

@@ -79,8 +79,9 @@ test('every paper size lies upright or on its side, each with a page of its own'
 
 test('the distance after a text, a list or a table gives way to the one of a heading and of the name under a quote', () => {
   const rules = rulesOf(readFileSync(new URL('../kit/print/kit-print.css', import.meta.url), 'utf8')).filter((r) => /(^|[ ;])margin(-top)?:/.test(r.body)); const of = (selector) => rules.find((r) => r.selector === selector) ?? assert.fail(`no rule ${selector}`);
-  const after = rules.find((r) => r.selector.endsWith('+ *') && r.selector.includes('blockquote')); for (const kind of ['p', 'ul', 'ol', '.kp-scroll', 'figure', 'aside']) assert.ok(new RegExp(`[(, ]${kind.replace('.', '\\.')}[,)]`).test(after.selector), `${kind} keeps its distance`);
+  const after = rules.find((r) => r.selector.endsWith('+ *') && r.selector.includes('blockquote')); for (const kind of ['p', 'ul', 'ol', '.kp-scroll', 'figure', 'aside', 'pre']) assert.ok(new RegExp(`[(, ]${kind.replace('.', '\\.')}[,)]`).test(after.selector), `${kind} keeps its distance`);
   assert.equal(winner(rules.find((r) => r.selector.includes('h1, h2, h3, p, ul')), after), after, 'before the margins that are taken away');
+  assert.ok(!rules.some((r) => r.selector === '.kp .kp-code'), 'a block of code keeps the distance to the text above it');
   for (const [selector, size] of [['.kp h2', '8mm'], ['.kp h3', '5mm'], ['.kp :is(h1, h2, h3) + *', '2mm'], ['.kp blockquote footer', '1.5mm']]) { assert.ok(of(selector).body.includes(`margin-top: ${size}`), selector); assert.equal(winner(after, of(selector)), of(selector), selector); }
 });
 

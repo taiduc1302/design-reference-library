@@ -104,7 +104,7 @@ The kit's own charts add `--kc-ink` (names and values), `--kc-on-series-1` … `
 - A missing value (`null`) is a gap: lines and areas stop and start again, a bar row keeps its place without a bar, and the text alternative says "no data". In a stacked bar the total gets an asterisk, or in share mode the row stays empty; the donut calls its sum the known total; a missing calendar day is an outline. Shares are never rounded to 0 % or 100 % unless that is what they are ("<1%").
 - On a page that is read from the right (`dir="rtl"`) the drawings and their tooltips still run from left to right, in every style.
 - `theme` is for the `plain` style. The `city` and `peaches` looks are light, `assisted` has its dark and its paper surface (`options.surface`).
-- Not run: screen readers, Firefox, Safari, a page that is read from the right, a real Windows contrast theme, touch devices.
+- Checked in Chromium, Firefox and WebKit ([what that covers](../README.md#browsers)). Not run: screen readers, a real Windows contrast theme, touch devices.
 
 ## Where the look comes from
 

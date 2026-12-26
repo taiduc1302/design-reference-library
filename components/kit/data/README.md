@@ -55,4 +55,4 @@ A whole page from a file, with filter, figures, charts and table: `python script
 
 **Limits.** 200,000 rows, 200 columns, UTF-8. No time zones: a time stays as it is written and counts for its day. No joins of two files.
 
-**Source and status.** Original code. Tested in Node; the dashboard recipe is checked in Chromium.
+**Source and status.** Original code. Tested in Node; the dashboard recipe is checked in Chromium, Firefox and WebKit ([what that covers](../README.md#browsers)).

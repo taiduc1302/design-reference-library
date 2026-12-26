@@ -28,9 +28,9 @@
 .kp:is([data-landscape], [data-size='A3'], [data-size='Tabloid']) :is(p, ul, ol, blockquote, .kp-note):not(.kp-lines) { max-width: 175mm; }
 .kp-desk { margin: 0; padding: clamp(0px, 3vw, 2rem) 0; background: #E3E7EC; }
 .kp *, .kp *::before { box-sizing: border-box; }
-.kp :is(h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote, table) { margin: 0; }
+.kp :is(h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote, table, pre) { margin: 0; }
 /* :where, or the class would make the rule heavier than the ones for a heading and for the name under a quote. */
-.kp :is(:where(.kp-scroll), p, ul, ol, figure, blockquote, aside) + *, .kp section > section { margin-top: 3mm; }
+.kp :is(:where(.kp-scroll), p, ul, ol, figure, blockquote, aside, pre) + *, .kp section > section { margin-top: 3mm; }
 .kp :is(h1, h2, h3) { text-wrap: balance; }
 .kp :is(p, li, dd) { text-wrap: pretty; }
 .kp h1 { font-size: 21pt; font-weight: 700; line-height: 1.18; letter-spacing: -0.015em; }
@@ -46,7 +46,7 @@
 .kp .kp-meta > span + span::before { content: ' · '; }
 
 .kp .kp-table { width: 100%; border-collapse: collapse; font-size: 9.5pt; line-height: 1.4; }
-.kp .kp-code { margin: 0; padding: 2.5mm 3mm; border: 0.5pt solid var(--kp-line); font: 400 8.5pt/1.5 var(--kp-mono, ui-monospace, 'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace); white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; }
+.kp .kp-code { padding: 2.5mm 3mm; border: 0.5pt solid var(--kp-line); font: 400 8.5pt/1.5 var(--kp-mono, ui-monospace, 'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace); white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; }
 .kp .kp-code code { font: inherit; }
 .kp .kp-table caption { padding-bottom: 1.5mm; text-align: left; font-weight: 600; }
 .kp .kp-table :is(th, td) { padding: 1.3mm 3mm 1.3mm 0; text-align: left; vertical-align: top; font-weight: 400; border-bottom: 0.5pt solid var(--kp-line); }

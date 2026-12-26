@@ -31,4 +31,4 @@ The command copies the recipe's files (`dashboard` also has its `data.csv`), exp
 
 For a report page in the look of the City Sustainability Scorecard start from [`components/kit/dashboard/examples/ferry-dashboard.html`](../components/kit/dashboard/examples/ferry-dashboard.html).
 
-All people, places and numbers are made up. Original code and texts. Not reviewed by the owner; checked in Chromium only.
+All people, places and numbers are made up. Original code and texts. Not reviewed by the owner; checked in Chromium, Firefox and WebKit ([what that covers](../components/kit/README.md#browsers)).

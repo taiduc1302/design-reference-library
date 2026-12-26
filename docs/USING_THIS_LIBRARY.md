@@ -2,7 +2,7 @@
 
 For a person or an agent who needs a dashboard part, chart, page or token set in a different repository. Nothing here is published as a package: you copy the files you need, with their licences.
 
-Read this first: no item has the owner's visual verdict yet, so none is `SOURCE_FAITHFUL`. The checks behind each item ran in Chromium on Windows. Your project still needs its own checks.
+Read this first: no item has the owner's visual verdict yet, so none is `SOURCE_FAITHFUL`. The checks behind each item ran in Chromium on Windows, most of them in Firefox and WebKit too ([what that covers](../components/kit/README.md#browsers)). Your project still needs its own checks.
 
 **For an AI agent.** The short form of this guide is the skill [`skill/design-reference-library/SKILL.md`](../skill/design-reference-library/SKILL.md): pick, read, export, mount, verify, report. Every export carries it. To make the agents of your repository use the library, paste the block of [`AGENTS_SNIPPET.md`](./AGENTS_SNIPPET.md) into its `AGENTS.md` or `CLAUDE.md`.
 

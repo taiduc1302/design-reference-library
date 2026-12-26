@@ -43,4 +43,4 @@ Texts are escaped. `**bold**` and `[words](https://…)` work in every text of a
 - The contents list has links but no page numbers: browsers cannot give them yet.
 - Everything is black on white with one blue for links, and no meaning rests on colour.
 
-**Source and status.** Original code. Not reviewed by the owner; the PDF is checked with Chromium only, not against PDF/UA.
+**Source and status.** Original code. Not reviewed by the owner; the page is checked in Chromium, Firefox and WebKit ([what that covers](../README.md#browsers)), the PDF with Chromium only, not against PDF/UA.

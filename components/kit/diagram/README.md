@@ -30,4 +30,4 @@ Or text: `parseDiagram` reads the common part of Mermaid's `flowchart`, `sequenc
 
 Write what happens on a line, not only "uses". More than about fifteen boxes are better as two diagrams.
 
-**Source and status.** Original code; Mermaid's syntax documentation was read for the text format, no code was taken. Not reviewed by the owner; checked in Chromium only.
+**Source and status.** Original code; Mermaid's syntax documentation was read for the text format, no code was taken. Not reviewed by the owner; checked in Chromium, Firefox and WebKit ([what that covers](../README.md#browsers)).
