@@ -25,6 +25,7 @@ python -m http.server 8765
 Open `http://localhost:8765/gallery/`. It leads to:
 
 - the kits: [a whole dashboard](components/kit/dashboard/examples/ferry-dashboard.html), [every dashboard part](components/kit/dashboard/examples/items.html) and [every chart](components/kit/charts/examples/gallery.html);
+- the workbench, where any item can be opened with your own data and its code copied: [`gallery/workbench.html`](gallery/workbench.html);
 - the source-based ports next to their originals: [`gallery/fidelity.html`](gallery/fidelity.html);
 - the old starter demos and [v0.2 components](components/README.md), kept as `LEGACY_GENERIC`.
 

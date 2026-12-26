@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Workbench | Design Reference Library</title>
+<link rel="stylesheet" href="../tokens/design-tokens.css">
+<link rel="stylesheet" href="workbench.css">
+<script type="module" src="workbench.mjs"></script></head>
+<body>
+<header class="top"><a href="./">Reference Library / Overview</a><h1>Workbench</h1><p>Open an item, put in your own data, copy the code.</p></header>
+<div class="frame">
+  <nav class="items" aria-label="Items">
+    <label for="find">Find</label><input id="find" type="search" autocomplete="off" placeholder="gantt, kpi, letter">
+    <label for="kind">Kind</label><select id="kind"><option value="">All</option></select>
+    <p id="count" role="status"></p><ul id="list"></ul>
+  </nav>
+  <main id="main" aria-busy="true">
+    <div class="head"><h2 id="title">Loading</h2><p id="use"></p><p id="not" class="quiet"></p><p id="status" class="quiet"></p><p id="links" class="links"></p></div>
+    <div class="tools">
+      <span><label for="example">Example</label><select id="example"></select></span>
+      <fieldset id="widths"><legend>Width of the page</legend></fieldset>
+    </div>
+    <div id="stage" class="stage"><iframe id="preview" title="Preview"></iframe></div>
+    <p id="error" role="alert" hidden></p>
+    <div class="editors">
+      <section><h3><label for="input">Data</label></h3><textarea id="input" spellcheck="false" rows="16" aria-describedby="note"></textarea></section>
+      <section><h3><label for="options">Options</label></h3><textarea id="options" spellcheck="false" rows="16" placeholder='{ "theme": "dark" }' aria-describedby="note"></textarea></section>
+    </div>
+    <p id="note" class="quiet"></p>
+    <div class="actions"><button type="button" data-copy="code">Copy page code</button><button type="button" data-copy="html">Copy drawn HTML</button><button type="button" data-copy="command">Copy export command</button><button type="button" id="reset">Back to the example</button><span id="copied" role="status"></span></div>
+    <details><summary>Page code</summary><pre id="code" tabindex="0"></pre></details>
+  </main>
+</div>
+<noscript><p>JavaScript is required. <a href="../catalog/library-index.json">Open the catalogue.</a></p></noscript>
+</body></html>
