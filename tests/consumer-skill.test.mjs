@@ -540,6 +540,62 @@ test('--need puts the kit that serves a need before the ports, and a port or not
   assert.doesNotMatch(offers.text, /no item is for/);
 });
 
+/** The output of the item list for many needs, from one Python process. */
+function answers(needs, ...options) {
+  const code = `
+import io, json, runpy, sys
+script, needs, options = sys.argv[1], json.loads(sys.argv[2]), sys.argv[3:]
+main = runpy.run_path(script, run_name='library_items')['main']
+real, out = sys.stdout, []
+for need in needs:
+    sys.stdout = io.TextIOWrapper(io.BytesIO(), encoding='utf-8')
+    main([*options, '--need', need])
+    out.append(sys.stdout.buffer.getvalue().decode('utf-8'))
+sys.stdout = real
+print(json.dumps(out))
+`;
+  const done = spawnSync(python, ['-c', code, join(ROOT, ITEMS), JSON.stringify(needs), ...options], { encoding: 'utf8', cwd: ROOT });
+  assert.equal(done.status, 0, done.stderr);
+  return JSON.parse(done.stdout).map((text) => ({ text, ids: [...text.matchAll(/^([a-z0-9-]+)  \(/gm)].map((m) => m[1]), recipes: [...text.matchAll(/^  ([a-z-]+): /gm)].map((m) => m[1]) }));
+}
+
+test('--need answers people who do not know the names of the parts', { skip }, () => {
+  // need -> 'a' must come first, '~a' among the first three, 'page:a' offered as a whole page, '!page:a' not offered, '-word' said to be absent.
+  const PLAIN = {
+    'a graph that shows how our sales went up and down over the year': 'kit-charts', 'bar chart of revenue per region': 'kit-charts',
+    'page with a chart, a table and figures from my csv file': '~kit-charts ~kit-dashboard', 'printed two-page report with a chart': 'kit-print ~kit-charts page:report',
+    'report for the printer with a graph': 'kit-print ~kit-charts page:report', 'key figures at the top': '~kit-dashboard', 'big numbers at the top of the page': '~kit-dashboard',
+    'work out what it costs': 'kit-forms page:calculator', 'something people can fill in': 'kit-forms', 'booking request with a date': 'kit-forms', 'questions and answers': 'kit-site',
+    'where our shops are': 'kit-map', 'who does what and when': 'kit-schedule', 'plan with start and end dates': 'kit-schedule', 'steps of how an order is handled': '~kit-diagram',
+    'box that pops up when you click': 'kit-overlays', 'one sheet to hand out at the meeting': 'kit-print', 'letter to a customer': 'kit-print', 'share of each product in a circle': 'kit-charts',
+    'list of the ten best customers': 'kit-dashboard', 'table I can sort and search': 'kit-dashboard', 'presentation for the board': 'kit-deck page:talk', 'small arrows that say up or down': 'kit-charts',
+    'how far along we are': '~kit-dashboard page:project-page', 'progress bar': 'kit-dashboard', 'error message for the reader': '~kit-dashboard ~kit-overlays', 'explain the screen to new staff': 'kit-tour',
+    'menu on the left side': 'kit-dashboard', 'calendar with the busy days': 'kit-charts', 'this year against last year': 'kit-charts', 'budget against actual': 'kit-charts', 'where the money goes': '~kit-charts',
+    'company website': 'kit-site page:public-site', 'compare three offers': 'page:comparison', 'wheel that turns while it loads': 'kit-skeleton', 'our own colours': '~design-system-pbi-theme',
+    'history of our company year by year': '~kit-dashboard', 'line chart': 'kit-charts !page:calculator !page:comparison', 'long text to read': 'kit-site page:article', 'video player': '-video',
+    'sign up sheet for a course': 'kit-forms', 'visitors per month': 'kit-charts', 'buttons to switch between months': 'kit-dashboard', 'first steps for new users': 'kit-tour',
+  };
+  const wrong = answers(Object.keys(PLAIN)).flatMap(({ ids, recipes, text }, n) => {
+    const [need, want] = Object.entries(PLAIN)[n];
+    const holds = (w) => (w.startsWith('~') ? ids.slice(0, 3).includes(w.slice(1)) : w.startsWith('page:') ? recipes.includes(w.slice(5)) : w.startsWith('!page:') ? !recipes.includes(w.slice(6))
+      : w.startsWith('-') ? new RegExp(`^no item is for: [^.]*${w.slice(1)}`, 'm').test(text) : ids[0] === w);
+    return want.split(' ').filter((w) => !holds(w)).map((w) => `"${need}" wants ${w}: ${ids.slice(0, 3).join(', ') || 'no item'}; pages: ${recipes.join(', ') || 'none'}`);
+  });
+  assert.deepEqual(wrong, []);
+  const [revenue] = answers(['bar chart of revenue per region']);
+  assert.doesNotMatch(revenue.text, /no item is for/, 'what the chart shows is not asked of the library');
+});
+
+test('a search without an answer does not claim that the library has nothing, least of all in an exported copy', { skip }, () => withFolder((folder) => {
+  assert.equal(run('scripts/export_component.py', '--id', 'kit-print', '--out', folder).status, 0);
+  const [copy] = answers(['tooltip'], '--lib', folder);
+  assert.deepEqual(copy.ids, []);
+  assert.match(copy.text, /this copy holds only the items exported into it, a checkout of the library has more/);
+  const [checkout] = answers(['violin chart']);
+  assert.match(checkout.text, /^no item is for: violin\. .*try another word for it and read the whole list/m);
+  for (const { text } of [copy, checkout]) assert.doesNotMatch(text, /the library has nothing/);
+}));
+
 test('a kit prints the call of every part, read from its registry and exports, with the callbacks it reports to', { skip }, async () => {
   for (const id of ['kit-dashboard', 'kit-charts']) {
     const item = index.items.find((i) => i.id === id);
