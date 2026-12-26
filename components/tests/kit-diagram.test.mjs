@@ -43,7 +43,7 @@ test('300 made-up sequences and quadrants: nothing covers anything, and no point
 
 test('the check finds what it is there for', () => {
   const clean = layoutDiagram(kit.EXAMPLE_FLOW, { width: 1200 }); const spoil = (change) => { const s = structuredClone(clean); change(s); return checkScene(s).join('\n'); };
-  assert.match(spoil((s) => { s.boxes[1].x = s.boxes[0].x + 20; }), /boxes "wind" and "strong" touch/); assert.match(spoil((s) => { s.boxes[0].w = 40; }), /leaves its box "wind"/);
+  assert.match(spoil((s) => { s.boxes[1].x = s.boxes[0].x + 20; s.boxes[1].y = s.boxes[0].y; }), /boxes "wind" and "strong" touch/); assert.match(spoil((s) => { s.boxes[0].w = 40; }), /leaves its box "wind"/);
   assert.match(spoil((s) => { s.lines[0].points[1][0] += 300; }), /runs through box/); assert.match(spoil((s) => { s.labels[1].x = s.labels[0].x; s.labels[1].y = s.labels[0].y; }), /labels .* touch/);
   assert.match(spoil((s) => { s.lines[1].points = structuredClone(s.lines[0].points); }), /run over each other/); assert.match(spoil((s) => { s.width = 200; }), /leaves the sheet/);
 });
@@ -138,15 +138,18 @@ test('lines that change places between two pairs of boxes do not lie on each oth
   for (const [name, e] of EXAMPLES) assert.deepEqual(layoutDiagram(e).problems, [], name);
 });
 
-test('a process with branches, drawn downwards: a box moves with its lines rather than leave a small step in them', () => {
-  const s = layoutDiagram(parseDiagram(`flowchart TD
+test('a process with branches, drawn downwards: boxes move with their lines rather than leave a small step in them', () => {
+  const process = parseDiagram(`flowchart TD
     a([Order received]) --> b{In stock?} -- yes --> c[Reserve the goods] --> g[Pack and ship] --> h[Send the invoice] --> i{Paid in 30 days?} -- yes --> l([Close the order])
     b -- no --> d[Order from the supplier] --> e{Supplier confirms?} -- yes --> c
     e -- no --> f[Tell the customer] -- customer cancels --> l
     f -. customer waits .-> d
     i -- no --> j[Reminder] -. after 14 days .-> i
-    j == third time ==> k[[Collection agency]] --> l`)); none(s);
+    j == third time ==> k[[Collection agency]] --> l`); const s = layoutDiagram(process); none(s);
   const steps = s.lines.flatMap((l) => l.points.slice(1).map((q, i) => Math.abs(q[0] - l.points[i][0]))).filter(Boolean); assert.ok(Math.min(...steps) >= 24, steps.join(' '));
+  for (const [from, to] of [['a', 'b'], ['c', 'g'], ['g', 'h'], ['h', 'i'], ['j', 'k'], ['k', 'l']]) assert.equal(s.lines.find((l) => l.from === from && l.to === to).points.length, 2, `${from} ${to}`);
+  // A line begins and ends beside the round corner of a box, not on it.
+  const right = layoutDiagram({ ...process, direction: 'right' }); for (const l of right.lines) for (const [id, [, y]] of [[l.from, l.points[0]], [l.to, l.points.at(-1)]]) { const b = right.boxes.find((x) => x.id === id); assert.ok(Math.min(y - b.y, b.y + b.h - y) >= 10, `${l.from} ${l.to}`); }
 });
 
 test('a point stays in its quarter when points are moved apart, and nothing stands over the long name of a scale', () => {
