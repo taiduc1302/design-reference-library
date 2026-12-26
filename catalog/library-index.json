@@ -5664,7 +5664,8 @@
         "function": [
           "FormError",
           "checkForm",
-          "readNumber"
+          "readNumber",
+          "readPosted"
         ],
         "constant": [
           "EXAMPLE_REPORT",
@@ -5805,9 +5806,7 @@
         }
       },
       "signals": {
-        "container_queries": [
-          "min-width: 34rem"
-        ],
+        "container_queries": [],
         "viewport_queries": [
           "max-width: 30rem"
         ],
