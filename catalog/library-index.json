@@ -101,16 +101,17 @@
     "light-dark": "Light and dark mode values.",
     "typography": "Font families and type scale.",
     "icon": "Icons as inline SVG.",
+    "data-file": "Numbers from a CSV file: reading, grouping, measures.",
     "logic-helper": "Logic without a visual of its own (selection, formatting, palette maths).",
     "tooling": "Command-line helper run from a library checkout.",
     "consumer-check": "For the agent that builds in another project: the skill, the report it fills in and the checks of its page.",
     "uncategorised": "Not classified yet: the item has no entry in catalog/library-index.meta.json."
   },
   "counts": {
-    "items": 43,
+    "items": 44,
     "by_kind": {
       "component": 16,
-      "kit": 15,
+      "kit": 16,
       "design-system": 3,
       "token-data": 1,
       "page": 4,
@@ -157,11 +158,12 @@
       "light-dark": 2,
       "typography": 3,
       "icon": 1,
+      "data-file": 1,
       "logic-helper": 1,
       "tooling": 1,
       "consumer-check": 3
     },
-    "ssr_safe": 37,
+    "ssr_safe": 38,
     "ssr_safe_with_render": 33,
     "approved": 0
   },
@@ -5011,6 +5013,133 @@
       "design_systems": [
         "design-system-city"
       ]
+    },
+    {
+      "id": "kit-data",
+      "kind": "kit",
+      "title": "Data kit",
+      "catalog_title": "Data",
+      "use_for": "A CSV file as the source of a page: reads separators, units and dates, sums by month, route or any column, rates as sum over sum, the change against the period before; its results are the input of the charts and the table.",
+      "not_for": "Anything visual, workbooks (.xlsx), more than 200,000 rows, joins of several files.",
+      "tags": [
+        "data-file"
+      ],
+      "curated": true,
+      "exportable": true,
+      "entrypoint": "components/kit/data/index.mjs",
+      "exports": {
+        "render": [],
+        "mount": [],
+        "compute": [],
+        "function": [
+          "DataError",
+          "distinct",
+          "filterRows",
+          "latest",
+          "measure",
+          "periodName",
+          "readCsv",
+          "summarise",
+          "writeCsv"
+        ],
+        "constant": [
+          "LIMITS",
+          "MEASURES",
+          "STEPS"
+        ]
+      },
+      "primary": null,
+      "css": [],
+      "fonts": {
+        "families": [],
+        "stylesheets": [],
+        "files": [],
+        "system_fonts_named": []
+      },
+      "dependencies": {
+        "modules": [
+          "components/kit/data/index.mjs"
+        ],
+        "styles": [],
+        "assets": [],
+        "closure": [
+          "components/kit/data/index.mjs"
+        ],
+        "companions": [],
+        "items": [],
+        "external": []
+      },
+      "fixtures": null,
+      "fixtures_closure": [],
+      "demo": null,
+      "source_doc": "components/kit/data/README.md",
+      "usage_doc": null,
+      "input_schema": null,
+      "design_doc": null,
+      "pages": [],
+      "parts": [],
+      "licence": {
+        "spdx": null,
+        "copyright": null,
+        "file": null
+      },
+      "notices": [
+        {
+          "file": "LICENSE",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 taiduc1302"
+        }
+      ],
+      "upstream": null,
+      "status": {
+        "fidelity": null,
+        "qa": null,
+        "reviewer_verdict": null,
+        "approved": false
+      },
+      "deviations": {
+        "total": 0,
+        "material": 0,
+        "material_ids": [],
+        "material_accepted": 0
+      },
+      "not_run": [
+        "Firefox and Safari"
+      ],
+      "evidence": [],
+      "reference_size": null,
+      "ssr": {
+        "safe": true,
+        "scope": "import",
+        "note": "Imports in Node without DOM globals; the module exports no render* function.",
+        "render_functions": {}
+      },
+      "signals": {
+        "container_queries": [],
+        "viewport_queries": [],
+        "reduced_motion": false,
+        "forced_colors": false,
+        "focus_styles": false,
+        "aria_markup": false,
+        "print_styles": false
+      },
+      "custom_properties": {
+        "count": 0,
+        "prefixes": [],
+        "names": []
+      },
+      "limits": [
+        "What can be read in two ways stays text and is named in the warnings: print them.",
+        "Times have no zone; a time counts for the day it is written on.",
+        "Original code without a port behind it."
+      ],
+      "export_files": [
+        "LICENSE",
+        "components/kit/data/README.md",
+        "components/kit/data/index.mjs"
+      ],
+      "design_system": null,
+      "design_systems": []
     },
     {
       "id": "kit-deck",

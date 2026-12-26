@@ -520,6 +520,7 @@ test('--need puts the kit that serves a need before the ports, and a port or not
     'flow chart': ['kit-diagram'],
     'map with places': ['kit-map'],
     'loading skeleton': ['kit-skeleton'],
+    'read a csv file': ['kit-data'],
   };
   for (const [need, first] of Object.entries(NEEDS)) {
     const { ids, text } = ranked(need);

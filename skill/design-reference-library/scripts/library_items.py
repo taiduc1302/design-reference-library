@@ -56,6 +56,7 @@ MEANS = {
     'skeleton': 'loading', 'spinner': 'loading', 'empty': 'loading', 'pictogram': 'icon', 'animation': 'motion', 'transition': 'motion', 'animate': 'motion',
     'survey': 'form', 'questionnaire': 'form', 'input': 'form', 'field': 'form', 'checkbox': 'form', 'signup': 'form', 'contact': 'form', 'slider': 'form', 'calculator': 'form', 'calculate': 'form',
     'site': 'website', 'homepage': 'website', 'portfolio': 'website', 'gallery': 'website', 'photo': 'website', 'article': 'website', 'blog': 'website', 'pricing': 'website', 'faq': 'website', 'hero': 'website', 'testimonial': 'website',
+    'csv': 'data-file', 'excel': 'data-file', 'spreadsheet': 'data-file', 'aggregate': 'data-file', 'sum': 'data-file', 'pivot': 'data-file', 'average': 'data-file', 'median': 'data-file', 'month': 'chart-line data-file', 'sales': 'chart-line data-file',
 }
 MOST = 8
 

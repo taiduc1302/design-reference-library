@@ -7,10 +7,11 @@ python scripts/start_page.py --list
 python scripts/start_page.py --recipe project-page --out ../my-page
 ```
 
-The command copies the four files, exports the kits the page needs beside them (with licences and `NOTICE.md`), and tells you how to look at it. Then change `data.json`: a wrong entry is named with its place. Nothing of yours is overwritten; a second run into the same folder is refused.
+The command copies these files (`dashboard` also has its `data.csv`), exports the kits the page needs beside them (with licences and `NOTICE.md`), and tells you how to look at it. Then change `data.json`: a wrong entry is named with its place. Nothing of yours is overwritten; a second run into the same folder is refused.
 
 | Recipe | For | Kits |
 |---|---|---|
+| [`dashboard`](./dashboard/) | numbers that come as a CSV file: figures, charts, a filter, the rows. Put your file in place of `data.csv` and name its columns in `data.json` | data, charts, dashboard |
 | [`project-page`](./project-page/) | where a project stands: figures, schedule, map, how something is decided, questions | site, schedule, map, diagram |
 | [`public-site`](./public-site/) | a service, a product or a person, with a form to get in touch | site, forms |
 | [`article`](./article/) | a long text: contents beside it, tables, code, notes at the foot | site |
@@ -19,6 +20,6 @@ The command copies the four files, exports the kits the page needs beside them (
 | [`talk`](./talk/) | slides for a browser, for reading and as a PDF (`scripts/build_deck.py`) | deck |
 | [`report`](./report/) | a document for paper or as a PDF (`scripts/build_document_pdf.py`) | print |
 
-For a dashboard start from [`components/kit/dashboard/examples/ferry-dashboard.html`](../components/kit/dashboard/examples/ferry-dashboard.html).
+For a report page in the look of the City Sustainability Scorecard start from [`components/kit/dashboard/examples/ferry-dashboard.html`](../components/kit/dashboard/examples/ferry-dashboard.html).
 
 All people, places and numbers are made up. Original code and texts. Not reviewed by the owner; checked in Chromium only.

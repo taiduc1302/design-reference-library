@@ -15,7 +15,7 @@ const asked = (dir) => ['index.html', 'app.mjs'].flatMap((f) => [...readFileSync
 test('every recipe is listed, whole, and asks only for files of the kits it names', () => {
   const folders = readdirSync(join(root, 'recipes'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name); assert.deepEqual(folders.sort(), Object.keys(recipes).sort());
   for (const [name, r] of Object.entries(recipes)) {
-    const dir = join(root, 'recipes', name); assert.deepEqual(readdirSync(dir).sort(), files, name); const carried = new Set(r.items.flatMap((id) => index.items.find((i) => i.id === id).dependencies.closure));
+    const dir = join(root, 'recipes', name); assert.deepEqual(readdirSync(dir).sort(), [...files, ...(r.files ?? [])].sort(), name); const carried = new Set(r.items.flatMap((id) => index.items.find((i) => i.id === id).dependencies.closure));
     for (const ref of asked(dir)) { const at = resolve(dir, ref); assert.ok(existsSync(at), `${name}: ${ref}`); if (ref.startsWith('../')) assert.ok(carried.has(at.slice(root.length).replaceAll('\\', '/')), `${name}: ${ref} does not come with ${r.items.join(', ')}`); }
     assert.ok(readFileSync(join(root, 'recipes/README.md'), 'utf8').includes(`(./${name}/)`), name);
   }
@@ -30,6 +30,12 @@ test('the data is right for its kits, and the sums and dates agree', async () =>
   const n = (v) => Number(String(v).replace(/[,+]/g, '')); const add = (t) => { for (let c = 1; c < t.total.length; c += 1) assert.equal(t.rows.reduce((a, r) => a + n(r[c]), 0), n(t.total[c]), `${t.caption ?? ''} column ${c}`); }; add(data('report').sections[0].body[1].table); const talk = data('talk').slides.find((x) => x.id === 'result').table; add(talk); for (const r of [...talk.rows, talk.total]) assert.equal(n(r[2]) - n(r[1]), n(r[3]), r[0]);
 });
 
+test('the dashboard: every column that its settings name is in the file, and the file is read without a warning', async () => {
+  const kitData = await kit('data'); const p = data('dashboard'); const { rows, columns, warnings } = kitData.readCsv(readFileSync(join(root, 'recipes/dashboard', p.file), 'utf8'), p.read); assert.deepEqual(warnings, []); const type = Object.fromEntries(columns.map((c) => [c.name, c.type]));
+  assert.equal(type[p.date], 'date'); assert.equal(type[p.filter.column], 'text'); for (const f of [...p.figures, ...p.charts]) { assert.equal(type[f.value], 'number', f.value); if (f.per) assert.equal(type[f.per], 'number', f.per); if (f.split) assert.ok(type[f.split], f.split); assert.ok(kitData.measure(rows, { value: f.value, per: f.per }) > 0); }
+  for (const r of rows) assert.ok(r['On time'] + r.Cancelled <= r.Planned && r['On time'] >= 0, JSON.stringify(r));
+});
+
 test('start_page writes a folder that stands alone, and never over somebody\'s files', { timeout: 120000 }, () => {
   const dir = mkdtempSync(join(tmpdir(), 'drl-recipe-'));
   try {
@@ -37,6 +43,6 @@ test('start_page writes a folder that stands alone, and never over somebody\'s f
     // The parts bring their own imports with them: follow them all.
     const seen = new Set(); const follow = (file) => { if (seen.has(file)) return; seen.add(file); assert.ok(existsSync(file), file); for (const [, ref] of readFileSync(file, 'utf8').matchAll(/^(?:import|export)[^'";]*? from '(\.[^']+)'/gm)) follow(resolve(dirname(file), ref)); }; follow(join(out, 'app.mjs')); assert.ok(seen.size > 5); assert.ok(existsSync(join(out, 'design-reference-library/NOTICE.md')));
     writeFileSync(join(out, 'data.json'), 'mine'); const again = run('--recipe', 'public-site', '--out', out); assert.equal(again.status, 2); assert.match(again.stderr, /already holds .*data\.json/); assert.equal(readFileSync(join(out, 'data.json'), 'utf8'), 'mine');
-    const none = run('--recipe', 'nope', '--out', join(dir, 'x')); assert.equal(none.status, 2); assert.match(none.stderr, /no recipe "nope"; there are project-page/); assert.equal(existsSync(join(dir, 'x')), false); assert.match(run('--list').stdout, /^talk: A talk\./m); const inside = run('--recipe', 'talk', '--out', join(root, 'recipes/new')); assert.equal(inside.status, 2, inside.stdout); assert.equal(existsSync(join(root, 'recipes/new')), false);
+    const none = run('--recipe', 'nope', '--out', join(dir, 'x')); assert.equal(none.status, 2); assert.match(none.stderr, /no recipe "nope"; there are dashboard, project-page/); assert.equal(existsSync(join(dir, 'x')), false); assert.match(run('--list').stdout, /^talk: A talk\./m); const inside = run('--recipe', 'talk', '--out', join(root, 'recipes/new')); assert.equal(inside.status, 2, inside.stdout); assert.equal(existsSync(join(root, 'recipes/new')), false);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

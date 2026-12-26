@@ -5,8 +5,8 @@ Usage:
     python scripts/start_page.py --list
     python scripts/start_page.py --recipe project-page --out ../my-page
 
-Written to <out>: index.html, app.mjs, data.json, page.css (yours from now on) and design-reference-library/ (the kits with licences and
-NOTICE.md; refresh them later with scripts/export_component.py). A folder that already holds one of the four files is refused.
+Written to <out>: index.html, app.mjs, data.json, page.css, for a dashboard also data.csv (yours from now on) and design-reference-library/ (the kits with licences and
+NOTICE.md; refresh them later with scripts/export_component.py). A folder that already holds one of these files is refused.
 """
 import argparse
 import json
@@ -36,17 +36,18 @@ def main() -> int:
     if args.recipe not in recipes:
         raise ExportError(f'no recipe "{args.recipe}"; there are {", ".join(recipes)}')
     out = Path(args.out)
-    taken = [f for f in FILES if (out / f).exists()]
+    files = [*FILES, *recipes[args.recipe].get('files', [])]
+    taken = [f for f in files if (out / f).exists()]
     if taken:
         raise ExportError(f'{out} already holds {", ".join(taken)}; choose another folder. Nothing was written')
     # The export comes first: it refuses folders inside this library and changed files, and then nothing else is written.
     code = export(recipes[args.recipe]['items'], out, False, False, False)
     if code:
         return code
-    for name in FILES:
+    for name in files:
         text = (ROOT / 'recipes' / args.recipe / name).read_text(encoding='utf-8').replace('../../components/', f'./{EXPORT_DIR}/components/')
         (out / name).write_text(text, encoding='utf-8', newline='\n')
-    print(f'\nThe page is in {out}. Look at it:\n  python -m http.server 8000 --directory "{out}"\n  http://localhost:8000/\nEverything it says is in data.json, its colours in page.css.')
+    print(f'\nThe page is in {out}. Look at it:\n  python -m http.server 8000 --directory "{out}"\n  http://localhost:8000/\nEverything it says is in data.json, its colours in page.css.' + (' Its numbers come from data.csv.' if 'data.csv' in files else ''))
     return 0
 
 
