@@ -17,7 +17,7 @@ Read this first: no item has the owner's visual verdict yet, so none is `SOURCE_
    ```
 
    This writes `../my-app/vendor/design-reference-library/` with the code, its whole dependency closure, fonts, licence files, `NOTICE.md`, `MANIFEST.json` and one example page per item. Folder positions are kept, so relative imports work. `--flatten` drops the common prefix.
-   Country flags are not in the library: `python scripts/get_flags.py --codes ca,es --out <folder>` loads the ones you name, with their licence.
+   To try an item with your own data first, serve this checkout and open `gallery/workbench.html`: it draws the item, takes your JSON and copies the page code for the exported folder. Country flags are not in the library: `python scripts/get_flags.py --codes ca,es --out <folder>` loads the ones you name, with their licence.
 4. **Open the example** (`examples/<id>.html`) through a local web server. ES modules do not load from `file://`.
 5. **Put your data in.** The input contract is in the item's `USAGE.md` and `input.schema.json` where they exist, otherwise in the comment above its `render…` function. Wrong input throws an error that names the field.
 6. **Keep the notices.** `NOTICE.md` holds a text to paste into your project. The MIT and OFL files must stay with the code.

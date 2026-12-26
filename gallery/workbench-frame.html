@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Only the files of this library run here. Markup inside pasted data is drawn, its scripts and event handlers are not run. -->
+<meta http-equiv="Content-Security-Policy" content="script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Preview</title>
 <style>
 body { margin: 0; padding: 16px; background: #FFFFFF; color: #1a1a1a; font: 14px/1.5 system-ui, sans-serif; }
