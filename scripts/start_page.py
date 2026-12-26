@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from export_component import EXPORT_DIR, ExportError, export  # noqa: E402
+from export_component import EXPORT_DIR, ExportError, export, utf8_output  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 FILES = ('index.html', 'app.mjs', 'data.json', 'page.css')
@@ -26,6 +26,7 @@ def main() -> int:
     parser.add_argument('--recipe', help='name of a recipe')
     parser.add_argument('--out', help='folder for the page; made when it does not exist')
     args = parser.parse_args()
+    utf8_output()
     recipes = json.loads((ROOT / 'recipes' / 'recipes.json').read_text(encoding='utf-8'))
     if args.list:
         for name, r in recipes.items():

@@ -649,6 +649,61 @@ test('an export carries the live pages its documents link to; other links lead i
   assert.match(shown, /^  open: +components\/kit\/dashboard\/examples\/items\.html /m);
 }));
 
+test('line ends that git changes are no change of an exported file; a changed word is', { skip }, () => withFolder((folder) => {
+  assert.equal(run('scripts/export_component.py', '--id', 'kit-icons,design-system-city', '--out', folder).status, 0);
+  const root = join(folder, 'design-reference-library');
+  const manifest = JSON.parse(readFileSync(join(root, 'MANIFEST.json'), 'utf8'));
+  const texts = manifest.files.filter((f) => !readFileSync(join(root, f.path)).includes(0));
+  assert.ok(texts.length > 10);
+  for (const f of texts) assert.ok(!readFileSync(join(root, f.path), 'latin1').includes('\r\n'), `${f.path} has LF line ends, on Windows too`);
+  const css = 'components/fidelity/design-systems/city.css';
+  const original = readFileSync(join(root, css), 'latin1');
+  for (const f of texts) writeFileSync(join(root, f.path), readFileSync(join(root, f.path), 'latin1').replaceAll('\n', '\r\n'), 'latin1');
+  const verified = run('scripts/export_component.py', '--verify', folder);
+  assert.equal(verified.status, 0, verified.stdout);
+  // The report check: the page loaded the file as it now is.
+  writeFileSync(join(folder, 'NOTES.md'), readFileSync(join(root, 'NOTICE.md'), 'utf8'));
+  const build = { 'Library items used': 'design-system-city', 'Library commit': manifest.library.commit.slice(0, 12) };
+  const results = pageResults(folder, { files: [{ path: `/vendor/design-reference-library/${css}`, sha256: sha(readFileSync(join(root, css))) }] });
+  const checked = checkReport(folder, report({ build, change: { 'licence-notices': ['PASS', 'the attribution text is in NOTES.md'] } }), '--export', folder, '--page-results', results);
+  assert.equal(checked.status, 0, checked.stdout + checked.stderr);
+  const again = run('scripts/export_component.py', '--id', 'kit-type', '--out', folder);
+  assert.equal(again.status, 0, again.stderr);
+  // A real change is still seen, whatever the line ends are.
+  writeFileSync(join(root, css), original.replace('#0066CC', '#0066CD').replaceAll('\n', '\r\n'), 'latin1');
+  assert.match(run('scripts/export_component.py', '--verify', folder).stdout, /^MODIFIED {2}components\/fidelity\/design-systems\/city\.css$/m);
+  const refused = run('scripts/export_component.py', '--id', 'kit-type', '--out', folder);
+  assert.equal(refused.status, 2);
+  assert.match(refused.stderr, /city\.css \(changed since the last export\)/);
+  assert.ok(readFileSync(join(root, css), 'latin1').includes('#0066CD'), 'the changed file is still there');
+}));
+
+test('odd folders: any script in the name, the export itself, a file in the way, no item', { skip }, () => withFolder((folder) => {
+  const name = 'проект 図 & co';
+  const exported = run('scripts/export_component.py', '--id', 'kit-icons', '--out', join(folder, name));
+  assert.equal(exported.status, 0, exported.stderr);
+  assert.ok(exported.stdout.includes(name), exported.stdout);
+  assert.equal(run('scripts/export_component.py', '--verify', join(folder, name)).status, 0);
+  const page = join(folder, `${name} page`);
+  const started = run('scripts/start_page.py', '--recipe', 'calculator', '--out', page);
+  assert.equal(started.status, 0, started.stderr);
+  for (const file of ['index.html', 'app.mjs', 'data.json', 'page.css', 'design-reference-library/NOTICE.md']) assert.ok(existsSync(join(page, file)), file);
+  // The export folder given as --out: refreshed, not nested.
+  const root = join(folder, name, 'design-reference-library');
+  assert.equal(run('scripts/export_component.py', '--id', 'kit-type', '--out', root).status, 0);
+  assert.ok(!existsSync(join(root, 'design-reference-library')));
+  assert.deepEqual(JSON.parse(readFileSync(join(root, 'MANIFEST.json'), 'utf8')).items.map((i) => i.id).sort(), ['kit-icons', 'kit-type']);
+  writeFileSync(join(folder, 'a-file'), 'x');
+  for (const out of ['a-file', 'a-file/below']) {
+    const blocked = run('scripts/export_component.py', '--id', 'kit-icons', '--out', join(folder, out));
+    assert.equal(blocked.status, 2);
+    assert.match(blocked.stderr, /^ERROR: .*a-file is a file, not a folder/);
+  }
+  const none = run('scripts/export_component.py', '--id', ' , ', '--out', join(folder, 'empty'));
+  assert.equal(none.status, 2);
+  assert.ok(!existsSync(join(folder, 'empty')));
+}));
+
 test('a flattened export keeps the skill at its own path', { skip }, () => withFolder((folder) => {
   const exported = run('scripts/export_component.py', '--id', 'city-radar', '--out', folder, '--flatten');
   assert.equal(exported.status, 0, exported.stderr);
