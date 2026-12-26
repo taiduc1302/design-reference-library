@@ -31,6 +31,7 @@
 .kd .kd-view:focus-visible, .kd summary:focus-visible { outline: 2px solid var(--kd-focus); outline-offset: 2px; }
 
 .kd .kd-svg { display: block; max-width: none; font-family: inherit; font-optical-sizing: none; }
+.kd:dir(rtl) .kd-svg { margin-left: auto; }
 .kd .kd-svg text { fill: var(--kd-text); unicode-bidi: plaintext; }
 .kd .kd-svg .kd-muted { fill: var(--kd-muted); }
 .kd .kd-box { fill: var(--kd-box); stroke: var(--kd-edge); stroke-width: 1.25; }
@@ -71,5 +72,5 @@
   .kd .kd-line--strong path { stroke: Highlight; }
   .kd .kd-svg .kd-no { fill: Canvas; }
 }
-/* On paper nothing scrolls: a drawing wider than the page is made smaller. */
-@media print { .kd .kd-text { display: none; } .kd .kd-view { overflow: visible; } .kd .kd-svg { max-width: 100%; height: auto; } }
+/* On paper nothing scrolls: a drawing wider than the page is made smaller, and a title stays with its drawing. */
+@media print { .kd { break-inside: avoid; } .kd .kd-text { display: none; } .kd .kd-view { overflow: visible; } .kd .kd-svg { max-width: 100%; height: auto; } }
