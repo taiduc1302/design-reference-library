@@ -63,7 +63,7 @@ const shown = () => (state.month ? filterRows(inGroup(), { [page.date]: { from: 
 /** One figure. A month is compared with the month before; the whole time shows its months as a small line. */
 function figure(f) {
   const now = scale(f, measure(shown(), ask(f))); const line = summarise(inGroup(), { by: page.date, step: 'month', ...ask(f) }); const before = months[months.indexOf(state.month) - 1]; const short = [state.month, before].find((m) => part[m]); let beside = '';
-  if (!state.month) beside = renderSparkline({ categories: line.categories.map((c) => periodName(c)), series: line.series.map((s) => ({ ...s, name: f.label, values: s.values.map((v) => scale(f, v)) })) }, { style: 'plain', theme, format: format(f), width: 96, height: 28 });
+  if (!state.month) beside = line.categories.length < 2 ? '' : renderSparkline({ categories: line.categories.map((c) => periodName(c)), series: line.series.map((s) => ({ ...s, name: f.label, values: s.values.map((v) => scale(f, v)) })) }, { style: 'plain', theme, format: format(f), width: 96, height: 28 });
   else if (before && short) beside = `<small>not compared: ${periodName(short)} ${part[short]}</small>`;
   else if (before) { const old = scale(f, line.series[0]?.values[line.categories.indexOf(before)] ?? null); const points = unitOf(f) === '%'; const change = now === null || old === null || (!points && old === 0) ? null : points ? now - old : ((now - old) / Math.abs(old)) * 100;
     if (change !== null) beside = `${renderDeltaPill({ delta: change }, { style: 'plain', theme, title: f.label, lowerIsBetter: f.lowerIsBetter, format: { decimals: 1, suffix: points ? ' points' : ' %' } })}<small>on ${periodName(before)}</small>`; }
@@ -72,11 +72,11 @@ function figure(f) {
 
 function chart(c) {
   const by = c.by ?? page.date; const time = by === page.date; const alone = c.split !== undefined && c.split === pick && state.group !== null;
-  const step = c.step ?? (state.month && !monthly ? 'day' : c.type !== 'line' && months.length > 40 ? 'year' : 'month');
+  const inside = !monthly && (state.month !== null || months.length === 1); const step = c.step ?? (inside ? 'day' : c.type !== 'line' && months.length > 40 ? 'year' : 'month');
   const list = c.split === undefined ? shown() : shown().map((r) => (c.nameOf(r[c.split]) === r[c.split] ? r : { ...r, [c.split]: 'Other' })); const s = summarise(list, { by, split: c.split, ...ask(c), ...(time ? { step } : { order: c.order ?? 'desc', limit: c.limit ?? 12 }) });
   const series = c.split === undefined || alone ? s.series : c.names.map((name) => s.series.find((x) => x.name === name) ?? { name, values: s.categories.map(() => null) });
   // The days of one month stand upright, with 1 to 31 under them. Many bars of another kind lie down and choose their own height.
-  const bars = c.type !== 'line'; const days = time && state.month && step === 'day'; const daily = days && bars; const many = bars && !daily && s.categories.length > 14; const heading = state.month ? `${c.title}, ${periodName(state.month)}` : c.title;
+  const bars = c.type !== 'line'; const days = time && inside && step === 'day'; const daily = days && bars; const many = bars && !daily && s.categories.length > 14; const heading = state.month ? `${c.title}, ${periodName(state.month)}` : c.title;
   const data = { categories: !time ? s.categories : daily ? s.categories.map((k) => String(Number(k.slice(8)))) : s.categories.map((k) => periodName(k)), series: series.map((x) => ({ name: x.name, values: x.values.map((v) => scale(c, v)) })) }; const options = { style: 'plain', theme, title: heading, format: format(c), ...(many ? {} : { height: c.height ?? 260 }), ...(daily ? { orientation: 'vertical' } : {}), ...(c.type === 'line' ? { labels: 'last' } : { labels: data.categories.length <= 14 }) };
   // A group keeps its colour when it is the only one left.
   const at = alone ? c.names.indexOf(String(c.nameOf(state.group))) : 0; for (const night of ['', 'dark-']) for (const [own, other] of [['accent', 'series'], ['on-accent', 'on-series']]) { if (at > 0) c.place.style.setProperty(`--look-${night}${own}`, `var(--look-${night}${other}-${at + 1})`); else c.place.style.removeProperty(`--look-${night}${own}`); }
@@ -87,7 +87,7 @@ function drawChart(c) { try { if (!c.view) c.place.replaceChildren(); chart(c); 
 
 /** Under the filters: the time and the rows that are shown, and what is in no number or in no chart. */
 function status(now) {
-  const known = distinct(now, page.date); const days = known.length ? `${periodName(known[0], { year: true })} to ${periodName(known.at(-1), { year: true })}` : 'nothing here'; const without = (name) => now.filter((r) => r[name] === null).length;
+  const known = distinct(now, page.date); const ends = [known[0], known.at(-1)].map((k) => k && periodName(k, { year: true })); const days = !known.length ? 'nothing here' : ends[0] === ends[1] ? ends[0] : ends.join(' to '); const without = (name) => now.filter((r) => r[name] === null).length;
   const numbers = [...new Set([...page.figures, ...page.charts].flatMap((f) => [f.value, f.per]).filter((n) => columnOf(n)?.type === 'number'))].map((n) => [n, without(n)]).filter(([, k]) => k); const places = [...new Set([page.date, pick, ...page.charts.flatMap((c) => [c.by, c.split])].filter((n) => n !== undefined))].map((n) => [n, without(n)]).filter(([, k]) => k);
   const short = Object.keys(part).filter((m) => state.month === null || state.month === m).map((m) => `${periodName(m)} ${part[m]}`);
   return [`${days}, ${plain(now.length)} rows`, ...(short.length ? [short.join(', ')] : []), ...(numbers.length ? [`not known: ${numbers.map(([n, k]) => `${n} in ${plain(k)}`).join(', ')}`] : []), ...(places.length ? [`${places.map(([n, k]) => `${plain(k)} without ${n}`).join(', ')}: in the figures, not in every chart`] : [])].join('; ');
