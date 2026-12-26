@@ -82,7 +82,9 @@ export function plainLine(norm, o, env, atLine = true) { // atLine: the name of 
   if (!norm.empty) needHeight(LINE, H, y0 + 60, 'the legend and the lines');
   if (!norm.empty && !named && labels !== 'none') at = spread(y0);
   const x0 = tickWidth + 10; if (at && W - x0 - Math.max(0, ...at.map((e) => endWidth(e, named))) < W * 0.3) { if (named) return plainLine(norm, { ...o, legend: true }, env, atLine); at = null; } // values that would leave the lines no room are left to the tooltip and the text alternative
-  const right = at && at.length ? Math.max(...at.map((e) => endWidth(e, named))) + 10 : 6;
+  // Ends that stand close together have their names moved apart: then a short line in the colour of the series leads from the end to its name.
+  const led = named && at.some((e) => Math.abs(e.y - e.want) > 3); const gap = led ? 20 : 9;
+  const right = at && at.length ? Math.max(...at.map((e) => endWidth(e, named))) + gap + 1 : 6;
   const last = n ? width(norm.labels[n - 1]) / 2 : 0; const x1 = W - Math.max(right, Math.min(last, 24));
   const t = places(norm.categories); const X = (i) => x0 + t[i] * (x1 - x0); const Y = (v) => y1 - ((v - axis.min) / span) * (y1 - y0);
 
@@ -96,14 +98,14 @@ export function plainLine(norm, o, env, atLine = true) { // atLine: the name of 
     return Array.from({ length: steps }, (_, k) => { const [c, d] = [p(k), p(k + 1)]; return [c[0], Math.min(c[1], d[1]), d[0], Math.max(c[1], d[1])]; }); }));
   // Values at the points of the first line (labels: 'all'): over the point, in a valley under it, on a slope beside the line, else where it is free around the point; none over an axis number, a name at a line's end or the line itself. Where another line is in the way the value stands on that one, with a rim in the colour of the ground.
   const said = [];
-  if (!norm.empty && labels === 'all' && solid[0]) { let free = -Infinity; const own = solid[0].values; const mine = tracesOf([solid[0]]); const others = tracesOf(norm.series.filter((s) => s !== solid[0])); const ends = (at ?? []).map((e) => [x1 + 8, e.y - 7, W, e.y + 7]); own.forEach((v, i) => { if (v === null || (at && i === n - 1)) return; const half = width(fmt(v)) / 2; const near = [own[i - 1] ?? null, own[i + 1] ?? null]; const low = near.some((q) => q !== null) && near.every((q) => q === null || q >= v);
+  if (!norm.empty && labels === 'all' && solid[0]) { let free = -Infinity; const own = solid[0].values; const mine = tracesOf([solid[0]]); const others = tracesOf(norm.series.filter((s) => s !== solid[0])); const ends = (at ?? []).map((e) => [x1 + gap - 1, e.y - 7, W, e.y + 7]); own.forEach((v, i) => { if (v === null || (at && i === n - 1)) return; const half = width(fmt(v)) / 2; const near = [own[i - 1] ?? null, own[i + 1] ?? null]; const low = near.some((q) => q !== null) && near.every((q) => q === null || q >= v);
     const beside = low || near.includes(null) || (near[0] <= v && near[1] <= v) ? 0 : near[0] > v ? half + 3 : -half - 3; const place = (dx, dy) => [Math.min(Math.max(X(i) + dx - half, x0 - 4), W - 2 * half), Y(v) + dy];
     const spots = [place(beside, low ? 13 : -12), ...[-12, 13].flatMap((dy) => [0, -half - 3, half + 3].map((dx) => place(dx, dy))).filter(([x]) => x >= free + 4)]; const taken = [...mine, ...ends, ...said.slice(-9).map((q) => [q.x - q.half, q.y - 6, q.x + q.half, q.y + 6])];
     const clear = freePlace(spots, 2 * half, [...taken, ...others], legendHeight, y1 + 19); const spot = clear ?? freePlace(spots, 2 * half, taken, legendHeight, y1 + 19);
     if (!spot) return; free = Math.max(free, spot[0] + 2 * half); said.push({ x: spot[0] + half, y: spot[1], half, text: fmt(v), over: !clear }); }); }
   // The name of the reference line: over or under it, at its left or right end, where neither another text nor a line of the chart stands. Without such a place the legend names it.
   let refAt = null;
-  if (!norm.empty && reference?.label && atLine) { const w = width(reference.label); const y = Y(reference.value); refAt = w > x1 - x0 - 4 ? null : freePlace([[x0 + 2, y - 8], [x0 + 2, y + 9], [x1 - 2 - w, y - 8], [x1 - 2 - w, y + 9]], w, [...said.map((q) => [q.x - q.half, q.y - 6, q.x + q.half, q.y + 6]), ...(at ?? []).map((e) => [x1 + 9, e.y - 6, W, e.y + 6]), ...tracesOf(norm.series)], legendHeight, y1 + 4); if (!refAt) return plainLine(norm, o, env, false); }
+  if (!norm.empty && reference?.label && atLine) { const w = width(reference.label); const y = Y(reference.value); refAt = w > x1 - x0 - 4 ? null : freePlace([[x0 + 2, y - 8], [x0 + 2, y + 9], [x1 - 2 - w, y - 8], [x1 - 2 - w, y + 9]], w, [...said.map((q) => [q.x - q.half, q.y - 6, q.x + q.half, q.y + 6]), ...(at ?? []).map((e) => [x1 + gap, e.y - 6, W, e.y + 6]), ...tracesOf(norm.series)], legendHeight, y1 + 4); if (!refAt) return plainLine(norm, o, env, false); }
 
   const body = () => {
     let s = legend(items(), { width: W, text: width }).svg + grid(axis, ticks, { at: Y, vertical: true, from: x0, to: x1, labelAt: x0 - 8 });
@@ -121,7 +123,7 @@ export function plainLine(norm, o, env, atLine = true) { // atLine: the name of 
       s += `<g${markStyle(slot[k])}>${g}</g>`;
     });
     for (const q of said) s += label(q.x, q.y, q.text, { cls: q.over ? 'kcx__val kcp-over' : 'kcx__val', anchor: 'middle' });
-    for (const e of at ?? []) s += `<text class='kcx__val' x='${r2(x1 + 9)}' y='${r2(e.y)}'><tspan class='kcx__strong'>${esc(e.text)}</tspan>${named ? ` ${esc(e.name)}` : ''}</text>`;
+    for (const e of at ?? []) s += `${led ? `<g${markStyle(slot[e.k])}><path class='kcp-line kcp-lead' d='M${r2(x1 + 4)} ${r2(Y(e.v))}L${r2(x1 + gap - 4)} ${r2(e.y)}'/></g>` : ''}<text class='kcx__val' x='${r2(x1 + gap)}' y='${r2(e.y)}'><tspan class='kcx__strong'>${esc(e.text)}</tspan>${named ? ` ${esc(e.name)}` : ''}</text>`;
     return s;
   };
   const points = norm.empty ? [] : norm.labels.map((c, i) => { const v = norm.series.map((s) => s.values[i]).find((x) => x !== null); return v === undefined ? null : { index: i, x: X(i), y: Y(v), title: c, rows: norm.series.map((s, k) => ({ name: s.name, value: s.values[i] === null ? '–' : fmt(s.values[i]), color: colorOf(slot[k]), dashed: BENCHMARKS.includes(slot[k]) })) }; }).filter(Boolean);
@@ -217,7 +219,7 @@ export function plainSpark(norm, o, env) {
 
 /** The change as text with an arrow: the arrow says up or down (so format.sign is not used), the colour better or worse. m comes from pillInput in spark.mjs. */
 export function plainPill(m, o, env) {
-  const fn = 'renderDeltaPill'; const fmt = numberFormat(fn, o.format && typeof o.format === 'object' ? { ...o, format: { ...o.format, sign: false } } : o, { decimals: 1 }); const none = m.empty || m.value === null; const has = !none && m.previous !== null; const change = has ? plus(m.value, -m.previous) : null;
+  const fn = 'renderDeltaPill'; const fmt = numberFormat(fn, o.format && typeof o.format === 'object' ? { ...o, format: { ...o.format, sign: false } } : o, { decimals: 1 }); const none = m.empty || m.value === null; const has = !none && m.previous !== null; const exact = has ? plus(m.value, -m.previous) : null; const change = exact !== null && fmt(Math.abs(exact)) === fmt(0) ? 0 : exact; // what is printed as 0.0 has no direction
   if (o.highlight !== undefined && !['sign', 'none'].includes(o.highlight)) fail(fn, `options.highlight must be "sign" or "none" in the "plain" style, got ${JSON.stringify(o.highlight)}`);
   const tone = !change || o.highlight === 'none' ? 'even' : (change > 0) !== !!o.lowerIsBetter ? 'good' : 'bad'; const text = !has ? '–' : change === 0 ? fmt(0) : `${change > 0 ? '↑' : '↓'} ${fmt(Math.abs(change))}`;
   const said = o.description ?? (none ? `${m.name}: no data` : !has ? `${m.label ?? m.name}: no previous value` : `${m.series ? m.label : m.name}: ${change === 0 ? 'no change' : `${change > 0 ? 'up' : 'down'} ${fmt(Math.abs(change))}`}${m.series ? ` on ${m.previousLabel}` : ''}${tone === 'good' ? ', better' : tone === 'bad' ? ', worse' : ''}`);

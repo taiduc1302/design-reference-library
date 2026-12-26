@@ -57,23 +57,27 @@ export function figure(f, path) {
   fields(f, path, ['html', 'src', 'alt', 'caption']);
   if ((f.html === undefined) === (f.src === undefined)) fail(path, 'needs either html (trusted markup) or src with alt');
   const caption = maybe(f.caption, `${path}.caption`);
-  let body;
-  if (f.html !== undefined) body = typeof f.html === 'string' ? f.html : fail(`${path}.html`, 'must be a string of trusted markup');
+  let body; let own = '';
+  if (f.html !== undefined) {
+    body = typeof f.html === 'string' ? f.html : fail(`${path}.html`, 'must be a string of trusted markup');
+    // The width that the drawing was made for: on a phone it is not made smaller than its words allow, and a small one is not blown up.
+    const size = /<svg\b[^>]*?\bviewBox=["']\s*\S+[\s,]+\S+[\s,]+([\d.]+)/i.exec(body) ?? /<svg\b[^>]*?\swidth=["']([\d.]+)(?:px)?["']/i.exec(body); if (size && Number(size[1]) > 0) own = ` style="--kp-own:${Math.round(Number(size[1]))}px"`;
+  }
   else {
     if (typeof f.src !== 'string' || !(/^(https?:\/\/|data:image\/(png|jpeg|webp|gif|svg\+xml)[;,])/.test(f.src) || !/^[a-z][a-z0-9+.-]*:|^[\\/]{2}/i.test(f.src))) fail(`${path}.src`, 'must be a relative path, an http(s) address or a data: image');
     if (typeof f.alt !== 'string') fail(`${path}.alt`, 'must say what the picture shows ("" for decoration)');
     body = `<img src="${esc(f.src)}" alt="${esc(f.alt)}">`;
   }
-  return `<figure class="kp-figure">${body}${caption ? `<figcaption>${richText(caption)}</figcaption>` : ''}</figure>`;
+  return `<figure class="kp-figure"${own}>${body}${caption ? `<figcaption>${richText(caption)}</figcaption>` : ''}</figure>`;
 }
 
-/** Pictures side by side, each whole (nothing is cut off) in a frame of one shape: { columns?: 1–4, ratio?: '4/3', items: [{ src, alt, caption? }] } */
+/** Pictures side by side, each whole (nothing is cut off) in a frame of one shape: { columns?: 1–4 (2, on a wide sheet 3), ratio?: '4/3', items: [{ src, alt, caption? }] } */
 export function photos(p, path) {
-  fields(p, path, ['columns', 'ratio', 'items']); const { columns = 2, ratio = '4/3' } = p;
-  if (!Number.isInteger(columns) || columns < 1 || columns > 4) fail(`${path}.columns`, 'must be a whole number from 1 to 4');
+  fields(p, path, ['columns', 'ratio', 'items']); const { columns, ratio = '4/3' } = p;
+  if (columns !== undefined && (!Number.isInteger(columns) || columns < 1 || columns > 4)) fail(`${path}.columns`, 'must be a whole number from 1 to 4');
   if (typeof ratio !== 'string' || !/^[1-9]\d?\/[1-9]\d?$/.test(ratio)) fail(`${path}.ratio`, 'must be width/height like "4/3"');
   const items = list(p.items, `${path}.items`, 1).map((f, i) => { fields(f, `${path}.items[${i}]`, ['src', 'alt', 'caption']); return figure(f, `${path}.items[${i}]`); });
-  return `<div class="kp-photos" style="--kp-photos:${columns};--kp-ratio:${ratio}">${items.join('')}</div>`;
+  return `<div class="kp-photos" style="${columns === undefined ? '' : `--kp-photos:${columns};`}--kp-ratio:${ratio}">${items.join('')}</div>`;
 }
 
 const BLOCKS = ['heading', 'list', 'steps', 'table', 'figure', 'photos', 'note', 'quote', 'code', 'pageBreak', 'html'];

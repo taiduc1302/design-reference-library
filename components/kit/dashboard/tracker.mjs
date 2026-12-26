@@ -12,7 +12,8 @@
  *               tone: 'good' | 'warning' | 'bad' | 'accent' | 'neutral',
  *     words:    the name of every tone in use, for example { good: 'Open', bad: 'Closed' },
  *     display?: one figure beside the title, for example '96.7% open' (at most 40 characters),
- *     from?, to?: wording under the first and the last mark (default: their labels),
+ *     from?, to?: wording under the first and the last mark (default: their labels); of more than 31 marks, which may
+ *               take several rows, one line "from – to",
  *     notes?:   heading of the list of the items with a `detail` (default '{count} with a note')
  *   }
  * Each tone has a mark of its own (whole, short, broken, hanging, hollow), and the legend says how many there are.
@@ -42,11 +43,13 @@ export function trackerBody(input, opts = {}) {
   const stem = idPrefixOf(opts, 'kd-track');
   const say = (t) => `${t.label}: ${t.state}${t.detail ? `, ${t.detail}` : ''}`;
   const noted = items.filter((t) => t.detail);
+  const from = text(input.from, 'tracker.from', { fallback: items[0].label }); const to = text(input.to, 'tracker.to', { fallback: items.at(-1).label });
+  const long = items.length > 31; // may take several rows, and then no word can stand under the first and the last mark
   const legend = ORDER.map((tone) => [tone, items.filter((t) => t.tone === tone).length]).filter(([, n]) => n);
   return `<section class='kd-block kd-track' aria-labelledby='${stem}-h'>` +
     `<div class='kd-track__head'>${blockHead(input.title, 'tracker.title', stem, opts)}${isMissing(input.display) ? '' : `<span class='kd-track__figure'>${e(text(input.display, 'tracker.display', { max: 40 }))}</span>`}</div>` +
     `<ol class='kd-track__list' role='list' aria-labelledby='${stem}-h'>${items.map((t) => `<li class='kd-track__cell' data-tone='${t.tone}' title='${e(say(t))}'><span class='cty-sr'>${e(say(t))}</span></li>`).join('')}</ol>` +
-    `<div class='kd-track__ends' aria-hidden='true'><span>${e(text(input.from, 'tracker.from', { fallback: items[0].label }))}</span>${items.length > 1 ? `<span>${e(text(input.to, 'tracker.to', { fallback: items.at(-1).label }))}</span>` : ''}</div>` +
+    `<div class='kd-track__ends' aria-hidden='true'>${long ? `<span>${e(from)} – ${e(to)}</span>` : `<span>${e(from)}</span>${items.length > 1 ? `<span>${e(to)}</span>` : ''}`}</div>` +
     `<ul class='kd-track__legend' role='list'>${legend.map(([tone, n]) => `<li><span class='kd-track__cell' data-tone='${tone}' aria-hidden='true'></span>${e(words[tone])} <strong>${n}</strong></li>`).join('')}</ul>` +
     (noted.length ? `<details class='kd-track__notes'><summary>${e(text(input.notes, 'tracker.notes', { fallback: '{count} with a note' }).replace('{count}', String(noted.length)))}</summary>` +
       `<ul role='list'>${noted.map((t) => `<li><strong>${e(t.label)}</strong> ${e(t.state)}: ${e(t.detail)}</li>`).join('')}</ul></details>` : '') + '</section>';

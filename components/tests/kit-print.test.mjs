@@ -78,6 +78,13 @@ test('every paper size lies upright or on its side, each with a page of its own'
 
 test('photos: whole pictures in frames of one shape, wrong input is named', () => {
   const draw = (photos) => renderReport({ title: 'T', sections: [{ title: 'S', body: [{ photos }] }] }); const items = [{ src: 'a.jpg', alt: 'Quay "A"', caption: 'Before' }, { src: 'b.jpg', alt: '' }];
-  assert.match(draw({ items }), /<div class="kp-photos" style="--kp-photos:2;--kp-ratio:4\/3"><figure class="kp-figure"><img src="a.jpg" alt="Quay &quot;A&quot;"><figcaption>Before<\/figcaption><\/figure><figure class="kp-figure"><img src="b.jpg" alt=""><\/figure><\/div>/);
+  assert.match(draw({ items }), /<div class="kp-photos" style="--kp-ratio:4\/3"><figure class="kp-figure"><img src="a.jpg" alt="Quay &quot;A&quot;"><figcaption>Before<\/figcaption><\/figure><figure class="kp-figure"><img src="b.jpg" alt=""><\/figure><\/div>/);
   refused(() => draw({ items: [] }), /photos\.items must be a list with at least 1/); refused(() => draw({ items, columns: 5 }), /photos\.columns must be a whole number from 1 to 4/); refused(() => draw({ items, ratio: '4:3' }), /photos\.ratio must be width\/height/); refused(() => draw({ items: [{ src: 'a.jpg' }] }), /photos\.items\[0\]\.alt must say/); refused(() => draw({ items: [{ html: 'x' }] }), /photos\.items\[0\]\.html is not a field here/);
+});
+
+test('a drawing tells the width it was made for, a table stands in a box that can scroll', () => {
+  const one = (block) => renderDocument({ kind: 'report', title: 'T', sections: [{ title: 'S', body: [block] }] });
+  assert.match(one({ figure: { html: "<div class='kc'><svg class='a' viewBox='0 0 640 260'></svg></div>" } }), /<figure class="kp-figure" style="--kp-own:640px">/);
+  assert.match(one({ figure: { html: '<svg width="120" height="40"></svg>' } }), /--kp-own:120px/); assert.match(one({ figure: { html: '<svg width="100%"></svg>' } }), /<figure class="kp-figure"><svg/);
+  assert.match(one({ table: { columns: ['a'], rows: [['b']] } }), /<div class="kp-scroll"><table class="kp-table">.*<\/table><\/div>/); assert.match(one({ photos: { columns: 4, items: [{ src: 'a.jpg', alt: '' }] } }), /style="--kp-photos:4;--kp-ratio/);
 });

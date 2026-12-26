@@ -29,7 +29,7 @@
 .kp-desk { margin: 0; padding: clamp(0px, 3vw, 2rem) 0; background: #E3E7EC; }
 .kp *, .kp *::before { box-sizing: border-box; }
 .kp :is(h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote, table) { margin: 0; }
-.kp :is(p, ul, ol, table, figure, blockquote, aside) + *, .kp section > section { margin-top: 3mm; }
+.kp :is(p, ul, ol, .kp-scroll, figure, blockquote, aside) + *, .kp section > section { margin-top: 3mm; }
 .kp :is(h1, h2, h3) { text-wrap: balance; }
 .kp :is(p, li, dd) { text-wrap: pretty; }
 .kp h1 { font-size: 21pt; font-weight: 700; line-height: 1.18; letter-spacing: -0.015em; }
@@ -56,7 +56,8 @@
 .kp .kp-table .kp-total > * { font-weight: 650; border-top: 1pt solid var(--kp-text); border-bottom: 0; }
 
 .kp .kp-figure > :is(img, svg) { display: block; max-width: 100%; max-height: var(--kp-tall, 200mm); height: auto; }
-.kp .kp-photos { display: grid; grid-template-columns: repeat(var(--kp-photos), minmax(0, 1fr)); gap: 4mm; }
+.kp .kp-photos { --kp-photos: 2; display: grid; grid-template-columns: repeat(var(--kp-photos), minmax(0, 1fr)); gap: 4mm; }
+.kp[data-landscape] .kp-photos { --kp-photos: 3; }
 .kp .kp-photos + * { margin-top: 3mm; }
 .kp .kp-photos > .kp-figure { margin: 0; break-inside: avoid; }
 .kp .kp-photos > .kp-figure > img { width: 100%; aspect-ratio: var(--kp-ratio); object-fit: contain; background: var(--kp-soft); }
@@ -99,8 +100,8 @@
   .kp .kp-contents ol { columns: 1; }
   .kp .kp-photos { grid-template-columns: minmax(0, 1fr); }
   /* A drawing keeps a size at which its words can be read, and scrolls. */
-  .kp .kp-figure:has(> svg) { overflow-x: auto; }
-  .kp .kp-figure > svg { min-width: 34rem; max-width: none; }
+  .kp .kp-figure:has(> :is(svg, .kc)), .kp .kp-scroll { overflow-x: auto; }
+  .kp .kp-figure > :is(svg, .kc) { min-width: min(34rem, var(--kp-own, 0px)); }
   .kp .kp-figure > figcaption { position: sticky; left: 0; }
   .kp .kp-table :is(th, td) { padding-right: 0.5rem; }
 }

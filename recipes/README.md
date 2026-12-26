@@ -17,7 +17,7 @@ The command copies the recipe's files (`dashboard` also has its `data.csv`), exp
 
 | Recipe | For | Kits |
 |---|---|---|
-| [`dashboard`](./dashboard/) | numbers that come as a CSV file: figures, charts, a filter, the rows. Put your file in place of `data.csv` and name its columns in `data.json` | data, charts, dashboard |
+| [`dashboard`](./dashboard/) | numbers that come as a CSV file: figures, charts, a filter, the rows. Put your file in place of `data.csv` and name its columns in `data.json`. What the file leaves open (a decimal sign, a day or a month first) is asked on the page | data, charts, dashboard |
 | [`project-page`](./project-page/) | where a project stands: figures, schedule, map, how something is decided, questions | site, schedule, map, diagram |
 | [`public-site`](./public-site/) | a service, a product or a person, with a form to get in touch | site, forms |
 | [`article`](./article/) | a long text: contents beside it, tables, code, notes at the foot | site |

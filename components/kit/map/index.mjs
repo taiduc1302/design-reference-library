@@ -66,8 +66,8 @@ const startView = (map, size) => { const most = closest(map); const e = extent(m
 const NONE = new Set();
 const over = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
-/** What makes a kind visible: class and colour share for the stylesheet. In an order the colour grows from pale to full, and points and lines grow with it. */
-const look = (map, f) => (f.kind ? { cls: map.order ? ' kx-step' : ` kx-kind kx-kind-${f.kind.at + 1}`, style: map.order ? ` style="--kx-share:${Math.round(20 + 80 * f.kind.share)}%${f.type === 'line' ? `;stroke-width:${num(2 + 4 * f.kind.share)}` : ''}"` : '' } : { cls: '', style: '' });
+/** What makes a kind visible: class and colour share for the stylesheet. In an order the colour grows from pale to full, and points and lines grow with it; a line starts darker, because it has no outline. */
+const look = (map, f) => (f.kind ? { cls: map.order ? ' kx-step' : ` kx-kind kx-kind-${f.kind.at + 1}`, style: map.order ? ` style="--kx-share:${Math.round(f.type === 'line' ? 55 + 45 * f.kind.share : 20 + 80 * f.kind.share)}%${f.type === 'line' ? `;stroke-width:${num(2 + 4 * f.kind.share)}` : ''}"` : '' } : { cls: '', style: '' });
 /** A point: a circle, or with kinds a circle, a square, a triangle, a diamond, all of about the same weight for the eye. */
 function mark(shape, cls, style, x, y, r) {
   if (!shape) return `<circle class="${cls}"${style} cx="${num(x)}" cy="${num(y)}" r="${num(r)}"/>`;

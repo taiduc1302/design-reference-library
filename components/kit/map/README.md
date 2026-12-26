@@ -15,7 +15,7 @@ const map = mountMap(document.querySelector('#map'), {
 ## Input
 
 - `title`: what the map shows; screen readers hear it.
-- `features`: a GeoJSON FeatureCollection with points, lines and areas (also the Multi forms). Of the properties, `name` is needed, `text?` stands in the list, `tone?` is `normal`, `strong` or `quiet` (land and other background), `kind?` the id of a kind. At most 500 features and 20,000 positions.
+- `features`: a GeoJSON FeatureCollection with points, lines and areas (also the Multi forms). Of the properties, `name` is needed, `text?` stands in the list, `tone?` is `normal`, `strong` or `quiet` (land and other background: pale on purpose, not for a place that must be found), `kind?` the id of a kind. At most 500 features and 20,000 positions.
 - `kinds? [{ id, label }]`: two to four kinds of places. Each gets a colour, and points a shape as well, so that colour is never alone; a key stands under the map. On a live map its entries are buttons: a press takes a kind away, on the map and in the list.
 - `order? true`: the kinds are steps from little to much (`under 10 %`, `10 to 20 %` …), up to six, pale to full in one colour; points and lines also grow. Make the steps yourself, and give an area a share or a density, not a count: a large area otherwise only shows that it is large.
 - `center? [longitude, latitude]`, `zoom?`: without them everything is shown.

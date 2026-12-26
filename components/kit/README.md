@@ -27,8 +27,8 @@ The neutral kits (all with "none, original" above, the charts with `style: 'plai
 
 ```css
 :root {
-  --look-accent: #0B6B53; --look-on-accent: #FFFFFF; --look-accent-soft: #CFE6DE;
-  --look-dark-accent: #7CCBB2; --look-dark-on-accent: #0A231B; --look-dark-accent-soft: #1D4539;
+  --look-accent: #0B6B53; --look-on-accent: #FFFFFF; --look-accent-soft: #DDEEE8; --look-series-3: #4456C7;
+  --look-dark-accent: #7CCBB2; --look-dark-on-accent: #0A231B; --look-dark-accent-soft: #1D4539; --look-dark-series-3: #7C8CF0;
   --look-font: 'Source Sans 3', system-ui, sans-serif;
 }
 ```
@@ -42,16 +42,20 @@ The neutral kits (all with "none, original" above, the charts with `style: 'plai
 | `--look-surface` | the ground under text |
 | `--look-tint` | a ground a little apart: bands, hover, days off |
 | `--look-accent` | the one colour: links, main buttons, the first series, bars, focus |
-| `--look-accent-soft` | its pale version: bars of a schedule, the main path of a diagram |
+| `--look-accent-soft` | its pale version: bars of a schedule, the main path of a diagram, a chosen row |
+| `--look-series-2` … `-6` | the further series of a chart and kinds of a map (2 to 4 there). The defaults go with a blue accent |
 | `--look-on-accent` | text on the accent |
 | `--look-good` | better, done |
 | `--look-bad` | worse, errors |
 | `--look-on-bad` | text on it |
+| `--look-quiet` | what stands back in a presentation: bars that are not the point |
 | `--look-font` | the typeface; load it yourself |
 
-The same names after `--look-dark-` hold for the dark theme. **Set both**, or a dark page keeps the default accent. The charts have more names for series, levels and bands ([list](./charts/plain-css.mjs)).
+The same names after `--look-dark-` hold for the dark theme. **Set both**, or a dark page keeps the default accent. The charts have more names for levels and bands ([list](./charts/plain-css.mjs)). The sheet of the print kit stays white, as paper is.
 
-A property of one kit (`--kf-accent`) still wins over the look. The kits do not check your colours: text needs 4.5:1 on its ground, lines and fields 3:1; `scripts/check_consumer_page.py` measures the text on the page you built.
+**Your accent must stand apart from the series.** The defaults are orange (2) and green (3): with a green accent a chart of three lines would have two green ones, and a line has nothing but its colour. So the example sets `--look-series-3` as well.
+
+A property of one kit still wins over the look; set it on the kit's own element (`.kf { --kf-accent: … }`), because on `:root` the kit does not see it. The kits do not check your colours: text needs 4.5:1 on its ground, lines and fields 3:1; `scripts/check_consumer_page.py` measures the text on the page you built.
 
 A kit draws in the light theme until you say otherwise: hand the same `theme` (`'light'`, `'dark'`, `'auto'`) to every kit on the page.
 

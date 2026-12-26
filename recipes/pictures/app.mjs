@@ -12,7 +12,7 @@ function picture(p) {
   box.dataset.picture = p.file; box.style.width = `${p.width}px`; box.style.height = `${p.height}px`;
   main.append(make('section', {}, make('h2', { textContent: p.file }), make('p', { textContent: `${p.width} × ${p.height}: ${p.for}` }), make('div', { className: 'show' }, box)));
   // The chart takes the place that the words leave; the title grows as far as they allow it.
-  const fits = () => box.scrollHeight <= p.height && box.scrollWidth <= p.width && (!data.chart || chart.clientHeight >= 150 * ZOOM * (wide ? 1.1 : 1));
+  const fits = () => box.scrollHeight <= p.height && box.scrollWidth <= p.width && (!data.chart || wide || chart.clientHeight >= 150 * ZOOM);
   let size = wide ? 76 : 96; do { title.style.fontSize = `${size}px`; size -= 2; } while (!fits() && size > 44);
   if (data.chart) { const { type, data: numbers, options } = data.chart; chart.innerHTML = `<div style="zoom:${ZOOM}">${DRAW[type](numbers, { ...options, style: 'plain', width: Math.floor(chart.clientWidth / ZOOM), height: Math.floor(chart.clientHeight / ZOOM) })}</div>`; }
 }

@@ -108,3 +108,9 @@ test('pill and sparkline: said in words, no colour alone', () => {
   assert.match(bare(kit.renderDeltaPill({ value: 90, previous: 92.5 }, P)), /data-tone='bad'[^>]*aria-label='Change: down 2\.5, worse'>↓ 2\.5</); assert.match(bare(kit.renderDeltaPill({ value: 90, previous: 92.5 }, { ...P, lowerIsBetter: true })), /data-tone='good'/); assert.match(bare(kit.renderDeltaPill({ value: 9 }, P)), /no previous value'>–</); assert.match(bare(kit.renderDeltaPill({ value: 9, previous: 9 }, P)), /data-tone='even'[^>]*no change'>0\.0</);
   const s = bare(kit.renderSparkline(one([1, null, 5, 2]), P)); assert.match(s, /aria-label='A, C1 to C4: 1\.0 to 2\.0, low 1\.0 \(C1\), high 5\.0 \(C3\)'/); assert.match(bare(kit.renderSparkline(one([null, null]), P)), /no data/);
 });
+
+test('plain: names moved apart at the ends of lines are led to their line; what is printed as 0.0 has no direction', () => {
+  const data = { categories: ['Oct', 'Nov'], series: [{ name: 'Loop', values: [1500, 1340] }, { name: 'Express', values: [1100, 1316] }, { name: 'Night', values: [400, 380] }] }; const leads = (d) => (bare(kit.renderLineChart(d, { ...P, width: 560, labels: 'last' })).match(/class='kcp-line kcp-lead'/g) ?? []).length;
+  assert.equal(leads(data), 3); assert.equal(leads({ ...data, series: [data.series[0], data.series[2]] }), 0);
+  assert.match(kit.renderDeltaPill({ delta: 0.03 }, { ...P, lowerIsBetter: true, format: { decimals: 1 } }), /data-tone='even'[^>]*no change'>0\.0</); assert.match(kit.renderDeltaPill({ delta: 0.06 }, { ...P, format: { decimals: 1 } }), /data-tone='good'/);
+});

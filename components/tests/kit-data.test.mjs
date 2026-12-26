@@ -76,3 +76,27 @@ test('a long file is read and summarised, more than the limit is refused', () =>
   const text = `Date,Route,Passengers\n${Array.from({ length: 200000 }, (_, i) => `2027-0${1 + (i % 9)}-11,R${i % 7},${i % 1000}`).join('\n')}`; const { rows } = readCsv(text); assert.equal(rows.length, 200000);
   const s = summarise(rows, { by: 'Date', value: 'Passengers', split: 'Route' }); assert.equal(s.series.length, 7); assert.equal(s.series.flatMap((x) => x.values).reduce((a, b) => a + b, 0), 200 * 499500); refuses(() => readCsv(`${text}\n2027-01-01,x,1`), /200001 rows; the limit is 200000/);
 });
+
+test('csv: a comma in a name or a number does not beat the real separator', () => {
+  for (const [text, want] of [['Ort;Preis, EUR\nRom;1,50', { Ort: 'Rom', 'Preis, EUR': 1.5 }], ['Ort\tPreis, EUR\nRom\t1,50', { Ort: 'Rom', 'Preis, EUR': 1.5 }], ['Preis, EUR;Menge, kg\n1,5;2,5', { 'Preis, EUR': 1.5, 'Menge, kg': 2.5 }]]) { const r = readCsv(text); assert.deepEqual(r.rows, [want]); assert.deepEqual(r.warnings, []); }
+  assert.match(readCsv('Name;x,y\na;b,c').warnings.join(), /";" and "," stand equally often.*set separator: ","/); assert.deepEqual(readCsv('Note\nhello; world').rows, [{ Note: 'hello; world' }]); refuses(() => readCsv('Report\nDate;Value\n2026-10-01;5'), /line 2 has 2 cells/);
+  assert.deepEqual(readCsv('size,n\n2" pipe,5\n3" pipe,6').rows, [{ size: '2" pipe', n: 5 }, { size: '3" pipe', n: 6 }]); assert.equal(readCsv('a;b;c\n1;2;3\n;;\n;;\n').rows.length, 1);
+});
+
+test('csv: each column shows its own decimal sign; what decides nothing is said', () => {
+  const chapters = readCsv('Nr;Umsatz\n1.1;1.234\n1.2;2.500'); assert.match(chapters.warnings.join(), /column "Umsatz": "1\.234" is read with "\."/); const three = readCsv('Nr;Preis;Umsatz\n1.1;12,5;1.234\n1.2;2,5;2.500'); assert.deepEqual(three.rows[0], { Nr: 1.1, Preis: 12.5, Umsatz: 1234 }); assert.deepEqual(three.warnings, []);
+  assert.deepEqual(readCsv('w;x\n0.567;1\n1.234;2').warnings, []); assert.deepEqual(readCsv('n;x\n1\u2009234,5;1\n2\u2009000;2').rows.map((r) => r.n), [1234.5, 2000]); assert.match(readCsv('n\n1\n2\n3\nabout 6').warnings.join(), /1 of 4 cells/);
+});
+
+test('csv: codes are not months, and a cell that spoils a column of dates is named', () => {
+  const codes = readCsv('Account,V\n4010-01,5\n4010-02,6\n4020-01,7'); assert.equal(types(codes), 'text number'); assert.deepEqual(summarise(codes.rows, { by: 'Account', value: 'V' }).categories, ['4010-01', '4010-02', '4020-01']);
+  const old = readCsv('A,V\n2010-01,5\n2010-05,6').rows; assert.equal(summarise(old, { by: 'A' }).categories.length, 5); assert.deepEqual(summarise(old, { by: 'A', step: 'none' }).categories, ['2010-01', '2010-05']);
+  for (const [cells, said] of [['2027-01-01\n2027-01-02\nTotal', /1 of 3 cells is no date, the first in line 4: "Total"/], ['28.02.2023\n29.02.2023', /line 3: "29\.02\.2023"/], ['03/18/26\n03/19/26', /year of two digits/], ['13/04/2027\n04/13/2027', /begins with the day.*with the month/]]) { const r = readCsv(`d\n${cells}`); assert.equal(types(r), 'text'); assert.match(r.warnings.join(), said); }
+  assert.deepEqual(readCsv('d\n18/03/2026 07:40\n3/4/2026 7:05').rows.map((r) => r.d), ['2026-03-18T07:40', '2026-04-03T07:05']); assert.deepEqual(readCsv('d\n3/18/2026 7:40 PM\n3/4/2026 12:05 AM').rows.map((r) => r.d), ['2026-03-18T19:40', '2026-03-04T00:05']);
+});
+
+test('filterRows: the ends of a time are parts of a date; writeCsv keeps the units', () => {
+  const rows = readCsv('D,V\n2026-12-30,1\n2027-01-02,2\n2027-04-02,3').rows; const n = (w) => filterRows(rows, { D: w }).length; assert.deepEqual([n({ from: '2027' }), n({ to: '2026' }), n({ from: '2027-Q1', to: '2027-Q1' }), n({ from: '2027-01-02' })], [2, 1, 1, 2]);
+  for (const from of ['01/01/2027', '2027-1', 2027]) refuses(() => n({ from }), /must be a year, a quarter, a month or a day/); refuses(() => filterRows(rows, { V: { from: '2' } }), /must be a number/);
+  const money = readCsv('a,b\n$5,5%\n-$7.5,7%'); assert.equal(writeCsv(money.rows, money.columns), '\uFEFFa,b\r\n$5,5%\r\n-$7.5,7%\r\n'); assert.deepEqual(readCsv(writeCsv(money.rows, money.columns)).columns, money.columns);
+});

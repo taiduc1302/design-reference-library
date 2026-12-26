@@ -20,11 +20,14 @@ A whole page from a file, with filter, figures, charts and table: `python script
 
 | In the file | What happens |
 |---|---|
+| `Place;Price, EUR` over `Rome;1,50` | the separator is the sign that stands equally often in every line; where two do, `;` goes before `,`, and it is said |
 | `03/04/2027`, and no day above 12 in the column | text, until you say `dates: 'dmy'` or `'mdy'` |
-| `1.234` alone in a file with `;` | read as 1.234, with a warning; `decimal: ','` makes it 1234 |
+| one `Total`, a `29.02.2023`, `03/18/26` (two digits) or both ways of writing among the dates | text, with the line of the first such cell |
+| only `1.234` in a column of a file with `;` | read as 1.234, with a warning; `decimal: ','` makes it 1234. Each column shows its own decimal sign: chapters 1.1 decide nothing about a turnover |
 | `$5` and `€6` in one column, or one `about 6` among numbers | text, with the line of the first such cell |
-| `007`, a number of more than 15 digits | text: a name, not a quantity |
+| `007`, a number of more than 15 digits, `4010-01` | text: a name, not a quantity and not a month |
 | empty, `-`, `n/a` among numbers | `null`, counted in `columns[i].missing`; never 0 |
+| lines of nothing but separators, as Excel leaves them | left out |
 | a line with too many cells, an open quote | refused, with its line |
 
 `types: { Code: 'text' }` sets a column yourself. A workbook (`.xlsx`) is refused: save the sheet as "CSV UTF-8".
@@ -36,11 +39,12 @@ A whole page from a file, with filter, figures, charts and table: `python script
 | `summarise(rows, { by, value, how, per, split, step, order, limit, most })` | `{ categories, series, step, missing }` for every chart |
 | `measure(rows, { value, how, per })` | one number |
 | `latest(rows, { by, value, how, per, step, back })` | the last period and the one before; `back: 12` compares with the same month a year ago |
-| `filterRows(rows, { Route: 'Loop', Date: { from: '2027-01', to: '2027-02' } })` | the rows that fit; both ends belong to it |
-| `distinct(rows, column)`, `periodName('2027-02')`, `writeCsv(rows)` | values for a select, `Feb 2027`, a file to save |
+| `filterRows(rows, { Route: 'Loop', Date: { from: '2027-01', to: '2027-02' } })` | the rows that fit; both ends belong to it. A year, quarter (`2027-Q1`), month or day; `01/02/2027` is refused |
+| `distinct(rows, column)`, `periodName('2027-02')`, `writeCsv(rows)` | values for a select, `Feb 2027`, a file to save (with the `columns` of `readCsv` as second argument the numbers keep `$` and `%`) |
 
 - `how`: `sum` (default), `mean`, `median`, `min`, `max`, `count`, `distinct`.
 - **Rates: `per`, not `mean`.** `value: 'On time', per: 'Planned'` divides the sums. A mean of daily percentages counts a day with one trip as much as a day with forty.
+- Codes that look like months (`2010-01`): `step: 'none'` leaves them as they are.
 - A period without rows stays in the row as `null`, so the line has a gap instead of a shortcut.
 - `limit` and `most` fold the small categories and series into "Other", worked out from its own rows.
 - `missing` says how many rows are in no number of the result. Show it when it is not 0.

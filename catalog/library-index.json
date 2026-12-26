@@ -6917,7 +6917,7 @@
         "print_styles": true
       },
       "custom_properties": {
-        "count": 6,
+        "count": 7,
         "prefixes": [
           "--kp-"
         ],
@@ -6925,6 +6925,7 @@
           "--kp-accent",
           "--kp-line",
           "--kp-muted",
+          "--kp-photos",
           "--kp-soft",
           "--kp-tall",
           "--kp-text"

@@ -29,7 +29,7 @@ All three take `size`: `"A4"` (default), `"Letter"`, `"A3"` or `"Tabloid"` (11 Ã
 | `list`, `steps` | texts, with bullets or numbers |
 | `table` | `{ caption?, columns: ["Quay", { label, align: "right" }], rows, total? }`; the first cell of a row is its heading |
 | `figure` | `{ html }` (trusted markup, for example a chart of the chart kit with `style: 'plain'`, whose default is the look of a dashboard: the command adds that kit's stylesheet, a page of your own links it) or `{ src, alt }`, and `caption?` |
-| `photos` | `{ columns?: 2, ratio?: "4/3", items: [{ src, alt, caption? }] }`: pictures side by side, each shown whole in a frame of one shape |
+| `photos` | `{ columns?: 2 (3 on a wide sheet, at most 4), ratio?: "4/3", items: [{ src, alt, caption? }] }`: pictures side by side, each shown whole in a frame of one shape |
 | `note`, `quote` (with `by?`), `code` | text |
 | `pageBreak` | `true` |
 | `html` | trusted markup |
