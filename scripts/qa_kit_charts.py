@@ -193,6 +193,7 @@ def same_size(a, b):
 
 def open_gallery(browser, base, report, where, width, reduced, query='', sheet=True, **ctx_args):
     ctx = browser.new_context(viewport={'width': width, 'height': 900}, device_scale_factor=1, reduced_motion='reduce' if reduced else 'no-preference', **ctx_args)
+    ctx.set_default_timeout(90000)  # a picture of the whole gallery takes long while other work runs beside this
     page = ctx.new_page()
     Watch(page, base, report, where)
     if not sheet:
@@ -491,6 +492,7 @@ def run_stress(browser, base, report):
     (OUT / 'blank.html').write_text(BLANK, encoding='utf-8')
     for name, widths, forced in (('texts', (200, 240, 290, 320, 390, 480, 557, 700, 900), 'none'), ('signs', (560,), 'active')):
         ctx = browser.new_context(viewport={'width': 1000, 'height': 900}, reduced_motion='reduce', forced_colors=forced)
+        ctx.set_default_timeout(90000)
         page = ctx.new_page()
         Watch(page, base, report, f'stress {name}')
         page.goto(f'{base}/.qa-output/kit-charts/blank.html')
@@ -542,15 +544,17 @@ def run_paper(browser, base, report):
     for where, (document, build, widths) in sheets.items():
         html = build(document)
         ctx = browser.new_context(viewport={'width': widths[0], 'height': 900}, reduced_motion='reduce')
+        ctx.set_default_timeout(90000)
         page = ctx.new_page()
         Watch(page, base, report, f'paper {where}')
         page.route(f'{base}/sheet', partial(answer, html))
         page.goto(f'{base}/sheet')
-        page.evaluate("(() => { const deck = document.querySelector('.kk'); if (deck) deck.dataset.mode = 'read'; return document.fonts.ready.then(() => 0); })()")  # every slide at once
+        page.evaluate('document.fonts.ready.then(() => 0)')
         seen = []
         for width in widths:
             page.set_viewport_size({'width': width, 'height': 900})
-            seen.append(page.evaluate("(() => { const textsOf = " + TEXTS_OF + "; return [...document.querySelectorAll('.kc')].map((c) => { const svg = c.querySelector('svg.kcx'); const b = svg.getBoundingClientRect(); const v = svg.viewBox.baseVal; const s = (c.closest('.kk-in') ?? c.closest('.kp')).getBoundingClientRect(); const zoom = Math.min(b.width / v.width, b.height / v.height); const canvas = c.closest('.kk-canvas'); return { chart: c.dataset.kc, in: b.left >= s.left - 1 && b.right <= s.right + 1 && b.top >= s.top - 1 && b.bottom <= s.bottom + 1, text: zoom * 12, em: !canvas ? (innerWidth < 640 ? 0 : 14) : canvas.getBoundingClientRect().width < 640 ? 0 : parseFloat(getComputedStyle(canvas).fontSize), ...textsOf(svg) }; }); })()"))
+            # every slide at once; in the same step as the reading, because the player of the deck sets the mode too
+            seen.append(page.evaluate("(() => { const deck = document.querySelector('.kk'); if (deck) deck.dataset.mode = 'read'; const textsOf = " + TEXTS_OF + "; return [...document.querySelectorAll('.kc')].map((c) => { const svg = c.querySelector('svg.kcx'); const b = svg.getBoundingClientRect(); const v = svg.viewBox.baseVal; const s = (c.closest('.kk-in') ?? c.closest('.kp')).getBoundingClientRect(); const zoom = Math.min(b.width / v.width, b.height / v.height); const canvas = c.closest('.kk-canvas'); return { chart: c.dataset.kc, in: b.left >= s.left - 1 && b.right <= s.right + 1 && b.top >= s.top - 1 && b.bottom <= s.bottom + 1, text: zoom * 12, em: !canvas ? (innerWidth < 640 ? 0 : 14) : canvas.getBoundingClientRect().width < 640 ? 0 : parseFloat(getComputedStyle(canvas).fontSize), ...textsOf(svg) }; }); })()"))
             page.screenshot(path=str(out / f"{where.replace(' ', '-')}-{width}.png"), full_page=True)
         for charts_at in seen:
             if len(charts_at) != len(charts['light']):
