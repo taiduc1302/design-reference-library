@@ -586,6 +586,18 @@ test('--need answers people who do not know the names of the parts', { skip }, (
   assert.doesNotMatch(revenue.text, /no item is for/, 'what the chart shows is not asked of the library');
 });
 
+test('"csv" says where the numbers come from, unless an item is made for it', { skip }, () => withFolder((folder) => {
+  assert.doesNotMatch(run(ITEMS, '--need', 'a table from a csv file').stdout, /not found here|no item is for/);
+  assert.equal(run('scripts/export_component.py', '--id', 'kit-type,kit-icons', '--out', folder).status, 0);
+  const manifest = join(folder, 'design-reference-library', 'MANIFEST.json');
+  const data = JSON.parse(readFileSync(manifest, 'utf8'));
+  data.items.find((i) => i.id === 'kit-type').tags = ['csv'];
+  writeFileSync(manifest, JSON.stringify(data));
+  const found = run(ITEMS, '--lib', folder, '--need', 'a csv file').stdout;
+  assert.match(found, / 1 of 2 items.*\n+kit-type /);
+  assert.match(found, /^ +matches: .*csv/m);
+}));
+
 test('a search without an answer does not claim that the library has nothing, least of all in an exported copy', { skip }, () => withFolder((folder) => {
   assert.equal(run('scripts/export_component.py', '--id', 'kit-print', '--out', folder).status, 0);
   const [copy] = answers(['tooltip'], '--lib', folder);

@@ -32,7 +32,8 @@ SMALL_WORDS = {'the', 'and', 'for', 'with', 'from', 'that', 'this', 'need', 'wan
                'component', 'widget', 'element', 'display', 'view', 'make', 'build', 'create', 'add', 'project',
                'how', 'who', 'what', 'why', 'are', 'was', 'were', 'did', 'does', 'not', 'but', 'out', 'about', 'between', 'during', 'while', 'something', 'anything', 'someone', 'people', 'thing',
                'very', 'more', 'less', 'few', 'many', 'went', 'goes', 'get', 'give', 'let', 'say', 'see', 'look', 'put', 'them', 'they', 'then', 'there', 'here', 'you', 'also', 'just', 'only', 'two',
-               'three', 'four', 'five', 'six', 'ten', 'left', 'right', 'side', 'screen', 'large', 'long', 'short', 'different', 'inside', 'csv', 'file'}
+               'three', 'four', 'five', 'six', 'ten', 'left', 'right', 'side', 'screen', 'large', 'long', 'short', 'different', 'inside', 'file'}
+SOURCE_WORDS = {'csv'}  # where the numbers come from: no word of the need as long as no item answers it
 # Words that say little on their own: "radar chart" is about radar. They count in full only where the need asks for the
 # thing itself ("a chart, a table"), that is when no other word stands before them.
 BROAD_WORDS = {'chart', 'graph', 'plot', 'card', 'panel', 'visual', 'box', 'diagram', 'text', 'report', 'design', 'style', 'list', 'number', 'value', 'figure'}
@@ -172,7 +173,7 @@ class Need:
                 subject = bool(self.words)
             elif token in SUBJECT_ENDS or token == 'and' and tokens[at + 1:at + 2] and tokens[at + 1] in ARTICLES:
                 subject = False
-            small = len(token) <= 2 or token in SMALL_WORDS or word in SMALL_WORDS
+            small = len(token) <= 2 or token in SMALL_WORDS or word in SMALL_WORDS or (word in SOURCE_WORDS and known is not None and word not in known)
             if not small and word not in self.words:
                 self.words.append(word)
                 self.typed.setdefault(word, token)
@@ -197,6 +198,12 @@ def known_words(items: list[dict]) -> set[str]:
 
 def names_of(item: dict) -> set[str]:
     return set(item['tags']) | {part['name'] for part in item['parts']}
+
+
+def nearness(item: dict, need: Need) -> int:
+    """0 when the item has the first tag that MEANS names for every strong word; the later the tag, the further away."""
+    named = names_of(item)
+    return sum(next((n for n, tag in enumerate(MEANS.get(w, '').split()) if tag in named), 0) for w in need.strong)
 
 
 def match(item: dict, words: list[str]) -> dict:
@@ -248,7 +255,7 @@ def rank(items: list[dict], need: Need) -> list[tuple[dict, dict]]:
     for order, (item, fit) in enumerate(zip(items, fits)):
         if not fit['points'] or not any(w in fit['points'] or w in fit['against'] for w in strong):
             continue  # nothing, or only a word such as "chart" of "gantt chart"
-        found.append((order not in first, -score(fit), bool(fit['against']), len(item['tags']) if order in first else 0, order, item, fit))  # of two kits the one made for this alone
+        found.append((order not in first, -score(fit), bool(fit['against']), (nearness(item, need), len(item['tags'])) if order in first else (0, 0), order, item, fit))  # of two kits the one nearer to the words, then the one made for this alone
     found.sort(key=lambda row: row[:5])
     return [(row[5], row[6]) for row in found]
 
