@@ -18,7 +18,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / '.qa-output' / 'recipes'
 # What must be on the page: selector and how many at least.
-PARTS = {'dashboard': [('.figures > div', 4), ('.chart svg', 3), ('.table tbody tr', 10), ('.filters select', 2)], 'project-page': [('.ku-figures > div', 4), ('#plan .ks', 1), ('#where .kx-draw', 1), ('#decision svg', 1), ('details', 2)], 'public-site': [('.ku-steps li', 4), ('form.kf', 1), ('.kf-field', 5)], 'article': [('.ku-contents a', 4), ('.ku-table', 1), ('.kp-code', 1), ('.ku-notes li', 3)], 'calculator': [('.kf-result strong', 1), ('.kf-slide', 1)], 'comparison': [('.ku-compare tbody tr', 6), ('.ku-tag', 5)], 'talk': [('section', 6)], 'report': [('table', 1), ('h2', 3)]}
+PARTS = {'dashboard': [('.figures > div', 4), ('.chart svg', 3), ('.table tbody tr', 10), ('.filters select', 2)], 'project-page': [('.ku-figures > div', 4), ('#plan .ks', 1), ('#where .kx-draw', 1), ('#decision svg', 1), ('details', 2)], 'public-site': [('.ku-steps li', 4), ('form.kf', 1), ('.kf-field', 5)], 'article': [('.ku-contents a', 4), ('.ku-table', 1), ('.kp-code', 1), ('.ku-notes li', 3)], 'calculator': [('.kf-result strong', 1), ('.kf-slide', 1)], 'comparison': [('.ku-compare tbody tr', 6), ('.ku-tag', 5)], 'pictures': [('[data-picture]', 3), ('[data-picture] svg', 3)], 'talk': [('section', 6)], 'report': [('table', 1), ('h2', 3)]}
 
 
 class Quiet(SimpleHTTPRequestHandler):
@@ -77,6 +77,12 @@ def main() -> None:
                       for (const id of ['plan', 'where', 'decision']) { const inside = [...document.querySelectorAll('#' + id + ' *')]; const was = inside.map(look); const box = document.getElementById(id); const site = box.closest('.ku'); const hold = document.createElement('div'); hold.style.width = box.clientWidth + 'px'; hold.style.font = getComputedStyle(site).font; site.after(hold); hold.append(...box.childNodes); const now = inside.map(look); inside.forEach((e, i) => { if (was[i] !== now[i]) out.push([id, e.tagName, e.className.baseVal ?? e.className, was[i], now[i]]); }); box.append(...hold.childNodes); hold.remove(); }
                       return out; }''')
                     check(f'project-page {width} px: the kits look the same inside the site kit as alone', not alone, alone[:4])
+                if name == 'dashboard':
+                    page.locator('.filters select').nth(1).select_option('2027-01')
+                    month = (page.locator('.said').inner_text(), page.locator('.refused').count(), page.locator('.chart').nth(2).inner_text(), page.evaluate('document.documentElement.scrollWidth - innerWidth'))
+                    check(f'dashboard {width} px: a month redraws figures, charts and table', not trouble and month[0].startswith('1 Jan 2027 to 31 Jan 2027, 93 rows') and month[1] == 0 and '31' in month[2] and month[3] <= 0, (trouble[:2], month))
+                    page.locator('.filters select').nth(0).select_option('Night Ferry')
+                    check(f'dashboard {width} px: one route keeps its colour', page.locator('.chart').nth(0).locator('div').first.evaluate("(e) => e.style.getPropertyValue('--look-accent')").startswith('var(--look-series-'), '')
                 if name == 'calculator':
                     page.get_by_label('Guests').fill('41')
                     full = page.locator('.kf-result').inner_text()

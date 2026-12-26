@@ -41,16 +41,20 @@ function figure(f) {
 const MOUNT = { line: mountLineChart, bar: mountBarChart, stacked: mountStackedBarChart };
 function chart(c) {
   const by = c.by ?? page.date; const time = by === page.date; const s = summarise(shown(), { by, split: c.split, ...ask(c), ...(time ? { step: c.step ?? (state.month ? 'day' : 'month') } : { order: c.order ?? 'desc', limit: c.limit ?? 12 }) });
-  const data = { categories: time ? s.categories.map((k) => periodName(k)) : s.categories, series: s.series.map((x) => ({ name: x.name, values: x.values.map((v) => scale(c, v)) })) }; const options = { style: 'plain', title: c.title, format: format(c), height: c.height ?? 260, ...(c.type === 'line' ? { labels: 'last' } : { labels: data.categories.length <= 14 }) };
+  // The days of one month stand under bars as 1 to 31, and many bars choose their own height: on a phone they lie down.
+  const bars = c.type !== 'line'; const days = time && state.month && (c.step ?? 'day') === 'day'; const many = bars && s.categories.length > 14; const heading = state.month ? `${c.title}, ${periodName(state.month)}` : c.title;
+  const data = { categories: !time ? s.categories : days && bars ? s.categories.map((k) => String(Number(k.slice(8)))) : s.categories.map((k) => periodName(k)), series: s.series.map((x) => ({ name: x.name, values: x.values.map((v) => scale(c, v)) })) }; const options = { style: 'plain', title: heading, format: format(c), ...(many ? {} : { height: c.height ?? 260 }), ...(c.type === 'line' ? { labels: 'last' } : { labels: data.categories.length <= 14 }) };
   // A group keeps its colour when it is the only one left.
   const at = c.split === page.filter.column && state.group ? groups.indexOf(state.group) : 0; const own = at > 0 ? `var(--look-series-${at + 1}, var(--series-${at + 1}))` : ''; if (own) c.place.style.setProperty('--look-accent', own); else c.place.style.removeProperty('--look-accent');
   if (c.view) c.view.update(data, options); else c.view = MOUNT[c.type](c.place, data, options);
 }
+/** A chart that refuses its numbers says so in its place; the rest of the page goes on, and no old chart stays under a new filter. */
+function drawChart(c) { try { if (!c.view) c.place.replaceChildren(); chart(c); } catch (error) { c.view?.destroy(); c.view = null; c.place.replaceChildren(make('p', { className: 'refused', textContent: `This chart cannot be drawn. ${error.message}` })); console.error(error); } }
 
 const title = (c) => ({ key: c.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `c${columns.indexOf(c)}`, label: c.name, ...(c.type === 'number' ? { format: { decimals: c.decimals, suffix: c.unit === '%' ? ' %' : '' } } : {}) }); const heads = columns.map(title);
 let list = null;
 function draw() {
-  const now = shown(); figures.replaceChildren(...page.figures.map(figure)); charts.forEach(chart); const known = distinct(now, page.date); const span = known.length ? `${periodName(known[0], { year: true })} to ${periodName(known.at(-1), { year: true })}` : 'nothing here';
+  const now = shown(); figures.replaceChildren(...page.figures.map(figure)); charts.forEach(drawChart); const known = distinct(now, page.date); const span = known.length ? `${periodName(known[0], { year: true })} to ${periodName(known.at(-1), { year: true })}` : 'nothing here';
   const gaps = columns.filter((c) => c.type === 'number').map((c) => [c.name, now.filter((r) => r[c.name] === null).length]).filter(([, n]) => n); said.textContent = `${span}, ${now.length.toLocaleString('en')} rows${gaps.length ? `; not known: ${gaps.map(([n, k]) => `${n} in ${k}`).join(', ')}` : ''}`;
   const input = { caption: page.table.title, columns: heads, rows: (page.table.newestFirst ? [...now].reverse() : now).slice(0, 5000).map((r) => Object.fromEntries(columns.map((c, i) => [heads[i].key, c.type === 'number' || r[c.name] === null ? r[c.name] : String(r[c.name])]))), state: { pageSize: 10 } };
   if (list) list.update(input); else list = mountDataTable(table, input, { contrast: 'aa' });

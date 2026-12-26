@@ -136,5 +136,25 @@
     "items": [
       "kit-print"
     ]
+  },
+  "pictures": {
+    "title": "Pictures for links and posts",
+    "use_for": "One message as a picture in several sizes: beside a link, in a feed, tall and square. A sentence, a number and a small chart.",
+    "words": [
+      "social",
+      "poster",
+      "post",
+      "linkedin",
+      "instagram",
+      "image",
+      "png",
+      "preview",
+      "thumbnail",
+      "banner"
+    ],
+    "items": [
+      "kit-charts",
+      "kit-type"
+    ]
   }
 }

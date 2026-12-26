@@ -1,0 +1,16 @@
+{
+  "name": "Harbourline Ferry Network",
+  "title": "More people took the ferry this winter than in any winter before",
+  "figure": { "value": "412,000", "label": "passengers from October to March, 6\u00a0% more than last winter" },
+  "chart": {
+    "type": "bar",
+    "data": { "categories": ["2022/23", "2023/24", "2024/25", "2025/26", "2026/27"], "series": [{ "name": "Passengers, thousands", "values": [341, 352, 377, 389, 412] }] },
+    "options": { "title": "Passengers per winter, thousands", "highlight": "2026/27", "format": { "decimals": 0 } }
+  },
+  "source": "Passengers in thousands. Made-up numbers.",
+  "pictures": [
+    { "file": "link-preview", "width": 1200, "height": 630, "for": "the picture that stands beside a link (og:image)" },
+    { "file": "post-tall", "width": 1080, "height": 1350, "for": "a post in a feed, 4:5" },
+    { "file": "post-square", "width": 1080, "height": 1080, "for": "a post in a feed, square" }
+  ]
+}

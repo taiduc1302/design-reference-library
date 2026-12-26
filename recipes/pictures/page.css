@@ -1,0 +1,20 @@
+/* Yours. The look of the pictures; the chart takes the --look-… colours. Nothing here is smaller than 30 px: on a phone that is about 11 px. */
+.picture { --look-accent: #0B6B53; --look-text: #14233B; --look-muted: #4A5667; --look-line: #C9D3DC; --look-surface: #F3F7F5;
+  display: flex; flex-direction: column; gap: 28px; box-sizing: border-box; overflow: hidden; padding: 72px; background: var(--look-surface); color: var(--look-text); font: 400 34px/1.35 'Inter', 'Inter Fallback', system-ui, sans-serif; }
+.picture > * { margin: 0; }
+.picture .name { color: var(--look-accent); font-weight: 650; }
+.picture .title { font-weight: 700; line-height: 1.08; letter-spacing: -0.025em; text-wrap: balance; overflow-wrap: break-word; }
+.picture .figure { display: flex; align-items: center; gap: 28px; color: var(--look-muted); }
+.picture .figure strong { color: var(--look-text); font-size: 92px; line-height: 1; letter-spacing: -0.03em; }
+.picture .figure span { max-width: 18em; }
+.picture .chart { flex: 1 1 0; min-height: 0; }
+.picture .source { color: var(--look-muted); font-size: 30px; }
+.wide { display: grid; grid-template: 'name name' auto 'title chart' 1fr 'figure chart' auto 'source source' auto / minmax(0, 1fr) 470px; gap: 20px 48px; padding: 52px 56px; }
+.wide .name { grid-area: name; } .wide .title { grid-area: title; } .wide .figure { grid-area: figure; } .wide .chart { grid-area: chart; } .wide .source { grid-area: source; }
+.wide .figure { flex-direction: column; align-items: start; gap: 8px; font-size: 30px; } .wide .figure strong { font-size: 76px; }
+
+/* The page around them, only for looking. */
+body { margin: 0; background: #FFFFFF; color: #1B2430; font: 400 1rem/1.5 'Inter', 'Inter Fallback', system-ui, sans-serif; }
+main { padding: 2rem 1.25rem; }
+main h1 { margin: 0 0 1.5rem; font-size: 1.5rem; } main h2 { margin: 0; font-size: 1.125rem; } section { margin-bottom: 3rem; } section > p { margin: 0.25rem 0 1rem; }
+.show { overflow-x: auto; }

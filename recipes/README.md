@@ -18,6 +18,7 @@ The command copies these files (`dashboard` also has its `data.csv`), exports th
 | [`calculator`](./calculator/) | a price, a quantity or a duration from a few answers, shown line by line | forms |
 | [`comparison`](./comparison/) | three to six offers against the same list, with a recommendation and its reasons | site |
 | [`talk`](./talk/) | slides for a browser, for reading and as a PDF (`scripts/build_deck.py`) | deck |
+| [`pictures`](./pictures/) | one message as PNG files for a link preview and for posts (`scripts/build_pictures.py`) | charts |
 | [`report`](./report/) | a document for paper or as a PDF (`scripts/build_document_pdf.py`) | print |
 
 For a report page in the look of the City Sustainability Scorecard start from [`components/kit/dashboard/examples/ferry-dashboard.html`](../components/kit/dashboard/examples/ferry-dashboard.html).
