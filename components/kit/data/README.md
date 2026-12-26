@@ -22,10 +22,13 @@ A whole page from a file, with filter, figures, charts and table: `python script
 |---|---|
 | `Place;Price, EUR` over `Rome;1,50` | the separator is the sign that stands equally often in every line; where two do, `;` goes before `,`, and it is said |
 | `03/04/2027`, and no day above 12 in the column | text, until you say `dates: 'dmy'` or `'mdy'` |
-| one `Total`, a `29.02.2023`, `03/18/26` (two digits) or both ways of writing among the dates | text, with the line of the first such cell |
+| one `Total`, a `29.02.2023`, a year of two digits (`03/18/26`, `Jan-27`, `8-Mar-27`) or both ways of writing among the dates | text, with the line of the first such cell |
+| `1926-11-05` or `9999-12-31` in a column of 2026: up to a quarter of the dates, more than 20 years from all others | a date, with a warning that names its line; `types: { Date: 'date' }` says that it is right |
 | only `1.234` in a column of a file with `;` | read as 1.234, with a warning; `decimal: ','` makes it 1234. Each column shows its own decimal sign: chapters 1.1 decide nothing about a turnover |
+| `"1,2"` in a file with `,` between its cells | read as 1.2, with a warning, because it may be a list; `types: { Floors: 'text' }` or `decimal: ','` answers it. It does not make 1.2 of `"1,200"` in another column |
 | `$5` and `€6` in one column, or one `about 6` among numbers | text, with the line of the first such cell |
-| `007`, a number of more than 15 digits, `4010-01` | text: a name, not a quantity and not a month |
+| `007`, a whole number of more than 15 digits, `4010-01` | text: a name, not a quantity and not a month |
+| `$ (300.00)`, `$ -`, as Excel writes accounts | -300 and 0 |
 | empty, `-`, `n/a` among numbers | `null`, counted in `columns[i].missing`; never 0 |
 | lines of nothing but separators, as Excel leaves them | left out |
 | a line with too many cells, an open quote | refused, with its line |
@@ -39,14 +42,14 @@ A whole page from a file, with filter, figures, charts and table: `python script
 | `summarise(rows, { by, value, how, per, split, step, order, limit, most })` | `{ categories, series, step, missing }` for every chart |
 | `measure(rows, { value, how, per })` | one number |
 | `latest(rows, { by, value, how, per, step, back })` | the last period and the one before; `back: 12` compares with the same month a year ago |
-| `filterRows(rows, { Route: 'Loop', Date: { from: '2027-01', to: '2027-02' } })` | the rows that fit; both ends belong to it. A year, quarter (`2027-Q1`), month or day; `01/02/2027` is refused |
+| `filterRows(rows, { Route: 'Loop', Date: { from: '2027-01', to: '2027-02' } })` | the rows that fit; both ends belong to it. A year, quarter (`2027-Q1`), month or day; `01/02/2027` is refused. In a column of months the first or last day of a month stands for the month, and a day between them is refused |
 | `distinct(rows, column)`, `periodName('2027-02')`, `writeCsv(rows)` | values for a select, `Feb 2027`, a file to save (with the `columns` of `readCsv` as second argument the numbers keep `$` and `%`) |
 
 - `how`: `sum` (default), `mean`, `median`, `min`, `max`, `count`, `distinct`.
 - **Rates: `per`, not `mean`.** `value: 'On time', per: 'Planned'` divides the sums. A mean of daily percentages counts a day with one trip as much as a day with forty.
 - Codes that look like months (`2010-01`): `step: 'none'` leaves them as they are.
 - A period without rows stays in the row as `null`, so the line has a gap instead of a shortcut.
-- `limit` and `most` fold the small categories and series into "Other", worked out from its own rows.
+- `limit` and `most` fold the small categories and series into "Other", worked out from its own rows. What is called "Other" in the file goes there too; `other` gives the rest another name.
 - `missing` says how many rows are in no number of the result. Show it when it is not 0.
 - A month that is not over is shorter than the one before: leave it out with `filterRows`, or say so.
 
