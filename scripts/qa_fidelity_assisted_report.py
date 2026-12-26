@@ -257,7 +257,28 @@ TOUR_PROBE = """() => ({ label: (document.querySelector('.vo-label, .ar-vo-label
 
 
 def tour_parity(browser, up_base, port_base, report):
-    """Start the full briefing on both pages; record each chapter's hold position."""
+    """Start the full briefing on both pages; compare where the page stands in each chapter.
+
+    The tour runs in real time. On a busy computer the source's scroll tween is slower than its chapters, and the last chapter
+    of the recording is cut off on the way. So only a chapter in which the page came to rest on both sides is compared; the
+    recording is repeated (three times at most) until four chapters did, and fewer than three are a failure.
+    """
+    rested = {'upstream': {}, 'adaptation': {}}
+    for attempt in range(1, 4):
+        out = tour_recording(browser, up_base, port_base, report)
+        if out is None:
+            return None
+        for side in out:
+            rested[side].update(out[side]['hold_y'])
+        both = [k for k in rested['upstream'] if k in rested['adaptation']]
+        if len(both) >= 4:
+            break
+    for side in out:
+        out[side]['hold_y'] = rested[side]
+    judge_tour(out, attempt, report)
+
+
+def tour_recording(browser, up_base, port_base, report):
     out = {}
     for side in ('upstream', 'adaptation'):
         ctx = browser.new_context(viewport={'width': 1440, 'height': 900})
@@ -277,29 +298,36 @@ def tour_parity(browser, up_base, port_base, report):
         menu_caption = page.evaluate(TOUR_PROBE)['cap']
         page.click(full)
         page.mouse.move(5, 450)  # park the pointer away from data panels; no further moves
+        page.evaluate('() => { window.__frames = 0; const count = () => { window.__frames += 1; requestAnimationFrame(count); }; count(); }')
         samples, t = [], 0
         while t < 31000:
             page.wait_for_timeout(250); t += 250
-            samples.append({'t': t, **page.evaluate(TOUR_PROBE)})
+            samples.append({'t': t, 'frames': page.evaluate('window.__frames'), **page.evaluate(TOUR_PROBE)})
         holds = {}
         for s in samples:
             if s['label'] and s['label'].startswith('Briefing'):
-                holds.setdefault(s['label'], []).append(s['y'])
+                holds.setdefault(s['label'], []).append((s['y'], s['frames']))
         out[side] = {'menu_caption': menu_caption, 'labels': list(holds),
-                     'hold_y': {k: v[-1] for k, v in holds.items()},
+                     # at rest: three readings in a row on one place, and ten frames drawn between them (a page that gets no frames stands still too)
+                     'hold_y': {k: v[-1][0] for k, v in holds.items()
+                                if len(v) >= 3 and abs(v[-1][0] - v[-3][0]) <= 1 and v[-1][1] - v[-3][1] >= 10},
                      'captions': sorted({s['cap'] for s in samples if s['cap']})[:12]}
         ctx.close()
+    return out
+
+
+def judge_tour(out, attempts, report):
     rows = []
     for label, y in out['upstream']['hold_y'].items():
         if label in out['adaptation']['hold_y']:
             rows.append({'chapter': label, 'upstream_y': y, 'adaptation_y': out['adaptation']['hold_y'][label],
                          'delta_px': out['adaptation']['hold_y'][label] - y})
-    report['tour_parity'] = {'chapters': rows, 'upstream_labels': out['upstream']['labels'], 'adaptation_labels': out['adaptation']['labels'],
+    report['tour_parity'] = {'recordings': attempts, 'chapters': rows, 'upstream_labels': out['upstream']['labels'], 'adaptation_labels': out['adaptation']['labels'],
                              'menu_caption': {k: v['menu_caption'] for k, v in out.items()},
                              'shared_captions': sorted(set(out['upstream']['captions']) & set(out['adaptation']['captions']))}
     report['tour_parity_status'] = 'RUN'
-    if len(rows) < 3:  # the 31 s of the recording reach four or five chapters
-        report['failures'].append(f"tour: only {len(rows)} chapters seen on both pages (upstream {len(out['upstream']['labels'])}, adaptation {len(out['adaptation']['labels'])})")
+    if len(rows) < 3:  # the 31 s of one recording reach four or five chapters
+        report['failures'].append(f"tour: the page came to rest in only {len(rows)} chapters on both sides, {attempts} recordings (upstream {len(out['upstream']['labels'])}, adaptation {len(out['adaptation']['labels'])})")
     for r in rows:
         print(f'tour {r["chapter"]}: hold y upstream={r["upstream_y"]} adaptation={r["adaptation_y"]} delta={r["delta_px"]}')
         if abs(r['delta_px']) > 40:

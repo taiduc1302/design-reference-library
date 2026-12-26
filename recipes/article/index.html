@@ -16,7 +16,7 @@ for (const kind of ['error', 'unhandledrejection']) addEventListener(kind, (e) =
   // Some mistakes come without their words: a browser hides those of a file read with response.json().
   const why = e.error ?? e.reason ?? (e.message === 'Script error.' ? { message: 'The console of the browser (F12) names the reason.' } : null); if (document.documentElement.dataset.ready || !(why || e.target.tagName === 'SCRIPT') || document.querySelector('[role=alert]')) return; const said = why?.message ?? 'app.mjs or a file it asks for did not load.';
   const box = document.createElement('p'); box.setAttribute('role', 'alert'); box.style.cssText = 'margin:0;padding:1rem 1.25rem;background:#8C1D18;color:#FFFFFF;font:1rem/1.5 system-ui,sans-serif';
-  box.textContent = location.protocol === 'file:' ? 'This page needs a web server. In its folder run "python -m http.server 8000", then open http://localhost:8000/.' : `This page could not be drawn. ${/JSON/.test(said) ? 'data.json is missing or is not valid JSON: ' : ''}${said} What the page says is in data.json.`; document.body.prepend(box);
+  box.textContent = location.protocol === 'file:' ? 'This page needs a web server. In its folder run "python -m http.server 8000", then open http://localhost:8000/.' : `This page could not be drawn. ${/JSON/.test(said) ? 'data.json is missing or is not valid JSON: ' : ''}${said}${/^\.?\/?\S+\.(csv|tsv|txt): /.test(said) ? '' : ' What the page says is in data.json.'}`; document.body.prepend(box);
 }, true);
 </script>
 <script type="module" src="./app.mjs"></script>
