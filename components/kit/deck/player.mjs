@@ -9,16 +9,21 @@
  * Keys: right, down, Page Down, Space forward; left, up, Page Up, Shift+Space back; Home, End; O all slides; N notes; F full screen.
  */
 export function startPlayer(root, options) {
-  const { keys = 'deck', address = false } = options ?? {};
+  const { keys = 'deck', address = false, start = 0 } = options ?? {};
+  const oneOf = (name, value, all) => { if (value !== undefined && !all.includes(value)) throw new RangeError(`options.${name} must be ${all.map((v) => JSON.stringify(v)).join(' or ')}`); };
+  oneOf('keys', keys, ['deck', 'page']); oneOf('mode', options?.mode, ['present', 'overview', 'read']); oneOf('address', address, [true, false]);
+  if (!Number.isInteger(start)) throw new RangeError('options.start must be a whole number');
   const doc = root.ownerDocument; const win = doc.defaultView;
-  const slides = [...root.querySelectorAll('.kk-slide')];
-  const bar = root.querySelector('.kk-bar'); const count = root.querySelector('.kk-count');
+  let slides; let bar; let count;
+  const find = () => { slides = [...root.querySelectorAll('.kk-slide')]; bar = root.querySelector('.kk-bar'); count = root.querySelector('.kk-count'); };
+  find();
   const NARROW = 640;
-  let at = Math.max(0, Math.min(options?.start ?? 0, slides.length - 1));
+  let at = Math.max(0, Math.min(start, slides.length - 1));
   let mode = options?.mode ?? (root.clientWidth < NARROW ? 'read' : 'present');
   let quiet = 0; let held = Boolean(options?.mode);
 
   const show = () => {
+    const had = root.contains(doc.activeElement);
     root.dataset.mode = mode;
     slides.forEach((s, i) => { s.toggleAttribute('data-current', i === at); });
     bar.hidden = mode === 'read';
@@ -27,15 +32,21 @@ export function startPlayer(root, options) {
     bar.querySelector('[data-do=overview]').setAttribute('aria-pressed', String(mode === 'overview'));
     bar.querySelector('[data-do=notes]').setAttribute('aria-pressed', String(root.hasAttribute('data-notes')));
     bar.querySelector('[data-do=notes]').hidden = !root.querySelector('.kk-notes');
-    for (const s of slides) { if (mode === 'overview') s.tabIndex = 0; else s.removeAttribute('tabindex'); }
+    // Long notes are scrolled with the keys once the focus is in them.
+    for (const s of root.querySelectorAll('.kk-slide, .kk-notes')) { if (mode === (s.matches('.kk-slide') ? 'overview' : 'present')) s.tabIndex = 0; else s.removeAttribute('tabindex'); }
+    keep(had);
   };
+  // Keys count while the focus is in the deck: when what has it goes away (a button at the last slide, a link on the slide before), the deck itself or its marked slide takes it.
+  const keep = (had) => { const e = doc.activeElement; if (keys === 'deck' && had && e !== root && (!root.contains(e) || e.disabled || !e.getClientRects().length || (e.matches('.kk-slide') && mode !== 'overview'))) (mode === 'overview' ? slides[at] : root).focus({ preventScroll: true }); };
+  if (keys === 'deck') root.tabIndex = -1;
+  // Some places (a sandboxed frame) forbid changing the address; the deck works without it.
+  const locate = () => { if (address) try { win.history.replaceState(null, '', `#${slides[at].id}`); } catch { /* no address */ } };
   const go = (i) => {
     const next = Math.max(0, Math.min(i, slides.length - 1));
     if (next === at) return;
     at = next; show();
     if (mode !== 'present') slides[at].scrollIntoView({ block: 'nearest' });
-    // Some places (a sandboxed frame) forbid changing the address; the deck works without it.
-    if (address) try { win.history.replaceState(null, '', `#${slides[at].id}`); } catch { /* no address */ }
+    locate();
   };
   const setMode = (next) => {
     mode = next; show();
@@ -48,7 +59,7 @@ export function startPlayer(root, options) {
     notes: () => { root.toggleAttribute('data-notes'); show(); },
     fullscreen: () => { if (doc.fullscreenElement) doc.exitFullscreen(); else root.requestFullscreen?.().catch(() => {}); },
   };
-  const pick = (event) => { const s = event.target.closest?.('.kk-slide'); if (mode !== 'overview' || !s) return false; at = slides.indexOf(s); setMode('present'); if (address) try { win.history.replaceState(null, '', `#${s.id}`); } catch { /* no address */ } return true; };
+  const pick = (event) => { const s = event.target.closest?.('.kk-slide'); if (mode !== 'overview' || !s) return false; at = slides.indexOf(s); setMode('present'); locate(); return true; };
   const onKey = (event) => {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || mode === 'read') return;
     if (keys !== 'page' && !root.contains(event.target)) return;
@@ -57,6 +68,7 @@ export function startPlayer(root, options) {
     const pressable = el.closest?.('button, a[href], summary, video, audio');
     if (mode === 'overview' && (event.key === 'Enter' || event.key === ' ') && !pressable && pick(event)) { event.preventDefault(); return; }
     if ((event.key === ' ' || event.key === 'Enter') && pressable) return;
+    if (el.closest?.('.kk-notes') && !/^(Arrow(Left|Right)|[onf]|Escape)$/i.test(event.key)) return;
     const step = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1, ' ': event.shiftKey ? -1 : 1 }[event.key];
     if (step) go(at + step); else if (event.key === 'Home') go(0); else if (event.key === 'End') go(slides.length - 1);
     else if (/^[onf]$/i.test(event.key) && !event.shiftKey) doIt[{ o: 'overview', n: 'notes', f: 'fullscreen' }[event.key.toLowerCase()]]();
@@ -67,20 +79,26 @@ export function startPlayer(root, options) {
   };
   const onClick = (event) => { const b = event.target.closest('[data-do]'); if (b && bar.contains(b)) doIt[b.dataset.do](); else if (!event.target.closest('a[href], button')) pick(event); };
   let from = null;
-  const onDown = (event) => { from = event.pointerType === 'mouse' || mode !== 'present' ? null : [event.clientX, event.clientY]; };
+  const onDown = (event) => { wake(); from = event.pointerType === 'mouse' || mode !== 'present' ? null : [event.clientX, event.clientY]; };
   const onUp = (event) => { if (!from) return; const [dx, dy] = [event.clientX - from[0], event.clientY - from[1]]; from = null; if (Math.abs(dx) > 48 && Math.abs(dx) > 2 * Math.abs(dy)) go(at + (dx < 0 ? 1 : -1)); };
   const onHash = () => { const i = slides.findIndex((s) => `#${s.id}` === win.location.hash); if (i >= 0) { at = i; show(); if (mode !== 'present') slides[at].scrollIntoView({ block: 'nearest' }); } };
   // The width of its place decides between slides and reading, unless the caller asked for a mode.
   const watch = typeof win.ResizeObserver === 'function' ? new win.ResizeObserver(() => { if (held) return; const narrow = root.clientWidth < NARROW; if (narrow !== (mode === 'read')) { mode = narrow ? 'read' : 'present'; show(); } }) : null;
 
-  const listeners = [[doc, 'keydown', onKey], [root, 'click', onClick], [root, 'pointerdown', onDown], [root, 'pointerup', onUp], [root, 'pointermove', wake], [root, 'focusin', wake], ...(address ? [[win, 'hashchange', onHash]] : [])];
+  const listeners = [[doc, 'keydown', onKey], [root, 'click', onClick], [root, 'pointerdown', onDown], [root, 'pointerup', onUp], [root, 'pointercancel', () => { from = null; }], [root, 'pointermove', wake], [root, 'focusin', wake], ...(address ? [[win, 'hashchange', onHash]] : [])];
   for (const [on, name, run] of listeners) on.addEventListener(name, run);
   if (address && win.location.hash) onHash();
   show(); wake(); watch?.observe(root);
   return {
     go, setMode(next) { held = next === 'read'; setMode(next); }, next: doIt.next, previous: doIt.previous,
     get index() { return at; }, get mode() { return mode; },
-    destroy() { watch?.disconnect(); win.clearTimeout(quiet); for (const [on, name, run] of listeners) on.removeEventListener(name, run); },
+    /** Takes the slides of another deck, `other` as renderDeck makes it. The place, the mode, open notes and the keys stay. */
+    replace(other) {
+      const had = root.contains(doc.activeElement);
+      Object.assign(root.dataset, { theme: other.dataset.theme, countLabel: other.dataset.countLabel }); root.replaceChildren(...other.childNodes);
+      find(); at = Math.min(at, slides.length - 1); show(); keep(had); locate();
+    },
+    destroy() { root.removeAttribute('tabindex'); watch?.disconnect(); win.clearTimeout(quiet); for (const [on, name, run] of listeners) on.removeEventListener(name, run); },
   };
 }
 

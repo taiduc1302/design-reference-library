@@ -7,7 +7,7 @@ python scripts/build_deck.py --example --out deck.html      # one file: styles, 
 python scripts/build_deck.py --input deck.json --out deck.pdf
 ```
 
-The command measures every slide and fails when the content of one does not fit, so a slide is never cut off unnoticed. In a page of your own: `mountDeck(target, input)` with `../type/type.css`, `../icons/kit-icons.css` and `kit-deck.css`.
+The command measures every slide and fails when the content of one does not fit, so a slide is never cut off unnoticed. In a page of your own: `mountDeck(target, input)` with `../type/type.css` and `kit-deck.css`.
 
 ## Input
 
@@ -25,12 +25,12 @@ The command measures every slide and fails when the content of one does not fit,
 | `figure` | `figure { html }` or `{ src, alt }`, `source?`, `text?` | a chart or a picture |
 | `table` | `table` as in the [print kit](../print/README.md), `source?`, `text?` | up to about six rows |
 
-Write the title as the sentence the slide has to prove, not as a topic. Texts are escaped; `**bold**` and `[words](https://…)` work. `html` is trusted markup. A chart of the chart kit goes into `figure.html`; for the colours of the deck use `var(--kk-accent)`, `var(--kk-quiet)`, `var(--kk-muted)` and `currentColor`.
+Write the title as the sentence the slide has to prove, not as a topic. Texts are escaped; `**bold**` and `[words](https://…)` work. `html` is trusted markup. A chart of the chart kit goes into `figure.html` and grows with the slide; the command adds that kit's stylesheet, a page of your own links `../charts/kit-charts.css`. For the colours of the deck use `var(--kk-accent)`, `var(--kk-quiet)`, `var(--kk-muted)` and `currentColor`.
 
 ## Keys
 
-Right, down, Page Down and Space go forward, left, up, Page Up and Shift+Space back, Home and End to the ends. O shows all slides, N the notes, F the full screen. A swipe works on touch. The bar with the same actions fades while nobody moves.
+Right, down, Page Down and Space go forward, left, up, Page Up and Shift+Space back, Home and End to the ends. O shows all slides, N the notes (press Tab until they have the focus to scroll long ones with the keys), F the full screen. A swipe works on touch. The bar with the same actions fades while nobody moves.
 
-`mountDeck` inside a larger page listens only while the focus is in the deck; `{ keys: 'page', address: true }` is for a page that is only a deck. Notes are on the same screen as the slide: there is no second window for the speaker.
+`mountDeck` inside a larger page listens only while the focus is in the deck; a click on a slide puts it there. `{ keys: 'page', address: true }` is for a page that is only a deck. Two decks in one page need an `id` for each slide: the default ones are `slide-1`, `slide-2` in both. `update(input)` keeps the slide, the mode and open notes. Notes are on the same screen as the slide: there is no second window for the speaker.
 
 **Source and status.** Original code. Not reviewed by the owner; checked in Chromium only.
