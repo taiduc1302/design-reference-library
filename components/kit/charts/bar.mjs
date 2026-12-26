@@ -15,7 +15,7 @@ import { BAR_CHART, tickStep } from '../../fidelity/city-dashboard/city-report-n
 import { assistedBars } from './assisted.mjs';
 import { peachesBars } from './peaches.mjs';
 import { plainBars } from './plain.mjs';
-import { esc, r2, fail, pickStyle, sizeOption, seriesData, numberFormat, describeSeries, srTable, shell, mountChart, approxTextWidth, truncate, highlightOption } from './core.mjs';
+import { esc, r2, fail, pickStyle, sizeOption, seriesData, numberFormat, describeSeries, srTable, shell, mountChart, approxTextWidth, truncate, highlightOption, referenceLabel } from './core.mjs';
 import { ticksBetween } from './scale.mjs';
 
 const FN = 'renderBarChart';
@@ -27,7 +27,7 @@ function reference(option) {
   if (option === undefined || option === null) return { value: 0, label: '', given: false };
   if (typeof option === 'number' && Number.isFinite(option)) return { value: option, label: '', given: true };
   if (typeof option !== 'object' || (option.value !== undefined && (typeof option.value !== 'number' || !Number.isFinite(option.value)))) fail(FN, `options.reference must be a number or { value, label }, got ${JSON.stringify(option)}`);
-  return { value: option.value ?? 0, label: option.label === undefined ? '' : String(option.label), given: true };
+  return { value: option.value ?? 0, label: referenceLabel(FN, option.label), given: true };
 }
 
 function rowsOf(norm, o) {

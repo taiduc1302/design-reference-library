@@ -28,6 +28,7 @@ export const PLAIN_CSS = [
   `@media (prefers-color-scheme:dark){${P}[data-theme='auto']{${roles(true)}}}`,
   `${P} :is(.kc__plot,.kc__canvas){display:block;box-sizing:border-box;max-width:100%;margin:0;padding:0;border:0;background:none}${P} .kc__plot{position:relative}${P} .kc__plot:focus{outline:none}${P} .kc__plot:focus-visible{outline:2px solid var(--kc-focus);outline-offset:2px}`,
   `${P} .kc__canvas>svg{display:block;max-width:100%;height:auto;overflow:visible}`,
+  `${P} :is(.kc__canvas>*,.kc-tip){direction:ltr}`, // text-anchor follows the direction: on a page read from the right the texts would stand on the bars
   `${P} .kc-sr{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}`,
   `${P} .kcx,${P} .kcx text{font:400 12px/1.2 var(--look-font, ${PLAIN_FAMILY});font-variant-numeric:tabular-nums;letter-spacing:normal;word-spacing:normal}`,
   `${P} .kcx text{fill:var(--kc-label);stroke:none;dominant-baseline:central}`,

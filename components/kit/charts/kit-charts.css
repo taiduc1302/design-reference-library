@@ -30,6 +30,8 @@
 .kc .kc__plot:focus-visible { outline: 2px solid var(--kc-focus, #04A8D1); outline-offset: 2px; }
 .kc .kc__canvas { display: block; box-sizing: border-box; max-width: 100%; margin: 0; padding: 0; border: 0; background: none; }
 .kc .kc__canvas > svg, .kc .kc__canvas > figure > svg { max-width: 100%; height: auto; }
+/* The drawing and its numbers count from the left, also on a page that is read from the right: text-anchor and the bars of HTML follow the direction. */
+.kc :is(.kc__canvas > *, .kc-tip) { direction: ltr; }
 .kc-sr, .kc .kc-sr { position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important; border: 0 !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; clip-path: inset(50%) !important; white-space: nowrap !important; }
 
 /* focus cursor + tooltip (kit additions: the ports rely on <title> or pointer-only tooltips) */

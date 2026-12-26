@@ -1,9 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import * as kit from '../kit/charts/index.mjs';
 import { PLAIN_CSS, PLAIN_ROLES } from '../kit/charts/plain-css.mjs';
 import { SLOTS } from '../kit/charts/marks.mjs';
 import { textsOf, faultsOf } from './kit-chart-stress.mjs';
+import { rulesOf } from './css-weight.mjs';
 
 const P = { style: 'plain' };
 const one = (values, categories = values.map((_, i) => `C${i + 1}`), name = 'A') => ({ categories, series: [{ name, values }] });
@@ -21,6 +23,14 @@ test('every chart has the plain style and carries its own rules: no class of a p
   }
   assert.throws(() => plain('LineChart', kit.EXAMPLE_LINE, { theme: 'night' }), /options\.theme must be "light", "dark" or "auto"/);
   assert.equal(kit.renderLineChart(kit.EXAMPLE_LINE.data, kit.EXAMPLE_LINE.options).includes('<style>'), false);
+});
+
+test('right to left: a drawing counts from the left on any page, in every style and in the other kits that draw text in an SVG', () => {
+  // text-anchor follows the direction of the page: there "end" would put a name over the bars, and "start" a value.
+  const kits = new URL('../kit/', import.meta.url); const read = (kit, ending) => readdirSync(new URL(`${kit}/`, kits)).filter((f) => f.endsWith(ending) && f !== 'examples.mjs').map((f) => readFileSync(new URL(`${kit}/${f}`, kits), 'utf8')).join('\n');
+  const drawn = readdirSync(kits, { withFileTypes: true }).filter((d) => d.isDirectory() && read(d.name, '.mjs').includes('text-anchor')).map((d) => d.name); assert.ok(drawn.length > 2, `${drawn}`);
+  for (const kit of drawn) assert.ok(rulesOf(read(kit, '.css')).some((r) => r.body.includes('direction: ltr')), kit);
+  assert.ok(PLAIN_CSS.includes('.kc--plain :is(.kc__canvas>*,.kc-tip){direction:ltr}')); assert.ok(read('charts', '.css').includes('.kc :is(.kc__canvas > *, .kc-tip) { direction: ltr; }'));
 });
 
 test('the slots take the six checked colours in the checked order', () => {
@@ -91,6 +101,29 @@ test('the reference line stops at a value, its name and the values of a line sta
   const all = (html) => textsOf(html).filter((t) => t.cls.startsWith('kcx__val')).map((t) => t.s).join(' '); const whole = { ...P, labels: 'all', format: { decimals: 0 } };
   assert.equal(all(kit.renderLineChart(one([3, 1, 4, 1, 5]), whole)), '3 1 4 1 5', 'with room every value is written');
   const two = kit.renderLineChart({ categories: ['A', 'B', 'C'], series: [{ name: 'Own', values: [30, 10, 30] }, { name: 'Average', role: 'benchmark', values: [8, 8, 8] }] }, whole); assert.match(two, /<text class='kcx__val kcp-over'[^>]*>10</, 'on the line of another series with a rim'); assert.equal(all(two), '30 10 30 Own 8 Average');
+});
+
+test('a dash for a missing value beside zeros stands over the zero line or right of it, never on a name', () => {
+  for (const values of [[0, 0, null], [0, null, 0], [null, 0, 0], [5, 0, null], [-5, 0, null]]) for (const orientation of ['vertical', 'horizontal', 'auto']) for (const width of [200, 560]) for (const more of [{}, { labels: false }, { reference: { value: -4, label: 'Floor' } }]) {
+    assert.deepEqual(faultsOf(kit.renderBarChart(one(values, ['Jan', 'Feb', 'Mar'], 'Accidents'), { ...P, ...more, orientation, width })), [], `${values} ${orientation} ${width} ${JSON.stringify(more)}`);
+  }
+  const dash = (values, orientation) => { const t = textsOf(kit.renderBarChart(one(values, ['Jan', 'Feb', 'Mar']), { ...P, orientation })).find((q) => q.s === '–'); return [t.x0, t.y0].map((v) => v.toFixed(1)).join(' '); }; for (const orientation of ['vertical', 'horizontal']) assert.equal(dash([0, 0, null], orientation), dash([5, 0, null], orientation), orientation);
+  assert.deepEqual(faultsOf(kit.renderBarChart({ categories: ['Jan', 'Feb', 'Mar'], series: [{ name: 'A', values: [0, 0, null] }, { name: 'B', values: [0, null, null] }] }, P)), []);
+});
+
+test('a reference line whose label is null has no name; a label that is no text is refused', () => {
+  for (const [name, style] of [['LineChart', 'plain'], ['BarChart', 'plain'], ['BarChart', 'city']]) for (const orientation of ['vertical', 'horizontal']) {
+    const draw = (label) => bare(kit[`render${name}`](one([40, 55, 60]), { style, orientation, reference: { value: 50, label } })); assert.equal(draw(null), draw(undefined), `${name}, ${style}`); assert.doesNotMatch(draw(null), /null/); assert.equal(draw(2027), draw('2027'));
+    assert.throws(() => draw({ text: 'Plan' }), /options\.reference\.label must be a text, got an object/);
+  }
+});
+
+test('numbers from 1e21 on have an exponent: the axis keeps room for the drawing', () => {
+  for (const power of [20, 21, 23, 39, 69, 99]) for (const width of [200, 320, 560]) for (const name of ['LineChart', 'BarChart', 'StackedBarChart', 'WaterfallChart', 'BulletChart', 'ScatterChart']) {
+    const v = [3, 1.5, 6.02].map((x) => Number(`${x}e${power}`)); const data = name === 'WaterfallChart' ? { steps: v.map((value, i) => ({ name: 'ABC'[i], value })) } : name === 'ScatterChart' ? { series: [{ name: 'A', points: v.map((y, x) => ({ x, y })) }] } : one(v);
+    assert.deepEqual(faultsOf(kit[`render${name}`](data, { ...P, width })), [], `${name}, 6e${power}, ${width} px`);
+  }
+  assert.ok(textsOf(kit.renderLineChart(one([6.02e23, 1.2e24, 9e23]), { ...P, width: 200 })).some((t) => t.s.includes('9e+23')));
 });
 
 test('columns: a name wider than its slot stays whole beside shorter ones and is cut beside another long one', () => {
