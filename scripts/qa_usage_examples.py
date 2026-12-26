@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from datetime import date
 from pathlib import Path
@@ -47,6 +48,14 @@ MEASURE = """(selector) => {
     fontsFailed: [...document.fonts].filter((f) => f.status === 'error').map((f) => f.family),
   };
 }"""
+
+
+def plain(value: str) -> str:
+    """A computed value without the quotes of a font name, and color(srgb 0.004 …) of Safari as rgba(1, …)."""
+    def colour(m):
+        *rgb, alpha = [float(v) for v in re.findall(r'[\d.]+', m.group(1))]
+        return f"rgba({', '.join(str(round(v * 255)) for v in rgb)}, {alpha:g})"
+    return re.sub(r'color\(srgb ([\d. ]+/[\d. ]+)\)', colour, value).replace('"', '')
 
 
 def check_example(page, base: str, entry: dict, example: dict, width: int, height: int, shots: Path | None) -> dict:
@@ -111,6 +120,8 @@ def check_example(page, base: str, entry: dict, example: dict, width: int, heigh
                       style.remove();
                       return value;
                     }""", [probe['css'], probe['selector'], probe['property']])
+                if got and 'expect' in probe and plain(got) == plain(probe['expect']):  # the same value in the words of another browser
+                    got = probe['expect']
                 ok = got is not None and ((got == probe['expect']) if 'expect' in probe else (got != probe['expectNot']))
                 probes.append({**probe, 'got': got, 'ok': ok})
                 if not ok:

@@ -179,7 +179,8 @@ def main() -> None:
         page = browser.new_page()
         page.goto((Path(folder) / 'talk' / 'index.html').as_uri())
         page.wait_for_timeout(500)
-        check('without a web server the page says what to do', 'python -m http.server' in page.evaluate('document.body.innerText'), page.evaluate('document.body.innerText'))
+        if browser.browser_type.name != 'firefox':  # the one of Playwright reads files from the disk, so the page is simply drawn
+            check('without a web server the page says what to do', 'python -m http.server' in page.evaluate('document.body.innerText'), page.evaluate('document.body.innerText'))
         page.close()
 
         made = [subprocess.run(['node', 'write.mjs'], cwd=Path(folder) / n, capture_output=True, text=True).returncode for n in SITES]

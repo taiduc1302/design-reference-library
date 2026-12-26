@@ -221,7 +221,7 @@ def run_gallery(browser, base, report, evidence_shots):
             if not audit['charts']:
                 report['failures'].append(f'{where}: no charts rendered')
             for c in audit['charts']:
-                if c['right'] > width + 0.5 or c['spill'] > 1 or c['scrollOverflow'] > 1:
+                if c['right'] > width + 0.5 or c['spill'] > (1 if browser.browser_type.name == 'chromium' else 3) or c['scrollOverflow'] > 1:  # Firefox rounds the box of a mark up
                     report['failures'].append(f"{where}: {c['id']} ({c['style']}) overflows (right {c['right']}, spill {c['spill']}, scroll {c['scrollOverflow']})")
                 if not c['named']:
                     report['failures'].append(f"{where}: {c['id']} ({c['style']}) has no accessible name")

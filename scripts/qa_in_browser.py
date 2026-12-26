@@ -75,6 +75,17 @@ def main() -> int:
         return listen(self, event, heard[handler])
     api.Page.on = on
     api.Page.remove_listener = lambda self, event, handler: leave(self, event, heard.get(handler, handler) if event == 'pageerror' else handler)
+    take = api.Page.screenshot
+
+    def screenshot(self, **options):
+        try:
+            return take(self, **options)
+        except api.Error as error:
+            if 'larger than' not in str(error) or not options.pop('full_page', False):
+                raise
+            print(f'     {name} draws no picture that high: only the window is taken')
+            return take(self, **options)
+    api.Page.screenshot = screenshot
     context = api.Browser.new_context
 
     def new_context(self, **options):  # only Chromium knows a permission for the clipboard
@@ -83,6 +94,8 @@ def main() -> int:
     api.Browser.new_context = new_context
     sys.argv = [str(path), *rest]
     sys.path.insert(0, str(HERE))
+    evidence = [p for p in (HERE.parent / 'docs' / 'evidence').rglob('*') if p.is_file()]
+    before = {p: (p.stat().st_mtime_ns, p.read_bytes()) for p in evidence}
     try:
         runpy.run_path(str(path), run_name='__main__')
     except NotHere as stop:
@@ -90,6 +103,10 @@ def main() -> int:
         return 3
     except SystemExit as end:
         return end.code if isinstance(end.code, int) else (0 if end.code is None else 1)
+    finally:  # the kept evidence speaks of Chromium
+        for p, (time, content) in before.items():
+            if not p.is_file() or (p.stat().st_mtime_ns != time and p.read_bytes() != content):
+                p.write_bytes(content)
     return 0
 
 
