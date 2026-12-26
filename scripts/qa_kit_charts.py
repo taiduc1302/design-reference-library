@@ -303,7 +303,7 @@ def run_forced(browser, base, report, evidence_shots):
     # every chart must still show marks: count painted, non-transparent SVG shapes / bars
     marks = page.evaluate("""[...document.querySelectorAll('[data-kc]')].map((root) => {
       const id = root.closest('[data-case]')?.dataset.case ?? root.dataset.kc;
-      const els = [...root.querySelectorAll('.kc__canvas path, .kc__canvas circle, .kc__canvas rect, .kc__canvas polygon, .kc__canvas polyline, .kc__canvas line, .kc__canvas [class*="bar"], .kc__canvas img, .kc__canvas td, .kc__canvas text')];
+      const els = [...root.querySelectorAll('.kc__canvas path, .kc__canvas circle, .kc__canvas rect, .kc__canvas polygon, .kc__canvas polyline, .kc__canvas line, .kc__canvas [class*="bar"], .kc__canvas img, .kc__canvas td, .kc__canvas text, .kc__canvas .kcp-pill')];
       const visible = els.filter((el) => { const s = getComputedStyle(el); const b = el.getBoundingClientRect(); return b.width > 0 && b.height > 0 && s.visibility !== 'hidden' && s.opacity !== '0'; }).length;
       return { id, visible, empty: root.dataset.empty === 'true' };
     })""")
@@ -334,13 +334,13 @@ TEXT_AUDIT = """[...document.querySelectorAll('svg.kcx')].map((svg) => {
   });
   return { id, texts: texts.length, faults };
 })"""
-# what a reader sees of each part in forced colours: its fill, and whether its texture (or its growing square) is shown
+# what a reader sees of each part in forced colours: its fill or its dashes, and whether its texture (or its growing square) is shown
 SIGN_AUDIT = """[...document.querySelectorAll('svg.kcx')].map((svg) => {
   const signs = new Map();
   for (const g of svg.querySelectorAll('.kcx__legend [data-kc-t], g[data-kc-t]')) {
-    const m = g.querySelector('.kcm'); if (!m) continue;
+    const m = g.querySelector('.kcp-line') ?? g.querySelector('.kcm'); if (!m) continue; // a line is told by its dashes
     const t = g.querySelector('.kcm-t'); const s = getComputedStyle(m);
-    const shape = m.classList.contains('kcm-dot') ? m.getAttribute('d').replace(/[-\\d.\\s]/g, '') : '';
+    const shape = m.classList.contains('kcp-line') ? s.strokeDasharray : m.classList.contains('kcm-dot') ? (m.getAttribute('d') ?? m.tagName).replace(/[-\\d.\\s]/g, '') : '';
     signs.set(g.getAttribute('style').split(',')[0], `${s.fill} ${s.stroke} ${t && getComputedStyle(t).display !== 'none' ? t.getAttribute('fill').replace(/.*-/, '') : 'plain'} ${shape}`);
   }
   const cells = [...svg.querySelectorAll('.kcm-size')];

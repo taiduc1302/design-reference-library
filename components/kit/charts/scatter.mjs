@@ -97,7 +97,7 @@ function city(series, o, env) {
 
   const body = () => {
     let s = top.svg + label(0, top.height + 7, yName, { cls: 'kcx__axis' }) + label(x1, H - 6, xName, { cls: 'kcx__axis', anchor: 'end' });
-    s += grid(yAxis, yTicks, { at: py, vertical: true, from: x0, to: x1, labelAt: x0 - 6 }) + grid(xAxis, xTicks, { at: px, vertical: false, from: y0, to: y1, labelAt: y1 + 11 });
+    s += grid(yAxis, yTicks, { at: py, vertical: true, from: x0, to: x1, labelAt: x0 - 6 }) + grid(xAxis, xTicks, { at: px, vertical: false, from: y0, to: y1, labelAt: y1 + 13 });
     if (xAxis.min < 0 && xAxis.max > 0) s += `<path class='kcx__zero' d='M${r2(px(0))} ${r2(y0)}V${r2(y1)}'/>`;
     if (yAxis.min < 0 && yAxis.max > 0) s += `<path class='kcx__zero' d='M${r2(x0)} ${r2(py(0))}H${r2(x1)}'/>`;
     series.forEach((_, k) => { s += `<g${markStyle(SLOTS[k])}>${drawn.filter((p) => p.k === k).map((p) => dot(k, px(p.x), py(p.y))).join('')}</g>`; });

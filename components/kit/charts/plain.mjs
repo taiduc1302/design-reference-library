@@ -4,7 +4,7 @@
  */
 import { esc, r2, fail, sizeOption, numberFormat, describeSeries, srTable, shell, oneOf, highlightOption } from './core.mjs';
 import { drawable, niceAxis } from './scale.mjs';
-import { SLOTS, colorOf, markStyle, textures, flag, needHeight, ruler, fitText, label, axisLabels, legend, swatch, grid, overhang, bandLabels, drawing } from './marks.mjs';
+import { SLOTS, colorOf, markStyle, textures, flag, needHeight, ruler, fitText, label, axisLabels, legend, swatch, mark, grid, overhang, bandLabels, drawing } from './marks.mjs';
 import { PLAIN_CSS } from './plain-css.mjs';
 
 const LINE = 'renderLineChart'; const BAR = 'renderBarChart';
@@ -70,7 +70,7 @@ export function plainLine(norm, o, env) {
   let named = false; let at = null;
   if (!norm.empty && many && labels !== 'none' && o.legend !== true && ends.every((e) => e.v !== null) && Math.max(...ends.map((e) => endWidth(e, true))) <= W * 0.32) { at = spread(10); named = at !== null; }
   const items = (id) => (many && !named && flag(LINE, 'legend', o.legend, true) ? norm.series.map((s, k) => ({ name: s.name, w: 16, key: (x, y) => `<g${markStyle(slot[k])}><path class='kcp-line'${slot[k] === BENCHMARK ? " data-dash=''" : ''} d='M${r2(x)} ${r2(y)}h16'/></g>` })) : []);
-  const legendHeight = legend(items(''), { width: W, text: width }).height; const y0 = legendHeight + 10;
+  const legendHeight = legend(items(''), { width: W, text: width }).height; const y0 = legendHeight + (labels === 'all' ? 20 : 10);
   if (!norm.empty) needHeight(LINE, H, y0 + 60, 'the legend and the lines');
   if (!norm.empty && !named && labels !== 'none') at = spread(y0);
   const x0 = tickWidth + 10; const right = at && at.length ? Math.max(...at.map((e) => endWidth(e, named))) + 10 : 6;
@@ -123,8 +123,8 @@ export function plainBars(norm, o, env) {
   const vertical = wanted === 'vertical' || (wanted === 'auto' && n <= 14 && bandLabels(norm.labels, (probe - 12) / Math.max(1, n), width).fits);
   const slot = (r, k) => (m > 1 ? SLOTS[k] : highlight !== null && r.name !== highlight ? QUIET : SLOTS[0]);
   const items = (id) => (m > 1 && flag(BAR, 'legend', o.legend, true) ? norm.series.map((s, k) => ({ name: s.name, key: swatch(id, SLOTS[k]) })) : []);
-  const legendHeight = legend(items(''), { width: probe, text: width }).height; const step = m === 1 ? 30 : m * 17 + 12;
-  const { width: W, height: H } = sizeOption(BAR, o, env, { width: 560, height: vertical ? 240 : legendHeight + n * step + 8 }, { width: 200, height: 60 });
+  const legendHeight = legend(items(''), { width: probe, text: width }).height; const step = m === 1 ? 30 : m * 17 + 12; const over = !vertical && reference?.label ? 16 : 0; // the name of the reference line stands over the bars
+  const { width: W, height: H } = sizeOption(BAR, o, env, { width: 560, height: vertical ? 240 : legendHeight + n * step + 8 + over }, { width: 200, height: 60 });
   if (!norm.empty) needHeight(BAR, H, legendHeight + (vertical ? 90 : 10 + n * m * 8), vertical ? 'the legend and the columns' : `the legend and ${n} rows of bars`);
   const values = rows.flatMap((r) => r.values).filter((v) => v !== null).concat(reference ? [reference.value] : []);
   const names = (band) => bandLabels(rows.map((r) => r.name), band, width);
@@ -132,13 +132,13 @@ export function plainBars(norm, o, env) {
   // A value at every bar replaces the axis; where the values do not fit, or are not wanted, the axis comes back.
   const thickOf = (band) => Math.min((band * (m === 1 ? 0.62 : 0.78) - (m - 1) * 2) / m, vertical ? 56 / Math.sqrt(m) : 20);
   const widest = Math.max(0, ...rows.flatMap((r) => r.values).map((v) => (v === null ? 8 : width(fmt(v)))));
-  const wantLabels = flag(BAR, 'labels', o.labels, true); const roughBand = vertical ? (W - 4) / Math.max(1, n) : (H - legendHeight - 8) / Math.max(1, n);
+  const wantLabels = flag(BAR, 'labels', o.labels, true); const roughBand = vertical ? (W - 4) / Math.max(1, n) : (H - legendHeight - 8 - over) / Math.max(1, n);
   const labels = wantLabels && (vertical ? widest <= (m === 1 ? roughBand - 4 : thickOf(roughBand) + 2) : thickOf(roughBand) >= 9);
   const axis = norm.empty ? null : axisOption(BAR, o.axis, values, true, vertical ? Math.max(2, Math.min(5, Math.floor(H / 45))) : 4); const ticks = labels || norm.empty ? [] : axisLabels(BAR, o, axis.ticks); const tickWidth = Math.max(0, ...ticks.map(width)); const side = overhang(ticks, width);
   const lo = norm.empty ? 0 : labels ? Math.min(0, ...values, o.axis?.min ?? 0) : axis.min; const hi = norm.empty ? 1 : labels ? Math.max(0, ...values, o.axis?.max ?? 0) : axis.max; const span = hi - lo || 1;
   const nameWidth = vertical ? 0 : Math.min(Math.max(0, ...rows.map((r) => width(r.name))) + 10, W * 0.4); const room = labels ? widest + 7 : 0; const negative = lo < 0;
   const x0 = vertical ? (tickWidth ? tickWidth + 10 : 1) : Math.max(nameWidth + (negative ? room : 0), side[0]); const x1 = vertical ? W - 1 : W - Math.max(room, side[1], 2);
-  const y0 = legendHeight + (vertical ? (labels ? 18 : 8) : 4); const y1 = H - (vertical ? (labels && negative ? 40 : 24) : ticks.length ? 22 : 4);
+  const y0 = legendHeight + (vertical ? (labels ? 18 : 8) : 4 + over); const y1 = H - (vertical ? (labels && negative ? 40 : 24) : ticks.length ? 22 : 4);
   const at = (v) => { const t = (v - lo) / span; return vertical ? y1 - t * (y1 - y0) : x0 + t * (x1 - x0); }; const band = (vertical ? x1 - x0 : y1 - y0) / Math.max(1, n); const thick = Math.max(1, thickOf(band)); const named = names(band);
   const cross = (r, k, j) => (vertical ? x0 : y0) + band * (r + 0.5) - (m * thick + (m - 1) * 2) / 2 + j * (thick + 2);
 
@@ -151,7 +151,7 @@ export function plainBars(norm, o, env) {
       const c = cross(k, r, j); const centre = c + thick / 2;
       if (v === null) { drawn += label(vertical ? centre : at(0) + 6, vertical ? at(0) - 9 : centre, '–', { anchor: vertical ? 'middle' : 'start' }); return; }
       const a = at(0); const b = at(v); const s = slot(r, j); const text = fmt(v); const out = v < 0 ? -1 : 1;
-      if (v !== 0) drawn += `<g${markStyle(s)}><path class='kcm' d='${bar(vertical, a, b, c, thick)}'/>${o.patterns === true && s.texture > 0 ? `<path class='kcm-t' d='${bar(vertical, a, b, c, thick)}' fill='url(#ID-t${s.texture})'/>` : ''}</g>`;
+      if (v !== 0) drawn += `<g${markStyle(s)}>${mark('ID', s, bar(vertical, a, b, c, thick))}</g>`;
       if (labels) drawn += vertical ? label(centre, b - out * 9, text, { cls: 'kcx__val', anchor: 'middle' }) : label(b + out * 6, centre, text, { cls: 'kcx__val', anchor: out < 0 ? 'end' : 'start' });
       points.push({ index: r.i, x: vertical ? centre : (a + b) / 2, y: vertical ? (a + b) / 2 : centre, w: vertical ? thick : Math.max(Math.abs(b - a), 1), h: vertical ? Math.max(Math.abs(b - a), 1) : thick, title: r.name, rows: [{ name: norm.series[j].name, value: text, color: colorOf(s) }, ...(reference ? [{ name: reference.label || 'Reference', value: fmt(reference.value), color: 'transparent' }] : [])] });
     });
@@ -160,7 +160,7 @@ export function plainBars(norm, o, env) {
     let s = textures(id, norm.series.map((_, k) => SLOTS[k].texture)) + legend(items(id), { width: W, text: width }).svg;
     if (ticks.length) s += grid(axis, ticks, vertical ? { at, vertical, from: x0, to: x1, labelAt: x0 - 8 } : { at, vertical, from: y0, to: y1, labelAt: y1 + 13 });
     s += drawn.replaceAll('url(#ID-', `url(#${id}-`) + `<path class='kcx__zero' d='${vertical ? `M${r2(x0)} ${r2(at(0))}H${r2(x1)}` : `M${r2(at(0))} ${r2(y0)}V${r2(y1)}`}'/>`;
-    if (reference) s += `<path class='kcp-ref' d='${vertical ? `M${r2(x0)} ${r2(at(reference.value))}H${r2(x1)}` : `M${r2(at(reference.value))} ${r2(y0)}V${r2(y1)}`}'/>${reference.label ? (vertical ? label(x1, at(reference.value) - 8, reference.label, { anchor: 'end' }) : label(at(reference.value) + 4, y1 + 2, reference.label)) : ''}`;
+    if (reference) s += `<path class='kcp-ref' d='${vertical ? `M${r2(x0)} ${r2(at(reference.value))}H${r2(x1)}` : `M${r2(at(reference.value))} ${r2(y0)}V${r2(y1)}`}'/>${reference.label ? (vertical ? label(x1, at(reference.value) - 8, reference.label, { anchor: 'end' }) : label(Math.min(at(reference.value), W - width(reference.label)), y0 - 9, reference.label)) : ''}`;
     return s;
   };
   return drawing({ fn: BAR, chart: 'bar', title, W, H, o, env, points, empty: norm.empty, body, seed: [norm.categories, norm.series], desc: describeSeries(norm, fmt) + (reference ? ` ${reference.label || 'Reference'}: ${fmt(reference.value)}.` : ''), table: o.table ? srTable(norm, fmt, title) : '', attrs: ` data-kc-orientation='${vertical ? 'vertical' : 'horizontal'}'` });

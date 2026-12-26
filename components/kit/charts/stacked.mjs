@@ -83,6 +83,7 @@ function city(norm, o, env) {
   const points = [];
   const body = (id) => {
     let s = textures(id, norm.series.map((_, k) => SLOTS[k].texture)) + legend(items(id), { width: W, text: width }).svg;
+    let last = { end: -Infinity, y: 0 }; // the total drawn last
     s += grid(axis, ticks, vertical ? { at, vertical, from: x0, to: x1, labelAt: x0 - 6 } : { at, vertical, from: y0, to: y1, labelAt: y1 + 12 });
     rows.forEach((r, k) => {
       const mid = (vertical ? x0 : y0) + band * (k + 0.5);
@@ -103,7 +104,10 @@ function city(norm, o, env) {
         s += `<g${markStyle(SLOTS[j])}>${mark(id, SLOTS[j], vertical ? box(mid - thick / 2, lo, thick, len) : box(lo, mid - thick / 2, len, thick))}` +
           (labels && room ? label(vertical ? mid : lo + len / 2, vertical ? lo + len / 2 : mid, text, { cls: 'kcx__on', anchor: 'middle' }) : '') + '</g>';
       });
-      if (total(r)) s += vertical ? label(mid, at(r.up) - 8, total(r), { cls: 'kcx__val', anchor: 'middle' }) : label(at(r.up) + 5, mid, total(r), { cls: 'kcx__val' });
+      if (total(r) && vertical) { // a total that would touch the axis moves in; one that would touch its neighbour is left to the tooltip and the table
+        const half = width(total(r)) / 2; const x = Math.max(mid, x0 - 4 + half); const y = at(r.up) - 8;
+        if (x - half > last.end + 3 || Math.abs(y - last.y) > 12) { s += label(x, y, total(r), { cls: 'kcx__val', anchor: 'middle' }); last = { end: x + half, y }; }
+      } else if (total(r)) s += label(at(r.up) + 5, mid, total(r), { cls: 'kcx__val' });
     });
     return s + `<path class='kcx__zero' d='${vertical ? `M${x0} ${at(0)}H${x1}` : `M${at(0)} ${y0}V${y1}`}'/>`;
   };
