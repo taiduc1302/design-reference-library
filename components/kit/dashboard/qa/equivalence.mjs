@@ -26,7 +26,7 @@ import { BASE_INSIGHT, INSIGHT_STATES } from '../../../fidelity/city-performance
 import { renderInsightPanel, insightPanelBody } from '../insight-panel.mjs';
 import { renderDataTable } from '../data-table.mjs';
 import { renderKitItem } from '../items.mjs';
-import { FERRY_TABLES, FERRY_BAR_LISTS, FERRY_STATUSES, FERRY_RINGS, FERRY_TIMELINES, FERRY_EMPTY_STATES } from '../examples/ferry.mjs';
+import { FERRY_TABLES, FERRY_BAR_LISTS, FERRY_STATUSES, FERRY_TRACKERS, FERRY_RINGS, FERRY_TIMELINES, FERRY_EMPTY_STATES } from '../examples/ferry.mjs';
 
 const CITY_CSS = ['/components/fidelity/city-dashboard/city-dashboard.css', '/components/fidelity/city-dashboard/city-report.css'];
 const KIT_CSS = ['/components/kit/dashboard/kit-dashboard.css'];
@@ -116,6 +116,7 @@ export const CASES = {
   'bar-list/ferry': blockCase('bar-list', FERRY_BAR_LISTS, [340, 400]),
   'bar-list/ferry-links': blockCase('bar-list', FERRY_BAR_LISTS, [340, 200], 'topThree'),
   'status-dot/ferry': blockCase('status-dot', FERRY_STATUSES, [340, 130], 'list'),
+  'tracker/ferry': blockCase('tracker', FERRY_TRACKERS, [420, 170]),
   'progress-ring/ferry': blockCase('progress-ring', FERRY_RINGS, [300, 200]),
   'timeline/ferry': blockCase('timeline', FERRY_TIMELINES, [480, 240], 'byDay'),
   'timeline/ferry-narrow': blockCase('timeline', FERRY_TIMELINES, [320, 320]),

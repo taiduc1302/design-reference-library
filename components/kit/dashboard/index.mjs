@@ -12,6 +12,7 @@ export { renderNotificationPanel, renderNotificationOverlay, mountNotificationPa
 export { renderInsightPanel, mountInsightPanel, EXAMPLE_INSIGHT_PANEL, INSIGHT_PANEL_SIZE, INSIGHT_TONES } from './insight-panel.mjs';
 export { renderDataTable, mountDataTable, tableView, nextTableState, formatNumber, EXAMPLE_DATA_TABLE, TABLE_LABELS } from './data-table.mjs';
 export { renderBarList, mountBarList, barListRows, EXAMPLE_BAR_LIST } from './bar-list.mjs';
+export { renderTracker, mountTracker, EXAMPLE_TRACKER } from './tracker.mjs';
 export { renderStatusDot, mountStatusDot, EXAMPLE_STATUS_DOT, STATUS_SHAPES } from './status-dot.mjs';
 export { renderProgressRing, mountProgressRing, formatShare, EXAMPLE_PROGRESS_RING } from './progress-ring.mjs';
 export { renderTimeline, mountTimeline, EXAMPLE_TIMELINE } from './timeline.mjs';

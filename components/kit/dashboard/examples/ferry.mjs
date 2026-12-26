@@ -5,6 +5,8 @@
  * examples/ferry-dashboard.html.
  */
 
+import { EXAMPLE_TRACKER } from '../tracker.mjs';
+
 // ---------------------------------------------------------------- dataset
 export const FERRY = Object.freeze({
   network: 'Harbourline Ferry Network',
@@ -292,7 +294,7 @@ export const FERRY_TABLES = Object.freeze({
   empty: { caption: 'Cancelled sailings today', columns: ROUTE_COLUMNS, rows: [], empty: { title: 'No cancellations', text: 'Every sailing of today has left or is on time.' } },
 });
 
-// ---------------------------------------------------------------- blocks: bar list, status dot, progress ring, timeline, empty state, skeleton
+// ---------------------------------------------------------------- blocks: bar list, status dot, tracker, progress ring, timeline, empty state, skeleton
 const byRiders = FERRY.routes.map((r) => ({ label: r.name, value: Math.round(r.ridership * 1000) }));
 export const FERRY_BAR_LISTS = Object.freeze({
   base: { title: 'Passengers by route', nameLabel: 'Route', valueLabel: 'June 2026', items: byRiders },
@@ -306,6 +308,14 @@ export const FERRY_STATUSES = Object.freeze({
   single: { tone: 'good', label: 'In service' },
   marksOnly: { title: 'Vessels', items: [{ tone: 'good', label: 'Vessel 1: in service', hideLabel: true }, { tone: 'good', label: 'Vessel 2: in service', hideLabel: true }, { tone: 'bad', label: 'Vessel 3: withdrawn', hideLabel: true }] },
   long: { title: 'Long wording', items: [{ tone: 'warning', label: LONG, detail: 'Runs only when the swell at the outer berth is below 1.5 metres, decided at 17:00 each day' }] },
+});
+const SEASON = Array.from({ length: 90 }, (_, i) => { const day = new Date(Date.UTC(2026, 3, 1 + i)); const tone = i % 41 === 17 ? 'bad' : i % 23 === 9 ? 'warning' : i % 30 === 3 ? 'neutral' : i === 88 ? 'accent' : 'good'; return { label: `${day.getUTCDate()} ${['April', 'May', 'June'][day.getUTCMonth() - 3]}`, tone, ...(tone === 'bad' ? { detail: 'east wind above 17 m/s' } : {}) }; });
+export const FERRY_TRACKERS = Object.freeze({
+  base: EXAMPLE_TRACKER,
+  season: { title: `${K.name}, the last 90 days`, words: { good: 'In service', warning: 'Delays', bad: 'Suspended', accent: 'Extra sailings', neutral: 'No service planned' }, items: SEASON },
+  few: { title: 'Trial runs', words: { good: 'Passed', bad: 'Failed' }, from: 'First', to: 'Third', items: [{ label: 'Run 1', tone: 'bad', detail: 'ramp sensor' }, { label: 'Run 2', tone: 'good' }, { label: 'Run 3', tone: 'good' }] },
+  one: { title: 'Inspection', words: { neutral: 'Not done yet' }, items: [{ label: '12 June', tone: 'neutral' }] },
+  long: { title: LONG, display: '8 of 14 days as in the timetable', words: { good: 'Every sailing as in the published timetable', warning: 'At least one sailing left more than fifteen minutes late' }, notes: 'What happened on these {count} days', items: Array.from({ length: 14 }, (_, i) => ({ label: `Day ${i + 1} of the open-water trial`, tone: i % 7 < 4 ? 'good' : 'warning', detail: i % 7 < 4 ? undefined : LONG })) },
 });
 export const FERRY_RINGS = Object.freeze({
   base: { label: 'On-time departures', value: K.punctuality, decimals: 1, target: 95, caption: `${K.name}, June 2026` },
@@ -333,7 +343,7 @@ export const FERRY_EMPTY_STATES = Object.freeze({
 export const FERRY_SKELETONS = Object.freeze({
   'stat-card': FERRY_STAT_CARDS.punctuality, 'page-header': FERRY_PAGE_HEADERS.base, 'chart-header': FERRY_CHART_HEADERS.base, toggle: FERRY_TOGGLES.three, 'tile-slicer': FERRY_TILES.four,
   'filter-panel': FERRY_FILTERS.base, 'notification-panel': FERRY_NOTICES.base, 'insight-panel': FERRY_INSIGHTS.base, 'data-table': FERRY_TABLES.base,
-  'bar-list': FERRY_BAR_LISTS.base, 'status-dot': FERRY_STATUSES.list, 'progress-ring': FERRY_RINGS.base, timeline: FERRY_TIMELINES.base, 'empty-state': FERRY_EMPTY_STATES.search,
+  'bar-list': FERRY_BAR_LISTS.base, 'status-dot': FERRY_STATUSES.list, tracker: FERRY_TRACKERS.base, 'progress-ring': FERRY_RINGS.base, timeline: FERRY_TIMELINES.base, 'empty-state': FERRY_EMPTY_STATES.search,
 });
 
 // ---------------------------------------------------------------- every colour role (shown with ?contrast=aa only)

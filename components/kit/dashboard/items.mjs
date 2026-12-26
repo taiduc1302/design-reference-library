@@ -11,6 +11,7 @@ import { renderNotificationPanel } from './notification-panel.mjs';
 import { renderInsightPanel } from './insight-panel.mjs';
 import { renderDataTable } from './data-table.mjs';
 import { renderBarList } from './bar-list.mjs';
+import { renderTracker } from './tracker.mjs';
 import { renderStatusDot } from './status-dot.mjs';
 import { renderProgressRing } from './progress-ring.mjs';
 import { renderTimeline } from './timeline.mjs';
@@ -30,6 +31,7 @@ export const KIT_RENDERERS = Object.freeze({
   'data-table': renderDataTable,
   'bar-list': renderBarList,
   'status-dot': renderStatusDot,
+  tracker: renderTracker,
   'progress-ring': renderProgressRing,
   timeline: renderTimeline,
   'empty-state': renderEmptyState,

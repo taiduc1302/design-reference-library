@@ -42,6 +42,7 @@ export const SKELETON_INPUTS = Object.freeze({
   'data-table': { caption: words(6, 6), columns: [{ key: 'a', label: w(5) }, { key: 'b', label: w(7), align: 'end' }, { key: 'c', label: w(6), align: 'end' }], rows: [1, 2, 3, 4, 5].map((i) => ({ a: words(7, 3 + i), b: w(5), c: w(6) })) },
   'bar-list': { title: words(10, 2, 5), items: [100, 78, 55, 34, 20].map((value, i) => ({ label: words(7, 7 - i), value })) },
   'status-dot': { label: words(7, 5) },
+  tracker: { title: words(5, 8), words: { good: w(6) }, items: Array.from({ length: 30 }, () => ({ label: words(2, 4), tone: 'good' })) },
   'progress-ring': { label: words(7, 6), value: null, display: w(3) },
   timeline: { title: words(8, 6), items: [1, 2, 3].map(() => ({ time: w(5), title: words(6, 7, 4), body: words(5, 7, 6, 5) })) },
   'empty-state': { title: words(6, 8), text: words(6, 7, 5, 6) },

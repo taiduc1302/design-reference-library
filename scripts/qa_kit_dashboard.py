@@ -574,7 +574,7 @@ UNBROKEN_JS = """async ([kit, only]) => {
         'notification-panel': [{ title: W, subtitle: W, badge: W, items: [{ title: W, label: W, meta: W, body: [W, { value: W }, { strong: W }] }], footer: { title: W, label: W, body: W } }, { title: W, items: [], empty: W }],
         'insight-panel': [{ title: W, body: [W, { value: W }, { strong: W }], explanation: W }],
         'bar-list': [{ title: W, nameLabel: W, valueLabel: W, items: [{ label: W, value: 3, note: W, display: W.slice(0, 60), href: '#a' }, { label: W, value: 1 }, { label: W, value: 0 }], limit: 2, more: W }, { title: W, items: [], empty: W }],
-        'status-dot': [{ label: W, detail: W }, { title: W, items: [{ label: W, detail: W }, { label: W }] }], 'progress-ring': ['stack', 'row'].map((layout) => ({ label: W, value: 1, target: 50, targetLabel: W, caption: W, layout })),
+        'status-dot': [{ label: W, detail: W }, { title: W, items: [{ label: W, detail: W }, { label: W }] }], tracker: [{ title: W, display: W.slice(0, 40), words: { good: W, bad: W }, notes: W, from: W, to: W, items: [{ label: W, tone: 'good' }, { label: W, tone: 'bad', detail: W }] }], 'progress-ring': ['stack', 'row'].map((layout) => ({ label: W, value: 1, target: 50, targetLabel: W, caption: W, layout })),
         timeline: [{ title: W, items: [{ time: W.slice(0, 40), title: W, body: [W, { strong: W }], group: W, current: true, href: '#b' }, { time: '1', title: W, group: W }], currentLabel: W.slice(0, 24) }],
         'empty-state': [{ title: W, text: W, actions: [one, two] }, { title: W, text: W, actions: [{ ...one, href: '#a' }] }], skeleton: [{ item: 'bar-list', label: W, input: { title: W, items: [{ label: W, value: 1 }] } }, { item: 'empty-state', input: { title: W, actions: [one] } }],
     };
@@ -707,7 +707,7 @@ def interaction(browser, base, report, only):
     if not only or 'data-table' in only:
         data_table(browser, base, check)
     blocks(browser, base, check, only)
-    if not only or 'report-shell' in only or only & {'bar-list', 'status-dot', 'progress-ring', 'timeline', 'empty-state', 'skeleton'}:
+    if not only or 'report-shell' in only or only & {'bar-list', 'status-dot', 'tracker', 'progress-ring', 'timeline', 'empty-state', 'skeleton'}:
         blocks_in_shell(browser, base, check)
 
     if not only or only & {'toggle', 'tile-slicer', 'report-shell'}:
@@ -1001,6 +1001,21 @@ def blocks(browser, base, check, only):
         page = open_page(browser, f'{base}{KIT}/examples/items.html?item=status-dot', 1280, 'reduce')
         check('status dot: with reduced motion nothing pulses', page.evaluate("document.getAnimations().length") == 0)
         page.close()
+    if wanted('tracker'):
+        for width in (1280, 390):
+            page = open_page(browser, f'{base}{KIT}/examples/items.html?item=tracker', width)
+            marks = page.evaluate("""(() => [...document.querySelectorAll('.kd-track')].map((t) => { const cells = [...t.querySelectorAll('.kd-track__list > li')]; const box = cells.map((e) => e.getBoundingClientRect()); const list = t.querySelector('.kd-track__list').getBoundingClientRect();
+                const looks = new Map([...t.querySelectorAll('.kd-track__cell')].map((e) => { const s = getComputedStyle(e); return [e.dataset.tone, [s.backgroundImage, s.backgroundSize, s.backgroundPosition, s.borderTopWidth].join()]; }));
+                const shapes = new Set([...t.querySelectorAll('.kd-track__cell')].map((e) => { const s = getComputedStyle(e); return [e.dataset.tone, s.backgroundSize, s.backgroundPosition, s.borderTopWidth].join('|'); }));
+                return { n: cells.length, narrowest: Math.min(...box.map((b) => b.width)), sameWidth: Math.max(...box.map((b) => b.width)) - Math.min(...box.map((b) => b.width)) < 0.6, inside: box.every((b) => b.left >= list.left - 0.5 && b.right <= list.right + 0.5), filled: Math.abs(Math.max(...box.map((b) => b.right)) - list.right) < 1.5,
+                    order: box.every((b, i) => !i || b.top > box[i - 1].top || b.left > box[i - 1].left), tones: looks.size, looks: new Set([...looks.values()].map((v) => v.replace(/rgb[^)]*\\)/g, ''))).size, shapes: shapes.size }; }))()""")
+            check(f'tracker {width}: marks of one width fill the row in the order of time, none under 6 px, every state has its own shape', [m['n'] for m in marks] == [30, 90, 3, 1, 14] and all(m['sameWidth'] and m['inside'] and m['filled'] and m['order'] and m['narrowest'] >= 5.9 and m['looks'] == m['tones'] == m['shapes'] for m in marks), marks)
+            page.locator("[data-variant='base'] summary").focus()
+            page.keyboard.press('Enter')
+            said = page.locator("[data-variant='base'] details li").all_inner_texts()
+            check(f'tracker {width}: the keyboard opens the details', said == ['4 June Open with delays: fog until 9:20', '11 June Closed: east wind, 19 m/s', '12 June Closed: east wind, 17 m/s', '13 June Open with delays: one ramp in use'], said)
+            check(f'tracker {width}: no console errors', not page.errors, page.errors[:2])
+            page.close()
     if wanted('progress-ring'):
         page = open_page(browser, f'{base}{KIT}/examples/items.html?item=progress-ring', 1280, 'reduce')
         rings = page.evaluate(f"""async () => {{
@@ -1108,7 +1123,7 @@ def blocks_in_shell(browser, base, check):
                 if (Math.abs(real[0] - bones[0]) > 1 || Math.abs(real[1] - bones[1]) > (item === 'insight-panel' ? 20 : 1)) off.push([item, real, bones]);
             }}
             d.remove(); return {{ n, off }}; }}""")
-        check(f'skeleton in a report shell {width}: its frame has the size the item gets there (within 1 px, the insight panel within one line)', moved['n'] == 14 and not moved['off'], moved)
+        check(f'skeleton in a report shell {width}: its frame has the size the item gets there (within 1 px, the insight panel within one line)', moved['n'] == 15 and not moved['off'], moved)
         low = page.evaluate("""(() => { const v = document.querySelector("[data-kd-id='low']"); const b = v.querySelector('.kd-bars'); b.scrollTop = 1e4; const last = [...v.querySelectorAll('.kd-bars__row')].pop().getBoundingClientRect(); const f = v.getBoundingClientRect();
             return { scrolls: b.scrollHeight > b.clientHeight + 1, last: last.top >= f.top && last.bottom <= f.bottom + 1 }; })()""")
         check(f"blocks in a report shell {width}: {'a frame that is too low scrolls to the last row' if width == 1440 else 'stacked, the same block is as high as it needs'}", low == {'scrolls': width == 1440, 'last': True}, low)

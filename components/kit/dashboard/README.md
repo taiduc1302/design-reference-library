@@ -41,6 +41,7 @@ const view = mountStatCard(document.querySelector('#card'), {
 | `NotificationPanel` | title, subtitle, badge, 0–8 toned cards (label, meta, title, text with highlighted values), a light closing card, an empty state | 280 × 720; `height: 'auto'` follows the content |
 | `BarList` | title, up to 50 `{ label, value, note?, href?, tone? }`; sorted, on one common scale from zero | fluid, 320 px and more |
 | `StatusDot` | `{ label, tone, detail? }`, or a named list of up to 24 | as wide as its words |
+| `Tracker` | title, up to 400 `{ label, tone, detail? }` in the order of time, the names of the states | fluid; as many marks in a row as fit |
 | `ProgressRing` | label, value of a whole, optional target and caption; words under or beside it | 112 px ring, `size` 64–240 |
 | `Timeline` | title, up to 100 events `{ time, title, body?, tone?, current?, group? }` | fluid; the time stands above the event at 420 px and less |
 | `EmptyState` | title, text, kind (`empty`, `search`, `error`), up to 2 actions | fluid, 160 px high or more |
@@ -161,9 +162,9 @@ renderNotificationPanel({
 - In a report shell pass `overlay: { item: { type: 'notification-panel', input } }` for the report's pane at the right edge (a modal dialog; the shell handles focus, Esc and `onAction('close')`).
 - The cards have no buttons or links: this is a panel to read.
 
-## Bar list, status dot, progress ring, timeline, empty state
+## Bar list, status dot, tracker, progress ring, timeline, empty state
 
-Five small blocks in the kit's look. They are original code without a port behind them; their text reaches 4.5:1 without the `contrast` option.
+Six small blocks in the kit's look. They are original code without a port behind them; their text reaches 4.5:1 without the `contrast` option.
 
 ```js
 import { mountBarList, mountProgressRing, mountEmptyState } from './components/kit/dashboard/index.mjs';
@@ -175,11 +176,12 @@ mountEmptyState(c, { kind: 'search', title: 'No sailings match these filters', a
 
 - **Bar list**: for a ranking with long names. Bars start at zero and share one scale; negative values are refused, missing ones stand last without a bar. `max` sets the value of a full bar (100 for percentages). `limit` shows the first ones and says how many are left out. It is a real list: the values are text, the bars decoration.
 - **Status dot**: the words are required, because colour alone says nothing to many readers; each tone also has its own shape. `hideLabel` keeps them for screen readers and as a tooltip, which touch and keyboard users do not get: use it where the words stand elsewhere on the page. `pulse` stops with reduced motion.
+- **Tracker**: one mark per day, trip or delivery, to see when something went wrong and how often. `words` names every state in use; the legend counts them, and each state has its own mark (whole, short, broken, hanging, hollow). Give the reason of a bad day as `detail`: the details stand in a list that opens, because a tooltip reaches neither a finger nor the keyboard. It counts states and computes no rate; write one into `display` if you have it.
 - **Progress ring**: for one share of one whole. Above the whole the ring is full and the figure says 124%; 99.7% reads ">99%", not 100%. For several shares side by side take a bar list: lengths compare better than arcs.
 - **Timeline**: draws the events in the order you give. `datetime` is the same moment for machines; a day that does not exist (31 February) is refused. `group` puts a heading over a run of events (a day, a phase), `current` marks one with the word "Now". The distance between marks is not proportional to time.
 - **Empty state**: say what is missing and what to do about it. `search` and `error` are marked as a status (`role="status"`), so that a screen reader can announce them; an empty list is not.
-- `headingLevel` (2–6, default 3) fits the titles of bar list, timeline and empty state into your page's outline.
-- Bar list, timeline and empty state bring a white surface; put the status dot and the ring on a surface of yours. In a report shell all of them take the width of their frame. Give it enough height too: a bar list, a timeline or an empty state in a frame that is too low scrolls, the other two are cut.
+- `headingLevel` (2–6, default 3) fits the titles of bar list, tracker, timeline and empty state into your page's outline.
+- Bar list, tracker, timeline and empty state bring a white surface; put the status dot and the ring on a surface of yours. In a report shell all of them take the width of their frame. Give it enough height too: a bar list, a tracker, a timeline or an empty state in a frame that is too low scrolls, the other two are cut.
 
 ## Skeleton: while the data is loading
 

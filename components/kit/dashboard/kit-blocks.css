@@ -1,8 +1,8 @@
-/* Dashboard kit — original blocks: bar list, status dot, progress ring, timeline, empty state, skeleton.
+/* Dashboard kit — original blocks: bar list, status dot, tracker, progress ring, timeline, empty state, skeleton.
    Styles of this repository (no port, no third-party code); colours, focus ring and the 15 px panel radius are
    those of the City look in kit-city.css. Every text reaches 4.5:1 on the block's own surface and on the shell's
    light grey, without the `contrast` option. */
-.cty :where(section.kd-block, .kd-block :is(h2, h3, h4, h5, h6, time, ol), .kd-status, .kd-statuses, .kd-tl__group) {
+.cty :where(section.kd-block, .kd-block :is(h2, h3, h4, h5, h6, time, ol), .kd-status, .kd-statuses, .kd-tl__group, .kd-track :is(ul, li)) {
   margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; letter-spacing: normal; text-transform: none; list-style: none; text-align: inherit;
 }
 .cty :is(.kd-block, .kd-status, .kd-statuses, .kd-ring), .cty :is(.kd-block, .kd-status, .kd-statuses, .kd-ring) * { box-sizing: border-box; }
@@ -51,6 +51,28 @@
 .cty .kd-statuses[data-marks] { flex-flow: row wrap; }
 .cty .kd-status[data-pulse] .kd-status__mark::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--kd-tone); animation: kd-pulse 2s ease-out infinite; }
 @keyframes kd-pulse { from { transform: scale(1); opacity: 0.45; } 70%, to { transform: scale(2.1); opacity: 0; } }
+
+/* ---------------------------------------------------------------- tracker
+   Each state has a shape of its own: whole, short, broken, hanging, hollow. The legend draws the same marks. */
+.cty .kd-track__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px; }
+.cty .kd-track__figure { color: var(--kd-muted); font-size: 12px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+/* As many marks in a row as fit; the rest goes on below, in the same order. */
+.cty .kd-block .kd-track__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(6px, 1fr)); gap: 8px 2px; margin-top: 12px; }
+.cty .kd-block .kd-track__cell { --kd-tone: #047857; min-width: 0; height: 28px; border-radius: 2px; background: linear-gradient(var(--kd-tone) 0 0) bottom / 100% 100% no-repeat; print-color-adjust: exact; }
+.cty .kd-block .kd-track__cell[data-tone='warning'] { --kd-tone: #B45309; background-size: 100% 58%; }
+.cty .kd-block .kd-track__cell[data-tone='bad'] { --kd-tone: #B91C1C; background: linear-gradient(var(--kd-tone) 0 0) top / 100% 38% no-repeat, linear-gradient(var(--kd-tone) 0 0) bottom / 100% 38% no-repeat; }
+.cty .kd-block .kd-track__cell[data-tone='accent'] { --kd-tone: #0066CC; background-position: top; background-size: 100% 58%; }
+.cty .kd-block .kd-track__cell[data-tone='neutral'] { background: none; border: 1px solid #7A7876; }
+.cty .kd-track__ends { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; color: var(--kd-muted); font-size: 11px; }
+.cty .kd-track__ends > span { min-width: 0; overflow-wrap: anywhere; }
+.cty .kd-block .kd-track__legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; font-size: 12px; }
+.cty .kd-block .kd-track__legend > li { display: grid; grid-template-columns: 6px minmax(0, 1fr) auto; align-items: center; gap: 6px; overflow-wrap: anywhere; }
+.cty .kd-block .kd-track__legend .kd-track__cell { height: 14px; }
+.cty .kd-track__legend strong { font-weight: 600; font-variant-numeric: tabular-nums; }
+.cty .kd-track__notes { margin-top: 10px; font-size: 12px; overflow-wrap: anywhere; }
+.cty .kd-track__notes summary { width: fit-content; padding: 4px 0; cursor: pointer; text-decoration: underline; text-decoration-color: #8A8886; text-underline-offset: 2px; }
+.cty .kd-track__notes summary:focus-visible { outline: 2px solid #0066CC; outline-offset: 2px; border-radius: 3px; }
+.cty .kd-block .kd-track__notes li + li { margin-top: 4px; }
 
 /* ---------------------------------------------------------------- progress ring */
 .cty .kd-ring { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
@@ -118,6 +140,7 @@
 .cty .kd-skel__shape svg:not(.kd-ring__dial svg) { border-radius: 5px; background: currentColor; opacity: 0.15; }
 .cty .kd-skel__shape svg:not(.kd-ring__dial svg) > * { visibility: hidden; }
 .cty .kd-skel__shape :is(.kd-table__arrow, .kd-status__mark::after) { visibility: hidden; }
+.cty .kd-skel__shape .kd-block .kd-track__cell { border: 0; background: #252423; opacity: 0.1; }
 .cty .kd-skel__shape .kd-bars__bar { background: #252423; opacity: 0.07; }
 .cty .kd-skel__shape .cpi .cpi-box { border-left-color: rgba(37, 36, 35, 0.2); }
 .cty .kd-skel__shape [style*='border-radius:14px'] { background: rgba(37, 36, 35, 0.1) !important; color: #252423 !important; box-shadow: none !important; } /* the chart header's pill */
@@ -138,6 +161,7 @@
   .cty .kd-block { border: 1px solid CanvasText; }
   .cty .kd-bars__bar { border: 1px solid CanvasText; background: none; opacity: 1; }
   .cty .kd-status__mark svg { fill: CanvasText; stroke: CanvasText; }
+  .cty .kd-block .kd-track__cell[data-tone] { --kd-tone: CanvasText; border-color: CanvasText; forced-color-adjust: none; }
   .cty .kd-ring__track { stroke: GrayText; stroke-width: 3; }
   .cty .kd-ring__arc { stroke: CanvasText; }
   .cty .kd-ring__mark { stroke: Highlight; filter: none; }

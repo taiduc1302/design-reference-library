@@ -11,6 +11,7 @@ import { mountNotificationPanel } from '../notification-panel.mjs';
 import { mountInsightPanel } from '../insight-panel.mjs';
 import { mountDataTable } from '../data-table.mjs';
 import { mountBarList } from '../bar-list.mjs';
+import { mountTracker } from '../tracker.mjs';
 import { mountStatusDot } from '../status-dot.mjs';
 import { mountProgressRing } from '../progress-ring.mjs';
 import { mountTimeline } from '../timeline.mjs';
@@ -35,6 +36,7 @@ const DEMO_LIST = [
     variants: [...each(mountNotificationPanel, F.FERRY_NOTICES), { name: 'autoHeight', mount: (t, extra = {}) => mountNotificationPanel(t, F.FERRY_NOTICES.titlesOnly, { height: 'auto', ...extra }) }] },
   { item: 'bar-list', title: 'Bar list', cell: 340, variants: each(mountBarList, F.FERRY_BAR_LISTS) },
   { item: 'status-dot', title: 'Status dot, alone and as a list', cell: 340, variants: each(mountStatusDot, F.FERRY_STATUSES) },
+  { item: 'tracker', title: 'Tracker: one mark per day with its state', cell: 420, variants: each(mountTracker, F.FERRY_TRACKERS) },
   { item: 'progress-ring', title: 'Progress ring', cell: 300, variants: each(mountProgressRing, F.FERRY_RINGS) },
   { item: 'timeline', title: 'Timeline', cell: 400, variants: each(mountTimeline, F.FERRY_TIMELINES) },
   { item: 'empty-state', title: 'Empty state', cell: 340, variants: each(mountEmptyState, F.FERRY_EMPTY_STATES) },

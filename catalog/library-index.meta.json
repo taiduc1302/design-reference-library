@@ -678,7 +678,7 @@
     },
     "kit-dashboard": {
       "title": "Dashboard kit",
-      "use_for": "Stat cards, page and chart headers, toggle, tile slicer, a filter panel (single and multiple choice, Clear, Apply), a notification panel, an insight panel, a data table (sort, filter, pages, selection, cards on narrow screens), a bar list, status dots, a progress ring, a timeline, empty states, loading skeletons of every item, and a scaling report shell for your own data, in the City scorecard look.",
+      "use_for": "Stat cards, page and chart headers, toggle, tile slicer, a filter panel (single and multiple choice, Clear, Apply), a notification panel, an insight panel, a data table (sort, filter, pages, selection, cards on narrow screens), a bar list, status dots, a tracker (one mark per day with its state), a progress ring, a timeline, empty states, loading skeletons of every item, and a scaling report shell for your own data, in the City scorecard look.",
       "not_for": "A table with a filter per column, grouped rows or graphics in cells. The filter panel reports the choice; it does not filter your data. Notifications that need a button. A generated insight: the insight panel shows the sentence you give it.",
       "tags": [
         "kpi-card",
@@ -702,7 +702,7 @@
       },
       "limits": [
         "html slots and overlay of the report shell are trusted markup: never pass raw user input.",
-        "The data table, the bar list, the status dot, the progress ring, the timeline, the empty state and the skeleton are original code without a port behind them: there is no source to compare them with.",
+        "The data table, the bar list, the status dot, the tracker, the progress ring, the timeline, the empty state and the skeleton are original code without a port behind them: there is no source to compare them with.",
         "Type is the source report's: 9-12 px in many places.",
         "Part of the default text colours is the source report's and below 4.5:1; pass contrast: 'aa' for a page that people read.",
         "No fidelity status: a kit is a generalisation of the ports, not a port."

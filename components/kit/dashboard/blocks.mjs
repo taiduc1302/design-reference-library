@@ -1,5 +1,5 @@
 /**
- * Dashboard kit — what the original blocks share: bar list, status dot, progress ring, timeline, empty state,
+ * Dashboard kit — what the original blocks share: bar list, status dot, tracker, progress ring, timeline, empty state,
  * skeleton. Tone names, the heading of a block, and the provenance record. Styles: kit-blocks.css.
  */
 import { escapeHtml, text, number, KitInputError } from './kit-core.mjs';

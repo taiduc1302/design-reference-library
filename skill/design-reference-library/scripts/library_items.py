@@ -84,6 +84,7 @@ MEANS = {
     'colour': 'design-tokens color-engine', 'color': 'design-tokens color-engine', 'palette': 'design-tokens color-engine', 'token': 'design-tokens token-data', 'theme': 'design-tokens light-dark color-engine', 'brand': 'color-engine',
     'font': 'typography', 'type': 'typography', 'typeface': 'typography', 'dark': 'light-dark', 'mode': 'light-dark', 'welcome': 'cover-page', 'cover': 'cover-page', 'landing': 'website cover-page', 'geographic': 'map', 'region': 'map', 'location': 'map', 'place': 'map', 'route': 'map', 'geojson': 'map',
     'stacked': 'chart-other', 'heatmap': 'chart-other', 'scatter': 'chart-other', 'bullet': 'chart-other', 'funnel': 'chart-other',
+    'uptime': 'tracker', 'downtime': 'tracker', 'outage': 'tracker', 'streak': 'tracker', 'attendance': 'tracker',
     'event': 'timeline', 'timeline': 'timeline', 'chronology': 'timeline', 'gantt': 'schedule', 'milestone': 'schedule', 'programme': 'schedule', 'deadline': 'schedule', 'plan': 'schedule', 'timetable': 'schedule', 'roadmap': 'schedule', 'progress': 'progress-ring schedule',
     'dialog': 'overlay', 'modal': 'overlay', 'toast': 'overlay', 'command': 'overlay', 'drawer': 'overlay',
     'slide': 'presentation', 'deck': 'presentation', 'talk': 'presentation', 'powerpoint': 'presentation', 'keynote': 'presentation', 'pitch': 'presentation',

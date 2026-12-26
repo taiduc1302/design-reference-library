@@ -102,6 +102,7 @@ export const STACK_DEFAULTS = Object.freeze({
   'data-table': Object.freeze({ height: 'auto' }),
   'bar-list': Object.freeze({ height: 'auto' }),
   'status-dot': Object.freeze({ height: 'auto' }),
+  tracker: Object.freeze({ height: 'auto' }),
   'progress-ring': Object.freeze({ height: 'auto' }),
   timeline: Object.freeze({ height: 'auto' }),
   'empty-state': Object.freeze({ height: 'auto' }),

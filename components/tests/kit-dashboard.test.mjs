@@ -30,7 +30,7 @@ const count = (html, needle) => html.split(needle).length - 1;
 const clone = (v) => JSON.parse(JSON.stringify(v));
 const throwsKit = (fn, path, pattern = /./) => assert.throws(fn, (e) => e instanceof KitInputError && e.path === path && pattern.test(e.message), `expected KitInputError at ${path}`);
 const EXAMPLES = { 'stat-card': EXAMPLE_STAT_CARD, 'page-header': EXAMPLE_PAGE_HEADER, 'chart-header': EXAMPLE_CHART_HEADER, toggle: EXAMPLE_TOGGLE, 'tile-slicer': EXAMPLE_TILE_SLICER, 'filter-panel': EXAMPLE_FILTER_PANEL, 'notification-panel': EXAMPLE_NOTIFICATION_PANEL, 'insight-panel': EXAMPLE_INSIGHT_PANEL, 'data-table': EXAMPLE_DATA_TABLE,
-  'bar-list': kit.EXAMPLE_BAR_LIST, 'status-dot': kit.EXAMPLE_STATUS_DOT, 'progress-ring': kit.EXAMPLE_PROGRESS_RING, timeline: kit.EXAMPLE_TIMELINE, 'empty-state': kit.EXAMPLE_EMPTY_STATE, skeleton: kit.EXAMPLE_SKELETON };
+  'bar-list': kit.EXAMPLE_BAR_LIST, 'status-dot': kit.EXAMPLE_STATUS_DOT, tracker: kit.EXAMPLE_TRACKER, 'progress-ring': kit.EXAMPLE_PROGRESS_RING, timeline: kit.EXAMPLE_TIMELINE, 'empty-state': kit.EXAMPLE_EMPTY_STATE, skeleton: kit.EXAMPLE_SKELETON };
 const HOSTILE = `<img src=x onerror=alert(1)>"'&`;
 
 // ------------------------------------------------------------------ SSR and equivalence (pixels: scripts/qa_kit_dashboard.py)
@@ -638,7 +638,7 @@ test('contrast: every colour of the source that the sheet replaces is one the ki
 });
 
 // ------------------------------------------------------------------ original blocks: bar list, status dot, progress ring, timeline, empty state, skeleton
-const BLOCKS = ['bar-list', 'status-dot', 'progress-ring', 'timeline', 'empty-state', 'skeleton'];
+const BLOCKS = ['bar-list', 'status-dot', 'tracker', 'progress-ring', 'timeline', 'empty-state', 'skeleton'];
 const plainText = (html) => html.replace(/<[^>]*>/g, ' ');
 
 test('blocks: original work with its ideas named, nothing copied', async () => {
@@ -656,6 +656,7 @@ test('blocks: caller strings are escaped, links are allow-listed, titles take th
   const html = [
     kit.renderBarList({ title: HOSTILE, nameLabel: HOSTILE, items: [{ label: HOSTILE, value: 1, display: '<b>', note: HOSTILE, href: '#a' }, { label: 'b', value: 2 }], limit: 1, more: HOSTILE, sort: 'none' }),
     kit.renderStatusDot({ title: HOSTILE, items: [{ label: HOSTILE, detail: HOSTILE, hideLabel: true }] }),
+    kit.renderTracker({ title: HOSTILE, display: HOSTILE.slice(0, 40), words: { good: HOSTILE }, notes: HOSTILE, from: HOSTILE, items: [{ label: HOSTILE, tone: 'good', detail: HOSTILE }] }),
     kit.renderProgressRing({ label: HOSTILE, value: 5, display: '<i>5</i>', target: 9, targetLabel: HOSTILE, caption: HOSTILE }),
     kit.renderTimeline({ title: HOSTILE, currentLabel: '<b>now</b>', items: [{ time: HOSTILE, title: HOSTILE, body: [HOSTILE, { strong: HOSTILE }], group: HOSTILE, current: true }] }),
     kit.renderEmptyState({ title: HOSTILE, text: HOSTILE, actions: [{ id: 'a', label: HOSTILE }] }),
@@ -667,7 +668,7 @@ test('blocks: caller strings are escaped, links are allow-listed, titles take th
   throwsKit(() => kit.renderBarList({ title: 'T', items: [{ label: 'a', value: 1, href: bad }] }), 'barList.items[0].href');
   throwsKit(() => kit.renderTimeline({ title: 'T', items: [{ time: '1', title: 'a', href: bad }] }), 'timeline.items[0].href');
   throwsKit(() => kit.renderEmptyState({ title: 'T', actions: [{ id: 'a', label: 'a', href: bad }] }), 'emptyState.actions[0].href');
-  for (const render of [(o) => kit.renderBarList(kit.EXAMPLE_BAR_LIST, o), (o) => kit.renderTimeline(kit.EXAMPLE_TIMELINE, o), (o) => kit.renderEmptyState(kit.EXAMPLE_EMPTY_STATE, o)]) {
+  for (const render of [(o) => kit.renderBarList(kit.EXAMPLE_BAR_LIST, o), (o) => kit.renderTracker(kit.EXAMPLE_TRACKER, o), (o) => kit.renderTimeline(kit.EXAMPLE_TIMELINE, o), (o) => kit.renderEmptyState(kit.EXAMPLE_EMPTY_STATE, o)]) {
     assert.match(render({}), /<h3 class='kd-block__title/);
     assert.match(render({ headingLevel: 2 }), /<h2 class='kd-block__title[^>]*>[^<]*<\/h2>/);
     throwsKit(() => render({ headingLevel: 1 }), 'opts.headingLevel');
@@ -699,6 +700,23 @@ test('bar list: order, missing values, the scale, the ones left out and the form
   throwsKit(() => kit.renderBarList({ title: 'T', items: [{ label: 'a', value: '5' }] }), 'barList.items[0].value');
   throwsKit(() => kit.renderBarList({ title: 'T', items, limit: 1.5 }), 'barList.limit');
   throwsKit(() => kit.renderBarList({ title: 'T', items, format: { decimals: 9 } }), 'barList.format.decimals');
+});
+
+test('tracker: every mark says its day and state, the legend counts, the details open', () => {
+  const html = kit.renderTracker(kit.EXAMPLE_TRACKER);
+  assert.equal(count(html, "<li class='kd-track__cell'"), 30);
+  assert.match(html, /title='11 June: Closed, east wind, 19 m\/s'><span class='cty-sr'>11 June: Closed, east wind, 19 m\/s<\/span>/);
+  assert.deepEqual([...html.matchAll(/<\/span>([^<]+) <strong>(\d+)<\/strong>/g)].map((m) => [m[1], Number(m[2])]), [['Open', 24], ['Open with delays', 2], ['Closed', 2], ['No service planned', 2]]);
+  assert.match(html, /<summary>4 with a note<\/summary>/);
+  assert.match(html, /<span>1 June<\/span><span>30 June<\/span>/);
+  const one = kit.renderTracker({ title: 'T', words: { bad: 'Closed' }, items: [{ label: 'a', tone: 'bad' }] });
+  assert.doesNotMatch(one, /<details|kd-track__figure/);
+  assert.equal(count(one, '<span>a</span>'), 1, 'one mark has one end');
+  throwsKit(() => kit.renderTracker({ title: 'T', items: [{ label: 'a', tone: 'bad' }] }), 'tracker.words');
+  throwsKit(() => kit.renderTracker({ title: 'T', words: { good: 'Open' }, items: [{ label: 'a', tone: 'good' }, { label: 'b', tone: 'bad' }] }), 'tracker.words.bad', /tracker\.items\[1\]/);
+  throwsKit(() => kit.renderTracker({ title: 'T', words: { closed: 'Closed' }, items: [{ label: 'a', tone: 'bad' }] }), 'tracker.words, a name');
+  throwsKit(() => kit.renderTracker({ title: 'T', words: { good: 'Open' }, items: [{ label: 'a' }] }), 'tracker.items[0].tone');
+  throwsKit(() => kit.renderTracker({ title: 'T', words: { good: 'Open' }, items: [] }), 'tracker.items');
 });
 
 test('status dot: always with words, one alone or a named list', () => {
