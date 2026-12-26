@@ -561,6 +561,15 @@
       ],
       "limits": []
     },
+    "get-flags": {
+      "title": "Country flags",
+      "use_for": "Load the country flags you name as SVG files, or as one module of data: addresses, from a pinned commit of flag-icons (MIT), with their licence. For the flagUrl fields of the ports and for pages of your own.",
+      "not_for": "Languages: a flag stands for a country. Use from an exported copy: it is a tool of the library checkout and is not exported.",
+      "tags": [
+        "tooling"
+      ],
+      "limits": ["Needs the network, or a copy of the flag-icons repository."]
+    },
     "consumer-skill": {
       "title": "Consumer skill",
       "use_for": "Instructions for an agent in another repository: pick an item, read its usage page and look, export, mount, verify, report. Copied into every export.",
@@ -981,7 +990,7 @@
     "kit-icons": {
       "title": "Icon kit",
       "use_for": "82 named icons (navigation, actions, status, data, objects) as inline SVG strings in the text colour, with or without a text alternative.",
-      "not_for": "Brand marks and logos, flags, illustrations; a state shown by the icon alone.",
+      "not_for": "Brand marks and logos, illustrations, country flags (get-flags loads those); a state shown by the icon alone.",
       "tags": [
         "icon"
       ],

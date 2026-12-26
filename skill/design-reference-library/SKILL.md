@@ -23,6 +23,7 @@ The first lists the items that match (without `--need`: all; `--tag <tag>`: one 
 - A whole page: the search also names recipes. `python LIB/scripts/start_page.py --recipe <name> --out <folder>` writes the page, its data file and the kits it needs; it takes the place of step 3.
 - If nothing fits, say so. Do not bend an item, and do not improvise a look beside the library.
 - An exported copy lists only the items exported into it. More items need a checkout.
+- Country flags are not items: `python LIB/scripts/get_flags.py --codes ca,es --out <folder>` loads the ones you name, with their licence (needs a checkout).
 
 ## 2. Read before you write
 

@@ -5,9 +5,9 @@ The library holds no flags: all of them weigh two megabytes and a page needs fiv
 the git id recorded in scripts/flag-icons.json (a changed or damaged file is refused) and writes the licence beside them.
 
 Usage:
-    python scripts/get_flags.py --list [WORD]                      codes and names
+    python scripts/get_flags.py --list [WORD]                      codes and names; other common names are found too (turkey, uk)
     python scripts/get_flags.py --codes ca,es,jp --out img/flags   writes ca.svg, es.svg, jp.svg and LICENSE-flag-icons.txt
-    ... --module      also writes flags.mjs with the same flags as data: addresses, for one file without requests
+    ... --module      also writes flags.mjs with the flags as data: addresses, for one file without requests; a later run adds to it
     ... --source DIR  reads a copy of the repository instead of the network
 
 In the ports of this library a flag goes into the fields named flagUrl: './img/flags/ca.svg', or FLAGS.ca from flags.mjs.
@@ -18,6 +18,7 @@ import hashlib
 import json
 import re
 import sys
+import unicodedata
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -49,12 +50,28 @@ def read(table: dict, path: str, source: Path | None) -> bytes:
         raise FlagError(f'could not load {url}: {error}') from None
 
 
+def fold(text: str) -> str:
+    """Small letters without accents: "Côte" is found by "cote"."""
+    return ''.join(c for c in unicodedata.normalize('NFD', text.lower()) if not unicodedata.combining(c)).replace('\u2019', "'")
+
+
 def pick(table: dict, codes: str) -> list[str]:
     wanted = list(dict.fromkeys(c.strip().lower() for c in codes.split(',') if c.strip()))
     unknown = [c for c in wanted if c not in table['flags']]
     if unknown or not wanted:
-        raise FlagError(f'not a code in the table: {", ".join(unknown) or "(nothing given)"}. Codes are the two letters of ISO 3166, see --list')
+        near = [f'{code} is {table["flags"][code][0]}' for c in unknown for code, names in table['also'].items() if c in map(fold, names)]
+        raise FlagError(f'not a code in the table: {", ".join(unknown) or "(nothing given)"}. Codes are the two letters of ISO 3166, see --list' + (f' ({"; ".join(near)})' if near else ''))
     return wanted
+
+
+def module_rows(file: Path, head: str) -> dict:
+    """The flags that an earlier run wrote into flags.mjs: they stay in it."""
+    if not file.exists():
+        return {}
+    text = file.read_text(encoding='utf-8')
+    if not text.startswith(head):
+        raise FlagError(f'{file} was not written by this script from the recorded commit. Move it away. Nothing was written')
+    return dict(re.findall(r'^  "([a-z]{2})": (".*"),$', text, re.M))
 
 
 def main() -> int:
@@ -67,7 +84,7 @@ def main() -> int:
     args = parser.parse_args()
     table = json.loads(TABLE.read_text(encoding='utf-8'))
     if args.list is not None:
-        rows = [f'{code}  {name}' for code, (name, _) in table['flags'].items() if args.list.lower() in f'{code} {name}'.lower()]
+        rows = [f'{code}  {name}' for code, (name, _) in table['flags'].items() if fold(args.list) in fold(' '.join([code, name, *table['also'].get(code, [])]))]
         print('\n'.join(rows) or f'nothing contains "{args.list}"')
         return 0
     if not args.codes or not args.out:
@@ -82,18 +99,28 @@ def main() -> int:
         if blob_id(data) != wanted:
             raise FlagError(f'{name} is not the recorded file (git id {blob_id(data)}, recorded {wanted}). Nothing was written')
     out = Path(args.out)
-    out.mkdir(parents=True, exist_ok=True)
-    for name, (data, _) in files.items():
-        (out / name).write_bytes(data)
-    if args.module:
-        rows = []
-        for name, (data, _) in files.items():
-            if name.endswith('.svg'):
-                text = re.sub(r'>\s+<', '><', data.decode('utf-8').strip())
-                rows.append(f"  {json.dumps(name[:-4])}: {json.dumps('data:image/svg+xml,' + urllib.parse.quote(text, safe=' /:;=,()'))},")
-        head = f'// Flags from {table["repository"]} @ {table["commit"][:12]}, MIT, Copyright (c) 2013 Panayiotis Lipiridis; see LICENSE-flag-icons.txt.\n'
-        (out / 'flags.mjs').write_text(head + 'export const FLAGS = Object.freeze({\n' + '\n'.join(rows) + '\n});\n', encoding='utf-8', newline='\n')
-    print(f'{len(files) - 1} flag(s) and the licence written to {out}' + (', with flags.mjs' if args.module else ''))
+    head = f'// Flags from {table["repository"]} @ {table["commit"][:12]}, MIT, Copyright (c) 2013 Panayiotis Lipiridis; see LICENSE-flag-icons.txt.\n'
+    done = []
+    try:
+        for name, (_, wanted) in files.items():
+            if (out / name).exists() and blob_id((out / name).read_bytes().replace(b'\r\n', b'\n')) != wanted:
+                raise FlagError(f'{out / name} is another file. Move it away or choose another folder. Nothing was written')
+        rows = module_rows(out / 'flags.mjs', head) if args.module else {}
+        out.mkdir(parents=True, exist_ok=True)
+        # The licence first: whatever goes wrong later, no flag stands without it.
+        for name in reversed(files):
+            (out / name).write_bytes(files[name][0])
+            done.append(name)
+        if args.module:
+            for name, (data, _) in files.items():
+                if name.endswith('.svg'):
+                    text = re.sub(r'>\s+<', '><', data.decode('utf-8').strip())
+                    rows[name[:-4]] = json.dumps('data:image/svg+xml,' + urllib.parse.quote(text, safe=' /:;=,()'))
+            body = '\n'.join(f'  "{code}": {rows[code]},' for code in sorted(rows))
+            (out / 'flags.mjs').write_text(f'{head}export const FLAGS = Object.freeze({{\n{body}\n}});\n', encoding='utf-8', newline='\n')
+    except OSError as error:
+        raise FlagError(f'could not write {error.filename or out}: {error.strerror}. Written before that: {", ".join(done) or "nothing"}') from None
+    print(f'{len(files) - 1} flag(s) and the licence written to {out}' + (f'; flags.mjs holds {len(rows)}: {", ".join(sorted(rows))}' if args.module else ''))
     return 0
 
 

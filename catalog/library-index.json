@@ -107,14 +107,14 @@
     "uncategorised": "Not classified yet: the item has no entry in catalog/library-index.meta.json."
   },
   "counts": {
-    "items": 43,
+    "items": 44,
     "by_kind": {
       "component": 16,
       "kit": 15,
       "design-system": 3,
       "token-data": 1,
       "page": 4,
-      "tool": 4
+      "tool": 5
     },
     "by_tag": {
       "kpi-card": 9,
@@ -158,7 +158,7 @@
       "typography": 3,
       "icon": 1,
       "logic-helper": 1,
-      "tooling": 1,
+      "tooling": 2,
       "consumer-check": 3
     },
     "ssr_safe": 37,
@@ -5728,7 +5728,7 @@
       "title": "Icon kit",
       "catalog_title": "Icons",
       "use_for": "82 named icons (navigation, actions, status, data, objects) as inline SVG strings in the text colour, with or without a text alternative.",
-      "not_for": "Brand marks and logos, flags, illustrations; a state shown by the icon alone.",
+      "not_for": "Brand marks and logos, illustrations, country flags (get-flags loads those); a state shown by the icon alone.",
       "tags": [
         "icon"
       ],
@@ -10109,6 +10109,111 @@
       },
       "limits": [
         "Run on Windows only; the scripts use the Python standard library and no shell, but macOS and Linux were not run."
+      ],
+      "export_files": [],
+      "design_system": null,
+      "design_systems": []
+    },
+    {
+      "id": "get-flags",
+      "kind": "tool",
+      "title": "Country flags",
+      "catalog_title": "Get country flags as SVG files for a page of yours, from lipis/flag-icons (MIT) at a pinned commit.",
+      "use_for": "Load the country flags you name as SVG files, or as one module of data: addresses, from a pinned commit of flag-icons (MIT), with their licence. For the flagUrl fields of the ports and for pages of your own.",
+      "not_for": "Languages: a flag stands for a country. Use from an exported copy: it is a tool of the library checkout and is not exported.",
+      "tags": [
+        "tooling"
+      ],
+      "curated": true,
+      "exportable": false,
+      "with_every_export": false,
+      "entrypoint": null,
+      "command": "python scripts/get_flags.py --list",
+      "script": "scripts/get_flags.py",
+      "exports": {
+        "render": [],
+        "mount": [],
+        "compute": [],
+        "function": [],
+        "constant": []
+      },
+      "primary": null,
+      "css": [],
+      "fonts": {
+        "families": [],
+        "stylesheets": [],
+        "files": [],
+        "system_fonts_named": []
+      },
+      "dependencies": {
+        "modules": [],
+        "styles": [],
+        "assets": [],
+        "closure": [
+          "scripts/get_flags.py"
+        ],
+        "companions": [],
+        "items": [],
+        "external": []
+      },
+      "fixtures": null,
+      "fixtures_closure": [],
+      "demo": null,
+      "source_doc": null,
+      "usage_doc": null,
+      "input_schema": null,
+      "design_doc": null,
+      "pages": [],
+      "licence": {
+        "spdx": "MIT",
+        "copyright": "Copyright (c) 2026 taiduc1302",
+        "file": "LICENSE"
+      },
+      "notices": [
+        {
+          "file": "LICENSE",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 taiduc1302"
+        }
+      ],
+      "upstream": null,
+      "status": {
+        "fidelity": null,
+        "qa": null,
+        "reviewer_verdict": null,
+        "approved": false
+      },
+      "deviations": {
+        "total": 0,
+        "material": 0,
+        "material_ids": [],
+        "material_accepted": 0
+      },
+      "not_run": [],
+      "evidence": [],
+      "reference_size": null,
+      "ssr": {
+        "safe": null,
+        "scope": "none",
+        "note": "Command-line tool.",
+        "render_functions": {}
+      },
+      "signals": {
+        "container_queries": [],
+        "viewport_queries": [],
+        "reduced_motion": false,
+        "forced_colors": false,
+        "focus_styles": false,
+        "aria_markup": false,
+        "print_styles": false
+      },
+      "custom_properties": {
+        "count": 0,
+        "prefixes": [],
+        "names": []
+      },
+      "limits": [
+        "Needs the network, or a copy of the flag-icons repository."
       ],
       "export_files": [],
       "design_system": null,

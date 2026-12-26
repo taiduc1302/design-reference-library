@@ -17,6 +17,7 @@ Read this first: no item has the owner's visual verdict yet, so none is `SOURCE_
    ```
 
    This writes `../my-app/vendor/design-reference-library/` with the code, its whole dependency closure, fonts, licence files, `NOTICE.md`, `MANIFEST.json` and one example page per item. Folder positions are kept, so relative imports work. `--flatten` drops the common prefix.
+   To try an item with your own data first, serve this checkout and open `gallery/workbench.html`: it draws the item, takes your JSON and copies the page code for the exported folder. Country flags are not in the library: `python scripts/get_flags.py --codes ca,es --out <folder>` loads the ones you name, with their licence.
 4. **Open the example** (`examples/<id>.html`) through a local web server. ES modules do not load from `file://`.
 5. **Put your data in.** The input contract is in the item's `USAGE.md` and `input.schema.json` where they exist, otherwise in the comment above its `render…` function. Wrong input throws an error that names the field.
 6. **Keep the notices.** `NOTICE.md` holds a text to paste into your project. The MIT and OFL files must stay with the code.
@@ -76,7 +77,7 @@ To update later, run the same export again. Files you changed are not overwritte
 | Font families and type scale. | `typography` | `kit-type`, `design-system-pbi-theme`, `design-system-peaches` | - |
 | Icons as inline SVG. | `icon` | `kit-icons` | - |
 | Logic without a visual of its own (selection, formatting, palette maths). | `logic-helper` | `city-metric-image` | - |
-| Command-line helper run from a library checkout. | `tooling` | `render-cli` | - |
+| Command-line helper run from a library checkout. | `tooling` | `get-flags`, `render-cli` | - |
 | For the agent that builds in another project: the skill, the report it fills in and the checks of its page. | `consumer-check` | `check-consumer-page`, `check-consumer-report`, `consumer-skill` | - |
 <!-- END GENERATED: decision-table -->
 
@@ -108,7 +109,7 @@ SSR "yes" means that the render function returns its HTML string in plain Node, 
 | `kit-deck` | kit | A presentation from JSON in nine layouts (title, section, statement, points, steps, number, compare, figure, table) with a player: keys, overview, notes, address per slide. One HTML file or a PDF; readable on a phone. | A file that others edit in PowerPoint; slide animations. | - | yes | - / - |
 | `kit-diagram` | kit | Flow and architecture (with lanes), sequence and quadrant diagrams as SVG from JSON or from the common part of Mermaid. The layout is computed without a browser and checked: no box, line or text covers another. The same content follows as text. | Charts of numbers (chart kit), time spans (schedule kit), drawings placed by hand, more than 60 boxes. | - | yes | - / - |
 | `kit-forms` | kit | Forms from plain JSON: text, numbers with units, dates, choices, files and questions that depend on an answer, with checks, errors and an answer from the server. checkForm runs the same check without a page. | Filters of a dashboard (dashboard kit), forms in several steps, repeating groups, rich text. | - | yes | - / - |
-| `kit-icons` | kit | 82 named icons (navigation, actions, status, data, objects) as inline SVG strings in the text colour, with or without a text alternative. | Brand marks and logos, flags, illustrations; a state shown by the icon alone. | - | yes | - / - |
+| `kit-icons` | kit | 82 named icons (navigation, actions, status, data, objects) as inline SVG strings in the text colour, with or without a text alternative. | Brand marks and logos, illustrations, country flags (get-flags loads those); a state shown by the icon alone. | - | yes | - / - |
 | `kit-map` | kit | Places, lines and areas from GeoJSON with drag, zoom, keyboard, scale bar, attribution and a list of the places; also as a still SVG string. | Drawings with their own coordinates, routing, address search, more than 500 features. | - | yes | - / - |
 | `kit-motion` | kit | Rules, times and curves for motion, a reveal for parts further down a page, and a list that travels to its new order after a sort or a filter. | Decoration, loops, numbers that count up, page transitions. | - | yes (import only) | - / - |
 | `kit-overlays` | kit | Tooltip, menu button, modal dialog with an answer, tabs, toasts and a searchable command menu, with the keyboard behaviour of the ARIA Authoring Practices, on the native dialog and popover. | Choosing one value (use a native select), submenus, a guided tour. | - | yes | - / - |
@@ -129,6 +130,7 @@ SSR "yes" means that the render function returns its HTML string in plain Node, 
 | `check-consumer-page` | tool | Measure a page built from the library at 1440, 390 and 320 px: overflow, Tab reach, focus mark, requests to other origins, console errors, text alternatives, contrast, placeholder text, reduced motion. | A verdict on loading, empty, error and long-text states, on what a text alternative says, or on other browsers and screen readers. | - | n/a | - / - |
 | `check-consumer-report` | tool | Refuse the PASS/FAIL report of a build when a point is missing, unanswered or copied, says PASS without or against the measurement, rests on results of another page, or a licence file of the export is gone; tell a finished report with open points (exit code 4) from a pass (0). | Checking the page: it reads the report, the page-check results and the export manifest only. | - | n/a | - / - |
 | `consumer-skill` | tool | Instructions for an agent in another repository: pick an item, read its usage page and look, export, mount, verify, report. Copied into every export. | Work on the library itself: read AGENTS.md of the library for that. | - | n/a | - / - |
+| `get-flags` | tool | Load the country flags you name as SVG files, or as one module of data: addresses, from a pinned commit of flag-icons (MIT), with their licence. For the flagUrl fields of the ports and for pages of your own. | Languages: a flag stands for a country. Use from an exported copy: it is a tool of the library checkout and is not exported. | - | n/a | - / - |
 | `render-cli` | tool | Render an item to an HTML file or PNG from the command line, from a library checkout. | Use from an exported copy: it is a tool of the library checkout and is not exported. | - | n/a | - / - |
 <!-- END GENERATED: item-table -->
 
