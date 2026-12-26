@@ -92,7 +92,7 @@
               "string",
               "number"
             ],
-            "pattern": "\\S"
+            "pattern": "[^\\s\\uFEFF]"
           },
           "description": "Labels of the first chart, oldest first. Up to 5 are all printed, up to 10 every second one, more one in four."
         },
@@ -112,7 +112,7 @@
               "string",
               "number"
             ],
-            "pattern": "\\S"
+            "pattern": "[^\\s\\uFEFF]"
           },
           "description": "Labels of the margin chart, oldest first. The last one is the year of the report: \"FY26 revenue by segment\" in the text alternatives and tooltips."
         },
@@ -140,7 +140,7 @@
             "properties": {
               "name": {
                 "type": "string",
-                "pattern": "\\S",
+                "pattern": "[^\\s\\uFEFF]",
                 "description": "Name on the card and beside the bar. It does not wrap beside the bar and takes its room from it: at 390 px a name of 25 characters leaves the bars about a third of the chart."
               },
               "revenue": {
@@ -174,7 +174,7 @@
             "properties": {
               "name": {
                 "type": "string",
-                "pattern": "\\S",
+                "pattern": "[^\\s\\uFEFF]",
                 "description": "Name beside the slice; it does not wrap. At 390 px a name of more than about 6 characters runs over the edge of the page (as in the source) unless the option `fitLabels` is on."
               },
               "share": {
@@ -199,7 +199,7 @@
             "properties": {
               "name": {
                 "type": "string",
-                "pattern": "\\S",
+                "pattern": "[^\\s\\uFEFF]",
                 "description": "Label under the bar, set at an angle."
               },
               "value": {
@@ -238,7 +238,7 @@
                   "string",
                   "number"
                 ],
-                "pattern": "\\S"
+                "pattern": "[^\\s\\uFEFF]"
               },
               "description": "The five columns, from no risk (green) to most (red). At 390 px labels longer than about 6 characters touch each other (as in the source) unless the option `fitLabels` is on."
             },
@@ -250,7 +250,7 @@
                   "string",
                   "number"
                 ],
-                "pattern": "\\S"
+                "pattern": "[^\\s\\uFEFF]"
               },
               "description": "The rows. They share a height of 420 px."
             },
@@ -312,7 +312,7 @@
           "properties": {
             "wordmark": {
               "type": "string",
-              "pattern": "\\S",
+              "pattern": "[^\\s\\uFEFF]",
               "description": "Name at the left of the bar; a green dot follows it. The bar does not wrap: at 320 px 11 characters and a badge of 6 fit."
             },
             "badge": {
@@ -349,7 +349,7 @@
                   },
                   {
                     "type": "string",
-                    "pattern": "\\S"
+                    "pattern": "[^\\s\\uFEFF]"
                   }
                 ]
               },
@@ -375,12 +375,12 @@
           "properties": {
             "eyebrow": {
               "type": "string",
-              "pattern": "\\S",
+              "pattern": "[^\\s\\uFEFF]",
               "description": "Label above the title, printed in brackets."
             },
             "display": {
               "type": "string",
-              "pattern": "\\S",
+              "pattern": "[^\\s\\uFEFF]",
               "description": "The title of the page (`h1`), up to 192 px high: a few short words. The turning cube covers what reaches the right third of a wide window."
             },
             "lead": {
@@ -389,17 +389,17 @@
             },
             "cta": {
               "type": "string",
-              "pattern": "\\S",
+              "pattern": "[^\\s\\uFEFF]",
               "description": "Text of the green button; it always scrolls to the growth section."
             },
             "voiceIdle": {
               "type": "string",
-              "pattern": "\\S",
+              "pattern": "[^\\s\\uFEFF]",
               "description": "Text of the briefing button."
             },
             "voiceLive": {
               "type": "string",
-              "pattern": "\\S",
+              "pattern": "[^\\s\\uFEFF]",
               "description": "Text of the same button while the briefing runs."
             },
             "tag": {
@@ -435,12 +435,12 @@
             "properties": {
               "key": {
                 "type": "string",
-                "pattern": "\\S",
+                "pattern": "[^\\s\\uFEFF]",
                 "description": "Name of the figure in `fin.kpi`."
               },
               "label": {
                 "type": "string",
-                "pattern": "\\S",
+                "pattern": "[^\\s\\uFEFF]",
                 "description": "Label of the tile."
               },
               "chart": {
@@ -475,12 +475,12 @@
             },
             "eyebrow": {
               "type": "string",
-              "pattern": "\\S",
+              "pattern": "[^\\s\\uFEFF]",
               "description": "Label above the headline, printed in brackets."
             },
             "headline": {
               "type": "string",
-              "pattern": "\\S",
+              "pattern": "[^\\s\\uFEFF]",
               "description": "Heading of the section."
             },
             "body": {
@@ -506,12 +506,12 @@
           "properties": {
             "eyebrow": {
               "type": "string",
-              "pattern": "\\S",
+              "pattern": "[^\\s\\uFEFF]",
               "description": "Label above the headline, printed in brackets."
             },
             "headline": {
               "type": "string",
-              "pattern": "\\S",
+              "pattern": "[^\\s\\uFEFF]",
               "description": "Heading of the section."
             },
             "body": {
@@ -542,12 +542,12 @@
             },
             "eyebrow": {
               "type": "string",
-              "pattern": "\\S",
+              "pattern": "[^\\s\\uFEFF]",
               "description": "Label above the headline, printed in brackets."
             },
             "headline": {
               "type": "string",
-              "pattern": "\\S",
+              "pattern": "[^\\s\\uFEFF]",
               "description": "Heading of the section."
             },
             "body": {
@@ -573,12 +573,12 @@
           "properties": {
             "eyebrow": {
               "type": "string",
-              "pattern": "\\S",
+              "pattern": "[^\\s\\uFEFF]",
               "description": "Label above the headline, printed in brackets."
             },
             "headline": {
               "type": "string",
-              "pattern": "\\S",
+              "pattern": "[^\\s\\uFEFF]",
               "description": "Heading of the section."
             },
             "body": {
@@ -604,12 +604,12 @@
           "properties": {
             "eyebrow": {
               "type": "string",
-              "pattern": "\\S",
+              "pattern": "[^\\s\\uFEFF]",
               "description": "Label above the headline, printed in brackets."
             },
             "headline": {
               "type": "string",
-              "pattern": "\\S",
+              "pattern": "[^\\s\\uFEFF]",
               "description": "Heading of the section."
             },
             "body": {
@@ -635,12 +635,12 @@
           "properties": {
             "eyebrow": {
               "type": "string",
-              "pattern": "\\S",
+              "pattern": "[^\\s\\uFEFF]",
               "description": "Label above the headline; also the accessible name of the table panel."
             },
             "headline": {
               "type": "string",
-              "pattern": "\\S",
+              "pattern": "[^\\s\\uFEFF]",
               "description": "Heading of the section."
             },
             "head": {
@@ -684,12 +684,12 @@
           "properties": {
             "eyebrow": {
               "type": "string",
-              "pattern": "\\S",
+              "pattern": "[^\\s\\uFEFF]",
               "description": "Label above the headline, printed in brackets."
             },
             "headline": {
               "type": "string",
-              "pattern": "\\S",
+              "pattern": "[^\\s\\uFEFF]",
               "description": "Heading of the section."
             },
             "body": {
@@ -716,12 +716,12 @@
           "properties": {
             "eyebrow": {
               "type": "string",
-              "pattern": "\\S",
+              "pattern": "[^\\s\\uFEFF]",
               "description": "Label above the headline, printed in brackets."
             },
             "headline": {
               "type": "string",
-              "pattern": "\\S",
+              "pattern": "[^\\s\\uFEFF]",
               "description": "Heading of the section."
             },
             "body": {
@@ -739,7 +739,7 @@
             },
             "cta": {
               "type": "string",
-              "pattern": "\\S",
+              "pattern": "[^\\s\\uFEFF]",
               "description": "Text of the button; it always scrolls back to the top."
             }
           }
@@ -789,7 +789,7 @@
               },
               "title": {
                 "type": "string",
-                "pattern": "\\S",
+                "pattern": "[^\\s\\uFEFF]",
                 "description": "Name in the menu, the status line and the transcript."
               },
               "target": {
@@ -808,12 +808,12 @@
               },
               "text": {
                 "type": "string",
-                "pattern": "\\S",
+                "pattern": "[^\\s\\uFEFF]",
                 "description": "The narration in the full briefing."
               },
               "detail": {
                 "type": "string",
-                "pattern": "\\S",
+                "pattern": "[^\\s\\uFEFF]",
                 "description": "The narration when the reader picks this chapter alone."
               },
               "duration": {
@@ -848,7 +848,7 @@
             "string",
             "null"
           ],
-          "pattern": "\\S",
+          "pattern": "[^\\s\\uFEFF]",
           "default": "How shall I proceed, sir?",
           "description": "Heading of the briefing menu."
         },
@@ -1151,7 +1151,7 @@
       "properties": {
         "title": {
           "type": "string",
-          "pattern": "\\S",
+          "pattern": "[^\\s\\uFEFF]",
           "description": "Heading of the panel and its accessible name."
         },
         "unit": {
@@ -1171,7 +1171,7 @@
       "properties": {
         "label": {
           "type": "string",
-          "pattern": "\\S",
+          "pattern": "[^\\s\\uFEFF]",
           "description": "Small line above the figure."
         },
         "value": {
@@ -1179,7 +1179,7 @@
             "string",
             "number"
           ],
-          "pattern": "\\S",
+          "pattern": "[^\\s\\uFEFF]",
           "description": "The figure as text."
         },
         "note": {

@@ -13,6 +13,17 @@ const PUNCTUALITY_NET = [90.1, 89.2, 91.0, 91.8, 92.2, 90.0, 88.1, 88.7, 91.2, 9
 const R2023 = [151, 149, 170, 192, 228, 262, 297, 301, 251, 208, 171, 163];
 const R2024 = [166, 161, 186, 209, 246, 283, 318, 322, 270, 226, 185, 177];
 
+/** Trips per day of 2025, thousand: the month's figure spread by weekday (weekends busier), four days of a storm closure without a count. */
+const WEEKDAY_WEIGHT = [1.28, 0.9, 0.86, 0.88, 0.93, 1.02, 1.13]; // Sunday first
+const DAILY = MONTHS.flatMap((_, m) => {
+  const days = new Date(Date.UTC(2025, m + 1, 0)).getUTCDate();
+  return Array.from({ length: days }, (_q, d) => {
+    const t = new Date(Date.UTC(2025, m, d + 1));
+    const closed = m === 10 && d >= 17 && d <= 20;
+    return [t.toISOString().slice(0, 10), closed ? null : Math.round((RIDERSHIP[m] / days) * WEEKDAY_WEIGHT[t.getUTCDay()] * (1 + 0.06 * Math.sin(d * 1.7 + m)) * 100) / 100];
+  });
+});
+
 export const FERRY = Object.freeze({
   name: 'Harbourline Ferry Network',
   months: MONTHS, routes: ROUTES, weekdays: WEEKDAYS,
@@ -33,6 +44,17 @@ export const FERRY = Object.freeze({
   emissions: { categories: ROUTES, series: [{ name: 'kg CO2e per crossing', values: [412, 388, 455, 530, 296, 361] }] },
   /** Tickets sold in 2025 by route and sales channel, thousand: two parts of a whole per route. */
   ticketChannels: { categories: ROUTES, series: [{ name: 'Online', values: [412, 198, 96, 61, 88, 143] }, { name: 'Counter', values: [221, 205, 187, 142, 71, 39] }] },
+  /** The same with the tickets sold on board: three parts of a whole per route. */
+  ticketSales: { categories: ROUTES, series: [{ name: 'Online', values: [412, 198, 96, 61, 88, 143] }, { name: 'Counter', values: [221, 205, 187, 142, 71, 39] }, { name: 'On board', values: [38, 44, 29, 57, 12, 9] }] },
+  /** Change in ridership against 2024 by cause, thousand trips: parts of both signs per route. */
+  changeByCause: { categories: ROUTES, series: [{ name: 'New sailings', values: [24, 11, 0, 16, 5, 30] }, { name: 'Fares', values: [-9, -6, -4, -3, -2, 4] }, { name: 'Weather closures', values: [-3, -8, -14, -11, -1, 0] }] },
+  /** Trips per day in 2025, thousand. */
+  daily: { categories: DAILY.map(([date]) => date), series: [{ name: 'Trips, thousand', values: DAILY.map(([, v]) => v) }] },
+  /** Load factor against emissions per crossing, one point per vessel and season. */
+  loadAgainstEmissions: { series: [
+    { name: 'City routes', points: [{ label: 'Harbour Loop', x: 71, y: 412 }, { label: 'North Quay', x: 58, y: 388 }, { label: 'Airport Link', x: 76, y: 361 }] },
+    { name: 'Island routes', points: [{ label: 'Lighthouse Line', x: 57, y: 455 }, { label: 'Island Hopper', x: 54, y: 530 }, { label: 'Estuary Shuttle', x: 56, y: 296 }] },
+    { name: 'Charters', points: [{ label: 'Sunset cruise', x: 83, y: 474 }, { label: 'School trips', x: 92, y: 333 }, { label: 'Night service', x: 31, y: null }] }] },
   /** Share of 2025 trips by route, %. */
   routeShare: { categories: ROUTES, series: [{ name: 'Share of trips', values: [34, 22, 16, 12, 9, 7] }] },
   /** Revenue bridge 2024 → 2025, million. */

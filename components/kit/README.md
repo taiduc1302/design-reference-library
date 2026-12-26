@@ -5,7 +5,7 @@ The ports in [`components/fidelity/`](../fidelity/) reproduce specific published
 | Kit | What it holds | Look taken from |
 |---|---|---|
 | [`dashboard/`](./dashboard/README.md) | stat card, page header, chart header, toggle, tile slicer, filter panel, notification panel, insight panel, data table, report shell | City Sustainability Scorecard |
-| [`charts/`](./charts/README.md) | line chart, bar and column chart, sparkline, delta pill | City Sustainability Scorecard, Assisted Report, Peaches report (one style each) |
+| [`charts/`](./charts/README.md) | line chart, bar and column chart, sparkline, delta pill; stacked bars, donut, waterfall, calendar heatmap, bullet, scatter | City Sustainability Scorecard, Assisted Report, Peaches report (one style each); the second group is the kit's own code in the City colours |
 | [`schedule/`](./schedule/README.md) | Gantt chart with calendar, links, float and critical path, from JSON or plain text | none, original |
 | [`overlays/`](./overlays/README.md) | tooltip, menu, dialog, tabs, toast, command menu | none, original |
 | [`print/`](./print/README.md) | letter, report and one-pager as pages or PDF | none, original |

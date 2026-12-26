@@ -927,76 +927,76 @@
     {
       "width": 1440,
       "reduced_motion": false,
-      "charts": 60,
+      "charts": 87,
       "page_overflow_px": 0,
-      "max_chart_spill_px": 0
+      "max_chart_spill_px": 0.9
     },
     {
       "width": 1440,
       "reduced_motion": true,
-      "charts": 60,
+      "charts": 87,
       "page_overflow_px": 0,
-      "max_chart_spill_px": 0,
+      "max_chart_spill_px": 0.9,
       "moving_elements": 0
     },
     {
       "width": 1024,
       "reduced_motion": false,
-      "charts": 60,
+      "charts": 87,
       "page_overflow_px": 0,
-      "max_chart_spill_px": 0
+      "max_chart_spill_px": 0.9
     },
     {
       "width": 1024,
       "reduced_motion": true,
-      "charts": 60,
+      "charts": 87,
       "page_overflow_px": 0,
-      "max_chart_spill_px": 0,
+      "max_chart_spill_px": 0.9,
       "moving_elements": 0
     },
     {
       "width": 768,
       "reduced_motion": false,
-      "charts": 60,
+      "charts": 87,
       "page_overflow_px": 0,
-      "max_chart_spill_px": 0
+      "max_chart_spill_px": 0.9
     },
     {
       "width": 768,
       "reduced_motion": true,
-      "charts": 60,
+      "charts": 87,
       "page_overflow_px": 0,
-      "max_chart_spill_px": 0,
+      "max_chart_spill_px": 0.9,
       "moving_elements": 0
     },
     {
       "width": 390,
       "reduced_motion": false,
-      "charts": 60,
+      "charts": 87,
       "page_overflow_px": 0,
-      "max_chart_spill_px": 0
+      "max_chart_spill_px": 0.9
     },
     {
       "width": 390,
       "reduced_motion": true,
-      "charts": 60,
+      "charts": 87,
       "page_overflow_px": 0,
-      "max_chart_spill_px": 0,
+      "max_chart_spill_px": 0.9,
       "moving_elements": 0
     },
     {
       "width": 320,
       "reduced_motion": false,
-      "charts": 60,
+      "charts": 87,
       "page_overflow_px": 0,
-      "max_chart_spill_px": 0
+      "max_chart_spill_px": 0.9
     },
     {
       "width": 320,
       "reduced_motion": true,
-      "charts": 60,
+      "charts": 87,
       "page_overflow_px": 0,
-      "max_chart_spill_px": 0,
+      "max_chart_spill_px": 0.9,
       "moving_elements": 0
     }
   ],
@@ -1468,6 +1468,258 @@
       "focus_visible": true,
       "distinct_tooltips": 2,
       "first": "Harbour Loop via Old Customs Wharf and Breakwater Pier (seasonal timetable)On ti"
+    },
+    {
+      "case": "stacked",
+      "points": 6,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Harbour LoopOnline412Counter221On board38Total671"
+    },
+    {
+      "case": "stacked-share",
+      "points": 6,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Harbour LoopOnline61% (412)Counter33% (221)On board6% (38)Total671"
+    },
+    {
+      "case": "stacked-negative",
+      "points": 6,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Harbour LoopNew sailings+24Fares-9Weather closures-3Total+12"
+    },
+    {
+      "case": "stacked-patterns",
+      "points": 12,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "JanHarbour Loop62North Quay40Lighthouse Line29Island Hopper22Estuary Shuttle16Ai"
+    },
+    {
+      "case": "stacked-long",
+      "points": 4,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Harbour Loop via Old Customs Wharf and Breakwater Pier (seasonal timetable)Passe"
+    },
+    {
+      "case": "donut",
+      "points": 6,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Harbour LoopTrips, thousand998Share34%"
+    },
+    {
+      "case": "donut-missing",
+      "points": 3,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "OnlineTickets41,200Share65%"
+    },
+    {
+      "case": "donut-long",
+      "points": 4,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Harbour Loop via Old Customs Wharf and Breakwater Pier (seasonal timetable)Passe"
+    },
+    {
+      "case": "donut-one",
+      "points": 1,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 1,
+      "first": "FerriesSailings365Share100%"
+    },
+    {
+      "case": "waterfall",
+      "points": 8,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "2024 revenueTotal48.2"
+    },
+    {
+      "case": "waterfall-columns",
+      "points": 5,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "2024Total31.4"
+    },
+    {
+      "case": "waterfall-negative",
+      "points": 6,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Q1Change+4Running total4"
+    },
+    {
+      "case": "waterfall-long",
+      "points": 6,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Passenger-kilometres 2024Total2.2B"
+    },
+    {
+      "case": "calendar",
+      "points": 365,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Wed, Jan 1, 2025Trips, thousand5.2"
+    },
+    {
+      "case": "calendar-month",
+      "points": 31,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Sat, Mar 1, 2025Night temperature, \u00b0C-6"
+    },
+    {
+      "case": "bullet",
+      "points": 6,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Harbour LoopOn-time departures91.5%Contract target90.0%Difference+1.5%"
+    },
+    {
+      "case": "bullet-negative",
+      "points": 3,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "FaresChange on 2024+6.4Budget+5.0Difference+1.4"
+    },
+    {
+      "case": "bullet-long",
+      "points": 4,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Harbour Loop via Old Customs Wharf and Breakwater Pier (seasonal timetable)Passe"
+    },
+    {
+      "case": "scatter",
+      "points": 8,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Island HopperIsland routesLoad factor, %54kg CO2e per crossing530"
+    },
+    {
+      "case": "scatter-many",
+      "points": 160,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "SailingsLoad factor, %20.0Delay, minutes11.6"
+    },
+    {
+      "case": "scatter-negative",
+      "points": 3,
+      "tooltip_on_every_step": true,
+      "inside_plot": true,
+      "live_region": true,
+      "cursor": true,
+      "escape_closes": true,
+      "focus_visible": true,
+      "distinct_tooltips": 3,
+      "first": "Harbour LoopRoutesChange of the fare, %-12Change in passenger-kilometres1.2B"
     }
   ],
   "hostile": [
@@ -1781,6 +2033,195 @@
     },
     {
       "case": "bar-peaches-empty",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "stacked",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "stacked-share",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "stacked-negative",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "stacked-patterns",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "stacked-long",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "stacked-empty",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "donut",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "donut-missing",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "donut-long",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "donut-one",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "donut-empty",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "waterfall",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "waterfall-columns",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "waterfall-negative",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "waterfall-long",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "waterfall-empty",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "calendar",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "calendar-month",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "calendar-empty",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "bullet",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "bullet-negative",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "bullet-long",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "bullet-empty",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "scatter",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "scatter-many",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "scatter-negative",
+      "changed_pixel_ratio": 0.0,
+      "mean_abs_diff": 0.0,
+      "max_diff": 0,
+      "changed_blocks": 0
+    },
+    {
+      "case": "scatter-empty",
       "changed_pixel_ratio": 0.0,
       "mean_abs_diff": 0.0,
       "max_diff": 0,
@@ -2211,6 +2652,195 @@
       "height": 120
     },
     {
+      "id": "stacked",
+      "chart": "stacked-bar",
+      "style": "city",
+      "width": 414,
+      "height": 202
+    },
+    {
+      "id": "stacked-share",
+      "chart": "stacked-bar",
+      "style": "city",
+      "width": 414,
+      "height": 202
+    },
+    {
+      "id": "stacked-negative",
+      "chart": "stacked-bar",
+      "style": "city",
+      "width": 414,
+      "height": 202
+    },
+    {
+      "id": "stacked-patterns",
+      "chart": "stacked-bar",
+      "style": "city",
+      "width": 414,
+      "height": 258
+    },
+    {
+      "id": "stacked-long",
+      "chart": "stacked-bar",
+      "style": "city",
+      "width": 414,
+      "height": 166
+    },
+    {
+      "id": "stacked-empty",
+      "chart": "stacked-bar",
+      "style": "city",
+      "width": 414,
+      "height": 220
+    },
+    {
+      "id": "donut",
+      "chart": "donut",
+      "style": "city",
+      "width": 414,
+      "height": 188
+    },
+    {
+      "id": "donut-missing",
+      "chart": "donut",
+      "style": "city",
+      "width": 414,
+      "height": 188
+    },
+    {
+      "id": "donut-long",
+      "chart": "donut",
+      "style": "city",
+      "width": 414,
+      "height": 288
+    },
+    {
+      "id": "donut-one",
+      "chart": "donut",
+      "style": "city",
+      "width": 414,
+      "height": 188
+    },
+    {
+      "id": "donut-empty",
+      "chart": "donut",
+      "style": "city",
+      "width": 414,
+      "height": 188
+    },
+    {
+      "id": "waterfall",
+      "chart": "waterfall",
+      "style": "city",
+      "width": 414,
+      "height": 254
+    },
+    {
+      "id": "waterfall-columns",
+      "chart": "waterfall",
+      "style": "city",
+      "width": 414,
+      "height": 242
+    },
+    {
+      "id": "waterfall-negative",
+      "chart": "waterfall",
+      "style": "city",
+      "width": 414,
+      "height": 242
+    },
+    {
+      "id": "waterfall-long",
+      "chart": "waterfall",
+      "style": "city",
+      "width": 414,
+      "height": 202
+    },
+    {
+      "id": "waterfall-empty",
+      "chart": "waterfall",
+      "style": "city",
+      "width": 414,
+      "height": 220
+    },
+    {
+      "id": "calendar",
+      "chart": "calendar",
+      "style": "city",
+      "width": 414,
+      "height": 282
+    },
+    {
+      "id": "calendar-month",
+      "chart": "calendar",
+      "style": "city",
+      "width": 414,
+      "height": 172
+    },
+    {
+      "id": "calendar-empty",
+      "chart": "calendar",
+      "style": "city",
+      "width": 414,
+      "height": 120
+    },
+    {
+      "id": "bullet",
+      "chart": "bullet",
+      "style": "city",
+      "width": 414,
+      "height": 242
+    },
+    {
+      "id": "bullet-negative",
+      "chart": "bullet",
+      "style": "city",
+      "width": 414,
+      "height": 136
+    },
+    {
+      "id": "bullet-long",
+      "chart": "bullet",
+      "style": "city",
+      "width": 414,
+      "height": 214
+    },
+    {
+      "id": "bullet-empty",
+      "chart": "bullet",
+      "style": "city",
+      "width": 414,
+      "height": 120
+    },
+    {
+      "id": "scatter",
+      "chart": "scatter",
+      "style": "city",
+      "width": 414,
+      "height": 320
+    },
+    {
+      "id": "scatter-many",
+      "chart": "scatter",
+      "style": "city",
+      "width": 414,
+      "height": 320
+    },
+    {
+      "id": "scatter-negative",
+      "chart": "scatter",
+      "style": "city",
+      "width": 414,
+      "height": 320
+    },
+    {
+      "id": "scatter-empty",
+      "chart": "scatter",
+      "style": "city",
+      "width": 414,
+      "height": 320
+    },
+    {
       "id": "spark-city",
       "chart": "sparkline",
       "style": "city",
@@ -2319,7 +2949,216 @@
   "keyboard_first_tab_stop": "",
   "forced_colors": {
     "emulated": true,
-    "charts": 60,
+    "charts": 87,
     "charts_without_marks": []
+  },
+  "types": {
+    "texts": {
+      "1440": 473,
+      "390": 453,
+      "320": 415
+    },
+    "pointer": 7,
+    "signs": [
+      {
+        "id": "stacked",
+        "parts": 3,
+        "signs": 3,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "stacked-share",
+        "parts": 3,
+        "signs": 3,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "stacked-negative",
+        "parts": 3,
+        "signs": 3,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "stacked-patterns",
+        "parts": 6,
+        "signs": 6,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "stacked-long",
+        "parts": 2,
+        "signs": 2,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "stacked-empty",
+        "parts": 0,
+        "signs": 0,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "donut",
+        "parts": 6,
+        "signs": 6,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "donut-missing",
+        "parts": 4,
+        "signs": 4,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "donut-long",
+        "parts": 4,
+        "signs": 4,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "donut-one",
+        "parts": 2,
+        "signs": 2,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "donut-empty",
+        "parts": 0,
+        "signs": 0,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "waterfall",
+        "parts": 3,
+        "signs": 3,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "waterfall-columns",
+        "parts": 3,
+        "signs": 3,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "waterfall-negative",
+        "parts": 3,
+        "signs": 3,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "waterfall-long",
+        "parts": 3,
+        "signs": 3,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "waterfall-empty",
+        "parts": 0,
+        "signs": 0,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "calendar",
+        "parts": 0,
+        "signs": 0,
+        "cells": 366,
+        "hidden": 0
+      },
+      {
+        "id": "calendar-month",
+        "parts": 0,
+        "signs": 0,
+        "cells": 34,
+        "hidden": 0
+      },
+      {
+        "id": "calendar-empty",
+        "parts": 0,
+        "signs": 0,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "bullet",
+        "parts": 1,
+        "signs": 1,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "bullet-negative",
+        "parts": 1,
+        "signs": 1,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "bullet-long",
+        "parts": 1,
+        "signs": 1,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "bullet-empty",
+        "parts": 0,
+        "signs": 0,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "scatter",
+        "parts": 3,
+        "signs": 3,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "scatter-many",
+        "parts": 1,
+        "signs": 1,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "scatter-negative",
+        "parts": 1,
+        "signs": 1,
+        "cells": 0,
+        "hidden": 0
+      },
+      {
+        "id": "scatter-empty",
+        "parts": 0,
+        "signs": 0,
+        "cells": 0,
+        "hidden": 0
+      }
+    ],
+    "calendar_keys": [
+      "Wed, Jan 1, ",
+      "Thu, Jan 2, ",
+      "Thu, Jan 9, ",
+      "Wed, Jan 8, ",
+      "Wed, Jan 1, ",
+      "Wed, Jan 1, ",
+      "Wed, Dec 31,",
+      "Wed, Dec 31,"
+    ]
   }
 }

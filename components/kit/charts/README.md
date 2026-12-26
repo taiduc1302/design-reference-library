@@ -1,6 +1,6 @@
 # Chart kit
 
-Line chart, bar and column chart, sparkline and delta pill for any data, in three looks taken from the ports: the City Sustainability Scorecard (`city`), the Assisted Report (`assisted`) and the Peaches report (`peaches`). The caller gives data and picks a style. No dependencies, no build step.
+Ten chart types for any data in a neutral look of their own (`plain`, light and dark, no stylesheet needed). Line chart, bar and column chart, sparkline and delta pill also come in three looks taken from the ports: the City Sustainability Scorecard (`city`), the Assisted Report (`assisted`) and the Peaches report (`peaches`). Stacked bars, donut, waterfall, calendar heatmap, bullet and scatter chart also come in the City colours, as the kit's own code. The caller gives data and picks a style. No dependencies, no build step.
 
 ```html
 <link rel="stylesheet" href="components/fidelity/fonts/fonts.css"><!-- only for the assisted and peaches styles -->
@@ -22,6 +22,21 @@ const view = mountLineChart(document.querySelector('#chart'), {
 
 `kit-charts.css` imports the ports' stylesheets. The `assisted` and `peaches` styles also need their typefaces (Instrument Sans, Jost): link `components/fidelity/fonts/fonts.css` before `kit-charts.css`, as the ports do; a font file is fetched only when a chart uses it, and without the sheet the charts fall back to the system sans-serif. A project that uses one look may delete the `@import` lines of the others. Every example is live in [`examples/gallery.html`](./examples/gallery.html) (serve the repository root over HTTP).
 
+## The plain style
+
+`style: 'plain'` is the neutral look that goes with the other kits: Inter, one accent, light and dark. Take it unless the page is to look like one of the three reports. Every chart has it, and **it needs no stylesheet**: the rules travel inside the drawing, so the same string works in a page, on a slide of the deck kit, in a printed document and in a mail.
+
+```js
+renderLineChart(data, { style: 'plain', title: 'Ridership', width: 640, theme: 'dark' });
+```
+
+- `theme`: `'light'` (default), `'dark'` or `'auto'` (follows the system). The chart paints no ground; it stands on that of the page.
+- Colours and typeface come from the page: `--look-accent`, `--look-text`, `--look-muted`, `--look-line`, `--look-surface`, `--look-font`, `--look-series-2` … `-6`, `--look-good`, `--look-bad`, and the same names after `--look-dark-` for the dark theme. All of them with their values: `PLAIN_ROLES` in [`plain-css.mjs`](./plain-css.mjs). The `--kc-…` properties below are for the other styles.
+- Load Inter for the exact look ([`../type/type.css`](../type/)); without it the system's typeface is taken.
+- `LineChart` also takes `axis: 'nice' | 'zero' | { min, max }`, `area: true` (one line, from zero), `labels: 'last' | 'all' | 'none'` and `reference: { value, label }`. The names stand at the ends of the lines while they fit there, otherwise in a legend. Dates (`'2027-03-01'`) and rising numbers stand on a true scale.
+- `BarChart` draws one to three series side by side, with `orientation: 'auto' | 'vertical' | 'horizontal'`, `sort`, `highlight` (one bar picked out, the others quiet), `reference` and `labels`. Every bar carries its value; the axis comes back where the values do not fit.
+- `Sparkline`: `area`, `width`, `height`. `DeltaPill`: an arrow and the change, `lowerIsBetter`, `highlight: 'sign' | 'none'`.
+
 ## Charts
 
 | Function (`render…` / `mount…`) | Styles | Limits |
@@ -30,10 +45,22 @@ const view = mountLineChart(document.querySelector('#chart'), {
 | `BarChart` | `city`, with `orientation: 'vertical'` (columns from a reference line) or `'horizontal'` (ranking bars); `assisted`: horizontal bars, name on the left, value at the bar's end, one bar accented; `peaches`: share bars, two series whose parts split each row 100 % | 1 series (`peaches`: exactly 2), 40 categories; `assisted` and `peaches` are horizontal only |
 | `Sparkline` | `city`; `assisted`: accent line over a fading area, inline SVG | 1 series, 500 points |
 | `DeltaPill` | `city` | one value |
+| `StackedBarChart` | `city`: columns or bars whose parts stack from the zero line; values or shares | 6 series, 40 categories |
+| `DonutChart` | `city`: ring with the total in the hole; the legend prints share and value | 1 series, 6 parts, no negative values |
+| `WaterfallChart` | `city`: steps that hang on the running total, with totals in between | 30 steps |
+| `CalendarChart` | `city`: one square per day, a column per week, up to five colour steps | 1 series, 800 days |
+| `BulletChart` | `city`: value bar, target line and up to four bands per row, one scale from zero | 1 value and 1 target per row, 30 rows, 3 range limits |
+| `ScatterChart` | `city`: points of up to three groups, each with a shape of its own | 3 groups, 500 points |
 
-**Data.** `{ categories: (string | number)[], series: [{ name, values: (number | null)[], role? }] }`. `role` is `primary` (first series by default), `series` or `benchmark`. `null` is a gap; an empty list draws an empty state. Categories that are all rising numbers give a continuous axis. The delta pill also takes `{ value, previous }` or `{ delta }`.
+**Data.** `{ categories: (string | number)[], series: [{ name, values: (number | null)[], role? }] }`. `role` is `primary` (first series by default), `series` or `benchmark`. `null` is a gap; an empty list draws an empty state. Values are 0 or between 1e-100 and 1e100 in size; anything else is refused. The default format prints one decimal: small values need `format: { decimals }` or a function. Categories that are all rising numbers give a continuous axis. The delta pill also takes `{ value, previous }` or `{ delta }`.
 
-**Options of every chart:** `style`, `title` (also the accessible name), `description` (replaces the generated text alternative), `format: { decimals, prefix, suffix, compact, sign, grouping }` or a function, `locale` / `decimal`. `LineChart` and `BarChart` also take `width`, `height` and `table: true` (adds a visually hidden data table).
+Three charts read their data in a shape of their own:
+
+- `WaterfallChart`: `{ steps: [{ name, value, type? }] }`. A step adds its value; `type: 'total'` shows the running total. A total may leave its value out; a value that the steps do not add up to is refused (`options.tolerance` allows for rounding), and so is a step without a value.
+- `CalendarChart`: the categories are ISO dates (`'2025-03-01'`) in any order. Days between the first and the last date that are not given count as missing.
+- `ScatterChart`: `{ series: [{ name, points: [{ x, y, label? }] }] }`. A point without `x` or `y` is not drawn; the chart prints how many there are.
+
+**Options of every chart:** `style`, `title` (also the accessible name), `description` (replaces the generated text alternative), `format: { decimals, prefix, suffix, compact, sign, grouping }` or a function, `locale` / `decimal`. Every chart but the sparkline and the pill also takes `width`, `height` (not the calendar) and `table: true` (adds a visually hidden data table); line charts take `maxLabelChars` (2 or more) for the category labels. `highlight` must name one of the categories.
 
 | Chart | Further options |
 |---|---|
@@ -42,26 +69,36 @@ const view = mountLineChart(document.querySelector('#chart'), {
 | `LineChart`, `peaches` | `axis: 'data' \| 'zero'` (zero in view, with its line), `callouts: true \| false \| { high, low }` (captions, default PEAK and LOW), `changeMarks`, `changeLabels: [rise, fall]`, `subtitle`, `badge`, `header`, `colors: { line, high, low, accent }` |
 | `BarChart`, `city` | `orientation`, `reference: number \| { value, label }`, `highlight: category`, `sort`, `rampStep` (grey ramp by distance from the reference), `subtitle` |
 | `BarChart`, `assisted` | `surface` (default `'paper'`), `sort`, `highlight: category \| 'max' \| false` (default: the largest value), `colors: { bar, highlight }` |
-| `BarChart`, `peaches` | `focusSeries: name` (the other part is dimmed and loses its percentages), `highlight: category` (the other rows are dimmed), `subtitle`, `hint` (small caption top right), `colors: { first, second }` |
+| `BarChart`, `peaches` | `focusSeries: name` (the other part is dimmed and loses its percentages), `highlight: category` (the other rows are dimmed), `sort` (by the share of the first part, or of the one in focus), `subtitle`, `hint` (small caption top right), `colors: { first, second }` |
 | `Sparkline`, `city` | `width`, `height`, `fluid`, `markers: 'extremes' \| 'selected' \| 'none'`, `selected: category`, `lowerIsBetter`, `axisLabels`, `colors`, `animate` |
 | `Sparkline`, `assisted` | `surface`, `width` (300), `height` (42), `fluid`, `colors: { line }` |
+| Stacked, donut, waterfall, calendar, bullet, scatter | `patterns: true` (a texture beside each colour; calendar: squares that grow with the value), `words` (the few words the chart writes itself, for example `{ total: 'Gesamt' }`), `legend: false` (not calendar and donut), `emptyText` |
+| `StackedBarChart` | `mode: 'value' \| 'share'`, `orientation: 'auto' \| 'vertical' \| 'horizontal'` (auto: columns while every name fits), `sort: 'desc' \| 'asc'` (by total), `labels: false`, `shareDecimals` |
+| `DonutChart` | `centerLabel`, `sort`, `labels: false` (shares on the ring), `shareDecimals` |
+| `WaterfallChart` | `orientation`, `lowerIsBetter`, `tolerance` |
+| `CalendarChart` | `weekStart: 'monday' \| 'sunday'`; `locale` also sets the names of days and months; the height follows from the weeks |
+| `BulletChart` | `ranges: [80, 90]`, `rangeLabels` (one more than the limits), `axis: { min, max }` (must hold zero) |
+| `ScatterChart` | `xLabel`, `yLabel`, `xFormat`, `yFormat`, `xAxis` / `yAxis: { min, max, zero }`, `labels: 'none' \| 'all' \| [point labels]` (a label that finds no free place is left out; the tooltip has it) |
 | `DeltaPill` | `at: category`, `highlight: 'top3' \| 'sign' \| 'none'`, `lowerIsBetter`, `colors`, `width`, `height` |
 
-`assisted` and `peaches` also take `id` (prefix of the gradient and clip-path ids; default: a hash of the chart's data and size, so two charts on one page never share an id) and `measure: (text, cssFont) => px`. The `assisted` plot is laid out from the width of its axis labels: a mounted chart measures them with a canvas, a string render estimates them unless you pass a measurer (for example from a server-side canvas).
+`assisted` and `peaches` also take `id` (prefix of the gradient and clip-path ids; default: a hash of the finished drawing, in a mounted chart with the number of the mount, so two different charts on one page never share an id; when the same chart is written twice as a string and the first copy may be hidden, give each an `id`) and `measure: (text, cssFont) => px`. The `assisted` plot is laid out from the width of its axis labels: a mounted chart measures them with a canvas, a string render estimates them unless you pass a measurer (for example from a server-side canvas).
 
-An area chart is `LineChart` with `style: 'assisted', area: true`.
+An area chart is `LineChart` with `area: true`, in the styles `plain` and `assisted`.
 
 ## Colours
 
-Set the custom properties on `.kc` or any ancestor: `--kc-series-1` … `--kc-series-4`, `--kc-benchmark`, `--kc-label`, `--kc-grid`, `--kc-reference`, `--kc-highlight`, `--kc-bar`, `--kc-ramp-1` … `--kc-ramp-4`, `--kc-focus`, `--kc-surface`. Defaults are the author's values. The sparkline and the pill are SVG images, as in the source report, so CSS cannot reach inside them: use `options.colors`. The `assisted` and `peaches` charts carry their colours as attributes of the markup, as their ports do: recolour them with `options.colors` too (`--kc-surface` and `--kc-focus` apply to them). An `assisted` chart paints its own surface, because its inks are made for it: `#0d0d0d` (dark) or white (paper).
+Set the custom properties on `.kc` or any ancestor: `--kc-series-1` … `--kc-series-6`, `--kc-benchmark`, `--kc-label`, `--kc-grid`, `--kc-reference`, `--kc-highlight`, `--kc-bar`, `--kc-ramp-1` … `--kc-ramp-4`, `--kc-focus`, `--kc-surface`. Defaults are the author's values. The sparkline and the pill are SVG images, as in the source report, so CSS cannot reach inside them: use `options.colors`. The `assisted` and `peaches` charts carry their colours as attributes of the markup, as their ports do: recolour them with `options.colors` too (`--kc-surface` and `--kc-focus` apply to them). An `assisted` chart paints its own surface, because its inks are made for it: `#0d0d0d` (dark) or white (paper).
+
+The kit's own charts add `--kc-ink` (names and values), `--kc-on-series-1` … `-6` (text on a part), `--kc-positive`, `--kc-negative` and `--kc-total` (waterfall), `--kc-level-1` … `-5` (calendar) and `--kc-band-1` … `-4` (bullet). A colour is never the only sign: parts stand in the order of the legend and carry their value where it fits, waterfall labels have a sign, scatter groups have a shape, the calendar legend prints the limits of its steps. If you change a part's colour, check the text on it: the defaults have a contrast of 4.5:1 or more.
 
 ## Behaviour and accessibility
 
 - A mounted line or bar chart is one Tab stop. Arrow keys, Home and End read the values in a tooltip and a polite live region; Escape closes it. Pointer hover shows the same tooltip.
-- Each chart has an accessible name and a text alternative with the range, low and peak.
-- `prefers-reduced-motion` removes the entrance motion. `forced-colors` keeps the marks visible: the City charts take system colours; the `assisted` and `peaches` charts keep the author's colours on their own surface (a plate), with the focus ring and tooltip in system colours.
-- A missing value (`null`) is a gap: lines and areas stop and start again, a bar row keeps its place without a bar, and the text alternative says "no data".
-- There is no dark-mode switch: the `city` and `peaches` looks are light, `assisted` has its dark and its paper surface (`options.surface`).
+- Each chart has an accessible name and a text alternative with the range, low and peak; the kit's own charts name every value up to 24 rows or points, the calendar gives extremes and monthly averages.
+- In the calendar Up and Down move by a day, Left and Right by a week. On the donut the pointer finds a part on the ring and in the legend.
+- `prefers-reduced-motion` removes the entrance motion (the kit's own charts have none). `forced-colors` keeps the marks visible: the City charts take system colours; the kit's own charts replace hue by outline and texture; the `assisted` and `peaches` charts keep the author's colours on their own surface (a plate), with the focus ring and tooltip in system colours.
+- A missing value (`null`) is a gap: lines and areas stop and start again, a bar row keeps its place without a bar, and the text alternative says "no data". In a stacked bar the total gets an asterisk, or in share mode the row stays empty; the donut calls its sum the known total; a missing calendar day is an outline. Shares are never rounded to 0 % or 100 % unless that is what they are ("<1%").
+- `theme` is for the `plain` style. The `city` and `peaches` looks are light, `assisted` has its dark and its paper surface (`options.surface`).
 - Not run: screen readers, Firefox, Safari, a real Windows contrast theme, touch devices.
 
 ## Where the look comes from
@@ -88,6 +125,8 @@ The fonts (Instrument Sans, Jost) are the copies in `components/fidelity/fonts/`
 | Line, `peaches` | arithmetic and element order of `buildTrendSvg` in `peaches-dashboard/peaches-measures.mjs`; styles of `peaches-dashboard.css` |
 | Share bars, `peaches` | markup of `renderTradeBars` in `peaches-dashboard/peaches-page-trade.mjs`; styles of `peaches-dashboard.css` |
 
+`StackedBarChart`, `DonutChart`, `WaterfallChart`, `CalendarChart`, `BulletChart` and `ScatterChart` are original code of this repository (`marks.mjs`, `scale.mjs` and one module per chart). The `plain` style is original code too (`plain.mjs`, `plain-css.mjs`). In style `city` the six types use the City report's colours, text sizes and gridlines; no chart of a source stands behind them and no equality with one is claimed.
+
 The two `*FromRows` / `pillSvg` functions were added to the City ports for the kit; the ports' own output did not change. The Assisted Report and Peaches ports were not changed: their specs are tied to the report's own figures, so `assisted.mjs` and `peaches.mjs` draw with the ports' exported functions in the ports' order, and the checks below hold the two together.
 
 Additions that the sources do not have: smart label thinning, tooltips and keyboard access, more than two lines, colour roles, the reference line and value plates on ranking bars, empty and stress states; in `assisted` gaps, several series with a legend and negative bars; in `peaches` labels and number formats of your own (the source prints years and its own units), a single point, rows without data.
@@ -96,8 +135,8 @@ What the Peaches port does not have: a column chart. Its pages hold the trend ch
 
 ## Checks
 
-- `node --test components/tests/kit-charts.test.mjs`
-- `python scripts/qa_kit_charts.py` — pixel equivalence with the ports, the gallery at 1440 / 1024 / 768 / 390 / 320 px with and without reduced motion, keyboard walk, hostile host CSS, forced colours. Evidence: [`docs/evidence/kit-charts/`](../../../docs/evidence/kit-charts/).
+- `node --test components/tests/kit-charts.test.mjs components/tests/kit-chart-types.test.mjs components/tests/kit-chart-plain.test.mjs`
+- `python scripts/qa_kit_charts.py` — pixel equivalence with the ports, the gallery at 1440 / 1024 / 768 / 390 / 320 px with and without reduced motion, keyboard walk, hostile host CSS, forced colours; for the kit's own charts also overlapping or cut-off labels at 1440 / 390 / 320 px, pointer and arrow keys, a different sign for every part in forced colours. Evidence: [`docs/evidence/kit-charts/`](../../../docs/evidence/kit-charts/).
 
 Equivalence, for each style: the port's chart with the source page's data beside the kit chart fed the same data, same Chromium, device pixel ratio 2; 0 changed pixels are required, for the string render and for the mounted chart.
 
@@ -109,4 +148,4 @@ Equivalence, for each style: the port's chart with the source page's data beside
 
 Where equality is not reached: the `assisted` plot starts where its axis labels end. A plain string render has no canvas and estimates their width, so its plot edge sits a few pixels off the port's: on 2026-12-25 that changed 0.04 % of the pixels of the area chart, 0.69 % of the margin line and 1.59 % of the segment bars. With `options.measure`, and in a mounted chart, the difference is 0; the script requires that and holds the estimate under 3 %.
 
-Not built: radar, donut, heatmap, waterfall and stacked bar charts, the Assisted Report's waterfall, heatmap and donut as kit charts, and a vertical (column) form of the `assisted` and `peaches` bars. For a radar use the port [`city-radar`](../../fidelity/city-radar/) (five fixed axes).
+Not built: radar, matrix heatmap (rows by columns), stacked areas, the Assisted Report's waterfall, heatmap and donut in their own look, and a vertical (column) form of the `assisted` and `peaches` bars. For a radar use the port [`city-radar`](../../fidelity/city-radar/) (five fixed axes).

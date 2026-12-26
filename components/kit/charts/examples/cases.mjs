@@ -8,6 +8,8 @@ import { FERRY } from '../ferry.mjs';
 
 const pct = { decimals: 1, suffix: '%' };
 const S = FERRY.stress;
+const two = (rows) => ({ categories: FERRY.months, series: rows });
+const CLOUD = Array.from({ length: 160 }, (_, i) => { const a = Math.sin(i * 12.9898) * 43758.5453; const b = Math.sin(i * 78.233) * 12345.678; const x = 20 + 75 * (a - Math.floor(a)); return { x: Math.round(x * 10) / 10, y: Math.round((14 - x * 0.12 + 5 * (b - Math.floor(b))) * 10) / 10 }; });
 const PUNCT_GAP = FERRY.punctuality.series[0].values.map((v, i) => (i === 5 ? null : v));
 
 export const CASES = [
@@ -96,6 +98,58 @@ export const CASES = [
     data: { categories: S.longLabels.categories, series: [{ name: 'On time', values: [915, 882, null, 0] }, { name: 'Late or cancelled', values: [85, 118, 153, 0] }] }, options: { style: 'peaches', title: 'Sailings on time by route' } },
   { id: 'bar-peaches-empty', group: 'Bar and column chart', chart: 'BarChart', style: 'peaches', title: 'Stress: no data (peaches)', data: S.empty, options: { style: 'peaches', title: 'Ticket sales by channel' } },
 
+  // ---------------------------------------------------------------- stacked bars (the kit's own chart types from here on)
+  { id: 'stacked', group: 'Stacked bars', chart: 'StackedBarChart', style: 'city', title: 'Tickets by route and channel', note: 'Columns while the names fit, bars in a narrow container; the total stands at the end.',
+    data: FERRY.ticketSales, options: { title: 'Tickets sold in 2025 by route and channel, thousand', format: { decimals: 0 }, table: true } },
+  { id: 'stacked-share', group: 'Stacked bars', chart: 'StackedBarChart', style: 'city', title: 'Shares, as bars', note: 'mode: "share", sorted by total; a route without a counter figure has no shares.',
+    data: { categories: FERRY.routes, series: FERRY.ticketSales.series.map((s, k) => (k === 1 ? { name: s.name, values: s.values.map((v, i) => (i === 3 ? null : v)) } : s)) }, options: { mode: 'share', orientation: 'horizontal', sort: 'desc', title: 'Ticket channels by route, share of tickets', format: { decimals: 0 } } },
+  { id: 'stacked-negative', group: 'Stacked bars', chart: 'StackedBarChart', style: 'city', title: 'Parts of both signs', note: 'Negative parts stack below zero; the number is the net of the parts.',
+    data: FERRY.changeByCause, options: { title: 'Change in ridership against 2024 by cause, thousand trips', format: { decimals: 0, sign: true } } },
+  { id: 'stacked-patterns', group: 'Stacked bars', chart: 'StackedBarChart', style: 'city', title: 'Stress: six parts, a gap, textures', note: 'patterns: true — each part has a texture beside its colour. April lacks one part: its total carries an asterisk.',
+    data: two(FERRY.routes.map((name, k) => ({ name, values: FERRY.ridership.series[0].values.map((v, i) => (k === 2 && i === 3 ? null : Math.round(v * [0.34, 0.22, 0.16, 0.12, 0.09, 0.07][k]))) }))), options: { orientation: 'vertical', patterns: true, title: 'Monthly ridership by route, thousand trips', format: { decimals: 0 } } },
+  { id: 'stacked-long', group: 'Stacked bars', chart: 'StackedBarChart', style: 'city', title: 'Stress: long labels and large values', data: { categories: S.longLabels.categories, series: [{ name: 'Passenger-kilometres of residents with a season ticket', values: [1167000000, 913000000, 428000000, 391000000] }, { name: 'Passenger-kilometres of visitors', values: [230500000, 410000000, 12000000, 88000000] }] }, options: { title: 'Passenger-kilometres by route and kind of passenger', format: { decimals: 2, compact: true } } },
+  { id: 'stacked-empty', group: 'Stacked bars', chart: 'StackedBarChart', style: 'city', title: 'Stress: no data', data: S.empty, options: { title: 'Tickets by channel' } },
+
+  // ---------------------------------------------------------------- donut
+  { id: 'donut', group: 'Donut chart', chart: 'DonutChart', style: 'city', title: 'Trips by route', note: 'Shares and values stand in the legend; the parts run clockwise in its order.',
+    data: { categories: FERRY.routes, series: [{ name: 'Trips, thousand', values: [998, 646, 470, 352, 264, 205] }] }, options: { title: 'Trips in 2025 by route, thousand', format: { decimals: 0, grouping: true }, table: true } },
+  { id: 'donut-missing', group: 'Donut chart', chart: 'DonutChart', style: 'city', title: 'Stress: a missing part, a sliver, textures', note: 'The missing part is named; the shares are those of the known total; a small part is never "0%".',
+    data: { categories: ['Online', 'Counter', 'On board', 'Agencies'], series: [{ name: 'Tickets', values: [41200, 22100, null, 90] }] }, options: { patterns: true, title: 'Tickets by channel', format: { decimals: 0, grouping: true } } },
+  { id: 'donut-long', group: 'Donut chart', chart: 'DonutChart', style: 'city', title: 'Stress: long labels, large values', data: { categories: S.longLabels.categories, series: [{ name: 'Passenger-kilometres', values: [1167000000, 913000000, 428000000, 391000000] }] }, options: { sort: 'desc', title: 'Passenger-kilometres by route', format: { decimals: 2, compact: true }, shareDecimals: 1 } },
+  { id: 'donut-one', group: 'Donut chart', chart: 'DonutChart', style: 'city', title: 'Stress: one part is everything', data: { categories: ['Ferries', 'Charters'], series: [{ name: 'Sailings', values: [365, 0] }] }, options: { title: 'Sailings by kind', format: { decimals: 0 } } },
+  { id: 'donut-empty', group: 'Donut chart', chart: 'DonutChart', style: 'city', title: 'Stress: no data', data: S.empty, options: { title: 'Trips by route' } },
+
+  // ---------------------------------------------------------------- waterfall
+  { id: 'waterfall', group: 'Waterfall chart', chart: 'WaterfallChart', style: 'city', title: 'Revenue from 2024 to 2025', note: 'Signed labels, the running total as a dashed link; bars instead of columns where the names do not fit.',
+    data: FERRY.revenueBridge, options: { title: 'Revenue from 2024 to 2025, million', table: true } },
+  { id: 'waterfall-columns', group: 'Waterfall chart', chart: 'WaterfallChart', style: 'city', title: 'Costs: lower is better', note: 'lowerIsBetter: an increase takes the colour of a bad change; the last total is computed.',
+    data: { steps: [{ name: '2024', value: 31.4, type: 'total' }, { name: 'Fuel', value: 2.6 }, { name: 'Crew', value: 1.2 }, { name: 'Repairs', value: -1.9 }, { name: '2025', type: 'total' }] }, options: { orientation: 'vertical', lowerIsBetter: true, title: 'Operating cost from 2024 to 2025, million' } },
+  { id: 'waterfall-negative', group: 'Waterfall chart', chart: 'WaterfallChart', style: 'city', title: 'Stress: through zero, textures', note: 'The running total falls below zero and comes back.',
+    data: { steps: [{ name: 'Q1', value: 4 }, { name: 'Q2', value: -7 }, { name: 'Half year', type: 'total' }, { name: 'Q3', value: 9 }, { name: 'Q4', value: -2 }, { name: 'Year', type: 'total' }] }, options: { orientation: 'vertical', patterns: true, title: 'Result by quarter, million', format: { decimals: 0 } } },
+  { id: 'waterfall-long', group: 'Waterfall chart', chart: 'WaterfallChart', style: 'city', title: 'Stress: long labels, large values', data: { steps: [{ name: 'Passenger-kilometres 2024', value: 2193000000, type: 'total' }, ...S.longLabels.categories.map((name, i) => ({ name, value: [230500000, -88000000, 12000000, -140000000][i] })), { name: 'Passenger-kilometres 2025', type: 'total' }] }, options: { title: 'Passenger-kilometres from 2024 to 2025', format: { decimals: 1, compact: true } } },
+  { id: 'waterfall-empty', group: 'Waterfall chart', chart: 'WaterfallChart', style: 'city', title: 'Stress: no data', data: { steps: [] }, options: { title: 'Revenue bridge' } },
+
+  // ---------------------------------------------------------------- calendar
+  { id: 'calendar', group: 'Calendar heatmap', chart: 'CalendarChart', style: 'city', title: 'Trips per day', note: 'A year wraps into blocks in a narrow container; four days without a count are outlines. Up and Down move by a day, Left and Right by a week.',
+    data: FERRY.daily, options: { title: 'Trips per day in 2025, thousand', table: true } },
+  { id: 'calendar-month', group: 'Calendar heatmap', chart: 'CalendarChart', style: 'city', title: 'Stress: one month, negative values, sizes', note: 'patterns: true — the size of the square repeats the colour step. Weeks start on Sunday.',
+    data: { categories: FERRY.daily.categories.slice(59, 90), series: [{ name: 'Night temperature, °C', values: [-6, -4, -3, -5, -1, 0, 2, 1, -2, -3, null, 1, 3, 4, 2, 0, -1, 2, 5, 6, 4, 3, 5, 7, 6, 4, 6, 8, 7, 9, 8] }] }, options: { patterns: true, weekStart: 'sunday', title: 'Night temperature in March 2025, °C', format: { decimals: 0 } } },
+  { id: 'calendar-empty', group: 'Calendar heatmap', chart: 'CalendarChart', style: 'city', title: 'Stress: no data', data: S.empty, options: { title: 'Trips per day' } },
+
+  // ---------------------------------------------------------------- bullet
+  { id: 'bullet', group: 'Bullet chart', chart: 'BulletChart', style: 'city', title: 'On-time departures against the target', note: 'Bar: value. Cross line: target. Bands: the named ranges.',
+    data: { categories: FERRY.routes, series: [{ name: 'On-time departures', values: [91.5, 88.2, 84.7, 79.3, 92.8, null] }, { name: 'Contract target', role: 'benchmark', values: [90, 90, 85, 85, 90, 88] }] }, options: { title: 'On-time departures against the contract target, by route', ranges: [80, 90], rangeLabels: ['Poor', 'Fair', 'Good'], axis: { max: 100 }, format: pct, table: true } },
+  { id: 'bullet-negative', group: 'Bullet chart', chart: 'BulletChart', style: 'city', title: 'Stress: negative values', note: 'The bar runs from zero to the left.', data: { categories: ['Fares', 'Freight', 'Charters'], series: [{ name: 'Change on 2024', values: [6.4, -2.1, 0.9] }, { name: 'Budget', role: 'benchmark', values: [5, 1, -1] }] }, options: { title: 'Change of revenue against the budget, million', ranges: [0], format: { decimals: 1, sign: true } } },
+  { id: 'bullet-long', group: 'Bullet chart', chart: 'BulletChart', style: 'city', title: 'Stress: long labels, large values, no target', note: 'Long names stand above their bar.', data: { categories: S.longLabels.categories, series: [{ name: 'Passenger-kilometres', values: [1167000000, 913000000, 428000000, 391000000] }] }, options: { title: 'Passenger-kilometres by route', format: { decimals: 2, compact: true } } },
+  { id: 'bullet-empty', group: 'Bullet chart', chart: 'BulletChart', style: 'city', title: 'Stress: no data', data: S.empty, options: { title: 'On-time departures' } },
+
+  // ---------------------------------------------------------------- scatter
+  { id: 'scatter', group: 'Scatter chart', chart: 'ScatterChart', style: 'city', title: 'Load factor against emissions', note: 'Three groups with their own shape; one point has no emissions figure: it is counted beside the legend.',
+    data: FERRY.loadAgainstEmissions, options: { title: 'Emissions per crossing against the load factor, by service', xLabel: 'Load factor, %', yLabel: 'kg CO2e per crossing', format: { decimals: 0 }, labels: 'all', table: true } },
+  { id: 'scatter-many', group: 'Scatter chart', chart: 'ScatterChart', style: 'city', title: 'Stress: 160 points', note: 'The text alternative gives the number of points and their ranges.', data: { series: [{ name: 'Sailings', points: CLOUD }] }, options: { title: 'Delay against the load factor, 160 sailings', xLabel: 'Load factor, %', yLabel: 'Delay, minutes' } },
+  { id: 'scatter-negative', group: 'Scatter chart', chart: 'ScatterChart', style: 'city', title: 'Stress: negative and large values, equal places', data: { series: [{ name: 'Routes', points: [{ label: 'Harbour Loop', x: -12, y: 1167000000 }, { label: 'North Quay', x: 4, y: 913000000 }, { label: 'Lighthouse Line (weekends only)', x: 4, y: 913000000 }, { label: 'Island Hopper', x: 9, y: -391000000 }] }] }, options: { title: 'Change of the fare against the change in passenger-kilometres', xLabel: 'Change of the fare, %', yLabel: 'Change in passenger-kilometres', xFormat: { decimals: 0, sign: true }, yFormat: { decimals: 1, compact: true }, labels: 'all' } },
+  { id: 'scatter-empty', group: 'Scatter chart', chart: 'ScatterChart', style: 'city', title: 'Stress: no data', data: S.empty, options: { title: 'Load factor against emissions' } },
+
   // ---------------------------------------------------------------- sparkline
   { id: 'spark-city', group: 'Sparkline and delta pill', chart: 'Sparkline', style: 'city', title: 'Weekly ridership', note: 'Low and peak bullets (Overall Trend Sparkline), shown at 228 × 66.',
     data: FERRY.weekly, options: { style: 'city', width: 228, height: 66, format: { decimals: 0 } } },
@@ -121,3 +175,24 @@ export const CASES = [
     data: { value: 1182000, previous: 1420000 }, options: { style: 'city', title: 'Fleet emissions, kg CO2e', lowerIsBetter: true, format: { decimals: 1, compact: true, sign: true }, width: 114, height: 33 } },
   { id: 'pill-city-empty', group: 'Sparkline and delta pill', chart: 'DeltaPill', style: 'city', title: 'Stress: no data', data: { value: null }, options: { style: 'city', title: 'Ridership change' } },
 ];
+
+// ---------------------------------------------------------------- style "plain": the neutral look, light and dark, rules inside the chart
+const G = 'Plain style';
+const again = (id, more = {}, title, note) => { const c = CASES.find((x) => x.id === id); CASES.push({ ...c, id: `plain-${id}${more.theme ? `-${more.theme}` : ''}`, group: G, style: 'plain', title: title ?? c.title, note: note ?? c.note, options: { ...c.options, style: 'plain', ...more } }); };
+const add = (id, chart, title, data, options, note) => CASES.push({ id: `plain-${id}`, group: G, chart, style: 'plain', title, note, data, options: { ...options, style: 'plain', title: options.title ?? title } });
+const whole = { decimals: 0 };
+add('line', 'LineChart', 'Ridership against plan', FERRY.ridership, { format: whole, table: true }, 'The names stand at the ends of the lines, with the last value.');
+add('area', 'LineChart', 'Ridership and the capacity', { categories: FERRY.months, series: [FERRY.ridership.series[0]] }, { area: true, format: whole, reference: { value: 250, label: 'Capacity of the old berth' } }, 'area starts at zero; reference: { value, label }.');
+add('line-many', 'LineChart', 'Stress: four lines and two benchmarks', S.manySeries, { format: pct }, 'The names do not fit at the ends: a legend takes over.');
+add('line-gap', 'LineChart', 'Stress: 36 points with a gap', S.manyPoints, { format: whole });
+add('line-labels', 'LineChart', 'Every value, through zero', { categories: FERRY.months, series: [{ name: 'Minutes late', values: [3, 1, -2, null, 4, 6, null, 5, 2, 1, -1, 0] }] }, { labels: 'all', format: whole }, 'labels: "all"; a value between two gaps is a point.');
+add('line-dates', 'LineChart', 'Dates with uneven steps', { categories: ['2027-01-04', '2027-01-18', '2027-02-01', '2027-03-29', '2027-06-14'], series: [{ name: 'Piles driven', values: [0, 6, 11, 24, 24] }] }, { format: whole }, 'ISO dates and rising numbers stand on a true scale.');
+add('line-empty', 'LineChart', 'Stress: no data (plain)', S.empty, {});
+add('bars', 'BarChart', 'Gap to the target by route', { categories: FERRY.routes, series: [{ name: 'Gap, kg CO2e', values: [12, -12, 55, 130, -104, -39] }] }, { format: { decimals: 0, sign: true }, highlight: 'Harbour Loop', table: true }, 'One bar picked out; a value at each bar replaces the axis.');
+add('bars-grouped', 'BarChart', 'Trips by quarter and year', { categories: ['Q1', 'Q2', 'Q3', 'Q4'], series: [{ name: '2023', values: [470, 717, 849, 542] }, { name: '2024', values: [513, 738, 910, null] }, { name: '2025', values: [559, 788, 967, 628] }] }, { format: whole }, 'Up to three series side by side; one value is missing.');
+add('bars-long', 'BarChart', 'Stress: long names and large values', { categories: S.longLabels.categories, series: [{ name: 'Passenger-kilometres', values: S.longLabels.categories.map((_, i) => (4 - i) * 291500000) }] }, { format: { decimals: 1, compact: true }, sort: 'asc', reference: { value: 1000000000, label: 'Budget' } }, 'Bars where the names do not fit under columns.');
+for (const id of ['stacked', 'stacked-patterns', 'donut', 'waterfall', 'calendar', 'bullet', 'scatter']) again(id);
+add('spark', 'Sparkline', 'Sparkline (plain)', { categories: FERRY.months, series: [FERRY.ridership.series[0]] }, { format: whole, area: true });
+add('pill', 'DeltaPill', 'Delta pill (plain)', { value: 90.6, previous: 94 }, {}, 'The arrow says down, the colour worse.');
+for (const id of ['plain-line', 'plain-bars', 'plain-bars-grouped']) { const c = CASES.find((x) => x.id === id); CASES.push({ ...c, id: `${id}-dark`, title: `${c.title}, dark`, options: { ...c.options, theme: 'dark' } }); }
+for (const id of ['stacked', 'donut', 'waterfall', 'calendar', 'bullet', 'scatter']) again(id, { theme: 'dark' }, `${CASES.find((x) => x.id === id).title}, dark`);

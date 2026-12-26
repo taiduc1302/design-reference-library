@@ -1,0 +1,59 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import * as kit from '../kit/charts/index.mjs';
+import { PLAIN_CSS, PLAIN_ROLES } from '../kit/charts/plain-css.mjs';
+import { SLOTS } from '../kit/charts/marks.mjs';
+
+const P = { style: 'plain' };
+const one = (values, categories = values.map((_, i) => `C${i + 1}`), name = 'A') => ({ categories, series: [{ name, values }] });
+const EVERY = [['LineChart', kit.EXAMPLE_LINE], ['BarChart', kit.EXAMPLE_BAR], ['StackedBarChart', kit.EXAMPLE_STACKED_BAR], ['DonutChart', kit.EXAMPLE_DONUT], ['WaterfallChart', kit.EXAMPLE_WATERFALL], ['CalendarChart', kit.EXAMPLE_CALENDAR], ['BulletChart', kit.EXAMPLE_BULLET], ['ScatterChart', kit.EXAMPLE_SCATTER], ['Sparkline', kit.EXAMPLE_SPARKLINE], ['DeltaPill', kit.EXAMPLE_DELTA_PILL]];
+const plain = (name, { data, options }, more = {}) => { const { rampStep, highlight, reference, orientation, axis, ...rest } = options; return kit[`render${name}`](data, { ...rest, ...P, ...more }); };
+const bare = (html) => html.replace(/<style>[\s\S]*?<\/style>/g, '');
+
+test('every chart has the plain style and carries its own rules: no class of a port, no role without a value', () => {
+  assert.doesNotMatch(PLAIN_CSS, /[<&]/); for (const part of PLAIN_CSS.split('\n')) assert.match(part, /^(@media [^{]+\{)?\.kc--plain/);
+  for (const [name, example] of EVERY) for (const theme of ['light', 'dark', 'auto']) {
+    const html = plain(name, example, { theme }); assert.equal(html.split('<style>').length, 2, name); assert.match(html, new RegExp(`class='kc kc--plain'[^>]* data-theme='${theme}'`), name);
+    const markup = bare(html); assert.doesNotMatch(markup, /\b(cty|ar-|wt-|wopd|cts|cyp)/, name);
+    for (const [, role] of markup.matchAll(/var\(--kc-([\w-]+)/g)) if (!['mark', 'on', 'dot', 'on-benchmark', 'on-quiet'].includes(role)) assert.ok(Object.hasOwn(PLAIN_ROLES, role), `${name}: --kc-${role} has no plain value`);
+    for (const [, all] of markup.matchAll(/class='([^']+)'/g)) for (const c of all.split(' ')) if (/^kc[xmp]/.test(c) && !/^kcx-|^kcx__legend|^kcx$/.test(c)) assert.ok(PLAIN_CSS.includes(`.${c}`), `${name}: .${c} has no plain rule`);
+  }
+  assert.throws(() => plain('LineChart', kit.EXAMPLE_LINE, { theme: 'night' }), /options\.theme must be "light", "dark" or "auto"/);
+  assert.equal(kit.renderLineChart(kit.EXAMPLE_LINE.data, kit.EXAMPLE_LINE.options).includes('<style>'), false);
+});
+
+test('the slots take the six checked colours in the checked order', () => {
+  assert.deepEqual(SLOTS.map((s) => PLAIN_ROLES[s.role][1]), ['#1D4ED8', '#BD5209', '#0B7A5D', '#8A5CD0', '#B8860B', '#B83280']); assert.deepEqual(SLOTS.map((s) => PLAIN_ROLES[s.role][2]), ['#5B8DEF', '#D9772F', '#2FA083', '#9B7BE0', '#BD8F22', '#D45F9A']);
+  const l = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }; const k = (a, b) => { const [x, y] = [l(a), l(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  for (const mode of [1, 2]) { const ground = ['', '#FFFFFF', '#1A2029'][mode];
+    for (const role of ['ink', 'label']) assert.ok(k(PLAIN_ROLES[role][mode], ground) >= 4.5, role); for (const s of [...SLOTS.map((x) => x.role), 'positive', 'negative', 'total']) { assert.ok(k(PLAIN_ROLES[s][mode], ground) >= 3, s); assert.ok(k(PLAIN_ROLES[s][mode], PLAIN_ROLES[`on-${s}`][mode]) >= 4.5, `on ${s}, ${mode}`); }
+    for (const role of ['positive', 'negative']) assert.ok(k(PLAIN_ROLES[role][mode], ground) >= 4.5, `${role} as text`); }
+});
+
+test('line: names at the ends while they fit, else a legend; gaps stay open; an area starts at zero', () => {
+  const two = kit.renderLineChart({ categories: ['a', 'b', 'c'], series: [{ name: 'North', values: [1, 2, 9] }, { name: 'South', role: 'benchmark', values: [1, 2, 3] }] }, P); assert.match(two, /kcx__strong'>9\.0<\/tspan> North/); assert.doesNotMatch(two, /kcx__legend/); assert.match(two, /data-dash=''/);
+  const close = kit.renderLineChart({ categories: ['a', 'b', 'c'], series: ['N', 'S', 'E', 'W'].map((name) => ({ name, values: [1, 90, 5] })) }, { ...P, height: 140 }); assert.match(close, /kcx__legend/);
+  assert.match(kit.renderLineChart({ categories: ['a', 'b'], series: [{ name: 'A name that takes far more than a third of the whole width of this chart', values: [1, 2] }, { name: 'B', values: [3, 9] }] }, { ...P, width: 300 }), /kcx__legend/);
+  const gap = bare(kit.renderLineChart(one([1, 2, null, 4, null, 6, 7]), P)); assert.equal(/class='kcp-line' d='([^']+)'/.exec(gap)[1].split('M').length - 1, 2); assert.equal(gap.split('<circle').length - 1, 2, 'the value alone and the last one');
+  const ticks = (html) => [...bare(html).matchAll(/text-anchor='end'>([^<]*)</g)].map((m) => m[1]); assert.deepEqual(ticks(kit.renderLineChart(one([91, 94, 93]), { ...P, format: { decimals: 0 } })), ['91', '92', '93', '94', '95'].filter((t) => ticks(kit.renderLineChart(one([91, 94, 93]), P)).includes(t))); assert.ok(ticks(kit.renderLineChart(one([91, 94, 93]), { ...P, area: true })).includes('0'));
+  assert.throws(() => kit.renderLineChart({ categories: ['a'], series: [{ name: 'A', values: [1] }, { name: 'B', values: [2] }] }, { ...P, area: true }), /fills one line; the data has 2/); assert.throws(() => kit.renderLineChart(one([5, 9]), { ...P, axis: { min: 6 } }), /cuts the data off: the values run from 5 to 9/);
+});
+
+test('line: dates and rising numbers stand where they belong, names evenly', () => {
+  const xs = (categories) => [...bare(kit.renderLineChart(one([1, 2, 3], categories), P)).matchAll(/[ML]([\d.]+) [\d.]+(?=[ML'])/g)].map((m) => Number(m[1])).slice(-3); const share = ([a, b, c]) => Math.round(((b - a) / (c - a)) * 100);
+  assert.equal(share(xs(['x', 'y', 'z'])), 50); assert.equal(share(xs(['2027-01-01', '2027-01-11', '2027-04-11'])), 10); assert.equal(share(xs([2000, 2020, 2025])), 80); assert.equal(share(xs(['2027-01-11', '2027-01-01', '2027-04-11'])), 50);
+});
+
+test('bars: a value at each, the axis only where they do not fit; groups up to three; one bar picked out', () => {
+  const b = bare(kit.renderBarChart(one([3, -2, null], ['a', 'b', 'c']), { ...P, highlight: 'b', orientation: 'vertical' })); assert.match(b, />3\.0</); assert.match(b, />-2\.0</); assert.match(b, />–</); assert.doesNotMatch(b, /kcx__grid/); assert.equal(b.split('var(--kc-quiet').length - 1, 1); assert.match(b, /kcx__cat kcx__strong'[^>]*>b</);
+  assert.match(bare(kit.renderBarChart(one(Array.from({ length: 14 }, (_, i) => 1000000 + i), Array.from({ length: 14 }, (_, i) => `${i}`)), P)), /kcx__grid/); assert.match(bare(kit.renderBarChart(one([1, 2]), { ...P, labels: false })), /kcx__grid/);
+  const three = { categories: ['a', 'b'], series: ['X', 'Y', 'Z'].map((name, i) => ({ name, values: [i + 1, i + 2] })) }; assert.equal(bare(kit.renderBarChart(three, P)).split("class='kcm'").length - 1, 9, 'six bars, three keys'); assert.match(kit.renderBarChart(three, P), /kcx__legend/);
+  assert.throws(() => kit.renderBarChart({ ...three, series: [...three.series, { name: 'Q', values: [1, 2] }] }, P), /draws 3 side by side; the stacked chart takes 6 parts/); assert.throws(() => kit.renderBarChart(three, { ...P, highlight: 'a' }), /highlight needs one series/); assert.throws(() => kit.renderBarChart(three, { style: 'city' }), /draws one/);
+  assert.match(kit.renderBarChart(one([3, 4]), { ...P, reference: { value: 5, label: 'Target' } }), /kcp-ref[\s\S]*>Target</); assert.match(kit.renderBarChart(one([1, 2], ['A very long name of a place', 'Another very long name of a place']), { ...P, width: 300 }), /data-kc-orientation='horizontal'/);
+  assert.match(kit.renderBarChart({ categories: [], series: [] }, P), /No data/); assert.match(kit.renderBarChart(one([0, 0]), P), />0\.0</);
+});
+
+test('pill and sparkline: said in words, no colour alone', () => {
+  assert.match(bare(kit.renderDeltaPill({ value: 90, previous: 92.5 }, P)), /data-tone='bad'[^>]*aria-label='Change: down 2\.5, worse'>↓ 2\.5</); assert.match(bare(kit.renderDeltaPill({ value: 90, previous: 92.5 }, { ...P, lowerIsBetter: true })), /data-tone='good'/); assert.match(bare(kit.renderDeltaPill({ value: 9 }, P)), /no previous value'>–</); assert.match(bare(kit.renderDeltaPill({ value: 9, previous: 9 }, P)), /data-tone='even'[^>]*no change'>0\.0</);
+  const s = bare(kit.renderSparkline(one([1, null, 5, 2]), P)); assert.match(s, /aria-label='A, C1 to C4: 1\.0 to 2\.0, low 1\.0 \(C1\), high 5\.0 \(C3\)'/); assert.match(bare(kit.renderSparkline(one([null, null]), P)), /no data/);
+});

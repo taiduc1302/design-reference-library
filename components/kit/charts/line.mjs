@@ -6,16 +6,19 @@
  * styles  'city'           Executive Summary line chart of the City Sustainability Scorecard (Power BI native look)
  *         'city-temporal'  Temporal Analysis chart of the same report: title, subtitle, right-hand value axis
  *         'assisted'       line and area chart of the Assisted Report (assisted.mjs): nice value axis, dark or paper surface
+ *         'plain'          line and area chart in the neutral look of the other kits (plain.mjs), no stylesheet needed
  *         'peaches'        trend chart of the Peaches report (peaches.mjs): one line, call-outs for the highest and lowest value
  *
  * Geometry, colours and label rules come from the fidelity ports (see README.md, derivedFrom).
  */
 import { LINE_CHART, monotonePath, labelIndexes, niceStep } from '../../fidelity/city-dashboard/city-native.mjs';
 import { smartAxis } from '../../fidelity/city-dashboard/city-data.mjs';
-import { TEMPORAL_CHART, autoAxis, axisTicks } from '../../fidelity/city-dashboard/city-report-native.mjs';
+import { TEMPORAL_CHART, autoAxis } from '../../fidelity/city-dashboard/city-report-native.mjs';
 import { assistedLine } from './assisted.mjs';
 import { peachesLine } from './peaches.mjs';
-import { esc, r2, fail, pickStyle, sizeOption, seriesData, numberFormat, describeSeries, srTable, shell, mountChart, approxTextWidth, truncate } from './core.mjs';
+import { plainLine } from './plain.mjs';
+import { esc, r2, fail, pickStyle, sizeOption, seriesData, numberFormat, describeSeries, srTable, shell, mountChart, approxTextWidth, truncate, labelChars } from './core.mjs';
+import { ticksBetween } from './scale.mjs';
 
 const FN = 'renderLineChart';
 
@@ -155,7 +158,8 @@ function cityLine(norm, o, env) {
   const X = categoryScale(norm, x0, x1);
 
   // Category ticks: about one label per 110 px (MEASURED), thinned further when the labels are wider than a year.
-  let shown = norm.labels.map((l) => truncate(l, o.maxLabelChars ?? 18));
+  const maxChars = labelChars(FN, o, 18);
+  let shown = norm.labels.map((l) => truncate(l, maxChars));
   const labelW = Math.max(...shown.map((l) => approxTextWidth(l, 12)));
   const span = X.last - X.first;
   let step = Math.max(1, niceStep(span, Math.floor((x1 - x0) / 110)));
@@ -251,17 +255,19 @@ function cityTemporalLine(norm, o, env) {
     else if (o.axis === 'smart') { const a = resolveAxis(FN, 'smart', all); ax = { ...a, step: autoAxis([a.min, a.max]).step }; }
     else if (o.axis === undefined || o.axis === 'auto' || o.axis === 'data') ax = autoAxis(all);
     else fail(FN, `options.axis must be "auto", "smart" or { min, max, step }, got ${JSON.stringify(o.axis)}`);
+    if (!(ax.step > 0 && Number.isFinite(ax.min))) ax = { min: Math.min(...all), max: Math.max(...all), step: 0 }; // equal values too large to tell apart from value ± 1
   }
   const n = Math.max(1, norm.labels.length);
   const band = (bandRight - C.bandLeft) / n;
   const sx = (i) => C.bandLeft + band * (i + 0.5);
   const sy = (v) => (!ax || ax.max === ax.min ? (C.plotTop + plotBottom) / 2 : plotBottom - ((v - ax.min) / (ax.max - ax.min)) * (plotBottom - C.plotTop));
-  const ticks = ax ? axisTicks(ax) : [];
+  const ticks = ax ? ticksBetween(ax.min, ax.max, ax.step) : []; // the port's axisTicks without its rounding to two decimals
   // Axis labels drop the decimals of whole numbers ("60", "57.5"), as the port does.
   const fmt0 = numberFormat(FN, { ...o, format: typeof o.format === 'object' && o.format ? { ...o.format, decimals: 0 } : o.format }, { decimals: 0 });
-  const axisLabel = (v) => (Number.isInteger(r2(v)) ? fmt0(v) : fmt(v));
+  const axisLabel = (v) => (Number.isInteger(v) ? fmt0(v) : fmt(v));
   // Category labels: every one while they fit their band (as in the report), otherwise every k-th.
-  const shown = norm.labels.map((l) => truncate(l, o.maxLabelChars ?? 14));
+  const maxChars = labelChars(FN, o, 14);
+  const shown = norm.labels.map((l) => truncate(l, maxChars));
   const labelW = Math.max(0, ...shown.map((l) => approxTextWidth(l, 12)));
   const every = Math.max(1, Math.ceil((labelW + 6) / band));
   let extra = 0;
@@ -301,11 +307,14 @@ function cityTemporalLine(norm, o, env) {
 }
 
 // ------------------------------------------------------------------ public API
-export const LINE_STYLES = Object.freeze({ city: cityLine, 'city-temporal': cityTemporalLine, assisted: assistedLine, peaches: peachesLine });
+export const LINE_STYLES = Object.freeze({ city: cityLine, 'city-temporal': cityTemporalLine, assisted: assistedLine, peaches: peachesLine, plain: plainLine });
 export const LINE_LIMITS = Object.freeze({ maxSeries: 6, maxPoints: 240, minWidth: 200 });
+/** Styles that draw fewer series. */
+const LINE_SERIES = { peaches: 1 };
 
 function build(data, options = {}, env = {}) {
   const style = pickStyle(FN, options, LINE_STYLES, 'city');
+  if (LINE_SERIES[style] && Array.isArray(data?.series) && data.series.length > LINE_SERIES[style]) fail(FN, `the "${style}" style draws one series (its value labels, call-outs and change marks describe a single line), got ${data.series.length}. Use style "city" or "assisted" to compare series`);
   const norm = seriesData(FN, data, LINE_LIMITS);
   const count = (role) => norm.series.filter((s) => s.role === role).length;
   if (count('primary') > 1) fail(FN, `data.series has ${count('primary')} series with role "primary"; only one line carries the markers and data labels — give the others role "series"`);

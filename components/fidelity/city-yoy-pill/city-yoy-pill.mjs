@@ -145,7 +145,8 @@ export function mountYoyPill(target, input) {
 
 // ------------------------------------------------------------------ kit addition (components/kit/charts)
 /**
- * The pill of the measure for any text and state: the same SVG document as yoyPillSvg above (which is unchanged).
+ * The pill of the measure for any text and state: the same SVG document as yoyPillSvg above, with the same guard for a
+ * text that is too long for the pill.
  * @param {string} text  e.g. "+1.5", "-2.9" or the em dash of "no previous value"
  * @param {'none'|'good'|'bad'|'neutral'} [state='neutral']
  * @param {object} [colors=PILL_COLORS]  { [state]: { bg, text } }
@@ -154,6 +155,6 @@ export function pillSvg(text, state = 'neutral', colors = PILL_COLORS) {
   const c = colors[state] ?? PILL_COLORS.neutral;
   return `<svg xmlns='http://www.w3.org/2000/svg' width='90' height='28'>
     <rect x='0' y='0' width='90' height='28' rx='14' fill='${escapeXml(c.bg)}'/>
-    <text x='45' y='19' text-anchor='middle' font-family='Segoe UI,system-ui,sans-serif' font-size='14' font-weight='600' letter-spacing='-0.01em' fill='${escapeXml(c.text)}'>${escapeXml(text)}</text>
+    <text x='45' y='19' text-anchor='middle' font-family='Segoe UI,system-ui,sans-serif' font-size='14' font-weight='600' letter-spacing='-0.01em'${pillTextFit(String(text))} fill='${escapeXml(c.text)}'>${escapeXml(text)}</text>
     </svg>`;
 }
