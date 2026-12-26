@@ -60,30 +60,35 @@ export function createTween({ from, to, duration, ease = EASE.none, onUpdate, on
   return ctrl;
 }
 
-/** Runs tweens on requestAnimationFrame (browser only). */
+/** Runs tweens on requestAnimationFrame (browser only). kill() takes back the frame that was asked for. */
 export function rafTween(opts) {
   const t = createTween(opts);
-  const loop = (ms) => {
+  const end = t.kill;
+  let raf = 0;
+  const loop = () => {
     if (t.killed || t.done) return;
-    t.step(ms === undefined ? performance.now() : performance.now());
-    if (!t.done && !t.killed) requestAnimationFrame(loop);
+    t.step();
+    if (!t.done && !t.killed) raf = requestAnimationFrame(loop);
   };
+  t.kill = () => { end(); cancelAnimationFrame(raf); };
   t.step();
-  if (!t.done) requestAnimationFrame(loop);
+  if (!t.done) raf = requestAnimationFrame(loop);
   return t;
 }
 
 /**
  * gsap.quickTo equivalent: each call retargets a tween from the current value
- * with the full duration (power3.out).
+ * with the full duration (power3.out); kill() stops it where it is.
  */
 export function quickTo(apply, { duration, ease = EASE.power3Out, initial = 0 }) {
   let current = initial;
   let tween = null;
-  return (target) => {
+  const to = (target) => {
     if (tween) tween.kill();
     tween = rafTween({ from: current, to: target, duration, ease, onUpdate: (v) => { current = v; apply(v); } });
   };
+  to.kill = () => { if (tween) tween.kill(); };
+  return to;
 }
 
 /**
@@ -353,6 +358,7 @@ export function initMotion(root, { reduce, fine, onAnchor } = {}) {
   on(window, 'touchstart', stopAnchor, { passive: true });
 
   /* 5. life layer (sheets.js 3a-3c) */
+  const follow = (...args) => { const to = quickTo(...args); cleanups.push(to.kill); return to; };
   if (!reduce && fine) {
     const dot = root.querySelector('.ar-cur-dot');
     const ring = root.querySelector('.ar-cur-ring');
@@ -363,10 +369,10 @@ export function initMotion(root, { reduce, fine, onAnchor } = {}) {
         dot.style.transform = `translate(-50%, -50%) translate3d(${pos.dx}px, ${pos.dy}px, 0px)`;
         ring.style.transform = `translate(-50%, -50%) translate3d(${pos.rx}px, ${pos.ry}px, 0px)`;
       };
-      const dx = quickTo((v) => { pos.dx = v; paint(); }, { duration: 0.12 });
-      const dy = quickTo((v) => { pos.dy = v; paint(); }, { duration: 0.12 });
-      const rx = quickTo((v) => { pos.rx = v; paint(); }, { duration: 0.45 });
-      const ry = quickTo((v) => { pos.ry = v; paint(); }, { duration: 0.45 });
+      const dx = follow((v) => { pos.dx = v; paint(); }, { duration: 0.12 });
+      const dy = follow((v) => { pos.dy = v; paint(); }, { duration: 0.12 });
+      const rx = follow((v) => { pos.rx = v; paint(); }, { duration: 0.45 });
+      const ry = follow((v) => { pos.ry = v; paint(); }, { duration: 0.45 });
       on(window, 'pointermove', (e) => { dx(e.clientX); dy(e.clientY); rx(e.clientX); ry(e.clientY); }, { passive: true });
       root.querySelectorAll('a, .ar-btn, .ar-seg-card, .ar-kpi').forEach((el) => {
         on(el, 'pointerenter', () => ring.classList.add('ar-is-hover'));
@@ -377,8 +383,8 @@ export function initMotion(root, { reduce, fine, onAnchor } = {}) {
     if (inner) {
       const hp = { x: 0, y: 0 };
       const paint = () => { inner.style.transform = `translate(${hp.x.toFixed(3)}px, ${hp.y.toFixed(3)}px)`; };
-      const px = quickTo((v) => { hp.x = v; paint(); }, { duration: 0.9 });
-      const py = quickTo((v) => { hp.y = v; paint(); }, { duration: 0.9 });
+      const px = follow((v) => { hp.x = v; paint(); }, { duration: 0.9 });
+      const py = follow((v) => { hp.y = v; paint(); }, { duration: 0.9 });
       on(window, 'pointermove', (e) => {
         px(((e.clientX / innerWidth) - 0.5) * -14);
         py(((e.clientY / innerHeight) - 0.5) * -8);
@@ -419,15 +425,16 @@ export function initCounters(root, { reduce } = {}) {
     els.forEach((el) => render(el, parseFloat(el.dataset.count)));
     return { destroy() {} };
   }
+  const running = [];
   const io = new IntersectionObserver((entries) => {
     entries.forEach((e) => {
       if (!e.isIntersecting) return;
       const el = e.target;
       const goal = parseFloat(el.dataset.count);
-      rafTween({ from: 0, to: goal, duration: 1.6, ease: EASE.expoOut, onUpdate: (v, p) => render(el, p >= 1 ? goal : v) });
+      running.push(rafTween({ from: 0, to: goal, duration: 1.6, ease: EASE.expoOut, onUpdate: (v, p) => render(el, p >= 1 ? goal : v) }));
       io.unobserve(el);
     });
   }, { threshold: 0.5 });
   els.forEach((el) => io.observe(el));
-  return { destroy: () => io.disconnect() };
+  return { destroy() { io.disconnect(); running.forEach((t) => t.kill()); } };
 }

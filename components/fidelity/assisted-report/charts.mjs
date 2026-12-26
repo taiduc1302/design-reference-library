@@ -9,7 +9,7 @@
  * stacked waterfall bars, the heatmap cell box and the pie outer-label layout,
  * plus tooltips and the 2.2 s cubicOut entrance (1.8 s for sparklines).
  */
-import { EASE } from './motion.mjs';
+import { EASE, counterText } from './motion.mjs';
 
 export const COLORS = {
   ACCENT: '#2BFF88', ACCENT_HI: '#7dffb8', GREEN: '#12b76a', RED: '#e5484d', NAVY: '#20252E',
@@ -24,14 +24,16 @@ const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;
 export const escapeXml = (s) => String(s).replace(/[&<>"']/g, (c) => ESC[c]);
 const r2 = (n) => Math.round(n * 100) / 100;
 
-export const fmtB = (v) => '$' + v.toFixed(1) + 'B';
+/** Money: a minus stands before the "$", as in the tiles and the waterfall's tooltip. */
+export const fmtB = (v) => counterText(v, { prefix: '$', suffix: 'B' });
+const fmtM = (v) => `${v < 0 ? '\u2212' : ''}$${Math.abs(v)}M`;
 export const fmtPct = (v) => v.toFixed(1) + '%';
 /** waterfall label/tooltip sign (charts.js): totals without a plus, U+2212 minus, + for positive steps */
 export function waterfallSign(item) {
   return item.value < 0 ? '−' : item.type === 'total' ? '' : '+';
 }
-/** echarts '{value}' style string template */
-export const template = (tpl, value) => tpl.replace('{value}', String(value));
+/** echarts '{value}' style string template; a minus stands before the "$" of a template that has one */
+export const template = (tpl, value) => (value < 0 && tpl.startsWith('$') ? '\u2212' + tpl.replace('{value}', String(-value)) : tpl.replace('{value}', String(value)));
 
 /* ----------------------------------------------------------- ECharts maths */
 function quantityExponent(val) {
@@ -51,11 +53,11 @@ export function nice(val, round) {
   const v = nf * exp10;
   return exponent >= -20 ? +v.toFixed(exponent < 0 ? -exponent : 0) : v;
 }
-const roundTo = (v, prec) => +(+v).toFixed(Math.min(Math.max(prec, 0), 20));
+const roundTo = (v, prec) => (prec > 20 ? +v : +(+v).toFixed(Math.max(prec, 0)));
+/** Decimals of a number, also of one that is written with an exponent (2e-7 has seven), like getPrecision() of ECharts. */
 function precisionOf(v) {
-  const s = String(v);
-  const i = s.indexOf('.');
-  return i < 0 ? 0 : s.length - i - 1;
+  const [digits, exponent = 0] = String(v).split('e');
+  return Math.max(0, (digits.split('.')[1] ?? '').length - exponent);
 }
 /**
  * Value-axis extent and ticks like ECharts IntervalScale with splitNumber 5:
@@ -70,7 +72,7 @@ export function niceScale(dataMin, dataMax, { min, max, splitNumber = 5 } = {}) 
   if (min === undefined) lo = roundTo(Math.floor(lo / interval) * interval, prec);
   if (max === undefined) hi = roundTo(Math.ceil(hi / interval) * interval, prec);
   const ticks = [];
-  for (let v = lo; v <= hi + interval * 1e-9; v = roundTo(v + interval, prec)) ticks.push(v);
+  for (let v = lo, last; v <= hi + interval * 1e-9 && v !== last; v = roundTo(v + interval, prec)) { ticks.push(v); last = v; } // a step too small to change v ends the axis
   if (ticks[ticks.length - 1] < hi) ticks.push(hi);
   return { min: lo, max: hi, interval, ticks };
 }
@@ -136,6 +138,8 @@ export function crisp(position, lineWidth = 1, positive = true) {
   return (doubled + Math.round(lineWidth)) % 2 === 0 ? doubled / 2 : (doubled + (positive ? 1 : -1)) / 2;
 }
 
+/** Without the noise of a running sum (48.2 - 18.7 = 29.500000000000004). The source keeps two decimals, too few for millions. */
+const tidy = (v) => Math.round(v * 1e9) / 1e9;
 /** charts.js cash-waterfall base/len/colour stacking */
 export function waterfallLayout(wf) {
   let run = 0;
@@ -150,7 +154,7 @@ export function waterfallLayout(wf) {
     } else {
       base = run; len = it.value; color = COLORS.GREEN; run += it.value;
     }
-    return { name: it.name, base: r2(base), len: r2(len), color, label: waterfallSign(it) + Math.abs(it.value).toFixed(1), item: it };
+    return { name: it.name, base: tidy(base), len: tidy(len), color, label: waterfallSign(it) + Math.abs(it.value).toFixed(1), item: it };
   });
 }
 
@@ -162,7 +166,7 @@ export function heatmapCells(aging) {
     const strength = 0.14 + 0.86 * (colMax[j] > 0 ? Math.max(0, v / colMax[j]) : 0);
     cells.push({ i, j, value: v, strength,
       color: RISK[j] + Math.round(strength * 255).toString(16).padStart(2, '0'),
-      ink: strength > 0.55 ? '#ffffff' : COLORS.NAVY, label: '$' + v + 'M' });
+      ink: strength > 0.55 ? '#ffffff' : COLORS.NAVY, label: fmtM(v) });
   }));
   return cells;
 }
@@ -498,7 +502,7 @@ function heatmap(F, fitLabels) {
   const cells = heatmapCells(A);
   return {
     duration: 0,
-    label: `Receivables aging, USD millions, by invoice value band and days overdue. ${A.bands.map((b, i) => `${b}: ${A.buckets.map((k, j) => `${k} $${A.values[i][j]}M`).join(', ')}`).join('. ')}`,
+    label: `Receivables aging, USD millions, by invoice value band and days overdue. ${A.bands.map((b, i) => `${b}: ${A.buckets.map((k, j) => `${k} ${fmtM(A.values[i][j])}`).join(', ')}`).join('. ')}`,
     layout(W, H, measure) {
       const xf = fontString(11, 600), yf = fontString(12.5, 500);
       const lh = lineHeightOf(measure, xf, 11);
@@ -531,7 +535,7 @@ function heatmap(F, fitLabels) {
       return c ? { i: c.i, j: c.j } : null;
     },
     tip(L, h) {
-      return { pal: PAPER, text: `${A.bands[h.i]} · ${A.buckets[h.j]}: $${A.values[h.i][h.j]}M` };
+      return { pal: PAPER, text: `${A.bands[h.i]} · ${A.buckets[h.j]}: ${fmtM(A.values[h.i][h.j])}` };
     },
   };
 }
@@ -545,6 +549,7 @@ function donut(F, fitLabels) {
   // the source labels the three slices by position; names follow the data when it is replaced
   data.forEach((d, i) => { if (F.regions[i] && F.regions[i].name) d.name = F.regions[i].name; });
   const angles = pieAngles(data.map((d) => d.value));
+  const shareText = (d) => `${+d.value.toFixed(2)}%`; // the given share, as in the tooltip and the text alternative: shares need not add up to 100
   return {
     duration: 2.2,
     label: `Revenue by region, share of ${reportYear(F)} revenue: ${data.map((d) => `${d.name} ${d.value}%`).join(', ')}`,
@@ -553,7 +558,7 @@ function donut(F, fitLabels) {
       let r = R * 0.84;
       if (fitLabels) data.forEach((d, i) => { // pieLabel(): 15 px along the ray, 15 px sideways, 5 px gap, then the text
         const nx = Math.abs(Math.cos(angles[i].mid));
-        const room = W / 2 - 20 - 15 * nx - Math.max(measure(d.name, `12px ${FONT}`), measure(`${angles[i].percent}%`, `12px ${FONT}`));
+        const room = W / 2 - 20 - 15 * nx - Math.max(measure(d.name, `12px ${FONT}`), measure(shareText(d), `12px ${FONT}`));
         if (nx * r > room) r = Math.max(24, room / nx);
       });
       return { W, H, cx: W / 2, cy: H / 2, r0: r === R * 0.84 ? R * 0.62 : r * 0.62 / 0.84, r };
@@ -573,8 +578,7 @@ function donut(F, fitLabels) {
         s += `<polyline points="${lab.points.map(([x, y]) => `${r2(x)},${r2(y)}`).join(' ')}" fill="none" stroke="${PAPER.axis}" stroke-width="1"${op < 1 ? ` opacity="${r2(op)}"` : ''}/>`;
         const anchor = anchorOf(lab.align);
         s += text(lab.x, lab.y - 8.5, d.name, { size: 12, fill: COLORS.NAVY, anchor, opacity: op });
-        // the given share, as in the tooltip and the text alternative: shares need not add up to 100
-        s += text(lab.x, lab.y + 8.5, `${+d.value.toFixed(2)}%`, { size: 12, fill: COLORS.NAVY, anchor, opacity: op });
+        s += text(lab.x, lab.y + 8.5, shareText(d), { size: 12, fill: COLORS.NAVY, anchor, opacity: op });
       });
       return s;
     },

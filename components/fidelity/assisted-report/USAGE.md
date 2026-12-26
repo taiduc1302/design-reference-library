@@ -283,7 +283,7 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 | `fin.segments[].margin` | number | yes | – | Percent, printed as "27.5% margin" in green, also when it is negative. |
 | `fin.regions` | array of object | yes | – | The three slices of the donut, clockwise from the top. Limits: at least 3 items, at most 3 items. |
 | `fin.regions[].name` | string | yes | – | Name beside the slice; it does not wrap. At 390 px a name of more than about 6 characters runs over the edge of the page (as in the source) unless the option `fitLabels` is on. Limits: not blank. |
-| `fin.regions[].share` | number | yes | – | Size of the slice. The label prints its part of the sum of the three; the tooltip and the text alternative print this number with "%", so give percentages that add up to 100. Limits: ≥ 0. |
+| `fin.regions[].share` | number | yes | – | Size of the slice, taken as a part of the sum of the three. The label (up to two decimals), the tooltip and the text alternative print this number with "%", so give percentages that add up to 100. Limits: ≥ 0. |
 | `fin.waterfall` | array of object | yes | – | The bars, left to right. A bar is 36 px wide at every size: at 390 px more than 7 overlap (as in the source) unless the option `fitLabels` is on. Limits: at least 1 items. |
 | `fin.waterfall[].name` | string | yes | – | Label under the bar, set at an angle. Limits: not blank. |
 | `fin.waterfall[].value` | number | yes | – | In billions. A step is added to the running sum by its sign: red down, green up. A total prints this number, but its bar is as high as the running sum: give the sum. |
@@ -503,7 +503,7 @@ Also thrown: `assisted-report: options.idPrefix must start with a letter and con
 | `fin.waterfall[0].type` missing | The first bar becomes a step up: green, "+8.4". |
 | `fin.waterfall[3].value` = `3` | A total that is not the running sum: it prints 3.0 above a bar that is 2.1 high. |
 | `fin.segments[0].growth` = `-4.5` | A fall, with a minus sign. |
-| `fin.regions[0].share` = `90` | Shares that do not add up to 100: the label prints the part of the sum (63.38%), the text alternative the number given. |
+| `fin.regions[0].share` = `90` | Shares that do not add up to 100: the label and the text alternative print the number given; the slice takes its part of the sum (63.38%). |
 | `briefing.chapters[0].cues` = `[]` | The chapter runs without captions; its text stays in the transcript. |
 | `copy.hero.display` = `"<b>Results</b>"` | Markup is printed as text. |
 <!-- usage:end fallbacks -->
@@ -563,7 +563,7 @@ What you can rely on (after `mountAssistedReport`):
 - `prefers-reduced-motion: reduce`: no reveals, counters, turning cards, moving backgrounds or gliding; the briefing jumps from chapter to chapter. `forced-colors: active` is styled.
 
 Known gaps:
-- The option `reducedMotion: true` on a system that does not ask for it stops the motion made by script only: the film grain, the cube, the scroll line, the idle orb and the light behind the title go on (open defect ARP-2).
+- The option `reducedMotion: true` on a system that does not ask for it stops the motion made by script only: the film grain, the cube, the scroll line and the idle orb go on (open defect ARP-2).
 - With a mouse the page replaces the pointer by a dot and a ring. Until the first movement, and always under reduced motion, both sit in the top left corner (ARP-3). To keep the normal pointer: `.ar-root.ar-has-cursor, .ar-root.ar-has-cursor a, .ar-root.ar-has-cursor .ar-btn { cursor: revert; } .ar-cur-dot, .ar-cur-ring { display: none; }`.
 - Small labels are below 4.5:1 contrast in the source's colours (see [Theming](#theming)).
 - Not run: screen readers, Firefox, Safari, touch devices, audible speech, recognition with a microphone.

@@ -508,7 +508,7 @@ export function mountTutorial(target, options = {}) {
     if (same) {
       same.focus({ preventScroll: true });
       if (announce) status.textContent = `${model.kicker}: ${model.title}`;
-    } else {
+    } else if (holds()) { // the page may turn the steps of a tutorial that the reader has not entered
       dialog.focus({ preventScroll: true });
     }
     mark(model);
@@ -532,9 +532,10 @@ export function mountTutorial(target, options = {}) {
 
   function close(reason = 'api') {
     const n = index;
+    const held = holds(); // without it the focus is somewhere in the page and stays there
     if (!teardown()) return;
     options.onClose?.({ reason, page: options.page, step: n });
-    if (trigger && trigger.isConnected && typeof trigger.focus === 'function') trigger.focus();
+    if (held && trigger && trigger.isConnected && typeof trigger.focus === 'function') trigger.focus();
   }
 
   const api = {

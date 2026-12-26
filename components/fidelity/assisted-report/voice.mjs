@@ -142,6 +142,7 @@ export function mountVoice(root, { chapters, lines, menuTitle = 'How shall I pro
 
   /* ---------------- menu ---------------- */
   let returnFocus = null;
+  let sayTimer = 0;
   const focusables = () => [...menu.querySelectorAll('button')];
   const ui = {
     setState(s, text) {
@@ -186,7 +187,7 @@ export function mountVoice(root, { chapters, lines, menuTitle = 'How shall I pro
         back.focus({ preventScroll: true });
       }
     },
-    announce(text) { status.textContent = ''; setTimeout(() => { status.textContent = text; }, 30); },
+    announce(text) { status.textContent = ''; clearTimeout(sayTimer); sayTimer = setTimeout(() => { status.textContent = text; }, 30); },
     speechStart(text) {
       if (!speakOn || !synth) return;
       hush();
@@ -256,6 +257,11 @@ export function mountVoice(root, { chapters, lines, menuTitle = 'How shall I pro
     if (performance.now() - lastMove > MOVE_WINDOW) return; // page moved, not the mouse
     if (e.target.closest(PANELS)) engine.attentionEnter();
   });
+  /* The browser sends mouseover before the pointermove it belongs to, so a pointer that enters a panel with the first move
+     after a rest is judged above by the movement before the rest. The movement itself decides then; a finger has no mouseout. */
+  on(root, 'pointermove', (e) => {
+    if (!engine.hovering && e.pointerType !== 'touch' && e.target.closest?.(PANELS)) engine.attentionEnter();
+  }, { passive: true });
   on(root, 'mouseout', (e) => {
     if (!engine.hovering) return;
     const to = e.relatedTarget;
@@ -289,6 +295,7 @@ export function mountVoice(root, { chapters, lines, menuTitle = 'How shall I pro
     elements: { vo, orb: orbBtn, cc: ccBtn, pause: pauseBtn, caption: cap, menu, status },
     destroy() {
       engine.stop();
+      clearTimeout(sayTimer);
       cancelAnimationFrame(raf);
       killGlide();
       listenStop();

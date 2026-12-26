@@ -4,7 +4,7 @@
  * see LICENSE-assisted-report.txt). Changes for VF-06: the IIFE wrapper
  * `(function (global) { ... global.ShaderLab = ShaderLab; })(window)` became an
  * ES module export, and destroy() is added after the class (removes the resize
- * listener and stops the loop). The class body, shaders and uniforms are unchanged.
+ * listener, stops the loop and gives the WebGL context back). The class body, shaders and uniforms are unchanged.
  * The source already guards: no WebGL2 -> CSS radial-gradient fallback;
  * prefers-reduced-motion -> one static frame, no animation loop.
  */
@@ -351,6 +351,7 @@
 ShaderLab.prototype.destroy = function destroy() {
   this.stop();
   if (this._resize) removeEventListener('resize', this._resize);
+  this.gl?.getExtension('WEBGL_lose_context')?.loseContext(); // a page may hold about 16 contexts at a time
   return this;
 };
 
