@@ -167,7 +167,7 @@ def main() -> None:
         for what, (csv, own, press, wanted) in FILES.items():
             page = look('dashboard', lambda s, o=own: json.dumps({**DASHBOARD, **o}), csv=csv)
             for label, option in press:
-                page.get_by_label(label, exact=True).select_option(option)
+                page.locator('.filters label').filter(has_text=label).first.locator('select').select_option(option)
             got = page.evaluate("[document.querySelector('[role=alert]')?.textContent, document.querySelector('main')?.innerText].filter(Boolean).join('\\n').replace(/\\s+/g, ' ')")
             absent = [w for w in wanted if w.lstrip('!') in got and w[0] == '!' or w[0] != '!' and w not in got]
             check(f'dashboard with {what}', not absent, (absent, got[:700]))
