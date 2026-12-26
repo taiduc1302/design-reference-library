@@ -29,6 +29,12 @@ class Quiet(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+    def do_POST(self):
+        self.server.taken = [self.headers['content-type'], base64.b64encode(self.rfile.read(int(self.headers['content-length']))).decode()]
+        self.send_response(200)
+        self.send_header('content-length', '0')
+        self.end_headers()
+
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
@@ -331,6 +337,7 @@ def main() -> None:
             page.keyboard.press('Enter')
             page.wait_for_function('window.sent.length === 1')
             check(f'in a dialog, put in {order} it opens: Send belongs to the form', nested == 0 and empty == [False, 0, 'kf-summary'] and page.evaluate('window.closed') is False, (nested, empty))
+            page.wait_for_timeout(300)
             page.screenshot(path=str(OUT / f'dialog-{order}.png'))
             page.evaluate('window.d.close()')
         page.close()
@@ -353,8 +360,6 @@ def main() -> None:
         everything = "[{ id: 'ok', type: 'check', label: 'I agree', required: true }, { id: 'c', type: 'checks', label: 'Extras', options: ['ice', 'wine'], required: true }, { id: 'n', type: 'number', label: 'Pieces', whole: true }, { id: 't', type: 'textarea', label: 'Text', maxLength: 5 }, { id: 'hidden', label: 'Not asked', when: { field: 'c', is: 'wine' } }, { id: 'none', type: 'select', label: 'Quay', options: ['Tidewater'] }%s]"
         for name, more in (('urlencoded', ''), ('multipart', ", { id: 'f', type: 'file', label: 'Paper', accept: ['.pdf'], maxMb: 1, multiple: true }, { id: 'g', type: 'file', label: 'Second paper' }")):
             page = blank()
-            taken = []
-            page.route('**/taken', lambda r, taken=taken: (taken.append((r.request.headers['content-type'], base64.b64encode(r.request.post_data_buffer).decode())), r.fulfill(content_type='text/html', body='ok')))
             fields = everything % more
             page.evaluate(f"mount({fields}, {{ action: '/taken' }})")
             page.get_by_label('I agree').check()
@@ -369,9 +374,9 @@ def main() -> None:
             page.wait_for_url('**/taken')
             page.close()
             page = blank()
-            posted = page.evaluate("async ([fields, type, body]) => { const form = { fields: eval(fields) }; const data = await new Response(Uint8Array.from(atob(body), (c) => c.charCodeAt(0)), { headers: { 'content-type': type } }).formData(); return JSON.stringify(K.checkForm(form, K.readPosted(form, data)), (k, x) => (x instanceof File ? [x.name, x.size] : x)); }", [fields, *taken[0]])
+            posted = page.evaluate("async ([fields, type, body]) => { const form = { fields: eval(fields) }; const data = await new Response(Uint8Array.from(atob(body), (c) => c.charCodeAt(0)), { headers: { 'content-type': type } }).formData(); return JSON.stringify(K.checkForm(form, K.readPosted(form, data)), (k, x) => (x instanceof File ? [x.name, x.size] : x)); }", [fields, *server.taken])
             same = json.loads(posted)
-            check(f'posted by the browser ({name}), read back: the answers of the page', name in taken[0][0] and json.loads(own[0]) == same == json.loads(again) and same['errors'] == {} and same['values']['n'] == 1200 and same['values']['t'] == 'ab\ncd' and same['values']['c'] == ['ice'] and 'hidden' not in same['values'] and own[1] is False and (not more or same['values']['f'] == [['a.pdf', 3], ['b.PDF', 5]]), (own, again, posted))
+            check(f'posted by the browser ({name}), read back: the answers of the page', name in server.taken[0] and json.loads(own[0]) == same == json.loads(again) and same['errors'] == {} and same['values']['n'] == 1200 and same['values']['t'] == 'ab\ncd' and same['values']['c'] == ['ice'] and 'hidden' not in same['values'] and own[1] is False and (not more or same['values']['f'] == [['a.pdf', 3], ['b.PDF', 5]]), (own, again, posted))
             page.close()
 
         # Without script: the string alone, checked by the browser, sent to its address.

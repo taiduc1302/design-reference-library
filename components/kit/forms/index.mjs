@@ -136,8 +136,8 @@ export function mountForm(host, input, options) {
     // A form around this one, such as the one of a dialog, is not being sent. Without onSubmit and without an address nothing leaves the page, not even by Enter.
     if (host.closest('form')) event.stopPropagation(); if (o.onSubmit || o.action === undefined) event.preventDefault(); if (busy || sent) return;
     win.clearTimeout(speak); const r = check(); if (Object.keys(r.errors).length) { event.preventDefault(); state.textContent = ''; summary.focus(); return; } if (!o.onSubmit) return;
-    // What is on its way can no longer be changed.
-    const at = doc.activeElement; const hold = (on) => { busy = on; for (const s of sections) s.inert = on; if (on) { send?.setAttribute('aria-disabled', 'true'); root.setAttribute('aria-busy', 'true'); } else { send?.removeAttribute('aria-disabled'); root.removeAttribute('aria-busy'); } };
+    // What is on its way can no longer be changed. WebKit would still take letters in the field that has the focus.
+    const at = doc.activeElement; if (at !== send && root.contains(at)) at.blur(); const hold = (on) => { busy = on; for (const s of sections) s.inert = on; if (on) { send?.setAttribute('aria-disabled', 'true'); root.setAttribute('aria-busy', 'true'); } else { send?.removeAttribute('aria-disabled'); root.removeAttribute('aria-busy'); } };
     hold(true); state.textContent = o.labels.sending; let next = {}; let done = o.labels.sent;
     try { const reply = await o.onSubmit(r.values); if (reply?.errors) next = heard(reply.errors); else if (typeof reply?.message === 'string') done = reply.message; } catch (e) { console.error(e); next = { '': o.labels.failed }; }
     if (gone) return; hold(false); if (Object.keys(next).length) { state.textContent = ''; setErrors(next); return; }
