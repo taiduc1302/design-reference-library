@@ -6119,7 +6119,8 @@
         "function": [
           "SiteError",
           "address",
-          "enlargePictures"
+          "enlargePictures",
+          "fillSiteFile"
         ],
         "constant": [
           "EXAMPLE_ARTICLE",
@@ -6258,7 +6259,7 @@
         "print_styles": true
       },
       "custom_properties": {
-        "count": 13,
+        "count": 14,
         "prefixes": [
           "--ku-"
         ],
@@ -6269,6 +6270,7 @@
           "--ku-line",
           "--ku-link",
           "--ku-muted",
+          "--ku-names",
           "--ku-on-accent",
           "--ku-on-strong",
           "--ku-radius",
