@@ -4887,9 +4887,7 @@
         }
       },
       "signals": {
-        "container_queries": [
-          "min-width: 34rem"
-        ],
+        "container_queries": [],
         "viewport_queries": [
           "max-width: 30rem"
         ],
