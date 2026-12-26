@@ -110,7 +110,7 @@ test('pill and sparkline: said in words, no colour alone', () => {
 });
 
 test('plain: names moved apart at the ends of lines are led to their line; what is printed as 0.0 has no direction', () => {
-  const data = { categories: ['Oct', 'Nov'], series: [{ name: 'Loop', values: [1500, 1340] }, { name: 'Express', values: [1100, 1316] }, { name: 'Night', values: [400, 380] }] }; const leads = (d) => (bare(kit.renderLineChart(d, { ...P, width: 560, labels: 'last' })).match(/class='kcp-line kcp-lead'/g) ?? []).length;
+  const data = { categories: ['Oct', 'Nov'], series: [{ name: 'Loop', values: [1500, 1340] }, { name: 'Express', values: [1100, 1316] }, { name: 'Night', values: [400, 380] }] }; const leads = (d) => (bare(kit.renderLineChart(d, { ...P, width: 560, labels: 'last' })).match(/class='kcp-lead'/g) ?? []).length;
   assert.equal(leads(data), 3); assert.equal(leads({ ...data, series: [data.series[0], data.series[2]] }), 0);
   assert.match(kit.renderDeltaPill({ delta: 0.03 }, { ...P, lowerIsBetter: true, format: { decimals: 1 } }), /data-tone='even'[^>]*no change'>0\.0</); assert.match(kit.renderDeltaPill({ delta: 0.06 }, { ...P, format: { decimals: 1 } }), /data-tone='good'/);
 });

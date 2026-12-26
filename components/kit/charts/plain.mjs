@@ -123,7 +123,7 @@ export function plainLine(norm, o, env, atLine = true) { // atLine: the name of 
       s += `<g${markStyle(slot[k])}>${g}</g>`;
     });
     for (const q of said) s += label(q.x, q.y, q.text, { cls: q.over ? 'kcx__val kcp-over' : 'kcx__val', anchor: 'middle' });
-    for (const e of at ?? []) s += `${led ? `<g${markStyle(slot[e.k])}><path class='kcp-line kcp-lead' d='M${r2(x1 + 4)} ${r2(Y(e.v))}L${r2(x1 + gap - 4)} ${r2(e.y)}'/></g>` : ''}<text class='kcx__val' x='${r2(x1 + gap)}' y='${r2(e.y)}'><tspan class='kcx__strong'>${esc(e.text)}</tspan>${named ? ` ${esc(e.name)}` : ''}</text>`;
+    for (const e of at ?? []) s += `${led ? `<g style='--kc-mark:${colorOf(slot[e.k])}'><path class='kcp-lead' d='M${r2(x1 + 4)} ${r2(Y(e.v))}L${r2(x1 + gap - 4)} ${r2(e.y)}'/></g>` : ''}<text class='kcx__val' x='${r2(x1 + gap)}' y='${r2(e.y)}'><tspan class='kcx__strong'>${esc(e.text)}</tspan>${named ? ` ${esc(e.name)}` : ''}</text>`;
     return s;
   };
   const points = norm.empty ? [] : norm.labels.map((c, i) => { const v = norm.series.map((s) => s.values[i]).find((x) => x !== null); return v === undefined ? null : { index: i, x: X(i), y: Y(v), title: c, rows: norm.series.map((s, k) => ({ name: s.name, value: s.values[i] === null ? '–' : fmt(s.values[i]), color: colorOf(slot[k]), dashed: BENCHMARKS.includes(slot[k]) })) }; }).filter(Boolean);

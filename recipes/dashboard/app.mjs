@@ -4,7 +4,7 @@ import { mountDataTable } from '../../components/kit/dashboard/index.mjs';
 
 // Your numbers are in data.csv, everything the page says about them in data.json: columns, figures, charts. This file joins the two.
 const near = (file) => fetch(new URL(file, import.meta.url)).then((r) => (r.ok ? r : Promise.reject(new Error(`${file}: ${r.status}`))));
-const MOUNT = { line: mountLineChart, bar: mountBarChart, stacked: mountStackedBarChart };
+const MOUNT = { line: mountLineChart, bar: mountBarChart, stacked: mountStackedBarChart }; const MOST = { line: 4, bar: 3, stacked: 6 }; // series in one chart
 
 // ------------------------------------------------------------------ data.json: a misspelt name is told, not passed over
 const page = JSON.parse(await (await near('./data.json')).text());
@@ -27,10 +27,10 @@ const part = {}; {
   const days = [...new Set(distinct(rows, page.date).filter((d) => d.length > 7).map((d) => d.slice(0, 10)))]; const at = (d) => Date.parse(`${d}T00:00:00Z`) / 864e5; const gaps = days.slice(1).map((d, i) => at(d) - at(days[i])).sort((a, b) => a - b); const usual = gaps[Math.floor(gaps.length * 0.9)] ?? 31;
   const [first, last] = [days[0], days.at(-1)]; const length = (d) => new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7), 0)).getUTCDate(); if (first && +first.slice(8) - 1 > usual) part[first.slice(0, 7)] = `begins on ${periodName(first)}`; if (last && length(last) - +last.slice(8) > usual) part[last.slice(0, 7)] = `ends on ${periodName(last)}`;
 }
-/** The series of a split chart keep their places, and so their colours, whatever the filter leaves. Of more than six groups the five largest stand for themselves. */
+/** The series of a split chart keep their places, and so their colours, whatever the filter leaves. Of more groups than the chart takes the largest stand for themselves, the rest is "Other". */
 function seriesOf(c) {
-  const all = distinct(rows, c.split); if (all.length <= 6) return { names: all.map(String), nameOf: (v) => v };
-  const best = summarise(rows, { by: c.split, ...ask(c), order: 'desc', limit: 6 }).categories.slice(0, 5); return { names: [...all.filter((v) => best.includes(v)).map(String), 'Other'], nameOf: (v) => (v === null || best.includes(v) ? v : 'Other') };
+  const all = distinct(rows, c.split); const most = MOST[c.type]; if (all.length <= most) return { names: all.map(String), nameOf: (v) => v };
+  const best = summarise(rows, { by: c.split, ...ask(c), order: 'desc', limit: most }).categories.slice(0, most - 1); return { names: [...all.filter((v) => best.includes(v)).map(String), 'Other'], nameOf: (v) => (v === null || best.includes(v) ? v : 'Other') };
 }
 
 // ------------------------------------------------------------------ how a number is written
@@ -71,10 +71,11 @@ function figure(f) {
 
 function chart(c) {
   const by = c.by ?? page.date; const time = by === page.date; const alone = c.split !== undefined && c.split === pick && state.group !== null;
-  const list = c.split === undefined ? shown() : shown().map((r) => (c.nameOf(r[c.split]) === r[c.split] ? r : { ...r, [c.split]: 'Other' })); const s = summarise(list, { by, split: c.split, ...ask(c), ...(time ? { step: c.step ?? (state.month ? 'day' : 'month') } : { order: c.order ?? 'desc', limit: c.limit ?? 12 }) });
+  const step = c.step ?? (state.month ? 'day' : c.type !== 'line' && months.length > 40 ? 'year' : 'month');
+  const list = c.split === undefined ? shown() : shown().map((r) => (c.nameOf(r[c.split]) === r[c.split] ? r : { ...r, [c.split]: 'Other' })); const s = summarise(list, { by, split: c.split, ...ask(c), ...(time ? { step } : { order: c.order ?? 'desc', limit: c.limit ?? 12 }) });
   const series = c.split === undefined || alone ? s.series : c.names.map((name) => s.series.find((x) => x.name === name) ?? { name, values: s.categories.map(() => null) });
   // The days of one month stand upright, with 1 to 31 under them. Many bars of another kind lie down and choose their own height.
-  const bars = c.type !== 'line'; const days = time && state.month && (c.step ?? 'day') === 'day'; const daily = days && bars; const many = bars && !daily && s.categories.length > 14; const heading = state.month ? `${c.title}, ${periodName(state.month)}` : c.title;
+  const bars = c.type !== 'line'; const days = time && state.month && step === 'day'; const daily = days && bars; const many = bars && !daily && s.categories.length > 14; const heading = state.month ? `${c.title}, ${periodName(state.month)}` : c.title;
   const data = { categories: !time ? s.categories : daily ? s.categories.map((k) => String(Number(k.slice(8)))) : s.categories.map((k) => periodName(k)), series: series.map((x) => ({ name: x.name, values: x.values.map((v) => scale(c, v)) })) }; const options = { style: 'plain', theme, title: heading, format: format(c), ...(many ? {} : { height: c.height ?? 260 }), ...(daily ? { orientation: 'vertical' } : {}), ...(c.type === 'line' ? { labels: 'last' } : { labels: data.categories.length <= 14 }) };
   // A group keeps its colour when it is the only one left.
   const at = alone ? c.names.indexOf(String(c.nameOf(state.group))) : 0; for (const night of ['', 'dark-']) for (const [own, other] of [['accent', 'series'], ['on-accent', 'on-series']]) { if (at > 0) c.place.style.setProperty(`--look-${night}${own}`, `var(--look-${night}${other}-${at + 1})`); else c.place.style.removeProperty(`--look-${night}${own}`); }
