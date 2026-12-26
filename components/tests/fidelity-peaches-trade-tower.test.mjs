@@ -126,10 +126,28 @@ test('selected country: a name that is itself listed is a full name, also when i
   for (const aliases of [undefined, { 'China, mainland': 'China' }]) {
     const m = computeTowerModel({ ...input, aliases });
     assert.equal(m.topTip, 'China: $0 (0K tonnes), #– of 3.');
-    assert.deepEqual(m.warnings, []);
+    // Drawn as the measure draws it: two rows with one name. The model says so, with the names as they are in the lists.
+    assert.deepEqual(m.rankRows.map((r) => `${r.pos} ${r.name} ${r.val}`), [' China $0', '1 China $500M', '2 Spain $400M']);
+    const twins = ['The ranking names two countries "China": "China" and "China, mainland" have the same short form. Give one of them another name in aliases.'];
+    assert.deepEqual(m.warnings, twins);
+    assert.deepEqual(computeTowerModel({ ...input, aliases, ranking: 'distinct' }).warnings, twins);
   }
+  assert.deepEqual(computeTowerModel({ ...input, aliases: { 'China, mainland': 'China (mainland)' } }).warnings, []);
+  const both = { ...input, selectedCountry: null, exporters: [row('China', 6e8), ...input.exporters] };
+  assert.match(computeTowerModel(both).warnings.join(), /^The ranking names two countries "China": "China" and "China, mainland"/);
   // A short form that no list holds is still refused.
   assert.throws(() => computeTowerModel({ ...input, producers: input.producers.map((p) => (p.name === 'China' ? { ...p, name: 'Greece' } : p)) }), { name: 'RangeError', message: 'selectedCountry.name must be the full name "China, mainland", not its short form "China"' });
+});
+
+test('a country named like a member of Object.prototype keeps its name', () => {
+  for (const name of ['constructor', 'toString', '__proto__', 'hasOwnProperty']) {
+    const rename = (list) => list.map((c, i) => (i === 0 ? { ...c, name } : c));
+    const input = { ...BASE_TOWER, producers: rename(BASE_TOWER.producers), exporters: rename(BASE_TOWER.exporters), selectedCountry: { name, productionTonnes: 1e6 } };
+    const m = computeTowerModel(input);
+    assert.deepEqual([m.topValue, m.rankRows[0].name], [name, name]);
+    assert.ok(m.gap.some((g) => g.name === name));
+    assert.doesNotMatch(renderTradeTower(input, { idPrefix: 'p' }), /native code|\[object/);
+  }
 });
 
 test('sparse: true draws the rows there are; without it too few rows still throw (PPG-4)', () => {

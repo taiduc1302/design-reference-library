@@ -80,8 +80,11 @@ export function computeTowerModel(input) {
   const sparse = input.sparse ?? false;
   if (typeof sparse !== 'boolean') throw new TypeError('sparse must be true or false');
   const alias = { ...TOWER_ALIASES, ...(input.aliases ?? {}) };
-  const short = (name) => alias[name] ?? name;
-  const gapAlias = (name) => ({ 'United States of America': 'USA', 'Russian Federation': 'Russia', 'Türkiye': 'Turkey', ...(input.aliases ?? {}) })[name] ?? name;
+  const gapAliases = { 'United States of America': 'USA', 'Russian Federation': 'Russia', 'Türkiye': 'Turkey', ...(input.aliases ?? {}) };
+  // Own members only: a name such as "constructor" is a name, not a member of Object.prototype.
+  const lookUp = (map, name) => (Object.hasOwn(map, name) ? map[name] ?? name : name);
+  const short = (name) => lookUp(alias, name);
+  const gapAlias = (name) => lookUp(gapAliases, name);
 
   const globalProd = num(input.globalProductionTonnes, 'globalProductionTonnes');
   // Each flow needs its own total and list. The other side is not read, so it may be left out, but not be wrong.
@@ -152,6 +155,12 @@ export function computeTowerModel(input) {
     warnings.push(`GLOBAL RANKING lists ${JSON.stringify(single.name)} twice: the source prints the selected country and then ranks 1 and 2 (SOURCE.md, N1). Pass ranking: "distinct" to list the next rank instead.`);
   }
   const after = single && ranking === 'distinct' ? r.filter((p) => p.raw !== single.raw).slice(0, 2) : r.slice(0, 2);
+  // Two countries with one short form (FAOSTAT has "China" and "China, mainland"): the measure prints both rows under that name.
+  const listedNames = single ? [single, ...after] : r;
+  const twin = listedNames.flatMap((a, i) => listedNames.slice(i + 1).filter((b) => b.name === a.name && b.raw !== a.raw).map((b) => [a, b]))[0];
+  if (twin) {
+    warnings.push(`The ranking names two countries ${JSON.stringify(twin[0].name)}: ${twin.map((c) => JSON.stringify(c.raw)).join(' and ')} have the same short form. Give one of them another name in aliases.`);
+  }
   const rankRows = single
     ? [[single.rank == null ? '' : String(single.rank), single.name, single.valFmt, single.val], ...after.map((p) => [p.pos, p.name, p.val, p.v])]
     : r.map((p) => [p.pos, p.name, p.val, p.v]);

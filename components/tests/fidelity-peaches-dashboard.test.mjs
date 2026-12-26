@@ -317,6 +317,14 @@ test('computePage(input).warnings names what is drawn but probably not meant, an
   assert.ok(!renderPeachesPage({ ...BASE, country: 'Atlantis' }).includes('is not in data.countries')); // never drawn
 });
 
+test('a country named like a member of Object.prototype is drawn with its name on every page', () => {
+  assert.equal(displayName('constructor'), 'constructor');
+  const data = buildDataset({ names: { Calvera: 'constructor', Veloria: 'toString' } });
+  for (const page of PAGES) for (const state of [{}, { country: 'constructor' }, { country: 'toString', tradeFlow: 'Import', viewMode: 'Table' }]) {
+    assert.doesNotMatch(renderPeachesPage({ ...BASE, data, page, ...state }, { idPrefix: 'p' }), /native code|\[object/, page);
+  }
+});
+
 test('null options are no options', () => {
   assert.match(renderPeachesPage(BASE, null), /^<div class='wopd'/);
   assert.equal(renderVisual('metric', BASE, null), renderVisual('metric', BASE));

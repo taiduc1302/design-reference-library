@@ -80,6 +80,8 @@ Where the source does the same, the default output is unchanged and the caller i
 - OPT-1 for `renderTestDonut`, `donutSvg` and `renderWithWithoutToggle` (and the trade tower and the Peaches pages, which had the same fault): `null` is no options. The City functions of the list are still open.
 - PBI-2: a missing or wrong brand colour is named: `primary must be a hex colour such as #c96a3a, got undefined`.
 - PBI-3: source formula (the neutrals take the primary's hue with fixed saturations; the source does not mention greys), palette unchanged. `generatePalette(...).meta.warnings` reports a primary without a hue; recorded as N-pbi-13 in `design-systems/SOURCE.md`.
+- Trade tower: two listed countries with one short form ("China" and "China, mainland") are still printed as two rows named "China", as in the source; `warnings` now names them (observation N5 of the tower's `SOURCE.md`).
+- Trade tower, KPI row and report pages: a country named like a member of `Object.prototype` (`constructor`) printed the source text of a function, or stopped the Overview page. Every name is now looked up among the own entries of the short-name tables.
 - USG-1: the "Source comment" column of the api tables shows the whole first sentence of a comment; it stopped at the first colon. The usage pages were rebuilt with the new rule.
 
 ## Added on 2026-12-25: usage pages for components

@@ -145,7 +145,7 @@
         "type": "string",
         "description": "Short name printed instead of the key."
       },
-      "description": "Full name → short name, merged over the built-in map (USA, Russia, Iran, Turkey, China)."
+      "description": "Full name → short name, merged over the built-in map (USA, Russia, Iran, Turkey, China). When two listed countries get the same short form (\"China\" and \"China, mainland\") the ranking prints both under it, as the source does, and computeTowerModel(input).warnings names them; an entry here tells them apart."
     }
   },
   "if": {

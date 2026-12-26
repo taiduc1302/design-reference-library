@@ -191,7 +191,7 @@ export function computeKpiRowModel(input) {
   const i = input.imports ?? {};
   const v = input.tradeVolume ?? {};
   const aliases = { ...DEFAULT_ALIASES, ...textMap(input.aliases, 'aliases') };
-  const shortName = (name) => aliases[name] ?? name;
+  const shortName = (name) => (Object.hasOwn(aliases, name) ? aliases[name] ?? name : name); // own members only: "constructor" is a name
 
   const _Prod = requireAmount(p.tonnes, 'production.tonnes');
   const _ProdPrev = requireAmount(p.previousTonnes, 'production.previousTonnes');

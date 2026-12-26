@@ -221,6 +221,14 @@ test('safeImageUrl: a bare relative path is a relative path (KPI-3), and everyda
   }
 });
 
+test('a leader named like a member of Object.prototype keeps its name', () => {
+  for (const name of ['constructor', 'toString', '__proto__']) {
+    const html = renderPeachesKpiRow({ ...BASE_INPUT, exports: { ...BASE_INPUT.exports, leader: { ...BASE_INPUT.exports.leader, name } } }, { idPrefix: 'p' });
+    assert.ok(html.includes(name));
+    assert.doesNotMatch(html, /native code|\[object/);
+  }
+});
+
 test('labels and aliases: a wrong value is refused with its path, a missing one takes the default (KPI-4)', () => {
   assert.throws(() => computeKpiRowModel({ ...BASE_INPUT, labels: { hero: 7 } }), { name: 'TypeError', message: /labels\.hero must be a string/ });
   assert.throws(() => computeKpiRowModel({ ...BASE_INPUT, labels: { volume: { a: 1 } } }), /labels\.volume must be a string/);

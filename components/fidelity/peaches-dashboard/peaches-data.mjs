@@ -26,7 +26,7 @@ const DISPLAY = {
   'United Kingdom of Great Britain and Northern Ireland': 'United Kingdom', "Lao People's Democratic Republic": 'Laos',
   'Syrian Arab Republic': 'Syria', 'Viet Nam': 'Vietnam', 'Brunei Darussalam': 'Brunei', "Côte d'Ivoire": 'Ivory Coast',
 };
-export const displayName = (name) => (name == null || name === '' ? '(Unmatched)' : DISPLAY[name] ?? name);
+export const displayName = (name) => (name == null || name === '' ? '(Unmatched)' : Object.hasOwn(DISPLAY, name) ? DISPLAY[name] : name);
 /** The measures' SUBSTITUTE chains (each measure has its own list; `pairs` is that list). */
 export const substituteAll = (text, pairs) => pairs.reduce((t, [a, b]) => t.split(a).join(b), text ?? '');
 export const SUBST_INSIGHT = [['Russian Federation', 'Russia'], ['United States of America', 'USA'], ['Türkiye', 'Turkey'], ['China, mainland', 'China']];
