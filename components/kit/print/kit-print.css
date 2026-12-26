@@ -98,6 +98,10 @@
   .kp .kp-table { font-size: 0.875rem; }
   .kp .kp-contents ol { columns: 1; }
   .kp .kp-photos { grid-template-columns: minmax(0, 1fr); }
+  /* A drawing keeps a size at which its words can be read, and scrolls. */
+  .kp .kp-figure:has(> svg) { overflow-x: auto; }
+  .kp .kp-figure > svg { min-width: 34rem; max-width: none; }
+  .kp .kp-figure > figcaption { position: sticky; left: 0; }
   .kp .kp-table :is(th, td) { padding-right: 0.5rem; }
 }
 @media print {

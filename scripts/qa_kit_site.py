@@ -24,7 +24,7 @@ const styles = ['/components/kit/type/type.css', '/components/kit/site/kit-site.
 const long = 'Donaudampfschifffahrtsgesellschaftskapitaen'; const word = (s) => `${s} ${long}`; const pic = { src: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300"><path d="M0 0h900v300H0z"/></svg>'), alt: 'x', width: 900, height: 300, caption: word('Caption') };
 const odd = renderSiteFile({ name: word('Name'), description: 'd', logo: { ...pic, caption: undefined }, nav: Array.from({ length: 7 }, (_, i) => ({ label: `Longer entry ${i}`, href: '/' })), hero: { title: word('Title'), text: word('Text'), actions: [{ label: word('Go'), href: '/' }, { label: word('Or'), href: '/' }], picture: pic }, footer: { text: word('Foot'), links: [{ label: long, href: '/' }] }, sections: ['plain', 'tint', 'strong'].flatMap((tone) => [
   { type: 'text', tone, title: word('Text'), body: [word('Body **bold**'), 'See [' + long + '](https://example.com/' + long + ').', { heading: word('Heading') }, { code: long + long + long }, { note: word('Note') }, { list: [long, word('b')] }, { quote: word('Quote'), by: long }, { table: { caption: word('Table'), columns: [long, long], rows: [[long, 1]] } }] }, { type: 'pictures', tone, items: [pic] }, { type: 'rows', tone, title: 'Rows', items: [{ title: word('Row'), text: long, picture: pic, link: { label: long, href: '/' } }] }, { type: 'compare', tone, title: 'C', columns: [long, 'b', 'c', 'd'], rows: [[long, true, false, long, 'x']] }, { type: 'questions', tone, title: 'Q', items: [{ question: word('Why'), answer: word('So') }] }, { type: 'figures', tone, items: [{ value: '1,234,567,890', label: long, note: long }] }]) }, { styles });
-const shot = (i, w, h) => ({ src: `shot-${i}.svg`, alt: `Picture ${i}`, width: w, height: h, caption: `Number **${i}**` });
+const shot = (i, w, h) => ({ src: `shot-${i}-${w}x${h}.svg`, alt: `Picture ${i}`, width: w, height: h, caption: `Number **${i}**` });
 const gallery = renderSiteFile({ name: 'G', description: 'd', hero: { title: 'Pictures' }, sections: [{ type: 'pictures', title: 'All', ratio: '4/3', enlarge: true, items: [shot(1, 900, 300), shot(2, 300, 900), shot(3, 600, 600), shot(4, 800, 500), { video: 'none.mp4', title: 'Tour', width: 1600, height: 900 }] }, { type: 'pictures', title: 'Others', enlarge: true, items: [shot(5, 400, 300)] }, { type: 'compare', title: 'Six', pick: 'F', columns: ['A', 'B', 'C', 'D', 'E', 'F'], rows: [['Price', '1', '2', '3', '4', { value: '0.9', best: true }, '6']] }] }, { styles, scripts: ['/gallery-app.mjs'] });
 const words = 'A departure is late when the boat leaves more than five minutes after the time in the timetable, and the moment is taken when the ramp goes up. '; const rest = { name: 'N', description: 'd', footer: { text: 'Foot', links: [{ label: 'Privacy', href: '/p' }, { label: 'Imprint', href: '/i' }] } };
 const lengthy = renderSiteFile({ ...rest, hero: { title: 'A long article' }, sections: [{ type: 'contents' }, ...Array.from({ length: 19 }, (_, i) => ({ type: 'text', title: `Part ${i + 1} with a title that takes two lines beside the text`, tone: i === 2 ? 'strong' : 'plain', body: [words.repeat(3), words.repeat(3)] }))] }, { styles });
@@ -54,6 +54,12 @@ def readme_sample() -> None:
     subprocess.run(['node', 'make.mjs'], cwd=folder, capture_output=True)
 
 
+def drawing(address: str) -> str:
+    """A picture of the size that stands in its name: shot-3-1600x900.svg."""
+    w, h = re.search(r'-(\d+)x(\d+)\.svg', address).groups()
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}"><path fill="#446" d="M0 0h{w}v{h}H0z"/><circle cx="{int(w) // 2}" cy="{int(h) // 2}" r="{min(int(w), int(h)) // 3}" fill="#fc8"/></svg>'
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     results = []
@@ -81,7 +87,7 @@ def main() -> None:
             page.on('console', lambda m: page.trouble.append(m.text) if m.type == 'error' else None)
             page.on('request', lambda r: page.trouble.append(r.url) if not r.url.startswith((base, 'data:')) else None)
             page.route('**/gallery-app.mjs', lambda r: r.fulfill(content_type='text/javascript', body="import { enlargePictures } from '/components/kit/site/index.mjs'; enlargePictures(document.body); enlargePictures(document.body); document.documentElement.dataset.ready = '1';"))
-            page.route('**/shot-*.svg', lambda r: r.fulfill(content_type='image/svg+xml', body='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"><path fill="#446" d="M0 0h9v9H0z"/><circle cx="4" cy="4" r="3" fill="#fc8"/></svg>'))
+            page.route('**/shot-*.svg', lambda r: r.fulfill(content_type='image/svg+xml', body=drawing(r.request.url)))
             page.route('**/none.mp4', lambda r: r.fulfill(content_type='video/mp4', body=b''))
             page.route('**/index.html', lambda r: r.fulfill(content_type='text/html; charset=utf-8', body=files[which]))
             page.goto(f'{base}/index.html', wait_until='networkidle')

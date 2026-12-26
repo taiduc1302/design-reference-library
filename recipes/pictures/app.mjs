@@ -1,7 +1,7 @@
 import { renderBarChart, renderLineChart, renderDonutChart } from '../../components/kit/charts/index.mjs';
 
 // One message, several sizes. Everything the pictures say is in data.json; scripts/build_pictures.py saves each [data-picture] as a PNG.
-const data = await (await fetch(new URL('./data.json', import.meta.url))).json(); const DRAW = { bar: renderBarChart, line: renderLineChart, donut: renderDonutChart };
+const data = JSON.parse(await (await fetch(new URL('./data.json', import.meta.url))).text()); const DRAW = { bar: renderBarChart, line: renderLineChart, donut: renderDonutChart };
 const make = (tag, props = {}, ...inside) => { const e = Object.assign(document.createElement(tag), props); e.append(...inside.filter(Boolean)); return e; };
 // On a phone a picture of 1080 px is about 390 px wide. Text of the chart is 13 px, so the chart is drawn small and shown larger.
 const ZOOM = 2.6;

@@ -92,6 +92,8 @@ def main() -> None:
                     page.locator('.filters select').nth(1).select_option('2027-01')
                     month = (page.locator('.said').inner_text(), page.locator('.refused').count(), page.locator('.chart').nth(2).inner_text(), page.evaluate('document.documentElement.scrollWidth - innerWidth'))
                     check(f'dashboard {width} px: a month redraws figures, charts and table', not trouble and month[0].startswith('1 Jan 2027 to 31 Jan 2027, 93 rows') and month[1] == 0 and '31' in month[2] and month[3] <= 0, (trouble[:2], month))
+                    bars = page.evaluate("[...document.querySelectorAll('[data-kc-orientation]')].map((e) => [e.dataset.kcOrientation, Math.round(e.getBoundingClientRect().height)])")
+                    check(f'dashboard {width} px: the days of a month stand upright, the card stays low', bool(bars) and all(b[0] == 'vertical' and b[1] < 420 for b in bars), bars)
                     page.locator('.filters select').nth(0).select_option('Night Ferry')
                     check(f'dashboard {width} px: one route keeps its colour', page.locator('.chart').nth(0).locator('div').first.evaluate("(e) => e.style.getPropertyValue('--look-accent')").startswith('var(--look-series-'), '')
                 if name == 'calculator':

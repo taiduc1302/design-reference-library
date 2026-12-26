@@ -4,7 +4,7 @@ import { mountMap } from '../../components/kit/map/index.mjs';
 import { mountDiagram } from '../../components/kit/diagram/index.mjs';
 
 // Everything the page says is in data.json. A section with "place" is an empty box that is filled here.
-const data = await (await fetch(new URL('./data.json', import.meta.url))).json();
+const data = JSON.parse(await (await fetch(new URL('./data.json', import.meta.url))).text());
 // `node write.mjs` puts the same page into index.html, for readers without script. Drawn here too, a change of data.json shows at once.
 const page = document.createRange().createContextualFragment(renderSite(data.site)).firstChild; const old = document.querySelector('.ku'); if (!old?.isEqualNode(page)) { old?.remove(); document.body.prepend(page); }
 document.title = data.site.title ?? data.site.name; document.documentElement.lang = data.site.lang ?? 'en';

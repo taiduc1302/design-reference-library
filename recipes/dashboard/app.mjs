@@ -4,7 +4,7 @@ import { mountDataTable } from '../../components/kit/dashboard/index.mjs';
 
 // Your numbers are in data.csv, everything the page says about them in data.json: columns, figures, charts. This file joins the two.
 const near = (file) => fetch(new URL(file, import.meta.url)).then((r) => (r.ok ? r : Promise.reject(new Error(`${file}: ${r.status}`))));
-const page = await (await near('./data.json')).json(); const { rows, columns, warnings } = readCsv(await (await near(page.file)).text(), page.read);
+const page = JSON.parse(await (await near('./data.json')).text()); const { rows, columns, warnings } = readCsv(await (await near(page.file)).text(), page.read);
 for (const w of warnings) console.warn(`${page.file}: ${w}`);
 
 const make = (tag, props = {}, ...inside) => { const e = Object.assign(document.createElement(tag), props); e.append(...inside); return e; };
@@ -42,9 +42,9 @@ function figure(f) {
 const MOUNT = { line: mountLineChart, bar: mountBarChart, stacked: mountStackedBarChart };
 function chart(c) {
   const by = c.by ?? page.date; const time = by === page.date; const s = summarise(shown(), { by, split: c.split, ...ask(c), ...(time ? { step: c.step ?? (state.month ? 'day' : 'month') } : { order: c.order ?? 'desc', limit: c.limit ?? 12 }) });
-  // The days of one month stand under bars as 1 to 31, and many bars choose their own height: on a phone they lie down.
-  const bars = c.type !== 'line'; const days = time && state.month && (c.step ?? 'day') === 'day'; const many = bars && s.categories.length > 14; const heading = state.month ? `${c.title}, ${periodName(state.month)}` : c.title;
-  const data = { categories: !time ? s.categories : days && bars ? s.categories.map((k) => String(Number(k.slice(8)))) : s.categories.map((k) => periodName(k)), series: s.series.map((x) => ({ name: x.name, values: x.values.map((v) => scale(c, v)) })) }; const options = { style: 'plain', theme, title: heading, format: format(c), ...(many ? {} : { height: c.height ?? 260 }), ...(c.type === 'line' ? { labels: 'last' } : { labels: data.categories.length <= 14 }) };
+  // The days of one month stand upright, with 1 to 31 under them. Many bars of another kind lie down and choose their own height.
+  const bars = c.type !== 'line'; const days = time && state.month && (c.step ?? 'day') === 'day'; const daily = days && bars; const many = bars && !daily && s.categories.length > 14; const heading = state.month ? `${c.title}, ${periodName(state.month)}` : c.title;
+  const data = { categories: !time ? s.categories : daily ? s.categories.map((k) => String(Number(k.slice(8)))) : s.categories.map((k) => periodName(k)), series: s.series.map((x) => ({ name: x.name, values: x.values.map((v) => scale(c, v)) })) }; const options = { style: 'plain', theme, title: heading, format: format(c), ...(many ? {} : { height: c.height ?? 260 }), ...(daily ? { orientation: 'vertical' } : {}), ...(c.type === 'line' ? { labels: 'last' } : { labels: data.categories.length <= 14 }) };
   // A group keeps its colour when it is the only one left.
   const at = c.split === page.filter.column && state.group ? groups.indexOf(state.group) : 0; for (const night of ['', 'dark-']) { if (at > 0) c.place.style.setProperty(`--look-${night}accent`, `var(--look-${night}series-${at + 1})`); else c.place.style.removeProperty(`--look-${night}accent`); }
   if (c.view) c.view.update(data, options); else c.view = MOUNT[c.type](c.place, data, options);

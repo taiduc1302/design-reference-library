@@ -19,7 +19,7 @@ body > .ku > main { flex: 1 0 auto; }
 .ku .ku-in { width: min(100% - 2.5rem, var(--ku-wide)); margin: 0 auto; }
 .ku .ku-skip { position: absolute; left: 1rem; top: -4rem; z-index: 2; padding: 0.75rem 1rem; background: var(--ku-ground); }
 .ku .ku-skip:focus { top: 0.5rem; }
-.ku :is(table, .ku-figures, .ku-meta):not(:where(.ku-place *)) { font-variant-numeric: tabular-nums; } /* not in running text: the typeface widens the hyphen with the figures */
+.ku :is(td, .ku-figures strong, .ku-meta):not(:where(.ku-place *)) { font-variant-numeric: tabular-nums; } /* not in running text: the typeface widens the hyphen with the figures */
 
 .ku .ku-top { border-bottom: 1px solid var(--ku-line); }
 .ku .ku-top .ku-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 2rem; padding: 0.625rem 0; }
@@ -175,10 +175,14 @@ body > .ku > main { flex: 1 0 auto; }
   .ku .ku-first { padding: 0 1rem; border: 1px solid; background: none; color: var(--ku-link); } /* grounds are not printed */
   .ku details::details-content { content-visibility: visible; }
   .ku :is(h1, h2, h3, .ku-lead, caption, summary) { break-after: avoid; }
+  /* Kept whole where it fits on a sheet: a heading above a grid would else stay alone at the foot. A long text goes on over the sheets. */
+  .ku .ku-section:not(:has(.ku-prose)) { break-inside: avoid; }
   .ku :is(figure, li, tr, blockquote, aside, .ku-row, .ku-figures > div) { break-inside: avoid; }
   /* Paper does not scroll: a table takes the width there is. */
   .ku .ku-table { overflow: visible; }
   .ku .ku-table table { min-width: 0; font-size: 0.8125rem; overflow-wrap: anywhere; }
+  .ku .ku-table table:has(tr > :nth-child(9)) { font-size: 0.5625rem; } /* twelve months still stand with whole words */
+  .ku .ku-table table:has(tr > :nth-child(9)) :is(th, td) { padding-right: 0.25rem; }
   .ku .ku-table .ku-compare { --ku-names: 24%; min-width: 0; }
   .ku .ku-table :is(th, td) { padding: 0.375rem 0.5rem 0.375rem 0; }
 }

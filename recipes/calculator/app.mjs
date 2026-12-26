@@ -1,6 +1,6 @@
 import { mountForm } from '../../components/kit/forms/index.mjs';
 
-const { form, start, prices } = await (await fetch(new URL('./data.json', import.meta.url))).json();
+const { form, start, prices } = JSON.parse(await (await fetch(new URL('./data.json', import.meta.url))).text());
 const main = document.body.appendChild(document.createElement('main')); document.title = form.title;
 const money = new Intl.NumberFormat('en-CA', { maximumFractionDigits: 0 });
 
