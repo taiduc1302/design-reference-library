@@ -108,5 +108,6 @@ export class PaperWarp {
     return this;
   }
   stop() { cancelAnimationFrame(this.raf); return this; }
-  destroy() { this.stop(); if (this._resize) removeEventListener('resize', this._resize); this.canvas.remove(); }
+  /** Also gives the WebGL context back: a page may hold about 16, and the browser takes the oldest one away for the next. */
+  destroy() { this.stop(); if (this._resize) removeEventListener('resize', this._resize); this.gl?.getExtension('WEBGL_lose_context')?.loseContext(); this.canvas.remove(); }
 }
