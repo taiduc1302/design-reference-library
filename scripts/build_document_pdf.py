@@ -7,24 +7,29 @@ Usage:
     python scripts/build_document_pdf.py --input report.json --out report.html      (one file, fonts inside)
 
 The JSON is the input of renderDocument: { "kind": "letter" | "report" | "one-pager", "size": "A4" | "Letter", ... }.
-Relative picture addresses are looked up beside the input file. No network: a request that leaves this machine is
-blocked and makes the command fail. The PDF has a text layer, tags, bookmarks from the headings, a title and page numbers.
-A one-pager that needs a second page is an error; --allow-overflow turns it into a warning.
+Relative picture addresses are looked up beside the input file. A chart of the chart kit in `html` gets that kit's
+stylesheet. No network: a request that leaves this machine is blocked and makes the command fail. The PDF has a text layer,
+tags, bookmarks from the headings, a title and page numbers. Both files are laid out as pages and checked: a missing
+picture, something wider than the page and a figure or table row taller than it make the command fail, and so does a
+one-pager that needs a second page; --allow-overflow lets it have one.
 
 Requires the Python Playwright package with its Chromium, and node.
 """
 import argparse
 import base64
+import html as markup
 import json
 import re
 import subprocess
 import sys
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 KIT = ROOT / 'components' / 'kit' / 'print'
 TYPE = ROOT / 'components' / 'kit' / 'type'
+CHARTS = ROOT / 'components' / 'kit' / 'charts' / 'kit-charts.css'
+CHART_FONTS = ROOT / 'components' / 'fidelity' / 'fonts' / 'fonts.css'
 ORIGIN = 'http://document.localhost'
 MIME = {'.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml'}
 RENDER = """
@@ -49,7 +54,20 @@ def embedded_fonts(pdf: bool) -> str:
     if pdf:
         return '\n'.join(f"@font-face {{ font-family: 'Inter'; src: url({data_uri(TYPE / f'inter-static-{name}.woff2', 'font/woff2')}) format('woff2'); font-weight: {span}; font-style: normal; }}"
                          for name, span in ((400, '400 500'), (600, '550 600'), (700, '650 700')))
-    return re.sub(r"url\('\./([^']+\.woff2)'\)", lambda m: f"url('{data_uri(TYPE / m[1], 'font/woff2')}')", (TYPE / 'type.css').read_text(encoding='utf-8'))
+    return flat_css(TYPE / 'type.css')
+
+
+def flat_css(path: Path) -> str:
+    """A stylesheet of the library with its imports and font files inside."""
+    text = re.sub(r"@import url\('([^']+)'\);", lambda m: flat_css(path.parent / m[1]), path.read_text(encoding='utf-8'))
+    return re.sub(r"url\('(\./[^']+\.woff2)'\)", lambda m: f"url('{data_uri(path.parent / m[1], 'font/woff2')}')", text)
+
+
+def with_chart_styles(html: str) -> str:
+    """A chart of the chart kit is nothing without its stylesheet, and two of its looks have a typeface of their own."""
+    styles = set(re.findall(r'''<div class=['"]kc [^>]*data-kc-style=['"]([\w-]+)''', html))
+    sheets = ([CHART_FONTS] if styles & {'assisted', 'peaches'} else []) + ([CHARTS] if styles else [])
+    return html.replace('<style>', ''.join(f'<style>\n{flat_css(s)}</style>\n' for s in sheets) + '<style>', 1)
 
 
 def standalone(document: dict | None, example: str | None, *, pdf: bool, title=None, lang='en', footer=None, page_numbers=True) -> str:
@@ -60,44 +78,101 @@ def standalone(document: dict | None, example: str | None, *, pdf: bool, title=N
     return run.stdout
 
 
-def local_picture(url: str, folder: Path) -> Path | None:
-    path = (folder / unquote(urlsplit(url).path).lstrip('/')).resolve()
-    return path if folder.resolve() in path.parents and path.suffix.lower() in MIME and path.is_file() else None
+def local_picture(address: str, folder: Path) -> Path | None:
+    """The file an address means: by its name as it is written ("chart #3.png"), or read as an address ("chart%20one.png?v=2")."""
+    for name in (address, unquote(urlsplit(address).path)):
+        path = (folder / name.lstrip('/\\')).resolve()
+        if folder.resolve() in path.parents and path.suffix.lower() in MIME and path.is_file():
+            return path
+    return None
 
 
-def make_pdf(html: str, out: Path, folder: Path, size: str) -> dict:
-    """Print `html` and return {'pages', 'missing', 'overflow'}."""
-    from playwright.sync_api import sync_playwright
+PICTURE_TAG = re.compile(r'''<(?:img|image)\b(?:[^>"']|"[^"]*"|'[^']*')*>''', re.I)
+ATTRIBUTE = re.compile(r'''(\s([\w:-]+)\s*=\s*)("[^"]*"|'[^']*'|[^\s>"']+)''')
+
+
+def with_pictures(html: str, folder: Path) -> tuple[str, list[str]]:
+    """The page with the local pictures of <img> and <image> inside, and the addresses for which there is none."""
     missing = []
+
+    def put(m):
+        address = markup.unescape(m[3].strip('"\''))
+        if m[2].lower() not in ('src', 'href', 'xlink:href') or re.match('data:|#', address, re.I):
+            return m[0]
+        picture = None if re.match(r'[a-z][a-z0-9+.-]*:', address, re.I) else local_picture(address, folder)
+        if not picture:
+            missing.append(address)
+            return m[0]
+        return f'{m[1]}"{data_uri(picture, MIME[picture.suffix.lower()])}"'
+
+    return PICTURE_TAG.sub(lambda tag: ATTRIBUTE.sub(put, tag[0]), html), missing
+
+
+def serve_page(page, html: str, folder: Path, missing: list[str], problems: list[str], single_file: bool) -> None:
+    """Open the page. It has its pictures inside; what it still asks for is a local picture of a stylesheet (served for a PDF) or a problem."""
+    def plain(address):
+        return unquote(urljoin(f'{ORIGIN}/', address).split('#')[0])
+    known = {plain(m) for m in missing}
+    problems += [f'picture not found or not local: {m}' for m in missing]
+
+    def serve(route):
+        url = route.request.url
+        if url == f'{ORIGIN}/':
+            return route.fulfill(body=html, content_type='text/html; charset=utf-8')
+        picture = local_picture(url.removeprefix(ORIGIN), folder) if url.startswith(f'{ORIGIN}/') else None
+        if picture and not single_file:
+            return route.fulfill(body=picture.read_bytes(), content_type=MIME[picture.suffix.lower()])
+        if plain(url) not in known and not url.endswith('/favicon.ico'):
+            known.add(plain(url))
+            problems.append(f"{'picture not put into the file, use <img>' if picture else 'picture not found or not local'}: {unquote(url.removeprefix(f'{ORIGIN}/'))}")
+        return route.abort()
+
+    page.route('**/*', serve)
+    page.goto(f'{ORIGIN}/', wait_until='load')
+    page.evaluate('Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode().catch(() => {}))])')
+
+
+def read_input(path: Path, what: str) -> dict:
+    try:
+        value = json.loads(path.read_text(encoding='utf-8-sig'))
+    except OSError as error:
+        raise SystemExit(f'{path} cannot be read: {error.strerror}')
+    except ValueError as error:
+        raise SystemExit(f'{path} is not JSON in UTF-8: {error}')
+    return value if isinstance(value, dict) else sys.exit(f'{what} refused: input must be an object')
+
+
+def save(path: Path, data: bytes) -> None:
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    except OSError as error:
+        raise SystemExit(f'{path} cannot be written ({error.strerror}): is it open in another program?')
+
+
+def lay_out(html: str, missing: list[str], folder: Path, size: str, single_file: bool) -> dict:
+    """Lay `html` out as pages and return {'pdf', 'pages', 'problems'}."""
+    from playwright.sync_api import sync_playwright
+    problems = []
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={'width': 794, 'height': 1123})
 
-        def serve(route):
-            url = route.request.url
-            if url == f'{ORIGIN}/':
-                return route.fulfill(body=html, content_type='text/html; charset=utf-8')
-            picture = local_picture(url, folder) if url.startswith(f'{ORIGIN}/') else None
-            if picture:
-                return route.fulfill(body=picture.read_bytes(), content_type=MIME[picture.suffix.lower()])
-            if not url.endswith('/favicon.ico'):
-                missing.append(url.removeprefix(f'{ORIGIN}/'))
-            return route.abort()
-
-        page.route('**/*', serve)
-        page.goto(f'{ORIGIN}/', wait_until='load')
+        serve_page(page, html, folder, missing, problems, single_file)
         page.emulate_media(media='print')
         page.evaluate('Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode().catch(() => {}))])')
-        # A word or table wider than the page would be cut off on paper: measured at the width of the page's text.
-        width = {'A4': 210, 'Letter': 215.9}[size] - 36
-        page.set_viewport_size({'width': round(width / 25.4 * 96), 'height': 1000})
-        overflow = page.evaluate("""() => { const a = document.querySelector('.kp').getBoundingClientRect(); return [...document.querySelectorAll('.kp *')].filter((e) => e.getBoundingClientRect().right > a.right + 1).map((e) => `${e.tagName.toLowerCase()} "${e.textContent.trim().slice(0, 40)}"`).slice(0, 5); }""")
-        out.parent.mkdir(parents=True, exist_ok=True)
-        page.pdf(path=str(out), format=size, prefer_css_page_size=False, print_background=True, tagged=True, outline=True, margin={'top': '20mm', 'right': '18mm', 'bottom': '18mm', 'left': '18mm'})
+        # Measured at the width of the page's text: what is wider is cut off on paper, a figure or row that is taller is cut in two.
+        width, height = {'A4': (210, 297), 'Letter': (215.9, 279.4)}[size]
+        page.set_viewport_size({'width': round((width - 36) / 25.4 * 96), 'height': 1000})
+        problems += page.evaluate("""(height) => {
+          const right = document.querySelector('.kp').getBoundingClientRect().right + 1; const all = [...document.querySelectorAll('.kp *')];
+          const name = (e) => `${e.tagName.toLowerCase()} "${(e.textContent.trim() || e.querySelector('img')?.alt || '').slice(0, 40)}"`;
+          return [...all.filter((e) => e.getBoundingClientRect().right > right).map((e) => `wider than the page: ${name(e)}`).slice(0, 5),
+            ...all.filter((e) => e.matches('figure, tr, .kp-note') && e.getBoundingClientRect().height > height).map((e) => `taller than the page, so it is cut in two: ${name(e)}`).slice(0, 5)]; }""", (height - 38) / 25.4 * 96)
+        pdf = page.pdf(prefer_css_page_size=True, print_background=True, tagged=True, outline=True)
         browser.close()
-    raw = out.read_bytes()
-    pages = [int(n) for n in re.findall(rb'/Type\s*/Pages\b[^>]*?/Count\s+(\d+)', raw)] or [int(n) for n in re.findall(rb'/Count\s+(\d+)[^>]*?/Type\s*/Pages\b', raw)]
-    return {'pages': max(pages) if pages else None, 'missing': missing, 'overflow': overflow}
+    pages = [int(n) for n in re.findall(rb'/Type\s*/Pages\b[^>]*?/Count\s+(\d+)', pdf)] or [int(n) for n in re.findall(rb'/Count\s+(\d+)[^>]*?/Type\s*/Pages\b', pdf)]
+    return {'pdf': pdf, 'pages': max(pages) if pages else None, 'problems': problems}
 
 
 def main() -> None:
@@ -114,25 +189,18 @@ def main() -> None:
     args = parser.parse_args()
     if args.out.suffix.lower() not in ('.pdf', '.html'):
         parser.error('--out must end in .pdf or .html')
-    document = json.loads(args.input.read_text(encoding='utf-8-sig')) if args.input else None
-    if document is not None and not isinstance(document, dict):
-        raise SystemExit('document refused: input must be an object')
-    html = standalone(document, args.example, pdf=args.out.suffix.lower() == '.pdf', title=args.title, lang=args.lang, footer=args.footer, page_numbers=not args.no_page_numbers)
+    single_file = args.out.suffix.lower() == '.html'
+    document = read_input(args.input, 'document') if args.input else None
     folder = args.input.resolve().parent if args.input else KIT
-    if args.out.suffix.lower() == '.html':
-        def inline(match):
-            picture = None if re.match(r'[a-z][a-z0-9+.-]*:', match[1], re.I) else local_picture(match[1], folder)
-            return f'<img src="{data_uri(picture, MIME[picture.suffix.lower()])}"' if picture else match[0]
-        args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_text(re.sub(r'<img src="([^"]+)"', inline, html), encoding='utf-8', newline='\n')
-        print(f'wrote {args.out} ({args.out.stat().st_size} bytes)')
-        return
+    html = standalone(document, args.example, pdf=not single_file, title=args.title, lang=args.lang, footer=args.footer, page_numbers=not args.no_page_numbers)
+    html, missing = with_pictures(with_chart_styles(html), folder)
     kind, size = re.search(r'class="kp kp--([\w-]+)" data-size="(\w+)"', html).groups()
-    result = make_pdf(html, args.out, folder, size)
-    problems = [f'picture not found or not local: {m}' for m in result['missing']] + [f'wider than the page: {o}' for o in result['overflow']]
+    result = lay_out(html, missing, folder, size, single_file)
+    problems = result['problems']
     if kind == 'one-pager' and result['pages'] != 1 and not args.allow_overflow:
         problems.append(f"the one-pager takes {result['pages']} pages: shorten it, or pass --allow-overflow")
-    print(f"wrote {args.out}: {result['pages']} page(s), {args.out.stat().st_size} bytes")
+    save(args.out, html.encode('utf-8') if single_file else result['pdf'])
+    print(f"wrote {args.out}: {result['pages']} page(s){' when printed' if single_file else ''}, {args.out.stat().st_size} bytes")
     for problem in problems:
         print(f'PROBLEM: {problem}', file=sys.stderr)
     sys.exit(1 if problems else 0)

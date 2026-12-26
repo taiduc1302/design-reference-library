@@ -9,6 +9,8 @@ test('richText: bold and links, everything else escaped, no other addresses', ()
   assert.equal(richText('a **b c** <i> & "q"'), 'a <strong>b c</strong> &lt;i&gt; &amp; &quot;q&quot;');
   assert.equal(richText('[site](https://example.org/a?b=1&c=2)'), '<a href="https://example.org/a?b=1&amp;c=2">site</a>');
   for (const bad of ['[x](javascript:alert(1))', '[x](data:text/html,1)', '[x](//host)', '[x](https://a" onclick="1)']) assert.doesNotMatch(richText(bad), /<a /, bad);
+  assert.equal(richText('[Pier](https://a.org/Pier_(b)) (see [x](https://a.org/x)).'), '<a href="https://a.org/Pier_(b)">Pier</a> (see <a href="https://a.org/x">x</a>).');
+  assert.equal(richText('**[x](https://a.org/?q=2**3**4)** and [**y**](mailto:a@example.org)'), '<strong><a href="https://a.org/?q=2**3**4">x</a></strong> and <a href="mailto:a@example.org"><strong>y</strong></a>');
   assert.equal(richText('2 ** 3 ** 4'), '2 ** 3 ** 4'); assert.equal(richText('5 * 3'), '5 * 3');
 });
 
@@ -27,13 +29,17 @@ test('tables: heading cells, alignment, total as the last row of the body, cell 
   const html = report([{ table: { caption: 'C', columns: ['A', { label: 'B', align: 'right' }], rows: [['x', 1], ['y', null]], total: ['z', '3'] } }]);
   assert.match(html, /<caption>C<\/caption><thead><tr><th scope="col">A<\/th><th scope="col" class="kp-right">B<\/th><\/tr><\/thead>/);
   assert.match(html, /<tr><th scope="row">y<\/th><td class="kp-right"><\/td><\/tr><tr class="kp-total"><th scope="row">z<\/th><td class="kp-right">3<\/td><\/tr><\/tbody>/);
+  assert.match(report([{ table: { columns: ['**A**', '[b](https://b.org)'], rows: [] } }]), /<th scope="col"><strong>A<\/strong><\/th><th scope="col"><a href="https:\/\/b\.org">b<\/a><\/th>/);
   refused(() => report([{ table: { columns: ['A', 'B'], rows: [['x']] } }]), /^sections\[0\]\.body\[0\]\.table\.rows\[0\] has 1 cells, the table has 2 columns/);
   refused(() => report([{ table: { columns: ['A'], rows: [[NaN]] } }]), /rows\[0\]\[0\] must be a text, a number or null/); refused(() => report([{ table: { columns: [], rows: [] } }]), /columns must be a list with at least 1/);
 });
 
 test('report: contents and numbers follow the sections, links in a title do not nest', () => {
   const html = renderReport({ title: 'T', contents: true, numbered: true, sections: [{ title: 'One [x](https://a.org)', body: ['p'] }, { title: 'Two', body: [{ heading: 'H' }], newPage: true }] });
-  assert.match(html, /<li><a href="#section-1"><span class="kp-no">1<\/span> One x<\/a><\/li><li><a href="#section-2">/); assert.match(html, /<section id="section-2" class="kp-newpage"><h2><span class="kp-no">2<\/span> Two<\/h2><h3>H<\/h3>/);
+  assert.match(html, /<li><a href="#section-1-\w+"><span class="kp-no">1<\/span> One x<\/a><\/li><li><a href="#section-2-\w+">/); assert.match(html, /<section id="section-2-\w+" class="kp-newpage"><h2><span class="kp-no">2<\/span> Two<\/h2><h3>H<\/h3>/);
+  const ids = (s) => [...s.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]); const links = (s) => [...s.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
+  const other = renderReport({ title: 'Another', contents: true, sections: [{ title: 'One', body: ['p'] }] }); assert.deepEqual(links(html), ids(html)); assert.deepEqual(links(other), ids(other));
+  assert.equal(ids(html).filter((id) => ids(other).includes(id)).length, 0, 'two reports on one page do not share ids');
   assert.doesNotMatch(renderReport({ title: 'T', sections: [{ title: 'S', body: [] }] }), /kp-contents|kp-no|kp-summary/);
 });
 
@@ -50,5 +56,15 @@ test('wrong input is refused with the path of the field', () => {
   refused(() => renderLetter({ ...EXAMPLE_LETTER, to: { lines: ['a', ''] } }), /^to\.lines\[1\] must be a text/); refused(() => renderLetter({ ...EXAMPLE_LETTER, size: 'A5' }), /^size must be "A4" or "Letter"/);
   refused(() => report([{ heading: 'a', note: 'b' }]), /exactly one of/); refused(() => report([{ quote: 'a', by: 5 }]), /by must be a text/); refused(() => report([{ note: 'a', by: 'b' }]), /exactly one of/); refused(() => report([['a']]), /must be a text or an object/); refused(() => report([{ pageBreak: 1 }]), /pageBreak must be true/);
   refused(() => renderOnePager({ ...EXAMPLE_ONE_PAGER, figures: [{ label: 'a', value: 5 }] }), /^figures\[0\]\.value must be a text/);
+  refused(() => report(['a'], { contents: 'no' }), /^contents must be true or false/); refused(() => report(['a'], { numbered: 'false' }), /^numbered must be/); refused(() => report(['a'], { contents: true, contentsLabel: { a: 1 } }), /^contentsLabel must be a text/);
+  refused(() => renderReport({ title: 'T', sections: [{ title: 'S', body: [], newPage: 'true' }] }), /^sections\[0\]\.newPage must be/);
+  refused(() => renderStandalone(renderLetter(EXAMPLE_LETTER), { title: 'T', size: 'Letter' }), /^options\.size is not a field here/); refused(() => renderStandalone(renderLetter(EXAMPLE_LETTER), { title: 'T', pageNumbers: 'no' }), /^options\.pageNumbers must be/);
   refused(() => renderStandalone('<p>', { title: 'T' }), /^html must come from/); refused(() => renderStandalone(renderLetter(EXAMPLE_LETTER), { title: 'T', lang: '"' }), /options\.lang/); refused(() => renderStandalone(renderLetter(EXAMPLE_LETTER)), /options\.title/);
+});
+
+test('the title of a page has no marks, the example report adds up', () => {
+  assert.match(renderStandalone(report(['a']), { title: '**Winter** & season [2026](https://a.org/(b))' }), /<title>Winter &amp; season 2026<\/title>/);
+  const { rows, total } = EXAMPLE_REPORT.sections[0].body[1].table; const number = (t) => Number(t.replace(',', '').replace('−', '-').replace(' %', ''));
+  const all = rows.reduce((a, r) => a + number(r[1]), 0); assert.equal(all, number(total[1]));
+  for (const i of [2, 3]) assert.equal((rows.reduce((a, r) => a + number(r[1]) * number(r[i]), 0) / all).toFixed(1), number(total[i]).toFixed(1), `column ${i} is the mean by departures`);
 });

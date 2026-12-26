@@ -7,9 +7,9 @@ python scripts/build_document_pdf.py --example report --out report.pdf --footer 
 python scripts/build_document_pdf.py --input letter.json --out letter.pdf
 ```
 
-The PDF has a text layer, tags, bookmarks from the headings, a title and page numbers. `--out report.html` gives one HTML file with the fonts inside. The command fails when a picture is missing, when something is wider than the page, or when a one-pager needs a second page.
+The PDF has a text layer, tags, bookmarks from the headings, a title and page numbers. `--out report.html` gives one HTML file with the fonts and pictures inside. For both the command fails when a picture is missing, when something is wider than the page, when a figure or a table row is taller than it, or when a one-pager needs a second page.
 
-In a page of your own link `../type/type.css` and `kit-print.css` and insert `renderDocument(input)`. For page numbers and a footer line in the browser's print dialog use `renderStandalone(article, { title, footer, styles })`.
+In a page of your own link `../type/type.css` and `kit-print.css` and insert `renderDocument(input)`. For page numbers and a footer line in the browser's print dialog use `renderStandalone(article, { title, lang?, footer?, pageNumbers?, styles })`.
 
 ## Input
 
@@ -28,7 +28,7 @@ All three take `size`: `"A4"` (default) or `"Letter"`. Dates and numbers are tex
 | `heading` | text |
 | `list`, `steps` | texts, with bullets or numbers |
 | `table` | `{ caption?, columns: ["Quay", { label, align: "right" }], rows, total? }`; the first cell of a row is its heading |
-| `figure` | `{ html }` (trusted markup, for example a chart of the chart kit) or `{ src, alt }`, and `caption?` |
+| `figure` | `{ html }` (trusted markup, for example a chart of the chart kit: the command adds that kit's stylesheet, a page of your own links it) or `{ src, alt }`, and `caption?` |
 | `note`, `quote` (with `by?`) | text |
 | `pageBreak` | `true` |
 | `html` | trusted markup |
@@ -37,7 +37,8 @@ Texts are escaped. `**bold**` and `[words](https://…)` work in every text of a
 
 ## On paper
 
-- The heading row of a table is repeated on every page; a row, a figure and a note are never cut in two; a heading stays with what follows it.
+- The heading row of a table is repeated on every page; a row, a figure and a note that fit on a page are never cut in two; a heading stays with what follows it. A picture is made at most 200 mm high.
+- `size` is the paper size of the browser's print dialog too.
 - The contents list has links but no page numbers: browsers cannot give them yet.
 - Everything is black on white with one blue for links, and no meaning rests on colour.
 

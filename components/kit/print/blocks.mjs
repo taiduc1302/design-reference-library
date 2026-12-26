@@ -17,14 +17,22 @@ export function fields(value, path, allowed) {
 }
 export const text = (v, path) => (typeof v === 'string' && v.trim() ? v.trim() : fail(path, 'must be a text'));
 export const maybe = (v, path) => (v === undefined ? null : text(v, path));
+export const flag = (v, path) => (v === undefined || typeof v === 'boolean' ? v : fail(path, 'must be true or false'));
 export const list = (v, path, min = 0) => (Array.isArray(v) && v.length >= min ? v : fail(path, `must be a list${min ? ` with at least ${min}` : ''}`));
 
+const BOLD = /\*\*(\S(?:[^*]*\S)?)\*\*/g;
+const LINK = /\[([^\][]+)\]\(((?:https?:\/\/|mailto:)(?:[^\s()]|\([^\s()]*\))+)\)/g;
 /** Escaped text with **bold** and [words](https://…). Other addresses than https:, http: and mailto: stay plain text. */
 export function richText(value) {
-  return esc(value)
-    .replace(/\*\*(\S(?:[^*]*\S)?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\[([^\][]+)\]\(((?:https?:\/\/|mailto:)[^\s()]+)\)/g, '<a href="$2">$1</a>');
+  const addresses = []; // they wait outside the text, so that a ** in an address is not read as bold
+  return esc(value).replace(LINK, (all, words, address) => `<a href="${addresses.push(address) - 1}">${words}</a>`)
+    .replace(BOLD, '<strong>$1</strong>').replace(/<a href="(\d+)">/g, (all, i) => `<a href="${addresses[i]}">`);
 }
+/** The same text without its marks, for a place that takes no markup: the title of a page. */
+export const plainText = (value) => String(value).replace(LINK, '$1').replace(BOLD, '$1');
+
+/** A heading is one line of text, however it was typed: its spaces are kept as they are when it is printed. */
+export const heading = (v, path) => richText(text(v, path).replace(/[ \t\r\n]+/g, ' '));
 
 const cell = (v, path) => (typeof v === 'number' && Number.isFinite(v) ? String(v) : v === null ? '' : typeof v === 'string' ? v : fail(path, 'must be a text, a number or null'));
 
@@ -41,7 +49,7 @@ export function table(t, path) {
   };
   const caption = maybe(t.caption, `${path}.caption`);
   // The total is the last row of the body, not a <tfoot>: a browser repeats a <tfoot> on every page.
-  return `<table class="kp-table">${caption ? `<caption>${richText(caption)}</caption>` : ''}<thead><tr>${columns.map((c) => `<th scope="col"${c.right ? ' class="kp-right"' : ''}>${esc(c.label)}</th>`).join('')}</tr></thead><tbody>${list(t.rows, `${path}.rows`).map((r, i) => row(r, `${path}.rows[${i}]`)).join('')}${t.total === undefined ? '' : row(t.total, `${path}.total`).replace('<tr>', '<tr class="kp-total">')}</tbody></table>`;
+  return `<table class="kp-table">${caption ? `<caption>${richText(caption)}</caption>` : ''}<thead><tr>${columns.map((c) => `<th scope="col"${c.right ? ' class="kp-right"' : ''}>${richText(c.label)}</th>`).join('')}</tr></thead><tbody>${list(t.rows, `${path}.rows`).map((r, i) => row(r, `${path}.rows[${i}]`)).join('')}${t.total === undefined ? '' : row(t.total, `${path}.total`).replace('<tr>', '<tr class="kp-total">')}</tbody></table>`;
 }
 
 export function figure(f, path) {
@@ -68,7 +76,7 @@ export function blocks(value, path, level) {
     const keys = Object.keys(b).filter((k) => k !== 'by');
     if (keys.length !== 1 || !BLOCKS.includes(keys[0]) || (b.by !== undefined && keys[0] !== 'quote')) fail(at, `must have exactly one of ${BLOCKS.join(', ')}`);
     const [key] = keys; const v = b[key];
-    if (key === 'heading') return `<h${level}>${richText(text(v, `${at}.heading`))}</h${level}>`;
+    if (key === 'heading') return `<h${level}>${heading(v, `${at}.heading`)}</h${level}>`;
     if (key === 'list' || key === 'steps') { const tag = key === 'list' ? 'ul' : 'ol'; return `<${tag}>${list(v, `${at}.${key}`, 1).map((t, j) => `<li>${richText(text(t, `${at}.${key}[${j}]`))}</li>`).join('')}</${tag}>`; }
     if (key === 'table') return table(v, `${at}.table`);
     if (key === 'figure') return figure(v, `${at}.figure`);
