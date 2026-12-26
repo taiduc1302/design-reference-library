@@ -110,6 +110,10 @@ test('selected country: a short form is refused, a name found in no list is repo
   assert.equal(computeTowerModel(select('United States of America', wide)).topValue, 'USA');
   assert.throws(() => computeTowerModel(select('USA', wide)), { name: 'RangeError', message: 'selectedCountry.name must be the full name "United States of America", not its short form "USA"' });
   assert.throws(() => computeTowerModel({ ...select('Vel'), aliases: { Veloria: 'Vel' } }), { name: 'RangeError', message: 'selectedCountry.name must be the full name "Veloria", not its short form "Vel"' });
+  // A country that is listed under exactly this name is no short form, even when another listed name shortens to it.
+  const both = { ...BASE_TOWER, producers: [...BASE_TOWER.producers, ...['China', 'China, mainland'].map((name) => ({ name, productionTonnes: 1000, exportTonnes: 0 }))], aliases: { 'China, mainland': 'China' } };
+  assert.equal(computeTowerModel(select('China', both)).topTip, 'China: $0 (0K tonnes), #– of 9.');
+  assert.deepEqual(computeTowerModel(select('China', both)).warnings, []);
   // The warning is not drawn.
   assert.ok(!renderTradeTower(select('Marisoll'), { idPrefix: 't5' }).includes('Check the spelling'));
 });

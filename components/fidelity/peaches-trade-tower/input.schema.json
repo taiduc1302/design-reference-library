@@ -452,7 +452,7 @@
         "set": "Ansel Quay"
       },
       "schemaValid": true,
-      "when": "the short (alias) form of a country that is in one of the lists (a rule JSON Schema cannot express)",
+      "when": "the short (alias) form of a country that is in one of the lists, when no list holds that short name itself (a rule JSON Schema cannot express)",
       "error": "RangeError",
       "message": "selectedCountry.name must be the full name \"Ansel Quay Free Port\", not its short form \"Ansel Quay\""
     },
