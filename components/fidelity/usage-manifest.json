@@ -2812,7 +2812,8 @@
         "fallbacks",
         "css-groups",
         "example",
-        "hard-wired"
+        "hard-wired",
+        "listing"
       ],
       "inputs": [
         {
@@ -2872,6 +2873,28 @@
           "Two more ships join in March. That is the briefing. Thank you."
         ]
       },
+      "listings": {
+        "labels": {
+          "module": "labels.mjs",
+          "from": "LABEL_LIST",
+          "columns": [
+            [
+              "Name in `labels`",
+              "name",
+              "code"
+            ],
+            [
+              "Default",
+              "text",
+              "code"
+            ],
+            [
+              "Where it stands",
+              "where"
+            ]
+          ]
+        }
+      },
       "hardWired": [
         "$<n>B on the segment cards, the bars, the first chart and the waterfall axis; $<n>M in the heatmap; one decimal for billions",
         "<n>% YoY and <n>% margin (segment cards)",
@@ -2880,6 +2903,7 @@
         "Tooltips: Revenue, Adj. EBITDA margin, <last year> revenue",
         "Briefing menu: [ The Briefing ], Full briefing, Answer by voice, Read aloud with the browser voice",
         "Briefing states: Guided tour, At your service, Briefing · 03/09, <title> · in detail, Paused, Paused · resumes when you step away, Briefing complete; CC; the names of the round buttons and the screen-reader status sentences",
+        "Language of the browser voice and of the speech recognition: en-US",
         "The order of the sections and their chart types; the hero button scrolls to the growth section, the closing button to the top",
         "Colours of the charts, of the moving background and of the pale green glow and borders (literals, not custom properties)"
       ],
