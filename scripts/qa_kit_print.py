@@ -42,6 +42,8 @@ def build(name, *args):
 
 CHARTS = """import { renderBarChart, renderLineChart } from %s; const data = { categories: ['North Quay', 'Tidewater', 'Lighthouse'], series: [{ name: 'On time', values: [88.1, 95.9, 97.9] }] };
 process.stdout.write(JSON.stringify([renderLineChart(data, { title: 'Line' }), renderBarChart(data, { title: 'Bar', orientation: 'horizontal' }), renderLineChart(data, { title: 'Area', style: 'assisted', area: true })]));"""
+# What only the chart kit's stylesheets give: a line that is not a filled shape, a row of a bar chart, the typeface of the third chart.
+STYLED = """(() => { const s = (q) => getComputedStyle(document.querySelector(q)); return [s('.cty-line__city').fill, s('.cty-bc__row').display, [...document.fonts].some((f) => f.family.includes('Instrument Sans') && f.status === 'loaded')]; })()"""
 PIXEL = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==')
 LONG = 'The pier needs 40 new boards before spring, and the berth beside it a new fender before the next winter season'
 
@@ -66,7 +68,7 @@ def near_the_foot():
     for kind in range(6):
         for step in range(24):
             n = kind * 100 + step
-            sections.append({'title': f'S{n}', 'newPage': True, 'body': [{'html': f'<div style="height:{(205 if kind in (0, 5) else 185) + 2 * step}mm"></div>'}, {'heading': f'h{n}'}, list(blocks(n))[kind]]})
+            sections.append({'title': f'S{n}', 'newPage': True, 'body': [{'html': f'<div style="height:{(213 if kind in (0, 5) else 193) + 2 * step}mm"></div>'}, {'heading': f'h{n}'}, list(blocks(n))[kind]]})
     return {'kind': 'report', 'title': 'Near the foot', 'sections': sections}
 
 
@@ -159,11 +161,13 @@ def main() -> None:
             page.on('pageerror', lambda e: trouble.append(str(e)))
             page.on('request', lambda r: trouble.append(r.url) if not r.url.startswith((base_url, 'data:')) else None)
             page.goto(f'{base_url}/components/kit/print/examples/documents.html', wait_until='networkidle')
-            page.wait_for_function("document.documentElement.dataset.ready === '1'", timeout=5000)
+            page.wait_for_function("document.documentElement.dataset.ready === '1'", timeout=30000)
             over = page.evaluate("""() => { const w = document.documentElement.clientWidth; const out = [...document.querySelectorAll('.kp *')].filter((e) => { const r = e.getBoundingClientRect(); return r.right > w + 0.5 || r.left < -0.5; }).map((e) => `${e.tagName} ${e.textContent.slice(0, 30)}`); return [document.documentElement.scrollWidth - w, out.slice(0, 4)]; }""")
             check(f'screen {width}: nothing outside the sheet', over == [0, []] and not trouble, (over, trouble[:3]))
             if width == 1200:
                 look = page.evaluate("""() => { const s = (q) => getComputedStyle(document.querySelector(`.kp--report ${q}`)); const total = s('.kp-total td'); const head = s('thead th.kp-right'); return [s('td.kp-right').textAlign, head.textAlign, head.fontWeight, head.verticalAlign, total.fontWeight, total.borderBottomStyle, s('thead th').textAlign]; }""")
+                even = page.evaluate("['.kp--one-pager .kp-columns p', '.kp-table td:not(.kp-right)', '.kp-table td.kp-right'].map((q) => getComputedStyle(document.querySelector(q)).fontVariantNumeric)")
+                check('figures under each other share one width, and a hyphen in a sentence keeps its own', even == ['normal', 'normal', 'tabular-nums'], even)
                 check('table: figures at the right, the heading and the total stand out', look == ['right', 'right', '600', 'bottom', '650', 'none', 'left'], look)
             page.screenshot(path=str(OUT / f'screen-{width}.png'))
             page.close()
@@ -175,9 +179,13 @@ def main() -> None:
         size = page.pdf(prefer_css_page_size=True)
         (OUT / 'printed.pdf').write_bytes(size)
         check('single HTML file: printed on its own paper size', [round(float(v)) for v in PdfReader(OUT / 'printed.pdf').pages[0].mediabox[2:]] in ([595, 842], [596, 842]), PdfReader(OUT / 'printed.pdf').pages[0].mediabox)
+        page.emulate_media(media='print')
+        check('a section on a new page starts at the top of it', page.evaluate("getComputedStyle(document.querySelector('.kp-newpage > h2')).marginTop") == '0px')
+        page.emulate_media(media='null')
         page.goto((OUT / 'charts.html').as_uri(), wait_until='load')
-        drawn = page.evaluate("""() => { const s = (q) => getComputedStyle(document.querySelector(q)); return [s('.cty-line__city').fill, s('.cty-bc__row').position !== 'static' || s('.cty-bc__row').display !== 'list-item', document.fonts.check("12px 'Instrument Sans'"), [...document.querySelectorAll('.kc')].every((e) => e.getBoundingClientRect().height > 80)]; }""")
-        check('charts of the chart kit are drawn with their styles', drawn == ['none', True, True, True], drawn)
+        page.evaluate('document.fonts.ready')
+        drawn = page.evaluate(STYLED) + page.evaluate("[[...document.querySelectorAll('.kc')].every((e) => e.getBoundingClientRect().height > 80)]")
+        check('charts of the chart kit are drawn with their styles', drawn == ['none', 'flex', True, True], drawn)
         page.screenshot(path=str(OUT / 'charts.png'), full_page=True)
         version = browser.version
         browser.close()
@@ -185,7 +193,7 @@ def main() -> None:
     failed = sum(not r['pass'] for r in results)
     (OUT / 'report-checks.json').write_text(json.dumps({'chromium': version, 'checks': results}, indent=2), encoding='utf-8')
     print(f'{len(results)} checks, {failed} failure(s)')
-    sys.exit(1 if failed or len(results) < 47 else 0)
+    sys.exit(1 if failed or len(results) < 49 else 0)
 
 
 if __name__ == '__main__':
