@@ -61,7 +61,7 @@ export function mountVoice(root, { chapters, lines, idPrefix, reduce, targetOf, 
   const menu = document.createElement('div');
   menu.className = 'ar-vo-menu';
   menu.innerHTML = `
-    <div class="ar-vo-menu-panel" id="${menuId}" role="dialog" aria-modal="true" aria-labelledby="${menuId}-h">
+    <div class="ar-vo-menu-panel" id="${menuId}" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="${menuId}-h">
       <span class="ar-vo-menu-eyebrow">[ The Briefing ]</span>
       <h3 id="${menuId}-h">How shall I proceed, sir?</h3>
       <button class="ar-vo-menu-full" type="button" data-pick="full">Full briefing</button>
@@ -122,11 +122,23 @@ export function mountVoice(root, { chapters, lines, idPrefix, reduce, targetOf, 
         const target = matchSpokenTopic(heard);
         if (target && engine.state === 'menu') engine.pick(target);
       };
-      rec.onerror = () => {};
+      const own = rec;
+      rec.onerror = (e) => { if (rec === own && e.error !== 'no-speech') listenFailed(); };
+      rec.onend = () => { if (rec === own) { rec = null; listenStart(); } }; // the browser ends it after a silence
       rec.start();
-    } catch { rec = null; }
+    } catch { listenFailed(); }
+  };
+  /* no permission, no microphone, no service: the button must not go on saying "Listening" */
+  const listenFailed = () => {
+    rec = null; listenOn = false;
+    const button = menu.querySelector('[data-optin="listen"]');
+    button.setAttribute('aria-pressed', 'false');
+    button.textContent = 'No microphone available · please choose below or try again';
   };
   const listenStop = () => { if (rec) { try { rec.stop(); } catch { /* already stopped */ } rec = null; } };
+
+  /* cancel() leaves a paused voice paused, for the whole page: the next text would never be read */
+  const hush = () => { synth.cancel(); synth.resume(); };
 
   /* ---------------- menu ---------------- */
   let returnFocus = null;
@@ -177,14 +189,14 @@ export function mountVoice(root, { chapters, lines, idPrefix, reduce, targetOf, 
     announce(text) { status.textContent = ''; setTimeout(() => { status.textContent = text; }, 30); },
     speechStart(text) {
       if (!speakOn || !synth) return;
-      synth.cancel();
+      hush();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = 'en-US';
       synth.speak(u);
     },
     speechPause() { if (speakOn && synth) synth.pause(); },
     speechResume() { if (speakOn && synth) synth.resume(); },
-    speechStop() { if (synth && speakOn) synth.cancel(); },
+    speechStop() { if (synth && speakOn) hush(); },
     speechBusy() { return !!(speakOn && synth && synth.speaking && !synth.paused); },
   };
 
@@ -202,7 +214,7 @@ export function mountVoice(root, { chapters, lines, idPrefix, reduce, targetOf, 
       } else {
         speakOn = !speakOn;
         opt.setAttribute('aria-pressed', String(speakOn));
-        if (!speakOn && synth) synth.cancel();
+        if (!speakOn && synth) hush();
       }
       return;
     }

@@ -411,7 +411,7 @@ function segmentBars(F) {
         s += text(L.gx - 8, b.cy, b.s.name, { size: 13, weight: 500, fill: COLORS.NAVY, anchor: 'end' });
         const w = b.len * p;
         s += `<path d="${roundRectPath(b.x, b.y, w, b.h, [0, 2, 2, 0])}" fill="${b.color}"${hover && hover.index === b.i ? ' fill-opacity="0.9"' : ''}/>`;
-        if (w > 0) s += text(b.x + w + 5, b.cy, fmtB(b.s.revenue), { size: 13, weight: 600, fill: COLORS.NAVY, anchor: 'start' });
+        if (p > 0) s += text(b.x + w + 5, b.cy, fmtB(b.s.revenue), { size: 13, weight: 600, fill: COLORS.NAVY, anchor: 'start' });
       }
       return s;
     },
@@ -462,7 +462,7 @@ function waterfall(F) {
         const h = (b.bottom - b.top) * p;
         const y = b.bottom - h;
         s += `<path d="${roundRectPath(b.x, y, b.w, h, [2, 2, 0, 0])}" fill="${b.color}"${hover && hover.index === b.i ? ' fill-opacity="0.9"' : ''}/>`;
-        if (h > 0) s += text(b.cx, y - 5 - L.lh / 2, b.label, { weight: 600, fill: COLORS.NAVY });
+        if (p > 0) s += text(b.cx, y - 5 - L.lh / 2, b.label, { weight: 600, fill: COLORS.NAVY });
       }
       return s;
     },
@@ -549,7 +549,8 @@ function donut(F) {
         s += `<polyline points="${lab.points.map(([x, y]) => `${r2(x)},${r2(y)}`).join(' ')}" fill="none" stroke="${PAPER.axis}" stroke-width="1"${op < 1 ? ` opacity="${r2(op)}"` : ''}/>`;
         const anchor = anchorOf(lab.align);
         s += text(lab.x, lab.y - 8.5, d.name, { size: 12, fill: COLORS.NAVY, anchor, opacity: op });
-        s += text(lab.x, lab.y + 8.5, `${angles[i].percent}%`, { size: 12, fill: COLORS.NAVY, anchor, opacity: op });
+        // the given share, as in the tooltip and the text alternative: shares need not add up to 100
+        s += text(lab.x, lab.y + 8.5, `${+d.value.toFixed(2)}%`, { size: 12, fill: COLORS.NAVY, anchor, opacity: op });
       });
       return s;
     },
