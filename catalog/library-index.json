@@ -5940,7 +5940,9 @@
           "unproject"
         ],
         "constant": [
+          "EXAMPLE_KINDS",
           "EXAMPLE_MAP",
+          "EXAMPLE_STEPS",
           "LABELS",
           "LIMITS",
           "TONES"
@@ -6092,7 +6094,7 @@
         "print_styles": true
       },
       "custom_properties": {
-        "count": 10,
+        "count": 15,
         "prefixes": [
           "--kx-"
         ],
@@ -6100,9 +6102,14 @@
           "--kx-accent",
           "--kx-edge",
           "--kx-focus",
+          "--kx-kind-1",
+          "--kx-kind-2",
+          "--kx-kind-3",
+          "--kx-kind-4",
           "--kx-land",
           "--kx-line",
           "--kx-muted",
+          "--kx-own",
           "--kx-shore",
           "--kx-surface",
           "--kx-text",

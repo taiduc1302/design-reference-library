@@ -161,7 +161,7 @@ SSR "yes" means that the render function returns its HTML string in plain Node, 
 | `kit-diagram` | fluid | - | max-width: 30rem | - | yes | yes | 12 (`--kw-*`) | 4 |
 | `kit-forms` | fluid | min-width: 34rem | max-width: 30rem | - | yes | yes | 10 (`--kf-*`) | 5 |
 | `kit-icons` | fluid | - | - | yes | - | - | - | 4 |
-| `kit-map` | fluid | - | max-width: 30rem | - | yes | yes | 10 (`--kx-*`) | 6 |
+| `kit-map` | fluid | - | max-width: 30rem | - | yes | yes | 15 (`--kx-*`) | 6 |
 | `kit-motion` | - | - | - | yes | - | - | 5 (`--km-*`) | 4 |
 | `kit-overlays` | fluid | - | max-width: 30rem | yes | yes | yes | 16 (`--ko-*`) | 5 |
 | `kit-print` | fluid | - | max-width: 52rem, max-width: 30rem | - | - | - | 5 (`--kp-*`) | 4 |

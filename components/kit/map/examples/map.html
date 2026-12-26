@@ -11,9 +11,11 @@
 <body>
 <main><div id="map"></div></main>
 <script type="module">
-import { mountMap, EXAMPLE_MAP } from '../index.mjs';
-const theme = new URLSearchParams(location.search).get('theme') === 'dark' ? 'dark' : 'light'; document.body.dataset.theme = theme;
-window.map = mountMap(document.querySelector('#map'), EXAMPLE_MAP, { theme });
+import { mountMap, EXAMPLE_MAP, EXAMPLE_KINDS, EXAMPLE_STEPS } from '../index.mjs';
+// ?show=kinds: places of four kinds with a key; ?show=steps: areas in steps of one colour; ?theme=dark
+const asked = new URLSearchParams(location.search); const example = { kinds: EXAMPLE_KINDS, steps: EXAMPLE_STEPS }[asked.get('show')] ?? EXAMPLE_MAP;
+const theme = asked.get('theme') === 'dark' ? 'dark' : 'light'; document.body.dataset.theme = theme;
+window.map = mountMap(document.querySelector('#map'), example, { theme });
 document.documentElement.dataset.ready = '1';
 </script>
 </body>

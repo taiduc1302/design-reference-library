@@ -17,7 +17,7 @@ export function position(p, path) {
   return [p[0], p[1]];
 }
 
-/** GeoJSON → [{ name, text, tone, type: 'point'|'line'|'area', parts: [[ [x, y] … ]] }] on the world square. */
+/** GeoJSON → [{ name, text, kind, tone, type: 'point'|'line'|'area', parts: [[ [x, y] … ]] }] on the world square. */
 export function readFeatures(geo) {
   if (geo === undefined) return [];
   if (geo?.type !== 'FeatureCollection' || !Array.isArray(geo.features)) fail('features', 'must be a GeoJSON FeatureCollection');
@@ -35,7 +35,7 @@ export function readFeatures(geo) {
       Polygon: () => ['area', many(c).map((l, k) => row(l, `${here}[${k}]`, 4))], MultiPolygon: () => ['area', many(c).flatMap((a, k) => many(a).map((l, n) => row(l, `${here}[${k}][${n}]`, 4)))],
     }[g?.type]; if (!read || !Object.hasOwn({ Point: 1, MultiPoint: 1, LineString: 1, MultiLineString: 1, Polygon: 1, MultiPolygon: 1 }, g.type)) fail(`${at}.geometry.type`, 'must be Point, LineString, Polygon or a Multi form of them');
     const [type, parts] = read();
-    return { name: words('name', true), text: words('text'), tone: p.tone ?? 'normal', type, parts };
+    return { name: words('name', true), text: words('text'), kind: words('kind'), tone: p.tone ?? 'normal', type, parts };
   });
 }
 
