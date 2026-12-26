@@ -1022,7 +1022,7 @@
     "kit-type": {
       "title": "Type kit",
       "use_for": "Inter as a vendored default typeface with a six-step scale, tabular figures and a slashed zero, so that text has the same width on every machine.",
-      "not_for": "The ports: their text boxes are measured for Segoe UI, Jost or Instrument Sans. Italic text; scripts other than Latin and Cyrillic.",
+      "not_for": "The ports: their text boxes are measured for Segoe UI, Jost or Instrument Sans. Italic text; scripts other than Latin and Cyrillic; Vietnamese.",
       "tags": [
         "typography"
       ],

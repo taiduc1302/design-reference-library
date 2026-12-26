@@ -3669,7 +3669,8 @@
           "components/fidelity/fonts/instrument-sans-latin-400-700.woff2",
           "components/fidelity/fonts/jost-latin-300-600.woff2",
           "components/kit/type/inter-cyrillic-400-700.woff2",
-          "components/kit/type/inter-latin-400-700.woff2"
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2"
         ],
         "system_fonts_named": [
           "Segoe UI"
@@ -3728,6 +3729,7 @@
           "components/fidelity/fonts/cormorant-garamond-latin-700.woff2",
           "components/fidelity/fonts/instrument-sans-latin-400-700.woff2",
           "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2",
           "components/kit/type/inter-cyrillic-400-700.woff2"
         ],
         "closure": [
@@ -3778,6 +3780,7 @@
           "components/kit/charts/waterfall.mjs",
           "components/kit/type/inter-cyrillic-400-700.woff2",
           "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2",
           "components/kit/type/type.css"
         ],
         "companions": [],
@@ -4190,6 +4193,7 @@
         "components/kit/type/OFL-Inter.txt",
         "components/kit/type/inter-cyrillic-400-700.woff2",
         "components/kit/type/inter-latin-400-700.woff2",
+        "components/kit/type/inter-latin-ext-400-700.woff2",
         "components/kit/type/type.css"
       ],
       "design_system": "design-system-city",
@@ -4344,7 +4348,8 @@
         ],
         "files": [
           "components/kit/type/inter-cyrillic-400-700.woff2",
-          "components/kit/type/inter-latin-400-700.woff2"
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2"
         ],
         "system_fonts_named": [
           "Segoe UI"
@@ -4413,6 +4418,7 @@
         ],
         "assets": [
           "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2",
           "components/kit/type/inter-cyrillic-400-700.woff2"
         ],
         "closure": [
@@ -4473,6 +4479,7 @@
           "components/kit/dashboard/timeline.mjs",
           "components/kit/type/inter-cyrillic-400-700.woff2",
           "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2",
           "components/kit/type/type.css"
         ],
         "companions": [],
@@ -5005,6 +5012,7 @@
         "components/kit/type/OFL-Inter.txt",
         "components/kit/type/inter-cyrillic-400-700.woff2",
         "components/kit/type/inter-latin-400-700.woff2",
+        "components/kit/type/inter-latin-ext-400-700.woff2",
         "components/kit/type/type.css"
       ],
       "design_system": "design-system-city",
@@ -5066,7 +5074,8 @@
         ],
         "files": [
           "components/kit/type/inter-cyrillic-400-700.woff2",
-          "components/kit/type/inter-latin-400-700.woff2"
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2"
         ],
         "system_fonts_named": [
           "Segoe UI"
@@ -5087,6 +5096,7 @@
         ],
         "assets": [
           "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2",
           "components/kit/type/inter-cyrillic-400-700.woff2"
         ],
         "closure": [
@@ -5099,6 +5109,7 @@
           "components/kit/print/blocks.mjs",
           "components/kit/type/inter-cyrillic-400-700.woff2",
           "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2",
           "components/kit/type/type.css"
         ],
         "companions": [],
@@ -5245,6 +5256,7 @@
         "components/kit/type/OFL-Inter.txt",
         "components/kit/type/inter-cyrillic-400-700.woff2",
         "components/kit/type/inter-latin-400-700.woff2",
+        "components/kit/type/inter-latin-ext-400-700.woff2",
         "components/kit/type/type.css"
       ],
       "design_system": null,
@@ -5310,7 +5322,8 @@
         ],
         "files": [
           "components/kit/type/inter-cyrillic-400-700.woff2",
-          "components/kit/type/inter-latin-400-700.woff2"
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2"
         ],
         "system_fonts_named": [
           "Segoe UI"
@@ -5335,6 +5348,7 @@
         ],
         "assets": [
           "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2",
           "components/kit/type/inter-cyrillic-400-700.woff2"
         ],
         "closure": [
@@ -5349,6 +5363,7 @@
           "components/kit/diagram/text.mjs",
           "components/kit/type/inter-cyrillic-400-700.woff2",
           "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2",
           "components/kit/type/measure.mjs",
           "components/kit/type/metrics.mjs",
           "components/kit/type/type.css"
@@ -5480,6 +5495,7 @@
         "components/kit/type/OFL-Inter.txt",
         "components/kit/type/inter-cyrillic-400-700.woff2",
         "components/kit/type/inter-latin-400-700.woff2",
+        "components/kit/type/inter-latin-ext-400-700.woff2",
         "components/kit/type/measure.mjs",
         "components/kit/type/metrics.mjs",
         "components/kit/type/type.css"
@@ -5541,7 +5557,8 @@
         ],
         "files": [
           "components/kit/type/inter-cyrillic-400-700.woff2",
-          "components/kit/type/inter-latin-400-700.woff2"
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2"
         ],
         "system_fonts_named": [
           "Segoe UI"
@@ -5560,6 +5577,7 @@
         ],
         "assets": [
           "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2",
           "components/kit/type/inter-cyrillic-400-700.woff2"
         ],
         "closure": [
@@ -5570,6 +5588,7 @@
           "components/kit/overlays/core.mjs",
           "components/kit/type/inter-cyrillic-400-700.woff2",
           "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2",
           "components/kit/type/type.css"
         ],
         "companions": [],
@@ -5697,6 +5716,7 @@
         "components/kit/type/OFL-Inter.txt",
         "components/kit/type/inter-cyrillic-400-700.woff2",
         "components/kit/type/inter-latin-400-700.woff2",
+        "components/kit/type/inter-latin-ext-400-700.woff2",
         "components/kit/type/type.css"
       ],
       "design_system": null,
@@ -5947,7 +5967,8 @@
         ],
         "files": [
           "components/kit/type/inter-cyrillic-400-700.woff2",
-          "components/kit/type/inter-latin-400-700.woff2"
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2"
         ],
         "system_fonts_named": [
           "Segoe UI"
@@ -5967,6 +5988,7 @@
         ],
         "assets": [
           "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2",
           "components/kit/type/inter-cyrillic-400-700.woff2"
         ],
         "closure": [
@@ -5976,6 +5998,7 @@
           "components/kit/map/kit-map.css",
           "components/kit/type/inter-cyrillic-400-700.woff2",
           "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2",
           "components/kit/type/measure.mjs",
           "components/kit/type/metrics.mjs",
           "components/kit/type/type.css"
@@ -6102,6 +6125,7 @@
         "components/kit/type/OFL-Inter.txt",
         "components/kit/type/inter-cyrillic-400-700.woff2",
         "components/kit/type/inter-latin-400-700.woff2",
+        "components/kit/type/inter-latin-ext-400-700.woff2",
         "components/kit/type/measure.mjs",
         "components/kit/type/metrics.mjs",
         "components/kit/type/type.css"
@@ -6303,7 +6327,8 @@
         ],
         "files": [
           "components/kit/type/inter-cyrillic-400-700.woff2",
-          "components/kit/type/inter-latin-400-700.woff2"
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2"
         ],
         "system_fonts_named": [
           "Segoe UI"
@@ -6328,6 +6353,7 @@
         ],
         "assets": [
           "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2",
           "components/kit/type/inter-cyrillic-400-700.woff2"
         ],
         "closure": [
@@ -6344,6 +6370,7 @@
           "components/kit/overlays/tooltip.mjs",
           "components/kit/type/inter-cyrillic-400-700.woff2",
           "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2",
           "components/kit/type/type.css"
         ],
         "companions": [],
@@ -6497,6 +6524,7 @@
         "components/kit/type/OFL-Inter.txt",
         "components/kit/type/inter-cyrillic-400-700.woff2",
         "components/kit/type/inter-latin-400-700.woff2",
+        "components/kit/type/inter-latin-ext-400-700.woff2",
         "components/kit/type/type.css"
       ],
       "design_system": null,
@@ -6558,7 +6586,8 @@
         ],
         "files": [
           "components/kit/type/inter-cyrillic-400-700.woff2",
-          "components/kit/type/inter-latin-400-700.woff2"
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2"
         ],
         "system_fonts_named": [
           "Segoe UI"
@@ -6576,6 +6605,7 @@
         ],
         "assets": [
           "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2",
           "components/kit/type/inter-cyrillic-400-700.woff2"
         ],
         "closure": [
@@ -6585,6 +6615,7 @@
           "components/kit/print/kit-print.css",
           "components/kit/type/inter-cyrillic-400-700.woff2",
           "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2",
           "components/kit/type/type.css"
         ],
         "companions": [],
@@ -6751,6 +6782,7 @@
         "components/kit/type/OFL-Inter.txt",
         "components/kit/type/inter-cyrillic-400-700.woff2",
         "components/kit/type/inter-latin-400-700.woff2",
+        "components/kit/type/inter-latin-ext-400-700.woff2",
         "components/kit/type/type.css"
       ],
       "design_system": null,
@@ -6810,7 +6842,8 @@
         ],
         "files": [
           "components/kit/type/inter-cyrillic-400-700.woff2",
-          "components/kit/type/inter-latin-400-700.woff2"
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2"
         ],
         "system_fonts_named": [
           "Segoe UI"
@@ -6828,6 +6861,7 @@
         ],
         "assets": [
           "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2",
           "components/kit/type/inter-cyrillic-400-700.woff2"
         ],
         "closure": [
@@ -6837,6 +6871,7 @@
           "components/kit/schedule/text.mjs",
           "components/kit/type/inter-cyrillic-400-700.woff2",
           "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2",
           "components/kit/type/type.css"
         ],
         "companions": [],
@@ -6975,6 +7010,7 @@
         "components/kit/type/OFL-Inter.txt",
         "components/kit/type/inter-cyrillic-400-700.woff2",
         "components/kit/type/inter-latin-400-700.woff2",
+        "components/kit/type/inter-latin-ext-400-700.woff2",
         "components/kit/type/type.css"
       ],
       "design_system": null,
@@ -7035,7 +7071,8 @@
         ],
         "files": [
           "components/kit/type/inter-cyrillic-400-700.woff2",
-          "components/kit/type/inter-latin-400-700.woff2"
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2"
         ],
         "system_fonts_named": [
           "Segoe UI"
@@ -7054,6 +7091,7 @@
         ],
         "assets": [
           "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2",
           "components/kit/type/inter-cyrillic-400-700.woff2"
         ],
         "closure": [
@@ -7064,6 +7102,7 @@
           "components/kit/site/kit-site.css",
           "components/kit/type/inter-cyrillic-400-700.woff2",
           "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2",
           "components/kit/type/type.css"
         ],
         "companions": [],
@@ -7205,6 +7244,7 @@
         "components/kit/type/OFL-Inter.txt",
         "components/kit/type/inter-cyrillic-400-700.woff2",
         "components/kit/type/inter-latin-400-700.woff2",
+        "components/kit/type/inter-latin-ext-400-700.woff2",
         "components/kit/type/type.css"
       ],
       "design_system": null,
@@ -7421,7 +7461,8 @@
         ],
         "files": [
           "components/kit/type/inter-cyrillic-400-700.woff2",
-          "components/kit/type/inter-latin-400-700.woff2"
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2"
         ],
         "system_fonts_named": [
           "Segoe UI"
@@ -7438,6 +7479,7 @@
         ],
         "assets": [
           "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2",
           "components/kit/type/inter-cyrillic-400-700.woff2"
         ],
         "closure": [
@@ -7446,6 +7488,7 @@
           "components/kit/tour/kit-tour.css",
           "components/kit/type/inter-cyrillic-400-700.woff2",
           "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2",
           "components/kit/type/type.css"
         ],
         "companions": [],
@@ -7568,6 +7611,7 @@
         "components/kit/type/OFL-Inter.txt",
         "components/kit/type/inter-cyrillic-400-700.woff2",
         "components/kit/type/inter-latin-400-700.woff2",
+        "components/kit/type/inter-latin-ext-400-700.woff2",
         "components/kit/type/type.css"
       ],
       "design_system": null,
@@ -7579,7 +7623,7 @@
       "title": "Type kit",
       "catalog_title": "Type",
       "use_for": "Inter as a vendored default typeface with a six-step scale, tabular figures and a slashed zero, so that text has the same width on every machine.",
-      "not_for": "The ports: their text boxes are measured for Segoe UI, Jost or Instrument Sans. Italic text; scripts other than Latin and Cyrillic.",
+      "not_for": "The ports: their text boxes are measured for Segoe UI, Jost or Instrument Sans. Italic text; scripts other than Latin and Cyrillic; Vietnamese.",
       "tags": [
         "typography"
       ],
@@ -7626,7 +7670,8 @@
         ],
         "files": [
           "components/kit/type/inter-cyrillic-400-700.woff2",
-          "components/kit/type/inter-latin-400-700.woff2"
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2"
         ],
         "system_fonts_named": [
           "Segoe UI"
@@ -7643,12 +7688,14 @@
         ],
         "assets": [
           "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2",
           "components/kit/type/inter-cyrillic-400-700.woff2"
         ],
         "closure": [
           "components/kit/type/index.mjs",
           "components/kit/type/inter-cyrillic-400-700.woff2",
           "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2",
           "components/kit/type/measure.mjs",
           "components/kit/type/metrics.mjs",
           "components/kit/type/type.css"
@@ -7756,6 +7803,7 @@
         "components/kit/type/index.mjs",
         "components/kit/type/inter-cyrillic-400-700.woff2",
         "components/kit/type/inter-latin-400-700.woff2",
+        "components/kit/type/inter-latin-ext-400-700.woff2",
         "components/kit/type/measure.mjs",
         "components/kit/type/metrics.mjs",
         "components/kit/type/type.css"
@@ -8514,7 +8562,8 @@
         "files": [
           "components/fidelity/fonts/instrument-sans-latin-400-700.woff2",
           "components/kit/type/inter-cyrillic-400-700.woff2",
-          "components/kit/type/inter-latin-400-700.woff2"
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2"
         ],
         "system_fonts_named": []
       },
@@ -8538,6 +8587,7 @@
           "components/fidelity/fonts/cormorant-garamond-latin-700.woff2",
           "components/fidelity/fonts/instrument-sans-latin-400-700.woff2",
           "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2",
           "components/kit/type/inter-cyrillic-400-700.woff2"
         ],
         "closure": [
@@ -8555,6 +8605,7 @@
           "components/fidelity/fonts/jost-latin-300-600.woff2",
           "components/kit/type/inter-cyrillic-400-700.woff2",
           "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2",
           "components/kit/type/type.css"
         ],
         "companions": [],
@@ -8763,6 +8814,7 @@
         "components/kit/type/OFL-Inter.txt",
         "components/kit/type/inter-cyrillic-400-700.woff2",
         "components/kit/type/inter-latin-400-700.woff2",
+        "components/kit/type/inter-latin-ext-400-700.woff2",
         "components/kit/type/type.css"
       ],
       "design_system": null,
@@ -9095,7 +9147,8 @@
         ],
         "files": [
           "components/kit/type/inter-cyrillic-400-700.woff2",
-          "components/kit/type/inter-latin-400-700.woff2"
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2"
         ],
         "system_fonts_named": [
           "Segoe UI"
@@ -9141,6 +9194,7 @@
         ],
         "assets": [
           "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2",
           "components/kit/type/inter-cyrillic-400-700.woff2"
         ],
         "closure": [
@@ -9178,6 +9232,7 @@
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
           "components/kit/type/inter-cyrillic-400-700.woff2",
           "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-latin-ext-400-700.woff2",
           "components/kit/type/type.css"
         ],
         "companions": [
@@ -9392,6 +9447,7 @@
         "components/kit/type/OFL-Inter.txt",
         "components/kit/type/inter-cyrillic-400-700.woff2",
         "components/kit/type/inter-latin-400-700.woff2",
+        "components/kit/type/inter-latin-ext-400-700.woff2",
         "components/kit/type/type.css"
       ],
       "design_system": "design-system-city",

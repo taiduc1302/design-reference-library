@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { renderDeck, renderDeckPage, mountDeck, DocumentError, LAYOUT_NAMES, EXAMPLE_DECK } from '../kit/deck/index.mjs';
+import { renderDeck, renderDeckPage, startPlayer, mountDeck, DocumentError, LAYOUT_NAMES, EXAMPLE_DECK } from '../kit/deck/index.mjs';
 
 const refused = (slides, message, more) => assert.throws(() => renderDeck({ title: 'T', slides, ...more }), (e) => e instanceof DocumentError && message.test(e.message), String(message));
 
@@ -28,12 +28,14 @@ test('wrong slides are refused with their path', () => {
   refused([{ ...ok, id: 'a' }, { ...ok, id: 'a' }], /^slides\[1\]\.id "a" is used twice/); refused([{ ...ok, id: '1"' }], /id must start with a letter/); refused([ok, { ...ok, id: 'slide-1' }], /used twice/);
   refused([{ layout: 'figure', title: 'F', figure: { src: 'javascript:1', alt: '' } }], /figure\.src/); refused([ok], /^theme must be/, { theme: 'blue' }); refused([ok], /^labels\.nope is not a label/, { labels: { nope: 'x' } });
   assert.throws(() => mountDeck(null, EXAMPLE_DECK), /target must be a DOM element/);
+  for (const [options, name] of [[{ start: 'x' }, 'start'], [{ start: 2.5 }, 'start'], [{ mode: 'foo' }, 'mode'], [{ keys: 'Page' }, 'keys'], [{ address: 'yes' }, 'address']]) assert.throws(() => startPlayer({}, options), new RegExp(`^RangeError: options\\.${name} must be`));
 });
 
 test('a page can hold the player and styles as text without their closing tags getting out', () => {
   const html = renderDeckPage(EXAMPLE_DECK, { styles: [{ css: 'a{}</style><b>' }], player: { js: 'export function startPlayer() {} // </script><b>' } });
   assert.equal(html.match(/<\/script>/g).length, 1); assert.equal(html.match(/<\/style>/g).length, 1);
   assert.match(renderDeckPage(EXAMPLE_DECK, { styles: ['deck.css'], player: './player.mjs' }), /import \{ startPlayer \} from "\.\/player\.mjs";/);
+  assert.match(renderDeckPage({ ...EXAMPLE_DECK, title: '**North** [Quay](https://a.org)' }), /<title>North Quay<\/title>/);
   assert.doesNotMatch(renderDeckPage(EXAMPLE_DECK), /<script/); assert.throws(() => renderDeckPage(EXAMPLE_DECK, { lang: '"' }), /options\.lang/);
   assert.doesNotMatch(readFileSync(new URL('../kit/deck/player.mjs', import.meta.url), 'utf8'), /^import /m, 'the player is put into pages as text, so it cannot import');
 });

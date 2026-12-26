@@ -10,7 +10,7 @@
   --kk-surface: #12161D; --kk-text: #EDF1F6; --kk-muted: #A8B2C0; --kk-line: #3A4453; --kk-soft: #1E2530; --kk-quiet: #56637A; --kk-accent: #8FB4F8; --kk-desk: #05070A; color-scheme: dark;
 }
 .kk-stage { margin: 0; background: var(--kk-desk); }
-.kk { position: relative; min-width: 0; color: var(--kk-text); font-family: var(--kk-font, 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif); font-variant-numeric: tabular-nums; }
+.kk { position: relative; min-width: 0; color: var(--kk-text); font-family: var(--kk-font, 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif); }
 .kk *, .kk *::before { box-sizing: border-box; }
 .kk :is(h1, h2, h3, p, ul, ol, figure, table) { margin: 0; padding: 0; font: inherit; }
 .kk .kk-slide { container-type: inline-size; width: 100%; max-width: 1280px; margin: 0 auto 1.5rem; }
@@ -20,6 +20,7 @@
 .kk .kk-title { font-size: 1.85em; font-weight: 700; line-height: 1.16; letter-spacing: -0.018em; text-wrap: balance; max-width: 24em; margin-bottom: 0.75em; }
 .kk a { color: var(--kk-accent); text-underline-offset: 0.12em; }
 .kk strong { font-weight: 700; }
+.kk :is(p, li) { text-wrap: pretty; }
 .kk .kk-text { max-width: 38em; color: var(--kk-text); }
 .kk .kk-text + * { margin-top: 1em; }
 .kk .kk-subtitle { font-size: 1.25em; color: var(--kk-muted); max-width: 28em; }
@@ -51,20 +52,30 @@
 
 .kk .kp-figure { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .kk .kp-figure > :is(img, svg) { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
-.kk .kp-figure figcaption, .kk .kk-source { font-size: 0.65em; color: var(--kk-muted); margin-top: 0.8em; }
+/* Text above a picture may not squeeze it away: a slide with less than this left for it does not fit. */
+.kk .kk-slide--figure .kp-figure { min-height: 10em; }
+/* A chart of the chart kit grows with the slide: one drawn as SVG fills its place, one made of boxes is enlarged. */
+.kk .kp-figure > .kc { flex: 1; min-height: 0; }
+.kk .kp-figure > .kc:has(.kc__canvas > svg), .kk .kp-figure > .kc:has(.kc__canvas > svg) :is(.kc__plot, .kc__canvas) { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.kk .kp-figure > .kc .kc__canvas > svg { flex: 1; min-height: 0; width: 100%; max-width: none; height: auto; }
+.kk .kp-figure > .kc:not(:has(.kc__canvas > svg)) { zoom: tan(atan2(100cqw, 640px)); }
+.kk .kp-figure > .kc .cty-bc__cat { line-height: 1.4; } /* enlarged, its box would cut off the foot of a g */
+.kk .kp-figure > figcaption, .kk .kk-source { font-size: 0.65em; color: var(--kk-muted); margin-top: 0.8em; }
 .kk .kp-table { width: 100%; border-collapse: collapse; font-size: 0.95em; }
 .kk .kp-table caption { text-align: left; font-weight: 600; padding-bottom: 0.5em; }
 .kk .kp-table :is(th, td) { padding: 0.6em 1em 0.6em 0; text-align: left; vertical-align: top; font-weight: 400; border-bottom: 1px solid var(--kk-line); }
 .kk .kp-table thead th { font-size: 0.75em; font-weight: 600; color: var(--kk-muted); border-bottom: 2px solid var(--kk-text); vertical-align: bottom; }
-.kk .kp-table .kp-right { text-align: right; white-space: nowrap; padding-right: 0; }
+.kk .kp-table .kp-right { text-align: right; white-space: nowrap; padding-right: 0; font-variant-numeric: tabular-nums; } /* not everywhere: it widens hyphens too */
 .kk .kp-table tbody th { font-weight: 600; }
 .kk .kp-table .kp-total > * { font-weight: 700; }
 
 .kk .kk-notes { display: none; max-width: 80ch; padding: 0.75rem 1rem; font-size: 0.9375rem; line-height: 1.5; background: var(--kk-soft); color: var(--kk-text); }
 .kk[data-notes] .kk-notes { display: block; }
 
-/* Present: one slide, as large as its place lets it be. */
-.kk[data-mode='present'] { display: grid; place-items: center; min-height: min(100dvh, 56.25vw); overflow: hidden; }
+/* Present: one slide, as large as its place lets it be. A swipe to the side is the deck's, everything else the browser's. */
+.kk[data-mode='present'] { display: grid; place-items: center; overflow: hidden; touch-action: pan-y pinch-zoom; }
+.kk:focus { outline: none; }
+.kk:focus-visible { outline: 3px solid var(--kk-accent); outline-offset: 2px; }
 .kk-stage .kk[data-mode='present'], .kk[data-mode='present']:fullscreen { height: 100dvh; background: var(--kk-desk); }
 .kk[data-mode='present'] .kk-slide { display: none; margin: 0; max-width: none; }
 .kk[data-mode='present'] .kk-slide[data-current] { display: block; }
@@ -76,7 +87,7 @@
 .kk[data-quiet][data-mode='present'] .kk-bar { opacity: 0; }
 .kk[data-quiet][data-mode='present'] { cursor: none; }
 .kk .kk-bar:is(:hover, :focus-within) { opacity: 1 !important; }
-.kk .kk-count { padding: 0 0.375rem; font-size: 0.8125rem; white-space: nowrap; }
+.kk .kk-count { font-variant-numeric: tabular-nums; padding: 0 0.375rem; font-size: 0.8125rem; white-space: nowrap; }
 .kk .kk-bar button { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0; border: 0; border-radius: 0.375rem; background: none; color: inherit; cursor: pointer; }
 .kk .kk-bar button[hidden] { display: none; }
 .kk .kk-bar button:hover { background: var(--kk-soft); }
@@ -94,18 +105,21 @@
 /* Read, where the place is narrower than a phone held upright: the canvas becomes a page. */
 @container (max-width: 39.99rem) {
   .kk[data-mode='read'] .kk-canvas { aspect-ratio: auto; font-size: 1rem; }
+  .kk[data-mode='read'] .kk-slide--figure .kp-figure { min-height: 0; }
+  .kk[data-mode='read'] .kp-figure > .kc { zoom: normal; }
   .kk[data-mode='read'] .kk-in { margin: 1.75rem 1.125rem 2.25rem; }
   .kk[data-mode='read'] .kk-title { font-size: 1.375rem; }
   .kk[data-mode='read'] .kk-slide--title .kk-title { font-size: 1.875rem; }
   .kk[data-mode='read'] :is(.kk-subtitle, .kk-points, .kk-value__label) { font-size: 1.0625rem; }
   .kk[data-mode='read'] .kk-value { font-size: 3.5rem; }
+  .kk[data-mode='read'] .kk-number + .kk-text { margin-top: 1rem; }
   .kk[data-mode='read'] :is(.kk-meta, .kk-steps .kk-text) { font-size: 0.875rem; }
-  .kk[data-mode='read'] :is(.kp-figure figcaption, .kk-source, .kk-page) { font-size: 0.75rem; }
+  .kk[data-mode='read'] :is(.kp-figure > figcaption, .kk-source, .kk-page) { font-size: 0.75rem; }
   .kk[data-mode='read'] .kp-table { font-size: 0.875rem; }
   .kk[data-mode='read'] .kp-table thead th { font-size: 0.75rem; }
   .kk[data-mode='read'] ol.kk-steps { grid-auto-flow: row; gap: 1rem; }
   .kk[data-mode='read'] .kk-steps li { border-top: 0; border-left: 3px solid var(--kk-text); padding: 0 0 0 1.5rem; }
-  .kk[data-mode='read'] .kk-steps li::before { top: 0; left: -0.95rem; }
+  .kk[data-mode='read'] .kk-steps li::before { top: 0; left: calc(-1.5px - 0.8em); } /* its middle on the middle of the line */
   .kk[data-mode='read'] .kk-compare { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
   .kk[data-mode='read'] .kk-compare section { padding: 0; border: 0; }
   .kk[data-mode='read'] .kk-page { right: 1.125rem; bottom: 0.75rem; }
@@ -118,9 +132,10 @@
 }
 @page kk-slide { size: 1280px 720px; margin: 0; }
 @media print {
-  .kk, .kk[data-mode] { display: block; min-height: 0; height: auto; overflow: visible; padding: 0; background: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .kk, .kk[data-mode] { display: block; height: auto; overflow: visible; padding: 0; background: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .kk .kk-slide, .kk[data-mode] .kk-slide, .kk-stage .kk[data-mode] .kk-slide { page: kk-slide; display: block; width: 1280px; max-width: none; height: 720px; margin: 0; outline: 0; break-inside: avoid; break-after: page; }
   .kk .kk-slide:last-of-type { break-after: auto; }
   .kk .kk-canvas { height: 720px; }
+  .kk :is(h1, h2, h3) { white-space: pre-wrap; } /* keeps the space at the end of a line in the bookmarks of the PDF */
   .kk .kk-notes, .kk .kk-bar { display: none !important; }
 }

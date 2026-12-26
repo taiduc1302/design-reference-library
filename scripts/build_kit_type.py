@@ -6,8 +6,9 @@ yourself, this script does no network access:
 
     ofl/inter/Inter[opsz,wght].ttf     git blob 047c92f6e2212473dc436020afed689527076d44
     -> components/kit/type/inter-latin-400-700.woff2
+    -> components/kit/type/inter-latin-ext-400-700.woff2     (Central European, Baltic, Romanian, Turkish; currency signs)
     -> components/kit/type/inter-cyrillic-400-700.woff2
-    -> components/kit/type/inter-static-{400,600,700}.woff2     (both scripts, for PDF files)
+    -> components/kit/type/inter-static-{400,600,700}.woff2     (all of them, for PDF files)
     -> components/kit/type/metrics.mjs     (advance widths, to measure text without a browser)
 
 Weights 400 to 700; the optical size axis stays, so headings are drawn tighter
@@ -35,6 +36,7 @@ TTF_BLOB = '047c92f6e2212473dc436020afed689527076d44'
 RANGES = {
     'latin': ('U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,'
               'U+2212,U+2215,U+2248,U+2260,U+2264-2265'),
+    'latin-ext': 'U+0100-0130,U+0132-0151,U+0154-017F,U+0192,U+0218-021B,U+1E80-1E85,U+1E9E,U+20A0-20AB,U+20AD-20BF',
     'cyrillic': 'U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116',
 }
 FEATURES = ['kern', 'mark', 'mkmk', 'ccmp', 'locl', 'calt', 'tnum', 'zero', 'case', 'frac']
