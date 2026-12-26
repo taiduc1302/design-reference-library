@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { SOURCE, TARGET_IDS, HERO_SHADER, renderAssistedReport, validateReport, escapeHtml } from '../fidelity/assisted-report/assisted-report.mjs';
 import {
   nice, niceScale, smoothPath, crisp, waterfallLayout, heatmapCells, pieAngles, pieLabel, sectorPath, roundRectPath,
@@ -50,6 +51,19 @@ test('nice() and niceScale() reproduce ECharts interval ticks', () => {
   assert.deepEqual(niceScale(21.1, 24.1, { min: 18 }).ticks, [18, 19, 20, 21, 22, 23, 24, 25]); // margin-line min 18
   assert.deepEqual(niceScale(0, 48.2).ticks, [0, 10, 20, 30, 40, 50]);       // waterfall
   assert.equal(niceScale(0, 18.6).max, 21);                                  // segment bars
+});
+
+test('an axis shorter than 0.00001 has ticks too: its step is written with an exponent', () => {
+  // run apart from this process: the old code went round for ever here and filled the memory
+  const module = new URL('../fidelity/assisted-report/charts.mjs', import.meta.url).href;
+  const script = `const { niceScale } = await import(${JSON.stringify(module)});
+    console.log(JSON.stringify([[0, 1e-6], [18, 18.000000000000004, { min: 18 }], [1e-25, 2e-25]].map((a) => niceScale(...a).ticks)));`;
+  const run = spawnSync(process.execPath, ['--max-old-space-size=200', '--input-type=module', '-e', script], { encoding: 'utf8', timeout: 20000 });
+  assert.equal(run.status, 0, 'the axis came to an end');
+  const [small, noise, tiny] = JSON.parse(run.stdout);
+  assert.deepEqual(small, [0, 2e-7, 4e-7, 6e-7, 8e-7, 1e-6]);
+  assert.deepEqual(noise, [18, 18.000000000000004]); // four equal margins with the rounding of a division in one of them
+  assert.equal(tiny.length, 5);
 });
 
 test('smoothPath() matches the ECharts 5.5.1 sparkline path (smooth 0.25, 302 x 42)', () => {
@@ -416,7 +430,7 @@ test('every member the page reads: a missing or wrong one throws a TypeError tha
       const html = attempt(keys, 'missing', (parent, k) => { delete parent[k]; });
       if ((html !== null) !== OPTIONAL.includes(path)) faults.push(`${path} missing: ${html === null ? 'throws although it is optional' : 'accepted although the page reads it'}`);
       if (UNREAD.includes(path)) assert.equal(html, author, `${path} is read after all`);
-    }
+    } else if (!UNREAD.includes(dotted(keys.slice(0, -1))) && attempt(keys, 'a hole in the list', (parent, k) => { delete parent[k]; }) !== null) faults.push(`${path} a hole in the list: accepted`);
     for (const wrong of [undefined, null, true, NaN, Infinity, -1, 5, '', ' ', 'text', [], [null], {}, { a: 1 }, () => 'x']) attempt(keys, `= ${typeof wrong === 'function' ? 'a function' : JSON.stringify(wrong) ?? 'undefined'}`, (parent, k) => { parent[k] = wrong; });
   }
   assert.deepEqual(faults, []);
@@ -525,6 +539,15 @@ test('fitLabels keeps long names, column labels and many bars apart on a phone; 
   assert.ok(ends({}).some((x) => x > W || x < 0), 'the source lets them run off');
   assert.ok(ends({ fitLabels: true }).every((x) => x >= -0.01 && x <= W + 0.01), String(ends({ fitLabels: true })));
 
+  // the second line of a label is the share as it is printed, which can be longer than the name and than the angle in per cent
+  for (const share of [[0.5, 0.25, 0.25], [12.35, 37.05, 49.4], [45, 30, 20.257]]) {
+    const spec = chartSpec('region-donut', { ...F, regions: ['EU', 'US', 'UK'].map((name, i) => ({ name, share: share[i] })) }, { fitLabels: true });
+    for (const [, x, anchor, label] of spec.draw(spec.layout(W, H, measure), 1, null).matchAll(/<text x="([-\d.]+)"[^>]*text-anchor="(\w+)"[^>]*>([^<]*)</g)) {
+      const far = anchor === 'start' ? +x + measure(label) : +x - measure(label);
+      assert.ok(far >= -0.01 && far <= W + 0.01, `${label} of ${share} ends at ${far}`);
+    }
+  }
+
   const heads = (options) => chartSpec('aging-heatmap', F, options).layout(W, 420, measure);
   assert.deepEqual(heads({}).heads, F.aging.buckets.map((b) => [b]));
   assert.deepEqual(heads({ fitLabels: true }).heads, [['Current'], ['1-30', 'days'], ['31-60', 'days'], ['61-90', 'days'], ['90+', 'days']]);
@@ -557,4 +580,15 @@ test('figures of other companies stay inside the plots and keep their sign', () 
   const html = renderAssistedReport(report);
   assert.match(html, /<span>\u22123\.2% YoY<\/span>/);
   assert.doesNotMatch(html, /\+-/);
+});
+
+test('money below zero has its minus before the "$" in every chart, and the bars of a small company are not rounded', () => {
+  const F = clone(FIN);
+  F.revenueByQuarter = F.revenueByQuarter.map((v, i, all) => (i === all.length - 1 ? -1.5 : v));
+  F.waterfall = [{ name: 'Sales', value: 0.045, type: 'total' }, { name: 'Wages', value: -0.004 }, { name: 'Fuel', value: -0.061 }, { name: 'Result', value: -0.02, type: 'total' }];
+  F.aging.values[0][0] = -3;
+  const out = ['revenue-area', 'cash-waterfall', 'aging-heatmap'].map((key) => { const s = chartSpec(key, F); return s.label + s.draw(s.layout(600, 300, (t) => String(t).length * 6), 1, null); }).join('');
+  assert.doesNotMatch(out, /\$[-\u2212]/);
+  for (const want of ['\u2212$1.5B', '\u2212$3B', '\u2212$0.02B', '\u2212$3M']) assert.ok(out.includes(want), want);
+  assert.deepEqual(waterfallLayout(F.waterfall).map((b) => [b.base, b.len]), [[0, 0.045], [0.041, 0.004], [-0.02, 0.061], [-0.02, 0.02]]);
 });

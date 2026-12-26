@@ -298,7 +298,7 @@ export function mountChart(fn, build, target, data, options = {}) {
   const serial = ++mounts;
   const reduced = () => state.options.animate === false || !!mq?.matches;
   // repaint: this instance has been drawn before (styles whose entrance is a CSS animation play it once, not on every resize)
-  const env = () => ({ mounted: true, serial, measure, width: target.clientWidth || undefined, reduce: reduced(), progress, repaint: paints > 0, hover: active >= 0 && model?.points?.[active] ? model.points[active].hit ?? { index: active } : null });
+  const env = () => ({ mounted: true, serial, measure, face: state.options.style === 'plain' ? win?.getComputedStyle?.(target)?.getPropertyValue?.('--look-font')?.trim() : undefined, width: target.clientWidth || undefined, reduce: reduced(), progress, repaint: paints > 0, hover: active >= 0 && model?.points?.[active] ? model.points[active].hit ?? { index: active } : null });
   const q = (sel) => target.querySelector(sel);
 
   function paintCanvas() {
@@ -438,11 +438,13 @@ export function mountChart(fn, build, target, data, options = {}) {
   };
   const onFocusOut = (ev) => { if (!target.contains(ev.relatedTarget)) { viaKeyboard = false; hide(); } };
   const onMotion = () => { paint(); };
+  const onFonts = () => { if (state.options.style === 'plain') paint(); }; // drawn with the widths of a stand-in until the page's typeface had loaded
   target.addEventListener('pointermove', onMove);
   target.addEventListener('pointerleave', onLeave);
   target.addEventListener('keydown', onKey);
   target.addEventListener('focusout', onFocusOut);
   mq?.addEventListener?.('change', onMotion);
+  doc.fonts?.addEventListener?.('loadingdone', onFonts);
   let ro = null;
   paint();
   animate();
@@ -458,6 +460,7 @@ export function mountChart(fn, build, target, data, options = {}) {
       win?.cancelAnimationFrame?.(raf);
       ro?.disconnect();
       mq?.removeEventListener?.('change', onMotion);
+      doc.fonts?.removeEventListener?.('loadingdone', onFonts);
       target.removeEventListener('pointermove', onMove);
       target.removeEventListener('pointerleave', onLeave);
       target.removeEventListener('keydown', onKey);

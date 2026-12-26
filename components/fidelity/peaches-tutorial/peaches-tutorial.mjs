@@ -316,11 +316,14 @@ export function mountTutorialGuide(host, input, options = {}) {
     const t = doc.createElement('template');
     t.innerHTML = renderTutorialGuide(data, { idPrefix: id, labels, open: isOpen }); // all text escaped
     const next = t.content.firstElementChild;
+    const stops = () => [...root.querySelectorAll(FOCUSABLE)];
+    const held = isOpen && root.contains(doc.activeElement) ? stops().indexOf(doc.activeElement) : null; // an open guide keeps the focus
     if (root) { resize?.unobserve(root); root.replaceWith(next); } else host.append(next);
     root = next;
     mounted.add(root);
     resize?.observe(root);
     if (isOpen) syncScrollable();
+    if (held !== null) (stops()[held] ?? root.querySelector('[data-wpt-close]'))?.focus({ preventScroll: true });
   };
 
   const setInert = (on) => {

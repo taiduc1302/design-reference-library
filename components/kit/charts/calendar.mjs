@@ -7,7 +7,7 @@
  * steps from pale to dark; the legend prints the limits of the scale. A missing day is an outline, never a pale colour.
  */
 import { fail, pickStyle, sizeOption, seriesData, numberFormat, mountChart, r2 } from './core.mjs';
-import { niceAxis, tidy } from './scale.mjs';
+import { niceAxis, plus, tidy } from './scale.mjs';
 import { box, wordsOption, ruler, fitText, label, axisLabels, plainTable, drawing } from './marks.mjs';
 
 const FN = 'renderCalendarChart';
@@ -28,9 +28,9 @@ export function dayNumber(text) {
   return new Date(t).toISOString().slice(0, 10) === text ? t / DAY : null;
 }
 
-/** Colour steps: at most five equal classes between multiples of a nice step. level(v) → 0 … count - 1. */
+/** Colour steps: at most five equal classes between multiples of a nice step, from 0 when every value is 0. level(v) → 0 … count - 1. */
 export function calendarScale(lo, hi) {
-  const axis = niceAxis(lo, hi, { zero: false, count: 5 });
+  const axis = niceAxis(lo, hi, { zero: lo === 0 && hi === 0, count: 5 });
   const count = axis.ticks.length - 1;
   return { limits: axis.ticks, count, level: (v) => Math.min(count - 1, Math.max(0, Math.floor((v - axis.min) / axis.step + 1e-9))) };
 }
@@ -51,7 +51,8 @@ function city(norm, o, env) {
     byDay.set(d, norm.empty ? null : s.values[i]);
   });
   const { width: W } = sizeOption(FN, o, env, { width: 557, height: 160 }, { width: 200, height: 60 });
-  if (norm.empty) return drawing({ fn: FN, chart: 'calendar', title, W, H: sizeOption(FN, o, env, { width: 557, height: 120 }, { width: 200, height: 60 }).height, o, env, empty: true, seed: [], body: null, desc: '' });
+  if (o.height !== undefined && o.height !== null && o.height !== 'auto') fail(FN, 'options.height is not used: the calendar is as high as its weeks need at its width. Leave it out');
+  if (norm.empty) return drawing({ fn: FN, chart: 'calendar', title, W, H: 120, o, env, empty: true, seed: [], body: null, desc: '' });
 
   const first = Math.min(...byDay.keys()); const last = Math.max(...byDay.keys());
   const n = last - first + 1;
@@ -83,10 +84,10 @@ function city(norm, o, env) {
   const keyStep = Math.min(Math.max(26, widest + 8), (W - key0 - widest / 2 - 1) / scale.count);
   const keyEvery = keyStep >= widest + 4 ? 1 : scale.count; // numbers too long for the steps stand at the two ends only
   const noneX = key0 + scale.count * keyStep + Math.max(12, width(limits.at(-1)) / 2 + 6);
+  const lower = keyEvery > 1 && (width(limits[0]) + width(limits.at(-1))) / 2 + 8 > scale.count * keyStep ? 14 : 0; // two ends that would meet stand on two lines
   const wrap = known.length < n && noneX + 16 + width(words.missing) > W;
-  const none = known.length === n ? null : wrap ? [0, legendY + 32] : [noneX, legendY];
-  const H = Math.ceil(legendY + (wrap ? 48 : 32));
-  if (o.height !== undefined && o.height !== null && o.height !== 'auto') fail(FN, `options.height is not used: the calendar is as high as its weeks need (${H} px at a width of ${W})`);
+  const none = known.length === n ? null : wrap ? [0, legendY + 32 + lower] : [noneX, legendY];
+  const H = Math.ceil(legendY + (wrap ? 48 : 32) + lower);
   const place = (d) => { const week = Math.floor((d - start) / 7); const b = Math.floor(week / perBlock); return { x: left + (week % perBlock) * pitch, y: b * blockHeight + 16 + row(d) * pitch }; };
 
   const points = values.map((v, i) => { const p = place(first + i); return { index: i, x: p.x + cell / 2, y: p.y + cell / 2, w: cell, h: cell, title: full(first + i), rows: [{ name: s.name, value: v === null ? words.missing : fmt(v), color: v === null ? 'transparent' : levelColor(colors[scale.level(v)]) }] }; });
@@ -118,7 +119,7 @@ function city(norm, o, env) {
     }
     values.forEach((v, i) => { const p = place(first + i); out += cellMark(p.x, p.y, cell, v); });
     for (let k = 0; k < scale.count; k++) { const side = 10 * grow(k); out += `<g style='--kc-mark:${levelColor(colors[k])}'><path class='kcm kcm-cell' d='${box(key0 + k * keyStep, legendY, keyStep - 1, 10)}'/><path class='kcm-size' d='${box(key0 + (k + 0.5) * keyStep - (side + 1) / 2, legendY + 5 - side / 2, side, side)}'/></g>`; }
-    limits.forEach((l, k) => { if (k % keyEvery === 0) out += label(key0 + k * keyStep - 0.5, legendY + 20, l, { anchor: 'middle' }); });
+    limits.forEach((l, k) => { if (k % keyEvery === 0) out += label(key0 + k * keyStep - 0.5, legendY + 20 + (k ? lower : 0), l, { anchor: 'middle' }); });
     if (none) out += `<path class='kcx__none' d='${box(none[0] + 0.5, none[1] + 0.5, 9, 9)}'/>` + label(none[0] + 15, none[1] + 5, fitText(words.missing, W - none[0] - 16, width));
     return out;
   };
@@ -130,7 +131,7 @@ function city(norm, o, env) {
   values.forEach((v, i) => { const m = monthYear(first + i); if (!months.has(m)) months.set(m, []); if (v !== null) months.get(m).push(v); });
   const missing = n - known.length;
   const desc = n === 1 ? `${full(first)}: ${fmt(values[0])}.` : `${full(first)} – ${full(last)}: ${n} ${words.days}${missing ? `, ${missing} ${words.missing}` : ''}. ${words.low} ${fmt(values[lo - first])} (${full(lo)}), ${words.high} ${fmt(values[hi - first])} (${full(hi)}). ` +
-    `${[...months].map(([m, list]) => `${m}: ${list.length ? `${words.average} ${fmt(tidy(list.reduce((a, v) => a + v, 0) / list.length))}` : words.missing}`).join('; ')}.`;
+    `${[...months].map(([m, list]) => `${m}: ${list.length ? `${words.average} ${fmt(tidy(list.reduce(plus, 0) / list.length))}` : words.missing}`).join('; ')}.`;
   return drawing({ fn: FN, chart: 'calendar', title, W, H, o, env, points, body, desc, seed: [first, values],
     extra: { keys: { ArrowRight: 7, ArrowLeft: -7, ArrowDown: 1, ArrowUp: -1 }, hitRadius: 2 },
     table: o.table ? plainTable(title, ['', s.name], values.map((v, i) => [full(first + i), v === null ? '' : fmt(v)])) : '' });

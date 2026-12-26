@@ -6,7 +6,7 @@
  * A missing part is not drawn and is said to be missing; the shares are then shares of the known total.
  */
 import { fail, pickStyle, sizeOption, seriesData, numberFormat, mountChart, r2 } from './core.mjs';
-import { tidy } from './scale.mjs';
+import { plus } from './scale.mjs';
 import { SLOTS, colorOf, markStyle, mark, box, textures, flag, wordsOption, ruler, fitText, label, shareFormat, plainTable, drawing } from './marks.mjs';
 
 const FN = 'renderDonutChart';
@@ -47,7 +47,7 @@ function city(norm, o, env) {
   });
   if (o.sort === 'desc' || o.sort === 'asc') parts = [...parts].sort((a, b) => (a.v === null) - (b.v === null) || (o.sort === 'asc' ? a.v - b.v : b.v - a.v) || a.name.localeCompare(b.name));
   else if (o.sort !== undefined && o.sort !== false && o.sort !== 'none') fail(FN, `options.sort must be "desc", "asc" or false, got ${JSON.stringify(o.sort)}`);
-  const total = tidy(parts.reduce((sum, p) => sum + (p.v ?? 0), 0));
+  const total = parts.reduce((sum, p) => plus(sum, p.v ?? 0), 0);
   const missing = parts.filter((p) => p.v === null).length;
   const share = (p) => (p.v === null ? '–' : total ? pct(p.v, total) : '–');
   const angles = donutAngles(parts.map((p) => p.v));
@@ -56,7 +56,7 @@ function city(norm, o, env) {
   const probe = sizeOption(FN, o, env, { width: 420, height: 200 }, { width: 180, height: 120 }).width;
   const values = parts.map((p) => (p.v === null ? words.missing : fmt(p.v)));
   const valueWidth = Math.max(0, ...values.map(width));
-  const shareWidth = Math.max(0, ...parts.map((p) => width(share(p))));
+  const shareWidth = Math.max(0, ...parts.map((p) => width.bold(share(p))));
   const listNeed = Math.max(140, ...parts.map((p) => 16 + width(p.name) + 16 + shareWidth + 14 + valueWidth));
   // the legend stands beside the ring while its names fit there (or the container is wide anyway), otherwise below it
   const beside = probe >= Math.min(480, 206 + listNeed);
@@ -70,6 +70,7 @@ function city(norm, o, env) {
   const lx = beside ? D + 24 : 2;
   const ly = beside ? cy - listHeight / 2 : D + 16;
   const listWidth = Math.min(W - lx - 2, listNeed);
+  const printed = listWidth - 40 - shareWidth - valueWidth >= 30; // values that would leave the names no room are left to the tooltip and the text alternative
 
   const mids = angles.map((a) => (a ? (a[0] + a[1]) / 2 : null));
   const points = [];
@@ -89,18 +90,19 @@ function city(norm, o, env) {
       if (!angles[k]) return;
       const text = share(p);
       const arc = (angles[k][1] - angles[k][0]) * TURN * (R + hole) / 2;
+      const along = Math.abs(Math.cos(mids[k] * TURN)) * width(text) + Math.abs(Math.sin(mids[k] * TURN)) * 12 + 3; // length of the part that its label takes
       const r = (R + hole) / 2;
       out += `<g${markStyle(p.slot)}>${mark(id, p.slot, segment(cx, cy, r2(hole), r2(R), ...angles[k], 2))}` +
-        (labels && width(text) <= R - hole - 4 && arc >= Math.max(16, width(text) * 0.8) ? label(cx + r * Math.sin(mids[k] * TURN), cy - r * Math.cos(mids[k] * TURN), text, { cls: 'kcx__on', anchor: 'middle' }) : '') + '</g>';
+        (labels && width(text) <= R - hole - 4 && arc >= Math.max(16, along) ? label(cx + r * Math.sin(mids[k] * TURN), cy - r * Math.cos(mids[k] * TURN), text, { cls: 'kcx__on', anchor: 'middle' }) : '') + '</g>';
     });
     const centre = o.centerLabel === undefined ? (missing ? words.known : words.total) : String(o.centerLabel ?? '');
     const room = hole * 2 - 12;
     out += label(cx, centre ? cy - 5 : cy, fitText(fmt(total), room * 0.62, width), { cls: 'kcx__big', anchor: 'middle', full: fmt(total) }) + (centre ? label(cx, cy + 13, fitText(centre, room, width), { anchor: 'middle', full: centre }) : '');
     parts.forEach((p, k) => {
       const y = ly + 22 * k + 11;
-      const nameRoom = listWidth - 16 - 10 - shareWidth - 14 - valueWidth;
+      const nameRoom = listWidth - 16 - 10 - shareWidth - (printed ? 14 + valueWidth : 0);
       out += `<g${markStyle(p.slot)}>${mark(id, p.slot, box(lx, y - 5, 10, 10))}</g>` + label(lx + 16, y, fitText(p.name, nameRoom, width), { cls: 'kcx__cat', full: p.name }) +
-        label(lx + listWidth - valueWidth - 14, y, share(p), { cls: 'kcx__strong', anchor: 'end' }) + label(lx + listWidth, y, values[k], { anchor: 'end' });
+        label(lx + listWidth - (printed ? valueWidth + 14 : 0), y, share(p), { cls: 'kcx__strong', anchor: 'end' }) + (printed ? label(lx + listWidth, y, values[k], { anchor: 'end' }) : '');
     });
     return out;
   };
