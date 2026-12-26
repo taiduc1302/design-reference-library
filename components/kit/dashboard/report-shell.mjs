@@ -100,6 +100,11 @@ export const STACK_DEFAULTS = Object.freeze({
   'chart-header': Object.freeze({ height: 'auto' }),
   'insight-panel': Object.freeze({ height: 'auto', surface: true }),
   'data-table': Object.freeze({ height: 'auto' }),
+  'bar-list': Object.freeze({ height: 'auto' }),
+  'status-dot': Object.freeze({ height: 'auto' }),
+  'progress-ring': Object.freeze({ height: 'auto' }),
+  timeline: Object.freeze({ height: 'auto' }),
+  'empty-state': Object.freeze({ height: 'auto' }),
 });
 
 /** Kit panels that can lie over the page as the report's pane: type → render(input, opts). */
@@ -143,6 +148,7 @@ function renderVisuals(visuals, path, ctx) {
       object(v.item, `${p}.item`);
       type = v.item.type;
       html = renderKitItem(type, v.item.input, { placeholder: ctx.opts.placeholder, contrast: ctx.opts.contrast, ...(v.item.opts ?? {}), bare: true }, `${p}.item`);
+      if (type === 'skeleton') type = v.item.input.item; // it stacks like the item it stands for, so that nothing moves when that arrives
     } else if (typeof v.html === 'string') html = v.html;
     else throw new KitInputError(p, 'a visual with `html` (trusted markup) or `item: { type, input }`', v);
     // `as` opts into one of the port's named container styles (e.g. 'table': inset, scrolling); otherwise the

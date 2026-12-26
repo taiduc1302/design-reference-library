@@ -23,6 +23,8 @@
     "comparison": "Before/after or with/without comparison of one scenario.",
     "hover-detail": "Explanation overlay revealed on hover, keyboard focus or tap.",
     "map": "Geographic or tile map.",
+    "timeline": "Events in order of time.",
+    "empty-loading": "What a page shows without data: empty state, error, loading skeleton.",
     "tutorial-overlay": "Guided tutorial overlay on top of a page.",
     "scrollytelling": "Scroll-driven narrative page.",
     "narration": "Timed captions, guided tour or briefing playback.",
@@ -656,7 +658,7 @@
     },
     "kit-dashboard": {
       "title": "Dashboard kit",
-      "use_for": "Stat cards, page and chart headers, toggle, tile slicer, a filter panel (single and multiple choice, Clear, Apply), a notification panel, an insight panel, a data table (sort, filter, pages, selection, cards on narrow screens) and a scaling report shell for your own data, in the City scorecard look.",
+      "use_for": "Stat cards, page and chart headers, toggle, tile slicer, a filter panel (single and multiple choice, Clear, Apply), a notification panel, an insight panel, a data table (sort, filter, pages, selection, cards on narrow screens), a bar list, status dots, a progress ring, a timeline, empty states, loading skeletons of every item, and a scaling report shell for your own data, in the City scorecard look.",
       "not_for": "A table with a filter per column, grouped rows or graphics in cells. The filter panel reports the choice; it does not filter your data. Notifications that need a button. A generated insight: the insight panel shows the sentence you give it.",
       "tags": [
         "kpi-card",
@@ -665,7 +667,12 @@
         "toggle",
         "filter-panel",
         "notifications",
-        "hover-detail"
+        "hover-detail",
+        "table",
+        "ranking",
+        "insight-panel",
+        "timeline",
+        "empty-loading"
       ],
       "primary": {
         "render": "renderReportShell",
@@ -675,7 +682,7 @@
       },
       "limits": [
         "html slots and overlay of the report shell are trusted markup: never pass raw user input.",
-        "The data table is original code without a port behind it: there is no source to compare it with.",
+        "The data table, the bar list, the status dot, the progress ring, the timeline, the empty state and the skeleton are original code without a port behind them: there is no source to compare them with.",
         "Type is the source report's: 9-12 px in many places.",
         "Part of the default text colours is the source report's and below 4.5:1; pass contrast: 'aa' for a page that people read.",
         "No fidelity status: a kit is a generalisation of the ports, not a port."

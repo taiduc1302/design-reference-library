@@ -292,6 +292,50 @@ export const FERRY_TABLES = Object.freeze({
   empty: { caption: 'Cancelled sailings today', columns: ROUTE_COLUMNS, rows: [], empty: { title: 'No cancellations', text: 'Every sailing of today has left or is on time.' } },
 });
 
+// ---------------------------------------------------------------- blocks: bar list, status dot, progress ring, timeline, empty state, skeleton
+const byRiders = FERRY.routes.map((r) => ({ label: r.name, value: Math.round(r.ridership * 1000) }));
+export const FERRY_BAR_LISTS = Object.freeze({
+  base: { title: 'Passengers by route', nameLabel: 'Route', valueLabel: 'June 2026', items: byRiders },
+  topThree: { title: 'Largest routes', limit: 3, items: byRiders.map((r) => ({ ...r, href: '#routes' })), more: '{count} smaller routes not shown' },
+  againstGoal: { title: 'On-time departures', valueLabel: 'Share', max: 100, sort: 'asc', format: { decimals: 1, suffix: ' %' }, items: FERRY.routes.slice(0, 5).map((r) => ({ label: r.name, value: r.punctuality, tone: r.punctuality < 85 ? 'bad' : r.punctuality < 90 ? 'warning' : 'good', note: r.punctuality < 85 ? 'Below the contract level' : undefined })) },
+  long: { title: 'Reasons for cancelled sailings on the longest open-water route during the summer timetable', nameLabel: 'Reason given by the operations desk', valueLabel: 'Sailings', items: [{ label: LONG, value: 12, note: 'Weather-related cancellations include those announced on the day before' }, { label: 'Vessel', value: 1, display: '1 (withdrawn for inspection)' }, { label: 'Crew', value: 0 }, { label: 'Not yet assigned', value: null }] },
+  empty: { title: 'Cancelled sailings today', items: [], empty: 'Every sailing of today has left or is on time.' },
+});
+export const FERRY_STATUSES = Object.freeze({
+  list: { title: 'Service status', items: [{ tone: 'good', label: K.name, detail: 'In service', pulse: true }, { tone: 'warning', label: 'Tidewater Loop', detail: 'Delays of 10 to 15 minutes' }, { tone: 'bad', label: 'North Skerries', detail: 'Suspended' }, { tone: 'accent', label: 'Lantern Bay Express', detail: 'Extra evening sailing' }, { tone: 'neutral', label: 'Outer Banks Night Service', detail: 'Not running today' }] },
+  single: { tone: 'good', label: 'In service' },
+  marksOnly: { title: 'Vessels', items: [{ tone: 'good', label: 'Vessel 1: in service', hideLabel: true }, { tone: 'good', label: 'Vessel 2: in service', hideLabel: true }, { tone: 'bad', label: 'Vessel 3: withdrawn', hideLabel: true }] },
+  long: { title: 'Long wording', items: [{ tone: 'warning', label: LONG, detail: 'Runs only when the swell at the outer berth is below 1.5 metres, decided at 17:00 each day' }] },
+});
+export const FERRY_RINGS = Object.freeze({
+  base: { label: 'On-time departures', value: K.punctuality, decimals: 1, target: 95, caption: `${K.name}, June 2026` },
+  quarter: { label: 'Timetable changes agreed', value: 6, max: 24, display: '6 of 24', tone: 'neutral' },
+  over: { label: 'Seats sold', value: 1240, max: 1000, tone: 'warning', caption: 'Two extra sailings were added' },
+  almost: { label: 'Vessel-days in service', value: 99.7, tone: 'good', layout: 'row', caption: 'Rounded down: one day was lost' },
+  zero: { label: 'Shore power installed', value: 0, tone: 'bad', target: 50, targetLabel: 'Planned' },
+  missing: { label: 'Fuel saved', value: null, caption: 'No figure for this month yet' },
+  long: { label: 'Scheduled vessel-days in service, planned dry-dock days excluded', value: 93.4, layout: 'row', caption: LONG },
+});
+export const FERRY_TIMELINES = Object.freeze({
+  base: { title: 'North Skerries, 29 June', items: [{ time: '05:40', datetime: '2026-06-29T05:40', title: 'Swell warning for the outer berth', tone: 'warning' }, { time: '06:10', datetime: '2026-06-29T06:10', title: 'First sailing cancelled', body: ['Passengers were carried by the ', { strong: 'Harbour Circular' }, '.'], tone: 'bad' }, { time: '14:00', datetime: '2026-06-29T14:00', title: 'Review of the berth', body: 'The crew measures the swell again.', tone: 'accent', current: true }, { time: '18:30', datetime: '2026-06-29T18:30', title: 'Evening sailing, if the swell drops' }] },
+  byDay: { title: 'Notices of the week', items: [{ group: 'Monday 29 June', time: '05:40', title: 'North Skerries suspended', tone: 'bad', href: '#notices' }, { group: 'Monday 29 June', time: '16:00', title: 'Two extra sailings on the Harbour Circular' }, { group: 'Wednesday 1 July', time: '06:00', title: 'New timetable for Gull Rock', tone: 'good' }] },
+  long: { title: LONG, items: [{ time: 'Second week of the summer timetable', title: 'The outer berth is closed while the fendering is replaced and passengers are carried by the Harbour Circular', body: 'Night sailings are exposed to fog and tidal restrictions, so punctuality swings more than on any daytime route.', tone: 'warning', current: true }, { time: 'Later', title: 'Reopening' }] },
+  empty: { title: 'Notices today', items: [], empty: 'No notices today.' },
+});
+export const FERRY_EMPTY_STATES = Object.freeze({
+  search: { kind: 'search', title: 'No sailings match these filters', text: 'Choose another route or a longer period.', actions: [{ id: 'clear', label: 'Clear filters' }, { id: 'all', label: 'Show all routes' }] },
+  empty: { title: 'No routes yet', text: 'Add the first route to see its punctuality here.', actions: [{ id: 'add', label: 'Add a route' }] },
+  error: { kind: 'error', title: 'The timetable could not be loaded', text: 'The figures on this page are from 06:00.', actions: [{ id: 'retry', label: 'Try again' }, { id: 'status', label: 'Service status', href: '#status' }] },
+  titleOnly: { title: 'No cancellations', icon: false },
+  long: { title: `No figures for the ${LONG}`, text: 'This route runs only when the swell at the outer berth is below 1.5 metres; the operations desk decides at 17:00 each day and enters the figures on the next morning.', actions: [{ id: 'other', label: 'Show the figures of the previous summer timetable' }] },
+});
+/** For each kit item: its skeleton for the input the item gets a moment later (the QA script compares the two sizes). */
+export const FERRY_SKELETONS = Object.freeze({
+  'stat-card': FERRY_STAT_CARDS.punctuality, 'page-header': FERRY_PAGE_HEADERS.base, 'chart-header': FERRY_CHART_HEADERS.base, toggle: FERRY_TOGGLES.three, 'tile-slicer': FERRY_TILES.four,
+  'filter-panel': FERRY_FILTERS.base, 'notification-panel': FERRY_NOTICES.base, 'insight-panel': FERRY_INSIGHTS.base, 'data-table': FERRY_TABLES.base,
+  'bar-list': FERRY_BAR_LISTS.base, 'status-dot': FERRY_STATUSES.list, 'progress-ring': FERRY_RINGS.base, timeline: FERRY_TIMELINES.base, 'empty-state': FERRY_EMPTY_STATES.search,
+});
+
 // ---------------------------------------------------------------- every colour role (shown with ?contrast=aa only)
 /** Inputs that put every tone in every place it can stand: what `contrast: 'aa'` promises is measured on them. */
 export const FERRY_TONES = Object.freeze({

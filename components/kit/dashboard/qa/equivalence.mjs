@@ -25,7 +25,8 @@ import { renderPerformanceInsight } from '../../../fidelity/city-performance-ins
 import { BASE_INSIGHT, INSIGHT_STATES } from '../../../fidelity/city-performance-insight/fixtures.mjs';
 import { renderInsightPanel, insightPanelBody } from '../insight-panel.mjs';
 import { renderDataTable } from '../data-table.mjs';
-import { FERRY_TABLES } from '../examples/ferry.mjs';
+import { renderKitItem } from '../items.mjs';
+import { FERRY_TABLES, FERRY_BAR_LISTS, FERRY_STATUSES, FERRY_RINGS, FERRY_TIMELINES, FERRY_EMPTY_STATES } from '../examples/ferry.mjs';
 
 const CITY_CSS = ['/components/fidelity/city-dashboard/city-dashboard.css', '/components/fidelity/city-dashboard/city-report.css'];
 const KIT_CSS = ['/components/kit/dashboard/kit-dashboard.css'];
@@ -99,6 +100,9 @@ const page2View = (s) => { const { data, city, year } = filterState(s); return N
 const INSIGHTS = { base: BASE_INSIGHT, ...INSIGHT_STATES };
 const TABLE_STATES = { base: [620, 420], wide: [620, 460], cards: [390, 900] };
 
+/** An original block without a port, wide and narrow. */
+const blockCase = (item, inputs, size, state = 'base') => ({ item, kitOnly: true, size, states: [state], kitCss: KIT_CSS, kit: (s) => at(size[0], renderKitItem(item, inputs[s], { idPrefix: 'eq' })) });
+
 export const CASES = {
   // Original item without a port: nothing to compare with (`kitOnly`), but host-page CSS must not change it.
   'data-table/ferry': {
@@ -109,6 +113,15 @@ export const CASES = {
     item: 'data-table', kitOnly: true, size: [390, 900], states: ['cards'], kitCss: KIT_CSS,
     kit: () => at(390, renderDataTable(FERRY_TABLES.base, { idPrefix: 'eq' })),
   },
+  'bar-list/ferry': blockCase('bar-list', FERRY_BAR_LISTS, [340, 400]),
+  'bar-list/ferry-links': blockCase('bar-list', FERRY_BAR_LISTS, [340, 200], 'topThree'),
+  'status-dot/ferry': blockCase('status-dot', FERRY_STATUSES, [340, 130], 'list'),
+  'progress-ring/ferry': blockCase('progress-ring', FERRY_RINGS, [300, 200]),
+  'timeline/ferry': blockCase('timeline', FERRY_TIMELINES, [480, 240], 'byDay'),
+  'timeline/ferry-narrow': blockCase('timeline', FERRY_TIMELINES, [320, 320]),
+  'empty-state/ferry': blockCase('empty-state', FERRY_EMPTY_STATES, [340, 200], 'error'),
+  'skeleton/table': blockCase('skeleton', { base: { item: 'data-table' } }, [620, 320]),
+  'skeleton/card': blockCase('skeleton', { base: { item: 'stat-card' } }, [222, 180]),
   // The insight card in its container on the Performance page (471 × 210).
   'insight-panel/performance': {
     item: 'insight-panel', size: [471, 210], states: Object.keys(INSIGHTS), portCss: ['/components/fidelity/city-performance-insight/city-performance-insight.css'], kitCss: KIT_CSS,

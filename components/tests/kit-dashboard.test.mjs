@@ -12,6 +12,8 @@ import * as notificationPanel from '../kit/dashboard/notification-panel.mjs';
 import * as insightPanel from '../kit/dashboard/insight-panel.mjs';
 import * as dataTable from '../kit/dashboard/data-table.mjs';
 import { KIT_RENDERERS, renderKitItem } from '../kit/dashboard/items.mjs';
+import * as kit from '../kit/dashboard/index.mjs';
+import * as blocks from '../kit/dashboard/blocks.mjs';
 import * as F from '../kit/dashboard/examples/ferry.mjs';
 import * as native from '../fidelity/city-dashboard/city-native.mjs';
 
@@ -27,20 +29,23 @@ const { renderDataTable, tableView, nextTableState, formatNumber, EXAMPLE_DATA_T
 const count = (html, needle) => html.split(needle).length - 1;
 const clone = (v) => JSON.parse(JSON.stringify(v));
 const throwsKit = (fn, path, pattern = /./) => assert.throws(fn, (e) => e instanceof KitInputError && e.path === path && pattern.test(e.message), `expected KitInputError at ${path}`);
+const EXAMPLES = { 'stat-card': EXAMPLE_STAT_CARD, 'page-header': EXAMPLE_PAGE_HEADER, 'chart-header': EXAMPLE_CHART_HEADER, toggle: EXAMPLE_TOGGLE, 'tile-slicer': EXAMPLE_TILE_SLICER, 'filter-panel': EXAMPLE_FILTER_PANEL, 'notification-panel': EXAMPLE_NOTIFICATION_PANEL, 'insight-panel': EXAMPLE_INSIGHT_PANEL, 'data-table': EXAMPLE_DATA_TABLE,
+  'bar-list': kit.EXAMPLE_BAR_LIST, 'status-dot': kit.EXAMPLE_STATUS_DOT, 'progress-ring': kit.EXAMPLE_PROGRESS_RING, timeline: kit.EXAMPLE_TIMELINE, 'empty-state': kit.EXAMPLE_EMPTY_STATE, skeleton: kit.EXAMPLE_SKELETON };
 const HOSTILE = `<img src=x onerror=alert(1)>"'&`;
 
 // ------------------------------------------------------------------ SSR and equivalence (pixels: scripts/qa_kit_dashboard.py)
 test('every render function is pure and deterministic with the examples', () => {
   assert.equal(typeof globalThis.document, 'undefined');
   assert.equal(typeof globalThis.window, 'undefined');
-  const examples = { 'stat-card': EXAMPLE_STAT_CARD, 'page-header': EXAMPLE_PAGE_HEADER, 'chart-header': EXAMPLE_CHART_HEADER, toggle: EXAMPLE_TOGGLE, 'tile-slicer': EXAMPLE_TILE_SLICER, 'filter-panel': EXAMPLE_FILTER_PANEL, 'notification-panel': EXAMPLE_NOTIFICATION_PANEL, 'insight-panel': EXAMPLE_INSIGHT_PANEL, 'data-table': EXAMPLE_DATA_TABLE };
-  assert.deepEqual(Object.keys(examples).sort(), Object.keys(KIT_RENDERERS).sort(), 'every registered item has an example');
-  for (const [type, input] of Object.entries(examples)) {
+  assert.deepEqual(Object.keys(EXAMPLES).sort(), Object.keys(KIT_RENDERERS).sort(), 'every registered item has an example');
+  for (const [type, input] of Object.entries(EXAMPLES)) {
     const html = renderKitItem(type, input, { idPrefix: 'x' });
     assert.match(html, new RegExp(`^<div class='cty kd' data-kd-item='${type}'>`), type);
     assert.doesNotMatch(html, /NaN|undefined|\[object/, type);
     assert.equal(renderKitItem(type, input, { idPrefix: 'x' }), html, `${type}: deterministic`);
-    assert.equal(html.includes(renderKitItem(type, input, { idPrefix: 'x', bare: true })), true, `${type}: bare is the inner fragment`);
+    const bare = renderKitItem(type, input, { idPrefix: 'x', bare: true });
+    if (type === 'skeleton') assert.ok(bare.includes("inert><div class='kd-card'") || bare.includes("inert><div class='cty-card'"), 'a bare skeleton holds the bare item');
+    else assert.equal(html.includes(bare), true, `${type}: bare is the inner fragment`);
   }
 });
 
@@ -532,7 +537,7 @@ test('data table: empty states, and wrong input named by its path', () => {
 // ------------------------------------------------------------------ contrast (measured on the painted page: scripts/qa_kit_dashboard.py, step aa)
 test('contrast: the option marks the root, leaves the markup alone and is refused when misspelt', () => {
   const marked = " data-kd-contrast='aa'";
-  for (const [type, input] of Object.entries({ 'stat-card': EXAMPLE_STAT_CARD, 'page-header': EXAMPLE_PAGE_HEADER, 'chart-header': EXAMPLE_CHART_HEADER, toggle: EXAMPLE_TOGGLE, 'tile-slicer': EXAMPLE_TILE_SLICER, 'filter-panel': EXAMPLE_FILTER_PANEL, 'notification-panel': EXAMPLE_NOTIFICATION_PANEL, 'insight-panel': EXAMPLE_INSIGHT_PANEL, 'data-table': EXAMPLE_DATA_TABLE })) {
+  for (const [type, input] of Object.entries(EXAMPLES)) {
     const plain = renderKitItem(type, input, { idPrefix: 'x' });
     const aa = renderKitItem(type, input, { idPrefix: 'x', contrast: 'aa' });
     assert.equal(plain.includes('data-kd-contrast'), false, `${type}: nothing without the option`);
@@ -570,6 +575,173 @@ test('contrast: every colour of the source that the sheet replaces is one the ki
   assert.ok(wanted.length >= 10, `${wanted.length} colour selectors`);
   for (const [, attr, value] of wanted) assert.ok(written.includes(attr === 'stroke' ? `stroke='${value}'` : value), `no item writes ${attr} ${value}`);
   for (const rule of css.split('}').map((r) => r.trim()).filter(Boolean)) assert.ok(rule.startsWith("[data-kd-contrast='aa'] "), `applies without the option: ${rule.slice(0, 80)}`);
+});
+
+// ------------------------------------------------------------------ original blocks: bar list, status dot, progress ring, timeline, empty state, skeleton
+const BLOCKS = ['bar-list', 'status-dot', 'progress-ring', 'timeline', 'empty-state', 'skeleton'];
+const plainText = (html) => html.replace(/<[^>]*>/g, ' ');
+
+test('blocks: original work with its ideas named, nothing copied', async () => {
+  const matrix = JSON.parse(readFileSync(new URL('../../catalog/high-star-opportunity-matrix.json', import.meta.url), 'utf8'));
+  for (const name of BLOCKS) {
+    const d = (await import(`../kit/dashboard/${name}.mjs`)).DERIVED_FROM;
+    assert.equal(d.original, true, name);
+    assert.deepEqual(d.copied, [], name);
+    assert.ok(d.ideasFrom.length > 0, name);
+    for (const idea of d.ideasFrom) assert.ok(matrix.records.some((r) => r.id === idea), `${idea} is a record of the sweep`);
+  }
+});
+
+test('blocks: caller strings are escaped, links are allow-listed, titles take their place in the outline', () => {
+  const html = [
+    kit.renderBarList({ title: HOSTILE, nameLabel: HOSTILE, items: [{ label: HOSTILE, value: 1, display: '<b>', note: HOSTILE, href: '#a' }, { label: 'b', value: 2 }], limit: 1, more: HOSTILE, sort: 'none' }),
+    kit.renderStatusDot({ title: HOSTILE, items: [{ label: HOSTILE, detail: HOSTILE, hideLabel: true }] }),
+    kit.renderProgressRing({ label: HOSTILE, value: 5, display: '<i>5</i>', target: 9, targetLabel: HOSTILE, caption: HOSTILE }),
+    kit.renderTimeline({ title: HOSTILE, currentLabel: '<b>now</b>', items: [{ time: HOSTILE, title: HOSTILE, body: [HOSTILE, { strong: HOSTILE }], group: HOSTILE, current: true }] }),
+    kit.renderEmptyState({ title: HOSTILE, text: HOSTILE, actions: [{ id: 'a', label: HOSTILE }] }),
+    kit.renderSkeleton({ item: 'bar-list', label: HOSTILE }),
+  ].join('');
+  assert.doesNotMatch(html, /<img|<i>|<b>/);
+  assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/);
+  const bad = 'javascript:alert(1)';
+  throwsKit(() => kit.renderBarList({ title: 'T', items: [{ label: 'a', value: 1, href: bad }] }), 'barList.items[0].href');
+  throwsKit(() => kit.renderTimeline({ title: 'T', items: [{ time: '1', title: 'a', href: bad }] }), 'timeline.items[0].href');
+  throwsKit(() => kit.renderEmptyState({ title: 'T', actions: [{ id: 'a', label: 'a', href: bad }] }), 'emptyState.actions[0].href');
+  for (const render of [(o) => kit.renderBarList(kit.EXAMPLE_BAR_LIST, o), (o) => kit.renderTimeline(kit.EXAMPLE_TIMELINE, o), (o) => kit.renderEmptyState(kit.EXAMPLE_EMPTY_STATE, o)]) {
+    assert.match(render({}), /<h3 class='kd-block__title/);
+    assert.match(render({ headingLevel: 2 }), /<h2 class='kd-block__title[^>]*>[^<]*<\/h2>/);
+    throwsKit(() => render({ headingLevel: 1 }), 'opts.headingLevel');
+    throwsKit(() => render({ headingLevel: 2.5 }), 'opts.headingLevel');
+  }
+  assert.deepEqual(blocks.BLOCK_TONES.slice().sort(), Object.keys(kit.STATUS_SHAPES).sort());
+});
+
+test('bar list: order, missing values, the scale, the ones left out and the formats', () => {
+  const items = [{ label: 'a', value: 5 }, { label: 'b', value: null }, { label: 'c', value: 20 }, { label: 'd', value: 5 }, { label: 'e', value: 0 }];
+  const names = (extra) => kit.barListRows({ title: 'T', items, ...extra }).rows.map((r) => r.label).join('');
+  assert.equal(names(), 'cadeb');
+  assert.equal(names({ sort: 'asc' }), 'eadcb');
+  assert.equal(names({ sort: 'none' }), 'abcde');
+  const { rows, more } = kit.barListRows({ title: 'T', items, limit: 2 });
+  assert.deepEqual(rows.map((r) => r.share), [1, 0.25]);
+  assert.equal(more, 3);
+  assert.deepEqual(kit.barListRows({ title: 'T', items, max: 40 }).rows.map((r) => r.share), [0.5, 0.125, 0.125, 0, null]);
+  assert.deepEqual(kit.barListRows({ title: 'T', items: [{ label: 'a', value: 0 }] }).rows[0].share, 0, 'only zeros: no bar, no NaN');
+  const html = kit.renderBarList({ title: 'T', items, limit: 4, format: { decimals: 1, suffix: ' %' }, idPrefix: 'x' });
+  assert.equal(count(html, "class='kd-bars__bar'"), 3, 'a zero has no bar');
+  assert.match(html, />20\.0 %</);
+  assert.match(html, /1 more not shown/);
+  assert.match(html, /<ol class='kd-bars__list'/);
+  assert.match(kit.renderBarList({ title: 'T', items, sort: 'none' }), /<ul class='kd-bars__list'/, 'an order that means nothing is not numbered');
+  assert.match(kit.renderBarList({ title: 'T', items: [] }), /Nothing to show/);
+  throwsKit(() => kit.renderBarList({ title: 'T', items: [{ label: 'a', value: -1 }] }), 'barList.items[0].value', /one direction/);
+  throwsKit(() => kit.renderBarList({ title: 'T', items, max: 19 }), 'barList.max', /at least the largest value, 20/);
+  throwsKit(() => kit.renderBarList({ title: 'T', items: [{ label: 'a', value: '5' }] }), 'barList.items[0].value');
+  throwsKit(() => kit.renderBarList({ title: 'T', items, limit: 1.5 }), 'barList.limit');
+  throwsKit(() => kit.renderBarList({ title: 'T', items, format: { decimals: 9 } }), 'barList.format.decimals');
+});
+
+test('status dot: always with words, one alone or a named list', () => {
+  const one = kit.renderStatusDot({ label: 'In service', tone: 'good' });
+  assert.match(one, /<span class='kd-status' data-tone='good'>/);
+  assert.match(plainText(one), /In service/);
+  const hidden = kit.renderStatusDot({ label: 'In service', hideLabel: true, tone: 'good' });
+  assert.match(hidden, /title='In service'/);
+  assert.match(hidden, /<span class='cty-sr'>In service<\/span>/);
+  throwsKit(() => kit.renderStatusDot({ tone: 'good' }), 'status.label');
+  throwsKit(() => kit.renderStatusDot({ items: [{ label: 'a' }] }), 'status.title');
+  throwsKit(() => kit.renderStatusDot({ title: 'T', items: [] }), 'status.items');
+  throwsKit(() => kit.renderStatusDot({ label: 'a', tone: 'red' }), 'status.tone', /accent, good/);
+  assert.match(kit.renderStatusDot({ title: 'T', items: [{ label: 'a', hideLabel: true }] }), /data-marks/);
+  assert.doesNotMatch(kit.renderStatusDot({ title: 'T', items: [{ label: 'a', hideLabel: true }, { label: 'b' }] }), /data-marks/);
+});
+
+test('progress ring: the percentage never claims what is not so, the arc never leaves the ring', () => {
+  assert.deepEqual([0, 0.002, 0.005, 0.5, 0.994, 0.997, 0.99999, 1, 1.24].map((v) => kit.formatShare(v)), ['0%', '<1%', '1%', '50%', '99%', '>99%', '>99%', '100%', '124%']);
+  assert.deepEqual([0.0004, 0.924, 0.9996].map((v) => kit.formatShare(v, 1)), ['<0.1%', '92.4%', '>99.9%']);
+  const ring = (extra) => kit.renderProgressRing({ label: 'L', value: 50, ...extra });
+  assert.match(ring(), /stroke-dasharray='50 100'/);
+  assert.match(ring({ value: 124 }), /stroke-dasharray='100 100'/);
+  assert.match(ring({ value: 124 }), />124%</);
+  assert.doesNotMatch(ring({ value: 0 }), /kd-ring__arc/, 'nothing is not a dot');
+  assert.doesNotMatch(ring({ value: null }), /kd-ring__arc/);
+  assert.match(ring({ value: null }), />–</);
+  assert.match(ring({ value: 6, max: 24, target: 12 }), /rotate\(180 50 50\)[\s\S]*Target 50%/);
+  throwsKit(() => ring({ value: -1 }), 'ring.value');
+  throwsKit(() => ring({ max: 0 }), 'ring.max', /more than 0/);
+  throwsKit(() => ring({ target: 101 }), 'ring.target');
+  throwsKit(() => ring({ decimals: 0.5 }), 'ring.decimals');
+  throwsKit(() => ring({ display: 'far too long for a ring' }), 'ring.display');
+  throwsKit(() => kit.renderProgressRing({ label: 'L', value: 1 }, { size: 20 }), 'opts.size');
+});
+
+test('timeline: the given order, times for machines, one event that is now, groups', () => {
+  const html = kit.renderTimeline(kit.EXAMPLE_TIMELINE, { idPrefix: 't' });
+  assert.equal(count(html, '<li '), 4);
+  assert.match(html, /<time class='kd-tl__time' datetime='2026-06-29T06:10'>06:10<\/time>/);
+  assert.equal(count(html, "aria-current='true'"), 1);
+  assert.match(html, /<span class='kd-tl__now'>Now<\/span>/);
+  const grouped = kit.renderTimeline(F.FERRY_TIMELINES.byDay, { idPrefix: 't' });
+  assert.equal(count(grouped, '<ol '), 2);
+  assert.match(grouped, /<h4 class='kd-tl__group' id='t-g0'>Monday 29 June<\/h4><ol class='kd-tl__list' role='list' aria-labelledby='t-g0'>/);
+  const item = (extra) => () => kit.renderTimeline({ title: 'T', items: [{ time: '1', title: 'a', ...extra }] });
+  for (const datetime of ['2026', '29 June', '2026-13-01', '2026-06-29 06:10', '2026-06-29T25:00', 5]) throwsKit(item({ datetime }), 'timeline.items[0].datetime');
+  for (const datetime of ['2026-06', '2026-06-29', '2026-06-29T06:10Z', '2026-06-29T06:10:30+02:00']) item({ datetime })();
+  throwsKit(() => kit.renderTimeline({ title: 'T', items: [{ time: '1', title: 'a', current: true }, { time: '2', title: 'b', current: true }] }), 'timeline.items[1].current', /one event/);
+  throwsKit(() => kit.renderTimeline({ title: 'T', items: [{ title: 'a' }] }), 'timeline.items[0].time');
+  assert.match(kit.renderTimeline({ title: 'T', items: [] }), /Nothing to show/);
+});
+
+test('empty state: icon by kind, status for a filter and an error, at most two actions', () => {
+  const html = kit.renderEmptyState(kit.EXAMPLE_EMPTY_STATE);
+  assert.match(html, /role='status'/);
+  assert.equal(count(html, '<button '), 2);
+  assert.equal(count(html, 'kd-empty__btn--main'), 1);
+  assert.doesNotMatch(kit.renderEmptyState({ title: 'No routes yet' }), /role=|<button|kd-empty__text/);
+  assert.doesNotMatch(kit.renderEmptyState({ title: 'T', icon: false }), /<svg/);
+  assert.match(kit.renderEmptyState({ title: 'T', icon: { paths: ['M3 12h18'] } }), /M3 12h18/);
+  assert.match(kit.renderEmptyState({ title: 'T', actions: [{ id: 'a', label: 'Status', href: '#s' }] }), /<a class='kd-empty__btn kd-empty__btn--main' href='#s'/);
+  throwsKit(() => kit.renderEmptyState({ title: 'T', actions: [1, 2, 3].map((i) => ({ id: `a${i}`, label: 'x' })) }), 'emptyState.actions');
+  throwsKit(() => kit.renderEmptyState({ title: 'T', kind: 'none' }), 'emptyState.kind');
+  throwsKit(() => kit.renderEmptyState({ text: 'x' }), 'emptyState.title');
+});
+
+test('skeleton: every kit item has one, drawn by the item itself, with none of its words', () => {
+  const others = Object.keys(KIT_RENDERERS).filter((k) => k !== 'skeleton');
+  assert.deepEqual(Object.keys(kit.SKELETON_INPUTS).sort(), others.slice().sort(), 'a default shape for every item');
+  const tags = (html) => [...html.matchAll(/<(\w+)/g)].map((m) => m[1]).filter((t) => t !== 'span').join(' ');
+  for (const item of others) {
+    const real = renderKitItem(item, EXAMPLES[item], { idPrefix: 'x' });
+    const html = kit.renderSkeleton({ item, input: EXAMPLES[item] }, { idPrefix: 'x' });
+    const shape = html.slice(html.indexOf("aria-hidden='true' inert>") + 25, -'</div></div></div></div>'.length);
+    assert.equal(plainText(shape).trim(), '', `${item}: no readable character`);
+    assert.ok(count(shape, "class='kd-bone'") > 0, `${item}: bars`);
+    assert.equal(tags(shape), tags(real), `${item}: the same elements as the item`);
+    const words = new Set(JSON.stringify(EXAMPLES[item]).match(/[A-Z][a-z]{4,}/g));
+    for (const word of words) assert.ok(!shape.includes(word), `${item}: "${word}" is still in the markup`);
+    assert.doesNotMatch(shape, / (?:aria-label|role|title|href|src|data-(?:action|card|view|order|label|row|kd-focus|filter[a-z-]*|table-[a-z-]*))=/, item);
+    assert.doesNotMatch(kit.renderSkeleton({ item }).replace(/\u2007/g, ''), /xx|NaN|undefined/, `${item}: default shape`);
+  }
+  assert.match(kit.renderSkeleton({ item: 'stat-card' }), /<span class='cty-sr' role='status'>Loading<\/span>/);
+  assert.match(kit.renderSkeleton({ item: 'block', height: 225 }), /height:225px/);
+  assert.match(kit.renderSkeleton({ item: 'progress-ring', itemOpts: { size: 80 } }), /--kd-ring:80px/);
+  for (const item of ['skeleton', 'chart', 'constructor']) throwsKit(() => kit.renderSkeleton({ item }), 'skeleton.item', /one of block, stat-card/);
+  throwsKit(() => kit.renderSkeleton({ item: 'bar-list', input: { title: 'T' } }), 'barList.items');
+});
+
+test('skeleton: bars keep the length of the words and break where the words break', () => {
+  const html = kit.renderSkeleton({ item: 'status-dot', input: { label: 'Kestrel & Sound', detail: 'in service' } });
+  const bars = [...html.matchAll(/<span class='kd-bone'>([^<]*)<\/span>/g)].map((m) => m[1].replace(/\u2007/g, 'x'));
+  assert.deepEqual(bars, ['xxxxxxx x xxxxx', 'xx xxxxxxx'], 'an entity counts as one character');
+});
+
+test('skeleton in a report shell: the frame stacks like the item that is loading', () => {
+  const page = (item) => renderReportShell({ nav: { pages: [{ id: 'a', label: 'A' }] }, header: { title: 'T' }, visuals: [{ id: 'v', x: 236, y: 98, w: 222, h: 173, item }] });
+  const frame = (html) => html.match(/<div[^>]*data-kd-id='v'[^>]*>/)[0];
+  for (const item of ['stat-card', 'tile-slicer', 'data-table']) {
+    assert.equal(frame(page({ type: 'skeleton', input: { item } })), frame(page({ type: item, input: EXAMPLES[item] })), item);
+  }
+  assert.match(frame(page({ type: 'skeleton', input: { item: 'stat-card' } })), /data-kd-span='1'/);
 });
 
 // ------------------------------------------------------------------ README

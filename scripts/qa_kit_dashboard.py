@@ -42,7 +42,7 @@ EVIDENCE = ROOT / 'docs' / 'evidence' / 'kit-dashboard'
 EVIDENCE_IMAGES = [  # port, kit and difference in one picture; then the example pages
     'eq-report-shell-executive-summary--base', 'eq-report-shell-executive-summary--ranking', 'eq-stat-card-livability--base-hover',
     'eq-page-header-executive-summary--base', 'eq-chart-header-line--base',
-    'items-1440', 'items-390', 'ferry-dashboard-1440', 'ferry-dashboard-390',
+    'items-1440', 'items-390', 'ferry-dashboard-1440', 'ferry-dashboard-390', 'aa-ferry-dashboard-1440', 'blocks-shell-1440', 'blocks-shell-390',
 ]
 KIT = '/components/kit/dashboard'
 HARNESS = f'{KIT}/qa/harness.html'
@@ -226,7 +226,8 @@ TEXTS_JS = """(scope) => {
             const b = el.getBoundingClientRect(); // without the arrow or the clear button at the right
             const empty = el.tagName === 'INPUT' && !el.value;
             const s = empty ? getComputedStyle(el, '::placeholder') : getComputedStyle(el);
-            add(idOf(el, empty ? 'placeholder' : 'value'), el, empty ? el.placeholder : el.tagName === 'SELECT' ? el.selectedOptions[0]?.label ?? '' : el.value, s.color, empty ? Number(s.opacity) : 1,
+            const shown = empty ? el.placeholder : el.tagName === 'SELECT' ? el.selectedOptions[0]?.label ?? '' : el.value;
+            if (shown.trim()) add(idOf(el, empty ? 'placeholder' : 'value'), el, shown, s.color, empty ? Number(s.opacity) : 1,
                 [{ left: b.left + 8, right: b.left + b.width * 0.7, top: b.top + b.height * 0.2, bottom: b.bottom - b.height * 0.2 }]);
         }
     }
@@ -556,6 +557,9 @@ def interaction(browser, base, report, only):
         notification_panel(browser, base, check)
     if not only or 'data-table' in only:
         data_table(browser, base, check)
+    blocks(browser, base, check, only)
+    if not only or 'report-shell' in only or only & {'bar-list', 'status-dot', 'progress-ring', 'timeline', 'empty-state', 'skeleton'}:
+        blocks_in_shell(browser, base, check)
 
     if not only or only & {'toggle', 'tile-slicer', 'report-shell'}:
         page = open_page(browser, f'{base}{KIT}/examples/items.html', 1280)
@@ -770,6 +774,154 @@ def data_table(browser, base, check):
     page.screenshot(path=str(OUT / 'data-table-cards-390.png'), full_page=False)
     check('data table 390: no console errors', not page.errors, page.errors[:2])
     page.close()
+
+
+def blocks(browser, base, check, only):
+    """The original blocks: what they draw is measured on the page, not read from their markup."""
+    wanted = lambda item: not only or item in only
+    if wanted('bar-list'):
+        for width in (1280, 320):
+            page = open_page(browser, f'{base}{KIT}/examples/items.html?item=bar-list', width)
+            lists = page.evaluate(f"""async () => {{
+                const {{ barListRows }} = await import('{KIT}/bar-list.mjs'); const {{ FERRY_BAR_LISTS }} = await import('{KIT}/examples/ferry.mjs');
+                return Object.entries(FERRY_BAR_LISTS).filter(([, i]) => i.items.length).map(([name, input]) => {{
+                    const cells = [...document.querySelectorAll(`[data-variant="${{name}}"] .kd-bars__cell`)];
+                    const {{ rows, max }} = barListRows(input);
+                    return {{ name, rows: rows.length, cells: cells.length, widths: [...new Set(cells.map((c) => Math.round(c.getBoundingClientRect().width * 10) / 10))],
+                        off: Math.max(...rows.map((r, i) => {{ const bar = cells[i].querySelector('.kd-bars__bar'); const want = (r.value ?? 0) / max * cells[i].getBoundingClientRect().width; return Math.abs((bar?.getBoundingClientRect().width ?? 0) - want); }})),
+                        order: rows.every((r, i) => cells[i].textContent.startsWith(r.label)) }};
+                }}); }}""")
+            check(f'bar list {width}: every bar has the length of its value on one common scale (within 0.1 px)', len(lists) == 4 and all(i['off'] <= 0.1 and len(i['widths']) == 1 and i['cells'] == i['rows'] and i['order'] for i in lists), lists)
+            if width == 1280:
+                page.keyboard.press('Tab')
+                check('bar list: a name with a link is reached with Tab and shows its focus', page.evaluate("(() => { const a = document.activeElement; return a.matches('.kd-bars__row a') && a.getAttribute('href') === '#routes' && getComputedStyle(a).outlineStyle !== 'none'; })()"))
+            check(f'bar list {width}: no console errors', not page.errors, page.errors[:2])
+            page.close()
+    if wanted('status-dot'):
+        page = open_page(browser, f'{base}{KIT}/examples/items.html?item=status-dot', 1280)
+        dots = page.evaluate("""(() => { const all = [...document.querySelectorAll("[data-variant='list'] .kd-status")];
+            return { shapes: new Set(all.map((e) => e.querySelector('svg').innerHTML)).size, tones: new Set(all.map((e) => e.dataset.tone)).size, colours: new Set(all.map((e) => getComputedStyle(e.querySelector('svg')).fill)).size,
+                words: all.every((e) => e.innerText.trim().length > 3), pulsing: document.querySelector('[data-pulse] .kd-status__mark').getAnimations({ subtree: true }).length,
+                hidden: [...document.querySelectorAll("[data-variant='marksOnly'] .kd-status")].map((e) => [e.title, e.querySelector('.cty-sr').textContent, e.querySelector('.cty-sr').getBoundingClientRect().width]) }; })()""")
+        check('status dot: five tones, each with its own shape, its own colour and words', dots['shapes'] == dots['tones'] == dots['colours'] == 5 and dots['words'], dots)
+        check('status dot: hidden words stay for screen readers and as a tooltip', len(dots['hidden']) == 3 and all(t == s and w <= 1 for t, s, w in dots['hidden']), dots['hidden'])
+        check('status dot: a pulse moves', dots['pulsing'] == 1)
+        page.close()
+        page = open_page(browser, f'{base}{KIT}/examples/items.html?item=status-dot', 1280, 'reduce')
+        check('status dot: with reduced motion nothing pulses', page.evaluate("document.getAnimations().length") == 0)
+        page.close()
+    if wanted('progress-ring'):
+        page = open_page(browser, f'{base}{KIT}/examples/items.html?item=progress-ring', 1280, 'reduce')
+        rings = page.evaluate(f"""async () => {{
+            const {{ FERRY_RINGS }} = await import('{KIT}/examples/ferry.mjs');
+            // 720 points on the ring's middle line, clockwise from the top: which of them does the arc's stroke cover?
+            return Object.entries(FERRY_RINGS).map(([name, input]) => {{
+                const ring = document.querySelector(`[data-variant="${{name}}"] .kd-ring`); const svg = ring.querySelector('svg'); const arc = ring.querySelector('.kd-ring__arc'); const mark = ring.querySelector('.kd-ring__mark');
+                let hit = 0; const n = 720;
+                for (let i = 0; i < n; i++) {{ const a = (i + 0.5) / n * 2 * Math.PI; const p = svg.createSVGPoint(); p.x = 50 + 43 * Math.sin(a); p.y = 50 - 43 * Math.cos(a);
+                    if (arc) {{ const q = p.matrixTransform(svg.getScreenCTM()).matrixTransform(arc.getScreenCTM().inverse()); if (arc.isPointInStroke(q)) hit += 1; }} }}
+                const m = mark && (() => {{ const b = mark.getBBox(); const c = svg.createSVGPoint(); c.x = 50; c.y = 7; const at = c.matrixTransform(mark.getCTM()); const o = svg.createSVGPoint(); o.x = 50; o.y = 50; const mid = o.matrixTransform(svg.getCTM()); return (Math.atan2(at.x - mid.x, mid.y - at.y) / (2 * Math.PI) + 1) % 1; }})();
+                const v = ring.querySelector('.kd-ring__value'); const range = document.createRange(); range.selectNodeContents(v); const w = range.getBoundingClientRect().width; const inner = svg.getBoundingClientRect().width * 0.74;
+                return {{ name, painted: hit / n, want: Math.min(1, (input.value ?? 0) / (input.max ?? 100)), target: m, wantTarget: input.target == null ? null : input.target / (input.max ?? 100), text: v.textContent, fits: w <= inner }};
+            }}); }}""")
+        near = lambda a, b: (a is None and b is None) or (a is not None and b is not None and abs(a - b) < 0.004)
+        check('progress ring: the painted arc is the share, the mark stands at the target, the figure fits inside', len(rings) == 7 and all(near(r['painted'], r['want']) and near(r['target'], r['wantTarget']) and r['fits'] for r in rings), rings)
+        check('progress ring: 99.7 of 100 is not called 100%, 124% fills the ring and is still said', [r['text'] for r in rings if r['name'] in ('almost', 'over')] == ['124%', '>99%'], [r['text'] for r in rings])
+        page.close()
+    if wanted('timeline'):
+        for width in (1440, 390):
+            page = open_page(browser, f'{base}{KIT}/examples/items.html?item=timeline', width)
+            tl = page.evaluate("""(() => { const items = [...document.querySelectorAll("[data-variant='base'] .kd-tl__item")]; const r = (e) => e.getBoundingClientRect();
+                const marks = items.map((e) => r(e.querySelector('.kd-tl__mark'))); const lines = items.map((e) => { const s = getComputedStyle(e, '::after'); const b = r(e); return s.content === 'none' || s.content === 'normal' ? null : { x: b.left + parseFloat(s.left) + 1, top: b.top + parseFloat(s.top), bottom: b.bottom - parseFloat(s.bottom) }; });
+                return { n: items.length, joined: lines.slice(0, -1).every((l, i) => l && Math.abs(l.x - (marks[i].left + marks[i].width / 2)) <= 1 && l.top >= marks[i].top && l.top <= marks[i].bottom && l.bottom >= marks[i + 1].top && l.bottom <= marks[i + 1].bottom), last: lines[lines.length - 1],
+                    above: items.every((e) => r(e.querySelector('time')).bottom <= r(e.querySelector('.kd-tl__title')).top + 1), beside: items.every((e) => r(e.querySelector('time')).right < r(e.querySelector('.kd-tl__title')).left),
+                    current: items.map((e) => e.getAttribute('aria-current')), now: document.querySelector("[data-variant='base'] [aria-current] .kd-tl__now")?.textContent }; })()""")
+            check(f'timeline {width}: the line joins one mark to the next and ends at the last', tl['n'] == 4 and tl['joined'] and tl['last'] is None, tl)
+            check(f"timeline {width}: the time stands {'beside' if width > 420 else 'above'} the event; the current one is marked in words", tl['beside' if width > 420 else 'above'] and tl['current'] == [None, None, 'true', None] and tl['now'] == 'Now')
+            check(f'timeline {width}: no console errors', not page.errors, page.errors[:2])
+            page.close()
+    if wanted('empty-state'):
+        page = open_page(browser, f'{base}{KIT}/examples/items.html?item=empty-state', 1280)
+        page.evaluate(f"""async () => {{ const {{ mountEmptyState, EXAMPLE_EMPTY_STATE }} = await import('{KIT}/empty-state.mjs'); const d = document.createElement('div'); d.id = 'es'; d.style.width = '340px'; document.querySelector('#demos').prepend(d);
+            window.__ids = []; window.__es = mountEmptyState(d, EXAMPLE_EMPTY_STATE, {{ onAction: (id) => window.__ids.push(id) }}); }}""")
+        page.keyboard.press('Tab')
+        page.keyboard.press('Enter')
+        page.click("#es [data-action='all']")
+        role = page.evaluate("['#es', \"[data-variant='empty']\"].map((s) => document.querySelector(`${s} .kd-empty`).getAttribute('role'))")
+        page.evaluate("window.__es.update({ title: 'Loaded', actions: [{ id: 'all', label: 'Show all' }] })")
+        focus = page.evaluate("document.activeElement.dataset.action")
+        page.evaluate("window.__es.destroy()")
+        check('empty state: both buttons report their id, by keyboard and by mouse; an update keeps the focus; destroy empties the element', page.evaluate('window.__ids') == ['clear', 'all'] and focus == 'all' and page.evaluate("document.querySelector('#es').childElementCount") == 0, f"{page.evaluate('window.__ids')} {focus}")
+        check('empty state: a filter without a match is announced, an empty list is not', role == ['status', None], role)
+        check('empty state: no console errors', not page.errors, page.errors[:2])
+        page.close()
+    if wanted('skeleton'):
+        for motion in ('no-preference', 'reduce'):
+            page = open_page(browser, f'{base}{KIT}/examples/items.html?item=skeleton', 1280, motion)
+            if motion == 'reduce':
+                check('skeleton: with reduced motion nothing moves', page.evaluate("document.getAnimations().length") == 0)
+                sizes = page.evaluate(f"""async () => {{
+                    const {{ renderSkeleton }} = await import('{KIT}/skeleton.mjs'); const {{ renderKitItem, KIT_RENDERERS }} = await import('{KIT}/items.mjs'); const {{ FERRY_SKELETONS }} = await import('{KIT}/examples/ferry.mjs');
+                    const out = {{ items: Object.keys(KIT_RENDERERS).filter((k) => k !== 'skeleton' && !(k in FERRY_SKELETONS)), off: [], leaks: [], n: 0 }};
+                    for (const width of [900, 620, 340]) for (const [item, input] of Object.entries(FERRY_SKELETONS)) {{
+                        const d = document.createElement('div'); d.style.width = `${{width}}px`; document.body.append(d);
+                        const size = (html) => {{ d.innerHTML = html; const b = [...d.querySelectorAll('.kd-box')].pop().getBoundingClientRect(); return [b.width, b.height]; }};
+                        const real = size(renderKitItem(item, input)), bones = size(renderSkeleton({{ item, input }}));
+                        out.n += 1; if (Math.abs(real[0] - bones[0]) > 1 || Math.abs(real[1] - bones[1]) > 1) out.off.push([item, width, real, bones]);
+                        const words = d.querySelector('.kd-skel__shape').textContent.replace(/\\s/g, ''); if (words) out.leaks.push([item, words.slice(0, 30)]);
+                        d.remove();
+                    }}
+                    return out; }}""")
+                check('skeleton: as wide and as high as the item with the same content, at 900, 620 and 340 px (within 1 px)', sizes['n'] == 42 and not sizes['items'] and not sizes['off'], sizes)
+                check('skeleton: no letter or digit of the content is on the page', not sizes['leaks'], sizes['leaks'])
+            else:
+                check('skeleton: it pulses', page.evaluate("document.getAnimations().length") >= 14)
+                page.keyboard.press('Tab')
+                check('skeleton: nothing in it takes the focus or the pointer', page.evaluate("document.activeElement === document.body && !document.elementFromPoint(...(() => { const b = document.querySelector('.kd-skel__shape select').getBoundingClientRect(); return [b.left + 5, b.top + 5]; })())?.closest('.kd-skel__shape')"))
+                tree = page.locator("[data-variant='data-table'] .demo-host").aria_snapshot()
+                check('skeleton: assistive technology gets one status and nothing of the drawing', tree.strip() == '- status: Loading', tree)
+                tall = page.evaluate("document.querySelector(\"[data-variant='block'] .kd-skel__block\").getBoundingClientRect().height")
+                check('skeleton: a block has the height it is given', tall == 225, tall)
+            check(f'skeleton ({motion}): no console errors', not page.errors, page.errors[:2])
+            page.close()
+
+
+def blocks_in_shell(browser, base, check):
+    """The blocks as visuals of a report page: scaled at 1440 px, stacked at 390 px."""
+    for width in (1440, 390):
+        page = open_page(browser, f'{base}{KIT}/examples/items.html?item=toggle', width, 'reduce')
+        page.evaluate(f"""async () => {{
+            const K = await import('{KIT}/index.mjs');
+            const frame = (id, x, y, w, h, type, input) => ({{ id, x, y, w, h, item: {{ type, input }} }});
+            document.body.replaceChildren(Object.assign(document.createElement('div'), {{ id: 'shell' }})); document.body.style.cssText = 'margin:0;padding:0;max-width:none'; window.__act = [];
+            K.mountReportShell(document.querySelector('#shell'), {{ nav: {{ pages: [{{ id: 'a', label: 'Overview' }}] }}, header: {{ title: 'Blocks in a report page' }}, visuals: [
+                frame('bars', 236, 98, 330, 262, 'bar-list', K.EXAMPLE_BAR_LIST), frame('line', 580, 98, 440, 270, 'timeline', K.EXAMPLE_TIMELINE), frame('ring', 1040, 98, 220, 200, 'progress-ring', K.EXAMPLE_PROGRESS_RING),
+                frame('dots', 1040, 310, 220, 160, 'status-dot', K.EXAMPLE_STATUS_DOT), frame('none', 236, 390, 330, 200, 'empty-state', K.EXAMPLE_EMPTY_STATE), frame('wait', 580, 390, 440, 260, 'skeleton', {{ item: 'bar-list' }}), frame('low', 1040, 490, 220, 160, 'bar-list', K.EXAMPLE_BAR_LIST) ] }}, {{ onAction: (id) => window.__act.push(id) }});
+            await document.fonts.ready; }}""")
+        page.wait_for_timeout(100)
+        res = page.evaluate("""[...document.querySelectorAll('[data-kd-id]')].filter((v) => ['bars', 'line', 'ring', 'dots', 'none', 'wait'].includes(v.dataset.kdId)).map((v) => { const b = v.getBoundingClientRect();
+            const out = [...v.querySelectorAll('*')].filter((e) => !e.closest('svg *, .cty-sr')).filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.right > b.right + 1 || r.bottom > b.bottom + 1 || r.left < b.left - 1); }).length;
+            return { id: v.dataset.kdId, out, w: Math.round(b.width), h: Math.round(b.height) }; })""")
+        page.screenshot(path=str(OUT / f'blocks-shell-{width}.png'), full_page=True)
+        page.click("[data-kd-id='none'] [data-action='clear']")
+        check(f'blocks in a report shell {width}: every block stays inside its frame, the page does not scroll sideways, a button reports through the shell', len(res) == 6 and all(r['out'] == 0 for r in res)
+              and page.evaluate('document.documentElement.scrollWidth - innerWidth') <= 0 and page.evaluate('window.__act') == ['clear'] and not page.errors, f"{res} {page.errors[:2]}")
+        page.set_viewport_size({'width': width, 'height': 900})
+        moved = page.evaluate(f"""async () => {{
+            const {{ renderReportShell }} = await import('{KIT}/index.mjs'); const {{ FERRY_SKELETONS }} = await import('{KIT}/examples/ferry.mjs');
+            const d = document.createElement('div'); document.body.append(d); const off = []; let n = 0;
+            for (const [item, input] of Object.entries(FERRY_SKELETONS)) {{
+                const size = (visual) => {{ d.innerHTML = renderReportShell({{ nav: {{ pages: [{{ id: 'a', label: 'A' }}] }}, header: {{ title: 'T' }}, visuals: [{{ id: 'v', x: 236, y: 98, w: 470, h: 330, item: visual }}] }}); const b = d.querySelector("[data-kd-id='v']").getBoundingClientRect(); return [b.width, b.height]; }};
+                const real = size({{ type: item, input }}), bones = size({{ type: 'skeleton', input: {{ item, input }} }}); n += 1;
+                // Bars are as wide as an average letter: the insight panel's paragraph may wrap one line (19.5 px) earlier or later.
+                if (Math.abs(real[0] - bones[0]) > 1 || Math.abs(real[1] - bones[1]) > (item === 'insight-panel' ? 20 : 1)) off.push([item, real, bones]);
+            }}
+            d.remove(); return {{ n, off }}; }}""")
+        check(f'skeleton in a report shell {width}: its frame has the size the item gets there (within 1 px, the insight panel within one line)', moved['n'] == 14 and not moved['off'], moved)
+        low = page.evaluate("""(() => { const v = document.querySelector("[data-kd-id='low']"); const b = v.querySelector('.kd-bars'); b.scrollTop = 1e4; const last = [...v.querySelectorAll('.kd-bars__row')].pop().getBoundingClientRect(); const f = v.getBoundingClientRect();
+            return { scrolls: b.scrollHeight > b.clientHeight + 1, last: last.top >= f.top && last.bottom <= f.bottom + 1 }; })()""")
+        check(f"blocks in a report shell {width}: {'a frame that is too low scrolls to the last row' if width == 1440 else 'stacked, the same block is as high as it needs'}", low == {'scrolls': width == 1440, 'last': True}, low)
+        page.close()
 
 
 def hostile(browser, base, report, only):

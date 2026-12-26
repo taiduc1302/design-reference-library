@@ -60,6 +60,19 @@ export const TABLE_LABELS = Object.freeze({
 const fill = (template, values) => template.replace(/\{(\w+)\}/g, (m, k) => (Object.hasOwn(values, k) ? String(values[k]) : m));
 
 // ---------------------------------------------------------------- definition
+/** A number format as columns and the bar list take it, with its defaults; null when there is none. */
+export function numberFormat(value, path) {
+  if (isMissing(value)) return null;
+  const f = object(value, path);
+  const decimals = number(f.decimals, `${path}.decimals`, { min: 0, max: 6, fallback: 0 });
+  if (!Number.isInteger(decimals)) throw new KitInputError(`${path}.decimals`, 'a whole number from 0 to 6', decimals);
+  return {
+    decimals, signed: f.signed === true,
+    prefix: text(f.prefix, `${path}.prefix`, { fallback: '', max: 12 }), suffix: text(f.suffix, `${path}.suffix`, { fallback: '', max: 12 }),
+    group: f.group === false ? '' : oneOf(f.group, [',', ' ', '.', "'"], `${path}.group`, ','),
+    decimal: oneOf(f.decimal, ['.', ','], `${path}.decimal`, '.'),
+  };
+}
 function columnsOf(input) {
   const seen = new Set();
   return list(input.columns, 'table.columns', { min: 1, max: 24 }).map((c, i) => {
@@ -68,18 +81,7 @@ function columnsOf(input) {
     const key = ident(c.key, `${p}.key`);
     if (seen.has(key)) throw new KitInputError(`${p}.key`, 'unique among the columns', key);
     seen.add(key);
-    let format = null;
-    if (!isMissing(c.format)) {
-      const f = object(c.format, `${p}.format`);
-      const decimals = number(f.decimals, `${p}.format.decimals`, { min: 0, max: 6, fallback: 0 });
-      if (!Number.isInteger(decimals)) throw new KitInputError(`${p}.format.decimals`, 'a whole number from 0 to 6', decimals);
-      format = {
-        decimals, signed: f.signed === true,
-        prefix: text(f.prefix, `${p}.format.prefix`, { fallback: '', max: 12 }), suffix: text(f.suffix, `${p}.format.suffix`, { fallback: '', max: 12 }),
-        group: f.group === false ? '' : oneOf(f.group, [',', ' ', '.', "'"], `${p}.format.group`, ','),
-        decimal: oneOf(f.decimal, ['.', ','], `${p}.format.decimal`, '.'),
-      };
-    }
+    const format = numberFormat(c.format, `${p}.format`);
     let tone = null;
     if (!isMissing(c.tone)) {
       if (!format) throw new KitInputError(`${p}.tone`, 'used on a numeric column (one with `format`)', c.tone);
