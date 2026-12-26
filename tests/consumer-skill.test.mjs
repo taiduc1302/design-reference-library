@@ -614,6 +614,61 @@ test('the example of every item and every recipe holds a name that the page chec
   assert.deepEqual(unknown, []);
 });
 
+test('the item list says where the look of an item comes from, for every kit and in a copy without it', { skip }, () => withFolder((folder) => {
+  const shown = (id, ...rest) => run(ITEMS, id, ...rest).stdout;
+  for (const item of index.items.filter((i) => i.kind === 'kit' && i.css.length)) {
+    const text = shown(item.id);
+    if (item.design_system) {
+      assert.match(text, new RegExp(`export ${item.design_system} together with it`), item.id);
+      continue;
+    }
+    const sheet = /^  look: +the neutral one of the kits, .* are declared in (\S+); the font is Inter$/m.exec(text)?.[1];
+    if (item.id === 'kit-icons') { assert.equal(sheet, undefined, `${item.id} has no properties of its own`); continue; }
+    assert.ok(sheet, `${item.id}:\n${text}`);
+    assert.match(read(sheet), /--k[a-z]+-[\w-]+:/, `${sheet} declares the properties`);
+  }
+  assert.equal(run('scripts/export_component.py', '--id', 'kit-dashboard', '--out', folder).status, 0);
+  assert.match(shown('kit-dashboard', '--lib', folder), /^  look: +design system design-system-city \(not in this copy: export it from a checkout into the same folder\)$/m);
+  assert.equal(run('scripts/export_component.py', '--id', 'design-system-city', '--out', folder).status, 0);
+  assert.match(shown('kit-dashboard', '--lib', folder), /^  look: +\S*DESIGN-city\.md /m);
+}));
+
+test('what the item list says about a call is true for every kit: brackets, optional arguments, functions that are no part', { skip }, () => withFolder((folder) => {
+  const shown = (id, ...rest) => run(ITEMS, id, ...rest).stdout;
+  for (const item of index.items.filter((i) => i.kind === 'kit')) {
+    const text = shown(item.id);
+    for (const line of text.split('\n').filter((l) => /^ {4}[a-z-]+: {2}\w+\(/.test(l))) {
+      const call = line.split('  ')[3] ?? line;
+      for (const [open, close] of ['()', '{}']) assert.equal(call.split(open).length, call.split(close).length, `${item.id}: ${line}`);
+    }
+    assert.equal(/^  mount: /m.test(text), item.parts.some((p) => p.mount), `${item.id}: a mount line where something mounts`);
+    const guide = read(item.usage_doc ?? item.source_doc);
+    const also = /^  also: +(.*?)  functions of the same module; their calls are in (\S+)$/m.exec(text);
+    assert.deepEqual(also?.[1].split(', ') ?? [], item.exports.function.filter((name) => !name.endsWith('Error') && new RegExp(`\\b${name}\\(`).test(guide)), item.id);
+    if (also) assert.equal(also[2], item.usage_doc ?? item.source_doc);
+  }
+  // Without these lines the search answers "a dialog", "a tour" and "a loading state" with a kit whose call for it stays unsaid.
+  assert.match(shown('kit-overlays'), /^  also: .*attachMenu, attachTooltip, .*createToaster, openCommandMenu, openDialog/m);
+  assert.match(shown('kit-tour'), /^  also: .*startTour/m);
+  assert.match(shown('kit-skeleton'), /^  also: .*showSkeleton/m);
+  assert.match(shown('kit-motion'), /^  also: .*moveList, reveal/m);
+  assert.match(shown('kit-site'), /renderSiteFile\(site, options\)/);
+  assert.equal(run('scripts/export_component.py', '--id', 'kit-overlays', '--out', folder).status, 0);
+  assert.match(shown('kit-overlays', '--lib', folder), /^  also: .*openDialog/m);
+}));
+
+test('the chart kit names every look a chart can be drawn in, and the skill how to get the look of an item', { skip }, async () => {
+  const kit = await import(pathToFileURL(join(ROOT, 'components/kit/charts/index.mjs')).href);
+  const line = run(ITEMS, 'kit-charts').stdout.split('\n').find((l) => /^ {2}limit: +Styles/.test(l));
+  const looks = new Set(Object.keys(kit).filter((name) => name.endsWith('_STYLES')).flatMap((name) => Object.keys(kit[name])));
+  assert.ok(looks.size >= 5);
+  for (const look of looks) assert.match(line, new RegExp(`\\b${look} \\(`), `the limit names ${look}`);
+  for (const name of Object.keys(kit).filter((n) => n.endsWith('_STYLES'))) for (const look of ['plain', 'city']) assert.ok(look in kit[name], `${name}: "every chart" is true for ${look}`);
+  const skill = read(`${SKILL}/SKILL.md`);
+  assert.match(skill, /--id kit-charts,design-system-city/);
+  assert.match(skill, /style: 'plain'/);
+});
+
 test('a kit prints the call of every part, read from its registry and exports, with the callbacks it reports to', { skip }, async () => {
   for (const id of ['kit-dashboard', 'kit-charts']) {
     const item = index.items.find((i) => i.id === id);

@@ -518,6 +518,7 @@ def export(ids: list[str], out: Path, flatten: bool, force: bool, dry_run: bool)
             **({'token_names': [to_export(f) for f in item['token_names']]} if item.get('token_names') else {}),
             'pages': [to_export(f) for f in item.get('pages') or []],
             **({'parts': [{**part, 'module': to_export(part['module'])} for part in item['parts']]} if item.get('parts') else {}),
+            **({'functions': [f for f in item['exports']['function'] if not f.endswith('Error')]} if item['kind'] == 'kit' else {}),
             'ssr_safe': item['ssr']['safe'],
             'status': item['status'],
             'material_deviations': item['deviations']['material'],

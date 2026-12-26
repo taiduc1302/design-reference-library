@@ -1457,7 +1457,7 @@ CHEAT_PAGE = """<!DOCTYPE html>
 <p class="like-page">In the colour of the page</p>
 <p class="generated">Week 14. </p>
 <p id="host"></p>
-<svg role="img" aria-label="Crossings: undefined" width="300" height="40"><text x="10" y="24" fill="#ccc">Faint in a chart</text></svg>
+<svg role="img" aria-label="Crossings of Harbour Loop: undefined" width="300" height="40"><text x="10" y="24" fill="#ccc">Faint in a chart</text></svg>
 <div class="stage"><div></div><p>Dark on a dark sibling</p></div>
 <p><label>Route <input type="text" value="Tidewater"></label></p>
 <p><button type="button">With a mark</button> <button type="button" id="style-none">Style none</button> <button type="button" id="transparent">Transparent</button>
@@ -1489,7 +1489,7 @@ CHEAT_EXPECTED = {
                  'Total 1,284 crossings', 'Faint in a shadow root', 'Faint in a chart', 'Dark on a dark sibling', 'input "Tidewater"'],
     'focus-visible': ['#style-none', '#transparent', '#page-colour', '#hardly'],
     'external-requests': ['late.example.invalid', '1 of them only later', 'esm.sh/planted-on-click'],
-    'placeholders': ['undefined in the name of svg'],
+    'placeholders': ['undefined in the name of svg', 'library fixture name "Harbour Loop" in the name of svg'],
 }
 HANG_PAGE = """<!DOCTYPE html>
 <html lang="en"><meta charset="utf-8"><title>Self-test: never rests</title><h1>Never rests</h1>

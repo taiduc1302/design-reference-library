@@ -4119,7 +4119,7 @@
       },
       "limits": [
         "Sparkline and pill are SVG images: recolour them with options.colors, not CSS.",
-        "Styles: city and city-temporal (all four charts), assisted (line, horizontal bars, sparkline), peaches (one-series line, two-series share bars).",
+        "Styles (options.style): plain (every chart; the neutral look of the other kits, no stylesheet needed), city (every chart; the default), city-temporal (line), assisted (line, horizontal bars, sparkline), peaches (one-series line, two-series share bars).",
         "The assisted plot is laid out from measured label widths: a string render estimates them unless options.measure is given; a mounted chart measures.",
         "Assisted and Peaches charts are recoloured with options.colors, not CSS custom properties.",
         "No fidelity status: a kit is a generalisation of the ports, not a port."
@@ -7099,7 +7099,7 @@
           "render": "renderSiteFile",
           "args": [
             "site",
-            "{ styles"
+            "options"
           ],
           "callbacks": [],
           "example": null,

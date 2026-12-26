@@ -125,6 +125,7 @@ def load(lib: Path, kind: str) -> tuple[list[dict], dict]:
                 'usage_doc': i.get('usage_doc'), 'input_schema': i.get('input_schema'), 'source_doc': i.get('source_doc'),
                 'design_doc': i.get('design_doc') or (system or {}).get('design_doc'), 'design_system': i.get('design_system'), 'design_systems': i.get('design_systems') or [], 'parts': i.get('parts') or [], 'pages': i.get('pages') or [], 'token_names': i.get('token_names') or [],
                 'status': i['status'], 'not_run': len(i.get('not_run') or []), 'example': None, 'fixtures': i.get('fixtures'),
+                'functions': [f for f in (i.get('exports') or {}).get('function', []) if not f.endswith('Error')] if i['kind'] == 'kit' else [],
             })
         return items, {'vocabulary': index.get('vocabulary', {}), 'commit': None, 'export_tool': index.get('export_tool')}
     manifest = json.loads((lib / MANIFEST).read_text(encoding='utf-8'))
@@ -137,7 +138,7 @@ def load(lib: Path, kind: str) -> tuple[list[dict], dict]:
             'limits': i.get('limits') or [], 'entrypoint': i.get('entrypoint'), 'css': i.get('css') or [], 'primary': i.get('primary'),
             'usage_doc': i.get('usage_doc'), 'input_schema': i.get('input_schema'), 'source_doc': i.get('source_doc'),
             'design_doc': i.get('design_doc') or (system or {}).get('design_doc'), 'design_system': i.get('design_system'), 'design_systems': i.get('design_systems') or [], 'parts': i.get('parts') or [], 'pages': i.get('pages') or [], 'token_names': i.get('token_names') or [],
-            'status': i.get('status') or {}, 'not_run': i.get('checks_not_run'), 'example': i.get('example'), 'fixtures': i.get('fixtures'),
+            'status': i.get('status') or {}, 'not_run': i.get('checks_not_run'), 'example': i.get('example'), 'fixtures': i.get('fixtures'), 'functions': i.get('functions') or [],
         })
     return items, {'vocabulary': {}, 'commit': (manifest.get('library') or {}).get('commit'), 'export_tool': None}
 
@@ -303,6 +304,11 @@ def part_lines(item: dict) -> list[str]:
     return lines
 
 
+def text_of(lib: Path, relative: str | None) -> str:
+    path = lib / relative if relative else None
+    return path.read_text(encoding='utf-8') if path and path.is_file() else ''
+
+
 def show(item: dict, kind: str, info: dict, lib: Path) -> list[str]:
     status = item['status']
     state = f"{status.get('fidelity') or 'not catalogued'} / {status.get('qa') or '-'}" + ('' if status.get('approved') else '; no reviewer verdict: do not call it source-faithful')
@@ -316,13 +322,19 @@ def show(item: dict, kind: str, info: dict, lib: Path) -> list[str]:
     out += [f'  style:    {sheet}' for sheet in item['css']]
     if item['parts']:
         folder = item['parts'][0]['module'].rsplit('/', 1)[0]
-        out.append(f"  parts:    {len(item['parts'])}, all imported from the module above. Each line: the call | the file in {folder}/ whose first comment")
-        out.append(f"            describes the input | an example input from {item['fixtures']}. The last argument may be left out.")
+        out.append(f"  parts:    {len(item['parts'])}, all imported from the module above. Each line: the call | the file in {folder}/ that holds it, with a comment")
+        out.append(f"            on what it takes | an example input from {item['fixtures']}. options and opts may be left out where that comment does not ask for them.")
         out += [f'    {line}' for line in part_lines(item)]
-        out.append("  mount:    mount...() returns { update, destroy } and owns the children of element; render...() with the same arguments, without element, returns an HTML string")
+        if any(part['mount'] for part in item['parts']):
+            out.append('  mount:    mount...() owns the children of element and returns a handle with destroy() and, where the input can change later, update(input);')
+            out.append('            render...() with the same arguments, without element, returns an HTML string')
         out.append('  examples: fictional data, never show it as real')
     else:
         out += [f'  call:     {line}' for line in call_text(item['primary'])]
+    guide = text_of(lib, item['usage_doc'] or item['source_doc'])
+    others = [name for name in item['functions'] if re.search(rf'\b{re.escape(name)}\(', guide)]
+    if others:
+        out.append(f"  also:     {', '.join(others)}  functions of the same module; their calls are in {item['usage_doc'] or item['source_doc']}")
     if item['usage_doc']:
         out.append(f"  input:    {item['usage_doc']}" + (f" and {item['input_schema']}" if item['input_schema'] else '') + '  (read it before you write the data)')
     else:
@@ -330,11 +342,15 @@ def show(item: dict, kind: str, info: dict, lib: Path) -> list[str]:
         out.append(f'  input:    no usage page yet; read {where}' + (f", and the fixture {item['fixtures']}" if item['fixtures'] else ''))
     if item['design_doc']:
         out.append(f"  look:     {item['design_doc']}" + (f"  (design system {item['design_system']})" if item['design_system'] else '') + '  colours, type and what the look is not for')
+        if item['design_system']:
+            out.append(f"            its tokens as a stylesheet, for what you add around the item: export {item['design_system']} together with it")
     elif item['design_system']:
-        out.append(f"  look:     design system {item['design_system']} (not in this copy)")
-    others = [s for s in item['design_systems'] if s != item['design_system']]
-    if others:
-        out.append(f"  looks:    also drawn in {', '.join(others)}; see the item's README for the style option")
+        out.append(f"  look:     design system {item['design_system']} (not in this copy: export it from a checkout into the same folder)")
+    elif item['kind'] == 'kit' and item['css'] and re.search(r'--k\w*-[\w-]+:', text_of(lib, item['css'][-1])):
+        out.append(f"  look:     the neutral one of the kits, no DESIGN file: its custom properties (--k...) are declared in {item['css'][-1]}; the font is Inter")
+    systems = [s for s in item['design_systems'] if s != item['design_system']]
+    if systems:
+        out.append(f"  looks:    also drawn in {', '.join(systems)}; see the item's README for the style option")
     if item['token_names']:
         out.append(f"  names:    {', '.join(item['token_names'])}  the tokens under the names of shadcn/ui and Tailwind v4, for a project that uses those")
     out += [f'  open:     {page}  (live page; through a local web server)' for page in item['pages']]
