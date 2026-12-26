@@ -3,8 +3,20 @@
 A curated, implementation-ready reference library for websites, web applications, dashboards, presentation systems, and future design work. This is a **living design knowledge base**, not a dumping ground of random screenshots and third-party code.
 
 **Maintainer:** [taiduc1302](https://github.com/taiduc1302)  
-**Stage:** v0.3 in progress — visual fidelity redesign ([roadmap](docs/VISUAL_FIDELITY_ROADMAP.md), [issue #12](https://github.com/taiduc1302/design-reference-library/issues/12)). Source-based ports of four MIT reports, two kits for your own data and a [guide to using them in another project](docs/USING_THIS_LIBRARY.md). No item has the owner's visual verdict yet. The v0.2 components and demos are labelled `LEGACY_GENERIC`.  
+**Stage:** v0.3 in progress — visual fidelity redesign ([roadmap](docs/VISUAL_FIDELITY_ROADMAP.md), [issue #12](https://github.com/taiduc1302/design-reference-library/issues/12)). Source-based ports of four MIT reports, 16 kits for your own data, nine whole pages to start from, and a [guide to using them in another project](docs/USING_THIS_LIBRARY.md). No item has the owner's visual verdict yet. The v0.2 components and demos are labelled `LEGACY_GENERIC`.  
 **Privacy:** only synthetic, public, or explicitly approved content.
+
+## Start here
+
+| You want | Start with |
+|---|---|
+| a whole page today | [`recipes/`](recipes/README.md): dashboard from a CSV file, project page, public site, article, comparison, calculator, slides, printed report, pictures for posts. `python scripts/start_page.py --recipe dashboard --out ../my-page` copies one with everything it needs; then change its `data.json` |
+| one part for a page you have: a chart, a table, a schedule, a map, a diagram, a form, a menu | [`components/kit/`](components/kit/README.md), and one command that copies it with its licences: `python scripts/export_component.py --id kit-charts --out ../my-page` |
+| to look before you choose | `python -m http.server 8765`, then the workbench at `http://localhost:8765/gallery/workbench.html`: put your own data in and copy the code |
+| an AI agent to build it for you | [`skill/design-reference-library/SKILL.md`](skill/design-reference-library/SKILL.md), or the block in [`docs/AGENTS_SNIPPET.md`](docs/AGENTS_SNIPPET.md) for the agent's own repository |
+| the look of a published report, close to its source | [`docs/USING_THIS_LIBRARY.md`](docs/USING_THIS_LIBRARY.md), and the [ports](#source-first-visual-library-visual-fidelity-redesign) below |
+
+No build step and no package to install for the pages themselves; Python 3 and Node.js 18 run the commands.
 
 ## What belongs here
 
@@ -55,7 +67,7 @@ Records: [`catalog/visual-fidelity/patterns.json`](catalog/visual-fidelity/patte
 
 Start with [`docs/USING_THIS_LIBRARY.md`](docs/USING_THIS_LIBRARY.md): a table from need to item, then one command that copies an item with everything it loads and the licences to keep.
 
-- [`components/kit/`](components/kit/README.md): stat cards, headers, controls, a report shell, line and bar charts, sparklines and change pills for your own data and wording. They draw the same pixels as the source-based ports.
+- [`components/kit/`](components/kit/README.md): 16 kits for your own data and wording. The dashboard and chart kits can draw the same pixels as the source-based ports; the others are original and take the colours of your page.
 - [`catalog/library-index.json`](catalog/library-index.json): the same list for tools and agents.
 - [`skill/design-reference-library/SKILL.md`](skill/design-reference-library/SKILL.md): the skill for an AI agent that builds in another repository (pick, read, export, mount, verify), with a PASS/FAIL report it must fill in and two scripts that check the page and the report. Every export carries it.
 - [`docs/AGENTS_SNIPPET.md`](docs/AGENTS_SNIPPET.md): the block to paste into the `AGENTS.md` or `CLAUDE.md` of a repository that uses the library.
@@ -70,9 +82,10 @@ Start with [`docs/USING_THIS_LIBRARY.md`](docs/USING_THIS_LIBRARY.md): a table f
 | Guided scrollytelling and executive briefings | [Assisted Report](https://github.com/gusbavia/assisted-report) | Source reviewed |
 | Semantic palettes and Power BI themes | [PBI Theme](https://github.com/gusbavia/pbi-theme) | Source reviewed |
 | KPI row from The World of Peaches (hero + three KPI cards) | [`components/fidelity/peaches-kpi-row/`](components/fidelity/peaches-kpi-row/) | Source adaptation; owner review pending |
-| Modern dashboard shell with states | [`patterns/dashboard/`](patterns/dashboard/) | Original starter demo (`LEGACY_GENERIC`) |
-| Professional product landing page | [`patterns/website/`](patterns/website/) | Original starter demo (`LEGACY_GENERIC`) |
-| Keyboard-controlled HTML presentation | [`patterns/presentations/`](patterns/presentations/) | Original starter demo (`LEGACY_GENERIC`) |
+| Dashboard, product page or presentation for your own data | [`recipes/`](recipes/README.md) | Original; checked in Chromium, owner review pending |
+| Modern dashboard shell with states | [`patterns/dashboard/`](patterns/dashboard/) | Old starter demo (`LEGACY_GENERIC`); the recipe `dashboard` replaces it |
+| Professional product landing page | [`patterns/website/`](patterns/website/) | Old starter demo (`LEGACY_GENERIC`); the recipe `public-site` replaces it |
+| Keyboard-controlled HTML presentation | [`patterns/presentations/`](patterns/presentations/) | Old starter demo (`LEGACY_GENERIC`); the recipe `talk` replaces it |
 | KPI, status, callout, table, sparkline primitives | [`components/`](components/) | `LEGACY_GENERIC`; isolated Chromium checked; production/browser/CSP QA pending |
 | Apple-inspired web navigation, controls and tokens | [iOS 27 / iOS 26 review](docs/APPLE_DESIGN_SYSTEM_RESEARCH_2026-11-30.md) | Source reviewed; not installed or tested |
 | Apple HIG catalog and fintech/chart inspirations | [License-restricted source review](docs/APPLE_DESIGN_SYSTEM_RESEARCH_2026-11-30.md) | Reference only; no code reuse approved |
