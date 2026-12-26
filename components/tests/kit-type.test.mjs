@@ -75,6 +75,15 @@ test('wrapText: no line is wider than asked, no letter is lost', () => {
   assert.deepEqual(wrapText('one\ntwo three', 200), ['one', 'two three']);
   assert.deepEqual(wrapText('Share on time 94.2\u00a0% this winter', 130), ['Share on time', '94.2\u00a0% this winter']); assert.deepEqual(wrapText('10\u202f000\u00a0m²', 200, { size: 20 }), ['10\u202f000\u00a0m²']);
   assert.deepEqual(wrapText(' one \t  two ', 200), ['one two']);
-  const family = '\u{1f468}\u200d\u{1f469}\u200d\u{1f467}'; assert.deepEqual(wrapText(family + family, 20), [family, family], 'an emoji is not cut');
   for (const max of [undefined, 0, '']) assert.throws(() => wrapText('one two three', max), /max must be/);
+});
+
+test('wrapText does not cut an emoji or an accented letter into its parts, with Intl.Segmenter and without it', async () => {
+  const { Segmenter } = Intl; let plainWrap;
+  try { delete Intl.Segmenter; ({ wrapText: plainWrap } = await import('../kit/type/measure.mjs?without-segmenter')); } finally { Object.defineProperty(Intl, 'Segmenter', { value: Segmenter, writable: true, configurable: true }); }
+  const signs = { family: '\u{1f468}\u200d\u{1f469}\u200d\u{1f467}', flag: '\u{1f1e8}\u{1f1e6}', skin: '\u{1f44d}\u{1f3fd}', heart: '\u2764\ufe0f\u200d\u{1f525}', keycap: '1\ufe0f\u20e3', region: '\u{1f3f4}\u{e0067}\u{e0062}\u{e007f}', accent: 'x\u0301' };
+  for (const wrap of [wrapText, plainWrap]) {
+    for (const [name, sign] of Object.entries(signs)) assert.deepEqual(wrap(sign.repeat(3), 1), [sign, sign, sign], `${name} is one sign`);
+    assert.deepEqual(wrap(`Team${signs.family}${signs.family}`, 20, { size: 20 }).slice(-2), [signs.family, signs.family], 'at the end of a word that is cut');
+  }
 });

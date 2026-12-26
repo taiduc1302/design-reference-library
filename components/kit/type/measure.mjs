@@ -20,7 +20,9 @@ export function measureText(text, { size = 14, weight = 400 } = {}) {
   return (sum * size) / 1000;
 }
 
-const letters = typeof Intl.Segmenter === 'function' ? ((s) => (word) => [...s.segment(word)].map((g) => g.segment))(new Intl.Segmenter()) : (word) => [...word];
+// What a reader sees as one letter. Without Intl.Segmenter (Firefox before 125): two letters that make a flag, or a letter with all that belongs to it.
+const SIGN = /\p{RI}\p{RI}|[^](?:[\p{M}\p{Cf}\p{Emoji_Modifier}]|(?<=\u200d)\p{Extended_Pictographic})*/gu;
+const letters = typeof Intl.Segmenter === 'function' ? ((s) => (word) => [...s.segment(word)].map((g) => g.segment))(new Intl.Segmenter()) : (word) => word.match(SIGN) ?? [];
 
 /**
  * Words on lines no wider than `max` pixels; a word that is longer alone is cut between letters. Line breaks in the text
