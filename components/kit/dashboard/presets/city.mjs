@@ -126,10 +126,10 @@ export function cityStatCards(summary) {
 
 // ---------------------------------------------------------------- page headers
 /** Page-N - Header - Title and Context: the port's five variants as { title, context }. */
-export function cityPageHeader({ title, city, metricOrder = 0, year, period = '2015-2024' }) {
+export function cityPageHeader({ title, city, metricOrder = 0, year, period = '2015-2024', allYearsLabel = null }) {
   const items = HEADER_VARIANTS[title];
   if (!items) throw new Error(`unknown header ${title}`);
-  const value = { City: city ?? 'All Cities', Metric: (METRICS[metricOrder] ?? METRICS[0]).name, Year: daxText(year ?? new Date().getFullYear()), Period: period };
+  const value = { City: city ?? 'All Cities', Metric: (METRICS[metricOrder] ?? METRICS[0]).name, Year: daxText(year ?? allYearsLabel ?? new Date().getFullYear()), Period: period };
   return { title, context: items.map((k) => ({ label: k, value: value[k], accent: k === 'Metric' })) };
 }
 
@@ -211,8 +211,9 @@ const TILE_ART_NAMES = ['skyline', 'house', 'transit', 'park', 'industry'];
 
 /**
  * The Executive Summary page as report-shell input. `input` is what the port's renderExecutiveSummary takes
- * ({ data, city, year, metricOrder, view, tileImages?, decimal? }). The three charts are the port's own
- * (charts are not part of the dashboard kit) and go in as slot markup.
+ * ({ data, city, year, metricOrder, view, tileImages?, decimal?, allYearsLabel? }) and is checked in the same way: a city
+ * that is not listed or a year without a row throws, with the same message. The three charts are the port's own (charts
+ * are not part of the dashboard kit) and go in as slot markup.
  */
 export function cityExecutiveShell(input, { hrefFor = () => null } = {}) {
   const view = VIEWS.includes(input.view) ? input.view : 'Trend';
@@ -240,7 +241,7 @@ export function cityExecutiveShell(input, { hrefFor = () => null } = {}) {
     brand: CITY_BRAND,
     nav: { ...CITY_NAV, pages: CITY_NAV.pages.map((p) => ({ ...p, href: hrefFor(p.id) ?? undefined })) },
     support: CITY_SUPPORT,
-    header: cityPageHeader({ title: 'Executive Summary', city: m.ctx.city, metricOrder: m.ctx.metricOrder, year: m.ctx.year }),
+    header: cityPageHeader({ title: 'Executive Summary', city: m.ctx.city, metricOrder: m.ctx.metricOrder, year: m.ctx.year, allYearsLabel: input.allYearsLabel }),
     actions: CITY_ACTIONS,
     frames: CITY_EXEC_FRAMES,
     visuals: [

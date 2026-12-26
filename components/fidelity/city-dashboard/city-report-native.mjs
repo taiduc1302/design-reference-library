@@ -180,7 +180,9 @@ export function renderHistoryTable(rows, { city, series, highlight = 'top3', ani
       return `<td class='cty-ht__c cty-ht__img' data-align='center'${style}>${ok ? renderYoyPillImage({ dimension: c.key, series: s, year: row.year, highlight }) : ''}</td>`;
     }
     if (c.spark) {
-      const img = renderSparklineImage({ city: city ?? null, year: row.year, series }, { animate });
+      // The sparkline measure has no picture without a year between 2015 and the row's year (a city without rows): the cell stays empty.
+      const drawable = Object.values(series).some((s) => s.some((p) => p.year >= 2015 && p.year <= row.year));
+      const img = drawable ? renderSparklineImage({ city: city ?? null, year: row.year, series }, { animate }) : '';
       return `<td class='cty-ht__c cty-ht__img' data-align='left'${style}>${img}</td>`;
     }
     return `<td class='cty-ht__c' data-align='center'${style}>${escapeHtml(fmt(row.values[c.key]))}</td>`;

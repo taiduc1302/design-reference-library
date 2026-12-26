@@ -15,13 +15,13 @@
         "string",
         "null"
       ],
-      "pattern": "\\S",
+      "pattern": "[^\\s\\uFEFF]",
       "maxLength": 400,
       "description": "Small line above the title, shown in capitals. Optional."
     },
     "title": {
       "type": "string",
-      "pattern": "\\S",
+      "pattern": "[^\\s\\uFEFF]",
       "maxLength": 400,
       "description": "Heading of the component (an h2 unless the headingLevel option says otherwise). It is also the accessible name of the section."
     },
@@ -30,7 +30,7 @@
         "string",
         "null"
       ],
-      "pattern": "\\S",
+      "pattern": "[^\\s\\uFEFF]",
       "maxLength": 400,
       "description": "Paragraph under the title. Optional."
     },
@@ -39,7 +39,7 @@
         "string",
         "null"
       ],
-      "pattern": "\\S",
+      "pattern": "[^\\s\\uFEFF]",
       "maxLength": 400,
       "description": "Small line under the panel, for example a source or a caveat. Optional."
     },
@@ -61,7 +61,7 @@
             "string",
             "null"
           ],
-          "pattern": "\\S",
+          "pattern": "[^\\s\\uFEFF]",
           "maxLength": 400,
           "description": "Name of the two-option control for assistive technology (not visible). Default \"Compare\"."
         },
@@ -70,7 +70,7 @@
             "string",
             "null"
           ],
-          "pattern": "\\S",
+          "pattern": "[^\\s\\uFEFF]",
           "maxLength": 400,
           "description": "Label of the first option. Default \"Without\"."
         },
@@ -79,7 +79,7 @@
             "string",
             "null"
           ],
-          "pattern": "\\S",
+          "pattern": "[^\\s\\uFEFF]",
           "maxLength": 400,
           "description": "Label of the second option. Default \"With\"."
         },
@@ -88,7 +88,7 @@
             "string",
             "null"
           ],
-          "pattern": "\\S",
+          "pattern": "[^\\s\\uFEFF]",
           "maxLength": 400,
           "description": "Note under each metric in the \"without\" state. Default \"Baseline\"."
         },
@@ -97,7 +97,7 @@
             "string",
             "null"
           ],
-          "pattern": "\\S",
+          "pattern": "[^\\s\\uFEFF]",
           "maxLength": 400,
           "description": "End of the change note in the \"with\" state (\"+53 pts vs without\"). Default \"vs without\"."
         },
@@ -106,7 +106,7 @@
             "string",
             "null"
           ],
-          "pattern": "\\S",
+          "pattern": "[^\\s\\uFEFF]",
           "maxLength": 400,
           "description": "Start of the change note when both values are equal. Default \"No change\"."
         },
@@ -115,7 +115,7 @@
             "string",
             "null"
           ],
-          "pattern": "\\S",
+          "pattern": "[^\\s\\uFEFF]",
           "maxLength": 400,
           "description": "Key of the dot figure, filled dot. Default \"Open\"."
         },
@@ -124,7 +124,7 @@
             "string",
             "null"
           ],
-          "pattern": "\\S",
+          "pattern": "[^\\s\\uFEFF]",
           "maxLength": 400,
           "description": "Key of the dot figure, ring. Default \"Closed\"."
         },
@@ -133,7 +133,7 @@
             "string",
             "null"
           ],
-          "pattern": "\\S",
+          "pattern": "[^\\s\\uFEFF]",
           "maxLength": 400,
           "description": "Line under the control in static markup; \"{state}\" is replaced by the label of the state shown. Default \"Showing: {state}. The comparison switch needs JavaScript.\""
         }
@@ -158,7 +158,7 @@
           "properties": {
             "headline": {
               "type": "string",
-              "pattern": "\\S",
+              "pattern": "[^\\s\\uFEFF]",
               "maxLength": 400,
               "description": "Headline of the panel in the \"without\" state (a heading one level below the title)."
             },
@@ -167,7 +167,7 @@
                 "string",
                 "null"
               ],
-              "pattern": "\\S",
+              "pattern": "[^\\s\\uFEFF]",
               "maxLength": 400,
               "description": "Paragraph under the headline. Optional."
             },
@@ -176,7 +176,7 @@
                 "string",
                 "null"
               ],
-              "pattern": "\\S",
+              "pattern": "[^\\s\\uFEFF]",
               "maxLength": 400,
               "description": "Sentence a screen reader hears after the reader switches to this state (interactive mode only). Default: the \"without\" label followed by a full stop. Keep it short."
             }
@@ -192,7 +192,7 @@
           "properties": {
             "headline": {
               "type": "string",
-              "pattern": "\\S",
+              "pattern": "[^\\s\\uFEFF]",
               "maxLength": 400,
               "description": "Headline of the panel in the \"with\" state (a heading one level below the title)."
             },
@@ -201,7 +201,7 @@
                 "string",
                 "null"
               ],
-              "pattern": "\\S",
+              "pattern": "[^\\s\\uFEFF]",
               "maxLength": 400,
               "description": "Paragraph under the headline. Optional."
             },
@@ -210,7 +210,7 @@
                 "string",
                 "null"
               ],
-              "pattern": "\\S",
+              "pattern": "[^\\s\\uFEFF]",
               "maxLength": 400,
               "description": "Sentence a screen reader hears after the reader switches to this state (interactive mode only). Default: the \"with\" label followed by a full stop. Keep it short."
             }
@@ -239,7 +239,7 @@
           },
           "label": {
             "type": "string",
-            "pattern": "\\S",
+            "pattern": "[^\\s\\uFEFF]",
             "maxLength": 400,
             "description": "Name of the metric."
           },
@@ -248,7 +248,7 @@
               "string",
               "null"
             ],
-            "pattern": "\\S",
+            "pattern": "[^\\s\\uFEFF]",
             "maxLength": 400,
             "description": "Unit after the value. \"%\" is set tight against the number, anything else after a space. Optional; an empty string throws."
           },
@@ -257,7 +257,7 @@
               "string",
               "null"
             ],
-            "pattern": "\\S",
+            "pattern": "[^\\s\\uFEFF]",
             "maxLength": 400,
             "description": "Unit of the change note. Default: \"pts\" when the unit is \"%\", otherwise the unit."
           },
@@ -298,7 +298,7 @@
       "properties": {
         "label": {
           "type": "string",
-          "pattern": "\\S",
+          "pattern": "[^\\s\\uFEFF]",
           "maxLength": 400,
           "description": "Caption of the figure."
         },
@@ -307,7 +307,7 @@
             "string",
             "null"
           ],
-          "pattern": "\\S",
+          "pattern": "[^\\s\\uFEFF]",
           "maxLength": 400,
           "description": "Unit after each legend value."
         },
@@ -343,7 +343,7 @@
               },
               "label": {
                 "type": "string",
-                "pattern": "\\S",
+                "pattern": "[^\\s\\uFEFF]",
                 "maxLength": 400,
                 "description": "Name of the part in the legend."
               },
@@ -377,7 +377,7 @@
       "properties": {
         "label": {
           "type": "string",
-          "pattern": "\\S",
+          "pattern": "[^\\s\\uFEFF]",
           "maxLength": 400,
           "description": "Caption of the figure."
         },

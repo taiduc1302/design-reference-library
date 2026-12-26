@@ -4,12 +4,12 @@
 //   (catalog/visual-fidelity/report-layouts/city.json, `abs` boxes), page background
 //   src/StaticResources/RegisteredResources/Page_17161849696096181.svg (vector parts only).
 // The page is a 1280 × 720 canvas, scaled to the container; below 1000 px it reflows (SOURCE.md D3).
-import { executiveSummaryMeasures, trendMeasures, compareMeasures, rankingMeasures, METRICS } from './city-data.mjs';
+import { executiveSummaryMeasures, trendMeasures, compareMeasures, rankingMeasures, checkCityState, cityStateWarnings, METRICS } from './city-data.mjs';
 import { renderPageHeader, renderLivabilityCard, renderRankCard, renderDimensionCard, renderLineHeader, renderBarHeader, renderTableHeader, escapeHtml } from './city-page-html.mjs';
 import { renderPageNavigator, renderNavIcons, renderViewToggle, renderMetricTiles, renderTutorialButton, renderLineChart, renderColumnChart, renderRankTable, FILTER_ICON, BELL_ICON } from './city-native.mjs';
 import { SIDEBAR_ART, EMBLEM, TILE_ART } from './city-art.mjs';
 import { renderRankTableWithCells } from './city-rank-table.mjs';
-import { idStem, safeImageUrl, toggleExplanation, wireDismissReset } from '../city-shared/city-shared.mjs';
+import { idStem, requireInput, safeImageUrl, toggleExplanation, wireDismissReset } from '../city-shared/city-shared.mjs';
 
 export const SOURCE = {
   repository: 'https://github.com/gusbavia/city-sustainability-scorecard',
@@ -70,7 +70,15 @@ export const VIEWS = ['Trend', 'Compare', 'Ranking'];
 // Visual-level filter on the metric slicer excludes Green Space (Parameter Order 3).
 export const TILE_ORDERS = [0, 1, 2, 4];
 
+/** Every figure of the page under the names of the source measures, with a list of `warnings` about the input.
+ *  A warning is a sentence about input that is drawn as the source draws it but is probably not meant (never printed).
+ *  Throws an error that names the field when the input is plainly wrong. */
 export function computeExecutiveModel(data, state) {
+  checkCityState({ ...state, data });
+  return { ...executiveModel(data, state ?? {}), warnings: cityStateWarnings({ ...state, data }) };
+}
+
+function executiveModel(data, state) {
   const ctx = { city: state.city ?? null, year: state.year ?? null, metricOrder: state.metricOrder ?? 0 };
   return {
     ctx,
@@ -94,15 +102,22 @@ export function ownIds(html, idPrefix) {
     .replace(/(=['"]url\(#)(cty-[\w-]+\)['"])/g, (m, start, rest) => `${start}${stem}-${rest}`);
 }
 
-/** Executive Summary page. `input` = { data, city, year, metricOrder, view, tileImages?, decimal? }.
- *  Set `idPrefix` when a second City page shares the document, so that their ids differ. */
-export function renderExecutiveSummary(input, { hrefFor, idPrefix } = {}) {
+/** Executive Summary page. `input` = { data, city, year, metricOrder, view, tileImages?, decimal?, allYearsLabel? };
+ *  `options` = { hrefFor?, idPrefix? }, or null. Set `idPrefix` when a second City page shares the document, so that their ids differ. */
+export function renderExecutiveSummary(input, options = {}) {
+  checkCityState(requireInput(input));
+  return executiveSummaryPage(input, options);
+}
+
+/** The page without the checks, for the report. It has checked its state, and draws an empty page for a city or a year without rows. */
+export function executiveSummaryPage(input, options = {}) {
+  const { hrefFor, idPrefix } = options ?? {};
   return ownIds(executiveSummaryHtml(input, { hrefFor }), idPrefix);
 }
 
 function executiveSummaryHtml(input, { hrefFor } = {}) {
   const view = VIEWS.includes(input.view) ? input.view : 'Trend';
-  const m = computeExecutiveModel(input.data, input);
+  const m = executiveModel(input.data, input);
   const L = EXEC_LAYOUT;
   const tiles = TILE_ORDERS.map((o) => ({ order: o, name: METRICS[o].name, art: tileArt(input.tileImages, o) }));
   const card = (key, html, label) => visual(key, L[key], `<div class='cty-card' tabindex='0' role='group' aria-label='${escapeHtml(label)}'>${html}</div>`);
@@ -119,7 +134,7 @@ function executiveSummaryHtml(input, { hrefFor } = {}) {
     visual('navIcons', L.navIcons, renderNavIcons('Executive Summary')) +
     visual('nav', L.nav, renderPageNavigator('Executive Summary', { hrefFor })) +
     visual('tutorial', L.tutorial, renderTutorialButton()) +
-    visual('header', L.header, renderPageHeader({ title: 'Executive Summary', city: m.ctx.city, metricOrder: m.ctx.metricOrder, year: m.ctx.year }), " role='banner'") +
+    visual('header', L.header, renderPageHeader({ title: 'Executive Summary', city: m.ctx.city, metricOrder: m.ctx.metricOrder, year: m.ctx.year, allYearsLabel: input.allYearsLabel }), " role='banner'") +
     visual('filter', L.filter, `<button type='button' class='cty-ico' data-action='filter' aria-label='Filters: choose a city or year'>${FILTER_ICON}</button>`) +
     visual('bell', L.bell, `<button type='button' class='cty-ico' data-action='notifications' aria-label='Notifications'>${BELL_ICON}</button>`) +
     card('livability', renderLivabilityCard(m.summary), 'Average livability score') +
@@ -134,15 +149,28 @@ function executiveSummaryHtml(input, { hrefFor } = {}) {
 
 function tileArt(images, order) {
   // The image URL rule of every other port (https, a relative path, an image data URI); "//host/x.png" and "/\\host" name another host and are dropped.
+  // A space, a quote, "<" or ">" is a character like any other: escaped, it cannot leave the attribute.
   const url = safeImageUrl(images?.[order] ?? null);
-  if (url !== null && !/["'<>\s]/.test(url)) return `<img src='${escapeHtml(url)}' alt=''>`;
+  if (url !== null) return `<img src='${escapeHtml(url)}' alt=''>`;
   return TILE_ART[order] ?? '';
 }
 
-/** Mounts the page with its interactions; returns { update, destroy }. */
+let mounted = 0;
+/** The id prefix of the next City page mounted in this document. None for the first, `cty2`, `cty3`, … for the others.
+ *  The Executive Summary and the report count together. */
+export const nextMountPrefix = () => (++mounted > 1 ? `cty${mounted}` : '');
+
+/** Mounts the page with its interactions; returns { update, state, destroy }. `options` = { idPrefix?, hrefFor?, onChange?, onAction? }, or null.
+ *  The second and later City pages of a document get their own ids; `options.idPrefix` sets the prefix yourself. */
 export function mountExecutiveSummary(target, input, options = {}) {
-  let state = { view: 'Trend', metricOrder: 0, ...input };
-  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => fit()) : null;
+  if (!target || typeof target.replaceChildren !== 'function') throw new TypeError('target must be a DOM element');
+  const opts = options ?? {};
+  let state = { view: 'Trend', metricOrder: 0, ...requireInput(input) };
+  checkCityState(state);
+  const idPrefix = opts.idPrefix ?? nextMountPrefix();
+  const doc = target.ownerDocument;
+  const Observer = doc.defaultView?.ResizeObserver;
+  const ro = typeof Observer === 'function' ? new Observer(() => fit()) : null;
   function fit() {
     const root = target.querySelector('.cty');
     const stage = target.querySelector('.cty__stage');
@@ -152,11 +180,12 @@ export function mountExecutiveSummary(target, input, options = {}) {
     root.style.setProperty('--cty-k', String(Math.min(w / 1280, 1.5)));
   }
   function render() {
-    const focusKey = document.activeElement?.closest?.('[data-visual]')?.dataset.visual;
-    const focusSel = document.activeElement?.dataset?.view ? `[data-view='${document.activeElement.dataset.view}']`
-      : document.activeElement?.dataset?.order ? `[data-order='${document.activeElement.dataset.order}']` : null;
-    const tpl = document.createElement('template');
-    tpl.innerHTML = renderExecutiveSummary(state, options);
+    const active = doc.activeElement;
+    const focusKey = active?.closest?.('[data-visual]')?.dataset.visual;
+    const focusSel = active?.dataset?.view ? `[data-view='${active.dataset.view}']`
+      : active?.dataset?.order ? `[data-order='${active.dataset.order}']` : null;
+    const tpl = doc.createElement('template');
+    tpl.innerHTML = renderExecutiveSummary(state, { hrefFor: opts.hrefFor, idPrefix });
     target.replaceChildren(tpl.content);
     fit();
     if (focusKey && focusSel) target.querySelector(`[data-visual='${focusKey}'] ${focusSel}`)?.focus();
@@ -164,19 +193,19 @@ export function mountExecutiveSummary(target, input, options = {}) {
   function onClick(e) {
     const t = e.target.closest('button, .cty-card');
     if (!t || !target.contains(t)) return;
-    if (t.dataset.view) { state = { ...state, view: t.dataset.view }; render(); options.onChange?.(state); return; }
-    if (t.dataset.order) { state = { ...state, metricOrder: Number(t.dataset.order) }; render(); options.onChange?.(state); return; }
+    if (t.dataset.view) { state = { ...state, view: t.dataset.view }; render(); opts.onChange?.(state); return; }
+    if (t.dataset.order) { state = { ...state, metricOrder: Number(t.dataset.order) }; render(); opts.onChange?.(state); return; }
     if (t.classList.contains('cty-card') && e.pointerType !== 'mouse') {
       // Touch / pen: tap toggles the author's hover reveal; a second tap closes it although :hover stays on the card.
       toggleExplanation(target.querySelectorAll('.cty-card[data-open], .cty-card[data-dismissed]'), t, 'data-open');
       return;
     }
-    if (t.dataset.action || t.dataset.page) options.onAction?.(t.dataset.action ?? 'page', t.dataset.page ?? null);
+    if (t.dataset.action || t.dataset.page) opts.onAction?.(t.dataset.action ?? 'page', t.dataset.page ?? null);
   }
   function onKey(e) {
     if (e.key === 'Escape') {
       target.querySelectorAll(".cty-card[data-open='true']").forEach((c) => { c.dataset.open = 'false'; });
-      if (document.activeElement?.classList.contains('cty-card')) document.activeElement.blur();
+      if (doc.activeElement?.classList.contains('cty-card')) doc.activeElement.blur();
       return;
     }
     const tile = e.target.closest?.('.cty-tile');
@@ -188,7 +217,7 @@ export function mountExecutiveSummary(target, input, options = {}) {
       state = { ...state, metricOrder: Number(next.dataset.order) };
       render();
       target.querySelector(`.cty-tile[data-order='${next.dataset.order}']`)?.focus();
-      options.onChange?.(state);
+      opts.onChange?.(state);
     }
   }
   target.addEventListener('click', onClick);
@@ -197,7 +226,8 @@ export function mountExecutiveSummary(target, input, options = {}) {
   render();
   ro?.observe(target);
   return {
-    update(next) { state = { ...state, ...next }; render(); },
+    /** Merges `next` into the state; a state that is refused leaves the page as it is. */
+    update(next) { const merged = { ...state, ...next }; checkCityState(merged); state = merged; render(); },
     get state() { return state; },
     destroy() { ro?.disconnect(); unwireDismiss(); target.removeEventListener('click', onClick); target.removeEventListener('keydown', onKey); target.replaceChildren(); },
   };

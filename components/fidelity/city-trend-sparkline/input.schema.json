@@ -16,8 +16,8 @@
         "string",
         "null"
       ],
-      "pattern": "\\S",
-      "description": "With null or without the member nothing is drawn (the functions return an empty string). The name is not shown; it only feeds the gradient id inside the SVG. An empty or blank string throws."
+      "pattern": "[^\\s\\uFEFF]",
+      "description": "With null nothing is drawn (the functions return an empty string). Leaving the member out throws, so that an empty cell is never an accident. The name is not shown; it only feeds the gradient id inside the SVG. An empty or blank string throws."
     },
     "year": {
       "type": "integer",
@@ -93,9 +93,16 @@
       "mutation": {
         "set": null
       },
-      "when": "input is not an object",
+      "when": "input is not an object (null, a string, an array)",
       "error": "TypeError",
       "message": "input must be an object"
+    },
+    {
+      "pointer": "/city",
+      "mutation": "remove",
+      "when": "the member is missing or undefined (null is accepted)",
+      "error": "TypeError",
+      "message": "city is required: pass the name, or null when no city is selected (nothing is then drawn)"
     },
     {
       "pointer": "/city",
@@ -272,17 +279,10 @@
   "x-fallbacks": [
     {
       "pointer": "/city",
-      "mutation": "remove",
-      "schemaValid": false,
-      "result": "Nothing is drawn: empty string, and mount leaves the host empty.",
-      "equals": ""
-    },
-    {
-      "pointer": "/city",
       "mutation": {
         "set": null
       },
-      "result": "Nothing is drawn (empty string).",
+      "result": "Nothing is drawn: an empty string, and mount leaves the host empty.",
       "equals": ""
     },
     {
@@ -317,6 +317,16 @@
       "result": "The 2019 row of one series is missing: it counts as 0 and the image is drawn all the same (here emissions 2019 then scores the full 100 and 2019 becomes the peak). computeSparklineModel(input).warnings names the series and the year.",
       "contains": [
         "peak in 2019"
+      ]
+    },
+    {
+      "pointer": "/series/transit/0/value",
+      "mutation": {
+        "set": 640
+      },
+      "result": "No range check: a value outside 0 to 100 is drawn as it is and flattens the rest of the line. computeSparklineModel(input).warnings names it.",
+      "contains": [
+        "peak in 2018"
       ]
     }
   ],

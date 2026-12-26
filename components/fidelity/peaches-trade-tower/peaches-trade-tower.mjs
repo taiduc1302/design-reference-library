@@ -116,9 +116,11 @@ export function computeTowerModel(input) {
     if (!listed) {
       // The source shows a country without trade in this flow as $0. A name that no list holds is drawn the same way; it may be a typo.
       const known = [...input.producers, ...(input.exporters ?? []), ...(input.importers ?? [])].map((p) => p.name);
-      const full = known.find((n) => n !== name && short(n) === name);
-      if (full) throw new RangeError(`selectedCountry.name must be the full name ${JSON.stringify(full)}, not its short form ${JSON.stringify(name)}`);
-      if (!known.includes(name)) warnings.push(`selectedCountry.name ${JSON.stringify(name)} is in none of the lists (producers, exporters, importers): it is shown with $0 and no rank. Check the spelling.`);
+      if (!known.includes(name)) {
+        const full = known.find((n) => short(n) === name);
+        if (full) throw new RangeError(`selectedCountry.name must be the full name ${JSON.stringify(full)}, not its short form ${JSON.stringify(name)}`);
+        warnings.push(`selectedCountry.name ${JSON.stringify(name)} is in none of the lists (producers, exporters, importers): it is shown with $0 and no rank. Check the spelling.`);
+      }
     }
     const row = listed ?? { valueUsd: 0, quantityTonnes: 0, flagUrl: safeImageUrl(sel.flagUrl) };
     const selVal = row.valueUsd;

@@ -94,7 +94,7 @@ export const DIMENSIONS = Object.freeze({
  */
 export function computePeakCardModel(input) {
   if (!input || typeof input !== 'object') throw new TypeError('input must be an object');
-  const dim = DIMENSIONS[input.dimension];
+  const dim = Object.hasOwn(DIMENSIONS, input.dimension) ? DIMENSIONS[input.dimension] : null;
   if (!dim) throw new RangeError(`dimension must be one of ${Object.keys(DIMENSIONS).join(', ')}`);
   if (input.city === undefined) throw new TypeError('city is required: pass the name, or null when no city is selected (the card then renders nothing)');
   const CurrentCity = input.city === null ? null : requireText(input.city, 'city');
@@ -142,7 +142,8 @@ export function computePeakCardModel(input) {
 let counter = 0;
 
 /** Returns escaped HTML; an empty string when no city is selected (source: BLANK()). */
-export function renderPeakCard(input, { idPrefix } = {}) {
+export function renderPeakCard(input, options = {}) {
+  const { idPrefix } = options ?? {};
   const m = computePeakCardModel(input);
   if (!m.visible) return '';
   const d = DIMENSIONS[m.dimension];

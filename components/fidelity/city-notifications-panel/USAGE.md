@@ -93,7 +93,7 @@ The same input is `examples[1]` of [`input.schema.json`](./input.schema.json); `
 | `computeInsightsPanelModel` | `computeInsightsPanelModel(input)` | 1 |  |
 | `computeNotificationsModel` | `computeNotificationsModel(input)` | 1 |  |
 | `computePage2NotificationsModel` | `computePage2NotificationsModel(input)` | 1 |  |
-| `renderNotificationsPanel` | `renderNotificationsPanel(view, { idPrefix, label } = {})` | 1 | Render a panel view ({title, subtitle, badge, cards, footer} or {empty}). |
+| `renderNotificationsPanel` | `renderNotificationsPanel(view, options = {})` | 1 | Render a panel view ({title, subtitle, badge, cards, footer} or {empty}). |
 | `renderInsightsPanel` | `renderInsightsPanel(input, options)` | 2 |  |
 | `renderNotificationsComplete` | `renderNotificationsComplete(input, options)` | 2 |  |
 | `renderPage2Notifications` | `renderPage2Notifications(input, options)` | 2 |  |

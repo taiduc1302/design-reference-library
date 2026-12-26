@@ -8,7 +8,7 @@ Use it as a row of five or six cards for the dimensions of the source scorecard 
 
 Do not use it when
 - your metric is not one of those: caption, icon, unit and the Quick Guide text come from a frozen table and cannot be set through the input (see [Hard-wired copy](#hard-wired-copy)). For other metrics use the domain-neutral kit in `components/kit/`;
-- your history does not run from 2015 to 2024: the x axis and its three labels are fixed to those years. A shorter series is drawn under labels that no longer fit it, and later years are not drawn at all (see [Limits](#limits-and-deviations-worth-knowing));
+- your history does not run from 2015 to 2024: the x axis is fixed to those years. For a history that ends earlier pass `yearLabels: 'data'`, otherwise the source's "2024" stands under the last point; later years are not drawn at all (see [Limits](#limits-and-deviations-worth-knowing));
 - you need the city name on the card: it is not printed;
 - readers need the exact yearly values: the line has no scale, no tooltip and no table.
 
@@ -97,8 +97,8 @@ The same input is `examples[1]` of [`input.schema.json`](./input.schema.json); `
 | `SOURCE` | constant (object) | – |  |
 | `CARD_DIMENSIONS` | constant (object) | – | Per-measure strings, copied from the six DAX files. |
 | `computeDimensionCardModel` | `computeDimensionCardModel(input)` | 1 |  |
-| `dimensionSparklineSvg` | `dimensionSparklineSvg(input, { animate = true } = {})` | 1 | SVG_Raw of the measures (`animate: |
-| `renderDimensionCard` | `renderDimensionCard(input, { idPrefix, animate = true } = {})` | 1 |  |
+| `dimensionSparklineSvg` | `dimensionSparklineSvg(input, options = {})` | 1 | SVG_Raw of the measures (`animate: |
+| `renderDimensionCard` | `renderDimensionCard(input, options = {})` | 1 | Returns escaped HTML. |
 | `mountDimensionCard` | `mountDimensionCard(target, input, options = {})` | 2 | Hover (as source), keyboard focus or touch tap reveal the Quick Guide; Esc dismisses; reduced motion → still sparkline. |
 <!-- usage:end api -->
 
@@ -106,7 +106,7 @@ The same input is `examples[1]` of [`input.schema.json`](./input.schema.json); `
   - `idPrefix` (optional) is the stem of the ids that link the card to its value, caption and guide; default `cdc-<n>` from a counter that grows with every call. It must start with a letter and hold only letters, digits, `-` and `_` (at most 64 characters); anything else throws `TypeError`.
   - `animate` (default `true`) keeps the drawing animation inside the image (the line draws over 1.2 s, then area and dot fade in); `false` draws the final state.
 - **`mountDimensionCard(target, input, options)`** renders into `target` (replacing its children) and returns `{ update(nextInput), destroy() }`. It adds the touch and Esc behaviour and turns the animation off when the user prefers reduced motion at the time of each render; `options.animate` overrides that, `options.idPrefix` is passed on. `update` takes a complete input. `destroy` removes the listeners (one of them on `document`, for Esc) and empties `target`. Throws `TypeError: target must be a DOM element` when `target` has no `replaceChildren`.
-- **`computeDimensionCardModel(input)`** returns the values keyed by the source DAX variable names (`YMinValue`, `YMaxValue`, `Points`, `LastX`, `MidX`, `GradID`, `HasYearFilter`, `SelectedYear`), the plotted `rows`, `dot` (`Diff`, `BulletColor`, `SelectedX`, `SelectedY`; null without a year) and the formatted `valueText`.
+- **`computeDimensionCardModel(input)`** returns the values keyed by the source DAX variable names (`YMinValue`, `YMaxValue`, `Points`, `LastX`, `MidX`, `GradID`, `HasYearFilter`, `SelectedYear`), the plotted `rows`, `labels` (the year labels), `dot` (`Diff`, `BulletColor`, `SelectedX`, `SelectedY`, and `visible`, false for a year outside the axis; null without a year), the formatted `valueText`, and `warnings`: a list of sentences about input that is drawn as the source draws it but is probably not meant (data that ends before 2024, a selected year outside the axis, a value outside 0 to 100). It is empty for ordinary input and never printed.
 - **`dimensionSparklineSvg(input, { animate })`** returns the SVG text of the image on its own (viewBox 84 × 28).
 - No events or callbacks.
 - `CARD_DIMENSIONS` is the frozen per-dimension table (caption, unit, icon, guide text, colour rule); `SOURCE` records the pin.
@@ -120,8 +120,9 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 |---|---|---|---|---|
 | `dimension` | "livability" \| "affordability" \| "transit" \| "emissions" \| "greenSpace" \| "overall" | yes | – | Selects the icon, the caption, the unit ("%" for greenSpace only), the Quick Guide text and the colour rule of the dot: blue when the value did not fall from the year before, except affordability and emissions, where blue means it did not rise. "overall" is the mean of the five series per year and needs all five. |
 | `city` | string | yes | – | Required, but never printed: it only forms the id of the gradient inside the sparkline image (letters, digits, "_" and "." are kept). null, a missing member or a blank string throws; unlike the peak card, this card has no "no city" state. Limits: not blank. |
-| `year` | integer \| null | no | `null` | Selected year. Its value is the headline and a dot marks it on the line. It must have a row in the series (for "overall": in all five). With null or without the member there is no dot and the headline is the mean of every row of the series. The dot compares with year - 1; a missing previous year counts as 0. |
-| `series` | object | yes | – | The yearly series, keyed by dimension. Give the one the card shows, or all five (which "overall" needs). At least one row must lie in 2015 to 2024: that window, and the axis labels 2015, 2020 and 2024, are fixed. Limits: at least 1 members. |
+| `year` | integer \| null | no | `null` | Selected year. Its value is the headline and a dot marks it on the line. It must have a row in the series (for "overall": in all five). With null or without the member there is no dot and the headline is the mean of every row of the series. The dot compares with year - 1; a missing previous year counts as 0. A year outside 2015 to 2024 has no place on the axis: its value is printed, but no dot marks it. |
+| `yearLabels` | "source" \| "data" | no | `"source"` | The label under the last point of the line. "source": the literal "2024" of the source, whatever year that point has. "data": the year of the last point; "2015" and "2020" stay at their places on the axis and are left out where they would touch it. For a history that runs to 2024 both draw the same. |
+| `series` | object | yes | – | The yearly series, keyed by dimension. Give the one the card shows, or all five (which "overall" needs). At least one row must lie in 2015 to 2024: that window is fixed, and so are the labels 2015, 2020 and 2024 (see yearLabels for a history that ends earlier). Limits: at least 1 members. |
 | `series.livability` | array of object | for `livability` and `overall` | – | Yearly values behind the "Avg Livability Score" card, any order, one row per year. Read only when `dimension` is "livability" or "overall"; otherwise it is ignored and not validated. Limits: at least 1 items. |
 | `series.livability[].year` | integer | yes | – | Calendar year. Only 2015 to 2024 are drawn; other years still count for the headline when no year is selected. |
 | `series.livability[].value` | number | yes | – | Value for that year. The headline prints it with one decimal (rounded half away from zero); greenSpace adds "%". Scale is not checked. |
@@ -144,13 +145,14 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 <!-- usage:begin throws input.schema.json -->
 | Input | Why | Error | Message |
 |---|---|---|---|
-| `the input` = `null` | input is not an object | `TypeError` | `input must be an object` |
+| `the input` = `null` | input is not an object (null, a string, an array) | `TypeError` | `input must be an object` |
 | `dimension` missing | missing or not one of the six keys | `RangeError` | `dimension must be one of livability, affordability, transit, emissions, greenSpace, overall` |
 | `dimension` = `"safety"` | unknown dimension | `RangeError` | `dimension must be one of livability, affordability, transit, emissions, greenSpace, overall` |
 | `city` missing | missing, null, not a string, empty or blank | `TypeError` | `city must be a non-empty string` |
 | `city` = `""` | empty string | `TypeError` | `city must be a non-empty string` |
 | `year` = `"2021"` | not an integer (a string, a fraction) | `TypeError` | `year must be an integer year` |
 | `year` = `2031` | the series has no row for the selected year (a rule JSON Schema cannot express) | `RangeError` | `series has no row for 2031` |
+| `yearLabels` = `"years"` | not one of the two words | `RangeError` | `yearLabels must be "source" or "data"` |
 | `series` missing | series missing or not an object: the series of the dimension is reported | `TypeError` | `series.emissions must be an array` |
 | `series.emissions` missing | the series of the card's own dimension is missing or not an array | `TypeError` | `series.emissions must be an array` |
 | `series.livability` missing | "overall" needs all five series | `TypeError` | `series.livability must be an array` |
@@ -184,12 +186,14 @@ Rows that name a series other than `emissions` were tried on the first example (
 | `year` = `null` | Same as a missing year. |
 | `year` = `2015` | No row for 2014: the previous value counts as 0, so the first year always reads as a rise (a red dot for emissions and affordability, a blue one for the others). |
 | `year` = `2020` | Emissions fell from 2019: the dot is blue. |
-| `series.emissions` = `[{"year": 2021, "value": 49.5}]` | One row: a single point; the labels 2015, 2020 and 2024 are still printed and "2024" sits under that point. |
+| `series.emissions` = `[{"year": 2021, "value": 49.5}]` | One row: a single point; the labels 2015, 2020 and 2024 are still printed and "2024" sits under that point (computeDimensionCardModel(input).warnings says so). The text alternative names 2021 only. |
 | `series.livability` missing | A series the card does not read may be left out. |
 | `dimension` = `"greenSpace"` | The only dimension with a unit: "%" follows the value. |
+| `yearLabels` = `"data"` | This history runs to 2024: the same three labels. |
+| `series.emissions` = `[{"year": 2020, "value": 46.9}, {"year": 2021, "value": 4…` | Rows after 2024 are not drawn; the text alternative names the years that are. |
 <!-- usage:end fallbacks -->
 
-Not validated: the scale of the values (negative numbers and values of any size print as they are), gaps between years, and whether the series covers 2015–2024.
+Not refused: values outside 0 to 100 (they print as they are) and a series that ends before 2024; `computeDimensionCardModel(input).warnings` names both. Gaps between years are not reported.
 
 ## Hard-wired copy
 
@@ -198,9 +202,9 @@ Chosen by `dimension`, never by the input. Angle brackets mark inserted values.
 <!-- usage:begin hard-wired -->
 - `Avg Livability Score / Avg Housing Affordability / Avg Transit Score / Avg Emissions Index / Green Space % / Overall Baseline (caption, chosen by dimension)`
 - `Quick Guide, followed by one fixed explanation per dimension, e.g. This index indicates air pollution and greenhouse gas emissions. Lower values indicate better air quality.`
-- `2015, 2020, 2024 (year labels inside the sparkline image, whatever years the series holds)`
+- `2015, 2020, 2024 (year labels inside the sparkline image; the last one names the year of the last point with yearLabels: "data")`
 - `% (after the greenSpace value only)`
-- `<caption> 2015–2024, <year> marked (text alternative of the sparkline image)`
+- `<caption> <first year>–<last year>, <year> marked (text alternative of the sparkline image; the years that have data)`
 <!-- usage:end hard-wired -->
 
 The exact strings are the `CARD_DIMENSIONS` export. The window 2015–2024 and the mid label 2020 are constants of the module.
@@ -247,7 +251,7 @@ Known gaps:
 
 ## Limits and deviations worth knowing
 
-- The axis is fixed. A series from 2018 to 2020 is drawn in the middle of the image, "2015" stays at the left edge, and "2024" is printed under the last point, on top of "2020" (seen in Chromium). A selected year after 2024 that has a row is accepted: its value is the headline, the dot lies outside the image and the text alternative still says "marked".
+- The axis is fixed (source behaviour, SOURCE.md N4). A series from 2018 to 2020 is drawn in the middle of the image, "2015" stays at the left edge, and "2024" is printed under the last point, on top of "2020" (seen in Chromium); `warnings` says so and `yearLabels: 'data'` prints the last year instead. A selected year after 2024 that has a row is accepted: its value is the headline and the dot lies outside the image, so the text alternative does not say "marked".
 - The first year of a series always counts as a rise, because a missing previous year is 0 (SOURCE.md N1).
 - Housing affordability is "lower is better" on this card (as its Quick Guide says) while the peak card of the same report treats higher as better (SOURCE.md N2).
 - The headline without a year is the mean of all rows, including rows outside 2015–2024.

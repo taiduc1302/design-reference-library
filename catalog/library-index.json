@@ -1408,7 +1408,10 @@
         }
       },
       "signals": {
-        "container_queries": [],
+        "container_queries": [
+          "max-width: 117px",
+          "max-width: 101px"
+        ],
         "viewport_queries": [],
         "reduced_motion": true,
         "forced_colors": true,
@@ -2268,6 +2271,7 @@
           "formatFixed",
           "formatPercent",
           "idStem",
+          "roundHalfAway",
           "safeImageUrl",
           "toggleExplanation",
           "wireDismissReset"
@@ -3732,7 +3736,9 @@
           "max-width: 520px",
           "max-width: 300px",
           "max-width: 240px",
-          "max-width: 150px"
+          "max-width: 150px",
+          "max-width: 117px",
+          "max-width: 101px"
         ],
         "viewport_queries": [
           "max-width: 1180px",
@@ -4217,7 +4223,9 @@
           "max-width: 400px",
           "max-width: 300px",
           "max-width: 240px",
-          "max-width: 150px"
+          "max-width: 150px",
+          "max-width: 117px",
+          "max-width: 101px"
         ],
         "viewport_queries": [
           "max-width: 30rem"
@@ -7801,6 +7809,8 @@
           "computeExecutiveModel"
         ],
         "function": [
+          "executiveSummaryPage",
+          "nextMountPrefix",
           "ownIds"
         ],
         "constant": [
@@ -8046,7 +8056,9 @@
         "mount": [
           "mountCityReport"
         ],
-        "compute": [],
+        "compute": [
+          "computeReportWarnings"
+        ],
         "function": [
           "pageFrameSvg",
           "pageYear",
@@ -8292,7 +8304,9 @@
           "max-width: 520px",
           "max-width: 300px",
           "max-width: 240px",
-          "max-width: 150px"
+          "max-width: 150px",
+          "max-width: 117px",
+          "max-width: 101px"
         ],
         "viewport_queries": [
           "max-width: 30rem"

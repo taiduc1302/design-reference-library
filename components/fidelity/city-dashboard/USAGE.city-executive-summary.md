@@ -10,7 +10,7 @@ Do not use it when
 - your subject is something else: every heading, card text, explanation, metric name and sentence is fixed (see [Hard-wired copy](#hard-wired-copy)). Build the page from `components/kit/` (the dashboard kit) instead;
 - you need only one part: the cards, sparkline cells and charts exist as separate items of this library with their own usage pages;
 - you want it to refuse bad data: this page checks nothing (see [What throws](#what-throws));
-- two copies must share one document and you cannot give each its own `idPrefix`: without it the element ids inside the page are fixed.
+- your years are not 2015 to 2024 and the wording matters: the trend sentence compares these two years and says "over 10 years" whatever the data holds (see [Limits](#limits-and-deviations-worth-knowing)).
 
 ## Files to load
 
@@ -136,20 +136,23 @@ The same input is `examples[1]` of [`city-executive-summary.input.schema.json`](
 | `EXEC_LAYOUT` | constant (object) | – |  |
 | `VIEWS` | constant (array) | – |  |
 | `TILE_ORDERS` | constant (array) | – |  |
-| `computeExecutiveModel` | `computeExecutiveModel(data, state)` | 2 |  |
+| `computeExecutiveModel` | `computeExecutiveModel(data, state)` | 2 | Every figure of the page under the names of the source measures, with a list of `warnings` about the input. |
 | `ownIds` | `ownIds(html, idPrefix)` | 2 | Gives the fixed `cty-…` ids of the markup (frame clip path, gradients of the sidebar, tile and cover art, the titles that label regions) the prefix, together with the references to them, so that two City pages on one page share no id. |
-| `renderExecutiveSummary` | `renderExecutiveSummary(input, { hrefFor, idPrefix } = {})` | 1 | Executive Summary page. |
-| `mountExecutiveSummary` | `mountExecutiveSummary(target, input, options = {})` | 2 | Mounts the page with its interactions; returns { update, destroy }. |
+| `renderExecutiveSummary` | `renderExecutiveSummary(input, options = {})` | 1 | Executive Summary page. |
+| `executiveSummaryPage` | `executiveSummaryPage(input, options = {})` | 1 | The page without the checks, for the report. |
+| `nextMountPrefix` | `nextMountPrefix()` | 0 | The id prefix of the next City page mounted in this document. |
+| `mountExecutiveSummary` | `mountExecutiveSummary(target, input, options = {})` | 2 | Mounts the page with its interactions; returns { update, state, destroy }. |
 <!-- usage:end api -->
 
-- **`renderExecutiveSummary(input, { hrefFor, idPrefix })`** returns `<div class='cty' data-page='Executive Summary' data-view='…'>` as a string. `hrefFor(pageName)` (optional) returns the link of a page in the navigator; without it, or when it returns null, the entries are buttons. `idPrefix` (optional; starts with a letter, then letters, digits, `-` and `_`, at most 64; anything else is a `TypeError`) goes in front of every element id and the references to it; set it when a second City page shares the document. `mountExecutiveSummary` takes the same option.
+- **`renderExecutiveSummary(input, options)`** returns `<div class='cty' data-page='Executive Summary' data-view='…'>` as a string. `options` may be left out or null. `hrefFor(pageName)` (optional) returns the link of a page in the navigator; without it, or when it returns null, the entries are buttons. `idPrefix` (optional; starts with a letter, then letters, digits, `-` and `_`, at most 64; anything else is a `TypeError`) goes in front of every element id and the references to it; set it when a second City page shares the document.
 - **`mountExecutiveSummary(target, input, options)`** renders into `target` (replacing its children), scales the canvas to the width of `target`, wires the clicks and keys, and returns `{ update(partialInput), state, destroy() }`.
-  - `update` **merges** its argument into the current state (`update({ city: 'Skerry Point' })`), unlike the `update` of the single components, which take a complete input.
+  - `update` **merges** its argument into the current state (`update({ city: 'Skerry Point' })`), unlike the `update` of the single components, which take a complete input. When the merged state is refused it throws, and the page and `state` stay as they were.
   - `state` reads the current state (the input plus `view` and `metricOrder` as the reader left them).
-  - Options: `hrefFor` as above; `onChange(state)` after the reader picks a tile or a view; `onAction(name, page)` when the reader presses the filter button (`'filter'`), the bell (`'notifications'`), the Tutorial button or a navigator button (`'page'` with the page name). The page itself opens no panel and navigates nowhere: that is yours to do.
+  - Options: `hrefFor` and `idPrefix` as above, but the second and later City pages of a document (this page or the full report) get their own prefix without being told (`cty2`, `cty3`, …); `onChange(state)` after the reader picks a tile or a view; `onAction(name, page)` when the reader presses the filter button (`'filter'`), the bell (`'notifications'`), the Tutorial button or a navigator button (`'page'` with the page name). The page itself opens no panel and navigates nowhere: that is yours to do.
   - `destroy` disconnects the resize observer, removes the two listeners from `target` and empties it.
-  - With a `target` that is not an element it fails with the engine's own error, not a message of its own.
-- **`computeExecutiveModel(data, state)`** returns `{ ctx, summary, trend, compare, ranking }`: every figure of the page under the names of the source measures (for example `summary['Avg Livability Score']`, `trend['Analysis - Trend Direction']`, `ranking.rows`). Note the two arguments: the data set, then `{ city, year, metricOrder }`.
+  - Throws `TypeError: target must be a DOM element` when `target` has no `replaceChildren`. The mount uses the document of `target`, so it also works in a frame.
+- **`computeExecutiveModel(data, state)`** returns `{ ctx, summary, trend, compare, ranking }`: every figure of the page under the names of the source measures (for example `summary['Avg Livability Score']`, `trend['Analysis - Trend Direction']`, `ranking.rows`), and `warnings`: a list of sentences about input that is drawn as the source draws it but is probably not meant. It names a header without a selected year, data that does not run from 2015 to 2024, a selected city without a row, rows of cities that are not listed, several rows for one city and year, and a score outside 0 to 100. It is empty for ordinary input and never printed. Note the two arguments: the data set, then `{ city, year, metricOrder, allYearsLabel }`.
+- `executiveSummaryPage(input, options)` is the page without the checks (the full report uses it after its own), `nextMountPrefix()` the counter behind the automatic id prefix.
 - `VIEWS` (`['Trend', 'Compare', 'Ranking']`), `TILE_ORDERS` (`[0, 1, 2, 4]`), `EXEC_LAYOUT` (the box of every visual on the canvas) and `SOURCE` are constants.
 
 ## Input
@@ -166,16 +169,16 @@ Schema: [`city-executive-summary.input.schema.json`](./city-executive-summary.in
 | `data.cities[].country` | string | no | – | Not used by this page. |
 | `data.cities[].region` | string | no | – | Not used by this page. |
 | `data.rows` | array of object | yes | – | One row per city and year. The trend sentence compares 2015 with 2024 (fixed), so the page expects those ten years. |
-| `data.rows[].city` | string | yes | – | City the row belongs to. |
+| `data.rows[].city` | string | yes | – | City the row belongs to. A city that `cities` does not list counts in the averages of all cities only. Limits: not blank. |
 | `data.rows[].year` | integer | yes | – | Calendar year. |
-| `data.rows[].LivabilityComposite` | number | no | – | Livability score; higher is better. Drives the first two cards and metric 0. Missing, null or not a number: no value for that city and year (the row is skipped in every average). |
-| `data.rows[].HousingAffordabilityIndex` | number | no | – | Housing cost index; lower is better. Metric 1. Missing, null or not a number: no value for that city and year (the row is skipped in every average). |
-| `data.rows[].TransitScore` | number | no | – | Transit score; higher is better. Metric 2. Missing, null or not a number: no value for that city and year (the row is skipped in every average). |
-| `data.rows[].GreenSpacePct` | number | no | – | Green space in per cent; higher is better. Metric 3 (no tile). Missing, null or not a number: no value for that city and year (the row is skipped in every average). |
-| `data.rows[].EmissionsIndex` | number | no | – | Emissions index; lower is better. Metric 4. Missing, null or not a number: no value for that city and year (the row is skipped in every average). |
-| `city` | string \| null | no | `null` | The selected city. null or missing: "All Cities" (averages over every city, no rank). A name that is in no row is not an error: the cards are empty. |
-| `year` | integer \| null | no | `null` | The selected year for the four cards and for the Compare and Ranking views. null or missing: the cards average all years, the views use the latest year of the data, and the header prints the current calendar year (source behaviour). |
-| `metricOrder` | integer \| null | no | `0` | The metric of the tiles and of the Trend, Compare and Ranking views: 0 Livability Index, 1 Housing Affordability, 2 Transit Quality, 3 Green Space, 4 Emissions. Green Space has no tile, so with 3 no tile is marked. The four cards do not depend on it. Limits: ≥ 0, ≤ 4. |
+| `data.rows[].LivabilityComposite` | number \| null | no | – | Livability score; higher is better. Drives the first two cards and metric 0. Missing or null: no value for that city and year (the row is skipped in every average); anything else that is no finite number throws. |
+| `data.rows[].HousingAffordabilityIndex` | number \| null | no | – | Housing cost index; lower is better. Metric 1. Missing or null: no value for that city and year (the row is skipped in every average); anything else that is no finite number throws. |
+| `data.rows[].TransitScore` | number \| null | no | – | Transit score; higher is better. Metric 2. Missing or null: no value for that city and year (the row is skipped in every average); anything else that is no finite number throws. |
+| `data.rows[].GreenSpacePct` | number \| null | no | – | Green space in per cent; higher is better. Metric 3 (no tile). Missing or null: no value for that city and year (the row is skipped in every average); anything else that is no finite number throws. |
+| `data.rows[].EmissionsIndex` | number \| null | no | – | Emissions index; lower is better. Metric 4. Missing or null: no value for that city and year (the row is skipped in every average); anything else that is no finite number throws. |
+| `city` | string \| null | no | `null` | The selected city, one of data.cities. null or missing: "All Cities" (averages over every city, no rank). A name that is not listed throws; a listed city without a row for the year has empty cards. Limits: not blank. |
+| `year` | integer \| null | no | `null` | The selected year for the four cards and for the Compare and Ranking views. null or missing: the cards average all years, the views use the latest year of the data, and the header prints the current calendar year (source behaviour) unless allYearsLabel is given. A year without any row throws. |
+| `metricOrder` | integer \| null | no | `0` | The metric of the tiles and of the Trend, Compare and Ranking views: 0 Livability Index, 1 Housing Affordability, 2 Transit Quality, 3 Green Space, 4 Emissions. Green Space has no tile, so with 3 no tile is marked. The four cards do not depend on it. null or missing: 0. Another value throws. Limits: ≥ 0, ≤ 4. |
 | `view` | "Trend" \| "Compare" \| "Ranking" | no | `"Trend"` | Which of the three views the right-hand panel shows. Any other value shows Trend. |
 | `tileImages` | object | no | – | Your picture for a metric tile, keyed by metric order. A tile without an entry, or with a URL that is not https, a relative path or an image data URI, keeps the placeholder drawing of this repository. |
 | `tileImages.0` | string | no | – | Image URL for the tile of metric 0. Shown with an empty text alternative (the tile has a text label). |
@@ -183,20 +186,34 @@ Schema: [`city-executive-summary.input.schema.json`](./city-executive-summary.in
 | `tileImages.2` | string | no | – | Image URL for the tile of metric 2. Shown with an empty text alternative (the tile has a text label). |
 | `tileImages.4` | string | no | – | Image URL for the tile of metric 4. Shown with an empty text alternative (the tile has a text label). |
 | `decimal` | string | no | `"."` | Decimal separator of the chart labels, the Compare columns and the Ranking table (the source screenshot uses a comma). The cards and sentences always use a full stop. |
+| `allYearsLabel` | string \| null | no | `null` | Text for the header after "Year:" when no year is selected, for example "All years". Without it the header prints the current calendar year, as the source does. Limits: not blank. |
 <!-- usage:end input -->
 
 ### What throws
 
-The page has no validation of its own. Only a missing or null container fails, and then with the JavaScript engine's message (Node 24 words it as below; other engines differ). Validate with the schema first.
+Every error names the field. `renderExecutiveSummary`, `mountExecutiveSummary`, its `update` and `computeExecutiveModel` check the same things.
 
 <!-- usage:begin throws city-executive-summary.input.schema.json -->
 | Input | Why | Error | Message |
 |---|---|---|---|
-| `the input` = `null` | input is null or not an object: the engine's own error | `TypeError` | `Cannot read properties of null (reading 'view')` |
-| `data` missing | no data: the engine's own error | `TypeError` | `Cannot read properties of undefined (reading 'rows')` |
-| `data.rows` missing | no rows: the engine's own error | `TypeError` | `Cannot read properties of undefined (reading 'filter')` |
-| `data.cities` missing | no cities: the engine's own error | `TypeError` | `Cannot read properties of undefined (reading 'map')` |
-| `data.rows[3]` = `null` | a row that is null: the engine's own error | `TypeError` | `Cannot read properties of null (reading 'city')` |
+| `the input` = `null` | input is not an object (null, a string, an array) | `TypeError` | `input must be an object` |
+| `data` missing | no data | `TypeError` | `data must have cities and rows arrays` |
+| `data.rows` missing | rows missing or not an array (an empty array is a page without data yet) | `TypeError` | `data must have cities and rows arrays` |
+| `data.cities` missing | cities missing or not an array | `TypeError` | `data must have cities and rows arrays` |
+| `data.cities[0].city` missing | a city without a name | `TypeError` | `data.cities[0].city must be a non-empty string` |
+| `data.cities[1].city` = `"Port Maren"` | a city listed twice (a rule JSON Schema cannot express) | `RangeError` | `data.cities[1].city "Port Maren" is listed twice` |
+| `data.rows[3]` = `null` | a row that is not an object | `TypeError` | `data.rows[3] must be an object` |
+| `data.rows[0].city` missing | a row without a city | `TypeError` | `data.rows[0].city must be a non-empty string` |
+| `data.rows[0].year` missing | a row without an integer year | `TypeError` | `data.rows[0].year must be an integer year` |
+| `data.rows[0].TransitScore` = `"62.3"` | a score that is neither a finite number nor null | `TypeError` | `data.rows[0].TransitScore must be a finite number or null` |
+| `city` = `""` | empty, blank or not a string | `TypeError` | `city must be a non-empty string` |
+| `city` = `"Nowhere"` | a city that data.cities does not list (a rule JSON Schema cannot express) | `RangeError` | `city "Nowhere" is not in data.cities` |
+| `year` = `"2024"` | a year that is not an integer | `TypeError` | `year must be an integer year` |
+| `year` = `2030` | a year without any row (a rule JSON Schema cannot express) | `RangeError` | `year 2030 has no row in data.rows` |
+| `metricOrder` = `9` | a number other than 0 to 4 | `RangeError` | `metricOrder must be an integer from 0 to 4` |
+| `metricOrder` = `"1"` | not a number | `TypeError` | `metricOrder must be an integer from 0 to 4` |
+| `allYearsLabel` = `" "` | empty, blank or not a string | `TypeError` | `allYearsLabel must be a non-empty string` |
+| `tileImages` = `"./transit.webp"` | tileImages is not an object keyed by metric order (a string, an array) | `TypeError` | `tileImages must be an object { metric order: url }` |
 <!-- usage:end throws -->
 
 ### What is accepted silently
@@ -204,26 +221,21 @@ The page has no validation of its own. Only a missing or null container fails, a
 <!-- usage:begin fallbacks city-executive-summary.input.schema.json -->
 | Input | Result (no error) |
 |---|---|
-| `data.cities[0].city` missing | A city without a name still counts in "out of 5 cities" but owns no row. |
-| `data.rows[0].city` missing | A row without a city belongs to nobody: Port Maren loses its 2015 point. |
-| `data.rows[0].year` missing | A row without a year is in no year: the same lost point. |
 | `city` missing | "All Cities": averages over all cities (livability 65.8, gap +0.0), and the rank card has no rank. |
-| `city` = `"Nowhere"` | An unknown city is not refused: no livability value, and the gap reads -65.8 (nothing minus the average). |
-| `year` missing | The cards show the mean of all years (60.8 instead of 63.4); the views still use 2024. |
-| `year` = `"2024"` | A year as text matches no row: empty cards, no error. |
-| `year` = `2030` | A year without rows: empty cards, no error. |
+| `year` missing | The cards show the mean of all years (60.8 instead of 63.4); the views still use 2024. The header prints the current calendar year, and computeExecutiveModel(data, state).warnings says so. |
 | `metricOrder` missing | Livability Index. |
 | `metricOrder` = `3` | Green Space is charted although it has no tile. |
-| `metricOrder` = `9` | Outside 0 to 4: the header says Livability Index, the chart is empty and is named "Metric". |
 | `view` missing | The Trend view. |
 | `view` = `"trend"` | Not one of the three names (they start with a capital): the Trend view. |
 | `view` = `"Ranking"` | The ranking table with its three image columns. |
 | `view` = `"Compare"` | The column chart of every city's gap to the benchmark. |
 | `decimal` = `","` | Chart labels with a comma; the cards keep the full stop. |
 | `tileImages` = `{"2": "./transit.webp"}` | The Transit tile shows your picture. |
+| `allYearsLabel` = `"All years"` | No effect while a year is selected; with `year: null` the header reads "Year: All years". |
+| `data.rows[0].TransitScore` = `null` | A blank score for one year (2015 here): skipped in the averages. |
 <!-- usage:end fallbacks -->
 
-Also not checked: duplicate rows for one city and year (they are averaged), metric values as text (ignored like missing ones), the scale of any value.
+Not refused, but named by `computeExecutiveModel(data, state).warnings`: several rows for one city and year (they are averaged), rows of a city that is not listed, a score outside 0 to 100.
 
 ## Hard-wired copy
 
@@ -294,9 +306,9 @@ Known gaps:
 
 - The sidebar art, the emblem and the tile pictures are this repository's own drawings: the source's photographs and event logo are not included (SOURCE.md D1). Pass `tileImages` for your own pictures.
 - The filter, notification and Tutorial buttons only report through `onAction` (SOURCE.md D9); the full report (`city-report.mjs`) wires them.
-- Without a selected year the header prints today's year, whatever the data holds (source behaviour).
+- Without a selected year the header prints today's year, whatever the data holds (source behaviour, `SELECTEDVALUE(Year, YEAR(TODAY()))`). Pass `allYearsLabel: 'All years'` to print that text instead.
 - The strongest and weakest dimension are chosen among housing, transit, green space and emissions; livability is not a candidate. With no city selected both cards name the same dimension with a gap of +0.0.
-- The trend sentence always compares 2015 with 2024; data for other years leaves it at "stable" with no percentage.
+- The trend sentence always compares 2015 with 2024 and says "over 10 years"; data for other years leaves it at "stable" with no percentage. `warnings` says so.
 - Defects found while writing this file are listed in [`docs/handoff/usage-docs.md`](../../../docs/handoff/usage-docs.md).
 
 ## Links

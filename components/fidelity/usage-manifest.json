@@ -869,9 +869,9 @@
       "hardWired": [
         "Avg Livability Score / Avg Housing Affordability / Avg Transit Score / Avg Emissions Index / Green Space % / Overall Baseline (caption, chosen by dimension)",
         "Quick Guide, followed by one fixed explanation per dimension, e.g. This index indicates air pollution and greenhouse gas emissions. Lower values indicate better air quality.",
-        "2015, 2020, 2024 (year labels inside the sparkline image, whatever years the series holds)",
+        "2015, 2020, 2024 (year labels inside the sparkline image; the last one names the year of the last point with yearLabels: \"data\")",
         "% (after the greenSpace value only)",
-        "<caption> 2015–2024, <year> marked (text alternative of the sparkline image)"
+        "<caption> <first year>–<last year>, <year> marked (text alternative of the sparkline image; the years that have data)"
       ],
       "hardWiredProbes": [
         ">Quick Guide<",
@@ -1184,7 +1184,7 @@
         "<city>: <metric> <change> from <year - 1> to <year> (text alternative of the YoY cell)",
         ", among the three largest changes / , among the three smallest changes",
         "<city> <metric> trend 2015–2024 (text alternative of the sparkline cell)",
-        "; <year> marked, down from <year - 1> / ; <year> marked, not down from <year - 1>",
+        "; <year> marked, down from <year - 1> / ; <year> marked, not down from <year - 1> (only when the dot lies inside the image)",
         "no value (in a text alternative when the cell is empty)",
         "2015–2024 (the fixed window of the sparkline)"
       ],

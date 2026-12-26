@@ -25,7 +25,7 @@
         "properties": {
           "label": {
             "type": "string",
-            "pattern": "\\S",
+            "pattern": "[^\\s\\uFEFF]",
             "description": "Name of the part. Used only in the text alternative (\"Port Maren 50.2%\"); nothing on the ring shows it."
           },
           "value": {
@@ -46,7 +46,7 @@
     },
     "valueText": {
       "type": "string",
-      "pattern": "\\S",
+      "pattern": "[^\\s\\uFEFF]",
       "description": "The large text in the hole, printed as given. It is not computed from the segments: format it yourself (\"821\", \"63.2%\"). Ten characters (\"12,345,678\") fit the hole; see the sizing notes of the usage page."
     }
   },

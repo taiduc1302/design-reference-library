@@ -89,7 +89,7 @@ The same arguments are `examples[1]` of [`city-metric-image.input.schema.json`](
 | `selectMetricImage` | `selectMetricImage(order, images = METRIC_PLACEHOLDERS)` | 1 | The image URL the measure would return, taken from `images` (default: |
 <!-- usage:end api -->
 
-- **`selectMetricImage(order, images)`** returns a string (the URL) or `null`. It never throws. `images` is optional; leaving it out selects `METRIC_PLACEHOLDERS`.
+- **`selectMetricImage(order, images)`** returns a string (the URL) or `null`. `images` is optional, and so is each metric in it: what you leave out is taken from `METRIC_PLACEHOLDERS`. It throws only when `images` is neither an object nor null.
 - **`metricForParameterOrder(order)`** returns the metric key for a position (`0` → `'livability'`, … `4` → `'emissions'`) or `null` for anything that is not an integer from 0 to 4.
 - `METRIC_PARAMETER_ORDER` is the frozen order `['livability', 'affordability', 'transit', 'greenSpace', 'emissions']`; `METRIC_PLACEHOLDERS` holds the five placeholder data URIs under those keys.
 - No DOM, no events, no state.
@@ -102,12 +102,12 @@ The function takes two positional arguments. The schema [`city-metric-image.inpu
 | Field | Type | Required | Default | Meaning, units, formatting, behaviour when missing |
 |---|---|---|---|---|
 | `order` | integer \| null | yes | – | Position of the selected metric in the source's field parameter: 0 livability, 1 affordability (housing), 2 transit, 3 greenSpace, 4 emissions. Note that green space comes before emissions here. Anything else (null, undefined, 5, -1, 1.5, the string "1") returns null, as the measure returns BLANK when not exactly one metric is selected. Limits: ≥ 0, ≤ 4. |
-| `images` | object | no | – | Your image per metric. It replaces the whole default set: a metric you leave out returns null, not its placeholder. Without the argument the five placeholder tiles of this repository are used (64 × 64 line glyphs on dark blue, as SVG data URIs). null, a string or an array in place of the object returns null. |
-| `images.livability` | string | no | – | Image URL for livability. Returned unchanged when it is an https URL, a relative path or a data URI of type png, jpeg, webp or svg+xml; otherwise null (http, protocol-relative //host, javascript:, other data types, a backslash or a control character, an empty string, a non-string). |
-| `images.affordability` | string | no | – | Image URL for affordability. Returned unchanged when it is an https URL, a relative path or a data URI of type png, jpeg, webp or svg+xml; otherwise null (http, protocol-relative //host, javascript:, other data types, a backslash or a control character, an empty string, a non-string). |
-| `images.transit` | string | no | – | Image URL for transit. Returned unchanged when it is an https URL, a relative path or a data URI of type png, jpeg, webp or svg+xml; otherwise null (http, protocol-relative //host, javascript:, other data types, a backslash or a control character, an empty string, a non-string). |
-| `images.greenSpace` | string | no | – | Image URL for greenSpace. Returned unchanged when it is an https URL, a relative path or a data URI of type png, jpeg, webp or svg+xml; otherwise null (http, protocol-relative //host, javascript:, other data types, a backslash or a control character, an empty string, a non-string). |
-| `images.emissions` | string | no | – | Image URL for emissions. Returned unchanged when it is an https URL, a relative path or a data URI of type png, jpeg, webp or svg+xml; otherwise null (http, protocol-relative //host, javascript:, other data types, a backslash or a control character, an empty string, a non-string). |
+| `images` | object \| null | no | `null` | Your image per metric. A metric you leave out keeps the placeholder tile of this repository (64 × 64 line glyphs on dark blue, as SVG data URIs); so do all five without the argument or with null. Give null for a metric to have no picture for it. |
+| `images.livability` | string \| null | no | – | Image URL for livability. Returned unchanged when it is an https URL, a relative path or a data URI of type png, jpeg, webp or svg+xml; otherwise null (http, protocol-relative //host, javascript:, other data types, a backslash or a control character, an empty string, a non-string). null: no picture for this metric. |
+| `images.affordability` | string \| null | no | – | Image URL for affordability. Returned unchanged when it is an https URL, a relative path or a data URI of type png, jpeg, webp or svg+xml; otherwise null (http, protocol-relative //host, javascript:, other data types, a backslash or a control character, an empty string, a non-string). null: no picture for this metric. |
+| `images.transit` | string \| null | no | – | Image URL for transit. Returned unchanged when it is an https URL, a relative path or a data URI of type png, jpeg, webp or svg+xml; otherwise null (http, protocol-relative //host, javascript:, other data types, a backslash or a control character, an empty string, a non-string). null: no picture for this metric. |
+| `images.greenSpace` | string \| null | no | – | Image URL for greenSpace. Returned unchanged when it is an https URL, a relative path or a data URI of type png, jpeg, webp or svg+xml; otherwise null (http, protocol-relative //host, javascript:, other data types, a backslash or a control character, an empty string, a non-string). null: no picture for this metric. |
+| `images.emissions` | string \| null | no | – | Image URL for emissions. Returned unchanged when it is an https URL, a relative path or a data URI of type png, jpeg, webp or svg+xml; otherwise null (http, protocol-relative //host, javascript:, other data types, a backslash or a control character, an empty string, a non-string). null: no picture for this metric. |
 <!-- usage:end input -->
 
 ### What throws
@@ -115,12 +115,12 @@ The function takes two positional arguments. The schema [`city-metric-image.inpu
 <!-- usage:begin throws city-metric-image.input.schema.json -->
 | Input | Why | Error | Message |
 |---|---|---|---|
-| – | The function validates nothing; see the fallbacks below | – | – |
+| `images` = `["/a.png"]` | images is neither an object nor null (an array, a string, a number) | `TypeError` | `images must be an object { metric: url }` |
 <!-- usage:end throws -->
 
 ### What is accepted silently
 
-Every case below returns without an error; `null` is the function's answer for "no picture".
+`null` is the function's answer for "no picture".
 
 <!-- usage:begin fallbacks city-metric-image.input.schema.json -->
 | Input | Result (no error) |
@@ -130,11 +130,12 @@ Every case below returns without an error; `null` is the function's answer for "
 | `order` = `5` | Outside 0 to 4: null. |
 | `order` = `"2"` | A string is not a position: null. |
 | `images` missing | The placeholder tile of the selected metric, as an SVG data URI. |
-| `images.transit` missing | The selected metric has no image in your set: null, not the placeholder. |
+| `images.transit` missing | The placeholder tile of the metric you left out. |
+| `images.transit` = `null` | null for a metric: no picture for it. |
 | `images.transit` = `"http://cdn.example/transit.webp"` | Not https: null. |
 | `images.transit` = `"//cdn.example/transit.webp"` | Protocol-relative: null. |
 | `images.transit` = `"img/transit.webp"` | A relative path is returned unchanged. |
-| `images` = `null` | null in place of the object: null (only a missing argument selects the placeholders). |
+| `images` = `null` | null is no images: the placeholder tiles, as without the argument. |
 <!-- usage:end fallbacks -->
 
 Also tried: `https://` in capitals, `./x.jpg`, `../x.png`, `/static/x.svg`, a path with a query and fragment, and `data:image/png;base64,…` are returned unchanged; `javascript:`, `ftp:`, `blob:`, `data:text/html`, `data:image/gif`, a blank string, a number and an object return `null`. A URL may contain a space or a double quote and is returned as it is.
@@ -170,7 +171,7 @@ Both functions are pure and need no DOM. The returned URL is not HTML-escaped: a
 ## Limits and deviations worth knowing
 
 - Green space is position 3 and emissions position 4, unlike the order used by the other City components (emissions before green space). Use `METRIC_PARAMETER_ORDER`, not your own list.
-- A partial `images` object does not fall back to the placeholders for the metrics it leaves out.
+- A partial `images` object falls back to the placeholders for the metrics it leaves out, and to nothing (null) for a metric that is null or has a refused address. To show no placeholder at all, give null for every metric without a picture.
 - The placeholder art is this repository's own and differs from the source's pictures (SOURCE-metric-image.md D1); unsafe URLs return `null` instead of passing through (D2).
 - Defects found while writing this file are listed in [`docs/handoff/usage-docs.md`](../../../docs/handoff/usage-docs.md).
 

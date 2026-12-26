@@ -208,12 +208,17 @@ def type_text(schema: dict, root: dict) -> str:
     return ' \\| '.join(parts)
 
 
+# A text with at least one character that is not white space. The second form also refuses a lone byte order mark in engines
+# whose \s does not include U+FEFF (Python); the code refuses it through String.trim.
+NOT_BLANK = ('\\S', '[^\\s\\uFEFF]')
+
+
 def limits(schema: dict) -> str:
     keys = [('minimum', '≥ {}'), ('maximum', '≤ {}'), ('exclusiveMinimum', '> {}'), ('exclusiveMaximum', '< {}'),
             ('minItems', 'at least {} items'), ('maxItems', 'at most {} items'), ('minLength', 'at least {} characters'),
             ('minProperties', 'at least {} members'), ('pattern', 'pattern `{}`')]
-    parts = [fmt.format(schema[key]) for key, fmt in keys if key in schema and not (key == 'pattern' and schema[key] == '\\S')]
-    if schema.get('pattern') == '\\S':
+    parts = [fmt.format(schema[key]) for key, fmt in keys if key in schema and not (key == 'pattern' and schema[key] in NOT_BLANK)]
+    if schema.get('pattern') in NOT_BLANK:
         parts.append('not blank')
     return ', '.join(parts)
 

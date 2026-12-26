@@ -82,19 +82,19 @@
     },
     "badge": {
       "type": "string",
-      "pattern": "\\S",
+      "pattern": "[^\\s\\uFEFF]",
       "description": "Small upper-case label above the title. An empty string throws; leave it out for the default.",
       "default": "HOW TO READ"
     },
     "title": {
       "type": "string",
-      "pattern": "\\S",
+      "pattern": "[^\\s\\uFEFF]",
       "description": "Heading of the guide and accessible name of the dialog. Long titles wrap.",
       "x-required": "yes, for a guide of your own"
     },
     "subtitle": {
       "type": "string",
-      "pattern": "\\S",
+      "pattern": "[^\\s\\uFEFF]",
       "description": "Line under the title; in a panel it is also the dialog's description. Left out: no line. An empty string throws."
     },
     "items": {
@@ -139,17 +139,17 @@
           },
           "title": {
             "type": "string",
-            "pattern": "\\S",
+            "pattern": "[^\\s\\uFEFF]",
             "description": "Name of the visual."
           },
           "description": {
             "type": "string",
-            "pattern": "\\S",
+            "pattern": "[^\\s\\uFEFF]",
             "description": "What it shows. Plain text; long words break."
           },
           "tip": {
             "type": "string",
-            "pattern": "\\S",
+            "pattern": "[^\\s\\uFEFF]",
             "description": "Optional hint in italic accent colour under the description. An empty string throws."
           }
         }
@@ -157,7 +157,7 @@
     },
     "note": {
       "type": "string",
-      "pattern": "\\S",
+      "pattern": "[^\\s\\uFEFF]",
       "description": "Panel only: closing note under the items. Ignored in a card."
     },
     "sections": {
@@ -202,7 +202,7 @@
           },
           "title": {
             "type": "string",
-            "pattern": "\\S",
+            "pattern": "[^\\s\\uFEFF]",
             "description": "Section heading."
           },
           "items": {
@@ -241,12 +241,12 @@
                           },
                           "label": {
                             "type": "string",
-                            "pattern": "\\S",
+                            "pattern": "[^\\s\\uFEFF]",
                             "description": "Chip label."
                           },
                           "text": {
                             "type": "string",
-                            "pattern": "\\S",
+                            "pattern": "[^\\s\\uFEFF]",
                             "description": "Explanation under the label. Type the bullet yourself if you want one (the source writes \"● …\")."
                           }
                         }
@@ -271,7 +271,7 @@
                   "properties": {
                     "mark": {
                       "type": "string",
-                      "pattern": "\\S",
+                      "pattern": "[^\\s\\uFEFF]",
                       "description": "One or two characters in a small square in front of the row. mark and label go together: one without the other throws."
                     },
                     "tone": {
@@ -286,7 +286,7 @@
                     },
                     "label": {
                       "type": "string",
-                      "pattern": "\\S",
+                      "pattern": "[^\\s\\uFEFF]",
                       "description": "Bold label after the mark."
                     },
                     "description": {
@@ -294,7 +294,7 @@
                       "anyOf": [
                         {
                           "type": "string",
-                          "pattern": "\\S"
+                          "pattern": "[^\\s\\uFEFF]"
                         },
                         {
                           "type": "array",
@@ -310,17 +310,17 @@
                                 "properties": {
                                   "pill": {
                                     "type": "string",
-                                    "pattern": "\\S",
+                                    "pattern": "[^\\s\\uFEFF]",
                                     "description": "A small rounded label inside the sentence, e.g. the name of a button."
                                   },
                                   "strong": {
                                     "type": "string",
-                                    "pattern": "\\S",
+                                    "pattern": "[^\\s\\uFEFF]",
                                     "description": "A bold run."
                                   },
                                   "text": {
                                     "type": "string",
-                                    "pattern": "\\S",
+                                    "pattern": "[^\\s\\uFEFF]",
                                     "description": "A coloured run; needs tone."
                                   },
                                   "tone": {
@@ -402,7 +402,7 @@
       "properties": {
         "icon": {
           "type": "string",
-          "pattern": "\\S",
+          "pattern": "[^\\s\\uFEFF]",
           "description": "A character in front of the tip, normally an emoji.",
           "default": "💡"
         },
@@ -411,7 +411,7 @@
           "anyOf": [
             {
               "type": "string",
-              "pattern": "\\S"
+              "pattern": "[^\\s\\uFEFF]"
             },
             {
               "type": "array",
@@ -427,17 +427,17 @@
                     "properties": {
                       "pill": {
                         "type": "string",
-                        "pattern": "\\S",
+                        "pattern": "[^\\s\\uFEFF]",
                         "description": "A small rounded label inside the sentence, e.g. the name of a button."
                       },
                       "strong": {
                         "type": "string",
-                        "pattern": "\\S",
+                        "pattern": "[^\\s\\uFEFF]",
                         "description": "A bold run."
                       },
                       "text": {
                         "type": "string",
-                        "pattern": "\\S",
+                        "pattern": "[^\\s\\uFEFF]",
                         "description": "A coloured run; needs tone."
                       },
                       "tone": {

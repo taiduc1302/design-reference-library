@@ -163,7 +163,7 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 | `importers[0].quantityTonnes` missing | missing or not a finite number | `TypeError` | `importers[0].quantityTonnes must be a finite number` |
 | `importers` = `[{"name": "A", "valueUsd": 2, "quantityTonnes": 1}, {"nam…` | import flow: three rows but one has value 0 (a rule JSON Schema cannot express) | `RangeError` | `importers must contain at least 3 countries with value > 0` |
 | `selectedCountry.name` missing | selectedCountry given without a name | `TypeError` | `selectedCountry.name must be a non-empty string` |
-| `selectedCountry.name` = `"Ansel Quay"` | the short (alias) form of a country that is in one of the lists (a rule JSON Schema cannot express) | `RangeError` | `selectedCountry.name must be the full name "Ansel Quay Free Port", not its short form "Ansel Quay"` |
+| `selectedCountry.name` = `"Ansel Quay"` | the short (alias) form of a country that is in one of the lists, when no list holds that short name itself (a rule JSON Schema cannot express) | `RangeError` | `selectedCountry.name must be the full name "Ansel Quay Free Port", not its short form "Ansel Quay"` |
 | `selectedCountry.productionTonnes` missing | selectedCountry given without its production | `TypeError` | `selectedCountry.productionTonnes must be a finite number` |
 | `ranking` = `"unique"` | not "source" or "distinct" | `RangeError` | `ranking must be "source" or "distinct"` |
 <!-- usage:end throws -->

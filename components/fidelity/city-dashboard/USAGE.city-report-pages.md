@@ -133,14 +133,15 @@ The same state, with the rows written out, is `examples[1]` of [`city-report-pag
 | `shellFrameSvg` | `shellFrameSvg({ support = 'SUPPORT', supportY = 580.4, parts = '', emblem = EMBLEM, height = 720 } = {})` | 0 | The page frame for any content: |
 | `FRAME_SHAPES` | constant (object) | – | Frame shapes of the page SVGs: |
 | `pageYear` | `pageYear(state, page)` | 2 | Year filter seen by a page. |
-| `renderPerformancePage` | `renderPerformancePage(state, opts = {})` | 1 |  |
-| `renderRankingPage` | `renderRankingPage(state, opts = {})` | 1 |  |
-| `renderTemporalPage` | `renderTemporalPage(state, opts = {})` | 1 |  |
-| `renderOverviewPage` | `renderOverviewPage(state, opts = {})` | 1 |  |
-| `renderWelcomePage` | `renderWelcomePage(state, opts = {})` | 1 |  |
+| `renderPerformancePage` | `renderPerformancePage(state, options = {})` | 1 |  |
+| `renderRankingPage` | `renderRankingPage(state, options = {})` | 1 |  |
+| `renderTemporalPage` | `renderTemporalPage(state, options = {})` | 1 |  |
+| `renderOverviewPage` | `renderOverviewPage(state, options = {})` | 1 |  |
+| `renderWelcomePage` | `renderWelcomePage(state, options = {})` | 1 | `opts.coverArt` replaces the drawing: |
 | `WELCOME_ART` | constant (string) | – | Original placeholder art where the cover video was: |
-| `renderPanel` | `renderPanel(state, page, opts = {})` | 2 |  |
+| `renderPanel` | `renderPanel(state, page, options = {})` | 2 |  |
 | `renderCityReport` | `renderCityReport(state, options = {})` | 1 | One report page as HTML. |
+| `computeReportWarnings` | `computeReportWarnings(state)` | 1 | Sentences about what the page of `state` draws as the source draws it although it is probably not meant. |
 | `mountCityReport` | `mountCityReport(target, input, options = {})` | 2 | Mounts the report with navigation, filters, panels and the pages' interactions; returns { update, state, destroy }. |
 
 `city-report-tutorial.mjs`
@@ -157,10 +158,12 @@ The same state, with the rows written out, is `examples[1]` of [`city-report-pag
   - `onAction(action, state)`: called for buttons the report does not handle itself. The sidebar's Tutorial button sends `'tutorial'`.
   - `hrefFor(pageName)`: return an address to make the navigator entries real links (for a site with one address per page); a link whose address does not start with `#` is left to the browser. Default: buttons only.
   - `animate: false` switches off the count-up of the rank numbers and the entrance animations (default: on, unless the reader prefers reduced motion).
-  - `idPrefix`: stem of the ids of the embedded cards. A second report on one page gets its own automatically.
+  - `idPrefix`: stem of every id of the report. The second and later City pages of a document (this report or the Executive Summary alone) get their own automatically (`cty2`, `cty3`, …).
+  - `coverArt` is an option of `renderCityReport` only.
 
-  The handle has `update(patch)` (merged into the state; calls `onChange`), the read-only `state`, and `destroy()`. Call `destroy()` when you remove the page. `target` must be a DOM element; nothing checks it.
-- **`renderCityReport(state, { idPrefix, animate, hrefFor, coverArt })`** returns one page as a string. `coverArt` replaces the drawing of the Welcome page with your own inline SVG markup (it is inserted as it is: never pass text you did not write).
+  The handle has `update(patch)` (merged into the state; calls `onChange`; when the merged state is refused it throws, and page and state stay as they were), the read-only `state`, and `destroy()`. Call `destroy()` when you remove the page. Throws `TypeError: target must be a DOM element` when `target` has no `replaceChildren`.
+- **`renderCityReport(state, { idPrefix, animate, hrefFor, coverArt })`** returns one page as a string. `coverArt` replaces the drawing of the Welcome page with your own inline SVG markup. It is trusted: the string is inserted as it is, scripts included, so never pass text that comes from a user or from data. Anything but a string throws `TypeError: coverArt must be a string of SVG markup`.
+- **`computeReportWarnings(state)`** returns a list of sentences about what the page of `state` draws as the source draws it although it is probably not meant: the calendar year in the header without a year filter, data that does not run from 2015 to 2024, a city or a year without rows, rows of cities that are not listed, several rows for one city and year, a score outside 0 to 100. It is empty for ordinary input and for the Welcome page; nothing of it is printed.
 - `renderPerformancePage`, `renderRankingPage`, `renderTemporalPage`, `renderOverviewPage` and `renderWelcomePage` return the inside of one page without the canvas wrapper, and `renderPanel(state, page, opts)` the open panel; `renderCityReport` calls them. `pageFrameSvg`, `shellFrameSvg` and `FRAME_SHAPES` draw the page backgrounds; `pageYear(state, page)` tells which of the two year filters a page uses.
 - **`createReportTutorial(reportTarget, host, options)`** (`city-report-tutorial.mjs`) connects the [City tutorial](../city-tutorial/USAGE.md) to the report: pass its `onAction` to `mountCityReport`, and a `host` element that covers the report. It returns `{ onAction, open(pageName, step), close(), isOpen, destroy() }`. `options.onAction` receives every action other than `tutorial`; `options.tutorial` is merged into the `mountTutorial` options. `TUTORIAL_PAGES` and `TUTORIAL_TARGETS` map the report's pages and visuals to the tutorial's.
 - `REPORT_PAGES`, `PAGE_SOURCES`, `REPORT_LAYOUT`, `PANEL_LAYOUT` and `WELCOME_ART` are tables and art.
@@ -199,12 +202,12 @@ Schema: [`city-report-pages.input.schema.json`](./city-report-pages.input.schema
 |---|---|---|---|---|
 | `data` | object | yes | – | The model: the list of cities and one row of five scores per city and year. Needed by every page except Welcome; without it those pages throw. |
 | `data.cities` | array of object | yes | – | The cities of the City filter and of the counts ("out of 6 cities"). A city without rows is listed but has no values. |
-| `data.cities[].city` | string | yes | – | Name; the key that rows refer to, printed as it is. |
+| `data.cities[].city` | string | yes | – | Name; the key that rows refer to, printed as it is. Limits: not blank. |
 | `data.cities[].state` | string | no | – | Not printed by these pages (a column of the source model). |
 | `data.cities[].country` | string | no | – | Not printed by these pages. |
 | `data.cities[].region` | string | no | – | Not printed by these pages. |
 | `data.rows` | array of object | yes | – | One row per city and year. May be empty: the pages show their frames without values. The source report covers 2015 to 2024 and several texts assume that span (see limits). |
-| `data.rows[].city` | string | yes | – | Must equal the city member of an entry of cities; a row for an unknown or missing city still counts in the all-cities averages. |
+| `data.rows[].city` | string | yes | – | Must equal the city member of an entry of cities; a row for a city that is not listed still counts in the all-cities averages (computeReportWarnings names it). Limits: not blank. |
 | `data.rows[].year` | integer | yes | – | Calendar year. |
 | `data.rows[].LivabilityComposite` | number \| null | no | – | Livability score, higher is better. A missing or null score is a blank: the visuals that need it stay empty. |
 | `data.rows[].HousingAffordabilityIndex` | number \| null | no | – | Housing affordability index. The source treats a lower value as better in its texts ("less affordable than average"). |
@@ -212,10 +215,10 @@ Schema: [`city-report-pages.input.schema.json`](./city-report-pages.input.schema
 | `data.rows[].GreenSpacePct` | number \| null | no | – | Green space in per cent, higher is better. |
 | `data.rows[].EmissionsIndex` | number \| null | no | – | Emissions index, lower is better. |
 | `page` | "Welcome" \| "Executive Summary" \| "Performance" \| "Ranking" \| "Temporal Analysis" \| "10 Year Overview" | no | `"Welcome"` | The page to show. Any other value shows Welcome. 10 Year Overview is not in the sidebar; a button on the Performance and Temporal Analysis pages leads to it. |
-| `city` | string \| null | no | `null` | City filter. null or missing: all cities (averages; the rank cards and some sentences stay empty or say "Select a city to compare"). A name that is not in the data leaves most visuals empty and makes the 10 Year Overview page throw. |
-| `year` | integer \| null | no | `null` | Year filter of the Executive Summary, Performance and Ranking pages. null or missing: all years are averaged, and the page header prints the current calendar year (see limits). A year without rows leaves the visuals empty. |
+| `city` | string \| null | no | `null` | City filter. null or missing: all cities (averages; the rank cards and some sentences stay empty or say "Select a city to compare"). A name that is not in the data, or a city without rows, leaves the visuals empty on every page. Limits: not blank. |
+| `year` | integer \| null | no | `null` | Year filter of the Executive Summary, Performance and Ranking pages. null or missing: all years are averaged, and the page header prints the current calendar year unless allYearsLabel is given (see limits). A year without rows leaves the visuals empty. |
 | `periodYear` | integer \| null | no | `null` | Year filter of the Temporal Analysis and 10 Year Overview pages, which normally show the whole period. Set by the filter pane on those pages. null: all years. |
-| `metricOrder` | 0 \| 1 \| 2 \| 3 \| 4 | no | `0` | Executive Summary page: the selected metric tile. 0 Livability Index, 1 Housing Affordability, 2 Transit Quality, 3 Green Space, 4 Emissions. Another number counts as 0. |
+| `metricOrder` | 0 \| 1 \| 2 \| 3 \| 4 | no | `0` | Executive Summary page: the selected metric tile. 0 Livability Index, 1 Housing Affordability, 2 Transit Quality, 3 Green Space, 4 Emissions. Another value throws. |
 | `view` | "Trend" \| "Compare" \| "Ranking" | no | `"Trend"` | Executive Summary page: which of the three views is shown below the cards. Another value counts as Trend. |
 | `panel` | "filter" \| "notifications" \| null | no | `null` | An open panel over the page: the filter pane (City and Year) or the notifications. Not drawn on the Welcome page. Another value: no panel. |
 | `decimal` | string | no | `"."` | Decimal separator in the native charts and the history table ("," prints 74,8). The HTML cards always print a point. |
@@ -236,6 +239,7 @@ Schema: [`city-report-pages.input.schema.json`](./city-report-pages.input.schema
 | `welcomeLink.label` | string | no | `"LEARN MORE"` | Text drawn on the button and its accessible name. |
 | `tileImages` | object | no | – | Executive Summary page: pictures for the five metric tiles, keyed by metricOrder ("0" to "4"). Without it the tiles show this library's own drawings. |
 | `tileImages.<key>` | string | no | – | Image address for one tile. |
+| `allYearsLabel` | string \| null | no | `null` | Text for the header of these three pages after "Year:" when no year is selected, for example "All years". Without it the header prints the current calendar year, as the source does. Limits: not blank. |
 <!-- usage:end input -->
 
 ### What throws
@@ -247,9 +251,18 @@ Schema: [`city-report-pages.input.schema.json`](./city-report-pages.input.schema
 | `data` missing | no data on a page other than Welcome | `TypeError` | `state.data must have cities and rows arrays` |
 | `data.cities` missing | cities or rows missing or not an array | `TypeError` | `state.data must have cities and rows arrays` |
 | `data.rows` missing | as above (pass an empty array when you have no rows yet) | `TypeError` | `state.data must have cities and rows arrays` |
+| `data.cities[0].city` missing | a city without a name | `TypeError` | `state.data.cities[0].city must be a non-empty string` |
+| `data.rows[0].city` missing | a row without a city | `TypeError` | `state.data.rows[0].city must be a non-empty string` |
+| `data.rows[0].year` missing | a row without an integer year | `TypeError` | `state.data.rows[0].year must be an integer year` |
+| `data.rows[0].TransitScore` = `"70"` | a score that is neither a finite number nor null | `TypeError` | `state.data.rows[0].TransitScore must be a finite number or null` |
+| `city` = `""` | empty, blank or not a string | `TypeError` | `state.city must be a non-empty string` |
+| `year` = `"2024"` | a year that is not an integer | `TypeError` | `state.year must be an integer year` |
+| `periodYear` = `"2024"` | the same for the other year filter | `TypeError` | `state.periodYear must be an integer year` |
+| `metricOrder` = `9` | a number other than 0 to 4 | `RangeError` | `state.metricOrder must be an integer from 0 to 4` |
+| `allYearsLabel` = `" "` | empty, blank or not a string | `TypeError` | `state.allYearsLabel must be a non-empty string` |
 <!-- usage:end throws -->
 
-Thrown by one page only: the 10 Year Overview page with a `city` that has no rows throws `RangeError: series has no year in the sparkline range`, and with a `pillHighlight` other than the two values `RangeError: highlight must be "top3" or "all-years"`. An `idPrefix` with characters other than letters, digits, `-` and `_` throws `TypeError` on the pages that draw cards.
+The Welcome page reads no data and checks none. Thrown by one page only: the 10 Year Overview page with a `pillHighlight` other than the two values throws `RangeError: highlight must be "top3" or "all-years"`. An `idPrefix` with characters other than letters, digits, `-` and `_` throws `TypeError` on every page.
 
 ### What is accepted silently
 
@@ -259,9 +272,11 @@ Thrown by one page only: the 10 Year Overview page with a `city` that has no row
 | `page` missing | The Welcome page. |
 | `page` = `"Summary"` | An unknown page name: the Welcome page. |
 | `city` missing | All cities: averages, and the insight says "No City". |
-| `city` = `"Atlantis"` | A city that is not in the data: the page frame without values (no error on this page). |
+| `city` = `"Atlantis"` | A city that is not in the data: the page frame without values, on every page. computeReportWarnings(state) names it. |
 | `year` = `2019` | The scores of 2019. |
-| `year` = `2030` | A year without rows: the page frame without values. |
+| `year` = `2030` | A year without rows: the page frame without values. computeReportWarnings(state) names it. |
+| `year` missing | The mean of all years; the header prints the current calendar year (source behaviour), and computeReportWarnings(state) says so. |
+| `allYearsLabel` = `"All years"` | No effect while a year is selected; with `year: null` the header reads "Year: All years". |
 | `periodYear` missing | No effect on this page. |
 | `metricOrder` missing | No effect on this page; Livability Index on the Executive Summary page. |
 | `view` missing | No effect on this page; Trend on the Executive Summary page. |
@@ -271,9 +286,6 @@ Thrown by one page only: the 10 Year Overview page with a `city` that has no row
 | `welcomeText` missing | No effect on this page; the default cover texts on the Welcome page. |
 | `welcomeLink` missing | No effect on this page; no link button on the Welcome page. |
 | `data.rows` = `[]` | No rows: the page frame without values. |
-| `data.cities[0].city` missing | A city without a name is skipped by the filter pane. |
-| `data.rows[0].city` missing | A row without a city belongs to no city but still counts in the all-cities averages. |
-| `data.rows[0].year` missing | A row without a year is in no year. |
 | `data.rows[0].TransitScore` = `null` | A blank score for one year (2015 here): the 2024 page is unchanged. |
 | `page` = `"Executive Summary"` | The Executive Summary page (the same markup as the city-executive-summary item). |
 | `page` = `"Ranking"` | The Ranking page. |
@@ -282,7 +294,7 @@ Thrown by one page only: the 10 Year Overview page with a `city` that has no row
 | `welcomeLink.href` missing | A link without an address is not drawn (Welcome page); no effect on this page. |
 <!-- usage:end fallbacks -->
 
-Not validated: the rows themselves. A score written as a string, a score outside 0 to 100, two rows for one city and year, or a row for a city that is not listed are all taken as they are.
+Not refused, but named by `computeReportWarnings(state)`: a score outside 0 to 100, two rows for one city and year (they are averaged), a row for a city that is not listed.
 
 ## Hard-wired copy
 
@@ -355,11 +367,11 @@ Known gaps:
 
 ## Limits and deviations worth knowing
 
-- The period is fixed in the wording: the header of the Temporal Analysis and 10 Year Overview pages prints "Period: 2015-2024", and the trend sentences say "over 10 years" and "of 10 years above avg" for any data (measured with rows from 2021 to 2027). The peak cards say "10-Year Analysis" likewise.
-- With `year: null` the three pages that use it average all years, and their header prints the current calendar year ("Year: 2026" when run in 2026).
+- The period is fixed in the wording: the header of the Temporal Analysis and 10 Year Overview pages prints "Period: 2015-2024", and the trend sentences say "over 10 years" and "of 10 years above avg" for any data (measured with rows from 2021 to 2027). The peak cards say "10-Year Analysis" likewise. This is the source's wording; `computeReportWarnings(state)` says when the data has other years.
+- With `year: null` the three pages that use it average all years, and their header prints the current calendar year ("Year: 2026" when run in 2026), as the source's header measures do (`SELECTEDVALUE(Year, YEAR(TODAY()))`). Pass `allYearsLabel: 'All years'` to print that text instead.
 - With no city selected the Performance insight starts "No City demonstrates …".
 - The filter pane prints "Last refreshed 16/01/2026", a fixed date of the source.
-- The filter pane and the notifications panel use fixed ids (`cty-fp-title`); with two reports on one page only one should have a panel open.
+- Two reports rendered as strings share their ids unless you pass `idPrefix`; mounted reports get a prefix by themselves.
 - Photographs, the video and the event branding of the source are replaced by this library's own drawings and neutral text (deviations D1, DW1, DW2, DW4).
 - Defects found while writing this file are listed in [`docs/handoff/usage-docs.md`](../../../docs/handoff/usage-docs.md).
 

@@ -303,7 +303,8 @@ let counter = 0;
  * `label` (option) is the accessible name of the section in place of its heading, for a page that
  * shows several panels with the same heading. Without it the section is named by its <h2>.
  */
-export function renderNotificationsPanel(view, { idPrefix, label } = {}) {
+export function renderNotificationsPanel(view, options = {}) {
+  const { idPrefix, label } = options ?? {};
   if (!view || typeof view !== 'object') throw new TypeError('view must be an object');
   const e = escapeHtml;
   if (view.empty !== undefined) {

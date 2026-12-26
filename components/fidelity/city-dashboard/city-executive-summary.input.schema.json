@@ -31,7 +31,7 @@
             "properties": {
               "city": {
                 "type": "string",
-                "pattern": "\\S",
+                "pattern": "[^\\s\\uFEFF]",
                 "description": "City name; the key that `rows[].city` and the selected `city` must match exactly."
               },
               "state": {
@@ -62,31 +62,47 @@
             "properties": {
               "city": {
                 "type": "string",
-                "description": "City the row belongs to."
+                "description": "City the row belongs to. A city that `cities` does not list counts in the averages of all cities only.",
+                "pattern": "[^\\s\\uFEFF]"
               },
               "year": {
                 "type": "integer",
                 "description": "Calendar year."
               },
               "LivabilityComposite": {
-                "type": "number",
-                "description": "Livability score; higher is better. Drives the first two cards and metric 0. Missing, null or not a number: no value for that city and year (the row is skipped in every average)."
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Livability score; higher is better. Drives the first two cards and metric 0. Missing or null: no value for that city and year (the row is skipped in every average); anything else that is no finite number throws."
               },
               "HousingAffordabilityIndex": {
-                "type": "number",
-                "description": "Housing cost index; lower is better. Metric 1. Missing, null or not a number: no value for that city and year (the row is skipped in every average)."
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Housing cost index; lower is better. Metric 1. Missing or null: no value for that city and year (the row is skipped in every average); anything else that is no finite number throws."
               },
               "TransitScore": {
-                "type": "number",
-                "description": "Transit score; higher is better. Metric 2. Missing, null or not a number: no value for that city and year (the row is skipped in every average)."
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Transit score; higher is better. Metric 2. Missing or null: no value for that city and year (the row is skipped in every average); anything else that is no finite number throws."
               },
               "GreenSpacePct": {
-                "type": "number",
-                "description": "Green space in per cent; higher is better. Metric 3 (no tile). Missing, null or not a number: no value for that city and year (the row is skipped in every average)."
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Green space in per cent; higher is better. Metric 3 (no tile). Missing or null: no value for that city and year (the row is skipped in every average); anything else that is no finite number throws."
               },
               "EmissionsIndex": {
-                "type": "number",
-                "description": "Emissions index; lower is better. Metric 4. Missing, null or not a number: no value for that city and year (the row is skipped in every average)."
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Emissions index; lower is better. Metric 4. Missing or null: no value for that city and year (the row is skipped in every average); anything else that is no finite number throws."
               }
             }
           }
@@ -99,7 +115,8 @@
         "null"
       ],
       "default": null,
-      "description": "The selected city. null or missing: \"All Cities\" (averages over every city, no rank). A name that is in no row is not an error: the cards are empty."
+      "description": "The selected city, one of data.cities. null or missing: \"All Cities\" (averages over every city, no rank). A name that is not listed throws; a listed city without a row for the year has empty cards.",
+      "pattern": "[^\\s\\uFEFF]"
     },
     "year": {
       "type": [
@@ -107,7 +124,7 @@
         "null"
       ],
       "default": null,
-      "description": "The selected year for the four cards and for the Compare and Ranking views. null or missing: the cards average all years, the views use the latest year of the data, and the header prints the current calendar year (source behaviour)."
+      "description": "The selected year for the four cards and for the Compare and Ranking views. null or missing: the cards average all years, the views use the latest year of the data, and the header prints the current calendar year (source behaviour) unless allYearsLabel is given. A year without any row throws."
     },
     "metricOrder": {
       "type": [
@@ -117,7 +134,7 @@
       "minimum": 0,
       "maximum": 4,
       "default": 0,
-      "description": "The metric of the tiles and of the Trend, Compare and Ranking views: 0 Livability Index, 1 Housing Affordability, 2 Transit Quality, 3 Green Space, 4 Emissions. Green Space has no tile, so with 3 no tile is marked. The four cards do not depend on it."
+      "description": "The metric of the tiles and of the Trend, Compare and Ranking views: 0 Livability Index, 1 Housing Affordability, 2 Transit Quality, 3 Green Space, 4 Emissions. Green Space has no tile, so with 3 no tile is marked. The four cards do not depend on it. null or missing: 0. Another value throws."
     },
     "view": {
       "enum": [
@@ -155,6 +172,15 @@
       "type": "string",
       "default": ".",
       "description": "Decimal separator of the chart labels, the Compare columns and the Ranking table (the source screenshot uses a comma). The cards and sentences always use a full stop."
+    },
+    "allYearsLabel": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "[^\\s\\uFEFF]",
+      "default": null,
+      "description": "Text for the header after \"Year:\" when no year is selected, for example \"All years\". Without it the header prints the current calendar year, as the source does."
     }
   },
   "x-throws": [
@@ -163,69 +189,156 @@
       "mutation": {
         "set": null
       },
-      "when": "input is null or not an object: the engine's own error",
+      "when": "input is not an object (null, a string, an array)",
       "error": "TypeError",
-      "message": "Cannot read properties of null (reading 'view')"
+      "message": "input must be an object"
     },
     {
       "pointer": "/data",
       "mutation": "remove",
-      "when": "no data: the engine's own error",
+      "when": "no data",
       "error": "TypeError",
-      "message": "Cannot read properties of undefined (reading 'rows')"
+      "message": "data must have cities and rows arrays"
     },
     {
       "pointer": "/data/rows",
       "mutation": "remove",
-      "when": "no rows: the engine's own error",
+      "when": "rows missing or not an array (an empty array is a page without data yet)",
       "error": "TypeError",
-      "message": "Cannot read properties of undefined (reading 'filter')"
+      "message": "data must have cities and rows arrays"
     },
     {
       "pointer": "/data/cities",
       "mutation": "remove",
-      "when": "no cities: the engine's own error",
+      "when": "cities missing or not an array",
       "error": "TypeError",
-      "message": "Cannot read properties of undefined (reading 'map')"
+      "message": "data must have cities and rows arrays"
+    },
+    {
+      "pointer": "/data/cities/0/city",
+      "mutation": "remove",
+      "when": "a city without a name",
+      "error": "TypeError",
+      "message": "data.cities[0].city must be a non-empty string"
+    },
+    {
+      "pointer": "/data/cities/1/city",
+      "mutation": {
+        "set": "Port Maren"
+      },
+      "schemaValid": true,
+      "when": "a city listed twice (a rule JSON Schema cannot express)",
+      "error": "RangeError",
+      "message": "data.cities[1].city \"Port Maren\" is listed twice"
     },
     {
       "pointer": "/data/rows/3",
       "mutation": {
         "set": null
       },
-      "when": "a row that is null: the engine's own error",
+      "when": "a row that is not an object",
       "error": "TypeError",
-      "message": "Cannot read properties of null (reading 'city')"
-    }
-  ],
-  "x-fallbacks": [
-    {
-      "pointer": "/data/cities/0/city",
-      "mutation": "remove",
-      "schemaValid": false,
-      "contains": [
-        "out of 5 cities"
-      ],
-      "result": "A city without a name still counts in \"out of 5 cities\" but owns no row."
+      "message": "data.rows[3] must be an object"
     },
     {
       "pointer": "/data/rows/0/city",
       "mutation": "remove",
-      "schemaValid": false,
-      "notContains": [
-        "2015: 62.3 (benchmark"
-      ],
-      "result": "A row without a city belongs to nobody: Port Maren loses its 2015 point."
+      "when": "a row without a city",
+      "error": "TypeError",
+      "message": "data.rows[0].city must be a non-empty string"
     },
     {
       "pointer": "/data/rows/0/year",
       "mutation": "remove",
-      "schemaValid": false,
-      "notContains": [
-        "2015: 62.3 (benchmark"
-      ],
-      "result": "A row without a year is in no year: the same lost point."
+      "when": "a row without an integer year",
+      "error": "TypeError",
+      "message": "data.rows[0].year must be an integer year"
     },
+    {
+      "pointer": "/data/rows/0/TransitScore",
+      "mutation": {
+        "set": "62.3"
+      },
+      "when": "a score that is neither a finite number nor null",
+      "error": "TypeError",
+      "message": "data.rows[0].TransitScore must be a finite number or null"
+    },
+    {
+      "pointer": "/city",
+      "mutation": {
+        "set": ""
+      },
+      "when": "empty, blank or not a string",
+      "error": "TypeError",
+      "message": "city must be a non-empty string"
+    },
+    {
+      "pointer": "/city",
+      "mutation": {
+        "set": "Nowhere"
+      },
+      "schemaValid": true,
+      "when": "a city that data.cities does not list (a rule JSON Schema cannot express)",
+      "error": "RangeError",
+      "message": "city \"Nowhere\" is not in data.cities"
+    },
+    {
+      "pointer": "/year",
+      "mutation": {
+        "set": "2024"
+      },
+      "when": "a year that is not an integer",
+      "error": "TypeError",
+      "message": "year must be an integer year"
+    },
+    {
+      "pointer": "/year",
+      "mutation": {
+        "set": 2030
+      },
+      "schemaValid": true,
+      "when": "a year without any row (a rule JSON Schema cannot express)",
+      "error": "RangeError",
+      "message": "year 2030 has no row in data.rows"
+    },
+    {
+      "pointer": "/metricOrder",
+      "mutation": {
+        "set": 9
+      },
+      "when": "a number other than 0 to 4",
+      "error": "RangeError",
+      "message": "metricOrder must be an integer from 0 to 4"
+    },
+    {
+      "pointer": "/metricOrder",
+      "mutation": {
+        "set": "1"
+      },
+      "when": "not a number",
+      "error": "TypeError",
+      "message": "metricOrder must be an integer from 0 to 4"
+    },
+    {
+      "pointer": "/allYearsLabel",
+      "mutation": {
+        "set": " "
+      },
+      "when": "empty, blank or not a string",
+      "error": "TypeError",
+      "message": "allYearsLabel must be a non-empty string"
+    },
+    {
+      "pointer": "/tileImages",
+      "mutation": {
+        "set": "./transit.webp"
+      },
+      "when": "tileImages is not an object keyed by metric order (a string, an array)",
+      "error": "TypeError",
+      "message": "tileImages must be an object { metric order: url }"
+    }
+  ],
+  "x-fallbacks": [
     {
       "pointer": "/city",
       "mutation": "remove",
@@ -237,20 +350,6 @@
       "result": "\"All Cities\": averages over all cities (livability 65.8, gap +0.0), and the rank card has no rank."
     },
     {
-      "pointer": "/city",
-      "mutation": {
-        "set": "Nowhere"
-      },
-      "contains": [
-        "Nowhere",
-        "-65.8"
-      ],
-      "notContains": [
-        "63.4"
-      ],
-      "result": "An unknown city is not refused: no livability value, and the gap reads -65.8 (nothing minus the average)."
-    },
-    {
       "pointer": "/year",
       "mutation": "remove",
       "contains": [
@@ -260,28 +359,7 @@
       "notContains": [
         "63.4"
       ],
-      "result": "The cards show the mean of all years (60.8 instead of 63.4); the views still use 2024."
-    },
-    {
-      "pointer": "/year",
-      "mutation": {
-        "set": "2024"
-      },
-      "schemaValid": false,
-      "notContains": [
-        "63.4"
-      ],
-      "result": "A year as text matches no row: empty cards, no error."
-    },
-    {
-      "pointer": "/year",
-      "mutation": {
-        "set": 2030
-      },
-      "notContains": [
-        "63.4"
-      ],
-      "result": "A year without rows: empty cards, no error."
+      "result": "The cards show the mean of all years (60.8 instead of 63.4); the views still use 2024. The header prints the current calendar year, and computeExecutiveModel(data, state).warnings says so."
     },
     {
       "pointer": "/metricOrder",
@@ -300,17 +378,6 @@
         "Green Space: selected city versus all-cities benchmark, 2015–2024"
       ],
       "result": "Green Space is charted although it has no tile."
-    },
-    {
-      "pointer": "/metricOrder",
-      "mutation": {
-        "set": 9
-      },
-      "schemaValid": false,
-      "contains": [
-        "Metric: selected city versus all-cities benchmark, 2015–2024"
-      ],
-      "result": "Outside 0 to 4: the header says Livability Index, the chart is empty and is named \"Metric\"."
     },
     {
       "pointer": "/view",
@@ -376,6 +443,26 @@
         "<img src='./transit.webp' alt=''>"
       ],
       "result": "The Transit tile shows your picture."
+    },
+    {
+      "pointer": "/allYearsLabel",
+      "mutation": {
+        "set": "All years"
+      },
+      "notContains": [
+        "All years"
+      ],
+      "result": "No effect while a year is selected; with `year: null` the header reads \"Year: All years\"."
+    },
+    {
+      "pointer": "/data/rows/0/TransitScore",
+      "mutation": {
+        "set": null
+      },
+      "contains": [
+        "63.4"
+      ],
+      "result": "A blank score for one year (2015 here): skipped in the averages."
     }
   ],
   "examples": [

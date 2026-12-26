@@ -644,3 +644,166 @@ test('rank card: static markup shows the final rank; escaped; no inline script',
   assert.ok(!renderRankCard(evil, { idPrefix: 'r' }).includes('<x>'));
   assert.throws(() => computeRankCardModel({ ...BASE_RANK_CARDS[0], city: 'Nowhere' }), /no row for Nowhere/);
 });
+
+// ------------------------------------------------------------------ defects closed on 2026-12-25, second pass
+import { mountSparkline } from '../fidelity/city-trend-sparkline/city-trend-sparkline.mjs';
+import { formatDax as formatScore } from '../fidelity/city-shared/city-shared.mjs';
+
+const TEN_YEARS = SPARK_STATES.full.series;
+
+test('sparkline: an input without the city member is an error; null still means "no city selected" (CTS-4)', () => {
+  const { city, ...rest } = SPARK_STATES.full;
+  const missing = { name: 'TypeError', message: 'city is required: pass the name, or null when no city is selected (nothing is then drawn)' };
+  for (const fn of [computeSparklineModel, sparklineSvg, renderSparkline, renderSparklineImage, sparklineLabel]) {
+    assert.throws(() => fn(rest), missing, fn.name);
+    assert.throws(() => fn({ ...rest, city: undefined }), missing, fn.name);
+  }
+  assert.equal(renderSparklineImage({ ...rest, city: null }), '');
+  assert.notEqual(renderSparklineImage({ ...rest, city }), '');
+});
+
+test('sparkline: mounting with null options and an array as input (OPT-1, CPI-1)', () => {
+  assert.throws(() => computeSparklineModel([]), { name: 'TypeError', message: 'input must be an object' });
+  const host = { replaceChildren() {}, ownerDocument: { createElement: () => ({ content: null, set innerHTML(html) { host.html = html; } }) } };
+  mountSparkline(host, SPARK_STATES.full, null);
+  assert.equal(host.html, renderSparklineImage(SPARK_STATES.full));
+});
+
+test('sparkline: the model names a score outside 0 to 100 (CPI-2)', () => {
+  const series = { ...TEN_YEARS, emissions: TEN_YEARS.emissions.map((r) => (r.year === 2019 ? { year: 2019, value: 427 } : r)) };
+  assert.deepEqual(computeSparklineModel({ ...SPARK_STATES.full, series }).warnings,
+    ['series.emissions for 2019 is 427, outside 0 to 100: the source has no range check and draws it as it is.']);
+  assert.deepEqual(computeSparklineModel(SPARK_STATES.full).warnings, []);
+});
+
+test('FORMAT of the City measures prints no exponent and no stray digits for a very large value (CPI-2)', () => {
+  assert.equal(formatScore(1e21, '0.0'), '1000000000000000000000.0');
+  assert.equal(formatScore(1e21, '0.00'), '1000000000000000000000.00');
+  assert.equal(formatScore(-1e21, '+0.0;-0.0'), '-1000000000000000000000.0');
+  assert.equal(formatScore(700000000.25, '0.00'), '700000000.25');
+});
+
+test('performance insight: an array is not an input, and the model names a score outside 0 to 100 (CPI-1, CPI-2)', () => {
+  for (const bad of [[], [1], null, 'x']) assert.throws(() => computePerformanceInsightModel(bad), { name: 'TypeError', message: 'input must be an object' });
+  assert.deepEqual(computePerformanceInsightModel(BASE_INSIGHT).warnings, []);
+  const odd = { ...BASE_INSIGHT, scores: { ...BASE_INSIGHT.scores, transit: 1e21, greenSpace: -3 } };
+  assert.deepEqual(computePerformanceInsightModel(odd).warnings,
+    ['scores.transit is 1e+21, outside 0 to 100 (and 1 more): the source has no range check and draws it as it is.']);
+  assert.match(renderPerformanceInsight(odd), /\(1000000000000000000000\.0%\)/, 'printed in full, without an exponent');
+});
+
+import { mountDimensionCard } from '../fidelity/city-dimension-card/city-dimension-card.mjs';
+
+const transitCard = (rows, more = {}) => ({ dimension: 'transit', city: 'Larkhaven', series: { transit: rows.map(([year, value]) => ({ year, value })) }, ...more });
+const axisTexts = (input) => [...dimensionSparklineSvg(input).matchAll(/<text x='(\d+)'[^>]*text-anchor='(\w+)'>(\d+)</g)].map((m) => `${m[3]} ${m[2]} ${m[1]}`);
+const altOf = (input) => renderDimensionCard(input).match(/ alt="([^"]*)"/)[1];
+
+test('dimension card: the fixed year labels stay as in the source; the model says so, yearLabels "data" names the last year (CDC-1)', () => {
+  const short = transitCard([[2018, 60], [2019, 62], [2020, 61]]);
+  assert.deepEqual(axisTexts(short), ['2015 start 5', '2020 middle 46', '2024 end 46'], 'default: the literals of the measure');
+  assert.deepEqual(computeDimensionCardModel(short).warnings,
+    ['the last label is the literal 2024 of the source, but the data ends in 2020: "2024" stands under the point of 2020. Pass yearLabels: "data".']);
+  const named = (rows) => axisTexts(transitCard(rows, { yearLabels: 'data' }));
+  assert.deepEqual(named([[2018, 60], [2019, 62], [2020, 61]]), ['2015 start 5', '2020 end 46']);
+  assert.deepEqual(named([[2015, 60], [2022, 61]]), ['2015 start 5', '2020 middle 46', '2022 end 62']);
+  assert.deepEqual(named([[2016, 61]]), ['2016 end 13'], 'no label where two would touch');
+  assert.deepEqual(named([[2015, 61]]), ['2015 start 5']);
+  assert.deepEqual(computeDimensionCardModel({ ...short, yearLabels: 'data' }).warnings, []);
+  for (const card of BASE_CARDS) assert.equal(dimensionSparklineSvg({ ...card, yearLabels: 'data' }), dimensionSparklineSvg(card), 'data up to 2024: the same drawing');
+  assert.equal(altOf(short), 'Avg Transit Score 2018–2020', 'the text alternative names the years that have data');
+  assert.equal(altOf(transitCard([[2021, 61]])), 'Avg Transit Score 2021');
+  assert.throws(() => computeDimensionCardModel({ ...short, yearLabels: 'years' }), { name: 'RangeError', message: 'yearLabels must be "source" or "data"' });
+});
+
+test('dimension card: a selected year outside 2015 to 2024 is not called marked (CDC-2)', () => {
+  const late = transitCard([[2023, 60], [2024, 62], [2026, 64]], { year: 2026 });
+  assert.equal(altOf(late), 'Avg Transit Score 2023–2024', 'the dot is outside the image');
+  assert.equal(altOf({ ...late, year: 2024 }), 'Avg Transit Score 2023–2024, 2024 marked');
+  const model = computeDimensionCardModel(late);
+  assert.equal(model.valueText, '64.0');
+  assert.deepEqual(model.warnings, ['year 2026 is outside 2015 to 2024, the years of the sparkline: its value is printed, but no dot marks it.']);
+  for (const card of BASE_CARDS) assert.deepEqual(computeDimensionCardModel(card).warnings, []);
+});
+
+test('dimension card: null options, an array as input, a score outside 0 to 100 (OPT-1, CPI-1, CPI-2)', () => {
+  const card = BASE_CARDS[1];
+  const plain = (html) => html.replace(/cdc-\d+/g, 'cdc');
+  assert.equal(plain(renderDimensionCard(card, null)), plain(renderDimensionCard(card)));
+  assert.equal(dimensionSparklineSvg(card, null), dimensionSparklineSvg(card));
+  const host = { replaceChildren() {}, addEventListener() {}, removeEventListener() {}, ownerDocument: { addEventListener() {}, removeEventListener() {}, createElement: () => ({ content: null, set innerHTML(html) { host.html = html; } }) } };
+  mountDimensionCard(host, card, null).destroy();
+  assert.equal(plain(host.html), plain(renderDimensionCard(card)));
+  assert.throws(() => computeDimensionCardModel([]), { name: 'TypeError', message: 'input must be an object' });
+  assert.deepEqual(computeDimensionCardModel(transitCard([[2023, 60], [2024, 620]])).warnings,
+    ['series.transit for 2024 is 620, outside 0 to 100: the source has no range check and draws it as it is.']);
+});
+
+import { readFileSync as readSource } from 'node:fs';
+import { mountRankCard } from '../fidelity/city-rank-card/city-rank-card.mjs';
+
+const plainIds = (html) => html.replace(/crk-\d+/g, 'crk');
+const rankInput = (current, previous, more = {}) => ({ dimension: 'transit', city: 'Larkhaven', cities: [{ name: 'Larkhaven', current, previous }, { name: 'Tidewick', current: { transit: 50 }, previous: { transit: 50 } }], ...more });
+
+test('rank card: the year is not used, so it may be left out; when given it must be a year (CRK-1)', () => {
+  const { year, ...rest } = BASE_RANK_CARDS[0];
+  assert.equal(plainIds(renderRankCard(rest)), plainIds(renderRankCard({ ...rest, year })));
+  assert.equal(computeRankCardModel(rest).CurrentYear, null);
+  assert.equal(computeRankCardModel({ ...rest, year }).CurrentYear, year);
+  assert.throws(() => computeRankCardModel({ ...rest, year: '2024' }), { name: 'TypeError', message: 'year must be an integer year' });
+});
+
+test('rank card: a selected city without a value is named as such for a screen reader and in the warnings (CRK-2)', () => {
+  const none = rankInput(null, { transit: 60 });
+  const html = renderRankCard(none);
+  assert.match(html, /#<span class="crk-number" data-target=""><\/span>/, 'drawn as in the source: a bare "#"');
+  assert.match(html, /^<article class="crk" data-dimension="transit" tabindex="0" aria-label="Transit Rank: no value" aria-describedby=/);
+  assert.deepEqual(computeRankCardModel(none).warnings, ['cities has no current transit value for Larkhaven: the card shows "#" without a number, and "N/A" for the change.']);
+  assert.match(renderRankCard(rankInput({ transit: 60 })), /aria-labelledby="crk-\d+-t crk-\d+-n"/);
+  for (const card of BASE_RANK_CARDS) assert.deepEqual(computeRankCardModel(card).warnings, []);
+});
+
+test('rank card: current and previous must be objects, and a value below zero is reported (CRK-3)', () => {
+  for (const bad of ['72.8', 72.8, [72.8], true]) {
+    assert.throws(() => computeRankCardModel(rankInput(bad)), { name: 'TypeError', message: 'cities[0].current must be an object of values by dimension, or null' }, String(bad));
+    assert.throws(() => computeRankCardModel(rankInput({ transit: 1 }, bad)), { name: 'TypeError', message: 'cities[0].previous must be an object of values by dimension, or null' }, String(bad));
+  }
+  const below = computeRankCardModel(rankInput({ transit: -5 }, { transit: 72.8 }));
+  assert.equal(below.yoyText, '+1556.0%', 'the measure divides the change by the current value');
+  assert.deepEqual(below.warnings, ['the current transit value of Larkhaven is -5: the percentage divides by it, so a value below zero turns its sign.']);
+});
+
+test('rank card: null options and an array as input (OPT-1, CPI-1)', () => {
+  const card = BASE_RANK_CARDS[0];
+  assert.equal(plainIds(renderRankCard(card, null)), plainIds(renderRankCard(card)));
+  assert.throws(() => computeRankCardModel([]), { name: 'TypeError', message: 'input must be an object' });
+  const host = { replaceChildren() {}, querySelector: () => null, addEventListener() {}, removeEventListener() {}, ownerDocument: { addEventListener() {}, removeEventListener() {}, createElement: () => ({ content: null, set innerHTML(html) { host.html = html; } }) } };
+  mountRankCard(host, card, null).destroy();
+  assert.equal(plainIds(host.html), plainIds(renderRankCard(card)));
+});
+
+test('rank card: the number stays with its "#", and a narrow card has a rule (CRK-4)', () => {
+  const css = readSource(new URL('../fidelity/city-rank-card/city-rank-card.css', import.meta.url), 'utf8');
+  assert.match(css, /\.crk \.crk-rank \{ white-space: nowrap; \}/);
+  const narrow = [...css.matchAll(/@container \(max-width: (\d+)px\) \{([\s\S]*?)\n\}/g)];
+  for (const [, width] of narrow) assert.ok(Number(width) < 152, 'the 180 px card of the report (152 px inside its padding) is not touched');
+  const rules = narrow.map((m) => m[2]).join('\n');
+  for (const rule of [/crk-rank \{ font-size: min\(42px, \d+cqw\)/, /crk-yoy \{ flex-wrap: wrap/, /crk-tip \{[^}]*overflow-y: auto/]) assert.match(rules, rule);
+});
+
+test('rank card: with reduced motion the insights of a narrow card stay reachable with Tab (CRK-4)', () => {
+  // Without the delay the text is hidden in the moment the card loses the focus, and Tab lands on the page body (measured in Chromium).
+  const css = readSource(new URL('../fidelity/city-rank-card/city-rank-card.css', import.meta.url), 'utf8');
+  const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+  assert.match(reduced, /\.crk \.crk-tip \{ transition: visibility 0s 0\.4s; \}/);
+  assert.match(reduced, /\.crk \.crk-content \{ transition: none; \}/);
+});
+
+test('radar, peak card and notification panels: null options are no options (OPT-1); an inherited key is no dimension', () => {
+  const plain = (html) => html.replace(/\b(crd|cpk|cnp)-\d+/g, '$1');
+  const peak = Object.values(BASE_PEAK_CARDS)[0];
+  for (const [render, input] of [[renderRadar, BASE_RADAR], [renderPeakCard, peak], [renderNotificationsComplete, Object.values(COMPLETE_STATES)[0]],
+    [renderPage2Notifications, Object.values(PAGE2_STATES)[0]], [renderInsightsPanel, Object.values(INSIGHTS_STATES)[0]]]) {
+    assert.equal(plain(render(input, null)), plain(render(input)), render.name);
+  }
+  for (const dimension of ['constructor', 'toString', '__proto__']) assert.throws(() => computePeakCardModel({ ...peak, dimension }), { name: 'RangeError', message: /^dimension must be one of / });
+});

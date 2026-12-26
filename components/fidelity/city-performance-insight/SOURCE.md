@@ -27,7 +27,7 @@
 | D3 | No | Below 300 px container width the headline is 15 px and the body 12.5 px | The source has no narrow rule |
 | D4 | No | Typed input (`scores` per dimension, optional `city`) | — |
 
-Source observations kept: **N1** emissions is compared raw with the other scores, so a high emissions value can be called the “strongest” dimension (“emissions control”) and a low one the weakest (“emissions management”). **N2** the variance threshold 200 is in squared points (standard deviation ≈ 14.1). **N3** contrast (computed on white): body `#475569` 7.58:1, `#0066CC` 5.57:1, `#059669` 3.77:1 and `#DC2626` 4.83:1 for 13 px semibold words.
+Source observations kept (`computePerformanceInsightModel(input).warnings` names a score outside 0 to 100, which the measure prints unchecked): **N1** emissions is compared raw with the other scores, so a high emissions value can be called the “strongest” dimension (“emissions control”) and a low one the weakest (“emissions management”). **N2** the variance threshold 200 is in squared points (standard deviation ≈ 14.1). **N3** contrast (computed on white): body `#475569` 7.58:1, `#0066CC` 5.57:1, `#059669` 3.77:1 and `#DC2626` 4.83:1 for 13 px semibold words.
 
 ## Evidence (2026-12-09, Chromium via Playwright, Windows 11)
 

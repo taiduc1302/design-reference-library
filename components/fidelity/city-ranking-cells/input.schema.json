@@ -12,7 +12,7 @@
   "properties": {
     "city": {
       "type": "string",
-      "pattern": "\\S",
+      "pattern": "[^\\s\\uFEFF]",
       "description": "The city of this table row; it must be a key of `cities`."
     },
     "cities": {
@@ -40,12 +40,16 @@
       "description": "Overrides `selectedYear` and the latest-year rule. Rarely needed."
     },
     "benchmarks": {
-      "type": "object",
+      "type": [
+        "object",
+        "null"
+      ],
       "additionalProperties": {
         "type": "number",
         "description": "Benchmark for the year named by the key."
       },
-      "description": "Optional benchmark per year (key: the year, value: a finite number) to use in place of the mean of all cities. Only the entry for the year shown is read and checked."
+      "description": "Optional benchmark per year (key: the year, value: a finite number) to use in place of the mean of all cities; null means none. Only the entry for the year shown is read and checked. Without an entry for that year the mean is used, and computeGapModel(input).warnings says so.",
+      "default": null
     }
   },
   "$defs": {
@@ -74,7 +78,7 @@
       "mutation": {
         "set": null
       },
-      "when": "input is not an object",
+      "when": "input is not an object (null, a string, an array)",
       "error": "TypeError",
       "message": "input must be an object"
     },
@@ -193,6 +197,17 @@
       "when": "the benchmark of the year shown is not a finite number",
       "error": "TypeError",
       "message": "benchmarks[2024] must be a finite number"
+    },
+    {
+      "pointer": "/benchmarks",
+      "mutation": {
+        "set": [
+          60
+        ]
+      },
+      "when": "neither an object nor null",
+      "error": "TypeError",
+      "message": "benchmarks must be an object { year: value }"
     }
   ],
   "x-fallbacks": [
@@ -233,10 +248,10 @@
         "set": 1999
       },
       "contains": [
-        "alt=\"Lantern Rock 1999: no value vs the all-cities benchmark, among the three largest gaps\"",
+        "alt=\"Lantern Rock 1999: no value vs the all-cities benchmark\"",
         "%3E%3C%2Ftext%3E"
       ],
-      "result": "No city has a row for that year: an empty pill. All cities tie, so every cell is blue."
+      "result": "No city has a row for that year: an empty pill. All cities tie, so every cell is blue (source behaviour); the text alternative says \"no value\", and computeGapModel(input).warnings names the year."
     },
     {
       "pointer": "/city",
@@ -248,6 +263,28 @@
         "fill%3D%27%23FFEBEE%27"
       ],
       "result": "Red marks the three smallest gaps of the table, here -2.9."
+    },
+    {
+      "pointer": "/benchmarks",
+      "mutation": {
+        "set": null
+      },
+      "contains": [
+        "alt=\"Lantern Rock 2024: -2.5 vs the all-cities benchmark\""
+      ],
+      "result": "The same as leaving it out: the mean of all cities."
+    },
+    {
+      "pointer": "/benchmarks",
+      "mutation": {
+        "set": {
+          "2019": 60
+        }
+      },
+      "contains": [
+        "alt=\"Lantern Rock 2024: -2.5 vs the all-cities benchmark\""
+      ],
+      "result": "No entry for the year shown: the mean of all cities, and a sentence in computeGapModel(input).warnings."
     }
   ],
   "examples": [

@@ -512,3 +512,14 @@ test('data table: empty states, and wrong input named by its path', () => {
   bad((b) => { b.labels = { nxt: 'Weiter' }; }, 'table.labels.nxt', /one of filter, sortBy/);
   assert.match(renderDataTable({ ...routes(), labels: { next: 'Weiter', page: 'Seite {page} von {pages}' } }), /Seite 1 von 2<\/span>.*>Weiter<\/button>/);
 });
+
+import { cityExecutiveShell } from '../kit/dashboard/presets/city.mjs';
+import { BASE as CITY_BASE } from '../fidelity/city-dashboard/fixtures.mjs';
+test('the city preset follows the port: the all-years label in the header, the same errors for a wrong city or year', () => {
+  const year = (input) => cityExecutiveShell({ ...CITY_BASE, ...input }).header.context.find((c) => c.label === 'Year').value;
+  assert.equal(year({ year: null, allYearsLabel: 'All years' }), 'All years');
+  assert.equal(year({ year: null }), String(new Date().getFullYear()));
+  assert.equal(year({ year: 2024, allYearsLabel: 'All years' }), '2024');
+  assert.throws(() => cityExecutiveShell({ ...CITY_BASE, year: 2030 }), { name: 'RangeError', message: 'year 2030 has no row in data.rows' });
+  assert.throws(() => cityExecutiveShell({ ...CITY_BASE, city: 'Nowhere' }), { name: 'RangeError', message: 'city "Nowhere" is not in data.cities' });
+});

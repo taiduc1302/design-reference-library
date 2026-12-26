@@ -12,7 +12,7 @@
   "properties": {
     "city": {
       "type": "string",
-      "pattern": "\\S",
+      "pattern": "[^\\s\\uFEFF]",
       "description": "The city of this table row; it must be a key of `cities`."
     },
     "cities": {
@@ -74,7 +74,7 @@
       "mutation": {
         "set": null
       },
-      "when": "input is not an object",
+      "when": "input is not an object (null, a string, an array)",
       "error": "TypeError",
       "message": "input must be an object"
     },
@@ -236,6 +236,16 @@
         "alt=\"Lantern Rock: -6.6 from 2023 to 2024, among the three smallest changes\""
       ],
       "result": "Ignored: the same cell."
+    },
+    {
+      "pointer": "/selectedYear",
+      "mutation": {
+        "set": 1999
+      },
+      "contains": [
+        "alt=\"Lantern Rock: no value from 1998 to 1999\""
+      ],
+      "result": "No city has a row for that year: an empty pill, blue because all cities tie (source behaviour); computeYoyModel(input).warnings names the year."
     }
   ],
   "examples": [

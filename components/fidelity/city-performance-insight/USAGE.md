@@ -75,7 +75,7 @@ The same input is `examples[1]` of [`input.schema.json`](./input.schema.json); `
 
 - **`renderPerformanceInsight(input)`** returns one `<section class="cpi">` with an `<h3 class="cpi-head">` and a `<p class="cpi-text">`, as a string. It takes no options and writes no ids, so several can share a page.
 - **`mountPerformanceInsight(target, input)`** renders into `target` (replacing its children) and returns `{ update(nextInput), destroy() }`. `update` takes a complete input; `destroy` empties `target`. It adds no listeners. Throws `TypeError: target must be a DOM element` when `target` has no `replaceChildren`.
-- **`computePerformanceInsightModel(input)`** returns the values keyed by the source DAX variable names: `SelectedCityName`, `MaxScore`, `MinScore`, `AvgScore`, `Variancee` (the source's spelling), `IsBalanced`, `OverallCategory`, `DimensionsAboveAvg`, `StrongestDimension`, `WeakestDimension`, and the formatted `maxText` and `minText`.
+- **`computePerformanceInsightModel(input)`** returns the values keyed by the source DAX variable names: `SelectedCityName`, `MaxScore`, `MinScore`, `AvgScore`, `Variancee` (the source's spelling), `IsBalanced`, `OverallCategory`, `DimensionsAboveAvg`, `StrongestDimension`, `WeakestDimension`, and the formatted `maxText` and `minText`; and `warnings`, a list with one sentence when a score is outside 0 to 100 (empty for ordinary input, never printed).
 - No events or callbacks; nothing reacts to the pointer or the keyboard.
 - `STRONG_PHRASES` and `WEAK_PHRASES` are the two frozen phrase tables; `SOURCE` records the pin.
 
@@ -87,7 +87,7 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 | Field | Type | Required | Default | Meaning, units, formatting, behaviour when missing |
 |---|---|---|---|---|
 | `city` | string \| null | no | `null` | Name printed at the start of the headline. With null or without the member the headline starts with "No City" (the source's text for no selection). An empty or blank string throws. Limits: not blank. |
-| `scores` | object | yes | – | The five scores, each a finite number. The sentence assumes a 0-100 scale (it prints "%" and its thresholds are 50 and 70 for the mean, 200 for the variance) but no range is checked. |
+| `scores` | object | yes | – | The five scores, each a finite number. The sentence assumes a 0-100 scale (it prints "%" and its thresholds are 50 and 70 for the mean, 200 for the variance) but no range is checked; computePerformanceInsightModel(input).warnings names a score outside it. |
 | `scores.livability` | number | yes | – | Livability score. Named "livability" when it is the highest of the five and "livability" when it is the lowest. Printed with one decimal and a percent sign. |
 | `scores.affordability` | number | yes | – | Housing affordability score. Named "housing affordability" when it is the highest of the five and "housing affordability" when it is the lowest. Printed with one decimal and a percent sign. |
 | `scores.transit` | number | yes | – | Transit score. Named "transit infrastructure" when it is the highest of the five and "transit quality" when it is the lowest. Printed with one decimal and a percent sign. |
@@ -109,7 +109,8 @@ How the sentence is built from the five numbers:
 <!-- usage:begin throws input.schema.json -->
 | Input | Why | Error | Message |
 |---|---|---|---|
-| `the input` = `null` | input is not an object (null, undefined, a string, a number) | `TypeError` | `input must be an object` |
+| `the input` = `null` | input is not an object (null, undefined, a string, a number, an array) | `TypeError` | `input must be an object` |
+| `the input` = `[]` | an array instead of the object | `TypeError` | `input must be an object` |
 | `city` = `""` | empty or blank string, or not a string (null is accepted) | `TypeError` | `city must be a non-empty string` |
 | `scores` missing | scores missing or not an object: the first score is reported | `TypeError` | `scores.livability must be a finite number` |
 | `scores.livability` missing | missing, null, a string, NaN or Infinity | `TypeError` | `scores.livability must be a finite number` |
@@ -120,8 +121,6 @@ How the sentence is built from the five numbers:
 | `scores.transit` = `"74.6"` | a number written as a string | `TypeError` | `scores.transit must be a finite number` |
 <!-- usage:end throws -->
 
-An array passed as the input is reported as `scores.livability must be a finite number`, not as `input must be an object`.
-
 ### What is accepted silently
 
 <!-- usage:begin fallbacks input.schema.json -->
@@ -131,11 +130,11 @@ An array passed as the input is reported as `scores.livability must be a finite 
 | `city` = `null` | Same as a missing city: "No City". |
 | `scores` = `{"livability": 50, "affordability": 50, "transit": 50, "e…` | All five equal: livability is named both as the strength and as the opportunity (first match in the source order), and 0/5 exceed the mean. |
 | `scores.emissions` = `91.5` | A high emissions index is praised: emissions is not inverted. |
-| `scores.greenSpace` = `-12` | No range check: a negative value is printed as it is. |
+| `scores.greenSpace` = `-12` | No range check: a negative value is printed as it is (computePerformanceInsightModel(input).warnings names it). |
 | `scores.transit` = `74.65` | Rounded half away from zero to one decimal. |
 <!-- usage:end fallbacks -->
 
-Not validated: the scale of the values. Negative numbers and values above 100 are printed as they are and move the grading.
+Not refused: a value outside the scale. Negative numbers and values above 100 are printed as they are and move the grading; `computePerformanceInsightModel(input).warnings` names them.
 
 ## Hard-wired copy
 

@@ -6,7 +6,7 @@
  * functions the measures use (FORMAT, INT, TOPN with ties, MAXX/MINX year
  * picks) so each component's compute*Model can mirror its measure's VARs.
  */
-import { escapeHtml, safeImageUrl, formatFixed, idStem, toggleExplanation, wireDismissReset } from '../peaches-kpi-row/peaches-kpi-row.mjs';
+import { escapeHtml, safeImageUrl, formatFixed, roundHalfAway, idStem, toggleExplanation, wireDismissReset } from '../peaches-kpi-row/peaches-kpi-row.mjs';
 
 export { escapeHtml, safeImageUrl, formatFixed, idStem, toggleExplanation, wireDismissReset };
 
@@ -25,6 +25,24 @@ export const CITY_SOURCE = Object.freeze({
  * Page-4 measures treat higher as better; each component keeps its measure's rule.
  */
 export const CITY_DIMENSIONS = Object.freeze(['livability', 'affordability', 'transit', 'emissions', 'greenSpace']);
+
+/** The input of a component is one object; null, a text, a number and an array are refused. */
+export function requireInput(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) throw new TypeError('input must be an object');
+  return input;
+}
+
+/**
+ * For the `warnings` of a model: the scores of the scorecard run from 0 to 100, but no measure checks it.
+ * @param {[string, unknown][]} values  [name in the input, value]
+ * @returns {string[]} one sentence, or none when every number is inside the scale
+ */
+export function scaleWarnings(values) {
+  const out = values.filter(([, value]) => typeof value === 'number' && (value < 0 || value > 100));
+  if (out.length === 0) return [];
+  const more = out.length === 1 ? '' : ` (and ${out.length - 1} more)`;
+  return [`${out[0][0]} is ${out[0][1]}, outside 0 to 100${more}: the source has no range check and draws it as it is.`];
+}
 
 export function requireNumber(value, path) {
   if (typeof value !== 'number' || !Number.isFinite(value)) throw new TypeError(`${path} must be a finite number`);
@@ -99,7 +117,8 @@ export function formatDax(value, pattern) {
     return sign + formatDax(Math.abs(value), section.replace(/^[+-]/, ''));
   }
   if (pattern === '0.00') {
-    const r = Math.sign(value) * (Math.round(Math.abs(value) * 100 + 1e-9 * Math.max(1, Math.abs(value) * 100)) / 100);
+    if (Math.abs(value) >= 1e21) return `${formatFixed(value, '0')}.00`;
+    const r = roundHalfAway(value, 2);
     return (r === 0 ? 0 : r).toFixed(2);
   }
   return formatFixed(value, pattern);
@@ -137,7 +156,9 @@ export function wireDisclosure(target, selector) {
   };
   const onReset = (event) => {
     if (event.type === 'pointerleave' && event.pointerType !== 'mouse') return; // a finger "leaves" after every tap
-    if (event.target.matches?.(selector)) event.target.removeAttribute('data-dismissed');
+    // The focus can also leave from inside a tile (a text that scrolls), but not while it only moves within the tile.
+    const tile = event.type === 'focusout' ? event.target.closest?.(selector) : event.target.matches?.(selector) ? event.target : null;
+    if (tile && !tile.contains(event.relatedTarget ?? null)) tile.removeAttribute('data-dismissed');
   };
   const doc = target.ownerDocument;
   target.addEventListener('pointerup', onPointer);

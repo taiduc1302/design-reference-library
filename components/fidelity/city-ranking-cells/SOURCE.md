@@ -32,9 +32,10 @@ Each `compute*Model` mirrors its measure's VARs over a typed table `{ city, citi
 | D1 | No | Data URIs fully percent-encoded (`encodeURIComponent` plus `'()`); decoded SVG is identical | The gap/YoY measures write `#` raw, which Chromium reads as a fragment (N2); caller text cannot break the URI |
 | D2 | No | `GradID` also drops characters other than letters, digits, `_ . -` (source drops spaces only) | A city name must not break the XML id / `url(#…)` |
 | D3 | No | `animate: false` (chosen by `mountRankingCell` from `prefers-reduced-motion`) omits the `<animate>` elements and the dash array and draws the end state | SMIL inside an `<img>` ignores CSS motion preferences |
-| D4 | No | `alt` text, e.g. “Larkhaven 2024: Livability +3.7 vs the all-cities benchmark, among the three largest gaps” (`metric` option names the measure) | The source images have no text alternative |
+| D4 | No | `alt` text, e.g. “Larkhaven 2024: Livability +3.7 vs the all-cities benchmark, among the three largest gaps” (`metric` option names the measure). An empty cell reads “no value” without a place among the three, and a dot outside the image is not called marked | The source images have no text alternative |
 | D5 | No | Typed table input; unknown city, duplicate year or non-numeric value throws; `benchmarks` may supply `[All Cities Benchmark]` when the model averages more than one row per city-year | Never invent values |
 | D6 | No | `img.crc` sized by `--crc-width/--crc-height` (77 × 22) and shielded from host CSS; under forced colours the image keeps a white background and a `CanvasText` frame | Images are not recoloured; dark text on a black canvas would vanish |
+| D7 | No | The models return `warnings` (N9, N10) and the sparkline `dotVisible`; `benchmarks` must be an object by year or null; a cell does not check members it does not read | The caller can tell a misleading cell from an ordinary one; the drawing is the source's |
 
 ## Source observations
 
@@ -46,6 +47,8 @@ Each `compute*Model` mirrors its measure's VARs over a typed table `{ city, citi
 - **N6** — No “lower is better” rule: for Emissions as the selected metric, the largest positive gaps/changes are blue (the good colour), unlike the Page-4 YoY pills which invert for Emissions. Kept; callers can pass a negated series if they want the other reading.
 - **N7** — As in the Page-4 sparkline, the area (`fill-opacity` 0.2) and the dot have no initial opacity: they show for the first second, drop to 0 when their `begin='1s'` animations start, then fade in. The gap/YoY SVGs have `width`/`height` but no `viewBox`; Chromium scales them into 77 × 22 (seen in the evidence).
 - **N8 — contrast (computed):** blue `#1565C0` on `#E3F2FD` 5.03:1, red `#C62828` on `#FFEBEE` 4.92:1, neutral `#252423` on white 15.49:1, at about 11.7 px rendered (40 px × 22/75); sparkline line `#BDBDBD` 1.88:1 (decorative; the value is in the YoY/gap cells and the alt text).
+- **N9** — `TOPN(3, …)` twice, with blue tested first: with six cities or fewer every pill is coloured, and for a year without any row all values are BLANK, tie, and every empty cell is blue. Kept.
+- **N10** — `SelectedX`/`SelectedY` have no bounds: a selected year outside 2015 to 2024 puts the dot outside the image. A year without a row for the city counts as 0: the dot falls outside the image too, or, when the lowest value is small against the range, inside it but off the line. Kept; the text alternative says "marked" in none of these cases.
 
 ## Evidence (2026-12-10, Chromium 151.0.7922.34 via Playwright, Windows 11)
 

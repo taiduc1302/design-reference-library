@@ -68,7 +68,7 @@ The same input is `examples[1]` of [`input.schema.json`](./input.schema.json); `
 | `SOURCE` | constant (object) | – |  |
 | `RADAR_AXES` | constant (array) | – | Axis order and angles of the measure (degrees, SVG y down), with its label copy and anchors. |
 | `computeRadarModel` | `computeRadarModel(input)` | 1 | Mirror of the measure VARs. |
-| `renderRadar` | `renderRadar(input, { idPrefix, animate = true, fit } = {})` | 1 |  |
+| `renderRadar` | `renderRadar(input, options = {})` | 1 |  |
 | `fitRadarLabels` | `fitRadarLabels(root)` | 1 | Squeeze every axis label that is wider than its room (`data-room` on its group) so that it stays inside the drawing. |
 | `mountRadar` | `mountRadar(target, input, options = {})` | 2 | Mount into a host; follows prefers-reduced-motion (no SMIL entry animation when reduced) and keeps the axis labels inside the drawing. |
 <!-- usage:end api -->
