@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -36,13 +36,30 @@ test('the dashboard: every column that its settings name is in the file, and the
   for (const r of rows) assert.ok(r['On time'] + r.Cancelled <= r.Planned && r['On time'] >= 0, JSON.stringify(r));
 });
 
+test('what the example data claims can be so', async () => {
+  const p = data('project-page'); const { items } = p.site.sections[0]; const task = p.schedule.groups.flatMap((g) => g.tasks).find((t) => t.id === 'piles'); const [, driven, all] = items.find((f) => f.label === 'piles are in').value.match(/^(\d+) of (\d+)$/).map(Number); assert.equal(Math.round(task.done * task.days), driven); assert.equal(all, task.days);
+  // On foot: 4 to 6 km an hour along the drawn way. To read: some 230 words a minute.
+  const way = p.map.features.features.find((f) => f.properties.name.startsWith('On foot')); const minutes = Number(way.properties.name.match(/\d+/)[0]); const km = way.geometry.coordinates.reduce((sum, [x, y], i, c) => (i ? sum + Math.hypot((x - c[i - 1][0]) * 111.32 * Math.cos((y * Math.PI) / 180), (y - c[i - 1][1]) * 111.2) : 0), 0); const speed = km / (minutes / 60); assert.ok(speed > 4 && speed < 6, `${speed} km/h`); assert.match(p.site.sections.find((s) => s.id === 'map').text, /twenty minutes on foot/); assert.equal(minutes, 20);
+  const { renderSite } = await kit('site'); const words = renderSite(data('article')).replace(/<[^>]*>/g, ' ').split(/\s+/).length; assert.match(data('article').hero.meta, new RegExp(`${['No', 'One', 'Two', 'Three', 'Four'][Math.round(words / 230)]} minutes to read`), `${words} words`);
+});
+
+test('every page tells a mistake on the page itself, with the same few lines', () => {
+  const told = Object.keys(recipes).map((name) => readFileSync(join(root, 'recipes', name, 'index.html'), 'utf8').match(/<script>[\s\S]*?<\/script>/)?.[0]); assert.ok(told[0]); assert.equal(new Set(told).size, 1); assert.match(told[0], /role', 'alert'/);
+});
+
 test('start_page writes a folder that stands alone, and never over somebody\'s files', { timeout: 120000 }, () => {
   const dir = mkdtempSync(join(tmpdir(), 'drl-recipe-'));
   try {
     const out = join(dir, 'page'); const r = run('--recipe', 'public-site', '--out', out); assert.equal(r.status, 0, r.stderr); for (const ref of asked(out)) { assert.doesNotMatch(ref, /^\.\.\//); assert.ok(existsSync(resolve(out, ref)), ref); }
     // The parts bring their own imports with them: follow them all.
     const seen = new Set(); const follow = (file) => { if (seen.has(file)) return; seen.add(file); assert.ok(existsSync(file), file); for (const [, ref] of readFileSync(file, 'utf8').matchAll(/^(?:import|export)[^'";]*? from '(\.[^']+)'/gm)) follow(resolve(dirname(file), ref)); }; follow(join(out, 'app.mjs')); assert.ok(seen.size > 5); assert.ok(existsSync(join(out, 'design-reference-library/NOTICE.md')));
+    // write.mjs puts the page into index.html, with what a link preview asks for.
+    const site = JSON.parse(readFileSync(join(out, 'data.json'), 'utf8')); Object.assign(site.site, { lang: 'de', title: 'Meine Firma', address: 'https://example.com/', preview: 'https://example.com/p.png' }); writeFileSync(join(out, 'data.json'), JSON.stringify(site)); const written = spawnSync(process.execPath, ['write.mjs'], { cwd: out, encoding: 'utf8' }); assert.equal(written.status, 0, written.stderr);
+    const page = readFileSync(join(out, 'index.html'), 'utf8'); for (const want of ['<html lang="de">', '<title>Meine Firma</title>', 'property="og:image" content="https://example.com/p.png"', '<h1>A classroom', 'src="./app.mjs"', 'href="./page.css"']) assert.ok(page.includes(want), want);
     writeFileSync(join(out, 'data.json'), 'mine'); const again = run('--recipe', 'public-site', '--out', out); assert.equal(again.status, 2); assert.match(again.stderr, /already holds .*data\.json/); assert.equal(readFileSync(join(out, 'data.json'), 'utf8'), 'mine');
     const none = run('--recipe', 'nope', '--out', join(dir, 'x')); assert.equal(none.status, 2); assert.match(none.stderr, /no recipe "nope"; there are dashboard, project-page/); assert.equal(existsSync(join(dir, 'x')), false); assert.match(run('--list').stdout, /^talk: A talk\./m); const inside = run('--recipe', 'talk', '--out', join(root, 'recipes/new')); assert.equal(inside.status, 2, inside.stdout); assert.equal(existsSync(join(root, 'recipes/new')), false);
+    // A name that the code page of a pipe cannot hold; a file; a folder with somebody's notice.
+    const far = join(dir, 'Страница'); const piped = spawnSync(python, [join(root, 'scripts/start_page.py'), '--recipe', 'talk', '--out', far], { encoding: 'utf8', env: { ...process.env, PYTHONIOENCODING: 'cp1252' } }); assert.equal(piped.status, 0, piped.stderr); assert.deepEqual(files.filter((f) => !existsSync(join(far, f))), []); assert.equal(existsSync(join(far, 'write.mjs')), false);
+    const file = run('--recipe', 'talk', '--out', join(out, 'data.json')); assert.equal(file.status, 2); assert.match(file.stderr, /^ERROR: .* is a file; name a folder/); mkdirSync(join(dir, 'own/design-reference-library'), { recursive: true }); writeFileSync(join(dir, 'own/design-reference-library/NOTICE.md'), 'mine'); const own = run('--recipe', 'talk', '--out', join(dir, 'own')); assert.equal(own.status, 2); assert.match(own.stderr, /NOTICE\.md .*\s+Choose another folder\. Nothing was written/); assert.doesNotMatch(own.stderr, /--force/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

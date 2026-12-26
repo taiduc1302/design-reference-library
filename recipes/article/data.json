@@ -1,6 +1,6 @@
 {
   "name": "Harbourline, notes from the timetable team", "home": "#content", "title": "Counting the people on a boat", "description": "Three ways to count passengers on a ferry, what each of them misses, and the one that is good enough.",
-  "hero": { "title": "Counting the people on a boat", "text": "The ticket machine, the ramp and the eye of the crew give three numbers for the same trip. Here is what each of them misses, and which one the timetable needs.", "meta": "Timetable team, 21 April 2027. Six minutes to read." },
+  "hero": { "title": "Counting the people on a boat", "text": "The ticket machine, the ramp and the eye of the crew give three numbers for the same trip. Here is what each of them misses, and which one the timetable needs.", "meta": "Timetable team, 21 April 2027. Two minutes to read." },
   "sections": [
     { "type": "contents" },
     { "type": "text", "title": "Three numbers for one trip", "body": [

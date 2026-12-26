@@ -1,4 +1,5 @@
-/* Yours. The kit takes its colours and type from custom properties: change them here, not in the kit. */
+/* Yours. Colours and typeface of all kits on the page, change them here, not in the kits: --look-accent, -on-accent, -accent-soft, -text, -muted,
+   -line, -edge, -surface, -tint, -good, -bad, -font; the same after --look-dark- for the dark theme (`theme` in app.mjs). */
+:root { --look-accent: #0B6B53; --look-dark-accent: #84D3BA; }
 body { margin: 0; }
 main { max-width: 42rem; margin: 0 auto; padding: 2rem 1.25rem; }
-.kf { --kf-accent: #0B6B53; }

@@ -7,7 +7,7 @@ import { esc } from '../print/blocks.mjs';
 export const ENLARGE_LABELS = Object.freeze({ dialog: 'Picture', close: 'Close', before: 'Picture before', after: 'Next picture', count: '{n} of {all}' });
 
 export function enlargePictures(host, { labels = {} } = {}) {
-  if (typeof host?.querySelectorAll !== 'function') throw new TypeError('host must be an element'); for (const k of Object.keys(labels)) if (!Object.hasOwn(ENLARGE_LABELS, k)) throw new TypeError(`labels.${k} is not a label`);
+  if (typeof host?.querySelectorAll !== 'function') throw new TypeError('host must be an element'); for (const k of Object.keys(labels)) if (!Object.hasOwn(ENLARGE_LABELS, k)) throw new TypeError(`labels.${k} is not a label; use ${Object.keys(ENLARGE_LABELS).join(', ')}`);
   const l = { ...ENLARGE_LABELS, ...labels }; const doc = host.ownerDocument ?? host; const box = doc.createElement('dialog'); box.className = 'ku-look'; let all = []; let at = 0;
   box.innerHTML = `<figure><img alt=""><figcaption></figcaption></figure><div class="ku-look-bar"><button type="button" data-go="-1" aria-label="${esc(l.before)}">←</button><span aria-live="polite"></span><button type="button" data-go="1" aria-label="${esc(l.after)}">→</button><button type="button" data-go="0">${esc(l.close)}</button></div>`; box.setAttribute('aria-label', l.dialog);
   const [img, caption, count] = ['img', 'figcaption', 'span'].map((s) => box.querySelector(s));
@@ -16,7 +16,7 @@ export function enlargePictures(host, { labels = {} } = {}) {
     for (const k of ['width', 'height']) img.setAttribute(k, small.getAttribute(k)); caption.innerHTML = from.parentElement.querySelector('figcaption')?.innerHTML ?? ''; caption.hidden = !caption.innerHTML; count.textContent = l.count.replace('{n}', at + 1).replace('{all}', all.length); for (const b of box.querySelectorAll('[data-go="-1"], [data-go="1"]')) b.hidden = all.length < 2;
   };
   const onClick = (event) => {
-    const a = event.target.closest?.('a.ku-enlarge'); if (!a || !host.contains(a) || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const a = event.target.closest?.('a.ku-enlarge'); if (!a || !host.contains(a) || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault(); all = [...a.closest('.ku-pictures').querySelectorAll('a.ku-enlarge')]; a.closest('.ku').append(box); show(all.indexOf(a)); box.showModal(); box.querySelector('[data-go="0"]').focus();
   };
   const onBox = (event) => { const b = event.target.closest('button'); if (b ? b.dataset.go === '0' : event.target === box) box.close(); else if (b) show(at + Number(b.dataset.go)); };

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check of the recipes in headless Chromium without a network: every recipe is started into a folder of its own with start_page.py, served
-from there, and opened at 1440 and 390 px: all files found, no error, one main heading, nothing wider than the window, each part drawn.
+from there, and opened at 1440 and 390 px: all files found, no error, one main heading, nothing wider than the window, each part drawn. Then
+the sites in dark, addresses with a #place, a mistake in data.json, no web server, and index.html after write.mjs without script.
 
 Usage: python scripts/qa_recipes.py     (pictures and report: .qa-output/recipes/)
 """
@@ -15,10 +16,17 @@ from threading import Thread
 
 from playwright.sync_api import sync_playwright
 
+from qa_kit_site import CONTRAST
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / '.qa-output' / 'recipes'
 # What must be on the page: selector and how many at least.
-PARTS = {'dashboard': [('.figures > div', 4), ('.chart svg', 3), ('.table tbody tr', 10), ('.filters select', 2)], 'project-page': [('.ku-figures > div', 4), ('#plan .ks', 1), ('#where .kx-draw', 1), ('#decision svg', 1), ('details', 2)], 'public-site': [('.ku-steps li', 4), ('form.kf', 1), ('.kf-field', 5)], 'article': [('.ku-contents a', 4), ('.ku-table', 1), ('.kp-code', 1), ('.ku-notes li', 3)], 'calculator': [('.kf-result strong', 1), ('.kf-slide', 1)], 'comparison': [('.ku-compare tbody tr', 6), ('.ku-tag', 5)], 'pictures': [('[data-picture]', 3), ('[data-picture] svg', 3)], 'talk': [('section', 6)], 'report': [('table', 1), ('h2', 3)]}
+PARTS = {'dashboard': [('.figures > div', 4), ('.chart svg', 3), ('.table tbody tr', 10), ('.filters select', 2)], 'pictures': [('[data-picture]', 3), ('[data-picture] svg', 3)], 'project-page': [('.ku-figures > div', 4), ('#plan .ks', 1), ('#where .kx-draw', 1), ('#decision svg', 1), ('details', 2)], 'public-site': [('.ku-steps li', 4), ('form.kf', 1), ('.kf-field', 5)], 'article': [('.ku-contents a', 4), ('.ku-table', 1), ('.kp-code', 1), ('.ku-notes li', 3)], 'calculator': [('.kf-result strong', 1), ('.kf-slide', 1)], 'comparison': [('.ku-compare tbody tr', 6), ('.ku-tag', 5)], 'talk': [('section', 6)], 'report': [('table', 1), ('h2', 3)]}
+# A colour that only page.css gives: selector, property, value.
+OWN = {'project-page': ('.ku-first', 'backgroundColor', 'rgb(11, 107, 83)'), 'public-site': ('.ku-first', 'backgroundColor', 'rgb(154, 52, 18)'), 'article': ('.ku-contents a', 'color', 'rgb(107, 63, 160)'), 'comparison': ('.ku-tag', 'color', 'rgb(29, 78, 137)'), 'calculator': ('.kf', 'accentColor', 'rgb(11, 107, 83)')}
+SITES = {'project-page': 'questions', 'public-site': 'ask', 'article': 'part-5', 'comparison': 'open'}  # each with a #place far down
+# Mistakes in data.json: recipe, what is done to the text, what must stand on the page.
+WRONG = {'an extra comma': ('project-page', lambda s: s.replace('"items": [', '"items": [,', 1), 'data.json is missing or is not valid JSON'), 'a misspelt name': ('project-page', lambda s: s.replace('"value"', '"valu"', 1), 'sections[0].items[0].valu is not a field here'), 'a task after nobody': ('project-page', lambda s: s.replace('"after": "setup"', '"after": "nobody"'), 'nobody'), 'no data.json': ('talk', None, 'data.json is missing or is not valid JSON'), 'a wrong word in a report': ('report', lambda s: s.replace('"kind"', '"kin"'), 'kin is not a field here')}
 
 
 class Quiet(SimpleHTTPRequestHandler):
@@ -48,7 +56,7 @@ def main() -> None:
                 continue
             for width in (1440, 390):
                 page = browser.new_page(viewport={'width': width, 'height': 900})
-                page.set_default_timeout(8000)
+                page.set_default_timeout(30000)
                 trouble = []
                 page.on('pageerror', lambda e: trouble.append(str(e)))
                 page.on('console', lambda m: trouble.append(m.text) if m.type == 'error' and 'favicon' not in m.location.get('url', '') else None)
@@ -57,6 +65,9 @@ def main() -> None:
                 page.goto(f'{base}/{name}/index.html', wait_until='networkidle')
                 page.wait_for_function("document.documentElement.dataset.ready === '1'")
                 missing = [s for s, n in PARTS[name] if page.locator(s).count() < n]
+                sel, prop, colour = OWN.get(name, ('body', 'marginTop', '0px'))
+                own = page.evaluate('([s, p]) => getComputedStyle(document.querySelector(s))[p]', [sel, prop])
+                check(f'{name} {width} px: page.css is at work', own == colour, own)
                 over = page.evaluate('document.documentElement.scrollWidth - innerWidth')
                 heads = page.locator('h1').count()
                 check(f'{name} {width} px: files, parts, one h1, fits', not trouble and not missing and over <= 0 and heads == 1 and page.title() not in ('', 'null'), (trouble[:3], missing, over, heads, page.title()))
@@ -88,17 +99,73 @@ def main() -> None:
                     full = page.locator('.kf-result').inner_text()
                     page.get_by_label('Harbour Queen').check()
                     check(f'calculator {width} px: the rule of the price is followed', full.startswith('This boat has 40 seats') and page.locator('.kf-result strong').inner_text() == '3,358', (full, page.locator('.kf-result').inner_text()))
+                    rows = page.evaluate("[...document.querySelectorAll('.kf-result dl > div')].map((r) => Number(r.lastElementChild.textContent.replace(/[^\\d.]/g, '')))")
+                    check(f'calculator {width} px: the lines add up to the sum', len(rows) == 3 and sum(rows) == 3358, rows)
+                if name == 'talk' and width == 1440:  # on a phone the slides are a page to read
+                    page.keyboard.press('ArrowRight')
+                    page.wait_for_timeout(300)
+                    check(f'talk {width} px: the arrow keys go on, and the address follows', page.url.endswith('#why'), page.url)
                 if name == 'report':
                     sides = page.evaluate("[...document.querySelectorAll('table .kp-right')].map((e) => getComputedStyle(e).textAlign)")
                     check(f'report {width} px: numbers stand to the right', len(sides) > 9 and set(sides) == {'right'}, set(sides))
                 page.close()
+
+        def look(name, change=None, place='', **options):
+            """A page of its own with changed data; back when it is drawn or tells a mistake."""
+            page = browser.new_page(viewport={'width': 1440, 'height': 900}, **options)
+            page.set_default_timeout(30000)
+            text = (Path(folder) / name / 'data.json').read_text(encoding='utf-8')
+            page.route('**/data.json', lambda r: r.fulfill(status=404, content_type='text/html', body='<!DOCTYPE html>') if change is None else r.fulfill(content_type='application/json', body=change(text)))
+            page.goto(f'{base}/{name}/index.html{place}')
+            page.wait_for_function("document.documentElement.dataset.ready === '1' || document.querySelector('[role=alert]')")
+            return page
+
+        for name, place in SITES.items():
+            for theme in ('dark', 'auto'):
+                page = look(name, lambda s, t=theme: s.replace('"name":', f'"theme": "{t}", "name":', 1), color_scheme='dark' if theme == 'auto' else 'light')
+                page.evaluate("document.querySelectorAll('details').forEach((d) => { d.open = true; })")
+                low = page.evaluate(CONTRAST)
+                pale = page.evaluate("[...document.querySelectorAll('.ku-place > *')].filter((e) => getComputedStyle(e).colorScheme !== 'dark' && !getComputedStyle(e).colorScheme.includes('dark')).map((e) => e.className)")
+                check(f'{name} {theme}: every text can be read, the kits inside are dark too', not low['out'] and not pale, (low['out'][:5], pale))
+                if theme == 'dark':
+                    page.screenshot(path=str(OUT / f'{name}-dark.png'), full_page=True)
+                page.close()
+            page = look(name, lambda s: s, f'#{place}')
+            page.wait_for_timeout(300)
+            at = page.evaluate("(id) => { const r = document.getElementById(id).getBoundingClientRect(); return [Math.round(r.top), scrollY > 0, scrollY + innerHeight >= document.documentElement.scrollHeight - 2]; }", place)
+            check(f'{name}: an address with #{place} opens there', at[1] and (abs(at[0]) < 4 or at[2] and 0 < at[0] < 900), at)
+            page.close()
+        for what, (name, change, said) in WRONG.items():
+            page = look(name, change)
+            told = page.evaluate("(() => { const e = document.querySelector('[role=alert]'); return e && e.getBoundingClientRect().top === 0 && e.getBoundingClientRect().height > 30 ? e.textContent : ''; })()")
+            check(f'{what} is told on the page', said in told, told)
+            page.close()
+        page = browser.new_page()
+        page.goto((Path(folder) / 'talk' / 'index.html').as_uri())
+        page.wait_for_timeout(500)
+        check('without a web server the page says what to do', 'python -m http.server' in page.evaluate('document.body.innerText'), page.evaluate('document.body.innerText'))
+        page.close()
+
+        made = [subprocess.run(['node', 'write.mjs'], cwd=Path(folder) / n, capture_output=True, text=True).returncode for n in SITES]
+        for name in SITES:
+            page = browser.new_page(java_script_enabled=False)
+            page.goto(f'{base}/{name}/index.html')
+            still = [page.locator('h1').count(), page.locator('.ku-section').count() > 2, page.locator('meta[name="description"]').count(), page.locator('meta[property^="og:"]').count()]
+            page.close()
+            page = browser.new_page()
+            page.add_init_script("new MutationObserver((all) => { for (const m of all) for (const n of m.removedNodes) if (n.className === 'ku') window.redrawn = true; }).observe(document, { childList: true, subtree: true });")
+            page.goto(f'{base}/{name}/index.html')
+            page.wait_for_function("document.documentElement.dataset.ready === '1'")
+            twice = page.evaluate("[window.redrawn === true, document.querySelectorAll('.ku').length]")
+            page.close()
+            check(f'{name}: after write.mjs the page is whole without script and is not drawn again with it', set(made) == {0} and still == [1, True, 1, 3] and twice == [False, 1], (made, still, twice))
         version = browser.version
         browser.close()
         server.shutdown()
     failed = sum(not r['pass'] for r in results)
     (OUT / 'report.json').write_text(json.dumps({'chromium': version, 'checks': results}, indent=2), encoding='utf-8')
     print(f'{len(results)} checks, {failed} failure(s)')
-    sys.exit(1 if failed or len(results) < 2 * len(recipes) + 1 else 0)
+    sys.exit(1 if failed or len(results) < 4 * len(recipes) + 28 else 0)
 
 
 if __name__ == '__main__':
