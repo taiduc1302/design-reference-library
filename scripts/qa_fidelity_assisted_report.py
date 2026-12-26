@@ -278,6 +278,18 @@ def tour_parity(browser, up_base, port_base, report):
     judge_tour(out, attempt, report)
 
 
+def at_rest(readings, frames=6):
+    """Whether the last frames of a chapter all show one place. Counted in frames, not in time: without a graphics card the
+    page draws two to ten a second, and a page that gets no frames stands still too."""
+    y, last = readings[-1]
+    same = last
+    for place, frame in reversed(readings):
+        if abs(place - y) > 1:
+            break
+        same = frame
+    return last - same >= frames
+
+
 def tour_recording(browser, up_base, port_base, report):
     out = {}
     for side in ('upstream', 'adaptation'):
@@ -308,9 +320,7 @@ def tour_recording(browser, up_base, port_base, report):
             if s['label'] and s['label'].startswith('Briefing'):
                 holds.setdefault(s['label'], []).append((s['y'], s['frames']))
         out[side] = {'menu_caption': menu_caption, 'labels': list(holds),
-                     # at rest: three readings in a row on one place, and ten frames drawn between them (a page that gets no frames stands still too)
-                     'hold_y': {k: v[-1][0] for k, v in holds.items()
-                                if len(v) >= 3 and abs(v[-1][0] - v[-3][0]) <= 1 and v[-1][1] - v[-3][1] >= 10},
+                     'hold_y': {k: v[-1][0] for k, v in holds.items() if at_rest(v)},
                      'captions': sorted({s['cap'] for s in samples if s['cap']})[:12]}
         ctx.close()
     return out
