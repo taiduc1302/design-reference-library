@@ -35,7 +35,8 @@ renderLineChart(data, { style: 'plain', title: 'Ridership', width: 640, theme: '
 - Load Inter for the exact look ([`../type/type.css`](../type/)); without it the system's typeface is taken. A string render lays its text out with the widths of Inter, which are built in; a mounted chart measures the typeface of the page and is drawn again when that has loaded.
 - `LineChart` also takes `axis: 'nice' | 'zero' | { min, max }`, `area: true` (one line, from zero), `labels: 'last' | 'all' | 'none'` and `reference: { value, label }`. The names stand at the ends of the lines while they fit there, otherwise in a legend. Two benchmarks have two kinds of dashes. Dates (`'2027-03-01'`) and rising numbers stand on a true scale.
 - `BarChart` draws one to three series side by side, with `orientation: 'auto' | 'vertical' | 'horizontal'`, `sort`, `highlight` (one bar picked out, the others quiet), `reference` and `labels`. Every bar carries its value; the axis comes back where the values do not fit. A fixed `axis` must hold zero.
-- The name of a `reference` line stands at the line where it is free of bars and values, otherwise in the legend.
+- The name of a `reference` line stands at the line where it is free of bars, values and data lines, otherwise in the legend. The line itself stops at a value.
+- `labels: 'all'` writes the values of the first line beside their points, clear of that line; one that finds no free place is left out, and the tooltip has it. The fixed `axis` of an `area` must hold zero.
 - `Sparkline`: `area`, `width`, `height`. `DeltaPill`: an arrow and the change, `lowerIsBetter`, `highlight: 'sign' | 'none'`.
 
 ## Charts

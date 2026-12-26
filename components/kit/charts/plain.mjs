@@ -24,6 +24,8 @@ function referenceOption(fn, v) {
 const referenceKey = (reference) => ({ name: reference.label, w: 16, key: (x, y) => `<path class='kcp-ref' d='M${r2(x)} ${r2(y)}h16'/>` });
 /** The first of the places [x, y] (left end, middle line) where a text of width w meets none of the boxes [left, top, right, bottom], inside top and bottom. */
 const freePlace = (list, w, boxes, top, bottom) => list.find(([x, y]) => y - 5 >= top && y + 5 <= bottom && !boxes.some((b) => x < b[2] + 3 && x + w > b[0] - 3 && y - 6 < b[3] && y + 6 > b[1]));
+/** The reference line from a to b, left open where a value stands on it: holes = [start, end]. */
+const referenceLine = (upright, across, a, b, holes) => { let d = ''; let from = a; for (const [p, q] of [...holes.sort((x, y) => x[0] - y[0]), [b, b]]) { if (p - from > 1) d += upright ? `M${r2(across)} ${r2(from)}V${r2(p)}` : `M${r2(from)} ${r2(across)}H${r2(p)}`; from = Math.max(from, q); } return `<path class='kcp-ref' d='${d}'/>`; };
 
 /** options.axis: 'nice' (round ends around the values), 'zero' (nice, with 0 on it) or { min, max }. */
 function axisOption(fn, option, values, zero, count) {
@@ -89,20 +91,25 @@ export function plainLine(norm, o, env, atLine = true) { // atLine: the name of 
   const spot = (i) => { const x = X(i); const half = wide[i] / 2; return x + half > W ? [W - wide[i], W, 'end', W] : x - half < 0 ? [0, wide[i], 'start', 0] : [x - half, x + half, 'middle', x]; };
   if (n) { let every = 1; const clear = (list) => list.every((i, k) => !k || spot(i)[0] - spot(list[k - 1])[1] >= 10); const pick = () => { const list = []; for (let i = n - 1; i >= 0; i -= every) list.unshift(i); return list; }; while (every < n && !clear(pick())) every += 1; shown.push(...pick()); }
 
-  // Values at the points of the first line (labels: 'all'): over the point, in a valley under it, on a slope beside the line; none over an axis number or a name at a line's end.
+  // The lines as a row of small boxes [left, top, right, bottom]: no value and no name may stand on them.
+  const tracesOf = (list) => list.flatMap((s) => s.values.flatMap((v, i, all) => { if (v === null) return []; const next = all[i + 1] ?? null; if (next === null) return [[X(i), Y(v), X(i), Y(v)]]; const steps = Math.ceil((X(i + 1) - X(i)) / 4); const p = (k) => [X(i) + (k / steps) * (X(i + 1) - X(i)), Y(v) + (k / steps) * (Y(next) - Y(v))];
+    return Array.from({ length: steps }, (_, k) => { const [c, d] = [p(k), p(k + 1)]; return [c[0], Math.min(c[1], d[1]), d[0], Math.max(c[1], d[1])]; }); }));
+  // Values at the points of the first line (labels: 'all'): over the point, in a valley under it, on a slope beside the line, else where it is free around the point; none over an axis number, a name at a line's end or the line itself. Where another line is in the way the value stands on that one, with a rim in the colour of the ground.
   const said = [];
-  if (!norm.empty && labels === 'all' && solid[0]) { let free = -Infinity; const own = solid[0].values; own.forEach((v, i) => { if (v === null || (at && i === n - 1)) return; const half = width(fmt(v)) / 2; const near = [own[i - 1] ?? null, own[i + 1] ?? null]; const low = near.some((q) => q !== null) && near.every((q) => q === null || q >= v);
-    const beside = low || near.includes(null) || (near[0] <= v && near[1] <= v) ? 0 : near[0] > v ? half + 3 : -half - 3; const x = Math.min(Math.max(X(i) + beside, x0 - 4 + half), W - half); const y = Y(v) + (low ? 13 : -12);
-    if (x - half < Math.max(free + 4, x0 - 4.01) || (at ?? []).some((e) => x + half > x1 + 5 && Math.abs(y - e.y) < 13)) return; free = x + half; said.push({ x, y, half, text: fmt(v) }); }); }
-  // The name of the reference line: over or under it, at its left or right end, where no other text stands. Without such a place the legend names it.
+  if (!norm.empty && labels === 'all' && solid[0]) { let free = -Infinity; const own = solid[0].values; const mine = tracesOf([solid[0]]); const others = tracesOf(norm.series.filter((s) => s !== solid[0])); const ends = (at ?? []).map((e) => [x1 + 8, e.y - 7, W, e.y + 7]); own.forEach((v, i) => { if (v === null || (at && i === n - 1)) return; const half = width(fmt(v)) / 2; const near = [own[i - 1] ?? null, own[i + 1] ?? null]; const low = near.some((q) => q !== null) && near.every((q) => q === null || q >= v);
+    const beside = low || near.includes(null) || (near[0] <= v && near[1] <= v) ? 0 : near[0] > v ? half + 3 : -half - 3; const place = (dx, dy) => [Math.min(Math.max(X(i) + dx - half, x0 - 4), W - 2 * half), Y(v) + dy];
+    const spots = [place(beside, low ? 13 : -12), ...[-12, 13].flatMap((dy) => [0, -half - 3, half + 3].map((dx) => place(dx, dy))).filter(([x]) => x >= free + 4)]; const taken = [...mine, ...ends, ...said.slice(-9).map((q) => [q.x - q.half, q.y - 6, q.x + q.half, q.y + 6])];
+    const clear = freePlace(spots, 2 * half, [...taken, ...others], legendHeight, y1 + 19); const spot = clear ?? freePlace(spots, 2 * half, taken, legendHeight, y1 + 19);
+    if (!spot) return; free = Math.max(free, spot[0] + 2 * half); said.push({ x: spot[0] + half, y: spot[1], half, text: fmt(v), over: !clear }); }); }
+  // The name of the reference line: over or under it, at its left or right end, where neither another text nor a line of the chart stands. Without such a place the legend names it.
   let refAt = null;
-  if (!norm.empty && reference?.label && atLine) { const w = width(reference.label); const y = Y(reference.value); refAt = w > x1 - x0 - 4 ? null : freePlace([[x0 + 2, y - 8], [x0 + 2, y + 9], [x1 - 2 - w, y - 8], [x1 - 2 - w, y + 9]], w, [...said.map((q) => [q.x - q.half, q.y - 6, q.x + q.half, q.y + 6]), ...(at ?? []).map((e) => [x1 + 9, e.y - 6, W, e.y + 6])], legendHeight, y1 + 4); if (!refAt) return plainLine(norm, o, env, false); }
+  if (!norm.empty && reference?.label && atLine) { const w = width(reference.label); const y = Y(reference.value); refAt = w > x1 - x0 - 4 ? null : freePlace([[x0 + 2, y - 8], [x0 + 2, y + 9], [x1 - 2 - w, y - 8], [x1 - 2 - w, y + 9]], w, [...said.map((q) => [q.x - q.half, q.y - 6, q.x + q.half, q.y + 6]), ...(at ?? []).map((e) => [x1 + 9, e.y - 6, W, e.y + 6]), ...tracesOf(norm.series)], legendHeight, y1 + 4); if (!refAt) return plainLine(norm, o, env, false); }
 
   const body = () => {
     let s = legend(items(), { width: W, text: width }).svg + grid(axis, ticks, { at: Y, vertical: true, from: x0, to: x1, labelAt: x0 - 8 });
     if (axis.min < 0 && axis.max > 0) s += `<path class='kcx__zero' d='M${r2(x0)} ${r2(Y(0))}H${r2(x1)}'/>`;
     for (const i of shown) { const [, , anchor, x] = spot(i); s += label(x, H - 9, names[i], { anchor, full: norm.labels[i] }); }
-    if (reference) s += `<path class='kcp-ref' d='M${r2(x0)} ${r2(Y(reference.value))}H${r2(x1)}'/>${refAt ? label(refAt[0], refAt[1], reference.label) : ''}`;
+    if (reference) s += `${referenceLine(false, Y(reference.value), x0, x1, said.filter((q) => Math.abs(q.y - Y(reference.value)) < 7).map((q) => [q.x - q.half - 2, q.x + q.half + 2]))}${refAt ? label(refAt[0], refAt[1], reference.label) : ''}`;
     [...norm.series.keys()].sort((a, b) => BENCHMARKS.includes(slot[b]) - BENCHMARKS.includes(slot[a]) || b - a).forEach((k) => {
       const v = norm.series[k].values; const runs = []; v.forEach((y, i) => { if (y === null) return; if (i && v[i - 1] !== null) runs.at(-1).push(i); else runs.push([i]); });
       const line = (run) => run.map((i, j) => `${j ? 'L' : 'M'}${r2(X(i))} ${r2(Y(v[i]))}`).join(''); const floor = Y(Math.min(Math.max(0, axis.min), axis.max));
@@ -113,7 +120,7 @@ export function plainLine(norm, o, env, atLine = true) { // atLine: the name of 
       g += [...dots].map((i) => `<circle class='kcm kcm-dot' cx='${r2(X(i))}' cy='${r2(Y(v[i]))}' r='4'/>`).join('');
       s += `<g${markStyle(slot[k])}>${g}</g>`;
     });
-    for (const q of said) s += label(q.x, q.y, q.text, { cls: 'kcx__val', anchor: 'middle' });
+    for (const q of said) s += label(q.x, q.y, q.text, { cls: q.over ? 'kcx__val kcp-over' : 'kcx__val', anchor: 'middle' });
     for (const e of at ?? []) s += `<text class='kcx__val' x='${r2(x1 + 9)}' y='${r2(e.y)}'><tspan class='kcx__strong'>${esc(e.text)}</tspan>${named ? ` ${esc(e.name)}` : ''}</text>`;
     return s;
   };
@@ -161,7 +168,7 @@ export function plainBars(norm, o, env, atLine = true) { // atLine as in plainLi
   const at = (v) => { const t = (v - lo) / span; return vertical ? y1 - t * (y1 - y0) : x0 + t * (x1 - x0); }; const band = (vertical ? x1 - x0 : y1 - y0) / Math.max(1, n); const thick = thickOf(band, vertical); const pitch = thick + between(band); const names = bandLabels(rows.map((r) => r.name), band, width);
   const cross = (r, k, j) => (vertical ? x0 : y0) + band * (r + 0.5) - ((m - 1) * pitch + thick) / 2 + j * pitch;
 
-  const points = []; let drawn = ''; const taken = []; // boxes of the bars and their values
+  const points = []; let drawn = ''; const taken = []; const said = []; // boxes of the bars and their values; of the values alone
   if (!norm.empty) rows.forEach((r, k) => {
     const mid = (vertical ? x0 : y0) + band * (k + 0.5);
     if (!vertical) drawn += label(nameWidth - 10, mid, fitText(r.name, nameWidth - 10, nameOf(r)), { cls: r.name === highlight ? 'kcx__cat kcx__strong' : 'kcx__cat', anchor: 'end', full: r.name });
@@ -169,23 +176,25 @@ export function plainBars(norm, o, env, atLine = true) { // atLine as in plainLi
     r.values.forEach((v, j) => {
       const c = cross(k, r, j); const centre = c + thick / 2;
       if (v === null) { const y = at(0) + (hi > 0 ? -9 : 9); // no value: a dash, where it does not run into the next one
-        if (!vertical) drawn += hi > 0 ? label(at(0) + 6, centre, '–') : label(at(0) - 6, centre, '–', { anchor: 'end' }); else if ((m === 1 ? band : pitch) >= width('–') + 3) { drawn += label(centre, y, '–', { anchor: 'middle' }); taken.push([centre - 4, y - 5, centre + 4, y + 5]); }
+        if (!vertical) { drawn += hi > 0 ? label(at(0) + 6, centre, '–') : label(at(0) - 6, centre, '–', { anchor: 'end' }); said.push(hi > 0 ? [at(0) + 6, centre - 5, at(0) + 14, centre + 5] : [at(0) - 14, centre - 5, at(0) - 6, centre + 5]); } else if ((m === 1 ? band : pitch) >= width('–') + 3) { drawn += label(centre, y, '–', { anchor: 'middle' }); said.push([centre - 4, y - 5, centre + 4, y + 5]); }
         return; }
       const a = at(0); const b = at(v); const s = slot(r, j); const text = fmt(v); const out = v < 0 ? -1 : 1;
       if (v !== 0) drawn += `<g${markStyle(s)}>${mark('ID', s, bar(vertical, a, b, c, thick))}</g>`;
-      if (vertical) { taken.push([c, Math.min(a, b), c + thick, Math.max(a, b)]); if (labels) taken.push([centre - width(text) / 2, b - out * 9 - 6, centre + width(text) / 2, b - out * 9 + 6]); }
+      if (labels) said.push(vertical ? [centre - width(text) / 2, b - out * 9 - 6, centre + width(text) / 2, b - out * 9 + 6] : [out < 0 ? b - 6 - width(text) : b + 6, centre - 6, out < 0 ? b - 6 : b + 6 + width(text), centre + 6]);
+      if (vertical) taken.push([c, Math.min(a, b), c + thick, Math.max(a, b)]);
       if (labels) drawn += vertical ? label(centre, b - out * 9, text, { cls: 'kcx__val', anchor: 'middle' }) : label(b + out * 6, centre, text, { cls: 'kcx__val', anchor: out < 0 ? 'end' : 'start' });
       points.push({ index: r.i, x: vertical ? centre : (a + b) / 2, y: vertical ? (a + b) / 2 : centre, w: vertical ? thick : Math.max(Math.abs(b - a), 1), h: vertical ? Math.max(Math.abs(b - a), 1) : thick, title: r.name, rows: [{ name: norm.series[j].name, value: text, color: colorOf(s) }, ...(reference ? [{ name: reference.label || 'Reference', value: fmt(reference.value), color: 'transparent' }] : [])] });
     });
   });
   // Over columns the name of the reference line stands at the line, at its right or left end, where it covers neither a column nor a value; without such a place the legend names it.
   let refAt = null;
-  if (!norm.empty && reference?.label && atLine) { const w = width(reference.label); const v = at(reference.value); refAt = !vertical ? [Math.max(0, Math.min(v, W - w)), y0 - 9] : w > x1 - x0 ? null : freePlace([[x1 - w, v - 8], [x0 + 2, v - 8], [x1 - w, v + 9], [x0 + 2, v + 9]], w, taken, legendHeight, y1 + 4); if (!refAt) return plainBars(norm, o, env, false); }
+  if (!norm.empty && reference?.label && atLine) { const w = width(reference.label); const v = at(reference.value); refAt = !vertical ? [Math.max(0, Math.min(v, W - w)), y0 - 9] : w > x1 - x0 ? null : freePlace([[x1 - w, v - 8], [x0 + 2, v - 8], [x1 - w, v + 9], [x0 + 2, v + 9]], w, [...taken, ...said], legendHeight, y1 + 4); if (!refAt) return plainBars(norm, o, env, false); }
   const body = (id) => {
     let s = textures(id, norm.series.map((_, k) => SLOTS[k].texture)) + legend(items(id), { width: W, text: width }).svg;
     if (ticks.length) s += grid(axis, ticks, vertical ? { at, vertical, from: x0, to: x1, labelAt: x0 - 8 } : { at, vertical, from: y0, to: y1, labelAt: y1 + 13 });
     s += drawn.replaceAll('url(#ID-', `url(#${id}-`) + `<path class='kcx__zero' d='${vertical ? `M${r2(x0)} ${r2(at(0))}H${r2(x1)}` : `M${r2(at(0))} ${r2(y0)}V${r2(y1)}`}'/>`;
-    if (reference) s += `<path class='kcp-ref' d='${vertical ? `M${r2(x0)} ${r2(at(reference.value))}H${r2(x1)}` : `M${r2(at(reference.value))} ${r2(y0)}V${r2(y1)}`}'/>${refAt ? label(refAt[0], refAt[1], fitText(reference.label, W, width), { full: reference.label }) : ''}`;
+    if (reference) { const v = at(reference.value); const q = vertical ? 1 : 0; s += referenceLine(!vertical, v, vertical ? x0 : y0, vertical ? x1 : y1, said.filter((b) => v > b[q] - 1 && v < b[q + 2] + 1).map((b) => [b[1 - q] - 2, b[3 - q] + 2])); }
+    if (reference) s += `${refAt ? label(refAt[0], refAt[1], fitText(reference.label, W, width), { full: reference.label }) : ''}`;
     return s;
   };
   return drawing({ fn: BAR, chart: 'bar', title, W, H, o, env, points, empty: norm.empty, body, seed: [norm.categories, norm.series], desc: describeSeries(norm, fmt) + (reference ? ` ${reference.label || 'Reference'}: ${fmt(reference.value)}.` : ''), table: o.table ? srTable(norm, fmt, title) : '', attrs: ` data-kc-orientation='${vertical ? 'vertical' : 'horizontal'}'` });

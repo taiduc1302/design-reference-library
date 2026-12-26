@@ -327,6 +327,16 @@ def run_hostile(browser, base, report, evidence_shots):
     print(f"  hostile: {len(shots)} charts compared, {sum('alone' in p for p in shots.values())} of them also without the kit's stylesheet")
 
 
+# system colours: every text of the kit's own drawings in the colour of text, its rim in that of the ground (a text on a filled part the other way round)
+FORCED_TEXT = """(() => {
+  const probe = document.body.appendChild(document.createElement('i')); const system = (name) => { probe.style.color = name; return getComputedStyle(probe).color; }; const [ink, ground] = [system('CanvasText'), system('Canvas')]; probe.remove();
+  const wrong = []; let seen = 0;
+  for (const el of document.querySelectorAll('svg.kcx text, svg.kcx tspan')) { const s = getComputedStyle(el); const on = el.closest('.kcx__on') && el.closest('[data-kc-t="0"]'); seen += 1;
+    const rim = s.stroke === 'none' || parseFloat(s.strokeWidth) === 0 ? null : s.stroke; if (s.fill !== (on ? ground : ink) || (rim && rim !== ground)) wrong.push(`${el.closest('[data-case]')?.dataset.case}: "${el.textContent.slice(0, 24)}" is ${s.fill}${rim ? ` with a rim ${rim}` : ''} on ${ground}`); }
+  return { seen, wrong, ink, ground };
+})()"""
+
+
 def run_forced(browser, base, report, evidence_shots):
     out = OUT / 'forced'
     out.mkdir(parents=True, exist_ok=True)
@@ -345,13 +355,26 @@ def run_forced(browser, base, report, evidence_shots):
             report['failures'].append(f"forced-colors {m['id']}: no visible marks")
     if not active:
         report['failures'].append('forced-colors: emulation not active')
+    texts = {'light': page.evaluate(FORCED_TEXT)}
+    for scheme, sheet in (('dark', True), ('light', False), ('dark', False)):
+        other, second = open_gallery(browser, base, report, f'forced-colors {scheme}', 1024, True, sheet=sheet, forced_colors='active', color_scheme=scheme)
+        texts[scheme + ('' if sheet else ' alone')] = second.evaluate(FORCED_TEXT)
+        second.screenshot(path=str(out / f"forced-{scheme}{'' if sheet else '-alone'}.png"), full_page=True)
+        other.close()
+    for scheme, t in texts.items():
+        wrong = [w for w in t['wrong'] if 'alone' not in scheme or w.startswith('plain-')]  # the other styles need the stylesheet
+        report['failures'].extend(f'forced-colors {scheme}: {w}' for w in wrong[:8])
+        if len(wrong) > 8:
+            report['failures'].append(f'forced-colors {scheme}: {len(wrong) - 8} more texts in a wrong colour')
+    if texts['light']['ground'] == texts['dark']['ground']:
+        report['failures'].append('forced-colors: the dark system palette was not drawn')
     if audit['pageOverflow'] > 0:
         report['failures'].append(f"forced-colors: page overflows by {audit['pageOverflow']} px")
     shot = out / 'gallery-forced-colors.png'
     page.screenshot(path=str(shot), full_page=True)
     evidence_shots.append((shot, 'gallery-forced-colors.png'))
     report['forced_colors'] = {'emulated': active, 'charts': len(marks), 'charts_without_marks': [m['id'] for m in marks if not m['visible'] and not m['empty']]}
-    print(f"  forced colours: {len(marks)} charts checked")
+    print(f"  forced colours: {len(marks)} charts checked, {texts['light']['seen']} texts in {len(texts)} palettes")
     ctx.close()
 
 
@@ -359,9 +382,10 @@ def run_forced(browser, base, report, evidence_shots):
 TEXTS_OF = """((svg) => {
   const frame = svg.viewBox.baseVal; const faults = [];
   const nan = svg.outerHTML.replace(/<style>[\\s\\S]*?<\\/style>/g, '').match(/NaN|Infinity|undefined/); if (nan) faults.push(`the markup holds ${nan[0]}`);
-  const texts = [...svg.querySelectorAll('text')].map((t) => { const w = t.getComputedTextLength(); const x0 = t.x.baseVal[0].value - { start: 0, middle: w / 2, end: w }[getComputedStyle(t).textAnchor]; const y = t.y.baseVal[0].value; const h = parseFloat(getComputedStyle(t).fontSize) * 0.36; const p = t.classList.contains('kcx__on') && t.parentNode.querySelector('.kcm').getBBox();
+  const texts = [...svg.querySelectorAll('text')].map((t) => { const w = t.getComputedTextLength(); const x0 = (t.x.baseVal[0]?.value ?? NaN) - { start: 0, middle: w / 2, end: w }[getComputedStyle(t).textAnchor]; const y = t.y.baseVal[0]?.value ?? NaN; const h = parseFloat(getComputedStyle(t).fontSize) * 0.36; const p = t.classList.contains('kcx__on') && t.parentNode.querySelector('.kcm').getBBox();
     return { t: [...t.childNodes].filter((n) => n.nodeName !== 'title').map((n) => n.textContent).join(''), x0, x1: x0 + w, y0: y - h, y1: y + h, on: p && { left: p.x, right: p.x + p.width, top: p.y, bottom: p.y + p.height } }; });
   texts.forEach((a, i) => {
+    if (Number.isNaN(a.x0 + a.y0)) faults.push(`"${a.t}" has no place`);
     if (a.x0 < -0.5 || a.x1 > frame.width + 0.5 || a.y0 < -0.5 || a.y1 > frame.height + 0.5) faults.push(`"${a.t}" is cut off at the edge (${[a.x0, frame.width - a.x1, a.y0, frame.height - a.y1].map((v) => v.toFixed(1)).join(' / ')} px)`);
     if (a.on && (a.x0 < a.on.left - 0.5 || a.x1 > a.on.right + 0.5 || a.y0 < a.on.top - 0.5 || a.y1 > a.on.bottom + 0.5)) faults.push(`"${a.t}" is larger than its part`);
     for (const b of texts.slice(i + 1)) if (Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 0 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 0.5) faults.push(`"${a.t}" and "${b.t}" overlap`);
@@ -526,7 +550,7 @@ def run_paper(browser, base, report):
         seen = []
         for width in widths:
             page.set_viewport_size({'width': width, 'height': 900})
-            seen.append(page.evaluate("(() => { const textsOf = " + TEXTS_OF + "; return [...document.querySelectorAll('.kc')].map((c) => { const svg = c.querySelector('svg.kcx'); const b = svg.getBoundingClientRect(); const v = svg.viewBox.baseVal; const s = (c.closest('.kk-in') ?? c.closest('.kp')).getBoundingClientRect(); const zoom = Math.min(b.width / v.width, b.height / v.height); const canvas = c.closest('.kk-canvas'); return { chart: c.dataset.kc, in: b.left >= s.left - 1 && b.right <= s.right + 1 && b.top >= s.top - 1 && b.bottom <= s.bottom + 1, text: zoom * 12, em: !canvas ? 14 : canvas.getBoundingClientRect().width < 640 ? 0 : parseFloat(getComputedStyle(canvas).fontSize), ...textsOf(svg) }; }); })()"))
+            seen.append(page.evaluate("(() => { const textsOf = " + TEXTS_OF + "; return [...document.querySelectorAll('.kc')].map((c) => { const svg = c.querySelector('svg.kcx'); const b = svg.getBoundingClientRect(); const v = svg.viewBox.baseVal; const s = (c.closest('.kk-in') ?? c.closest('.kp')).getBoundingClientRect(); const zoom = Math.min(b.width / v.width, b.height / v.height); const canvas = c.closest('.kk-canvas'); return { chart: c.dataset.kc, in: b.left >= s.left - 1 && b.right <= s.right + 1 && b.top >= s.top - 1 && b.bottom <= s.bottom + 1, text: zoom * 12, em: !canvas ? (innerWidth < 640 ? 0 : 14) : canvas.getBoundingClientRect().width < 640 ? 0 : parseFloat(getComputedStyle(canvas).fontSize), ...textsOf(svg) }; }); })()"))
             page.screenshot(path=str(out / f"{where.replace(' ', '-')}-{width}.png"), full_page=True)
         for charts_at in seen:
             if len(charts_at) != len(charts['light']):

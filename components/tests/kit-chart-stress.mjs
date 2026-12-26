@@ -192,5 +192,8 @@ export function faultsOf(html) {
   const lines = [...body.matchAll(/class='kcx__grid' d='M([-\d.]+) ([-\d.]+)([HV])/g)]; const down = lines.filter((l) => l[3] === 'H').map((l) => +l[2]); const across = lines.filter((l) => l[3] === 'V').map((l) => +l[1]);
   if (down.some((v, i) => i && v >= down[i - 1]) || across.some((v, i) => i && v <= across[i - 1])) faults.push('a scale runs backwards');
   for (const [, d] of body.matchAll(/class='kcp-line'[^>]*? d='([^']+)'/g)) { const x = [...d.matchAll(/[ML]([-\d.]+) /g)].map((q) => +q[1]); if (x.some((v, i) => i && v <= x[i - 1])) faults.push('a line runs backwards'); }
+  for (const [, d] of body.matchAll(/class='kcp-ref' d='([^']+)'/g)) for (const [, x, y, way, end] of d.matchAll(/M([-\d.]+) ([-\d.]+)([HV])([-\d.]+)/g)) for (const t of texts) if (way === 'H' ? +y > t.y0 && +y < t.y1 && +x < t.x1 && +end > t.x0 : +x > t.x0 && +x < t.x1 && +y < t.y1 && +end > t.y0) faults.push(`the reference line runs through "${t.s}"`);
+  // the lines of a line chart against the text inside the plot: every segment in steps of a pixel
+  for (const [, d] of body.matchAll(/class='kcp-line'[^>]*? d='([^']+)'/g)) for (const run of d.split('M').slice(1)) { const p = run.split('L').map((q) => q.split(' ').map(Number)); const hit = new Set(); p.slice(1).forEach((b, i) => { const a = p[i]; const n = Math.ceil(b[0] - a[0]); for (let k = 0; k <= n; k++) { const x = a[0] + (k / n) * (b[0] - a[0]); const y = a[1] + (k / n) * (b[1] - a[1]); for (const t of texts) if (!t.cls.includes('kcp-over') && x > t.x0 && x < t.x1 && y > t.y0 && y < t.y1) hit.add(t.s); } }); for (const s of hit) faults.push(`a line runs through "${s}"`); }
   return faults;
 }

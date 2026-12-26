@@ -80,6 +80,19 @@ test('noise is no change: a flat sparkline, no direction in the pill, no binary 
   for (const style of ['plain', 'city']) { const seen = []; kit.renderDeltaPill({ value: 12.1, previous: 8.7 }, { style, format: (v) => { seen.push(v); return String(v); } }); assert.deepEqual(seen.filter((v) => String(v).length > 5), [], style); }
 });
 
+test('the reference line stops at a value, its name and the values of a line stand on no line', () => {
+  const ref = (html) => /class='kcp-ref' d='([^']+)'/.exec(html)[1]; const values = one([291.5, 583, 874.5, 1200]);
+  assert.equal(ref(kit.renderBarChart(values, { ...P, orientation: 'horizontal', width: 440, reference: { value: 1000, label: 'Budget' } })).split('M').length, 3);
+  assert.equal(ref(kit.renderBarChart(values, { ...P, orientation: 'horizontal', width: 440, reference: { value: 500, label: 'Budget' } })).split('M').length, 2, 'no gap where no value stands on it');
+  const year = one([182, 176, 202, 224, 263, 300, 338, 342, 287, 242, 198, 189]);
+  for (const [draw, options] of [[kit.renderBarChart, { orientation: 'horizontal' }], [kit.renderBarChart, { orientation: 'vertical' }], [kit.renderLineChart, { labels: 'all' }], [kit.renderLineChart, { area: true }]]) for (const width of [200, 440, 900]) for (const value of [190, 210, 250, 300]) {
+    assert.deepEqual(faultsOf(draw(year, { ...P, ...options, width, reference: { value, label: 'Capacity of the old berth' } })), [], `${Object.values(options)[0]} ${value}, ${width} px`);
+  }
+  const all = (html) => textsOf(html).filter((t) => t.cls.startsWith('kcx__val')).map((t) => t.s).join(' '); const whole = { ...P, labels: 'all', format: { decimals: 0 } };
+  assert.equal(all(kit.renderLineChart(one([3, 1, 4, 1, 5]), whole)), '3 1 4 1 5', 'with room every value is written');
+  const two = kit.renderLineChart({ categories: ['A', 'B', 'C'], series: [{ name: 'Own', values: [30, 10, 30] }, { name: 'Average', role: 'benchmark', values: [8, 8, 8] }] }, whole); assert.match(two, /<text class='kcx__val kcp-over'[^>]*>10</, 'on the line of another series with a rim'); assert.equal(all(two), '30 10 30 Own 8 Average');
+});
+
 test('columns: a name wider than its slot stays whole beside shorter ones and is cut beside another long one', () => {
   const names = (categories) => textsOf(kit.renderBarChart(one([1, 2, 3, 4, 5, 6], categories), { ...P, orientation: 'vertical', width: 560 })).filter((t) => t.cls.includes('cat')).map((t) => t.s);
   assert.deepEqual(names(['Quay', 'North', 'Lighthouse Line A', 'Hopper', 'Estuary', 'Airport']), ['Quay', 'North', 'Lighthouse Line A', 'Hopper', 'Estuary', 'Airport']);
