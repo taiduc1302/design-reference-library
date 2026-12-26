@@ -1,0 +1,99 @@
+/**
+ * Deck kit, the player. No imports, so that a build script can put this file into a page as it is.
+ *
+ * startPlayer(root, options) on the markup of renderDeck:
+ *   mode: 'present' | 'overview' | 'read' (default: 'present', and 'read' where the deck is narrower than 640 px)
+ *   start: number of the first slide, from 0
+ *   keys: 'deck' (default: keys count while the focus is in the deck) or 'page' (always, for a page that is only a deck)
+ *   address: true keeps the slide in the address (#id) and follows it
+ * Keys: right, down, Page Down, Space forward; left, up, Page Up, Shift+Space back; Home, End; O all slides; N notes; F full screen.
+ */
+export function startPlayer(root, options) {
+  const { keys = 'deck', address = false } = options ?? {};
+  const doc = root.ownerDocument; const win = doc.defaultView;
+  const slides = [...root.querySelectorAll('.kk-slide')];
+  const bar = root.querySelector('.kk-bar'); const count = root.querySelector('.kk-count');
+  const NARROW = 640;
+  let at = Math.max(0, Math.min(options?.start ?? 0, slides.length - 1));
+  let mode = options?.mode ?? (root.clientWidth < NARROW ? 'read' : 'present');
+  let quiet = 0; let held = Boolean(options?.mode);
+
+  const show = () => {
+    root.dataset.mode = mode;
+    slides.forEach((s, i) => { s.toggleAttribute('data-current', i === at); });
+    bar.hidden = mode === 'read';
+    count.textContent = root.dataset.countLabel.replace('{n}', at + 1).replace('{all}', slides.length);
+    bar.querySelector('[data-do=previous]').disabled = at === 0; bar.querySelector('[data-do=next]').disabled = at === slides.length - 1;
+    bar.querySelector('[data-do=overview]').setAttribute('aria-pressed', String(mode === 'overview'));
+    bar.querySelector('[data-do=notes]').setAttribute('aria-pressed', String(root.hasAttribute('data-notes')));
+    bar.querySelector('[data-do=notes]').hidden = !root.querySelector('.kk-notes');
+    for (const s of slides) { if (mode === 'overview') s.tabIndex = 0; else s.removeAttribute('tabindex'); }
+  };
+  const go = (i) => {
+    const next = Math.max(0, Math.min(i, slides.length - 1));
+    if (next === at) return;
+    at = next; show();
+    if (mode !== 'present') slides[at].scrollIntoView({ block: 'nearest' });
+    // Some places (a sandboxed frame) forbid changing the address; the deck works without it.
+    if (address) try { win.history.replaceState(null, '', `#${slides[at].id}`); } catch { /* no address */ }
+  };
+  const setMode = (next) => {
+    mode = next; show();
+    if (mode === 'overview') slides[at].focus({ preventScroll: true });
+    if (mode !== 'present') slides[at].scrollIntoView({ block: 'nearest' });
+  };
+  const wake = () => { root.removeAttribute('data-quiet'); win.clearTimeout(quiet); quiet = win.setTimeout(() => { if (mode === 'present' && !bar.matches(':focus-within, :hover')) root.setAttribute('data-quiet', ''); }, 2500); };
+  const doIt = {
+    previous: () => go(at - 1), next: () => go(at + 1), overview: () => setMode(mode === 'overview' ? 'present' : 'overview'),
+    notes: () => { root.toggleAttribute('data-notes'); show(); },
+    fullscreen: () => { if (doc.fullscreenElement) doc.exitFullscreen(); else root.requestFullscreen?.().catch(() => {}); },
+  };
+  const pick = (event) => { const s = event.target.closest?.('.kk-slide'); if (mode !== 'overview' || !s) return false; at = slides.indexOf(s); setMode('present'); if (address) try { win.history.replaceState(null, '', `#${s.id}`); } catch { /* no address */ } return true; };
+  const onKey = (event) => {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || mode === 'read') return;
+    if (keys !== 'page' && !root.contains(event.target)) return;
+    const el = event.target;
+    if (el.closest?.('input, textarea, select, [contenteditable=""], [contenteditable=true], [role=slider], dialog')) return;
+    const pressable = el.closest?.('button, a[href], summary, video, audio');
+    if (mode === 'overview' && (event.key === 'Enter' || event.key === ' ') && !pressable && pick(event)) { event.preventDefault(); return; }
+    if ((event.key === ' ' || event.key === 'Enter') && pressable) return;
+    const step = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1, ' ': event.shiftKey ? -1 : 1 }[event.key];
+    if (step) go(at + step); else if (event.key === 'Home') go(0); else if (event.key === 'End') go(slides.length - 1);
+    else if (/^[onf]$/i.test(event.key) && !event.shiftKey) doIt[{ o: 'overview', n: 'notes', f: 'fullscreen' }[event.key.toLowerCase()]]();
+    else if (event.key === 'Escape' && mode === 'overview') setMode('present');
+    else return;
+    if (mode === 'overview') slides[at].focus({ preventScroll: true });
+    event.preventDefault(); wake();
+  };
+  const onClick = (event) => { const b = event.target.closest('[data-do]'); if (b && bar.contains(b)) doIt[b.dataset.do](); else if (!event.target.closest('a[href], button')) pick(event); };
+  let from = null;
+  const onDown = (event) => { from = event.pointerType === 'mouse' || mode !== 'present' ? null : [event.clientX, event.clientY]; };
+  const onUp = (event) => { if (!from) return; const [dx, dy] = [event.clientX - from[0], event.clientY - from[1]]; from = null; if (Math.abs(dx) > 48 && Math.abs(dx) > 2 * Math.abs(dy)) go(at + (dx < 0 ? 1 : -1)); };
+  const onHash = () => { const i = slides.findIndex((s) => `#${s.id}` === win.location.hash); if (i >= 0) { at = i; show(); if (mode !== 'present') slides[at].scrollIntoView({ block: 'nearest' }); } };
+  // The width of its place decides between slides and reading, unless the caller asked for a mode.
+  const watch = typeof win.ResizeObserver === 'function' ? new win.ResizeObserver(() => { if (held) return; const narrow = root.clientWidth < NARROW; if (narrow !== (mode === 'read')) { mode = narrow ? 'read' : 'present'; show(); } }) : null;
+
+  const listeners = [[doc, 'keydown', onKey], [root, 'click', onClick], [root, 'pointerdown', onDown], [root, 'pointerup', onUp], [root, 'pointermove', wake], [root, 'focusin', wake], ...(address ? [[win, 'hashchange', onHash]] : [])];
+  for (const [on, name, run] of listeners) on.addEventListener(name, run);
+  if (address && win.location.hash) onHash();
+  show(); wake(); watch?.observe(root);
+  return {
+    go, setMode(next) { held = next === 'read'; setMode(next); }, next: doIt.next, previous: doIt.previous,
+    get index() { return at; }, get mode() { return mode; },
+    destroy() { watch?.disconnect(); win.clearTimeout(quiet); for (const [on, name, run] of listeners) on.removeEventListener(name, run); },
+  };
+}
+
+/** Slides whose content does not fit their canvas: [{ id, by }], `by` in thousandths of the canvas height. For a test or a build script. */
+export function findOverflow(root) {
+  const before = root.dataset.mode; root.dataset.mode = 'measure';
+  const out = [];
+  for (const slide of root.querySelectorAll('.kk-slide')) {
+    const canvas = slide.querySelector('.kk-canvas'); const inner = slide.querySelector('.kk-in');
+    const box = canvas.getBoundingClientRect(); const area = inner.getBoundingClientRect(); let over = Math.max(inner.scrollHeight - inner.clientHeight, inner.scrollWidth - inner.clientWidth);
+    for (const e of inner.querySelectorAll('*')) { if (e.closest('svg') && e.tagName !== 'svg') continue; const r = e.getBoundingClientRect(); if (r.width && r.height) over = Math.max(over, r.bottom - area.bottom, r.right - area.right, area.left - r.left, area.top - r.top); }
+    if (over > 1.5) out.push({ id: slide.id, by: Math.round((over / box.height) * 1000) });
+  }
+  root.dataset.mode = before;
+  return out;
+}

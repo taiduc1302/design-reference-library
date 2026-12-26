@@ -1,0 +1,3 @@
+/* Motion kit: the times and curves as custom properties, the same as MOTION in index.mjs. With less motion asked for, the times are zero. */
+:root { --km-fast: 120ms; --km-base: 200ms; --km-slow: 320ms; --km-out: cubic-bezier(0.2, 0, 0, 1); --km-in: cubic-bezier(0.4, 0, 1, 1); }
+@media (prefers-reduced-motion: reduce) { :root { --km-fast: 0ms; --km-base: 0ms; --km-slow: 0ms; } }

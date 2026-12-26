@@ -46,6 +46,8 @@ export function renderTypeSpecimen(input) {
   return `<dl class="kt kt-specimen">${rows.join('')}</dl>`;
 }
 
+export { measureText, wrapText } from './measure.mjs';
+
 export const EXAMPLE_SPECIMEN = {
   samples: {
     display: '94.2\u00a0% on time',

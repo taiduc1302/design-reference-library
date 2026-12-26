@@ -63,9 +63,16 @@
     "dashboard-page": "A complete dashboard or report page: canvas, frame, navigation and visuals.",
     "page-shell": "Page frame with sidebar, header and page navigator into which visuals are placed.",
     "cover-page": "Welcome or cover page with entry buttons.",
+    "print-document": "Letter, report or one-pager for paper and PDF.",
+    "presentation": "Slides with a player.",
+    "diagram": "Boxes and lines: flow, architecture, sequence, quadrant.",
+    "motion": "Movement on a page, its times and rules.",
+    "loading": "Loading states.",
+    "map": "Geographic or tile map.",
     "chart-line": "Line or trend chart with axes, markers or call-outs.",
     "chart-bar": "Bar or column chart.",
     "chart-other": "Other chart forms: share ring, waffle, waterfall, donut, combo.",
+    "schedule": "Time spans of tasks: Gantt chart, milestones, critical path.",
     "radar": "Radar (spider) chart.",
     "sparkline": "Word-sized trend line without axes.",
     "delta-pill": "Small pill that shows a change against the previous period.",
@@ -76,9 +83,9 @@
     "filter-panel": "Filter pane or slicers.",
     "navigation": "Page navigator, sidebar navigation or anchor menu.",
     "toggle": "View switch, segmented buttons or metric selector.",
+    "overlay": "Tooltip, menu, dialog, toast or command menu.",
     "comparison": "Before/after or with/without comparison of one scenario.",
     "hover-detail": "Explanation overlay revealed on hover, keyboard focus or tap.",
-    "map": "Geographic or tile map.",
     "tutorial-overlay": "Guided tutorial overlay on top of a page.",
     "scrollytelling": "Scroll-driven narrative page.",
     "narration": "Timed captions, guided tour or briefing playback.",
@@ -94,10 +101,10 @@
     "uncategorised": "Not classified yet: the item has no entry in catalog/library-index.meta.json."
   },
   "counts": {
-    "items": 32,
+    "items": 41,
     "by_kind": {
       "component": 16,
-      "kit": 4,
+      "kit": 13,
       "design-system": 3,
       "token-data": 1,
       "page": 4,
@@ -109,9 +116,16 @@
       "dashboard-page": 3,
       "page-shell": 4,
       "cover-page": 2,
+      "print-document": 1,
+      "presentation": 1,
+      "diagram": 1,
+      "motion": 1,
+      "loading": 1,
+      "map": 2,
       "chart-line": 5,
       "chart-bar": 5,
       "chart-other": 3,
+      "schedule": 1,
       "radar": 2,
       "sparkline": 5,
       "delta-pill": 5,
@@ -120,12 +134,12 @@
       "insight-panel": 3,
       "notifications": 3,
       "filter-panel": 3,
-      "navigation": 6,
+      "navigation": 7,
       "toggle": 4,
+      "overlay": 1,
       "comparison": 1,
       "hover-detail": 9,
-      "map": 1,
-      "tutorial-overlay": 2,
+      "tutorial-overlay": 3,
       "scrollytelling": 1,
       "narration": 1,
       "design-tokens": 4,
@@ -138,8 +152,8 @@
       "tooling": 1,
       "consumer-check": 3
     },
-    "ssr_safe": 26,
-    "ssr_safe_with_render": 23,
+    "ssr_safe": 35,
+    "ssr_safe_with_render": 31,
     "approved": 0
   },
   "items": [
@@ -4289,6 +4303,439 @@
       ]
     },
     {
+      "id": "kit-deck",
+      "kind": "kit",
+      "title": "Deck kit",
+      "catalog_title": "Deck",
+      "use_for": "A presentation from JSON in nine layouts (title, section, statement, points, steps, number, compare, figure, table) with a player: keys, overview, notes, address per slide. One HTML file or a PDF; readable on a phone.",
+      "not_for": "A file that others edit in PowerPoint; slide animations.",
+      "tags": [
+        "presentation"
+      ],
+      "curated": true,
+      "exportable": true,
+      "entrypoint": "components/kit/deck/index.mjs",
+      "exports": {
+        "render": [
+          "renderDeck",
+          "renderDeckPage"
+        ],
+        "mount": [
+          "mountDeck"
+        ],
+        "compute": [],
+        "function": [
+          "DocumentError",
+          "findOverflow",
+          "startPlayer"
+        ],
+        "constant": [
+          "EXAMPLE_DECK",
+          "LABELS",
+          "LAYOUT_NAMES"
+        ]
+      },
+      "primary": {
+        "render": "renderDeck",
+        "mount": "mountDeck",
+        "fixture_module": "components/kit/deck/fixtures.mjs",
+        "fixture": "EXAMPLE_DECK",
+        "fixture_selected_by": "meta",
+        "host": "fluid"
+      },
+      "css": [
+        "components/kit/type/type.css",
+        "components/kit/deck/kit-deck.css"
+      ],
+      "fonts": {
+        "families": [
+          "Inter"
+        ],
+        "stylesheets": [
+          "components/kit/type/type.css"
+        ],
+        "files": [
+          "components/kit/type/inter-cyrillic-400-700.woff2",
+          "components/kit/type/inter-latin-400-700.woff2"
+        ],
+        "system_fonts_named": [
+          "Segoe UI"
+        ]
+      },
+      "dependencies": {
+        "modules": [
+          "components/kit/deck/index.mjs",
+          "components/kit/icons/index.mjs",
+          "components/kit/print/blocks.mjs",
+          "components/kit/deck/player.mjs",
+          "components/kit/deck/examples.mjs",
+          "components/kit/icons/lucide.mjs"
+        ],
+        "styles": [
+          "components/kit/type/type.css",
+          "components/kit/deck/kit-deck.css"
+        ],
+        "assets": [
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-cyrillic-400-700.woff2"
+        ],
+        "closure": [
+          "components/kit/deck/examples.mjs",
+          "components/kit/deck/index.mjs",
+          "components/kit/deck/kit-deck.css",
+          "components/kit/deck/player.mjs",
+          "components/kit/icons/index.mjs",
+          "components/kit/icons/lucide.mjs",
+          "components/kit/print/blocks.mjs",
+          "components/kit/type/inter-cyrillic-400-700.woff2",
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/type.css"
+        ],
+        "companions": [],
+        "items": [
+          "kit-icons"
+        ],
+        "external": []
+      },
+      "fixtures": "components/kit/deck/fixtures.mjs",
+      "fixtures_closure": [
+        "components/kit/deck/fixtures.mjs",
+        "components/kit/deck/examples.mjs"
+      ],
+      "demo": null,
+      "source_doc": "components/kit/deck/README.md",
+      "usage_doc": null,
+      "input_schema": null,
+      "design_doc": null,
+      "licence": {
+        "spdx": null,
+        "copyright": null,
+        "file": null
+      },
+      "notices": [
+        {
+          "file": "components/kit/icons/LICENSE-lucide.txt",
+          "spdx": "ISC AND MIT",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors"
+        },
+        {
+          "file": "components/kit/type/OFL-Inter.txt",
+          "spdx": "OFL-1.1",
+          "copyright": "Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)"
+        },
+        {
+          "file": "LICENSE",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 taiduc1302"
+        }
+      ],
+      "upstream": null,
+      "status": {
+        "fidelity": null,
+        "qa": null,
+        "reviewer_verdict": null,
+        "approved": false
+      },
+      "deviations": {
+        "total": 0,
+        "material": 0,
+        "material_ids": [],
+        "material_accepted": 0
+      },
+      "not_run": [
+        "Owner's visual verdict",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "Real Windows contrast theme",
+        "Touch devices"
+      ],
+      "evidence": [],
+      "reference_size": null,
+      "ssr": {
+        "safe": true,
+        "scope": "import+render",
+        "note": "renderDeck(EXAMPLE_DECK) returned a non-empty string in Node without DOM globals.",
+        "render_functions": {
+          "renderDeck": "RENDERED",
+          "renderDeckPage": "RENDERED"
+        }
+      },
+      "signals": {
+        "container_queries": [
+          "max-width: 39.99rem"
+        ],
+        "viewport_queries": [
+          "max-width: 30rem"
+        ],
+        "reduced_motion": true,
+        "forced_colors": true,
+        "focus_styles": true,
+        "aria_markup": true,
+        "print_styles": true
+      },
+      "custom_properties": {
+        "count": 8,
+        "prefixes": [
+          "--kk-"
+        ],
+        "names": [
+          "--kk-accent",
+          "--kk-desk",
+          "--kk-line",
+          "--kk-muted",
+          "--kk-quiet",
+          "--kk-soft",
+          "--kk-surface",
+          "--kk-text"
+        ]
+      },
+      "limits": [
+        "The builder (scripts/build_deck.py) runs from a library checkout and needs Playwright; it refuses a slide whose content does not fit.",
+        "Original code without a port behind it."
+      ],
+      "export_files": [
+        "LICENSE",
+        "components/kit/deck/README.md",
+        "components/kit/deck/examples.mjs",
+        "components/kit/deck/fixtures.mjs",
+        "components/kit/deck/index.mjs",
+        "components/kit/deck/kit-deck.css",
+        "components/kit/deck/player.mjs",
+        "components/kit/icons/LICENSE-lucide.txt",
+        "components/kit/icons/index.mjs",
+        "components/kit/icons/lucide.mjs",
+        "components/kit/print/blocks.mjs",
+        "components/kit/type/OFL-Inter.txt",
+        "components/kit/type/inter-cyrillic-400-700.woff2",
+        "components/kit/type/inter-latin-400-700.woff2",
+        "components/kit/type/type.css"
+      ],
+      "design_system": null,
+      "design_systems": []
+    },
+    {
+      "id": "kit-diagram",
+      "kind": "kit",
+      "title": "Diagram kit",
+      "catalog_title": "Diagram",
+      "use_for": "Flow and architecture (with lanes), sequence and quadrant diagrams as SVG from JSON or from the common part of Mermaid. The layout is computed without a browser and checked: no box, line or text covers another. The same content follows as text.",
+      "not_for": "Charts of numbers (chart kit), time spans (schedule kit), drawings placed by hand, more than 60 boxes.",
+      "tags": [
+        "diagram"
+      ],
+      "curated": true,
+      "exportable": true,
+      "entrypoint": "components/kit/diagram/index.mjs",
+      "exports": {
+        "render": [
+          "renderDiagram"
+        ],
+        "mount": [
+          "mountDiagram"
+        ],
+        "compute": [],
+        "function": [
+          "DiagramError",
+          "checkScene",
+          "layoutDiagram",
+          "parseDiagram"
+        ],
+        "constant": [
+          "DIAGRAM_TYPES",
+          "EXAMPLE_ARCHITECTURE",
+          "EXAMPLE_FLOW",
+          "EXAMPLE_QUADRANT",
+          "EXAMPLE_SEQUENCE",
+          "LABELS",
+          "LIMITS",
+          "LINE_KINDS",
+          "NODE_KINDS"
+        ]
+      },
+      "primary": {
+        "render": "renderDiagram",
+        "mount": "mountDiagram",
+        "fixture_module": "components/kit/diagram/fixtures.mjs",
+        "fixture": "EXAMPLE_FLOW",
+        "fixture_selected_by": "meta",
+        "host": "fluid"
+      },
+      "css": [
+        "components/kit/type/type.css",
+        "components/kit/diagram/kit-diagram.css"
+      ],
+      "fonts": {
+        "families": [
+          "Inter"
+        ],
+        "stylesheets": [
+          "components/kit/type/type.css"
+        ],
+        "files": [
+          "components/kit/type/inter-cyrillic-400-700.woff2",
+          "components/kit/type/inter-latin-400-700.woff2"
+        ],
+        "system_fonts_named": [
+          "Segoe UI"
+        ]
+      },
+      "dependencies": {
+        "modules": [
+          "components/kit/diagram/index.mjs",
+          "components/kit/diagram/shared.mjs",
+          "components/kit/diagram/flow.mjs",
+          "components/kit/diagram/sequence.mjs",
+          "components/kit/diagram/quadrant.mjs",
+          "components/kit/diagram/check.mjs",
+          "components/kit/diagram/text.mjs",
+          "components/kit/diagram/examples.mjs",
+          "components/kit/type/measure.mjs",
+          "components/kit/type/metrics.mjs"
+        ],
+        "styles": [
+          "components/kit/type/type.css",
+          "components/kit/diagram/kit-diagram.css"
+        ],
+        "assets": [
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-cyrillic-400-700.woff2"
+        ],
+        "closure": [
+          "components/kit/diagram/check.mjs",
+          "components/kit/diagram/examples.mjs",
+          "components/kit/diagram/flow.mjs",
+          "components/kit/diagram/index.mjs",
+          "components/kit/diagram/kit-diagram.css",
+          "components/kit/diagram/quadrant.mjs",
+          "components/kit/diagram/sequence.mjs",
+          "components/kit/diagram/shared.mjs",
+          "components/kit/diagram/text.mjs",
+          "components/kit/type/inter-cyrillic-400-700.woff2",
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/measure.mjs",
+          "components/kit/type/metrics.mjs",
+          "components/kit/type/type.css"
+        ],
+        "companions": [],
+        "items": [],
+        "external": []
+      },
+      "fixtures": "components/kit/diagram/fixtures.mjs",
+      "fixtures_closure": [
+        "components/kit/diagram/fixtures.mjs",
+        "components/kit/diagram/examples.mjs"
+      ],
+      "demo": null,
+      "source_doc": "components/kit/diagram/README.md",
+      "usage_doc": null,
+      "input_schema": null,
+      "design_doc": null,
+      "licence": {
+        "spdx": null,
+        "copyright": null,
+        "file": null
+      },
+      "notices": [
+        {
+          "file": "components/kit/type/OFL-Inter.txt",
+          "spdx": "OFL-1.1",
+          "copyright": "Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)"
+        },
+        {
+          "file": "LICENSE",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 taiduc1302"
+        }
+      ],
+      "upstream": null,
+      "status": {
+        "fidelity": null,
+        "qa": null,
+        "reviewer_verdict": null,
+        "approved": false
+      },
+      "deviations": {
+        "total": 0,
+        "material": 0,
+        "material_ids": [],
+        "material_accepted": 0
+      },
+      "not_run": [
+        "Owner's visual verdict",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "Real Windows contrast theme"
+      ],
+      "evidence": [],
+      "reference_size": null,
+      "ssr": {
+        "safe": true,
+        "scope": "import+render",
+        "note": "renderDiagram(EXAMPLE_FLOW) returned a non-empty string in Node without DOM globals.",
+        "render_functions": {
+          "renderDiagram": "RENDERED"
+        }
+      },
+      "signals": {
+        "container_queries": [],
+        "viewport_queries": [
+          "max-width: 30rem"
+        ],
+        "reduced_motion": false,
+        "forced_colors": true,
+        "focus_styles": true,
+        "aria_markup": true,
+        "print_styles": true
+      },
+      "custom_properties": {
+        "count": 12,
+        "prefixes": [
+          "--kd-"
+        ],
+        "names": [
+          "--kd-accent",
+          "--kd-accent-box",
+          "--kd-box",
+          "--kd-edge",
+          "--kd-focus",
+          "--kd-lane",
+          "--kd-lane-odd",
+          "--kd-line",
+          "--kd-muted",
+          "--kd-soft",
+          "--kd-surface",
+          "--kd-text"
+        ]
+      },
+      "limits": [
+        "A drawing keeps its size, so a wide one scrolls sideways on a phone.",
+        "Mermaid: flowchart, sequenceDiagram and quadrantChart without styles, notes and nested groups; anything else is refused with its line.",
+        "Original code without a port behind it."
+      ],
+      "export_files": [
+        "LICENSE",
+        "components/kit/diagram/README.md",
+        "components/kit/diagram/check.mjs",
+        "components/kit/diagram/examples.mjs",
+        "components/kit/diagram/fixtures.mjs",
+        "components/kit/diagram/flow.mjs",
+        "components/kit/diagram/index.mjs",
+        "components/kit/diagram/kit-diagram.css",
+        "components/kit/diagram/quadrant.mjs",
+        "components/kit/diagram/sequence.mjs",
+        "components/kit/diagram/shared.mjs",
+        "components/kit/diagram/text.mjs",
+        "components/kit/type/OFL-Inter.txt",
+        "components/kit/type/inter-cyrillic-400-700.woff2",
+        "components/kit/type/inter-latin-400-700.woff2",
+        "components/kit/type/measure.mjs",
+        "components/kit/type/metrics.mjs",
+        "components/kit/type/type.css"
+      ],
+      "design_system": null,
+      "design_systems": []
+    },
+    {
       "id": "kit-icons",
       "kind": "kit",
       "title": "Icon kit",
@@ -4463,6 +4910,1320 @@
       "design_systems": []
     },
     {
+      "id": "kit-map",
+      "kind": "kit",
+      "title": "Map kit",
+      "catalog_title": "Map",
+      "use_for": "Places, lines and areas from GeoJSON with drag, zoom, keyboard, scale bar, attribution and a list of the places; also as a still SVG string.",
+      "not_for": "Drawings with their own coordinates, routing, address search, more than 500 features.",
+      "tags": [
+        "map"
+      ],
+      "curated": true,
+      "exportable": true,
+      "entrypoint": "components/kit/map/index.mjs",
+      "exports": {
+        "render": [
+          "renderMap"
+        ],
+        "mount": [
+          "mountMap"
+        ],
+        "compute": [],
+        "function": [
+          "MapError",
+          "project",
+          "scaleBar",
+          "tilesFor",
+          "unproject"
+        ],
+        "constant": [
+          "EXAMPLE_MAP",
+          "LABELS",
+          "LIMITS",
+          "TONES"
+        ]
+      },
+      "primary": {
+        "render": "renderMap",
+        "mount": "mountMap",
+        "fixture_module": "components/kit/map/fixtures.mjs",
+        "fixture": "EXAMPLE_MAP",
+        "fixture_selected_by": "meta",
+        "host": "fluid"
+      },
+      "css": [
+        "components/kit/type/type.css",
+        "components/kit/map/kit-map.css"
+      ],
+      "fonts": {
+        "families": [
+          "Inter"
+        ],
+        "stylesheets": [
+          "components/kit/type/type.css"
+        ],
+        "files": [
+          "components/kit/type/inter-cyrillic-400-700.woff2",
+          "components/kit/type/inter-latin-400-700.woff2"
+        ],
+        "system_fonts_named": [
+          "Segoe UI"
+        ]
+      },
+      "dependencies": {
+        "modules": [
+          "components/kit/map/index.mjs",
+          "components/kit/map/geo.mjs",
+          "components/kit/type/measure.mjs",
+          "components/kit/map/examples.mjs",
+          "components/kit/type/metrics.mjs"
+        ],
+        "styles": [
+          "components/kit/type/type.css",
+          "components/kit/map/kit-map.css"
+        ],
+        "assets": [
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-cyrillic-400-700.woff2"
+        ],
+        "closure": [
+          "components/kit/map/examples.mjs",
+          "components/kit/map/geo.mjs",
+          "components/kit/map/index.mjs",
+          "components/kit/map/kit-map.css",
+          "components/kit/type/inter-cyrillic-400-700.woff2",
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/measure.mjs",
+          "components/kit/type/metrics.mjs",
+          "components/kit/type/type.css"
+        ],
+        "companions": [],
+        "items": [],
+        "external": []
+      },
+      "fixtures": "components/kit/map/fixtures.mjs",
+      "fixtures_closure": [
+        "components/kit/map/fixtures.mjs",
+        "components/kit/map/examples.mjs"
+      ],
+      "demo": null,
+      "source_doc": "components/kit/map/README.md",
+      "usage_doc": null,
+      "input_schema": null,
+      "design_doc": null,
+      "licence": {
+        "spdx": null,
+        "copyright": null,
+        "file": null
+      },
+      "notices": [
+        {
+          "file": "components/kit/type/OFL-Inter.txt",
+          "spdx": "OFL-1.1",
+          "copyright": "Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)"
+        },
+        {
+          "file": "LICENSE",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 taiduc1302"
+        }
+      ],
+      "upstream": null,
+      "status": {
+        "fidelity": null,
+        "qa": null,
+        "reviewer_verdict": null,
+        "approved": false
+      },
+      "deviations": {
+        "total": 0,
+        "material": 0,
+        "material_ids": [],
+        "material_accepted": 0
+      },
+      "not_run": [
+        "Owner's visual verdict",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "Real Windows contrast theme",
+        "Touch devices",
+        "A public tile server"
+      ],
+      "evidence": [],
+      "reference_size": null,
+      "ssr": {
+        "safe": true,
+        "scope": "import+render",
+        "note": "renderMap(EXAMPLE_MAP) returned a non-empty string in Node without DOM globals.",
+        "render_functions": {
+          "renderMap": "RENDERED"
+        }
+      },
+      "signals": {
+        "container_queries": [],
+        "viewport_queries": [
+          "max-width: 30rem"
+        ],
+        "reduced_motion": false,
+        "forced_colors": true,
+        "focus_styles": true,
+        "aria_markup": true,
+        "print_styles": true
+      },
+      "custom_properties": {
+        "count": 10,
+        "prefixes": [
+          "--kx-"
+        ],
+        "names": [
+          "--kx-accent",
+          "--kx-edge",
+          "--kx-focus",
+          "--kx-land",
+          "--kx-line",
+          "--kx-muted",
+          "--kx-shore",
+          "--kx-surface",
+          "--kx-text",
+          "--kx-water"
+        ]
+      },
+      "limits": [
+        "Without tiles nothing is loaded; with tiles the reader's browser asks the server you name, and attribution is required.",
+        "Shapes across the 180th meridian are not cut.",
+        "Original code without a port behind it."
+      ],
+      "export_files": [
+        "LICENSE",
+        "components/kit/map/README.md",
+        "components/kit/map/examples.mjs",
+        "components/kit/map/fixtures.mjs",
+        "components/kit/map/geo.mjs",
+        "components/kit/map/index.mjs",
+        "components/kit/map/kit-map.css",
+        "components/kit/type/OFL-Inter.txt",
+        "components/kit/type/inter-cyrillic-400-700.woff2",
+        "components/kit/type/inter-latin-400-700.woff2",
+        "components/kit/type/measure.mjs",
+        "components/kit/type/metrics.mjs",
+        "components/kit/type/type.css"
+      ],
+      "design_system": null,
+      "design_systems": []
+    },
+    {
+      "id": "kit-motion",
+      "kind": "kit",
+      "title": "Motion kit",
+      "catalog_title": "Motion",
+      "use_for": "Rules, times and curves for motion, a reveal for parts further down a page, and a list that travels to its new order after a sort or a filter.",
+      "not_for": "Decoration, loops, numbers that count up, page transitions.",
+      "tags": [
+        "motion"
+      ],
+      "curated": true,
+      "exportable": true,
+      "entrypoint": "components/kit/motion/index.mjs",
+      "exports": {
+        "render": [],
+        "mount": [],
+        "compute": [],
+        "function": [
+          "MotionError",
+          "motionOff",
+          "moveList",
+          "reveal"
+        ],
+        "constant": [
+          "MOTION"
+        ]
+      },
+      "primary": null,
+      "css": [
+        "components/kit/motion/kit-motion.css"
+      ],
+      "fonts": {
+        "families": [],
+        "stylesheets": [],
+        "files": [],
+        "system_fonts_named": []
+      },
+      "dependencies": {
+        "modules": [
+          "components/kit/motion/index.mjs"
+        ],
+        "styles": [
+          "components/kit/motion/kit-motion.css"
+        ],
+        "assets": [],
+        "closure": [
+          "components/kit/motion/index.mjs",
+          "components/kit/motion/kit-motion.css"
+        ],
+        "companions": [],
+        "items": [],
+        "external": []
+      },
+      "fixtures": null,
+      "fixtures_closure": [],
+      "demo": null,
+      "source_doc": "components/kit/motion/README.md",
+      "usage_doc": null,
+      "input_schema": null,
+      "design_doc": null,
+      "licence": {
+        "spdx": null,
+        "copyright": null,
+        "file": null
+      },
+      "notices": [
+        {
+          "file": "LICENSE",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 taiduc1302"
+        }
+      ],
+      "upstream": null,
+      "status": {
+        "fidelity": null,
+        "qa": null,
+        "reviewer_verdict": null,
+        "approved": false
+      },
+      "deviations": {
+        "total": 0,
+        "material": 0,
+        "material_ids": [],
+        "material_accepted": 0
+      },
+      "not_run": [
+        "Owner's visual verdict",
+        "Firefox and Safari rendering",
+        "Real Windows contrast theme",
+        "Touch devices"
+      ],
+      "evidence": [],
+      "reference_size": null,
+      "ssr": {
+        "safe": true,
+        "scope": "import",
+        "note": "Imports in Node without DOM globals; the module exports no render* function.",
+        "render_functions": {}
+      },
+      "signals": {
+        "container_queries": [],
+        "viewport_queries": [],
+        "reduced_motion": true,
+        "forced_colors": false,
+        "focus_styles": false,
+        "aria_markup": false,
+        "print_styles": false
+      },
+      "custom_properties": {
+        "count": 5,
+        "prefixes": [
+          "--km-"
+        ],
+        "names": [
+          "--km-base",
+          "--km-fast",
+          "--km-in",
+          "--km-out",
+          "--km-slow"
+        ]
+      },
+      "limits": [
+        "Uses the Web Animations API; a browser without it changes at once.",
+        "Original code without a port behind it."
+      ],
+      "export_files": [
+        "LICENSE",
+        "components/kit/motion/README.md",
+        "components/kit/motion/index.mjs",
+        "components/kit/motion/kit-motion.css"
+      ],
+      "design_system": null,
+      "design_systems": []
+    },
+    {
+      "id": "kit-overlays",
+      "kind": "kit",
+      "title": "Overlay kit",
+      "catalog_title": "Overlays",
+      "use_for": "Tooltip, menu button, modal dialog with an answer, tabs, toasts and a searchable command menu, with the keyboard behaviour of the ARIA Authoring Practices, on the native dialog and popover.",
+      "not_for": "Choosing one value (use a native select), submenus, a guided tour.",
+      "tags": [
+        "overlay",
+        "navigation"
+      ],
+      "curated": true,
+      "exportable": true,
+      "entrypoint": "components/kit/overlays/index.mjs",
+      "exports": {
+        "render": [
+          "renderTabs"
+        ],
+        "mount": [
+          "mountTabs"
+        ],
+        "compute": [],
+        "function": [
+          "OverlayError",
+          "attachMenu",
+          "attachTooltip",
+          "bindHotkey",
+          "createToaster",
+          "openCommandMenu",
+          "openDialog",
+          "placeNear",
+          "searchCommands"
+        ],
+        "constant": [
+          "EXAMPLE_TABS"
+        ]
+      },
+      "primary": {
+        "render": "renderTabs",
+        "mount": "mountTabs",
+        "fixture_module": "components/kit/overlays/fixtures.mjs",
+        "fixture": "EXAMPLE_TABS",
+        "fixture_selected_by": "meta",
+        "host": "fluid"
+      },
+      "css": [
+        "components/kit/type/type.css",
+        "components/kit/overlays/kit-overlays.css"
+      ],
+      "fonts": {
+        "families": [
+          "Inter"
+        ],
+        "stylesheets": [
+          "components/kit/type/type.css"
+        ],
+        "files": [
+          "components/kit/type/inter-cyrillic-400-700.woff2",
+          "components/kit/type/inter-latin-400-700.woff2"
+        ],
+        "system_fonts_named": [
+          "Segoe UI"
+        ]
+      },
+      "dependencies": {
+        "modules": [
+          "components/kit/overlays/index.mjs",
+          "components/kit/overlays/core.mjs",
+          "components/kit/overlays/tooltip.mjs",
+          "components/kit/overlays/menu.mjs",
+          "components/kit/overlays/dialog.mjs",
+          "components/kit/overlays/tabs.mjs",
+          "components/kit/overlays/toast.mjs",
+          "components/kit/overlays/command.mjs",
+          "components/kit/icons/index.mjs",
+          "components/kit/icons/lucide.mjs"
+        ],
+        "styles": [
+          "components/kit/type/type.css",
+          "components/kit/overlays/kit-overlays.css"
+        ],
+        "assets": [
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-cyrillic-400-700.woff2"
+        ],
+        "closure": [
+          "components/kit/icons/index.mjs",
+          "components/kit/icons/lucide.mjs",
+          "components/kit/overlays/command.mjs",
+          "components/kit/overlays/core.mjs",
+          "components/kit/overlays/dialog.mjs",
+          "components/kit/overlays/index.mjs",
+          "components/kit/overlays/kit-overlays.css",
+          "components/kit/overlays/menu.mjs",
+          "components/kit/overlays/tabs.mjs",
+          "components/kit/overlays/toast.mjs",
+          "components/kit/overlays/tooltip.mjs",
+          "components/kit/type/inter-cyrillic-400-700.woff2",
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/type.css"
+        ],
+        "companions": [],
+        "items": [
+          "kit-icons"
+        ],
+        "external": []
+      },
+      "fixtures": "components/kit/overlays/fixtures.mjs",
+      "fixtures_closure": [
+        "components/kit/overlays/fixtures.mjs",
+        "components/kit/overlays/index.mjs",
+        "components/kit/overlays/core.mjs",
+        "components/kit/overlays/tooltip.mjs",
+        "components/kit/overlays/menu.mjs",
+        "components/kit/overlays/dialog.mjs",
+        "components/kit/overlays/tabs.mjs",
+        "components/kit/overlays/toast.mjs",
+        "components/kit/overlays/command.mjs",
+        "components/kit/icons/index.mjs",
+        "components/kit/icons/lucide.mjs"
+      ],
+      "demo": null,
+      "source_doc": "components/kit/overlays/README.md",
+      "usage_doc": null,
+      "input_schema": null,
+      "design_doc": null,
+      "licence": {
+        "spdx": null,
+        "copyright": null,
+        "file": null
+      },
+      "notices": [
+        {
+          "file": "components/kit/icons/LICENSE-lucide.txt",
+          "spdx": "ISC AND MIT",
+          "copyright": "Copyright (c) 2026 Lucide Icons and Contributors"
+        },
+        {
+          "file": "components/kit/type/OFL-Inter.txt",
+          "spdx": "OFL-1.1",
+          "copyright": "Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)"
+        },
+        {
+          "file": "LICENSE",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 taiduc1302"
+        }
+      ],
+      "upstream": null,
+      "status": {
+        "fidelity": null,
+        "qa": null,
+        "reviewer_verdict": null,
+        "approved": false
+      },
+      "deviations": {
+        "total": 0,
+        "material": 0,
+        "material_ids": [],
+        "material_accepted": 0
+      },
+      "not_run": [
+        "Owner's visual verdict",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "Real Windows contrast theme",
+        "Touch devices"
+      ],
+      "evidence": [],
+      "reference_size": null,
+      "ssr": {
+        "safe": true,
+        "scope": "import+render",
+        "note": "renderTabs(EXAMPLE_TABS) returned a non-empty string in Node without DOM globals.",
+        "render_functions": {
+          "renderTabs": "RENDERED"
+        }
+      },
+      "signals": {
+        "container_queries": [],
+        "viewport_queries": [
+          "max-width: 30rem"
+        ],
+        "reduced_motion": true,
+        "forced_colors": true,
+        "focus_styles": true,
+        "aria_markup": true,
+        "print_styles": true
+      },
+      "custom_properties": {
+        "count": 16,
+        "prefixes": [
+          "--ko-"
+        ],
+        "names": [
+          "--ko-accent",
+          "--ko-backdrop",
+          "--ko-danger",
+          "--ko-edge",
+          "--ko-fill",
+          "--ko-good",
+          "--ko-hover",
+          "--ko-line",
+          "--ko-muted",
+          "--ko-on-accent",
+          "--ko-on-danger",
+          "--ko-radius",
+          "--ko-shadow",
+          "--ko-surface",
+          "--ko-text",
+          "--ko-warn"
+        ]
+      },
+      "limits": [
+        "Needs the Popover API and :modal (Chrome and Edge 114, Safari 17, Firefox 125).",
+        "html of a tab and content of a dialog are trusted markup.",
+        "Original code without a port behind it."
+      ],
+      "export_files": [
+        "LICENSE",
+        "components/kit/icons/LICENSE-lucide.txt",
+        "components/kit/icons/index.mjs",
+        "components/kit/icons/lucide.mjs",
+        "components/kit/overlays/README.md",
+        "components/kit/overlays/command.mjs",
+        "components/kit/overlays/core.mjs",
+        "components/kit/overlays/dialog.mjs",
+        "components/kit/overlays/fixtures.mjs",
+        "components/kit/overlays/index.mjs",
+        "components/kit/overlays/kit-overlays.css",
+        "components/kit/overlays/menu.mjs",
+        "components/kit/overlays/tabs.mjs",
+        "components/kit/overlays/toast.mjs",
+        "components/kit/overlays/tooltip.mjs",
+        "components/kit/type/OFL-Inter.txt",
+        "components/kit/type/inter-cyrillic-400-700.woff2",
+        "components/kit/type/inter-latin-400-700.woff2",
+        "components/kit/type/type.css"
+      ],
+      "design_system": null,
+      "design_systems": []
+    },
+    {
+      "id": "kit-print",
+      "kind": "kit",
+      "title": "Print kit",
+      "catalog_title": "Print",
+      "use_for": "A letter, a report with contents and numbered sections, or a one-page decision paper from JSON, for paper and PDF: tables with a repeated heading row, figures, notes, page numbers.",
+      "not_for": "Slides; forms to fill in; a contract that needs PDF/UA or PDF/A.",
+      "tags": [
+        "print-document"
+      ],
+      "curated": true,
+      "exportable": true,
+      "entrypoint": "components/kit/print/index.mjs",
+      "exports": {
+        "render": [
+          "renderDocument",
+          "renderLetter",
+          "renderOnePager",
+          "renderReport",
+          "renderStandalone"
+        ],
+        "mount": [],
+        "compute": [],
+        "function": [
+          "DocumentError",
+          "richText"
+        ],
+        "constant": [
+          "EXAMPLE_LETTER",
+          "EXAMPLE_ONE_PAGER",
+          "EXAMPLE_REPORT",
+          "KINDS",
+          "SIZES"
+        ]
+      },
+      "primary": {
+        "render": "renderDocument",
+        "mount": null,
+        "fixture_module": "components/kit/print/fixtures.mjs",
+        "fixture": "EXAMPLE_ONE_PAGER",
+        "fixture_selected_by": "meta",
+        "host": "fluid"
+      },
+      "css": [
+        "components/kit/type/type.css",
+        "components/kit/print/kit-print.css"
+      ],
+      "fonts": {
+        "families": [
+          "Inter"
+        ],
+        "stylesheets": [
+          "components/kit/type/type.css"
+        ],
+        "files": [
+          "components/kit/type/inter-cyrillic-400-700.woff2",
+          "components/kit/type/inter-latin-400-700.woff2"
+        ],
+        "system_fonts_named": [
+          "Segoe UI"
+        ]
+      },
+      "dependencies": {
+        "modules": [
+          "components/kit/print/index.mjs",
+          "components/kit/print/blocks.mjs",
+          "components/kit/print/examples.mjs"
+        ],
+        "styles": [
+          "components/kit/type/type.css",
+          "components/kit/print/kit-print.css"
+        ],
+        "assets": [
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-cyrillic-400-700.woff2"
+        ],
+        "closure": [
+          "components/kit/print/blocks.mjs",
+          "components/kit/print/examples.mjs",
+          "components/kit/print/index.mjs",
+          "components/kit/print/kit-print.css",
+          "components/kit/type/inter-cyrillic-400-700.woff2",
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/type.css"
+        ],
+        "companions": [],
+        "items": [],
+        "external": []
+      },
+      "fixtures": "components/kit/print/fixtures.mjs",
+      "fixtures_closure": [
+        "components/kit/print/fixtures.mjs",
+        "components/kit/print/examples.mjs"
+      ],
+      "demo": null,
+      "source_doc": "components/kit/print/README.md",
+      "usage_doc": null,
+      "input_schema": null,
+      "design_doc": null,
+      "licence": {
+        "spdx": null,
+        "copyright": null,
+        "file": null
+      },
+      "notices": [
+        {
+          "file": "components/kit/type/OFL-Inter.txt",
+          "spdx": "OFL-1.1",
+          "copyright": "Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)"
+        },
+        {
+          "file": "LICENSE",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 taiduc1302"
+        }
+      ],
+      "upstream": null,
+      "status": {
+        "fidelity": null,
+        "qa": null,
+        "reviewer_verdict": null,
+        "approved": false
+      },
+      "deviations": {
+        "total": 0,
+        "material": 0,
+        "material_ids": [],
+        "material_accepted": 0
+      },
+      "not_run": [
+        "Owner's visual verdict",
+        "Firefox and Safari printing",
+        "PDF/UA check",
+        "Printing on paper"
+      ],
+      "evidence": [],
+      "reference_size": null,
+      "ssr": {
+        "safe": true,
+        "scope": "import+render",
+        "note": "renderDocument(EXAMPLE_ONE_PAGER) returned a non-empty string in Node without DOM globals.",
+        "render_functions": {
+          "renderDocument": "RENDERED",
+          "renderLetter": "RENDERED",
+          "renderOnePager": "RENDERED",
+          "renderReport": "RENDERED",
+          "renderStandalone": "NOT_PROBED"
+        }
+      },
+      "signals": {
+        "container_queries": [],
+        "viewport_queries": [
+          "max-width: 52rem",
+          "max-width: 30rem"
+        ],
+        "reduced_motion": false,
+        "forced_colors": false,
+        "focus_styles": false,
+        "aria_markup": true,
+        "print_styles": true
+      },
+      "custom_properties": {
+        "count": 5,
+        "prefixes": [
+          "--kp-"
+        ],
+        "names": [
+          "--kp-accent",
+          "--kp-line",
+          "--kp-muted",
+          "--kp-soft",
+          "--kp-text"
+        ]
+      },
+      "limits": [
+        "The contents list has no page numbers: browsers cannot give them yet.",
+        "The PDF command (scripts/build_document_pdf.py) runs from a library checkout and needs Playwright.",
+        "Original code without a port behind it."
+      ],
+      "export_files": [
+        "LICENSE",
+        "components/kit/print/README.md",
+        "components/kit/print/blocks.mjs",
+        "components/kit/print/examples.mjs",
+        "components/kit/print/fixtures.mjs",
+        "components/kit/print/index.mjs",
+        "components/kit/print/kit-print.css",
+        "components/kit/type/OFL-Inter.txt",
+        "components/kit/type/inter-cyrillic-400-700.woff2",
+        "components/kit/type/inter-latin-400-700.woff2",
+        "components/kit/type/type.css"
+      ],
+      "design_system": null,
+      "design_systems": []
+    },
+    {
+      "id": "kit-schedule",
+      "kind": "kit",
+      "title": "Schedule kit",
+      "catalog_title": "Schedule",
+      "use_for": "Gantt chart of whole days: work calendar and holidays, finish-to-start links with lag, float and critical path, progress, baseline and milestones, from JSON or from plain text in Mermaid gantt syntax.",
+      "not_for": "Hours, resources, start-to-start links or negative lag. The contract programme itself: check that in a scheduling tool.",
+      "tags": [
+        "schedule"
+      ],
+      "curated": true,
+      "exportable": true,
+      "entrypoint": "components/kit/schedule/index.mjs",
+      "exports": {
+        "render": [
+          "renderSchedule"
+        ],
+        "mount": [
+          "mountSchedule"
+        ],
+        "compute": [],
+        "function": [
+          "ScheduleError",
+          "axisTicks",
+          "parseSchedule",
+          "resolveSchedule"
+        ],
+        "constant": [
+          "EXAMPLE_SCHEDULE",
+          "LABELS",
+          "LIMITS"
+        ]
+      },
+      "primary": {
+        "render": "renderSchedule",
+        "mount": "mountSchedule",
+        "fixture_module": "components/kit/schedule/fixtures.mjs",
+        "fixture": "EXAMPLE_SCHEDULE",
+        "fixture_selected_by": "meta",
+        "host": "fluid"
+      },
+      "css": [
+        "components/kit/type/type.css",
+        "components/kit/schedule/kit-schedule.css"
+      ],
+      "fonts": {
+        "families": [
+          "Inter"
+        ],
+        "stylesheets": [
+          "components/kit/type/type.css"
+        ],
+        "files": [
+          "components/kit/type/inter-cyrillic-400-700.woff2",
+          "components/kit/type/inter-latin-400-700.woff2"
+        ],
+        "system_fonts_named": [
+          "Segoe UI"
+        ]
+      },
+      "dependencies": {
+        "modules": [
+          "components/kit/schedule/index.mjs",
+          "components/kit/schedule/plan.mjs",
+          "components/kit/schedule/text.mjs"
+        ],
+        "styles": [
+          "components/kit/type/type.css",
+          "components/kit/schedule/kit-schedule.css"
+        ],
+        "assets": [
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-cyrillic-400-700.woff2"
+        ],
+        "closure": [
+          "components/kit/schedule/index.mjs",
+          "components/kit/schedule/kit-schedule.css",
+          "components/kit/schedule/plan.mjs",
+          "components/kit/schedule/text.mjs",
+          "components/kit/type/inter-cyrillic-400-700.woff2",
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/type.css"
+        ],
+        "companions": [],
+        "items": [],
+        "external": []
+      },
+      "fixtures": "components/kit/schedule/fixtures.mjs",
+      "fixtures_closure": [
+        "components/kit/schedule/fixtures.mjs",
+        "components/kit/schedule/index.mjs",
+        "components/kit/schedule/plan.mjs",
+        "components/kit/schedule/text.mjs"
+      ],
+      "demo": null,
+      "source_doc": "components/kit/schedule/README.md",
+      "usage_doc": null,
+      "input_schema": null,
+      "design_doc": null,
+      "licence": {
+        "spdx": null,
+        "copyright": null,
+        "file": null
+      },
+      "notices": [
+        {
+          "file": "components/kit/type/OFL-Inter.txt",
+          "spdx": "OFL-1.1",
+          "copyright": "Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)"
+        },
+        {
+          "file": "LICENSE",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 taiduc1302"
+        }
+      ],
+      "upstream": null,
+      "status": {
+        "fidelity": null,
+        "qa": null,
+        "reviewer_verdict": null,
+        "approved": false
+      },
+      "deviations": {
+        "total": 0,
+        "material": 0,
+        "material_ids": [],
+        "material_accepted": 0
+      },
+      "not_run": [
+        "Owner's visual verdict",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "Real Windows contrast theme",
+        "Touch devices",
+        "Comparison with a scheduling program"
+      ],
+      "evidence": [],
+      "reference_size": null,
+      "ssr": {
+        "safe": true,
+        "scope": "import+render",
+        "note": "renderSchedule(EXAMPLE_SCHEDULE) returned a non-empty string in Node without DOM globals.",
+        "render_functions": {
+          "renderSchedule": "RENDERED"
+        }
+      },
+      "signals": {
+        "container_queries": [
+          "max-width: 72rem",
+          "max-width: 44rem",
+          "min-width: 44.01rem"
+        ],
+        "viewport_queries": [
+          "max-width: 30rem"
+        ],
+        "reduced_motion": true,
+        "forced_colors": true,
+        "focus_styles": true,
+        "aria_markup": true,
+        "print_styles": true
+      },
+      "custom_properties": {
+        "count": 17,
+        "prefixes": [
+          "--ks-",
+          "--stop"
+        ],
+        "names": [
+          "--ks-bar",
+          "--ks-bar-edge",
+          "--ks-bar-height",
+          "--ks-base",
+          "--ks-crit",
+          "--ks-crit-edge",
+          "--ks-focus",
+          "--ks-inset",
+          "--ks-line",
+          "--ks-link",
+          "--ks-mark",
+          "--ks-muted",
+          "--ks-names",
+          "--ks-off",
+          "--ks-surface",
+          "--ks-text",
+          "--stop"
+        ]
+      },
+      "limits": [
+        "At most 400 tasks and 30 years; one calendar for all tasks.",
+        "Below 44rem of container width the link lines give way to words.",
+        "Original code without a port behind it."
+      ],
+      "export_files": [
+        "LICENSE",
+        "components/kit/schedule/README.md",
+        "components/kit/schedule/fixtures.mjs",
+        "components/kit/schedule/index.mjs",
+        "components/kit/schedule/kit-schedule.css",
+        "components/kit/schedule/plan.mjs",
+        "components/kit/schedule/text.mjs",
+        "components/kit/type/OFL-Inter.txt",
+        "components/kit/type/inter-cyrillic-400-700.woff2",
+        "components/kit/type/inter-latin-400-700.woff2",
+        "components/kit/type/type.css"
+      ],
+      "design_system": null,
+      "design_systems": []
+    },
+    {
+      "id": "kit-skeleton",
+      "kind": "kit",
+      "title": "Skeleton kit",
+      "catalog_title": "Skeleton",
+      "use_for": "Loading states with the geometry of the real component: measured from an example or from what is shown now, or drawn on a server from a saved shape.",
+      "not_for": "Loading shorter than about 300 ms; errors and empty states.",
+      "tags": [
+        "loading"
+      ],
+      "curated": true,
+      "exportable": true,
+      "entrypoint": "components/kit/skeleton/index.mjs",
+      "exports": {
+        "render": [
+          "renderSkeleton"
+        ],
+        "mount": [],
+        "compute": [],
+        "function": [
+          "SkeletonError",
+          "measureShape",
+          "showSkeleton"
+        ],
+        "constant": [
+          "EXAMPLE_SHAPE",
+          "LABEL",
+          "LIMITS"
+        ]
+      },
+      "primary": {
+        "render": "renderSkeleton",
+        "mount": null,
+        "fixture_module": "components/kit/skeleton/fixtures.mjs",
+        "fixture": "EXAMPLE_SHAPE",
+        "fixture_selected_by": "meta",
+        "host": "fluid"
+      },
+      "css": [
+        "components/kit/skeleton/kit-skeleton.css"
+      ],
+      "fonts": {
+        "families": [],
+        "stylesheets": [],
+        "files": [],
+        "system_fonts_named": []
+      },
+      "dependencies": {
+        "modules": [
+          "components/kit/skeleton/index.mjs"
+        ],
+        "styles": [
+          "components/kit/skeleton/kit-skeleton.css"
+        ],
+        "assets": [],
+        "closure": [
+          "components/kit/skeleton/index.mjs",
+          "components/kit/skeleton/kit-skeleton.css"
+        ],
+        "companions": [],
+        "items": [],
+        "external": []
+      },
+      "fixtures": "components/kit/skeleton/fixtures.mjs",
+      "fixtures_closure": [
+        "components/kit/skeleton/fixtures.mjs",
+        "components/kit/skeleton/index.mjs"
+      ],
+      "demo": null,
+      "source_doc": "components/kit/skeleton/README.md",
+      "usage_doc": null,
+      "input_schema": null,
+      "design_doc": null,
+      "licence": {
+        "spdx": null,
+        "copyright": null,
+        "file": null
+      },
+      "notices": [
+        {
+          "file": "LICENSE",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 taiduc1302"
+        }
+      ],
+      "upstream": null,
+      "status": {
+        "fidelity": null,
+        "qa": null,
+        "reviewer_verdict": null,
+        "approved": false
+      },
+      "deviations": {
+        "total": 0,
+        "material": 0,
+        "material_ids": [],
+        "material_accepted": 0
+      },
+      "not_run": [
+        "Owner's visual verdict",
+        "Firefox and Safari rendering",
+        "Real Windows contrast theme",
+        "Touch devices"
+      ],
+      "evidence": [],
+      "reference_size": null,
+      "ssr": {
+        "safe": true,
+        "scope": "import+render",
+        "note": "renderSkeleton(EXAMPLE_SHAPE) returned a non-empty string in Node without DOM globals.",
+        "render_functions": {
+          "renderSkeleton": "RENDERED"
+        }
+      },
+      "signals": {
+        "container_queries": [],
+        "viewport_queries": [],
+        "reduced_motion": true,
+        "forced_colors": true,
+        "focus_styles": false,
+        "aria_markup": true,
+        "print_styles": false
+      },
+      "custom_properties": {
+        "count": 1,
+        "prefixes": [
+          "--kl-"
+        ],
+        "names": [
+          "--kl-block"
+        ]
+      },
+      "limits": [
+        "A saved shape holds for one width class: lines that break differently on a phone need a second one.",
+        "Original code without a port behind it."
+      ],
+      "export_files": [
+        "LICENSE",
+        "components/kit/skeleton/README.md",
+        "components/kit/skeleton/fixtures.mjs",
+        "components/kit/skeleton/index.mjs",
+        "components/kit/skeleton/kit-skeleton.css"
+      ],
+      "design_system": null,
+      "design_systems": []
+    },
+    {
+      "id": "kit-tour",
+      "kind": "kit",
+      "title": "Tour kit",
+      "catalog_title": "Tour",
+      "use_for": "Steps that show a page to somebody new: one part is lit, a card beside it explains it; keys, focus and a way out are built in.",
+      "not_for": "Help texts that must be there all the time, long manuals, pages in the look of City or Peaches (use their tutorial ports).",
+      "tags": [
+        "tutorial-overlay"
+      ],
+      "curated": true,
+      "exportable": true,
+      "entrypoint": "components/kit/tour/index.mjs",
+      "exports": {
+        "render": [
+          "renderTourCard"
+        ],
+        "mount": [],
+        "compute": [],
+        "function": [
+          "TourError",
+          "startTour"
+        ],
+        "constant": [
+          "EXAMPLE_STEPS",
+          "LABELS",
+          "LIMITS"
+        ]
+      },
+      "primary": {
+        "render": "renderTourCard",
+        "mount": null,
+        "fixture_module": "components/kit/tour/fixtures.mjs",
+        "fixture": "EXAMPLE_STEP",
+        "fixture_selected_by": "meta",
+        "host": "fluid"
+      },
+      "css": [
+        "components/kit/type/type.css",
+        "components/kit/tour/kit-tour.css"
+      ],
+      "fonts": {
+        "families": [
+          "Inter"
+        ],
+        "stylesheets": [
+          "components/kit/type/type.css"
+        ],
+        "files": [
+          "components/kit/type/inter-cyrillic-400-700.woff2",
+          "components/kit/type/inter-latin-400-700.woff2"
+        ],
+        "system_fonts_named": [
+          "Segoe UI"
+        ]
+      },
+      "dependencies": {
+        "modules": [
+          "components/kit/tour/index.mjs",
+          "components/kit/overlays/core.mjs"
+        ],
+        "styles": [
+          "components/kit/type/type.css",
+          "components/kit/tour/kit-tour.css"
+        ],
+        "assets": [
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/inter-cyrillic-400-700.woff2"
+        ],
+        "closure": [
+          "components/kit/overlays/core.mjs",
+          "components/kit/tour/index.mjs",
+          "components/kit/tour/kit-tour.css",
+          "components/kit/type/inter-cyrillic-400-700.woff2",
+          "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/type.css"
+        ],
+        "companions": [],
+        "items": [],
+        "external": []
+      },
+      "fixtures": "components/kit/tour/fixtures.mjs",
+      "fixtures_closure": [
+        "components/kit/tour/fixtures.mjs",
+        "components/kit/tour/index.mjs",
+        "components/kit/overlays/core.mjs"
+      ],
+      "demo": null,
+      "source_doc": "components/kit/tour/README.md",
+      "usage_doc": null,
+      "input_schema": null,
+      "design_doc": null,
+      "licence": {
+        "spdx": null,
+        "copyright": null,
+        "file": null
+      },
+      "notices": [
+        {
+          "file": "components/kit/type/OFL-Inter.txt",
+          "spdx": "OFL-1.1",
+          "copyright": "Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)"
+        },
+        {
+          "file": "LICENSE",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 taiduc1302"
+        }
+      ],
+      "upstream": null,
+      "status": {
+        "fidelity": null,
+        "qa": null,
+        "reviewer_verdict": null,
+        "approved": false
+      },
+      "deviations": {
+        "total": 0,
+        "material": 0,
+        "material_ids": [],
+        "material_accepted": 0
+      },
+      "not_run": [
+        "Owner's visual verdict",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "Real Windows contrast theme",
+        "Touch devices"
+      ],
+      "evidence": [],
+      "reference_size": null,
+      "ssr": {
+        "safe": true,
+        "scope": "import+render",
+        "note": "renderTourCard(EXAMPLE_STEP) returned a non-empty string in Node without DOM globals.",
+        "render_functions": {
+          "renderTourCard": "RENDERED"
+        }
+      },
+      "signals": {
+        "container_queries": [],
+        "viewport_queries": [
+          "max-width: 30rem"
+        ],
+        "reduced_motion": false,
+        "forced_colors": true,
+        "focus_styles": true,
+        "aria_markup": true,
+        "print_styles": true
+      },
+      "custom_properties": {
+        "count": 8,
+        "prefixes": [
+          "--kt-"
+        ],
+        "names": [
+          "--kt-accent",
+          "--kt-edge",
+          "--kt-line",
+          "--kt-muted",
+          "--kt-on-accent",
+          "--kt-shade",
+          "--kt-surface",
+          "--kt-text"
+        ]
+      },
+      "limits": [
+        "At most 12 steps; startTour needs a browser with the dialog element.",
+        "Original code without a port behind it."
+      ],
+      "export_files": [
+        "LICENSE",
+        "components/kit/overlays/core.mjs",
+        "components/kit/tour/README.md",
+        "components/kit/tour/fixtures.mjs",
+        "components/kit/tour/index.mjs",
+        "components/kit/tour/kit-tour.css",
+        "components/kit/type/OFL-Inter.txt",
+        "components/kit/type/inter-cyrillic-400-700.woff2",
+        "components/kit/type/inter-latin-400-700.woff2",
+        "components/kit/type/type.css"
+      ],
+      "design_system": null,
+      "design_systems": []
+    },
+    {
       "id": "kit-type",
       "kind": "kit",
       "title": "Type kit",
@@ -4482,7 +6243,9 @@
         "mount": [],
         "compute": [],
         "function": [
-          "whenFontReady"
+          "measureText",
+          "whenFontReady",
+          "wrapText"
         ],
         "constant": [
           "EXAMPLE_SPECIMEN",
@@ -4520,7 +6283,9 @@
       },
       "dependencies": {
         "modules": [
-          "components/kit/type/index.mjs"
+          "components/kit/type/index.mjs",
+          "components/kit/type/measure.mjs",
+          "components/kit/type/metrics.mjs"
         ],
         "styles": [
           "components/kit/type/type.css"
@@ -4533,6 +6298,8 @@
           "components/kit/type/index.mjs",
           "components/kit/type/inter-cyrillic-400-700.woff2",
           "components/kit/type/inter-latin-400-700.woff2",
+          "components/kit/type/measure.mjs",
+          "components/kit/type/metrics.mjs",
           "components/kit/type/type.css"
         ],
         "companions": [],
@@ -4542,7 +6309,9 @@
       "fixtures": "components/kit/type/fixtures.mjs",
       "fixtures_closure": [
         "components/kit/type/fixtures.mjs",
-        "components/kit/type/index.mjs"
+        "components/kit/type/index.mjs",
+        "components/kit/type/measure.mjs",
+        "components/kit/type/metrics.mjs"
       ],
       "demo": null,
       "source_doc": "components/kit/type/README.md",
@@ -4622,6 +6391,8 @@
         "components/kit/type/index.mjs",
         "components/kit/type/inter-cyrillic-400-700.woff2",
         "components/kit/type/inter-latin-400-700.woff2",
+        "components/kit/type/measure.mjs",
+        "components/kit/type/metrics.mjs",
         "components/kit/type/type.css"
       ],
       "design_system": null,

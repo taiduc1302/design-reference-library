@@ -1,0 +1,80 @@
+/**
+ * Print kit, shared parts: checked fields, escaped text with bold and links, and the blocks a document or a slide is made of.
+ * Used by the print kit and the deck kit.
+ */
+export class DocumentError extends TypeError {
+  constructor(message) { super(message); this.name = 'DocumentError'; }
+}
+export const fail = (path, message) => { throw new DocumentError(`${path} ${message}`); };
+const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ESC[c]);
+
+export const plain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+export function fields(value, path, allowed) {
+  if (!plain(value)) fail(path || 'input', 'must be an object');
+  for (const k of Object.keys(value)) if (!allowed.includes(k)) fail(path ? `${path}.${k}` : k, `is not a field here; use ${allowed.join(', ')}`);
+  return value;
+}
+export const text = (v, path) => (typeof v === 'string' && v.trim() ? v.trim() : fail(path, 'must be a text'));
+export const maybe = (v, path) => (v === undefined ? null : text(v, path));
+export const list = (v, path, min = 0) => (Array.isArray(v) && v.length >= min ? v : fail(path, `must be a list${min ? ` with at least ${min}` : ''}`));
+
+/** Escaped text with **bold** and [words](https://…). Other addresses than https:, http: and mailto: stay plain text. */
+export function richText(value) {
+  return esc(value)
+    .replace(/\*\*(\S(?:[^*]*\S)?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\[([^\][]+)\]\(((?:https?:\/\/|mailto:)[^\s()]+)\)/g, '<a href="$2">$1</a>');
+}
+
+const cell = (v, path) => (typeof v === 'number' && Number.isFinite(v) ? String(v) : v === null ? '' : typeof v === 'string' ? v : fail(path, 'must be a text, a number or null'));
+
+export function table(t, path) {
+  fields(t, path, ['caption', 'columns', 'rows', 'total']);
+  const columns = list(t.columns, `${path}.columns`, 1).map((c, i) => {
+    const col = typeof c === 'string' ? { label: c } : fields(c, `${path}.columns[${i}]`, ['label', 'align']);
+    if (![undefined, 'left', 'right'].includes(col.align)) fail(`${path}.columns[${i}].align`, 'must be "left" or "right"');
+    return { label: text(col.label, `${path}.columns[${i}].label`), right: col.align === 'right' };
+  });
+  const row = (r, at, tag = 'td') => {
+    if (list(r, at).length !== columns.length) fail(at, `has ${r.length} cells, the table has ${columns.length} columns`);
+    return `<tr>${r.map((v, i) => { const words = richText(cell(v, `${at}[${i}]`)); const cls = columns[i].right ? ' class="kp-right"' : ''; return i === 0 ? `<th scope="row"${cls}>${words}</th>` : `<${tag}${cls}>${words}</${tag}>`; }).join('')}</tr>`;
+  };
+  const caption = maybe(t.caption, `${path}.caption`);
+  // The total is the last row of the body, not a <tfoot>: a browser repeats a <tfoot> on every page.
+  return `<table class="kp-table">${caption ? `<caption>${richText(caption)}</caption>` : ''}<thead><tr>${columns.map((c) => `<th scope="col"${c.right ? ' class="kp-right"' : ''}>${esc(c.label)}</th>`).join('')}</tr></thead><tbody>${list(t.rows, `${path}.rows`).map((r, i) => row(r, `${path}.rows[${i}]`)).join('')}${t.total === undefined ? '' : row(t.total, `${path}.total`).replace('<tr>', '<tr class="kp-total">')}</tbody></table>`;
+}
+
+export function figure(f, path) {
+  fields(f, path, ['html', 'src', 'alt', 'caption']);
+  if ((f.html === undefined) === (f.src === undefined)) fail(path, 'needs either html (trusted markup) or src with alt');
+  const caption = maybe(f.caption, `${path}.caption`);
+  let body;
+  if (f.html !== undefined) body = typeof f.html === 'string' ? f.html : fail(`${path}.html`, 'must be a string of trusted markup');
+  else {
+    if (typeof f.src !== 'string' || !(/^(https?:\/\/|data:image\/(png|jpeg|webp|gif|svg\+xml)[;,])/.test(f.src) || !/^[a-z][a-z0-9+.-]*:|^[\\/]{2}/i.test(f.src))) fail(`${path}.src`, 'must be a relative path, an http(s) address or a data: image');
+    if (typeof f.alt !== 'string') fail(`${path}.alt`, 'must say what the picture shows ("" for decoration)');
+    body = `<img src="${esc(f.src)}" alt="${esc(f.alt)}">`;
+  }
+  return `<figure class="kp-figure">${body}${caption ? `<figcaption>${richText(caption)}</figcaption>` : ''}</figure>`;
+}
+
+const BLOCKS = ['heading', 'list', 'steps', 'table', 'figure', 'note', 'quote', 'pageBreak', 'html'];
+/** Blocks: a text is a paragraph; an object has exactly one of heading, list, steps, table, figure, note, quote, pageBreak, html. */
+export function blocks(value, path, level) {
+  return list(value, path).map((b, i) => {
+    const at = `${path}[${i}]`;
+    if (typeof b === 'string') return `<p>${richText(text(b, at))}</p>`;
+    if (!plain(b)) fail(at, 'must be a text or an object');
+    const keys = Object.keys(b).filter((k) => k !== 'by');
+    if (keys.length !== 1 || !BLOCKS.includes(keys[0]) || (b.by !== undefined && keys[0] !== 'quote')) fail(at, `must have exactly one of ${BLOCKS.join(', ')}`);
+    const [key] = keys; const v = b[key];
+    if (key === 'heading') return `<h${level}>${richText(text(v, `${at}.heading`))}</h${level}>`;
+    if (key === 'list' || key === 'steps') { const tag = key === 'list' ? 'ul' : 'ol'; return `<${tag}>${list(v, `${at}.${key}`, 1).map((t, j) => `<li>${richText(text(t, `${at}.${key}[${j}]`))}</li>`).join('')}</${tag}>`; }
+    if (key === 'table') return table(v, `${at}.table`);
+    if (key === 'figure') return figure(v, `${at}.figure`);
+    if (key === 'note') return `<aside class="kp-note">${richText(text(v, `${at}.note`))}</aside>`;
+    if (key === 'quote') { const by = maybe(b.by, `${at}.by`); return `<blockquote><p>${richText(text(v, `${at}.quote`))}</p>${by ? `<footer>${richText(by)}</footer>` : ''}</blockquote>`; }
+    if (key === 'pageBreak') return v === true ? '<div class="kp-break"></div>' : fail(`${at}.pageBreak`, 'must be true');
+    return typeof v === 'string' ? v : fail(`${at}.html`, 'must be a string of trusted markup');
+  }).join('');
+}

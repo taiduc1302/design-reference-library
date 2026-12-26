@@ -1,0 +1,69 @@
+/*
+ * Diagram kit. The drawing keeps its size, so its text stays readable; where it does not fit, its frame scrolls.
+ * Change the look with the custom properties of .kd.
+ */
+.kd {
+  --kd-surface: #FFFFFF; --kd-text: #1F2733; --kd-muted: #566070; --kd-line: #5F6B7C; --kd-edge: #8A95A5; --kd-box: #FFFFFF; --kd-lane: #F1F3F6; --kd-lane-odd: #E9ECF1; --kd-soft: #DEE2E8;
+  --kd-accent: #1D4ED8; --kd-accent-box: #EAF0FD; --kd-focus: #1D4ED8;
+  box-sizing: border-box; min-width: 0; margin: 0; padding: 1rem; background: var(--kd-surface); color: var(--kd-text); color-scheme: light;
+  font: 400 0.875rem/1.45 var(--kd-font, 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif); font-variant-numeric: tabular-nums;
+}
+.kd[data-theme='dark'] {
+  --kd-surface: #14181F; --kd-text: #E8ECF2; --kd-muted: #A8B2C0; --kd-line: #9AA6B6; --kd-edge: #6B7789; --kd-box: #1E2530; --kd-lane: #191F28; --kd-lane-odd: #1F2631; --kd-soft: #2C3440;
+  --kd-accent: #8FB4F8; --kd-accent-box: #1D2C4A; --kd-focus: #9DBDF7; color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  .kd[data-theme='auto'] {
+    --kd-surface: #14181F; --kd-text: #E8ECF2; --kd-muted: #A8B2C0; --kd-line: #9AA6B6; --kd-edge: #6B7789; --kd-box: #1E2530; --kd-lane: #191F28; --kd-lane-odd: #1F2631; --kd-soft: #2C3440;
+    --kd-accent: #8FB4F8; --kd-accent-box: #1D2C4A; --kd-focus: #9DBDF7; color-scheme: dark;
+  }
+}
+.kd * { box-sizing: border-box; }
+.kd :is(h2, h3, h4, h5, p, ul, ol) { margin: 0; font: inherit; }
+.kd .kd-title { font-size: 1.125rem; font-weight: 650; line-height: 1.3; text-wrap: balance; }
+.kd .kd-desc { color: var(--kd-muted); max-width: 70ch; }
+.kd .kd-view { margin-top: 0.75rem; overflow-x: auto; }
+.kd .kd-view:first-child { margin-top: 0; }
+.kd .kd-view:focus-visible, .kd summary:focus-visible { outline: 2px solid var(--kd-focus); outline-offset: 2px; }
+
+.kd .kd-svg { display: block; max-width: none; font-family: inherit; font-optical-sizing: none; }
+.kd .kd-svg text { fill: var(--kd-text); }
+.kd .kd-svg .kd-muted { fill: var(--kd-muted); }
+.kd .kd-box { fill: var(--kd-box); stroke: var(--kd-edge); stroke-width: 1.25; }
+.kd .kd-box--start, .kd .kd-box--end { stroke: var(--kd-text); stroke-width: 1.5; }
+.kd .kd-box--decision { fill: var(--kd-accent-box); stroke: var(--kd-accent); stroke-width: 1.5; }
+.kd .kd-box--external { stroke-dasharray: 4 3; }
+.kd .kd-box--participant { fill: var(--kd-lane); stroke: var(--kd-edge); }
+.kd .kd-rim, .kd .kd-life, .kd .kd-cross { fill: none; stroke: var(--kd-edge); stroke-width: 1.25; }
+.kd .kd-life { stroke: var(--kd-soft); stroke-width: 1.5; }
+.kd .kd-line path { fill: none; stroke: var(--kd-line); stroke-width: 1.5; }
+.kd .kd-line .kd-head { fill: var(--kd-line); stroke: none; }
+.kd .kd-line--dashed path:first-child { stroke-dasharray: 5 4; }
+.kd .kd-line--strong path { stroke: var(--kd-accent); stroke-width: 2.25; }
+.kd .kd-line--strong .kd-head { fill: var(--kd-accent); }
+/* The line of a label stops at the words: a patch in the colour of the ground. */
+.kd .kd-gap { fill: var(--kd-surface); }
+.kd .kd-gap--lane { fill: var(--kd-lane); }
+.kd .kd-gap--odd { fill: var(--kd-lane-odd); }
+.kd .kd-lane { fill: var(--kd-lane); }
+.kd .kd-lane--odd { fill: var(--kd-lane-odd); }
+.kd .kd-frame { fill: none; stroke: var(--kd-edge); stroke-dasharray: 2 3; }
+.kd .kd-plot { fill: var(--kd-lane); }
+.kd .kd-cross { stroke: var(--kd-soft); }
+.kd .kd-dot { fill: var(--kd-line); stroke: var(--kd-lane); stroke-width: 1.5; }
+.kd .kd-dot--strong { fill: var(--kd-accent); }
+.kd .kd-svg .kd-no { fill: var(--kd-surface); }
+
+.kd .kd-text { margin-top: 0.75rem; }
+.kd .kd-text summary { width: fit-content; min-height: 1.5rem; color: var(--kd-muted); cursor: pointer; }
+.kd .kd-text :is(ul, ol) { margin-top: 0.375rem; padding-left: 1.375rem; max-width: 75ch; }
+@media (forced-colors: active) {
+  .kd .kd-svg :is(text, .kd-muted) { fill: CanvasText; }
+  .kd .kd-gap { fill: Canvas; }
+  .kd .kd-box, .kd .kd-lane, .kd .kd-plot { fill: Canvas; stroke: CanvasText; }
+  .kd .kd-line path, .kd :is(.kd-life, .kd-rim, .kd-cross, .kd-frame) { stroke: CanvasText; }
+  .kd .kd-line .kd-head, .kd .kd-dot { fill: CanvasText; }
+  .kd .kd-line--strong path { stroke: Highlight; }
+  .kd .kd-svg .kd-no { fill: Canvas; }
+}
+@media print { .kd .kd-text { display: none; } .kd .kd-view { overflow: visible; } }

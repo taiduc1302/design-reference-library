@@ -1,0 +1,44 @@
+# Print kit
+
+Documents that are read on paper or as a PDF: a letter, a report with contents and numbered sections, a one-pager for a decision. Input is JSON, output is one `<article>` that looks like a sheet on the screen and becomes pages when printed.
+
+```sh
+python scripts/build_document_pdf.py --example report --out report.pdf --footer "Winter season 2026/27"
+python scripts/build_document_pdf.py --input letter.json --out letter.pdf
+```
+
+The PDF has a text layer, tags, bookmarks from the headings, a title and page numbers. `--out report.html` gives one HTML file with the fonts inside. The command fails when a picture is missing, when something is wider than the page, or when a one-pager needs a second page.
+
+In a page of your own link `../type/type.css` and `kit-print.css` and insert `renderDocument(input)`. For page numbers and a footer line in the browser's print dialog use `renderStandalone(article, { title, footer, styles })`.
+
+## Input
+
+| `kind` | Fields |
+|---|---|
+| `letter` | `from { name, lines }`, `to { name?, lines }`, `date`, `subject`, `greeting`, `body`, `closing`, `signature { name, role? }`, `enclosures?` |
+| `report` | `title`, `subtitle?`, `meta?` (texts), `summary?`, `contents?`, `numbered?`, `sections [{ title, body, newPage? }]` |
+| `one-pager` | `title`, `lead?`, `figures? [{ label, value, note? }]`, `columns [{ title, body }]`, `footer?` |
+
+All three take `size`: `"A4"` (default) or `"Letter"`. Dates and numbers are texts: write them as they should be read.
+
+`body` and `summary` are lists of blocks. A text is a paragraph. An object has exactly one of:
+
+| Block | Value |
+|---|---|
+| `heading` | text |
+| `list`, `steps` | texts, with bullets or numbers |
+| `table` | `{ caption?, columns: ["Quay", { label, align: "right" }], rows, total? }`; the first cell of a row is its heading |
+| `figure` | `{ html }` (trusted markup, for example a chart of the chart kit) or `{ src, alt }`, and `caption?` |
+| `note`, `quote` (with `by?`) | text |
+| `pageBreak` | `true` |
+| `html` | trusted markup |
+
+Texts are escaped. `**bold**` and `[words](https://…)` work in every text of a block. Wrong input is refused with the path of the field.
+
+## On paper
+
+- The heading row of a table is repeated on every page; a row, a figure and a note are never cut in two; a heading stays with what follows it.
+- The contents list has links but no page numbers: browsers cannot give them yet.
+- Everything is black on white with one blue for links, and no meaning rests on colour.
+
+**Source and status.** Original code. Not reviewed by the owner; the PDF is checked with Chromium only, not against PDF/UA.

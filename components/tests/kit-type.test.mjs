@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { FONT_FAMILY, FONT_STACK, TYPE_STEPS, SOURCE, whenFontReady, renderTypeSpecimen, EXAMPLE_SPECIMEN } from '../kit/type/index.mjs';
+import { FONT_FAMILY, FONT_STACK, TYPE_STEPS, SOURCE, measureText, wrapText, whenFontReady, renderTypeSpecimen, EXAMPLE_SPECIMEN } from '../kit/type/index.mjs';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const css = read('../kit/type/type.css');
@@ -53,4 +53,19 @@ test('the specimen escapes text, leaves out steps without a sample and refuses w
   for (const bad of [null, {}, { samples: null }, { samples: [] }]) assert.throws(() => renderTypeSpecimen(bad), /input\.samples must be an object/);
   assert.throws(() => renderTypeSpecimen({ samples: { huge: 'x' } }), /samples\.huge is not a step/);
   assert.throws(() => renderTypeSpecimen({ samples: { body: 5 } }), /samples\.body must be a string/);
+});
+
+test('measureText: figures share one width, widths add up, other scripts count one em, marks count nothing', () => {
+  const figures = [...'0123456789'].map((c) => measureText(c)); assert.equal(new Set(figures).size, 1); assert.ok(figures[0] > 7 && figures[0] < 11);
+  assert.ok(Math.abs(measureText('North Quay') - [...'North Quay'].reduce((a, c) => a + measureText(c), 0)) < 1e-9);
+  assert.equal(measureText('\u6e2f', { size: 20 }), 20); assert.equal(measureText('e\u0301'), measureText('\u00e9')); assert.ok(measureText('Quay', { weight: 600 }) > measureText('Quay'));
+  assert.ok(measureText('\u041f\u0440\u0438\u0447\u0430\u043b') < 6 * 14 * 0.8, 'Cyrillic is in the table'); assert.throws(() => measureText('x', { weight: 500 }), /weight must be/);
+});
+
+test('wrapText: no line is wider than asked, no letter is lost', () => {
+  for (const text of ['Check whether the berth is free for the larger ferries', 'Unbreakableunbreakableunbreakable word', 'a', '', 'one\ntwo three']) for (const max of [40, 90, 200]) {
+    const lines = wrapText(text, max); assert.equal(lines.join('').replace(/\s/g, ''), text.replace(/\s/g, ''));
+    for (const line of lines) assert.ok(measureText(line) <= max || [...line].length === 1, `${line} at ${max}`);
+  }
+  assert.deepEqual(wrapText('one\ntwo three', 200), ['one', 'two three']);
 });

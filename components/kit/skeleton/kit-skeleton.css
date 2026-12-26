@@ -1,0 +1,8 @@
+/* Skeleton kit. One slow change of brightness, no moving shine; with less motion asked for it stands still. */
+.kl { --kl-block: #E3E7EC; position: relative; overflow: hidden; }
+[data-theme='dark'] .kl, .kl[data-theme='dark'] { --kl-block: #2A323E; }
+.kl > i { position: absolute; background: var(--kl-block); animation: kl-wait 1.8s ease-in-out 0.4s infinite; }
+.kl-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@keyframes kl-wait { 50% { opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) { .kl > i { animation: none; } }
+@media (forced-colors: active) { .kl > i { background: none; border: 1px solid GrayText; } }

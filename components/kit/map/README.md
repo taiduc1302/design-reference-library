@@ -1,0 +1,31 @@
+# Map kit
+
+A frame for places, lines and areas from GeoJSON: zoom, scale bar, attribution, and a list of the places for everybody who cannot use a map.
+
+```js
+import { mountMap, renderMap } from './index.mjs';   // with ../type/type.css and kit-map.css
+const map = mountMap(document.querySelector('#map'), {
+  title: 'Quays in the winter',
+  features: { type: 'FeatureCollection', features: [{ type: 'Feature', properties: { name: 'North Quay', text: 'closed on 23 days', tone: 'strong' }, geometry: { type: 'Point', coordinates: [-30.05, 45.044] } }] },
+});
+```
+
+`renderMap(input, { width, height })` draws the same as a still SVG string for a server or a report.
+
+## Input
+
+- `title`: what the map shows; screen readers hear it.
+- `features`: a GeoJSON FeatureCollection with points, lines and areas (also the Multi forms). Of the properties, `name` is needed, `text?` stands in the list, `tone?` is `normal`, `strong` or `quiet` (land and other background). At most 500 features and 20,000 positions.
+- `center? [longitude, latitude]`, `zoom?`: without them everything is shown.
+- `attribution? [{ text, href? }]`: always visible under the map.
+- `tiles? { url, minZoom?, maxZoom? }`: a background map as `https://…/{z}/{x}/{y}.png`. **Then the reader's browser asks that server**, which sees the address and the place. Read the server's terms of use; `attribution` is required. Without tiles nothing is loaded.
+
+Options: `height` (420), `theme`, `labels`, `className`, `list: false`; `mountMap` returns `{ fit, goTo([lon, lat], zoom?), view, update, destroy }`.
+
+## Use
+
+Drag or arrow keys move the map, the buttons, a double click, plus and minus zoom, 0 shows everything. The wheel scrolls the page and zooms only with Ctrl; on a touch screen one finger still scrolls the page up and down, two fingers move and zoom. A press on a name in the list goes there. A name without room waits for a closer view.
+
+The scale holds for the middle of the map. Shapes across the 180th meridian are not cut.
+
+**Source and status.** Original code. Not reviewed by the owner; checked in Chromium only, and with a local tile server only.

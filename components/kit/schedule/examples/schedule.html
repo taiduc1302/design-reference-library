@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schedule kit: example</title>
+<link rel="stylesheet" href="../../type/type.css">
+<link rel="stylesheet" href="../kit-schedule.css">
+<style>
+  body { margin: 0; padding: clamp(0.5rem, 2vw, 1.5rem); background: #EEF1F5; display: grid; gap: 1.5rem; }
+  body > * { min-width: 0; } .ks { border-radius: 0.5rem; }
+</style>
+</head>
+<body class="kt">
+<div id="json"></div>
+<div id="text"></div>
+<script type="text/plain" id="source">
+gantt
+  title Winter timetable change, from plain text
+  dateFormat YYYY-MM-DD
+  excludes weekends
+  section Timetable
+  Draft timetable            :done, draft, 2027-08-02, 20d
+  Crew consultation          :consult, after draft, 15d
+  Final timetable            :final, after consult, 10d
+  section Public information
+  Signs for five quays       :signs, after final, 25d
+  Website and app            :web, after final, 15d
+  Winter timetable starts    :milestone, start, after signs web, 0d
+</script>
+<script type="module">
+import { mountSchedule, parseSchedule, EXAMPLE_SCHEDULE } from '../index.mjs';
+const dark = new URLSearchParams(location.search).get('theme') === 'dark' ? 'dark' : 'light';
+window.first = mountSchedule(document.querySelector('#json'), EXAMPLE_SCHEDULE, { theme: dark });
+window.second = mountSchedule(document.querySelector('#text'), parseSchedule(document.querySelector('#source').textContent, { criticalPath: true }), { theme: 'dark' });
+document.documentElement.dataset.ready = '1';
+</script>
+</body>
+</html>

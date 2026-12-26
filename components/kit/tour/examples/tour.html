@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tour kit: example</title>
+<link rel="stylesheet" href="../../type/type.css">
+<link rel="stylesheet" href="../kit-tour.css">
+<style>
+body { margin: 0; padding: clamp(1rem, 4vw, 2.5rem); font: 400 1rem/1.5 'Inter', system-ui, sans-serif; color: #1F2733; background: #EEF1F5; font-variant-numeric: tabular-nums; }
+main { max-width: 60rem; margin: 0 auto; } header { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; } h1 { flex: 1 1 16rem; margin: 0; font-size: 1.5rem; line-height: 1.3; }
+select, button.help { min-height: 2.5rem; padding: 0 0.75rem; border: 1px solid #8A95A5; border-radius: 6px; background: #FFFFFF; font: inherit; color: inherit; }
+#cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1rem; margin: 1.5rem 0; } #cards article, #closed { padding: 1rem; background: #FFFFFF; border-radius: 8px; } #cards p { margin: 0; } #cards .big { font-size: 1.75rem; font-weight: 700; }
+#closed { margin-top: 28rem; } #closed h2 { margin: 0; font-size: 1.125rem; }
+</style>
+</head>
+<body>
+<main>
+<header><h1>Harbourline, winter 2026/27</h1><button type="button" class="help">Help: start the tour</button><select id="season" aria-label="Season"><option>Winter 2026/27</option><option>Winter 2025/26</option></select></header>
+<section id="cards"><article><p>North Quay</p><p class="big">88.1 %</p></article><article><p>Tidewater</p><p class="big">95.9 %</p></article><article><p>Old Harbour</p><p class="big">96.3 %</p></article></section>
+<section id="closed"><h2>Closed days</h2><p>North Quay 23, Café Pier 4, Old Harbour 3, Lighthouse 2, Tidewater 1.</p></section>
+</main>
+<script type="module">
+import { startTour, EXAMPLE_STEPS } from '../index.mjs';
+const theme = new URLSearchParams(location.search).get('theme') === 'dark' ? 'dark' : 'light'; window.ends = [];
+window.start = (more) => { window.tour = startTour(EXAMPLE_STEPS, { theme, onEnd: (...a) => window.ends.push(a), ...more }); };
+document.querySelector('.help').addEventListener('click', () => window.start());
+document.documentElement.dataset.ready = '1';
+</script>
+</body>
+</html>

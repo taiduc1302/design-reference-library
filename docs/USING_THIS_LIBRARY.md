@@ -36,9 +36,16 @@ To update later, run the same export again. Files you changed are not overwritte
 | A complete dashboard or report page: canvas, frame, navigation and visuals. | `dashboard-page` | `city-executive-summary`, `city-report-pages`, `peaches-report-pages` | - |
 | Page frame with sidebar, header and page navigator into which visuals are placed. | `page-shell` | `kit-dashboard` | `city-executive-summary`, `city-report-pages`, `peaches-report-pages` |
 | Welcome or cover page with entry buttons. | `cover-page` | `city-report-pages`, `peaches-report-pages` | - |
+| Letter, report or one-pager for paper and PDF. | `print-document` | `kit-print` | - |
+| Slides with a player. | `presentation` | `kit-deck` | - |
+| Boxes and lines: flow, architecture, sequence, quadrant. | `diagram` | `kit-diagram` | - |
+| Movement on a page, its times and rules. | `motion` | `kit-motion` | - |
+| Loading states. | `loading` | `kit-skeleton` | - |
+| Geographic or tile map. | `map` | `kit-map` | `peaches-report-pages` |
 | Line or trend chart with axes, markers or call-outs. | `chart-line` | `kit-charts` | `assisted-report`, `city-executive-summary`, `city-report-pages`, `peaches-report-pages` |
 | Bar or column chart. | `chart-bar` | `kit-charts` | `assisted-report`, `city-executive-summary`, `city-report-pages`, `peaches-report-pages` |
 | Other chart forms: share ring, waffle, waterfall, donut, combo. | `chart-other` | `peaches-test-donut` | `assisted-report`, `peaches-report-pages` |
+| Time spans of tasks: Gantt chart, milestones, critical path. | `schedule` | `kit-schedule` | - |
 | Radar (spider) chart. | `radar` | `city-radar` | `city-report-pages` |
 | Word-sized trend line without axes. | `sparkline` | `city-dimension-card`, `city-ranking-cells`, `city-trend-sparkline`, `kit-charts` | `city-report-pages` |
 | Small pill that shows a change against the previous period. | `delta-pill` | `city-rank-card`, `city-ranking-cells`, `city-yoy-pill`, `kit-charts` | `city-report-pages` |
@@ -47,12 +54,12 @@ To update later, run the same export again. Files you changed are not overwritte
 | Narrative or generated insight text block. | `insight-panel` | `city-notifications-panel`, `city-performance-insight` | `city-report-pages` |
 | Notification or alert panel. | `notifications` | `city-notifications-panel`, `kit-dashboard` | `city-report-pages` |
 | Filter pane or slicers. | `filter-panel` | `kit-dashboard` | `city-report-pages`, `peaches-report-pages` |
-| Page navigator, sidebar navigation or anchor menu. | `navigation` | `city-tutorial`, `kit-dashboard` | `assisted-report`, `city-executive-summary`, `city-report-pages`, `peaches-report-pages` |
+| Page navigator, sidebar navigation or anchor menu. | `navigation` | `city-tutorial`, `kit-dashboard`, `kit-overlays` | `assisted-report`, `city-executive-summary`, `city-report-pages`, `peaches-report-pages` |
 | View switch, segmented buttons or metric selector. | `toggle` | `with-without-toggle`, `kit-dashboard` | `city-executive-summary`, `peaches-report-pages` |
+| Tooltip, menu, dialog, toast or command menu. | `overlay` | `kit-overlays` | - |
 | Before/after or with/without comparison of one scenario. | `comparison` | `with-without-toggle` | - |
 | Explanation overlay revealed on hover, keyboard focus or tap. | `hover-detail` | `city-dimension-card`, `city-peak-card`, `city-rank-card`, `peaches-kpi-row`, `peaches-trade-tower`, `kit-dashboard` | `city-executive-summary`, `city-report-pages`, `peaches-report-pages` |
-| Geographic or tile map. | `map` | `peaches-report-pages` | - |
-| Guided tutorial overlay on top of a page. | `tutorial-overlay` | `city-tutorial`, `peaches-tutorial` | - |
+| Guided tutorial overlay on top of a page. | `tutorial-overlay` | `city-tutorial`, `peaches-tutorial`, `kit-tour` | - |
 | Scroll-driven narrative page. | `scrollytelling` | `assisted-report` | - |
 | Timed captions, guided tour or briefing playback. | `narration` | `assisted-report` | - |
 | Colour, type, radius and shadow tokens as CSS custom properties. | `design-tokens` | `design-system-city`, `design-system-pbi-theme`, `design-system-peaches`, `design-tokens-data` | - |
@@ -91,7 +98,16 @@ SSR "yes" means that the render function returns its HTML string in plain Node, 
 | `with-without-toggle` | component | One two-option control that flips a scenario panel between a without and a with state: copy, up to four stat tiles, a split bar and a dot chart change together. | A plain on/off setting for one named feature (use a switch); comparisons of more than two states. | - | yes | ORIGINAL_CONCEPT / VISUALLY_CHECKED |
 | `kit-charts` | kit | Line, area, bar and column charts, share bars, sparklines and change pills for your own data, in the City scorecard, Assisted Report or Peaches look. | Radar, donut, heatmap, waterfall or stacked bar charts; column charts in the Assisted Report or Peaches look. | - | yes | - / - |
 | `kit-dashboard` | kit | Stat cards, page and chart headers, toggle, tile slicer, a filter panel (single and multiple choice, Clear, Apply), a notification panel, an insight panel, a data table (sort, filter, pages, selection, cards on narrow screens) and a scaling report shell for your own data, in the City scorecard look. | A table with a filter per column, grouped rows or graphics in cells. The filter panel reports the choice; it does not filter your data. Notifications that need a button. A generated insight: the insight panel shows the sentence you give it. | - | yes | - / - |
+| `kit-deck` | kit | A presentation from JSON in nine layouts (title, section, statement, points, steps, number, compare, figure, table) with a player: keys, overview, notes, address per slide. One HTML file or a PDF; readable on a phone. | A file that others edit in PowerPoint; slide animations. | - | yes | - / - |
+| `kit-diagram` | kit | Flow and architecture (with lanes), sequence and quadrant diagrams as SVG from JSON or from the common part of Mermaid. The layout is computed without a browser and checked: no box, line or text covers another. The same content follows as text. | Charts of numbers (chart kit), time spans (schedule kit), drawings placed by hand, more than 60 boxes. | - | yes | - / - |
 | `kit-icons` | kit | 82 named icons (navigation, actions, status, data, objects) as inline SVG strings in the text colour, with or without a text alternative. | Brand marks and logos, flags, illustrations; a state shown by the icon alone. | - | yes | - / - |
+| `kit-map` | kit | Places, lines and areas from GeoJSON with drag, zoom, keyboard, scale bar, attribution and a list of the places; also as a still SVG string. | Drawings with their own coordinates, routing, address search, more than 500 features. | - | yes | - / - |
+| `kit-motion` | kit | Rules, times and curves for motion, a reveal for parts further down a page, and a list that travels to its new order after a sort or a filter. | Decoration, loops, numbers that count up, page transitions. | - | yes (import only) | - / - |
+| `kit-overlays` | kit | Tooltip, menu button, modal dialog with an answer, tabs, toasts and a searchable command menu, with the keyboard behaviour of the ARIA Authoring Practices, on the native dialog and popover. | Choosing one value (use a native select), submenus, a guided tour. | - | yes | - / - |
+| `kit-print` | kit | A letter, a report with contents and numbered sections, or a one-page decision paper from JSON, for paper and PDF: tables with a repeated heading row, figures, notes, page numbers. | Slides; forms to fill in; a contract that needs PDF/UA or PDF/A. | - | yes | - / - |
+| `kit-schedule` | kit | Gantt chart of whole days: work calendar and holidays, finish-to-start links with lag, float and critical path, progress, baseline and milestones, from JSON or from plain text in Mermaid gantt syntax. | Hours, resources, start-to-start links or negative lag. The contract programme itself: check that in a scheduling tool. | - | yes | - / - |
+| `kit-skeleton` | kit | Loading states with the geometry of the real component: measured from an example or from what is shown now, or drawn on a server from a saved shape. | Loading shorter than about 300 ms; errors and empty states. | - | yes | - / - |
+| `kit-tour` | kit | Steps that show a page to somebody new: one part is lit, a card beside it explains it; keys, focus and a way out are built in. | Help texts that must be there all the time, long manuals, pages in the look of City or Peaches (use their tutorial ports). | - | yes | - / - |
 | `kit-type` | kit | Inter as a vendored default typeface with a six-step scale, tabular figures and a slashed zero, so that text has the same width on every machine. | The ports: their text boxes are measured for Segoe UI, Jost or Instrument Sans. Italic text; scripts other than Latin and Cyrillic. | - | yes | - / - |
 | `design-system-city` | design-system | Neutral light content with a dark navy navigation panel: --city-* colours, chart roles and focus tokens. | A categorical chart palette: chart-1..6 alias semantic colours (accent, positive, negative, warning, benchmark, inactive). | - | n/a | SOURCE_ADAPTATION_PENDING / VISUALLY_CHECKED |
 | `design-system-pbi-theme` | design-system | A 37-slot semantic palette (light and dark) generated from three brand colours, with mood, border and text-class tables, 21 shape presets and 9 button presets. | A fixed brand palette: pbi-theme.css is the engine output for the documented example inputs; run generatePalette with your own colours. | - | yes (import only) | SOURCE_ADAPTATION_PENDING / VISUALLY_CHECKED |
@@ -132,7 +148,16 @@ SSR "yes" means that the render function returns its HTML string in plain Node, 
 | `with-without-toggle` | fluid | min-width: 760px, min-width: 420px | - | yes | yes | yes | 26 (`--wwt-*`) | 9 |
 | `kit-charts` | fluid | max-width: 999px, min-width: 999.02px, max-width: 520px, max-width: 300px, max-width: 240px, max-width: 150px | max-width: 1180px, max-width: 1000px, max-width: 900px, max-width: 720px, max-width: 560px, max-width: 30rem | yes | yes | yes | 2 (`--fill*`, `--kc-*`) | 6 |
 | `kit-dashboard` | fluid | min-width: 1000px, max-width: 999px, max-width: 640px, max-width: 520px, max-width: 400px, max-width: 300px, max-width: 240px, max-width: 150px | max-width: 30rem | yes | yes | yes | - | 6 |
+| `kit-deck` | fluid | max-width: 39.99rem | max-width: 30rem | yes | yes | yes | 8 (`--kk-*`) | 5 |
+| `kit-diagram` | fluid | - | max-width: 30rem | - | yes | yes | 12 (`--kd-*`) | 4 |
 | `kit-icons` | fluid | - | - | yes | - | - | - | 4 |
+| `kit-map` | fluid | - | max-width: 30rem | - | yes | yes | 10 (`--kx-*`) | 6 |
+| `kit-motion` | - | - | - | yes | - | - | 5 (`--km-*`) | 4 |
+| `kit-overlays` | fluid | - | max-width: 30rem | yes | yes | yes | 16 (`--ko-*`) | 5 |
+| `kit-print` | fluid | - | max-width: 52rem, max-width: 30rem | - | - | - | 5 (`--kp-*`) | 4 |
+| `kit-schedule` | fluid | max-width: 72rem, max-width: 44rem, min-width: 44.01rem | max-width: 30rem | yes | yes | yes | 17 (`--ks-*`, `--stop*`) | 6 |
+| `kit-skeleton` | fluid | - | - | yes | yes | - | 1 (`--kl-*`) | 4 |
+| `kit-tour` | fluid | - | max-width: 30rem | - | yes | yes | 8 (`--kt-*`) | 5 |
 | `kit-type` | fluid | - | max-width: 30rem | - | - | - | - | 4 |
 | `design-system-city` | - | - | - | - | - | - | 69 (`--city-*`) | 8 |
 | `design-system-pbi-theme` | - | - | - | yes | yes | yes | 99 (`--hover-*`, `--line-*`, `--pbi-*`, `--subtitle-*`, `--title-*`) | 8 |

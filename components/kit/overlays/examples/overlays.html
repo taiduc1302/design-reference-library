@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overlay kit: example</title>
+<link rel="stylesheet" href="../../type/type.css">
+<link rel="stylesheet" href="../../icons/kit-icons.css">
+<link rel="stylesheet" href="../kit-overlays.css">
+<style>
+  body { margin: 0; min-height: 100vh; padding: 1.25rem clamp(0.75rem, 4vw, 3rem); }
+  main { max-width: 60rem; display: grid; gap: 1.5rem; } h1, p { margin: 0; }
+  .page { background: var(--ko-surface); min-height: 100vh; }
+  .bar { display: flex; flex-wrap: wrap; gap: 0.5rem; } kbd { font: inherit; border: 1px solid var(--ko-edge); border-radius: 4px; padding: 0 0.35em; }
+  .field { display: grid; gap: 0.25rem; } .field input { font: inherit; padding: 0.5rem; border: 1px solid var(--ko-edge); border-radius: 6px; background: none; color: inherit; }
+</style>
+</head>
+<body class="kt ko page">
+<main>
+  <h1 class="kt-title">Berth plan, North Quay</h1>
+  <p class="kt-body">Fictional Harbourline Ferry Network. <kbd>Ctrl</kbd> <kbd>K</kbd> opens the command menu.</p>
+  <div class="bar">
+    <button type="button" class="ko-button" id="menu">Export</button>
+    <button type="button" class="ko-button ko-button--icon" id="print"></button>
+    <button type="button" class="ko-button" id="rename">Rename plan</button>
+    <button type="button" class="ko-button" id="delete">Delete plan</button>
+    <button type="button" class="ko-button" id="save">Save</button>
+    <button type="button" class="ko-button" id="search">Search</button>
+  </div>
+  <div id="tabs"></div>
+  <p class="kt-small" role="log" id="log"></p>
+</main>
+<script type="module">
+import * as ko from '../index.mjs';
+import { renderIcon } from '../../icons/index.mjs';
+const theme = new URLSearchParams(location.search).get('theme') === 'dark' ? 'dark' : 'light';
+document.body.dataset.theme = theme;
+const $ = (id) => document.getElementById(id);
+const log = (words) => { $('log').textContent = words; };
+$('print').innerHTML = renderIcon('printer', { size: 18 });
+const toaster = ko.createToaster({ theme });
+const items = [
+  { id: 'pdf', label: 'PDF for print', icon: 'file-text' }, { id: 'csv', label: 'CSV table', icon: 'table' }, '-',
+  { id: 'today', label: 'Show today line', checked: true }, { id: 'share', label: 'Publish to the web', icon: 'upload', disabled: true }, { id: 'reset', label: 'Reset all bars', icon: 'refresh-cw', danger: true },
+];
+const menu = ko.attachMenu($('menu'), { items, onSelect: (id) => log(`menu: ${id}`) });
+const tip = ko.attachTooltip($('print'), { text: 'Print the plan', names: true });
+const tipSave = ko.attachTooltip($('save'), { text: 'Keeps the last ten versions', side: 'bottom' });
+$('rename').addEventListener('click', async () => {
+  const field = document.createElement('label'); field.className = 'field'; field.innerHTML = 'Name of the plan <input name="name" required value="North Quay">';
+  const { action, data } = await ko.openDialog({ title: 'Rename plan', content: field, theme, actions: [{ id: 'cancel', label: 'Cancel' }, { id: 'ok', label: 'Rename', kind: 'primary' }] }).result;
+  log(`rename: ${action} ${data.name}`);
+});
+$('delete').addEventListener('click', async () => {
+  const { action } = await ko.openDialog({ kind: 'danger', title: 'Delete the plan “North Quay”?', text: 'Its 24 bars and their history are deleted. This cannot be undone.', theme, actions: [{ id: 'keep', label: 'Keep it' }, { id: 'delete', label: 'Delete', kind: 'danger' }] }).result;
+  log(`delete: ${action}`);
+});
+$('save').addEventListener('click', () => toaster.show({ text: 'Plan saved', kind: 'success' }));
+const search = () => ko.openCommandMenu({ theme, onSelect: (id) => log(`command: ${id}`), items: [
+  { id: 'open-north', label: 'Open North Quay', group: 'Plans', icon: 'map', keywords: ['berth'] }, { id: 'open-tide', label: 'Open Tidewater', group: 'Plans', icon: 'map' }, { id: 'open-cafe', label: 'Open Café pier', group: 'Plans', icon: 'map' },
+  { id: 'print', label: 'Print', group: 'Actions', icon: 'printer', keywords: ['paper', 'pdf'], hint: 'Ctrl P' }, { id: 'export', label: 'Export table', group: 'Actions', icon: 'download' }, { id: 'theme', label: 'Dark theme', group: 'Settings', icon: 'moon' },
+] });
+$('search').addEventListener('click', search);
+ko.bindHotkey('k', search);
+const tabs = ko.mountTabs($('tabs'), ko.EXAMPLE_TABS, { id: 'service', theme, onChange: (id) => log(`tab: ${id}`) });
+Object.assign(window, { ko, toaster, menu, tip, tipSave, tabs, items });
+document.documentElement.dataset.ready = '1';
+</script>
+</body>
+</html>
