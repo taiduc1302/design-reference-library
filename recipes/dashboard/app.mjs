@@ -20,6 +20,7 @@ const csv = await (await near(page.file)).text(); let read; try { read = readCsv
 const { rows, columns, warnings } = read; const columnOf = (name) => columns.find((c) => c.name === name);
 if (columnOf(page.date)?.type !== 'date') throw new Error(`${page.file}: ${columnOf(page.date) ? warnings.find((w) => w.startsWith(`column "${page.date}"`)) ?? `column "${page.date}" holds no dates` : `there is no column "${page.date}", which data.json names as "date"; there are ${columns.map((c) => c.name).join(', ')}`}. An answer such as { "dates": "dmy" } goes into "read" in data.json.`);
 const pick = page.filter?.column; const groups = pick === undefined ? [] : distinct(rows, pick); const months = summarise(rows, { by: page.date, step: 'month' }).categories;
+const monthly = distinct(rows, page.date).some((d) => d.length === 7); // months without days: a chosen month stays one step
 const state = { group: null, month: null };
 
 /** A month at either end of the file that lacks more days than the file usually leaves out (a weekend, a week): it is not compared with a whole month. */
@@ -71,7 +72,7 @@ function figure(f) {
 
 function chart(c) {
   const by = c.by ?? page.date; const time = by === page.date; const alone = c.split !== undefined && c.split === pick && state.group !== null;
-  const step = c.step ?? (state.month ? 'day' : c.type !== 'line' && months.length > 40 ? 'year' : 'month');
+  const step = c.step ?? (state.month && !monthly ? 'day' : c.type !== 'line' && months.length > 40 ? 'year' : 'month');
   const list = c.split === undefined ? shown() : shown().map((r) => (c.nameOf(r[c.split]) === r[c.split] ? r : { ...r, [c.split]: 'Other' })); const s = summarise(list, { by, split: c.split, ...ask(c), ...(time ? { step } : { order: c.order ?? 'desc', limit: c.limit ?? 12 }) });
   const series = c.split === undefined || alone ? s.series : c.names.map((name) => s.series.find((x) => x.name === name) ?? { name, values: s.categories.map(() => null) });
   // The days of one month stand upright, with 1 to 31 under them. Many bars of another kind lie down and choose their own height.
