@@ -241,8 +241,8 @@ test('dates too far apart are refused with both places, a baseline as well', () 
 });
 
 test('today is in the words, inside the chart and outside of it', () => {
-  assert.match(renderSchedule(EXAMPLE_SCHEDULE), /<span class="ks-now ks-now--drawn">Today, 17 Mar 2027<\/span>/);
-  assert.match(renderSchedule({ title: 'T', today: '2027-04-01', tasks: [{ name: 'A', start: '2027-03-01', days: 5 }] }), /<span class="ks-now">Today, 1 Apr 2027<\/span>/);
+  assert.match(renderSchedule(EXAMPLE_SCHEDULE), /<span class="ks-now ks-now--drawn"><bdi>Today, 17 Mar 2027<\/bdi><\/span>/);
+  assert.match(renderSchedule({ title: 'T', today: '2027-04-01', tasks: [{ name: 'A', start: '2027-03-01', days: 5 }] }), /<span class="ks-now"><bdi>Today, 1 Apr 2027<\/bdi><\/span>/);
 });
 
 test('a short plan has a date on its axis, whatever day it starts', () => {

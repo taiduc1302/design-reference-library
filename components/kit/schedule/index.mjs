@@ -13,6 +13,8 @@ export { parseSchedule } from './text.mjs';
 
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ESC[c]);
+/** A text in its own direction: on a page from right to left "1 – 5 Mar" stays in this order. */
+const own = (s) => `<bdi>${esc(s)}</bdi>`;
 const pct = (v) => `${Math.round(v * 1e5) / 1e3}%`;
 
 /** Words of the chart. Replace any of them with options.labels; {n}, {names} and {date} are filled in. */
@@ -111,8 +113,8 @@ function draw(input, options, interactive) {
   const lo = Math.min(...edges); const hi = Math.max(...edges);
   const inside = now !== null && now >= lo && now <= hi;
   // Today in words: for screen readers where the line shows it, for everybody where it lies outside the chart.
-  const nowWords = now === null ? '' : ` <span class="ks-now${inside ? ' ks-now--drawn' : ''}">${esc(labels.today)}, ${esc(day(plan.today))}</span>`;
-  const head = `<header class="ks-head"><${H} class="ks-title">${esc(plan.title)}</${H}>${plan.tasks.length ? `<p class="ks-range">${esc(range(plan.start, plan.finish))}${nowWords}</p>` : ''}${plan.description ? `<p class="ks-desc">${esc(plan.description)}</p>` : ''}</header>`;
+  const nowWords = now === null ? '' : ` <span class="ks-now${inside ? ' ks-now--drawn' : ''}">${own(`${labels.today}, ${day(plan.today)}`)}</span>`;
+  const head = `<header class="ks-head"><${H} class="ks-title">${own(plan.title)}</${H}>${plan.tasks.length ? `<p class="ks-range">${own(range(plan.start, plan.finish))}${nowWords}</p>` : ''}${plan.description ? `<p class="ks-desc">${own(plan.description)}</p>` : ''}</header>`;
   if (!plan.tasks.length) return { html: root(`${head}<p class="ks-empty">${esc(labels.empty)}</p>`), plan };
 
   const x = (n) => (n - lo) / (hi - lo);
@@ -148,15 +150,16 @@ function draw(input, options, interactive) {
     }
   }
 
+  const part = (words, cls) => `<span${cls ? ` class="${cls}"` : ''}>${own(words)}</span>`;
   const detail = (t) => {
-    const parts = [`<span class="ks-dates">${esc(range(t.start, t.end))}</span>`];
-    if (!t.milestone) parts.push(`<span>${esc(daysText(t.days))}</span>`);
-    if (t.done !== null) parts.push(`<span>${esc(fill(labels.done, { n: fmt.number.format(Math.round(t.done * 100)) }))}</span>`);
-    if (t.critical) parts.push(`<span class="ks-tag">${esc(labels.critical)}</span>`);
-    else if (plan.criticalPath) parts.push(`<span>${esc(fill(labels.float, { n: daysText(t.float) }))}</span>`);
-    if (t.baseline) parts.push(`<span>${esc(fill(labels.baselineDates, { dates: range(t.baseline.start, t.baseline.end) }))}</span>`);
-    if (t.afterNames.length) parts.push(`<span class="ks-after">${esc(fill(t.lag ? labels.wait : labels.after, { names: t.afterNames.join(', '), n: daysText(t.lag) }))}</span>`);
-    if (t.note) parts.push(`<span class="ks-note">${esc(t.note)}</span>`);
+    const parts = [part(range(t.start, t.end), 'ks-dates')];
+    if (!t.milestone) parts.push(part(daysText(t.days)));
+    if (t.done !== null) parts.push(part(fill(labels.done, { n: fmt.number.format(Math.round(t.done * 100)) })));
+    if (t.critical) parts.push(part(labels.critical, 'ks-tag'));
+    else if (plan.criticalPath) parts.push(part(fill(labels.float, { n: daysText(t.float) })));
+    if (t.baseline) parts.push(part(fill(labels.baselineDates, { dates: range(t.baseline.start, t.baseline.end) })));
+    if (t.afterNames.length) parts.push(part(fill(t.lag ? labels.wait : labels.after, { names: t.afterNames.join(', '), n: daysText(t.lag) }), 'ks-after'));
+    if (t.note) parts.push(part(t.note, 'ks-note'));
     return parts.join(' ');
   };
   const bar = (t) => {
@@ -165,11 +168,11 @@ function draw(input, options, interactive) {
     if (t.milestone) return `${base}<i class="ks-diamond${cls}" style="left:${pct(place.get(t.id).from)}"></i>`;
     return `${base}<i class="ks-bar${cls}" style="left:${pct(x(num(t.start)))};width:${pct(x(num(t.end) + 1) - x(num(t.start)))}">${t.done ? `<i class="ks-fill" style="width:${pct(t.done)}"></i>` : ''}</i>`;
   };
-  const row = (t, i) => `<li class="ks-row" data-task="${esc(t.id)}"><div class="ks-name">${interactive ? `<button type="button" class="ks-label" aria-pressed="false">${esc(t.name)}</button>` : `<span class="ks-label">${esc(t.name)}</span>`}<span class="ks-detail">${detail(t)}</span></div><div class="ks-track" aria-hidden="true">${lines[i].join('')}${bar(t)}</div></li>`;
+  const row = (t, i) => `<li class="ks-row" data-task="${esc(t.id)}"><div class="ks-name">${interactive ? `<button type="button" class="ks-label" aria-pressed="false">${own(t.name)}</button>` : `<span class="ks-label">${own(t.name)}</span>`}<span class="ks-detail">${detail(t)}</span></div><div class="ks-track" aria-hidden="true">${lines[i].join('')}${bar(t)}</div></li>`;
 
   let i = 0;
   const body = plan.groups.map((g) => {
-    const heading = g.name === null ? '' : `<div class="ks-group"><${G} class="ks-group__name">${esc(g.name)}</${G}><div class="ks-track" aria-hidden="true">${lines[i++].join('')}</div></div>`;
+    const heading = g.name === null ? '' : `<div class="ks-group"><${G} class="ks-group__name">${own(g.name)}</${G}><div class="ks-track" aria-hidden="true">${lines[i++].join('')}</div></div>`;
     return `${heading}${g.tasks.length ? `<ol class="ks-tasks" role="list">${g.tasks.map((t) => row(t, i++)).join('')}</ol>` : ''}`;
   }).join('');
 

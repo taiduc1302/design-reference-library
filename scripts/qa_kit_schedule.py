@@ -2,7 +2,8 @@
 """Browser check of the schedule kit (headless Chromium, no network).
 
 - Example page at 1440, 1000, 700, 390 and 320 px: no overflow, axis labels apart, names not cut, no console error.
-- Geometry against the resolved dates: every bar's edges stand where its dates say (0.6 px).
+- Geometry against the resolved dates: every bar's edges stand where its dates say (0.6 px); axis labels, grid, today line,
+  shaded days, baselines and progress as well, on a page from left to right and from right to left.
 - Links: each one is an unbroken line from the end of its first bar to the start of the next, and enters it from outside.
 - Picking a task by pointer and keyboard, Escape, update that keeps the pick, destroy.
 - Text contrast in light and dark, forced colours, print, and the string render without a script.
@@ -40,6 +41,27 @@ BARS = """() => [window.first, window.second].flatMap((h, k) => { const root = d
     const b = row.querySelector('.ks-bar, .ks-diamond').getBoundingClientRect();
     const off = x.milestone ? Math.abs((b.left + b.right) / 2 - at(day(x.end) + 0.5)) : Math.max(Math.abs(b.left - at(day(x.start))), Math.abs(b.right - at(day(x.end) + 1)));
     return off > 0.6 ? [`${x.name}: ${off.toFixed(2)} px off`] : []; }); })"""
+# Measured against the plot of a row, with month names and weekdays of its own instead of those of the kit.
+SCALE = """() => [window.first, window.second].flatMap((h, k) => { const root = document.querySelectorAll('.ks')[k]; const day = (s) => Date.parse(s) / 864e5; const p = h.schedule; const t = p.tasks; const out = []; const box = (e) => e.getBoundingClientRect();
+  const lo = Math.min(...t.flatMap((x) => [x.start, x.baseline?.start ?? x.start]).map(day)); const hi = Math.max(...t.flatMap((x) => [x.end, x.baseline?.end ?? x.end]).map(day)) + 1;
+  const plot = box(root.querySelector('.ks-row .ks-track')); const px = plot.width / (hi - lo); const at = (n) => plot.left + (n - lo) * px; const near = (what, a, b) => { if (!(Math.abs(a - b) <= 0.7)) out.push(`${what}: ${(a - b).toFixed(1)} px off`); };
+  const seen = (q) => [...root.querySelectorAll(q)].filter((e) => e.getClientRects().length); const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec'];
+  const lines = seen('.ks-grid:not([hidden]) i').map((e) => box(e).left); let shown = 0;
+  for (const s of seen('.ks-axis:not(.ks-axis--today) span')) { shown += 1; const n = Math.round((box(s).left - plot.left) / px + lo); near(`label ${s.textContent}`, box(s).left, at(n)); const d = new Date(n * 864e5); const m = M[d.getUTCMonth()];
+    if (![`${d.getUTCDate()} ${m}`, ...(d.getUTCDate() === 1 ? [m, `${m} ${d.getUTCFullYear()}`] : [])].includes(s.textContent)) out.push(`label ${s.textContent} stands at ${d.toISOString().slice(0, 10)}`); if (!lines.some((x) => Math.abs(x - box(s).left) < 0.7)) out.push(`no grid line at ${s.textContent}`); }
+  if (!shown) out.push('no axis label'); const today = root.querySelector('.ks-today'); if (Boolean(today) !== Boolean(p.today)) out.push('today line'); if (today) near('today', (box(today).left + box(today).right) / 2, at(day(p.today) + 0.5));
+  if (p.today && !root.querySelector('.ks-axis--today').textContent.endsWith(`${Number(p.today.slice(8))} ${M[Number(p.today.slice(5, 7)) - 1]}`)) out.push('label of today');
+  const off = []; for (let n = lo; n < hi; n += 1) if ([0, 6].includes(new Date(n * 864e5).getUTCDay()) || p.calendar.holidays.includes(new Date(n * 864e5).toISOString().slice(0, 10))) { if (off.at(-1)?.[1] === n) off.at(-1)[1] = n + 1; else off.push([n, n + 1]); }
+  const shade = seen('.ks-off').map(box); if (shade.length !== off.length) out.push(`${shade.length} shaded parts of ${off.length}`); else shade.forEach((r, i) => { near('shaded from', r.left, at(off[i][0])); near('shaded to', r.right, at(off[i][1])); });
+  for (const x of t) { const row = [...root.querySelectorAll('.ks-row')].find((r) => r.dataset.task === x.id); const base = row.querySelector('.ks-base'); if (Boolean(base) !== Boolean(x.baseline)) out.push(`baseline of ${x.name}`); if (base) { near(`baseline of ${x.name}`, box(base).left, at(day(x.baseline.start))); near(`baseline of ${x.name}`, box(base).right, at(day(x.baseline.end) + 1)); }
+    const bar = row.querySelector('.ks-bar'); if (!bar) continue; const f = bar.querySelector('.ks-fill'); const [b, g] = [box(bar), f && box(f)]; if (g) near(`progress of ${x.name} from the left`, g.left, b.left + 1); near(`progress of ${x.name}`, g ? g.width : 0, (x.done ?? 0) * (b.width - 2)); }
+  return out; }).slice(0, 6)"""
+# The words of one text and one line must stand from left to right, as English reads; the texts of one task and their dots from right to left.
+ORDER = """() => { const out = []; const rects = (n, a, b) => { const r = document.createRange(); r.setStart(n, a); r.setEnd(n, b); return r.getClientRects()[0]; };
+  for (const e of document.querySelectorAll('.ks-title, .ks-range, .ks-desc, .ks-axis span, .ks-label, .ks-group__name, .ks-detail')) { if (!e.getClientRects().length) continue; const walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) { let last = null; for (const m of n.data.matchAll(/[\\p{L}\\p{N}]+|[.%,–]/gu)) { const r = rects(n, m.index, m.index + m[0].length); if (last && Math.abs(r.top - last.top) < 3 && r.left < last.right - 1) { out.push(n.data); break; } last = r; } } }
+  for (const e of document.querySelectorAll('.ks-detail')) { const parts = [...e.children].filter((s) => s.getBoundingClientRect().width > 2); parts.forEach((s, i) => { if (!i) return; const [a, b] = [parts[i - 1], s].map((q) => q.firstElementChild.getClientRects()); const [x, y] = [a[a.length - 1], b[0]]; if (Math.abs(x.top - y.top) < 3 && y.right > x.left - 4) out.push(`"${s.textContent}" is not to the left of "${parts[i - 1].textContent}"`); }); }
+  return [...new Set(out)].slice(0, 6); }"""
 LINKS = """() => { const out = []; let n = 0; const box = (e) => e.getBoundingClientRect();
   for (const root of document.querySelectorAll('.ks')) { const pairs = new Map();
     for (const l of root.querySelectorAll('.ks-link')) { const key = l.dataset.from + '>' + l.dataset.to; pairs.set(key, [...(pairs.get(key) ?? []), l]); }
@@ -96,6 +118,8 @@ def main() -> None:
             check(f'{width}: nothing overflows, is cut or meets', not layout, layout)
             bars = page.evaluate(BARS)
             check(f'{width}: bars stand at their dates', not bars, bars)
+            scale = page.evaluate(SCALE)
+            check(f'{width}: axis, grid, today, shaded days, baselines and progress are right', not scale, scale)
             shown = page.evaluate("[...document.querySelectorAll('.ks-link')].filter((l) => l.getClientRects().length).length")
             if width >= 1000:
                 count, wrong = page.evaluate(LINKS)
@@ -106,6 +130,22 @@ def main() -> None:
             check(f'{width}: no errors, no other origin', not page.trouble, page.trouble[:3])
             page.screenshot(path=str(OUT / f'schedule-{width}.png'), full_page=True)
             page.close()
+
+        for width in (1440, 390):
+            page = open_page(width)
+            page.evaluate("document.documentElement.dir = 'rtl'")
+            wrong = page.evaluate(BARS) + page.evaluate(SCALE) + page.evaluate(LAYOUT)
+            check(f'{width}, right to left: the axis and the bars show the same dates', not wrong, wrong)
+            order = page.evaluate(ORDER)
+            check(f'{width}, right to left: dates and words keep their own order', not order, order)
+            page.screenshot(path=str(OUT / f'rtl-{width}.png'), full_page=True)
+            page.close()
+
+        page = open_page(390)
+        bare = page.evaluate("""() => import('/components/kit/schedule/index.mjs').then((m) => { const out = []; for (let d = 1; d <= 7; d += 1) for (let days = 1; days <= 8; days += 1) { window.first.update({ title: 'Short', tasks: [{ name: 'A', start: `2027-03-0${d}`, days }] });
+          const l = [...document.querySelectorAll('#json .ks-axis span')].filter((s) => s.getClientRects().length).map((s) => s.getBoundingClientRect()); if (!l.length || l.some((r, i) => i && r.left < l[i - 1].right + 2)) out.push([d, days, l.length]); } return out; })""")
+        check('short plans at 390: always a date on the axis, never two on each other', not bare, bare)
+        page.close()
 
         page = open_page(1440)
         state = """() => [document.querySelectorAll('#json .ks-row[data-near]').length, document.querySelectorAll("#json button[aria-pressed='true']").length, document.querySelector('#json .ks').hasAttribute('data-picked')]"""
@@ -120,12 +160,21 @@ def main() -> None:
         page.get_by_role('button', name='Dredging').focus()
         page.keyboard.press('Enter')
         check('pick by keyboard', page.evaluate(state) == [3, 1, True], page.evaluate(state))
+        page.evaluate("import('/components/kit/schedule/index.mjs').then((m) => { window.first.update(m.EXAMPLE_SCHEDULE); window.done = true; })")
+        page.wait_for_function('window.done === true')
+        check('update keeps the keyboard focus', page.evaluate('document.activeElement.textContent') == 'Dredging', page.evaluate('document.activeElement.outerHTML.slice(0, 80)'))
         page.keyboard.press('Escape')
         check('Escape clears it', page.evaluate(state) == [0, 0, False], page.evaluate(state))
         small = page.evaluate("[...document.querySelectorAll('button.ks-label')].filter((b) => b.getBoundingClientRect().height < 24).length")
         check('every name is at least 24 px high to press', small == 0, small)
         tree = page.locator('#json').aria_snapshot()
         check('screen readers get heading, groups and nine tasks with words', len(re.findall(r'- listitem', tree)) == 9 + 5 and 'heading "Marine works"' in tree and 'after Dredging' in tree, tree[:600])
+        check('screen readers hear the date of today', 'Today, 17 Mar 2027' in tree, tree[:600])
+        page.evaluate("window.t = (n) => ({ title: 'T', tasks: n.map((name) => ({ name, start: '2027-03-01', days: 1 })) }); void window.first.update(window.t(['Alpha', 'Beta']))")
+        page.get_by_role('button', name='Beta').click()
+        page.evaluate("void window.first.update(window.t(['New first', 'Alpha', 'Beta']))")
+        marked = page.evaluate("[...document.querySelectorAll('#json button[aria-pressed=true]')].map((b) => b.textContent)")
+        check('update keeps the mark on a task without an id', marked == ['Beta'], marked)
         page.evaluate('window.first.destroy()')
         check('destroy empties the target', page.evaluate("document.querySelector('#json').childNodes.length") == 0)
         page.close()
@@ -156,7 +205,7 @@ def main() -> None:
     failed = sum(not r['pass'] for r in results)
     (OUT / 'report.json').write_text(json.dumps({'chromium': version, 'checks': results}, indent=2), encoding='utf-8')
     print(f'{len(results)} checks, {failed} failure(s)')
-    sys.exit(1 if failed or len(results) < 32 else 0)
+    sys.exit(1 if failed or len(results) < 46 else 0)
 
 
 if __name__ == '__main__':
