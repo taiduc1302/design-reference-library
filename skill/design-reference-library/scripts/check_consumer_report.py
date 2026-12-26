@@ -450,17 +450,33 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def attribution_file(how: str, root: Path, folders: list[Path]) -> Path | None:
-    """The first file named in the answer that holds the attribution text and is not part of the export."""
+def attribution_parts(notice: Path) -> list[str]:
+    """What the attribution text of NOTICE.md states: where the code comes from, at which commit, and every copyright line."""
+    text = notice.read_text(encoding='utf-8', errors='replace') if notice.is_file() else ''
+    block = re.search(r'## Attribution text.*?```text\n(.*?)```', text, re.DOTALL)
+    if not block:
+        return [EXPORT_DIR]
+    stated = r'https://github\.com/[\w.-]+/' + EXPORT_DIR + r'|commit [0-9a-f]{40}|Copyright (?:\([^()]*\)|[^();,.\n]|\.(?=\S))+'
+    return list(dict.fromkeys(' '.join(part.split()) for part in re.findall(stated, block.group(1)))) or [EXPORT_DIR]
+
+
+def attribution_file(how: str, root: Path, folders: list[Path]) -> tuple[Path | None, list[str]]:
+    """The file named in the answer, outside the export, that holds most of the attribution text, and what it lacks of it."""
+    parts = attribution_parts(root / 'NOTICE.md')
+    best: tuple[Path | None, list[str]] = (None, parts)
     for name in re.findall(r'[\w./\\-]+', how):
         for base in folders:
             path = (base / name.strip('.')).resolve()
             try:
-                if path.is_file() and root.resolve() not in path.parents and EXPORT_DIR in path.read_text(encoding='utf-8', errors='replace') and path.suffix not in ('.mjs', '.js', '.py'):
-                    return path
+                if not path.is_file() or root.resolve() in path.parents:
+                    continue
+                text = ' '.join(path.read_text(encoding='utf-8', errors='replace').split())
             except OSError:
                 continue
-    return None
+            lacks = [part for part in parts if part not in text]
+            if len(lacks) < len(best[1]):
+                best = (path, lacks)
+    return best
 
 
 def check_against_export(build: dict, rows: dict, folder: str, report: Path, results: list[dict]) -> list[str]:
@@ -495,9 +511,14 @@ def check_against_export(build: dict, rows: dict, folder: str, report: Path, res
         problems.append(f'licence-notices: the report says PASS, but in {root.as_posix()}: {"; ".join(bad)}')
     elif bad:
         print(f'note: licence files of the export: {"; ".join(bad)}')
-    elif rows.get('licence-notices', {}).get('result') == 'PASS' and not attribution_file(plain(rows['licence-notices']['how']), root, [Path.cwd(), report.resolve().parent]):
-        problems.append('licence-notices: the report says PASS, but names no file of the project that holds the attribution text of NOTICE.md '
-                        f'(looked for the word {EXPORT_DIR} in the files the answer names, from the current folder and from the folder of the report)')
+    elif rows.get('licence-notices', {}).get('result') == 'PASS':
+        found, lacks = attribution_file(plain(rows['licence-notices']['how']), root, [Path.cwd(), report.resolve().parent])
+        if found is None:
+            problems.append('licence-notices: the report says PASS, but names no file of the project that holds the attribution text of NOTICE.md '
+                            '(looked in the files the answer names, from the current folder and from the folder of the report)')
+        elif lacks:
+            problems.append(f'licence-notices: the report says PASS, but {found.name} does not hold the whole attribution text of this export: it lacks '
+                            f'"{lacks[0]}"{f" and {len(lacks) - 1} more" if len(lacks) > 1 else ""}; paste the text from NOTICE.md again')
     # The library files the page loaded must be the ones of this export.
     for data in results:
         for target in data['targets']:

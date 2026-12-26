@@ -457,6 +457,16 @@ test('an export carries the skill; the item list reads a checkout and an exporte
   assert.match(nowhere.stdout, /^PROBLEM: licence-notices: the report says PASS, but names no file of the project/m);
   const inCopy = withCopy({ build: base, change: { 'licence-notices': ['PASS', 'the attribution text is in design-reference-library/NOTICE.md'] } });
   assert.match(inCopy.stdout, /^PROBLEM: licence-notices: the report says PASS, but names no file of the project/m, 'the copy itself is not the notices of the project');
+  // A file that only names the library, and the text of an older export, are not the notices either.
+  writeFileSync(join(folder, 'app.html'), '<link rel="stylesheet" href="vendor/design-reference-library/x.css"> Look from design-reference-library');
+  const mention = withCopy({ build: base, change: { 'licence-notices': ['PASS', 'the attribution text is in app.html'] } });
+  assert.match(mention.stdout, /^PROBLEM: licence-notices: the report says PASS, but names no file of the project/m);
+  const text = readFileSync(join(root, 'NOTICE.md'), 'utf8').split('```')[1];
+  writeFileSync(join(folder, 'OLD.md'), text.replaceAll(manifest.library.commit, 'f'.repeat(40)));
+  const old = withCopy({ build: base, change: { 'licence-notices': ['PASS', 'the attribution text is in OLD.md'] } });
+  assert.match(old.stdout, new RegExp(`^PROBLEM: licence-notices: .*OLD\\.md does not hold the whole attribution text of this export: it lacks "commit ${manifest.library.commit}"`, 'm'));
+  writeFileSync(join(folder, 'PASTED.md'), text);
+  assert.equal(withCopy({ build: base, change: { 'licence-notices': ['PASS', 'the attribution text is in PASTED.md'] } }).status, 0);
   assert.match(withCopy({ build: { ...base, 'Library items used': 'city-radar, kit-charts' } }).stdout, /^PROBLEM: Build: "Library items used" names kit-charts, not in the export/m);
   assert.match(withCopy({ build: { ...base, 'Library commit': '0000000aaaa' } }).stdout, /^PROBLEM: Build: "Library commit" is 0000000aaaa, the export was made from/m);
   const short = withCopy({ build: { ...base, 'Library commit': `${commit.slice(0, 4)} (from MANIFEST.json)` } });

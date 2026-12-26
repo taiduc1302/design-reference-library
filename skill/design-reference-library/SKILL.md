@@ -45,7 +45,7 @@ It writes `<folder>/design-reference-library/`: the code with everything it load
 
 ## 5. Keep the notices
 
-`NOTICE.md` and the licence files stay with the code, in a built or bundled copy too. Paste the attribution text from `NOTICE.md` into the project's notices. No item is approved as `SOURCE_FAITHFUL` yet: do not call one that.
+`NOTICE.md` and the licence files stay with the code, in a built or bundled copy too. Paste the attribution text from `NOTICE.md` into the project's notices, and again after each new export: it names the commit. No item is approved as `SOURCE_FAITHFUL` yet: do not call one that.
 
 ## 6. Verify, then report
 
@@ -58,7 +58,7 @@ python SKILL/scripts/check_consumer_report.py design-report.md --page-results pa
 ```
 
 1. The page check measures at 1440, 390 and 320 px: overflow and content that is cut off, Tab reach and order, focus mark, requests to other origins (late ones too), console errors, text alternatives, contrast, placeholder text and reduced motion. It needs Python Playwright with Chromium. Exit code 3 means it could not run: ask before you install anything, or report those points as `NOT_RUN`. Read the `load` line (is it your page?) and open the pictures in `shots/`: a page can pass every measurement and still show the wrong thing.
-2. Repair each `FAIL` and run it again: the report check refuses results that are older than the page. A finding marked `[inside a library item]` may come from the item. Look first for the item's own remedy (its `USAGE.md`, the contrast class in its `DESIGN-*.md`). Then run the page check on the item's own page (the `open:` or `example:` line of `library_items.py <id>`) with `--allow-fixture-data`: if the same part fails there too, the item is the cause and the point stays `FAIL`; if not, your page is.
+2. Repair each `FAIL` and run it again: the report check refuses results that are older than the page. A finding marked `[inside a library item]` may come from the item. Look first for the item's own remedy (its `USAGE.md` or `README.md`, the contrast class in its `DESIGN-*.md`). If there is none, put the item with the same input alone on a page that has only the library's stylesheets, and check that page: if the same part fails there too, the item is the cause and the point stays `FAIL`; if not, your page is. The item's own example is not enough for this: it may not use the part that fails.
 3. Produce yourself what it cannot measure: slow data, an empty list, a missing value, a wrong field and the longest real label, and look at the page at 390 px. Quote what was on screen.
 4. Fill in every line of `design-report.md`: `PASS`, `FAIL` or `NOT_RUN`, and how you know. A `FAIL` that stays also gets one line under "FAIL points that stay": the item, the cause, and the decision with who made it or has to. The empty form is also in `SKILL/REPORT_TEMPLATE.md`.
 5. The work ends when the last command exits with 0 (every point `PASS`) or 4 (complete, but points stay open). 1: a `FAIL` has no decision, go on repairing. 2: refused, and the output says why.
