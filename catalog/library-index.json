@@ -3707,7 +3707,9 @@
           "components/fidelity/city-shared/city-shared.mjs",
           "components/fidelity/assisted-report/motion.mjs",
           "components/fidelity/city-dashboard/city-page-html.mjs",
-          "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
+          "components/kit/type/measure.mjs",
+          "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
+          "components/kit/type/metrics.mjs"
         ],
         "styles": [
           "components/fidelity/fonts/fonts.css",
@@ -3783,6 +3785,8 @@
           "components/kit/type/inter-cyrillic-400-700.woff2",
           "components/kit/type/inter-latin-400-700.woff2",
           "components/kit/type/inter-latin-ext-400-700.woff2",
+          "components/kit/type/measure.mjs",
+          "components/kit/type/metrics.mjs",
           "components/kit/type/type.css"
         ],
         "companions": [],
@@ -3823,7 +3827,9 @@
         "components/fidelity/city-shared/city-shared.mjs",
         "components/fidelity/assisted-report/motion.mjs",
         "components/fidelity/city-dashboard/city-page-html.mjs",
-        "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
+        "components/kit/type/measure.mjs",
+        "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
+        "components/kit/type/metrics.mjs"
       ],
       "demo": null,
       "source_doc": "components/kit/charts/README.md",
@@ -4196,6 +4202,8 @@
         "components/kit/type/inter-cyrillic-400-700.woff2",
         "components/kit/type/inter-latin-400-700.woff2",
         "components/kit/type/inter-latin-ext-400-700.woff2",
+        "components/kit/type/measure.mjs",
+        "components/kit/type/metrics.mjs",
         "components/kit/type/type.css"
       ],
       "design_system": "design-system-city",

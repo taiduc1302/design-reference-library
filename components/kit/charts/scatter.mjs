@@ -8,7 +8,7 @@
  */
 import { fail, pickStyle, sizeOption, numberFormat, numberOrNull, mountChart, r2 } from './core.mjs';
 import { niceAxis, drawable } from './scale.mjs';
-import { SLOTS, colorOf, markStyle, flag, needHeight, wordsOption, ruler, label, axisLabels, legend, grid, plainTable, drawing } from './marks.mjs';
+import { SLOTS, colorOf, markStyle, flag, needHeight, wordsOption, ruler, fitText, label, axisLabels, legend, grid, spacedAxis, plainTable, drawing } from './marks.mjs';
 
 const FN = 'renderScatterChart';
 export const SCATTER_LIMITS = Object.freeze({ maxSeries: 3, maxPoints: 500 });
@@ -77,10 +77,10 @@ function city(series, o, env) {
   const top = legend(items, { width: W, text: width });
   const yAxis = empty ? null : axisOver('yAxis', drawn.map((p) => p.y), ya, 5);
   const yTicks = empty ? [] : axisLabels(FN, yo, yAxis.ticks);
-  const x0 = Math.max(0, ...yTicks.map(width)) + 8;
-  const xAxis = empty ? null : axisOver('xAxis', drawn.map((p) => p.x), xa, Math.max(2, Math.min(7, Math.floor((W - x0) / 70))));
-  const xTicks = empty ? [] : axisLabels(FN, xo, xAxis.ticks);
-  const x1 = W - Math.max(8, xTicks.length ? width(xTicks.at(-1)) / 2 + 1 : 0);
+  const left = (texts) => Math.max(8 + Math.max(0, ...yTicks.map(width)), texts.length ? width(texts[0]) / 2 + 1 : 0); // room for the numbers of the y axis and for half of the first number of the x axis
+  const right = (texts) => W - Math.max(8, texts.length ? width(texts.at(-1)) / 2 + 1 : 0);
+  const { axis: xAxis, ticks: xTicks } = empty ? { axis: null, ticks: [] } : spacedAxis(Math.max(2, Math.min(7, Math.floor((W - left([])) / 70))), (count) => axisOver('xAxis', drawn.map((p) => p.x), xa, count), (ticks) => axisLabels(FN, xo, ticks), (texts) => [left(texts), right(texts)], width);
+  const x0 = left(xTicks); const x1 = right(xTicks);
   if (!empty) needHeight(FN, H, top.height + 98, 'the legend and the plot');
   const y0 = top.height + 22; // the name of the y axis stands above it
   const y1 = H - 36; // tick labels, then the name of the x axis
@@ -96,15 +96,15 @@ function city(series, o, env) {
       { name: xName, value: fx(list[0].x), color: 'transparent' }, { name: yName, value: fy(list[0].y), color: 'transparent' }] }));
 
   const body = () => {
-    let s = top.svg + label(0, top.height + 7, yName, { cls: 'kcx__axis' }) + label(x1, H - 6, xName, { cls: 'kcx__axis', anchor: 'end' });
+    let s = top.svg + label(0, top.height + 7, fitText(yName, W - 2, width), { cls: 'kcx__axis', full: yName }) + label(x1, H - 6, fitText(xName, x1 - 2, width), { cls: 'kcx__axis', anchor: 'end', full: xName });
     s += grid(yAxis, yTicks, { at: py, vertical: true, from: x0, to: x1, labelAt: x0 - 6 }) + grid(xAxis, xTicks, { at: px, vertical: false, from: y0, to: y1, labelAt: y1 + 13 });
     if (xAxis.min < 0 && xAxis.max > 0) s += `<path class='kcx__zero' d='M${r2(px(0))} ${r2(y0)}V${r2(y1)}'/>`;
     if (yAxis.min < 0 && yAxis.max > 0) s += `<path class='kcx__zero' d='M${r2(x0)} ${r2(py(0))}H${r2(x1)}'/>`;
     series.forEach((_, k) => { s += `<g${markStyle(SLOTS[k])}>${drawn.filter((p) => p.k === k).map((p) => dot(k, px(p.x), py(p.y))).join('')}</g>`; });
     if (wanted === 'none') return s;
-    // labels right, left, above or below their point, where they cover neither a point nor another label
+    // labels right, left, above or below their point, inside the plot, where they cover neither a point nor another label
     const taken = drawn.map((p) => [px(p.x) - 5, py(p.y) - 5, px(p.x) + 5, py(p.y) + 5]);
-    const free = (b) => b[0] >= 0 && b[2] <= W && b[1] >= y0 - 6 && b[3] <= y1 + 2 && !taken.some((t) => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1]);
+    const free = (b) => b[0] >= x0 - 2 && b[2] <= W && b[1] >= y0 - 6 && b[3] <= y1 + 2 && !taken.some((t) => b[0] < t[2] + 2 && b[2] > t[0] - 2 && b[1] < t[3] && b[3] > t[1]);
     for (const p of drawn) {
       if (!p.label || (Array.isArray(wanted) && !wanted.includes(p.label))) continue;
       const w = width(p.label); const x = px(p.x); const y = py(p.y);

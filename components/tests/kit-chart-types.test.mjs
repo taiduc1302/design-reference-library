@@ -3,14 +3,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as kit from '../kit/charts/index.mjs';
-import { KitChartError, approxTextWidth } from '../kit/charts/core.mjs';
-import { niceAxis } from '../kit/charts/scale.mjs';
+import { KitChartError } from '../kit/charts/core.mjs';
+import { niceAxis, plus, same } from '../kit/charts/scale.mjs';
 import { SLOTS, axisLabels, shareFormat } from '../kit/charts/marks.mjs';
 import { stackOf } from '../kit/charts/stacked.mjs';
 import { donutAngles } from '../kit/charts/donut.mjs';
 import { dayNumber, calendarScale } from '../kit/charts/calendar.mjs';
 import { waterfallSteps } from '../kit/charts/waterfall.mjs';
 import { FERRY } from '../kit/charts/ferry.mjs';
+import { STRESS, randomCharts, textsOf, faultsOf } from './kit-chart-stress.mjs';
 
 const refuses = (fn, pattern) => assert.throws(fn, (e) => e instanceof KitChartError && pattern.test(e.message), `expected a refusal matching ${pattern}`);
 const count = (html, needle) => html.split(needle).length - 1;
@@ -23,8 +24,6 @@ const lines = (html, vertical) => [...html.matchAll(/class='kcx__grid' d='M([-\d
 /** Pixels per unit, measured on the drawing from the first and the last gridline. */
 const perUnit = (html, vertical) => { const g = lines(html, vertical); return Math.abs(g.at(-1).at - g[0].at) / (Number(g.at(-1).text) - Number(g[0].text)); };
 
-/** Left and right end of every text, by the width estimate that the string render itself uses. */
-const texts = (html) => [...html.matchAll(/<text[^>]*? x='([-\d.]+)' y='[-\d.]+' text-anchor='(\w+)'>([^<]*)/g)].map((m) => { const w = approxTextWidth(m[3], 10.67); const x0 = +m[1] - { start: 0, middle: w / 2, end: w }[m[2]]; return { text: m[3], x0, x1: x0 + w }; });
 
 // ------------------------------------------------------------------ axis steps
 test('niceAxis: ends and steps worked out by hand', () => {
@@ -209,7 +208,11 @@ test('calendar: refusals', () => {
   refuses(of(['2025-02-01', '2025-02-01'], [1, 2]), /repeats the date 2025-02-01/);
   refuses(of(['2020-01-01', '2025-01-01'], [1, 2]), /runs over 1828 days; the calendar draws at most 800/); // 5 × 365 + 2 leap days + 1
   refuses(of(['2025-01-01'], [1], { weekStart: 'saturday' }), /weekStart/);
-  refuses(of(['2025-01-01'], [1], { height: 100 }), /options\.height is not used/);
+  refuses(of(['2025-01-01'], [1], { height: 100 }), /options\.height is not used/); refuses(() => kit.renderCalendarChart({ categories: [], series: [] }, { height: 100 }), /options\.height is not used/);
+});
+test('calendar: all days 0: the scale starts at 0 and has no negative step', () => {
+  const legend = textsOf(kit.renderCalendarChart({ categories: ['2025-01-01', '2025-01-02'], series: [{ name: 'T', values: [0, 0] }] })).map((t) => t.s).filter((s) => /^-?[\d.]+$/.test(s) && s.includes('.'));
+  assert.deepEqual([legend[0], legend.at(-1)], ['0.0', '1.0']); assert.ok(legend.every((s) => !s.startsWith('-')));
 });
 
 // ------------------------------------------------------------------ bullet
@@ -233,7 +236,17 @@ test('bullet: negative values and refusals', () => {
   refuses(() => kit.renderBulletChart({ categories: ['A'], series: [1, 2, 3].map((k) => ({ name: `s${k}`, values: [k] })) }), /one value and one target per row/);
 });
 
+test('bullet: every band has its own sign, shown with patterns and in forced colours; an axis without a length is refused', () => {
+  const data = { categories: ['A'], series: [{ name: 'V', values: [50] }] };
+  for (const style of ['city', 'plain']) { const html = kit.renderBulletChart(data, { style, ranges: [20, 40, 80], axis: { max: 100 } }).replace(/<style>[\s\S]*?<\/style>/g, ''); const signs = [...html.matchAll(/class='kcm-t' d='[^']+' fill='url\(#[\w-]+-b(\d)\)'/g)].map((m) => m[1]); assert.deepEqual([...new Set(signs)].sort(), ['0', '1', '2'], `${style}: three signs, the last band is empty`); assert.equal(signs.length, 6, `${style}: in the row and in the legend`); for (const id of new Set([...html.matchAll(/url\(#([\w-]+)\)/g)].map((m) => m[1]))) assert.ok(html.includes(`<pattern id='${id}'`), id); }
+  refuses(() => kit.renderBulletChart({ categories: ['A'], series: [{ name: 'V', values: [0] }] }, { axis: { min: 0, max: 0 } }), /axis/);
+});
+
 // ------------------------------------------------------------------ scatter
+test('scatter: a long axis name is cut with an ellipsis and said whole in its title', () => {
+  const name = 'Average emissions per crossing including auxiliary engines, kg CO2e per passenger'; const html = kit.renderScatterChart({ series: [{ name: 'S', points: [{ x: 1, y: 2 }, { x: 2, y: 5 }] }] }, { width: 200, xLabel: name, yLabel: name });
+  assert.equal(count(html, `…<title>${name}</title>`), 2); assert.deepEqual(faultsOf(html), []);
+});
 test('scatter: positions, shapes, missing and equal points', () => {
   const data = { series: [{ name: 'A', points: [{ x: 10, y: 100 }, { x: 20, y: 300, label: 'Peak' }, { x: 15, y: null }] }, { name: 'B', points: [{ x: 20, y: 300 }] }] };
   const html = kit.renderScatterChart(data, { format: { decimals: 0 }, xLabel: 'Load', yLabel: 'Delay' });
@@ -255,6 +268,31 @@ test('scatter: many points are summarised, limits and refusals', () => {
   refuses(() => kit.renderScatterChart({ series: [{ name: 'S', points: Array.from({ length: 501 }, () => ({ x: 1, y: 1 })) }] }), /at most 500/);
 });
 
+// ------------------------------------------------------------------ exact numbers
+test('values that differ by floating-point noise only: one scale, no NaN', () => {
+  const noise = [0.1 + 0.2, 0.3, 0.3]; assert.notEqual(noise[0], noise[1]);
+  const days = kit.renderCalendarChart({ categories: ['2025-01-01', '2025-01-02', '2025-01-03'], series: [{ name: 'T', values: noise }] });
+  const points = (list) => kit.renderScatterChart({ series: [{ name: 'S', points: list.map(([x, y]) => ({ x, y })) }] });
+  for (const [name, html] of Object.entries({ calendar: days, 'scatter, y': points([[1, noise[0]], [2, noise[1]]]), 'scatter, x': points([[1.1 * 3, 1], [3.3, 2]]), 'scatter, milliseconds': points([[1735689600001, 1], [1735689600004, 2]]) })) assert.doesNotMatch(html, /NaN|Infinity/, name);
+  for (const [a, b] of [[0.3, 0.1 + 0.2], [1e15, 1e15 + 1], [1735689600001, 1735689600004], [-5e-9, 5e-9]]) { const axis = niceAxis(a, b, { zero: false }); assert.ok(axis.max > axis.min && axis.ticks.length > 1 && axis.ticks.every(Number.isFinite), `${a} to ${b}`); }
+  assert.ok(same(0.3, 0.1 + 0.2) && !same(1e9, 1e9 + 1) && !same(0, 1e-300));
+});
+test('totals keep every digit that the values have', () => {
+  for (const [a, b, sum] of [[0.1, 0.2, 0.3], [1234567890123, 2345678901234, 3580246791357], [12345678901.55, 0.01, 12345678901.56], [1e15, 1, 1000000000000001], [5, -5, 0], [0.3, -(0.1 + 0.2), 0], [1e-9, 2e-9, 3e-9]]) assert.equal(plus(a, b), sum, `${a} + ${b}`);
+  const o = { format: { decimals: 0, grouping: true } }; const [a, b] = [1234567890123, 2345678901234]; const sum = /3,580,246,791,357/;
+  assert.match(desc(kit.renderStackedBarChart({ categories: ['A'], series: [{ name: 'x', values: [a] }, { name: 'y', values: [b] }] }, o)), sum);
+  assert.match(desc(kit.renderWaterfallChart({ steps: [{ name: 'a', value: a }, { name: 'b', value: b }, { name: 'T', type: 'total' }] }, o)), sum);
+  assert.match(desc(kit.renderDonutChart({ categories: ['A', 'B'], series: [{ name: 'x', values: [a, b] }] }, o)), sum);
+  assert.match(desc(kit.renderBulletChart({ categories: ['A'], series: [{ name: 'v', values: [a + b] }, { name: 'Goal', role: 'benchmark', values: [a] }] }, o)), /3,580,246,791,357/);
+  assert.match(desc(kit.renderCalendarChart({ categories: ['2025-01-01', '2025-01-02'], series: [{ name: 'x', values: [a, a + 2] }] }, o)), /average 1,234,567,890,124/);
+  assert.match(desc(kit.renderWaterfallChart({ steps: [{ name: 'a', value: 12345678901.55 }, { name: 'T', type: 'total' }] }, { format: { decimals: 2, grouping: true } })), /12,345,678,901\.55.*12,345,678,901\.55/);
+});
+test('waterfall: a total that is wrong by one unit is refused at any size', () => {
+  const steps = (a, b) => ({ steps: [{ name: 's', value: a }, { name: 'T', value: b, type: 'total' }] });
+  for (const [a, b] of [[5000000000, 5000000005], [1e9, 1e9 + 1], [1234567890123, 1234567890124], [0.0000001, 0.0000002]]) refuses(() => kit.renderWaterfallChart(steps(a, b)), /but the steps before it add up to/);
+  assert.match(desc(kit.renderWaterfallChart({ steps: [{ name: 'a', value: 0.1 }, { name: 'b', value: 0.2 }, { name: 'T', value: 0.1 + 0.2, type: 'total' }] })), /T: total 0\.3/, 'noise of a sum made by the caller');
+});
+
 // ------------------------------------------------------------------ all of them
 const TYPES = { StackedBarChart: kit.EXAMPLE_STACKED_BAR, DonutChart: kit.EXAMPLE_DONUT, WaterfallChart: kit.EXAMPLE_WATERFALL, CalendarChart: kit.EXAMPLE_CALENDAR, BulletChart: kit.EXAMPLE_BULLET, ScatterChart: kit.EXAMPLE_SCATTER };
 const rename = (value, name) => JSON.parse(JSON.stringify(value), (k, v) => ((k === 'name' || k === 'label') && typeof v === 'string' ? name + v : v));
@@ -271,7 +309,7 @@ test('own chart types: text from the caller is escaped, ids are unique, nothing 
     for (const width of [200, 320, 390, 557, 900]) {
       const out = render(example.data, { ...example.options, width });
       assert.doesNotMatch(out, /NaN|Infinity|undefined/, `${chart} at ${width} px`);
-      for (const q of texts(out)) assert.ok(q.x0 >= -0.6 && q.x1 <= width + 0.6, `${chart} at ${width} px: "${q.text}" runs from ${q.x0} to ${q.x1}`);
+      assert.deepEqual(faultsOf(out), [], `${chart} at ${width} px`);
       for (const q of boxes(out)) assert.ok(q.x >= -0.01 && q.x + q.w <= width + 0.01 && q.w >= 0 && q.h >= 0, `${chart} at ${width} px: ${JSON.stringify(q)}`);
     }
   }
@@ -294,7 +332,22 @@ test('bars: long axis numbers beside short names stay inside the chart', () => {
     stacked: kit.renderStackedBarChart(data, { orientation: 'horizontal', format: wide, width: 390, labels: false }),
     waterfall: kit.renderWaterfallChart({ steps: [{ name: 'A', value: 12345678 }, { name: 'B', value: -23456789 }] }, { orientation: 'horizontal', format: wide, width: 390 }),
     bullet: kit.renderBulletChart(data, { format: wide, width: 390 }), 'bullet, names above': kit.renderBulletChart(long, { format: wide, width: 390 }),
-  })) for (const q of texts(html)) assert.ok(q.x0 >= -0.6 && q.x1 <= 390.6, `${name}: "${q.text}" runs from ${q.x0.toFixed(1)} to ${q.x1.toFixed(1)}`);
+  })) assert.deepEqual(faultsOf(html), [], name);
+});
+test('every chart: odd inputs at 200 to 900 px: no text is cut, meets another, is wider than its part or stands on a bar; no scale runs backwards', () => {
+  const found = new Map(); let drawn = 0;
+  const look = (c, style, width) => {
+    let html; try { html = kit[`render${c.chart}`](c.data, { ...c.options, style, ...(width ? { width } : {}) }); } catch (e) { if (e instanceof KitChartError && /options\.height \d+ is too small/.test(e.message)) return; throw new Error(`${style} ${c.chart} ${c.id}: ${e.message}`, { cause: e }); }
+    drawn += 1; const faults = faultsOf(html); if (faults.length && !found.has(`${style} ${c.chart} ${c.id}`)) found.set(`${style} ${c.chart} ${c.id}`, `${width ?? c.options.width} px: ${faults[0]}`);
+  };
+  for (const c of STRESS) for (const style of c.only ?? ['city', 'plain']) if (c.chart !== 'Sparkline') for (const width of [200, 240, 290, 320, 390, 480, 557, 700, 900]) look(c, style, width);
+  for (const c of randomCharts(60)) for (const style of c.only) look(c, style);
+  assert.deepEqual([...found], []); assert.ok(drawn > 2500, `${drawn} drawings`);
+});
+test('totals under or beside the bars: drawn whole, or left out where there is no room', () => {
+  const big = { categories: ['A', 'B', 'C', 'D', 'E', 'F'], series: [{ name: 'x', values: Array(6).fill(4e9) }, { name: 'y', values: Array(6).fill(2e9) }] }; const o = { format: { decimals: 0, grouping: true } };
+  assert.match(kit.renderStackedBarChart(big, { ...o, width: 320 }), /data-kc-orientation='horizontal'/, 'auto: columns too narrow for the totals');
+  const wide = kit.renderStackedBarChart(big, { ...o, width: 900 }); assert.match(wide, /data-kc-orientation='vertical'/); assert.equal(textsOf(wide).filter((t) => t.s === '6,000,000,000' && t.cls === 'kcx__val').length, 6);
 });
 test('own chart types: values from 1e-100 to 1e100 draw, others are refused; no data is said', () => {
   const one = { StackedBarChart: (v) => ({ categories: ['A', 'B'], series: [{ name: 'S', values: [v, v / 3] }] }), DonutChart: (v) => ({ categories: ['A', 'B'], series: [{ name: 'S', values: [v, v / 3] }] }), WaterfallChart: (v) => ({ steps: [{ name: 'A', value: v }, { name: 'B', value: -v / 3 }] }),

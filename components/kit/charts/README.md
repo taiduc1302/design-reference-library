@@ -24,7 +24,7 @@ const view = mountLineChart(document.querySelector('#chart'), {
 
 ## The plain style
 
-`style: 'plain'` is the neutral look that goes with the other kits: Inter, one accent, light and dark. Take it unless the page is to look like one of the three reports. Every chart has it, and **it needs no stylesheet**: the rules travel inside the drawing, so the same string works in a page, on a slide of the deck kit, in a printed document and in a mail.
+`style: 'plain'` is the neutral look that goes with the other kits: Inter, one accent, light and dark. Take it unless the page is to look like one of the three reports. Every chart has it, and **it needs no stylesheet**: the rules travel inside the drawing, so the same string works in a page, on a slide of the deck kit and in a printed document. As the figure of a slide it grows with the slide.
 
 ```js
 renderLineChart(data, { style: 'plain', title: 'Ridership', width: 640, theme: 'dark' });
@@ -32,9 +32,11 @@ renderLineChart(data, { style: 'plain', title: 'Ridership', width: 640, theme: '
 
 - `theme`: `'light'` (default), `'dark'` or `'auto'` (follows the system). The chart paints no ground; it stands on that of the page.
 - Colours and typeface come from the page: `--look-accent`, `--look-text`, `--look-muted`, `--look-line`, `--look-surface`, `--look-font`, `--look-series-2` … `-6`, `--look-good`, `--look-bad`, and the same names after `--look-dark-` for the dark theme. All of them with their values: `PLAIN_ROLES` in [`plain-css.mjs`](./plain-css.mjs). The `--kc-…` properties below are for the other styles.
-- Load Inter for the exact look ([`../type/type.css`](../type/)); without it the system's typeface is taken.
-- `LineChart` also takes `axis: 'nice' | 'zero' | { min, max }`, `area: true` (one line, from zero), `labels: 'last' | 'all' | 'none'` and `reference: { value, label }`. The names stand at the ends of the lines while they fit there, otherwise in a legend. Dates (`'2027-03-01'`) and rising numbers stand on a true scale.
-- `BarChart` draws one to three series side by side, with `orientation: 'auto' | 'vertical' | 'horizontal'`, `sort`, `highlight` (one bar picked out, the others quiet), `reference` and `labels`. Every bar carries its value; the axis comes back where the values do not fit.
+- Load Inter for the exact look ([`../type/type.css`](../type/)); without it the system's typeface is taken. A string render lays its text out with the widths of Inter, which are built in; a mounted chart measures the typeface of the page and is drawn again when that has loaded.
+- `LineChart` also takes `axis: 'nice' | 'zero' | { min, max }`, `area: true` (one line, from zero), `labels: 'last' | 'all' | 'none'` and `reference: { value, label }`. The names stand at the ends of the lines while they fit there, otherwise in a legend. Two benchmarks have two kinds of dashes. Dates (`'2027-03-01'`) and rising numbers stand on a true scale.
+- `BarChart` draws one to three series side by side, with `orientation: 'auto' | 'vertical' | 'horizontal'`, `sort`, `highlight` (one bar picked out, the others quiet), `reference` and `labels`. Every bar carries its value; the axis comes back where the values do not fit. A fixed `axis` must hold zero.
+- The name of a `reference` line stands at the line where it is free of bars, values and data lines, otherwise in the legend. The line itself stops at a value.
+- `labels: 'all'` writes the values of the first line beside their points, clear of that line; one that finds no free place is left out, and the tooltip has it. The fixed `axis` of an `area` must hold zero.
 - `Sparkline`: `area`, `width`, `height`. `DeltaPill`: an arrow and the change, `lowerIsBetter`, `highlight: 'sign' | 'none'`.
 
 ## Charts
@@ -56,9 +58,11 @@ renderLineChart(data, { style: 'plain', title: 'Ridership', width: 640, theme: '
 
 Three charts read their data in a shape of their own:
 
-- `WaterfallChart`: `{ steps: [{ name, value, type? }] }`. A step adds its value; `type: 'total'` shows the running total. A total may leave its value out; a value that the steps do not add up to is refused (`options.tolerance` allows for rounding), and so is a step without a value.
+- `WaterfallChart`: `{ steps: [{ name, value, type? }] }`. A step adds its value; `type: 'total'` shows the running total. A total may leave its value out; a value that the steps do not add up to is refused, at any size (`options.tolerance` allows for rounding), and so is a step without a value.
 - `CalendarChart`: the categories are ISO dates (`'2025-03-01'`) in any order. Days between the first and the last date that are not given count as missing.
 - `ScatterChart`: `{ series: [{ name, points: [{ x, y, label? }] }] }`. A point without `x` or `y` is not drawn; the chart prints how many there are.
+
+Totals, running totals and differences keep every digit that the values have, up to 15. Where a number finds no room beside or under its bar it is left out; the tooltip has it, and up to 24 rows the text alternative.
 
 **Options of every chart:** `style`, `title` (also the accessible name), `description` (replaces the generated text alternative), `format: { decimals, prefix, suffix, compact, sign, grouping }` or a function, `locale` / `decimal`. Every chart but the sparkline and the pill also takes `width`, `height` (not the calendar) and `table: true` (adds a visually hidden data table); line charts take `maxLabelChars` (2 or more) for the category labels. `highlight` must name one of the categories.
 
@@ -72,11 +76,11 @@ Three charts read their data in a shape of their own:
 | `BarChart`, `peaches` | `focusSeries: name` (the other part is dimmed and loses its percentages), `highlight: category` (the other rows are dimmed), `sort` (by the share of the first part, or of the one in focus), `subtitle`, `hint` (small caption top right), `colors: { first, second }` |
 | `Sparkline`, `city` | `width`, `height`, `fluid`, `markers: 'extremes' \| 'selected' \| 'none'`, `selected: category`, `lowerIsBetter`, `axisLabels`, `colors`, `animate` |
 | `Sparkline`, `assisted` | `surface`, `width` (300), `height` (42), `fluid`, `colors: { line }` |
-| Stacked, donut, waterfall, calendar, bullet, scatter | `patterns: true` (a texture beside each colour; calendar: squares that grow with the value), `words` (the few words the chart writes itself, for example `{ total: 'Gesamt' }`), `legend: false` (not calendar and donut), `emptyText` |
-| `StackedBarChart` | `mode: 'value' \| 'share'`, `orientation: 'auto' \| 'vertical' \| 'horizontal'` (auto: columns while every name fits), `sort: 'desc' \| 'asc'` (by total), `labels: false`, `shareDecimals` |
+| Stacked, donut, waterfall, calendar, bullet, scatter | `patterns: true` (a texture beside each colour, also for the bands of the bullet chart; calendar: squares that grow with the value), `words` (the few words the chart writes itself, for example `{ total: 'Gesamt' }`), `legend: false` (not calendar and donut), `emptyText` |
+| `StackedBarChart` | `mode: 'value' \| 'share'`, `orientation: 'auto' \| 'vertical' \| 'horizontal'` (auto: columns while every name and every total fits), `sort: 'desc' \| 'asc'` (by total), `labels: false`, `shareDecimals` |
 | `DonutChart` | `centerLabel`, `sort`, `labels: false` (shares on the ring), `shareDecimals` |
 | `WaterfallChart` | `orientation`, `lowerIsBetter`, `tolerance` |
-| `CalendarChart` | `weekStart: 'monday' \| 'sunday'`; `locale` also sets the names of days and months; the height follows from the weeks |
+| `CalendarChart` | `weekStart: 'monday' \| 'sunday'`; `locale` also sets the names of days and months; the height follows from the weeks, so `height` is refused |
 | `BulletChart` | `ranges: [80, 90]`, `rangeLabels` (one more than the limits), `axis: { min, max }` (must hold zero) |
 | `ScatterChart` | `xLabel`, `yLabel`, `xFormat`, `yFormat`, `xAxis` / `yAxis: { min, max, zero }`, `labels: 'none' \| 'all' \| [point labels]` (a label that finds no free place is left out; the tooltip has it) |
 | `DeltaPill` | `at: category`, `highlight: 'top3' \| 'sign' \| 'none'`, `lowerIsBetter`, `colors`, `width`, `height` |
@@ -136,7 +140,7 @@ What the Peaches port does not have: a column chart. Its pages hold the trend ch
 ## Checks
 
 - `node --test components/tests/kit-charts.test.mjs components/tests/kit-chart-types.test.mjs components/tests/kit-chart-plain.test.mjs`
-- `python scripts/qa_kit_charts.py` — pixel equivalence with the ports, the gallery at 1440 / 1024 / 768 / 390 / 320 px with and without reduced motion, keyboard walk, hostile host CSS, forced colours; for the kit's own charts also overlapping or cut-off labels at 1440 / 390 / 320 px, pointer and arrow keys, a different sign for every part in forced colours. Evidence: [`docs/evidence/kit-charts/`](../../../docs/evidence/kit-charts/).
+- `python scripts/qa_kit_charts.py` — pixel equivalence with the ports, the gallery at 1440 / 1024 / 768 / 390 / 320 px with and without reduced motion, keyboard walk, hostile host CSS, forced colours; for the kit's own charts also overlapping or cut-off labels at 1440 / 390 / 320 px, pointer and arrow keys, a different sign for every part in forced colours. `stress` measures the odd inputs of [`kit-chart-stress.mjs`](../../tests/kit-chart-stress.mjs) with Inter loaded, as a string and mounted, at 200 to 900 px; `paper` puts a chart of every type into a printed document and on slides. Style `plain` is also compared without `kit-charts.css` under the hostile host CSS. Evidence: [`docs/evidence/kit-charts/`](../../../docs/evidence/kit-charts/).
 
 Equivalence, for each style: the port's chart with the source page's data beside the kit chart fed the same data, same Chromium, device pixel ratio 2; 0 changed pixels are required, for the string render and for the mounted chart.
 
