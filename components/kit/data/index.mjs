@@ -24,9 +24,9 @@ const SEPARATORS = [',', ';', '\t', '|'];
 const MISSING = new Set(['', '-', '–', '—', '.', '..', 'n/a', 'na', '#n/a', 'null', 'nan']);
 const UNIT = /[$€£¥₽₴₹₩]|%/u; const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
-/** The cells of the text: [{ line, cells, quoted }]. A line break inside quotes belongs to the cell. */
-function split(text, sep) {
-  const out = []; let cells = []; let quoted = []; let line = 1; let start = 1; let i = 0;
+/** The cells of the text: [{ line, cells, quoted }]. A line break inside quotes belongs to the cell. `line` is the number of its first line. */
+function split(text, sep, line = 1) {
+  const out = []; let cells = []; let quoted = []; let start = line; let i = 0;
   const end = () => { if (cells.length > 1 || cells[0] !== '' || quoted[0]) out.push({ line: start, cells, quoted }); cells = []; quoted = []; };
   while (i <= text.length) {
     let cell = '';
@@ -64,47 +64,66 @@ function separatorOf(text) {
   return { sep: found[0]?.sep ?? ',', doubt: found[1]?.head && found[1].share === found[0].share ? found[1].sep : null };
 }
 
-/** A number as people write it, or null. `mark` is the decimal sign. (1,234) is a loss of 1,234; 007 and numbers of more than 15 digits are names. */
+/** A number as people write it, or null. `mark` is the decimal sign. (1,234) and $(1,234) are a loss of 1,234, "$ -" is Excel's zero; 007 and whole numbers of more than 15 digits are names. */
 function numberOf(cell, mark) {
   let s = cell.trim().replace(/\u2212/g, '-'); let unit = ''; let sign = 1;
+  s = s.replace(new RegExp(UNIT, 'gu'), (u) => { unit += u; return ''; }).trim(); if (unit.length > 1) return null; if (unit && unit !== '%' && /^[-–—]$/.test(s)) return { value: 0, unit, decimals: 0 };
   if (/^\(.*\)$/.test(s)) { s = s.slice(1, -1).trim(); sign = -1; if (/^[-+]/.test(s)) return null; }
-  s = s.replace(new RegExp(UNIT, 'gu'), (u) => { unit += u; return ''; }).trim(); if (unit.length > 1) return null;
   const m = /^([-+]?)\s*(.+)$/.exec(s); if (!m) return null; if (m[1] === '-') sign = -1;
   const group = mark === ',' ? '[. \u00A0\u2009\u202F\'’]' : '[, \u00A0\u2009\u202F\'’]'; const at = mark === ',' ? ',' : '\\.';
   const n = new RegExp(`^(\\d{1,3}(?:(${group})\\d{3}(?:\\2\\d{3})*)|\\d+)?(?:${at}(\\d+))?(?:[eE]([-+]?\\d{1,3}))?$`).exec(m[2]); if (!n || (n[1] === undefined && n[3] === undefined)) return null;
-  const whole = (n[1] ?? '0').replace(/\D/g, ''); if (/^0\d/.test(whole) || (whole + (n[3] ?? '')).replace(/^0+/, '').length > 15) return null;
-  const value = sign * Number(`${whole}.${n[3] ?? '0'}e${n[4] ?? 0}`); return Number.isFinite(value) ? { value: value === 0 ? 0 : value, unit, decimals: (n[3] ?? '').length } : null;
+  const whole = (n[1] ?? '0').replace(/\D/g, ''); if (/^0\d/.test(whole) || whole.length > 15) return null;
+  const value = sign * Number(`${whole}.${n[3] ?? '0'}e${n[4] ?? 0}`); return Number.isFinite(value) ? { value: value === 0 ? 0 : value, unit, decimals: Math.max(0, (n[3] ?? '').length - (n[4] ?? 0)), grouped: n[2] !== undefined } : null;
 }
-/** What the cells of one column show about the decimal sign: 1.234,5 or 0,25 against 1,234.5 or 0.25. `either`: a cell like 1.234, when no other cell of the column decides. */
+/**
+ * What the cells of one column show about the decimal sign: 1.234,5 or 0,25 against 1,234.5 or 0.25. `either`: a cell like 1.234, when no other cell of the
+ * column decides. `list`: the first cell like 1,2, when none has a unit, a minus sign, a zero in front or thousands: it may be a list of two.
+ */
 function decimalOf(cells) {
-  let comma = 0; let point = 0; let either = null;
+  let comma = 0; let point = 0; let either = null; let list = null; let sure = false;
   for (const c of cells) {
     const s = c.replace(new RegExp(`${UNIT.source}|[\\s()+\u2212-]`, 'gu'), ''); if (!/^\d[\d.,]*$/.test(s)) continue;
-    if (/^[1-9]\d{0,2}[.,]\d{3}$/.test(s)) either ??= c.trim(); else if (/^(\d{1,3}(\.\d{3})+|\d+),\d+$/.test(s) || /^\d{1,3}(\.\d{3}){2,}$/.test(s)) comma += 1; else if (/^(\d{1,3}(,\d{3})+|\d+)\.\d+$/.test(s) || /^\d{1,3}(,\d{3}){2,}$/.test(s)) point += 1;
+    if (/^[1-9]\d{0,2}[.,]\d{3}$/.test(s)) either ??= c.trim(); else if (/^(\d{1,3}(\.\d{3})+|\d+),\d+$/.test(s) || /^\d{1,3}(\.\d{3}){2,}$/.test(s)) { comma += 1; list ??= c.trim(); sure ||= s !== c.replace(/\s/g, '') || /^0,|\.|\d\s\d{3},/.test(c.trim()); } else if (/^(\d{1,3}(,\d{3})+|\d+)\.\d+$/.test(s) || /^\d{1,3}(,\d{3}){2,}$/.test(s)) point += 1;
   }
-  return { mark: comma > point ? ',' : point ? '.' : null, either: comma || point ? null : either };
+  return { mark: comma > point ? ',' : point ? '.' : null, either: comma || point ? null : either, list: comma > point && !sure ? list : null };
 }
 
-const real = (y, m, d) => m >= 1 && m <= 12 && d >= 1 && d <= new Date(Date.UTC(y, m, 0)).getUTCDate();
+const real = (y, m, d) => m >= 1 && m <= 12 && d >= 1 && (d <= 28 || d <= new Date(Date.UTC(y, m, 0)).getUTCDate());
 // 2027-03 is a month, 4010-01 is an account: only years that a file of today can mean.
 const MONTH = /^(?:1[89]|2[01])\d{2}-(?:0[1-9]|1[0-2])$/; const SLASH = /^(\d{1,2})([/.-])(\d{1,2})\2(\d{4})(?:[ T,]+(\d{1,2}):(\d{2})(?::(\d{2}))?(?: ?([ap]m))?)?$/i;
+const WORD = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?';
+/** A year of two digits: 03/18/26, 01.02.27, Jan-27, 8-Mar-27, also with a time. CODE is written like 1.2.27 or 01-02-27, which may be a number of a chapter or a part: it counts only where every cell of the column is a day. */
+const D2 = '(?:0?[1-9]|[12]\\d|3[01])'; const TWO = new RegExp(`^(?:${D2}/${D2}/|(?:0[1-9]|[12]\\d|3[01])\\.(?:0[1-9]|1[0-2])\\.|(?:${D2}\\.?[ -])?${WORD}[ -]'?)\\d{2}(?:[ ,]+\\d{1,2}:\\d{2}.*)?$`, 'i'); const CODE = new RegExp(`^(?:${D2}\\.(?:0?[1-9]|1[0-2])\\.|${D2}-${D2}-)\\d{2}$`);
 /** Written like a day, but perhaps no real one, or with a year of two digits. */
-const dayLike = (s) => SLASH.test(s) || /^\d{4}([-/.])\d{1,2}\1\d{1,2}(\D|$)/.test(s) || /^(0?[1-9]|[12]\d|3[01])\/(0?[1-9]|[12]\d|3[01])\/\d{2}$/.test(s) || /^(0[1-9]|[12]\d|3[01])\.(0[1-9]|1[0-2])\.\d{2}$/.test(s) || dateOf(s, null) !== null;
+const dayLike = (s) => SLASH.test(s) || /^\d{4}([-/.])\d{1,2}\1\d{1,2}(\D|$)/.test(s) || TWO.test(s) || dateOf(s, null) !== null;
 const TIME = '(?:[T ](\\d{2}):(\\d{2})(?::(\\d{2})(?:\\.\\d+)?)?(Z|[-+]\\d{2}:?\\d{2})?)?';
 /** An ISO date (2027-03-08, 2027-03, 2027-03-08T07:40), or null. order says how 03/04/2027 is meant. */
 function dateOf(cell, order) {
   const s = cell.trim(); let m = new RegExp(`^(\\d{4})([-/.])(\\d{1,2})\\2(\\d{1,2})${TIME}$`).exec(s);
   if (m) return real(+m[1], +m[3], +m[4]) && !(+m[5] > 23 || +m[6] > 59) ? `${m[1]}-${pad(m[3])}-${pad(m[4])}${m[5] ? `T${m[5]}:${m[6]}${m[7] ? `:${m[7]}` : ''}${m[8] ?? ''}` : ''}` : null;
   if (MONTH.test(s)) return s;
-  const month = (w) => MONTHS.indexOf(w.toLowerCase().slice(0, 3)) + 1; const word = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?';
-  m = new RegExp(`^(\\d{1,2})[ -]${word}[ ,-]+(\\d{4})$`, 'i').exec(s); if (m) return real(+m[3], month(m[2]), +m[1]) ? `${m[3]}-${pad(month(m[2]))}-${pad(m[1])}` : null;
-  m = new RegExp(`^${word} (\\d{1,2}),? (\\d{4})$`, 'i').exec(s); if (m) return real(+m[3], month(m[1]), +m[2]) ? `${m[3]}-${pad(month(m[1]))}-${pad(m[2])}` : null;
-  m = new RegExp(`^${word}[ -](\\d{4})$`, 'i').exec(s); if (m) return `${m[2]}-${pad(month(m[1]))}`;
+  const month = (w) => MONTHS.indexOf(w.toLowerCase().slice(0, 3)) + 1;
+  m = new RegExp(`^(\\d{1,2})[ -]${WORD}[ ,-]+(\\d{4})$`, 'i').exec(s); if (m) return real(+m[3], month(m[2]), +m[1]) ? `${m[3]}-${pad(month(m[2]))}-${pad(m[1])}` : null;
+  m = new RegExp(`^${WORD} (\\d{1,2}),? (\\d{4})$`, 'i').exec(s); if (m) return real(+m[3], month(m[1]), +m[2]) ? `${m[3]}-${pad(month(m[1]))}-${pad(m[2])}` : null;
+  m = new RegExp(`^${WORD}[ -](\\d{4})$`, 'i').exec(s); if (m) return `${m[2]}-${pad(month(m[1]))}`;
   m = SLASH.exec(s); if (m && order) {
     const [d, mo] = order === 'dmy' ? [m[1], m[3]] : [m[3], m[1]]; const half = m[8]?.toLowerCase(); const hour = half ? (+m[5] % 12) + (half === 'pm' ? 12 : 0) : +m[5]; if (!real(+m[4], +mo, +d) || (m[5] && (hour > 23 || +m[6] > 59 || (half && (+m[5] < 1 || +m[5] > 12))))) return null;
     return `${m[4]}-${pad(mo)}-${pad(d)}${m[5] ? `T${pad(hour)}:${m[6]}${m[7] ? `:${m[7]}` : ''}` : ''}`;
   }
   return null;
+}
+
+/**
+ * One wrong year (1926 among 2026, Excel's 1900-01-01, 9999-12-31) stretches every axis of time over the years between. Where up to a quarter of the days
+ * lie more than 20 years from all others, the first of them is named.
+ */
+function farOff(name, known, days) {
+  const count = new Map(); for (const d of days) count.set(+d.slice(0, 4), (count.get(+d.slice(0, 4)) ?? 0) + 1); const years = [...count.keys()].sort((a, b) => a - b); let before = 0; let low; let high;
+  for (let i = 1; i < years.length; i += 1) {
+    before += count.get(years[i - 1]); const few = Math.min(before, days.length - before); if (years[i] - years[i - 1] <= 20 || few * 4 > days.length) continue; const early = few === before;
+    const at = days.findIndex((d) => (early ? +d.slice(0, 4) <= years[i - 1] : +d.slice(0, 4) >= years[i])); const cell = `line ${known[at].line}: ${show(known[at].text.trim())}${few > 1 ? ` (and ${few - 1} more)` : ''}`; if (early) low = cell; else high ??= cell;
+  }
+  return low || high ? `column "${name}", ${[low, high].filter(Boolean).join(' and ')}: more than 20 years from all other dates. Is the year right? If so, set types: { ${show(name)}: "date" }` : undefined;
 }
 
 /** The type of a column from its cells, or a word about why it stays text. */
@@ -113,7 +132,7 @@ function typeOf(name, cells, mark, dates, wanted) {
   const empty = cells.length - known.length; const asText = (warning) => ({ type: 'text', values: cells.map((c) => (c.text.trim() === '' ? null : c.text.trim())), warning });
   const numbers = () => {
     const got = known.map((c) => numberOf(c.text, mark)); const bad = known.filter((_, i) => got[i] === null); const units = [...new Set(got.filter(Boolean).map((g) => g.unit))];
-    const done = () => { let k = 0; return { type: 'number', values: cells.map((c) => (some.has(c) ? got[k++].value : null)), unit: units[0] ?? '', decimals: got.reduce((a, g) => Math.max(a, g.decimals), 0) }; };
+    const done = () => { let k = 0; return { type: 'number', values: cells.map((c) => (some.has(c) ? got[k++].value : null)), unit: units[0] ?? '', decimals: got.reduce((a, g) => Math.max(a, g.decimals), 0), grouped: got.some((g) => g.grouped) }; };
     return { bad, units, done, share: known.length ? 1 - bad.length / known.length : 0 };
   };
   if (wanted === 'text') return asText();
@@ -121,15 +140,15 @@ function typeOf(name, cells, mark, dates, wanted) {
   const slash = known.filter((c) => SLASH.test(c.text.trim())); let order = dates; let twoWays = false; let both = null;
   if (slash.length && !order) { const parts = slash.map((c) => SLASH.exec(c.text.trim())); const first = parts.findIndex((p) => +p[1] > 12); const second = parts.findIndex((p) => +p[3] > 12); if (first < 0 !== second < 0) order = first < 0 ? 'mdy' : 'dmy'; else if (first < 0) twoWays = true; else both = [slash[first], slash[second]]; }
   const days = known.map((c) => dateOf(c.text, order));
-  if (known.length && days.every(Boolean)) { let k = 0; return { type: 'date', values: cells.map((c) => (some.has(c) ? days[k++] : null)) }; }
+  if (known.length && days.every(Boolean)) { let k = 0; return { type: 'date', values: cells.map((c) => (some.has(c) ? days[k++] : null)), warning: wanted ? undefined : farOff(name, known, days) }; }
   if (wanted === 'date') fail(`column "${name}", ${at(known.find((_, i) => days[i] === null) ?? { line: 1, text: '' })} is not a date${twoWays ? '; say with dates: "dmy" or "mdy" what comes first' : ''}`);
   if (both) return asText(`column "${name}" stays text: ${at(both[0])} begins with the day, ${at(both[1])} with the month`);
   if (twoWays && known.every((c, i) => days[i] || SLASH.test(c.text.trim()))) return asText(`column "${name}", ${at(slash[0])} can be read in two ways, so it stays text; say with dates: "dmy" (day first) or "mdy" (month first)`);
   if (!known.length) return { type: 'text', values: cells.map(() => null), warning: empty ? `column "${name}" is empty` : undefined };
   const n = numbers(); if (!n.bad.length && n.units.length === 1) return n.done();
   if (!n.bad.length) return asText(`column "${name}" mixes ${n.units.map((u) => u || 'numbers without a unit').join(' and ')}, so it stays text`);
-  const like = known.filter((c) => dayLike(c.text.trim())); if (like.length * 2 >= known.length) {
-    const odd = known.filter((c, i) => (twoWays ? !dayLike(c.text.trim()) : !days[i])); const short = like.length === known.length && odd.every((c) => /[/.]\d{2}$/.test(c.text.trim()) && !SLASH.test(c.text.trim()));
+  const like = known.filter((c) => dayLike(c.text.trim())); const codes = known.every((c) => dayLike(c.text.trim()) || CODE.test(c.text.trim())); if (codes || like.length * 2 >= known.length) {
+    const odd = known.filter((c, i) => !days[i] && !(twoWays && SLASH.test(c.text.trim()))); const first = odd[0].text.trim(); const short = TWO.test(first) || (codes && CODE.test(first));
     return asText(short ? `column "${name}", ${at(odd[0])} has a year of two digits, so it stays text; write the year with four` : `column "${name}" stays text because ${odd.length} of ${known.length} cells ${odd.length === 1 ? 'is no date' : 'are no dates'}, the first in ${at(odd[0])}`);
   }
   return asText(n.share >= 0.5 ? `column "${name}" stays text because of ${n.bad.length} of ${known.length} cells, the first in ${at(n.bad[0])}` : undefined);
@@ -137,14 +156,14 @@ function typeOf(name, cells, mark, dates, wanted) {
 
 /**
  * A CSV text to typed rows. options: separator (',' ';' tab or '|'), decimal ('.' or ','), dates ('dmy' or 'mdy'), types ({ column: 'text' | 'number' | 'date' }).
- * → { columns: [{ name, type, missing, unit?, decimals? }], rows: [{ column: text | number | ISO date | null }], warnings: [sentence], separator, decimal }
+ * → { columns: [{ name, type, missing, unit?, decimals?, grouped? (true: written with a sign between the thousands) }], rows: [{ column: text | number | ISO date | null }], warnings: [sentence], separator, decimal }
  */
 export function readCsv(text, options) {
   const o = optionsOf(options, ['separator', 'decimal', 'dates', 'types'], 'options'); if (typeof text !== 'string') fail('text must be a string: the content of the file, for example await (await fetch("./data.csv")).text()');
   if (text.startsWith('PK\u0003\u0004')) fail('this is a workbook (.xlsx), not a CSV file: save the sheet as "CSV UTF-8" first'); if (/^\s*<(!doctype|html)/i.test(text)) fail('this is a web page, not a CSV file: the address probably leads to a sign-in or an error page'); if (text.includes('\u0000')) fail('the text holds zero bytes: the file is not UTF-8 (perhaps UTF-16); save it as "CSV UTF-8"');
   let s = text.replace(/^\uFEFF/, '').replace(/\r(?!\n)/g, '\n'); const warnings = []; const said = /^sep=(.)\r?\n/i.exec(s); if (said) s = s.slice(said[0].length); if (s.includes('\uFFFD')) warnings.push('some letters could not be read: the file is not UTF-8; save it as "CSV UTF-8"');
   if (o.separator !== undefined && o.separator !== null && (typeof o.separator !== 'string' || o.separator.length !== 1 || /["\r\n]/.test(o.separator))) fail(`options.separator must be one character, got ${show(o.separator)}`); const guess = o.separator || said ? null : separatorOf(s); const sep = o.separator ?? said?.[1] ?? guess.sep;
-  const lines = split(s, sep).filter((l) => l.quoted.some(Boolean) || l.cells.some((c) => c.trim() !== '')); if (!lines.length) fail('the file is empty'); /* Excel leaves lines of nothing but separators under a table */ const head = lines.shift().cells.map((c) => c.trim()); if (lines.length > LIMITS.rows) fail(`the file has ${lines.length} rows; the limit is ${LIMITS.rows}. Summarise it first`);
+  const lines = split(s, sep, said ? 2 : 1).filter((l) => l.quoted.some(Boolean) || l.cells.some((c) => c.trim() !== '')); if (!lines.length) fail('the file is empty'); /* Excel leaves lines of nothing but separators under a table */ const head = lines.shift().cells.map((c) => c.trim()); if (lines.length > LIMITS.rows) fail(`the file has ${lines.length} rows; the limit is ${LIMITS.rows}. Summarise it first`);
   while (head.length > 1 && head.at(-1) === '' && lines.every((l) => (l.cells[head.length - 1] ?? '').trim() === '')) head.pop(); if (head.length > LIMITS.columns) fail(`the file has ${head.length} columns; the limit is ${LIMITS.columns}`);
   const names = []; head.forEach((h, i) => { let name = h || `Column ${i + 1}`; if (!h) warnings.push(`column ${i + 1} has no name; it is called "${name}"`); for (let k = 2; names.includes(name); k += 1) { name = `${h || `Column ${i + 1}`} (${k})`; if (!names.includes(name)) warnings.push(`two columns are called "${h}"; the later one is now "${name}"`); } names.push(name); });
   const short = []; for (const l of lines) { if (l.cells.length < names.length) { short.push(l.line); while (l.cells.length < names.length) l.cells.push(''); } else if (l.cells.slice(names.length).some((c) => c.trim() !== '')) fail(`line ${l.line} has ${l.cells.length} cells, the head has ${names.length}: a cell that holds ${sep === '\t' ? 'a tab' : show(sep)} must stand in quotes`); }
@@ -152,14 +171,19 @@ export function readCsv(text, options) {
   const types = o.types ?? {}; if (!plain(types)) fail('options.types must be an object'); for (const [k, v] of Object.entries(types)) { if (!names.includes(k)) fail(`options.types names "${k}", which is not a column; there are ${names.join(', ')}`); oneOf(v, ['text', 'number', 'date'], `options.types["${k}"]`); }
   const cellsOf = names.map((_, i) => lines.map((l) => ({ text: l.cells[i], line: l.line }))); oneOf(o.decimal, ['.', ','], 'options.decimal');
   // Each column shows its own sign: chapters 1.1 and 1.2 say nothing about a turnover of 1.234. A column that does not decide follows the file, and that is said.
-  const shown = names.map((n, i) => (types[n] === 'text' || types[n] === 'date' ? { mark: null, either: null } : decimalOf(cellsOf[i].map((c) => c.text)))); const commas = shown.filter((d) => d.mark === ',').length; const points = shown.filter((d) => d.mark === '.').length;
-  const mark = o.decimal ?? ((sep === ',' ? commas > points : commas > 0) ? ',' : '.'); const markOf = (i) => o.decimal ?? shown[i].mark ?? mark;
+  const shown = names.map((n, i) => (types[n] === 'text' || types[n] === 'date' ? { mark: null, either: null, list: null } : decimalOf(cellsOf[i].map((c) => c.text))));
+  // Between commas "1,2" may be a number or a list. Such a column is asked about. It decides for the others only where nothing else does, and not over a cell like 1,200.
+  const lists = names.map((n, i) => (sep === ',' && !o.decimal && !types[n] ? shown[i].list : null)); const commas = shown.filter((d, i) => d.mark === ',' && !lists[i]).length; const points = shown.filter((d) => d.mark === '.').length;
+  const unsure = !commas && !points && lists.some(Boolean);
+  const mark = o.decimal ?? ((sep === ',' ? commas > points || (unsure && !shown.some((d) => d.either?.includes(','))) : commas > 0) ? ',' : '.'); const markOf = (i) => o.decimal ?? shown[i].mark ?? mark;
   const inNumber = (c) => /^[^\d,]*\d[\d.\s]*,\d+[^\d,]*$/.test(c) || !c.includes(','); if (guess?.doubt && !(guess.doubt === ',' && lines.every((l) => l.cells.every(inNumber)))) warnings.push(`${sep === '\t' ? 'a tab' : show(sep)} and ${show(guess.doubt)} stand equally often in every line; ${sep === '\t' ? 'the tab' : show(sep)} is taken as the separator. If that is wrong, set separator: ${show(guess.doubt)}`);
   const dates = oneOf(o.dates, ['dmy', 'mdy'], 'options.dates', null);
   const columns = []; const values = names.map((name, i) => {
     const t = typeOf(name, cellsOf[i], markOf(i), dates, types[name]); if (t.warning) warnings.push(t.warning); const e = shown[i].either; const sign = e && /[.,]/.exec(e)[0];
-    if (e && t.type === 'number' && !o.decimal && sep !== ',' && !(sign === '.' && commas)) warnings.push(`column "${name}": ${show(e)} is read with "${sign}" ${sign === mark ? 'as the decimal sign' : 'between thousands'}; if that is wrong, set decimal: "${mark === '.' ? ',' : '.'}"`);
-    columns.push({ name, type: t.type, missing: t.values.filter((v) => v === null).length, ...(t.type === 'number' ? { unit: t.unit, decimals: t.decimals } : {}) }); return t.values;
+    if (lists[i] && t.type === 'number') warnings.push(`column "${name}": ${show(lists[i])} is read as a number with "," as the decimal sign; if that is right, set decimal: ","; if it is a list, set types: { ${show(name)}: "text" }`);
+    const open = sep !== ',' ? !(sign === '.' && commas) : unsure || (commas > 0 && (sign === ',' || points > 0));
+    if (e && t.type === 'number' && !o.decimal && open) warnings.push(`column "${name}": ${show(e)} is read with "${sign}" ${sign === mark ? 'as the decimal sign' : 'between thousands'}; if that is wrong, set decimal: "${mark === '.' ? ',' : '.'}"`);
+    columns.push({ name, type: t.type, missing: t.values.filter((v) => v === null).length, ...(t.type === 'number' ? { unit: t.unit, decimals: t.decimals, ...(t.grouped ? { grouped: true } : {}) } : {}) }); return t.values;
   });
   return { columns, rows: lines.map((_, r) => Object.fromEntries(names.map((n, i) => [n, values[i][r]]))), warnings, separator: sep, decimal: mark };
 }
@@ -177,9 +201,12 @@ export function distinct(rows, column) {
 /** The ends of a time as parts of an ISO date: '2027', '2027-02', '2027-02-08', '2027-Q1'. Anything else would be compared letter by letter and give wrong rows without a word. */
 function bounds(rows, name, w) {
   const one = rows.find((r) => has(r[name]))?.[name]; const time = typeof one === 'string' && ISO.test(one); if (!time && typeof one !== 'number') return w; const out = {};
+  const least = time ? rows.reduce((n, r) => (has(r[name]) ? Math.min(n, r[name].length) : n), Infinity) : 0; // 7: months without days, 10: days, more: with a time
   for (const end of ['from', 'to']) {
     const v = w[end]; if (v === undefined) continue; if (!time) { if (typeof v !== 'number' || Number.isNaN(v)) fail(`where["${name}"].${end} must be a number, got ${show(v)}`); out[end] = v; continue; }
-    const q = /^(\d{4})-Q([1-4])$/.exec(v); if (!q && !(typeof v === 'string' && (/^\d{4}$/.test(v) || ISO.test(v)))) fail(`where["${name}"].${end} must be a year, a quarter, a month or a day such as "2027", "2027-Q1", "2027-02" or "2027-02-08", got ${show(v)}`); out[end] = q ? `${q[1]}-${pad(q[2] * 3 - (end === 'from' ? 2 : 0))}` : v;
+    const q = /^(\d{4})-Q([1-4])$/.exec(v); if (!q && !(typeof v === 'string' && (/^\d{4}(?:-(?:0[1-9]|1[0-2]))?$/.test(v) || ISO.test(v)))) fail(`where["${name}"].${end} must be a year, a quarter, a month or a day such as "2027", "2027-Q1", "2027-02" or "2027-02-08", got ${show(v)}`); out[end] = q ? `${q[1]}-${pad(q[2] * 3 - (end === 'from' ? 2 : 0))}` : v;
+    // A column of months knows February, not its first days: a day that begins or ends a month stands for the month, another one is no question to this column.
+    if (least <= 10 && out[end].length > least) { const rest = v.slice(least); const edge = end === 'from' ? /^(-01)?(T00:00(:00(\.0+)?)?Z?)?$/.test(rest) : /^(-\d\d)?(T23:59(:59(\.\d+)?)?Z?)?$/.test(rest) && (least > 7 || +v.slice(8, 10) >= new Date(Date.UTC(+v.slice(0, 4), +v.slice(5, 7), 0)).getUTCDate()); if (!edge) fail(`where["${name}"].${end} ${show(v)} lies inside a ${least === 7 ? 'month' : 'day'}, and the column holds ${least === 7 ? 'months' : 'days'}; take ${show(v.slice(0, least))} or another ${least === 7 ? 'month' : 'day'}`); out[end] = v.slice(0, least); }
   }
   return out;
 }
@@ -217,6 +244,8 @@ export function measure(rows, options) {
 
 // ------------------------------------------------------------------ groups
 const ISO = /^(?:(?:1[89]|2[01])\d{2}-(?:0[1-9]|1[0-2])|\d{4}-\d{2}-\d{2}(?:T[\d:.+Z-]*)?)$/; const DAY = 86400000; const utc = (iso) => Date.parse(`${iso.slice(0, 10)}T00:00:00Z`); const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
+/** An ISO date that is in the calendar. With one 2027-02-30 among them the values are texts, as in readCsv: on an axis of time its row would be in no number. */
+const isDate = (v) => typeof v === 'string' && ISO.test(v) && (v.length === 7 || real(+v.slice(0, 4), +v.slice(5, 7), +v.slice(8, 10)));
 const PERIOD = {
   day: (d) => d.slice(0, 10), week: (d) => { const t = utc(d); return iso(t - ((new Date(t).getUTCDay() + 6) % 7) * DAY); }, month: (d) => d.slice(0, 7), quarter: (d) => `${d.slice(0, 4)}-Q${Math.ceil(+d.slice(5, 7) / 3)}`, year: (d) => d.slice(0, 4),
 };
@@ -225,7 +254,7 @@ const NEXT = {
 };
 /** A day, month, quarter or year of `summarise` in words: '2027-02' → 'Feb 2027', '2027-02-08' → '8 Feb', '2027-Q1' → 'Q1 2027'. options: lang ('en-GB'), year (true: also for a day). */
 export function periodName(key, options) {
-  const o = optionsOf(options, ['lang', 'year'], 'options'); const s = String(key); const q = /^(\d{4})-Q([1-4])$/.exec(s); if (q) return `Q${q[2]} ${q[1]}`; if (/^\d{4}$/.test(s)) return s; if (!ISO.test(s)) fail(`${show(key)} is not a day, month, quarter or year of summarise`);
+  const o = optionsOf(options, ['lang', 'year'], 'options'); const s = String(key); const q = /^(\d{4})-Q([1-4])$/.exec(s); if (q) return `Q${q[2]} ${q[1]}`; if (/^\d{4}$/.test(s)) return s; if (!isDate(s) && !/^\d{4}-(?:0[1-9]|1[0-2])$/.test(s)) fail(`${show(key)} is not a day, month, quarter or year of summarise`);
   const day = s.length > 7; let format; try { format = new Intl.DateTimeFormat(o.lang ?? 'en-GB', { timeZone: 'UTC', month: 'short', ...(day ? { day: 'numeric' } : {}), ...(!day || o.year ? { year: 'numeric' } : {}) }); } catch { fail(`options.lang ${show(o.lang)} is not a language tag such as "en-GB"`); } return format.format(new Date(day ? utc(s) : utc(`${s}-01`)));
 }
 /** Days up to five weeks, months up to four years, then years. Weeks and quarters only when they are asked for. */
@@ -243,7 +272,8 @@ function stepOf(values, wanted) {
  *   per     a second column: the sum of `value` over the sum of `per`, for every rate
  *   split   a second column: one series for each of its values
  *   order   'desc' or 'asc' by the total, or 'name'; not for dates
- *   limit, most   so many categories and so many series; the rest is taken together as `other` ("Other") and worked out from its own rows
+ *   limit, most   so many categories and so many series; the rest is taken together as `other` ("Other") and worked out from its own rows;
+ *           a value that is called so in the file belongs to the rest
  * `missing` counts the rows without a value, a category or a series; they are in no number of the result.
  */
 export function summarise(rows, options) {
@@ -253,16 +283,16 @@ export function summarise(rows, options) {
   for (const k of ['limit', 'most']) if (o[k] !== undefined && (!Number.isInteger(o[k]) || o[k] < 1)) fail(`options.${k} must be a whole number from 1`);
   const used = rows.filter((r) => has(r[o.by]) && (o.split === undefined || has(r[o.split])) && (o.value === undefined || has(r[o.value])) && (o.per === undefined || has(r[o.per]))); const missing = rows.length - used.length;
   // Periods are laid over every row that has a date, so that a series without values at the end does not shorten the axis.
-  const dated = rows.map((r) => r[o.by]).filter(has); const time = !plainText && dated.length > 0 && dated.every((v) => typeof v === 'string' && ISO.test(v)); if (step && dated.length && !time) fail(`options.step needs a date column, and "${o.by}" holds ${show(dated.find((v) => !(typeof v === 'string' && ISO.test(v))))}`); if (time && (order || o.limit)) fail(`options.${order ? 'order' : 'limit'} is not for dates: they stand in their order, use filterRows for a shorter time`);
+  const dated = rows.map((r) => r[o.by]).filter(has); const time = !plainText && dated.length > 0 && dated.every(isDate); if (step && dated.length && !time) fail(`options.step needs a date column, and "${o.by}" holds ${show(dated.find((v) => !isDate(v)))}`); if (time && (order || o.limit)) fail(`options.${order ? 'order' : 'limit'} is not for dates: they stand in their order, use filterRows for a shorter time`);
   const period = time ? stepOf(dated, step) : null; const keyOf = time ? PERIOD[period] : (v) => v;
   const total = (list) => measure(list, ask) ?? -Infinity; const groups = (list, key) => { const m = new Map(); for (const r of list) { const k = key(r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); } return m; };
-  /** The largest n values by their own rows; everything else goes by one name. */
-  const keep = (list, column, n, word) => { const m = groups(list, (r) => r[column]); if (n === undefined || m.size <= n) return (v) => v; if (n < 2) fail(`options.${word} must be at least 2 when there is a rest to show`); const best = new Set([...m].sort((a, b) => total(b[1]) - total(a[1])).slice(0, n - 1).map(([k]) => k)); if (best.has(other)) fail(`"${other}" is a value of "${column}"; give the rest another name with options.other`); return (v) => (best.has(v) ? v : other); };
+  /** The largest n values by their own rows; everything else goes by one name. A value that has this name already ("Other" in the file) belongs to it, however large it is. */
+  const keep = (list, column, n, word) => { const m = groups(list, (r) => r[column]); if (n === undefined || m.size <= n) return (v) => v; if (n < 2) fail(`options.${word} must be at least 2 when there is a rest to show`); const best = new Set([...m].filter(([k]) => k !== other).sort((a, b) => total(b[1]) - total(a[1])).slice(0, n - 1).map(([k]) => k)); return (v) => (best.has(v) ? v : other); };
   const short = keep(used, o.by, o.limit, 'limit'); const key = (r) => (time ? keyOf(r[o.by]) : short(r[o.by])); const byCategory = groups(used, key); let categories;
-  if (time) { const keys = dated.map(keyOf).sort(); categories = []; for (let k = keys[0]; k <= keys.at(-1); k = NEXT[period](k)) { categories.push(k); if (categories.length > LIMITS.categories) fail(`the time from ${keys[0]} to ${keys.at(-1)} has more than ${LIMITS.categories} steps of a ${period}; take a longer step`); } }
+  if (time) { const keys = dated.map(keyOf).sort(); categories = []; for (let k = keys[0]; ; k = NEXT[period](k)) { categories.push(k); if (k === keys.at(-1)) break; if (categories.length >= LIMITS.categories) fail(`the time from ${keys[0]} to ${keys.at(-1)} has more than ${LIMITS.categories} steps of a ${period}; take a longer step`); } }
   else {
     categories = [...byCategory.keys()]; if (categories.length > LIMITS.categories) fail(`"${o.by}" has ${categories.length} different values; use options.limit`); const sum = new Map([...byCategory].map(([k, l]) => [k, total(l)]));
-    if (order === 'asc' || order === 'desc') categories.sort((a, b) => (order === 'asc' ? sum.get(a) - sum.get(b) : sum.get(b) - sum.get(a)) || 0); else if (order === 'name') categories.sort((a, b) => (typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b), 'en', { numeric: true }))); else if (order !== 'file' && categories.every((c) => typeof c === 'number')) categories.sort((a, b) => a - b);
+    if (order === 'asc' || order === 'desc') categories.sort((a, b) => (order === 'asc' ? sum.get(a) - sum.get(b) : sum.get(b) - sum.get(a)) || 0); else if (order === 'name') categories.sort((a, b) => (typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b), 'en', { numeric: true }))); else if (order !== 'file' && categories.every((c) => typeof c === 'number' || (o.limit && c === other))) categories.sort((a, b) => (a === other) - (b === other) || a - b);
     if (categories.includes(other) && o.limit) categories = [...categories.filter((c) => c !== other), other];
   }
   const label = o.split === undefined ? null : keep(used, o.split, o.most, 'most'); let names = label ? [...new Set(distinct(used, o.split).map(label))] : [null]; if (label && names.includes(other)) names = [...names.filter((n) => n !== other), other];
