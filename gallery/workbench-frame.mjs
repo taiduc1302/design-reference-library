@@ -25,11 +25,12 @@ try {
       const html = mod[render](...rest); handle?.destroy?.(); handle = null; host.replaceChildren();
       if (mount) handle = mod[mount](host, ...before, ...rest); else host.innerHTML = html;
       await document.fonts.ready; await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
-      root.dataset.turn = turn; tell({ turn, ok: true, height: height(), unread: Object.keys(options ?? {}).filter((k) => !asked.has(k)) });
+      root.removeAttribute('data-used'); root.dataset.turn = turn; tell({ turn, ok: true, height: height(), unread: Object.keys(options ?? {}).filter((k) => !asked.has(k)) });
     } catch (error) { root.dataset.turn = turn; tell({ turn, ok: false, error: sentenceOf(error) }); } finally { window.matchMedia = matchMedia; }
   });
   // A link inside a drawing opens beside the workbench: here it would take the preview away.
   addEventListener('click', (event) => { const a = event.target.closest?.('a[href]'); if (!a || event.defaultPrevented) return; const to = new URL(a.getAttribute('href'), location.href); if (to.href.split('#')[0] === location.href.split('#')[0]) return; event.preventDefault(); window.open(to, '_blank', 'noopener'); });
+  for (const kind of ['pointerdown', 'keydown']) addEventListener(kind, () => { root.dataset.used = ''; }, true);
   new ResizeObserver(() => tell({ height: height() })).observe(host);
   tell({ ready: true });
 } catch (error) { tell({ ready: false, error: String(error?.message ?? error) }); }

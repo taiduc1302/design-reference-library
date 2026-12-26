@@ -99,10 +99,11 @@ new ResizeObserver(fit).observe(ui.stage);
 
 /** Waits until the last change is drawn or refused: what is copied is what the page shows. */
 async function settled() { if (wait) draw(); for (let i = 0; i < 100 && ui.main.getAttribute('aria-busy') === 'true'; i += 1) await new Promise((ok) => setTimeout(ok, 50)); return state.drawn; }
-/** The picture as it stands in the preview. A page that shows its parts while it is scrolled is drawn without motion for this: otherwise most of the copy would stay hidden. */
+/** The picture of the preview, drawn without motion first: a number that still counts up would be copied wrong, and a page that shows its parts while it is scrolled would stay hidden.
+ *  What the reader has opened inside a drawing (a tab, a filter) is taken as it stands. */
 async function still() {
-  const scrolls = state.item.primary.host === 'page'; if (scrolls) { draw(true); await settled(); }
-  const html = stillOf(state.item, ui.preview.contentDocument.querySelector('#host').innerHTML, baseOf(ui.base.value)); if (scrolls) draw(); return html;
+  const anew = state.item.primary.host === 'page' || !ui.preview.contentDocument.documentElement.hasAttribute('data-used'); if (anew) { draw(true); await settled(); }
+  const html = stillOf(state.item, ui.preview.contentDocument.querySelector('#host').innerHTML, baseOf(ui.base.value)); if (anew) draw(); return html;
 }
 let gone = 0; const tell = (text) => { clearTimeout(gone); ui.copied.textContent = text; gone = setTimeout(() => { ui.copied.textContent = ''; }, text === 'Copied' ? 4000 : 12000); };
 document.querySelector('.actions').addEventListener('click', async (event) => {
