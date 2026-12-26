@@ -179,18 +179,18 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The in
 | Field | Type | Required | Default | Meaning, units, formatting, behaviour when missing |
 |---|---|---|---|---|
 | `guide` | "overview" \| "production" \| "trade" \| "tabular" | no | – | Key of a source guide (the same as passing the key as a string). When this member is present every other member is ignored. overview, production and trade are side panels, tabular is a card. |
-| `variant` | "panel" \| "card" | no | `"panel"` | panel: a 340 px side panel on the right of the host with a list of items, each an icon, a title, a description and an optional tip. card: a card that fills the host, with titled sections of short marked items, rich text and a tip box at the bottom. |
-| `badge` | string | no | `"HOW TO READ"` | Small upper-case label above the title. An empty string throws; leave it out for the default. Limits: not blank. |
+| `variant` | "panel" \| "card" \| null | no | `"panel"` | panel: a 340 px side panel on the right of the host with a list of items, each an icon, a title, a description and an optional tip. card: a card that fills the host, with titled sections of short marked items, rich text and a tip box at the bottom. |
+| `badge` | string \| null | no | `"HOW TO READ"` | Small upper-case label above the title. An empty string throws; leave it out for the default. Limits: not blank. |
 | `title` | string | yes, for a guide of your own | – | Heading of the guide and accessible name of the dialog. Long titles wrap. Limits: not blank. |
-| `subtitle` | string | no | – | Line under the title; in a panel it is also the dialog's description. Left out: no line. An empty string throws. Limits: not blank. |
+| `subtitle` | string \| null | no | – | Line under the title; in a panel it is also the dialog's description. Left out: no line. An empty string throws. Limits: not blank. |
 | `items` | array of object | yes, in a panel | – | Panel only: the explained visuals, top to bottom. The list scrolls inside the panel when it is taller than the host. Ignored in a card. Limits: at least 1 items. |
-| `items[].icon` | "info" \| "book" \| "plusSquare" \| "layers" \| "arrowLeft" \| "trend" \| "pulse" \| "donut" \| "pin" \| "podium" \| "field" \| "bars" \| "tiles" \| "gauge" \| "columns" \| "sheet" \| "grid" \| "search" \| "chevron" \| "table" \| "alert" | no | `"plusSquare"` | One of the 21 line icons of the source guides (the GUIDE_ICONS export). |
+| `items[].icon` | "info" \| "book" \| "plusSquare" \| "layers" \| "arrowLeft" \| "trend" \| "pulse" \| "donut" \| "pin" \| "podium" \| "field" \| "bars" \| "tiles" \| "gauge" \| "columns" \| "sheet" \| "grid" \| "search" \| "chevron" \| "table" \| "alert" \| null | no | `"plusSquare"` | One of the 21 line icons of the source guides (the GUIDE_ICONS export). |
 | `items[].title` | string | yes | – | Name of the visual. Limits: not blank. |
 | `items[].description` | string | yes | – | What it shows. Plain text; long words break. Limits: not blank. |
-| `items[].tip` | string | no | – | Optional hint in italic accent colour under the description. An empty string throws. Limits: not blank. |
-| `note` | string | no | – | Panel only: closing note under the items. Ignored in a card. Limits: not blank. |
+| `items[].tip` | string \| null | no | – | Optional hint in italic accent colour under the description. An empty string throws. Limits: not blank. |
+| `note` | string \| null | no | – | Panel only: closing note under the items. Ignored in a card. Limits: not blank. |
 | `sections` | array of object | yes, in a card | – | Card only: titled groups of items. The card body scrolls when it is taller than the host. Ignored in a panel. Limits: at least 1 items. |
-| `sections[].icon` | "info" \| "book" \| "plusSquare" \| "layers" \| "arrowLeft" \| "trend" \| "pulse" \| "donut" \| "pin" \| "podium" \| "field" \| "bars" \| "tiles" \| "gauge" \| "columns" \| "sheet" \| "grid" \| "search" \| "chevron" \| "table" \| "alert" | no | `"grid"` | Icon beside the section title. |
+| `sections[].icon` | "info" \| "book" \| "plusSquare" \| "layers" \| "arrowLeft" \| "trend" \| "pulse" \| "donut" \| "pin" \| "podium" \| "field" \| "bars" \| "tiles" \| "gauge" \| "columns" \| "sheet" \| "grid" \| "search" \| "chevron" \| "table" \| "alert" \| null | no | `"grid"` | Icon beside the section title. |
 | `sections[].title` | string | yes | – | Section heading. Limits: not blank. |
 | `sections[].items` | array of object \| object | yes | – | Rows of the section. A row is either a text row (description, optionally with mark and label) or a status legend (rag). Limits: at least 1 items. |
 | `sections[].items[].rag` | array of object | yes | – | A status legend: coloured chips in a row. When rag is an array the other members of the row are ignored. Limits: at least 1 items. |
@@ -198,22 +198,22 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The in
 | `sections[].items[].rag[].label` | string | yes | – | Chip label. Limits: not blank. |
 | `sections[].items[].rag[].text` | string | yes | – | Explanation under the label. Type the bullet yourself if you want one (the source writes "● …"). Limits: not blank. |
 | `sections[].items[].mark` | string | no | – | One or two characters in a small square in front of the row. mark and label go together: one without the other throws. Limits: not blank. |
-| `sections[].items[].tone` | "warm" \| "accentStrong" \| "accentSoft" \| "green" | no | `"warm"` | Colour of the mark square. Used only with mark and label. |
+| `sections[].items[].tone` | "warm" \| "accentStrong" \| "accentSoft" \| "green" \| null | no | `"warm"` | Colour of the mark square. Used only with mark and label. |
 | `sections[].items[].label` | string | no | – | Bold label after the mark. Limits: not blank. |
 | `sections[].items[].description` | string \| array of string \| any \| any \| any | yes | – | Text of the row: a string, or an array of strings and marked runs ({ pill }, { strong }, { text, tone }). |
 | `sections[].items[].description[].pill` | string | no | – | A small rounded label inside the sentence, e.g. the name of a button. Limits: not blank. |
 | `sections[].items[].description[].strong` | string | no | – | A bold run. Limits: not blank. |
 | `sections[].items[].description[].text` | string | no | – | A coloured run; needs tone. Limits: not blank. |
-| `sections[].items[].description[].tone` | "accent" \| "warm" \| "ink" \| "green" \| "red" | no | – | Colour. For a pill: accent, warm (default) or ink. For a coloured run: accent, green or red, and it is required there. Any other combination throws. |
-| `sections[].items[].description[].weight` | 500 \| 600 | no | `500` | Font weight of a coloured run. Ignored for pill and strong. |
-| `tip` | object | no | – | Card only: tip box at the bottom of the card. Ignored in a panel. |
-| `tip.icon` | string | no | `"💡"` | A character in front of the tip, normally an emoji. Limits: not blank. |
+| `sections[].items[].description[].tone` | "accent" \| "warm" \| "ink" \| "green" \| "red" \| null | no | – | Colour. For a pill: accent, warm (default) or ink. For a coloured run: accent, green or red, and it is required there. Any other combination throws. |
+| `sections[].items[].description[].weight` | 500 \| 600 \| null | no | `500` | Font weight of a coloured run. Ignored for pill and strong. |
+| `tip` | object \| null | no | – | Card only: tip box at the bottom of the card. Ignored in a panel. |
+| `tip.icon` | string \| null | no | `"💡"` | A character in front of the tip, normally an emoji. Limits: not blank. |
 | `tip.text` | string \| array of string \| any \| any \| any | yes | – | Tip text, in the same form as a row description. |
 | `tip.text[].pill` | string | no | – | A small rounded label inside the sentence, e.g. the name of a button. Limits: not blank. |
 | `tip.text[].strong` | string | no | – | A bold run. Limits: not blank. |
 | `tip.text[].text` | string | no | – | A coloured run; needs tone. Limits: not blank. |
-| `tip.text[].tone` | "accent" \| "warm" \| "ink" \| "green" \| "red" | no | – | Colour. For a pill: accent, warm (default) or ink. For a coloured run: accent, green or red, and it is required there. Any other combination throws. |
-| `tip.text[].weight` | 500 \| 600 | no | `500` | Font weight of a coloured run. Ignored for pill and strong. |
+| `tip.text[].tone` | "accent" \| "warm" \| "ink" \| "green" \| "red" \| null | no | – | Colour. For a pill: accent, warm (default) or ink. For a coloured run: accent, green or red, and it is required there. Any other combination throws. |
+| `tip.text[].weight` | 500 \| 600 \| null | no | `500` | Font weight of a coloured run. Ignored for pill and strong. |
 <!-- usage:end input -->
 
 The four source guides, read from the `TUTORIAL_GUIDES` export:
@@ -274,15 +274,22 @@ The four source guides, read from the `TUTORIAL_GUIDES` export:
 | Input | Result (no error) |
 |---|---|
 | `variant` missing | A panel (the default). |
+| `variant` = `null` | A panel, as above. |
 | `badge` missing | The badge reads HOW TO READ. |
+| `badge` = `null` | null is the same as leaving it out. |
 | `subtitle` missing | No line under the title; the dialog has no description. |
+| `subtitle` = `null` | No line, as above. |
 | `note` missing | No closing note. |
+| `note` = `null` | No closing note, as above. |
 | `items[0].icon` missing | The plus-in-a-square icon. |
+| `items[0].icon` = `null` | The plus-in-a-square icon, as above. |
 | `items[0].tip` missing | No tip box for that item. |
+| `items[0].tip` = `null` | No tip box, as above. |
 | `title` = `"<b>Fleet</b> & ports"` | Markup in any text is escaped, never interpreted. |
 | `the input` = `{"guide": "trade", "title": "ignored"}` | With guide, the other members are ignored: the source Trade guide is shown. |
 | `sections` = `[{"title": "x", "items": [{"description": "y"}]}]` | A panel ignores sections (the schema accepts the member). |
 | `tip` missing | No tip box at the bottom of the card. |
+| `tip` = `null` | No tip box at the bottom, as above. |
 | `tip.icon` = `"!"` | The character replaces the light bulb. |
 | `sections[0].icon` missing | The grid icon. |
 | `sections[0].items[0].tone` missing | A warm (cream) mark square. |

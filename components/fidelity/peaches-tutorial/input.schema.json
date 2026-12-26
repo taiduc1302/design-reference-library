@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/taiduc1302/design-reference-library/components/fidelity/peaches-tutorial/input.schema.json",
   "title": "Peaches tutorial guide input",
-  "description": "Input of computeTutorialModel, renderTutorialGuide and mountTutorialGuide (peaches-tutorial.mjs). Three forms: the key of one of the four source guides as a string (\"overview\", \"production\", \"trade\", \"tabular\"); an object { guide: key }; or a guide of your own, in the panel variant (title, items, note) or the card variant (title, sections, tip). The code ignores unknown members and the members of the other variant; this schema rejects unknown members to catch typos.",
+  "description": "Input of computeTutorialModel, renderTutorialGuide and mountTutorialGuide (peaches-tutorial.mjs). Three forms: the key of one of the four source guides as a string (\"overview\", \"production\", \"trade\", \"tabular\"); an object { guide: key }; or a guide of your own, in the panel variant (title, items, note) or the card variant (title, sections, tip). The code ignores unknown members and the members of the other variant; this schema rejects unknown members to catch typos. null in an optional member is the same as leaving it out, except mark and label of a card row.",
   "type": [
     "string",
     "object"
@@ -75,13 +75,17 @@
     "variant": {
       "enum": [
         "panel",
-        "card"
+        "card",
+        null
       ],
       "default": "panel",
       "description": "panel: a 340 px side panel on the right of the host with a list of items, each an icon, a title, a description and an optional tip. card: a card that fills the host, with titled sections of short marked items, rich text and a tip box at the bottom."
     },
     "badge": {
-      "type": "string",
+      "type": [
+        "string",
+        "null"
+      ],
       "pattern": "\\S",
       "description": "Small upper-case label above the title. An empty string throws; leave it out for the default.",
       "default": "HOW TO READ"
@@ -93,7 +97,10 @@
       "x-required": "yes, for a guide of your own"
     },
     "subtitle": {
-      "type": "string",
+      "type": [
+        "string",
+        "null"
+      ],
       "pattern": "\\S",
       "description": "Line under the title; in a panel it is also the dialog's description. Left out: no line. An empty string throws."
     },
@@ -132,7 +139,8 @@
               "search",
               "chevron",
               "table",
-              "alert"
+              "alert",
+              null
             ],
             "default": "plusSquare",
             "description": "One of the 21 line icons of the source guides (the GUIDE_ICONS export)."
@@ -148,7 +156,10 @@
             "description": "What it shows. Plain text; long words break."
           },
           "tip": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "pattern": "\\S",
             "description": "Optional hint in italic accent colour under the description. An empty string throws."
           }
@@ -156,7 +167,10 @@
       }
     },
     "note": {
-      "type": "string",
+      "type": [
+        "string",
+        "null"
+      ],
       "pattern": "\\S",
       "description": "Panel only: closing note under the items. Ignored in a card."
     },
@@ -195,7 +209,8 @@
               "search",
               "chevron",
               "table",
-              "alert"
+              "alert",
+              null
             ],
             "default": "grid",
             "description": "Icon beside the section title."
@@ -279,7 +294,8 @@
                         "warm",
                         "accentStrong",
                         "accentSoft",
-                        "green"
+                        "green",
+                        null
                       ],
                       "default": "warm",
                       "description": "Colour of the mark square. Used only with mark and label."
@@ -329,14 +345,16 @@
                                       "warm",
                                       "ink",
                                       "green",
-                                      "red"
+                                      "red",
+                                      null
                                     ],
                                     "description": "Colour. For a pill: accent, warm (default) or ink. For a coloured run: accent, green or red, and it is required there. Any other combination throws."
                                   },
                                   "weight": {
                                     "enum": [
                                       500,
-                                      600
+                                      600,
+                                      null
                                     ],
                                     "default": 500,
                                     "description": "Font weight of a coloured run. Ignored for pill and strong."
@@ -393,7 +411,10 @@
       }
     },
     "tip": {
-      "type": "object",
+      "type": [
+        "object",
+        "null"
+      ],
       "additionalProperties": false,
       "required": [
         "text"
@@ -401,7 +422,10 @@
       "description": "Card only: tip box at the bottom of the card. Ignored in a panel.",
       "properties": {
         "icon": {
-          "type": "string",
+          "type": [
+            "string",
+            "null"
+          ],
           "pattern": "\\S",
           "description": "A character in front of the tip, normally an emoji.",
           "default": "💡"
@@ -446,14 +470,16 @@
                           "warm",
                           "ink",
                           "green",
-                          "red"
+                          "red",
+                          null
                         ],
                         "description": "Colour. For a pill: accent, warm (default) or ink. For a coloured run: accent, green or red, and it is required there. Any other combination throws."
                       },
                       "weight": {
                         "enum": [
                           500,
-                          600
+                          600,
+                          null
                         ],
                         "default": 500,
                         "description": "Font weight of a coloured run. Ignored for pill and strong."
@@ -834,9 +860,29 @@
       ]
     },
     {
+      "pointer": "/variant",
+      "mutation": {
+        "set": null
+      },
+      "result": "A panel, as above.",
+      "contains": [
+        "data-variant=\"panel\""
+      ]
+    },
+    {
       "pointer": "/badge",
       "mutation": "remove",
       "result": "The badge reads HOW TO READ.",
+      "contains": [
+        "HOW TO READ"
+      ]
+    },
+    {
+      "pointer": "/badge",
+      "mutation": {
+        "set": null
+      },
+      "result": "null is the same as leaving it out.",
       "contains": [
         "HOW TO READ"
       ]
@@ -851,9 +897,30 @@
       ]
     },
     {
+      "pointer": "/subtitle",
+      "mutation": {
+        "set": null
+      },
+      "result": "No line, as above.",
+      "notContains": [
+        "wpt-sub",
+        "aria-describedby"
+      ]
+    },
+    {
       "pointer": "/note",
       "mutation": "remove",
       "result": "No closing note.",
+      "notContains": [
+        "All figures on this page are invented."
+      ]
+    },
+    {
+      "pointer": "/note",
+      "mutation": {
+        "set": null
+      },
+      "result": "No closing note, as above.",
       "notContains": [
         "All figures on this page are invented."
       ]
@@ -867,9 +934,29 @@
       ]
     },
     {
+      "pointer": "/items/0/icon",
+      "mutation": {
+        "set": null
+      },
+      "result": "The plus-in-a-square icon, as above.",
+      "contains": [
+        "On-time sailings"
+      ]
+    },
+    {
       "pointer": "/items/0/tip",
       "mutation": "remove",
       "result": "No tip box for that item.",
+      "notContains": [
+        "Hover the figure to see last week."
+      ]
+    },
+    {
+      "pointer": "/items/0/tip",
+      "mutation": {
+        "set": null
+      },
+      "result": "No tip box, as above.",
       "notContains": [
         "Hover the figure to see last week."
       ]
@@ -932,6 +1019,18 @@
       "pointer": "/tip",
       "mutation": "remove",
       "result": "No tip box at the bottom of the card.",
+      "example": 2,
+      "notContains": [
+        "wpt-tip",
+        "compare crews"
+      ]
+    },
+    {
+      "pointer": "/tip",
+      "mutation": {
+        "set": null
+      },
+      "result": "No tip box at the bottom, as above.",
       "example": 2,
       "notContains": [
         "wpt-tip",

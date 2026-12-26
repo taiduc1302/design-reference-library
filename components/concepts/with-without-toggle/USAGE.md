@@ -155,8 +155,8 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 | `title` | string | yes | – | Heading of the component (an h2 unless the headingLevel option says otherwise). It is also the accessible name of the section. Limits: not blank. |
 | `intro` | string \| null | no | – | Paragraph under the title. Optional. Limits: not blank. |
 | `footnote` | string \| null | no | – | Small line under the panel, for example a source or a caveat. Optional. Limits: not blank. |
-| `initialState` | "without" \| "with" | no | `"with"` | The state shown first, and the only one a page without JavaScript shows. |
-| `labels` | object | no | – | Wording of the control and of the small notes. Any member may be left out or null and keeps its default; a member that is given must be a non-blank string. |
+| `initialState` | "without" \| "with" \| null | no | `"with"` | The state shown first, and the only one a page without JavaScript shows. null is the same as leaving it out. |
+| `labels` | object \| null | no | – | Wording of the control and of the small notes. null or left out: every default. Any member may be left out or null and keeps its default; a member that is given must be a non-blank string. |
 | `labels.group` | string \| null | no | – | Name of the two-option control for assistive technology (not visible). Default "Compare". Limits: not blank. |
 | `labels.without` | string \| null | no | – | Label of the first option. Default "Without". Limits: not blank. |
 | `labels.with` | string \| null | no | – | Label of the second option. Default "With". Limits: not blank. |
@@ -175,7 +175,7 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 | `states.with.headline` | string | yes | – | Headline of the panel in the "with" state (a heading one level below the title). Limits: not blank. |
 | `states.with.summary` | string \| null | no | – | Paragraph under the headline. Optional. Limits: not blank. |
 | `states.with.announce` | string \| null | no | – | Sentence a screen reader hears after the reader switches to this state (interactive mode only). Default: the "with" label followed by a full stop. Keep it short. Limits: not blank. |
-| `metrics` | array of object | no | – | Up to four stat tiles; none when missing or empty. Two columns from 420 px component width. Limits: at most 4 items. |
+| `metrics` | array of object \| null | no | – | Up to four stat tiles; none when missing, null or empty. Two columns from 420 px component width. Limits: at most 4 items. |
 | `metrics[].id` | string | yes | – | Key of the tile, unique among the metrics: a lower-case letter, then lower-case letters, digits or "-", at most 32 characters. Written to the data-metric attribute. Limits: pattern `^[a-z][a-z0-9-]{0,31}$`. |
 | `metrics[].label` | string | yes | – | Name of the metric. Limits: not blank. |
 | `metrics[].unit` | string \| null | no | – | Unit after the value. "%" is set tight against the number, anything else after a space. Optional; an empty string throws. Limits: not blank. |
@@ -244,9 +244,12 @@ Validation stops at the first fault and names its path.
 | Input | Result (no error) |
 |---|---|
 | `initialState` missing | The "with" state is shown first. |
+| `initialState` = `null` | null is the same as leaving it out. |
 | `initialState` = `"without"` | The "without" state is shown first; each metric carries the baseline note. |
 | `labels` missing | Default wording: "Without", "With", "Baseline", "vs without" and the default static note. |
+| `labels` = `null` | null is the same as leaving it out. |
 | `metrics` missing | No stat tiles. |
+| `metrics` = `null` | null is the same as leaving it out. |
 | `dots` missing | No dot figure; the bar figure stays. |
 | `split` = `null` | null is the same as leaving the figure out. |
 | `metrics[0].with` = `64` | Equal values: the change note reads "No change" and the suffix. |
