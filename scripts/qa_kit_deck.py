@@ -17,10 +17,10 @@ from pathlib import Path
 from threading import Thread
 
 import numpy as np
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import TimeoutError as Late, sync_playwright
 from pypdf import PdfReader
 
-from qa_kit_print import PIXEL, charts
+from qa_kit_print import LONG, PIXEL, STYLED, bookmarks, charts
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / '.qa-output' / 'kit-deck'
@@ -32,6 +32,7 @@ CONTRAST = """() => { const c = document.createElement('canvas').getContext('2d'
   for (const e of document.querySelectorAll('.kk *')) { if (![...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) || !e.checkVisibility()) continue; seen += 1; const s = getComputedStyle(e);
     const [a, b] = [lum(rgb(e.tagName === 'text' ? s.fill : s.color)), lum(back(e))].sort((x, y) => y - x); const r = (a + 0.05) / (b + 0.05); if (r < 4.5) out.push(`${e.className.baseVal ?? e.className ?? e.tagName} "${e.textContent.trim().slice(0, 20)}" ${r.toFixed(2)}`); }
   return [seen, [...new Set(out)].slice(0, 5)]; }"""
+FRAMES = 'new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(() => done())); })'
 FADED = "getComputedStyle(document.querySelector('.kk-bar')).opacity"
 WIDE = """() => { const w = document.documentElement.clientWidth; return [document.documentElement.scrollWidth - w, [...document.querySelectorAll('.kk *')].filter((e) => e.checkVisibility() && !(e.closest('svg') && e.tagName !== 'svg')).filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.right > w + 0.5 || r.left < -0.5); }).map((e) => `${e.tagName}.${e.className}`).slice(0, 4)]; }"""
 
@@ -44,6 +45,15 @@ class Quiet(SimpleHTTPRequestHandler):
 def build(name, *args):
     run = subprocess.run([sys.executable, str(ROOT / 'scripts' / 'build_deck.py'), '--out', str(OUT / name), *args], capture_output=True, encoding='utf-8', errors='replace')
     return run.returncode, run.stdout + run.stderr
+
+
+def comes(page, state):
+    """Whether a state is reached within 15 seconds."""
+    try:
+        page.wait_for_function(state, timeout=15000)
+    except Late:
+        return False
+    return True
 
 
 def main() -> None:
@@ -62,23 +72,27 @@ def main() -> None:
         'refused': {'title': 'T', 'slides': [{'layout': 'hero', 'title': 'F'}]},
         'markup': {'title': 'T', 'slides': [{'layout': 'figure', 'title': 'F', 'figure': {'html': f'<{tag} src="no-{i}.png" href="no-{i}.png">'}} for i, tag in enumerate(('img alt="x > y"', 'svg><image'))]},
         'squeezed': {'title': 'T', 'slides': [first, {'layout': 'figure', 'id': 'stamp', 'title': 'A picture under a long text', 'text': 'A sentence that takes its room above the picture on this slide, and one more. ' * 9, 'figure': {'src': 'pics/R&D\'s.png', 'alt': 'x'}}]},
-        'charts': {'title': '**Charts**', 'slides': [*({'layout': 'figure', 'title': 'On time by quay', 'figure': {'html': c, 'caption': 'Fictional'}, 'source': 'gate counts'} for c in charts()), {'layout': 'figure', 'title': 'P', 'figure': {'html': '<img alt="x" src="pics/R&amp;D\'s.png">'}}]},
+        'charts': {'title': '**Charts**', 'slides': [*({'layout': 'figure', 'title': 'On time by quay', 'figure': {'html': c, 'caption': 'Fictional'}, 'source': 'gate counts'} for c in charts()), {'layout': 'figure', 'title': LONG, 'figure': {'html': '<img alt="x" src="pics/R&amp;D\'s.png">'}}]},
     }
     (OUT / 'pics').mkdir(exist_ok=True)
     (OUT / 'pics' / "R&D's.png").write_bytes(PIXEL)
+    (OUT / 'folder.pdf').mkdir(exist_ok=True)
+    (OUT / 'comma.json').write_text('{"title": "T",}', encoding='utf-8')
     for name, value in inputs.items():
         (OUT / f'{name}.json').write_text(json.dumps(value), encoding='utf-8')
-    jobs = {'html': ('deck.html', '--example'), 'pdf': ('deck.pdf', '--example'), 'charts pdf': ('charts.pdf', '--input', str(OUT / 'charts.json')), **{k: (f'{k}.html', '--input', str(OUT / f'{k}.json')) for k in inputs}}
+    jobs = {'html': ('deck.html', '--example'), 'pdf': ('deck.pdf', '--example'), 'charts pdf': ('charts.pdf', '--input', str(OUT / 'charts.json')), **{k: (f'{k}.html', '--input', str(OUT / f'{k}.json')) for k in (*inputs, 'comma', 'no-input')}, 'locked': ('folder.pdf', '--example')}
     with ThreadPoolExecutor(3) as pool:
         done = dict(zip(jobs, pool.map(lambda a: build(*a), jobs.values())))
     for name in ('html', 'pdf', 'charts', 'charts pdf'):
         check(f'{name}: made, every slide fits', done[name][0] == 0, done[name][1][-300:])
-    for name, words in {'full': 'slide crowded does not fit', 'wide': 'slide big does not fit', 'missing': 'no-such.png', 'refused': 'slides[0].layout must be one of', 'markup': 'no-1.png', 'squeezed': 'slide stamp does not fit'}.items():
-        check(f'{name}: noticed and the command fails', done[name][0] == 1 and words in done[name][1], (done[name][0], done[name][1][-200:]))
+    for name, words in {'full': 'slide crowded does not fit', 'wide': 'slide big does not fit', 'missing': 'no-such.png', 'refused': 'slides[0].layout must be one of', 'markup': 'no-1.png', 'squeezed': 'slide stamp does not fit', 'comma': 'comma.json is not JSON', 'no-input': 'no-input.json cannot be read', 'locked': 'folder.pdf cannot be written'}.items():
+        check(f'{name}: noticed and the command fails', done[name][0] == 1 and words in done[name][1] and 'Traceback' not in done[name][1], (done[name][0], done[name][1][-200:]))
     pdf = PdfReader(OUT / 'deck.pdf')
     sizes = {tuple(round(float(v)) for v in p.mediabox[2:]) for p in pdf.pages}
     texts = [p.extract_text() for p in pdf.pages]
     check('PDF: one 16:9 page per slide, in order, without notes or bar', len(texts) == 8 and sizes == {(960, 540)} and '23 days' in texts[2] and 'Load test' in texts[4] and not any('Say so' in t for t in texts), (len(texts), sizes))
+    long = PdfReader(OUT / 'charts.pdf')
+    check('PDF: a title of two lines keeps its spaces in the bookmarks, the title of the file has no marks', bookmarks(long.outline)[-1] == LONG and long.metadata.title == 'Charts', (bookmarks(long.outline), long.metadata.title))
 
     server = ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(ROOT)))
     Thread(target=server.serve_forever, daemon=True).start()
@@ -88,7 +102,7 @@ def main() -> None:
 
         def open_page(width=1280, height=720, query='', **options):
             page = browser.new_page(viewport={'width': width, 'height': height}, **options)
-            page.set_default_timeout(4000)
+            page.set_default_timeout(30000)  # only a failure waits that long; on a busy machine a page takes more than 4 s to open
             page.trouble = []
             page.on('pageerror', lambda e: page.trouble.append(str(e)))
             page.on('console', lambda m: page.trouble.append(m.text) if m.type == 'error' and 'favicon' not in (m.location or {}).get('url', '') else None)
@@ -108,8 +122,7 @@ def main() -> None:
         check('keys go forward, back and to the ends, never past them', walk == [1, 2, 3, 4, 3, 2, 7, 7, 0, 0], walk)
         page.keyboard.press('End')
         check('the address follows the slide', page.url.endswith('#end') and page.locator('.kk-count').inner_text() == 'Slide 8 of 8', page.url)
-        page.evaluate("location.hash = '#risks'")
-        page.wait_for_timeout(100)
+        page.evaluate("new Promise((done) => { addEventListener('hashchange', () => setTimeout(done), { once: true }); location.hash = '#risks'; })")
         check('the slide follows the address', page.evaluate(shown) == 'risks')
         page.keyboard.press('Home')
         page.keyboard.press('n')
@@ -129,13 +142,12 @@ def main() -> None:
         page.mouse.move(300, 300)
         page.get_by_role('button', name='Next slide').click()
         check('the bar goes on', page.evaluate(shown) == 'risks')
-        page.wait_for_timeout(100)
+        page.evaluate(FRAMES)
         page.keyboard.press('Space')
         check('Space on a button presses the button only once', page.evaluate(shown) == 'ask', page.evaluate(shown))
         page.evaluate('document.activeElement.blur()')
         page.mouse.move(300, 320)
-        page.wait_for_function(f"{FADED} === '0'", timeout=15000)
-        check('the bar fades while nobody moves', True)
+        check('the bar fades while nobody moves', comes(page, f"{FADED} === '0'"))
         page.evaluate("void (document.querySelector('.kk').requestFullscreen = async () => { window.asked = (window.asked ?? 0) + 1; })")
         page.keyboard.press('f')
         page.get_by_role('button', name='Full screen').click()
@@ -150,10 +162,9 @@ def main() -> None:
         page.keyboard.press('ArrowRight')
         check('update with a wrong input names the field and leaves the deck working', all(w in s for w, s in zip(('input must', 'slides must', 'slides[0].layout must'), said)) and page.evaluate(shown) == 'slide-2', (said, page.evaluate(shown)))
         page.set_viewport_size({'width': 390, 'height': 700})
-        page.wait_for_function("document.querySelector('.kk').dataset.mode === 'read'")
+        narrow = comes(page, "document.querySelector('.kk').dataset.mode === 'read'")
         page.set_viewport_size({'width': 1280, 'height': 720})
-        page.wait_for_function("document.querySelector('.kk').dataset.mode === 'present'")
-        check('after update the width still decides between slides and reading', True)
+        check('after update the width still decides between slides and reading', narrow and comes(page, "document.querySelector('.kk').dataset.mode === 'present'"), narrow)
         page.screenshot(path=str(OUT / 'section.png'))
         page.evaluate('window.deck.destroy()')
         page.keyboard.press('Home')
@@ -180,6 +191,8 @@ def main() -> None:
             wide = page.evaluate(WIDE)
             small = page.evaluate("Math.min(...[...document.querySelectorAll('.kk-in *')].filter((e) => e.tagName !== 'text' && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim())).map((e) => parseFloat(getComputedStyle(e).fontSize)))")
             check(f'{width}: all slides as a page to read, nothing cut, text at least 12 px', page.evaluate(shown).count(',') == 7 and wide == [0, []] and small >= 12, (page.evaluate(shown), wide, small))
+            step, gap = page.evaluate("(() => { const s = getComputedStyle(document.querySelector('.kk-steps li'), '::before'); const n = document.querySelector('.kk-number'); return [parseFloat(s.left) + parseFloat(s.width) / 2, n.nextElementSibling.getBoundingClientRect().top - n.getBoundingClientRect().bottom]; })()")
+            check(f'{width}: the number of a step lies in the middle of its line, the text under a figure keeps its distance', abs(step + 1.5) < 0.5 and gap >= 12, (step, gap))
             page.screenshot(path=str(OUT / f'read-{width}.png'), full_page=True)
             page.close()
         page = open_page(1024, 700, has_touch=True)
@@ -190,14 +203,13 @@ def main() -> None:
             for i in range(1, steps + 1):
                 finger.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': x + (to_x - x) * i / steps, 'y': y + (to_y - y) * i / steps}]})
             finger.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
-            page.wait_for_timeout(50)
+            page.evaluate(FRAMES)
             return page.evaluate('window.deck.player.index')
         went = [swipe(800, 300, 300, 310), swipe(800, 300, 300, 290), swipe(300, 300, 800, 300), swipe(500, 200, 520, 600)]
         check('a swipe to the left goes on, to the right back, up and down nothing', went == [1, 2, 1, 1], went)
-        page.wait_for_function(f"{FADED} === '0'", timeout=15000)
+        faded = comes(page, f"{FADED} === '0'")
         swipe(500, 300, 500, 300, 0)
-        page.wait_for_function(f"{FADED} === '1'")
-        check('a tap brings the bar back', page.evaluate('window.deck.player.index') == 1)
+        check('a tap brings the bar back', faded and comes(page, f"{FADED} === '1'") and page.evaluate('window.deck.player.index') == 1, faded)
         page.close()
 
         for query in ('', '?theme=dark'):
@@ -238,11 +250,11 @@ def main() -> None:
         for name, keys in {'end': ['End', 'ArrowLeft'], 'overview': ['Home', 'o', 'ArrowRight', 'ArrowRight', 'Enter', 'ArrowRight'], 'escape': ['Home', 'o', 'Escape', 'ArrowRight'], 'button': ['End', 'ArrowLeft', 'Tab', 'Tab', 'Enter', 'ArrowLeft']}.items():
             for key in keys:
                 page.keyboard.press(key)
-                page.wait_for_timeout(20)  # a browser takes the focus from a disabled button with the next frame
+                page.evaluate(FRAMES)  # a browser takes the focus from a disabled button with the next frame
             ways[name] = page.evaluate(state)
         page.evaluate("document.activeElement.blur(); document.querySelector('#a [data-current] .kk-title').innerHTML += ' <a id=\"link\" href=\"#x\">x</a>'; document.querySelector('#link').focus()")
         page.keyboard.press('ArrowLeft')
-        page.wait_for_timeout(20)
+        page.evaluate(FRAMES)
         page.keyboard.press('ArrowLeft')
         ways['link'] = page.evaluate(state)
         page.evaluate("window.a.player.go(0); document.activeElement.blur()")
@@ -254,8 +266,7 @@ def main() -> None:
         page.keyboard.press('n')
         page.locator('#a .kk-notes').first.focus()
         page.keyboard.press('PageDown')
-        page.wait_for_function("document.querySelector('#a .kk-notes').scrollTop > 20")
-        check('long notes are scrolled with the keys', page.evaluate('window.a.player.index') == 0)
+        check('long notes are scrolled with the keys', comes(page, "document.querySelector('#a .kk-notes').scrollTop > 20") and page.evaluate('window.a.player.index') == 0)
         wrong = page.evaluate("import('/components/kit/deck/player.mjs').then((m) => [{ start: 'x' }, { start: 2.5 }, { mode: 'foo' }, { keys: 'Page' }].map((o) => { try { m.startPlayer(document.querySelector('#b .kk'), o); return 'taken'; } catch (e) { return e.message; } }))")
         check('wrong options are refused by name', all(f'options.{n} must be' in w for n, w in zip(('start', 'start', 'mode', 'keys'), wrong)), wrong)
         page.close()
@@ -268,6 +279,11 @@ def main() -> None:
                 seen.append(page.evaluate("""() => { const c = document.querySelector('[data-current] .kk-canvas').getBoundingClientRect(); const e = document.querySelector('[data-current] .kc svg, [data-current] .cty-bc, [data-current] img'); const r = e.getBoundingClientRect(); const t = e.querySelector('text, .cty-bc__cat'); return [r.width / c.width, r.height / c.height, r.bottom < c.bottom, t ? t.getBoundingClientRect().height / c.height : 1].map((v) => (v === true ? v : Math.round(v * 100) / 100)); }"""))
                 page.screenshot(path=str(OUT / f'chart-{i + 1}-{width}.png'))
                 page.keyboard.press('ArrowRight')
+            check(f'{width}: charts of the chart kit are drawn with their styles', page.evaluate(STYLED) == ['none', 'flex', True], page.evaluate(STYLED))
+            page.evaluate("location.hash = '#slide-2'")
+            page.wait_for_function("document.querySelector('[data-current] .cty-bc__cat')")
+            cut = page.evaluate("[...document.querySelectorAll('.cty-bc__cat')].map((e) => [e.textContent, e.scrollHeight, e.clientHeight]).filter((e) => e[1] > e[2])")
+            check(f'{width}: the words beside the bars are not cut off below', not cut, cut)
             check(f'{width}: charts fill their slide and grow with it, letters at least 2 % of its height', all(w > 0.8 and s and t >= 0.02 for w, h, s, t in seen), seen)
             page.close()
         version = browser.version
@@ -276,7 +292,7 @@ def main() -> None:
     failed = sum(not r['pass'] for r in results)
     (OUT / 'report.json').write_text(json.dumps({'chromium': version, 'checks': results}, indent=2), encoding='utf-8')
     print(f'{len(results)} checks, {failed} failure(s)')
-    sys.exit(1 if failed or len(results) < 45 else 0)
+    sys.exit(1 if failed or len(results) < 55 else 0)
 
 
 if __name__ == '__main__':
