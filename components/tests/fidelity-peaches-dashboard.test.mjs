@@ -369,7 +369,8 @@ test('a year that is not a calendar year and a row that is not an object are ref
 test('mount: null options are no options; an arrow key on a trend chart without points does nothing', (t) => {
   const events = {}; // the least of a DOM that the mount touches
   const chart = { dataset: {}, offsetWidth: 566, offsetHeight: 191, querySelector: () => null, insertAdjacentHTML() {}, closest: (s) => (s === "[data-chart='trend']" ? chart : null) };
-  const root = { dataset: {}, clientWidth: 1280, style: { setProperty() {} } };
+  const marks = [];
+  const root = { dataset: {}, clientWidth: 1024, style: { setProperty() {} }, toggleAttribute: (name, on) => marks.push([name, on]) };
   const doc = { activeElement: null, createElement: () => ({ content: {} }), addEventListener() {}, removeEventListener() {} };
   const target = {
     ownerDocument: doc, replaceChildren() {}, contains: () => true, removeEventListener() {},
@@ -381,6 +382,7 @@ test('mount: null options are no options; an arrow key on a trend chart without 
   t.after(() => { delete globalThis.document; });
   const view = mountPeachesDashboard(target, { ...BASE, year: 2010 }, null);
   assert.equal(view.state.year, 2010);
+  assert.deepEqual(marks.at(-1), ['data-scaled', true]); // Chromium draws the words of a scaled canvas in their place only with the rule that hangs on it (PPG-10)
   for (const key of ['ArrowRight', 'ArrowLeft', 'Home', 'End']) for (const press of events.keydown) assert.doesNotThrow(() => press({ key, target: chart, preventDefault() {} }), key);
   assert.equal(chart.dataset.focusIndex, undefined);
   view.destroy();
