@@ -124,7 +124,8 @@ function city(norm, o, env) {
     table: o.table ? srTable(withTotal, fmt, title) : '', attrs: ` data-kc-orientation='${vertical ? 'vertical' : 'horizontal'}'` });
 }
 
-export const STACKED_STYLES = { city };
+/** One drawing, two looks: "plain" takes its colours, type and text sizes from plain-css.mjs. */
+export const STACKED_STYLES = { city, plain: city };
 function build(data, options, env = {}) {
   const o = options ?? {};
   const style = pickStyle(FN, o, STACKED_STYLES, 'city');

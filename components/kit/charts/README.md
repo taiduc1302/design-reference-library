@@ -1,6 +1,6 @@
 # Chart kit
 
-Line chart, bar and column chart, sparkline and delta pill for any data, in three looks taken from the ports: the City Sustainability Scorecard (`city`), the Assisted Report (`assisted`) and the Peaches report (`peaches`). Stacked bars, donut, waterfall, calendar heatmap, bullet and scatter chart in one look: the kit's own code in the City colours. The caller gives data and picks a style. No dependencies, no build step.
+Ten chart types for any data in a neutral look of their own (`plain`, light and dark, no stylesheet needed). Line chart, bar and column chart, sparkline and delta pill also come in three looks taken from the ports: the City Sustainability Scorecard (`city`), the Assisted Report (`assisted`) and the Peaches report (`peaches`). Stacked bars, donut, waterfall, calendar heatmap, bullet and scatter chart also come in the City colours, as the kit's own code. The caller gives data and picks a style. No dependencies, no build step.
 
 ```html
 <link rel="stylesheet" href="components/fidelity/fonts/fonts.css"><!-- only for the assisted and peaches styles -->
@@ -21,6 +21,21 @@ const view = mountLineChart(document.querySelector('#chart'), {
 ```
 
 `kit-charts.css` imports the ports' stylesheets. The `assisted` and `peaches` styles also need their typefaces (Instrument Sans, Jost): link `components/fidelity/fonts/fonts.css` before `kit-charts.css`, as the ports do; a font file is fetched only when a chart uses it, and without the sheet the charts fall back to the system sans-serif. A project that uses one look may delete the `@import` lines of the others. Every example is live in [`examples/gallery.html`](./examples/gallery.html) (serve the repository root over HTTP).
+
+## The plain style
+
+`style: 'plain'` is the neutral look that goes with the other kits: Inter, one accent, light and dark. Take it unless the page is to look like one of the three reports. Every chart has it, and **it needs no stylesheet**: the rules travel inside the drawing, so the same string works in a page, on a slide of the deck kit, in a printed document and in a mail.
+
+```js
+renderLineChart(data, { style: 'plain', title: 'Ridership', width: 640, theme: 'dark' });
+```
+
+- `theme`: `'light'` (default), `'dark'` or `'auto'` (follows the system). The chart paints no ground; it stands on that of the page.
+- Colours and typeface come from the page: `--look-accent`, `--look-text`, `--look-muted`, `--look-line`, `--look-surface`, `--look-font`, `--look-series-2` … `-6`, `--look-good`, `--look-bad`, and the same names after `--look-dark-` for the dark theme. All of them with their values: `PLAIN_ROLES` in [`plain-css.mjs`](./plain-css.mjs). The `--kc-…` properties below are for the other styles.
+- Load Inter for the exact look ([`../type/type.css`](../type/)); without it the system's typeface is taken.
+- `LineChart` also takes `axis: 'nice' | 'zero' | { min, max }`, `area: true` (one line, from zero), `labels: 'last' | 'all' | 'none'` and `reference: { value, label }`. The names stand at the ends of the lines while they fit there, otherwise in a legend. Dates (`'2027-03-01'`) and rising numbers stand on a true scale.
+- `BarChart` draws one to three series side by side, with `orientation: 'auto' | 'vertical' | 'horizontal'`, `sort`, `highlight` (one bar picked out, the others quiet), `reference` and `labels`. Every bar carries its value; the axis comes back where the values do not fit.
+- `Sparkline`: `area`, `width`, `height`. `DeltaPill`: an arrow and the change, `lowerIsBetter`, `highlight: 'sign' | 'none'`.
 
 ## Charts
 
@@ -68,7 +83,7 @@ Three charts read their data in a shape of their own:
 
 `assisted` and `peaches` also take `id` (prefix of the gradient and clip-path ids; default: a hash of the finished drawing, in a mounted chart with the number of the mount, so two different charts on one page never share an id; when the same chart is written twice as a string and the first copy may be hidden, give each an `id`) and `measure: (text, cssFont) => px`. The `assisted` plot is laid out from the width of its axis labels: a mounted chart measures them with a canvas, a string render estimates them unless you pass a measurer (for example from a server-side canvas).
 
-An area chart is `LineChart` with `style: 'assisted', area: true`.
+An area chart is `LineChart` with `area: true`, in the styles `plain` and `assisted`.
 
 ## Colours
 
@@ -83,7 +98,7 @@ The kit's own charts add `--kc-ink` (names and values), `--kc-on-series-1` … `
 - In the calendar Up and Down move by a day, Left and Right by a week. On the donut the pointer finds a part on the ring and in the legend.
 - `prefers-reduced-motion` removes the entrance motion (the kit's own charts have none). `forced-colors` keeps the marks visible: the City charts take system colours; the kit's own charts replace hue by outline and texture; the `assisted` and `peaches` charts keep the author's colours on their own surface (a plate), with the focus ring and tooltip in system colours.
 - A missing value (`null`) is a gap: lines and areas stop and start again, a bar row keeps its place without a bar, and the text alternative says "no data". In a stacked bar the total gets an asterisk, or in share mode the row stays empty; the donut calls its sum the known total; a missing calendar day is an outline. Shares are never rounded to 0 % or 100 % unless that is what they are ("<1%").
-- There is no dark-mode switch: the `city` and `peaches` looks are light, `assisted` has its dark and its paper surface (`options.surface`).
+- `theme` is for the `plain` style. The `city` and `peaches` looks are light, `assisted` has its dark and its paper surface (`options.surface`).
 - Not run: screen readers, Firefox, Safari, a real Windows contrast theme, touch devices.
 
 ## Where the look comes from
@@ -110,7 +125,7 @@ The fonts (Instrument Sans, Jost) are the copies in `components/fidelity/fonts/`
 | Line, `peaches` | arithmetic and element order of `buildTrendSvg` in `peaches-dashboard/peaches-measures.mjs`; styles of `peaches-dashboard.css` |
 | Share bars, `peaches` | markup of `renderTradeBars` in `peaches-dashboard/peaches-page-trade.mjs`; styles of `peaches-dashboard.css` |
 
-`StackedBarChart`, `DonutChart`, `WaterfallChart`, `CalendarChart`, `BulletChart` and `ScatterChart` are original code of this repository (`marks.mjs`, `scale.mjs` and one module per chart). They use the City report's colours, text sizes and gridlines; no chart of a source stands behind them and no equality with one is claimed.
+`StackedBarChart`, `DonutChart`, `WaterfallChart`, `CalendarChart`, `BulletChart` and `ScatterChart` are original code of this repository (`marks.mjs`, `scale.mjs` and one module per chart). The `plain` style is original code too (`plain.mjs`, `plain-css.mjs`). In style `city` the six types use the City report's colours, text sizes and gridlines; no chart of a source stands behind them and no equality with one is claimed.
 
 The two `*FromRows` / `pillSvg` functions were added to the City ports for the kit; the ports' own output did not change. The Assisted Report and Peaches ports were not changed: their specs are tied to the report's own figures, so `assisted.mjs` and `peaches.mjs` draw with the ports' exported functions in the ports' order, and the checks below hold the two together.
 
@@ -120,7 +135,7 @@ What the Peaches port does not have: a column chart. Its pages hold the trend ch
 
 ## Checks
 
-- `node --test components/tests/kit-charts.test.mjs components/tests/kit-chart-types.test.mjs`
+- `node --test components/tests/kit-charts.test.mjs components/tests/kit-chart-types.test.mjs components/tests/kit-chart-plain.test.mjs`
 - `python scripts/qa_kit_charts.py` — pixel equivalence with the ports, the gallery at 1440 / 1024 / 768 / 390 / 320 px with and without reduced motion, keyboard walk, hostile host CSS, forced colours; for the kit's own charts also overlapping or cut-off labels at 1440 / 390 / 320 px, pointer and arrow keys, a different sign for every part in forced colours. Evidence: [`docs/evidence/kit-charts/`](../../../docs/evidence/kit-charts/).
 
 Equivalence, for each style: the port's chart with the source page's data beside the kit chart fed the same data, same Chromium, device pixel ratio 2; 0 changed pixels are required, for the string render and for the mounted chart.
@@ -133,4 +148,4 @@ Equivalence, for each style: the port's chart with the source page's data beside
 
 Where equality is not reached: the `assisted` plot starts where its axis labels end. A plain string render has no canvas and estimates their width, so its plot edge sits a few pixels off the port's: on 2026-12-25 that changed 0.04 % of the pixels of the area chart, 0.69 % of the margin line and 1.59 % of the segment bars. With `options.measure`, and in a mounted chart, the difference is 0; the script requires that and holds the estimate under 3 %.
 
-Not built: radar, matrix heatmap (rows by columns), grouped bars, stacked areas, the Assisted Report's waterfall, heatmap and donut in their own look, and a vertical (column) form of the `assisted` and `peaches` bars. For a radar use the port [`city-radar`](../../fidelity/city-radar/) (five fixed axes).
+Not built: radar, matrix heatmap (rows by columns), stacked areas, the Assisted Report's waterfall, heatmap and donut in their own look, and a vertical (column) form of the `assisted` and `peaches` bars. For a radar use the port [`city-radar`](../../fidelity/city-radar/) (five fixed axes).

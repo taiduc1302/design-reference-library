@@ -175,3 +175,24 @@ export const CASES = [
     data: { value: 1182000, previous: 1420000 }, options: { style: 'city', title: 'Fleet emissions, kg CO2e', lowerIsBetter: true, format: { decimals: 1, compact: true, sign: true }, width: 114, height: 33 } },
   { id: 'pill-city-empty', group: 'Sparkline and delta pill', chart: 'DeltaPill', style: 'city', title: 'Stress: no data', data: { value: null }, options: { style: 'city', title: 'Ridership change' } },
 ];
+
+// ---------------------------------------------------------------- style "plain": the neutral look, light and dark, rules inside the chart
+const G = 'Plain style';
+const again = (id, more = {}, title, note) => { const c = CASES.find((x) => x.id === id); CASES.push({ ...c, id: `plain-${id}${more.theme ? `-${more.theme}` : ''}`, group: G, style: 'plain', title: title ?? c.title, note: note ?? c.note, options: { ...c.options, style: 'plain', ...more } }); };
+const add = (id, chart, title, data, options, note) => CASES.push({ id: `plain-${id}`, group: G, chart, style: 'plain', title, note, data, options: { ...options, style: 'plain', title: options.title ?? title } });
+const whole = { decimals: 0 };
+add('line', 'LineChart', 'Ridership against plan', FERRY.ridership, { format: whole, table: true }, 'The names stand at the ends of the lines, with the last value.');
+add('area', 'LineChart', 'Ridership and the capacity', { categories: FERRY.months, series: [FERRY.ridership.series[0]] }, { area: true, format: whole, reference: { value: 250, label: 'Capacity of the old berth' } }, 'area starts at zero; reference: { value, label }.');
+add('line-many', 'LineChart', 'Stress: four lines and two benchmarks', S.manySeries, { format: pct }, 'The names do not fit at the ends: a legend takes over.');
+add('line-gap', 'LineChart', 'Stress: 36 points with a gap', S.manyPoints, { format: whole });
+add('line-labels', 'LineChart', 'Every value, through zero', { categories: FERRY.months, series: [{ name: 'Minutes late', values: [3, 1, -2, null, 4, 6, null, 5, 2, 1, -1, 0] }] }, { labels: 'all', format: whole }, 'labels: "all"; a value between two gaps is a point.');
+add('line-dates', 'LineChart', 'Dates with uneven steps', { categories: ['2027-01-04', '2027-01-18', '2027-02-01', '2027-03-29', '2027-06-14'], series: [{ name: 'Piles driven', values: [0, 6, 11, 24, 24] }] }, { format: whole }, 'ISO dates and rising numbers stand on a true scale.');
+add('line-empty', 'LineChart', 'Stress: no data (plain)', S.empty, {});
+add('bars', 'BarChart', 'Gap to the target by route', { categories: FERRY.routes, series: [{ name: 'Gap, kg CO2e', values: [12, -12, 55, 130, -104, -39] }] }, { format: { decimals: 0, sign: true }, highlight: 'Harbour Loop', table: true }, 'One bar picked out; a value at each bar replaces the axis.');
+add('bars-grouped', 'BarChart', 'Trips by quarter and year', { categories: ['Q1', 'Q2', 'Q3', 'Q4'], series: [{ name: '2023', values: [470, 717, 849, 542] }, { name: '2024', values: [513, 738, 910, null] }, { name: '2025', values: [559, 788, 967, 628] }] }, { format: whole }, 'Up to three series side by side; one value is missing.');
+add('bars-long', 'BarChart', 'Stress: long names and large values', { categories: S.longLabels.categories, series: [{ name: 'Passenger-kilometres', values: S.longLabels.categories.map((_, i) => (4 - i) * 291500000) }] }, { format: { decimals: 1, compact: true }, sort: 'asc', reference: { value: 1000000000, label: 'Budget' } }, 'Bars where the names do not fit under columns.');
+for (const id of ['stacked', 'stacked-patterns', 'donut', 'waterfall', 'calendar', 'bullet', 'scatter']) again(id);
+add('spark', 'Sparkline', 'Sparkline (plain)', { categories: FERRY.months, series: [FERRY.ridership.series[0]] }, { format: whole, area: true });
+add('pill', 'DeltaPill', 'Delta pill (plain)', { value: 90.6, previous: 94 }, {}, 'The arrow says down, the colour worse.');
+for (const id of ['plain-line', 'plain-bars', 'plain-bars-grouped']) { const c = CASES.find((x) => x.id === id); CASES.push({ ...c, id: `${id}-dark`, title: `${c.title}, dark`, options: { ...c.options, theme: 'dark' } }); }
+for (const id of ['stacked', 'donut', 'waterfall', 'calendar', 'bullet', 'scatter']) again(id, { theme: 'dark' }, `${CASES.find((x) => x.id === id).title}, dark`);

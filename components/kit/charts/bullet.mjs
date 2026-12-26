@@ -102,7 +102,8 @@ function city(norm, o, env) {
   return drawing({ fn: FN, chart: 'bullet', title, W, H: empty && !o.height ? 120 : H, o, env, points, empty, body, desc, seed: [norm.categories, norm.series, ranges], table: o.table ? srTable(norm, fmt, title) : '' });
 }
 
-export const BULLET_STYLES = { city };
+/** One drawing, two looks: "plain" takes its colours, type and text sizes from plain-css.mjs. */
+export const BULLET_STYLES = { city, plain: city };
 function build(data, options, env = {}) {
   const o = options ?? {};
   const style = pickStyle(FN, o, BULLET_STYLES, 'city');

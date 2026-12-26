@@ -19,6 +19,7 @@ import { sparklineSvgFromRows } from '../../fidelity/city-trend-sparkline/city-t
 import { pillSvg, PILL_COLORS } from '../../fidelity/city-yoy-pill/city-yoy-pill.mjs';
 import { svgDataUri, topnTies } from '../../fidelity/city-shared/city-shared.mjs';
 import { assistedSpark } from './assisted.mjs';
+import { plainPill, plainSpark } from './plain.mjs';
 import { esc, r2, fail, pickStyle, seriesData, numberFormat, shell, mountChart } from './core.mjs';
 
 const SPARK = 'renderSparkline';
@@ -140,9 +141,9 @@ function cityPill(data, o, env) {
 }
 
 // ------------------------------------------------------------------ public API
-export const SPARKLINE_STYLES = { city: citySpark, assisted: assistedSpark };
+export const SPARKLINE_STYLES = { city: citySpark, assisted: assistedSpark, plain: plainSpark };
 export const SPARKLINE_LIMITS = Object.freeze({ maxSeries: 1, maxPoints: 500 });
-export const DELTA_PILL_STYLES = { city: cityPill };
+export const DELTA_PILL_STYLES = { city: cityPill, plain: (data, o, env) => plainPill(pillInput(data, o), o, env) };
 
 function buildSpark(data, options = {}, env = {}) {
   const style = pickStyle(SPARK, options, SPARKLINE_STYLES, 'city');

@@ -136,7 +136,8 @@ function city(norm, o, env) {
     table: o.table ? plainTable(title, ['', s.name], values.map((v, i) => [full(first + i), v === null ? '' : fmt(v)])) : '' });
 }
 
-export const CALENDAR_STYLES = { city };
+/** One drawing, two looks: "plain" takes its colours, type and text sizes from plain-css.mjs. */
+export const CALENDAR_STYLES = { city, plain: city };
 function build(data, options, env = {}) {
   const o = options ?? {};
   const style = pickStyle(FN, o, CALENDAR_STYLES, 'city');

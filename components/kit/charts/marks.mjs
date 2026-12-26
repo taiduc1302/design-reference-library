@@ -1,10 +1,11 @@
 /**
  * Shared pieces of the chart types that the kit draws with its own code: stacked bars, donut, waterfall, calendar, bullet
- * and scatter. They use the kit's colour roles and the City text sizes; no port stands behind them, so no equality with a
+ * and scatter. They use the kit's colour roles and, but for style "plain", the City text sizes; no port stands behind them, so no equality with a
  * source is claimed. Pure string builders, no DOM.
  */
-import { esc, r2, fail, numberFormat, measureOption, markId, sealIds, shell, truncate } from './core.mjs';
+import { esc, r2, fail, numberFormat, measureOption, markId, sealIds, shell, truncate, oneOf } from './core.mjs';
 import { tidy } from './scale.mjs';
+import { PLAIN_CSS, PLAIN_FONT } from './plain-css.mjs';
 
 export const FONT = "400 10.67px 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif";
 
@@ -65,8 +66,8 @@ export function needHeight(fn, H, least, what) {
 // ------------------------------------------------------------------ text
 /** Width of a text in the chart's label font: canvas when mounted, options.measure, or an estimate. */
 export function ruler(fn, o, env) {
-  const measure = measureOption(fn, o, env);
-  return (text) => (text === '' ? 0 : measure(String(text), FONT));
+  const measure = measureOption(fn, o, env); const font = o.style === 'plain' ? PLAIN_FONT : FONT;
+  return (text) => (text === '' ? 0 : measure(String(text), font));
 }
 /** The text cut to a width, with an ellipsis; at least two characters stay. */
 export function fitText(text, room, width) {
@@ -159,9 +160,10 @@ export const plainTable = (caption, heads, rows) => `<div class='kc-sr'><table><
 export function drawing({ fn, chart, title, W, H, desc, body, o, env, table = '', points = [], empty = false, seed, extra = {}, attrs = '' }) {
   const id = markId(fn, o, env, [chart, W, H, seed]);
   const patterns = flag(fn, 'patterns', o.patterns, false);
-  const svg = sealIds(fn, `<svg class='kcx kcx-${chart}' viewBox='0 0 ${r2(W)} ${r2(H)}' width='${r2(W)}' height='${r2(H)}' role='img' aria-label='${esc(empty ? `${title}: no data` : title)}'>${empty ? '' : `<desc>${esc(o.description ?? desc)}</desc>`}` +
+  const plain = o.style === 'plain'; const theme = plain ? ` data-theme='${oneOf(fn, 'theme', o.theme, ['light', 'dark', 'auto'], 'light')}'` : '';
+  const svg = sealIds(fn, `<svg class='kcx kcx-${chart}' viewBox='0 0 ${r2(W)} ${r2(H)}' width='${r2(W)}' height='${r2(H)}' role='img' aria-label='${esc(empty ? `${title}: no data` : title)}'>${plain && !env?.mounted ? `<style>${PLAIN_CSS}</style>` : ''}${empty ? '' : `<desc>${esc(o.description ?? desc)}</desc>`}` +
     (empty ? label(W / 2, H / 2, o.emptyText ?? 'No data', { anchor: 'middle' }) : body(id)) + '</svg>');
   const live = empty ? [] : points;
-  const html = shell({ chart, style: 'city', rootClass: 'cty', title, canvas: svg, table: empty ? '' : table, env, interactive: live.length > 0, attrs: `${patterns ? " data-kc-patterns='true'" : ''}${empty ? " data-empty='true'" : ''}${attrs}` });
+  const html = shell({ chart, style: plain ? 'plain' : 'city', rootClass: plain ? '' : 'cty', title, canvas: svg, table: empty ? '' : table, env, interactive: live.length > 0, attrs: `${theme}${patterns ? " data-kc-patterns='true'" : ''}${empty ? " data-empty='true'" : ''}${attrs}` });
   return { html, canvas: svg, width: W, height: H, points: live, hit: 'xy', hitRadius: 40, ...extra };
 }

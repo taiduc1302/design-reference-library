@@ -6,6 +6,7 @@
  * styles  'city'           Executive Summary line chart of the City Sustainability Scorecard (Power BI native look)
  *         'city-temporal'  Temporal Analysis chart of the same report: title, subtitle, right-hand value axis
  *         'assisted'       line and area chart of the Assisted Report (assisted.mjs): nice value axis, dark or paper surface
+ *         'plain'          line and area chart in the neutral look of the other kits (plain.mjs), no stylesheet needed
  *         'peaches'        trend chart of the Peaches report (peaches.mjs): one line, call-outs for the highest and lowest value
  *
  * Geometry, colours and label rules come from the fidelity ports (see README.md, derivedFrom).
@@ -15,6 +16,7 @@ import { smartAxis } from '../../fidelity/city-dashboard/city-data.mjs';
 import { TEMPORAL_CHART, autoAxis } from '../../fidelity/city-dashboard/city-report-native.mjs';
 import { assistedLine } from './assisted.mjs';
 import { peachesLine } from './peaches.mjs';
+import { plainLine } from './plain.mjs';
 import { esc, r2, fail, pickStyle, sizeOption, seriesData, numberFormat, describeSeries, srTable, shell, mountChart, approxTextWidth, truncate, labelChars } from './core.mjs';
 import { ticksBetween } from './scale.mjs';
 
@@ -305,7 +307,7 @@ function cityTemporalLine(norm, o, env) {
 }
 
 // ------------------------------------------------------------------ public API
-export const LINE_STYLES = Object.freeze({ city: cityLine, 'city-temporal': cityTemporalLine, assisted: assistedLine, peaches: peachesLine });
+export const LINE_STYLES = Object.freeze({ city: cityLine, 'city-temporal': cityTemporalLine, assisted: assistedLine, peaches: peachesLine, plain: plainLine });
 export const LINE_LIMITS = Object.freeze({ maxSeries: 6, maxPoints: 240, minWidth: 200 });
 /** Styles that draw fewer series. */
 const LINE_SERIES = { peaches: 1 };

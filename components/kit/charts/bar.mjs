@@ -7,12 +7,14 @@
  *         'city' + orientation 'horizontal'  ranking bar chart of the Ranking page: title, subtitle, dotted gridlines,
  *                                            thin bars with value labels, optional reference line
  *         'assisted'                         horizontal bars of the Assisted Report (assisted.mjs): name, bar, value; one bar accented
+ *         'plain'                            bars and grouped bars (up to 3 series) in the neutral look of the other kits (plain.mjs)
  *         'peaches'                          share bars of the Peaches report (peaches.mjs): two series, each row splits 100 %
  */
 import { barChartColor } from '../../fidelity/city-dashboard/city-data.mjs';
 import { BAR_CHART, tickStep } from '../../fidelity/city-dashboard/city-report-native.mjs';
 import { assistedBars } from './assisted.mjs';
 import { peachesBars } from './peaches.mjs';
+import { plainBars } from './plain.mjs';
 import { esc, r2, fail, pickStyle, sizeOption, seriesData, numberFormat, describeSeries, srTable, shell, mountChart, approxTextWidth, truncate, highlightOption } from './core.mjs';
 import { ticksBetween } from './scale.mjs';
 
@@ -156,16 +158,16 @@ const cityBar = (norm, o, env) => {
   if (!['vertical', 'horizontal'].includes(orientation)) fail(FN, `options.orientation must be "vertical" or "horizontal", got ${JSON.stringify(orientation)}`);
   return orientation === 'vertical' ? cityColumn(norm, o, env) : cityBars(norm, o, env);
 };
-export const BAR_STYLES = { city: cityBar, assisted: assistedBars, peaches: peachesBars };
+export const BAR_STYLES = { city: cityBar, assisted: assistedBars, peaches: peachesBars, plain: plainBars };
 export const BAR_LIMITS = Object.freeze({ maxSeries: 1, maxPoints: 40 });
-/** Series a style draws: one, except the share bars of "peaches" (two parts of each row). */
-const BAR_SERIES = { peaches: 2 };
+/** Series a style draws: one, except the share bars of "peaches" (two parts of each row) and the grouped bars of "plain". */
+const BAR_SERIES = { peaches: 2, plain: 3 };
 
 function build(data, options = {}, env = {}) {
   const style = pickStyle(FN, options, BAR_STYLES, 'city');
   const maxSeries = BAR_SERIES[style] ?? BAR_LIMITS.maxSeries;
   if (Array.isArray(data?.series) && data.series.length > maxSeries) fail(FN, maxSeries === 1 ? `data.series has ${data.series.length} series; the bar chart draws one. Use one chart per series (small multiples) or the line chart to compare series.`
-    : `data.series has ${data.series.length} series; the "${style}" style draws ${maxSeries} (the two parts of each row)`);
+    : `data.series has ${data.series.length} series; the "${style}" style draws ${maxSeries}${style === 'peaches' ? ' (the two parts of each row)' : ' side by side; the stacked chart takes 6 parts of a whole'}`);
   const norm = seriesData(FN, data, { ...BAR_LIMITS, maxSeries });
   return BAR_STYLES[style](norm, options, env);
 }

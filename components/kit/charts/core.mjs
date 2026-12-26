@@ -9,6 +9,7 @@
  */
 
 import { MAGNITUDE, drawable } from './scale.mjs';
+import { plainSheet } from './plain-css.mjs';
 
 export class KitChartError extends TypeError {
   constructor(fn, message) { super(`${fn}: ${message}`); this.name = 'KitChartError'; }
@@ -306,6 +307,7 @@ export function mountChart(fn, build, target, data, options = {}) {
     if (canvas) setHtml(canvas, model.canvas);
   }
   function paint() {
+    if (state.options.style === 'plain') plainSheet(target);
     const hadFocus = doc.activeElement && target.contains(doc.activeElement);
     model = build(state.data, state.options, env());
     paints += 1;

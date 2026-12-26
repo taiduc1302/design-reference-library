@@ -357,9 +357,9 @@ const one = (values, name = 'Trips') => ({ categories: values.map((_, i) => `W${
 const dOf = (html, needle) => [...html.matchAll(/<path d="([^"]*)"([^>]*)>/g)].filter((m) => m[2].includes(needle)).map((m) => m[1]);
 
 test('every chart names its styles; a style a chart does not have is refused with the list', () => {
-  assert.deepEqual(Object.keys(kit.LINE_STYLES), ['city', 'city-temporal', 'assisted', 'peaches']);
-  assert.deepEqual(Object.keys(kit.BAR_STYLES), ['city', 'assisted', 'peaches']);
-  assert.deepEqual(Object.keys(kit.SPARKLINE_STYLES), ['city', 'assisted']);
+  assert.deepEqual(Object.keys(kit.LINE_STYLES), ['city', 'city-temporal', 'assisted', 'peaches', 'plain']);
+  assert.deepEqual(Object.keys(kit.BAR_STYLES), ['city', 'assisted', 'peaches', 'plain']);
+  assert.deepEqual(Object.keys(kit.SPARKLINE_STYLES), ['city', 'assisted', 'plain']);
   throwsKit(() => kit.renderSparkline(one([1, 2]), { style: 'peaches' }), /options\.style "peaches" is not available for this chart; use one of "city", "assisted"/);
   throwsKit(() => kit.renderDeltaPill({ value: 1, previous: 2 }, { style: 'assisted' }), /is not available for this chart; use one of "city"/);
 });

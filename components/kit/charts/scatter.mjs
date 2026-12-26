@@ -123,7 +123,8 @@ function city(series, o, env) {
     table: o.table ? plainTable(title, ['', xName, yName], all.map((p) => [p.label || p.series, p.x === null ? '' : fx(p.x), p.y === null ? '' : fy(p.y)])) : '' });
 }
 
-export const SCATTER_STYLES = { city };
+/** One drawing, two looks: "plain" takes its colours, type and text sizes from plain-css.mjs. */
+export const SCATTER_STYLES = { city, plain: city };
 function build(data, options, env = {}) {
   const o = options ?? {};
   const style = pickStyle(FN, o, SCATTER_STYLES, 'city');

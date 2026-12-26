@@ -117,7 +117,8 @@ function city(data, o, env) {
     table: o.table ? plainTable(title, ['', words.change, words.running], steps.map((q) => [q.name, q.kind === 'total' ? '' : signed(q.value), fmt(q.to)])) : '' });
 }
 
-export const WATERFALL_STYLES = { city };
+/** One drawing, two looks: "plain" takes its colours, type and text sizes from plain-css.mjs. */
+export const WATERFALL_STYLES = { city, plain: city };
 function build(data, options, env = {}) {
   const o = options ?? {};
   return WATERFALL_STYLES[pickStyle(FN, o, WATERFALL_STYLES, 'city')](data, o, env);
