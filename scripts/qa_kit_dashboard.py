@@ -300,7 +300,7 @@ def text_contrast(page, scope='', shot_path=None):
 
 RING_JS = """(scope) => {  // one control of every kind and state below `scope`: what it is, and the element that carries its focus mark
     const kinds = new Map();
-    for (const el of (scope ? document.querySelector(scope) : document.body).querySelectorAll('a[href], button, input, select, [tabindex="0"]')) {
+    for (const el of (scope ? document.querySelector(scope) : document.body).querySelectorAll('a[href], button, input, select, summary, [tabindex="0"]')) {
         if (!el.checkVisibility({ visibilityProperty: true }) || el.closest('[inert]') || (!scope && el.closest('.kd-panel') === null && document.querySelector('.kd-panel'))) continue;
         const item = el.closest('[data-kd-item], [data-kd-type]');
         const kind = [item?.dataset.kdItem ?? item?.dataset.kdType ?? el.closest('.kd-panel, .kd-shell')?.classList[0] ?? '', el.tagName.toLowerCase(), el.classList[0] ?? el.type ?? '', el.getAttribute('aria-pressed') ?? el.getAttribute('aria-checked') ?? el.getAttribute('aria-current') ?? '', el.dataset.action ?? ''].join(' ');
