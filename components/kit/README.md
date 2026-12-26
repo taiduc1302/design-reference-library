@@ -74,8 +74,8 @@ Rules the dashboard and chart kits follow:
 
 The browser scripts are written for Chromium 151 on Windows. `python scripts/qa_in_browser.py firefox|webkit <script>` runs the same script in Firefox 159 or in WebKit 26.5, the engine of Safari, also on Windows. All kits, recipes, usage examples, the workbench and the galleries went through both; the comparisons of the ports with their sources ran in Chromium only.
 
-- **Only Chromium can be asked** for a PDF, for real touches, and for what a screen reader is told. So printing, swipes and announcements are not checked in the other two, nor what follows them in the same script (map, slides, tour).
-- **Safari's own ways,** no faults of a page: a button gets no focus from the mouse, and Tab leaves out links until the reader turns that on. The scripts that count links with Tab fail there for this reason (`qa_local_pages.py`, `qa_fidelity_design_systems.py`).
+- **Only Chromium can be asked** for a PDF, for real touches, and for what a screen reader is told. A script stops at the first of these questions, so in the other two browsers a part of the checks of these kits did not run: print, deck, diagram, map, tour, site, and one group each of motion and overlays.
+- **Safari's own ways,** no faults of a page: a button gets no focus from the mouse, and Tab leaves out links until the reader turns that on. The scripts that count links with Tab fail there for this reason (`qa_kit_site.py`, `qa_local_pages.py`, `qa_fidelity_design_systems.py`).
 - **Not the same pixels.** Letters are drawn a little differently: on slides narrower than about 1000 px one line in fifty may break at another word in WebKit, and in Firefox two charts differ from their port by a shade that nobody sees.
 - **Nobody has looked** in Safari itself, on a phone, or with a screen reader.
 

@@ -8,8 +8,9 @@ The scripts are written for headless Chromium. Here every `chromium.launch()` of
 with `python -m playwright install firefox webkit`, or name a program in QA_FIREFOX / QA_WEBKIT.
 
 What only Chromium has is left out and counted as "not in this browser", never as passed: printing to PDF, sessions of the
-developer tools (CDP) and starting options. Everything else of the script runs as it stands, so a FAIL needs a look: it is a fault
-of the library in that browser, or a check that expects something of Chromium's own (its scrollbars, its order of the Tab key).
+developer tools (CDP) and starting options. A page that needs the clipboard gets one of its own, which holds what the page wrote.
+Everything else of the script runs as it stands, so a FAIL needs a look: it is a fault of the library in that browser, or a check
+that expects something of Chromium's own (its scrollbars, its order of the Tab key).
 """
 from __future__ import annotations
 
@@ -88,9 +89,12 @@ def main() -> int:
     api.Page.screenshot = screenshot
     context = api.Browser.new_context
 
-    def new_context(self, **options):  # only Chromium knows a permission for the clipboard
-        options.pop('permissions', None)
-        return context(self, **options)
+    def new_context(self, **options):  # only Chromium lets a script read the clipboard: here a page that needs it gets one of its own
+        wanted = options.pop('permissions', None) or []
+        made = context(self, **options)
+        if 'clipboard-read' in wanted:
+            made.add_init_script("{ let held = ''; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t) => { held = String(t); }, readText: async () => held } }); }")
+        return made
     api.Browser.new_context = new_context
     sys.argv = [str(path), *rest]
     sys.path.insert(0, str(HERE))
