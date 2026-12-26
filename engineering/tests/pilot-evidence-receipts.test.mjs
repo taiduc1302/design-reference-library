@@ -258,6 +258,21 @@ test('two versions that follow the same one: a person is asked for the order, an
   assert.deepEqual(t.holds().filter(h => !h.requirement_id).map(h => h.version), [a2, a3]);
 });
 
+test('when nobody can say which version came first, what only one of them shows is asked about', () => {
+  const t = tender();
+  base(t, ['A', 'two'], ['B', 'bolts']);
+  const x = t.version('Undated reissue', ['p1'], {scope: 'full'});
+  t.page(x, 'p1', 'again', ['A', 'two']);
+  t.close(x);
+  assert.deepEqual(reasons(t), [[null, 'unknown_order']], 'the order comes first: it may answer the rest');
+  t.resolve(t.holds()[0].hold, {evidence: 'the owner does not know either'});
+  assert.deepEqual(reasons(t), [['B', 'gone_without_repeal']]);
+  // The audit comes to the same question by itself.
+  const silent = createLedger();
+  for (const e of t.receipts.events) if (e.body.reason !== 'gone_without_repeal') silent.append(e.kind, e.at, e.cause, e.body);
+  assert.deepEqual(auditReport(silent.events, buildReport(silent.events), {roster}).map(p => p.code), ['DROP_UNASKED']);
+});
+
 test('an addendum that withdraws another one as a whole puts everything that it had settled to a person', () => {
   const t = tender();
   base(t, ['A', 'two'], ['B', 'bolts'], ['D', 'paint']);

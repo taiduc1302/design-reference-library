@@ -4,7 +4,7 @@ Date: 25 December 2026. Criteria: [pilot specifications of 17 November 2026](CHA
 
 ## Evidence receipts (pilot A): PASS
 
-Code: [`engineering/pilots/evidence-receipts/`](../engineering/pilots/evidence-receipts/README.md). Command: `node --test engineering/tests/pilot-evidence-receipts.test.mjs`, 34 tests, 0 failures.
+Code: [`engineering/pilots/evidence-receipts/`](../engineering/pilots/evidence-receipts/README.md). Command: `node --test engineering/tests/pilot-evidence-receipts.test.mjs`, 35 tests, 0 failures.
 
 | Fixture of the specification | Result | What was seen |
 |---|---|---|
@@ -18,9 +18,9 @@ Code: [`engineering/pilots/evidence-receipts/`](../engineering/pilots/evidence-r
 
 Exit criteria:
 
-- **No silent loss**: 120 generated tenders (repeatable, 718 different texts, 3880 holds) keep every text, and the independent audit agrees with every report. 240 more were read twice, once in order and once with their versions arriving in a mixed order: 221 requirements ended with the same text in force, 499 with a question for a person, none with another text. While this test was being written it found one loss: words given on a repeal line did not reach the report. Such a line is now refused and its words belong in `evidence`.
+- **No silent loss**: 120 generated tenders (repeatable, 694 different texts, 3810 holds) keep every text, and the independent audit agrees with every report. 240 more were read twice, once in order and once with their versions arriving in a mixed order: 219 requirements ended with the same text in force, 501 with a question for a person, none with another text. While this test was being written it found one loss: words given on a repeal line did not reach the report. Such a line is now refused and its words belong in `evidence`.
 - **The audit can fail**: a report made with "the last text wins" gives 22 findings. It also names the questions that were never asked in a ledger from which every hold was removed.
-- **The tests can fail**: 84 single faults were put into copies of the code, one at a time (guards removed, last text wins, holds not opened, chain not checked, each repair of the second version undone). Each made at least one test fail. This was a separate run; its script is not part of the repository.
+- **The tests can fail**: 87 single faults were put into copies of the code, one at a time (guards removed, last text wins, holds not opened, chain not checked, each repair of the second version undone). Each made at least one test fail. This was a separate run; its script is not part of the repository.
 - **Failure modes**: the section "What it does not prove" of the pilot's README.
 
 Still not approved, as in the specification: live procurement actions, portal submission, an automatic winner of a conflict, use in a product without its own tests.

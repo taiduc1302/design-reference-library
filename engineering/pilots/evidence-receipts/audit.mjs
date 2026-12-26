@@ -107,6 +107,7 @@ export function auditReport(events, report, {roster, anchor} = {}) {
     if (beside.some(o => !questions.some(h => h.beside === o.version)) || (!before && (i > 0 || v.follows_as_stated) && !questions.length))
       say('ORDER_UNASKED', v.version, 'its place among the versions is not known');
   }
+  const settled = v => ![...open].some(h => holds.get(h).version === v && holds.get(h).reason === 'unknown_order'); // or nobody can say
   for (const [id, {text, version: since}] of inForce) {
     const own = lines.filter(l => l.requirement_id === id);
     const again = v => own.some(l => l.print === text && isAfter(l.version, v)); // a still later version says what is in force
@@ -120,7 +121,7 @@ export function auditReport(events, report, {roster, anchor} = {}) {
     for (const v of versions) {
       const last = events.findLast(e => ['page_extracted', 'page_unreadable', 'scan_closed'].includes(e.kind) && e.body.version === v.version);
       if (last?.kind !== 'scan_closed' || unread(v).length || asked(id, v.version)) continue;
-      const reissued = own.some(l => isAfter(v.version, l.version) && (v.scope === 'full' || read.some(p => p.version === v.version && p.page_id === l.page_id)));
+      const reissued = own.some(l => !isAfter(l.version, v.version) && (isAfter(v.version, l.version) || (settled(v.version) && settled(l.version))) && (v.scope === 'full' || read.some(p => p.version === v.version && p.page_id === l.page_id)));
       if (reissued && !own.some(l => l.version === v.version || isAfter(l.version, v.version)))
         say('DROP_UNASKED', id, `${v.version} was read to the end and does not mention it`);
     }

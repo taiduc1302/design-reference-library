@@ -44,7 +44,7 @@ What happens to a requirement on a page is decided by evidence, never by the ord
 - **Other words with stated evidence, from a later version**: supersession. The old text stays in the report.
 - **Other words in any other case**: conflict. Both texts are kept, the old one stays in force, a person decides.
 - **A stated repeal**: the row stays, marked `REPEALED`.
-- **Gone from a reissued page, or from a full reissue, nothing stated**: a hold, unless a later version shows it again.
+- **Gone from a reissued page, or from a full reissue, nothing stated**: a hold, unless a later version shows it again. When a person has answered that nobody knows which of two versions came first, what only one of them shows is asked about too.
 - **A change without anything older to change**: a hold. Often the id was typed differently.
 - **A version withdraws another one as a whole** (`withdraws: 'Addendum 1'` on the line that says so): a hold on everything that the withdrawn version had settled.
 - **Two versions that follow the same one, or a version that does not say what it follows**: a hold on the order.

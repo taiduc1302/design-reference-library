@@ -196,6 +196,9 @@ export function createReceipts({roster, events = []}) {
     // Two versions that follow the same one have no order between them. Either may have to move.
     for (const v of versions) for (const other of versions) if (v !== other && v.follows && v.follows === other.follows)
       hold(add, 'unknown_order', {version: v.version, beside: other.version}, `"${other.version_id}" follows the same version; which of the two comes first?`);
+    // It comes after the other one, or a person was asked for the order and could not give it.
+    const orderAsked = v => openHolds(state).some(h => h.reason === 'unknown_order' && h.version === v);
+    const mayFollow = (v, other) => after(v, other) || !(after(other, v) || orderAsked(v) || orderAsked(other));
     for (const row of [...state.requirements.values()].filter(r => r.current !== null)) {
       const ask = (reason, version, explain, more) => {
         if (![...state.holds.values()].some(h => h.requirement_id === row.id && h.version === version))
@@ -214,13 +217,13 @@ export function createReceipts({roster, events = []}) {
       for (const p of pages) for (const {withdraws} of p.requirements)
         if (withdraws && state.versions.get(row.since).version_id === withdraws)
           ask('source_withdrawn', p.version, `"${withdraws}" settled what is in force here, and this version withdraws it`);
-      // A later version was read to the end and does not mention it, nor does any version after that.
+      // A version was read to the end and does not mention it, nor does any version after that.
       if (row.current === REPEALED) continue;
       for (const v of versions.filter(x => x.scan === 'COMPLETE')) {
         if (lines.some(l => l.version === v.version || after(l.version, v.version))) continue;
         const reissues = id => v.scope === 'full' || pages.some(p => p.version === v.version && p.page_id === id);
-        if (lines.some(l => after(v.version, l.version) && reissues(l.page_id)))
-          ask('gone_without_repeal', v.version, 'it stood on what this version reissues, is not there any more, and no repeal is stated');
+        if (lines.some(l => mayFollow(v.version, l.version) && reissues(l.page_id)))
+          ask('gone_without_repeal', v.version, 'it stands on what this version reissues, but not in this version, and no repeal is stated');
       }
     }
   }
