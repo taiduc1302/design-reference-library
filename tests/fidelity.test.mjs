@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { entryProblems, groupByFidelity, cropBackground, safeHref, FIDELITY_STATES } from '../gallery/fidelity-model.mjs';
+import { entryProblems, groupByFidelity, statusLine, dimensionLabel, cssUrl, cropBackground, safeHref, FIDELITY_STATES } from '../gallery/fidelity-model.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (path) => JSON.parse(readFileSync(join(ROOT, path), 'utf8'));
@@ -136,4 +136,20 @@ test('entry validation catches missing evidence and unreviewed faithful claims',
   assert.ok(entryProblems({ ...pending, comparison: {} }).some((p) => p.includes('comparison.typography')));
   const groups = groupByFidelity(catalog.entries);
   assert.deepEqual([...groups.keys()], FIDELITY_STATES);
+});
+
+test('the gallery counts the entries it shows, not one with an unknown status', () => {
+  const groups = groupByFidelity([{ fidelity_status: 'SOURCE_FAITHFUL' }, { fidelity_status: 'NEARLY_FAITHFUL' }, null, { fidelity_status: 'LEGACY_GENERIC' }]);
+  assert.equal(statusLine([...groups.values()].flat(), '2026-01-01'), '1 source-based pattern(s), 1 legacy demo(s) \u00b7 catalog updated 2026-01-01');
+});
+
+test('every underscore of a comparison dimension becomes a space', () => {
+  assert.equal(dimensionLabel('small_screen_order'), 'small screen order');
+});
+
+test('an address cannot leave the CSS url it is written into', () => {
+  const plain = 'https://raw.githubusercontent.com/a/b/c%20d.png?x=(1)';
+  assert.equal(cssUrl(plain), `url("${plain}")`);
+  const hostile = safeHref('https://example.com/a.png"), url("https://example.org/b\\\n');
+  assert.equal(cssUrl(hostile), 'url("https://example.com/a.png%22), url(%22https://example.org/b%5C%0A")');
 });

@@ -34,6 +34,11 @@ export function priorityCounts(records) {
   return counts;
 }
 
+/** The name of a source without its owner; an id without an owner is shown whole. */
+export function sourceLabel(id) {
+  return String(id ?? '').replace(/^[^/]*\/(?=.)/, '') || 'Unnamed source';
+}
+
 export function validSourceUrl(value) {
   if (typeof value !== 'string') return false;
   try {

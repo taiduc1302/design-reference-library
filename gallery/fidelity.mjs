@@ -1,4 +1,4 @@
-import { entryProblems, groupByFidelity, cropBackground, safeHref } from './fidelity-model.mjs';
+import { entryProblems, groupByFidelity, statusLine, dimensionLabel, cssUrl, cropBackground, safeHref } from './fidelity-model.mjs';
 
 const CATALOG = '../catalog/visual-fidelity/patterns.json';
 const el = (tag, text, cls) => { const x = document.createElement(tag); if (text !== undefined) x.textContent = text; if (cls) x.className = cls; return x; };
@@ -218,7 +218,7 @@ function originalPreview(entry) {
     if (!url) return;
     box.setAttribute('role', 'img');
     box.setAttribute('aria-label', `${entry.name}: author's published screenshot, cropped`);
-    Object.assign(box.style, { backgroundImage: `url("${url}")`, backgroundSize: geometry.backgroundSize, backgroundPosition: geometry.backgroundPosition });
+    Object.assign(box.style, { backgroundImage: cssUrl(url), backgroundSize: geometry.backgroundSize, backgroundPosition: geometry.backgroundPosition });
     button.remove();
   });
   box.append(button);
@@ -263,7 +263,7 @@ async function renderPort(entry) {
   const details = el('div', undefined, 'details');
   const cmp = el('details'); cmp.append(el('summary', 'Comparison by dimension'));
   const dl = el('dl', undefined, 'cmp');
-  for (const [k, v] of Object.entries(entry.comparison)) { const row = el('div'); row.append(el('dt', k.replace('_', ' ')), el('dd', v)); dl.append(row); }
+  for (const [k, v] of Object.entries(entry.comparison)) { const row = el('div'); row.append(el('dt', dimensionLabel(k)), el('dd', v)); dl.append(row); }
   cmp.append(dl);
 
   const dev = el('details'); dev.append(el('summary', `Deviations (${entry.deviations.length}; ${entry.deviations.filter((d) => d.material).length} material)`));
@@ -282,7 +282,8 @@ async function renderPort(entry) {
   const nr = el('ul'); for (const n of entry.not_run) nr.append(el('li', n)); ev.append(nr);
 
   const actions = el('p', undefined, 'actions');
-  actions.append(link('Open demo', entry.adaptation.demo), ' · ', link(entry.fidelity_status === 'ORIGINAL_CONCEPT' ? 'Notes (NOTES.md)' : 'Provenance (SOURCE.md)', entry.adaptation.provenance));
+  if (entry.adaptation.demo) actions.append(link('Open demo', entry.adaptation.demo), ' · ');
+  actions.append(link(entry.fidelity_status === 'ORIGINAL_CONCEPT' ? 'Notes (NOTES.md)' : 'Provenance (SOURCE.md)', entry.adaptation.provenance));
   if (s.license_copy) actions.append(' · ', link('Licence copy', s.license_copy));
   details.append(cmp, dev, ev, actions);
   card.append(head, src, panels, details);
@@ -291,34 +292,40 @@ async function renderPort(entry) {
 
 async function load() {
   const status = document.getElementById('status');
+  const report = (text) => { const box = document.getElementById('errors'); box.hidden = false; box.append(el('p', text)); };
+  let catalog;
   try {
     const res = await fetch(CATALOG, { cache: 'no-cache' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const catalog = await res.json();
+    catalog = await res.json();
+  } catch (error) {
+    status.textContent = 'Catalog unavailable.';
+    report(`Could not load ${CATALOG} (${error.message}). Serve the repository over HTTP: python -m http.server 8765`);
+    return;
+  }
+  // An entry that cannot be drawn is named; the others are shown.
+  const shown = [];
+  const attempt = async (entry, draw) => { try { await draw(); shown.push(entry); } catch (error) { report(`${entry.id} could not be drawn (${error.message}).`); } };
+  try {
     const problems = catalog.entries.flatMap(entryProblems);
-    if (problems.length) {
-      const box = document.getElementById('errors');
-      box.hidden = false;
-      box.textContent = `Catalog problems: ${problems.join('; ')}`;
-    }
+    if (problems.length) report(`Catalog problems: ${problems.join('; ')}`);
     const groups = groupByFidelity(catalog.entries);
     const ports = document.getElementById('ports');
     for (const state of ['SOURCE_FAITHFUL', 'SOURCE_ADAPTATION_PENDING', 'ORIGINAL_CONCEPT']) {
-      for (const entry of groups.get(state)) ports.append(await renderPort(entry));
+      for (const entry of groups.get(state)) await attempt(entry, async () => ports.append(await renderPort(entry)));
     }
     const legacy = document.getElementById('legacy');
     for (const entry of groups.get('LEGACY_GENERIC')) {
-      const li = el('li');
-      li.append(link(entry.name, entry.adaptation.demo), ' ', pill('LEGACY_GENERIC'), ' ', el('span', entry.note, 'muted'));
-      legacy.append(li);
+      await attempt(entry, () => {
+        const li = el('li');
+        li.append(link(entry.name, entry.adaptation.demo), ' ', pill('LEGACY_GENERIC'), ' ', el('span', entry.note, 'muted'));
+        legacy.append(li);
+      });
     }
-    const sourceCount = catalog.entries.length - groups.get('LEGACY_GENERIC').length;
-    status.textContent = `${sourceCount} source-based pattern(s), ${groups.get('LEGACY_GENERIC').length} legacy demo(s) · catalog updated ${catalog.updated_on}`;
+    status.textContent = statusLine(shown, catalog.updated_on);
   } catch (error) {
-    status.textContent = 'Catalog unavailable.';
-    const box = document.getElementById('errors');
-    box.hidden = false;
-    box.textContent = `Could not load ${CATALOG} (${error.message}). Serve the repository over HTTP: python -m http.server 8765`;
+    status.textContent = 'Catalog not readable.';
+    report(`${CATALOG} was loaded, but its content is not as expected (${error.message}).`);
   }
 }
 

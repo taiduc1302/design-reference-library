@@ -18,6 +18,8 @@ body { margin: 0; background: var(--canvas); color: var(--ink); font-family: Int
 .pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
 #status { font-size: 13px; color: var(--ink-muted); }
 #errors { background: var(--critical-bg); color: var(--critical); border-radius: 8px; padding: 10px 12px; font-size: 14px; }
+#errors p { margin: 0; }
+#errors p + p { margin-top: 6px; }
 .port { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: clamp(16px, 3vw, 28px); margin: 20px 0; box-shadow: var(--shadow); }
 .port-head h2 { margin: 0; font-size: clamp(22px, 3vw, 28px); letter-spacing: -.02em; }
 .source { font-size: 13px; color: var(--ink-muted); line-height: 1.6; overflow-wrap: anywhere; }
