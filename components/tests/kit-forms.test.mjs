@@ -52,10 +52,21 @@ test('questions that depend on an answer', () => {
 
 test('the page: names, ties, no markup from texts, unique ids', () => {
   const evil = '"><img src=x onerror=alert(1)>'; const fields = FIELD_TYPES.map((type, i) => ({ id: `f${i}`, type, label: evil, hint: evil, required: i % 2 === 0, ...(['select', 'radio', 'checks'].includes(type) ? { options: [{ value: evil, label: evil, hint: evil }, 'b'] } : {}), ...(['number', 'range'].includes(type) ? { unit: evil, before: evil } : {}), ...(type === 'range' ? { min: 0, max: 9 } : {}), ...(type === 'textarea' ? { maxLength: 5 } : {}) }));
-  const html = renderForm({ title: evil, text: evil, submit: evil, sections: [{ title: evil, text: evil, fields }] }, { values: Object.fromEntries(fields.map((f) => [f.id, evil])), errors: { f0: evil, '': evil }, action: '/send' });
+  const html = renderForm({ title: evil, text: evil, submit: evil, sections: [{ title: evil, text: evil, fields }] }, { values: Object.fromEntries(fields.map((f) => [f.id, f.type === 'checks' ? [evil] : f.type === 'check' ? true : evil])), errors: { f0: evil, '': evil }, action: '/send' });
   assert.doesNotMatch(html, /<img/); const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]); assert.equal(new Set(ids).size, ids.length);
   for (const [, list] of html.matchAll(/(?:aria-describedby|aria-labelledby|for)="([^"]+)"/g)) for (const id of list.split(' ')) assert.ok(ids.includes(id), id); for (const [, id] of html.matchAll(/<a href="#([^"]+)"/g)) assert.ok(ids.includes(id), id);
   assert.match(html, /enctype="multipart\/form-data"/); assert.match(html, /<textarea[^>]*>\n/); const hidden = renderForm(EXAMPLE_REPORT); assert.match(hidden, /data-field="minutes" hidden/); assert.match(hidden, /id="kf-minutes"[^>]* disabled/); assert.doesNotMatch(renderForm(EXAMPLE_REPORT, { values: { kind: 'delay' } }), /data-field="minutes" hidden/);
+});
+
+test('answers put into the fields stay what they are', () => {
+  const at = (type, a, more) => / value="([^"]*)"/.exec(renderForm(one({ type, ...more }), { values: { a }, decimal: ',' }))[1];
+  for (const [a, want] of [['1.234', '1.234'], ['1.234,5', '1.234,5'], [1234.5, '1234,5'], [1e-7, '0,0000001'], ['12.5', '12.5'], [0, '0'], [null, '']]) { assert.equal(at('number', a), want); if (typeof a === 'number') assert.equal(readNumber(want, ','), a); }
+  for (const [more, a, want] of [[{ min: 0, max: 9 }, 100, '9'], [{ min: 0, max: 10, step: 2.5 }, 3, '2.5'], [{ min: 1, max: 32, step: 10 }, 32, '31'], [{ min: 0, max: 1, step: 0.1 }, 0.3, '0.3'], [{ min: 2, max: 8 }, null, '2'], [{ min: 2, max: 8 }, 'x', '2']]) { assert.equal(at('range', a, more), want); assert.match(renderForm(one({ type: 'range', ...more }), { values: { a } }), new RegExp(`<output for="kf-a">${want}</output>`)); }
+  for (const [field, a, message] of [[{ type: 'checks', options: ['x'] }, 'x', /^options\.values\.a must be a list of texts/], [{ type: 'check' }, 'yes', /^options\.values\.a must be true or false/], [{}, { toString: 1 }, /^options\.values\.a must be a text or a number/]]) refused(() => renderForm(one(field), { values: { a } }), message);
+  refused(() => renderForm(one({}), { values: { b: 'x' } }), /^options\.values\.b is not a field/); refused(() => renderForm(one({}), { errors: { b: 'x' } }), /^options\.errors\.b is not a field/); refused(() => renderForm(one({}), { errors: { a: ['x'] } }), /^options\.errors\.a must be a text/);
+  for (const [more, mode] of [[{}, 'decimal'], [{ whole: true }, 'numeric'], [{ min: -5 }, undefined], [{ min: -5, whole: true }, undefined]]) assert.equal(/ inputmode="(\w+)"/.exec(renderForm(one({ type: 'number', ...more })))?.[1], mode);
+  // Without an address of its own a form would put the answers into the address of the page; an error of a question that is not shown has nothing to lead to.
+  assert.match(renderForm(one({})), /<form [^>]*data-theme="light" method="post">/); const unseen = renderForm(EXAMPLE_REPORT, { errors: { minutes: 'Too many', day: 'No boats' } }); assert.match(unseen, /<li>How late: Too many<\/li>/); assert.match(unseen, /<li><a href="#kf-day" data-to="day">Day: No boats<\/a><\/li>/);
 });
 
 test('wrong descriptions are refused by name', () => {
