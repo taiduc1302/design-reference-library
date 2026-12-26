@@ -630,7 +630,9 @@ test('the item list says where the look of an item comes from, for every kit and
   assert.equal(run('scripts/export_component.py', '--id', 'kit-dashboard', '--out', folder).status, 0);
   assert.match(shown('kit-dashboard', '--lib', folder), /^  look: +design system design-system-city \(not in this copy: export it from a checkout into the same folder\)$/m);
   assert.equal(run('scripts/export_component.py', '--id', 'design-system-city', '--out', folder).status, 0);
-  assert.match(shown('kit-dashboard', '--lib', folder), /^  look: +\S*DESIGN-city\.md /m);
+  const copied = shown('kit-dashboard', '--lib', folder);
+  assert.match(copied, /^  look: +\S*DESIGN-city\.md /m);
+  assert.doesNotMatch(copied, /together with it/, 'the tokens are in the copy already');
 }));
 
 test('what the item list says about a call is true for every kit: brackets, optional arguments, functions that are no part', { skip }, () => withFolder((folder) => {

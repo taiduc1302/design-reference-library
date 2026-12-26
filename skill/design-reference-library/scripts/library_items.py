@@ -342,7 +342,7 @@ def show(item: dict, kind: str, info: dict, lib: Path) -> list[str]:
         out.append(f'  input:    no usage page yet; read {where}' + (f", and the fixture {item['fixtures']}" if item['fixtures'] else ''))
     if item['design_doc']:
         out.append(f"  look:     {item['design_doc']}" + (f"  (design system {item['design_system']})" if item['design_system'] else '') + '  colours, type and what the look is not for')
-        if item['design_system']:
+        if item['design_system'] and kind == 'checkout':
             out.append(f"            its tokens as a stylesheet, for what you add around the item: export {item['design_system']} together with it")
     elif item['design_system']:
         out.append(f"  look:     design system {item['design_system']} (not in this copy: export it from a checkout into the same folder)")
