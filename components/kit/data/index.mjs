@@ -75,16 +75,25 @@ function numberOf(cell, mark) {
   const whole = (n[1] ?? '0').replace(/\D/g, ''); if (/^0\d/.test(whole) || whole.length > 15) return null;
   const value = sign * Number(`${whole}.${n[3] ?? '0'}e${n[4] ?? 0}`); return Number.isFinite(value) ? { value: value === 0 ? 0 : value, unit, decimals: Math.max(0, (n[3] ?? '').length - (n[4] ?? 0)), grouped: n[2] !== undefined } : null;
 }
+const ADDRESS = /^(?:(?:1?\d?\d|2[0-4]\d|25[0-5])(?:\.(?!$)|$)){4}$/;
+/**
+ * How far a column whose cells show the sign `mark` speaks for the other columns: 3 all its cells are numbers, 2 more than half (a price list with one "on
+ * request"), 1 fewer (one 0,5 among notes), 0 it holds lists or names such as 1,2,3 or 01,02 or 1.1.2.
+ */
+function voiceOf(cells, mark) {
+  const known = cells.filter((c) => !MISSING.has(c.trim().toLowerCase())); const bad = known.filter((c) => numberOf(c, mark) === null);
+  return !bad.length ? 3 : bad.some((c) => /^\d+([.,])\s*\d+(?:\1\s*\d+)*$/.test(c.trim())) ? 0 : bad.length * 2 < known.length ? 2 : 1;
+}
 /**
  * What the cells of one column show about the decimal sign: 1.234,5 or 0,25 against 1,234.5 or 0.25. `either`: a cell like 1.234, when no other cell of the
- * column decides. `list`: the first cell like 1,2, when none shows that it is a number (a unit, a minus sign, thousands, an exponent, 0,5 or 4,05): it may be
- * a list of two. `price`: every such cell has two decimals.
+ * column decides. `list`: the first cell like 1,2, when none shows that it is a number (a unit, a minus sign, thousands, an exponent, 0,5, 4,05 or 4805,10): it
+ * may be a list of two, as 2019,2020 and 12,05 are. `price`: every such cell has two decimals. An address such as 192.168.100.200 shows nothing.
  */
 function decimalOf(cells) {
   let comma = 0; let point = 0; let either = null; let list = null; let sure = false; let price = true;
   for (const c of cells) {
-    const s = c.replace(new RegExp(`${UNIT.source}|[\\s()+\u2212-]`, 'gu'), ''); const power = /^\d+([.,])\d+e\d{1,3}$/i.exec(s); if (power) { if (power[1] === ',') { comma += 1; sure = true; } else point += 1; continue; } if (!/^\d[\d.,]*$/.test(s)) continue;
-    if (/^[1-9]\d{0,2}[.,]\d{3}$/.test(s)) either ??= c.trim(); else if (/^(\d{1,3}(\.\d{3})+|\d+),\d+$/.test(s) || /^\d{1,3}(\.\d{3}){2,}$/.test(s)) { comma += 1; list ??= c.trim(); price &&= /^\d+,\d\d$/.test(s); sure ||= s !== c.replace(/\s/g, '') || /^0,|^\d{4}|,0|\.|\d\s\d{3},/.test(c.trim()); } else if (/^(\d{1,3}(,\d{3})+|\d+)\.\d+$/.test(s) || /^\d{1,3}(,\d{3}){2,}$/.test(s)) point += 1;
+    const s = c.replace(new RegExp(`${UNIT.source}|[\\s()+\u2212-]`, 'gu'), ''); const power = /^\d+([.,])\d+e\d{1,3}$/i.exec(s); if (power) { if (power[1] === ',') { comma += 1; sure = true; } else point += 1; continue; } if (!/^\d[\d.,]*$/.test(s) || ADDRESS.test(s)) continue;
+    if (/^[1-9]\d{0,2}[.,]\d{3}$/.test(s)) either ??= c.trim(); else if (/^(\d{1,3}(\.\d{3})+|\d+),\d+$/.test(s) || /^\d{1,3}(\.\d{3}){2,}$/.test(s)) { comma += 1; list ??= c.trim(); price &&= /^\d+,\d\d$/.test(s); sure ||= s !== c.replace(/\s/g, '') || /^0,|\.|\d\s\d{3},|^\d{4,},\d{1,3}$/.test(c.trim()) || (/,0/.test(s) && s.indexOf(',') * 2 + 1 !== s.length); } else if (/^(\d{1,3}(,\d{3})+|\d+)\.\d+$/.test(s) || /^\d{1,3}(,\d{3}){2,}$/.test(s)) point += 1;
   }
   return { mark: comma > point ? ',' : point ? '.' : null, either: comma || point ? null : either, list: comma > point && !sure ? list : null, price };
 }
@@ -135,8 +144,8 @@ function twice(cells) {
   const seen = new Map(); for (const c of cells) { const s = c.text.trim(); if (!/^\d+[.,]\d+$/.test(s)) continue; const key = s.replace(/0+$/, ''); const first = seen.get(key); if (first === undefined) seen.set(key, s); else if (first !== s) return [first, s]; }
   return null;
 }
-/** Names of columns whose 1.1 is a chapter, a place or a version, so that it shows nothing about the decimal sign of the file. */
-const CHAPTER = /(?:^|[^\p{L}])(?:nr|no|pos|position|item|kapitel|chapter|section|abschnitt|version|code|id|level)\.?$/iu;
+/** Names of columns whose 1.1 is a chapter or a version, so that it shows nothing about the decimal sign of the file. Level, position and item are not among them: a water level is measured. */
+const CHAPTER = /^pos\.?$|(?:^|[^\p{L}])(?:nr|no|kapitel|chapter|(?<!cross[ _-])section|abschnitt|version|code|id)\.?$/iu;
 
 /** The type of a column from its cells, or a word about why it stays text. */
 function typeOf(name, cells, mark, dates, wanted) {
@@ -147,7 +156,7 @@ function typeOf(name, cells, mark, dates, wanted) {
     const done = () => { let k = 0; return { type: 'number', values: cells.map((c) => (some.has(c) ? got[k++].value : null)), unit: units[0] ?? '', decimals: got.reduce((a, g) => Math.max(a, g.decimals), 0), grouped: got.some((g) => g.grouped) }; };
     return { bad, units, done, share: known.length ? 1 - bad.length / known.length : 0 };
   };
-  if (wanted === 'text') return asText();
+  if (wanted === 'text' || (!wanted && known.length && known.every((c) => ADDRESS.test(c.text.trim())))) return asText();
   if (wanted === 'number') { const n = numbers(); if (n.bad.length) fail(`column "${name}", ${at(n.bad[0])} is not a number`); if (n.units.length > 1) fail(`column "${name}" holds numbers in ${n.units.map((u) => u || 'no unit').join(' and ')}`); return n.done(); }
   const slash = known.filter((c) => SLASH.test(c.text.trim())); let order = dates; let twoWays = false; let both = null;
   if (slash.length && !order) { const parts = slash.map((c) => SLASH.exec(c.text.trim())); const first = parts.findIndex((p) => +p[1] > 12); const second = parts.findIndex((p) => +p[3] > 12); if (first < 0 !== second < 0) order = first < 0 ? 'mdy' : 'dmy'; else if (first < 0) twoWays = true; else both = [slash[first], slash[second]]; }
@@ -183,20 +192,23 @@ export function readCsv(text, options) {
   const types = o.types ?? {}; if (!plain(types)) fail('options.types must be an object'); for (const [k, v] of Object.entries(types)) { if (!names.includes(k)) fail(`options.types names "${k}", which is not a column; there are ${names.join(', ')}`); oneOf(v, ['text', 'number', 'date'], `options.types["${k}"]`); }
   const cellsOf = names.map((_, i) => lines.map((l) => ({ text: l.cells[i], line: l.line }))); oneOf(o.decimal, ['.', ','], 'options.decimal');
   // Each column shows its own sign, whatever "decimal" says: that answers for the columns that decide nothing. Chapters 1.1 say nothing about a turnover of 1.234.
-  const shown = names.map((n, i) => (types[n] === 'text' || types[n] === 'date' ? { mark: null, either: null, list: null } : decimalOf(cellsOf[i].map((c) => c.text)))); for (const [i, n] of names.entries()) if (types[n] === 'number') shown[i].list = null;
-  const points = shown.filter((d, i) => d.mark === '.' && !CHAPTER.test(names[i])).length; const dotted = cellsOf.some((cells) => cells.slice(0, 200).some((c) => /^\s*\d{1,2}\.\d{1,2}\.\d{4}(?!\d)/.test(c.text)));
+  const shown = names.map((n, i) => (types[n] === 'text' || types[n] === 'date' ? { mark: null, either: null, list: null } : decimalOf(cellsOf[i].map((c) => c.text)))); for (const [i, n] of names.entries()) { if (types[n] === 'number') shown[i].list = null; shown[i].voice = shown[i].mark ? voiceOf(cellsOf[i].map((c) => c.text), shown[i].mark) : 0; }
+  const points = shown.filter((d, i) => d.mark === '.' && d.voice > 1 && !CHAPTER.test(names[i])).length; const dotted = cellsOf.some((cells) => cells.slice(0, 200).some((c) => /^\s*\d{1,2}\.\d{1,2}\.\d{4}(?!\d)/.test(c.text)));
   // "12,50" may be a number or a list, above all between commas. Where another column (or a day like 13.01.2027) shows that the file writes 0,5, a price is a price; the rest is asked about.
-  const proof = dotted || shown.some((d) => d.mark === ',' && (!d.list || (sep !== ',' && (d.price || !points)))); const lists = shown.map((d) => (!o.decimal && d.list && !(d.price && proof) && (sep === ',' || (points > 0 && !proof)) ? d.list : null));
+  const proof = dotted || shown.some((d) => d.mark === ',' && d.voice > (sep === ',' ? 2 : 1) && (!d.list || (sep !== ',' && (d.price || !points)))); const lists = shown.map((d) => (o.decimal !== ',' && d.voice > 1 && d.list && !(d.price && proof) && (sep === ',' || (points > 0 && !proof)) ? d.list : null));
   // A column that decides nothing follows the file: 1.234 is 1234 where others write 12,50. Lists that look like no price count only where nothing else does, and not over a cell like 1,200.
-  const commas = shown.filter((d, i) => d.mark === ',' && (!lists[i] || d.price)).length; const unsure = !commas && !points && lists.some(Boolean);
-  const mark = o.decimal ?? (commas || (unsure && !shown.some((d) => d.either?.includes(','))) ? ',' : '.'); const markOf = (i) => (o.decimal === '.' && shown[i].list ? '.' : shown[i].mark ?? mark);
+  // What may be lists throughout ("12,14") does not outvote as many columns that write 10.50.
+  const comma = shown.filter((d) => d.mark === ',' && d.voice > 1); const listed = lists.filter(Boolean).length; const commas = listed === comma.length && listed <= points ? 0 : shown.filter((d, i) => comma.includes(d) && (!lists[i] || d.price)).length; const unsure = !commas && !points && lists.some(Boolean);
+  const mark = o.decimal ?? (commas || (unsure && !shown.some((d) => d.either?.includes(','))) ? ',' : '.'); // With decimal ".", a "1,2" between commas is a list; "12,50", and what stands between ; or tabs, stays a number.
+  const listOf = (i) => o.decimal === '.' && lists[i] && sep === ',' && !shown[i].price && !proof; const markOf = (i) => (listOf(i) ? '.' : shown[i].mark ?? mark); const hint = shown.some((d) => d.mark === ',' && d.voice === 1 && !d.list);
   /** Whether a cell like 1.234 can be meant the other way: it is asked about unless the whole file writes numbers in one way. */
-  const open = (e) => (e.includes(',') ? sep !== ',' || commas > 0 || lists.some(Boolean) || (dotted && !/\d\s*[$£€¥₹₩]$/.test(e)) : commas ? points > 0 || !proof : sep !== ',' || lists.some(Boolean) || dotted || /\d\s*[$£€¥₹₩]$/.test(e));
+  const open = (e) => hint || (e.includes(',') ? sep !== ',' || commas > 0 || lists.some(Boolean) || (dotted && !/\d\s*[$£€¥₹₩]$/.test(e)) : commas ? points > 0 || !proof : sep !== ',' || lists.some(Boolean) || dotted || /\d\s*[$£€¥₹₩]$/.test(e));
   const inNumber = (c) => /^[^\d,]*\d[\d.\s]*,\d+[^\d,]*$/.test(c) || !c.includes(','); if (guess?.doubt && !(guess.doubt === ',' && lines.every((l) => l.cells.every(inNumber)))) warnings.push(`${sep === '\t' ? 'a tab' : show(sep)} and ${show(guess.doubt)} stand equally often in every line; ${sep === '\t' ? 'the tab' : show(sep)} is taken as the separator. If that is wrong, set separator: ${show(guess.doubt)}`);
   const dates = oneOf(o.dates, ['dmy', 'mdy'], 'options.dates', null);
   const columns = []; const values = names.map((name, i) => {
     const t = typeOf(name, cellsOf[i], markOf(i), dates, types[name]); if (t.warning) warnings.push(t.warning); const e = shown[i].either; const sign = e && /[.,]/.exec(e)[0];
-    if (lists[i] && t.type === 'number') warnings.push(`column "${name}": ${show(lists[i])} is read as a number with "," as the decimal sign; if that is right, set decimal: ","; if it is a list, set types: { ${show(name)}: "text" }`);
+    if (lists[i] && t.type === 'number') warnings.push(`column "${name}": ${show(lists[i])} is read as a number with "," as the decimal sign; if that is right, set ${o.decimal ? `types: { ${show(name)}: "number" }` : 'decimal: ","'}; if it is a list, set types: { ${show(name)}: "text" }`);
+    if (listOf(i) && t.type === 'text') warnings.push(`column "${name}" stays text: ${show(lists[i])} has a ",", and decimal is "."; if it is a list, set types: { ${show(name)}: "text" }, if it is a number, "number"`);
     if (e && t.type === 'number' && !o.decimal && open(e)) warnings.push(`column "${name}": ${show(e)} is read with "${sign}" ${sign === mark ? 'as the decimal sign' : 'between thousands'}; if that is right, set decimal: "${mark}", if not, set decimal: "${mark === '.' ? ',' : '.'}"`);
     const same = t.type === 'number' && !types[name] && !t.unit && t.decimals > 1 ? twice(cellsOf[i]) : null; if (same) warnings.push(`column "${name}": ${show(same[0])} and ${show(same[1])} are read as the same number; if they are names, set types: { ${show(name)}: "text" }, if they are numbers, "number"`);
     columns.push({ name, type: t.type, missing: t.values.filter((v) => v === null).length, ...(t.type === 'number' ? { unit: t.unit, decimals: t.decimals, ...(t.grouped ? { grouped: true } : {}) } : {}) }); return t.values;

@@ -125,6 +125,32 @@ test('csv: no number is off by a thousand without a question', () => {
   assert.deepEqual(readCsv('Datum;Umsatz\n13.01.2027;1,23E+05\n14.01.2027;2,5E+05').rows.map((r) => r.Umsatz), [123000, 250000]);
 });
 
+test('csv: lists of years, rooms and codes are no proof of a decimal comma', () => {
+  const said = (r, name) => r.warnings.filter((w) => w.startsWith(`column "${name}"`)).join();
+  for (const [a, b] of [['2019,2020', '2021,2022'], ['4012,4015', '4013,4016'], ['12345,12350', '12346,12351'], ['12,05', '14,08']]) { const r = readCsv(`Date,List,Hours\n2027-01-13,"${a}",1.250\n2027-01-14,"${b}",2.500`); assert.match(said(r, 'List'), /is read as a number.*"text"/, a); assert.match(said(r, 'Hours'), /"1\.250" is read with/, a); assert.equal(readCsv(`Date,List,Hours\n2027-01-13,"${a}",1.250`, { types: { List: 'text' } }).rows[0].Hours, 1.25); }
+  // Two-digit codes stay text, and lists of two and three as well: they say nothing about the hours.
+  for (const lists of [['01,02', '03,04'], ['12,14', '12,14,16', '13,15']]) assert.deepEqual(readCsv(['Trades,Hours', ...lists.map((l) => `"${l}",1.250`)].join('\n')).rows.map((r) => r.Hours), lists.map(() => 1.25));
+  for (const text of ['Datum,Preis,Menge\n2027-01-05,"4805,10",1.234\n2027-01-06,"2623,45",2.345', 'Datum,Preis,Menge\n2027-01-05,"1234,567",1.234', 'Datum,Preis,Menge\n2027-01-05,"4,05",1.234']) { const r = readCsv(text); assert.equal(r.rows[0].Menge, 1234); assert.deepEqual(r.warnings, [], text); }
+  // As many columns that write 10.50 as columns that may be lists: "1,234" stays 1234, and it is asked about.
+  const seats = readCsv('Date,Seats,Cost,Rate\n2027-01-13,"12,14","1,234",10.50\n2027-01-14,"16,18","2,345",9.95'); assert.deepEqual(seats.rows.map((r) => r.Cost), [1234, 2345]); assert.match(said(seats, 'Cost'), /"1,234" is read with "," between thousands/);
+});
+
+test('csv: a column of notes, addresses or levels does not change the numbers beside it without a question', () => {
+  const said = (r, name) => r.warnings.filter((w) => w.startsWith(`column "${name}"`)).join();
+  const note = readCsv('Date,Note,Seconds\n2027-01-13,ok,1.234\n2027-01-14,"0,5",2.345'); assert.deepEqual(note.rows.map((r) => r.Seconds), [1.234, 2.345]); assert.match(said(note, 'Seconds'), /"1\.234" is read with "\."/);
+  for (const [a, b] of [['10.0.0.1', '192.168.100.200'], ['192.168.100.201', '192.168.100.200']]) for (const sep of [',', ';']) { const r = readCsv([['Client', 'Seconds'], [a, '1.234'], [b, '2.345']].map((l) => l.join(sep)).join('\n')); assert.deepEqual(r.rows, [{ Client: a, Seconds: 1.234 }, { Client: b, Seconds: 2.345 }]); }
+  assert.deepEqual(readCsv('Umsatz;Preis\n1.234.567.890;0,5\n192.168.100.200;1,5').rows.map((r) => r.Umsatz), [1234567890, 192168100200]);
+  // A price list with one "on request" goes on speaking for its file: between commas with a question, between ; without one.
+  const price = (sep) => readCsv([['Preis', 'Umsatz'], ['"0,50"', '1.234'], ['"1,25"', '2.500'], ['auf Anfrage', '3.500']].map((l) => l.join(sep)).join('\n')); assert.deepEqual([price(',').rows[0].Umsatz, price(';').rows[0].Umsatz], [1234, 1234]); assert.match(said(price(','), 'Umsatz'), /between thousands/); assert.equal(said(price(';'), 'Umsatz'), '');
+  for (const [name, fee] of [['Level', '0,25'], ['Water level', '0,25'], ['Weight per item', '$2,50'], ['Position', '0,25'], ['Cross section', '0,25']]) assert.match(said(readCsv(`Date,${name},Fee,Volume\n2027-01-13,1.23,"${fee}",1.234\n2027-01-14,1.35,"${fee}",2.345`), 'Volume'), /"1\.234" is read with/, name);
+});
+
+test('csv: both answers that a warning proposes leave the other columns numbers', () => {
+  const de = 'Preis;Kurs;Breite\n12,50;1.085;52.52\n9,99;1.092;48.13'; assert.match(readCsv(de).warnings.join(), /"Kurs".*decimal: ",".*decimal: "\."/); assert.deepEqual([readCsv(de, { decimal: '.' }).rows[0], readCsv(de, { decimal: '.' }).warnings], [{ Preis: 12.5, Kurs: 1.085, Breite: 52.52 }, []]); assert.equal(readCsv(de, { decimal: ',' }).rows[0].Kurs, 1085);
+  const comma = 'V,Kurs\n"12,50",1.085\n"9,99",1.092'; const r = readCsv(comma, { decimal: '.' }); assert.deepEqual(r.rows[0], { V: 12.5, Kurs: 1.085 }); assert.match(r.warnings.join(), /^column "V": "12,50" is read as a number.*types: \{ "V": "number" \}.*"text"/); assert.deepEqual(readCsv(comma, { decimal: '.', types: { V: 'number' } }), { ...r, warnings: [] });
+  const list = 'Floors,W\n"1,2",3'; assert.match(readCsv(list, { decimal: '.' }).warnings.join(), /^column "Floors" stays text: "1,2" has a ",".*"text".*"number"/); assert.deepEqual(readCsv(list, { decimal: '.', types: { Floors: 'text' } }).warnings, []); assert.equal(readCsv(list, { decimal: '.', types: { Floors: 'number' } }).rows[0].Floors, 1.2);
+});
+
 test('csv: "decimal" answers for the columns that decide nothing; 1.1 and 1.10 are asked about', () => {
   const text = 'Date,Route,V,Kurs,Cost\n2026-10-01,A,"12,50",1.08,"1,200"\n2026-10-02,B,"9,99",1.09,"1,300"'; const r = readCsv(text, { decimal: ',' }); assert.deepEqual([r.rows[0], r.warnings], [{ Date: '2026-10-01', Route: 'A', V: 12.5, Kurs: 1.08, Cost: 1.2 }, []]);
   assert.equal(readCsv(text, { types: { V: 'number' } }).rows[0].V, 12.5); assert.equal(types(readCsv('Floors,W\n"1,2",3', { decimal: '.' })), 'text number'); // the file has a point, so "1,2" is a list
