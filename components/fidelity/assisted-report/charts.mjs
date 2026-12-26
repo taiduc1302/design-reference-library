@@ -26,9 +26,9 @@ const r2 = (n) => Math.round(n * 100) / 100;
 
 export const fmtB = (v) => '$' + v.toFixed(1) + 'B';
 export const fmtPct = (v) => v.toFixed(1) + '%';
-/** waterfall label/tooltip sign (charts.js): totals unsigned, U+2212 minus, + for positive steps */
+/** waterfall label/tooltip sign (charts.js): totals without a plus, U+2212 minus, + for positive steps */
 export function waterfallSign(item) {
-  return item.type === 'total' ? '' : (item.value < 0 ? '−' : '+');
+  return item.value < 0 ? '−' : item.type === 'total' ? '' : '+';
 }
 /** echarts '{value}' style string template */
 export const template = (tpl, value) => tpl.replace('{value}', String(value));
@@ -143,7 +143,7 @@ export function waterfallLayout(wf) {
     let base, len, color;
     if (it.type === 'total') {
       if (run === 0) run = it.value;
-      base = 0; len = run; color = COLORS.NAVY;
+      base = Math.min(0, run); len = Math.abs(run); color = COLORS.NAVY; // a total below zero hangs from the zero line
     } else if (it.value < 0) {
       const after = run + it.value;
       base = after; len = -it.value; color = COLORS.RED; run = after;
@@ -234,20 +234,27 @@ const text = (x, y, str, { size = 11, weight, fill, anchor = 'middle', rotate, o
   + (opacity !== undefined && opacity < 1 ? ` opacity="${r2(opacity)}"` : '') + `>${escapeXml(str)}</text>`;
 const anchorOf = (align) => (align === 'left' ? 'start' : align === 'right' ? 'end' : 'middle');
 
+/* the source writes "FY25" into its labels: the last of its five years */
+const reportYear = (F) => (F.years && F.years.length ? String(F.years[F.years.length - 1]) : 'Latest');
+/** Quarters per axis label. The source labels one of four (20 quarters, 5 labels); other lengths also get about five. */
+export const labelStep = (n) => (n <= 5 ? 1 : n <= 10 ? 2 : 4 * Math.ceil(n / 20));
+
 /**
  * Chart specs keyed by the source's data-chart attribute. Each returns
  * { duration, layout(W, H, measure), draw(L, p, hover), hit(L, x, y), tip(L, hit), label }.
  * p is the eased entrance progress (1 = settled).
+ * fitLabels (not in the source): on a narrow page the donut shrinks until its labels fit, the column labels of the
+ * heatmap wrap and the bars of the waterfall get thinner instead of overlapping.
  */
-export function chartSpec(key, F) {
+export function chartSpec(key, F, { fitLabels = false } = {}) {
   switch (key) {
-    case 'spark-revenue': return spark(F.revenueMonthly, 'FY25 monthly revenue');
-    case 'spark-ebitda': return spark(F.ebitdaMonthly, 'FY25 monthly adjusted EBITDA');
-    case 'spark-fcf': return spark(F.fcfMonthly, 'FY25 monthly free cash flow');
+    case 'spark-revenue': return spark(F.revenueMonthly, `${reportYear(F)} monthly revenue`);
+    case 'spark-ebitda': return spark(F.ebitdaMonthly, `${reportYear(F)} monthly adjusted EBITDA`);
+    case 'spark-fcf': return spark(F.fcfMonthly, `${reportYear(F)} monthly free cash flow`);
     case 'spark-eps': return spark(F.epsTrailing, 'Trailing diluted EPS');
     case 'revenue-area': return lineChart({
       pal: DARK, cats: F.quarters, values: F.revenueByQuarter, name: 'Revenue', smooth: 0.35,
-      grid: { left: 8, right: 40, top: 32, bottom: 8 }, labelInterval: 3, yFmt: '${value}B', tipFmt: fmtB,
+      grid: { left: 8, right: 40, top: 32, bottom: 8 }, labelInterval: labelStep(F.quarters.length) - 1, yFmt: '${value}B', tipFmt: fmtB,
       area: true, markLast: { label: fmtB(F.revenueByQuarter[F.revenueByQuarter.length - 1]) },
       label: `Quarterly revenue, USD billions, ${F.quarters[0]} ${fmtB(F.revenueByQuarter[0])} to ${F.quarters[F.quarters.length - 1]} ${fmtB(F.revenueByQuarter[F.revenueByQuarter.length - 1])}`,
     });
@@ -258,9 +265,9 @@ export function chartSpec(key, F) {
       label: `Adjusted EBITDA margin by year: ${F.years.map((y, i) => `${y} ${F.marginByYear[i]}%`).join(', ')}`,
     });
     case 'segment-bars': return segmentBars(F);
-    case 'cash-waterfall': return waterfall(F);
-    case 'aging-heatmap': return heatmap(F);
-    case 'region-donut': return donut(F);
+    case 'cash-waterfall': return waterfall(F, fitLabels);
+    case 'aging-heatmap': return heatmap(F, fitLabels);
+    case 'region-donut': return donut(F, fitLabels);
     default: return null;
   }
 }
@@ -388,7 +395,7 @@ function segmentBars(F) {
   const scale = niceScale(0, Math.max(...segs.map((s) => s.revenue)));
   return {
     duration: 2.2,
-    label: `FY25 revenue by segment: ${[...segs].reverse().map((s) => `${s.name} ${fmtB(s.revenue)}`).join(', ')}`,
+    label: `${reportYear(F)} revenue by segment: ${[...segs].reverse().map((s) => `${s.name} ${fmtB(s.revenue)}`).join(', ')}`,
     layout(W, H, measure) {
       const font = fontString(13, 500);
       const lw = Math.max(...segs.map((s) => measure(s.name, font)));
@@ -422,17 +429,17 @@ function segmentBars(F) {
     },
     tip(L, h) {
       const b = L.bars[h.index];
-      return { pal: PAPER, head: b.s.name, rows: [{ color: b.color, name: 'FY25 revenue', value: fmtB(b.s.revenue) }] };
+      return { pal: PAPER, head: b.s.name, rows: [{ color: b.color, name: `${reportYear(F)} revenue`, value: fmtB(b.s.revenue) }] };
     },
   };
 }
 
-function waterfall(F) {
+function waterfall(F, fitLabels) {
   const wf = waterfallLayout(F.waterfall);
-  const scale = niceScale(0, Math.max(...wf.map((b) => b.base + b.len)));
+  const scale = niceScale(Math.min(...wf.map((b) => b.base)), Math.max(...wf.map((b) => b.base + b.len)));
   return {
     duration: 2.2,
-    label: `FY25 financial waterfall, USD billions: ${F.waterfall.map((it) => `${it.name} ${waterfallSign(it)}${Math.abs(it.value).toFixed(1)}`).join(', ')}`,
+    label: `${reportYear(F)} financial waterfall, USD billions: ${F.waterfall.map((it) => `${it.name} ${waterfallSign(it)}${Math.abs(it.value).toFixed(1)}`).join(', ')}`,
     layout(W, H, measure) {
       const font = fontString(11);
       const lh = lineHeightOf(measure, font, 11);
@@ -441,10 +448,11 @@ function waterfall(F) {
       const gx = 8 + yl.width + 8, gy = 34, gw = W - 16 - yl.width - 8, gh = H - 34 - 8 - rot - 8;
       const band = gw / wf.length;
       const ypos = (v) => gy + gh - (v - scale.min) / (scale.max - scale.min) * gh;
+      const w = fitLabels ? Math.min(36, band * 0.8) : 36;
       const bars = wf.map((b, i) => {
         const cx = gx + (i + 0.5) * band;
         const y0 = ypos(b.base), y1 = ypos(b.base + b.len);
-        return { ...b, i, cx, x: cx - 18, w: 36, top: y1, bottom: y0 };
+        return { ...b, i, cx, x: cx - w / 2, w, top: y1, bottom: y0 };
       });
       return { W, H, gx, gy, gw, gh, lh, yl, ypos, band, bars };
     },
@@ -477,7 +485,15 @@ function waterfall(F) {
   };
 }
 
-function heatmap(F) {
+/** Words of `label` in as many lines as it takes to stay within `room` (a single long word may still be wider). */
+function wrapLabel(label, room, width) {
+  return String(label).split(' ').reduce((lines, word) => {
+    const longer = lines.length ? `${lines[lines.length - 1]} ${word}` : word;
+    return lines.length && width(longer) > room ? [...lines, word] : [...lines.slice(0, -1), longer];
+  }, []);
+}
+
+function heatmap(F, fitLabels) {
   const A = F.aging;
   const cells = heatmapCells(A);
   return {
@@ -487,18 +503,20 @@ function heatmap(F) {
       const xf = fontString(11, 600), yf = fontString(12.5, 500);
       const lh = lineHeightOf(measure, xf, 11);
       const yw = Math.max(...A.bands.map((b) => measure(b, yf)));
-      const gx = 8 + yw + 8, gy = 8 + lh + 8, gw = W - 16 - yw - 8, gh = H - 16 - lh - 8;
-      const bw = gw / A.buckets.length, bh = gh / A.bands.length;
+      const gx = 8 + yw + 8, gw = W - 16 - yw - 8, bw = gw / A.buckets.length;
+      const heads = A.buckets.map((b) => (fitLabels ? wrapLabel(b, bw - 4, (s) => measure(s, xf)) : [b]));
+      const headH = lh * Math.max(...heads.map((h) => h.length));
+      const gy = 8 + headH + 8, gh = H - 16 - headH - 8, bh = gh / A.bands.length;
       const rects = cells.map((c) => {
         const px = gx + (c.j + 0.5) * bw, py = gy + (c.i + 0.5) * bh;
         // ECharts 5.5.1 heatmap on a cartesian grid: the cell is the exact band rectangle
         return { ...c, px, py, x: px - bw / 2, y: py - bh / 2, w: bw, h: bh };
       });
-      return { W, H, gx, gy, gw, gh, lh, bw, bh, rects };
+      return { W, H, gx, gy, gw, gh, lh, bw, bh, rects, heads };
     },
     draw(L, p, hover) {
       let s = '';
-      A.buckets.forEach((b, j) => { s += text(L.gx + (j + 0.5) * L.bw, L.gy - 8 - L.lh / 2, b, { weight: 600, fill: PAPER.label }); });
+      L.heads.forEach((lines, j) => lines.forEach((line, k) => { s += text(L.gx + (j + 0.5) * L.bw, L.gy - 8 - L.lh * (lines.length - 1 - k) - L.lh / 2, line, { weight: 600, fill: PAPER.label }); }));
       A.bands.forEach((b, i) => { s += text(L.gx - 8, L.gy + (i + 0.5) * L.bh, b, { size: 12.5, weight: 500, fill: COLORS.NAVY, anchor: 'end' }); });
       for (const c of L.rects) {
         const hot = hover && hover.i === c.i && hover.j === c.j;
@@ -518,7 +536,7 @@ function heatmap(F) {
   };
 }
 
-function donut(F) {
+function donut(F, fitLabels) {
   const data = [
     { name: 'Americas', value: F.regions[0].share, color: COLORS.NAVY },
     { name: 'EMEA', value: F.regions[1].share, color: COLORS.GREEN },
@@ -529,10 +547,16 @@ function donut(F) {
   const angles = pieAngles(data.map((d) => d.value));
   return {
     duration: 2.2,
-    label: `Revenue by region, share of FY25 revenue: ${data.map((d) => `${d.name} ${d.value}%`).join(', ')}`,
-    layout(W, H) {
+    label: `Revenue by region, share of ${reportYear(F)} revenue: ${data.map((d) => `${d.name} ${d.value}%`).join(', ')}`,
+    layout(W, H, measure) {
       const R = Math.min(W, H) / 2;
-      return { W, H, cx: W / 2, cy: H / 2, r0: R * 0.62, r: R * 0.84 };
+      let r = R * 0.84;
+      if (fitLabels) data.forEach((d, i) => { // pieLabel(): 15 px along the ray, 15 px sideways, 5 px gap, then the text
+        const nx = Math.abs(Math.cos(angles[i].mid));
+        const room = W / 2 - 20 - 15 * nx - Math.max(measure(d.name, `12px ${FONT}`), measure(`${angles[i].percent}%`, `12px ${FONT}`));
+        if (nx * r > room) r = Math.max(24, room / nx);
+      });
+      return { W, H, cx: W / 2, cy: H / 2, r0: r === R * 0.84 ? R * 0.62 : r * 0.62 / 0.84, r };
     },
     draw(L, p, hover) {
       let s = '';
@@ -576,8 +600,8 @@ function canvasMeasure() {
 /**
  * Render chart `key` into `el` and play its entrance. Returns { destroy, rerender }.
  */
-export function mountChart(el, key, F, { reduce = false } = {}) {
-  const spec = chartSpec(key, F);
+export function mountChart(el, key, F, { reduce = false, fitLabels = false } = {}) {
+  const spec = chartSpec(key, F, { fitLabels });
   if (!spec) return null;
   const id = `arc${++uid}-`;
   const measure = canvasMeasure();
@@ -659,13 +683,13 @@ export function mountChart(el, key, F, { reduce = false } = {}) {
 }
 
 /** Lazy init like charts.js boot(): each chart builds the first time 25 % of it is visible. */
-export function initCharts(root, F, { reduce = false } = {}) {
+export function initCharts(root, F, { reduce = false, fitLabels = false } = {}) {
   const els = [...root.querySelectorAll('[data-chart]')];
   const charts = [];
   let io = null;
   const ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
   let destroyed = false;
-  const build = (el) => ready.then(() => { if (!destroyed) charts.push(mountChart(el, el.dataset.chart, F, { reduce })); });
+  const build = (el) => ready.then(() => { if (!destroyed) charts.push(mountChart(el, el.dataset.chart, F, { reduce, fitLabels })); });
   if (reduce || typeof IntersectionObserver === 'undefined') {
     els.forEach(build);
   } else {

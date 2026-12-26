@@ -70,10 +70,31 @@ export const TOPIC_RX = [
   [/receivab|aging|overdue/, '7'],
   [/outlook|closing|guidance|next year/, '8'],
 ];
-export function matchSpokenTopic(heard) {
+/* the part of the page each topic number stands for: the targets of the author's nine chapters, in order */
+const TOPIC_TARGETS = ['top', 'chart-revenue', 'chart-margin', 'chart-segbars', 'chart-regions', 'chart-waterfall', 'chart-table', 'chart-aging', 'closing'];
+/**
+ * What a spoken answer asks for: 'full', a chapter number as a string, or null. Without `chapters` the number counts the
+ * author's nine; with them it is the chapter whose title was said, or the one that shows the part of the page the words
+ * stand for, so a briefing with fewer or other chapters does not start the wrong one.
+ */
+export function matchSpokenTopic(heard, chapters) {
   const h = String(heard).toLowerCase();
-  for (const [rx, target] of TOPIC_RX) if (rx.test(h)) return target;
-  return null;
+  if (!chapters) { for (const [rx, target] of TOPIC_RX) if (rx.test(h)) return target; return null; }
+  const at = (test) => { const i = chapters.findIndex(test); return i < 0 ? null : String(i); };
+  const title = (c) => String(c.title || c.id || '').toLowerCase();
+  const said = at((c) => title(c) === h.trim());
+  if (said) return said;
+  for (const [rx, target] of TOPIC_RX) {
+    if (!rx.test(h)) continue;
+    const i = target === 'full' ? target : at((c) => c.target === TOPIC_TARGETS[target]);
+    if (i) return i;
+  }
+  return at((c) => title(c) && h.includes(title(c)));
+}
+/** Two chapter titles for the "say …" hint of the menu: segments and cash flow as in the source, else the first ones. */
+export function spokenExamples(chapters) {
+  const first = chapters.filter((c) => c.target === 'chart-segbars' || c.target === 'chart-waterfall');
+  return [...new Set([...first, ...chapters].map((c) => String(c.title || c.id).toLowerCase()))].slice(0, 2);
 }
 
 /** Keys that scroll the page (voice.js): they count as the user taking over. */

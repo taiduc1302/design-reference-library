@@ -4,7 +4,7 @@
  * (MIT, Copyright (c) 2026 Gus Bavia; see LICENSE-assisted-report.txt).
  *
  * renderAssistedReport(report, options) -> escaped HTML string of the whole page
- *   (index.html markup; readable without JavaScript, transcript included).
+ *   (index.html markup, transcript included; the charts are drawn by the mount).
  * mountAssistedReport(host, report, options) -> live page: reveals, scrubbed
  *   choreography, SVG charts, counters, shaders, guided briefing.
  * No network access, no dependencies. Provenance and deviations: SOURCE.md.
@@ -150,6 +150,7 @@ function validateBriefing(B) {
     needSeconds(c.duration, `${f}.duration`); needCues(c.cues, `${f}.cues`);
     needSeconds(c.detailDuration, `${f}.detailDuration`); needCues(c.detailCues, `${f}.detailCues`);
   });
+  if (given(B.menuTitle)) needStr(B.menuTitle, 'briefing.menuTitle');
   needObj(B.lines, 'briefing.lines');
   for (const k of ['greeting', 'anything']) {
     const l = B.lines[k], f = `briefing.lines.${k}`;
@@ -160,8 +161,8 @@ function validateBriefing(B) {
 /**
  * Check every member the page reads and return the report. A missing or wrong one throws a TypeError that starts with
  * "assisted-report: " and the path of the member. Optional: copy.title, chapters[].id (neither is drawn), a KPI's
- * prefix, suffix, delta and decimals, a tile's chart, a waterfall item's type, a face's tone, and the series of a
- * sparkline that no tile draws; null is the same as leaving them out.
+ * prefix, suffix, delta and decimals, a tile's chart, a waterfall item's type, a face's tone, briefing.menuTitle, and
+ * the series of a sparkline that no tile draws; null is the same as leaving them out.
  */
 export function validateReport(report) {
   needObj(report, 'report');
@@ -185,7 +186,12 @@ function safePrefix(p) {
 /* ------------------------------------------------------------- rendering */
 const rich = (parts) => parts.map((x) => (typeof x === 'string' ? escapeHtml(x)
   : x.hl !== undefined ? `<em class="ar-hl">${escapeHtml(x.hl)}</em>` : `<strong>${escapeHtml(x.strong)}</strong>`)).join('');
-const face = (f) => `<div class="ar-face3d ar-${f.tone === 'neg' ? 'neg' : 'pos'}"><small>${escapeHtml(f.label)}</small><b>${escapeHtml(f.value)}</b><i>${escapeHtml(f.note)}</i></div>`;
+/* The source always has four tiles and four segment cards; a row of one to three is stretched to fill the page. */
+const few = (items) => (items.length < 4 ? ' ar-few' : '');
+/* The stylesheet has four sides for the cube and six places on the orbit, as in the source. With fewer faces they are
+   spread evenly over the turn, so that no part of it is empty. */
+const place = (i, n, places, radius) => (n === places ? '' : ` style="transform: rotateY(${+(360 * i / n).toFixed(2)}deg) translateZ(${radius}px)"`);
+const face = (f, style) => `<div class="ar-face3d ar-${f.tone === 'neg' ? 'neg' : 'pos'}"${style}><small>${escapeHtml(f.label)}</small><b>${escapeHtml(f.value)}</b><i>${escapeHtml(f.note)}</i></div>`;
 
 function chartPanel(id, chart, key, F, { enter = 'iso', short = false } = {}) {
   const spec = chartSpec(key, F);
@@ -205,7 +211,7 @@ function transcript(B, id) {
 
 /**
  * The whole page as an escaped HTML string; needs no DOM. options: idPrefix ('ar'); null is the same as no options.
- * With the stylesheet the texts stay hidden until mountAssistedReport() runs, except where scripting is off.
+ * A page that never mounts it shows the texts only where scripting is off: until then the reveals keep them hidden.
  */
 export function renderAssistedReport(report, options = {}) {
   validateReport(report);
@@ -272,12 +278,12 @@ export function renderAssistedReport(report, options = {}) {
       <span class="ar-hero-tag">${escapeHtml(C.hero.tag)}</span>
     </div>
     <div class="ar-hero-cube-stage" aria-hidden="true">
-      <div class="ar-hero-cube">${C.hero.cube.map(face).join('')}</div>
+      <div class="ar-hero-cube">${C.hero.cube.map((f, i, a) => face(f, place(i, a.length, 4, a.length === 3 ? 72.17 : 0))).join('')}</div>
     </div>
   </div>
   <div class="ar-scroll-cue" aria-hidden="true">${escapeHtml(C.hero.scrollCue)}</div>
   </div>
-  <div class="ar-kpis" data-stagger="90">${kpis}
+  <div class="ar-kpis${few(C.kpis)}" data-stagger="90">${kpis}
   </div>
 </section>
 
@@ -319,7 +325,7 @@ export function renderAssistedReport(report, options = {}) {
         <h2 data-split>${escapeHtml(C.segments.headline)}</h2>
         <p data-reveal="up">${rich(C.segments.body)}</p>
       </div>
-      <div class="ar-seg-grid" data-stagger="90">${segCards}
+      <div class="ar-seg-grid${few(F.segments)}" data-stagger="90">${segCards}
       </div>
       ${chartPanel(id('chart-segbars'), C.segments.chart, 'segment-bars', F, { short: true })}
     </div>
@@ -378,7 +384,7 @@ export function renderAssistedReport(report, options = {}) {
   <section class="ar-closing" id="${id('closing')}">
     <div class="ar-wrap">
       <div class="ar-cube-stage" aria-hidden="true">
-        <div class="ar-orbit">${C.closing.orbit.map(face).join('')}</div>
+        <div class="ar-orbit">${C.closing.orbit.map((f, i, a) => face(f, place(i, a.length, 6, 310))).join('')}</div>
       </div>
       <span class="ar-eyebrow" data-reveal="fade">${escapeHtml(C.closing.eyebrow)}</span>
       <h2 data-reveal="mask">${escapeHtml(C.closing.headline)}</h2>
@@ -403,7 +409,8 @@ const mq = (q) => (typeof matchMedia === 'function' ? matchMedia(q).matches : fa
 /**
  * Mount the live page into `host`.
  * options: idPrefix ('ar'), reducedMotion (default: the media query), shaders (true),
- * paperWarp (true), storageKey for the CC preference.
+ * paperWarp (true), storageKey for the CC preference, fitLabels (false, as the source: at phone
+ * width long region names, the heatmap's column labels and more than seven waterfall bars collide).
  */
 export function mountAssistedReport(host, report, options = {}) {
   if (!host || typeof host.querySelector !== 'function') fail('host', 'must be a DOM element');
@@ -428,14 +435,14 @@ export function mountAssistedReport(host, report, options = {}) {
   if (!reduce && options.paperWarp !== false) {
     try { warp = new PaperWarp(root.querySelector('.ar-paper-lines')).start(); } catch { warp = null; }
   }
-  const charts = initCharts(root, F, { reduce });
+  const charts = initCharts(root, F, { reduce, fitLabels: options.fitLabels === true });
   const counters = initCounters(root, { reduce });
   const motion = initMotion(root, {
     reduce, fine,
     onAnchor: (el) => { if (el.tagName === 'DETAILS') { el.open = true; el.querySelector('summary').focus({ preventScroll: true }); } },
   });
   const targets = B.chapters.map((c) => root.querySelector(`[id="${idPrefix}-${c.target}"]`));
-  const voice = mountVoice(root, { chapters: B.chapters, lines: B.lines, idPrefix, reduce, targetOf: (i) => targets[i], storageKey: options.storageKey });
+  const voice = mountVoice(root, { chapters: B.chapters, lines: B.lines, menuTitle: B.menuTitle ?? undefined, idPrefix, reduce, targetOf: (i) => targets[i], storageKey: options.storageKey });
 
   return {
     root,
