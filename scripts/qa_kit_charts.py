@@ -14,11 +14,15 @@
    errors, no request leaves 127.0.0.1.
 3. Keyboard path of the tooltips (focus, arrow keys, Home/End, Escape), a hostile host stylesheet (charts must
    not change), forced colours (charts stay visible, system colours).
+4. TYPES — the chart types that the kit draws with its own code (stacked bars, donut, waterfall, calendar, bullet,
+   scatter): at 1440/390/320 px no two labels overlap, none is cut off or larger than its part; the pointer finds the
+   ring part from the ring and from its legend row; the arrow keys of the calendar move by a day and by a week; in
+   forced colours every part has a sign of its own; textures appear only with options.patterns or in forced colours.
 
 Nothing from an upstream checkout is needed or executed; the ports' own QA scripts cover port-versus-source.
 
 Usage
-    python scripts/qa_kit_charts.py [--only equivalence,gallery,keyboard,hostile,forced] [--case line.city,...] [--evidence]
+    python scripts/qa_kit_charts.py [--only equivalence,gallery,keyboard,hostile,forced,types] [--case line.city,...] [--evidence]
 """
 from __future__ import annotations
 
@@ -318,13 +322,96 @@ def run_forced(browser, base, report, evidence_shots):
     ctx.close()
 
 
+TEXT_AUDIT = """[...document.querySelectorAll('svg.kcx')].map((svg) => {
+  const id = svg.closest('[data-case]').dataset.case;
+  const frame = svg.getBoundingClientRect();
+  const texts = [...svg.querySelectorAll('text')].map((t) => { const b = t.getBoundingClientRect(); return { t: t.firstChild?.data ?? '', x0: b.left, x1: b.right, y0: b.top + 2, y1: b.bottom - 2, on: t.classList.contains('kcx__on') && t.parentNode.querySelector('.kcm').getBoundingClientRect().toJSON() }; });
+  const faults = [];
+  texts.forEach((a, i) => {
+    if (a.x0 < frame.left - 1 || a.x1 > frame.right + 1 || a.y0 < frame.top - 1 || a.y1 > frame.bottom + 1) faults.push(`"${a.t}" is cut off at the edge`);
+    if (a.on && (a.x0 < a.on.left - 0.5 || a.x1 > a.on.right + 0.5 || a.y0 < a.on.top - 0.5 || a.y1 > a.on.bottom + 0.5)) faults.push(`"${a.t}" is larger than its part`);
+    for (const b of texts.slice(i + 1)) if (Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 0.5 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 0.5) faults.push(`"${a.t}" and "${b.t}" overlap`);
+  });
+  return { id, texts: texts.length, faults };
+})"""
+# what a reader sees of each part in forced colours: its fill, and whether its texture (or its growing square) is shown
+SIGN_AUDIT = """[...document.querySelectorAll('svg.kcx')].map((svg) => {
+  const signs = new Map();
+  for (const g of svg.querySelectorAll('.kcx__legend [data-kc-t], g[data-kc-t]')) {
+    const m = g.querySelector('.kcm'); if (!m) continue;
+    const t = g.querySelector('.kcm-t'); const s = getComputedStyle(m);
+    const shape = m.classList.contains('kcm-dot') ? m.getAttribute('d').replace(/[-\\d.\\s]/g, '') : '';
+    signs.set(g.getAttribute('style').split(',')[0], `${s.fill} ${s.stroke} ${t && getComputedStyle(t).display !== 'none' ? t.getAttribute('fill').replace(/.*-/, '') : 'plain'} ${shape}`);
+  }
+  const cells = [...svg.querySelectorAll('.kcm-size')];
+  return { id: svg.closest('[data-case]').dataset.case, parts: signs.size, signs: new Set(signs.values()).size, cells: cells.length, hidden: cells.filter((c) => getComputedStyle(c).display === 'none').length };
+})"""
+
+
+def run_types(browser, base, report):
+    """The chart types of the kit's own: labels at three widths, pointer and arrow keys, signs without colour."""
+    entry = report['types'] = {'texts': {}, 'pointer': 0, 'signs': []}
+    for width in (1440, 390, 320):
+        ctx, page = open_gallery(browser, base, report, f'types {width}px', width, True)
+        audit = page.evaluate(TEXT_AUDIT)
+        entry['texts'][width] = sum(c['texts'] for c in audit)
+        if len(audit) < 6 or not entry['texts'][width]:
+            report['failures'].append(f'types {width}px: only {len(audit)} charts found')
+        for c in audit:
+            report['failures'].extend(f"types {width}px {c['id']}: {f}" for f in c['faults'][:6])
+        if width == 1440:
+            tip = lambda case: page.evaluate(f"(() => {{ const t = document.querySelector('[data-case=\"{case}\"] .kc-tip'); return t.dataset.on === 'true' ? t.textContent : ''; }})()")
+            # donut: the label of a part and its legend row lead to the same part, the hole and the far corner to none
+            for name in ('Harbour Loop', 'North Quay', 'Airport Link'):
+                k = page.evaluate(f"[...document.querySelectorAll('[data-case=\"donut\"] .kcx__cat')].findIndex((t) => t.textContent === '{name}')")
+                for where, sel in (('ring', f"[...document.querySelectorAll('[data-case=\"donut\"] .kcx__on')][{k}]"), ('legend', f"[...document.querySelectorAll('[data-case=\"donut\"] .kcx__cat')][{k}]")):
+                    page.evaluate(f"{sel}.scrollIntoView({{ block: 'center' }})")
+                    x, y = page.evaluate(f"(() => {{ const b = {sel}.getBoundingClientRect(); return [(b.left + b.right) / 2, (b.top + b.bottom) / 2]; }})()")
+                    page.mouse.move(x, y)
+                    entry['pointer'] += 1
+                    if not tip('donut').startswith(name):
+                        report['failures'].append(f"types donut: the pointer on the {where} of {name} shows '{tip('donut')[:60]}'")
+            x, y = page.evaluate("(() => { const b = document.querySelector('[data-case=\"donut\"] .kcx__big').getBoundingClientRect(); return [(b.left + b.right) / 2, (b.top + b.bottom) / 2]; })()")
+            page.mouse.move(x, y)
+            entry['pointer'] += 1
+            if tip('donut'):
+                report['failures'].append(f"types donut: the pointer in the hole shows '{tip('donut')[:60]}'")
+            page.mouse.move(2, 2)
+            # calendar: Down is the next day, Right the next week, and an arrow that leaves the chart stays where it is
+            page.focus('[data-case="calendar"] .kc__plot[tabindex]')
+            steps = []
+            for key in ('Home', 'ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'ArrowLeft', 'End', 'ArrowRight'):
+                page.keyboard.press(key)
+                steps.append(tip('calendar'))
+            expected = ['Wed, Jan 1', 'Thu, Jan 2', 'Thu, Jan 9', 'Wed, Jan 8', 'Wed, Jan 1', 'Wed, Jan 1', 'Wed, Dec 31', 'Wed, Dec 31']
+            entry['calendar_keys'] = [s[:12] for s in steps]
+            if any(not s.startswith(e + ',') for s, e in zip(steps, expected)):
+                report['failures'].append(f'types calendar: arrow keys lead to {steps}, expected {expected}')
+        ctx.close()
+    ctx, page = open_gallery(browser, base, report, 'types forced-colors', 1024, True, forced_colors='active')
+    for c in page.evaluate(SIGN_AUDIT):
+        entry['signs'].append(c)
+        if c['parts'] != c['signs']:
+            report['failures'].append(f"types forced-colors {c['id']}: {c['parts']} parts but only {c['signs']} different signs")
+        if c['hidden']:
+            report['failures'].append(f"types forced-colors {c['id']}: {c['hidden']} of {c['cells']} day squares are hidden")
+    ctx.close()
+    ctx, page = open_gallery(browser, base, report, 'types', 1024, True)
+    shown = page.evaluate("[...document.querySelectorAll('svg.kcx')].map((s) => [s.closest('[data-case]').dataset.case, !!s.closest('[data-kc-patterns]'), [...s.querySelectorAll('.kcm-t, .kcm-size')].some((t) => getComputedStyle(t).display !== 'none')])")
+    for case, wanted, seen in shown:
+        if wanted != seen:
+            report['failures'].append(f"types {case}: textures are {'shown' if seen else 'hidden'}, options.patterns is {wanted}")
+    ctx.close()
+    print(f"  types: {len(entry['signs'])} charts, {entry['texts'][1440]} labels at 1440 px, {entry['texts'][390]} at 390 px, {entry['pointer']} pointer positions, most signs in forced colours {max(c['signs'] for c in entry['signs'])}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--only', help='comma-separated parts: equivalence,gallery,keyboard,hostile,forced')
+    parser.add_argument('--only', help='comma-separated parts: equivalence,gallery,keyboard,hostile,forced,types')
     parser.add_argument('--case', help='comma-separated equivalence cases')
     parser.add_argument('--evidence', action='store_true', help='copy small evidence images and the report to docs/evidence/kit-charts')
     args = parser.parse_args()
-    all_parts = ['equivalence', 'gallery', 'keyboard', 'hostile', 'forced']
+    all_parts = ['equivalence', 'gallery', 'keyboard', 'hostile', 'forced', 'types']
     parts = known_names(parser, '--only', args.only, all_parts) or all_parts
     if args.case and 'equivalence' not in parts:
         parser.error('--case needs the part equivalence')
@@ -350,6 +437,8 @@ def main():
                 run_hostile(browser, base, report, evidence_shots)
             if 'forced' in parts:
                 run_forced(browser, base, report, evidence_shots)
+            if 'types' in parts:
+                run_types(browser, base, report)
             browser.close()
     finally:
         server.shutdown()
