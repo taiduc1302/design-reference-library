@@ -82,7 +82,7 @@
         "acceptance": "docs/PILOT_ACCEPTANCE_2026-12-25.md",
         "recorded_on": "2026-12-25",
         "local_result": "PASS",
-        "proves": "Hand-typed SVG, DXF and GLB sources agree with a hand-made reference; flipped Y, wrong units, swapped axes and changed files fail with an explanation",
+        "proves": "Hand-typed SVG, DXF and GLB sources agree with a hand-made reference, and so do a plan, a section and a body drawn from one model; flipped Y, wrong units, swapped axes and changed files fail with an explanation",
         "does_not_prove": "Anything about the upstream project, which was not run; quantities of a real project; curves, terrain or survey datums",
         "upstream_commit": "de8fece3c70618d61ae25e0b272678a2cb179e63",
         "upstream_run": "NOT_RUN",

@@ -21,13 +21,13 @@ The demo prints [`sample-report.md`](sample-report.md).
 | `state.mjs` | What the events add up to: one step per event, no decisions. |
 | `receipts.mjs` | The six commands and all rules. Start with `place()` (one requirement on one page), then `askAcrossVersions()` (what only several versions together show). |
 | `report.mjs` | The report, as data and as Markdown: what is left to do, what is in force and why, and a log of every decision, change, question and duplicate. |
-| `audit.mjs` | A second opinion from the raw events. It shares no logic with the other files and works out for itself which questions the pages raise. |
+| `audit.mjs` | A second opinion from the raw events. It shares only the ledger's hashing with the other files and works out for itself which questions the pages raise. |
 
 ## Commands
 
 | Command | Receipt | What stops it |
 |---|---|---|
-| `discover` | the file's hash, its label, the version it follows, its list of pages | a known file with another page list, order or authority |
+| `discover` | the file's hash, its label, the version it follows, its list of pages | a known file with another page list, order or authority; a second document in the same ledger |
 | `extract` | the page's hash and the requirements on it, or the reason why it could not be read | nothing: doubts become holds |
 | `closeScan` | `COMPLETE`, or `INCOMPLETE` with the missing and unreadable pages of the list | nothing |
 | `review` | a person's signed decision on one text, `accepted` or `rejected` | not a person on the roster, no or a wrong signature, no evidence, another document, an old text, an open hold, signed before the latest evidence |
