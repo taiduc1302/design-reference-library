@@ -1,9 +1,18 @@
 /* Dashboard kit — the `contrast: 'aa'` option: text that the author's colours leave below 4.5:1 gets a colour
-   of the same hue that reaches it. Nothing here applies without `data-kd-contrast='aa'`, which an item writes on
-   its root when it gets the option and which a page may set once on any ancestor (for example <html>).
-   Text only: the focus ring, borders, dots and icons of one colour family follow their text, all others stay the
-   author's. scripts/qa_kit_dashboard.py (step `aa`) measures every text of every item against what is painted
-   behind it. Imported last: it overrides the family sheets. */
+   of the same hue that reaches it, and a focus ring below 3:1 a darker one. Nothing here applies without
+   `data-kd-contrast='aa'`, which an item writes on its root when it gets the option and which a page may set once
+   on any ancestor (for example <html>).
+   Text and focus rings only: icons of one colour family follow their text, borders and dots stay the author's.
+   scripts/qa_kit_dashboard.py (step `aa`) measures every text of every item against what is painted behind it, and
+   the ring of every kind of control. Imported last: it overrides the family sheets. */
+
+/* Focus rings on a light surface: #04A8D1 is 2.78:1 on white. On the navy of the sidebar and the panels it stays. */
+[data-kd-contrast='aa'] :is(.cty-ico, .cty-tile, .cty-toggle__btn, .kd-table__scroll, .kd-table button, .kd-table input, .kd-table select, .kd-block a, .kd-block button):focus-visible { outline-color: #0066CC !important; }
+/* The author's ring lies outside these buttons, where the box around them cuts it off: here it lies inside. */
+[data-kd-contrast='aa'] :is(.cty-ico, .cty-close, .cty-toggle__btn):focus-visible { outline-offset: -2px; }
+[data-kd-contrast='aa'] .cty-toggle__btn[aria-pressed='true']:focus-visible { outline-color: #fff !important; outline-offset: -4px; }
+/* The author's ring of a card lies under its explanation, which may have any colour: here it lies on top, with a white line inside. */
+[data-kd-contrast='aa'] .cty-card:focus-visible::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: inherit; box-shadow: 0 0 0 2px #0066CC inset, 0 0 0 4px #fff inset; pointer-events: none; }
 
 /* Stat card: row labels #999999 (2.85:1), the muted red #C75B5B as text and under white text (4.14:1), and the
    notes of the explanation at 85–90 % opacity. */
@@ -23,8 +32,9 @@
 [data-kd-contrast='aa'] .kd-filter :is([style*='color:rgba(255,255,255,0.4)'], [style*='color:rgba(255,255,255,0.5)'], [style*='color:rgba(255,255,255,0.6)'], [style*='color:rgba(255,255,255,0.65)']) { color: rgba(255, 255, 255, 0.85) !important; }
 [data-kd-contrast='aa'] .kd-filter .kd-filter__n { color: rgba(255, 255, 255, 0.85); }
 [data-kd-contrast='aa'] .kd-filter .kd-filter__btn[aria-disabled='true'] { opacity: 1; border: 1px dashed rgba(255, 255, 255, 0.45); background: transparent; color: rgba(255, 255, 255, 0.85); }
-/* The pane lets 30 % of the page through; 8 % keeps the text clear of whatever lies under it. */
-[data-kd-contrast='aa'] .kd-panel .cty-panel__backdrop { background: rgba(0, 45, 72, 0.92); }
+/* The author's pane is glass: 30 % of the page shows through it. Here it is solid, as it is below 1000 px anyway,
+   so that no text of the page stands behind the text of the panel. */
+[data-kd-contrast='aa'] .kd-panel .cty-panel__backdrop { background: #002D48; }
 
 /* Notification panel: white on the red badge (2.78:1), the date (3.76:1), the tones on the other kind of card. */
 [data-kd-contrast='aa'] .cnp .cnp-badge[data-tone='red'] { color: #0A1628; }

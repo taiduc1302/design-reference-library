@@ -68,7 +68,9 @@ mountReportShell(element, page, { contrast: 'aa' });     // a whole page: header
 - Every text of every kit item then reaches at least 4.5:1 on what is painted behind it, also inside an open explanation, under the pointer and on a button with nothing to do. Size, weight and layout do not change; white wording on a tile gets a dark plate, so that any picture works.
 - With your own `palette`, a role below 4.5:1 on white is refused with an error that names it. The attribute on the page cannot check that: it only replaces the source report's colours. `contrastRatio(text, background)` gives you the figure for a colour of your own.
 - `InsightPanel` and `ChartHeader` have no background of their own: the figures hold on white and on the shell's light grey (`#F7F7F9`), not on a darker surface of yours.
-- Text only. The focus ring (`#04A8D1`, 2.78:1 on white), borders and dots keep the source report's colours. Markup in your own `html` slots is yours.
+- The focus ring of every control on a light surface is darker too: `#0066CC` instead of the source report's `#04A8D1`, which is 2.78:1 on white and below the 3:1 that a ring needs. The report's filter pane is solid instead of glass, so that no text of the page shows behind the filters.
+- The rings of the header icons, the toggle and the close button lie inside the control, because the box around them cuts off a ring outside; the pressed button of a toggle gets a white one, and the ring of a stat card lies above its explanation.
+- Text, rings and that pane only. Borders and dots keep the source report's colours. Markup in your own `html` slots is yours.
 
 ## Filter panel
 
@@ -119,7 +121,7 @@ const table = mountDataTable(element, {
 - **Pages.** Previous and Next with "Page 2 of 5"; a button at the end is `aria-disabled` and keeps the focus. `features.pagination: false` shows every row.
 - **Selection** (`features.selection`). A checkbox per row and one for the page (mixed when part of it is chosen). The selection survives sorting, filtering and paging; it holds the rows' ids, so give each row an `id` (a row without one is known by its position). The status line says "3 selected · 1–10 of 48 rows" and is a live region.
 - **Sticky first column.** When the columns need more room than there is, the region scrolls sideways under the first column and becomes a Tab stop.
-- **Narrow container (520 px and less, so also 390 px screens).** No sideways scrolling: each row is a card, the first cell its title, every other cell a line with the column label at the left. The header row is hidden there; a "Sort by" select takes its place. The select-the-page checkbox is not offered in the card view.
+- **Narrow container (520 px and less, so also 390 px screens).** No sideways scrolling: each row is a card, the first cell its title, every other cell a line with the column label at the left. The column headers are hidden there; a "Sort by" select takes their place. With `features.selection` the checkbox for the whole page stands above the cards, with its words beside it.
 - **Empty.** No rows at all: `empty.title` and `empty.text`. No row matches the filter: a message with a "Clear filter" button.
 - **Text.** Every cell, label and caption is escaped. `labels` replaces the English wording of the controls (see `TABLE_LABELS`).
 - Limits: one text filter for all columns (no filter per column), no grouping, no column resizing or reordering, no virtual scrolling (5000 rows are sorted and filtered in memory; only a page is drawn), cells hold text, not markup. `roles` are written out so that the table keeps its meaning for assistive technology when the card view changes its display; that was not tested with a screen reader.
@@ -223,6 +225,6 @@ The panels are the exception to "import, do not copy": the port's `renderFilterP
 Run them in the library; an exported copy has neither the scripts nor the pictures.
 
 - `node --test components/tests/kit-dashboard.test.mjs`
-- `python scripts/qa_kit_dashboard.py` — pixel equivalence with the port, the example pages at 1440 / 1024 / 768 / 390 / 320 px with and without reduced motion, interaction (the filter panel by keyboard, the scrolling notification list, both as the pane of the shell at 1440 and 390 px, the data table by mouse and keyboard and as cards at 390 px; the length of every bar, the painted arc, the line of the timeline and the size of every skeleton against its item), hostile host CSS, and with `contrast: 'aa'` the contrast of every text of every item at 1440 and 390 px. Evidence: `docs/evidence/kit-dashboard/`.
+- `python scripts/qa_kit_dashboard.py` — pixel equivalence with the port, the example pages at 1440 / 1024 / 768 / 390 / 320 px with and without reduced motion, interaction (the filter panel by keyboard, the scrolling notification list, both as the pane of the shell at 1440 and 390 px, the data table by mouse and keyboard and as cards at 390 px; the length of every bar, the painted arc, the line of the timeline and the size of every skeleton against its item), hostile host CSS, one word of 100 characters in every text field at 1440 and 320 px, and with `contrast: 'aa'` the contrast of every text and of the focus ring of every kind of control at 1440 and 390 px. Evidence: `docs/evidence/kit-dashboard/`.
 
 Not built: a tracker and a category bar (the other two blocks of the sweep's list); a filter per column, grouped rows and cells with graphics in the table (the port's ranking table has in-cell images: [`city-ranking-cells`](../../fidelity/city-ranking-cells/)).

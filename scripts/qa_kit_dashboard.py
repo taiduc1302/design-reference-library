@@ -10,14 +10,16 @@
    with stress states) and examples/ferry-dashboard.html at 1440/1024/768/390/320 x reduced motion:
    no horizontal page overflow, no content outside its item, no console errors, no non-local requests. A
    named, focusable region that scrolls sideways may hold wider content; every run first proves on a page that
-   overflows on purpose (self_check) that nothing else is let through.
+   overflows on purpose (self_check) that nothing else is let through. Then the same for every item with one
+   word of 100 characters in every text field, at 1440 and 320.
 3. Interaction: hover / keyboard focus / Esc / tap on every disclosure; shell navigation callbacks; the filter
    panel by keyboard (values, summary, Clear, Apply, events) and as the pane of the shell at 1440 and 390 px;
    the notification panel's scrolling list and its pane; the data table (sort by click and keyboard, filter,
    pages, selection, sticky first column, cards at 390 px).
 4. Hostile host CSS: the items page must not change.
 5. Contrast: with `contrast: 'aa'` every text of every item reaches 4.5:1 against what is painted behind it (a
-   screenshot with the text made transparent), at rest, with explanations open, scrolled, and under the pointer.
+   screenshot with the text made transparent), at rest, with explanations open, scrolled, and under the pointer; the
+   focus mark of every kind of control reaches 3:1; nothing of the page shows through the filter pane.
 
 Usage:
     python scripts/qa_kit_dashboard.py [--only stat-card,page-header,...] [--evidence]
@@ -296,9 +298,58 @@ def text_contrast(page, scope='', shot_path=None):
     return lowest, [t for i, t in seen.items() if i not in lowest]
 
 
+RING_JS = """(scope) => {  // one control of every kind and state below `scope`: what it is, and the element that carries its focus mark
+    const kinds = new Map();
+    for (const el of (scope ? document.querySelector(scope) : document.body).querySelectorAll('a[href], button, input, select, [tabindex="0"]')) {
+        if (!el.checkVisibility({ visibilityProperty: true }) || el.closest('[inert]') || (!scope && el.closest('.kd-panel') === null && document.querySelector('.kd-panel'))) continue;
+        const item = el.closest('[data-kd-item], [data-kd-type]');
+        const kind = [item?.dataset.kdItem ?? item?.dataset.kdType ?? el.closest('.kd-panel, .kd-shell')?.classList[0] ?? '', el.tagName.toLowerCase(), el.classList[0] ?? el.type ?? '', el.getAttribute('aria-pressed') ?? el.getAttribute('aria-checked') ?? el.getAttribute('aria-current') ?? '', el.dataset.action ?? ''].join(' ');
+        if (!kinds.has(kind)) { el.dataset.ring = kinds.size; kinds.set(kind, kind); }
+    }
+    return [...kinds.keys()]; }"""
+RING_BOX_JS = """(i) => { const el = document.querySelector(`[data-ring="${i}"]`); el.blur(); const face = el.matches('.kd-check input') ? el.nextElementSibling : el;
+    face.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' }); const r = face.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom, innerWidth, innerHeight]; }"""
+
+
+def focus_rings(page, scope=''):
+    """[(kind, seen, best)]: for one control of every kind, how much of its edge visibly changes with keyboard focus. Two
+    pictures, without and with focus; a pixel counts within 5 px outside and 4 px inside the edge, when it changes by 3:1
+    or more (WCAG 1.4.11); `seen` is the number of such pixels per pixel of the edge (a full 2 px ring gives about 2)."""
+    import io
+    import numpy as np
+    from PIL import Image
+    out = []
+    picture = lambda clip: np.asarray(Image.open(io.BytesIO(page.screenshot(clip=clip, animations='disabled'))).convert('RGB')).astype(float)
+    for i, kind in enumerate(page.evaluate(RING_JS, scope)):
+        left, top, right, bottom, width, height = page.evaluate(RING_BOX_JS, i)
+        x0, y0 = max(0, math.floor(left - 8)), max(0, math.floor(top - 8))
+        clip = {'x': x0, 'y': y0, 'width': min(width, math.ceil(right + 8)) - x0, 'height': min(height, math.ceil(bottom + 8)) - y0}
+        plain = picture(clip)
+        page.evaluate("(i) => { const el = document.querySelector(`[data-ring='${i}']`); el.focus({ preventScroll: true, focusVisible: true }); }", i)
+        page.wait_for_timeout(30)
+        focused = picture(clip)
+        page.evaluate("void document.activeElement.blur()")
+        a, b = luminance(plain), luminance(focused)
+        ratio = (np.maximum(a, b) + 0.05) / (np.minimum(a, b) + 0.05)
+        ys, xs = np.mgrid[y0:y0 + ratio.shape[0], x0:x0 + ratio.shape[1]] + 0.5
+        inside = np.minimum.reduce([xs - left, right - xs, ys - top, bottom - ys])  # px from the edge, negative outside
+        band = ratio[(inside > -5) & (inside < 4)]
+        out.append((kind, float((band >= 3).sum()) / (2 * (right - left + bottom - top)), float(band.max())))
+    return out
+
+
+def pane_shades(path):
+    """The largest difference between two pixels of a picture, in any channel."""
+    import numpy as np
+    from PIL import Image
+    img = np.asarray(Image.open(path).convert('RGB')).astype(int).reshape(-1, 3)
+    return int((img.max(axis=0) - img.min(axis=0)).max())
+
+
 def aa(browser, base, report, only):
     """`contrast: 'aa'`: every text of every item reaches 4.5:1 — at rest, with its explanation open, in every
-    scroll position and under the pointer. At 390 px the attribute is set once on the page instead of per item."""
+    scroll position and under the pointer — and the focus mark of every kind of control 3:1. At 390 px the attribute is
+    set once on the page instead of per item."""
     fail = report['failures']
     item = f'&item={next(iter(only))}' if len(only) == 1 else ''
     items, page_url = f'{KIT}/examples/items.html', f'{KIT}/examples/ferry-dashboard.html'
@@ -339,7 +390,26 @@ def aa(browser, base, report, only):
         fail.extend(f"contrast aa, {name} {width}px: {r['ratio']:.2f}:1 {r['where']}: {r['text']}" for r in low)
         if page.errors:
             fail.append(f'contrast aa, {name} {width}px: console errors {page.errors[:2]}')
+        page.mouse.move(1, 1)
         page.screenshot(path=str(OUT / f'aa-{name}-{width}.png'), full_page=True)
+        rings = focus_rings(page, scope)
+        weak = [f'{kind.strip()} ({seen:.2f} px per px of its edge, best {best:.2f}:1)' for kind, seen, best in rings if seen < 1]
+        report['focus_aa'].append({'page': name, 'width': width, 'controls': len(rings), 'weakest': min((round(best, 2) for _, _, best in rings), default=None), 'weak': weak})
+        print(f"aa {name:34} {width:5} {len(rings):4} kinds of control, weakest focus mark {min((best for _, _, best in rings), default=0):.2f}:1: {'PASS' if rings and not weak else 'FAIL'}", flush=True)
+        for w in weak:
+            print(f'     {w}')
+        fail.extend(f'contrast aa, {name} {width}px: focus mark below 3:1: {w}' for w in weak)
+        if not rings:
+            fail.append(f'contrast aa, {name} {width}px: no control found to focus')
+        if name == 'ferry-dashboard-filter-pane' and width == 1440:
+            page.add_style_tag(content='.kd-panel .kd-sheet .cty-v:not([data-visual=backdrop]) { visibility: hidden !important; }')
+            b = page.evaluate("(() => { const r = document.querySelector('.cty-panel__backdrop').getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; })()")
+            page.screenshot(path=str(OUT / 'aa-pane-surface.png'), clip={'x': b[0] + 1, 'y': b[1] + 50, 'width': b[2] - b[0] - 3, 'height': b[3] - b[1] - 100})  # without the round corners
+            shades = pane_shades(OUT / 'aa-pane-surface.png')
+            report['contrast_aa'][-1]['pane_shades'] = shades
+            print(f"aa the filter pane is one colour, nothing of the page shows through it: {'PASS' if shades <= 2 else 'FAIL'} (largest difference {shades} of 255)")
+            if shades > 2:
+                fail.append(f'contrast aa: the page shows through the filter pane (largest difference {shades} of 255)')
         page.close()
     never = [k for k in unseen if k not in everywhere]  # cut by an ellipsis at one width is fine, seen at no width is not
     print(f"aa texts that were visible at no width: {never or 'none'}: {'PASS' if not never else 'FAIL'}")
@@ -356,7 +426,7 @@ def aa(browser, base, report, only):
 
 
 def self_check(browser, report):
-    """The two measuring functions on pages that are wrong on purpose: real overflow and low contrast must be found."""
+    """The measuring functions on pages that are wrong on purpose: overflow, low contrast and a weak focus mark must be found."""
     def check(name, ok, detail=''):
         report['self_check'].append({'check': name, 'pass': bool(ok), 'detail': str(detail)})
         print(f"self {name}: {'PASS' if ok else 'FAIL'} {detail}", flush=True)
@@ -406,6 +476,22 @@ def self_check(browser, report):
         got[name] = min(got.get(name, 99), round(v['ratio'], 2))
     wrong = {k: (got.get(k), want) for k, (_, want) in texts.items() if abs((got.get(k) or 0) - want) > 0.06}
     check('contrast: known colour pairs are measured as they are', not wrong and not hidden, f'{wrong or got}')
+    page.close()
+
+    page = browser.new_page(viewport={'width': 600, 'height': 300})
+    page.set_content("<!doctype html><title>x</title><style>p{width:80px}</style><div class='word' data-variant='x'>" + ''.join(f"<p class='{name}' style='{css}'><b>{'x' * 40}</b></p>" for name, css in (('runs-out', ''), ('cut', 'overflow:hidden;text-overflow:ellipsis'), ('breaks', 'overflow-wrap:anywhere'))) + '</div>')
+    runs = page.evaluate(RUNS_OUT_JS, '.word')
+    check('long word: text that runs out of its box is reported, text that is cut or breaks is not', len(runs) == 1 and 'text of runs-out' in runs[0], runs)
+    page.close()
+
+    marks = {  # name -> (focus style of a white button on white, is it a visible mark)
+        'none': ('outline:none', False), 'pale': ('outline:2px solid #04A8D1', False), 'dot': ('outline:none;box-shadow:inset 6px 0 0 -3px #000', False),
+        'dark': ('outline:2px solid #0066CC', True), 'inset': ('outline:none;box-shadow:0 0 0 2px #0066CC inset', True), 'gap': ('outline:2px solid #0066CC;outline-offset:2px', True),
+    }
+    page = browser.new_page(viewport={'width': 900, 'height': 300})
+    page.set_content("<!doctype html><title>x</title><style>body{background:#fff;margin:40px} button{width:90px;height:30px;margin:12px;border:0;background:#fff}" + ''.join(f'.{k}:focus{{{css}}}' for k, (css, _) in marks.items()) + '</style>' + ''.join(f"<button class='{k}'>text</button>" for k in marks))
+    seen = {kind.split()[1]: (round(share, 2), round(best, 2)) for kind, share, best in focus_rings(page)}
+    check('focus: a missing, a pale and a partial mark are told from a visible one', {k: seen[k][0] >= 1 for k in marks} == {k: ok for k, (_, ok) in marks.items()} and abs(seen['pale'][1] - 2.78) < 0.03, seen)
     page.close()
 
 
@@ -472,6 +558,67 @@ def generality(browser, base, report, only):
                 if motion == 'no-preference':
                     page.screenshot(path=str(OUT / f'{name}-{width}.png'), full_page=True)
                 page.close()
+
+
+# Every text field of every item set to one word of 100 characters: nothing a browser may break unless the style says so.
+UNBROKEN_JS = """async ([kit, only]) => {
+    const K = await import(kit + '/index.mjs');
+    const W = 'Rindfleischetikettierungsueberwachungsaufgabenuebertragungsgesetz'.padEnd(100, 'x'), one = { id: 'a', label: W }, two = { id: 'b', label: W };
+    const table = { caption: W, columns: [{ key: 'n', label: W }, { key: 'v', label: W, format: { suffix: ' kWh/m²/yr' } }, { key: 't', label: W }], rows: [1, 2, 3].map((i) => ({ id: i, n: W, v: 1e9 * i, t: W })), features: { selection: true }, state: { pageSize: 2, selected: ['1'] }, labels: { selectPage: W, sortBy: W, next: W, previous: W, clearFilter: W, noMatchTitle: W } };
+    const list = {
+        'stat-card': [{ icon: 'users', value: W, label: W, rows: [{ label: W, value: W }, { label: W, value: W, tone: 'bad' }], explanation: { title: W, body: [W, { strong: W }], notes: [{ term: W, text: W }], footnote: W } }],
+        'page-header': [{ title: W, context: [{ label: W, value: W }, { label: W, value: W }] }], 'chart-header': [{ pill: { text: W }, title: W, headline: W, sub: W }],
+        toggle: [{ options: [one, two] }], 'tile-slicer': [{ title: W, subtitle: W, tiles: [one, two].map((t) => ({ ...t, colors: ['#8A97A6', '#8A97A6'] })), active: 'a' }],
+        'filter-panel': [{ title: W, subtitle: W, groups: [{ id: 'g', label: W, hint: W, options: [one, two], value: 'a' }, { id: 'm', type: 'multiple', label: W, hint: W, options: [one, two], value: ['a'] }], summary: { label: W }, footnote: { label: W, value: W }, actions: { clear: W, apply: W, close: W } }],
+        'data-table': [table, { ...table, state: { filter: W } }, { caption: W, columns: table.columns, rows: [], empty: { title: W, text: W } }],
+        'notification-panel': [{ title: W, subtitle: W, badge: W, items: [{ title: W, label: W, meta: W, body: [W, { value: W }, { strong: W }] }], footer: { title: W, label: W, body: W } }, { title: W, items: [], empty: W }],
+        'insight-panel': [{ title: W, body: [W, { value: W }, { strong: W }], explanation: W }],
+        'bar-list': [{ title: W, nameLabel: W, valueLabel: W, items: [{ label: W, value: 3, note: W, display: W.slice(0, 60), href: '#a' }, { label: W, value: 1 }, { label: W, value: 0 }], limit: 2, more: W }, { title: W, items: [], empty: W }],
+        'status-dot': [{ label: W, detail: W }, { title: W, items: [{ label: W, detail: W }, { label: W }] }], 'progress-ring': ['stack', 'row'].map((layout) => ({ label: W, value: 1, target: 50, targetLabel: W, caption: W, layout })),
+        timeline: [{ title: W, items: [{ time: W.slice(0, 40), title: W, body: [W, { strong: W }], group: W, current: true, href: '#b' }, { time: '1', title: W, group: W }], currentLabel: W.slice(0, 24) }],
+        'empty-state': [{ title: W, text: W, actions: [one, two] }, { title: W, text: W, actions: [{ ...one, href: '#a' }] }], skeleton: [{ item: 'bar-list', label: W, input: { title: W, items: [{ label: W, value: 1 }] } }, { item: 'empty-state', input: { title: W, actions: [one] } }],
+    };
+    document.body.replaceChildren(); document.body.style.cssText = 'margin:0;padding:8px;max-width:none';
+    let n = 0;
+    for (const [type, inputs] of Object.entries(list)) if (!only.length || only.includes(type)) for (const [i, input] of inputs.entries()) for (const contrast of ['author', 'aa']) {
+        const cell = Object.assign(document.createElement('div'), { className: 'word' }); cell.dataset.variant = `${type} ${i + 1} ${contrast}`; document.body.append(cell); n += 1;
+        if (type === 'data-table') K.mountDataTable(cell, input, { contrast }); else cell.innerHTML = K.renderKitItem(type, input, { contrast }); // the mounted table makes its scroll region a Tab stop
+        for (const card of cell.querySelectorAll('.cty-card')) card.setAttribute('data-open', 'true');
+    }
+    return { n, missing: Object.keys(K.KIT_RENDERERS).filter((k) => !(k in list)) }; }"""
+
+
+# Text that runs out of its own box, although nothing says that it is cut there (no overflow rule, no ellipsis).
+RUNS_OUT_JS = """(sel) => {
+    const out = new Set();
+    for (const host of document.querySelectorAll(sel)) {
+        const walk = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
+        for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+            let box = node.parentElement;
+            if (!node.data.trim() || box.ownerSVGElement || box.closest('option')) continue;
+            while (getComputedStyle(box).display === 'inline') box = box.parentElement;
+            if (getComputedStyle(box).overflowX !== 'visible') continue;
+            const range = document.createRange(); range.selectNodeContents(node);
+            const b = box.getBoundingClientRect(), wide = [...range.getClientRects()].reduce((most, r) => Math.max(most, r.right - b.right, b.left - r.left), 0);
+            if (b.width && wide > 1) out.add(`${host.dataset.variant}: text of ${box.classList[0] ?? box.tagName.toLowerCase()} ${Math.round(wide)} px out of its box`);
+        }
+    }
+    return [...out]; }"""
+
+
+def unbroken_words(browser, base, report, only):
+    """One long word in every text field: it breaks or is cut, but it never leaves its box or widens the page."""
+    for width in (1440, 320):
+        page = open_page(browser, f'{base}{KIT}/examples/items.html?item=toggle', width, 'reduce')
+        drawn = page.evaluate(UNBROKEN_JS, [KIT, sorted(only)])
+        out, wide = page.evaluate(OVERFLOW_JS, '.word') + page.evaluate(RUNS_OUT_JS, '.word'), page.evaluate('document.documentElement.scrollWidth - innerWidth')
+        ok = not out and wide <= 0 and not drawn['missing'] and not page.errors
+        report['generality'].append({'page': 'one-long-word', 'width': width, 'motion': 'reduce', 'page_overflow_x': wide, 'outside_host': out, 'items': drawn['n'], 'errors': page.errors[:3], 'pass': ok})
+        print(f"gen {'one-long-word':30} {width:5} {'reduce':13} {'PASS' if ok else 'FAIL'} {drawn['n']} drawings, page {wide} px too wide, outside: {out or 'none'} {drawn['missing'] or ''} {page.errors[:2] or ''}", flush=True)
+        if not ok:
+            report['failures'].append(f"one long word, {width}px: page {wide} px too wide, outside its box: {out[:6]} {drawn['missing'] or ''} {page.errors[:2] or ''}")
+        page.screenshot(path=str(OUT / f'one-long-word-{width}.png'), full_page=True)
+        page.close()
 
 
 def interaction(browser, base, report, only):
@@ -746,6 +893,8 @@ def data_table(browser, base, check):
     page.keyboard.press('Space')
     check('data table: Space on a row checkbox selects it; the count follows and focus stays', status().startswith('3 selected') and page.evaluate("document.activeElement.dataset.tableSelect") == 'outer'
           and page.evaluate("document.activeElement.checked") is True and page.locator(f"{t} tr[data-row='outer'][data-selected]").count() == 1, status())
+    head = page.evaluate(f"[...document.querySelectorAll(`{t} thead th`)].map((c) => c.innerText.trim())")
+    check('data table: in the header row the box for the page stands without its words', head[0] == '' and len(head) == 6, head)
     page.check(f'{t} [data-table-select-page]')
     # Page 2 of the original order is saltmarsh, gullrock, circular, outer; saltmarsh was chosen before, kestrel is on page 1.
     check('data table: the header checkbox selects the page', status().startswith('5 selected') and page.locator(f'{t} tbody input:checked').count() == 4, status())
@@ -756,15 +905,22 @@ def data_table(browser, base, check):
         const before = [cell.getBoundingClientRect().left, last.getBoundingClientRect().left]; s.scrollLeft = 300;
         return [s.scrollWidth > s.clientWidth, s.getAttribute('tabindex'), before[0] - cell.getBoundingClientRect().left, before[1] - last.getBoundingClientRect().left, getComputedStyle(cell).backgroundColor]; }})()""")
     check('data table: a wide table scrolls under its first column, and the scrolling region is a Tab stop', sticky[0] and sticky[1] == '0' and abs(sticky[2]) < 1 and sticky[3] > 250 and sticky[4] != 'rgba(0, 0, 0, 0)', sticky)
+    kept = page.evaluate("""async (kit) => { const { mountDataTable } = await import(kit + '/data-table.mjs'); const d = document.createElement('div'); document.body.append(d);
+        const columns = [{ key: 'n', label: 'Name' }, { key: 'v', label: 'Value' }], rows = [{ id: 'a', n: 'A', v: -3 }, { id: 'b', n: 'B', v: -10 }], order = () => [...d.querySelectorAll('tbody tr')].map((r) => r.dataset.row).join('');
+        const table = mountDataTable(d, { caption: 'T', columns, rows }); d.querySelector("[data-table-sort='v']").click(); const out = [order()];
+        table.update({ caption: 'T', columns, rows: [...rows, { id: 'c', n: 'C', v: -7 }] }); out.push(order());
+        try { table.update({ caption: 'T', columns: columns.slice(0, 1), rows }); out.push(order(), table.state().sort); } catch (e) { out.push(e.message); }
+        d.remove(); return out; }""", KIT)
+    check('data table: update() keeps the reader\'s sort, and drops it with its column', kept == ['ba', 'bca', 'ab', None], kept)
     check('data table: no console errors', not page.errors, page.errors[:2])
     page.close()
 
     page = open_page(browser, url, 390)
     cards = page.evaluate(f"""(() => {{ const root = document.querySelector(`{t}`); const rows = [...root.querySelectorAll('tbody tr')]; const td = root.querySelector('tbody td[data-num]');
         const r = rows.map((e) => e.getBoundingClientRect()); const sc = root.querySelector('.kd-table__scroll');
-        return {{ display: getComputedStyle(rows[0]).display, head: getComputedStyle(root.querySelector('thead')).display, stacked: r.every((b, i) => i === 0 || b.top >= r[i - 1].bottom), inside: r.every((b) => b.left >= 0 && b.right <= innerWidth),
+        return {{ display: getComputedStyle(rows[0]).display, head: [...root.querySelectorAll('thead th')].filter((e) => e.checkVisibility()).map((e) => e.innerText.trim()), stacked: r.every((b, i) => i === 0 || b.top >= r[i - 1].bottom), inside: r.every((b) => b.left >= 0 && b.right <= innerWidth),
             label: getComputedStyle(td, '::before').content, sideways: sc.scrollWidth - sc.clientWidth, page: document.documentElement.scrollWidth - innerWidth, sortby: getComputedStyle(root.querySelector('.kd-table__sortby')).display, sticky: getComputedStyle(root.querySelector('tbody th')).position }}; }})()""")
-    check('data table 390: every row is a card with labelled values and nothing scrolls sideways', cards['display'] == 'block' and cards['head'] == 'none' and cards['stacked'] and cards['inside'] and cards['label'] == '"On time"'
+    check('data table 390: every row is a card with labelled values and nothing scrolls sideways', cards['display'] == 'block' and cards['head'] == ['Select all rows on this page'] and cards['stacked'] and cards['inside'] and cards['label'] == '"On time"'
           and cards['sideways'] <= 0 and cards['page'] <= 0 and cards['sticky'] == 'static', cards)
     page.select_option(f'{t} [data-table-sortby]', 'riders:desc')
     check('data table 390: "Sort by" stands in for the hidden header row', cards['sortby'] != 'none' and first()[0] == 'circular', first())
@@ -772,6 +928,21 @@ def data_table(browser, base, check):
     page.click(f"{t} [data-table-select='circular']")
     check('data table 390: a card is selected by its checkbox (32 px target) and the count follows', min(box) >= 24 and status().startswith('3 selected'), f'{box} {status()}')
     page.screenshot(path=str(OUT / 'data-table-cards-390.png'), full_page=False)
+    boxes = lambda: page.evaluate(f"""(() => {{ const root = document.querySelector(`{t}`); const all = root.querySelector('[data-table-select-page]'); const r = (e) => e.getBoundingClientRect(); const area = r(all.closest('label'));
+        return {{ indeterminate: all.indeterminate, checked: all.checked, area: [area.width, area.height], above: area.bottom <= r(root.querySelector('tbody tr')).top, inLine: Math.abs(r(all).right - r(root.querySelector('tbody input')).right), rows: [...root.querySelectorAll('tbody input')].filter((e) => e.checked).length }}; }})()""")
+    before = boxes()
+    check('data table 390: the box for the whole page stands above the cards, in line with their boxes, and shows that a part is chosen', before['indeterminate'] and before['above'] and before['inLine'] < 0.6 and before['area'][1] >= 24, before)
+    page.click(f"{t} .kd-table__all span")
+    after = boxes()
+    # Three rows are selected, two of them on this page: the third, on the other page, is not touched.
+    check('data table 390: a click on its words selects every card of the page', before['rows'] == 2 and after['checked'] and not after['indeterminate'] and after['rows'] == 5 and status().startswith('6 selected'), f'{after} {status()}')
+    page.focus(f'{t} [data-table-select-page]')
+    page.keyboard.press('Space')
+    none = boxes()
+    check('data table 390: Space clears them again and the focus stays', none['rows'] == 0 and status().startswith('1 selected') and page.evaluate("document.activeElement.hasAttribute('data-table-select-page')"), f'{none} {status()}')
+    page.fill(f'{t} [data-table-filter]', 'zzz')
+    gone = page.evaluate(f"[document.querySelector(`{t} thead`).checkVisibility(), document.querySelector(`[data-variant='plain'] thead`).checkVisibility()]")
+    check('data table 390: without a card, and without selection, there is no box for the page', gone == [False, False], gone)
     check('data table 390: no console errors', not page.errors, page.errors[:2])
     page.close()
 
@@ -986,7 +1157,7 @@ def main():
     from playwright.sync_api import sync_playwright
     server, base = serve()
     report = {'compared_with': 'components/fidelity (ports in this repository)', 'threshold': 'max channel difference > 24 counts as a differing pixel',
-              'self_check': [], 'contrast_aa': [], 'equivalence': [], 'generality': [], 'interaction': [], 'hostile_css': [], 'failures': []}
+              'self_check': [], 'contrast_aa': [], 'focus_aa': [], 'equivalence': [], 'generality': [], 'interaction': [], 'hostile_css': [], 'failures': []}
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True)
@@ -1002,6 +1173,8 @@ def main():
                 equivalence(browser, base, report, only)
             if 'gen' in steps:
                 generality(browser, base, report, only)
+                if only != {'report-shell'}:
+                    unbroken_words(browser, base, report, only)
             if 'aa' in steps:
                 aa(browser, base, report, only)
             if 'act' in steps:
