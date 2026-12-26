@@ -70,7 +70,8 @@ export function openCommandMenu(options) {
   });
   const index = (event) => [...list.querySelectorAll('[role=option]')].indexOf(event.target.closest('[role=option]'));
   list.addEventListener('pointerdown', (event) => event.preventDefault()); // the focus stays in the field
-  list.addEventListener('pointermove', (event) => { const i = index(event); if (i >= 0 && i !== at) mark(i); });
+  let spot = ''; // Safari sends a move also when the rows scroll under a pointer that lies still
+  list.addEventListener('pointermove', (event) => { const now = `${event.screenX} ${event.screenY}`; if (now === spot) return; spot = now; const i = index(event); if (i >= 0 && i !== at) mark(i); });
   list.addEventListener('click', (event) => choose(index(event)));
   dialog.addEventListener('close', () => dialog.remove(), { once: true });
   doc.body.append(dialog); draw(); openModal(dialog, close); input.focus();

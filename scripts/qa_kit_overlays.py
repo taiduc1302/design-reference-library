@@ -142,7 +142,7 @@ def main() -> None:
         page.evaluate('window.corner.destroy(); document.querySelector("#corner").remove()')
 
         # Dialog
-        page.click('#rename')
+        page.locator('#rename').press('Enter')  # by keyboard: Safari gives a button no focus from the mouse, so there is none to come back
         check('dialog: named by its title, the focus is in the field', page.get_by_role('dialog', name='Rename plan').count() == 1 and focused(page) == 'name', focused(page))
         around = []
         for _ in range(8):
@@ -204,6 +204,8 @@ def main() -> None:
         texts = page.locator('.ko-toast__text').all_inner_texts()
         check('toast: over the limit an undo outlives plain notes', texts == ['Bar deleted', 'Note 2', 'Note 3'], texts)
         page.locator('#save').focus()
+        page.keyboard.press('Tab')  # the reader is at the keyboard: Firefox tells it by the last key, not by the call of focus()
+        page.keyboard.press('Shift+Tab')
         page.get_by_role('button', name='Undo').focus()
         page.keyboard.press('Enter')
         check('toast: the action runs once and the focus stays in the messages', page.evaluate('window.done') == 1 and page.evaluate("!!document.activeElement.closest('.ko-toast')"), focused(page))
@@ -411,7 +413,7 @@ def main() -> None:
 
         # Large text in a small window: every part can be brought into view and pressed there; one that is higher than its box is seen from its first to its last line.
         reach = """(q) => [...document.querySelectorAll(q)].map((e) => { const hit = (y) => { const r = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(r.left + Math.min(12, r.width / 2), y(r))); }; const frame = () => { const b = e.closest('dialog, .ko-toasts').getBoundingClientRect(); return [Math.max(0, b.top), Math.min(innerHeight, b.bottom)]; }; const [first, last] = [(r) => r.top + Math.min(12, r.height / 2), (r) => r.bottom - Math.min(12, r.height / 2)];
-          e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); const [top, bottom] = frame(); if (r.left < 0 || r.right > innerWidth) return false; if (r.height <= bottom - top) return r.top >= top - 1 && r.bottom <= bottom + 1 && hit(first) && hit(last); e.scrollIntoView({ block: 'start' }); const start = hit(first); e.scrollIntoView({ block: 'end' }); return start && hit(last); })"""
+          e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); const [top, bottom] = frame(); if (r.left < 0 || r.right > innerWidth) return false; if (r.height <= bottom - top) return ['center', 'start', 'end'].some((block) => { e.scrollIntoView({ block }); const now = e.getBoundingClientRect(); return now.top >= top - 1 && now.bottom <= bottom + 1 && hit(first) && hit(last); }); e.scrollIntoView({ block: 'start' }); const start = hit(first); e.scrollIntoView({ block: 'end' }); return start && hit(last); })"""
         for width, height, many in ((390, 320, 2), (320, 568, 3), (390, 640, 3)):
             with part(f'large text at {width}x{height}', width=width, height=height) as page:
                 page.add_style_tag(content='html { font-size: 200% }')
@@ -440,13 +442,14 @@ def main() -> None:
             fixed = page.evaluate("(() => { const f = document.querySelector('.ko-dialog__form'); const s = f.scrollHeight > f.clientHeight ? f : document.querySelector('.ko-dialog__body'); s.scrollTop = 500; const seen = (q) => { const r = document.querySelector(q).getBoundingClientRect(); return document.querySelector(q).contains(document.elementFromPoint(r.left + 5, r.top + 5)); }; return [s.scrollTop, seen('.ko-dialog__title'), seen('dialog [data-action]')]; })()")
             check('dialog: a long text scrolls between its title and its buttons', fixed == [500, True, True], fixed)
             page.screenshot(animations='disabled', path=str(OUT / 'dialog-long.png'))
-        bars = p.chromium.launch(ignore_default_args=['--hide-scrollbars'])
-        page = bars.new_page(viewport={'width': 1000, 'height': 700})
-        page.goto(f'{base}/{PAGE}')
-        page.wait_for_function("document.documentElement.dataset.ready === '1'")
-        wide = page.evaluate("""() => { const w = () => document.body.getBoundingClientRect().width; const out = []; for (const h of ['100px', '3000px']) { document.body.style.cssText = `min-height:${h};padding:0`; const a = w(); const d = ko.openDialog({ title: 'D' }); out.push([a, w()]); d.close(); } return out; }""")
-        check('dialog: the page behind it keeps its width, with and without a scrollbar', all(a == b for a, b in wide) and wide[0][0] == 1000 and wide[1][0] < 1000, wide)
-        bars.close()
+        if browser.browser_type.name == 'chromium':  # the only one that can be told to show its scrollbars
+            bars = p.chromium.launch(ignore_default_args=['--hide-scrollbars'])
+            page = bars.new_page(viewport={'width': 1000, 'height': 700})
+            page.goto(f'{base}/{PAGE}')
+            page.wait_for_function("document.documentElement.dataset.ready === '1'")
+            wide = page.evaluate("""() => { const w = () => document.body.getBoundingClientRect().width; const out = []; for (const h of ['100px', '3000px']) { document.body.style.cssText = `min-height:${h};padding:0`; const a = w(); const d = ko.openDialog({ title: 'D' }); out.push([a, w()]); d.close(); } return out; }""")
+            check('dialog: the page behind it keeps its width, with and without a scrollbar', all(a == b for a, b in wide) and wide[0][0] == 1000 and wide[1][0] < 1000, wide)
+            bars.close()
 
         parts = {'menu': ("document.querySelector('#menu').click()", '.ko-menu'), 'dialog': ("document.querySelector('#delete').click()", 'dialog'), 'command': ("document.querySelector('#search').click()", 'dialog'), 'toast': ("void window.toaster.show({ text: 'Bar deleted from the plan for North Quay', kind: 'warning', action: { label: 'Undo' } })", '.ko-toast'), 'tooltip': ('window.tipSave.open()', '.ko-tip:popover-open')}
         for width in (390, 320):

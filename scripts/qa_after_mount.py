@@ -406,7 +406,7 @@ def part_gallery(run: Run, only=None):
         for _ in range(3):
             page.keyboard.press('Tab')
             order.append(page.evaluate("(() => { const a = document.activeElement; return a.closest('.ctu') ? 'tutorial' : a.tagName; })()"))
-        run.check(f'gallery {width}: Tab from the top walks the page, not into the tutorial', order == ['A', 'A', 'A'], order)
+        run.check(f'gallery {width}: Tab from the top walks the page, not into the tutorial', len(order) == 3 and not {'tutorial', 'BODY'} & set(order), order)  # links in Chromium and Firefox; Safari's Tab leaves links out
         page.evaluate('document.activeElement.blur(); scrollTo(0, 0)')
         page.keyboard.press('PageDown')
         page.wait_for_timeout(400)
@@ -455,6 +455,9 @@ def part_scale(run: Run, only=None):
     """Chromium keeps the size and place of SVG text from the layout before the scale was set; getBoundingClientRect does not
     show it. So only the words are drawn, black on white: every box of the layout must hold ink, and no ink may lie outside. The style stands there
     before the mount: a style that comes later makes the browser lay the words out again, and the fault is gone."""
+    if run.browser.browser_type.name != 'chromium':
+        print('     scale: a fault of Chromium alone, not looked for in this browser')
+        return
     from PIL import Image, ImageChops
     only_words = "html, body { background: #fff !important } body * { visibility: hidden !important } #t svg text { visibility: visible !important; fill: #000 !important } :is(mask, clipPath) * { visibility: visible !important }"
     boxes = "() => [...document.querySelectorAll('#t .cty__canvas svg text, #t .wopd__canvas svg text')].map((t) => { const b = t.getBoundingClientRect(); return [b.x, b.y, b.right, b.bottom, t.textContent.trim()]; }).filter((b) => b[4] && b[2] > b[0] && b[0] >= 0 && b[3] < innerHeight)"

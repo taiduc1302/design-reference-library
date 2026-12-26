@@ -194,7 +194,7 @@ def main() -> None:
             whole = page.evaluate(count)
             button = page.get_by_role('button', name='Bicycle parking')
             small = page.evaluate("[...document.querySelectorAll('.kx-key button')].map((b) => b.getBoundingClientRect()).filter((r) => r.height < 32 || r.width < 32 || r.right > innerWidth).length")
-            button.click()
+            button.press('Enter')  # by keyboard: Safari gives a button no focus from the mouse
             settle(page)
             less, off = page.evaluate(count), button.get_attribute('aria-pressed')
             still_open = page.locator('.kx-list').evaluate('(e) => e.open')

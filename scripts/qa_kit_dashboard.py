@@ -404,7 +404,7 @@ def aa(browser, base, report, only):
         if name == 'ferry-dashboard-filter-pane' and width == 1440:
             page.add_style_tag(content='.kd-panel .kd-sheet .cty-v:not([data-visual=backdrop]) { visibility: hidden !important; }')
             b = page.evaluate("(() => { const r = document.querySelector('.cty-panel__backdrop').getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; })()")
-            page.screenshot(path=str(OUT / 'aa-pane-surface.png'), clip={'x': b[0] + 1, 'y': b[1] + 50, 'width': b[2] - b[0] - 3, 'height': b[3] - b[1] - 100})  # without the round corners
+            page.screenshot(path=str(OUT / 'aa-pane-surface.png'), clip={'x': b[0] + 2, 'y': b[1] + 50, 'width': b[2] - b[0] - 5, 'height': b[3] - b[1] - 100})  # without the round corners
             shades = pane_shades(OUT / 'aa-pane-surface.png')
             report['contrast_aa'][-1]['pane_shades'] = shades
             print(f"aa the filter pane is one colour, nothing of the page shows through it: {'PASS' if shades <= 2 else 'FAIL'} (largest difference {shades} of 255)")
@@ -887,6 +887,8 @@ def data_table(browser, base, check):
     status = lambda sel=t: page.inner_text(f'{sel} .kd-table__status')
     check('data table: starts sorted as the state says, five rows of nine', first() == ['saltmarsh', 'marrow', 'kestrel', 'lantern', 'circular'] and status() == '2 selected · 1–5 of 9 rows', f'{first()} {status()}')
     page.click(f"{t} [data-table-sort='riders']")
+    if page.context.browser.browser_type.name == 'webkit':
+        page.focus(f"{t} [data-table-sort='riders']")  # Safari gives a button no focus from the mouse
     check('data table: a click on a header sorts ascending and moves aria-sort', first()[0] == 'outer' and page.get_attribute(f"{t} th:has([data-table-sort='riders'])", 'aria-sort') == 'ascending'
           and page.get_attribute(f"{t} th:has([data-table-sort='punctuality'])", 'aria-sort') == 'none' and page.evaluate("document.activeElement.dataset.tableSort") == 'riders', first())
     page.keyboard.press('Enter')

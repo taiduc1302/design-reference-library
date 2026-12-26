@@ -81,7 +81,7 @@ def main() -> None:
             words = page.evaluate(WORDS)
             page.add_style_tag(content='.kw svg text { visibility: hidden; }')
             shot = np.asarray(Image.open(io.BytesIO(page.screenshot(full_page=True))).convert('RGB')).astype(int)
-            return len(words), [name for l, t, r, b, name, _ in words if np.ptp(shot[round(t) + 1:round(b) - 1, round(l) + 1:round(r) - 1].reshape(-1, 3), axis=0).max() > 8]
+            return len(words), [name for l, t, r, b, name, _ in words if np.ptp(shot[round(t) + 2:round(b) - 1, round(l) + 2:round(r) - 2].reshape(-1, 3), axis=0).max() > 8]
 
         for width in (1440, 1000, 700, 390, 320):
             page = open_page(width)

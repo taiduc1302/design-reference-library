@@ -86,7 +86,8 @@ export function attachMenu(button, options) {
     event.preventDefault();
   };
   const onClick = (event) => choose(event.target.closest('.ko-item'));
-  const onMove = (event) => { const item = event.target.closest('.ko-item'); if (item && item !== doc.activeElement) item.focus({ preventScroll: true }); };
+  let spot = ''; // Safari sends a move also when the rows scroll under a pointer that lies still: End would lose its row
+  const onMove = (event) => { const now = `${event.screenX} ${event.screenY}`; if (now === spot) return; spot = now; const item = event.target.closest('.ko-item'); if (item && item !== doc.activeElement) item.focus({ preventScroll: true }); };
   button.addEventListener('click', onButton); button.addEventListener('keydown', onButtonKey);
   box.addEventListener('keydown', onKey); box.addEventListener('click', onClick); box.addEventListener('pointermove', onMove);
   return {

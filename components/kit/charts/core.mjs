@@ -437,15 +437,18 @@ export function mountChart(fn, build, target, data, options = {}) {
   };
   const onFocusOut = (ev) => { if (!target.contains(ev.relatedTarget)) { viaKeyboard = false; hide(); } };
   const onMotion = () => { paint(); };
-  const onFonts = () => { if (state.options.style === 'plain') paint(); }; // drawn with the widths of a stand-in until the page's typeface had loaded
+  // Drawn with the widths of a stand-in until the page's typeface has loaded. Safari tells when a face begins to load and never that it is done (no 'loadingdone'), the promise is kept everywhere.
+  let gone = false;
+  const onFonts = () => { doc.fonts.ready.then(() => { if (!gone && state.options.style === 'plain') paint(); }); };
   target.addEventListener('pointermove', onMove);
   target.addEventListener('pointerleave', onLeave);
   target.addEventListener('keydown', onKey);
   target.addEventListener('focusout', onFocusOut);
   mq?.addEventListener?.('change', onMotion);
-  doc.fonts?.addEventListener?.('loadingdone', onFonts);
+  doc.fonts?.addEventListener?.('loading', onFonts);
   let ro = null;
   paint();
+  if (doc.fonts?.status === 'loading') onFonts();
   animate();
   if (typeof win?.ResizeObserver === 'function') {
     ro = new win.ResizeObserver(() => { if (model?.responsive === false) return; if (Math.abs(target.clientWidth - lastWidth) >= 1) paint(); else if (active >= 0 && model?.points?.[active]) place(model.points[active]); });
@@ -459,7 +462,8 @@ export function mountChart(fn, build, target, data, options = {}) {
       win?.cancelAnimationFrame?.(raf);
       ro?.disconnect();
       mq?.removeEventListener?.('change', onMotion);
-      doc.fonts?.removeEventListener?.('loadingdone', onFonts);
+      gone = true;
+      doc.fonts?.removeEventListener?.('loading', onFonts);
       target.removeEventListener('pointermove', onMove);
       target.removeEventListener('pointerleave', onLeave);
       target.removeEventListener('keydown', onKey);

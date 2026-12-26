@@ -29,7 +29,8 @@ export function createToaster(options) {
   let held = false; let back = null;
   const run = (node) => { const t = live.get(node); if (!t || t.left === Infinity || t.timer) return; t.since = performance.now(); t.timer = setTimeout(() => remove(node), Math.min(t.left, 2 ** 31 - 1)); }; // a longer timer would run at once
   const stop = (node) => { const t = live.get(node); if (!t?.timer) return; clearTimeout(t.timer); t.timer = 0; t.left = Math.max(800, t.left - (performance.now() - t.since)); };
-  const settle = () => { const hold = doc.hidden || region.matches(':hover') || region.contains(doc.activeElement); if (hold === held) return; held = hold; for (const n of live.keys()) (held ? stop : run)(n); };
+  // The region itself takes the focus from a press beside a button, and in Safari from every press: that is nobody reading.
+  const settle = () => { const hold = doc.hidden || region.matches(':hover') || (region.contains(doc.activeElement) && doc.activeElement !== region); if (hold === held) return; held = hold; for (const n of live.keys()) (held ? stop : run)(n); };
   const remove = (node) => {
     if (!live.has(node)) return;
     stop(node); live.delete(node);

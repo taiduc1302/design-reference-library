@@ -85,12 +85,16 @@ def main() -> None:
             page.trouble = []
             page.on('pageerror', lambda e: page.trouble.append(str(e)))
             page.on('console', lambda m: page.trouble.append(m.text) if m.type == 'error' else None)
-            page.on('request', lambda r: page.trouble.append(r.url) if not r.url.startswith((base, 'data:')) else None)
+            page.on('request', lambda r: page.trouble.append(r.url) if not r.url.startswith((base, 'data:', 'blob:')) else None)
             page.route('**/gallery-app.mjs', lambda r: r.fulfill(content_type='text/javascript', body="import { enlargePictures } from '/components/kit/site/index.mjs'; enlargePictures(document.body); enlargePictures(document.body); document.documentElement.dataset.ready = '1';"))
             page.route('**/shot-*.svg', lambda r: r.fulfill(content_type='image/svg+xml', body=drawing(r.request.url)))
             page.route('**/none.mp4', lambda r: r.fulfill(content_type='video/mp4', body=b''))
             page.route('**/index.html', lambda r: r.fulfill(content_type='text/html; charset=utf-8', body=files[which]))
-            page.goto(f'{base}/index.html', wait_until='networkidle')
+            if which == 'gallery' and browser.browser_type.name == 'firefox':  # it never ends asking for the empty film
+                page.goto(f'{base}/index.html', wait_until='domcontentloaded')
+                page.wait_for_timeout(800)
+            else:
+                page.goto(f'{base}/index.html', wait_until='networkidle')
             page.evaluate('document.fonts.ready')
             return page
 

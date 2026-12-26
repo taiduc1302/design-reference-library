@@ -52,7 +52,7 @@ def main() -> None:
 
         for width, height in ((1200, 800), (900, 500), (390, 844), (320, 568), (700, 360)):
             page = open_page(width, height)
-            page.locator('.help').click()
+            page.locator('.help').press('Enter')
             bad = []
             for i, target in enumerate(TARGETS):
                 s = page.evaluate(STATE, target)
@@ -149,7 +149,7 @@ def main() -> None:
         page.close()
         for name, query in (('light', ''), ('dark', '?theme=dark')):
             page = open_page(query=query)
-            page.locator('.help').click()
+            page.locator('.help').press('Enter')
             low = page.evaluate("""() => { const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); const rgb = (v) => { c.clearRect(0, 0, 1, 1); c.fillStyle = v; c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data]; };
               const lum = (p) => { const f = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(p[0]) + 0.7152 * f(p[1]) + 0.0722 * f(p[2]); }; const v = (k) => getComputedStyle(document.querySelector('.kg-card')).getPropertyValue(k).trim(); const out = [];
               for (const [a, b, least] of [['--kg-text', '--kg-surface', 4.5], ['--kg-muted', '--kg-surface', 4.5], ['--kg-on-accent', '--kg-accent', 4.5], ['--kg-edge', '--kg-surface', 3], ['--kg-accent', '--kg-surface', 3]]) { const [x, y] = [lum(rgb(v(a))), lum(rgb(v(b)))].sort((p, q) => q - p); if ((x + 0.05) / (y + 0.05) < least) out.push([a, b, ((x + 0.05) / (y + 0.05)).toFixed(2)]); } return out; }""")

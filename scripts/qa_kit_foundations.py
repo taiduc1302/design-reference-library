@@ -118,7 +118,7 @@ def main() -> None:
         check('type: digits differ in width without it (the check can fail)', abs(loose[0] - loose[1]) > 5, loose)
         optical = [page.evaluate(WIDTH, ['Harbourline', 'kt', f'font-variation-settings:"opsz" {n};']) for n in (14, 32)]
         check('type: the optical size axis is live', abs(optical[0] - optical[1]) > 1, optical)
-        page.evaluate("document.body.insertAdjacentHTML('beforeend', '<p style=\"font-size:48px;margin:0\"><span class=\"kt kt-num\" id=\"z1\">0</span> <span class=\"kt kt-code\" id=\"z2\">0</span></p>')")
+        page.evaluate("document.body.insertAdjacentHTML('beforeend', '<p style=\"font-size:48px;margin:0\"><span class=\"kt kt-num\" id=\"z1\">A100</span> <span class=\"kt kt-code\" id=\"z2\">A100</span></p>')")
         plain, slashed = ink(page, page.locator('#z1'))[0], ink(page, page.locator('#z2'))[0]
         check('type: kt-code draws a slashed zero', slashed > plain * 1.05, (plain, slashed))
         page.close()

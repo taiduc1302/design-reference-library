@@ -184,14 +184,15 @@ export function splitWords(root) {
 
 /**
  * What a link to `el` does besides scrolling: Tab goes on from there. The glide replaces the browser's own jump, so the
- * place is moved here; like the browser, only an element that can take the focus keeps it.
+ * place is moved here. The section holds the focus, unmarked, until the reader goes on: Safari forgets a place that lost it.
  */
 export function moveReadingPosition(el) {
   if (el.hasAttribute('tabindex')) { el.focus({ preventScroll: true }); return; }
+  const { outline } = el.style;
   el.setAttribute('tabindex', '-1');
+  el.style.outline = 'none';
+  el.addEventListener('blur', () => { el.removeAttribute('tabindex'); el.style.outline = outline; }, { once: true });
   el.focus({ preventScroll: true });
-  el.blur();
-  el.removeAttribute('tabindex');
 }
 
 /**

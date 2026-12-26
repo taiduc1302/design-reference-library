@@ -44,7 +44,7 @@ def new_page(browser, base, width=1440, height=900):
     page.set_default_timeout(30000)  # a busy computer is not a fault of the page
     page.trouble = []
     page.on('pageerror', lambda e: page.trouble.append(str(e)))
-    page.on('console', lambda m: page.trouble.append(m.text) if m.type == 'error' else None)
+    page.on('console', lambda m: page.trouble.append(m.text) if m.type == 'error' and 'Content-Security-Policy: The page' not in m.text else None)  # Firefox says that it blocked the script of a pasted text, as it should
     page.on('request', lambda r: page.trouble.append(r.url) if not r.url.startswith((base, 'data:', 'blob:', 'about:')) else None)
     return page
 

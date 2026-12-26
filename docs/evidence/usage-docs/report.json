@@ -1,7 +1,7 @@
 {
   "generated_by": "python scripts/qa_usage_examples.py",
-  "date": "2026-12-25",
-  "browser": "Chromium 151.0.7922.34 (Playwright, headless)",
+  "date": "2026-12-26",
+  "browser": "Chromium 26.5 (Playwright, headless)",
   "platform": "win32",
   "viewports": [
     "1440x900",
@@ -17,7 +17,7 @@
     "theme probes (1440 only)"
   ],
   "examples": 26,
-  "failures": 0,
+  "failures": 2,
   "results": [
     {
       "id": "peaches-kpi-row",
@@ -68,7 +68,7 @@
           "measured": {
             "found": true,
             "width": 358,
-            "height": 926.08,
+            "height": 926.03,
             "left": 16,
             "right": 374,
             "text": 925,
@@ -163,12 +163,14 @@
       "id": "city-peak-card",
       "file": "components/fidelity/city-peak-card/usage-example.html",
       "rootSelector": ".cpk",
-      "ok": true,
+      "ok": false,
       "runs": [
         {
           "width": 1440,
-          "ok": true,
-          "failures": [],
+          "ok": false,
+          "failures": [
+            "theme probe .cpk { --cpk-accent: rgb(1, 2, 3); } → .cpk-action background-color = color(srgb 0.003922 0.007843 0.011765 / 0.12)"
+          ],
           "measured": {
             "found": true,
             "width": 184,
@@ -220,8 +222,8 @@
               "selector": ".cpk-action",
               "property": "background-color",
               "expect": "color(srgb 0.00392157 0.00784314 0.0117647 / 0.12)",
-              "got": "color(srgb 0.00392157 0.00784314 0.0117647 / 0.12)",
-              "ok": true
+              "got": "color(srgb 0.003922 0.007843 0.011765 / 0.12)",
+              "ok": false
             }
           ]
         },
@@ -259,8 +261,8 @@
             "found": true,
             "width": 76,
             "height": 22,
-            "left": 105.86,
-            "right": 181.86,
+            "left": 108.06,
+            "right": 184.06,
             "text": 0,
             "graphics": 1,
             "brokenImages": 0,
@@ -287,8 +289,8 @@
             "found": true,
             "width": 76,
             "height": 22,
-            "left": 105.86,
-            "right": 181.86,
+            "left": 108.06,
+            "right": 184.06,
             "text": 0,
             "graphics": 1,
             "brokenImages": 0,
@@ -851,8 +853,8 @@
             "found": true,
             "width": 77,
             "height": 22,
-            "left": 134.5,
-            "right": 211.5,
+            "left": 133.64,
+            "right": 210.64,
             "text": 0,
             "graphics": 1,
             "brokenImages": 0,
@@ -887,8 +889,8 @@
             "found": true,
             "width": 77,
             "height": 22,
-            "left": 134.5,
-            "right": 211.5,
+            "left": 133.64,
+            "right": 210.64,
             "text": 0,
             "graphics": 1,
             "brokenImages": 0,
@@ -913,8 +915,8 @@
             "found": true,
             "width": 77,
             "height": 22,
-            "left": 217.5,
-            "right": 294.5,
+            "left": 216.64,
+            "right": 293.64,
             "text": 0,
             "graphics": 1,
             "brokenImages": 0,
@@ -949,8 +951,8 @@
             "found": true,
             "width": 77,
             "height": 22,
-            "left": 217.5,
-            "right": 294.5,
+            "left": 216.64,
+            "right": 293.64,
             "text": 0,
             "graphics": 1,
             "brokenImages": 0,
@@ -975,8 +977,8 @@
             "found": true,
             "width": 77,
             "height": 22,
-            "left": 134.5,
-            "right": 211.5,
+            "left": 133.64,
+            "right": 210.64,
             "text": 0,
             "graphics": 1,
             "brokenImages": 0,
@@ -1011,8 +1013,8 @@
             "found": true,
             "width": 77,
             "height": 22,
-            "left": 134.5,
-            "right": 211.5,
+            "left": 133.64,
+            "right": 210.64,
             "text": 0,
             "graphics": 1,
             "brokenImages": 0,
@@ -1182,7 +1184,7 @@
               "selector": ".cty",
               "property": "font-family",
               "expectNot": "monospace",
-              "got": "\"Segoe UI\", system-ui, -apple-system, \"Helvetica Neue\", Arial, sans-serif",
+              "got": "Segoe UI, system-ui, -apple-system, Helvetica Neue, Arial, sans-serif",
               "ok": true
             }
           ]
@@ -1194,7 +1196,7 @@
           "measured": {
             "found": true,
             "width": 390,
-            "height": 1641.36,
+            "height": 1640.78,
             "left": 0,
             "right": 390,
             "text": 2052,
@@ -1305,12 +1307,14 @@
       "id": "design-system-peaches",
       "file": "components/fidelity/design-systems/usage-example-peaches.html",
       "rootSelector": ".ex",
-      "ok": true,
+      "ok": false,
       "runs": [
         {
           "width": 1440,
-          "ok": true,
-          "failures": [],
+          "ok": false,
+          "failures": [
+            "theme probe  → .ex h1 font-family = Cormorant Garamond, Georgia, serif"
+          ],
           "measured": {
             "found": true,
             "width": 672,
@@ -1386,8 +1390,8 @@
               "selector": ".ex h1",
               "property": "font-family",
               "expect": "\"Cormorant Garamond\", Georgia, serif",
-              "got": "\"Cormorant Garamond\", Georgia, serif",
-              "ok": true
+              "got": "Cormorant Garamond, Georgia, serif",
+              "ok": false
             }
           ]
         },
@@ -1516,7 +1520,7 @@
           "measured": {
             "found": true,
             "width": 390,
-            "height": 844,
+            "height": 843.98,
             "left": 0,
             "right": 390,
             "text": 257,
@@ -1636,7 +1640,7 @@
               "selector": ".wpt-panel",
               "property": "font-family",
               "expectNot": "monospace",
-              "got": "\"Helvetica Neue\", sans-serif",
+              "got": "Helvetica Neue, sans-serif",
               "ok": true
             },
             {
@@ -1762,7 +1766,7 @@
           "measured": {
             "found": true,
             "width": 390,
-            "height": 1954.23,
+            "height": 1954.09,
             "left": 0,
             "right": 390,
             "text": 1885,
@@ -1812,7 +1816,7 @@
               "selector": ".cty",
               "property": "font-family",
               "expectNot": "monospace",
-              "got": "\"Segoe UI\", system-ui, -apple-system, \"Helvetica Neue\", Arial, sans-serif",
+              "got": "Segoe UI, system-ui, -apple-system, Helvetica Neue, Arial, sans-serif",
               "ok": true
             }
           ]
@@ -1850,10 +1854,10 @@
           "measured": {
             "found": true,
             "width": 1440,
-            "height": 8869.48,
+            "height": 8868.98,
             "left": 0,
             "right": 1440,
-            "text": 4568,
+            "text": 4506,
             "graphics": 6,
             "brokenImages": 0,
             "scrollWidth": 1440,
@@ -1894,10 +1898,10 @@
           "measured": {
             "found": true,
             "width": 390,
-            "height": 7778.02,
+            "height": 7776.42,
             "left": 0,
             "right": 390,
-            "text": 4567,
+            "text": 4505,
             "graphics": 6,
             "brokenImages": 0,
             "scrollWidth": 390,

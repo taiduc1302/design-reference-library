@@ -344,7 +344,8 @@ def main() -> None:
 
         # Right to left, and the high contrast of the system.
         page = blank(width=700)
-        page.evaluate("void (document.documentElement.dir = 'rtl', mount(K.EXAMPLE_REPORT), f.check())")
+        page.evaluate("void (document.documentElement.dir = 'rtl', document.body.offsetWidth, requestAnimationFrame(() => requestAnimationFrame(() => { mount(K.EXAMPLE_REPORT); f.check(); window.turned = true; })))")
+        page.wait_for_function('window.turned')
         sides = page.evaluate("['.kf-field[data-wrong]', '.kf-summary'].map((s) => { const c = getComputedStyle(q(s)); return [c.borderRightWidth, c.borderLeftWidth]; })")
         check('right to left: the bar stands on the side of the text', sides == [['3px', '0px'], ['4px', '1px']], sides)
         page.screenshot(path=str(OUT / 'rtl.png'), full_page=True)

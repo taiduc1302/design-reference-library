@@ -83,7 +83,8 @@ export function startPlayer(root, options) {
   const onUp = (event) => { if (!from) return; const [dx, dy] = [event.clientX - from[0], event.clientY - from[1]]; from = null; if (Math.abs(dx) > 48 && Math.abs(dx) > 2 * Math.abs(dy)) go(at + (dx < 0 ? 1 : -1)); };
   const onHash = () => { const i = slides.findIndex((s) => `#${s.id}` === win.location.hash); if (i >= 0) { at = i; show(); if (mode !== 'present') slides[at].scrollIntoView({ block: 'nearest' }); } };
   // The width of its place decides between slides and reading, unless the caller asked for a mode.
-  const watch = typeof win.ResizeObserver === 'function' ? new win.ResizeObserver(() => { if (held) return; const narrow = root.clientWidth < NARROW; if (narrow !== (mode === 'read')) { mode = narrow ? 'read' : 'present'; show(); } }) : null;
+  let sized = 0;
+  const watch = typeof win.ResizeObserver === 'function' ? new win.ResizeObserver(() => { win.cancelAnimationFrame(sized); sized = win.requestAnimationFrame(() => { if (held) return; const narrow = root.clientWidth < NARROW; if (narrow !== (mode === 'read')) { mode = narrow ? 'read' : 'present'; show(); } }); }) : null; // in the next frame: a change of the layout inside the observer is an error in Safari's console
 
   const listeners = [[doc, 'keydown', onKey], [root, 'click', onClick], [root, 'pointerdown', onDown], [root, 'pointerup', onUp], [root, 'pointercancel', () => { from = null; }], [root, 'pointermove', wake], [root, 'focusin', wake], ...(address ? [[win, 'hashchange', onHash]] : [])];
   for (const [on, name, run] of listeners) on.addEventListener(name, run);
@@ -98,7 +99,7 @@ export function startPlayer(root, options) {
       Object.assign(root.dataset, { theme: other.dataset.theme, countLabel: other.dataset.countLabel }); root.replaceChildren(...other.childNodes);
       find(); at = Math.min(at, slides.length - 1); show(); keep(had); locate();
     },
-    destroy() { root.removeAttribute('tabindex'); watch?.disconnect(); win.clearTimeout(quiet); for (const [on, name, run] of listeners) on.removeEventListener(name, run); },
+    destroy() { root.removeAttribute('tabindex'); watch?.disconnect(); win.cancelAnimationFrame(sized); win.clearTimeout(quiet); for (const [on, name, run] of listeners) on.removeEventListener(name, run); },
   };
 }
 
