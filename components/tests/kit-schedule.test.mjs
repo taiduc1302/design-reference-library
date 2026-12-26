@@ -196,6 +196,17 @@ test('plain text: a task whose name begins with the word of a setting stays a ta
   assert.equal(parseSchedule('title As of: 2027-03-17\nA: 2027-03-08, 5d').title, 'As of: 2027-03-17');
 });
 
+test('plain text gives the dates of Mermaid 11.17.2, written down from its own run, besides the differences the README names', () => {
+  const dates = (text) => resolveSchedule(parseSchedule(`gantt\ndateFormat YYYY-MM-DD\n${text}`)).tasks.map((t) => `${t.start.slice(5)} ${t.end.slice(5)}`);
+  for (const [text, want] of [
+    ['A :2027-03-08, 2027-03-11\nB :2d', ['03-08 03-10', '03-11 03-12']], ['inclusiveEndDates\nA :2027-03-08, 2027-03-11\nB :2d', ['03-08 03-11', '03-12 03-13']], ['excludes weekends\nA :2027-03-01, 5d\nB :3d', ['03-01 03-05', '03-08 03-10']],
+    ['excludes weekends\nweekend friday\nA :2027-03-01, 5d\nB :2d', ['03-01 03-07', '03-08 03-09']], ['excludes 2027-03-10\nA :a, 2027-03-08, 5d', ['03-08 03-13']], ['B :b, after a, 2d\nA :a, 2027-03-08, 5d', ['03-13 03-14', '03-08 03-12']],
+    ['Dig :a, 2027-03-08, 2d\nDone :milestone, m, after a, 0d\nNext :b, after m, 5d', ['03-08 03-09', '03-09 03-09', '03-10 03-14']],
+    // Mermaid: Next from 10 to 14 March; A from 6 to 9 March.
+    ['Permit :milestone, m, 2027-03-10, 0d\nNext :b, after m, 5d', ['03-10 03-10', '03-11 03-15']], ['excludes weekends\nA :2027-03-06, 3d', ['03-08 03-10']],
+  ]) assert.deepEqual(dates(text), want, text);
+});
+
 test('a milestone stands on its own date or is refused, never moved', () => {
   const a = { id: 'a', name: 'A', start: '2027-03-01', end: '2027-03-15' }; const m = { name: 'M', milestone: true, after: 'a' };
   refused([a, { ...m, date: '2027-03-10' }], /^tasks\[1\]\.date 2027-03-10 is too early: "A" ends on 2027-03-15$/); refused([a, { ...m, lag: 2, date: '2027-03-16' }], /lag is 2/);

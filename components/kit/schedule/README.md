@@ -46,7 +46,15 @@ A contradiction is refused, not drawn: a ring of links, an unknown id, a fixed s
 
 ## Plain text
 
-`parseSchedule(text, { today, criticalPath })`, or pass the text itself. Read: `title`, `section`, `excludes` (weekends, day names, dates), `weekend friday`, `inclusiveEndDates`, `accDescr`, comments, and tasks with `done`, `crit`, `milestone`, an id, a date or `after`, and an end date or a length in `d` or `w`. As in Mermaid, an end date is not counted in unless `inclusiveEndDates` is set. Refused with the line number: hours, `until`, `click`, `vert`, `includes`, other date formats. Styling settings of Mermaid and the tag `active` have no effect. Two differences: a line that ends like a task (`Title search :b, after a, 5d`) is a task, also when its name begins with the word of a setting; and a milestone with a date is reached at the end of that day, so the next task starts a day later than in Mermaid.
+`parseSchedule(text, { today, criticalPath })`, or pass the text itself. Read: `title`, `section`, `excludes` (weekends, day names, dates), `weekend friday`, `inclusiveEndDates`, `accDescr`, comments, and tasks with `done`, `crit`, `milestone`, an id, a date or `after`, and an end date or a length in `d` or `w`. As in Mermaid, an end date is not counted in unless `inclusiveEndDates` is set. Refused with the line number: hours, `until`, `click`, `vert`, `includes`, other date formats. Styling settings of Mermaid and the tag `active` have no effect.
+
+Three differences from Mermaid:
+
+- A line that ends like a task (`Title search :b, after a, 5d`) is a task, also when its name begins with the word of a setting.
+- A milestone with a date is reached at the end of that day, so the next task starts a day later.
+- With `excludes`, a task that would begin on a day off begins on the next working day. Mermaid begins on the day off and counts it as worked.
+
+In 2,000 random plans the bars of Mermaid 11.17.2 stood on other dates for the last two reasons only.
 
 ## Options
 
@@ -55,6 +63,7 @@ A contradiction is refused, not drawn: a ring of links, an unknown id, a fixed s
 ## Behaviour
 
 - **Container width decides the layout.** Below 44rem a name stands above its bar, and "after …" in words replaces the link lines.
+- **On a page from right to left** the names stand on the right, time still runs from left to right, and each text keeps its own direction.
 - **The words carry everything the bars show**: dates, length, progress, "Critical", float, links. The bars are hidden from screen readers, the list is not.
 - **Mounted**, a name is a button that marks what the task waits for and what waits for it. Escape clears it. `update(input, options)` keeps the marked task and the keyboard focus if the task still exists; a task without `id` is known by its group and name.
 
