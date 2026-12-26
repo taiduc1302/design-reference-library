@@ -53,6 +53,9 @@ export function table(t, path) {
   return `<table class="kp-table">${caption ? `<caption>${richText(caption)}</caption>` : ''}<thead><tr>${columns.map((c) => `<th scope="col"${c.right ? ' class="kp-right"' : ''}>${richText(c.label)}</th>`).join('')}</tr></thead><tbody>${list(t.rows, `${path}.rows`).map((r, i) => row(r, `${path}.rows[${i}]`)).join('')}${t.total === undefined ? '' : row(t.total, `${path}.total`).replace('<tr>', '<tr class="kp-total">')}</tbody></table>`;
 }
 
+/** The numbers of a viewBox: between them stand spaces, commas or both, or nothing before a sign. */
+const NUMBER = /[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi;
+
 export function figure(f, path) {
   fields(f, path, ['html', 'src', 'alt', 'caption']);
   if ((f.html === undefined) === (f.src === undefined)) fail(path, 'needs either html (trusted markup) or src with alt');
@@ -61,7 +64,7 @@ export function figure(f, path) {
   if (f.html !== undefined) {
     body = typeof f.html === 'string' ? f.html : fail(`${path}.html`, 'must be a string of trusted markup');
     // The width that the drawing was made for: on a phone it is not made smaller than its words allow, and a small one is not blown up.
-    const size = /<svg\b[^>]*?\bviewBox=["']\s*\S+[\s,]+\S+[\s,]+([\d.]+)/i.exec(body) ?? /<svg\b[^>]*?\swidth=["']([\d.]+)(?:px)?["']/i.exec(body); if (size && Number(size[1]) > 0) own = ` style="--kp-own:${Math.round(Number(size[1]))}px"`;
+    const view = /<svg\b[^>]*?\sviewBox=["']([^"']*)/i.exec(body)?.[1].match(NUMBER); const size = Number(view?.[2] ?? /<svg\b[^>]*?\swidth=["']([\d.]+)(?:px)?["']/i.exec(body)?.[1]); if (size > 0) own = ` style="--kp-own:${Math.round(size)}px"`;
   }
   else {
     if (typeof f.src !== 'string' || !(/^(https?:\/\/|data:image\/(png|jpeg|webp|gif|svg\+xml)[;,])/.test(f.src) || !/^[a-z][a-z0-9+.-]*:|^[\\/]{2}/i.test(f.src))) fail(`${path}.src`, 'must be a relative path, an http(s) address or a data: image');

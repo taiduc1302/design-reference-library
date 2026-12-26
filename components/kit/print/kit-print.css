@@ -29,7 +29,8 @@
 .kp-desk { margin: 0; padding: clamp(0px, 3vw, 2rem) 0; background: #E3E7EC; }
 .kp *, .kp *::before { box-sizing: border-box; }
 .kp :is(h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote, table) { margin: 0; }
-.kp :is(p, ul, ol, .kp-scroll, figure, blockquote, aside) + *, .kp section > section { margin-top: 3mm; }
+/* :where, or the class would make the rule heavier than the ones for a heading and for the name under a quote. */
+.kp :is(:where(.kp-scroll), p, ul, ol, figure, blockquote, aside) + *, .kp section > section { margin-top: 3mm; }
 .kp :is(h1, h2, h3) { text-wrap: balance; }
 .kp :is(p, li, dd) { text-wrap: pretty; }
 .kp h1 { font-size: 21pt; font-weight: 700; line-height: 1.18; letter-spacing: -0.015em; }
