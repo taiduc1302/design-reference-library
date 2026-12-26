@@ -388,7 +388,7 @@ test('the page check refuses what it cannot check, and without a browser every c
   // A report may not turn that into PASS silently: the results file contradicts nothing, so the answer must be written.
   const source = read(PAGE);
   const markers = JSON.parse(/FIXTURE_MARKERS = (\[[^\]]+\])/.exec(source)[1].replaceAll("'", '"'));
-  const fixtures = ['components/fidelity', 'components/kit'].flatMap(walk).filter((f) => /\.(mjs|json|html)$/.test(f)).map((f) => readFileSync(join(ROOT, f), 'utf8')).join('\n');
+  const fixtures = ['components/fidelity', 'components/kit', 'components/concepts', 'recipes'].flatMap(walk).filter((f) => /\.(mjs|json|html)$/.test(f)).map((f) => readFileSync(join(ROOT, f), 'utf8')).join('\n');
   assert.ok(markers.length >= 4);
   for (const marker of markers) assert.ok(fixtures.includes(marker), `fixture name ${marker} no longer occurs in the library`);
   // The report check knows every check id the page check can print.
@@ -595,6 +595,24 @@ test('a search without an answer does not claim that the library has nothing, le
   assert.match(checkout.text, /^no item is for: violin\. .*try another word for it and read the whole list/m);
   for (const { text } of [copy, checkout]) assert.doesNotMatch(text, /the library has nothing/);
 }));
+
+test('the example of every item and every recipe holds a name that the page check knows as fictional', async () => {
+  const source = read(PAGE);
+  const markers = JSON.parse(/FIXTURE_MARKERS = (\[[^\]]+\])/.exec(source)[1].replaceAll("'", '"'));
+  assert.match(source, /if \(!options\.allowFixtureData\) for \(const marker of options\.fixtureMarkers\) if \(value\.includes\(marker\)\) add\([^\n]*'the name of '/, 'names for assistive technology are searched too');
+  // These examples show figures or fixed copy without any name.
+  const NAMELESS = ['city-peak-card', 'city-rank-card', 'city-yoy-pill', 'city-tutorial', 'peaches-test-donut', 'kit-icons', 'kit-skeleton'];
+  const unknown = [];
+  for (const item of index.items.filter((i) => i.primary?.fixture && i.primary.render && !NAMELESS.includes(i.id))) {
+    const fixtures = await import(pathToFileURL(join(ROOT, item.primary.fixture_module)).href);
+    const input = item.primary.fixture.split(/[.[\]]+/).filter(Boolean).reduce((value, key) => value[key], fixtures);
+    const code = await import(pathToFileURL(join(ROOT, item.entrypoint)).href);
+    const html = String(code[item.primary.render](...(item.primary.render_args ?? ['input']).map((a) => (a === 'input' ? input : a.value)))).replaceAll('&#39;', "'");
+    if (!markers.some((marker) => html.includes(marker))) unknown.push(item.id);
+  }
+  for (const name of Object.keys(JSON.parse(read('recipes/recipes.json')))) if (!markers.some((marker) => read(`recipes/${name}/data.json`).includes(marker))) unknown.push(`recipe ${name}`);
+  assert.deepEqual(unknown, []);
+});
 
 test('a kit prints the call of every part, read from its registry and exports, with the callbacks it reports to', { skip }, async () => {
   for (const id of ['kit-dashboard', 'kit-charts']) {

@@ -69,8 +69,10 @@ LATER_MS = 600000  # page time that is fast-forwarded to bring late requests out
 PATIENCE = 90000  # ms the browser may take for one answer: a busy computer is slow, a page in an endless loop never answers
 SMALLEST_TEXT = 6  # px as drawn: below this a page was shrunk, not fitted
 LOOPBACK = ('localhost', '127.0.0.1', '::1')
-# Names that only occur in the fictional fixtures of design-reference-library: on your page they mean the example data is still shown.
-FIXTURE_MARKERS = ['Harbourline', 'Larkhaven', 'Calvera', 'Veloria', 'Port Maren']
+# Names of the fictional examples and recipes of design-reference-library: on your page they mean the example data is still shown.
+# Is one of them really a name of yours, pass it with --allow-text.
+FIXTURE_MARKERS = ['Harbourline', 'Larkhaven', 'Calvera', 'Veloria', 'Port Maren', 'North Quay', 'Harbour Loop', 'Kestrel Sound', 'Harbour Queen', 'Copperton', 'Quillmere',
+                   'Meridian Industries', 'Northern Valley Cooperative', 'Report a problem at a quay', 'Three quays at a glance', 'The same week, two ways']
 MIME = {'.html': 'text/html', '.htm': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
         '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.png': 'image/png',
         '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.ico': 'image/x-icon'}
@@ -679,7 +681,9 @@ CONTENT_JS = r"""(options) => {
   for (const el of w.deep('[aria-label], [alt], [title]')) {
     if (!w.shown(el)) continue;
     for (const value of ['aria-label', 'alt', 'title'].map((name) => el.getAttribute(name)).filter(Boolean)) {
-      if (!allowed(value)) for (const [pattern, label] of patterns.slice(0, 7)) if (pattern.test(value)) add(label, 'the name of ' + w.describe(el));
+      if (allowed(value)) continue;
+      for (const [pattern, label] of patterns.slice(0, 7)) if (pattern.test(value)) add(label, 'the name of ' + w.describe(el));
+      if (!options.allowFixtureData) for (const marker of options.fixtureMarkers) if (value.includes(marker)) add('library fixture name "' + marker + '"', 'the name of ' + w.describe(el));
     }
   }
   for (const img of w.deep('img')) if (/placeholder|placehold\.|picsum|dummyimage/i.test(img.getAttribute('src') || '')) add('placeholder picture', w.describe(img));

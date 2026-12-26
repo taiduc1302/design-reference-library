@@ -47,7 +47,7 @@ def main() -> int:
     for name in FILES:
         text = (ROOT / 'recipes' / args.recipe / name).read_text(encoding='utf-8').replace('../../components/', f'./{EXPORT_DIR}/components/')
         (out / name).write_text(text, encoding='utf-8', newline='\n')
-    print(f'\nThe page is in {out}. Look at it:\n  python -m http.server 8000 --directory "{out}"\n  http://localhost:8000/\nEverything it says is in data.json, its colours in page.css.')
+    print(f'\nThe page is in {out}. Look at it:\n  python -m http.server 8000 --directory "{out}"\n  http://localhost:8000/\nIts words and figures are made up: replace them in data.json, and in app.mjs where the page works something out. Its colours are in page.css.')
     return 0
 
 
