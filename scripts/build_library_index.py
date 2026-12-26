@@ -222,6 +222,40 @@ def closure(starts: list[str]) -> dict:
 
 
 # --------------------------------------------------------------------------- fonts and licences
+DOC_LINK = re.compile(r'\]\(([^)\s#]+)(?:#[^)]*)?\)')
+
+
+def page_closure(rel: str) -> list[str]:
+    """An HTML page of the library and everything local it loads: stylesheets, scripts, modules, fonts."""
+    text = read(rel)
+    sheets = [t for t in (resolve(rel, href, css=True) for href in html_stylesheets(text)) if t]
+    scripts, imported = html_modules(rel, text)
+    return list(dict.fromkeys([rel] + closure(sheets + scripts + imported)['files']))
+
+
+def linked_files(docs: list[str], other_looks: set[str] = frozenset()) -> tuple[list[str], list[str]]:
+    """(pages, files): what the documents of an item link to inside its own folder - live pages, modules, input
+    schemas - with everything the pages load. An export carries them, so that a link in a README or USAGE page
+    works in the copy too. Links to docs/, catalog/, tests/ and to other items lead back into the library.
+    A page that shows a stylesheet of `other_looks` (the specimen of all three design systems) is left out."""
+    pages: list[str] = []
+    files: list[str] = []
+    for doc in docs:
+        own = posixpath.dirname(doc) + '/'
+        for spec in DOC_LINK.findall(read(doc)) if doc.endswith('.md') else []:
+            target = resolve(doc, spec, css=True)
+            suffix = posixpath.splitext(target or '')[1]
+            if not target or not target.startswith(own) or suffix not in ('.html', '.mjs', '.json') or not (ROOT / target).is_file():
+                continue
+            found = page_closure(target) if suffix == '.html' else closure([target])['files']
+            if other_looks & set(found):
+                continue
+            if suffix == '.html' and target not in pages:
+                pages.append(target)
+            files += [f for f in found if f not in files]
+    return sorted(pages), sorted(files)
+
+
 FONT_FACE = re.compile(r'@font-face\s*\{(.*?)\}', re.DOTALL)
 
 
@@ -504,7 +538,7 @@ def run_probe(seeds: list[dict], meta_items: dict) -> dict:
         raise BuildError('node not found on PATH: the index needs Node.js 18+ to inspect exports and SSR safety')
     spec = {'root': str(ROOT), 'items': [
         {'id': s['id'], 'entrypoint': s['entrypoint'] if (s['entrypoint'] or '').endswith(('.mjs', '.js')) else None,
-         'fixtures': s['fixtures'], 'primary': (meta_items.get(s['id']) or {}).get('primary')}
+         'fixtures': s['fixtures'], 'primary': (meta_items.get(s['id']) or {}).get('primary'), 'kit': s['kind'] == 'kit'}
         for s in seeds]}
     done = subprocess.run([node, str(ROOT / PROBE)], input=json.dumps(spec).encode('utf-8'), capture_output=True, cwd=str(ROOT))
     if done.returncode != 0:
@@ -517,6 +551,33 @@ def run_probe(seeds: list[dict], meta_items: dict) -> dict:
 
 def dom_access(error: str | None) -> bool:
     return bool(error) and bool(re.search(r'\b(document|window|navigator|HTMLElement|localStorage|matchMedia|requestAnimationFrame|getComputedStyle|ResizeObserver|IntersectionObserver)\b.*is not defined', error))
+
+
+CALLBACK_USED = re.compile(r'\bopts\??\.(on[A-Z]\w*)')
+CALLBACK_TAKEN = re.compile(r'\{([^{}]*)\}\s*=\s*\{\}\s*\)')  # function wire(target, { onSelect } = {})
+
+
+def kit_parts(seed: dict, probe: dict, modules: list[str], problems: list[str]) -> list[dict]:
+    """The parts of a kit, each with its own call: from the kit's exports and its registry (KIT_RENDERERS), read by the
+    probe. The module that holds a part describes its input; the callbacks are the on... options that module reads."""
+    folder = posixpath.dirname(seed['entrypoint']) + '/'
+    sources = {m: strip_js_comments(read(m)) for m in modules if m.startswith(folder)}
+    parts = []
+    for part in probe.get('parts') or []:
+        wanted = re.compile(r'^export (?:function|const) ' + re.escape(part['mount'] or part['render']) + r'\b', re.MULTILINE)
+        module = next((m for m, text in sources.items() if wanted.search(text)), None)
+        if not module:
+            problems.append(f"{seed['id']}: no module of the kit declares {part['mount'] or part['render']}")
+            continue
+        code = sources[module]
+        callbacks = CALLBACK_USED.findall(code)
+        for names in CALLBACK_TAKEN.findall(code):
+            callbacks += re.findall(r'\bon[A-Z]\w*', names)
+        if part['example'] and not part['example_ok']:
+            problems.append(f"{seed['id']}: {part['render']} does not render {part['example']}: {part['example_error']}")
+        parts.append({'name': part['name'], 'mount': part['mount'], 'render': part['render'], 'args': part['args'],
+                      'callbacks': list(dict.fromkeys(callbacks)) if part['mount'] else [], 'example': part['example'], 'module': module})
+    return parts
 
 
 def build_item(seed: dict, meta: dict, probe: dict, fonts: dict, demo_owners: dict, problems: list[str], notes: list[str]) -> dict:
@@ -590,14 +651,19 @@ def build_item(seed: dict, meta: dict, probe: dict, fonts: dict, demo_owners: di
     schema = optional_file(folder, [f'{item_id}.input.schema.json', f'{stem}.input.schema.json', 'input.schema.json'])
     # A design system may carry a DESIGN.md (scripts/build_design_md.py): DESIGN-<name>.md beside its stylesheet.
     design = optional_file(folder, [f"DESIGN-{item_id.removeprefix('design-system-')}.md"]) if seed['kind'] == 'design-system' else None
+    # Its tokens under the names of shadcn/ui and Tailwind (scripts/build_token_bridges.py): stylesheets to load when wanted.
+    look_name = item_id.removeprefix('design-system-')
+    token_names = [f for f in (f'{folder}/shadcn-{look_name}.css', f'{folder}/tailwind-{look_name}.css') if seed['kind'] == 'design-system' and exists(f)]
     docs = [d for d in (seed['source_doc'], usage, schema, design) if d]
     for doc in docs:
         if not exists(doc):
             raise BuildError(f'{item_id}: missing {doc}')
+    other_looks = {s for s in seed.get('other_looks') or [] if s not in css}
+    pages, page_files = linked_files(docs, other_looks)
     named = [f for f in [seed['licence'].get('file')] + list(seed['licence'].get('files') or []) if f]
-    notice_files = list(dict.fromkeys(named + licence_files_near(runtime + fixtures_closure + companions, named) + [LIBRARY_LICENCE]))
+    notice_files = list(dict.fromkeys(named + licence_files_near(runtime + fixtures_closure + companions + page_files, named) + [LIBRARY_LICENCE]))
     notices = [describe_licence(f) for f in notice_files]
-    export_files = sorted(set(runtime) | set(fixtures_closure) | set(companions) | set(docs) | set(notice_files))
+    export_files = sorted(set(runtime) | set(fixtures_closure) | set(companions) | set(docs) | set(token_names) | set(page_files) | set(notice_files))
 
     # --- exports and SSR, from the Node probe
     exports = {k: [] for k in ('render', 'mount', 'compute', 'function', 'constant')}
@@ -693,6 +759,9 @@ def build_item(seed: dict, meta: dict, probe: dict, fonts: dict, demo_owners: di
         'usage_doc': usage,
         'input_schema': schema,
         'design_doc': design,
+        **({'token_names': token_names} if token_names else {}),
+        'pages': pages,
+        **({'parts': kit_parts(seed, p, modules, problems)} if seed['kind'] == 'kit' else {}),
         'licence': {k: v for k, v in seed['licence'].items() if k != 'files'},
         'notices': notices,
         'upstream': seed['upstream'],
@@ -748,7 +817,7 @@ def tool_items(meta: dict) -> list[dict]:
             'fonts': {'families': [], 'stylesheets': [], 'files': [], 'system_fonts_named': []},
             'dependencies': {'modules': [], 'styles': [], 'assets': [], 'closure': closure, 'companions': [], 'items': [], 'external': []},
             'fixtures': None, 'fixtures_closure': [], 'demo': None, 'source_doc': None,
-            'usage_doc': None, 'input_schema': None, 'design_doc': None,
+            'usage_doc': None, 'input_schema': None, 'design_doc': None, 'pages': [],
             'licence': {'spdx': 'MIT', 'copyright': describe_licence(LIBRARY_LICENCE)['copyright'], 'file': LIBRARY_LICENCE},
             'notices': [describe_licence(LIBRARY_LICENCE)], 'upstream': None,
             'status': {'fidelity': None, 'qa': None, 'reviewer_verdict': None, 'approved': False},
@@ -797,6 +866,10 @@ def build() -> tuple[dict, list[str], list[str]]:
             seed['not_run'] = list((meta['items'].get(seed['id']) or {}).get('not_run', []))
             if (meta['items'].get(seed['id']) or {}).get('several_upstreams'):
                 kit_upstreams(seed)
+    looks = {s['style'] for s in seeds if s['kind'] == 'design-system' and s['style']}
+    for seed in seeds:
+        if seed['kind'] == 'design-system':
+            seed['other_looks'] = sorted(looks - {seed['style']})
     ids = [s['id'] for s in seeds]
     duplicates = sorted({i for i in ids if ids.count(i) > 1})
     if duplicates:
@@ -861,6 +934,9 @@ def build() -> tuple[dict, list[str], list[str]]:
             'custom_properties': 'Custom properties declared by the stylesheets the item links itself (not those of stylesheets it imports): the values a consumer can override. Components do not read the design-system tokens.',
             'dependencies.closure': 'Everything the entry module and the listed stylesheets load: modules, stylesheets and assets (fonts). Computed from ES imports, CSS @import and url().',
             'dependencies.companions': 'Library modules that the item demo loads besides the entry module and its fixtures (optional glue). They are exported with the item but are not needed by the entry module.',
+            'pages': 'HTML pages that the README, SOURCE or USAGE page of the item links to in its own folder. They are exported with everything they load.',
+            'token_names': 'Design systems only: stylesheets that give the tokens the role names of shadcn/ui and the theme names of Tailwind v4 (docs/TOKEN_NAME_MAPPING.md). Exported with the item, loaded only when wanted.',
+            'parts': 'Kits only: every part with its own mount and render call, read from the kit module and its registry. args: the arguments after the host element; callbacks: the on... options its mount function reports to; example: an example input of the fixture module; module: its input is described in the comment at the top.',
             'ssr.render_functions': 'RENDERED: returned a non-empty string for some fixture. DOM_ACCESS: threw on a missing DOM global. NOT_PROBED: no fixture of the fixture module fits its signature.',
             'signals': 'Facts found in the item stylesheets and in the modules of its own folder (container and viewport queries, reduced-motion and forced-colours rules, focus styles, ARIA markup). They are not test results; see evidence for those.',
         },

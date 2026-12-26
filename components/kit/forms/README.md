@@ -54,7 +54,7 @@ mountForm(host, { title: 'What a trip costs', submit: false, fields: [
 });
 ```
 
-The result is a text or `{ label, value, text, rows: [[name, value]] }`. Take the numbers from `values`, never from the fields: "1,200" is a text there. A whole page: [`recipes/calculator`](../../../recipes/calculator/).
+The result is a text or `{ label, value, text, rows: [[name, value]] }`. Take the numbers from `values`, never from the fields: "1,200" is a text there. A whole page: `recipes/calculator` in the library.
 
 ## How it behaves
 

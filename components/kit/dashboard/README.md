@@ -24,7 +24,7 @@ const view = mountStatCard(document.querySelector('#card'), {
 **See it.** What there is to open depends on the copy you have:
 
 - *An exported copy* (made with `scripts/export_component.py`): `examples/kit-dashboard.html` at the top of the export, a whole page with fictional data. For one item, mount its `EXAMPLE_…` input, for example `mountDataTable(element, EXAMPLE_DATA_TABLE)`; `index.mjs` exports one per item.
-- *The library itself* (serve its root over HTTP): `components/kit/dashboard/examples/items.html` shows every item with stress states, `components/kit/dashboard/examples/ferry-dashboard.html` is the whole page. These pages, the City preset, the tests, the QA script and the evidence pictures named below stay in the library; an export does not hold them.
+- *The library itself* (serve its root over HTTP): [`components/kit/dashboard/examples/items.html`](./examples/items.html) shows every item with stress states, [`components/kit/dashboard/examples/ferry-dashboard.html`](./examples/ferry-dashboard.html) is the whole page. An export carries both pages too. The City preset, the tests, the QA script and the evidence pictures named below stay in the library.
 
 ## Items
 

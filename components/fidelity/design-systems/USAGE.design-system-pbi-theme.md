@@ -19,6 +19,7 @@ Do not use it when
 | `components/fidelity/design-systems/pbi-theme.css` | Custom properties on `:root` and `.pbi-theme`, the attribute variants, the shape and button presets. No font file: Segoe UI, Segoe UI Semibold, Segoe UI Light and DIN are system fonts and are not shipped; each stack ends in `system-ui, sans-serif`. |
 | `components/fidelity/design-systems/pbi-theme-engine.mjs` | ES module without imports and without a DOM. Needed only for a brand other than the example. |
 | `components/fidelity/design-systems/DESIGN-pbi-theme.md` | Optional. The look in plain text, for a person or an AI agent. |
+| `components/fidelity/design-systems/shadcn-pbi-theme.css`, `tailwind-pbi-theme.css` | Optional. The tokens under the role names of shadcn/ui (background, primary, muted-foreground …) and as a Tailwind v4 `@theme` block, for a project that already uses those names. Table with contrast: `docs/TOKEN_NAME_MAPPING.md` in the library. |
 
 Keep [`LICENSE-pbi-theme.txt`](./LICENSE-pbi-theme.txt) with the copy. This command copies all of it into another project:
 

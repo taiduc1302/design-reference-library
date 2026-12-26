@@ -2,10 +2,11 @@
 // No browser is started here; the page check has its own browser self-test (check_consumer_page.py --self-test).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync, mkdtempSync, rmSync, writeFileSync, readdirSync, unlinkSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync, readdirSync, unlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { dirname, join, posix } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -22,16 +23,56 @@ const index = JSON.parse(read('catalog/library-index.json'));
 const POINTS = ['state-loading', 'state-empty', 'state-error', 'state-long-text', 'keyboard-focus', 'narrow-width', 'contrast', 'real-data',
   'licence-notices', 'no-network', 'text-alternatives', 'reduced-motion', 'console-errors'];
 
+/** An answer of its own for every point, as a careful agent would write it. */
+const ANSWERS = {
+  'state-loading': 'delayed routes.json by 3 s: the panel showed "Loading crossings"',
+  'state-empty': 'empty route list: "No routes this week"; a missing value: "not reported"',
+  'state-error': 'sent onTime as text: the panel showed "Crossings cannot be shown"',
+  'state-long-text': 'route "Saint Aurelia Outer Harbour Night Service" with 1,284,310 at 390 and 320 px: wraps to two lines',
+  'keyboard-focus': 'focus-visible PASS: every control that Tab reached looks different; the order goes from the period to the table',
+  'narrow-width': 'overflow-390 PASS and overflow-320 PASS; the table wraps in the picture',
+  contrast: 'contrast PASS: 41 runs of text; there is no canvas on the page',
+  'real-data': 'placeholders PASS; "1,284" = routes[0].crossings, "96.2 %" = routes[0].onTime, "Tidewater" = routes[0].name',
+  'licence-notices': 'the attribution text is in THIRD_PARTY.md, --export ran with the copy',
+  'no-network': 'external-requests PASS: 12 requests, all to localhost',
+  'text-alternatives': 'text-alternatives PASS; the chart name says "Crossings fell in week 14"',
+  'reduced-motion': 'reduced-motion PASS: no animation is running',
+  'console-errors': 'console-errors PASS: no error in 6 loads',
+};
+const LICENCE_OPEN = { 'licence-notices': ['NOT_RUN', 'there is no exported copy in this test'] };
+
 /** A filled-in report; `change` edits the rows ({ id: [result, how] | null }) and `build` the heading lines. */
-function report({ change = {}, build = {}, notDone = 'A screen reader and Safari were not tried.', extraRows = [] } = {}) {
+function report({ change = {}, build = {}, stays = 'nothing', notDone = 'A screen reader and Safari were not tried.', extraRows = [] } = {}) {
   const lines = { 'Page checked': 'http://localhost:8000/report.html', 'Library items used': 'city-radar', 'Library commit': 'abcdef1234567', Date: '2026-12-25',
     'Browser and system': 'Chromium 151 on Windows 11', ...build };
-  const rows = Object.fromEntries(POINTS.map((id) => [id, ['PASS', `check_consumer_page.py printed PASS for ${id}; picture looked at`]]));
+  const rows = Object.fromEntries(POINTS.map((id) => [id, ['PASS', ANSWERS[id]]]));
   Object.assign(rows, change);
   return ['# Consumer report', '', '## Build', '', ...Object.entries(lines).filter(([, v]) => v !== null).map(([k, v]) => `- ${k}: ${v}`), '', '## Points', '',
     '| Point | What must be true | Result | How it was checked |', '|---|---|---|---|',
     ...Object.entries(rows).filter(([, v]) => v !== null).map(([id, [result, how]]) => `| \`${id}\` | text | ${result} | ${how} |`), ...extraRows,
-    '', ...(notDone === null ? [] : ['## Not done, and why', '', notDone]), ''].join('\n');
+    '', '## FAIL points that stay', '', stays, '', ...(notDone === null ? [] : ['## Not done, and why', '', notDone]), ''].join('\n');
+}
+
+const sha = (data) => createHash('sha256').update(data).digest('hex');
+const CHECKS = ['load', 'viewport-meta', 'overflow-1440', 'overflow-390', 'overflow-320', 'keyboard-reach', 'focus-order', 'focus-visible', 'external-requests',
+  'console-errors', 'contrast', 'text-alternatives', 'placeholders', 'reduced-motion'];
+/** The sum that check_consumer_page.py writes and check_consumer_report.py compares (a third copy, so that a change of the format is noticed). */
+const digestOf = (data) => sha([String(data.checked_on), String(data.browser), ...data.targets.flatMap((t) => [`target ${t.target} ${t.url}`,
+  ...t.checks.map((c) => `${c.id} ${c.result} ${c.detail}`), ...t.files.map((f) => `${f.path} ${f.sha256}`)])].join('\n'));
+
+/** A --json file of the page check: everything PASS except `checks` ({ id: [result, detail, items] | null }). */
+function pageResults(folder, { checks = {}, files = [], target = {}, edit = null, ...top } = {}) {
+  const all = CHECKS.filter((id) => checks[id] !== null).map((id) => {
+    const [result, detail, items] = checks[id] ?? ['PASS', 'measured'];
+    return { id, result, detail, ...(items ? { items } : {}) };
+  });
+  const data = { tool: 'check_consumer_page', version: 2, checked_on: '2026-12-25', browser: 'Chromium 151.0.7922.34', options: {}, ...top,
+    targets: [{ target: 'report.html', url: 'http://localhost:8000/report.html', library_styles: true, ...target, checks: all, files }] };
+  data.digest = digestOf(data);
+  edit?.(data);
+  const file = join(folder, `page-${Math.random().toString(36).slice(2)}.json`);
+  writeFileSync(file, JSON.stringify(data));
+  return file;
 }
 
 /** Repository-relative paths of every file below a folder. */
@@ -154,87 +195,173 @@ test('the empty report in the skill folder is what the report check writes, and 
   }
   for (const line of ['Page checked', 'Library items used', 'Library commit', 'Date', 'Browser and system']) assert.match(empty.stdout, new RegExp(`^PROBLEM: Build: "${line}"`, 'm'));
   assert.match(empty.stdout, /^PROBLEM: "## Not done, and why" is not answered/m);
-  assert.match(empty.stdout, /^REFUSED: new\.md: 32 problem\(s\)/m);
+  assert.match(empty.stdout, /^PROBLEM: "## FAIL points that stay" is not answered/m);
+  assert.match(empty.stdout, /^REFUSED: new\.md: 33 problem\(s\)/m);
 }));
 
-test('a complete report passes; a FAIL point ends with exit code 1; NOT_RUN is listed and is not a pass', { skip }, () => withFolder((folder) => {
-  const good = checkReport(folder, report());
-  assert.equal(good.status, 0, good.stdout + good.stderr);
-  assert.match(good.stdout, /^COMPLETE: report\.md: 13 points: PASS 13, FAIL 0, NOT_RUN 0$/m);
-  // An answer may name a tag: only the hints of the empty report count as unanswered.
-  const tag = checkReport(folder, report({ change: { 'text-alternatives': ['PASS', 'the <svg> has role img and a <title> that states the finding'] } }));
-  assert.equal(tag.status, 0, tag.stdout);
-  const failed = checkReport(folder, report({ change: { contrast: ['FAIL', 'row label is 2.85:1 on white, measured by check_consumer_page.py'] } }));
-  assert.equal(failed.status, 1);
-  assert.match(failed.stdout, /^FAIL +contrast: row label is 2\.85:1/m);
-  assert.match(failed.stdout, /^COMPLETE_WITH_FAILURES: .*PASS 12, FAIL 1, NOT_RUN 0/m);
-  const notRun = checkReport(folder, report({ change: { 'reduced-motion': ['NOT_RUN', 'Python Playwright is not installed on this machine'] } }));
-  assert.equal(notRun.status, 0);
-  assert.match(notRun.stdout, /^NOT_RUN +reduced-motion: Python Playwright is not installed/m);
-  assert.match(notRun.stdout, /NOT_RUN 1\. NOT_RUN is not a pass/);
+test('a report ends in one of three ways: all PASS, open points that are named, or a FAIL that has no decision', { skip }, () => withFolder((folder) => {
+  const open = checkReport(folder, report({ change: LICENCE_OPEN }), '--page-results', pageResults(folder));
+  assert.equal(open.status, 4, `NOT_RUN is not a pass:\n${open.stdout}${open.stderr}`);
+  assert.match(open.stdout, /^NOT_RUN +licence-notices: there is no exported copy/m);
+  assert.match(open.stdout, /^COMPLETE_WITH_OPEN_POINTS: report\.md: 13 points: PASS 12, FAIL 0, NOT_RUN 1\. This is not a pass/m);
+
+  // The item draws a label too faint: the point stays FAIL, and the report still comes to an end.
+  const detail = '1 text colour(s) below the limit: 2.85:1 (needs 4.5): span.crd-axis "week 14" [inside a library item]';
+  const measured = pageResults(folder, { checks: { contrast: ['FAIL', detail, ['2.85:1 (needs 4.5): span.crd-axis "week 14" [inside a library item]']] } });
+  const failing = { ...LICENCE_OPEN, contrast: ['FAIL', 'axis label "week 14" is 2.85:1 on white, needs 4.5'] };
+  const undecided = checkReport(folder, report({ change: failing }), '--page-results', measured);
+  assert.equal(undecided.status, 1, undecided.stdout);
+  assert.match(undecided.stdout, /^COMPLETE_WITH_FAILURES: .*PASS 11, FAIL 1, NOT_RUN 1\. Repair contrast and check again/m);
+  const stays = '- contrast: item city-radar; cause: the axis label #999999 of the author is 2.85:1 on white; decision: kept for this draft, the page owner has to accept it';
   const json = join(folder, 'out.json');
-  assert.equal(checkReport(folder, report(), '--json', json).status, 0);
+  const decided = checkReport(folder, report({ change: failing, stays }), '--page-results', measured, '--json', json);
+  assert.equal(decided.status, 4, decided.stdout + decided.stderr);
+  assert.match(decided.stdout, /^FAIL +contrast: axis label/m);
+  assert.match(decided.stdout, /stays: item city-radar; cause: the axis label #999999.*; decision: kept for this draft/);
+  assert.match(decided.stdout, /^COMPLETE_WITH_OPEN_POINTS: .*FAIL 1/m);
   const out = JSON.parse(readFileSync(json, 'utf8'));
-  assert.equal(out.outcome, 'COMPLETE');
+  assert.equal(out.outcome, 'COMPLETE_WITH_OPEN_POINTS');
+  assert.equal(out.exit_code, 4);
   assert.deepEqual(out.points.map((p) => p.id), POINTS);
+  assert.equal(out.points.find((p) => p.id === 'contrast').stays.item, 'city-radar');
+
+  const refused = (options, pattern, results = measured) => {
+    const done = checkReport(folder, report(options), ...(results ? ['--page-results', results] : []));
+    assert.equal(done.status, 2, `expected a refusal for ${pattern}:\n${done.stdout}`);
+    assert.match(done.stdout, pattern);
+  };
+  refused({ change: failing, stays: '- contrast: item kit-charts; cause: the axis label is 2.85:1 on white; decision: kept, the page owner accepts it' }, /names the item kit-charts, which is not in "Library items used"/);
+  refused({ change: failing, stays: '- contrast: item city-radar; cause: source colour; decision: kept, the page owner accepts it' }, /the cause in "FAIL points that stay" is too short/);
+  refused({ change: failing, stays: '- contrast: item city-radar; cause: the axis label is 2.85:1 on white; decision: accepted' }, /the decision in "FAIL points that stay" is too short/);
+  refused({ change: failing, stays: 'contrast stays because of the library' }, /takes lines of the form/);
+  refused({ change: LICENCE_OPEN, stays }, /contrast: listed in "FAIL points that stay", but its result is PASS/, pageResults(folder));
+  refused({ change: failing, stays }, /a measured FAIL can stay only with its measurement/, null);
+  // What is wrong on the page itself is repaired, not accepted.
+  refused({ change: failing, stays }, /1 measured failure\(s\) are not inside a library item, they are your page's own/,
+    pageResults(folder, { checks: { contrast: ['FAIL', '2 text colour(s)', ['2.85:1: span "week 14" [inside a library item]', '1.92:1: p.note "Source"']] } }));
+  refused({ change: { ...LICENCE_OPEN, 'no-network': ['FAIL', 'chart.js is loaded from a CDN on this page'] },
+    stays: '- no-network: item city-radar; cause: it loads chart.js from a CDN; decision: kept, the page owner accepts it' }, /this FAIL cannot come from a library item; repair it/,
+  pageResults(folder, { checks: { 'external-requests': ['FAIL', 'cdn.example.invalid'] } }));
 }));
 
 test('a report with a missing, doubled, unknown or unanswered point is refused', { skip }, () => withFolder((folder) => {
-  const refused = (text, pattern, ...args) => {
-    const done = checkReport(folder, text, ...args);
+  const measured = pageResults(folder);
+  const refused = (text, pattern) => {
+    const done = checkReport(folder, text, '--page-results', measured);
     assert.equal(done.status, 2, `expected a refusal for ${pattern}:\n${done.stdout}${done.stderr}`);
     assert.match(done.stdout + done.stderr, pattern);
   };
-  refused(report({ change: { contrast: null } }), /^PROBLEM: contrast: the point has no row$/m);
-  refused(report({ extraRows: ['| `contrast` | text | PASS | measured again with another tool, same result |'] }), /^PROBLEM: contrast: the point has two rows/m);
-  refused(report({ extraRows: ['| `looks-nice` | text | PASS | the page looks nice to me |'] }), /^PROBLEM: looks-nice: not a point of this report/m);
-  refused(report({ change: { contrast: ['', 'measured with the page check, all fine'] } }), /^PROBLEM: contrast: no result \(found nothing\)/m);
-  refused(report({ change: { contrast: ['OK', 'measured with the page check, all fine'] } }), /^PROBLEM: contrast: no result \(found "OK"\)/m);
-  refused(report({ change: { contrast: ['PASS / FAIL', 'measured with the page check, all fine'] } }), /^PROBLEM: contrast: no result/m);
-  refused(report({ change: { contrast: ['NOT_APPLICABLE', 'the page has no text at all on it'] } }), /^PROBLEM: contrast: no result \(found "NOT_APPLICABLE"\)/m);
-  refused(report({ change: { contrast: ['PASS', ''] } }), /^PROBLEM: contrast: "How it was checked" is empty$/m);
-  refused(report({ change: { contrast: ['PASS', 'looks good'] } }), /^PROBLEM: contrast: "How it was checked" says only "looks good"$/m);
-  refused(report({ change: { contrast: ['PASS', 'checked it'] } }), /^PROBLEM: contrast: "How it was checked" is too short/m);
-  refused(report({ change: { contrast: ['NOT_RUN', 'n/a'] } }), /^PROBLEM: contrast: "How it was checked" says only "n\/a"$/m);
-  refused(report({ change: { contrast: ['PASS', 'a | b in the cell that is not escaped here'] } }), /a point row has 4 cells/);
-  refused(report({ build: { Date: '25 December' } }), /^PROBLEM: Build: "Date" must be YYYY-MM-DD/m);
-  refused(report({ build: { 'Library commit': null } }), /^PROBLEM: Build: the line "- Library commit: \.\.\." is missing$/m);
-  refused(report({ build: { 'Page checked': '' } }), /^PROBLEM: Build: "Page checked" is empty$/m);
-  refused(report({ notDone: null }), /^PROBLEM: the section "## Not done, and why" is missing/m);
+  const draft = ({ change = {}, ...rest } = {}) => report({ change: { ...LICENCE_OPEN, ...change }, ...rest });
+  assert.equal(checkReport(folder, draft(), '--page-results', measured).status, 4, 'the draft itself is complete');
+  // An answer may name a tag: only the hints of the empty report count as unanswered.
+  assert.equal(checkReport(folder, draft({ change: { 'text-alternatives': ['PASS', 'the <svg> has role img and a <title> that states the finding'] } }), '--page-results', measured).status, 4);
+  refused(draft({ change: { contrast: null } }), /^PROBLEM: contrast: the point has no row$/m);
+  refused(draft({ extraRows: ['| `contrast` | text | PASS | measured again with another tool, same result |'] }), /^PROBLEM: contrast: the point has two rows/m);
+  refused(draft({ extraRows: ['| `looks-nice` | text | PASS | the page looks nice to me |'] }), /^PROBLEM: looks-nice: not a point of this report/m);
+  refused(draft({ change: { contrast: ['', 'measured with the page check, all fine'] } }), /^PROBLEM: contrast: no result \(found nothing\)/m);
+  refused(draft({ change: { contrast: ['OK', 'measured with the page check, all fine'] } }), /^PROBLEM: contrast: no result \(found "OK"\)/m);
+  refused(draft({ change: { contrast: ['PASS / FAIL', 'measured with the page check, all fine'] } }), /^PROBLEM: contrast: no result/m);
+  refused(draft({ change: { contrast: ['NOT_APPLICABLE', 'the page has no text at all on it'] } }), /^PROBLEM: contrast: no result \(found "NOT_APPLICABLE"\)/m);
+  refused(draft({ change: { contrast: ['PASS', ''] } }), /^PROBLEM: contrast: "How it was checked" is empty$/m);
+  refused(draft({ change: { contrast: ['PASS', 'looks good'] } }), /^PROBLEM: contrast: "How it was checked" says only "looks good"$/m);
+  refused(draft({ change: { contrast: ['PASS', 'checked it'] } }), /^PROBLEM: contrast: "How it was checked" is too short/m);
+  refused(draft({ change: { contrast: ['NOT_RUN', 'n/a'] } }), /^PROBLEM: contrast: "How it was checked" says only "n\/a"$/m);
+  refused(draft({ change: { contrast: ['PASS', 'a | b in the cell that is not escaped here'] } }), /a point row has 4 cells/);
+  refused(draft({ build: { Date: '25 December' } }), /^PROBLEM: Build: "Date" must be YYYY-MM-DD/m);
+  refused(draft({ build: { 'Library commit': null } }), /^PROBLEM: Build: the line "- Library commit: \.\.\." is missing$/m);
+  refused(draft({ build: { 'Page checked': '' } }), /^PROBLEM: Build: "Page checked" is empty$/m);
+  refused(draft({ notDone: null }), /^PROBLEM: the section "## Not done, and why" is missing/m);
   refused('# Notes\n\nEverything passed.\n', /no "## Build" lines and no "## Points" table found/);
   assert.equal(run(REPORT, join(folder, 'nowhere.md')).status, 2);
   assert.equal(run(REPORT).status, 2);
 }));
 
-test('a report cannot say PASS where the page check measured FAIL', { skip }, () => withFolder((folder) => {
-  const results = (checks) => {
-    const file = join(folder, `page-${Math.random().toString(36).slice(2)}.json`);
-    writeFileSync(file, JSON.stringify({ tool: 'check_consumer_page', version: 1, targets: [{ target: 'app/report.html', checks }] }));
-    return file;
+test('a PASS without evidence is refused: no measurement, a copied answer, the hint repeated, a state without its words', { skip }, () => withFolder((folder) => {
+  const bare = checkReport(folder, report());
+  assert.equal(bare.status, 2, 'all PASS and nothing measured');
+  for (const id of ['keyboard-focus', 'narrow-width', 'contrast', 'real-data', 'no-network', 'text-alternatives', 'reduced-motion', 'console-errors']) {
+    assert.match(bare.stdout, new RegExp(`^PROBLEM: ${id}: PASS needs the measurement`, 'm'));
+  }
+  assert.match(bare.stdout, /^PROBLEM: licence-notices: PASS needs --export/m);
+  const measured = pageResults(folder);
+  const refused = (change, pattern) => {
+    const done = checkReport(folder, report({ change: { ...LICENCE_OPEN, ...change } }), '--page-results', measured);
+    assert.equal(done.status, 2, `expected a refusal for ${pattern}:\n${done.stdout}`);
+    assert.match(done.stdout, pattern);
   };
-  const measured = results([
-    { id: 'overflow-390', result: 'PASS', detail: '' }, { id: 'overflow-320', result: 'FAIL', detail: 'the page is 40 px wider than 320 px: table.wide' },
-    { id: 'focus-visible', result: 'FAIL', detail: '1 control(s) look the same' }, { id: 'contrast', result: 'NOT_RUN', detail: '' },
-    { id: 'placeholders', result: 'PASS', detail: '' },
-  ]);
-  const contradicted = checkReport(folder, report(), '--page-results', measured);
+  const copied = Object.fromEntries(POINTS.map((id) => [id, ['PASS', `check_consumer_page.py printed PASS for ${id}; picture looked at`]]));
+  refused(copied, /^PROBLEM: narrow-width: "How it was checked" is the answer of \S+ again/m);
+  refused({ 'keyboard-focus': ['PASS', 'check_consumer_page.py: keyboard-reach, focus-order, focus-visible'] }, /^PROBLEM: keyboard-focus: "How it was checked" repeats the hint/m);
+  refused({ 'state-empty': ['PASS', 'feed an empty list and a missing value; quote what was on screen for each'] }, /^PROBLEM: state-empty: "How it was checked" repeats the hint/m);
+  refused({ 'state-error': ['PASS', 'a failed request gives a readable message on the page'] }, /^PROBLEM: state-error: PASS needs the words or the label that were on screen/m);
+  refused({ contrast: ['PASS', 'cannot occur: the page has no text on it'] }, /^PROBLEM: contrast: "cannot occur" answers only the four states/m);
+  refused({ 'real-data': ['PASS', 'compared the page with the data source and all values agree'] }, /^PROBLEM: real-data: PASS needs the three values/m);
+  // A state that this page cannot have is an answer, when it says why.
+  const honest = checkReport(folder, report({ change: { ...LICENCE_OPEN, 'state-loading': ['PASS', 'cannot occur: the figures are written into the page by the build'] } }), '--page-results', measured);
+  assert.equal(honest.status, 4, honest.stdout);
+}));
+
+test('a report cannot say PASS where the page check measured FAIL or nothing', { skip }, () => withFolder((folder) => {
+  const measured = pageResults(folder, { checks: { 'overflow-320': ['FAIL', 'the page is 40 px wider than 320 px: table.wide'], 'focus-visible': ['FAIL', '1 control(s) look the same'],
+    contrast: ['NOT_RUN', 'the page holds a frame'], 'reduced-motion': null } });
+  const contradicted = checkReport(folder, report({ change: LICENCE_OPEN }), '--page-results', measured);
   assert.equal(contradicted.status, 2);
-  assert.match(contradicted.stdout, /^PROBLEM: narrow-width: the report says PASS, but check_consumer_page\.py measured FAIL for overflow-320 \(app\/report\.html: the page is 40 px wider/m);
+  assert.match(contradicted.stdout, /^PROBLEM: narrow-width: the report says PASS, but check_consumer_page\.py measured FAIL for overflow-320 \(report\.html: the page is 40 px wider/m);
   assert.match(contradicted.stdout, /^PROBLEM: keyboard-focus: the report says PASS, but check_consumer_page\.py measured FAIL for focus-visible/m);
-  assert.doesNotMatch(contradicted.stdout, /PROBLEM: (contrast|real-data)/, 'NOT_RUN and PASS measurements contradict nothing');
-  const honest = checkReport(folder, report({ change: {
-    'narrow-width': ['FAIL', 'overflow-320 FAIL: table.wide is 40 px too wide at 320 px'], 'keyboard-focus': ['FAIL', 'focus-visible FAIL: the Close button has no focus mark'],
-  } }), '--page-results', measured);
+  assert.match(contradicted.stdout, /^PROBLEM: contrast: the report says PASS, but check_consumer_page\.py did not measure contrast/m);
+  assert.match(contradicted.stdout, /^PROBLEM: reduced-motion: the report says PASS, but check_consumer_page\.py did not measure reduced-motion/m);
+  assert.doesNotMatch(contradicted.stdout, /PROBLEM: (real-data|console-errors)/);
+  const change = { ...LICENCE_OPEN, 'narrow-width': ['FAIL', 'overflow-320 FAIL: table.wide is 40 px too wide at 320 px'], contrast: ['NOT_RUN', 'the page holds a frame that was not checked'],
+    'reduced-motion': ['NOT_RUN', 'the check is missing in the results of the page'] };
+  const hidden = checkReport(folder, report({ change: { ...change, 'keyboard-focus': ['NOT_RUN', 'there was no time to look at this'] } }), '--page-results', measured);
+  assert.match(hidden.stdout, /^PROBLEM: keyboard-focus: the report says NOT_RUN, but check_consumer_page\.py measured FAIL for focus-visible/m);
+  const honest = checkReport(folder, report({ change: { ...change, 'keyboard-focus': ['FAIL', 'focus-visible FAIL: the Close button has no focus mark'] } }), '--page-results', measured);
   assert.equal(honest.status, 1, honest.stdout);
+  // The wide view belongs to the same point.
+  const wide = checkReport(folder, report({ change: LICENCE_OPEN }), '--page-results', pageResults(folder, { checks: { 'overflow-1440': ['FAIL', 'the page is 30 px wider than 1440 px'] } }));
+  assert.match(wide.stdout, /^PROBLEM: narrow-width: the report says PASS, but check_consumer_page\.py measured FAIL for overflow-1440/m);
   // Two pages: a FAIL on either one counts.
-  const second = results([{ id: 'console-errors', result: 'FAIL', detail: '1: HTTP 404 /data.json' }]);
-  const two = checkReport(folder, report(), '--page-results', results([{ id: 'console-errors', result: 'PASS', detail: '' }]), '--page-results', second);
+  const second = pageResults(folder, { checks: { 'console-errors': ['FAIL', '1: HTTP 404 /data.json'] } });
+  const two = checkReport(folder, report({ change: LICENCE_OPEN }), '--page-results', pageResults(folder), '--page-results', second);
   assert.match(two.stdout, /^PROBLEM: console-errors: the report says PASS/m);
+}));
+
+test('page results of another page, of an older state or changed by hand are refused', { skip }, () => withFolder((folder) => {
+  const give = (results, options = {}, cwd = folder) => {
+    const file = join(folder, 'report.md');
+    writeFileSync(file, report({ change: LICENCE_OPEN, ...options }));
+    return spawnSync(python, [join(ROOT, REPORT), file, '--page-results', results], { encoding: 'utf8', cwd });
+  };
+  const refused = (results, pattern, options) => {
+    const done = give(results, options);
+    assert.equal(done.status, 2, `expected a refusal for ${pattern}:\n${done.stdout}${done.stderr}`);
+    assert.match(done.stdout + done.stderr, pattern);
+  };
+  refused(pageResults(folder, { target: { target: 'demo.html', url: 'http://localhost:8000/demo.html' } }), /"Page checked" is http:\/\/localhost:8000\/report\.html, but .* was measured on http:\/\/localhost:8000\/demo\.html: that is evidence for another page/);
+  refused(pageResults(folder), /no page results for http:\/\/localhost:8000\/other\.html/, { build: { 'Page checked': 'http://localhost:8000/report.html, http://localhost:8000/other.html' } });
+  // The same page under another name is the same page: a file served by the check, a folder with its index.html.
+  assert.equal(give(pageResults(folder, { target: { target: 'app/report.html', url: 'http://127.0.0.1:50123/app/report.html' } }), { build: { 'Page checked': 'app/report.html' } }).status, 4);
+  assert.equal(give(pageResults(folder, { target: { target: 'http://localhost:8000/app/', url: 'http://localhost:8000/app/' } }), { build: { 'Page checked': 'http://localhost:8000/app/index.html' } }).status, 4);
+
+  refused(pageResults(folder, { edit: (data) => { data.targets[0].checks[3].result = 'PASS'; data.targets[0].checks[3].detail = 'fits'; } }), /the results were changed after the page check wrote them/);
+  refused(pageResults(folder, { edit: (data) => { delete data.digest; } }), /written by an older check_consumer_page\.py/);
+  refused(pageResults(folder, { checked_on: '2026-12-26' }), /"Date" is 2026-12-25, before .* was written \(2026-12-26\)/);
+  refused(pageResults(folder, { browser: 'Chromium 149.0.1' }), /"Browser and system" is "Chromium 151 on Windows 11", .* was measured with Chromium 149/);
+  refused(pageResults(folder, { options: { allow_fixture_data: true } }), /real-data: the report says PASS, but the page check ran with --allow-fixture-data/);
+  refused(pageResults(folder, { options: { allow_origin: ['https://cdn.example.invalid'] } }), /no-network: the report says PASS, but the page check was told to allow https:\/\/cdn\.example\.invalid/);
+  assert.equal(give(pageResults(folder, { options: { allow_origin: ['http://127.0.0.1:9000'] } })).status, 4, 'another port of this machine is local');
+
+  // The page was edited after it was measured.
+  mkdirSync(join(folder, 'app'));
+  writeFileSync(join(folder, 'app', 'page.css'), 'p { color: #333; }');
+  const results = pageResults(folder, { files: [{ path: '/app/page.css', sha256: sha('p { color: #333; }'), local: 'app/page.css' }] });
+  assert.equal(give(results).status, 4);
+  writeFileSync(join(folder, 'app', 'page.css'), 'p { color: #bbb; }');
+  refused(results, /is older than the page: app\/page\.css changed after the page check; run it again/);
+
   const other = join(folder, 'other.json');
   writeFileSync(other, JSON.stringify({ some: 'file' }));
-  const wrong = checkReport(folder, report(), '--page-results', other);
-  assert.equal(wrong.status, 2);
-  assert.match(wrong.stderr, /not the --json output of check_consumer_page\.py/);
+  refused(other, /not the --json output of check_consumer_page\.py/);
 }));
 
 test('the page check refuses what it cannot check, and without a browser every check is NOT_RUN', { skip }, () => withFolder((folder) => {
@@ -268,7 +395,7 @@ test('the page check refuses what it cannot check, and without a browser every c
   const reportSource = read(REPORT);
   for (const [, id] of source.matchAll(/^  ([a-z-]+(?:-<width>)?) {2,}\S/gm)) {
     if (id === 'load') continue;
-    const stem = id.replace('<width>', '');
+    const stem = id.replace('<width>', '390');
     assert.ok(reportSource.includes(`'${stem}'`), `check_consumer_report.py does not compare ${id} with any point`);
   }
 }));
@@ -317,21 +444,153 @@ test('an export carries the skill; the item list reads a checkout and an exporte
   // The report check against the copy: unknown item, another commit, and a licence file that is gone.
   const commit = manifest.library.commit.slice(0, 12);
   const base = { 'Library items used': 'city-radar, design-system-city', 'Library commit': commit };
-  assert.equal(checkReport(folder, report({ build: base }), '--export', folder).status, 0);
-  const unknown = checkReport(folder, report({ build: { ...base, 'Library items used': 'city-radar, kit-charts' } }), '--export', folder);
-  assert.match(unknown.stdout, /^PROBLEM: Build: "Library items used" names kit-charts, not in the export/m);
-  const stale = checkReport(folder, report({ build: { ...base, 'Library commit': '0000000aaaa' } }), '--export', folder);
-  assert.match(stale.stdout, /^PROBLEM: Build: "Library commit" is 0000000aaaa, the export was made from/m);
-  const short = checkReport(folder, report({ build: { ...base, 'Library commit': `${commit.slice(0, 4)} (from MANIFEST.json)` } }), '--export', folder);
+  writeFileSync(join(folder, 'THIRD_PARTY.md'), readFileSync(join(root, 'NOTICE.md'), 'utf8'));
+  const css = 'components/fidelity/design-systems/city.css';
+  const loaded = (digest) => pageResults(folder, { files: [{ path: `/vendor/design-reference-library/${css}`, sha256: digest }] });
+  const measured = loaded(manifest.files.find((f) => f.path === css).sha256);
+  const withCopy = (options, results = measured) => checkReport(folder, report(options), '--export', folder, '--page-results', results);
+  const complete = withCopy({ build: base });
+  assert.equal(complete.status, 0, complete.stdout + complete.stderr);
+  assert.match(complete.stdout, /^COMPLETE: report\.md: 13 points: PASS 13, FAIL 0, NOT_RUN 0$/m);
+  assert.match(withCopy({ build: base }, loaded('0'.repeat(64))).stdout, /the page loaded library files that are not the ones of this export: components\/fidelity\/design-systems\/city\.css/);
+  const nowhere = withCopy({ build: base, change: { 'licence-notices': ['PASS', 'the attribution text is in the footer of the page'] } });
+  assert.match(nowhere.stdout, /^PROBLEM: licence-notices: the report says PASS, but names no file of the project/m);
+  const inCopy = withCopy({ build: base, change: { 'licence-notices': ['PASS', 'the attribution text is in design-reference-library/NOTICE.md'] } });
+  assert.match(inCopy.stdout, /^PROBLEM: licence-notices: the report says PASS, but names no file of the project/m, 'the copy itself is not the notices of the project');
+  // A file that only names the library, and the text of an older export, are not the notices either.
+  writeFileSync(join(folder, 'app.html'), '<link rel="stylesheet" href="vendor/design-reference-library/x.css"> Look from design-reference-library');
+  const mention = withCopy({ build: base, change: { 'licence-notices': ['PASS', 'the attribution text is in app.html'] } });
+  assert.match(mention.stdout, /^PROBLEM: licence-notices: the report says PASS, but names no file of the project/m);
+  const text = readFileSync(join(root, 'NOTICE.md'), 'utf8').split('```')[1];
+  writeFileSync(join(folder, 'OLD.md'), text.replaceAll(manifest.library.commit, 'f'.repeat(40)));
+  const old = withCopy({ build: base, change: { 'licence-notices': ['PASS', 'the attribution text is in OLD.md'] } });
+  assert.match(old.stdout, new RegExp(`^PROBLEM: licence-notices: .*OLD\\.md does not hold the whole attribution text of this export: it lacks "commit ${manifest.library.commit}"`, 'm'));
+  writeFileSync(join(folder, 'PASTED.md'), text);
+  assert.equal(withCopy({ build: base, change: { 'licence-notices': ['PASS', 'the attribution text is in PASTED.md'] } }).status, 0);
+  assert.match(withCopy({ build: { ...base, 'Library items used': 'city-radar, kit-charts' } }).stdout, /^PROBLEM: Build: "Library items used" names kit-charts, not in the export/m);
+  assert.match(withCopy({ build: { ...base, 'Library commit': '0000000aaaa' } }).stdout, /^PROBLEM: Build: "Library commit" is 0000000aaaa, the export was made from/m);
+  const short = withCopy({ build: { ...base, 'Library commit': `${commit.slice(0, 4)} (from MANIFEST.json)` } });
   assert.match(short.stdout, /^PROBLEM: Build: "Library commit" is [0-9a-f]{4}, .*at least 7 characters/m);
-  assert.equal(checkReport(folder, report({ build: { ...base, 'Library commit': `${commit} (from MANIFEST.json)` } }), '--export', folder).status, 0);
+  assert.equal(withCopy({ build: { ...base, 'Library commit': `${commit} (from MANIFEST.json)` } }).status, 0);
   unlinkSync(join(root, manifest.licences[0].file));
-  const gone = checkReport(folder, report({ build: base }), '--export', folder);
+  const gone = withCopy({ build: base });
   assert.equal(gone.status, 2);
   assert.match(gone.stdout, /^PROBLEM: licence-notices: the report says PASS, but in .*is missing/m);
-  const said = checkReport(folder, report({ build: base, change: { 'licence-notices': ['FAIL', 'one licence file of the export was deleted by mistake'] } }), '--export', folder);
+  const said = withCopy({ build: base, change: { 'licence-notices': ['FAIL', 'one licence file of the export was deleted by mistake'] } });
   assert.equal(said.status, 1, said.stdout);
   assert.equal(checkReport(folder, report({ build: base }), '--export', join(folder, 'nothing-here')).status, 2);
+}));
+
+test('--need puts the kit that serves a need before the ports, and a port or nothing where no kit does', { skip }, () => {
+  const ranked = (need) => {
+    const done = run(ITEMS, '--need', need);
+    assert.equal(done.status, 0, done.stderr);
+    return { ids: [...done.stdout.matchAll(/^([a-z0-9-]+)  \(/gm)].map((m) => m[1]), text: done.stdout };
+  };
+  // What a consumer types -> what must come first, in this order.
+  const NEEDS = {
+    'kpi card with trend': ['kit-dashboard', 'kit-charts'],
+    'line chart of monthly sales': ['kit-charts'],
+    'bar chart': ['kit-charts'],
+    'sparklines': ['kit-charts'],
+    'change against last year': ['kit-charts'],
+    'sortable data table': ['kit-dashboard'],
+    'filter panel': ['kit-dashboard'],
+    'dashboard with a sidebar menu': ['kit-dashboard'],
+    'switch between two views': ['kit-dashboard'],
+    'alerts': ['kit-dashboard'],
+    'insight text': ['kit-dashboard'],
+    'stat tiles for our own numbers': ['kit-dashboard'],
+    'radar chart': ['city-radar'],
+    'before and after comparison': ['with-without-toggle'],
+    'onboarding tour': ['kit-tour', 'city-tutorial'],
+    'story with captions': ['assisted-report'],
+    'brand colours and fonts': ['design-system-pbi-theme'],
+    'donut chart': ['kit-charts', 'peaches-test-donut'],
+    'stacked bar chart': ['kit-charts'],
+    'gantt chart': ['kit-schedule'],
+    'timeline of events': ['kit-dashboard'],
+    'slides': ['kit-deck'],
+    'pdf report': ['kit-print'],
+    'command palette': ['kit-overlays'],
+    'contact form': ['kit-forms'],
+    'price calculator': ['kit-forms'],
+    'landing page': ['kit-site'],
+    'photo gallery': ['kit-site'],
+    'flow chart': ['kit-diagram'],
+    'map with places': ['kit-map'],
+    'loading skeleton': ['kit-skeleton'],
+  };
+  for (const [need, first] of Object.entries(NEEDS)) {
+    const { ids, text } = ranked(need);
+    assert.deepEqual(ids.slice(0, first.length), first, `--need "${need}":\n${text}`);
+  }
+  // A word that a kit's "not for" names takes the kit's place in front away, and the output says so.
+  const radar = ranked('radar matrix chart');
+  assert.notEqual(radar.ids[0], 'kit-charts');
+  assert.match(radar.text, /^kit-charts [^\n]*\n(?: {4}[^\n]*\n)*? {4}matches: [^\n]*ITS "NOT FOR" NAMES: [^\n]*matrix/m);
+  assert.notEqual(ranked('table with a filter per column').ids[0], 'kit-charts', 'a column of a table is not a column chart');
+  // Nothing in the library: the word "chart" alone brings no list of unrelated charts.
+  const violin = ranked('violin chart');
+  assert.deepEqual(violin.ids, []);
+  assert.match(violin.text, /^no item is for: violin\. /m);
+  // A whole page to start from is named beside the items, and its words count as served.
+  const offers = ranked('compare suppliers');
+  assert.match(offers.text, /^  comparison: Offers side by side\. /m);
+  assert.doesNotMatch(offers.text, /no item is for/);
+});
+
+test('a kit prints the call of every part, read from its registry and exports, with the callbacks it reports to', { skip }, async () => {
+  for (const id of ['kit-dashboard', 'kit-charts']) {
+    const item = index.items.find((i) => i.id === id);
+    const kit = await import(pathToFileURL(join(ROOT, item.entrypoint)).href);
+    const shown = run(ITEMS, id).stdout;
+    const mounts = Object.keys(kit).filter((name) => /^mount[A-Z]/.test(name));
+    assert.ok(mounts.length >= 4);
+    for (const name of mounts) assert.match(shown, new RegExp(`^ {4}[a-z-]+:  ${name}\\(element, `, 'm'), `${id} shows ${name}`);
+    for (const type of Object.keys(kit.KIT_RENDERERS ?? {})) assert.match(shown, new RegExp(`^ {4}${type}:  `, 'm'), `${id} shows the registry name ${type}`);
+    for (const part of item.parts) {
+      assert.ok(existsSync(join(ROOT, part.module)), part.module);
+      assert.match(read(part.module), /^\/\*\*/, `${part.module} begins with the comment that describes the input`);
+      if (part.mount) assert.ok(part.example, `${id}: ${part.name} has an example input`);
+    }
+  }
+  const dashboard = run(ITEMS, 'kit-dashboard').stdout;
+  assert.match(dashboard, /^ {4}toggle:  mountToggle\(element, input, \{ onSelect \}\)  \| controls\.mjs \| EXAMPLE_TOGGLE$/m);
+  assert.match(dashboard, /mountFilterPanel\(element, input, \{ onChange, onApply, onClose \}\)/);
+  assert.match(dashboard, /mountReportShell\(element, input, \{ onNavigate, onAction, onSelect, onFilterChange, onFilter \}\)/);
+  assert.match(run(ITEMS, 'kit-charts').stdout, /mountSparkline\(element, data, options\)  \| spark\.mjs \| EXAMPLE_SPARKLINE\.data, EXAMPLE_SPARKLINE\.options/);
+});
+
+test('an export carries the live pages its documents link to; other links lead into the library, not to a missing file', { skip }, () => withFolder((folder) => {
+  const ids = index.items.filter((i) => i.exportable).map((i) => i.id);
+  const done = run('scripts/export_component.py', '--id', ids.join(','), '--out', folder);
+  assert.equal(done.status, 0, done.stderr);
+  const root = join(folder, 'design-reference-library');
+  const manifest = JSON.parse(readFileSync(join(root, 'MANIFEST.json'), 'utf8'));
+  const files = new Set(manifest.files.map((f) => f.path));
+  const broken = [];
+  for (const file of [...files].filter((f) => f.endsWith('.md') && f.startsWith('components/'))) {
+    for (const [, link] of readFileSync(join(root, file), 'utf8').matchAll(/\]\(([^)\s#]+)(?:#[^)]*)?\)/g)) {
+      if (/^[a-z]+:/.test(link)) continue;
+      const target = posix.normalize(posix.join(posix.dirname(file), link));
+      // The library's own records, tests and tools are not exported, and the specimen shows all three design systems.
+      if (/^(docs|catalog|scripts|tests)\/|^components\/tests\//.test(target) || target.endsWith('design-systems/specimen.html')) continue;
+      if (!existsSync(join(root, target))) broken.push(`${file} -> ${link}`);
+    }
+  }
+  assert.deepEqual(broken, []);
+  const kit = manifest.items.find((i) => i.id === 'kit-dashboard');
+  assert.deepEqual(kit.pages, ['components/kit/dashboard/examples/ferry-dashboard.html', 'components/kit/dashboard/examples/items.html']);
+  assert.ok(files.has('components/kit/charts/examples/gallery.html'));
+  // Everything those pages load is in the copy as well (the export refuses a page with a missing module; look at one link by hand).
+  for (const page of manifest.items.flatMap((i) => i.pages)) {
+    const html = readFileSync(join(root, page), 'utf8');
+    for (const [, url] of html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="([^":]+)"/g)) assert.ok(files.has(posix.normalize(posix.join(posix.dirname(page), url))), `${page} -> ${url}`);
+  }
+  const shown = spawnSync(python, [join(root, ITEMS), 'kit-dashboard'], { encoding: 'utf8', cwd: folder }).stdout;
+  assert.match(shown, /^ {4}toggle:  mountToggle\(element, input, \{ onSelect \}\)/m, 'the calls are printed from the copy too');
+  assert.match(shown, /^  open: +components\/kit\/dashboard\/examples\/items\.html /m);
 }));
 
 test('a flattened export keeps the skill at its own path', { skip }, () => withFolder((folder) => {

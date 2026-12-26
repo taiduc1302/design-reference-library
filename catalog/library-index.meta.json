@@ -581,7 +581,7 @@
       ],
       "limits": [
         "Needs Python Playwright with Chromium; without it every check is NOT_RUN (exit code 3).",
-        "Contrast is measured for HTML text on a plain background colour only: not inside SVG or canvas, on pictures, gradients or under opacity.",
+        "Contrast of text on a canvas or inside a picture file is not measured, nor what appears only after a click; content of a frame is NOT_RUN.",
         "Click handlers added from JavaScript are found only when the element has a pointer cursor; motion drawn from JavaScript is not seen."
       ],
       "not_run": [
@@ -591,13 +591,13 @@
     },
     "check-consumer-report": {
       "title": "Consumer report check",
-      "use_for": "Refuse the PASS/FAIL report of a build when a point is missing or unanswered, or says PASS where the page check measured FAIL or a licence file of the export is gone.",
+      "use_for": "Refuse the PASS/FAIL report of a build when a point is missing, unanswered or copied, says PASS without or against the measurement, rests on results of another page, or a licence file of the export is gone; tell a finished report with open points (exit code 4) from a pass (0).",
       "not_for": "Checking the page: it reads the report, the page-check results and the export manifest only.",
       "tags": [
         "consumer-check"
       ],
       "limits": [
-        "It cannot tell whether a written answer is true; it compares only with the page-check results and the export manifest when they are given."
+        "It cannot tell whether a written answer is true; it compares with the page-check results, the files of the page and the export manifest."
       ],
       "not_run": [
         "macOS and Linux"

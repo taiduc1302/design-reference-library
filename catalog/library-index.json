@@ -54,6 +54,9 @@
     "custom_properties": "Custom properties declared by the stylesheets the item links itself (not those of stylesheets it imports): the values a consumer can override. Components do not read the design-system tokens.",
     "dependencies.closure": "Everything the entry module and the listed stylesheets load: modules, stylesheets and assets (fonts). Computed from ES imports, CSS @import and url().",
     "dependencies.companions": "Library modules that the item demo loads besides the entry module and its fixtures (optional glue). They are exported with the item but are not needed by the entry module.",
+    "pages": "HTML pages that the README, SOURCE or USAGE page of the item links to in its own folder. They are exported with everything they load.",
+    "token_names": "Design systems only: stylesheets that give the tokens the role names of shadcn/ui and the theme names of Tailwind v4 (docs/TOKEN_NAME_MAPPING.md). Exported with the item, loaded only when wanted.",
+    "parts": "Kits only: every part with its own mount and render call, read from the kit module and its registry. args: the arguments after the host element; callbacks: the on... options its mount function reports to; example: an example input of the fixture module; module: its input is described in the comment at the top.",
     "ssr.render_functions": "RENDERED: returned a non-empty string for some fixture. DOM_ACCESS: threw on a missing DOM global. NOT_PROBED: no fixture of the fixture module fits its signature.",
     "signals": "Facts found in the item stylesheets and in the modules of its own folder (container and viewport queries, reduced-motion and forced-colours rules, focus styles, ARIA markup). They are not test results; see evidence for those."
   },
@@ -247,6 +250,10 @@
       "usage_doc": "components/fidelity/city-dimension-card/USAGE.md",
       "input_schema": "components/fidelity/city-dimension-card/input.schema.json",
       "design_doc": null,
+      "pages": [
+        "components/fidelity/city-dimension-card/demo.html",
+        "components/fidelity/city-dimension-card/usage-example.html"
+      ],
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -338,10 +345,13 @@
         "components/fidelity/city-dimension-card/USAGE.md",
         "components/fidelity/city-dimension-card/city-dimension-card.css",
         "components/fidelity/city-dimension-card/city-dimension-card.mjs",
+        "components/fidelity/city-dimension-card/demo.html",
         "components/fidelity/city-dimension-card/fixtures.mjs",
         "components/fidelity/city-dimension-card/input.schema.json",
+        "components/fidelity/city-dimension-card/usage-example.html",
         "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt",
         "components/fidelity/city-shared/city-shared.mjs",
+        "components/fidelity/city-shared/demo.css",
         "components/fidelity/city-shared/fixtures.mjs",
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
@@ -411,6 +421,9 @@
       "usage_doc": "components/fidelity/city-shared/USAGE.city-metric-image.md",
       "input_schema": "components/fidelity/city-shared/city-metric-image.input.schema.json",
       "design_doc": null,
+      "pages": [
+        "components/fidelity/city-shared/usage-example.city-metric-image.html"
+      ],
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -419,6 +432,21 @@
       "notices": [
         {
           "file": "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "components/fidelity/design-systems/LICENSE-city-sustainability-scorecard.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "components/fidelity/design-systems/LICENSE-pbi-theme.txt",
+          "spdx": "MIT",
+          "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "components/fidelity/design-systems/LICENSE-the-world-of-peaches.txt",
           "spdx": "MIT",
           "copyright": "Copyright (c) 2026 Gus Bavia"
         },
@@ -492,6 +520,11 @@
         "components/fidelity/city-shared/city-metric-image.input.schema.json",
         "components/fidelity/city-shared/city-shared.mjs",
         "components/fidelity/city-shared/metric-image.mjs",
+        "components/fidelity/city-shared/usage-example.city-metric-image.html",
+        "components/fidelity/design-systems/LICENSE-city-sustainability-scorecard.txt",
+        "components/fidelity/design-systems/LICENSE-pbi-theme.txt",
+        "components/fidelity/design-systems/LICENSE-the-world-of-peaches.txt",
+        "components/fidelity/design-systems/city.css",
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
       ],
@@ -587,6 +620,10 @@
       "usage_doc": "components/fidelity/city-notifications-panel/USAGE.md",
       "input_schema": "components/fidelity/city-notifications-panel/input.schema.json",
       "design_doc": null,
+      "pages": [
+        "components/fidelity/city-notifications-panel/demo.html",
+        "components/fidelity/city-notifications-panel/usage-example.html"
+      ],
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -689,10 +726,13 @@
         "components/fidelity/city-notifications-panel/USAGE.md",
         "components/fidelity/city-notifications-panel/city-notifications-panel.css",
         "components/fidelity/city-notifications-panel/city-notifications-panel.mjs",
+        "components/fidelity/city-notifications-panel/demo.html",
         "components/fidelity/city-notifications-panel/fixtures.mjs",
         "components/fidelity/city-notifications-panel/input.schema.json",
+        "components/fidelity/city-notifications-panel/usage-example.html",
         "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt",
         "components/fidelity/city-shared/city-shared.mjs",
+        "components/fidelity/city-shared/demo.css",
         "components/fidelity/city-shared/fixtures.mjs",
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
@@ -783,6 +823,10 @@
       "usage_doc": "components/fidelity/city-peak-card/USAGE.md",
       "input_schema": "components/fidelity/city-peak-card/input.schema.json",
       "design_doc": null,
+      "pages": [
+        "components/fidelity/city-peak-card/demo.html",
+        "components/fidelity/city-peak-card/usage-example.html"
+      ],
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -879,10 +923,13 @@
         "components/fidelity/city-peak-card/USAGE.md",
         "components/fidelity/city-peak-card/city-peak-card.css",
         "components/fidelity/city-peak-card/city-peak-card.mjs",
+        "components/fidelity/city-peak-card/demo.html",
         "components/fidelity/city-peak-card/fixtures.mjs",
         "components/fidelity/city-peak-card/input.schema.json",
+        "components/fidelity/city-peak-card/usage-example.html",
         "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt",
         "components/fidelity/city-shared/city-shared.mjs",
+        "components/fidelity/city-shared/demo.css",
         "components/fidelity/city-shared/fixtures.mjs",
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
@@ -974,6 +1021,10 @@
       "usage_doc": "components/fidelity/city-performance-insight/USAGE.md",
       "input_schema": "components/fidelity/city-performance-insight/input.schema.json",
       "design_doc": null,
+      "pages": [
+        "components/fidelity/city-performance-insight/demo.html",
+        "components/fidelity/city-performance-insight/usage-example.html"
+      ],
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -1062,11 +1113,14 @@
         "components/fidelity/city-performance-insight/USAGE.md",
         "components/fidelity/city-performance-insight/city-performance-insight.css",
         "components/fidelity/city-performance-insight/city-performance-insight.mjs",
+        "components/fidelity/city-performance-insight/demo.html",
         "components/fidelity/city-performance-insight/fixtures.mjs",
         "components/fidelity/city-performance-insight/input.schema.json",
+        "components/fidelity/city-performance-insight/usage-example.html",
         "components/fidelity/city-radar/fixtures.mjs",
         "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt",
         "components/fidelity/city-shared/city-shared.mjs",
+        "components/fidelity/city-shared/demo.css",
         "components/fidelity/city-shared/fixtures.mjs",
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
@@ -1158,6 +1212,10 @@
       "usage_doc": "components/fidelity/city-radar/USAGE.md",
       "input_schema": "components/fidelity/city-radar/input.schema.json",
       "design_doc": null,
+      "pages": [
+        "components/fidelity/city-radar/demo.html",
+        "components/fidelity/city-radar/usage-example.html"
+      ],
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -1246,10 +1304,13 @@
         "components/fidelity/city-radar/USAGE.md",
         "components/fidelity/city-radar/city-radar.css",
         "components/fidelity/city-radar/city-radar.mjs",
+        "components/fidelity/city-radar/demo.html",
         "components/fidelity/city-radar/fixtures.mjs",
         "components/fidelity/city-radar/input.schema.json",
+        "components/fidelity/city-radar/usage-example.html",
         "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt",
         "components/fidelity/city-shared/city-shared.mjs",
+        "components/fidelity/city-shared/demo.css",
         "components/fidelity/city-shared/fixtures.mjs",
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
@@ -1345,6 +1406,10 @@
       "usage_doc": "components/fidelity/city-rank-card/USAGE.md",
       "input_schema": "components/fidelity/city-rank-card/input.schema.json",
       "design_doc": null,
+      "pages": [
+        "components/fidelity/city-rank-card/demo.html",
+        "components/fidelity/city-rank-card/usage-example.html"
+      ],
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -1441,10 +1506,13 @@
         "components/fidelity/city-rank-card/USAGE.md",
         "components/fidelity/city-rank-card/city-rank-card.css",
         "components/fidelity/city-rank-card/city-rank-card.mjs",
+        "components/fidelity/city-rank-card/demo.html",
         "components/fidelity/city-rank-card/fixtures.mjs",
         "components/fidelity/city-rank-card/input.schema.json",
+        "components/fidelity/city-rank-card/usage-example.html",
         "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt",
         "components/fidelity/city-shared/city-shared.mjs",
+        "components/fidelity/city-shared/demo.css",
         "components/fidelity/city-shared/fixtures.mjs",
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
@@ -1559,6 +1627,10 @@
       "usage_doc": "components/fidelity/city-ranking-cells/USAGE.md",
       "input_schema": "components/fidelity/city-ranking-cells/input.schema.json",
       "design_doc": null,
+      "pages": [
+        "components/fidelity/city-ranking-cells/demo.html",
+        "components/fidelity/city-ranking-cells/usage-example.html"
+      ],
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -1658,10 +1730,15 @@
         "components/fidelity/city-ranking-cells/USAGE.md",
         "components/fidelity/city-ranking-cells/city-ranking-cells.css",
         "components/fidelity/city-ranking-cells/city-ranking-cells.mjs",
+        "components/fidelity/city-ranking-cells/demo.html",
         "components/fidelity/city-ranking-cells/fixtures.mjs",
+        "components/fidelity/city-ranking-cells/input-sparkline.schema.json",
+        "components/fidelity/city-ranking-cells/input-yoy.schema.json",
         "components/fidelity/city-ranking-cells/input.schema.json",
+        "components/fidelity/city-ranking-cells/usage-example.html",
         "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt",
         "components/fidelity/city-shared/city-shared.mjs",
+        "components/fidelity/city-shared/demo.css",
         "components/fidelity/city-shared/fixtures.mjs",
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
@@ -1756,6 +1833,10 @@
       "usage_doc": "components/fidelity/city-trend-sparkline/USAGE.md",
       "input_schema": "components/fidelity/city-trend-sparkline/input.schema.json",
       "design_doc": null,
+      "pages": [
+        "components/fidelity/city-trend-sparkline/demo.html",
+        "components/fidelity/city-trend-sparkline/usage-example.html"
+      ],
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -1843,13 +1924,16 @@
         "LICENSE",
         "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt",
         "components/fidelity/city-shared/city-shared.mjs",
+        "components/fidelity/city-shared/demo.css",
         "components/fidelity/city-shared/fixtures.mjs",
         "components/fidelity/city-trend-sparkline/SOURCE.md",
         "components/fidelity/city-trend-sparkline/USAGE.md",
         "components/fidelity/city-trend-sparkline/city-trend-sparkline.css",
         "components/fidelity/city-trend-sparkline/city-trend-sparkline.mjs",
+        "components/fidelity/city-trend-sparkline/demo.html",
         "components/fidelity/city-trend-sparkline/fixtures.mjs",
         "components/fidelity/city-trend-sparkline/input.schema.json",
+        "components/fidelity/city-trend-sparkline/usage-example.html",
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
       ],
@@ -1946,6 +2030,10 @@
       "usage_doc": "components/fidelity/city-tutorial/USAGE.md",
       "input_schema": "components/fidelity/city-tutorial/input.schema.json",
       "design_doc": null,
+      "pages": [
+        "components/fidelity/city-tutorial/demo.html",
+        "components/fidelity/city-tutorial/usage-example.html"
+      ],
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -2040,12 +2128,17 @@
         "LICENSE",
         "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt",
         "components/fidelity/city-shared/city-shared.mjs",
+        "components/fidelity/city-shared/demo.css",
         "components/fidelity/city-tutorial/SOURCE.md",
         "components/fidelity/city-tutorial/USAGE.md",
         "components/fidelity/city-tutorial/city-tutorial.css",
         "components/fidelity/city-tutorial/city-tutorial.mjs",
+        "components/fidelity/city-tutorial/demo.css",
+        "components/fidelity/city-tutorial/demo.html",
+        "components/fidelity/city-tutorial/demo.mjs",
         "components/fidelity/city-tutorial/fixtures.mjs",
         "components/fidelity/city-tutorial/input.schema.json",
+        "components/fidelity/city-tutorial/usage-example.html",
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
       ],
@@ -2141,6 +2234,10 @@
       "usage_doc": "components/fidelity/city-yoy-pill/USAGE.md",
       "input_schema": "components/fidelity/city-yoy-pill/input.schema.json",
       "design_doc": null,
+      "pages": [
+        "components/fidelity/city-yoy-pill/demo.html",
+        "components/fidelity/city-yoy-pill/usage-example.html"
+      ],
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -2227,13 +2324,16 @@
         "LICENSE",
         "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt",
         "components/fidelity/city-shared/city-shared.mjs",
+        "components/fidelity/city-shared/demo.css",
         "components/fidelity/city-shared/fixtures.mjs",
         "components/fidelity/city-yoy-pill/SOURCE.md",
         "components/fidelity/city-yoy-pill/USAGE.md",
         "components/fidelity/city-yoy-pill/city-yoy-pill.css",
         "components/fidelity/city-yoy-pill/city-yoy-pill.mjs",
+        "components/fidelity/city-yoy-pill/demo.html",
         "components/fidelity/city-yoy-pill/fixtures.mjs",
         "components/fidelity/city-yoy-pill/input.schema.json",
+        "components/fidelity/city-yoy-pill/usage-example.html",
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
       ],
@@ -2344,6 +2444,10 @@
       "usage_doc": "components/fidelity/peaches-kpi-row/USAGE.md",
       "input_schema": "components/fidelity/peaches-kpi-row/input.schema.json",
       "design_doc": null,
+      "pages": [
+        "components/fidelity/peaches-kpi-row/demo.html",
+        "components/fidelity/peaches-kpi-row/usage-example.html"
+      ],
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -2468,10 +2572,13 @@
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/SOURCE.md",
         "components/fidelity/peaches-kpi-row/USAGE.md",
+        "components/fidelity/peaches-kpi-row/demo.html",
+        "components/fidelity/peaches-kpi-row/demo.mjs",
         "components/fidelity/peaches-kpi-row/fixtures.mjs",
         "components/fidelity/peaches-kpi-row/input.schema.json",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.css",
-        "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs"
+        "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
+        "components/fidelity/peaches-kpi-row/usage-example.html"
       ],
       "design_system": "design-system-peaches",
       "design_systems": [
@@ -2575,6 +2682,10 @@
       "usage_doc": "components/fidelity/peaches-test-donut/USAGE.md",
       "input_schema": "components/fidelity/peaches-test-donut/input.schema.json",
       "design_doc": null,
+      "pages": [
+        "components/fidelity/peaches-test-donut/demo.html",
+        "components/fidelity/peaches-test-donut/usage-example.html"
+      ],
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -2683,10 +2794,12 @@
         "components/fidelity/peaches-test-donut/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-test-donut/SOURCE.md",
         "components/fidelity/peaches-test-donut/USAGE.md",
+        "components/fidelity/peaches-test-donut/demo.html",
         "components/fidelity/peaches-test-donut/fixtures.mjs",
         "components/fidelity/peaches-test-donut/input.schema.json",
         "components/fidelity/peaches-test-donut/peaches-test-donut.css",
-        "components/fidelity/peaches-test-donut/peaches-test-donut.mjs"
+        "components/fidelity/peaches-test-donut/peaches-test-donut.mjs",
+        "components/fidelity/peaches-test-donut/usage-example.html"
       ],
       "design_system": "design-system-peaches",
       "design_systems": [
@@ -2773,6 +2886,10 @@
       "usage_doc": "components/fidelity/peaches-trade-tower/USAGE.md",
       "input_schema": "components/fidelity/peaches-trade-tower/input.schema.json",
       "design_doc": null,
+      "pages": [
+        "components/fidelity/peaches-trade-tower/demo.html",
+        "components/fidelity/peaches-trade-tower/usage-example.html"
+      ],
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -2783,6 +2900,21 @@
           "file": "components/fidelity/peaches-trade-tower/LICENSE-the-world-of-peaches.txt",
           "spdx": "MIT",
           "copyright": "Copyright (c) 2026 Gus Bavia"
+        },
+        {
+          "file": "components/fidelity/fonts/OFL-CormorantGaramond.txt",
+          "spdx": "OFL-1.1",
+          "copyright": "Copyright 2015 the Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)"
+        },
+        {
+          "file": "components/fidelity/fonts/OFL-InstrumentSans.txt",
+          "spdx": "OFL-1.1",
+          "copyright": "Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)"
+        },
+        {
+          "file": "components/fidelity/fonts/OFL-Jost.txt",
+          "spdx": "OFL-1.1",
+          "copyright": "Copyright 2020 The Jost Project Authors (https://github.com/indestructible-type)"
         },
         {
           "file": "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
@@ -2869,16 +3001,25 @@
       ],
       "export_files": [
         "LICENSE",
+        "components/fidelity/fonts/OFL-CormorantGaramond.txt",
+        "components/fidelity/fonts/OFL-InstrumentSans.txt",
+        "components/fidelity/fonts/OFL-Jost.txt",
+        "components/fidelity/fonts/cormorant-garamond-latin-700.woff2",
+        "components/fidelity/fonts/fonts.css",
+        "components/fidelity/fonts/instrument-sans-latin-400-700.woff2",
+        "components/fidelity/fonts/jost-latin-300-600.woff2",
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/fixtures.mjs",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
         "components/fidelity/peaches-trade-tower/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-trade-tower/SOURCE.md",
         "components/fidelity/peaches-trade-tower/USAGE.md",
+        "components/fidelity/peaches-trade-tower/demo.html",
         "components/fidelity/peaches-trade-tower/fixtures.mjs",
         "components/fidelity/peaches-trade-tower/input.schema.json",
         "components/fidelity/peaches-trade-tower/peaches-trade-tower.css",
-        "components/fidelity/peaches-trade-tower/peaches-trade-tower.mjs"
+        "components/fidelity/peaches-trade-tower/peaches-trade-tower.mjs",
+        "components/fidelity/peaches-trade-tower/usage-example.html"
       ],
       "design_system": "design-system-peaches",
       "design_systems": [
@@ -3003,6 +3144,11 @@
       "usage_doc": "components/fidelity/peaches-tutorial/USAGE.md",
       "input_schema": "components/fidelity/peaches-tutorial/input.schema.json",
       "design_doc": null,
+      "pages": [
+        "components/fidelity/peaches-tutorial/demo.html",
+        "components/fidelity/peaches-tutorial/usage-example-card.html",
+        "components/fidelity/peaches-tutorial/usage-example.html"
+      ],
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -3146,11 +3292,14 @@
         "components/fidelity/peaches-tutorial/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-tutorial/SOURCE.md",
         "components/fidelity/peaches-tutorial/USAGE.md",
+        "components/fidelity/peaches-tutorial/demo.html",
         "components/fidelity/peaches-tutorial/fixtures.mjs",
         "components/fidelity/peaches-tutorial/guides.mjs",
         "components/fidelity/peaches-tutorial/input.schema.json",
         "components/fidelity/peaches-tutorial/peaches-tutorial.css",
-        "components/fidelity/peaches-tutorial/peaches-tutorial.mjs"
+        "components/fidelity/peaches-tutorial/peaches-tutorial.mjs",
+        "components/fidelity/peaches-tutorial/usage-example-card.html",
+        "components/fidelity/peaches-tutorial/usage-example.html"
       ],
       "design_system": "design-system-peaches",
       "design_systems": [
@@ -3249,6 +3398,10 @@
       "usage_doc": "components/concepts/with-without-toggle/USAGE.md",
       "input_schema": "components/concepts/with-without-toggle/input.schema.json",
       "design_doc": null,
+      "pages": [
+        "components/concepts/with-without-toggle/demo.html",
+        "components/concepts/with-without-toggle/usage-example.html"
+      ],
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 taiduc1302",
@@ -3359,8 +3512,11 @@
         "LICENSE",
         "components/concepts/with-without-toggle/NOTES.md",
         "components/concepts/with-without-toggle/USAGE.md",
+        "components/concepts/with-without-toggle/demo.html",
+        "components/concepts/with-without-toggle/demo.mjs",
         "components/concepts/with-without-toggle/fixtures.mjs",
         "components/concepts/with-without-toggle/input.schema.json",
+        "components/concepts/with-without-toggle/usage-example.html",
         "components/concepts/with-without-toggle/with-without-toggle.css",
         "components/concepts/with-without-toggle/with-without-toggle.mjs"
       ],
@@ -3669,6 +3825,131 @@
       "usage_doc": null,
       "input_schema": null,
       "design_doc": null,
+      "pages": [
+        "components/kit/charts/examples/gallery.html"
+      ],
+      "parts": [
+        {
+          "name": "bar-chart",
+          "mount": "mountBarChart",
+          "render": "renderBarChart",
+          "args": [
+            "data",
+            "options"
+          ],
+          "callbacks": [],
+          "example": "EXAMPLE_BAR",
+          "module": "components/kit/charts/bar.mjs"
+        },
+        {
+          "name": "bullet-chart",
+          "mount": "mountBulletChart",
+          "render": "renderBulletChart",
+          "args": [
+            "data",
+            "options"
+          ],
+          "callbacks": [],
+          "example": "EXAMPLE_BULLET",
+          "module": "components/kit/charts/bullet.mjs"
+        },
+        {
+          "name": "calendar-chart",
+          "mount": "mountCalendarChart",
+          "render": "renderCalendarChart",
+          "args": [
+            "data",
+            "options"
+          ],
+          "callbacks": [],
+          "example": "EXAMPLE_CALENDAR",
+          "module": "components/kit/charts/calendar.mjs"
+        },
+        {
+          "name": "delta-pill",
+          "mount": "mountDeltaPill",
+          "render": "renderDeltaPill",
+          "args": [
+            "data",
+            "options"
+          ],
+          "callbacks": [],
+          "example": "EXAMPLE_DELTA_PILL",
+          "module": "components/kit/charts/spark.mjs"
+        },
+        {
+          "name": "donut-chart",
+          "mount": "mountDonutChart",
+          "render": "renderDonutChart",
+          "args": [
+            "data",
+            "options"
+          ],
+          "callbacks": [],
+          "example": "EXAMPLE_DONUT",
+          "module": "components/kit/charts/donut.mjs"
+        },
+        {
+          "name": "line-chart",
+          "mount": "mountLineChart",
+          "render": "renderLineChart",
+          "args": [
+            "data",
+            "options"
+          ],
+          "callbacks": [],
+          "example": "EXAMPLE_LINE",
+          "module": "components/kit/charts/line.mjs"
+        },
+        {
+          "name": "scatter-chart",
+          "mount": "mountScatterChart",
+          "render": "renderScatterChart",
+          "args": [
+            "data",
+            "options"
+          ],
+          "callbacks": [],
+          "example": "EXAMPLE_SCATTER",
+          "module": "components/kit/charts/scatter.mjs"
+        },
+        {
+          "name": "sparkline",
+          "mount": "mountSparkline",
+          "render": "renderSparkline",
+          "args": [
+            "data",
+            "options"
+          ],
+          "callbacks": [],
+          "example": "EXAMPLE_SPARKLINE",
+          "module": "components/kit/charts/spark.mjs"
+        },
+        {
+          "name": "stacked-bar-chart",
+          "mount": "mountStackedBarChart",
+          "render": "renderStackedBarChart",
+          "args": [
+            "data",
+            "options"
+          ],
+          "callbacks": [],
+          "example": "EXAMPLE_STACKED_BAR",
+          "module": "components/kit/charts/stacked.mjs"
+        },
+        {
+          "name": "waterfall-chart",
+          "mount": "mountWaterfallChart",
+          "render": "renderWaterfallChart",
+          "args": [
+            "data",
+            "options"
+          ],
+          "callbacks": [],
+          "example": "EXAMPLE_WATERFALL",
+          "module": "components/kit/charts/waterfall.mjs"
+        }
+      ],
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -3889,6 +4170,9 @@
         "components/kit/charts/calendar.mjs",
         "components/kit/charts/core.mjs",
         "components/kit/charts/donut.mjs",
+        "components/kit/charts/examples/cases.mjs",
+        "components/kit/charts/examples/gallery.html",
+        "components/kit/charts/examples/gallery.mjs",
         "components/kit/charts/ferry.mjs",
         "components/kit/charts/fixtures.mjs",
         "components/kit/charts/index.mjs",
@@ -4257,6 +4541,260 @@
       "usage_doc": null,
       "input_schema": null,
       "design_doc": null,
+      "pages": [
+        "components/kit/dashboard/examples/ferry-dashboard.html",
+        "components/kit/dashboard/examples/items.html"
+      ],
+      "parts": [
+        {
+          "name": "bar-list",
+          "mount": "mountBarList",
+          "render": "renderBarList",
+          "args": [
+            "input",
+            "opts"
+          ],
+          "callbacks": [],
+          "example": "EXAMPLE_BAR_LIST",
+          "module": "components/kit/dashboard/bar-list.mjs"
+        },
+        {
+          "name": "chart-header",
+          "mount": "mountChartHeader",
+          "render": "renderChartHeader",
+          "args": [
+            "input",
+            "opts"
+          ],
+          "callbacks": [],
+          "example": "EXAMPLE_CHART_HEADER",
+          "module": "components/kit/dashboard/page-header.mjs"
+        },
+        {
+          "name": "data-table",
+          "mount": "mountDataTable",
+          "render": "renderDataTable",
+          "args": [
+            "input",
+            "opts"
+          ],
+          "callbacks": [
+            "onChange"
+          ],
+          "example": "EXAMPLE_DATA_TABLE",
+          "module": "components/kit/dashboard/data-table.mjs"
+        },
+        {
+          "name": "empty-state",
+          "mount": "mountEmptyState",
+          "render": "renderEmptyState",
+          "args": [
+            "input",
+            "opts"
+          ],
+          "callbacks": [
+            "onAction"
+          ],
+          "example": "EXAMPLE_EMPTY_STATE",
+          "module": "components/kit/dashboard/empty-state.mjs"
+        },
+        {
+          "name": "filter-overlay",
+          "mount": null,
+          "render": "renderFilterOverlay",
+          "args": [
+            "input",
+            "opts"
+          ],
+          "callbacks": [],
+          "example": null,
+          "module": "components/kit/dashboard/filter-panel.mjs"
+        },
+        {
+          "name": "filter-panel",
+          "mount": "mountFilterPanel",
+          "render": "renderFilterPanel",
+          "args": [
+            "input",
+            "opts"
+          ],
+          "callbacks": [
+            "onChange",
+            "onApply",
+            "onClose"
+          ],
+          "example": "EXAMPLE_FILTER_PANEL",
+          "module": "components/kit/dashboard/filter-panel.mjs"
+        },
+        {
+          "name": "insight-panel",
+          "mount": "mountInsightPanel",
+          "render": "renderInsightPanel",
+          "args": [
+            "input",
+            "opts"
+          ],
+          "callbacks": [],
+          "example": "EXAMPLE_INSIGHT_PANEL",
+          "module": "components/kit/dashboard/insight-panel.mjs"
+        },
+        {
+          "name": "kit-item",
+          "mount": null,
+          "render": "renderKitItem",
+          "args": [
+            "type",
+            "input",
+            "opts",
+            "path"
+          ],
+          "callbacks": [],
+          "example": null,
+          "module": "components/kit/dashboard/items.mjs"
+        },
+        {
+          "name": "notification-overlay",
+          "mount": null,
+          "render": "renderNotificationOverlay",
+          "args": [
+            "input",
+            "opts"
+          ],
+          "callbacks": [],
+          "example": null,
+          "module": "components/kit/dashboard/notification-panel.mjs"
+        },
+        {
+          "name": "notification-panel",
+          "mount": "mountNotificationPanel",
+          "render": "renderNotificationPanel",
+          "args": [
+            "input",
+            "opts"
+          ],
+          "callbacks": [],
+          "example": "EXAMPLE_NOTIFICATION_PANEL",
+          "module": "components/kit/dashboard/notification-panel.mjs"
+        },
+        {
+          "name": "page-header",
+          "mount": "mountPageHeader",
+          "render": "renderPageHeader",
+          "args": [
+            "input",
+            "opts"
+          ],
+          "callbacks": [],
+          "example": "EXAMPLE_PAGE_HEADER",
+          "module": "components/kit/dashboard/page-header.mjs"
+        },
+        {
+          "name": "progress-ring",
+          "mount": "mountProgressRing",
+          "render": "renderProgressRing",
+          "args": [
+            "input",
+            "opts"
+          ],
+          "callbacks": [],
+          "example": "EXAMPLE_PROGRESS_RING",
+          "module": "components/kit/dashboard/progress-ring.mjs"
+        },
+        {
+          "name": "report-shell",
+          "mount": "mountReportShell",
+          "render": "renderReportShell",
+          "args": [
+            "input",
+            "opts"
+          ],
+          "callbacks": [
+            "onNavigate",
+            "onAction",
+            "onSelect",
+            "onFilterChange",
+            "onFilter"
+          ],
+          "example": "EXAMPLE_REPORT_SHELL",
+          "module": "components/kit/dashboard/report-shell.mjs"
+        },
+        {
+          "name": "skeleton",
+          "mount": "mountSkeleton",
+          "render": "renderSkeleton",
+          "args": [
+            "input",
+            "opts"
+          ],
+          "callbacks": [],
+          "example": "EXAMPLE_SKELETON",
+          "module": "components/kit/dashboard/skeleton.mjs"
+        },
+        {
+          "name": "stat-card",
+          "mount": "mountStatCard",
+          "render": "renderStatCard",
+          "args": [
+            "input",
+            "opts"
+          ],
+          "callbacks": [],
+          "example": "EXAMPLE_STAT_CARD",
+          "module": "components/kit/dashboard/stat-card.mjs"
+        },
+        {
+          "name": "status-dot",
+          "mount": "mountStatusDot",
+          "render": "renderStatusDot",
+          "args": [
+            "input",
+            "opts"
+          ],
+          "callbacks": [],
+          "example": "EXAMPLE_STATUS_DOT",
+          "module": "components/kit/dashboard/status-dot.mjs"
+        },
+        {
+          "name": "tile-slicer",
+          "mount": "mountTileSlicer",
+          "render": "renderTileSlicer",
+          "args": [
+            "input",
+            "opts"
+          ],
+          "callbacks": [
+            "onSelect"
+          ],
+          "example": "EXAMPLE_TILE_SLICER",
+          "module": "components/kit/dashboard/controls.mjs"
+        },
+        {
+          "name": "timeline",
+          "mount": "mountTimeline",
+          "render": "renderTimeline",
+          "args": [
+            "input",
+            "opts"
+          ],
+          "callbacks": [],
+          "example": "EXAMPLE_TIMELINE",
+          "module": "components/kit/dashboard/timeline.mjs"
+        },
+        {
+          "name": "toggle",
+          "mount": "mountToggle",
+          "render": "renderToggle",
+          "args": [
+            "input",
+            "opts"
+          ],
+          "callbacks": [
+            "onSelect"
+          ],
+          "example": "EXAMPLE_TOGGLE",
+          "module": "components/kit/dashboard/controls.mjs"
+        }
+      ],
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -4438,7 +4976,12 @@
         "components/kit/dashboard/controls.mjs",
         "components/kit/dashboard/data-table.mjs",
         "components/kit/dashboard/empty-state.mjs",
+        "components/kit/dashboard/examples/demos.mjs",
+        "components/kit/dashboard/examples/ferry-dashboard.html",
+        "components/kit/dashboard/examples/ferry-dashboard.mjs",
         "components/kit/dashboard/examples/ferry.mjs",
+        "components/kit/dashboard/examples/items-page.mjs",
+        "components/kit/dashboard/examples/items.html",
         "components/kit/dashboard/filter-panel.mjs",
         "components/kit/dashboard/fixtures.mjs",
         "components/kit/dashboard/index.mjs",
@@ -4574,6 +5117,33 @@
       "usage_doc": null,
       "input_schema": null,
       "design_doc": null,
+      "pages": [],
+      "parts": [
+        {
+          "name": "deck",
+          "mount": "mountDeck",
+          "render": "renderDeck",
+          "args": [
+            "input",
+            "options"
+          ],
+          "callbacks": [],
+          "example": "EXAMPLE_DECK",
+          "module": "components/kit/deck/index.mjs"
+        },
+        {
+          "name": "deck-page",
+          "mount": null,
+          "render": "renderDeckPage",
+          "args": [
+            "input",
+            "options"
+          ],
+          "callbacks": [],
+          "example": null,
+          "module": "components/kit/deck/index.mjs"
+        }
+      ],
       "licence": {
         "spdx": null,
         "copyright": null,
@@ -4797,6 +5367,21 @@
       "usage_doc": null,
       "input_schema": null,
       "design_doc": null,
+      "pages": [],
+      "parts": [
+        {
+          "name": "diagram",
+          "mount": "mountDiagram",
+          "render": "renderDiagram",
+          "args": [
+            "input",
+            "opts"
+          ],
+          "callbacks": [],
+          "example": null,
+          "module": "components/kit/diagram/index.mjs"
+        }
+      ],
       "licence": {
         "spdx": null,
         "copyright": null,
@@ -5001,6 +5586,21 @@
       "usage_doc": null,
       "input_schema": null,
       "design_doc": null,
+      "pages": [],
+      "parts": [
+        {
+          "name": "form",
+          "mount": "mountForm",
+          "render": "renderForm",
+          "args": [
+            "input",
+            "options"
+          ],
+          "callbacks": [],
+          "example": "EXAMPLE_FORM",
+          "module": "components/kit/forms/index.mjs"
+        }
+      ],
       "licence": {
         "spdx": null,
         "copyright": null,
@@ -5197,6 +5797,21 @@
       "usage_doc": null,
       "input_schema": null,
       "design_doc": null,
+      "pages": [],
+      "parts": [
+        {
+          "name": "icon",
+          "mount": "mountIcon",
+          "render": "renderIcon",
+          "args": [
+            "name",
+            "options"
+          ],
+          "callbacks": [],
+          "example": "EXAMPLE_ICON",
+          "module": "components/kit/icons/index.mjs"
+        }
+      ],
       "licence": {
         "spdx": "ISC AND MIT",
         "copyright": "Copyright (c) 2026 Lucide Icons and Contributors",
@@ -5379,6 +5994,21 @@
       "usage_doc": null,
       "input_schema": null,
       "design_doc": null,
+      "pages": [],
+      "parts": [
+        {
+          "name": "map",
+          "mount": "mountMap",
+          "render": "renderMap",
+          "args": [
+            "input",
+            "opts"
+          ],
+          "callbacks": [],
+          "example": "EXAMPLE_MAP",
+          "module": "components/kit/map/index.mjs"
+        }
+      ],
       "licence": {
         "spdx": null,
         "copyright": null,
@@ -5539,6 +6169,8 @@
       "usage_doc": null,
       "input_schema": null,
       "design_doc": null,
+      "pages": [],
+      "parts": [],
       "licence": {
         "spdx": null,
         "copyright": null,
@@ -5739,6 +6371,21 @@
       "usage_doc": null,
       "input_schema": null,
       "design_doc": null,
+      "pages": [],
+      "parts": [
+        {
+          "name": "tabs",
+          "mount": "mountTabs",
+          "render": "renderTabs",
+          "args": [
+            "input",
+            "options"
+          ],
+          "callbacks": [],
+          "example": "EXAMPLE_TABS",
+          "module": "components/kit/overlays/tabs.mjs"
+        }
+      ],
       "licence": {
         "spdx": null,
         "copyright": null,
@@ -5954,6 +6601,65 @@
       "usage_doc": null,
       "input_schema": null,
       "design_doc": null,
+      "pages": [],
+      "parts": [
+        {
+          "name": "document",
+          "mount": null,
+          "render": "renderDocument",
+          "args": [
+            "input"
+          ],
+          "callbacks": [],
+          "example": null,
+          "module": "components/kit/print/index.mjs"
+        },
+        {
+          "name": "letter",
+          "mount": null,
+          "render": "renderLetter",
+          "args": [
+            "input"
+          ],
+          "callbacks": [],
+          "example": "EXAMPLE_LETTER",
+          "module": "components/kit/print/index.mjs"
+        },
+        {
+          "name": "one-pager",
+          "mount": null,
+          "render": "renderOnePager",
+          "args": [
+            "input"
+          ],
+          "callbacks": [],
+          "example": "EXAMPLE_ONE_PAGER",
+          "module": "components/kit/print/index.mjs"
+        },
+        {
+          "name": "report",
+          "mount": null,
+          "render": "renderReport",
+          "args": [
+            "input"
+          ],
+          "callbacks": [],
+          "example": "EXAMPLE_REPORT",
+          "module": "components/kit/print/index.mjs"
+        },
+        {
+          "name": "standalone",
+          "mount": null,
+          "render": "renderStandalone",
+          "args": [
+            "html",
+            "options"
+          ],
+          "callbacks": [],
+          "example": null,
+          "module": "components/kit/print/index.mjs"
+        }
+      ],
       "licence": {
         "spdx": null,
         "copyright": null,
@@ -6149,6 +6855,21 @@
       "usage_doc": null,
       "input_schema": null,
       "design_doc": null,
+      "pages": [],
+      "parts": [
+        {
+          "name": "schedule",
+          "mount": "mountSchedule",
+          "render": "renderSchedule",
+          "args": [
+            "input",
+            "options"
+          ],
+          "callbacks": [],
+          "example": "EXAMPLE_SCHEDULE",
+          "module": "components/kit/schedule/index.mjs"
+        }
+      ],
       "licence": {
         "spdx": null,
         "copyright": null,
@@ -6359,6 +7080,32 @@
       "usage_doc": null,
       "input_schema": null,
       "design_doc": null,
+      "pages": [],
+      "parts": [
+        {
+          "name": "site",
+          "mount": null,
+          "render": "renderSite",
+          "args": [
+            "input"
+          ],
+          "callbacks": [],
+          "example": "EXAMPLE_SITE",
+          "module": "components/kit/site/index.mjs"
+        },
+        {
+          "name": "site-file",
+          "mount": null,
+          "render": "renderSiteFile",
+          "args": [
+            "site",
+            "{ styles"
+          ],
+          "callbacks": [],
+          "example": null,
+          "module": "components/kit/site/index.mjs"
+        }
+      ],
       "licence": {
         "spdx": null,
         "copyright": null,
@@ -6536,6 +7283,21 @@
       "usage_doc": null,
       "input_schema": null,
       "design_doc": null,
+      "pages": [],
+      "parts": [
+        {
+          "name": "skeleton",
+          "mount": null,
+          "render": "renderSkeleton",
+          "args": [
+            "shape",
+            "options"
+          ],
+          "callbacks": [],
+          "example": null,
+          "module": "components/kit/skeleton/index.mjs"
+        }
+      ],
       "licence": {
         "spdx": null,
         "copyright": null,
@@ -6701,6 +7463,23 @@
       "usage_doc": null,
       "input_schema": null,
       "design_doc": null,
+      "pages": [],
+      "parts": [
+        {
+          "name": "tour-card",
+          "mount": null,
+          "render": "renderTourCard",
+          "args": [
+            "step",
+            "index",
+            "count",
+            "options"
+          ],
+          "callbacks": [],
+          "example": null,
+          "module": "components/kit/tour/index.mjs"
+        }
+      ],
       "licence": {
         "spdx": null,
         "copyright": null,
@@ -6890,6 +7669,20 @@
       "usage_doc": null,
       "input_schema": null,
       "design_doc": null,
+      "pages": [],
+      "parts": [
+        {
+          "name": "type-specimen",
+          "mount": null,
+          "render": "renderTypeSpecimen",
+          "args": [
+            "input"
+          ],
+          "callbacks": [],
+          "example": null,
+          "module": "components/kit/type/index.mjs"
+        }
+      ],
       "licence": {
         "spdx": null,
         "copyright": null,
@@ -7023,6 +7816,13 @@
       "usage_doc": "components/fidelity/design-systems/USAGE.design-system-city.md",
       "input_schema": null,
       "design_doc": "components/fidelity/design-systems/DESIGN-city.md",
+      "token_names": [
+        "components/fidelity/design-systems/shadcn-city.css",
+        "components/fidelity/design-systems/tailwind-city.css"
+      ],
+      "pages": [
+        "components/fidelity/design-systems/usage-example-city.html"
+      ],
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -7105,7 +7905,11 @@
         "components/fidelity/design-systems/LICENSE-city-sustainability-scorecard.txt",
         "components/fidelity/design-systems/SOURCE.md",
         "components/fidelity/design-systems/USAGE.design-system-city.md",
-        "components/fidelity/design-systems/city.css"
+        "components/fidelity/design-systems/city.css",
+        "components/fidelity/design-systems/shadcn-city.css",
+        "components/fidelity/design-systems/tailwind-city.css",
+        "components/fidelity/design-systems/tokens.mjs",
+        "components/fidelity/design-systems/usage-example-city.html"
       ],
       "design_system": null,
       "design_systems": []
@@ -7188,6 +7992,13 @@
       "usage_doc": "components/fidelity/design-systems/USAGE.design-system-pbi-theme.md",
       "input_schema": "components/fidelity/design-systems/design-system-pbi-theme.input.schema.json",
       "design_doc": "components/fidelity/design-systems/DESIGN-pbi-theme.md",
+      "token_names": [
+        "components/fidelity/design-systems/shadcn-pbi-theme.css",
+        "components/fidelity/design-systems/tailwind-pbi-theme.css"
+      ],
+      "pages": [
+        "components/fidelity/design-systems/usage-example-pbi-theme.html"
+      ],
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -7276,7 +8087,10 @@
         "components/fidelity/design-systems/USAGE.design-system-pbi-theme.md",
         "components/fidelity/design-systems/design-system-pbi-theme.input.schema.json",
         "components/fidelity/design-systems/pbi-theme-engine.mjs",
-        "components/fidelity/design-systems/pbi-theme.css"
+        "components/fidelity/design-systems/pbi-theme.css",
+        "components/fidelity/design-systems/shadcn-pbi-theme.css",
+        "components/fidelity/design-systems/tailwind-pbi-theme.css",
+        "components/fidelity/design-systems/usage-example-pbi-theme.html"
       ],
       "design_system": null,
       "design_systems": []
@@ -7352,6 +8166,13 @@
       "usage_doc": "components/fidelity/design-systems/USAGE.design-system-peaches.md",
       "input_schema": null,
       "design_doc": "components/fidelity/design-systems/DESIGN-peaches.md",
+      "token_names": [
+        "components/fidelity/design-systems/shadcn-peaches.css",
+        "components/fidelity/design-systems/tailwind-peaches.css"
+      ],
+      "pages": [
+        "components/fidelity/design-systems/usage-example-peaches.html"
+      ],
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -7447,6 +8268,10 @@
         "components/fidelity/design-systems/SOURCE.md",
         "components/fidelity/design-systems/USAGE.design-system-peaches.md",
         "components/fidelity/design-systems/peaches.css",
+        "components/fidelity/design-systems/shadcn-peaches.css",
+        "components/fidelity/design-systems/tailwind-peaches.css",
+        "components/fidelity/design-systems/tokens.mjs",
+        "components/fidelity/design-systems/usage-example-peaches.html",
         "components/fidelity/fonts/OFL-CormorantGaramond.txt",
         "components/fidelity/fonts/OFL-InstrumentSans.txt",
         "components/fidelity/fonts/OFL-Jost.txt",
@@ -7513,6 +8338,7 @@
       "usage_doc": null,
       "input_schema": null,
       "design_doc": null,
+      "pages": [],
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -7744,6 +8570,10 @@
       "usage_doc": "components/fidelity/assisted-report/USAGE.md",
       "input_schema": "components/fidelity/assisted-report/input.schema.json",
       "design_doc": null,
+      "pages": [
+        "components/fidelity/assisted-report/demo.html",
+        "components/fidelity/assisted-report/usage-example.html"
+      ],
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -7913,12 +8743,15 @@
         "components/fidelity/assisted-report/assisted-report.css",
         "components/fidelity/assisted-report/assisted-report.mjs",
         "components/fidelity/assisted-report/charts.mjs",
+        "components/fidelity/assisted-report/demo.html",
+        "components/fidelity/assisted-report/demo.mjs",
         "components/fidelity/assisted-report/fixtures.mjs",
         "components/fidelity/assisted-report/input.schema.json",
         "components/fidelity/assisted-report/motion.mjs",
         "components/fidelity/assisted-report/paper-warp.mjs",
         "components/fidelity/assisted-report/shaders.mjs",
         "components/fidelity/assisted-report/tour.mjs",
+        "components/fidelity/assisted-report/usage-example.html",
         "components/fidelity/assisted-report/voice.mjs",
         "components/fidelity/fonts/OFL-CormorantGaramond.txt",
         "components/fidelity/fonts/OFL-InstrumentSans.txt",
@@ -8042,6 +8875,10 @@
       "usage_doc": "components/fidelity/city-dashboard/USAGE.city-executive-summary.md",
       "input_schema": "components/fidelity/city-dashboard/city-executive-summary.input.schema.json",
       "design_doc": null,
+      "pages": [
+        "components/fidelity/city-dashboard/demo.html",
+        "components/fidelity/city-dashboard/usage-example.city-executive-summary.html"
+      ],
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -8159,7 +8996,10 @@
         "components/fidelity/city-dashboard/city-native.mjs",
         "components/fidelity/city-dashboard/city-page-html.mjs",
         "components/fidelity/city-dashboard/city-rank-table.mjs",
+        "components/fidelity/city-dashboard/demo.html",
+        "components/fidelity/city-dashboard/demo.mjs",
         "components/fidelity/city-dashboard/fixtures.mjs",
+        "components/fidelity/city-dashboard/usage-example.city-executive-summary.html",
         "components/fidelity/city-ranking-cells/LICENSE-city-sustainability-scorecard.txt",
         "components/fidelity/city-ranking-cells/city-ranking-cells.mjs",
         "components/fidelity/city-shared/LICENSE-city-sustainability-scorecard.txt",
@@ -8369,6 +9209,10 @@
       "usage_doc": "components/fidelity/city-dashboard/USAGE.city-report-pages.md",
       "input_schema": "components/fidelity/city-dashboard/city-report-pages.input.schema.json",
       "design_doc": null,
+      "pages": [
+        "components/fidelity/city-dashboard/report-demo.html",
+        "components/fidelity/city-dashboard/usage-example-report.html"
+      ],
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -8517,7 +9361,10 @@
         "components/fidelity/city-dashboard/city-report.css",
         "components/fidelity/city-dashboard/city-report.mjs",
         "components/fidelity/city-dashboard/fixtures.mjs",
+        "components/fidelity/city-dashboard/report-demo.html",
+        "components/fidelity/city-dashboard/report-demo.mjs",
         "components/fidelity/city-dashboard/report-fixtures.mjs",
+        "components/fidelity/city-dashboard/usage-example-report.html",
         "components/fidelity/city-dimension-card/city-dimension-card.css",
         "components/fidelity/city-dimension-card/city-dimension-card.mjs",
         "components/fidelity/city-notifications-panel/city-notifications-panel.css",
@@ -8690,6 +9537,10 @@
       "usage_doc": "components/fidelity/peaches-dashboard/USAGE.md",
       "input_schema": "components/fidelity/peaches-dashboard/input.schema.json",
       "design_doc": null,
+      "pages": [
+        "components/fidelity/peaches-dashboard/demo.html",
+        "components/fidelity/peaches-dashboard/usage-example.html"
+      ],
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 Gus Bavia",
@@ -8847,6 +9698,8 @@
         "components/fidelity/peaches-dashboard/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-dashboard/SOURCE.md",
         "components/fidelity/peaches-dashboard/USAGE.md",
+        "components/fidelity/peaches-dashboard/demo.html",
+        "components/fidelity/peaches-dashboard/demo.mjs",
         "components/fidelity/peaches-dashboard/fixtures.mjs",
         "components/fidelity/peaches-dashboard/input.schema.json",
         "components/fidelity/peaches-dashboard/peaches-art.mjs",
@@ -8858,6 +9711,7 @@
         "components/fidelity/peaches-dashboard/peaches-page-overview.mjs",
         "components/fidelity/peaches-dashboard/peaches-page-production.mjs",
         "components/fidelity/peaches-dashboard/peaches-page-trade.mjs",
+        "components/fidelity/peaches-dashboard/usage-example.html",
         "components/fidelity/peaches-kpi-row/LICENSE-the-world-of-peaches.txt",
         "components/fidelity/peaches-kpi-row/fixtures.mjs",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.css",
@@ -8920,6 +9774,7 @@
       "usage_doc": null,
       "input_schema": null,
       "design_doc": null,
+      "pages": [],
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 taiduc1302",
@@ -8973,7 +9828,7 @@
       },
       "limits": [
         "Needs Python Playwright with Chromium; without it every check is NOT_RUN (exit code 3).",
-        "Contrast is measured for HTML text on a plain background colour only: not inside SVG or canvas, on pictures, gradients or under opacity.",
+        "Contrast of text on a canvas or inside a picture file is not measured, nor what appears only after a click; content of a frame is NOT_RUN.",
         "Click handlers added from JavaScript are found only when the element has a pointer cursor; motion drawn from JavaScript is not seen."
       ],
       "export_files": [],
@@ -8985,7 +9840,7 @@
       "kind": "tool",
       "title": "Consumer report check",
       "catalog_title": "Refuse a consumer report that leaves a point out, unanswered or contradicted by a measurement.",
-      "use_for": "Refuse the PASS/FAIL report of a build when a point is missing or unanswered, or says PASS where the page check measured FAIL or a licence file of the export is gone.",
+      "use_for": "Refuse the PASS/FAIL report of a build when a point is missing, unanswered or copied, says PASS without or against the measurement, rests on results of another page, or a licence file of the export is gone; tell a finished report with open points (exit code 4) from a pass (0).",
       "not_for": "Checking the page: it reads the report, the page-check results and the export manifest only.",
       "tags": [
         "consumer-check"
@@ -9029,6 +9884,7 @@
       "usage_doc": null,
       "input_schema": null,
       "design_doc": null,
+      "pages": [],
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 taiduc1302",
@@ -9080,7 +9936,7 @@
         "names": []
       },
       "limits": [
-        "It cannot tell whether a written answer is true; it compares only with the page-check results and the export manifest when they are given."
+        "It cannot tell whether a written answer is true; it compares with the page-check results, the files of the page and the export manifest."
       ],
       "export_files": [],
       "design_system": null,
@@ -9139,6 +9995,7 @@
       "usage_doc": null,
       "input_schema": null,
       "design_doc": null,
+      "pages": [],
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 taiduc1302",
@@ -9243,6 +10100,7 @@
       "usage_doc": null,
       "input_schema": null,
       "design_doc": null,
+      "pages": [],
       "licence": {
         "spdx": "MIT",
         "copyright": "Copyright (c) 2026 taiduc1302",

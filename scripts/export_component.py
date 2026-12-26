@@ -10,6 +10,7 @@
   - every file of the items' dependency closure at the same relative path as in the library, so relative
     imports, CSS @import and font url() keep working (modules, stylesheets, fonts, fixtures, companions),
   - SOURCE.md and, when present, USAGE.md / input.schema.json of each item, and the licence files to keep,
+  - the live pages those documents link to in the item's own folder (usage example, demo, kit gallery),
   - examples/<id>.html: a page that mounts the item with its default fixture (open it through a local web server),
   - NOTICE.md: attribution text for your project,
   - MANIFEST.json: library commit, items, every file with its SHA-256, licences,
@@ -141,7 +142,7 @@ def recheck_closure(item: dict) -> None:
     """The committed index must still describe the code: recompute the closure and compare."""
     starts = [f for f in [item['entrypoint']] + item['css'] + ([item['fixtures']] if item['fixtures'] else []) if f]
     try:
-        now = set(builder.closure(starts)['files'])
+        now = set(builder.closure(starts)['files']) | {f for page in item.get('pages') or [] if builder.exists(page) for f in builder.page_closure(page)}
     except builder.BuildError as error:
         raise ExportError(f'{item["id"]}: {error}') from error
     missing = sorted(now - set(item['export_files']))
@@ -508,6 +509,9 @@ def export(ids: list[str], out: Path, flatten: bool, force: bool, dry_run: bool)
             'usage_doc': to_export(item['usage_doc']) if item.get('usage_doc') else None,
             'input_schema': to_export(item['input_schema']) if item.get('input_schema') else None,
             'design_doc': to_export(item['design_doc']) if item.get('design_doc') else None,
+            **({'token_names': [to_export(f) for f in item['token_names']]} if item.get('token_names') else {}),
+            'pages': [to_export(f) for f in item.get('pages') or []],
+            **({'parts': [{**part, 'module': to_export(part['module'])} for part in item['parts']]} if item.get('parts') else {}),
             'ssr_safe': item['ssr']['safe'],
             'status': item['status'],
             'material_deviations': item['deviations']['material'],

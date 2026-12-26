@@ -19,6 +19,7 @@ Do not use it when
 | `components/fidelity/design-systems/city.css` | The tokens, declared on `:root`, and the opt-in contrast class. No other file is needed. |
 | `components/fidelity/design-systems/tokens.mjs` | Optional. The same tokens as data (value, role, status, source lines, computed contrast) for a script that draws swatches or checks colours. |
 | `components/fidelity/design-systems/DESIGN-city.md` | Optional. The look in plain text, to give to a person or an AI agent together with the stylesheet. |
+| `components/fidelity/design-systems/shadcn-city.css`, `tailwind-city.css` | Optional. The tokens under the role names of shadcn/ui (background, primary, muted-foreground …) and as a Tailwind v4 `@theme` block, for a project that already uses those names. Table with contrast: `docs/TOKEN_NAME_MAPPING.md` in the library. |
 
 No font file: the stack starts with Segoe UI, a system font that is not shipped, and falls back to `system-ui`. Keep [`LICENSE-city-sustainability-scorecard.txt`](./LICENSE-city-sustainability-scorecard.txt) with the copy. This command copies all of it into another project:
 
