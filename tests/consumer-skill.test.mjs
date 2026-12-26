@@ -657,6 +657,21 @@ test('what the item list says about a call is true for every kit: brackets, opti
   assert.match(shown('kit-overlays', '--lib', folder), /^  also: .*openDialog/m);
 }));
 
+test('what an agent reads before it opens the skill names every kind of page the kits and recipes make', () => {
+  const SUBJECT = { 'kit-charts': /chart/, 'kit-dashboard': /dashboard/, 'kit-deck': /slides/, 'kit-diagram': /diagram/, 'kit-forms': /form\b/, 'kit-map': /map/, 'kit-print': /letter for paper/,
+    'kit-schedule': /schedule/, 'kit-site': /public page/, 'kit-tour': /guided tour/,
+    'project-page': /project page/, 'public-site': /public page/, article: /article/, calculator: /calculator/, comparison: /comparison/, talk: /slides/, report: /report/ };
+  const HELPERS = ['kit-icons', 'kit-motion', 'kit-overlays', 'kit-skeleton', 'kit-type']; // parts of a page that somebody already builds
+  const names = [...index.items.filter((i) => i.kind === 'kit' && !HELPERS.includes(i.id)).map((i) => i.id), ...Object.keys(JSON.parse(read('recipes/recipes.json')))];
+  const description = /^description: (.*)$/m.exec(read(`${SKILL}/SKILL.md`))[1];
+  const blocks = read('docs/AGENTS_SNIPPET.md').match(/^- For a .*$/gm);
+  assert.equal(blocks.length, 2);
+  for (const name of names) {
+    assert.ok(SUBJECT[name], `${name}: say here and in both texts what it is for`);
+    for (const text of [description, ...blocks]) assert.match(text, SUBJECT[name], `${name} in "${text.slice(0, 60)}..."`);
+  }
+});
+
 test('the chart kit names every look a chart can be drawn in, and the skill how to get the look of an item', { skip }, async () => {
   const kit = await import(pathToFileURL(join(ROOT, 'components/kit/charts/index.mjs')).href);
   const line = run(ITEMS, 'kit-charts').stdout.split('\n').find((l) => /^ {2}limit: +Styles/.test(l));
