@@ -1,5 +1,5 @@
 import { renderIcon } from '../icons/index.mjs';
-import { callback, fail, nextId, text } from './core.mjs';
+import { callback, fail, nextId, text, themeName } from './core.mjs';
 
 const KINDS = { info: 'info', success: 'circle-check', warning: 'triangle-alert', error: 'circle-alert' };
 
@@ -9,7 +9,7 @@ const KINDS = { info: 'info', success: 'circle-check', warning: 'triangle-alert'
  *
  * A message leaves after `duration` (5 s, at least 50 ms per character). The clock stands still while the pointer or the
  * focus is on the messages or the tab is hidden. A message with an action, a warning or an error stays until it is closed: nobody
- * should lose the only way to undo something. Errors are announced at once, the rest when the reader is idle.
+ * should lose the only way to undo something, so `limit` counts only against those that leave by themselves. Errors are announced at once, the rest when the reader is idle.
  * Do not use it for what must be answered (openDialog) or what stays true (text in the page).
  */
 export function createToaster(options) {
@@ -17,7 +17,7 @@ export function createToaster(options) {
   const { limit = 3, duration = 5000, label = 'Notifications', closeLabel = 'Close', theme = 'light' } = options ?? {};
   if (!Number.isInteger(limit) || limit < 1 || limit > 10) fail('options.limit must be a whole number from 1 to 10');
   if (!(duration >= 1000 && duration <= 60000)) fail('options.duration must be a number of milliseconds from 1000 to 60000');
-  text(label, 'options.label'); text(closeLabel, 'options.closeLabel');
+  text(label, 'options.label'); text(closeLabel, 'options.closeLabel'); themeName(theme);
   const region = doc.createElement('section');
   region.className = 'ko ko-toasts'; region.dataset.theme = theme; region.id = nextId(doc); region.setAttribute('aria-label', label); region.tabIndex = -1; region.setAttribute('popover', 'manual');
   // Two live regions that exist before any message: a region that arrives with its text is often not read.
@@ -27,21 +27,32 @@ export function createToaster(options) {
   region.append(list); doc.body.append(polite, urgent, region);
   const live = new Map(); // node → { left, since, timer }
   let held = false; let back = null;
-  const run = (node) => { const t = live.get(node); if (!t || t.left === Infinity || t.timer) return; t.since = performance.now(); t.timer = setTimeout(() => remove(node), t.left); };
+  const run = (node) => { const t = live.get(node); if (!t || t.left === Infinity || t.timer) return; t.since = performance.now(); t.timer = setTimeout(() => remove(node), Math.min(t.left, 2 ** 31 - 1)); }; // a longer timer would run at once
   const stop = (node) => { const t = live.get(node); if (!t?.timer) return; clearTimeout(t.timer); t.timer = 0; t.left = Math.max(800, t.left - (performance.now() - t.since)); };
   const settle = () => { const hold = doc.hidden || region.matches(':hover') || region.contains(doc.activeElement); if (hold === held) return; held = hold; for (const n of live.keys()) (held ? stop : run)(n); };
   const remove = (node) => {
     if (!live.has(node)) return;
     stop(node); live.delete(node);
     if (node.contains(doc.activeElement)) {
-      const next = (node.nextElementSibling ?? node.previousElementSibling)?.querySelector('button');
-      if (next) next.focus(); else if (back?.isConnected) back.focus();
+      // By keyboard on to the next message; after a press with the mouse back to where the reader was, or the next one would never leave.
+      const byKey = doc.activeElement.matches(':focus-visible'); const next = byKey && (node.nextElementSibling ?? node.previousElementSibling)?.querySelector('button');
+      if (next) next.focus(); else if (back?.isConnected) back.focus({ preventScroll: !byKey });
     }
     node.remove();
-    if (!live.size && region.matches(':popover-open')) region.hidePopover();
-    settle();
+    if (!live.size) { if (region.matches(':popover-open')) region.hidePopover(); held = false; } else settle();
   };
-  const say = (where, words) => { where.textContent = ''; setTimeout(() => { where.textContent = words; }, 50); };
+  // One after the other: a text that is replaced at once is not read. While a modal dialog is open everything outside it is silent, so
+  // the live region stands in the dialog, and is back in the page for the first message after it.
+  const waiting = new Map([[polite, []], [urgent, []]]); const busy = new Set();
+  const speak = (where) => {
+    const line = waiting.get(where); let next; busy.delete(where);
+    do next = line.shift(); while (next && !live.has(next.node)); // closed before its turn: it takes no time
+    if (!next) return;
+    busy.add(where); const home = doc.activeElement?.closest('dialog:modal') ?? [...doc.querySelectorAll('dialog:modal')].pop() ?? doc.body;
+    where.textContent = ''; if (where.parentNode !== home) home.append(where);
+    setTimeout(() => { where.textContent = next.words; }, 50); setTimeout(speak, 400, where);
+  };
+  const say = (where, words, node) => { waiting.get(where).push({ words, node }); if (!busy.has(where)) speak(where); };
   const onFocus = (event) => { if (!region.contains(event.relatedTarget)) back = event.relatedTarget; settle(); };
   const later = () => setTimeout(settle, 0);
   region.addEventListener('pointerenter', settle); region.addEventListener('pointerleave', later); region.addEventListener('focusin', onFocus); region.addEventListener('focusout', later); doc.addEventListener('visibilitychange', settle);
@@ -61,10 +72,11 @@ export function createToaster(options) {
       const stays = m.action || kind === 'error' || kind === 'warning';
       live.set(node, { left: m.duration ?? (stays ? Infinity : Math.max(duration, m.text.length * 50)), timer: 0, since: 0 });
       list.append(node);
-      // Full: the oldest message that may leave by itself goes first, then the oldest of all.
-      while (live.size > limit) { const all = [...live.keys()].filter((n) => n !== node); remove(all.find((n) => live.get(n).left !== Infinity) ?? all[0]); }
+      // Full: the oldest message that may leave by itself goes, but not one that the reader is on.
+      while (live.size > limit) { const old = [...live.keys()].find((n) => n !== node && live.get(n).left !== Infinity && !n.matches(':hover') && !n.contains(doc.activeElement)); if (!old) break; remove(old); }
       if (!region.matches(':popover-open')) region.showPopover();
-      say(kind === 'error' ? urgent : polite, m.text);
+      settle(); if (!held) region.scrollTop = region.scrollHeight;
+      say(kind === 'error' ? urgent : polite, m.text, node);
       if (!held) run(node);
       return close;
     },

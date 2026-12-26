@@ -11,8 +11,8 @@ if (!localStorage.getItem(seen)) startTour([
 ], { onEnd: () => localStorage.setItem(seen, '1') });
 ```
 
-- A step is `{ title, text, target?, side? }`. `target` is a selector or an element; `side` is where the card should stand (`bottom`), and another side is taken where it does not fit. Without a target, or when it is not on the page or not visible, the card stands in the middle: the step is never lost.
-- Next, Back and Skip, the arrow keys, Escape. The focus is in the card and returns to where it was. The page behind cannot be pressed.
+- A step is `{ title, text, target?, side? }`. `target` is a selector or an element; `side` is where the card should stand (`bottom`), and another side is taken where it does not fit. Without a target, or when it is not on the page or not visible (hidden, in a closed `<details>`, cut off by a parent), the card stands in the middle: the step is never lost.
+- Next, Back and Skip, the arrow keys, Escape. The focus is in the card and returns to where it was. The page behind can be neither pressed nor scrolled. In a right-to-left page the arrow keys change places with the buttons.
 - `startTour` returns `{ next, previous, go(i), end, index }`. Options: `start`, `theme`, `labels`, `onStep(index)`, `onEnd(reason, index)` with `done`, `skipped` or `ended`.
 - `renderTourCard(step, index, count)` gives one card as a string, for a help page.
 

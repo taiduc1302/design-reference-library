@@ -157,7 +157,7 @@ SSR "yes" means that the render function returns its HTML string in plain Node, 
 | `kit-print` | fluid | - | max-width: 52rem, max-width: 30rem | - | - | - | 5 (`--kp-*`) | 4 |
 | `kit-schedule` | fluid | max-width: 72rem, max-width: 44rem, min-width: 44.01rem | max-width: 30rem | yes | yes | yes | 17 (`--ks-*`, `--stop*`) | 6 |
 | `kit-skeleton` | fluid | - | - | yes | yes | - | 1 (`--kl-*`) | 4 |
-| `kit-tour` | fluid | - | max-width: 30rem | - | yes | yes | 8 (`--kt-*`) | 5 |
+| `kit-tour` | fluid | - | max-width: 30rem | - | yes | yes | 8 (`--kg-*`) | 5 |
 | `kit-type` | fluid | - | max-width: 30rem | - | - | - | - | 4 |
 | `design-system-city` | - | - | - | - | - | - | 69 (`--city-*`) | 8 |
 | `design-system-pbi-theme` | - | - | - | yes | yes | yes | 99 (`--hover-*`, `--line-*`, `--pbi-*`, `--subtitle-*`, `--title-*`) | 8 |

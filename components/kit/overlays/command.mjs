@@ -1,5 +1,6 @@
 import { renderIcon } from '../icons/index.mjs';
-import { callback, esc, fail, nextId, text } from './core.mjs';
+import { callback, esc, fail, nextId, openModal, text, themeName } from './core.mjs';
+import { iconName } from './menu.mjs';
 
 const fold = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
@@ -8,6 +9,7 @@ const fold = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCa
  * the same in keywords. Equal ones keep their order. An empty query gives all. Upper case and accents do not matter.
  */
 export function searchCommands(items, query) {
+  if (!Array.isArray(items)) fail('items must be a list');
   const words = fold(String(query)).split(/\s+/).filter(Boolean);
   if (!words.length) return [...items];
   const rank = (where, word) => (where.startsWith(word) ? 0 : where.split(/[^\p{L}\p{N}]+/u).some((w) => w.startsWith(word)) ? 1 : where.includes(word) ? 2 : -1);
@@ -33,8 +35,10 @@ export function openCommandMenu(options) {
   const doc = globalThis.document;
   const { items, label = 'Command menu', placeholder = 'Search', emptyText = 'Nothing found', countText = (n) => `${n} ${n === 1 ? 'result' : 'results'}`, theme = 'light' } = options ?? {};
   if (!Array.isArray(items)) fail('options.items must be a list');
-  items.forEach((k, i) => { text(k?.id, `options.items[${i}].id`); text(k.label, `options.items[${i}].label`); if (k.keywords !== undefined && !Array.isArray(k.keywords)) fail(`options.items[${i}].keywords must be a list`); });
+  items.forEach((k, i) => { text(k?.id, `options.items[${i}].id`); text(k.label, `options.items[${i}].label`); if (k.keywords !== undefined && !(Array.isArray(k.keywords) && k.keywords.every((w) => typeof w === 'string'))) fail(`options.items[${i}].keywords must be a list of texts`); iconName(k.icon, `options.items[${i}].icon`); });
   if (new Set(items.map((k) => k.id)).size !== items.length) fail('options.items: an id is used twice');
+  for (const [name, v] of Object.entries({ label, placeholder, emptyText })) text(v, `options.${name}`);
+  callback(countText, 'options.countText'); themeName(theme);
   const onSelect = callback(options.onSelect, 'options.onSelect');
   const id = nextId(doc); const dialog = doc.createElement('dialog'); dialog.className = 'ko ko-command'; dialog.dataset.theme = theme; dialog.setAttribute('aria-label', label);
   dialog.innerHTML = `<div class="ko-command__field">${renderIcon('search', { size: 18 })}<input type="text" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="${id}-list" aria-label="${esc(label)}" placeholder="${esc(placeholder)}" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div class="ko-command__list" id="${id}-list" role="listbox" aria-label="${esc(label)}"></div><p class="ko-command__empty" hidden></p><p class="ko-sr" role="status"></p>`;
@@ -51,7 +55,7 @@ export function openCommandMenu(options) {
     const groups = new Map(); for (const k of found) groups.set(k.group ?? '', [...(groups.get(k.group ?? '') ?? []), k]);
     shown = [...groups.values()].flat(); let n = 0;
     list.innerHTML = [...groups].map(([name, some], g) => `<div role="group"${name ? ` aria-labelledby="${id}-g${g}"` : ''}>${name ? `<div class="ko-command__group" id="${id}-g${g}">${esc(name)}</div>` : ''}${some.map((k) => `<div role="option" class="ko-item" id="${id}-o${n++}" aria-selected="false"><span class="ko-item__icon">${k.icon ? renderIcon(k.icon, { size: 16 }) : ''}</span><span class="ko-item__label">${esc(k.label)}</span>${k.hint ? `<span class="ko-item__hint">${esc(k.hint)}</span>` : ''}</div>`).join('')}</div>`).join('');
-    empty.hidden = shown.length > 0; empty.textContent = emptyText; list.hidden = !shown.length;
+    empty.hidden = shown.length > 0; empty.textContent = emptyText; list.hidden = !shown.length; input.setAttribute('aria-expanded', String(shown.length > 0));
     status.textContent = shown.length ? countText(shown.length) : emptyText;
     mark(0);
   };
@@ -68,19 +72,20 @@ export function openCommandMenu(options) {
   list.addEventListener('pointerdown', (event) => event.preventDefault()); // the focus stays in the field
   list.addEventListener('pointermove', (event) => { const i = index(event); if (i >= 0 && i !== at) mark(i); });
   list.addEventListener('click', (event) => choose(index(event)));
-  dialog.addEventListener('click', (event) => { if (event.target === dialog) close(); });
   dialog.addEventListener('close', () => dialog.remove(), { once: true });
-  doc.body.append(dialog); draw(); dialog.showModal(); input.focus();
+  doc.body.append(dialog); draw(); openModal(dialog, close); input.focus();
   return { close, element: dialog };
 }
 
-/** Runs `action` on Ctrl+key, or Command+key on a Mac. Returns a function that takes the shortcut away. */
+/** Runs `action` on Ctrl+key, or Command+key on a Mac; on a layout without Latin letters by the place of the key. Returns a function that takes the shortcut away. */
 export function bindHotkey(key, action, doc = globalThis.document) {
   if (typeof key !== 'string' || !/^[a-z0-9/]$/i.test(key)) fail('key must be one letter, digit or "/"');
   if (typeof action !== 'function') fail('action must be a function');
   const mac = /mac|iphone|ipad/i.test(doc.defaultView?.navigator?.platform ?? '');
+  const wanted = key.toLowerCase(); const code = /\d/.test(key) ? `Digit${key}` : `Key${key.toUpperCase()}`;
   const on = (event) => {
-    if (event.key.toLowerCase() !== key.toLowerCase() || event.altKey || event.shiftKey || event.repeat || (mac ? !event.metaKey || event.ctrlKey : !event.ctrlKey || event.metaKey)) return;
+    if (typeof event.key !== 'string') return; // a browser that fills in a field sends such an event
+    if ((/^[!-~]$/.test(event.key) ? event.key.toLowerCase() !== wanted : event.code !== code) || event.altKey || event.shiftKey || event.repeat || (mac ? !event.metaKey || event.ctrlKey : !event.ctrlKey || event.metaKey)) return;
     if (doc.querySelector('dialog:modal')) return;
     event.preventDefault(); action(event);
   };

@@ -1,5 +1,5 @@
 import { renderIcon } from '../icons/index.mjs';
-import { fail, nextId, text } from './core.mjs';
+import { fail, nextId, openModal, text, themeName } from './core.mjs';
 
 /**
  * Modal dialog on the native <dialog>: the browser keeps the focus inside, makes the page behind it inert and gives the
@@ -7,16 +7,18 @@ import { fail, nextId, text } from './core.mjs';
  * (null when the dialog was dismissed) and the fields of the content by name.
  *
  * openDialog({ title, text?, content?, actions?, kind?, closeLabel?, theme? })
- *   content: a DOM node, for example a <div> with form fields. actions: [{ id, label, kind?: 'primary'|'danger'|'plain' }].
+ *   content: a DOM node, for example a <div> with form fields; not a <form>, the dialog is one. actions: [{ id, label, kind?: 'primary'|'danger'|'plain' }].
  *   kind 'danger': announced as an alert, a click beside the dialog does not close it, and the focus starts on the safe action.
- * Enter in a field presses the primary action, never a dangerous one.
+ * Enter in a field presses the primary action, never a dangerous one. The primary action, or without one a dangerous one, asks
+ * for the required fields first.
  */
 export function openDialog(options) {
   const doc = globalThis.document;
   const { content = null, kind = 'plain', closeLabel = 'Close', theme = 'light' } = options ?? {};
-  text(options?.title, 'options.title'); text(closeLabel, 'options.closeLabel');
+  text(options?.title, 'options.title'); text(closeLabel, 'options.closeLabel'); themeName(theme);
   if (options.text !== undefined) text(options.text, 'options.text');
   if (content !== null && typeof content?.nodeType !== 'number') fail('options.content must be a DOM node; pass words as text');
+  if (content?.matches?.('form') || content?.querySelector?.('form')) fail('options.content must not hold a <form>: the dialog is one already, so pass the fields without it');
   if (!['plain', 'danger'].includes(kind)) fail('options.kind must be "plain" or "danger"');
   const actions = options.actions ?? [{ id: 'ok', label: 'OK', kind: 'primary' }];
   if (!Array.isArray(actions) || !actions.length) fail('options.actions must be a list with at least one action');
@@ -34,6 +36,8 @@ export function openDialog(options) {
   const body = make('div', 'ko-dialog__body');
   if (options.text !== undefined) { const p = make('p', 'ko-dialog__text', options.text); p.id = nextId(doc); dialog.setAttribute('aria-describedby', p.id); body.append(p); }
   if (content) body.append(content);
+  // A button without a type would send the form in the place of the primary action.
+  for (const b of body.querySelectorAll('button:not([type])')) b.type = 'button';
   if (body.childNodes.length) form.append(body);
   const foot = make('div', 'ko-dialog__foot');
   const buttons = actions.map((a) => { const b = make('button', `ko-button ko-button--${a.kind ?? 'plain'}`, a.label); b.type = a.kind === 'primary' ? 'submit' : 'button'; b.dataset.action = a.id; foot.append(b); return b; });
@@ -41,22 +45,19 @@ export function openDialog(options) {
 
   let answer; const result = new Promise((resolve) => { answer = resolve; });
   let action = null;
-  const close = (id = null) => { action = id; if (dialog.open) dialog.close(); };
+  const close = (id = null) => { if (dialog.open) { action = id; dialog.close(); } };
+  const main = actions.find((a) => a.kind === 'primary')?.id;
   cross.addEventListener('click', () => close());
-  foot.addEventListener('click', (event) => { const b = event.target.closest('button[type=button]'); if (b) close(b.dataset.action); });
-  form.addEventListener('submit', (event) => { event.preventDefault(); const by = event.submitter?.dataset.action ?? actions.find((a) => a.kind === 'primary')?.id; if (by) close(by); });
-  let pressedBeside = false;
-  const beside = (event) => event.target === dialog;
-  dialog.addEventListener('pointerdown', (event) => { pressedBeside = beside(event); });
-  dialog.addEventListener('click', (event) => { if (kind !== 'danger' && pressedBeside && beside(event)) close(); });
+  foot.addEventListener('click', (event) => { const b = event.target.closest('button[type=button]'); if (b && (main || !b.classList.contains('ko-button--danger') || form.reportValidity())) close(b.dataset.action); });
+  form.addEventListener('submit', (event) => { event.preventDefault(); const by = event.submitter?.dataset.action ?? main; if (by) close(by); });
   dialog.addEventListener('close', () => {
-    const data = {};
+    const data = Object.create(null); // a field may have any name, "constructor" too
     for (const [name, value] of new FormData(form)) data[name] = name in data ? [].concat(data[name], value) : value;
     dialog.remove(); answer({ action, data });
   }, { once: true });
-  dialog.showModal();
+  openModal(dialog, () => { if (kind !== 'danger') close(); });
   const field = content?.nodeType === 1 ? (content.matches('input, select, textarea') ? content : content.querySelector('[autofocus], input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled])')) : null;
   const safe = buttons.find((b) => !b.classList.contains('ko-button--danger'));
-  (field ?? (kind === 'danger' ? safe ?? cross : buttons.find((b) => b.type === 'submit') ?? buttons[0])).focus();
+  (field ?? (kind === 'danger' ? safe ?? cross : buttons.find((b) => b.type === 'submit') ?? buttons[0])).focus({ preventScroll: !field }); // where not all fits, the title is seen first
   return { result, element: dialog, close };
 }

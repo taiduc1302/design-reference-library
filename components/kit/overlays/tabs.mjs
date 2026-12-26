@@ -1,4 +1,4 @@
-import { callback, element, esc, fail, nextId, text } from './core.mjs';
+import { callback, element, esc, fail, nextId, text, themeName } from './core.mjs';
 
 function read(input) {
   if (!input || typeof input !== 'object') fail('input must be an object with label and tabs');
@@ -25,7 +25,7 @@ function read(input) {
 export function renderTabs(input, options) {
   const selected = read(input); const id = options?.id ?? 'ko-tabs'; const theme = options?.theme ?? 'light';
   if (typeof id !== 'string' || !/^[A-Za-z][\w-]*$/.test(id)) fail('options.id must start with a letter and hold only letters, digits, "-" and "_"');
-  if (!['light', 'dark', 'auto'].includes(theme)) fail('options.theme must be "light", "dark" or "auto"');
+  themeName(theme);
   const tabs = input.tabs.map((t) => `<button type="button" role="tab" class="ko-tab" id="${id}-tab-${t.id}" aria-controls="${id}-panel-${t.id}" aria-selected="${t.id === selected}" tabindex="${t.id === selected ? 0 : -1}" data-id="${t.id}">${esc(t.label)}</button>`).join('');
   const panels = input.tabs.map((t) => `<div role="tabpanel" class="ko-panel" id="${id}-panel-${t.id}" aria-labelledby="${id}-tab-${t.id}" tabindex="0"${t.id === selected ? '' : ' hidden'}>${t.html ?? `<p>${esc(t.text)}</p>`}</div>`).join('');
   return `<div class="ko ko-tabs" data-theme="${theme}"><div role="tablist" class="ko-tablist" aria-label="${esc(input.label)}">${tabs}</div>${panels}</div>`;
@@ -37,7 +37,8 @@ export function mountTabs(target, input, options) {
   const onChange = callback(options?.onChange, 'options.onChange');
   const id = options?.id ?? nextId(target.ownerDocument);
   let selected;
-  const tabs = () => [...target.querySelectorAll('[role=tab]')];
+  // Its own tabs only: a panel may hold tabs too.
+  const tabs = () => [...(target.querySelector('[role=tablist]')?.children ?? [])];
   const draw = (next) => {
     target.innerHTML = renderTabs(next, { ...options, id }); selected = read(next);
     // A panel that holds something to press needs no stop of its own.
@@ -49,9 +50,9 @@ export function mountTabs(target, input, options) {
     reveal(tab);
     if (tab.dataset.id !== selected) { selected = tab.dataset.id; if (tell) onChange?.(selected); }
   };
-  const onClick = (event) => { const tab = event.target.closest('[role=tab]'); if (tab && target.contains(tab)) select(tab, true); };
+  const onClick = (event) => { const tab = event.target.closest('[role=tab]'); if (tabs().includes(tab)) select(tab, true); };
   const onKey = (event) => {
-    const tab = event.target.closest('[role=tab]'); if (!tab || event.ctrlKey || event.metaKey || event.altKey) return;
+    const tab = event.target.closest('[role=tab]'); if (!tabs().includes(tab) || event.ctrlKey || event.metaKey || event.altKey) return;
     const list = tabs(); const at = list.indexOf(tab); const flip = target.ownerDocument.defaultView.getComputedStyle(target).direction === 'rtl' ? -1 : 1;
     const go = { ArrowRight: at + flip, ArrowLeft: at - flip, Home: 0, End: list.length - 1 }[event.key];
     if (go === undefined) return;
@@ -63,7 +64,11 @@ export function mountTabs(target, input, options) {
   return {
     select(tabId) { const tab = tabs().find((t) => t.dataset.id === tabId); if (!tab) fail(`"${tabId}" is the id of no tab`); select(tab, false); },
     get selected() { return selected; },
-    update(next) { draw(next.selected === undefined && next.tabs?.some((t) => t.id === selected) ? { ...next, selected } : next); },
+    update(next) {
+      const active = target.ownerDocument.activeElement; const had = target.contains(active) ? active.dataset.id ?? selected : null;
+      draw(next?.selected === undefined && Array.isArray(next?.tabs) && next.tabs.some((t) => t?.id === selected) ? { ...next, selected } : next);
+      if (had !== null) (tabs().find((t) => t.dataset.id === had) ?? tabs().find((t) => t.dataset.id === selected)).focus({ preventScroll: true });
+    },
     destroy() { target.removeEventListener('click', onClick); target.removeEventListener('keydown', onKey); target.replaceChildren(); },
   };
 }

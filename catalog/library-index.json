@@ -6191,17 +6191,17 @@
       "custom_properties": {
         "count": 8,
         "prefixes": [
-          "--kt-"
+          "--kg-"
         ],
         "names": [
-          "--kt-accent",
-          "--kt-edge",
-          "--kt-line",
-          "--kt-muted",
-          "--kt-on-accent",
-          "--kt-shade",
-          "--kt-surface",
-          "--kt-text"
+          "--kg-accent",
+          "--kg-edge",
+          "--kg-line",
+          "--kg-muted",
+          "--kg-on-accent",
+          "--kg-shade",
+          "--kg-surface",
+          "--kg-text"
         ]
       },
       "limits": [
