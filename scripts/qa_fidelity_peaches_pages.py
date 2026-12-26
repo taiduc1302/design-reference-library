@@ -489,6 +489,7 @@ def behaviour(browser, base, harness, report, block_foreign):
         page.keyboard.press(key)
     check('arrow keys on the empty trend chart of the first year do not fail', len(errors) == before and page.locator("[data-visual='trend'] .wt-hdot").count() == 0, str(errors[before:][:1]))
     pick_year(shown)
+    page.keyboard.press('Escape')  # keyboard again: after a click a scripted focus does not match :focus-visible
     # KPI card focus reveal
     page.focus("[data-visual='kpi'] .wop-card[data-metric='Import Value']")
     page.wait_for_timeout(450)
