@@ -430,7 +430,7 @@ test('every member the page reads: a missing or wrong one throws a TypeError tha
       const html = attempt(keys, 'missing', (parent, k) => { delete parent[k]; });
       if ((html !== null) !== OPTIONAL.includes(path)) faults.push(`${path} missing: ${html === null ? 'throws although it is optional' : 'accepted although the page reads it'}`);
       if (UNREAD.includes(path)) assert.equal(html, author, `${path} is read after all`);
-    }
+    } else if (!UNREAD.includes(dotted(keys.slice(0, -1))) && attempt(keys, 'a hole in the list', (parent, k) => { delete parent[k]; }) !== null) faults.push(`${path} a hole in the list: accepted`);
     for (const wrong of [undefined, null, true, NaN, Infinity, -1, 5, '', ' ', 'text', [], [null], {}, { a: 1 }, () => 'x']) attempt(keys, `= ${typeof wrong === 'function' ? 'a function' : JSON.stringify(wrong) ?? 'undefined'}`, (parent, k) => { parent[k] = wrong; });
   }
   assert.deepEqual(faults, []);
@@ -580,4 +580,15 @@ test('figures of other companies stay inside the plots and keep their sign', () 
   const html = renderAssistedReport(report);
   assert.match(html, /<span>\u22123\.2% YoY<\/span>/);
   assert.doesNotMatch(html, /\+-/);
+});
+
+test('money below zero has its minus before the "$" in every chart, and the bars of a small company are not rounded', () => {
+  const F = clone(FIN);
+  F.revenueByQuarter = F.revenueByQuarter.map((v, i, all) => (i === all.length - 1 ? -1.5 : v));
+  F.waterfall = [{ name: 'Sales', value: 0.045, type: 'total' }, { name: 'Wages', value: -0.004 }, { name: 'Fuel', value: -0.061 }, { name: 'Result', value: -0.02, type: 'total' }];
+  F.aging.values[0][0] = -3;
+  const out = ['revenue-area', 'cash-waterfall', 'aging-heatmap'].map((key) => { const s = chartSpec(key, F); return s.label + s.draw(s.layout(600, 300, (t) => String(t).length * 6), 1, null); }).join('');
+  assert.doesNotMatch(out, /\$[-\u2212]/);
+  for (const want of ['\u2212$1.5B', '\u2212$3B', '\u2212$0.02B', '\u2212$3M']) assert.ok(out.includes(want), want);
+  assert.deepEqual(waterfallLayout(F.waterfall).map((b) => [b.base, b.len]), [[0, 0.045], [0.041, 0.004], [-0.02, 0.061], [-0.02, 0.02]]);
 });

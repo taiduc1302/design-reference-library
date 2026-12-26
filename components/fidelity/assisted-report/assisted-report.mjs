@@ -43,7 +43,9 @@ const SPARK_SERIES = Object.freeze({ 'spark-revenue': 'revenueMonthly', 'spark-e
 const fail = (field, why) => { throw new TypeError(`assisted-report: ${field} ${why}`); };
 const given = (v) => v !== undefined && v !== null; // null is the same as leaving an optional member out
 const needObj = (v, f) => { if (!v || typeof v !== 'object' || Array.isArray(v)) fail(f, 'must be an object'); };
-const needArray = (v, f, { min = 0, max = Infinity, what = 'an array' } = {}) => { if (!Array.isArray(v) || v.length < min || v.length > max) fail(f, `must be ${what}`); };
+/* forEach() and every() pass over the holes of a list ([1, , 3], new Array(12)) */
+const needWhole = (v, f) => { const at = v.findIndex((x) => x === undefined); if (at >= 0) fail(`${f}[${at}]`, 'is missing'); };
+const needArray = (v, f, { min = 0, max = Infinity, what = 'an array' } = {}) => { if (!Array.isArray(v) || v.length < min || v.length > max) fail(f, `must be ${what}`); needWhole(v, f); };
 const needStr = (v, f) => { if (typeof v !== 'string' || !v.trim()) fail(f, 'must be a non-empty string'); };
 const needText = (v, f) => { if (typeof v !== 'string') fail(f, 'must be a string'); }; // may be empty
 const needNum = (v, f, atLeast = -Infinity) => { if (!Number.isFinite(v) || v < atLeast) fail(f, `must be a finite number${atLeast === 0 ? ' >= 0' : ''}`); };
@@ -51,10 +53,11 @@ const needNum = (v, f, atLeast = -Infinity) => { if (!Number.isFinite(v) || v < 
 const needLabel = (v, f, { empty = false } = {}) => { if (!Number.isFinite(v) && (typeof v !== 'string' || (!empty && !v.trim()))) fail(f, `must be a ${empty ? '' : 'non-empty '}string or a finite number`); };
 const needLabels = (v, f) => { needArray(v, f, { min: 1, what: 'an array of one or more labels' }); v.forEach((x, i) => needLabel(x, `${f}[${i}]`)); };
 const needNums = (v, f, n) => {
-  if (!Array.isArray(v) || (n && v.length !== n) || !v.length || !v.every(Number.isFinite)) fail(f, `must be an array of ${n || 'one or more'} finite numbers`);
+  if (!Array.isArray(v) || (n && v.length !== n) || !v.length || ![...v].every(Number.isFinite)) fail(f, `must be an array of ${n || 'one or more'} finite numbers`);
 };
 const needRich = (v, f) => {
   if (!Array.isArray(v) || !v.length) fail(f, 'must be a rich-text array');
+  needWhole(v, f);
   v.forEach((x, i) => { if (typeof x !== 'string' && !(x && typeof (x.hl !== undefined ? x.hl : x.strong) === 'string')) fail(`${f}[${i}]`, 'must be a string, { hl } or { strong }'); });
 };
 const needFaces = (v, f, max) => {
@@ -67,6 +70,7 @@ const needFaces = (v, f, max) => {
 };
 const needCues = (v, f) => {
   if (!Array.isArray(v)) fail(f, 'must be an array of { text, t0, t1 }');
+  needWhole(v, f);
   v.forEach((cue, j) => { if (!cue || typeof cue.text !== 'string' || !Number.isFinite(cue.t0) || !Number.isFinite(cue.t1) || !(cue.t1 >= cue.t0) || !(cue.t0 >= 0)) fail(`${f}[${j}]`, 'must be { text, t0 >= 0, t1 >= t0 }'); });
 };
 const needSeconds = (v, f) => { if (!Number.isFinite(v) || !(v > 0)) fail(f, 'must be a positive number of seconds'); };
@@ -90,6 +94,7 @@ function validateFigures(F, tiles) {
     needObj(s, f); needStr(s.name, `${f}.name`); needNum(s.revenue, `${f}.revenue`, 0); needNum(s.growth, `${f}.growth`); needNum(s.margin, `${f}.margin`);
   });
   if (!Array.isArray(F.regions) || F.regions.length !== 3) fail('fin.regions', 'must hold exactly 3 regions (the donut has three slices)');
+  needWhole(F.regions, 'fin.regions');
   F.regions.forEach((r, i) => { needObj(r, `fin.regions[${i}]`); needStr(r.name, `fin.regions[${i}].name`); needNum(r.share, `fin.regions[${i}].share`, 0); });
   needArray(F.waterfall, 'fin.waterfall', { min: 1, what: 'a non-empty array' });
   F.waterfall.forEach((w, i) => {

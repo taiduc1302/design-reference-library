@@ -9,7 +9,7 @@
  * stacked waterfall bars, the heatmap cell box and the pie outer-label layout,
  * plus tooltips and the 2.2 s cubicOut entrance (1.8 s for sparklines).
  */
-import { EASE } from './motion.mjs';
+import { EASE, counterText } from './motion.mjs';
 
 export const COLORS = {
   ACCENT: '#2BFF88', ACCENT_HI: '#7dffb8', GREEN: '#12b76a', RED: '#e5484d', NAVY: '#20252E',
@@ -24,14 +24,16 @@ const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;
 export const escapeXml = (s) => String(s).replace(/[&<>"']/g, (c) => ESC[c]);
 const r2 = (n) => Math.round(n * 100) / 100;
 
-export const fmtB = (v) => '$' + v.toFixed(1) + 'B';
+/** Money: a minus stands before the "$", as in the tiles and the waterfall's tooltip. */
+export const fmtB = (v) => counterText(v, { prefix: '$', suffix: 'B' });
+const fmtM = (v) => `${v < 0 ? '\u2212' : ''}$${Math.abs(v)}M`;
 export const fmtPct = (v) => v.toFixed(1) + '%';
 /** waterfall label/tooltip sign (charts.js): totals without a plus, U+2212 minus, + for positive steps */
 export function waterfallSign(item) {
   return item.value < 0 ? '−' : item.type === 'total' ? '' : '+';
 }
-/** echarts '{value}' style string template */
-export const template = (tpl, value) => tpl.replace('{value}', String(value));
+/** echarts '{value}' style string template; a minus stands before the "$" of a template that has one */
+export const template = (tpl, value) => (value < 0 && tpl.startsWith('$') ? '\u2212' + tpl.replace('{value}', String(-value)) : tpl.replace('{value}', String(value)));
 
 /* ----------------------------------------------------------- ECharts maths */
 function quantityExponent(val) {
@@ -136,6 +138,8 @@ export function crisp(position, lineWidth = 1, positive = true) {
   return (doubled + Math.round(lineWidth)) % 2 === 0 ? doubled / 2 : (doubled + (positive ? 1 : -1)) / 2;
 }
 
+/** Without the noise of a running sum (48.2 - 18.7 = 29.500000000000004). The source keeps two decimals, too few for millions. */
+const tidy = (v) => Math.round(v * 1e9) / 1e9;
 /** charts.js cash-waterfall base/len/colour stacking */
 export function waterfallLayout(wf) {
   let run = 0;
@@ -150,7 +154,7 @@ export function waterfallLayout(wf) {
     } else {
       base = run; len = it.value; color = COLORS.GREEN; run += it.value;
     }
-    return { name: it.name, base: r2(base), len: r2(len), color, label: waterfallSign(it) + Math.abs(it.value).toFixed(1), item: it };
+    return { name: it.name, base: tidy(base), len: tidy(len), color, label: waterfallSign(it) + Math.abs(it.value).toFixed(1), item: it };
   });
 }
 
@@ -162,7 +166,7 @@ export function heatmapCells(aging) {
     const strength = 0.14 + 0.86 * (colMax[j] > 0 ? Math.max(0, v / colMax[j]) : 0);
     cells.push({ i, j, value: v, strength,
       color: RISK[j] + Math.round(strength * 255).toString(16).padStart(2, '0'),
-      ink: strength > 0.55 ? '#ffffff' : COLORS.NAVY, label: '$' + v + 'M' });
+      ink: strength > 0.55 ? '#ffffff' : COLORS.NAVY, label: fmtM(v) });
   }));
   return cells;
 }
@@ -498,7 +502,7 @@ function heatmap(F, fitLabels) {
   const cells = heatmapCells(A);
   return {
     duration: 0,
-    label: `Receivables aging, USD millions, by invoice value band and days overdue. ${A.bands.map((b, i) => `${b}: ${A.buckets.map((k, j) => `${k} $${A.values[i][j]}M`).join(', ')}`).join('. ')}`,
+    label: `Receivables aging, USD millions, by invoice value band and days overdue. ${A.bands.map((b, i) => `${b}: ${A.buckets.map((k, j) => `${k} ${fmtM(A.values[i][j])}`).join(', ')}`).join('. ')}`,
     layout(W, H, measure) {
       const xf = fontString(11, 600), yf = fontString(12.5, 500);
       const lh = lineHeightOf(measure, xf, 11);
@@ -531,7 +535,7 @@ function heatmap(F, fitLabels) {
       return c ? { i: c.i, j: c.j } : null;
     },
     tip(L, h) {
-      return { pal: PAPER, text: `${A.bands[h.i]} · ${A.buckets[h.j]}: $${A.values[h.i][h.j]}M` };
+      return { pal: PAPER, text: `${A.bands[h.i]} · ${A.buckets[h.j]}: ${fmtM(A.values[h.i][h.j])}` };
     },
   };
 }
