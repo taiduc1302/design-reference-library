@@ -122,6 +122,34 @@ test('the version in words says all the drawing says: second lines, quarters, th
   const quarters = words({ ...kit.EXAMPLE_QUADRANT, points: [...kit.EXAMPLE_QUADRANT.points, { label: 'On the line', x: 0.5, y: 0.9 }] }); assert.match(quarters, /<li>Do now \(Fewer closed days: high, Effort: low\)<ul><li>Lighter ferry/); assert.match(quarters, /<li>Leave \([^<]*\)<ul><li>Breakwater[^<]*<\/li><\/ul><\/li><li>On the line/);
 });
 
+const apart = (a, b) => Math.hypot(Math.max(0, a.x - b.x - b.w, b.x - a.x - a.w), Math.max(0, a.y - b.y - b.h, b.y - a.y - a.h));
+test('the words on a line stand at the box it comes from, also on a line that runs backwards', () => {
+  const retry = flowText('A[Write the draft] --> B[Read it aloud] --> C[Send to the editor] --> D{Approved?}', 'D -- yes --> E[Publish]', 'D -- no --> A');
+  for (const input of [retry, kit.EXAMPLE_FLOW]) for (const direction of ['right', 'down']) { const s = layoutDiagram({ ...input, direction }); for (const l of s.labels) { const e = s.lines.find((x) => x.id === l.line); assert.ok(apart(l, s.boxes.find((b) => b.id === e.from)) < 8, l.lines[0].text); } none(s, direction); }
+});
+
+test('a chain has no small steps in its lines', () => {
+  const s = layoutDiagram(parseDiagram(`flowchart TD\n${['Receive the order', 'Check the stock', 'Reserve', 'Pack', 'Invoice', 'Paid', 'Hand over to the carrier', 'Done'].map((l, i) => `n${i}[${l}]`).join(' --> ')}`));
+  assert.ok(s.lines.every((l) => l.points.length === 2));
+});
+
+test('a point stays in its quarter when points are moved apart, and nothing stands over the long name of a scale', () => {
+  const q = (points, more) => ({ type: 'quadrant', x: { label: 'Chance' }, y: { label: 'Hours saved in the office every week', high: 'more than twenty' }, quadrants: { topLeft: 'Do now', topRight: 'Act now', bottomLeft: 'Accept' }, points, ...more });
+  const names = (n, x, y) => Array.from({ length: n }, (_, i) => ({ label: `Risk ${i}`, x, y }));
+  for (const width of [240, 320, 720]) for (const [x, y] of [[0.47, 0.47], [0.49, 0.2], [0.51, 0.52], [0, 1]]) {
+    const s = layoutDiagram(q(names(10, x, y)), { width }); none(s, `${x} ${y} ${width}`); const { plot } = s;
+    for (const d of s.dots) { assert.equal(d.x > plot.x + plot.w / 2, x > 0.5); assert.equal(d.y < plot.y + plot.h / 2, y > 0.5); }
+  }
+  const crowd = layoutDiagram(q(names(40, 0.3, 0.3)), { width: 320 }); none(crowd); assert.ok(crowd.dots.some((d) => d.no > 9) && crowd.dots.every((d) => d.r === 8)); assert.equal(layoutDiagram(q(names(1, 0.3, 0.5)), { width: 260 }).width, 260);
+});
+
+test('the check finds a line that ends short, a line through a head, a title on a text, points and words that are covered', () => {
+  const spoil = (input, change) => { const s = structuredClone(layoutDiagram(input, { width: 1200 })); change(s); return checkScene(s).join('\n'); };
+  assert.match(spoil(kit.EXAMPLE_FLOW, (s) => { s.lines[0].points.at(-1)[0] -= 20; }), /line wind → strong does not end at "strong"/); assert.match(spoil(kit.EXAMPLE_SEQUENCE, (s) => { s.lines[0].points.forEach((p) => { p[1] = 10; }); }), /runs through box "office"/);
+  assert.match(spoil(kit.EXAMPLE_SEQUENCE, (s) => { Object.assign(s.bands[0].lines[0], { x: s.labels[4].x, y: s.labels[4].y + 12 }); }), /title .* touch/); assert.match(spoil(kit.EXAMPLE_QUADRANT, (s) => { s.dots[1].x = s.dots[0].x; s.dots[1].y = s.dots[0].y; }), /points .* touch/);
+  assert.match(spoil({ ...kit.EXAMPLE_QUADRANT, points: [{ label: 'Survey error', x: 0.25, y: 0.5 }] }, (s) => { s.texts.forEach((t) => { delete t.ground; }); }), /struck through/);
+});
+
 test('layoutDiagram checks its options like the others', () => {
   assert.throws(() => layoutDiagram(kit.EXAMPLE_FLOW, { direction: 'down' }), /^DiagramError: options\.direction is not an option/); assert.throws(() => layoutDiagram(kit.EXAMPLE_QUADRANT, { width: 'x' }), /options\.width must be a number/);
   assert.equal(layoutDiagram(kit.EXAMPLE_FLOW, null).direction, layoutDiagram(kit.EXAMPLE_FLOW).direction); refused(kit.EXAMPLE_FLOW, /^options\.labels must be an object/, { labels: 5 });

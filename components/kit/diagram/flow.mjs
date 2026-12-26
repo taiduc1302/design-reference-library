@@ -4,6 +4,7 @@
  * "right" and "down" share the whole code.
  */
 import { fail, fields, text, maybe, list, choice, ids, block, place, LIMITS } from './shared.mjs';
+import { checkScene } from './check.mjs';
 
 export const NODE_KINDS = Object.freeze(['step', 'start', 'end', 'decision', 'store', 'external']);
 export const LINE_KINDS = Object.freeze(['normal', 'dashed', 'strong']);
@@ -70,8 +71,14 @@ export function settle(want, weight, gaps, lo, hi) {
   return pools.flatMap((p) => new Array(p.n).fill(Math.round(Math.max(lo, Math.min(most, p.v))))).map((v, i) => v + off[i]);
 }
 
+/** The first of a few layouts, each with a little more air between the boxes, in which nothing covers anything; else the best of them. */
 export function layoutFlow(input, { direction = 'right' } = {}) {
-  const { lanes, nodes, edges } = readFlow(input);
+  const read = readFlow(input); let best;
+  for (const air of [0, 5, 9, 14, 22]) { const scene = layoutOnce(read, direction, air); const n = checkScene(scene).length; if (!best || n < best.n) best = { n, scene }; if (!n) break; }
+  return best.scene;
+}
+
+function layoutOnce({ lanes, nodes, edges }, direction, air) {
   const down = direction === 'down';
   const back = breakCircles(nodes.length, edges);
   const links = edges.map((e, i) => (back.has(i) ? { a: e.to, b: e.from, i } : { a: e.from, b: e.to, i }));
@@ -82,10 +89,11 @@ export function layoutFlow(input, { direction = 'right' } = {}) {
   const parts = [];
   for (const l of links) {
     const label = edges[l.i].label; const lab = label ? block(label, { max: down ? 110 : 130, size: 12, muted: true }) : null;
-    const part = (a, b, first) => { const p = { a, b, link: l.i, label: first ? lab : null, reversed: back.has(l.i) }; parts.push(p); items[a].out.push(p); items[b].in.push(p); };
+    // The label stands at the box the line comes from; for a line laid out backwards that is its last piece.
+    const part = (a, b) => { const reversed = back.has(l.i); const p = { a, b, link: l.i, label: (reversed ? b === l.b : a === l.a) ? lab : null, reversed }; parts.push(p); items[a].out.push(p); items[b].in.push(p); };
     let from = l.a;
-    for (let r = rank[l.a] + 1; r < rank[l.b]; r += 1) { items.push({ node: -1, rank: r, lane: nodes[l.a].lane, out: [], in: [] }); part(from, items.length - 1, from === l.a); from = items.length - 1; }
-    part(from, l.b, from === l.a);
+    for (let r = rank[l.a] + 1; r < rank[l.b]; r += 1) { items.push({ node: -1, rank: r, lane: nodes[l.a].lane, out: [], in: [] }); part(from, items.length - 1); from = items.length - 1; }
+    part(from, l.b);
   }
 
   // ---- order inside each rank
@@ -111,7 +119,7 @@ export function layoutFlow(input, { direction = 'right' } = {}) {
   rows = best.rows; place0();
 
   // ---- sizes
-  const portNeed = (p, side) => (side === 'out' && p.label ? Math.max(PORT, (down ? p.label.w : p.label.h) + 8) : PORT);
+  const portNeed = (p, side) => (p.label && side === (p.reversed ? 'in' : 'out') ? Math.max(PORT, (down ? p.label.w : p.label.h) + 8) : PORT);
   for (const it of items) {
     it.out.sort((p, q) => items[p.b].k - items[q.b].k || p.link - q.link); it.in.sort((p, q) => items[p.a].k - items[q.a].k || p.link - q.link);
     if (it.node < 0) { it.c = 2; it.m = 0; continue; }
@@ -131,7 +139,7 @@ export function layoutFlow(input, { direction = 'right' } = {}) {
   }
 
   // ---- cross axis
-  const gapOf = (i, j) => { const [a, b] = [items[i], items[j]]; const air = a.node < 0 && b.node < 0 ? 12 : a.node < 0 || b.node < 0 ? 16 : down ? 28 : 24; return Math.ceil((a.c + b.c) / 2 + air + (a.lane === b.lane ? 0 : 2 * LANE_PAD)); };
+  const gapOf = (i, j) => { const [a, b] = [items[i], items[j]]; const least = a.node < 0 && b.node < 0 ? 12 : a.node < 0 || b.node < 0 ? 16 : down ? 28 : 24; return Math.ceil((a.c + b.c) / 2 + least + air + (a.lane === b.lane ? 0 : 2 * LANE_PAD)); };
   const laneCount = Math.max(1, lanes.length); const laneTitle = lanes.map((l) => block(l.label, { max: down ? 150 : 96, size: 12, weight: 600 }));
   const laneRows = Array.from({ length: laneCount }, (_, l) => rows.map((row) => row.filter((i) => items[i].lane === l)));
   const stack = (row) => (row.length ? row.slice(1).reduce((s, i, k) => s + gapOf(row[k], i), 0) + (items[row[0]].c + items[row[row.length - 1]].c) / 2 : 0);
@@ -158,10 +166,10 @@ export function layoutFlow(input, { direction = 'right' } = {}) {
     const [a, b] = [items[it.in[0].a].at + it.in[0].out, items[it.out[0].b].at + it.out[0].in]; const bends = (v) => (v !== a) + (v !== b);
     for (const v of [a, b]) if (bends(v) < bends(it.at) && (k === 0 || v - items[row[k - 1]].at >= gapOf(row[k - 1], i)) && (k === row.length - 1 || items[row[k + 1]].at - v >= gapOf(i, row[k + 1])) && v >= bounds[it.lane][0] && v <= bounds[it.lane][1]) it.at = v;
   });
-  // A step of a few pixels in a line looks like a mistake: move the port instead, where its neighbours leave room.
-  const slide = (it, side, p, to) => { const lim = it.c / 2 - 6; const others = it[side].filter((q) => q !== p); if (it.node < 0 || Math.abs(to) > lim || others.some((q) => Math.abs(q[side] - to) < (portNeed(p, side) + portNeed(q, side)) / 2 || (q[side] - to) * (q[side] - p[side]) < 0)) return false; p[side] = to; return true; };
+  // A small step in a line looks like a mistake: move the port instead, where its neighbours leave room.
+  const slide = (it, side, p, to) => { const lim = (it.c - portNeed(p, side)) / 2; const others = it[side].filter((q) => q !== p); if (it.node < 0 || Math.abs(to) > lim || others.some((q) => Math.abs(q[side] - to) < (portNeed(p, side) + portNeed(q, side)) / 2 || (q[side] - to) * (q[side] - p[side]) < 0)) return false; p[side] = to; return true; };
   const [from, to] = [(p) => items[p.a].at + p.out, (p) => items[p.b].at + p.in];
-  for (const p of parts) { const d = to(p) - from(p); if (d && Math.abs(d) < 10) slide(items[p.b], 'in', p, p.in - d) || slide(items[p.a], 'out', p, p.out + d); }
+  for (const p of parts) { const d = to(p) - from(p); if (d && Math.abs(d) < 24) slide(items[p.b], 'in', p, p.in - d) || slide(items[p.a], 'out', p, p.out + d) || (slide(items[p.a], 'out', p, p.out + Math.round(d / 2)) && slide(items[p.b], 'in', p, p.in - (to(p) - from(p)))); }
   // Two lines that each end where the other begins cannot both turn first: one of the four ports gives way.
   for (let r = 0; r < count - 1; r += 1) {
     const ps = rows[r].flatMap((i) => items[i].out).filter((p) => from(p) !== to(p));
@@ -175,12 +183,12 @@ export function layoutFlow(input, { direction = 'right' } = {}) {
   }
 
   // ---- main axis, and a track for every piece that runs across a channel
-  const mainAt = []; let m = 0;
+  const mainAt = []; let m = 0; const long = (p) => (down ? p.label.h : p.label.w + 4);
   for (let r = 0; r < count; r += 1) {
     mainAt.push(m); m += rankSize[r];
     if (r === count - 1) break;
     const ps = rows[r].flatMap((i) => items[i].out);
-    const zone = Math.max(12, ...ps.map((p) => (p.label ? (down ? p.label.h : p.label.w) + 12 : 0) + (p.reversed && items[p.a].node >= 0 ? HEAD + 4 : 0)));
+    const zone = Math.max(12, ...ps.map((p) => (p.label && !p.reversed ? long(p) + 8 : 0) + (p.reversed && items[p.a].node >= 0 ? HEAD + 4 : 0)));
     const runs = ps.filter((p) => from(p) !== to(p)).map((p) => ({ p, lo: Math.min(from(p), to(p)), hi: Math.max(from(p), to(p)), up: to(p) < from(p) }));
     // Where one line ends at the height another begins, the beginning one must turn first, or both would run over each other.
     for (const e of runs) e.after = runs.filter((f) => f !== e && Math.abs(from(f.p) - to(e.p)) < 6);
@@ -195,7 +203,7 @@ export function layoutFlow(input, { direction = 'right' } = {}) {
     }
     const tracks = Math.max(0, ...runs.map((e) => e.track + 1));
     for (const p of ps) p.turn = m + zone + (p.track ?? 0) * TRACK + 4;
-    m += zone + Math.max(0, tracks - 1) * TRACK + HEAD + 16;
+    m += zone + Math.max(0, tracks - 1) * TRACK + Math.max(HEAD + 16, ...ps.map((p) => (p.label && p.reversed ? long(p) + 24 : 0)));
   }
 
   // ---- drawing, with the axes put back
@@ -216,7 +224,7 @@ export function layoutFlow(input, { direction = 'right' } = {}) {
       pts.push(xy(start, from(p)));
       if (from(p) !== to(p)) pts.push(xy(p.turn, from(p)), xy(p.turn, to(p)));
       pts.push(xy(mainAt[items[p.b].rank], to(p)));
-      if (p.label) { const skip = p.reversed ? HEAD + 4 : 0; const [x, y] = xy(start + 6 + skip, from(p)); const lane = lanes.length ? items[p.a].lane : -1; labels.push(down ? { line: l.i, lane, x: x - p.label.w / 2 - 3, y, w: p.label.w + 6, h: p.label.h, lines: place([p.label], x, y) } : { line: l.i, lane, x, y: y - p.label.h / 2, w: p.label.w + 4, h: p.label.h, lines: place([p.label], x + 2, y - p.label.h / 2, 'start') }); }
+      if (p.label) { const [x, y] = p.reversed ? xy(mainAt[items[p.b].rank] - 6 - long(p), to(p)) : xy(start + 6, from(p)); const lane = lanes.length ? items[p.reversed ? p.b : p.a].lane : -1; labels.push(down ? { line: l.i, lane, x: x - p.label.w / 2 - 3, y, w: p.label.w + 6, h: p.label.h, lines: place([p.label], x, y) } : { line: l.i, lane, x, y: y - p.label.h / 2, w: p.label.w + 4, h: p.label.h, lines: place([p.label], x + 2, y - p.label.h / 2, 'start') }); }
     }
     // Points on a straight run are left out.
     const path = pts.filter((q, i) => i === 0 || i === pts.length - 1 || !((q[0] === pts[i - 1][0] && q[0] === pts[i + 1][0]) || (q[1] === pts[i - 1][1] && q[1] === pts[i + 1][1])));

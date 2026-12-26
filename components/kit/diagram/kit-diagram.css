@@ -8,11 +8,14 @@
   box-sizing: border-box; min-width: 0; margin: 0; padding: 1rem; background: var(--kd-surface); color: var(--kd-text); color-scheme: light;
   font: 400 0.875rem/1.45 var(--kd-font, 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif); font-variant-numeric: tabular-nums;
 }
-.kd[data-theme='dark'] {
-  --kd-surface: #14181F; --kd-text: #E8ECF2; --kd-muted: #A8B2C0; --kd-line: #9AA6B6; --kd-edge: #6B7789; --kd-box: #1E2530; --kd-lane: #191F28; --kd-lane-odd: #1F2631; --kd-soft: #2C3440;
-  --kd-accent: #8FB4F8; --kd-accent-box: #1D2C4A; --kd-focus: #9DBDF7; color-scheme: dark;
+/* Dark on a screen only: paper is white, and a browser prints no ground. */
+@media screen {
+  .kd[data-theme='dark'] {
+    --kd-surface: #14181F; --kd-text: #E8ECF2; --kd-muted: #A8B2C0; --kd-line: #9AA6B6; --kd-edge: #6B7789; --kd-box: #1E2530; --kd-lane: #191F28; --kd-lane-odd: #1F2631; --kd-soft: #2C3440;
+    --kd-accent: #8FB4F8; --kd-accent-box: #1D2C4A; --kd-focus: #9DBDF7; color-scheme: dark;
+  }
 }
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   .kd[data-theme='auto'] {
     --kd-surface: #14181F; --kd-text: #E8ECF2; --kd-muted: #A8B2C0; --kd-line: #9AA6B6; --kd-edge: #6B7789; --kd-box: #1E2530; --kd-lane: #191F28; --kd-lane-odd: #1F2631; --kd-soft: #2C3440;
     --kd-accent: #8FB4F8; --kd-accent-box: #1D2C4A; --kd-focus: #9DBDF7; color-scheme: dark;
@@ -22,12 +25,13 @@
 .kd :is(h2, h3, h4, h5, p, ul, ol) { margin: 0; font: inherit; }
 .kd .kd-title { font-size: 1.125rem; font-weight: 650; line-height: 1.3; text-wrap: balance; }
 .kd .kd-desc { color: var(--kd-muted); max-width: 70ch; }
-.kd .kd-view { margin-top: 0.75rem; overflow-x: auto; }
+/* The numbers of the drawing count from the left, also on a page that is read from the right. */
+.kd .kd-view { margin-top: 0.75rem; overflow-x: auto; direction: ltr; }
 .kd .kd-view:first-child { margin-top: 0; }
 .kd .kd-view:focus-visible, .kd summary:focus-visible { outline: 2px solid var(--kd-focus); outline-offset: 2px; }
 
 .kd .kd-svg { display: block; max-width: none; font-family: inherit; font-optical-sizing: none; }
-.kd .kd-svg text { fill: var(--kd-text); }
+.kd .kd-svg text { fill: var(--kd-text); unicode-bidi: plaintext; }
 .kd .kd-svg .kd-muted { fill: var(--kd-muted); }
 .kd .kd-box { fill: var(--kd-box); stroke: var(--kd-edge); stroke-width: 1.25; }
 .kd .kd-box--start, .kd .kd-box--end { stroke: var(--kd-text); stroke-width: 1.5; }
@@ -67,4 +71,5 @@
   .kd .kd-line--strong path { stroke: Highlight; }
   .kd .kd-svg .kd-no { fill: Canvas; }
 }
-@media print { .kd .kd-text { display: none; } .kd .kd-view { overflow: visible; } }
+/* On paper nothing scrolls: a drawing wider than the page is made smaller. */
+@media print { .kd .kd-text { display: none; } .kd .kd-view { overflow: visible; } .kd .kd-svg { max-width: 100%; height: auto; } }

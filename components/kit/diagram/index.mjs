@@ -93,8 +93,9 @@ function draw(s) {
   const labels = s.labels.map((l) => `<g><rect class="kd-gap${l.lane >= 0 ? ` kd-gap--lane${l.lane % 2 ? ' kd-gap--odd' : ''}` : ''}" x="${num(l.x)}" y="${num(l.y)}" width="${num(l.w)}" height="${num(l.h)}"/>${l.lines.map(words).join('')}</g>`);
   const boxes = s.boxes.map((b) => `<g>${shape(b)}${b.lines.map(words).join('')}</g>`);
   const dots = (s.dots ?? []).map((d) => `<circle class="kd-dot${d.strong ? ' kd-dot--strong' : ''}" cx="${num(d.x)}" cy="${num(d.y)}" r="${d.r}"/>${d.no ? `<text class="kd-no" x="${num(d.x)}" y="${num(d.y + 3.3)}" font-size="9" font-weight="600" text-anchor="middle">${d.no}</text>` : ''}`);
-  const titles = s.bands.flatMap((b) => b.lines.map((t) => (b.frame ? `<rect class="kd-gap" x="${num(t.x - 3)}" y="${num(t.y - t.size)}" width="${num(t.w + 6)}" height="${num(t.size * 1.3)}"/>` : '') + words(t)));
-  return [...back, ...titles, ...lines, ...labels, ...boxes, ...dots, ...(s.texts ?? []).map(words)].join('');
+  const patch = (t, more = '') => `<rect class="kd-gap${more}" x="${num(t.x - 3 - (t.anchor === 'end' ? t.w : t.anchor === 'middle' ? t.w / 2 : 0))}" y="${num(t.y - t.size)}" width="${num(t.w + 6)}" height="${num(t.size * 1.3)}"/>`;
+  const titles = s.bands.flatMap((b) => b.lines.map((t) => (b.frame ? patch(t) : '') + words(t))); const grounds = (s.texts ?? []).filter((t) => t.ground).map((t) => patch(t, ' kd-gap--lane'));
+  return [...back, ...titles, ...lines, ...labels, ...boxes, ...grounds, ...dots, ...(s.texts ?? []).map(words)].join('');
 }
 
 function asText(input, labels) {
@@ -130,21 +131,29 @@ export const renderDiagram = (input, opts) => build(input, options(opts)).html;
 
 export function mountDiagram(target, input, opts) {
   if (!target || target.nodeType !== 1) throw new DiagramError('target must be a DOM element');
-  let o = options(opts); let value = input; let scene; let at = 0;
-  const room = () => { const box = target.querySelector('.kd-view'); return Math.floor(box?.clientWidth || target.clientWidth || o.width); };
+  let given = opts; let o = options(given); let value = input; let scene; let at = 0; let gone = false; const find = (q) => target.querySelector(q);
+  const room = () => given?.width ?? Math.floor(find('.kd-view')?.clientWidth || target.clientWidth || o.width);
+  // A new drawing replaces the old one; what the reader has opened, reached by keyboard or scrolled to stays.
   const show = (width) => {
-    const open = target.querySelector('.kd-text')?.open ?? false; const next = build(value, { ...o, width });
-    target.innerHTML = next.html; scene = next.scene; at = width; const d = target.querySelector('.kd-text'); if (d) d.open = open;
+    const next = build(value, { ...o, width }); const open = find('.kd-text')?.open ?? false; const left = find('.kd-view')?.scrollLeft ?? 0;
+    const active = target.getRootNode().activeElement; const held = active ? ['.kd-view', '.kd-text summary'].find((q) => find(q) === active) : null;
+    target.innerHTML = next.html; scene = next.scene; at = width; const d = find('.kd-text'); if (d) d.open = open;
+    if (left) find('.kd-view').scrollLeft = left;
+    const again = held && find(held); if (again) { if (held === '.kd-view' && !again.hasAttribute('tabindex')) again.tabIndex = -1; again.focus({ preventScroll: true }); }
   };
   // Drawn once to learn how much room the frame leaves, and again if that changes the layout.
   const fit = () => { const width = room(); if (width !== at) show(width); };
-  show(opts?.width ?? o.width); if (opts?.width === undefined) fit();
+  show(o.width); fit();
   const win = target.ownerDocument.defaultView; let frame = 0;
-  const watch = opts?.width === undefined && typeof win?.ResizeObserver === 'function' ? new win.ResizeObserver(() => { win.cancelAnimationFrame(frame); frame = win.requestAnimationFrame(fit); }) : null;
+  const watch = typeof win?.ResizeObserver === 'function' ? new win.ResizeObserver(() => { win.cancelAnimationFrame(frame); frame = win.requestAnimationFrame(fit); }) : null;
   watch?.observe(target);
   return {
     get scene() { return scene; },
-    update(next, more) { if (more) o = options({ ...opts, ...more }); const old = value; value = next ?? value; try { show(at); } catch (error) { value = old; throw error; } },
-    destroy() { watch?.disconnect(); win?.cancelAnimationFrame(frame); target.replaceChildren(); },
+    /** New input, new options or both. What is left out stays as it was; a refused call changes nothing. */
+    update(next, more) {
+      if (gone) return; const before = [given, o, value];
+      try { o = options({ ...given, ...more }); given = { ...given, ...more }; value = next ?? value; show(room()); fit(); } catch (error) { [given, o, value] = before; throw error; }
+    },
+    destroy() { gone = true; watch?.disconnect(); win?.cancelAnimationFrame(frame); target.replaceChildren(); },
   };
 }
