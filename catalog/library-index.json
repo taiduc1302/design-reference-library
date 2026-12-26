@@ -4826,7 +4826,7 @@
             "opts"
           ],
           "callbacks": [],
-          "example": null,
+          "example": "EXAMPLE_TRACKER",
           "module": "components/kit/dashboard/tracker.mjs"
         }
       ],
@@ -4928,7 +4928,7 @@
           "renderTileSlicer": "RENDERED",
           "renderTimeline": "RENDERED",
           "renderToggle": "RENDERED",
-          "renderTracker": "NOT_PROBED"
+          "renderTracker": "RENDERED"
         }
       },
       "signals": {
