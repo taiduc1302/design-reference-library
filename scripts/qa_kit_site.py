@@ -139,6 +139,8 @@ def main() -> None:
         shares = page.evaluate("[...document.querySelectorAll('.ku-row')].map((r) => +(r.querySelector('img').clientWidth / r.clientWidth).toFixed(2))")
         check('pictures of rows take nearly half of the row', len(shares) == 2 and min(shares) > 0.4, shares)
         page.evaluate('document.activeElement.blur()')
+        if browser.browser_type.name == 'firefox':
+            page.evaluate("location.hash = ''")  # Firefox starts every round of Tab at the section the address names, not at the top
         rings = {}
         for _ in range(40):
             page.keyboard.press('Tab')

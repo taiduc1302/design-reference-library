@@ -193,6 +193,10 @@ def page_part(base, project, folder):
         page.wait_for_function(DRAWN)
         # From this window a function that is not in the catalogue; from a neighbour frame and from a page of another origin anything at all.
         page.evaluate("document.querySelector('#preview').contentWindow.postMessage({ to: 'workbench-frame', turn: 999, render: 'constructor', input: {} }, location.origin)")
+        try:  # the frame answers when it has time for it
+            page.wait_for_function("document.querySelector('#preview').contentDocument.documentElement.dataset.turn === '999'", timeout=8000)
+        except PlaywrightTimeout:
+            pass
         page.wait_for_timeout(200)
         check('a function outside the catalogue is refused', page.frame_locator('#preview').locator('html').get_attribute('data-turn') == '999' and host.locator('svg').count() == 1)
 

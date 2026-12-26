@@ -2,7 +2,7 @@
 
 **What this is.** A list of 320 repositories on GitHub, each with at least 10,000 stars on 2026-12-25, that bear on what this library holds or still lacks. For each one: where it is, the commit it was at, its licence as far as it was checked, and one line on what the library could take from it and what it must not take.
 
-**What this is not.** Nothing here was copied, installed or run. Every record is a `RESEARCH_LEAD`: it does not make a pattern `SOURCE_REVIEWED`, and it does not allow any code or asset into the library. A star count measures attention, not quality; the priority is this library's need, not the repository's fame.
+**What this is not.** For the sweep nothing was copied, installed or run. Two leads came into the library later as files, with their licences: a subset of the Lucide icons and the typeface Inter (rows 3 and 4 below). Every record is a `RESEARCH_LEAD`: it does not make a pattern `SOURCE_REVIEWED`, and it does not allow any code or asset into the library. A star count measures attention, not quality; the priority is this library's need, not the repository's fame.
 
 Canonical record: [`catalog/high-star-opportunity-matrix.json`](../catalog/high-star-opportunity-matrix.json). Check: `python scripts/validate_high_star_sweep.py` (part of `npm run check`). The same records can be searched in the Knowledge Explorer (`gallery/knowledge.html`, collection "High-star source sweep").
 
