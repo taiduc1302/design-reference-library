@@ -15,7 +15,8 @@
 //   - `returns: "json"`: a documented function that returns data is checked through its JSON text;
 //   - `cssGroups`: every custom property of the stylesheets falls into exactly one documented group;
 //   - `classes`: every class name and data attribute the stylesheets select on is documented, and nothing else;
-//   - `listings`: tables read from exported constants (steps of a tutorial, visuals of a page) have rows.
+//   - `listings`: tables read from exported constants (steps of a tutorial, visuals of a page) have rows;
+//   - `tryMembers`: every member of the second example is removed and set to wrong values, and code and schema agree.
 // Run: node --test components/tests/usage-docs.test.mjs   (needs `python` with jsonschema 4.x on PATH, or PYTHON=...)
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -70,6 +71,16 @@ function memberPointers(schema, root, instance, pointer = '', out = { required: 
   return out;
 }
 
+/** Pointers of every member of `value`, with the first item of each array. */
+function everyPointer(value, pointer = '', out = []) {
+  if (pointer) out.push(pointer);
+  if (Array.isArray(value)) { if (value.length) everyPointer(value[0], `${pointer}/0`, out); } else if (value && typeof value === 'object') {
+    for (const key of Object.keys(value)) everyPointer(value[key], `${pointer}/${key.replaceAll('~', '~0').replaceAll('/', '~1')}`, out);
+  }
+  return out;
+}
+const WRONG_VALUES = [null, true, -1, 5, '', 'text', [], [null], {}, { a: 1 }];
+
 const visibleText = (html) => String(html)
   .replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ')
   .replace(/<[^>]*>/g, ' ')
@@ -108,7 +119,9 @@ for (const entry of manifest.entries) {
       if (instance !== undefined) jobs.push({ id: `${key}#accepts-${a.module}#${a.path}`, schema: rel(schemaFile), instance });
       return { ...a, instance };
     });
-    return { ...input, schemaName: input.schema, schemaFile, schema, key, examples, members, base, accepted };
+    const tried = !input.tryMembers ? [] : everyPointer(examples[1]).flatMap((p) => ['remove', ...WRONG_VALUES.map((set) => ({ set }))].map((mutation) => ({ pointer: p, mutation, instance: mutate(examples[1], p, mutation) })));
+    tried.forEach((item, i) => jobs.push({ id: `${key}#try${i}`, schema: rel(schemaFile), instance: item.instance }));
+    return { ...input, schemaName: input.schema, schemaFile, schema, key, examples, members, base, accepted, tried };
   });
   loaded.push({ entry, dir, modules, inputs, doc: text(path.join(dir, entry.doc)) });
 }
@@ -260,6 +273,25 @@ for (const unit of loaded) {
         }
       }
     });
+
+    if (input.tryMembers) {
+      // `tryMembers.rules` (manifest): patterns of the messages about two members at once, which JSON Schema cannot express.
+      test(`${label}: code and schema agree on every member, missing or of a wrong type`, () => {
+        const rules = input.tryMembers.rules.map((pattern) => ({ pattern: new RegExp(pattern), used: 0 }));
+        const faults = [];
+        for (const [i, item] of input.tried.entries()) {
+          const { valid } = verdict(`${input.key}#try${i}`);
+          let error = null;
+          try { assertRenders(unit, input, item.instance, `${item.pointer} ${JSON.stringify(item.mutation)}`); } catch (e) { error = e; }
+          if (valid === !error) continue;
+          const rule = valid && error.constructor === TypeError && rules.find((r) => r.pattern.test(error.message));
+          if (rule) rule.used += 1; else faults.push(`${item.pointer} ${JSON.stringify(item.mutation)}: schema ${valid ? 'accepts' : 'rejects'}, ${input.render} ${error ? `throws ${error.message}` : 'renders'}`);
+        }
+        assert.ok(input.tried.length > 1000, `${input.tried.length} inputs tried`);
+        assert.deepEqual(faults, []);
+        assert.deepEqual(rules.filter((r) => !r.used).map((r) => String(r.pattern)), [], 'rules that no input needed');
+      });
+    }
 
     test(`${label}: documented fallbacks render as described`, () => {
       for (const [i, item] of (input.schema['x-fallbacks'] ?? []).entries()) {

@@ -3700,7 +3700,9 @@
         ],
         "viewport_queries": [
           "max-width: 1180px",
+          "min-width: 1001px",
           "max-width: 1000px",
+          "min-width: 901px",
           "max-width: 900px",
           "max-width: 720px",
           "max-width: 560px"
@@ -4999,8 +5001,8 @@
       ],
       "demo": "components/fidelity/assisted-report/demo.html",
       "source_doc": "components/fidelity/assisted-report/SOURCE.md",
-      "usage_doc": null,
-      "input_schema": null,
+      "usage_doc": "components/fidelity/assisted-report/USAGE.md",
+      "input_schema": "components/fidelity/assisted-report/input.schema.json",
       "design_doc": null,
       "licence": {
         "spdx": "MIT",
@@ -5095,7 +5097,9 @@
         "container_queries": [],
         "viewport_queries": [
           "max-width: 1180px",
+          "min-width: 1001px",
           "max-width: 1000px",
+          "min-width: 901px",
           "max-width: 900px",
           "max-width: 720px",
           "max-width: 560px"
@@ -5159,10 +5163,12 @@
         "LICENSE",
         "components/fidelity/assisted-report/LICENSE-assisted-report.txt",
         "components/fidelity/assisted-report/SOURCE.md",
+        "components/fidelity/assisted-report/USAGE.md",
         "components/fidelity/assisted-report/assisted-report.css",
         "components/fidelity/assisted-report/assisted-report.mjs",
         "components/fidelity/assisted-report/charts.mjs",
         "components/fidelity/assisted-report/fixtures.mjs",
+        "components/fidelity/assisted-report/input.schema.json",
         "components/fidelity/assisted-report/motion.mjs",
         "components/fidelity/assisted-report/paper-warp.mjs",
         "components/fidelity/assisted-report/shaders.mjs",

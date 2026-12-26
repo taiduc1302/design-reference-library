@@ -1,9 +1,7 @@
 {
   "$comment": "Drives scripts/build_usage_docs.py, scripts/qa_usage_examples.py and components/tests/usage-docs.test.mjs. One entry per USAGE file. `cssVars` and `hardWired` hold the hand-written judgement text that the generator places in tables; everything else names files and exports that the test loads and runs.",
   "fictionalDomain": "Harbourline Ferry Network: an invented ferry operator, its invented ports and island states. No real company, place or figure.",
-  "notStarted": [
-    "assisted-report"
-  ],
+  "notStarted": [],
   "entries": [
     {
       "id": "peaches-kpi-row",
@@ -2787,6 +2785,183 @@
           "selector": ".cty",
           "property": "font-family",
           "expectNot": "monospace"
+        }
+      ]
+    },
+    {
+      "id": "assisted-report",
+      "catalogIds": [
+        "assisted-report"
+      ],
+      "folder": "assisted-report",
+      "doc": "USAGE.md",
+      "modules": [
+        "assisted-report.mjs"
+      ],
+      "stylesheets": [
+        "assisted-report.css"
+      ],
+      "requiredStylesheets": [
+        "assisted-report.css",
+        "../fonts/fonts.css"
+      ],
+      "requiredBlocks": [
+        "api",
+        "input",
+        "throws",
+        "fallbacks",
+        "css-groups",
+        "example",
+        "hard-wired"
+      ],
+      "inputs": [
+        {
+          "schema": "input.schema.json",
+          "module": "assisted-report.mjs",
+          "render": "renderAssistedReport",
+          "compute": "validateReport",
+          "mount": "mountAssistedReport",
+          "renderArgs": [
+            {
+              "idPrefix": "ex"
+            }
+          ],
+          "rootMarker": "class=\"ar-root\"",
+          "accepts": [
+            {
+              "module": "fixtures.mjs",
+              "path": "REPORT"
+            }
+          ],
+          "tryMembers": {
+            "rules": [
+              "^assisted-report: copy\\.kpis\\[\\d\\]\\.key must name a member of fin\\.kpi$",
+              "^assisted-report: fin\\.(revenueByQuarter|marginByYear) must be an array of \\d finite numbers$",
+              "^assisted-report: fin\\.aging\\.values must be an array of \\d rows, one per band$",
+              "^assisted-report: copy\\.summary\\.rows\\[\\d\\] must be an array of \\d cells, one per column$",
+              "^assisted-report: briefing\\..*ues\\[\\d\\] must be \\{ text, t0 >= 0, t1 >= t0 \\}$"
+            ]
+          }
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example.html",
+          "rootSelector": ".ar-root",
+          "settleMs": 900,
+          "input": {
+            "schema": "input.schema.json",
+            "index": 1
+          }
+        }
+      ],
+      "exampleRenders": {
+        "input.schema.json": [
+          "On time.",
+          "$8.4B",
+          "96.4%",
+          "On-time departures",
+          "Vehicle decks",
+          "+10.9% YoY",
+          "18.1% margin",
+          "2-year change",
+          "+2.3 points",
+          "Quarterly revenue, USD billions, Q1 25 $1.6B to Q4 26 $2.0B",
+          "FY26 revenue by segment: Passengers $3.9B, Vehicle decks $2.7B, Freight $1.8B",
+          "Revenue by region, share of FY26 revenue: Inner Sound 48%, Outer Isles 33%, Skerry Coast 19%",
+          "Two more ships join in March. That is the briefing. Thank you."
+        ]
+      },
+      "hardWired": [
+        "$<n>B on the segment cards, the bars, the first chart and the waterfall axis; $<n>M in the heatmap; one decimal for billions",
+        "<n>% YoY and <n>% margin (segment cards)",
+        "Skip to the briefing transcript, Report sections (skip link and name of the navigation); Briefing transcript, Briefing, In detail (transcript)",
+        "Text alternatives of the charts: Quarterly revenue, USD billions; Adjusted EBITDA margin by year; <last year> revenue by segment; Revenue by region, share of <last year> revenue; <last year> financial waterfall, USD billions; Receivables aging, USD millions, by invoice value band and days overdue",
+        "Tooltips: Revenue, Adj. EBITDA margin, <last year> revenue",
+        "Briefing menu: [ The Briefing ], Full briefing, Answer by voice, Read aloud with the browser voice",
+        "Briefing states: Guided tour, At your service, Briefing · 03/09, <title> · in detail, Paused, Paused · resumes when you step away, Briefing complete; CC; the names of the round buttons and the screen-reader status sentences",
+        "The order of the sections and their chart types; the hero button scrolls to the growth section, the closing button to the top",
+        "Colours of the charts, of the moving background and of the pale green glow and borders (literals, not custom properties)"
+      ],
+      "hardWiredProbes": [
+        "Skip to the briefing transcript",
+        "Report sections",
+        "Briefing transcript",
+        "In detail",
+        "% YoY",
+        "Quarterly revenue, USD billions",
+        "Adjusted EBITDA margin by year",
+        "financial waterfall, USD billions",
+        "Receivables aging, USD millions, by invoice value band and days overdue"
+      ],
+      "cssGroups": [
+        {
+          "title": "Dark half",
+          "pattern": "^--ar-(bg|surface-[12]|line|ink|ink-soft|ink-dim)$",
+          "effect": "Background, chart panels, hairlines and three strengths of text above the seam, and in the briefing menu. `--ar-surface-2` is declared and read nowhere (as in the source).",
+          "override": "Yes. `--ar-ink-dim` colours the small labels and is below 4.5:1 on the background (3.18:1)."
+        },
+        {
+          "title": "Accent",
+          "pattern": "^--ar-(accent|accent-hi|accent-ink|accent-deep|mid)$",
+          "effect": "Buttons, tile deltas, badge, focus rings, orb and arc; `--ar-accent-ink` is the text on the green button, `--ar-accent-deep` the bars of the segment cards. `--ar-mid` is declared and read nowhere.",
+          "override": "Yes, but charts, the moving background, the glow and the translucent borders keep the source green: they are literals."
+        },
+        {
+          "title": "Up and down",
+          "pattern": "^--ar-(pos|neg)$",
+          "effect": "Margin and change columns on the light half; the note of a `neg` face.",
+          "override": "Yes."
+        },
+        {
+          "title": "Light half",
+          "pattern": "^--ar-(paper|paper-card|paper-line|navy|navy-soft|navy-dim)$",
+          "effect": "Background, cards, hairlines and three strengths of text below the seam.",
+          "override": "Yes. `--ar-navy-dim` colours the small labels and is below 4.5:1 (2.43:1)."
+        },
+        {
+          "title": "Type",
+          "pattern": "^--ar-(font-sans|tracking-label|fs-(eyebrow|body|lead|h2|display))$",
+          "effect": "Font stack, letter spacing of the bracketed labels and the fluid sizes.",
+          "override": "Yes. The sizes follow the window width (`vw`), not the width of the element. Axis labels of the charts are placed for the default font."
+        },
+        {
+          "title": "Rhythm",
+          "pattern": "^--ar-(section-y|gutter|maxw)$",
+          "effect": "Space between sections, side margin and widest text column.",
+          "override": "Yes."
+        },
+        {
+          "title": "Motion",
+          "pattern": "^--ar-(ease-out|reveal-dur)$",
+          "effect": "Curve and length of the reveals.",
+          "override": "Yes. Everything timed by script (charts, counters, scrolling) keeps its own lengths."
+        },
+        {
+          "title": "Internal",
+          "pattern": "^--ar-(mx|my|beat|h)$",
+          "effect": "Position of the light on a card, beat of the orb and height of its bars, written by script.",
+          "override": "No."
+        }
+      ],
+      "themeProbes": [
+        {
+          "css": ".ar-root { --ar-accent-ink: rgb(10, 20, 30); }",
+          "selector": ".ar-btn",
+          "property": "color",
+          "expect": "rgb(10, 20, 30)"
+        },
+        {
+          "css": ":root { --ar-accent-ink: rgb(10, 20, 30); }",
+          "selector": ".ar-btn",
+          "property": "color",
+          "expectNot": "rgb(10, 20, 30)"
+        },
+        {
+          "css": ".ar-root { --ar-maxw: 900px; }",
+          "selector": ".ar-wrap",
+          "property": "max-width",
+          "expect": "900px"
         }
       ]
     }
