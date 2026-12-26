@@ -182,6 +182,12 @@ test('a plan, a section and a body drawn from one model agree with the hand-made
   assert.deepEqual(drawn, REFERENCE.section);
   assert.equal(areaOf(drawn), REFERENCE.sectionArea);
   assert.deepEqual(compareViews({plan, section, body}), []);
+  // Every triangle faces outwards, as glTF asks: a viewer hides a face that is seen from behind.
+  const {points, triangles} = toSurvey(readGlb(body).geometry, GLB).solid, middle = [0, 1, 2].map(i => points.reduce((sum, p) => sum + p[i] / points.length, 0));
+  for (const [a, b, c] of triangles.map(t => t.map(i => points[i]))) {
+    const [u, v, w] = [b, c, middle].map(p => p.map((x, i) => x - a[i]));
+    assert.ok(w[0] * (u[1] * v[2] - u[2] * v[1]) + w[1] * (u[2] * v[0] - u[0] * v[2]) + w[2] * (u[0] * v[1] - u[1] * v[0]) < 0);
+  }
   // Other trenches: any direction, depth and slope. The expected volume comes from the formula, not from the drawing.
   let seed = 11;
   const between = (low, high) => low + (seed = (seed * 48271) % 2147483647) / 2147483647 * (high - low);

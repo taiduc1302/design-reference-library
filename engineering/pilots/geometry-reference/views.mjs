@@ -47,7 +47,7 @@ export const drawSection = model => svg([-3000, 0, 6000, 4000],
 /** A GLB with one node, "trench". */
 export function buildBody(model) {
   const points = [model.a, model.b].flatMap(end => cut(model).map(p => stand(model, end, p))).map(([e, n, up]) => [e, up, -n]);
-  const quads = [[1, 2, 3, 0], [7, 6, 5, 4], ...[0, 1, 2, 3].map(i => [4 + i, 4 + (i + 1) % 4, (i + 1) % 4, i])];
+  const quads = [[0, 3, 2, 1], [4, 5, 6, 7], ...[0, 1, 2, 3].map(i => [i, (i + 1) % 4, 4 + (i + 1) % 4, 4 + i])]; // seen from outside, anticlockwise
   const order = quads.flatMap(([p, q, r, s]) => [p, q, r, p, r, s]), low = i => Math.min(...points.map(p => p[i])), high = i => Math.max(...points.map(p => p[i]));
   const bin = Buffer.alloc(points.length * 12 + order.length * 2);
   points.flat().forEach((v, i) => bin.writeFloatLE(v, i * 4));
@@ -91,7 +91,7 @@ export function drawView(body) {
     const key = normal.map(x => Math.round(x / length * 1000) / 1000 || 0).join(); // one side, however many triangles
     sides.set(key, [...(sides.get(key) ?? []), `M${t.map(xy).join('L')}Z`]);
   }
-  const shade = key => { const [e, , up] = key.split(',').map(Number); return `hsl(28 30% ${Math.round(48 + 26 * Math.max(up, 0) + 10 * e)}%)`; };
+  const shade = key => { const [e, n, up] = key.split(',').map(Number); return `hsl(28 30% ${Math.round(48 + 26 * Math.max(up, 0) + 10 * e - 10 * n)}%)`; };
   const width = Math.max(size[0] * 40 + 40, 400), height = size[1] * 40 + 70;
   return svg([0, 0, Math.ceil(width), Math.ceil(height)].map(String), '<title>The reference trench as a body, an illustration</title>',
     ...[...sides].map(([key, d]) => `<path d="${d.join('')}" fill="${shade(key)}" stroke="${shade(key)}"/>`),
