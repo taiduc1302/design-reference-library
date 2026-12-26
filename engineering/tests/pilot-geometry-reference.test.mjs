@@ -7,7 +7,7 @@ import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {checkFile, checkSource, release} from '../pilots/geometry-reference/check.mjs';
 import {readDxf, readGlb, readSvg} from '../pilots/geometry-reference/adapters.mjs';
-import {areaOf, distance, toSurvey, volumeOf} from '../pilots/geometry-reference/measure.mjs';
+import {areaOf, distance, lengthOf, toSurvey, volumeOf} from '../pilots/geometry-reference/measure.mjs';
 import {REFERENCE} from '../pilots/geometry-reference/reference.mjs';
 
 const file = name => readFileSync(new URL(`../pilots/geometry-reference/fixtures/${name}`, import.meta.url));
@@ -47,6 +47,7 @@ test('three hand-typed sources in three conventions agree with the reference', (
 
 test('the measuring code gives the hand-made numbers', () => {
   assert.equal(distance([2, 3], [8, 11]), 10);
+  assert.equal(lengthOf([[0, 0], [3, 4], [3, 10], [0, 6]]), 16); // 5 + 6 + 5
   assert.equal(areaOf([[0, 0], [10, 0], [10, 2.5], [0, 2.5]]), 25);
   assert.equal(areaOf([[0, 0], [4, 0], [4, 1], [1, 1], [1, 3], [0, 3]]), 6); // an L: 4 x 1 and 1 x 2
   const box = {points: [[0, 0, 0], [2, 0, 0], [2, 3, 0], [0, 3, 0], [0, 0, 4], [2, 0, 4], [2, 3, 4], [0, 3, 4]],
@@ -121,6 +122,28 @@ test('trap: a shape that is right in size but wrong in place, or wrong by 2 mm',
   assert.deepEqual(failed(checkSource({geometry: {...geometry, outline: [a, b, c]}, frame: DXF})), ['area', 'outline_corners']);
 });
 
+test('trap: a centreline that runs there and back, or has a point too many, is not 10 m', () => {
+  const plan = points => Buffer.from(file('trench.svg').toString().replace(/<line[^>]*>/, `<polyline id="centreline" points="${points}"/>`));
+  const run = points => checkFile('trench.svg', plan(points), SVG);
+  const [there, back] = ['2000,12000 8000,4000', '2000,12000 8000,4000 2000,12000'].map(run);
+  assert.deepEqual([failed(there), there.measured.length_m], [[], 10]);
+  assert.deepEqual([failed(back), back.measured.length_m], [['length', 'direction'], 20]);
+  const three = run('2000,12000 8000,4000 2000,12000 8000,4000');
+  assert.deepEqual([failed(three), three.measured.length_m], [['length'], 30]);
+  assert.match(three.results[0].why, /30 m instead of 10 m \(3 times\)/);
+  assert.deepEqual(failed(run('2000,12000 5000,8000 8000,4000')), ['position'], 'a point on the way is not in the reference');
+  const body = glb(POINTS, FACES), solid = {checked: checkFile('trench.glb', body, GLB), bytes: body};
+  assert.equal(release([{checked: there, bytes: plan('2000,12000 8000,4000')}, solid]).length_m, 10);
+  assert.throws(() => release([{checked: back, bytes: plan('2000,12000 8000,4000 2000,12000')}, solid]), /together the files are FAIL/);
+});
+
+test('a DXF that states a unit is held to it, whatever the unit is', () => {
+  const dxf = file('trench.dxf').toString().replaceAll('\r\n', '\n'), stating = code => Buffer.from(dxf.replace('$INSUNITS\n70\n6', `$INSUNITS\n70\n${code}`));
+  assert.deepEqual(failed(checkFile('trench.dxf', stating(4), DXF)), ['stated_unit']);
+  assert.equal(checkFile('trench.dxf', stating(0), DXF).results.at(-1).status, 'NOT_APPLICABLE', '0 means that no unit is stated');
+  for (const code of [7, 10, 14, 21, 99, 'x']) assert.throws(() => checkFile('trench.dxf', stating(code), DXF), new RegExp(`states its unit with code ${code}`));
+});
+
 test('trap: a body that is open or has a wrong face has no volume', () => {
   const open = checkFile('trench.glb', glb(POINTS, FACES.slice(1)), GLB);
   assert.match(open.results.find(r => r.check === 'volume').why, /no volume: the body is not closed/);
@@ -167,9 +190,45 @@ test('the readers refuse what they do not understand', () => {
     [() => readGlb(glb(POINTS, FACES, {json: {extensionsRequired: ['KHR_draco_mesh_compression']}})), /KHR_draco/],
     [() => readGlb(glb(POINTS, FACES, {nodes: [{name: 'trench', mesh: 0}, {name: 'trench', mesh: 0}]})), /2 elements/],
     [() => readGlb(Buffer.from('not a model, just some text')), /not a GLB/],
+    // What could move, hide or repeat an element without a transform attribute of its own.
+    [() => readSvg(svg.replace(/<line[^>]*>/, m => `<g style="transform: scale(2)">${m}</g>`)), /style "transform"/],
+    [() => readSvg(svg.replace(/<line[^>]*>/, m => `<g transform="scale(2)"><g>${m}</g></g>`)), /around it has "transform"/],
+    [() => readSvg(svg.replace('<line', '<line style="stroke: red; translate: 500px"')), /style "translate"/],
+    [() => readSvg(svg.replace('<polygon', '<style>line { transform: scale(2) }</style><polygon')), /style "transform"/],
+    [() => readSvg(svg.replace('<polygon', '<style>@import "x.css";</style><polygon')), /@ rules/],
+    [() => readSvg(svg.replace('</svg>', '<use href="#centreline" x="500"/></svg>')), /<use>/],
+    [() => readSvg(svg.replace(/<line[^>]*>/, m => `<defs>${m}</defs>`)), /inside <defs>/],
+    [() => readSvg(svg.replace('<line', '<line display="none"')), /has "display"/],
+    [() => readSvg(svg.replace('</svg>', "<line id='centreline' x1='0' y1='0' x2='5' y2='5'/></svg>")), /2 elements for id "centreline"/],
+    [() => readSvg(svg.replace('</svg>', '')), /not a plain element/],
+    // An outline must close, a line must not.
+    [() => readSvg(svg.replace('<polygon', '<polyline')), /not closed/],
+    [() => readSvg(svg.replace(/<polygon.*\/>/, '<path id="outline" d="M2400,12300 L8400,4300 L6400,2800 L400,10800"/>')), /not closed/],
+    [() => readSvg(svg.replace(/<line[^>]*>/, '<path id="centreline" d="M2000,12000 L8000,4000 Z"/>')), /closed shape/],
+    [() => readSvg(svg.replace(/<line[^>]*>/, '<path id="centreline" d="M2000 L12000 8000 4000"/>')), /not a list of points/],
+    [() => checkFile('x.svg', Buffer.from(svg.replace(/<line[^>]*>/, '<polyline id="centreline" points="1,1"/>')), SVG), /A line needs two points/],
+    [() => readDxf(dxf.replace('21\n11.0', '21\n11.0\n31\n5.0')), /LINE has a height: group code 31 is 5\.0/],
+    [() => readDxf(dxf.replace('90\n4\n', '90\n4\n38\n5.0\n')), /LWPOLYLINE has a height/],
+    [() => readDxf(dxf.replace('0\nLINE\n', '0\nLINE\n67\n1\n')), /paper space/],
+    [() => readDxf(dxf.replace('0\nLINE\n', '0\nLINE\n77\n1\n')), /group code 77/],
+    [() => readDxf(dxf.replace('90\n4\n', '90\n5\n')), /another number of points/],
+    [() => readDxf(dxf.replace('21\n11.0\n', '')), /without a second number/],
+    [() => readDxf(dxf.replace('0\nLWPOLYLINE', '0\nLINE\n8\ncentreline\n0\nLWPOLYLINE')), /2 elements for layer/],
+    [() => readDxf(dxf.replace('0\nSECTION\n2\nENTITIES', '0\nSECTION\n2\nBLOCKS\n0\nLINE\n8\nCENTRELINE\n0\nENDSEC\n0\nSECTION\n2\nENTITIES')), /used in a block/],
+    [() => readGlb(glb(POINTS, FACES, {nodes: [{name: 'trench', mesh: 0, children: [1]}, {name: 'extra', mesh: 0, translation: [50, 0, 0]}]})), /other nodes below/],
+    [() => readGlb(glb(POINTS, FACES, {nodes: [{name: 'trench', mesh: 0, skin: 0}]})), /a node with "skin"/],
+    [() => readGlb(glb(POINTS, FACES, {json: {animations: [{}]}})), /animations/],
+    [() => readGlb(glb(POINTS, FACES, {json: {scenes: [{nodes: []}]}})), /in no scene/],
+    [() => readGlb(glb(POINTS, FACES, {json: {meshes: [{primitives: [{attributes: {POSITION: 0}, targets: []}]}]}})), /a mesh with "targets"/],
   ];
   for (const [read, why] of cases) assert.throws(read, why);
   assert.deepEqual(readSvg(svg.replace(/<polygon.*\/>/, '<path id="outline" d="M2400,12300 L8400,4300 L6400,2800 L400,10800 Z"/>')), readSvg(svg));
+  // What only changes the look, or something else in the drawing, is no reason to refuse.
+  assert.deepEqual(readSvg(svg.replace('</svg>', '<text transform="rotate(90)" style="letter-spacing: 1px">Berth 2</text></svg>')), readSvg(svg));
+  const styled = svg.replace('<polygon', '<style>line { stroke: red; stroke-width: 2 }</style><g fill="none" class="a"><polygon').replace('</svg>', '</g></svg>');
+  assert.deepEqual(readSvg(styled), readSvg(svg));
+  assert.deepEqual(readSvg(svg.replace(/<polygon.*\/>/, '<polyline id="outline" points="2400,12300 8400,4300 6400,2800 400,10800 2400,12300"/>')).geometry.outline.length, 5);
+  assert.deepEqual(readDxf(dxf.replace('0\nLINE\n', '0\nLINE\n5\n2A\n100\nAcDbLine\n62\n1\n30\n0.0\n31\n0.0\n')), readDxf(dxf));
   assert.throws(() => checkSource({geometry: {line: REFERENCE.line}, frame: {unit: 'm', axes: ['east', 'west']}}), /same way/);
   assert.throws(() => checkSource({geometry: {line: REFERENCE.line}, frame: {unit: 'yard', axes: ['east', 'north']}}), /Unknown unit/);
 });
@@ -184,4 +243,12 @@ test('the command line tells the same, with an exit code', () => {
   assert.equal(wrong.status, 1);
   assert.match(wrong.stdout, /FAIL\. The numbers fit the reference when they are read as unit mm, axes east, south/);
   assert.equal(run(svg).status, 64);
+  // Naming one element does not switch off the checks of the other. Leaving one out has to be said.
+  const plan = [svg, '--unit', 'mm', '--axes', 'east,south', '--origin', '0,15'], named = run(...plan, '--line', 'centreline');
+  assert.deepEqual([named.status, named.stdout], [right.status, right.stdout]);
+  assert.match(run(...plan, '--outline', 'none').stdout, /PASS +length[\s\S]*NOT_TESTED area/);
+  assert.equal(run(...plan, '--lines', 'centreline').status, 64, 'a misspelt option is not ignored');
+  const refused = run(...plan, '--line', 'axis');
+  assert.deepEqual([refused.status, refused.stderr.trim()], [3, 'Not read: 0 elements for id "axis", expected 1']);
+  assert.match(run(...plan, '--solid', 'trench').stderr, /has no solid/);
 });

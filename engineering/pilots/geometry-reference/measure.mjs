@@ -21,11 +21,15 @@ export function toSurvey(geometry, {unit, axes, origin = []}) {
     return out;
   };
   const {line, outline, solid} = geometry;
+  if (line?.length < 2 || outline?.length < 3) throw new TypeError('A line needs two points, an outline three');
   return {line: line?.map(point), outline: outline?.map(point),
     solid: solid && {points: solid.points.map(point), triangles: solid.triangles}};
 }
 
 export const distance = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
+
+/** Along every point of the line, there and back included. */
+export const lengthOf = points => points.slice(1).reduce((sum, p, i) => sum + distance(points[i], p), 0);
 
 /** Area of a simple polygon in plan (shoelace). */
 export function areaOf(points) {

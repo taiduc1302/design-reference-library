@@ -1,12 +1,13 @@
 // Compares what a source drew with the reference trench, and says which reading of its axes and units would fit.
 //
 // node engineering/pilots/geometry-reference/check.mjs trench.svg --unit mm --axes east,south --origin 0,15
-//   --line, --outline, --solid name the elements in the file. Exit code: 0 PASS, 1 FAIL, 2 INCOMPLETE.
+//   --line, --outline, --solid name the elements in the file, "none" when it has no such element.
+// Exit code: 0 PASS, 1 FAIL, 2 INCOMPLETE, 3 the reader refused the file, 64 wrong options.
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {readDxf, readGlb, readSvg} from './adapters.mjs';
-import {METRES, areaOf, distance, toSurvey, volumeOf, weld} from './measure.mjs';
+import {METRES, areaOf, distance, lengthOf, toSurvey, volumeOf, weld} from './measure.mjs';
 import {REFERENCE, TOLERANCE} from './reference.mjs';
 
 const say = v => (Array.isArray(v) ? `(${v.map(say).join(', ')})` : String(Number(v.toFixed(4))));
@@ -15,11 +16,11 @@ const near = (a, b, t) => Math.abs(a - b) <= t;
 // Every check gets the converted geometry and returns null, or what is wrong.
 const CHECKS = {
   length: ['line', g => {
-    const got = distance(...g.line);
+    const got = lengthOf(g.line);
     return near(got, REFERENCE.length, TOLERANCE.length) ? null : `${say(got)} m instead of ${REFERENCE.length} m (${say(got / REFERENCE.length)} times)`;
   }],
   direction: ['line', g => {
-    const of = ([a, b]) => b.map((v, i) => v - a[i]), got = of(g.line), want = of(REFERENCE.line);
+    const of = points => points.at(-1).map((v, i) => v - points[0][i]), got = of(g.line), want = of(REFERENCE.line);
     return distance(got, want) <= TOLERANCE.length ? null : `from start to end ${say(got)} east, north instead of ${say(want)}`;
   }],
   position: ['line', g => corners(g.line, REFERENCE.line)],
@@ -60,7 +61,7 @@ export function checkSource({geometry, frame, stated = null, fingerprint = null}
   else results.push({check: 'stated_unit', status: stated === frame.unit ? 'PASS' : 'FAIL',
     why: stated === frame.unit ? null : `the file says ${stated}, the declaration says ${frame.unit}`});
   const status = overall(results);
-  const measured = {length_m: survey.line && distance(...survey.line), area_m2: survey.outline && areaOf(survey.outline),
+  const measured = {length_m: survey.line && lengthOf(survey.line), area_m2: survey.outline && areaOf(survey.outline),
     volume_m3: results.some(r => r.check === 'volume' && r.status === 'PASS') ? volumeOf(survey.solid) : undefined};
   return {status, results, measured, fingerprint, hint: status === 'FAIL' ? otherReading(geometry, frame) : null};
 }
@@ -114,23 +115,31 @@ export function release(files) {
   return measured;
 }
 
-export function checkFile(name, bytes, frame, names) {
+/** `names` changes the names of single elements: {line: 'axis'}. The others keep their usual names; null leaves one out. */
+export function checkFile(name, bytes, frame, names = {}) {
   const reader = {svg: readSvg, dxf: readDxf, glb: readGlb}[name.split('.').pop().toLowerCase()];
   if (!reader) throw new Error(`No reader for ${name}; hand its numbers to checkSource()`);
+  const parts = reader === readGlb ? ['solid'] : ['line', 'outline'];
+  for (const part of Object.keys(names)) if (!parts.includes(part)) throw new Error(`${name} has no ${part}, only: ${parts}`);
   return checkSource({...reader(reader === readGlb ? bytes : bytes.toString('utf8'), names), frame, fingerprint: fingerprintOf(bytes)});
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [file, ...rest] = process.argv.slice(2);
-  const option = Object.fromEntries(rest.flatMap((v, i) => (v.startsWith('--') ? [[v.slice(2), rest[i + 1]]] : [])));
-  if (!file || !option.unit || !option.axes) {
-    console.error('Usage: check.mjs <file.svg|dxf|glb> --unit mm --axes east,south [--origin 0,15] [--line id --outline id] [--solid name]');
+  const pairs = rest.flatMap((v, i) => (i % 2 ? [] : [[v, rest[i + 1]]]));
+  const {unit, axes, origin = '', ...names} = Object.fromEntries(pairs.map(([k, v]) => [k.slice(2), v === 'none' ? null : v]));
+  if (!file || !unit || !axes || !pairs.every(([k, v]) => /^--(unit|axes|origin|line|outline|solid)$/.test(k) && v)) {
+    console.error('Usage: check.mjs <file.svg|dxf|glb> --unit mm --axes east,south [--origin 0,15] [--line id] [--outline id] [--solid name]');
     process.exit(64);
   }
-  const names = option.line || option.outline || option.solid ? option : undefined;
-  const {status, results, hint} = checkFile(file, readFileSync(file), {unit: option.unit, axes: option.axes.split(','),
-    origin: (option.origin ?? '').split(',').filter(Boolean).map(Number)}, names);
-  for (const r of results) console.log(`${r.status.padEnd(10)} ${r.check}${r.why ? `: ${r.why}` : ''}`);
-  console.log([status, hint].filter(Boolean).join('. '));
-  process.exitCode = {PASS: 0, FAIL: 1, INCOMPLETE: 2}[status];
+  try {
+    const {status, results, hint} = checkFile(file, readFileSync(file), {unit, axes: axes.split(','),
+      origin: origin.split(',').filter(Boolean).map(Number)}, names);
+    for (const r of results) console.log(`${r.status.padEnd(10)} ${r.check}${r.why ? `: ${r.why}` : ''}`);
+    console.log([status, hint].filter(Boolean).join('. '));
+    process.exitCode = {PASS: 0, FAIL: 1, INCOMPLETE: 2}[status];
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 3;
+  }
 }
