@@ -41,4 +41,28 @@ test('wrong input is refused with its path', () => {
   refused(input([point([1, 2])], { zoom: 40 }), /^zoom must be/); refused(input(Array(501).fill(point([1, 2]))), /limit is 500/); refused(input([point([1, 2])]), /^options\.nope/, { nope: 1 }); refused(input([point([1, 2])]), /^options\.height/, { height: 5 }); assert.throws(() => mountMap(null, EXAMPLE_MAP), MapError);
 });
 
+test('tiles: only addresses the kit can fill in, only known fields, few pictures at every zoom', () => {
+  const tiles = (value) => input([point([1, 2])], { tiles: value, attribution: [{ text: 'a' }] }); const path = '{z}/{x}/{y}.png';
+  for (const url of [`https://t.org/${path}`, `http://127.0.0.1:80/${path}`, `/tiles/${path}`, `./${path}`, 'https://t.org/?x={x}&y={y}&z={z}']) renderMap(tiles({ url }));
+  for (const url of [`//host/${path}`, `file:///c:/${path}`, `ftp://t.org/${path}`, 'vbscript:{z}{x}{y}', 'java\nscript:{z}{x}{y}', 'nonsense {z} {x} {y}', `https://t.org/a b/${path}`]) refused(tiles({ url }), /^tiles\.url must be an address/);
+  refused(tiles({ url: `https://{s}.t.org/${path}` }), /^tiles\.url holds \{s\}/); refused(tiles({ url: 'https://t.org/{z}/{x}/{y}{r}.png' }), /holds \{r\}/); refused(tiles({ url: `/${path}`, maxzoom: 3 }), /^tiles\.maxzoom is not a field/); refused(tiles({ url: `/${path}`, minZoom: 9, maxZoom: 5 }), /^tiles\.minZoom is above/);
+  const size = { width: 720, height: 420 }; for (let zoom = 0; zoom <= 20; zoom += 0.25) for (const minZoom of [0, 6, 14]) { const n = tilesFor({ x: 0.5, y: 0.5, zoom }, size, { minZoom, maxZoom: 14 }).length; assert.ok(n <= 60, `${n} at ${zoom}`); assert.equal(n > 0, zoom >= minZoom - 1); }
+  const v = zoomAt({ x: 0.5, y: 0.5, zoom: 6.5 }, -4, [0, 0], size, 14, 6); assert.equal(v.zoom, 6); assert.equal(zoomAt({ x: 0.5, y: 0.5, zoom: 3 }, -1, [0, 0], size, 14, 6).zoom, 3);
+});
+
+test('the still map: the scale bar is a part of the drawing, a title is taken as it is', () => {
+  const svg = /<svg[\s\S]*<\/svg>/.exec(renderMap(EXAMPLE_MAP))[0]; assert.match(svg, /<g class="kx-scale"><rect x="8" y="394" width="88" height="18"\/>.*>2 km<\/text>/);
+  assert.match(renderMap({ title: "Costs $& and $' $$", center: [1, 2] }), /aria-label="Map: Costs \$&amp; and \$&#39; \$\$"/);
+  assert.match(renderMap(input([point([1, 2])], { tiles: { url: '/{z}/{x}/{y}', maxZoom: 3 }, attribution: [{ text: 'a' }] })), />2000 km</, 'one place is shown no closer than the tiles go');
+});
+
+test('the name of an area stands inside of it', () => {
+  const area = (coordinates, type = 'Polygon') => ({ type: 'Feature', properties: { name: 'Isle' }, geometry: { type, coordinates } });
+  const box = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]];
+  const name = (f, more) => { const html = renderMap(input([f], more), { list: false }); const at = /class="kx-name" x="([\d.]+)" y="([\d.]+)"/.exec(html); const d = [...html.matchAll(/M([^Z]+)Z/g)].map((m) => m[1].split('L').map((q) => q.split(' ').map(Number))); return at && [Number(at[1]), Number(at[2]) - 4, d]; };
+  const inner = (rings, x, y) => rings.filter((l) => l.reduce((n, p, i) => { const q = l.at(i - 1); return n !== (p[1] > y !== q[1] > y && x < q[0] + ((y - q[1]) / (p[1] - q[1])) * (p[0] - q[0])); }, false)).length % 2 === 1;
+  for (const [what, f] of [['L', area([[[0, 0], [10, 0], [10, 2], [2, 2], [2, 10], [0, 10], [0, 0]]])], ['ring', area([box(0, 0, 10, 10), box(2, 2, 6, 6)])], ['islands', area([[box(0, 0, 4, 3)], [box(8, 7, 4, 3)]], 'MultiPolygon')]]) { const [x, y, d] = name(f); for (const k of [0, 24]) assert.ok(inner(d, x + k, y), `${what} at ${x + k}, ${y}`); }
+  assert.equal(name(area([[[0, 0], [10, 0], [10, 2], [2, 2], [2, 10], [0, 10], [0, 0]]]), { center: [6, 6], zoom: 9 }), null, 'an empty corner in the frame holds no name');
+});
+
 test('the stylesheet asks for nothing from outside', () => assert.doesNotMatch(readFileSync(new URL('../kit/map/kit-map.css', import.meta.url), 'utf8'), /https?:|@import|url\(/));

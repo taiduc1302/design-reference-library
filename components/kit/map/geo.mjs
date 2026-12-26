@@ -52,11 +52,17 @@ export function fit([x0, y0, x1, y1], { width, height }, { pad = 48, maxZoom = 1
   return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, zoom: clamp(Math.floor(zoom * 4) / 4, LIMITS.minZoom, LIMITS.maxZoom) };
 }
 
+/** The parts of a row that lie inside an area, 14 pixels high around y: [[from, to] …], the widest first. */
+export function inside(rings, y, width) {
+  const cuts = (at) => { const xs = []; for (const l of rings) l.forEach((b, i) => { const a = l.at(i - 1); if (a[1] > at !== b[1] > at) xs.push(a[0] + ((at - a[1]) / (b[1] - a[1])) * (b[0] - a[0])); }); xs.sort((a, b) => a - b); return xs.flatMap((x, i) => (i % 2 ? [[Math.max(0, xs[i - 1]), Math.min(width, x)]] : [])); };
+  const low = cuts(y + 7); return cuts(y - 7).flatMap(([a, b]) => low.map(([c, d]) => [Math.max(a, c), Math.min(b, d)])).filter(([a, b]) => b > a).sort((p, q) => q[1] - q[0] - (p[1] - p[0]));
+}
+
 /** World square → pixels of the frame. */
 export const placer = (view, { width, height }) => { const size = 256 * 2 ** view.zoom; return ([x, y]) => [(x - view.x) * size + width / 2, (y - view.y) * size + height / 2]; };
 /** A zoom that keeps the place under `at` (pixels of the frame) where it is. */
-export function zoomAt(view, by, at, { width, height }, max = LIMITS.maxZoom) {
-  const zoom = clamp(view.zoom + by, LIMITS.minZoom, max); const [a, b] = [256 * 2 ** view.zoom, 256 * 2 ** zoom]; const [dx, dy] = [at[0] - width / 2, at[1] - height / 2];
+export function zoomAt(view, by, at, { width, height }, max = LIMITS.maxZoom, min = LIMITS.minZoom) {
+  const zoom = clamp(view.zoom + by, Math.min(min, view.zoom), max); const [a, b] = [256 * 2 ** view.zoom, 256 * 2 ** zoom]; const [dx, dy] = [at[0] - width / 2, at[1] - height / 2];
   return { x: clamp(view.x + dx / a - dx / b, 0, 1), y: clamp(view.y + dy / a - dy / b, 0, 1), zoom };
 }
 
@@ -67,8 +73,9 @@ export function scaleBar(view, widest = 120) {
   return { metres, pixels: Math.round(metres / metresPerPixel), label: metres >= 1000 ? `${metres / 1000} km` : metres >= 1 ? `${metres} m` : `${Math.round(metres * 100)} cm` };
 }
 
-/** Tiles that cover the frame: [{ z, x, y, left, top, size }]. */
+/** Tiles that cover the frame: [{ z, x, y, left, top, size }]. None further out than one level below minZoom, where they would be thousands. */
 export function tilesFor(view, { width, height }, { minZoom = 0, maxZoom = 19 } = {}) {
+  if (view.zoom < minZoom - 1) return [];
   const z = clamp(Math.round(view.zoom), minZoom, maxZoom); const n = 2 ** z; const size = 256 * 2 ** (view.zoom - z); const [ox, oy] = [view.x * n * size - width / 2, view.y * n * size - height / 2]; const out = [];
   for (let y = Math.max(0, Math.floor(oy / size)); y < Math.min(n, (oy + height) / size); y += 1) for (let x = Math.max(0, Math.floor(ox / size)); x < Math.min(n, (ox + width) / size); x += 1) out.push({ z, x, y, left: x * size - ox, top: y * size - oy, size });
   return out;

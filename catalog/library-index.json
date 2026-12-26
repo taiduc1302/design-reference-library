@@ -4914,7 +4914,7 @@
       "kind": "kit",
       "title": "Map kit",
       "catalog_title": "Map",
-      "use_for": "Places, lines and areas from GeoJSON with drag, zoom, keyboard, scale bar, attribution and a list of the places; also as a still SVG string.",
+      "use_for": "Places, lines and areas from GeoJSON with drag, zoom, keyboard, scale bar, attribution and a list of the places; also as still HTML with an inline SVG.",
       "not_for": "Drawings with their own coordinates, routing, address search, more than 500 features.",
       "tags": [
         "map"
