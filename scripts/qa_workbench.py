@@ -49,8 +49,8 @@ def new_page(browser, base, width=1440, height=900):
     return page
 
 
-# Size of the host, elements, words, and where the first element lies in the host: one that is laid over a page must stay in its box.
-PICTURE = """(h) => { const r = h.getBoundingClientRect(); const f = h.firstElementChild?.getBoundingClientRect() ?? r;
+# Size of the host, elements, words, and where the first element lies in the host: one that is laid over a page must stay in its box, unless it is fixed to the window by design.
+PICTURE = """(h) => { const r = h.getBoundingClientRect(); const e = h.firstElementChild; const f = e && getComputedStyle(e).position !== 'fixed' ? e.getBoundingClientRect() : r;
   return [Math.round(r.width), Math.round(r.height), h.querySelectorAll('*').length, h.innerText.replace(/\\s+/g, ' ').trim(), [f.x - r.x, f.y - r.y, f.width, f.height].map(Math.round)]; }"""
 
 
@@ -190,6 +190,7 @@ def page_part(base, project, folder):
         page.click('[data-copy=html]')
         page.wait_for_function("navigator.clipboard.readText().then((t) => t.includes('<svg'))")
         check('the drawn HTML is copied', True)
+        page.wait_for_function(DRAWN)
         # From this window a function that is not in the catalogue; from a neighbour frame and from a page of another origin anything at all.
         page.evaluate("document.querySelector('#preview').contentWindow.postMessage({ to: 'workbench-frame', turn: 999, render: 'constructor', input: {} }, location.origin)")
         page.wait_for_timeout(200)
