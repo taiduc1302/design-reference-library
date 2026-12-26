@@ -60,7 +60,7 @@ function arrange(input, { width, labels }) {
   const down = layoutFlow(input, { direction: 'down' }); const more = right.problems.length - down.problems.length; return more > 0 || (!more && !fits && down.width < right.width) ? down : right;
 }
 
-const words = (t) => `<text x="${num(t.x)}" y="${num(t.y)}" font-size="${t.size}"${t.weight === 400 ? '' : ` font-weight="${t.weight}"`}${t.anchor === 'start' ? '' : ` text-anchor="${t.anchor}"`}${t.muted ? ' class="kd-muted"' : ''}>${esc(t.text)}</text>`;
+const words = (t) => `<text x="${num(t.x)}" y="${num(t.y)}" font-size="${t.size}"${t.weight === 400 ? '' : ` font-weight="${t.weight}"`}${t.anchor === 'start' ? '' : ` text-anchor="${t.anchor}"`}${t.muted ? ' class="kw-muted"' : ''}>${esc(t.text)}</text>`;
 
 /** A line with rounded corners. */
 function path(points, radius = 6) {
@@ -75,12 +75,12 @@ function path(points, radius = 6) {
 
 function head(points) {
   const [a, b] = points.slice(-2); const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; const [ux, uy] = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; const [bx, by] = [b[0] - ux * 9, b[1] - uy * 9];
-  return `<path class="kd-head" d="M${num(b[0])} ${num(b[1])}L${num(bx - uy * 4.5)} ${num(by + ux * 4.5)}L${num(bx + uy * 4.5)} ${num(by - ux * 4.5)}Z"/>`;
+  return `<path class="kw-head" d="M${num(b[0])} ${num(b[1])}L${num(bx - uy * 4.5)} ${num(by + ux * 4.5)}L${num(bx + uy * 4.5)} ${num(by - ux * 4.5)}Z"/>`;
 }
 
 function shape(b) {
-  const { x, y, w, h } = b; const cls = `class="kd-box kd-box--${b.kind}"`;
-  if (b.kind === 'store') return `<path ${cls} d="M${num(x)} ${num(y + 6)}a${num(w / 2)} 6 0 0 1 ${num(w)} 0v${num(h - 12)}a${num(w / 2)} 6 0 0 1 ${num(-w)} 0z"/><path class="kd-rim" d="M${num(x)} ${num(y + 6)}a${num(w / 2)} 6 0 0 0 ${num(w)} 0"/>`;
+  const { x, y, w, h } = b; const cls = `class="kw-box kw-box--${b.kind}"`;
+  if (b.kind === 'store') return `<path ${cls} d="M${num(x)} ${num(y + 6)}a${num(w / 2)} 6 0 0 1 ${num(w)} 0v${num(h - 12)}a${num(w / 2)} 6 0 0 1 ${num(-w)} 0z"/><path class="kw-rim" d="M${num(x)} ${num(y + 6)}a${num(w / 2)} 6 0 0 0 ${num(w)} 0"/>`;
   if (b.kind === 'decision') { const c = 10; return `<path ${cls} d="M${num(x + c)} ${num(y)}h${num(w - 2 * c)}l${c} ${c}v${num(h - 2 * c)}l-${c} ${c}h${num(2 * c - w)}l-${c} -${c}v${num(2 * c - h)}z"/>`; }
   const r = b.kind === 'start' || b.kind === 'end' ? Math.min(14, h / 2) : 6;
   return `<rect ${cls} x="${num(x)}" y="${num(y)}" width="${num(w)}" height="${num(h)}" rx="${r}"/>`;
@@ -88,16 +88,16 @@ function shape(b) {
 
 function draw(s) {
   const back = [
-    ...s.bands.map((b, i) => `<rect class="${b.frame ? 'kd-frame' : `kd-lane${i % 2 ? ' kd-lane--odd' : ''}`}" x="${num(b.x)}" y="${num(b.y)}" width="${num(b.w)}" height="${num(b.h)}"${b.frame ? ' rx="6"' : ''}/>`),
-    ...(s.lives ?? []).map((l) => `<path class="kd-life" d="M${num(l.x)} ${num(l.y1)}V${num(l.y2)}"/>`),
-    ...(s.plot ? [`<rect class="kd-plot" x="${s.plot.x}" y="${s.plot.y}" width="${s.plot.w}" height="${s.plot.h}" rx="6"/><path class="kd-cross" d="M${num(s.plot.x + s.plot.w / 2)} ${s.plot.y}v${s.plot.h}M${s.plot.x} ${num(s.plot.y + s.plot.h / 2)}h${s.plot.w}"/>`] : []),
+    ...s.bands.map((b, i) => `<rect class="${b.frame ? 'kw-frame' : `kw-lane${i % 2 ? ' kw-lane--odd' : ''}`}" x="${num(b.x)}" y="${num(b.y)}" width="${num(b.w)}" height="${num(b.h)}"${b.frame ? ' rx="6"' : ''}/>`),
+    ...(s.lives ?? []).map((l) => `<path class="kw-life" d="M${num(l.x)} ${num(l.y1)}V${num(l.y2)}"/>`),
+    ...(s.plot ? [`<rect class="kw-plot" x="${s.plot.x}" y="${s.plot.y}" width="${s.plot.w}" height="${s.plot.h}" rx="6"/><path class="kw-cross" d="M${num(s.plot.x + s.plot.w / 2)} ${s.plot.y}v${s.plot.h}M${s.plot.x} ${num(s.plot.y + s.plot.h / 2)}h${s.plot.w}"/>`] : []),
   ];
-  const lines = s.lines.map((l) => `<g class="kd-line kd-line--${l.kind}"><path d="${path(l.points)}"/>${l.head ? head(l.points) : ''}</g>`);
-  const labels = s.labels.map((l) => `<g><rect class="kd-gap${l.lane >= 0 ? ` kd-gap--lane${l.lane % 2 ? ' kd-gap--odd' : ''}` : ''}" x="${num(l.x)}" y="${num(l.y)}" width="${num(l.w)}" height="${num(l.h)}"/>${l.lines.map(words).join('')}</g>`);
+  const lines = s.lines.map((l) => `<g class="kw-line kw-line--${l.kind}"><path d="${path(l.points)}"/>${l.head ? head(l.points) : ''}</g>`);
+  const labels = s.labels.map((l) => `<g><rect class="kw-gap${l.lane >= 0 ? ` kw-gap--lane${l.lane % 2 ? ' kw-gap--odd' : ''}` : ''}" x="${num(l.x)}" y="${num(l.y)}" width="${num(l.w)}" height="${num(l.h)}"/>${l.lines.map(words).join('')}</g>`);
   const boxes = s.boxes.map((b) => `<g>${shape(b)}${b.lines.map(words).join('')}</g>`);
-  const dots = (s.dots ?? []).map((d) => `<circle class="kd-dot${d.strong ? ' kd-dot--strong' : ''}" cx="${num(d.x)}" cy="${num(d.y)}" r="${d.r}"/>${d.no ? `<text class="kd-no" x="${num(d.x)}" y="${num(d.y + 3.3)}" font-size="9" font-weight="600" text-anchor="middle">${d.no}</text>` : ''}`);
-  const patch = (t, more = '') => `<rect class="kd-gap${more}" x="${num(t.x - 3 - (t.anchor === 'end' ? t.w : t.anchor === 'middle' ? t.w / 2 : 0))}" y="${num(t.y - t.size)}" width="${num(t.w + 6)}" height="${num(t.size * 1.3)}"/>`;
-  const titles = s.bands.flatMap((b) => b.lines.map((t) => (b.frame ? patch(t) : '') + words(t))); const grounds = (s.texts ?? []).filter((t) => t.ground).map((t) => patch(t, ' kd-gap--lane'));
+  const dots = (s.dots ?? []).map((d) => `<circle class="kw-dot${d.strong ? ' kw-dot--strong' : ''}" cx="${num(d.x)}" cy="${num(d.y)}" r="${d.r}"/>${d.no ? `<text class="kw-no" x="${num(d.x)}" y="${num(d.y + 3.3)}" font-size="9" font-weight="600" text-anchor="middle">${d.no}</text>` : ''}`);
+  const patch = (t, more = '') => `<rect class="kw-gap${more}" x="${num(t.x - 3 - (t.anchor === 'end' ? t.w : t.anchor === 'middle' ? t.w / 2 : 0))}" y="${num(t.y - t.size)}" width="${num(t.w + 6)}" height="${num(t.size * 1.3)}"/>`;
+  const titles = s.bands.flatMap((b) => b.lines.map((t) => (b.frame ? patch(t) : '') + words(t))); const grounds = (s.texts ?? []).filter((t) => t.ground).map((t) => patch(t, ' kw-gap--lane'));
   return [...back, ...titles, ...lines, ...labels, ...boxes, ...grounds, ...dots, ...(s.texts ?? []).map(words)].join('');
 }
 
@@ -106,7 +106,7 @@ function asText(input, labels) {
   if (input.type === 'sequence') {
     const { participants, messages } = readSequence(input);
     const one = (m) => `<li value="${m.no}">${esc(fill(m.from === m.to ? labels.self : m.kind === 'reply' ? labels.reply : labels.call, { from: participants[m.from].label, to: participants[m.to].label, label: m.label }))}</li>`;
-    return `<ol>${messages.map((m) => (m.when ? `<li class="kd-when">${esc(frameTitle(m, labels))}<ol>${m.messages.map(one).join('')}</ol></li>` : one(m))).join('')}</ol>`;
+    return `<ol>${messages.map((m) => (m.when ? `<li class="kw-when">${esc(frameTitle(m, labels))}<ol>${m.messages.map(one).join('')}</ol></li>` : one(m))).join('')}</ol>`;
   }
   if (input.type === 'quadrant') {
     const q = readQuadrant(input); const say = (p) => li(fill(labels.point, { label: p.label, x: q.x.label ?? q.x.high, y: q.y.label ?? q.y.high, xv: p.x, yv: p.y }));
@@ -126,8 +126,8 @@ function build(input, o) {
   const scene = layout(value, o); const opt = (k) => (value[k] === undefined ? '' : typeof value[k] === 'string' && value[k].trim() ? value[k].trim() : fail(k, 'must be a text'));
   const title = opt('title'); const description = opt('description');
   const h = o.headingLevel; const wide = scene.width > o.width;
-  const svg = `<svg class="kd-svg" viewBox="0 0 ${scene.width} ${scene.height}" width="${scene.width}" height="${scene.height}" role="img" aria-label="${esc(title || value.type)}">${draw(scene)}</svg>`;
-  return { scene, html: `<figure class="kd${o.className ? ` ${esc(o.className)}` : ''}" data-theme="${o.theme}">${title ? `<h${h} class="kd-title">${esc(title)}</h${h}>` : ''}${description ? `<p class="kd-desc">${esc(description)}</p>` : ''}<div class="kd-view"${wide ? ` role="region" tabindex="0" aria-label="${esc(o.labels.scroll)}"` : ''}>${svg}</div>${o.text ? `<details class="kd-text"><summary>${esc(o.labels.asText)}</summary>${asText(value, o.labels)}</details>` : ''}</figure>` };
+  const svg = `<svg class="kw-svg" viewBox="0 0 ${scene.width} ${scene.height}" width="${scene.width}" height="${scene.height}" role="img" aria-label="${esc(title || value.type)}">${draw(scene)}</svg>`;
+  return { scene, html: `<figure class="kw${o.className ? ` ${esc(o.className)}` : ''}" data-theme="${o.theme}">${title ? `<h${h} class="kw-title">${esc(title)}</h${h}>` : ''}${description ? `<p class="kw-desc">${esc(description)}</p>` : ''}<div class="kw-view"${wide ? ` role="region" tabindex="0" aria-label="${esc(o.labels.scroll)}"` : ''}>${svg}</div>${o.text ? `<details class="kw-text"><summary>${esc(o.labels.asText)}</summary>${asText(value, o.labels)}</details>` : ''}</figure>` };
 }
 
 export const renderDiagram = (input, opts) => build(input, options(opts)).html;
@@ -135,14 +135,14 @@ export const renderDiagram = (input, opts) => build(input, options(opts)).html;
 export function mountDiagram(target, input, opts) {
   if (!target || target.nodeType !== 1) throw new DiagramError('target must be a DOM element');
   let given = opts; let o = options(given); let value = input; let scene; let at = 0; let gone = false; const find = (q) => target.querySelector(q);
-  const room = () => given?.width ?? Math.floor(find('.kd-view')?.clientWidth || target.clientWidth || o.width);
+  const room = () => given?.width ?? Math.floor(find('.kw-view')?.clientWidth || target.clientWidth || o.width);
   // A new drawing replaces the old one; what the reader has opened, reached by keyboard or scrolled to stays.
   const show = (width) => {
-    const next = build(value, { ...o, width }); const open = find('.kd-text')?.open ?? false; const left = find('.kd-view')?.scrollLeft ?? 0;
-    const active = target.getRootNode().activeElement; const held = active ? ['.kd-view', '.kd-text summary'].find((q) => find(q) === active) : null;
-    target.innerHTML = next.html; scene = next.scene; at = width; const d = find('.kd-text'); if (d) d.open = open;
-    if (left) find('.kd-view').scrollLeft = left;
-    const again = held && find(held); if (again) { if (held === '.kd-view' && !again.hasAttribute('tabindex')) again.tabIndex = -1; again.focus({ preventScroll: true }); }
+    const next = build(value, { ...o, width }); const open = find('.kw-text')?.open ?? false; const left = find('.kw-view')?.scrollLeft ?? 0;
+    const active = target.getRootNode().activeElement; const held = active ? ['.kw-view', '.kw-text summary'].find((q) => find(q) === active) : null;
+    target.innerHTML = next.html; scene = next.scene; at = width; const d = find('.kw-text'); if (d) d.open = open;
+    if (left) find('.kw-view').scrollLeft = left;
+    const again = held && find(held); if (again) { if (held === '.kw-view' && !again.hasAttribute('tabindex')) again.tabIndex = -1; again.focus({ preventScroll: true }); }
   };
   // Drawn once to learn how much room the frame leaves, and again if that changes the layout.
   const fit = () => { const width = room(); if (width !== at) show(width); };

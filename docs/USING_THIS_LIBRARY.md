@@ -149,7 +149,7 @@ SSR "yes" means that the render function returns its HTML string in plain Node, 
 | `kit-charts` | fluid | max-width: 999px, min-width: 999.02px, max-width: 520px, max-width: 300px, max-width: 240px, max-width: 150px | max-width: 1180px, max-width: 1000px, max-width: 900px, max-width: 720px, max-width: 560px, max-width: 30rem | yes | yes | yes | 2 (`--fill*`, `--kc-*`) | 6 |
 | `kit-dashboard` | fluid | min-width: 1000px, max-width: 999px, max-width: 640px, max-width: 520px, max-width: 400px, max-width: 300px, max-width: 240px, max-width: 150px | max-width: 30rem | yes | yes | yes | - | 6 |
 | `kit-deck` | fluid | max-width: 39.99rem | max-width: 30rem | yes | yes | yes | 8 (`--kk-*`) | 5 |
-| `kit-diagram` | fluid | - | max-width: 30rem | - | yes | yes | 12 (`--kd-*`) | 4 |
+| `kit-diagram` | fluid | - | max-width: 30rem | - | yes | yes | 12 (`--kw-*`) | 4 |
 | `kit-icons` | fluid | - | - | yes | - | - | - | 4 |
 | `kit-map` | fluid | - | max-width: 30rem | - | yes | yes | 10 (`--kx-*`) | 6 |
 | `kit-motion` | - | - | - | yes | - | - | 5 (`--km-*`) | 4 |

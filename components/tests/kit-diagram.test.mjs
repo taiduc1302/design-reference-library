@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import * as kit from '../kit/diagram/index.mjs';
 import { settle } from '../kit/diagram/flow.mjs';
 
@@ -174,3 +174,9 @@ test('layoutDiagram checks its options like the others', () => {
 });
 
 test('the stylesheet asks for nothing from outside', () => assert.doesNotMatch(readFileSync(new URL('../kit/diagram/kit-diagram.css', import.meta.url), 'utf8'), /https?:|@import|url\(/));
+
+test('classes and custom properties begin with kw, and no other kit has those', () => {
+  const kits = new URL('../kit/', import.meta.url); const marks = (s) => new Set([...s.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/(?<![\w-])(?:\.|--)(k[a-z])(?![a-z0-9])/g)].map((m) => m[1]));
+  for (const file of readdirSync(kits, { recursive: true }).map((n) => n.replaceAll('\\', '/')).filter((n) => n.endsWith('.css'))) { const found = marks(readFileSync(new URL(file, kits), 'utf8')); if (file.startsWith('diagram/')) assert.deepEqual([...found], ['kw']); else assert.ok(!found.has('kw'), file); }
+  for (const [name, e] of EXAMPLES) for (const [, names] of renderDiagram(e, { width: 300 }).matchAll(/ class="([^"]*)"/g)) assert.match(names, /^kw[\w-]*( kw-[\w-]+)*$/, name);
+});

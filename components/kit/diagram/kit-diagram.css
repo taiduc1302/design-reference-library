@@ -1,76 +1,76 @@
 /*
  * Diagram kit. The drawing keeps its size, so its text stays readable; where it does not fit, its frame scrolls.
- * Change the look with the custom properties of .kd.
+ * Change the look with the custom properties of .kw.
  */
-.kd {
-  --kd-surface: #FFFFFF; --kd-text: #1F2733; --kd-muted: #566070; --kd-line: #5F6B7C; --kd-edge: #8A95A5; --kd-box: #FFFFFF; --kd-lane: #F1F3F6; --kd-lane-odd: #E9ECF1; --kd-soft: #DEE2E8;
-  --kd-accent: #1D4ED8; --kd-accent-box: #EAF0FD; --kd-focus: #1D4ED8;
-  box-sizing: border-box; min-width: 0; margin: 0; padding: 1rem; background: var(--kd-surface); color: var(--kd-text); color-scheme: light;
-  font: 400 0.875rem/1.45 var(--kd-font, 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif); font-variant-numeric: tabular-nums;
+.kw {
+  --kw-surface: #FFFFFF; --kw-text: #1F2733; --kw-muted: #566070; --kw-line: #5F6B7C; --kw-edge: #8A95A5; --kw-box: #FFFFFF; --kw-lane: #F1F3F6; --kw-lane-odd: #E9ECF1; --kw-soft: #DEE2E8;
+  --kw-accent: #1D4ED8; --kw-accent-box: #EAF0FD; --kw-focus: #1D4ED8;
+  box-sizing: border-box; min-width: 0; margin: 0; padding: 1rem; background: var(--kw-surface); color: var(--kw-text); color-scheme: light;
+  font: 400 0.875rem/1.45 var(--kw-font, 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif); font-variant-numeric: tabular-nums;
 }
 /* Dark on a screen only: paper is white, and a browser prints no ground. */
 @media screen {
-  .kd[data-theme='dark'] {
-    --kd-surface: #14181F; --kd-text: #E8ECF2; --kd-muted: #A8B2C0; --kd-line: #9AA6B6; --kd-edge: #6B7789; --kd-box: #1E2530; --kd-lane: #191F28; --kd-lane-odd: #1F2631; --kd-soft: #2C3440;
-    --kd-accent: #8FB4F8; --kd-accent-box: #1D2C4A; --kd-focus: #9DBDF7; color-scheme: dark;
+  .kw[data-theme='dark'] {
+    --kw-surface: #14181F; --kw-text: #E8ECF2; --kw-muted: #A8B2C0; --kw-line: #9AA6B6; --kw-edge: #6B7789; --kw-box: #1E2530; --kw-lane: #191F28; --kw-lane-odd: #1F2631; --kw-soft: #2C3440;
+    --kw-accent: #8FB4F8; --kw-accent-box: #1D2C4A; --kw-focus: #9DBDF7; color-scheme: dark;
   }
 }
 @media screen and (prefers-color-scheme: dark) {
-  .kd[data-theme='auto'] {
-    --kd-surface: #14181F; --kd-text: #E8ECF2; --kd-muted: #A8B2C0; --kd-line: #9AA6B6; --kd-edge: #6B7789; --kd-box: #1E2530; --kd-lane: #191F28; --kd-lane-odd: #1F2631; --kd-soft: #2C3440;
-    --kd-accent: #8FB4F8; --kd-accent-box: #1D2C4A; --kd-focus: #9DBDF7; color-scheme: dark;
+  .kw[data-theme='auto'] {
+    --kw-surface: #14181F; --kw-text: #E8ECF2; --kw-muted: #A8B2C0; --kw-line: #9AA6B6; --kw-edge: #6B7789; --kw-box: #1E2530; --kw-lane: #191F28; --kw-lane-odd: #1F2631; --kw-soft: #2C3440;
+    --kw-accent: #8FB4F8; --kw-accent-box: #1D2C4A; --kw-focus: #9DBDF7; color-scheme: dark;
   }
 }
-.kd * { box-sizing: border-box; }
-.kd :is(h2, h3, h4, h5, p, ul, ol) { margin: 0; font: inherit; }
-.kd .kd-title { font-size: 1.125rem; font-weight: 650; line-height: 1.3; text-wrap: balance; }
-.kd .kd-desc { color: var(--kd-muted); max-width: 70ch; }
+.kw * { box-sizing: border-box; }
+.kw :is(h2, h3, h4, h5, p, ul, ol) { margin: 0; font: inherit; }
+.kw .kw-title { font-size: 1.125rem; font-weight: 650; line-height: 1.3; text-wrap: balance; }
+.kw .kw-desc { color: var(--kw-muted); max-width: 70ch; }
 /* The numbers of the drawing count from the left, also on a page that is read from the right. */
-.kd .kd-view { margin-top: 0.75rem; overflow-x: auto; direction: ltr; }
-.kd .kd-view:first-child { margin-top: 0; }
-.kd .kd-view:focus-visible, .kd summary:focus-visible { outline: 2px solid var(--kd-focus); outline-offset: 2px; }
+.kw .kw-view { margin-top: 0.75rem; overflow-x: auto; direction: ltr; }
+.kw .kw-view:first-child { margin-top: 0; }
+.kw .kw-view:focus-visible, .kw summary:focus-visible { outline: 2px solid var(--kw-focus); outline-offset: 2px; }
 
-.kd .kd-svg { display: block; max-width: none; font-family: inherit; font-optical-sizing: none; }
-.kd:dir(rtl) .kd-svg { margin-left: auto; }
-.kd .kd-svg text { fill: var(--kd-text); unicode-bidi: plaintext; }
-.kd .kd-svg .kd-muted { fill: var(--kd-muted); }
-.kd .kd-box { fill: var(--kd-box); stroke: var(--kd-edge); stroke-width: 1.25; }
-.kd .kd-box--start, .kd .kd-box--end { stroke: var(--kd-text); stroke-width: 1.5; }
-.kd .kd-box--decision { fill: var(--kd-accent-box); stroke: var(--kd-accent); stroke-width: 1.5; }
-.kd .kd-box--external { stroke-dasharray: 4 3; }
-.kd .kd-box--participant { fill: var(--kd-lane); stroke: var(--kd-edge); }
-.kd .kd-rim, .kd .kd-life, .kd .kd-cross { fill: none; stroke: var(--kd-edge); stroke-width: 1.25; }
-.kd .kd-life { stroke: var(--kd-soft); stroke-width: 1.5; }
-.kd .kd-line path { fill: none; stroke: var(--kd-line); stroke-width: 1.5; }
-.kd .kd-line .kd-head { fill: var(--kd-line); stroke: none; }
-.kd .kd-line--dashed path:first-child { stroke-dasharray: 5 4; }
-.kd .kd-line--strong path { stroke: var(--kd-accent); stroke-width: 2.25; }
-.kd .kd-line--strong .kd-head { fill: var(--kd-accent); }
+.kw .kw-svg { display: block; max-width: none; font-family: inherit; font-optical-sizing: none; }
+.kw:dir(rtl) .kw-svg { margin-left: auto; }
+.kw .kw-svg text { fill: var(--kw-text); unicode-bidi: plaintext; }
+.kw .kw-svg .kw-muted { fill: var(--kw-muted); }
+.kw .kw-box { fill: var(--kw-box); stroke: var(--kw-edge); stroke-width: 1.25; }
+.kw .kw-box--start, .kw .kw-box--end { stroke: var(--kw-text); stroke-width: 1.5; }
+.kw .kw-box--decision { fill: var(--kw-accent-box); stroke: var(--kw-accent); stroke-width: 1.5; }
+.kw .kw-box--external { stroke-dasharray: 4 3; }
+.kw .kw-box--participant { fill: var(--kw-lane); stroke: var(--kw-edge); }
+.kw .kw-rim, .kw .kw-life, .kw .kw-cross { fill: none; stroke: var(--kw-edge); stroke-width: 1.25; }
+.kw .kw-life { stroke: var(--kw-soft); stroke-width: 1.5; }
+.kw .kw-line path { fill: none; stroke: var(--kw-line); stroke-width: 1.5; }
+.kw .kw-line .kw-head { fill: var(--kw-line); stroke: none; }
+.kw .kw-line--dashed path:first-child { stroke-dasharray: 5 4; }
+.kw .kw-line--strong path { stroke: var(--kw-accent); stroke-width: 2.25; }
+.kw .kw-line--strong .kw-head { fill: var(--kw-accent); }
 /* The line of a label stops at the words: a patch in the colour of the ground. */
-.kd .kd-gap { fill: var(--kd-surface); }
-.kd .kd-gap--lane { fill: var(--kd-lane); }
-.kd .kd-gap--odd { fill: var(--kd-lane-odd); }
-.kd .kd-lane { fill: var(--kd-lane); }
-.kd .kd-lane--odd { fill: var(--kd-lane-odd); }
-.kd .kd-frame { fill: none; stroke: var(--kd-edge); stroke-dasharray: 2 3; }
-.kd .kd-plot { fill: var(--kd-lane); }
-.kd .kd-cross { stroke: var(--kd-soft); }
-.kd .kd-dot { fill: var(--kd-line); stroke: var(--kd-lane); stroke-width: 1.5; }
-.kd .kd-dot--strong { fill: var(--kd-accent); }
-.kd .kd-svg .kd-no { fill: var(--kd-surface); }
+.kw .kw-gap { fill: var(--kw-surface); }
+.kw .kw-gap--lane { fill: var(--kw-lane); }
+.kw .kw-gap--odd { fill: var(--kw-lane-odd); }
+.kw .kw-lane { fill: var(--kw-lane); }
+.kw .kw-lane--odd { fill: var(--kw-lane-odd); }
+.kw .kw-frame { fill: none; stroke: var(--kw-edge); stroke-dasharray: 2 3; }
+.kw .kw-plot { fill: var(--kw-lane); }
+.kw .kw-cross { stroke: var(--kw-soft); }
+.kw .kw-dot { fill: var(--kw-line); stroke: var(--kw-lane); stroke-width: 1.5; }
+.kw .kw-dot--strong { fill: var(--kw-accent); }
+.kw .kw-svg .kw-no { fill: var(--kw-surface); }
 
-.kd .kd-text { margin-top: 0.75rem; }
-.kd .kd-text summary { width: fit-content; min-height: 1.5rem; color: var(--kd-muted); cursor: pointer; }
-.kd .kd-text :is(ul, ol) { margin-top: 0.375rem; padding-left: 1.375rem; max-width: 75ch; }
-.kd .kd-text .kd-when { list-style: none; }
+.kw .kw-text { margin-top: 0.75rem; }
+.kw .kw-text summary { width: fit-content; min-height: 1.5rem; color: var(--kw-muted); cursor: pointer; }
+.kw .kw-text :is(ul, ol) { margin-top: 0.375rem; padding-left: 1.375rem; max-width: 75ch; }
+.kw .kw-text .kw-when { list-style: none; }
 @media (forced-colors: active) {
-  .kd .kd-svg :is(text, .kd-muted) { fill: CanvasText; }
-  .kd .kd-gap { fill: Canvas; }
-  .kd .kd-box, .kd .kd-lane, .kd .kd-plot { fill: Canvas; stroke: CanvasText; }
-  .kd .kd-line path, .kd :is(.kd-life, .kd-rim, .kd-cross, .kd-frame) { stroke: CanvasText; }
-  .kd .kd-line .kd-head, .kd .kd-dot { fill: CanvasText; }
-  .kd .kd-line--strong path { stroke: Highlight; }
-  .kd .kd-svg .kd-no { fill: Canvas; }
+  .kw .kw-svg :is(text, .kw-muted) { fill: CanvasText; }
+  .kw .kw-gap { fill: Canvas; }
+  .kw .kw-box, .kw .kw-lane, .kw .kw-plot { fill: Canvas; stroke: CanvasText; }
+  .kw .kw-line path, .kw :is(.kw-life, .kw-rim, .kw-cross, .kw-frame) { stroke: CanvasText; }
+  .kw .kw-line .kw-head, .kw .kw-dot { fill: CanvasText; }
+  .kw .kw-line--strong path { stroke: Highlight; }
+  .kw .kw-svg .kw-no { fill: Canvas; }
 }
 /* On paper nothing scrolls: a drawing wider than the page is made smaller, and a title stays with its drawing. */
-@media print { .kd { break-inside: avoid; } .kd .kd-text { display: none; } .kd .kd-view { overflow: visible; } .kd .kd-svg { max-width: 100%; height: auto; } }
+@media print { .kw { break-inside: avoid; } .kw .kw-text { display: none; } .kw .kw-view { overflow: visible; } .kw .kw-svg { max-width: 100%; height: auto; } }
