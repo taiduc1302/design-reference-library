@@ -101,12 +101,12 @@ The same input is `examples[1]` of all three schemas; `examples[0]` is the first
 | `SOURCE` | constant (object) | – |  |
 | `CELL_COLORS` | constant (object) | – | _BgColor / _TextColor of the gap and YoY measures. |
 | `SPARK_YEARS` | constant (object) | – | XMinYear / XMaxYear of the sparkline measure (hard-coded in the source). |
-| `daxSub` | `daxSub(a, b)` | 2 | a - b with DAX BLANK (null) semantics: |
-| `computeGapModel` | `computeGapModel(input)` | 1 | "Page 1 - Ranking Display Gap": |
-| `computeYoyModel` | `computeYoyModel(input)` | 1 | "Page 1 - Ranking YoY Display": |
+| `daxSub` | `daxSub(a, b)` | 2 | a - b with DAX BLANK (null) semantics: BLANK - BLANK = BLANK, otherwise BLANK counts as 0. |
+| `computeGapModel` | `computeGapModel(input)` | 1 | "Page 1 - Ranking Display Gap": the row city's value minus the all-cities benchmark for CurrentYear; blue for the three largest gaps, red for the three smallest (ties included). |
+| `computeYoyModel` | `computeYoyModel(input)` | 1 | "Page 1 - Ranking YoY Display": the row city's change from CurrentYear - 1; blue / red for the three largest / smallest changes among all cities. |
 | `gapCellSvg` | `gapCellSvg(input)` | 1 |  |
 | `yoyCellSvg` | `yoyCellSvg(input)` | 1 |  |
-| `computeSparklineModel` | `computeSparklineModel(input)` | 1 | "Page 1 - Ranking Display Sparkline": |
+| `computeSparklineModel` | `computeSparklineModel(input)` | 1 | "Page 1 - Ranking Display Sparkline": the row city's metric 2015-2024 as an area line in a 84 x 22 viewBox, plus a dot for the selected year (blue when it did not fall from the year before, red otherwise). |
 | `sparklineCellSvg` | `sparklineCellSvg(input, options = {})` | 1 | The SVG of SVGImageURL ('%23' written as '#'). |
 | `renderGapCell` | `renderGapCell(input)` | 1 | The measures' return values as encoded data URIs (D1); '' where the sparkline measure returns BLANK(). |
 | `renderYoyCell` | `renderYoyCell(input)` | 1 |  |
@@ -114,10 +114,10 @@ The same input is `examples[1]` of all three schemas; `examples[0]` is the first
 | `gapCellLabel` | `gapCellLabel(input, options = {})` | 1 | Text alternatives (the source images have none; D4). |
 | `yoyCellLabel` | `yoyCellLabel(input, options = {})` | 1 |  |
 | `sparklineCellLabel` | `sparklineCellLabel(input, options = {})` | 1 |  |
-| `renderGapCellImage` | `renderGapCellImage(input, opts)` | 2 | &lt;img&gt; strings at the table image size (CSS: |
+| `renderGapCellImage` | `renderGapCellImage(input, opts)` | 2 | &lt;img&gt; strings at the table image size (CSS: img.crc). |
 | `renderYoyCellImage` | `renderYoyCellImage(input, opts)` | 2 |  |
 | `renderSparklineCellImage` | `renderSparklineCellImage(input, opts = {})` | 1 |  |
-| `mountRankingCell` | `mountRankingCell(target, kind, input, options = {})` | 3 | Mount one cell image into `target` (e.g. |
+| `mountRankingCell` | `mountRankingCell(target, kind, input, options = {})` | 3 | Mount one cell image into `target` (e.g. a &lt;td&gt;). |
 <!-- usage:end api -->
 
 Each cell exists in five forms; `X` stands for `Gap`, `Yoy` or `Sparkline`:

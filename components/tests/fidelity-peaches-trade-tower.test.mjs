@@ -118,6 +118,66 @@ test('selected country: a short form is refused, a name found in no list is repo
   assert.ok(!renderTradeTower(select('Marisoll'), { idPrefix: 't5' }).includes('Check the spelling'));
 });
 
+test('selected country: a name that is itself listed is a full name, also when it is the short form of another one', () => {
+  // The FAOSTAT shape: the total "China" produces, only the part "China, mainland" exports; DEFAULT aliases shorten the part to "China".
+  const row = (name, valueUsd) => ({ name, valueUsd, quantityTonnes: valueUsd / 1000 });
+  const input = {
+    globalProductionTonnes: 20e6, globalExportTonnes: 2e6,
+    producers: ['China', 'Spain', 'Italy', 'Chile'].map((name, i) => ({ name, productionTonnes: 4e6 - i, exportTonnes: 1e5 })),
+    exporters: [row('China, mainland', 5e8), row('Spain', 4e8), row('Italy', 3e8)],
+    selectedCountry: { name: 'China', productionTonnes: 4e6 },
+  };
+  for (const aliases of [undefined, { 'China, mainland': 'China' }]) {
+    const m = computeTowerModel({ ...input, aliases });
+    assert.equal(m.topTip, 'China: $0 (0K tonnes), #– of 3.');
+    // Drawn as the measure draws it: two rows with one name. The model says so, with the names as they are in the lists.
+    assert.deepEqual(m.rankRows.map((r) => `${r.pos} ${r.name} ${r.val}`), [' China $0', '1 China $500M', '2 Spain $400M']);
+    const twins = ['The ranking names two countries "China": "China" and "China, mainland" have the same short form. Give one of them another name in aliases.'];
+    assert.deepEqual(m.warnings, twins);
+    assert.deepEqual(computeTowerModel({ ...input, aliases, ranking: 'distinct' }).warnings, twins);
+  }
+  assert.deepEqual(computeTowerModel({ ...input, aliases: { 'China, mainland': 'China (mainland)' } }).warnings, []);
+  const both = { ...input, selectedCountry: null, exporters: [row('China', 6e8), ...input.exporters] };
+  assert.match(computeTowerModel(both).warnings.join(), /^The ranking names two countries "China": "China" and "China, mainland"/);
+  // A short form that no list holds is still refused.
+  assert.throws(() => computeTowerModel({ ...input, producers: input.producers.map((p) => (p.name === 'China' ? { ...p, name: 'Greece' } : p)) }), { name: 'RangeError', message: 'selectedCountry.name must be the full name "China, mainland", not its short form "China"' });
+});
+
+test('a country named like a member of Object.prototype keeps its name', () => {
+  for (const name of ['constructor', 'toString', '__proto__', 'hasOwnProperty']) {
+    const rename = (list) => list.map((c, i) => (i === 0 ? { ...c, name } : c));
+    const input = { ...BASE_TOWER, producers: rename(BASE_TOWER.producers), exporters: rename(BASE_TOWER.exporters), selectedCountry: { name, productionTonnes: 1e6 } };
+    const m = computeTowerModel(input);
+    assert.deepEqual([m.topValue, m.rankRows[0].name], [name, name]);
+    assert.ok(m.gap.some((g) => g.name === name));
+    assert.doesNotMatch(renderTradeTower(input, { idPrefix: 'p' }), /native code|\[object/);
+  }
+});
+
+test('sparse: true draws the rows there are; without it too few rows still throw (PPG-4)', () => {
+  const few = { ...BASE_TOWER, producers: BASE_TOWER.producers.slice(0, 2), exporters: BASE_TOWER.exporters.slice(0, 1) };
+  assert.throws(() => computeTowerModel(few), { name: 'RangeError', message: 'producers must contain at least 4 countries with production > 0' });
+  assert.throws(() => computeTowerModel({ ...few, producers: BASE_TOWER.producers, sparse: false }), { name: 'RangeError', message: 'exporters must contain at least 3 countries with value > 0' });
+  const m = computeTowerModel({ ...few, sparse: true });
+  assert.equal(m.gap.length, 2);
+  assert.deepEqual(m.rankRows.map((r) => `${r.pos} ${r.name} ${r.pct}`), ['1 Veloria 100']);
+  assert.deepEqual(m.warnings, [
+    'UNTAPPED lists 2 of 4 producers: no other country in producers has a production above 0.',
+    'The ranking has 1 of 3 countries: no other country in exporters has a value above 0.',
+  ]);
+  const none = { globalProductionTonnes: 0, globalImportTonnes: 0, producers: [], importers: [], flow: 'import', sparse: true };
+  const e = computeTowerModel(none);
+  assert.deepEqual([e.k1Value, e.k1Tip, e.topLabel, e.topValue, e.topDelta, e.topTip, e.rankRows, e.gap], ['–', 'No production is recorded, so there is no trade share.', 'TOP IMPORTER', '–', '$0/year', 'No imports are recorded.', [], []]);
+  assert.doesNotMatch(renderTradeTower(none, { idPrefix: 's' }) + renderTradeTower({ ...none, selectedCountry: { name: 'Veloria', productionTonnes: 0 } }, { idPrefix: 's' }), /undefined|null|NaN|Infinity/);
+  // With enough rows the option changes nothing.
+  assert.equal(renderTradeTower({ ...BASE_TOWER, sparse: true }, { idPrefix: 's' }), renderTradeTower(BASE_TOWER, { idPrefix: 's' }));
+  assert.throws(() => computeTowerModel({ ...BASE_TOWER, sparse: 'yes' }), { name: 'TypeError', message: 'sparse must be true or false' });
+});
+
+test('null options are no options', () => {
+  assert.match(renderTradeTower(BASE_TOWER, null), /^<section class="wtt"/);
+});
+
 test('single-country ranking: the source repeats a selected #1 or #2; the model says so and ranking "distinct" lists the next rank (TWR-3)', () => {
   const select = (name, extra = {}) => ({ ...BASE_TOWER, ...extra, selectedCountry: { name, productionTonnes: 1_380_000 } });
   const rows = (input) => computeTowerModel(input).rankRows.map((r) => `${r.pos} ${r.name}`);

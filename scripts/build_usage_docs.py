@@ -100,6 +100,26 @@ def match_paren(text: str, start: int) -> int:
     raise DocError('unbalanced parenthesis in module source')
 
 
+def first_sentence(text: str) -> str:
+    """`text` up to its first full stop. A colon does not end a sentence, nor does a stop in brackets, quotes, a code span or "e.g."."""
+    depth, closing, i = 0, None, 0
+    while i < len(text):
+        ch = text[i]
+        if closing:
+            closing = None if ch == closing else closing
+        elif ch in '`"' and ch in text[i + 1:]:
+            closing = ch
+        elif ch in '([{':
+            depth += 1
+        elif ch in ')]}':
+            depth = max(0, depth - 1)
+        elif ch == '.' and not depth and (i + 1 == len(text) or text[i + 1].isspace()):
+            if not re.search(r'\b(e\.g|i\.e|vs|cf|incl|approx)$', text[:i]):
+                return text[:i + 1]
+        i += 1
+    return text
+
+
 def jsdoc_before(source: str, pos: int) -> str:
     """First sentence of the /** ... */ block that ends right before `pos`, or ''."""
     head = source[:pos].rstrip()
@@ -114,9 +134,7 @@ def jsdoc_before(source: str, pos: int) -> str:
         if line.strip().startswith('@'):
             break
         text.append(line.strip())
-    summary = ' '.join(t for t in text if t)
-    first = re.match(r'(.+?[.:])(\s|$)', summary)
-    return (first.group(1) if first else summary).strip()
+    return first_sentence(' '.join(t for t in text if t))
 
 
 def source_signatures(source: str) -> dict:

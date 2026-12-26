@@ -97,6 +97,7 @@ function requireState(value, path) {
 export function normalizeInput(input) {
   if (!input || typeof input !== 'object') throw new TypeError('input must be an object');
   const rawLabels = input.labels ?? {};
+  if (typeof rawLabels !== 'object' || Array.isArray(rawLabels)) throw new TypeError('labels must be an object');
   const labels = {};
   for (const key of Object.keys(DEFAULT_LABELS)) labels[key] = rawLabels[key] == null ? DEFAULT_LABELS[key] : text(rawLabels[key], `labels.${key}`);
 
@@ -325,7 +326,8 @@ function dotsMarkup(m, state, labels) {
  * controls, no live region): pass `interactive: true` only when the markup
  * will be mounted by mountWithWithoutToggle.
  */
-export function renderWithWithoutToggle(input, { idPrefix, interactive = false, state, headingLevel = 2 } = {}) {
+export function renderWithWithoutToggle(input, options = {}) {
+  const { idPrefix, interactive = false, state, headingLevel = 2 } = options ?? {};
   const m = normalizeInput(input);
   const id = resolveId(idPrefix);
   const s = state == null ? m.initialState : requireState(state, 'state');
@@ -357,6 +359,7 @@ ${m.footnote ? `<p class="wwt-footnote">${escapeHtml(m.footnote)}</p>` : ''}${in
  */
 export function mountWithWithoutToggle(target, input, options = {}) {
   if (!target || typeof target.replaceChildren !== 'function') throw new TypeError('target must be a DOM element');
+  options ??= {}; // null means no options
   const doc = target.ownerDocument;
   const win = doc.defaultView;
   const idPrefix = resolveId(options.idPrefix);

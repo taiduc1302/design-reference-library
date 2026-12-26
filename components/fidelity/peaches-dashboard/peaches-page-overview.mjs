@@ -20,7 +20,7 @@ export const OVERVIEW = {
   },
   compute(model, ctx, s) {
     const kpi = overviewKpiInput(model, ctx, s.metric, { sourceLabel: s.sourceLabel, heroImageUrl: s.heroImageUrl });
-    return { kpi, kpiModel: computeKpiRowModel(kpi), trend: overviewTrend(model, ctx, s.metric), share: continentalShare(model, ctx, s.metric), map: overviewMapValues(model, ctx, s.metric) };
+    return { kpi, kpiModel: computeKpiRowModel(kpi), trend: overviewTrend(model, ctx, s.metric, s.firstYear), share: continentalShare(model, ctx, s.metric), map: overviewMapValues(model, ctx, s.metric) };
   },
   visuals: {
     trend: (m, s, idp) => renderTrendChart(m.trend, { idPrefix: `${idp}-tc` }),

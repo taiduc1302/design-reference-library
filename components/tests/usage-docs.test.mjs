@@ -496,6 +496,35 @@ test('listingRows reads a table from an exported constant', () => {
   assert.throws(() => listingValue('steps|size', { row: {} }), /unknown listing filter/);
 });
 
+test('source comments in the api tables are whole sentences (USG-1)', () => {
+  const cases = [
+    ['accessibility.md: change lightness only (hue kept) until every background passes. The rest is not shown.', 'accessibility.md: change lightness only (hue kept) until every background passes.'],
+    ['Hidden unless `open: true`. It covers its container.', 'Hidden unless `open: true`.'],
+    ['Mount one image into `target` (e.g. a <td>). Second sentence.', 'Mount one image into `target` (e.g. a <td>).'],
+    ['The change, e.g. "+53 pts. vs without". Second.', 'The change, e.g. "+53 pts. vs without".'],
+    ['Exported for tests (see SOURCE.md. D2) and tools. Second.', 'Exported for tests (see SOURCE.md. D2) and tools.'],
+    ['Scale by 0.5 at 1.25 width', 'Scale by 0.5 at 1.25 width'],
+    ['A lone " or ` or ( does not hide the end', 'A lone " or ` or ( does not hide the end'],
+    ['', ''],
+  ];
+  const proc = runPython(['-c', `
+import json, sys
+sys.path.insert(0, 'scripts')
+import build_usage_docs as b
+source = '// module\\n/**\\n * Two\\n * lines: joined. Not shown.\\n * @param {object} y\\n */\\nexport function f(y) {}\\n'
+print(json.dumps({'cases': [b.first_sentence(c[0]) for c in json.loads(sys.argv[1])], 'f': b.source_signatures(source)['f'][2]}))
+`, JSON.stringify(cases)]);
+  assert.equal(proc.status, 0, proc.stderr);
+  const out = JSON.parse(proc.stdout);
+  assert.deepEqual(out.cases, cases.map(([, expected]) => expected));
+  assert.equal(out.f, 'Two lines: joined.');
+  // No api table of a usage page shows a comment that breaks off at a colon.
+  for (const { entry, doc } of loaded) {
+    const cut = [...doc.matchAll(/<!-- usage:begin api[^>]*-->([\s\S]*?)<!-- usage:end api -->/g)].flatMap((m) => m[1].split('\n')).filter((row) => /: \|$/.test(row));
+    assert.deepEqual(cut, [], entry.doc);
+  }
+});
+
 test('css-groups, classes and listing blocks of the generator: coverage rules', () => {
   const script = `
 import json, sys

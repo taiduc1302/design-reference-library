@@ -111,6 +111,37 @@ test('tutorial: how-to-read trigger is a disclosure button with the theme art', 
   assert.ok(!/https?:\/\/(?!www\.w3\.org)/.test(decodeURIComponent(Object.values(BUTTON_ART.trigger).join(''))));
 });
 
+test('tutorial: null options are no options (WPT-1); accessible names fall back or throw (WPT-2)', () => {
+  assert.match(renderTutorialGuide('overview', null), /^<div class="wpt" id="wpt-\d+" data-variant="panel" data-guide="overview" hidden>/);
+  assert.equal(renderHowToReadButton(null), renderHowToReadButton());
+  const names = (labels) => [...renderTutorialGuide('overview', { idPrefix: 'n', labels }).matchAll(/aria-label="([^"]*)"/g)].map((m) => m[1]);
+  assert.deepEqual(names({ close: null, contents: undefined }), ['Close guide', 'Guide contents']);
+  assert.deepEqual(names({ close: 'Fermer' }), ['Fermer', 'Guide contents']);
+  for (const [labels, message] of [
+    [{ contents: 5 }, 'labels.contents must be a non-empty string'], [{ close: '' }, 'labels.close must be a non-empty string'],
+    ['Fermer', 'labels must be an object'], [['Fermer'], 'labels must be an object'],
+  ]) assert.throws(() => names(labels), { name: 'TypeError', message });
+  assert.throws(() => renderHowToReadButton({ label: 5 }), { name: 'TypeError', message: 'label must be a non-empty string' });
+  // The mount checks the names before it touches the host.
+  const host = { append() { throw new Error('touched'); } };
+  assert.throws(() => mountTutorialGuide(host, 'overview', { labels: { trigger: 7 } }), { name: 'TypeError', message: 'labels.trigger must be a non-empty string' });
+});
+
+test('tutorial: the handle tells whether the guide is open, and open() stays a method (WPT-3)', () => {
+  // The smallest host the mount needs; the real behaviour is checked in Chromium by scripts/qa_fidelity_misc_templates.py.
+  const layer = { hidden: true, querySelectorAll: () => [], querySelector: () => null, contains: () => false, remove() {} };
+  const doc = { defaultView: null, activeElement: null, body: null, addEventListener() {}, removeEventListener() {}, createElement: () => ({ content: { firstElementChild: layer } }) };
+  const host = { ownerDocument: doc, children: [], style: {}, append() {}, addEventListener() {}, removeEventListener() {} };
+  const guide = mountTutorialGuide(host, 'overview', null);
+  assert.equal(guide.isOpen, false);
+  assert.equal(typeof guide.open, 'function');
+  guide.open();
+  assert.deepEqual([guide.isOpen, layer.hidden], [true, false]);
+  guide.toggle();
+  assert.deepEqual([guide.isOpen, layer.hidden], [false, true]);
+  guide.destroy();
+});
+
 test('tutorial: mount rejects a missing host', () => {
   assert.throws(() => mountTutorialGuide(null, 'overview'), TypeError);
 });
@@ -269,6 +300,24 @@ test('donut: text alternative, escaping and validation', () => {
   assert.throws(() => computeDonutModel({ segments: [{ label: 'a', value: -1 }], valueText: '1' }), RangeError);
   assert.throws(() => computeDonutModel({ segments: [{ label: 'a', value: 1 }] }), TypeError);
   assert.throws(() => mountTestDonut(null, DONUT_BASE), TypeError);
+});
+
+test('donut: ids are unique and checked, null options are no options (WTD-1)', () => {
+  const id = (html) => /<title id="([^"]+)">/.exec(html)[1];
+  const seen = [donutSvg(DONUT_BASE), donutSvg(DONUT_BASE), donutSvg(DONUT_BASE, null), renderTestDonut(DONUT_BASE), renderTestDonut(DONUT_BASE, null)].map(id);
+  assert.equal(new Set(seen).size, seen.length, seen.join(' '));
+  for (const s of seen) assert.match(s, /^wtd-\d+-t$/);
+  assert.equal(id(donutSvg(DONUT_BASE, { idPrefix: 'harbour' })), 'harbour-t');
+  for (const idPrefix of ['a b', '1a', '"><b>', 5]) assert.throws(() => donutSvg(DONUT_BASE, { idPrefix }), { name: 'TypeError', message: /^idPrefix must start with a letter/ });
+});
+
+test('donut: a value of the wrong type is a TypeError, an endless sum is refused, an empty caption leaves no gap (WTD-2)', () => {
+  const values = (...list) => ({ ...DONUT_BASE, segments: list.map((value, i) => ({ label: `Part ${i + 1}`, value })) });
+  for (const bad of ['5', null, undefined, NaN, Infinity]) assert.throws(() => computeDonutModel(values(1, bad)), { name: 'TypeError', message: 'segments[1].value must be a finite number' });
+  assert.throws(() => computeDonutModel(values(0)), { name: 'RangeError', message: 'segments[0].value must be a positive number' });
+  assert.throws(() => computeDonutModel(values(1e308, 1e308)), { name: 'RangeError', message: 'segments: the sum of the values is too large' });
+  assert.match(donutSvg({ ...values(1), label: '' }), /<title id="[^"]+">63\.2%\. Part 1 100%<\/title>/);
+  assert.match(donutSvg(values(1)), /<title id="[^"]+">SHARE 63\.2%\. Part 1 100%<\/title>/);
 });
 
 // ================================================================ city-shared/metric-image (Field-Parameter---Icon-URL)

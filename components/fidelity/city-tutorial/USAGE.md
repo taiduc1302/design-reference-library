@@ -95,14 +95,14 @@ The same input is `examples[1]` of [`input.schema.json`](./input.schema.json).
 | Export | Signature | `length` | Source comment |
 |---|---|---|---|
 | `CANVAS` | constant (object) | – | Canvas of every City report page (section width/height). |
-| `MEASURES` | constant (object) | – | The 23 measures: |
-| `TUTORIALS` | constant (object) | – | Per report page: |
+| `MEASURES` | constant (object) | – | The 23 measures: source path, measure name, step label, title, plain-text body, progress width. |
+| `TUTORIALS` | constant (object) | – | Per report page: its 7 steps (source measure, copy, card visual box, arrow, buttons, target box). |
 | `SOURCE` | constant (object) | – |  |
 | `computeTutorialStep` | `computeTutorialStep(input)` | 1 |  |
-| `renderTutorialCard` | `renderTutorialCard(measureKey, options = {})` | 1 | One measure's card (the HTML Content visual's content): |
-| `arrowPoints` | `arrowPoints({ w, h, angle })` | 1 | Power BI "triangleRight": |
-| `renderTutorialStep` | `renderTutorialStep(input, options = {})` | 1 | Static markup of one step: |
-| `mountTutorial` | `mountTutorial(target, options = {})` | 1 | Opens the tutorial of a report page over `target` (an element covering the 1280 x 720 canvas; it is made position: |
+| `renderTutorialCard` | `renderTutorialCard(measureKey, options = {})` | 1 | One measure's card (the HTML Content visual's content): step label, title, lead, blocks, progress bar. |
+| `arrowPoints` | `arrowPoints({ w, h, angle })` | 1 | Power BI "triangleRight": a right triangle whose right angle sits bottom-left at 0°; the rotation angle turns it clockwise and the shape is refitted to its box (MEASURED on temporal-analysis.png: at 90° the right angle is top-left, legs along the top and left edges). |
+| `renderTutorialStep` | `renderTutorialStep(input, options = {})` | 1 | Static markup of one step: page dimming, the step card at its report position, arrow and buttons. |
+| `mountTutorial` | `mountTutorial(target, options = {})` | 1 | Opens the tutorial of a report page over `target` (an element covering the 1280 x 720 canvas; it is made position: relative if static). |
 <!-- usage:end api -->
 
 - **`mountTutorial(target, options)`** opens the tutorial over `target` and returns a handle. `target` is the element that covers the page (it is made `position: relative` while the tutorial is open if it was static; its other children stay). Options:

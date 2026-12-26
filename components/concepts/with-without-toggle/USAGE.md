@@ -117,7 +117,7 @@ The same input is `examples[1]` of [`input.schema.json`](./input.schema.json); `
 | `escapeHtml` | `escapeHtml(value)` | 1 |  |
 | `formatNumber` | `formatNumber(value, decimals = 0)` | 1 | Fixed decimals, en-US grouping, never "-0". |
 | `withUnit` | `withUnit(formatted, unit)` | 2 | "91%", "0.5 days", "4.5 h" |
-| `formatDelta` | `formatDelta(metric, labels = DEFAULT_LABELS)` | 1 | Change from the "without" state to the "with" state, e.g. |
+| `formatDelta` | `formatDelta(metric, labels = DEFAULT_LABELS)` | 1 | Change from the "without" state to the "with" state, e.g. "+53 pts vs without". |
 | `splitGeometry` | `splitGeometry(values, scale, width = BAR_W)` | 2 | Segment rectangles and gap positions of the split bar (viewBox units) for part values. |
 | `dotDelays` | `dotDelays(from, to, total, step = MOTION.dotStep)` | 3 | Per-dot transition delays (ms) for a change from `from` to `to` open dots. |
 | `washGeometry` | `washGeometry(panel, origin)` | 2 | Circle that grows from `origin` (centre of the chosen option) until it covers `panel`. |
@@ -126,7 +126,7 @@ The same input is `examples[1]` of [`input.schema.json`](./input.schema.json); `
 | `valuesFor` | `valuesFor(model, state)` | 2 | Numbers shown in a state, in render order. |
 | `lerpValues` | `lerpValues(a, b, t)` | 3 |  |
 | `figureLabels` | `figureLabels(model, state)` | 2 | Accessible names that describe the final state of each figure. |
-| `renderWithWithoutToggle` | `renderWithWithoutToggle(input, { idPrefix, interactive = false, state, headingLevel = 2 } = {})` | 1 | Render the component as an HTML string. |
+| `renderWithWithoutToggle` | `renderWithWithoutToggle(input, options = {})` | 1 | Render the component as an HTML string. |
 | `mountWithWithoutToggle` | `mountWithWithoutToggle(target, input, options = {})` | 2 | Mount the interactive component into `target` (any static markup already in it is replaced). |
 | `mount` | `mount(…)` | 2 | Re-export. |
 | `render` | `render(…)` | 1 | Re-export. |
@@ -155,8 +155,8 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 | `title` | string | yes | – | Heading of the component (an h2 unless the headingLevel option says otherwise). It is also the accessible name of the section. Limits: not blank. |
 | `intro` | string \| null | no | – | Paragraph under the title. Optional. Limits: not blank. |
 | `footnote` | string \| null | no | – | Small line under the panel, for example a source or a caveat. Optional. Limits: not blank. |
-| `initialState` | "without" \| "with" | no | `"with"` | The state shown first, and the only one a page without JavaScript shows. |
-| `labels` | object | no | – | Wording of the control and of the small notes. Any member may be left out or null and keeps its default; a member that is given must be a non-blank string. |
+| `initialState` | "without" \| "with" \| null | no | `"with"` | The state shown first, and the only one a page without JavaScript shows. null is the same as leaving it out. |
+| `labels` | object \| null | no | – | Wording of the control and of the small notes. null or left out: every default. Any member may be left out or null and keeps its default; a member that is given must be a non-blank string. |
 | `labels.group` | string \| null | no | – | Name of the two-option control for assistive technology (not visible). Default "Compare". Limits: not blank. |
 | `labels.without` | string \| null | no | – | Label of the first option. Default "Without". Limits: not blank. |
 | `labels.with` | string \| null | no | – | Label of the second option. Default "With". Limits: not blank. |
@@ -175,7 +175,7 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 | `states.with.headline` | string | yes | – | Headline of the panel in the "with" state (a heading one level below the title). Limits: not blank. |
 | `states.with.summary` | string \| null | no | – | Paragraph under the headline. Optional. Limits: not blank. |
 | `states.with.announce` | string \| null | no | – | Sentence a screen reader hears after the reader switches to this state (interactive mode only). Default: the "with" label followed by a full stop. Keep it short. Limits: not blank. |
-| `metrics` | array of object | no | – | Up to four stat tiles; none when missing or empty. Two columns from 420 px component width. Limits: at most 4 items. |
+| `metrics` | array of object \| null | no | – | Up to four stat tiles; none when missing, null or empty. Two columns from 420 px component width. Limits: at most 4 items. |
 | `metrics[].id` | string | yes | – | Key of the tile, unique among the metrics: a lower-case letter, then lower-case letters, digits or "-", at most 32 characters. Written to the data-metric attribute. Limits: pattern `^[a-z][a-z0-9-]{0,31}$`. |
 | `metrics[].label` | string | yes | – | Name of the metric. Limits: not blank. |
 | `metrics[].unit` | string \| null | no | – | Unit after the value. "%" is set tight against the number, anything else after a space. Optional; an empty string throws. Limits: not blank. |
@@ -208,6 +208,7 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 | `title` = `"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…` | any text longer than 400 characters | `RangeError` | `title is longer than 400 characters` |
 | `eyebrow` = `""` | an optional text that is given but empty (leave it out or pass null) | `TypeError` | `eyebrow must be a non-empty string` |
 | `initialState` = `"on"` | not one of the two state names | `RangeError` | `initialState must be "without" or "with"` |
+| `labels` = `"With"` | not an object (also an array) | `TypeError` | `labels must be an object` |
 | `labels.with` = `5` | a label that is given but is not a non-blank string | `TypeError` | `labels.with must be a non-empty string` |
 | `states` missing | states missing | `TypeError` | `states.without is required` |
 | `states.without` missing | a state missing or not an object | `TypeError` | `states.without is required` |
@@ -243,9 +244,12 @@ Validation stops at the first fault and names its path.
 | Input | Result (no error) |
 |---|---|
 | `initialState` missing | The "with" state is shown first. |
+| `initialState` = `null` | null is the same as leaving it out. |
 | `initialState` = `"without"` | The "without" state is shown first; each metric carries the baseline note. |
 | `labels` missing | Default wording: "Without", "With", "Baseline", "vs without" and the default static note. |
+| `labels` = `null` | null is the same as leaving it out. |
 | `metrics` missing | No stat tiles. |
+| `metrics` = `null` | null is the same as leaving it out. |
 | `dots` missing | No dot figure; the bar figure stays. |
 | `split` = `null` | null is the same as leaving the figure out. |
 | `metrics[0].with` = `64` | Equal values: the change note reads "No change" and the suffix. |
@@ -253,7 +257,7 @@ Validation stops at the first fault and names its path.
 | `footnote` missing | No line under the panel. |
 <!-- usage:end fallbacks -->
 
-Not validated: a `labels` value that is not an object (a string there is ignored and the defaults are used); whether the numbers of the two states belong together.
+Not validated: whether the numbers of the two states belong together.
 
 ## Hard-wired copy
 

@@ -90,12 +90,12 @@ The same input is `examples[1]` of [`input.schema.json`](./input.schema.json); `
 | Export | Signature | `length` | Source comment |
 |---|---|---|---|
 | `SOURCE` | constant (object) | – |  |
-| `RANK_DIMENSIONS` | constant (object) | – | Per-measure strings; `order` is the RANKX order of the rank measure (ASC: |
+| `RANK_DIMENSIONS` | constant (object) | – | Per-measure strings; `order` is the RANKX order of the rank measure (ASC: lower value ranks first). |
 | `denseRank` | `denseRank(values, city, order)` | 3 | RANKX(ALL(City), value, , order, DENSE) for the city; null when the city has no value (BLANK). |
-| `formatSignedPercent` | `formatSignedPercent(ratio)` | 1 | FORMAT(x, "+0.0%;-0.0%;0%"): |
+| `formatSignedPercent` | `formatSignedPercent(ratio)` | 1 | FORMAT(x, "+0.0%;-0.0%;0%"): three sections, zero prints "0%". |
 | `computeRankCardModel` | `computeRankCardModel(input)` | 1 |  |
 | `renderRankCard` | `renderRankCard(input, options = {})` | 1 | Static markup shows the final rank (the source shows 0 until its script runs; D2). |
-| `countUp` | `countUp(el, target, { steps = 60, duration = 1200, schedule = (fn, ms) => setInterval(fn, ms), cancel = (t) => clearInterval(t) } = {})` | 2 | The source script's count-up: |
+| `countUp` | `countUp(el, target, { steps = 60, duration = 1200, schedule = (fn, ms) => setInterval(fn, ms), cancel = (t) => clearInterval(t) } = {})` | 2 | The source script's count-up: 60 steps over 1.2 s, value = min(ceil(target / 60 * step), target). |
 | `mountRankCard` | `mountRankCard(target, input, options = {})` | 2 | Hover (as source), focus or touch tap reveal the insights; Esc dismisses; the rank counts up unless reduced motion. |
 <!-- usage:end api -->
 

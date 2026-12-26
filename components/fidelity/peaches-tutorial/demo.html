@@ -69,7 +69,7 @@
   const set = document.querySelector('#guides');
   let guide = null;
   const mount = (key) => {
-    const wasOpen = guide?.open;
+    const wasOpen = guide?.isOpen;
     guide?.destroy();
     guide = mountTutorialGuide(region, TUTORIAL_STATES[key] ?? key, { triggerHost: slot, idPrefix: `demo-${key}` });
     if (document.querySelector('input[name=face]:checked').value === 'declared') guide.element.classList.add('demo-declared');

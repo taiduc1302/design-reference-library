@@ -162,7 +162,7 @@ Text classes, size in points per report resolution (an empty cell: the source gi
 
 ## 4. Component stylings
 
-- Shape presets (21) and button presets (9) are classes: .pbi-shape--* and .pbi-btn--*. Eight of the thirty are not specified by the source and were chosen here (deviation D4 in SOURCE.md).
+- Shape presets (21) and button presets (9) are classes: .pbi-shape--* and .pbi-btn--*. Eleven of the thirty are not specified by the source and were chosen here (deviation D4 in SOURCE.md).
 - Put class pbi-theme on a container; data-mode, data-mood, data-border and data-resolution select the variant.
 
 The library holds 1 items in this look. Copy one with `python scripts/export_component.py --id <id> --out <folder>`; each has a `SOURCE.md` with its deviations and, where written, a `USAGE.md` with a tested input schema.

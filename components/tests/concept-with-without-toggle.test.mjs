@@ -206,6 +206,13 @@ test('CSS is scoped, has motion and forced-colour handling and no external resou
   for (const selector of selectors) assert.match(selector, /^\.wwt($|[.[:\s])/, `unscoped selector: ${selector}`);
 });
 
+test('labels must be an object (WWT-1); null options are no options', () => {
+  for (const labels of ['With', 5, true, ['With']]) assert.throws(() => normalizeInput({ ...BASE_INPUT, labels }), { name: 'TypeError', message: 'labels must be an object' });
+  assert.deepEqual(normalizeInput({ ...BASE_INPUT, labels: null }).labels, normalizeInput({ ...BASE_INPUT, labels: {} }).labels);
+  const stable = (html) => html.replace(/wwt-\d+/g, 'wwt-n');
+  assert.equal(stable(renderWithWithoutToggle(BASE_INPUT, null)), stable(renderWithWithoutToggle(BASE_INPUT)));
+});
+
 function luminance(hex) {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;

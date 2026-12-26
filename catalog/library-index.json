@@ -7111,7 +7111,7 @@
       "limits": [
         "Put class=\"pbi-theme\" on a container; data-mode=\"dark\" switches mode.",
         "Several default pairs fail WCAG contrast for the example inputs (listed in SOURCE.md N-pbi-2); the engine's wcag-aa mode fixes them when selected.",
-        "8 of 30 presets are not specified upstream and were chosen from the same author's Peaches theme (material deviation D4)."
+        "11 of 30 presets are not specified upstream and were chosen from the same author's Peaches theme (material deviation D4)."
       ],
       "export_files": [
         "LICENSE",

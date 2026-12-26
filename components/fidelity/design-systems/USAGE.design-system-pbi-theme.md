@@ -124,15 +124,15 @@ The same input is `examples[1]` of [`design-system-pbi-theme.input.schema.json`]
 | `relativeLuminance` | `relativeLuminance(hex)` | 1 |  |
 | `contrastRatio` | `contrastRatio(a, b)` | 2 |  |
 | `ratio` | `ratio(a, b)` | 2 | Contrast truncated to 2 decimals (a failure is never rounded up to a pass). |
-| `adjustForContrast` | `adjustForContrast(color, backgrounds, target, darker)` | 4 | accessibility.md: |
-| `isWarm` | `isWarm(h, s)` | 2 | Choice N-pbi-3: |
+| `adjustForContrast` | `adjustForContrast(color, backgrounds, target, darker)` | 4 | accessibility.md: change lightness only (hue and saturation kept) until every background passes. |
+| `isWarm` | `isWarm(h, s)` | 2 | Choice N-pbi-3: "warm" = hue in [0, 70) or [330, 360) and saturation &gt;= 20 %. |
 | `generatePalette` | `generatePalette(input)` | 1 | Generate the 37-slot palette (+ focus and on_accent) for one background mode. |
 | `paletteToCssVariables` | `paletteToCssVariables(palette)` | 1 | CSS custom properties (name -&gt; value) for a generated palette, matching pbi-theme.css names. |
 | `TEXT_CLASSES_PT` | constant (object) | – | Documented text-class sizes (visual-types.md) and the documented scale formula, for comparison. |
-| `scaleByFormula` | `scaleByFormula(base, height)` | 2 | visual-types.md "Scale formula: |
+| `scaleByFormula` | `scaleByFormula(base, height)` | 2 | visual-types.md "Scale formula: size_new = size_base * (resolution_height / 720). Round to nearest 0.5pt." |
 <!-- usage:end api -->
 
-- **`generatePalette(input)`** returns `{ palette, meta }`. `palette` has the 37 slots named in `SLOT_IDS` plus `focus` and `on_accent`, each a lower-case `#rrggbb` string. `meta` has `warm_secondary` (boolean), `data_hue_shifts` (derived chart colours whose hue was moved by 30° steps to keep them apart) and `accessibility_adjustments` (`{ token, before, after, target }` for every colour an accessibility mode changed). The input is described below.
+- **`generatePalette(input)`** returns `{ palette, meta }`. `palette` has the 37 slots named in `SLOT_IDS` plus `focus` and `on_accent`, each a lower-case `#rrggbb` string. `meta` has `warm_secondary` (boolean), `data_hue_shifts` (derived chart colours whose hue was moved by 30° steps to keep them apart) and `accessibility_adjustments` (`{ token, before, after, target }` for every colour an accessibility mode changed) and `warnings` (sentences; empty unless the primary is a grey, black or white). The input is described below.
 - **`paletteToCssVariables(palette)`** returns an object of 39 custom property names and values (`bg1` becomes `--pbi-bg1`, `text_black` becomes `--pbi-text-black`, `on_accent` becomes `--pbi-on-accent`). It does not touch the DOM: set them yourself, on the element that has `class="pbi-theme"`.
 - Colour helpers, usable on their own: `normHex` (3 or 6 digits to `#rrggbb`), `hexToRgb`, `hexToHsl`, `hslToHex`, `relativeLuminance`, `contrastRatio` (WCAG, unrounded), `ratio` (the same cut to two decimals, so a failure is never rounded up to a pass), `adjustForContrast(color, backgrounds, target, darker)` (returns the adjusted colour, or `null` when no lightness reaches the target), `isWarm(hue, saturation)`.
 - `scaleByFormula(base, height)` is the source's size formula for other canvas heights. It disagrees with the source's own table (N-pbi-5); the stylesheet uses the table (`TEXT_CLASSES_PT`).
@@ -159,12 +159,12 @@ Schema: [`design-system-pbi-theme.input.schema.json`](./design-system-pbi-theme.
 | Input | Why | Error | Message |
 |---|---|---|---|
 | `the input` = `null` | input is not an object (null, a string, a number, no argument) | `TypeError` | `input must be an object with primary, secondary and tertiary` |
-| `primary` missing | a brand colour is missing (the message does not say which) | `TypeError` | `not a hex colour: undefined` |
-| `secondary` missing | a brand colour is missing | `TypeError` | `not a hex colour: undefined` |
-| `tertiary` missing | a brand colour is missing | `TypeError` | `not a hex colour: undefined` |
-| `secondary` = `"orange"` | a colour name | `TypeError` | `not a hex colour: orange` |
-| `secondary` = `"rgb(232, 131, 58)"` | any CSS colour syntax other than hex | `TypeError` | `not a hex colour: rgb(232, 131, 58)` |
-| `secondary` = `"#e8833aff"` | hex with an alpha channel (8 or 4 digits) | `TypeError` | `not a hex colour: #e8833aff` |
+| `primary` missing | a brand colour is missing | `TypeError` | `primary must be a hex colour such as #c96a3a, got undefined` |
+| `secondary` missing | a brand colour is missing | `TypeError` | `secondary must be a hex colour such as #c96a3a, got undefined` |
+| `tertiary` missing | a brand colour is missing | `TypeError` | `tertiary must be a hex colour such as #c96a3a, got undefined` |
+| `secondary` = `"orange"` | a colour name | `TypeError` | `secondary must be a hex colour such as #c96a3a, got orange` |
+| `secondary` = `"rgb(232, 131, 58)"` | any CSS colour syntax other than hex | `TypeError` | `secondary must be a hex colour such as #c96a3a, got rgb(232, 131, 58)` |
+| `secondary` = `"#e8833aff"` | hex with an alpha channel (8 or 4 digits) | `TypeError` | `secondary must be a hex colour such as #c96a3a, got #e8833aff` |
 | `mode` = `"Dark"` | anything but the two lower-case words | `TypeError` | `mode must be light or dark, got Dark` |
 | `mode` = `null` | null (only a missing member takes the default) | `TypeError` | `mode must be light or dark, got null` |
 | `accessibility` = `"protanopia"` | protanopia, deuteranopia or tritanopia | `RangeError` | `protanopia: the source gives qualitative guidance only; not implemented (SOURCE.md)` |
@@ -183,7 +183,7 @@ Schema: [`design-system-pbi-theme.input.schema.json`](./design-system-pbi-theme.
 | `primary` = `" 12324A "` | No #, upper case and spaces around it: read as #12324a. |
 | `secondary` = `"#e83"` | Three digits are doubled: #ee8833. |
 | `primary` = `123456` | A number is turned into text and read as hex digits (#123456). The schema asks for a string. |
-| `primary` = `"#808080"` | A grey primary has no hue; hue 0 is used with the fixed saturations, so the neutrals turn slightly red. |
+| `primary` = `"#808080"` | A grey primary has no hue; hue 0 is used with the fixed saturations, so the neutrals turn slightly red. meta.warnings says so. |
 | `secondary` = `"#2a9d8f"` | A secondary that is not warm: warn falls back to amber. |
 <!-- usage:end fallbacks -->
 
@@ -275,9 +275,8 @@ Known gaps:
 
 ## Limits and deviations worth knowing
 
-- A grey, black or white primary has no hue; the engine uses hue 0 with the fixed saturations of the source, so the neutrals come out slightly red (`#808080` gives `text_black` `#1a1414`).
+- A grey, black or white primary has no hue; the engine uses hue 0 with the fixed saturations of the source, so the neutrals come out slightly red (`#808080` gives `text_black` `#1a1414`). `meta.warnings` says so; the palette is the source's formula, unchanged (N-pbi-13).
 - Borders, shadow and disabled colours have no dark formula in the source: dark mode keeps the light greys (N-pbi-7).
-- A missing brand colour is reported as `not a hex colour: undefined`, without the name of the member.
 - The engine exists twice, in JavaScript here and in Python in the build script; a test compares both on 50 combinations of colours, mode and accessibility mode.
 - The owner has not reviewed this look; its status is `SOURCE_ADAPTATION_PENDING`.
 - Defects found while writing this file are listed in [`docs/handoff/usage-docs.md`](../../../docs/handoff/usage-docs.md).

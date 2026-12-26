@@ -90,13 +90,13 @@ The same input is `examples[1]` of [`input.schema.json`](./input.schema.json); `
 | `SOURCE` | constant (object) | – |  |
 | `TOWER_ALIASES` | constant (object) | – | Source substitution chain for ranking names (_R1.._R3, _SelCountry). |
 | `computeTowerModel` | `computeTowerModel(input)` | 1 |  |
-| `renderTradeTower` | `renderTradeTower(input, { idPrefix } = {})` | 1 |  |
+| `renderTradeTower` | `renderTradeTower(input, options = {})` | 1 |  |
 | `mountTradeTower` | `mountTradeTower(target, input, options = {})` | 2 |  |
 <!-- usage:end api -->
 
 - **`renderTradeTower(input, { idPrefix })`** returns one `<section class="wtt" data-flow="export|import">` as a string. `idPrefix` (optional) is the stem of the ids linking tiles to their headings and explanations; default `wtt-<n>` from a counter that grows with every call. It must start with a letter and hold only letters, digits, `-` and `_` (at most 64 characters); anything else throws `TypeError`.
 - **`mountTradeTower(target, input, options)`** renders into `target` (replacing its children) and returns `{ update(nextInput), destroy() }`. `update` needs a complete input and re-renders everything (focus inside the tower and a tapped-open explanation are lost; the fade-in animation runs again). `destroy` removes the two listeners and empties `target`. Throws `TypeError: target must be a DOM element` when `target` has no `replaceChildren`.
-- **`computeTowerModel(input)`** returns the display strings (`k1Value`, `k1Delta`, `gap[]`, `topLabel`, `rankRows[]`, …) and `warnings`, a list of sentences about input that is drawn as the source draws it but is probably not what you meant (today: a selected country that is in none of the lists, and a ranking that names one country twice). The list is empty for ordinary input and is never printed on the tower: read it in a test or log it. Useful for tests and for building another view.
+- **`computeTowerModel(input)`** returns the display strings (`k1Value`, `k1Delta`, `gap[]`, `topLabel`, `rankRows[]`, …) and `warnings`, a list of sentences about input that is drawn as the source draws it but is probably not what you meant (today: a selected country that is in none of the lists, a ranking that names one country twice or two countries with the same short form, and with `sparse: true` a table with fewer rows than the source shows). The list is empty for ordinary input and is never printed on the tower: read it in a test or log it. Useful for tests and for building another view.
 - No events or callbacks. The flow and the selected country are inputs: change them with `update`.
 - `SOURCE` and `TOWER_ALIASES` are frozen constants.
 
@@ -111,16 +111,16 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 | `globalProductionTonnes` | number | yes | – | World production in tonnes. Printed in millions with one decimal ("8.4M tonnes"); denominator of TRADE PENETRATION and of each producer's share. 0 prints "0%" everywhere it divides. |
 | `globalExportTonnes` | number \| null | in the export flow | – | World exported quantity in tonnes. Numerator of TRADE PENETRATION in the export flow; printed in millions with one decimal from 1 000 000 ("2.3M tonnes"), otherwise in whole thousands ("950K tonnes"). Not read in the import flow, where it may be left out or null; a value that is given must still be a number. |
 | `globalImportTonnes` | number \| null | in the import flow | – | World imported quantity in tonnes. Numerator of TRADE PENETRATION in the import flow. Not read in the export flow, where it may be left out or null; a value that is given must still be a number. |
-| `producers` | array of object | yes | – | Producing countries, any order. Rows with productionTonnes ≤ 0 are dropped; the four largest fill the UNTAPPED table. Fewer than four remaining rows throw. Limits: at least 4 items. |
+| `producers` | array of object | yes | – | Producing countries, any order. Rows with productionTonnes ≤ 0 are dropped; the four largest fill the UNTAPPED table. At least four rows must remain, unless sparse is true. |
 | `producers[].name` | string | yes | – | Country name; one line with an ellipsis when too long. Shortened by aliases and by a built-in map (United States of America → USA, Russian Federation → Russia, Türkiye → Turkey). Limits: not blank. |
 | `producers[].productionTonnes` | number | yes | – | Production in tonnes; printed as a whole-percent share of globalProductionTonnes ("37%"). |
 | `producers[].exportTonnes` | number | yes | – | Exported quantity in tonnes; exportTonnes / productionTonnes is the EXP% column (whole percent), red when below 5 %. |
-| `exporters` | array of object \| null | in the export flow | – | Exporting countries with their trade, any order; sorted by valueUsd, rows with valueUsd ≤ 0 dropped. The export flow needs at least three remaining rows. The import flow does not read the list: it may be left out or null, but a list that is given is checked row by row. |
+| `exporters` | array of object \| null | in the export flow | – | Exporting countries with their trade, any order; sorted by valueUsd, rows with valueUsd ≤ 0 dropped. The export flow needs at least three remaining rows, unless sparse is true. The import flow does not read the list: it may be left out or null, but a list that is given is checked row by row. |
 | `exporters[].name` | string | yes | – | Country name; shortened by aliases; one line with an ellipsis in the ranking, wraps in the large tile. Limits: not blank. |
 | `exporters[].valueUsd` | number | yes | – | Trade value in US dollars per year. Printed as "$1.08B" from one billion (up to two decimals), otherwise "$187.5M" (up to one decimal); the selected country also uses "$…K" and plain dollars. The percentage in the ranking is the share of the sum of the whole list. |
 | `exporters[].quantityTonnes` | number | yes | – | Traded quantity in tonnes, printed in the explanation as "352K tonnes" or "1.2M tonnes". For the selected country it is also the numerator of its penetration. |
 | `exporters[].flagUrl` | string \| null | no | – | 24 × 15 px image after the country in the third tile; only the flag of the displayed country (leader or selected) is used. Accepted: https: URLs, paths starting with /, ./ or ../, data:image/(png\|jpeg\|webp\|svg+xml). Anything else is dropped without an error. |
-| `importers` | array of object \| null | in the import flow | – | Importing countries, same shape and rules as exporters. The import flow needs at least three remaining rows; the export flow does not read the list. |
+| `importers` | array of object \| null | in the import flow | – | Importing countries, same shape and rules as exporters. The import flow needs at least three remaining rows, unless sparse is true; the export flow does not read the list. |
 | `importers[].name` | string | yes | – | Country name; shortened by aliases; one line with an ellipsis in the ranking, wraps in the large tile. Limits: not blank. |
 | `importers[].valueUsd` | number | yes | – | Trade value in US dollars per year. Printed as "$1.08B" from one billion (up to two decimals), otherwise "$187.5M" (up to one decimal); the selected country also uses "$…K" and plain dollars. The percentage in the ranking is the share of the sum of the whole list. |
 | `importers[].quantityTonnes` | number | yes | – | Traded quantity in tonnes, printed in the explanation as "352K tonnes" or "1.2M tonnes". For the selected country it is also the numerator of its penetration. |
@@ -130,7 +130,8 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 | `selectedCountry.productionTonnes` | number | yes | – | The country's production in tonnes; denominator of its own penetration. 0 or less: the country percentage is left out and the explanation prints "–". |
 | `selectedCountry.flagUrl` | string \| null | no | – | Used only when the matching list row has no flagUrl. Same URL rules as the list rows. |
 | `ranking` | "source" \| "distinct" \| null | no | `"source"` | Rows of GLOBAL RANKING in single-country mode; ignored without selectedCountry. "source": the selected country, then ranks 1 and 2, exactly as the source measure prints them. "distinct": the selected country, then the two best of the other countries with their own ranks ("1 A, 2 B, 3 C" for a selected leader, "2 B, 1 A, 3 C" for a selected runner-up); for a country ranked third or lower both give the same rows. Missing or null: "source". |
-| `aliases` | object \| null | no | – | Full name → short name, merged over the built-in map (USA, Russia, Iran, Turkey, China). |
+| `sparse` | boolean \| null | no | `false` | true: draw what there is when fewer than four producers or three trading countries have a value, instead of throwing. Missing rows are left out, an empty ranking shows "–" and "$0/year", and computeTowerModel(input).warnings says how many rows are missing. Missing, null or false: such input throws. |
+| `aliases` | object \| null | no | – | Full name → short name, merged over the built-in map (USA, Russia, Iran, Turkey, China). When two listed countries get the same short form ("China" and "China, mainland") the ranking prints both under it, as the source does, and computeTowerModel(input).warnings names them; an entry here tells them apart. |
 | `aliases.<key>` | string | no | – | Short name printed instead of the key. |
 <!-- usage:end input -->
 
@@ -166,6 +167,7 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 | `selectedCountry.name` = `"Ansel Quay"` | the short (alias) form of a country that is in one of the lists, when no list holds that short name itself (a rule JSON Schema cannot express) | `RangeError` | `selectedCountry.name must be the full name "Ansel Quay Free Port", not its short form "Ansel Quay"` |
 | `selectedCountry.productionTonnes` missing | selectedCountry given without its production | `TypeError` | `selectedCountry.productionTonnes must be a finite number` |
 | `ranking` = `"unique"` | not "source" or "distinct" | `RangeError` | `ranking must be "source" or "distinct"` |
+| `sparse` = `"yes"` | not true, false or null | `TypeError` | `sparse must be true or false` |
 <!-- usage:end throws -->
 
 ### What is accepted silently
@@ -186,6 +188,7 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 | `exporters` missing | Accepted in the import flow, which does not read the list. |
 | `importers` missing | Accepted in the export flow (the first example), which does not read the list. |
 | `globalImportTonnes` missing | Accepted in the export flow, which does not read it. |
+| `sparse` = `true` | With four producers and three trading countries nothing changes. |
 <!-- usage:end fallbacks -->
 
 Not validated: negative quantities, producers whose production exceeds `globalProductionTonnes` (shares above 100 %), duplicate country names (each row is ranked separately).
@@ -259,6 +262,7 @@ Known gaps:
 
 - Exactly four producers and three ranked countries are shown; longer lists only affect the percentages (the ranking percentage is a share of the whole list's value).
 - With a selected country the ranking is "selected, #1, #2", as in the source: a selected #1 or #2 is listed twice, and #3 disappears. `computeTowerModel(input).warnings` reports it; `ranking: 'distinct'` lists the selected country and then the two best of the others ("1, 2, 3" for a selected leader).
+- Fewer than four producers or three trading countries throw, because a half-empty tower usually means wrong data. For a year or a selection that can be thin or empty pass `sparse: true`: the rows that exist are drawn, an empty ranking shows "–" and "$0/year", and `computeTowerModel(input).warnings` counts what is missing.
 - Each flow needs its own pair: `globalExportTonnes` and `exporters` for the export flow, `globalImportTonnes` and `importers` for the import flow. The other pair may be left out; if you switch the flow with `update`, pass both.
 - Money and quantity scales are fixed (`$…B`, `$…M`, `K tonnes`, `M tonnes`), US number format, no locale option. A value of 999.96 million prints `$1000M`.
 - Only the displayed country's flag is used; flags on other rows are ignored.

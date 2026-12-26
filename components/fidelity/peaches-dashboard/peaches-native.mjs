@@ -88,10 +88,11 @@ const CHEVRON = "<svg class='wopd-dd__chev' viewBox='0 0 16 16' width='13' heigh
 
 /**
  * Dropdown slicer. options: [{ value, label, level? }]; `value` null = all. Popup is a listbox (keyboard: Enter/Space
- * opens, arrows move, Enter selects, Esc closes) - the slicer's own popup, restyled minimally.
+ * opens, arrows move, Enter selects, Esc closes) - the slicer's own popup, restyled minimally. `selectedLabel` is shown
+ * when the selected value is none of the options (a year without rows, an unknown country).
  */
-export function renderDropdownSlicer({ id, label, options, selected, field }) {
-  const current = options.find((o) => o.value === selected) ?? options[0];
+export function renderDropdownSlicer({ id, label, options, selected, field, selectedLabel }) {
+  const current = options.find((o) => o.value === selected) ?? (selectedLabel != null ? { label: selectedLabel } : options[0]);
   return `<div class='wopd-dd' data-field='${esc(field)}'>
 <button type='button' class='wopd-dd__btn' id='${esc(id)}-btn' aria-haspopup='listbox' aria-expanded='false' aria-controls='${esc(id)}-list' aria-label='${esc(label)}: ${esc(current.label)}'><span class='wopd-dd__val'>${esc(current.label)}</span>${CHEVRON}</button>
 <ul class='wopd-dd__list' id='${esc(id)}-list' role='listbox' aria-label='${esc(label)}' tabindex='-1' hidden>${options.map((o, i) => `<li role='option' id='${esc(id)}-o${i}' class='wopd-dd__opt' data-level='${o.level ?? 0}' data-value='${esc(o.value ?? '')}' aria-selected='${o.value === selected}'>${esc(o.label)}</li>`).join('')}</ul>

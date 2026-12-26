@@ -88,7 +88,7 @@ The same input is `examples[1]` of [`input.schema.json`](./input.schema.json); `
 | Export | Signature | `length` | Source comment |
 |---|---|---|---|
 | `SOURCE` | constant (object) | – |  |
-| `TONES` | constant (object) | – | Card tones: |
+| `TONES` | constant (object) | – | Card tones: the three alert colours of the measures (and the matching 15 % border). |
 | `ICONS` | constant (object) | – | Icon bodies copied from the measures (13 px, stroke 2.5). |
 | `computeInsightsPanelModel` | `computeInsightsPanelModel(input)` | 1 |  |
 | `computeNotificationsModel` | `computeNotificationsModel(input)` | 1 |  |

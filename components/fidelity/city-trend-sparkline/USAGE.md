@@ -82,7 +82,7 @@ The `input` literal is `examples[1]` of [`input.schema.json`](./input.schema.jso
 | `sparklineLabel` | `sparklineLabel(input)` | 1 |  |
 | `renderSparklineImage` | `renderSparklineImage(input, options)` | 2 |  |
 | `mountSparkline` | `mountSparkline(target, input, options = {})` | 2 | Mount an &lt;img&gt;; follows prefers-reduced-motion (no SMIL animation when reduced). |
-| `sparklineSvgFromRows` | `sparklineSvgFromRows(rows, { gradId = 'gradBase', animate = true, bullets = true, dot = null, axis = null, colors = {} } = {})` | 1 | The sparkline of the measure for any series: |
+| `sparklineSvgFromRows` | `sparklineSvgFromRows(rows, { gradId = 'gradBase', animate = true, bullets = true, dot = null, axis = null, colors = {} } = {})` | 1 | The sparkline of the measure for any series: the same VAR arithmetic (x = 5 + INT(74 * t), y = 4 + INT(16 * (value - min) / range), range 1 for a flat series) and the same elements, attributes and SMIL animations as sparklineSvg above and dimensionSparklineSvg (city-dimension-card). |
 <!-- usage:end api -->
 
 All functions take the same input object.

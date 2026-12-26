@@ -46,15 +46,19 @@
     "initialState": {
       "enum": [
         "without",
-        "with"
+        "with",
+        null
       ],
       "default": "with",
-      "description": "The state shown first, and the only one a page without JavaScript shows."
+      "description": "The state shown first, and the only one a page without JavaScript shows. null is the same as leaving it out."
     },
     "labels": {
-      "type": "object",
+      "type": [
+        "object",
+        "null"
+      ],
       "additionalProperties": false,
-      "description": "Wording of the control and of the small notes. Any member may be left out or null and keeps its default; a member that is given must be a non-blank string.",
+      "description": "Wording of the control and of the small notes. null or left out: every default. Any member may be left out or null and keeps its default; a member that is given must be a non-blank string.",
       "properties": {
         "group": {
           "type": [
@@ -219,9 +223,12 @@
       }
     },
     "metrics": {
-      "type": "array",
+      "type": [
+        "array",
+        "null"
+      ],
       "maxItems": 4,
-      "description": "Up to four stat tiles; none when missing or empty. Two columns from 420 px component width.",
+      "description": "Up to four stat tiles; none when missing, null or empty. Two columns from 420 px component width.",
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -439,6 +446,15 @@
       "when": "not one of the two state names",
       "error": "RangeError",
       "message": "initialState must be \"without\" or \"with\""
+    },
+    {
+      "pointer": "/labels",
+      "mutation": {
+        "set": "With"
+      },
+      "when": "not an object (also an array)",
+      "error": "TypeError",
+      "message": "labels must be an object"
     },
     {
       "pointer": "/labels/with",
@@ -688,6 +704,16 @@
     {
       "pointer": "/initialState",
       "mutation": {
+        "set": null
+      },
+      "contains": [
+        "data-state=\"with\""
+      ],
+      "result": "null is the same as leaving it out."
+    },
+    {
+      "pointer": "/initialState",
+      "mutation": {
         "set": "without"
       },
       "contains": [
@@ -707,12 +733,35 @@
       "result": "Default wording: \"Without\", \"With\", \"Baseline\", \"vs without\" and the default static note."
     },
     {
+      "pointer": "/labels",
+      "mutation": {
+        "set": null
+      },
+      "contains": [
+        ">Without<",
+        ">With<",
+        "Showing: With. The comparison switch needs JavaScript.",
+        "vs without"
+      ],
+      "result": "null is the same as leaving it out."
+    },
+    {
       "pointer": "/metrics",
       "mutation": "remove",
       "notContains": [
         "wwt-metrics"
       ],
       "result": "No stat tiles."
+    },
+    {
+      "pointer": "/metrics",
+      "mutation": {
+        "set": null
+      },
+      "notContains": [
+        "wwt-metrics"
+      ],
+      "result": "null is the same as leaving it out."
     },
     {
       "pointer": "/dots",

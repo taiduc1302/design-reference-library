@@ -41,8 +41,7 @@
     },
     "producers": {
       "type": "array",
-      "minItems": 4,
-      "description": "Producing countries, any order. Rows with productionTonnes ≤ 0 are dropped; the four largest fill the UNTAPPED table. Fewer than four remaining rows throw.",
+      "description": "Producing countries, any order. Rows with productionTonnes ≤ 0 are dropped; the four largest fill the UNTAPPED table. At least four rows must remain, unless sparse is true.",
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -73,7 +72,7 @@
         "array",
         "null"
       ],
-      "description": "Exporting countries with their trade, any order; sorted by valueUsd, rows with valueUsd ≤ 0 dropped. The export flow needs at least three remaining rows. The import flow does not read the list: it may be left out or null, but a list that is given is checked row by row.",
+      "description": "Exporting countries with their trade, any order; sorted by valueUsd, rows with valueUsd ≤ 0 dropped. The export flow needs at least three remaining rows, unless sparse is true. The import flow does not read the list: it may be left out or null, but a list that is given is checked row by row.",
       "items": {
         "$ref": "#/$defs/partner"
       },
@@ -84,7 +83,7 @@
         "array",
         "null"
       ],
-      "description": "Importing countries, same shape and rules as exporters. The import flow needs at least three remaining rows; the export flow does not read the list.",
+      "description": "Importing countries, same shape and rules as exporters. The import flow needs at least three remaining rows, unless sparse is true; the export flow does not read the list.",
       "items": {
         "$ref": "#/$defs/partner"
       },
@@ -129,6 +128,14 @@
       "default": "source",
       "description": "Rows of GLOBAL RANKING in single-country mode; ignored without selectedCountry. \"source\": the selected country, then ranks 1 and 2, exactly as the source measure prints them. \"distinct\": the selected country, then the two best of the other countries with their own ranks (\"1 A, 2 B, 3 C\" for a selected leader, \"2 B, 1 A, 3 C\" for a selected runner-up); for a country ranked third or lower both give the same rows. Missing or null: \"source\"."
     },
+    "sparse": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "default": false,
+      "description": "true: draw what there is when fewer than four producers or three trading countries have a value, instead of throwing. Missing rows are left out, an empty ranking shows \"–\" and \"$0/year\", and computeTowerModel(input).warnings says how many rows are missing. Missing, null or false: such input throws."
+    },
     "aliases": {
       "type": [
         "object",
@@ -138,7 +145,7 @@
         "type": "string",
         "description": "Short name printed instead of the key."
       },
-      "description": "Full name → short name, merged over the built-in map (USA, Russia, Iran, Turkey, China)."
+      "description": "Full name → short name, merged over the built-in map (USA, Russia, Iran, Turkey, China). When two listed countries get the same short form (\"China\" and \"China, mainland\") the ranking prints both under it, as the source does, and computeTowerModel(input).warnings names them; an entry here tells them apart."
     }
   },
   "if": {
@@ -161,8 +168,7 @@
         "type": "number"
       },
       "importers": {
-        "type": "array",
-        "minItems": 3
+        "type": "array"
       }
     }
   },
@@ -176,11 +182,56 @@
         "type": "number"
       },
       "exporters": {
-        "type": "array",
-        "minItems": 3
+        "type": "array"
       }
     }
   },
+  "allOf": [
+    {
+      "$comment": "Enough rows for the two tables, unless sparse is true.",
+      "if": {
+        "properties": {
+          "sparse": {
+            "const": true
+          }
+        },
+        "required": [
+          "sparse"
+        ]
+      },
+      "else": {
+        "properties": {
+          "producers": {
+            "minItems": 4
+          }
+        },
+        "if": {
+          "properties": {
+            "flow": {
+              "const": "import"
+            }
+          },
+          "required": [
+            "flow"
+          ]
+        },
+        "then": {
+          "properties": {
+            "importers": {
+              "minItems": 3
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "exporters": {
+              "minItems": 3
+            }
+          }
+        }
+      }
+    }
+  ],
   "$defs": {
     "partner": {
       "type": "object",
@@ -471,6 +522,15 @@
       "when": "not \"source\" or \"distinct\"",
       "error": "RangeError",
       "message": "ranking must be \"source\" or \"distinct\""
+    },
+    {
+      "pointer": "/sparse",
+      "mutation": {
+        "set": "yes"
+      },
+      "when": "not true, false or null",
+      "error": "TypeError",
+      "message": "sparse must be true or false"
     }
   ],
   "x-fallbacks": [
@@ -598,6 +658,17 @@
       "result": "Accepted in the export flow, which does not read it.",
       "contains": [
         "data-flow=\"export\""
+      ]
+    },
+    {
+      "pointer": "/sparse",
+      "mutation": {
+        "set": true
+      },
+      "result": "With four producers and three trading countries nothing changes.",
+      "contains": [
+        "UNTAPPED",
+        "GLOBAL RANKING"
       ]
     }
   ],
