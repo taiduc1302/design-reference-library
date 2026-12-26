@@ -185,3 +185,69 @@ test('rendering is pure: same input, same markup, input untouched', () => {
   assert.equal(renderSchedule(EXAMPLE_SCHEDULE), renderSchedule(structuredClone(EXAMPLE_SCHEDULE))); assert.equal(JSON.stringify(EXAMPLE_SCHEDULE), before);
   assert.doesNotMatch(readFileSync(new URL('../kit/schedule/kit-schedule.css', import.meta.url), 'utf8'), /https?:|@import/);
 });
+
+test('plain text: a task whose name begins with the word of a setting stays a task; settings are read in their own form', () => {
+  const read = (more) => resolveSchedule(parseSchedule(`gantt\ntitle Plan: phase 2\nDig :a, 2027-03-08, 10d\n${more}`));
+  const p = read('Weekday closure of Pier Road :2027-03-20, 5d\nReopen :5d\nTitle search :b, after a, 5d\nSection 2 paving :c, after a, 5d\nClick test :1d');
+  assert.equal(p.title, 'Plan: phase 2'); assert.equal(p.groups.length, 1);
+  assert.deepEqual(p.tasks.map((t) => [t.name, t.start]), [['Dig', '2027-03-08'], ['Weekday closure of Pier Road', '2027-03-20'], ['Reopen', '2027-03-25'], ['Title search', '2027-03-18'], ['Section 2 paving', '2027-03-18'], ['Click test', '2027-03-23']]);
+  assert.equal(read('axisFormat %H:%M\ntodayMarker stroke-width:5px,stroke:#0f0\ntickInterval 1week\nweekday monday\ntopAxis\ndisplayMode: compact\nsection Phase 1: earth').tasks.length, 1);
+  assert.throws(() => read('Weekday closure of Pier Road'), /^ScheduleError: line 4: .* is neither a setting nor a task/);
+  assert.equal(parseSchedule('title As of: 2027-03-17\nA: 2027-03-08, 5d').title, 'As of: 2027-03-17');
+});
+
+test('a milestone stands on its own date or is refused, never moved', () => {
+  const a = { id: 'a', name: 'A', start: '2027-03-01', end: '2027-03-15' }; const m = { name: 'M', milestone: true, after: 'a' };
+  refused([a, { ...m, date: '2027-03-10' }], /^tasks\[1\]\.date 2027-03-10 is too early: "A" ends on 2027-03-15$/); refused([a, { ...m, lag: 2, date: '2027-03-16' }], /lag is 2/);
+  for (const date of ['2027-03-15', '2027-03-20']) assert.equal(plan([a, { ...m, date }]).tasks[1].end, date);
+  const p = resolveSchedule(parseSchedule('Dig :a, 2027-03-08, 10d\nPermit due :milestone, 2027-03-01')); assert.equal(p.tasks[1].start, '2027-03-01');
+  assert.equal(parseSchedule('Permit due :milestone, 2027-03-01').tasks[0].date, '2027-03-01');
+});
+
+test('float holds in front of fixed dates too: 400 random networks, each task longer by its float and by one day more', () => {
+  const p = plan([{ id: 'a', name: 'A', start: '2027-03-01', days: 5 }, { name: 'B', after: 'a', end: '2027-03-20' }], { criticalPath: true });
+  assert.deepEqual(p.tasks.map((t) => [t.float, t.critical]), [[14, false], [0, true]]);
+  let seed = 7; const rnd = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor((seed / 2147483648) * n); };
+  const run = (tasks) => { try { return plan(tasks, { calendar: WEEK, criticalPath: true }); } catch (e) { if (e instanceof ScheduleError) return null; throw e; } };
+  let checked = 0; let fixed = 0; const wrong = [];
+  for (let k = 0; k < 400; k += 1) {
+    const tasks = Array.from({ length: 3 + rnd(6) }, (_, i) => {
+      const t = { id: `t${i}`, name: `T${i}` }; const day = isoDate(dayNumber('2027-03-01') + 10 + rnd(50)); const after = [...new Set([rnd(i || 1), rnd(i || 1)])].map((j) => `t${j}`);
+      if (!i) return { ...t, start: '2027-03-01', days: 1 + rnd(6) };
+      return { ...t, after, ...(rnd(3) ? {} : { lag: rnd(4) }), ...[{ days: 1 + rnd(8) }, { days: 1 + rnd(8) }, { end: day }, { start: day, end: day }, { milestone: true, date: day }, { milestone: true }, { start: day, days: 1 + rnd(5) }][rnd(7)] };
+    });
+    const base = run(tasks); if (!base) continue;
+    base.tasks.forEach((t, i) => {
+      if (tasks[i].days === undefined) { fixed += 1; return; }
+      const by = (n) => run(tasks.map((q, j) => (j === i ? { ...q, days: q.days + n } : q))); const later = by(t.float + 1); checked += 1;
+      if (by(t.float)?.finish !== base.finish || !(later === null || later.finish > base.finish)) wrong.push([k, t.id, t.float]);
+    });
+  }
+  assert.ok(checked > 500 && fixed > 200, `${checked} and ${fixed}`); assert.deepEqual(wrong, []);
+});
+
+test('the result is plain data; ids of tasks without one come from group and name', () => {
+  const p = resolveSchedule(EXAMPLE_SCHEDULE); assert.deepEqual(structuredClone(p), p); assert.deepEqual(p.calendar, EXAMPLE_SCHEDULE.calendar);
+  const ids = (names) => plan(names.map((name) => ({ name, start: '2027-03-01', days: 1 }))).tasks.map((t) => t.id);
+  assert.equal(ids(['Alpha', 'Beta'])[1], ids(['New', 'Alpha', 'Beta'])[2]); assert.equal(new Set(ids(['A', 'A', 'A-'])).size, 3);
+  const text = (more) => parseSchedule(`${more}A: 2027-03-01, 1d\nsection S\nB: 1d\nB: 1d`); const last = (v) => v.groups.at(-1).tasks.map((t) => t.id);
+  assert.deepEqual(last(text('')), last(text('Z: 2027-03-01, 1d\n'))); assert.equal(resolveSchedule(text('')).finish, '2027-03-03');
+});
+
+test('dates too far apart are refused with both places, a baseline as well', () => {
+  const ok = { name: 'A', start: '2027-03-01', days: 5 };
+  refused([ok, { ...ok, baseline: { start: '0227-03-01', end: '2027-03-05' } }], /^tasks\[1\]\.baseline\.start 0227-03-01 and tasks\[1\]\.baseline\.end 2027-03-05 are too far apart/);
+  refused([ok, { ...ok, start: '0227-03-01' }], /^tasks\[1\]\.start 0227-03-01 and tasks\[0\]\.start 2027-03-01 are too far/);
+});
+
+test('today is in the words, inside the chart and outside of it', () => {
+  assert.match(renderSchedule(EXAMPLE_SCHEDULE), /<span class="ks-now ks-now--drawn">Today, 17 Mar 2027<\/span>/);
+  assert.match(renderSchedule({ title: 'T', today: '2027-04-01', tasks: [{ name: 'A', start: '2027-03-01', days: 5 }] }), /<span class="ks-now">Today, 1 Apr 2027<\/span>/);
+});
+
+test('a short plan has a date on its axis, whatever day it starts', () => {
+  for (const locale of ['en-GB', 'de']) {
+    const make = (o) => new Intl.DateTimeFormat(locale, { ...o, timeZone: 'UTC' }); const fmt = { day: make({ day: 'numeric', month: 'short' }), month: make({ month: 'short' }), monthYear: make({ month: 'short', year: 'numeric' }) };
+    for (let lo = dayNumber('2027-01-01'); lo < dayNumber('2028-01-01'); lo += 1) for (let days = 1; days <= 40; days += 1) for (const width of [236, 470, 860]) assert.ok(axisTicks(lo, lo + days, width, fmt).some((t) => t.label), `${isoDate(lo)}, ${days} days at ${width}`);
+  }
+});

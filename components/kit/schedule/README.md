@@ -25,7 +25,7 @@ Link `kit-schedule.css`. `examples/schedule.html` shows both inputs (in a checko
 |---|---|
 | `title`, `description` | heading and one line under it |
 | `calendar` | `{ workdays: [1–7], holidays: ['YYYY-MM-DD'] }`, 1 is Monday. Without it every day is a working day |
-| `today` | draws the today line. Give it yourself; the kit does not read the clock |
+| `today` | draws the today line; outside the chart it stands in words beside the dates. Give it yourself; the kit does not read the clock |
 | `criticalPath: true` | works out float and the critical tasks. Without it `critical: true` on a task is only a mark |
 | `groups: [{ name, tasks }]` or `tasks` | one of the two; at most 400 tasks and 30 years |
 
@@ -35,18 +35,18 @@ Link `kit-schedule.css`. `examples/schedule.html` shows both inputs (in a checko
 | `start`, `end` | `end` is the last day, counted in |
 | `days` | length in working days, instead of `end` |
 | `after`, `lag` | id or list of ids; starts on the first working day after all of them, plus `lag` working days. With `start` and `days`: not earlier than `start` |
-| `milestone: true` | with `date` or `after`. It is reached at the end of that day; what follows starts on the next working day |
+| `milestone: true` | with `date` or `after`. It is reached at the end of that day; what follows starts on the next working day. With both, `date` is fixed |
 | `done` | share from 0 to 1 |
 | `baseline` | `{ start, end }`, the earlier plan, drawn as a thin line |
 | `critical`, `note` | a mark; a short text |
 
-A contradiction is refused, not drawn: a ring of links, an unknown id, a fixed start before the task it follows has ended. The message names the field.
+A contradiction is refused, not drawn: a ring of links, an unknown id, a fixed start or milestone date before the task it follows has ended. The message names the field.
 
 `resolveSchedule(input)` gives the worked-out dates, `days` and `float` as data, for a table or an export.
 
 ## Plain text
 
-`parseSchedule(text, { today, criticalPath })`, or pass the text itself. Read: `title`, `section`, `excludes` (weekends, day names, dates), `weekend friday`, `inclusiveEndDates`, `accDescr`, comments, and tasks with `done`, `crit`, `milestone`, an id, a date or `after`, and an end date or a length in `d` or `w`. As in Mermaid, an end date is not counted in unless `inclusiveEndDates` is set. Refused with the line number: hours, `until`, `click`, `vert`, `includes`, other date formats. Styling settings of Mermaid have no effect.
+`parseSchedule(text, { today, criticalPath })`, or pass the text itself. Read: `title`, `section`, `excludes` (weekends, day names, dates), `weekend friday`, `inclusiveEndDates`, `accDescr`, comments, and tasks with `done`, `crit`, `milestone`, an id, a date or `after`, and an end date or a length in `d` or `w`. As in Mermaid, an end date is not counted in unless `inclusiveEndDates` is set. Refused with the line number: hours, `until`, `click`, `vert`, `includes`, other date formats. Styling settings of Mermaid and the tag `active` have no effect. Two differences: a line that ends like a task (`Title search :b, after a, 5d`) is a task, also when its name begins with the word of a setting; and a milestone with a date is reached at the end of that day, so the next task starts a day later than in Mermaid.
 
 ## Options
 
@@ -56,12 +56,12 @@ A contradiction is refused, not drawn: a ring of links, an unknown id, a fixed s
 
 - **Container width decides the layout.** Below 44rem a name stands above its bar, and "after …" in words replaces the link lines.
 - **The words carry everything the bars show**: dates, length, progress, "Critical", float, links. The bars are hidden from screen readers, the list is not.
-- **Mounted**, a name is a button that marks what the task waits for and what waits for it. Escape clears it. `update(input, options)` keeps the marked task if it still exists.
+- **Mounted**, a name is a button that marks what the task waits for and what waits for it. Escape clears it. `update(input, options)` keeps the marked task and the keyboard focus if the task still exists; a task without `id` is known by its group and name.
 
 ## Limits
 
 - Finish-to-start links only; no start-to-start links, no negative lag, no resources, no hours.
 - One calendar for all tasks.
-- Float is total float against the end of the last task. It is a planning aid: check a contract programme in your scheduling tool.
+- Float is total float against the end of the last task and against fixed dates: a task in front of a fixed start, end or milestone date can slip as long as that date holds. It is a planning aid: check a contract programme in your scheduling tool.
 
 **Source and status.** Original code, without a port behind it. The text format follows the published syntax of [Mermaid](https://github.com/mermaid-js/mermaid) (read at `ef22d26f0e006097633e95145c004f625708b6da`); no code of it is used. Not reviewed by the owner; checked in Chromium only.

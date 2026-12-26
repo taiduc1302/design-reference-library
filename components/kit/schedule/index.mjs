@@ -5,7 +5,7 @@
  *     waits for and what waits for it
  * The dates come from plan.mjs (calendar, links, float, critical path), the text format from text.mjs. Original code.
  */
-import { resolveSchedule, dayNumber, ScheduleError } from './plan.mjs';
+import { resolveSchedule, dayNumber, isoDate, weekday, ScheduleError } from './plan.mjs';
 import { parseSchedule } from './text.mjs';
 
 export { resolveSchedule, ScheduleError, LIMITS } from './plan.mjs';
@@ -50,7 +50,7 @@ function ticksOf(lo, hi, kind, step, fmt) {
 
 /** The finest step whose labels all fit at `width` pixels. */
 export function axisTicks(lo, hi, width, fmt) {
-  const steps = [['day', 1], ['day', 7], ['day', 14], ...MONTHS.map((s) => ['month', s]), ['year', 12], ['year', 24], ['year', 60], ['year', 120]];
+  const steps = [['day', 1], ...(hi - lo < 9 ? [['day', 2]] : []), ['day', 7], ['day', 14], ...MONTHS.map((s) => ['month', s]), ['year', 12], ['year', 24], ['year', 60], ['year', 120]];
   const at = (n) => ((n - lo) / (hi - lo)) * width;
   for (const [kind, step] of steps) {
     const ticks = ticksOf(lo, hi, kind, step, fmt);
@@ -62,9 +62,9 @@ export function axisTicks(lo, hi, width, fmt) {
     // The last label may stand too close to the edge: its line stays, the text goes.
     const last = ticks[ticks.length - 1];
     if (width - at(last.n) < last.label.length * CHAR + 4) last.label = '';
-    return ticks;
+    if (ticks.some((t) => t.label)) return ticks;
   }
-  return [];
+  return [{ n: lo, label: fmt.day.format(lo * 864e5) }];
 }
 
 function readOptions(options) {
@@ -106,11 +106,15 @@ function draw(input, options, interactive) {
   const daysText = (n) => fill(labels[(plan.calendar ? 'workday' : 'day') + (n === 1 ? '' : 's')], { n: fmt.number.format(n) });
   const H = `h${o.level}`; const G = `h${o.level + 1}`;
   const root = (body) => `<section class="ks${o.className ? ` ${o.className}` : ''}" data-theme="${o.theme}">${body}</section>`;
-  const head = `<header class="ks-head"><${H} class="ks-title">${esc(plan.title)}</${H}>${plan.tasks.length ? `<p class="ks-range">${esc(range(plan.start, plan.finish))}</p>` : ''}${plan.description ? `<p class="ks-desc">${esc(plan.description)}</p>` : ''}</header>`;
-  if (!plan.tasks.length) return { html: root(`${head}<p class="ks-empty">${esc(labels.empty)}</p>`), plan };
-
+  const now = plan.today === null ? null : num(plan.today) + 0.5;
   const edges = plan.tasks.flatMap((t) => [num(t.start), num(t.end) + 1, ...(t.baseline ? [num(t.baseline.start), num(t.baseline.end) + 1] : [])]);
   const lo = Math.min(...edges); const hi = Math.max(...edges);
+  const inside = now !== null && now >= lo && now <= hi;
+  // Today in words: for screen readers where the line shows it, for everybody where it lies outside the chart.
+  const nowWords = now === null ? '' : ` <span class="ks-now${inside ? ' ks-now--drawn' : ''}">${esc(labels.today)}, ${esc(day(plan.today))}</span>`;
+  const head = `<header class="ks-head"><${H} class="ks-title">${esc(plan.title)}</${H}>${plan.tasks.length ? `<p class="ks-range">${esc(range(plan.start, plan.finish))}${nowWords}</p>` : ''}${plan.description ? `<p class="ks-desc">${esc(plan.description)}</p>` : ''}</header>`;
+  if (!plan.tasks.length) return { html: root(`${head}<p class="ks-empty">${esc(labels.empty)}</p>`), plan };
+
   const x = (n) => (n - lo) / (hi - lo);
 
   // Bars and their row numbers; headings are rows too, so a link can pass through them.
@@ -173,11 +177,9 @@ function draw(input, options, interactive) {
   const axis = axes.map(([name, ticks]) => `<div class="ks-axis ks-at-${name}">${ticks.map((t) => (t.label ? `<span style="left:${pct(x(t.n))}">${esc(t.label)}</span>` : '')).join('')}</div>`).join('');
   const grid = axes.map(([name, ticks]) => `<div class="ks-grid ks-at-${name}">${ticks.map((t) => `<i style="left:${pct(x(t.n))}"></i>`).join('')}</div>`).join('');
   // Days off are shaded while one of them is still wide enough to see (about 3 px on the wide layout).
-  const off = [];
-  if (plan.calendar && hi - lo <= 280) for (let n = lo; n < hi; n += 1) if (!plan.works(n)) { const last = off[off.length - 1]; if (last && last[1] === n) last[1] = n + 1; else off.push([n, n + 1]); }
+  const off = []; const works = (n) => plan.calendar.workdays.includes(weekday(n)) && !plan.calendar.holidays.includes(isoDate(n));
+  if (plan.calendar && hi - lo <= 280) for (let n = lo; n < hi; n += 1) if (!works(n)) { const last = off[off.length - 1]; if (last && last[1] === n) last[1] = n + 1; else off.push([n, n + 1]); }
   const shade = off.map(([a, b]) => `<i class="ks-off" style="left:${pct(x(a))};width:${pct(x(b) - x(a))}"></i>`).join('');
-  const now = plan.today === null ? null : num(plan.today) + 0.5;
-  const inside = now !== null && now >= lo && now <= hi;
   const today = inside ? `<i class="ks-today" style="left:${pct(x(now))}"></i>` : '';
   const todayLabel = inside ? `<div class="ks-axis ks-axis--today"><span style="left:${pct(x(now))};transform:translateX(-${pct(x(now))})">${esc(labels.today)}, ${esc(fmt.day.format(num(plan.today) * 864e5))}</span></div>` : '';
 
@@ -217,8 +219,10 @@ export function mountSchedule(target, input, options) {
   };
   const show = (next, opts) => {
     const drawn = draw(typeof next === 'string' ? parseSchedule(next) : next, opts, true);
+    const row = target.ownerDocument.activeElement?.closest?.('.ks-row'); const focused = row && target.contains(row) ? row.dataset.task : null;
     plan = drawn.plan; target.innerHTML = drawn.html;
     mark(plan.tasks.some((t) => t.id === picked) ? picked : null);
+    if (focused !== null) [...target.querySelectorAll('.ks-row')].find((r) => r.dataset.task === focused)?.querySelector('.ks-label').focus({ preventScroll: true });
   };
   const onClick = (event) => {
     const button = event.target.closest?.('.ks-label');
