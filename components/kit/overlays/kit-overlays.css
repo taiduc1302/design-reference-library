@@ -62,13 +62,16 @@
 .ko-dialog, .ko-command { width: min(30rem, calc(100vw - 2rem)); max-height: min(85dvh, 44rem); margin: auto; padding: 0; border: 1px solid var(--ko-line); border-radius: 12px; background: var(--ko-surface); box-shadow: var(--ko-shadow); overflow: hidden; }
 .ko-dialog[open] { display: flex; }
 .ko-dialog::backdrop, .ko-command::backdrop { background: var(--ko-backdrop); }
-html:has(dialog.ko:modal) { overflow: hidden; scrollbar-gutter: stable; }
-.ko .ko-dialog__form { display: flex; flex-direction: column; min-width: 0; width: 100%; margin: 0; }
-.ko .ko-dialog__head { display: flex; align-items: flex-start; gap: 0.75rem; padding: 1rem 0.75rem 0.5rem 1.25rem; }
+html:has(dialog.ko:modal) { overflow: hidden; }
+html:has(dialog.ko[data-bar]:modal) { scrollbar-gutter: stable; }
+/* The title and the buttons stay in place while the text between them scrolls. In a window lower than 24 lines or so (large text, a phone on its side) they would leave no room for it: the length below becomes a large negative one and everything scrolls together. */
+.ko .ko-dialog__form { min-width: 0; width: 100%; margin: 0; overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: 3.5rem 4.5rem; }
+.ko .ko-dialog__head, .ko .ko-dialog__foot { position: sticky; z-index: 1; background: var(--ko-surface); }
+.ko .ko-dialog__head { top: clamp(-100rem, (100dvh - 24rem) * 999, 0px); display: flex; align-items: flex-start; gap: 0.75rem; padding: 1rem 0.75rem 0.5rem 1.25rem; }
 .ko .ko-dialog__title { flex: 1; min-width: 0; margin: 0.2rem 0 0; font: inherit; font-size: 1.0625rem; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
-.ko .ko-dialog__body { min-height: 0; overflow-y: auto; padding: 0.25rem 1.25rem 0.75rem; overflow-wrap: anywhere; }
+.ko .ko-dialog__body { padding: 0.25rem 1.25rem 0.75rem; overflow-wrap: anywhere; }
 .ko .ko-dialog__text { margin: 0 0 0.5rem; color: var(--ko-muted); white-space: pre-line; }
-.ko .ko-dialog__foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; padding: 0.75rem 1.25rem 1.125rem; }
+.ko .ko-dialog__foot { bottom: clamp(-100rem, (100dvh - 24rem) * 999, 0px); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; padding: 0.75rem 1.25rem 1.125rem; }
 
 /* Tabs */
 .ko-tabs { min-width: 0; background: var(--ko-surface); }
@@ -82,8 +85,9 @@ html:has(dialog.ko:modal) { overflow: hidden; scrollbar-gutter: stable; }
 .ko .ko-panel > :last-child { margin-bottom: 0; }
 
 /* Toasts */
-.ko-toasts[popover] { inset: auto 1rem 1rem auto; width: min(24rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); padding: 0; border: 0; background: none; overflow: visible; }
-.ko .ko-toasts__list { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+/* The room around the list is for the shadows, which a box that scrolls would cut; a press there goes to the page. */
+.ko-toasts[popover] { inset: auto 0 0 auto; width: min(27rem, 100%); max-height: 100dvh; padding: 2rem 1rem 1rem clamp(1rem, 100vw - 25rem, 2rem); border: 0; background: none; overflow: hidden auto; overscroll-behavior: contain; pointer-events: none; }
+.ko .ko-toasts__list { pointer-events: auto; display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
 .ko .ko-toast { display: flex; align-items: center; flex-wrap: wrap; gap: 0.25rem 0.625rem; padding: 0.5rem 0.5rem 0.5rem 0.875rem; border: 1px solid var(--ko-line); border-radius: var(--ko-radius); background: var(--ko-surface); box-shadow: var(--ko-shadow); }
 .ko .ko-toast__icon { flex: none; color: var(--ko-accent); }
 .ko .ko-toast__icon svg { display: block; }
@@ -91,6 +95,7 @@ html:has(dialog.ko:modal) { overflow: hidden; scrollbar-gutter: stable; }
 .ko .ko-toast--warning .ko-toast__icon { color: var(--ko-warn); }
 .ko .ko-toast--error .ko-toast__icon { color: var(--ko-danger); }
 .ko .ko-toast__text { flex: 1 1 9rem; min-width: 0; padding: 0.25rem 0; overflow-wrap: anywhere; }
+.ko .ko-toast > .ko-button--icon { margin-inline-start: auto; }
 
 /* Command menu */
 .ko-command { width: min(36rem, calc(100vw - 1.5rem)); margin-top: max(0.75rem, 12dvh); max-height: min(70dvh, 32rem); }

@@ -30,12 +30,12 @@ attachMenu(button, {
 ## What each one does
 
 - **Placement.** `placeNear(anchor, size, view, options)` is plain arithmetic and exported: the wanted side, else the opposite, else the roomier one with its height limited; along the anchor the box is shifted into the window.
-- **Tooltip.** Waits 400 ms on hover, shows at once on keyboard focus, stays while the pointer is on it, Escape hides it.
+- **Tooltip.** Waits 400 ms on hover, shows at once on keyboard focus, stays while the pointer is on it or the keyboard focus on its control, Escape hides it.
 - **Menu.** Arrow keys go round, Home, End, letters jump, Escape gives the focus back, Tab moves on. Items: `icon` (a name of the icon kit), `hint`, `disabled`, `danger`, `checked`.
-- **Dialog.** `result` is a promise of `{ action, data }`: the id of the pressed action, or `null` when dismissed, and the form fields by name. Enter in a field presses the primary action, never a dangerous one. With `kind: 'danger'` it is an alert, starts on the safe action, and a press beside it does nothing.
+- **Dialog.** `result` is a promise of `{ action, data }`: the id of the pressed action, or `null` when dismissed, and the form fields by name. Enter in a field presses the primary action, never a dangerous one. `content` holds fields without a `<form>` (the dialog is one; a `<form>` is refused), and a `<button>` in it without a type is made a plain one. The primary action asks for `required` fields first; so does a dangerous one in a dialog without a primary action. With `kind: 'danger'` it is an alert, starts on the safe action, and a press beside it does nothing.
 - **Tabs.** Arrows select; with `manual: true` they only move and Enter selects (for panels that load slowly).
-- **Toast.** Leaves after 5 seconds or longer for a long text. Its clock stands still under the pointer, with the focus on it and while the browser tab is hidden. A message with an action, a warning or an error stays until it is closed. Make one toaster per page.
-- **Command menu.** Every typed word must match; the start of a label counts most, `keywords` least; accents and upper case do not matter. `searchCommands(items, query)` is exported.
+- **Toast.** Leaves after 5 seconds or longer for a long text. Its clock stands still under the pointer, with the focus on it and while the browser tab is hidden. A message with an action, a warning or an error stays until it is closed: `limit` (3) pushes out only those that leave by themselves. Two at the same moment are said one after the other. Make one toaster per page.
+- **Command menu.** Every typed word must match; the start of a label counts most, `keywords` least; accents and upper case do not matter. `searchCommands(items, query)` is exported. `bindHotkey` follows the letter; on a layout without Latin letters, the place of the key.
 
 Words are options (`closeLabel`, `label`, `placeholder`, `emptyText`, `countText`): set them for another language. `theme` is `'light'`, `'dark'` or `'auto'`; a menu and a tooltip take it from the nearest `data-theme`.
 

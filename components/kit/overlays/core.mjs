@@ -9,12 +9,18 @@ export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ESC[c]);
 export const text = (v, path) => (typeof v === 'string' && v.trim() ? v : fail(`${path} must be a text`));
 export const element = (v, path = 'target') => (v && typeof v.addEventListener === 'function' && typeof v.replaceChildren === 'function' ? v : fail(`${path} must be a DOM element`));
 export const callback = (v, path) => (v === undefined || typeof v === 'function' ? v : fail(`${path} must be a function`));
+export const themeName = (v, path = 'options.theme') => (['light', 'dark', 'auto'].includes(v) ? v : fail(`${path} must be "light", "dark" or "auto"`));
 
 let serial = 0;
 /** An id no other part of this kit has given out on the page. */
 export const nextId = (doc = globalThis.document) => { let id; do { serial += 1; id = `ko-${serial}`; } while (doc?.getElementById?.(id)); return id; };
 
 const OPPOSITE = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' };
+/** Refuses a wrong side or alignment by its name, for the parts before they are attached. */
+export function checkPlace(side, align, path = '') {
+  if (!Object.hasOwn(OPPOSITE, side)) fail(`${path}side must be "top", "right", "bottom" or "left"`);
+  if (!['start', 'center', 'end'].includes(align)) fail(`${path}align must be "start", "center" or "end"`);
+}
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(v, hi));
 
 /**
@@ -30,8 +36,8 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(v, hi));
  *   arrow: distance from the box's start edge to the point that faces the anchor's middle; hidden: the anchor is out of view.
  */
 export function placeNear(anchor, size, view, { side = 'bottom', align = 'center', gap = 6, pad = 8 } = {}) {
-  if (!Object.hasOwn(OPPOSITE, side)) fail('side must be "top", "right", "bottom" or "left"');
-  if (!['start', 'center', 'end'].includes(align)) fail('align must be "start", "center" or "end"');
+  for (const [name, box, keys] of [['anchor', anchor, ['left', 'top', 'right', 'bottom']], ['size', size, ['width', 'height']], ['view', view, ['width', 'height']]]) if (!keys.every((k) => Number.isFinite(box?.[k]))) fail(`${name} must hold the numbers ${keys.join(', ')}`);
+  checkPlace(side, align);
   const room = { top: anchor.top - gap - pad, bottom: view.height - anchor.bottom - gap - pad, left: anchor.left - gap - pad, right: view.width - anchor.right - gap - pad };
   const upright = side === 'top' || side === 'bottom';
   const need = upright ? size.height : size.width;
@@ -56,25 +62,26 @@ export function placeNear(anchor, size, view, { side = 'bottom', align = 'center
 export function float(box, anchor, options, onHidden) {
   const doc = anchor.ownerDocument; const win = doc.defaultView;
   box.setAttribute('popover', 'manual');
-  if (!box.isConnected) {
-    // Inside an open modal dialog everything outside it is inert, so the box joins the dialog.
-    (anchor.closest('dialog[open]') ?? doc.body).append(box);
-  }
+  // Inside an open modal dialog everything outside it is inert, so the box joins the dialog.
+  const home = anchor.closest('dialog[open]') ?? doc.body; if (box.parentNode !== home) home.append(box);
   if (!box.matches(':popover-open')) box.showPopover();
-  let frame = 0;
+  let frame = 0; let ready = false;
+  // The caller can hide the box only after this function has returned: a first place out of view is reported a frame later.
+  const gone = () => { if (ready) onHidden?.(); else later(); };
   const place = () => {
     frame = 0;
-    if (!anchor.isConnected) { onHidden?.(); return; }
+    if (!anchor.isConnected) { gone(); return; }
+    const rolled = box.scrollTop; // measured without its limits, the box forgets how far it was scrolled
     box.style.maxWidth = ''; box.style.maxHeight = '';
     const view = { width: doc.documentElement.clientWidth, height: win.innerHeight };
     const natural = { width: box.offsetWidth, height: box.offsetHeight };
     const p = placeNear(anchor.getBoundingClientRect(), natural, view, options);
-    if (p.hidden) { onHidden?.(); return; }
+    if (p.hidden) { gone(); return; }
     box.style.left = `${p.left}px`; box.style.top = `${p.top}px`; box.style.maxWidth = `${p.maxWidth}px`; box.style.maxHeight = `${p.maxHeight}px`;
-    box.style.setProperty('--ko-arrow', `${p.arrow}px`); box.dataset.side = p.side;
+    box.style.setProperty('--ko-arrow', `${p.arrow}px`); box.dataset.side = p.side; box.scrollTop = rolled;
   };
-  const later = () => { frame ||= win.requestAnimationFrame(place); };
-  place();
+  const later = (event) => { if (event?.target !== box) frame ||= win.requestAnimationFrame(place); };
+  place(); ready = true;
   win.addEventListener('scroll', later, { capture: true, passive: true }); win.addEventListener('resize', later);
   const watch = typeof win.ResizeObserver === 'function' ? new win.ResizeObserver(later) : null;
   watch?.observe(anchor);
@@ -84,4 +91,14 @@ export function float(box, anchor, options, onHidden) {
     win.removeEventListener('scroll', later, { capture: true }); win.removeEventListener('resize', later);
     if (box.isConnected && box.matches(':popover-open')) box.hidePopover();
   };
+}
+
+/** Opens a <dialog> as a modal one. `beside` runs after a press that began and ended beside it; a selection that ends there is none. */
+export function openModal(dialog, beside) {
+  const doc = dialog.ownerDocument; let began = false;
+  dialog.addEventListener('pointerdown', (event) => { began = event.target === dialog; });
+  dialog.addEventListener('click', (event) => { if (began && event.target === dialog) beside?.(); });
+  // The page behind stops scrolling; the stylesheet keeps the place of its scrollbar, where it had one.
+  dialog.toggleAttribute('data-bar', doc.defaultView.innerWidth > doc.documentElement.clientWidth);
+  dialog.showModal();
 }

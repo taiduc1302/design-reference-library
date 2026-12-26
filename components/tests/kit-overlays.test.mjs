@@ -70,6 +70,10 @@ test('wrong input is refused before anything is put into the page', () => {
   for (const [options, message] of [[undefined, /options\.title/], [{ title: 'T', content: '<b>' }, /must be a DOM node/], [{ title: 'T', kind: 'loud' }, /options\.kind/], [{ title: 'T', actions: [] }, /at least one action/], [{ title: 'T', actions: [{ id: 'a', label: 'A', kind: 'x' }] }, /actions\[0\]\.kind/]]) assert.throws(() => openDialog(options), message);
   assert.throws(() => openCommandMenu({}), /options\.items/); assert.throws(() => openCommandMenu({ items: [{ id: 'a', label: 'A' }, { id: 'a', label: 'B' }] }), /used twice/);
   assert.throws(() => createToaster({ limit: 0 }), /limit/); assert.throws(() => createToaster({ duration: 10 }), /duration/); assert.throws(() => bindHotkey('Enter', () => {}), /key must be/); assert.throws(() => bindHotkey('k'), /action must be/);
+  const a = { id: 'a', label: 'A' }; const named = (run, message) => assert.throws(run, (e) => e instanceof OverlayError && message.test(e.message), String(message));
+  for (const [options, message] of [[{ items: [{ ...a, icon: 'nope' }] }, /^options\.items\[0\]\.icon /], [{ items: [{ ...a, keywords: [5] }] }, /^options\.items\[0\]\.keywords /], [{ items: [a], emptyText: 5 }, /^options\.emptyText /], [{ items: [a], countText: 'x' }, /^options\.countText /], [{ items: [a], theme: 'Dark' }, /^options\.theme /]]) named(() => openCommandMenu(options), message);
+  named(() => attachMenu(node, { items: [{ ...a, icon: 'nope' }] }), /^options\.items\[0\]\.icon /); named(() => attachMenu(node, { items: [a], side: 'below' }), /^options\.side /); named(() => attachTooltip(node, { text: 'x', align: 'middle' }), /^options\.align /);
+  named(() => openDialog({ title: 'T', theme: 'Dark' }), /^options\.theme /); named(() => createToaster({ theme: 'Dark' }), /^options\.theme /); named(() => searchCommands(null, 'a'), /^items must be a list/); named(() => placeNear(), /^anchor must hold/); named(() => placeNear(at(0, 0), {}, view), /^size must hold/);
 });
 
 test('the stylesheet asks for nothing from outside and gives every theme the same roles', () => {

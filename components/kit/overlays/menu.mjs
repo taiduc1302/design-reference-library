@@ -1,5 +1,7 @@
-import { renderIcon } from '../icons/index.mjs';
-import { callback, element, esc, fail, float, nextId, text } from './core.mjs';
+import { renderIcon, resolveIconName } from '../icons/index.mjs';
+import { callback, checkPlace, element, esc, fail, float, nextId, text } from './core.mjs';
+
+export const iconName = (v, path) => (v === undefined || resolveIconName(v) ? v : fail(`${path} is not a name of the icon kit: ${JSON.stringify(v)}`));
 
 function readItems(items) {
   if (!Array.isArray(items) || !items.length) fail('options.items must be a list with at least one item');
@@ -9,7 +11,7 @@ function readItems(items) {
     if (!item || typeof item !== 'object') fail(`options.items[${i}] must be an object with id and label, or "-" for a line`);
     text(item.id, `options.items[${i}].id`); text(item.label, `options.items[${i}].label`);
     if (ids.has(item.id)) fail(`options.items[${i}].id "${item.id}" is used twice`);
-    ids.add(item.id);
+    ids.add(item.id); iconName(item.icon, `options.items[${i}].icon`);
     if (item.checked !== undefined && typeof item.checked !== 'boolean') fail(`options.items[${i}].checked must be true or false`);
     return item;
   });
@@ -28,7 +30,7 @@ export function attachMenu(button, options) {
   element(button, 'button');
   let items = readItems(options?.items);
   const onSelect = callback(options?.onSelect, 'options.onSelect');
-  const { side = 'bottom', align = 'start' } = options;
+  const { side = 'bottom', align = 'start' } = options; checkPlace(side, align, 'options.');
   const doc = button.ownerDocument; const box = doc.createElement('div');
   box.className = 'ko ko-menu'; box.id = nextId(doc); box.setAttribute('role', 'menu');
   if (!button.id) button.id = nextId(doc);
@@ -46,12 +48,14 @@ export function attachMenu(button, options) {
     hide(); hide = null; box.remove();
     button.setAttribute('aria-expanded', 'false'); button.removeAttribute('aria-controls');
     doc.removeEventListener('pointerdown', outside, true);
-    if (back || (back === undefined && inside)) button.focus();
+    if (back || (back === undefined && inside)) button.focus({ preventScroll: true });
   };
   const open = (which = 'first') => {
     if (hide) return;
     box.dataset.theme = button.closest('[data-theme]')?.dataset.theme ?? 'light';
-    hide = float(box, button, { side, align }, () => close(false));
+    // The focus can be on a button that the reader has scrolled away.
+    button.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+    hide = float(box, button, { side, align }, () => close());
     button.setAttribute('aria-expanded', 'true'); button.setAttribute('aria-controls', box.id);
     doc.addEventListener('pointerdown', outside, true);
     const list = all(); focus(which === 'last' ? list[list.length - 1] : list[0]);
@@ -61,11 +65,14 @@ export function attachMenu(button, options) {
     const item = items.find((k) => k !== '-' && k.id === node.dataset.id);
     close(true); onSelect?.(item.id, item);
   };
-  const onButtonKey = (event) => { if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); open(event.key === 'ArrowUp' ? 'last' : 'first'); } };
+  // A key that is held down opens and chooses once.
+  const heldDown = (event) => event.repeat && (event.key === 'Enter' || event.key === ' ');
+  const onButtonKey = (event) => { if (heldDown(event)) event.preventDefault(); else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); open(event.key === 'ArrowUp' ? 'last' : 'first'); } };
   const onButton = () => (hide ? close(true) : open());
   const onKey = (event) => {
     const list = all(); const at = list.indexOf(doc.activeElement);
     const go = { ArrowDown: (at + 1) % list.length, ArrowUp: (at - 1 + list.length) % list.length, Home: 0, End: list.length - 1 }[event.key];
+    if (heldDown(event)) { event.preventDefault(); return; }
     if (go !== undefined) focus(list[go]);
     else if (event.key === 'Escape') { event.stopPropagation(); close(true); }
     else if (event.key === 'Tab') { close(true); return; }
@@ -84,7 +91,7 @@ export function attachMenu(button, options) {
   box.addEventListener('keydown', onKey); box.addEventListener('click', onClick); box.addEventListener('pointermove', onMove);
   return {
     open, close: () => close(),
-    update(next) { items = readItems(next.items); const id = doc.activeElement?.dataset?.id; draw(); if (hide) focus(all().find((k) => k.dataset.id === id) ?? all()[0]); },
+    update(next) { items = readItems(next?.items); const id = doc.activeElement?.dataset?.id; draw(); if (hide) focus(all().find((k) => k.dataset.id === id) ?? all()[0]); },
     destroy() {
       close(); button.removeEventListener('click', onButton); button.removeEventListener('keydown', onButtonKey);
       button.removeAttribute('aria-haspopup'); button.removeAttribute('aria-expanded');
