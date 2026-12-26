@@ -105,7 +105,7 @@ test('SKILL.md has the layout agents expect and names only files that exist', ()
   assert.ok(body.split('\n').length <= 70, `the body is read in full each time: ${body.split('\n').length} lines`);
   for (const [, path] of body.matchAll(/\bSKILL\/([\w./-]+\.\w+)/g)) assert.ok(existsSync(join(ROOT, SKILL, path)), `SKILL/${path}`);
   for (const [, path] of body.matchAll(/\bLIB\/([\w./-]+\.\w+)/g)) assert.ok(existsSync(join(ROOT, path)), `LIB/${path}`);
-  for (const step of ['library_items.py', 'export_component.py', 'check_consumer_page.py', 'check_consumer_report.py', 'USAGE.md', 'DESIGN-', 'NOTICE.md', 'NOT_RUN']) {
+  for (const step of ['library_items.py', 'export_component.py', 'check_consumer_page.py', 'check_consumer_report.py', 'USAGE.md', 'DESIGN-', 'NOTICE.md', 'NOT_RUN', 'build_document_pdf.py --input']) {
     assert.ok(body.includes(step), `the body names ${step}`);
   }
   // Every option the skill tells an agent to type exists in the script it is given to.
