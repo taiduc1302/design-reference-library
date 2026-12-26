@@ -263,7 +263,8 @@ function liveHtml(v, stem) {
     return `<div class='kd-table__empty'><strong>${e(text(v.empty.title, 'table.empty.title', { fallback: L.emptyTitle }))}</strong><span>${e(text(v.empty.text, 'table.empty.text', { fallback: L.emptyText }))}</span></div>`;
   }
   const sel = v.features.selection;
-  const head = (sel ? `<th role='columnheader' class='kd-table__sel'><input type='checkbox' data-table-select-page data-kd-focus='sel-page' aria-label='${e(L.selectPage)}'${v.pageSelection === 'all' ? ' checked' : ''}${v.pageSelection === 'some' ? " aria-checked='mixed' data-mixed" : ''}></th>` : '') +
+  // Its words show in the card view only, where this cell is what is left of the header row.
+  const head = (sel ? `<th role='columnheader' class='kd-table__sel'><label class='kd-table__all'><span>${e(L.selectPage)}</span><input type='checkbox' data-table-select-page data-kd-focus='sel-page' aria-label='${e(L.selectPage)}'${v.pageSelection === 'all' ? ' checked' : ''}${v.pageSelection === 'some' ? " aria-checked='mixed' data-mixed" : ''}></label></th>` : '') +
     v.columns.map((c, j) => {
       const dir = v.state.sort?.key === c.key ? v.state.sort.dir : null;
       const inner = c.sortable
@@ -396,9 +397,16 @@ export function mountDataTable(target, input, opts = {}) {
   ro?.observe(target);
   return {
     update(next) {
-      // New rows keep the reader's sort, filter and selection unless the caller sends a state.
-      current = next?.state === undefined || next?.state === null ? { ...next, state: view.state } : next;
-      view = tableView(current, opts);
+      // New rows keep the reader's sort, filter and selection unless the caller sends a state; a sort by a column
+      // that is no longer there goes with the column.
+      let input = next;
+      if (next?.state === undefined || next?.state === null) {
+        const { sort } = view.state;
+        const there = sort && Array.isArray(next?.columns) && next.columns.some((c) => String(c?.key) === sort.key && c.sortable !== false);
+        input = { ...next, state: { ...view.state, sort: there ? sort : null } };
+      }
+      view = tableView(input, opts); // wrong input throws here, before anything has changed
+      current = input;
       const active = doc.activeElement;
       const key = active && target.contains(active) ? active.getAttribute('data-kd-focus') : null;
       paintAll();
