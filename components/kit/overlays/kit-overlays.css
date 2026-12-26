@@ -3,20 +3,20 @@
  * Change the look with the custom properties of .ko.
  */
 .ko {
-  --ko-surface: #FFFFFF; --ko-text: #1F2733; --ko-muted: #566070; --ko-line: #DEE2E8; --ko-hover: #EEF2F8; --ko-edge: #8791A0;
-  --ko-accent: #1D4ED8; --ko-on-accent: #FFFFFF; --ko-danger: #B3261E; --ko-on-danger: #FFFFFF; --ko-good: #1B7A3D; --ko-warn: #8A5300;
+  --ko-surface: var(--look-surface, #FFFFFF); --ko-text: var(--look-text, #1F2733); --ko-muted: var(--look-muted, #566070); --ko-line: var(--look-line, #DEE2E8); --ko-hover: var(--look-tint, #EEF2F8); --ko-edge: var(--look-edge, #8791A0);
+  --ko-accent: var(--look-accent, #1D4ED8); --ko-on-accent: var(--look-on-accent, #FFFFFF); --ko-danger: var(--look-bad, #B3261E); --ko-on-danger: var(--look-on-bad, #FFFFFF); --ko-good: var(--look-good, #1B7A3D); --ko-warn: #8A5300;
   --ko-shadow: 0 1px 2px rgb(15 23 42 / 0.08), 0 12px 32px rgb(15 23 42 / 0.18); --ko-backdrop: rgb(15 23 42 / 0.45); --ko-radius: 8px;
-  color-scheme: light; color: var(--ko-text); font: 400 0.875rem/1.45 var(--ko-font, 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif); box-sizing: border-box;
+  color-scheme: light; color: var(--ko-text); font: 400 0.875rem/1.45 var(--ko-font, var(--look-font, 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif)); box-sizing: border-box;
 }
 .ko[data-theme='dark'] {
-  --ko-surface: #1A2029; --ko-text: #E8ECF2; --ko-muted: #A8B2C0; --ko-line: #323B48; --ko-hover: #27303D; --ko-edge: #7D8898;
-  --ko-accent: #9DBDF7; --ko-on-accent: #10192B; --ko-danger: #F2A29B; --ko-on-danger: #2B0B08; --ko-good: #7FD19B; --ko-warn: #F0BE6B;
+  --ko-surface: var(--look-dark-surface, #1A2029); --ko-text: var(--look-dark-text, #E8ECF2); --ko-muted: var(--look-dark-muted, #A8B2C0); --ko-line: var(--look-dark-line, #323B48); --ko-hover: var(--look-dark-tint, #27303D); --ko-edge: var(--look-dark-edge, #7D8898);
+  --ko-accent: var(--look-dark-accent, #9DBDF7); --ko-on-accent: var(--look-dark-on-accent, #10192B); --ko-danger: var(--look-dark-bad, #F2A29B); --ko-on-danger: var(--look-dark-on-bad, #2B0B08); --ko-good: var(--look-dark-good, #7FD19B); --ko-warn: #F0BE6B;
   --ko-shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 12px 32px rgb(0 0 0 / 0.55); --ko-backdrop: rgb(0 0 0 / 0.6); color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   .ko[data-theme='auto'] {
-    --ko-surface: #1A2029; --ko-text: #E8ECF2; --ko-muted: #A8B2C0; --ko-line: #323B48; --ko-hover: #27303D; --ko-edge: #7D8898;
-    --ko-accent: #9DBDF7; --ko-on-accent: #10192B; --ko-danger: #F2A29B; --ko-on-danger: #2B0B08; --ko-good: #7FD19B; --ko-warn: #F0BE6B;
+    --ko-surface: var(--look-dark-surface, #1A2029); --ko-text: var(--look-dark-text, #E8ECF2); --ko-muted: var(--look-dark-muted, #A8B2C0); --ko-line: var(--look-dark-line, #323B48); --ko-hover: var(--look-dark-tint, #27303D); --ko-edge: var(--look-dark-edge, #7D8898);
+    --ko-accent: var(--look-dark-accent, #9DBDF7); --ko-on-accent: var(--look-dark-on-accent, #10192B); --ko-danger: var(--look-dark-bad, #F2A29B); --ko-on-danger: var(--look-dark-on-bad, #2B0B08); --ko-good: var(--look-dark-good, #7FD19B); --ko-warn: #F0BE6B;
     --ko-shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 12px 32px rgb(0 0 0 / 0.55); --ko-backdrop: rgb(0 0 0 / 0.6); color-scheme: dark;
   }
 }

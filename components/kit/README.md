@@ -21,6 +21,42 @@ The ports in [`components/fidelity/`](../fidelity/) reproduce specific published
 | [`icons/`](./icons/README.md) | 82 icons as inline SVG strings | Lucide (vendored, ISC and MIT) |
 | [`type/`](./type/README.md) | default typeface with tabular figures, and a six-step scale | Inter (vendored, OFL) |
 
+## One look for all kits
+
+The neutral kits (all with "none, original" above, the charts with `style: 'plain'`, and the data table of the dashboard kit) take their colours and typeface from the page. Set them once:
+
+```css
+:root {
+  --look-accent: #0B6B53; --look-on-accent: #FFFFFF; --look-accent-soft: #CFE6DE;
+  --look-dark-accent: #7CCBB2; --look-dark-on-accent: #0A231B; --look-dark-accent-soft: #1D4539;
+  --look-font: 'Source Sans 3', system-ui, sans-serif;
+}
+```
+
+| Name | Is |
+|---|---|
+| `--look-text` | text |
+| `--look-muted` | text of second rank, axes, connecting lines |
+| `--look-line` | hairlines |
+| `--look-edge` | borders of fields and buttons; 3:1 on the surface |
+| `--look-surface` | the ground under text |
+| `--look-tint` | a ground a little apart: bands, hover, days off |
+| `--look-accent` | the one colour: links, main buttons, the first series, bars, focus |
+| `--look-accent-soft` | its pale version: bars of a schedule, the main path of a diagram |
+| `--look-on-accent` | text on the accent |
+| `--look-good` | better, done |
+| `--look-bad` | worse, errors |
+| `--look-on-bad` | text on it |
+| `--look-font` | the typeface; load it yourself |
+
+The same names after `--look-dark-` hold for the dark theme. **Set both**, or a dark page keeps the default accent. The charts have more names for series, levels and bands ([list](./charts/plain-css.mjs)).
+
+A property of one kit (`--kf-accent`) still wins over the look. The kits do not check your colours: text needs 4.5:1 on its ground, lines and fields 3:1; `scripts/check_consumer_page.py` measures the text on the page you built.
+
+A kit draws in the light theme until you say otherwise: hand the same `theme` (`'light'`, `'dark'`, `'auto'`) to every kit on the page.
+
+## Rules
+
 Rules the dashboard and chart kits follow:
 
 - **No copies.** A kit imports the port's drawing functions and stylesheet. Fed the source report's content, a kit item gives the port's own output: the QA scripts require 0 changed pixels. Where a port's function holds the author's wording (the dashboard kit's three panels), the kit writes the same markup itself and a test compares the strings. The dashboard kit's data table is original code and has no port to be compared with.

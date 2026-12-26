@@ -1,10 +1,10 @@
 /* Tour kit. Change the look with the custom properties of .kg (guide; .kt belongs to the type kit, which stands on <body>). */
 .kg, .kg-card {
-  --kg-surface: #FFFFFF; --kg-text: #1F2733; --kg-muted: #566070; --kg-line: #DEE2E8; --kg-edge: #8A95A5; --kg-accent: #1D4ED8; --kg-on-accent: #FFFFFF; --kg-shade: rgb(15 23 42 / 0.6); color-scheme: light;
+  --kg-surface: var(--look-surface, #FFFFFF); --kg-text: var(--look-text, #1F2733); --kg-muted: var(--look-muted, #566070); --kg-line: var(--look-line, #DEE2E8); --kg-edge: var(--look-edge, #8A95A5); --kg-accent: var(--look-accent, #1D4ED8); --kg-on-accent: var(--look-on-accent, #FFFFFF); --kg-shade: rgb(15 23 42 / 0.6); color-scheme: light;
 }
-.kg[data-theme='dark'], .kg[data-theme='dark'] .kg-card { --kg-surface: #1A2029; --kg-text: #E8ECF2; --kg-muted: #A8B2C0; --kg-line: #323B48; --kg-edge: #7C8899; --kg-accent: #9DBDF7; --kg-on-accent: #10192B; --kg-shade: rgb(0 0 0 / 0.72); color-scheme: dark; }
+.kg[data-theme='dark'], .kg[data-theme='dark'] .kg-card { --kg-surface: var(--look-dark-surface, #1A2029); --kg-text: var(--look-dark-text, #E8ECF2); --kg-muted: var(--look-dark-muted, #A8B2C0); --kg-line: var(--look-dark-line, #323B48); --kg-edge: var(--look-dark-edge, #7C8899); --kg-accent: var(--look-dark-accent, #9DBDF7); --kg-on-accent: var(--look-dark-on-accent, #10192B); --kg-shade: rgb(0 0 0 / 0.72); color-scheme: dark; }
 @media (prefers-color-scheme: dark) {
-  .kg[data-theme='auto'], .kg[data-theme='auto'] .kg-card { --kg-surface: #1A2029; --kg-text: #E8ECF2; --kg-muted: #A8B2C0; --kg-line: #323B48; --kg-edge: #7C8899; --kg-accent: #9DBDF7; --kg-on-accent: #10192B; --kg-shade: rgb(0 0 0 / 0.72); color-scheme: dark; }
+  .kg[data-theme='auto'], .kg[data-theme='auto'] .kg-card { --kg-surface: var(--look-dark-surface, #1A2029); --kg-text: var(--look-dark-text, #E8ECF2); --kg-muted: var(--look-dark-muted, #A8B2C0); --kg-line: var(--look-dark-line, #323B48); --kg-edge: var(--look-dark-edge, #7C8899); --kg-accent: var(--look-dark-accent, #9DBDF7); --kg-on-accent: var(--look-dark-on-accent, #10192B); --kg-shade: rgb(0 0 0 / 0.72); color-scheme: dark; }
 }
 .kg { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; overflow: hidden; }
 .kg::backdrop { background: none; }
@@ -16,7 +16,7 @@ html:has(dialog.kg[data-bar]:modal) { scrollbar-gutter: stable; }
 .kg-slot { position: absolute; inset: 0; }
 .kg-card {
   box-sizing: border-box; width: min(22rem, calc(100vw - 20px)); padding: 1rem; border: 1px solid var(--kg-line); border-radius: 10px; background: var(--kg-surface); color: var(--kg-text); box-shadow: 0 12px 32px rgb(15 23 42 / 0.25);
-  font: 400 0.9375rem/1.5 var(--kg-font, 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif); font-variant-numeric: tabular-nums;
+  font: 400 0.9375rem/1.5 var(--kg-font, var(--look-font, 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif)); font-variant-numeric: tabular-nums;
 }
 .kg .kg-card { position: absolute; max-height: calc(100dvh - 20px); overflow-y: auto; }
 .kg[data-alone] .kg-card { left: 50%; top: 50%; transform: translate(-50%, -50%); }

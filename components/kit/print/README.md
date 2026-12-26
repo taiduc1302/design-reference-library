@@ -28,7 +28,7 @@ All three take `size`: `"A4"` (default) or `"Letter"`. Dates and numbers are tex
 | `heading` | text |
 | `list`, `steps` | texts, with bullets or numbers |
 | `table` | `{ caption?, columns: ["Quay", { label, align: "right" }], rows, total? }`; the first cell of a row is its heading |
-| `figure` | `{ html }` (trusted markup, for example a chart of the chart kit: the command adds that kit's stylesheet, a page of your own links it) or `{ src, alt }`, and `caption?` |
+| `figure` | `{ html }` (trusted markup, for example a chart of the chart kit with `style: 'plain'`, whose default is the look of a dashboard: the command adds that kit's stylesheet, a page of your own links it) or `{ src, alt }`, and `caption?` |
 | `note`, `quote` (with `by?`), `code` | text |
 | `pageBreak` | `true` |
 | `html` | trusted markup |

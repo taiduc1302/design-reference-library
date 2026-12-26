@@ -4,13 +4,13 @@
  * size of the page. Change the look with the custom properties of .kk.
  */
 .kk, .kk-stage {
-  --kk-surface: #FFFFFF; --kk-text: #1A212C; --kk-muted: #566070; --kk-line: #C9CFD8; --kk-soft: #F1F3F6; --kk-quiet: #AEB8C6; --kk-accent: #1D4ED8; --kk-desk: #D9DEE5; color-scheme: light;
+  --kk-surface: var(--look-surface, #FFFFFF); --kk-text: var(--look-text, #1A212C); --kk-muted: var(--look-muted, #566070); --kk-line: var(--look-line, #C9CFD8); --kk-soft: var(--look-tint, #F1F3F6); --kk-quiet: var(--look-quiet, #AEB8C6); --kk-accent: var(--look-accent, #1D4ED8); --kk-desk: #D9DEE5; color-scheme: light;
 }
 .kk[data-theme='dark'], .kk-stage[data-theme='dark'] {
-  --kk-surface: #12161D; --kk-text: #EDF1F6; --kk-muted: #A8B2C0; --kk-line: #3A4453; --kk-soft: #1E2530; --kk-quiet: #56637A; --kk-accent: #8FB4F8; --kk-desk: #05070A; color-scheme: dark;
+  --kk-surface: var(--look-dark-surface, #12161D); --kk-text: var(--look-dark-text, #EDF1F6); --kk-muted: var(--look-dark-muted, #A8B2C0); --kk-line: var(--look-dark-line, #3A4453); --kk-soft: var(--look-dark-tint, #1E2530); --kk-quiet: var(--look-dark-quiet, #56637A); --kk-accent: var(--look-dark-accent, #8FB4F8); --kk-desk: #05070A; color-scheme: dark;
 }
 .kk-stage { margin: 0; background: var(--kk-desk); }
-.kk { position: relative; min-width: 0; color: var(--kk-text); font-family: var(--kk-font, 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif); }
+.kk { position: relative; min-width: 0; color: var(--kk-text); font-family: var(--kk-font, var(--look-font, 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif)); }
 .kk *, .kk *::before { box-sizing: border-box; }
 .kk :is(h1, h2, h3, p, ul, ol, figure, table) { margin: 0; padding: 0; font: inherit; }
 .kk .kk-slide { container-type: inline-size; width: 100%; max-width: 1280px; margin: 0 auto 1.5rem; }

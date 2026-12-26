@@ -1,12 +1,12 @@
 /* Map kit. Change the look with the custom properties of .kx. */
 .kx {
-  --kx-water: #E6EDF4; --kx-land: #F8F6F1; --kx-shore: #B9C2CD; --kx-text: #1F2733; --kx-muted: #566070; --kx-line: #4B5A6E; --kx-accent: #1D4ED8; --kx-surface: #FFFFFF; --kx-edge: #8A95A5; --kx-focus: #1D4ED8;
+  --kx-water: #E6EDF4; --kx-land: #F8F6F1; --kx-shore: #B9C2CD; --kx-text: var(--look-text, #1F2733); --kx-muted: var(--look-muted, #566070); --kx-line: var(--look-muted, #4B5A6E); --kx-accent: var(--look-accent, #1D4ED8); --kx-surface: var(--look-surface, #FFFFFF); --kx-edge: var(--look-edge, #8A95A5); --kx-focus: var(--look-accent, #1D4ED8);
   --kx-kind-1: var(--kx-accent); --kx-kind-2: #BD5209; --kx-kind-3: #0B7A5D; --kx-kind-4: #890185; /* apart for every pair, also for colour-blind readers, on water and land */
-  margin: 0; min-width: 0; color: var(--kx-text); color-scheme: light; font: 400 0.875rem/1.45 var(--kx-font, 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif); font-variant-numeric: tabular-nums;
+  margin: 0; min-width: 0; color: var(--kx-text); color-scheme: light; font: 400 0.875rem/1.45 var(--kx-font, var(--look-font, 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif)); font-variant-numeric: tabular-nums;
 }
-.kx[data-theme='dark'] { --kx-water: #1A2532; --kx-land: #262B33; --kx-shore: #4A5563; --kx-text: #E8ECF2; --kx-muted: #A8B2C0; --kx-line: #A9B6C6; --kx-accent: #8FB4F8; --kx-surface: #14181F; --kx-edge: #6B7789; --kx-focus: #9DBDF7; --kx-kind-1: #5B8DEF; --kx-kind-2: #D9772F; --kx-kind-3: #2FA083; --kx-kind-4: #B54DAF; color-scheme: dark; }
+.kx[data-theme='dark'] { --kx-water: #1A2532; --kx-land: #262B33; --kx-shore: #4A5563; --kx-text: var(--look-dark-text, #E8ECF2); --kx-muted: var(--look-dark-muted, #A8B2C0); --kx-line: var(--look-dark-muted, #A9B6C6); --kx-accent: var(--look-dark-accent, #8FB4F8); --kx-surface: var(--look-dark-surface, #14181F); --kx-edge: var(--look-dark-edge, #6B7789); --kx-focus: var(--look-dark-accent, #9DBDF7); --kx-kind-1: #5B8DEF; --kx-kind-2: #D9772F; --kx-kind-3: #2FA083; --kx-kind-4: #B54DAF; color-scheme: dark; }
 @media (prefers-color-scheme: dark) {
-  .kx[data-theme='auto'] { --kx-water: #1A2532; --kx-land: #262B33; --kx-shore: #4A5563; --kx-text: #E8ECF2; --kx-muted: #A8B2C0; --kx-line: #A9B6C6; --kx-accent: #8FB4F8; --kx-surface: #14181F; --kx-edge: #6B7789; --kx-focus: #9DBDF7; --kx-kind-1: #5B8DEF; --kx-kind-2: #D9772F; --kx-kind-3: #2FA083; --kx-kind-4: #B54DAF; color-scheme: dark; }
+  .kx[data-theme='auto'] { --kx-water: #1A2532; --kx-land: #262B33; --kx-shore: #4A5563; --kx-text: var(--look-dark-text, #E8ECF2); --kx-muted: var(--look-dark-muted, #A8B2C0); --kx-line: var(--look-dark-muted, #A9B6C6); --kx-accent: var(--look-dark-accent, #8FB4F8); --kx-surface: var(--look-dark-surface, #14181F); --kx-edge: var(--look-dark-edge, #6B7789); --kx-focus: var(--look-dark-accent, #9DBDF7); --kx-kind-1: #5B8DEF; --kx-kind-2: #D9772F; --kx-kind-3: #2FA083; --kx-kind-4: #B54DAF; color-scheme: dark; }
 }
 .kx *, .kx *::before { box-sizing: border-box; }
 .kx .kx-frame, .kx .kx-still { position: relative; overflow: hidden; background: var(--kx-water); }

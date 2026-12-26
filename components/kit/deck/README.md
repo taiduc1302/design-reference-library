@@ -25,7 +25,7 @@ The command measures every slide and fails when the content of one does not fit,
 | `figure` | `figure { html }` or `{ src, alt }`, `source?`, `text?` | a chart or a picture |
 | `table` | `table` as in the [print kit](../print/README.md), `source?`, `text?` | up to about six rows |
 
-Write the title as the sentence the slide has to prove, not as a topic. Texts are escaped; `**bold**` and `[words](https://…)` work. `html` is trusted markup. A chart of the chart kit goes into `figure.html` and grows with the slide; the command adds that kit's stylesheet, a page of your own links `../charts/kit-charts.css`. For the colours of the deck use `var(--kk-accent)`, `var(--kk-quiet)`, `var(--kk-muted)` and `currentColor`.
+Write the title as the sentence the slide has to prove, not as a topic. Texts are escaped; `**bold**` and `[words](https://…)` work. `html` is trusted markup. A chart of the chart kit goes into `figure.html` and grows with the slide; draw it with `style: 'plain'` (the default is the look of a dashboard); the command adds that kit's stylesheet, a page of your own links `../charts/kit-charts.css`. For the colours of the deck use `var(--kk-accent)`, `var(--kk-quiet)`, `var(--kk-muted)` and `currentColor`.
 
 ## Keys
 

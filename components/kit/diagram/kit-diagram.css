@@ -3,22 +3,22 @@
  * Change the look with the custom properties of .kw.
  */
 .kw {
-  --kw-surface: #FFFFFF; --kw-text: #1F2733; --kw-muted: #566070; --kw-line: #5F6B7C; --kw-edge: #8A95A5; --kw-box: #FFFFFF; --kw-lane: #F1F3F6; --kw-lane-odd: #E9ECF1; --kw-soft: #DEE2E8;
-  --kw-accent: #1D4ED8; --kw-accent-box: #EAF0FD; --kw-focus: #1D4ED8;
+  --kw-surface: var(--look-surface, #FFFFFF); --kw-text: var(--look-text, #1F2733); --kw-muted: var(--look-muted, #566070); --kw-line: var(--look-muted, #5F6B7C); --kw-edge: var(--look-edge, #8A95A5); --kw-box: var(--look-surface, #FFFFFF); --kw-lane: var(--look-tint, #F1F3F6); --kw-lane-odd: #E9ECF1; --kw-soft: var(--look-line, #DEE2E8);
+  --kw-accent: var(--look-accent, #1D4ED8); --kw-accent-box: var(--look-accent-soft, #EAF0FD); --kw-focus: var(--look-accent, #1D4ED8);
   box-sizing: border-box; min-width: 0; margin: 0; padding: 1rem; background: var(--kw-surface); color: var(--kw-text); color-scheme: light;
-  font: 400 0.875rem/1.45 var(--kw-font, 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif); font-variant-numeric: tabular-nums;
+  font: 400 0.875rem/1.45 var(--kw-font, var(--look-font, 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif)); font-variant-numeric: tabular-nums;
 }
 /* Dark on a screen only: paper is white, and a browser prints no ground. */
 @media screen {
   .kw[data-theme='dark'] {
-    --kw-surface: #14181F; --kw-text: #E8ECF2; --kw-muted: #A8B2C0; --kw-line: #9AA6B6; --kw-edge: #6B7789; --kw-box: #1E2530; --kw-lane: #191F28; --kw-lane-odd: #1F2631; --kw-soft: #2C3440;
-    --kw-accent: #8FB4F8; --kw-accent-box: #1D2C4A; --kw-focus: #9DBDF7; color-scheme: dark;
+    --kw-surface: var(--look-dark-surface, #14181F); --kw-text: var(--look-dark-text, #E8ECF2); --kw-muted: var(--look-dark-muted, #A8B2C0); --kw-line: var(--look-dark-muted, #9AA6B6); --kw-edge: var(--look-dark-edge, #6B7789); --kw-box: var(--look-dark-surface, #1E2530); --kw-lane: var(--look-dark-tint, #191F28); --kw-lane-odd: #1F2631; --kw-soft: var(--look-dark-line, #2C3440);
+    --kw-accent: var(--look-dark-accent, #8FB4F8); --kw-accent-box: var(--look-dark-accent-soft, #1D2C4A); --kw-focus: var(--look-dark-accent, #9DBDF7); color-scheme: dark;
   }
 }
 @media screen and (prefers-color-scheme: dark) {
   .kw[data-theme='auto'] {
-    --kw-surface: #14181F; --kw-text: #E8ECF2; --kw-muted: #A8B2C0; --kw-line: #9AA6B6; --kw-edge: #6B7789; --kw-box: #1E2530; --kw-lane: #191F28; --kw-lane-odd: #1F2631; --kw-soft: #2C3440;
-    --kw-accent: #8FB4F8; --kw-accent-box: #1D2C4A; --kw-focus: #9DBDF7; color-scheme: dark;
+    --kw-surface: var(--look-dark-surface, #14181F); --kw-text: var(--look-dark-text, #E8ECF2); --kw-muted: var(--look-dark-muted, #A8B2C0); --kw-line: var(--look-dark-muted, #9AA6B6); --kw-edge: var(--look-dark-edge, #6B7789); --kw-box: var(--look-dark-surface, #1E2530); --kw-lane: var(--look-dark-tint, #191F28); --kw-lane-odd: #1F2631; --kw-soft: var(--look-dark-line, #2C3440);
+    --kw-accent: var(--look-dark-accent, #8FB4F8); --kw-accent-box: var(--look-dark-accent-soft, #1D2C4A); --kw-focus: var(--look-dark-accent, #9DBDF7); color-scheme: dark;
   }
 }
 .kw * { box-sizing: border-box; }

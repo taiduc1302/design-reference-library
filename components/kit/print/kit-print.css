@@ -14,9 +14,9 @@
 }
 
 .kp {
-  --kp-text: #1F2733; --kp-muted: #566070; --kp-line: #C9CFD8; --kp-soft: #F1F3F6; --kp-accent: #1D4ED8;
+  --kp-text: var(--look-text, #1F2733); --kp-muted: var(--look-muted, #566070); --kp-line: var(--look-line, #C9CFD8); --kp-soft: var(--look-tint, #F1F3F6); --kp-accent: var(--look-accent, #1D4ED8);
   box-sizing: border-box; width: 210mm; max-width: 100%; min-height: 297mm; margin: 0 auto; padding: 20mm 18mm 18mm; background: #FFFFFF; color: var(--kp-text); color-scheme: light;
-  font: 400 10.5pt/1.5 var(--kp-font, 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif); overflow-wrap: break-word;
+  font: 400 10.5pt/1.5 var(--kp-font, var(--look-font, 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif)); overflow-wrap: break-word;
 }
 .kp[data-size='Letter'] { width: 215.9mm; min-height: 279.4mm; }
 .kp-desk { margin: 0; padding: clamp(0px, 3vw, 2rem) 0; background: #E3E7EC; }

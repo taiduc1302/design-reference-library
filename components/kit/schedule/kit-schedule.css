@@ -4,20 +4,20 @@
  * give way to the words "after …". Change the look with the custom properties of .ks.
  */
 .ks {
-  --ks-surface: #FFFFFF; --ks-text: #1F2733; --ks-muted: #566070; --ks-line: #DEE2E8; --ks-off: #F1F3F6;
-  --ks-bar: #C7D7F2; --ks-bar-edge: #2F62B5; --ks-crit: #F3CCC2; --ks-crit-edge: #B23A1E; --ks-mark: #1F2733; --ks-link: #7A8494; --ks-base: #7A8494; --ks-focus: #1D4ED8;
+  --ks-surface: var(--look-surface, #FFFFFF); --ks-text: var(--look-text, #1F2733); --ks-muted: var(--look-muted, #566070); --ks-line: var(--look-line, #DEE2E8); --ks-off: var(--look-tint, #F1F3F6);
+  --ks-bar: var(--look-accent-soft, #C7D7F2); --ks-bar-edge: var(--look-accent, #2F62B5); --ks-crit: #F3CCC2; --ks-crit-edge: #B23A1E; --ks-mark: var(--look-text, #1F2733); --ks-link: var(--look-muted, #7A8494); --ks-base: var(--look-muted, #7A8494); --ks-focus: var(--look-accent, #1D4ED8);
   --ks-names: clamp(13rem, 27cqw, 20rem); --ks-bar-height: 14px; --ks-inset: 5px;
   container-type: inline-size; box-sizing: border-box; min-width: 0; padding: 1rem; background: var(--ks-surface); color: var(--ks-text); color-scheme: light;
-  font: 400 0.875rem/1.4 var(--ks-font, 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif); font-variant-numeric: tabular-nums;
+  font: 400 0.875rem/1.4 var(--ks-font, var(--look-font, 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif)); font-variant-numeric: tabular-nums;
 }
 .ks[data-theme='dark'] {
-  --ks-surface: #14181F; --ks-text: #E8ECF2; --ks-muted: #A8B2C0; --ks-line: #2C3440; --ks-off: #1C222B;
-  --ks-bar: #26406E; --ks-bar-edge: #6592E0; --ks-crit: #5E2A1E; --ks-crit-edge: #E0765F; --ks-mark: #E8ECF2; --ks-link: #8390A2; --ks-base: #8390A2; --ks-focus: #9DBDF7; color-scheme: dark;
+  --ks-surface: var(--look-dark-surface, #14181F); --ks-text: var(--look-dark-text, #E8ECF2); --ks-muted: var(--look-dark-muted, #A8B2C0); --ks-line: var(--look-dark-line, #2C3440); --ks-off: var(--look-dark-tint, #1C222B);
+  --ks-bar: var(--look-dark-accent-soft, #26406E); --ks-bar-edge: var(--look-dark-accent, #6592E0); --ks-crit: #5E2A1E; --ks-crit-edge: #E0765F; --ks-mark: var(--look-dark-text, #E8ECF2); --ks-link: var(--look-dark-muted, #8390A2); --ks-base: var(--look-dark-muted, #8390A2); --ks-focus: var(--look-dark-accent, #9DBDF7); color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   .ks[data-theme='auto'] {
-    --ks-surface: #14181F; --ks-text: #E8ECF2; --ks-muted: #A8B2C0; --ks-line: #2C3440; --ks-off: #1C222B;
-    --ks-bar: #26406E; --ks-bar-edge: #6592E0; --ks-crit: #5E2A1E; --ks-crit-edge: #E0765F; --ks-mark: #E8ECF2; --ks-link: #8390A2; --ks-base: #8390A2; --ks-focus: #9DBDF7; color-scheme: dark;
+    --ks-surface: var(--look-dark-surface, #14181F); --ks-text: var(--look-dark-text, #E8ECF2); --ks-muted: var(--look-dark-muted, #A8B2C0); --ks-line: var(--look-dark-line, #2C3440); --ks-off: var(--look-dark-tint, #1C222B);
+    --ks-bar: var(--look-dark-accent-soft, #26406E); --ks-bar-edge: var(--look-dark-accent, #6592E0); --ks-crit: #5E2A1E; --ks-crit-edge: #E0765F; --ks-mark: var(--look-dark-text, #E8ECF2); --ks-link: var(--look-dark-muted, #8390A2); --ks-base: var(--look-dark-muted, #8390A2); --ks-focus: var(--look-dark-accent, #9DBDF7); color-scheme: dark;
   }
 }
 .ks *, .ks *::before { box-sizing: border-box; }
