@@ -5,7 +5,7 @@ import { createReportTutorial } from './city-report-tutorial.mjs';
 const stateSel = document.querySelector('#state');
 stateSel.append(...Object.keys(REPORT_STATES).map((k) => new Option(k, k)));
 const params = new URLSearchParams(location.search);
-stateSel.value = REPORT_STATES[params.get('state')] ? params.get('state') : 'welcome';
+stateSel.value = Object.hasOwn(REPORT_STATES, params.get('state')) ? params.get('state') : 'welcome';
 
 let handle;
 const reportEl = document.querySelector('#report');

@@ -112,7 +112,7 @@ The same input is `examples[1]` of [`input.schema.json`](./input.schema.json).
   - `onClose({ reason, page, step })`: `reason` is `close` (Close button), `finish` (the last step's button), `escape` (Esc) or `api` (your own call of `close()`).
   - `trigger`: the element that gets focus back on close. Default: the element that had focus when you called `mountTutorial`.
   - `layout`: `auto` (default), `canvas` or `sheet`; see sizing below.
-  - `focus: false` leaves focus where it is on opening.
+  - `focus: false` leaves focus where it is on opening, and also when your code turns the steps or closes the tutorial, until the reader has entered it.
   - `idPrefix`: stem of the ids; must start with a letter and hold only letters, digits, `-` and `_` (at most 64 characters).
 
   The handle has `next()`, `prev()`, `goTo(n)` (each returns the new step model, or `null` when there is no such step or the tutorial is closed; `goTo` throws for a number outside 1 to 7), `close(reason)`, `destroy()`, and the read-only `step`, `isOpen`, `element`. `close` calls `onClose` and returns focus; `destroy` removes everything silently. Call one of them before you remove `target`: two listeners live on `document`.

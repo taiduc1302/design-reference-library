@@ -9,7 +9,7 @@ const canvas = document.querySelector('#canvas');
 const overlay = document.querySelector('#overlay');
 const pages = document.querySelector('#pages');
 const openButton = document.querySelector('#open');
-let page = TUTORIALS[q.get('page')] ? q.get('page') : 'executive-summary';
+let page = Object.hasOwn(TUTORIALS, q.get('page')) ? q.get('page') : 'executive-summary';
 let handle = null;
 
 function fit() {

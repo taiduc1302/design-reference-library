@@ -7,11 +7,15 @@
 The port comparisons look at pictures of one mounted item. This script looks at what a picture does not show:
   destroy   every mount function of the ports and the concept: mounted, used with mouse and keyboard, destroyed; then no
             listener on window, document, the host or a media query, no timer, frame or observer of it may be left;
+  repeat    the Assisted Report, the City report and the tutorials, 20 times each and destroyed in the middle of their
+            movement: the same count directly afterwards, no nodes kept, and the page's own WebGL canvas still draws;
   city      keyboard focus after a view switch, after new data and inside an iframe; two tutorials; a tutorial shown
-            without focus leaves the page's keys alone; Alt+Left stays the browser's own;
+            without focus leaves the page's keys alone; Alt+Left stays the browser's own; the button that opened a
+            tutorial gets the focus back although new data has redrawn it, a guide with new content keeps it;
   report    Assisted Report: Tab reaches the chart panels, a section link moves the reading position, the option
             reducedMotion stops the shader, the browser voice survives pause and stop, a refused microphone is said;
-  gallery   the page can be used by keyboard from the top; a broken catalogue entry is named and hides no other.
+  gallery   the page can be used by keyboard from the top; a broken catalogue entry is named and hides no other;
+  demos     a state in the address that no fixture has opens the default state.
 Nothing leaves the local server. No upstream checkout is needed.
 """
 from __future__ import annotations
@@ -54,14 +58,16 @@ WATCH = """(() => {
   for (const kind of ['ResizeObserver', 'IntersectionObserver', 'MutationObserver']) {
     const Base = window[kind];
     window[kind] = class extends Base {
-      constructor(...a) { super(...a); live.observers.set(this, { kind, on: new Set() }); }
-      observe(t, ...a) { live.observers.get(this).on.add(t); return super.observe(t, ...a); }
-      unobserve(t) { live.observers.get(this).on.delete(t); return super.unobserve(t); }
-      disconnect() { live.observers.get(this).on.clear(); return super.disconnect(); }
+      // on the list only while it watches something: the list itself must not keep a destroyed item in memory
+      #on = new Set();
+      observe(t, ...a) { this.#on.add(t); live.observers.set(this, kind); return super.observe(t, ...a); }
+      unobserve(t) { this.#on.delete(t); if (!this.#on.size) live.observers.delete(this); return super.unobserve(t); }
+      disconnect() { this.#on.clear(); live.observers.delete(this); return super.disconnect(); }
     };
   }
-  window.__left = () => [...live.listeners.map((l) => `${l.type} listener on ${l.at}`), ...[...live.frames].map(() => 'animation frame'), ...[...live.timers].map(() => 'timer'),
-    ...[...live.observers.values()].filter((o) => o.on.size).map((o) => o.kind)].sort();
+  /* what is alive now; without the entries of an earlier list, if one is given */
+  window.__left = (before = []) => { const was = [...before]; return [...live.listeners.map((l) => `${l.type} listener on ${l.at}`), ...[...live.frames].map(() => 'animation frame'), ...[...live.timers].map(() => 'timer'),
+    ...live.observers.values()].sort().filter((x) => { const i = was.indexOf(x); if (i >= 0) was.splice(i, 1); return i < 0; }); };
 })();"""
 
 PAGE = """<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>after mount</title>
@@ -152,13 +158,68 @@ def part_destroy(run: Run, only=None):
         page.wait_for_timeout(100)
         left = page.evaluate("""async () => {
             window.__handle.destroy();
-            const extra = () => { const was = [...window.__before]; return window.__left().filter((x) => { const i = was.indexOf(x); if (i >= 0) was.splice(i, 1); return i < 0; }); };
-            const end = performance.now() + 2600; // the longest movement that ends by itself takes 1.6 s
-            while (extra().length && performance.now() < end) await new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); });
-            return { extra: extra(), children: document.querySelector('#t').childElementCount, inert: document.querySelectorAll('[inert]').length }; }""")
+            return { extra: window.__left(window.__before), children: document.querySelector('#t').childElementCount, inert: document.querySelectorAll('[inert]').length }; }""")
         run.check(f'destroy: {name} leaves nothing behind', filled and not left['extra'] and not left['children'] and not left['inert'], left if left['extra'] or left['children'] or left['inert'] else '')
         page.evaluate("window.scrollTo(0, 0); document.activeElement.blur(); document.querySelector('#t').replaceChildren()")
     run.close(page, 'destroy')
+
+
+# ---------------------------------------------------------------- the same, twenty times
+REPEAT = """async () => {
+  const f = (path) => import('/components/fidelity/' + path);
+  const t = document.querySelector('#t'), over = t.parentNode.appendChild(document.createElement('div'));
+  over.style.cssText = 'position:absolute;left:0;top:0;width:1280px;height:720px;pointer-events:none';
+  const own = document.createElement('canvas'); document.body.append(own);
+  window.__own = own.getContext('webgl'); // a canvas of the page around the item
+  const { mountAssistedReport } = await f('assisted-report/assisted-report.mjs'), { REPORT } = await f('assisted-report/fixtures.mjs');
+  const { mountCityReport } = await f('city-dashboard/city-report.mjs'), { REPORT_STATES } = await f('city-dashboard/report-fixtures.mjs');
+  const { createReportTutorial } = await f('city-dashboard/city-report-tutorial.mjs');
+  const { mountTutorial } = await f('city-tutorial/city-tutorial.mjs'), { mountTutorialGuide } = await f('peaches-tutorial/peaches-tutorial.mjs');
+  const states = ['executive', 'performance', 'overview', 'filterOpen', 'notificationsOpen'].map((k) => REPORT_STATES[k]); // five, so that the first count has all their pictures
+  window.__repeat = { // [mount, use, end]: `end` runs in the middle of what `use` has started
+    'assisted-report': (i) => { const v = mountAssistedReport(t, REPORT, { reducedMotion: i % 5 === 4 ? true : undefined });
+      return [() => { v.engine.start(); if (i % 2) v.engine.pick(i % 3 ? 'full' : '2'); if (i % 4 === 3) v.engine.togglePause(); scrollTo(0, 400 * (i % 6)); }, () => v.destroy()]; },
+    'city-report': (i) => { const v = mountCityReport(t, states[i % states.length]);
+      return [() => { t.querySelector("[data-action='filter']")?.click(); if (i % 2) v.update({ panel: null }); }, () => v.destroy()]; },
+    'city-report with its tutorial': (i) => { const g = createReportTutorial(t, over), v = mountCityReport(t, REPORT_STATES.temporal, { onAction: g.onAction });
+      return [() => { t.querySelector("[data-action='tutorial']").click(); if (i % 2) v.update({ periodYear: 2020 }); }, () => { if (i % 3) g.destroy(); else g.close(); v.destroy(); }]; },
+    'city-tutorial': (i) => { const v = mountTutorial(t, { page: 'temporal-analysis', step: 1 + i % 5, focus: i % 3 !== 0, targetsFor: () => own }); return [() => v.next(), () => (i % 2 ? v.close() : v.destroy())]; },
+    'peaches-tutorial': (i) => { const v = mountTutorialGuide(t, 'overview', { open: i % 2 === 0 }); return [() => v.toggle(), () => v.destroy()]; },
+  };
+  return Object.keys(window.__repeat); }"""
+
+
+def part_repeat(run: Run, only=None):
+    page = run.open(init=[WATCH])
+    names = page.evaluate(REPEAT)
+    cdp = page.context.new_cdp_session(page)
+    cdp.send('Performance.enable')
+
+    def nodes():
+        for _ in range(3):
+            cdp.send('HeapProfiler.collectGarbage')
+        return next(int(m['value']) for m in cdp.send('Performance.getMetrics')['metrics'] if m['name'] == 'Nodes')
+
+    for name in names:
+        page.evaluate("window.__live.host = document.querySelector('#t'); window.__before = window.__left()")
+        left, kept = [], {}
+        for i in range(20):
+            page.evaluate('([name, i]) => { window.__now = window.__repeat[name](i); }', [name, i])
+            page.wait_for_timeout(40 if i % 2 else 160)
+            for x, y in ((300, 200), (640, 360), (900, 420)):
+                page.mouse.move(x, y)
+            page.evaluate('window.__now[0]()')
+            page.mouse.move(500, 300)
+            left.append(page.evaluate('() => { window.__now[1](); window.__now = null; return window.__left(window.__before); }'))
+            if i in (4, 19):  # after a round of five the browser has every SVG picture; their nodes stay in its cache
+                page.wait_for_timeout(200)
+                kept[i] = nodes()
+        worst = max(left, key=len)
+        run.check(f'repeat: {name}, nothing is left directly after any of 20 destroys', not worst, f'{len(worst)}: {sorted(set(worst))}' if worst else '')
+        run.check(f'repeat: {name} keeps no nodes', kept[19] <= kept[4] + 50 and page.evaluate("document.querySelector('#t').childElementCount") == 0, f'{kept[4]} after 5, {kept[19]} after 20')
+        page.evaluate('scrollTo(0, 0)')
+    run.check("repeat: the page's own WebGL canvas still draws", page.evaluate('window.__own ? !window.__own.isContextLost() : false'))
+    run.close(page, 'repeat')
 
 
 # ---------------------------------------------------------------- City
@@ -201,6 +262,10 @@ def part_city(run: Run, only=None):
     got = page.evaluate('({ step: window.h.step, scrolled: scrollY > 0 })')
     run.check('city: a tutorial shown without focus leaves Page Down to the page', got == {'step': 3, 'scrolled': True}, got)
     page.evaluate('scrollTo(0, 0)')
+    page.focus('#before')
+    got = page.evaluate("""() => { window.h.goTo(5); const turned = document.activeElement.id; window.h.goTo(3); document.querySelector('#after').focus();
+        const other = window.m.mountTutorial(document.querySelector('#t'), { page: 'ranking', focus: false, trigger: document.querySelector('#before') }); other.close(); return [turned, document.activeElement.id]; }""")
+    run.check('city: turning and closing a tutorial shown without focus leaves the focus to the page', got == ['before', 'after'], got)
     where = []
     for place in ('#before', '#after'):
         page.focus(place)
@@ -220,6 +285,19 @@ def part_city(run: Run, only=None):
         window.h2 = window.m.mountTutorial(other, { page: 'ranking', layout: 'canvas' });
         const inSecond = window.h2.element.contains(document.activeElement); window.h2.close(); const out = { inSecond, open: window.h.isOpen, second: window.h2.isOpen }; window.h.destroy(); other.remove(); return out; }""")
     run.check('city: a second open tutorial takes the focus without an endless exchange', got == {'inSecond': True, 'open': True, 'second': False} and not page.log['errors'], got)
+    # the report is redrawn under its open tutorial, for example by new data
+    got = page.evaluate("""async () => { const { createReportTutorial } = await import('/components/fidelity/city-dashboard/city-report-tutorial.mjs');
+        const { mountCityReport } = await import('/components/fidelity/city-dashboard/city-report.mjs'), { REPORT_STATES } = await import('/components/fidelity/city-dashboard/report-fixtures.mjs');
+        const t = document.querySelector('#t'), over = document.createElement('div'); document.body.append(over);
+        const g = createReportTutorial(t, over), v = mountCityReport(t, REPORT_STATES.temporal, { onAction: g.onAction });
+        const button = t.querySelector("[data-action='tutorial']"); button.focus(); button.click(); const open = over.contains(document.activeElement);
+        v.update({ periodYear: 2020 }); g.close(); const now = document.activeElement;
+        const out = { open, redrawn: !button.isConnected, on: now.dataset.action ?? now.tagName }; v.destroy(); over.remove(); return out; }""")
+    run.check('city: the tutorial button has the focus again although the report was redrawn meanwhile', got == {'open': True, 'redrawn': True, 'on': 'tutorial'}, got)
+    got = page.evaluate("""async () => { const { mountTutorialGuide } = await import('/components/fidelity/peaches-tutorial/peaches-tutorial.mjs'); const t = document.querySelector('#t');
+        const g = mountTutorialGuide(t, 'overview', { open: true }); const close = () => document.activeElement === t.querySelector('[data-wpt-close]'); const out = [close()]; g.update('trade'); out.push(close());
+        g.close(); document.querySelector('#before').focus(); g.update('overview'); out.push(document.activeElement.id); g.destroy(); return out; }""")
+    run.check('city: the other tutorial keeps the focus when its content is replaced, and takes none while closed', got == [True, True, 'before'], got)
     run.close(page, 'city')
 
 
@@ -296,8 +374,11 @@ def part_report(run: Run, only=None):
     page.evaluate(mount, {})
     page.wait_for_timeout(300)
     page.evaluate('window.__draws = 0')
-    page.wait_for_timeout(700)
-    run.check('report: without the option the shader moves', page.evaluate('window.__draws') > 2, f"{page.evaluate('window.__draws')} frames in 0.7 s")
+    try:  # a busy computer draws two frames in 0.7 s
+        page.wait_for_function('window.__draws > 2', timeout=15000)
+    except Exception:
+        pass
+    run.check('report: without the option the shader moves', page.evaluate('window.__draws') > 2, f"{page.evaluate('window.__draws')} frames")
     page.evaluate('window.h.destroy()')
     run.close(page, 'report')
 
@@ -346,7 +427,19 @@ def part_gallery(run: Run, only=None):
     page.close()
 
 
-PARTS = {'destroy': part_destroy, 'city': part_city, 'report': part_report, 'gallery': part_gallery}
+# ---------------------------------------------------------------- demos
+def part_demos(run: Run, only=None):
+    for path, name in (('city-dashboard/demo.html', 'state'), ('city-dashboard/report-demo.html', 'state'), ('peaches-dashboard/demo.html', 'state'), ('city-tutorial/demo.html', 'page')):
+        seen = []
+        for value in ('', 'constructor'):
+            page = run.open(f'{FIX}/{path}?{name}={value}')
+            page.wait_for_timeout(300)
+            seen.append({'text': page.inner_text('body'), 'errors': page.log['errors']})
+            page.close()
+        run.check(f'demos: {path}?{name}=constructor opens the default state', seen[0] == seen[1] and not seen[0]['errors'] and len(seen[0]['text']) > 100, seen[1]['errors'][:1])
+
+
+PARTS = {'destroy': part_destroy, 'repeat': part_repeat, 'city': part_city, 'report': part_report, 'gallery': part_gallery, 'demos': part_demos}
 
 
 def main():

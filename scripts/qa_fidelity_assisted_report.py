@@ -137,13 +137,17 @@ def collect(page, base):
 
 
 def read_through(page):
-    """Scroll down the page like a reader so every reveal and chart fires once."""
+    """Scroll down the page like a reader so every reveal and chart fires once.
+
+    Each place is held for 140 ms and until the page has drawn it: at three frames a second (software drawing on a busy
+    computer) a fixed wait passes places that were never on the screen, and what stands there is rightly not revealed.
+    """
     height = page.evaluate('document.documentElement.scrollHeight')
     vh = page.evaluate('innerHeight')
     y = 0
     while y < height:
-        page.evaluate(f'window.scrollTo(0, {y})')
-        page.wait_for_timeout(140)
+        page.evaluate("""(y) => new Promise((done) => { window.scrollTo(0, y);
+            setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done))), 140); })""", y)
         y += int(vh * 0.6)
     page.wait_for_timeout(2600)
 
@@ -358,6 +362,7 @@ def port_checks(browser, port_base, report):
 
 
 def interaction_checks(browser, port_base, report):
+    from playwright.sync_api import TimeoutError as PlaywrightTimeout
     res = {}
     ctx = browser.new_context(viewport={'width': 1440, 'height': 900})
     page = ctx.new_page()
@@ -413,36 +418,66 @@ def interaction_checks(browser, port_base, report):
     res['caption_after_cc_off'] = page.evaluate("document.querySelector('.ar-vo-cap').classList.contains('ar-is-on')")
     res['cc_pressed'] = page.get_attribute('.ar-vo-cc', 'aria-pressed')
     page.click('.ar-vo-cc')
-    # Aim at a tile only when the chapter-1 glide (>= 2.2 s, longer on a busy computer) has come to rest.
+    # ---- pointer attention and wheel. What counts is the page's own clock: on a busy computer one call of this script
+    # takes longer than the waits of the page (1.1 s after the pointer has left, 1.8 s after the last wheel).
+    page.evaluate("""() => { const { engine } = window.__arDemo.view; engine.stop(); engine.start(); engine.pick('0'); // the chapter with time to spare: 26 s
+        const seen = window.__seen = []; const note = (what) => seen.push([performance.now(), what]); let state = engine.state;
+        new MutationObserver(() => { if (engine.state !== state) { state = engine.state; note(state); } }).observe(document.querySelector('.ar-vo'), { attributes: true, attributeFilter: ['class'] });
+        const tile = (e) => e && e.closest && e.closest('.ar-kpi');
+        addEventListener('mouseover', (e) => { if (tile(e.target) && !tile(e.relatedTarget)) note('on a tile'); }, true);
+        addEventListener('mouseout', (e) => { if (tile(e.target) && !tile(e.relatedTarget)) note('off the tiles'); }, true);
+        addEventListener('wheel', () => note('wheel')); }""")
+
+    def turns(want):
+        """`want` once the page has noted that state, or the state after ten seconds without it."""
+        try:
+            page.wait_for_function('(want) => window.__seen.some(([, what]) => what === want)', arg=want, timeout=10000)
+            return want
+        except PlaywrightTimeout:
+            return st()
+
+    def passed(start, end):
+        """Milliseconds on the clock of the page from the first `start` to the first `end` after it, then forget all."""
+        seen = page.evaluate('window.__seen.splice(0)')
+        since = next((t for t, what in seen if what == start), None)
+        until = next((t for t, what in seen if since is not None and t >= since and what == end), None)
+        return None if until is None else round(until - since)
+
+    # Aim at a tile only when the glide (>= 2.2 s, longer on a busy computer) has come to rest.
     page.evaluate("""() => new Promise((done) => { const start = performance.now(); let y = scrollY, since = start;
         const look = () => { const now = performance.now(); if (scrollY !== y) { y = scrollY; since = now; }
             if (now - since > 700 || now - start > 10000) done(); else setTimeout(look, 30); }; look(); })""")
     page.screenshot(path=str(OUT / 'live-1440.png'))
-    # ---- pointer attention pause over a data panel, resume 1.1 s after leaving
     box = page.evaluate("(() => { const r = document.querySelector('.ar-kpi').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, r.y]; })()")
-    page.mouse.move(box[0], box[2] - 40); page.mouse.move(box[0], box[1], steps=8); page.wait_for_timeout(200)
-    res['hover_pauses'] = st()
+    page.mouse.move(box[0], box[2] - 40)
+    page.wait_for_timeout(600)  # a rest beside the tile, then one movement into it: the pause must not wait for a second one
+    page.evaluate('window.__seen.length = 0')
+    page.mouse.move(box[0], box[1])
+    res['hover_pauses'] = turns('paused')
+    res['hover_pauses_after_ms'] = passed('on a tile', 'paused')
     page.screenshot(path=str(OUT / 'paused-1440.png'))
-    page.mouse.move(700, 60, steps=3); page.wait_for_timeout(700)
-    res['hover_still_paused_0_7s'] = st()
-    page.wait_for_timeout(800)
-    res['hover_resumed_1_5s'] = st()
-    # ---- wheel pause, resume 1.8 s after the last wheel
-    page.mouse.wheel(0, 120); page.wait_for_timeout(200)
-    res['wheel_pauses'] = st()
-    page.wait_for_timeout(2200)
-    res['wheel_resumed'] = st()
+    page.mouse.move(700, 60)
+    res['hover_resumed'] = turns('live')
+    res['hover_resumes_after_ms'] = passed('off the tiles', 'live')
+    page.mouse.wheel(0, 120)
+    res['wheel_pauses'] = turns('paused')
+    res['wheel_resumed'] = turns('live')
+    res['wheel_resumes_after_ms'] = passed('wheel', 'live')
     page.keyboard.press('Escape')
     res['errors'] = list(data['errors'])
     ctx.close()
     expect = [
         ('menu_open', True), ('menu_focus', 'Full briefing'), ('chip_focus', 'Overview'), ('trap_wraps_to', 'Read aloud with the browser voice'),
         ('still_paused_after_2_5s', True), ('resumed', 'live'), ('after_escape', 'idle'), ('status_text', 'Briefing stopped.'), ('caption_on', True), ('caption_after_cc_off', False), ('cc_pressed', 'false'),
-        ('hover_pauses', 'paused'), ('hover_still_paused_0_7s', 'paused'), ('hover_resumed_1_5s', 'live'), ('wheel_pauses', 'paused'), ('wheel_resumed', 'live'),
+        ('hover_pauses', 'paused'), ('hover_resumed', 'live'), ('wheel_pauses', 'paused'), ('wheel_resumed', 'live'),
     ]
     for key, want in expect:
         if res.get(key) != want:
             report['failures'].append(f'interaction {key}: got {res.get(key)!r}, want {want!r}')
+    # a late timer of a busy computer is no fault; an early one is, and so is one that is seconds late
+    for key, low, high in (('hover_pauses_after_ms', 0, 100), ('hover_resumes_after_ms', 1090, 3100), ('wheel_resumes_after_ms', 1790, 3800)):
+        if res[key] is None or not low <= res[key] <= high:
+            report['failures'].append(f'interaction {key}: got {res[key]}, want {low} to {high}')
     if res['after_chapter']['state'] != 'live' or res['after_chapter']['mode'] != 'detail': report['failures'].append(f'interaction chapter pick: {res["after_chapter"]}')
     if 'ar-vo-pause' not in res['pause_focus']: report['failures'].append(f'interaction Shift+Tab from orb did not reach pause: {res["pause_focus"]}')
     if res['after_pause']['state'] != 'paused' or res['after_pause']['reason'] != 'user': report['failures'].append(f'interaction pause: {res["after_pause"]}')
@@ -451,7 +486,7 @@ def interaction_checks(browser, port_base, report):
     if res['detail_caption'] not in cues['detail']: report['failures'].append(f'interaction chapter caption: {res["detail_caption"]!r}')
     if res['errors']: report['failures'].append(f'interaction console errors: {res["errors"][:2]}')
     report['interaction'] = res
-    print('interaction: ' + json.dumps({k: res[k] for k in ('tabs_to_orb', 'menu_focus', 'chip_focus', 'after_pause', 'after_escape', 'hover_pauses', 'hover_resumed_1_5s', 'wheel_pauses', 'wheel_resumed')}))
+    print('interaction: ' + json.dumps({k: res[k] for k in ('tabs_to_orb', 'menu_focus', 'chip_focus', 'after_pause', 'after_escape', 'hover_pauses', 'hover_pauses_after_ms', 'hover_resumes_after_ms', 'wheel_pauses', 'wheel_resumes_after_ms')}))
 
     # ---- forced colours
     ctx = browser.new_context(viewport={'width': 1440, 'height': 900}, forced_colors='active')
