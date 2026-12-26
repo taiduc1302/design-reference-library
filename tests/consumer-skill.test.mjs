@@ -547,6 +547,7 @@ test('--need puts the kit that serves a need before the ports, and a port or not
     'flow chart': ['kit-diagram'],
     'map with places': ['kit-map'],
     'loading skeleton': ['kit-skeleton'],
+    'read a csv file': ['kit-data'],
   };
   for (const [need, first] of Object.entries(NEEDS)) {
     const { ids, text } = ranked(need);
@@ -699,7 +700,7 @@ test('what the item list says about a call is true for every kit: brackets, opti
 }));
 
 test('what an agent reads before it opens the skill names every kind of page the kits and recipes make', () => {
-  const SUBJECT = { 'kit-charts': /chart/, 'kit-dashboard': /dashboard/, 'kit-deck': /slides/, 'kit-diagram': /diagram/, 'kit-forms': /form\b/, 'kit-map': /map/, 'kit-print': /letter for paper/,
+  const SUBJECT = { 'kit-charts': /chart/, 'kit-dashboard': /dashboard/, 'kit-data': /CSV file/, dashboard: /dashboard/, pictures: /picture for a post/, 'kit-deck': /slides/, 'kit-diagram': /diagram/, 'kit-forms': /form\b/, 'kit-map': /map/, 'kit-print': /letter for paper/,
     'kit-schedule': /schedule/, 'kit-site': /public page/, 'kit-tour': /guided tour/,
     'project-page': /project page/, 'public-site': /public page/, article: /article/, calculator: /calculator/, comparison: /comparison/, talk: /slides/, report: /report/ };
   const HELPERS = ['kit-icons', 'kit-motion', 'kit-overlays', 'kit-skeleton', 'kit-type']; // parts of a page that somebody already builds

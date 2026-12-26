@@ -11,6 +11,7 @@ The ports in [`components/fidelity/`](../fidelity/) reproduce specific published
 | [`print/`](./print/README.md) | letter, report and one-pager as pages or PDF | none, original |
 | [`deck/`](./deck/README.md) | presentation with a player, as one HTML file or PDF | none, original |
 | [`diagram/`](./diagram/README.md) | flow, architecture with lanes, sequence and quadrant from JSON or Mermaid text | none, original |
+| [`data/`](./data/README.md) | a CSV file as the source of a page: reading, sums by month or column, rates, change against the period before | none, original |
 | [`motion/`](./motion/README.md) | reveal, travelling lists, times and rules for motion | none, original |
 | [`skeleton/`](./skeleton/README.md) | loading states measured from the real component | none, original |
 | [`map/`](./map/README.md) | places, lines and areas from GeoJSON with zoom, scale and attribution; tiles only if you name a server | none, original |
@@ -29,4 +30,4 @@ Rules the dashboard and chart kits follow:
 
 **Status.** A kit is a generalisation, not a port: the fidelity states do not apply to it, and the owner has not reviewed the look yet. Checked in Chromium only (see each README).
 
-Files to copy into another project: `python scripts/export_component.py --id kit-dashboard,kit-charts,kit-schedule,kit-overlays,kit-print,kit-deck,kit-diagram,kit-motion,kit-skeleton,kit-map,kit-tour,kit-forms,kit-site,kit-icons,kit-type --out <folder>` (see [`docs/USING_THIS_LIBRARY.md`](../../docs/USING_THIS_LIBRARY.md)).
+Files to copy into another project: `python scripts/export_component.py --id kit-dashboard,kit-charts,kit-schedule,kit-overlays,kit-print,kit-deck,kit-diagram,kit-motion,kit-skeleton,kit-map,kit-tour,kit-data,kit-forms,kit-site,kit-icons,kit-type --out <folder>` (see [`docs/USING_THIS_LIBRARY.md`](../../docs/USING_THIS_LIBRARY.md)).

@@ -1,4 +1,29 @@
 {
+  "dashboard": {
+    "title": "A dashboard from a CSV file",
+    "use_for": "Numbers of a team or a business that come as a file: figures, charts over time, a filter, the change against the month before and the rows behind them.",
+    "words": [
+      "dashboard",
+      "csv",
+      "excel",
+      "spreadsheet",
+      "kpi",
+      "analytics",
+      "metrics",
+      "sales",
+      "monthly",
+      "file"
+    ],
+    "items": [
+      "kit-data",
+      "kit-charts",
+      "kit-dashboard",
+      "kit-type"
+    ],
+    "files": [
+      "data.csv"
+    ]
+  },
   "project-page": {
     "title": "One page about a project",
     "use_for": "People who want to know where a project stands: figures, schedule, map, how a decision is made, questions.",
@@ -110,6 +135,26 @@
     ],
     "items": [
       "kit-print"
+    ]
+  },
+  "pictures": {
+    "title": "Pictures for links and posts",
+    "use_for": "One message as a picture in several sizes: beside a link, in a feed, tall and square. A sentence, a number and a small chart.",
+    "words": [
+      "social",
+      "poster",
+      "post",
+      "linkedin",
+      "instagram",
+      "image",
+      "png",
+      "preview",
+      "thumbnail",
+      "banner"
+    ],
+    "items": [
+      "kit-charts",
+      "kit-type"
     ]
   }
 }

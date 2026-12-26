@@ -1,0 +1,27 @@
+/* Yours. Colours of the charts: --look-accent and --look-series-2 to -6; of the table: --kd-t-…. Change them here, not in the kits. */
+:root { --look-accent: #0B6B53; --look-series-2: #BD5209; --look-series-3: #4456C7; --look-text: #1B2430; --look-muted: #525D6D; --look-line: #D9DEE6; --look-surface: #FFFFFF; }
+body { margin: 0; background: #F4F6F8; color: var(--look-text); font: 400 1rem/1.5 'Inter', 'Inter Fallback', system-ui, sans-serif; }
+main { max-width: 78rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+h1 { margin: 0; font-size: 1.75rem; line-height: 1.2; letter-spacing: -0.015em; }
+h2 { margin: 0 0 0.75rem; font-size: 1rem; line-height: 1.35; }
+header p { margin: 0.375rem 0 0; max-width: 44rem; color: var(--look-muted); text-wrap: pretty; }
+.filters { display: flex; flex-wrap: wrap; align-items: end; gap: 0.75rem 1rem; margin: 1.5rem 0 1rem; }
+.filters label span { display: block; margin-bottom: 0.25rem; font-size: 0.875rem; font-weight: 600; }
+.filters select, .rows > button { min-height: 2.5rem; padding: 0 0.75rem; border: 1px solid #7B8696; border-radius: 6px; background: var(--look-surface); color: inherit; font: inherit; }
+.filters select { min-width: 11rem; padding-right: 2rem; }
+.said { flex: 1 1 18rem; margin: 0; padding-bottom: 0.5rem; color: var(--look-muted); font-size: 0.875rem; }
+.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; margin: 0; }
+.figures > div, .chart, .rows { padding: 1rem 1.125rem 1.125rem; border: 1px solid var(--look-line); border-radius: 8px; background: var(--look-surface); }
+.figures dt { color: var(--look-muted); font-size: 0.875rem; }
+.figures dd { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; margin: 0.25rem 0 0; min-height: 2.5rem; }
+.figures strong { font-size: 1.625rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.figures small { color: var(--look-muted); font-size: 0.8125rem; }
+.charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1rem 0; }
+.wide { grid-column: 1 / -1; }
+.refused { margin: 0; color: var(--look-muted); }
+.rows { padding: 0 0 1rem; }
+.rows > button { margin: 0 1rem; cursor: pointer; }
+.cty { --cty-font: 'Inter', 'Inter Fallback', system-ui, sans-serif; --cty-font-semibold: 'Inter', 'Inter Fallback', system-ui, sans-serif; }
+:is(.filters select, .rows > button):focus-visible { outline: 3px solid var(--look-accent); outline-offset: 2px; }
+@media (max-width: 45rem) { .charts { grid-template-columns: minmax(0, 1fr); } .filters label { flex: 1 1 100%; } .filters select { width: 100%; } }
+@media print { body { background: none; } .filters label, .rows > button { display: none; } .chart, .figures > div { break-inside: avoid; } }

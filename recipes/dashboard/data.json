@@ -1,0 +1,21 @@
+{
+  "title": "Ferry season 2026/27",
+  "text": "Three routes of the Harbourline Ferry Network, a made-up company. One row per day and route.",
+  "file": "./data.csv",
+  "read": {},
+  "date": "Date",
+  "filter": { "column": "Route", "all": "All routes" },
+  "period": { "label": "Time", "all": "Whole season" },
+  "figures": [
+    { "label": "Passengers", "value": "Passengers" },
+    { "label": "Left on time", "value": "On time", "per": "Planned", "percent": true, "decimals": 1 },
+    { "label": "Cancelled", "value": "Cancelled", "lowerIsBetter": true },
+    { "label": "Passengers per planned trip", "value": "Passengers", "per": "Planned", "decimals": 1 }
+  ],
+  "charts": [
+    { "type": "line", "title": "Passengers", "value": "Passengers", "split": "Route", "wide": true },
+    { "type": "line", "title": "Left on time, % of planned trips", "value": "On time", "per": "Planned", "percent": true, "split": "Route", "decimals": 1 },
+    { "type": "stacked", "title": "Cancelled trips", "value": "Cancelled", "split": "Route" }
+  ],
+  "table": { "title": "Every day", "newestFirst": true }
+}

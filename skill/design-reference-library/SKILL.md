@@ -1,6 +1,6 @@
 ---
 name: design-reference-library
-description: Build a dashboard, KPI card, chart, table, report or letter for paper, slides, a public page, a project page, an article, a form, a price calculator, a comparison of offers, a schedule (Gantt chart), a diagram, a map, a guided tour or a token set from design-reference-library instead of improvising a look, then prove the result with a measured PASS/FAIL report. Use when a project's instructions name this library, or when a checkout or an exported copy of it (a folder design-reference-library/ with MANIFEST.json) is at hand and the task is one of these.
+description: Build a dashboard (also from a CSV file), KPI card, chart, table, report or letter for paper, slides, a public page, a project page, an article, a form, a price calculator, a comparison of offers, a schedule (Gantt chart), a diagram, a map, a picture for a post or a link, a guided tour or a token set from design-reference-library instead of improvising a look, then prove the result with a measured PASS/FAIL report. Use when a project's instructions name this library, or when a checkout or an exported copy of it (a folder design-reference-library/ with MANIFEST.json) is at hand and the task is one of these.
 ---
 
 # Build from design-reference-library

@@ -1,0 +1,248 @@
+/**
+ * Data kit: from a CSV file to the numbers a page shows. No drawing, no DOM; works in a browser and in Node.
+ *   readCsv(text, options) → { columns, rows, warnings }: separator, quotes, numbers, dates and units are read from the file; what can
+ *     be read in two ways is left as text and said in `warnings`, never guessed
+ *   summarise(rows, { by, value, how, per, split }) → { categories, series }: the data of every chart of the chart kit
+ *   latest(rows, { by, value, how, per }) → the last period and the one before it: the numbers of a KPI card
+ *   periodName('2027-02') → 'Feb 2027'
+ *   filterRows(rows, where), distinct(rows, column), measure(rows, { value, how, per }), writeCsv(rows, columns)
+ * Original code.
+ */
+export const LIMITS = Object.freeze({ rows: 200000, columns: 200, categories: 2000 });
+export const MEASURES = Object.freeze(['sum', 'mean', 'median', 'min', 'max', 'count', 'distinct']);
+export const STEPS = Object.freeze(['day', 'week', 'month', 'quarter', 'year']);
+export class DataError extends TypeError { constructor(message) { super(message); this.name = 'DataError'; } }
+const fail = (message) => { throw new DataError(message); };
+const show = (v) => { const s = typeof v === 'string' ? `"${v}"` : String(v); return s.length > 60 ? `${s.slice(0, 57)}…` : s; };
+const plain = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
+const optionsOf = (o, known, name) => { if (o === undefined || o === null) return {}; if (!plain(o)) fail(`${name} must be an object`); for (const k of Object.keys(o)) if (!known.includes(k)) fail(`${name}.${k} is not an option; there are ${known.join(', ')}`); return o; };
+const oneOf = (v, list, name, fallback) => { if (v === undefined || v === null) return fallback; if (!list.includes(v)) fail(`${name} must be one of ${list.join(', ')}, got ${show(v)}`); return v; };
+const pad = (n) => String(n).padStart(2, '0');
+
+// ------------------------------------------------------------------ reading
+const SEPARATORS = [',', ';', '\t', '|'];
+const MISSING = new Set(['', '-', '–', '—', '.', '..', 'n/a', 'na', '#n/a', 'null', 'nan']);
+const UNIT = /[$€£¥₽₴₹₩]|%/u; const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
+/** The cells of the text: [{ line, cells, quoted }]. A line break inside quotes belongs to the cell. */
+function split(text, sep) {
+  const out = []; let cells = []; let quoted = []; let line = 1; let start = 1; let i = 0;
+  const end = () => { if (cells.length > 1 || cells[0] !== '' || quoted[0]) out.push({ line: start, cells, quoted }); cells = []; quoted = []; };
+  while (i <= text.length) {
+    let cell = '';
+    if (text[i] === '"') {
+      const open = line; i += 1;
+      for (;;) { const q = text.indexOf('"', i); if (q < 0) fail(`line ${open}: a quote is opened and never closed`); cell += text.slice(i, q); i = q + 1; if (text[i] !== '"') break; cell += '"'; i += 1; }
+      for (const c of cell) if (c === '\n') line += 1;
+      while (text[i] === ' ') i += 1;
+      if (i < text.length && text[i] !== sep && text[i] !== '\n' && !(text[i] === '\r' && text[i + 1] === '\n')) fail(`line ${line}: there is text after a closing quote (${show(text.slice(i, i + 12).split('\n')[0])}); a quote inside a cell is written twice`);
+      quoted.push(true);
+    } else { let j = i; while (j < text.length && text[j] !== sep && text[j] !== '\n') j += 1; cell = text.slice(i, j).replace(/\r$/, ''); i = j; quoted.push(false); }
+    cells.push(cell); if (text[i] === '\r') i += 1;
+    if (i >= text.length) { end(); break; }
+    if (text[i] === '\n') { end(); line += 1; start = line; }
+    i += 1;
+    if (i === text.length && text[i - 1] === '\n') break;
+  }
+  return out;
+}
+
+function separatorOf(text) {
+  const count = Object.fromEntries(SEPARATORS.map((s) => [s, 0])); let inside = false;
+  for (const c of text) { if (c === '"') inside = !inside; else if (!inside) { if (c === '\n' && SEPARATORS.some((s) => count[s])) break; if (c in count) count[c] += 1; } }
+  return SEPARATORS.reduce((a, b) => (count[b] > count[a] ? b : a));
+}
+
+/** A number as people write it, or null. `mark` is the decimal sign. (1,234) is a loss of 1,234; 007 and numbers of more than 15 digits are names. */
+function numberOf(cell, mark) {
+  let s = cell.trim().replace(/\u2212/g, '-'); let unit = ''; let sign = 1;
+  if (/^\(.*\)$/.test(s)) { s = s.slice(1, -1).trim(); sign = -1; if (/^[-+]/.test(s)) return null; }
+  s = s.replace(new RegExp(UNIT, 'gu'), (u) => { unit += u; return ''; }).trim(); if (unit.length > 1) return null;
+  const m = /^([-+]?)\s*(.+)$/.exec(s); if (!m) return null; if (m[1] === '-') sign = -1;
+  const group = mark === ',' ? '[. \u00A0\u202F\'’]' : '[, \u00A0\u202F\'’]'; const at = mark === ',' ? ',' : '\\.';
+  const n = new RegExp(`^(\\d{1,3}(?:(${group})\\d{3}(?:\\2\\d{3})*)|\\d+)?(?:${at}(\\d+))?(?:[eE]([-+]?\\d{1,3}))?$`).exec(m[2]); if (!n || (n[1] === undefined && n[3] === undefined)) return null;
+  const whole = (n[1] ?? '0').replace(/\D/g, ''); if (/^0\d/.test(whole) || (whole + (n[3] ?? '')).replace(/^0+/, '').length > 15) return null;
+  const value = sign * Number(`${whole}.${n[3] ?? '0'}e${n[4] ?? 0}`); return Number.isFinite(value) ? { value: value === 0 ? 0 : value, unit, decimals: (n[3] ?? '').length } : null;
+}
+/** The decimal sign that the numbers of the file show: 1.234,5 or 0,25 against 1,234.5 or 0.25. */
+function decimalOf(cells) {
+  let comma = 0; let point = 0; let either = null;
+  for (const c of cells) {
+    const s = c.replace(new RegExp(`${UNIT.source}|[\\s()+\u2212-]`, 'gu'), ''); if (!/^\d[\d.,]*$/.test(s)) continue;
+    if (/^\d{1,3}(\.\d{3})*,\d+$/.test(s) && !/^\d{1,3},\d{3}$/.test(s)) comma += 1; else if (/^\d{1,3}(,\d{3})*\.\d+$/.test(s) && !/^\d{1,3}\.\d{3}$/.test(s)) point += 1; else if (/^\d+,\d+$/.test(s) && !/^\d{1,3},\d{3}$/.test(s)) comma += 1; else if (/^\d+\.\d+$/.test(s) && !/^\d{1,3}\.\d{3}$/.test(s)) point += 1; else if (/^[1-9]\d{0,2}[.,]\d{3}$/.test(s)) either ??= c.trim();
+  }
+  return { mark: comma > point ? ',' : '.', either: comma || point ? null : either };
+}
+
+const real = (y, m, d) => m >= 1 && m <= 12 && d >= 1 && d <= new Date(Date.UTC(y, m, 0)).getUTCDate();
+const TIME = '(?:[T ](\\d{2}):(\\d{2})(?::(\\d{2})(?:\\.\\d+)?)?(Z|[-+]\\d{2}:?\\d{2})?)?';
+/** An ISO date (2027-03-08, 2027-03, 2027-03-08T07:40), or null. order says how 03/04/2027 is meant. */
+function dateOf(cell, order) {
+  const s = cell.trim(); let m = new RegExp(`^(\\d{4})([-/.])(\\d{1,2})\\2(\\d{1,2})${TIME}$`).exec(s);
+  if (m) return real(+m[1], +m[3], +m[4]) && !(+m[5] > 23 || +m[6] > 59) ? `${m[1]}-${pad(m[3])}-${pad(m[4])}${m[5] ? `T${m[5]}:${m[6]}${m[7] ? `:${m[7]}` : ''}${m[8] ?? ''}` : ''}` : null;
+  m = /^(\d{4})-(\d{2})$/.exec(s); if (m) return +m[2] >= 1 && +m[2] <= 12 ? s : null;
+  const month = (w) => MONTHS.indexOf(w.toLowerCase().slice(0, 3)) + 1; const word = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?';
+  m = new RegExp(`^(\\d{1,2})[ -]${word}[ ,-]+(\\d{4})$`, 'i').exec(s); if (m) return real(+m[3], month(m[2]), +m[1]) ? `${m[3]}-${pad(month(m[2]))}-${pad(m[1])}` : null;
+  m = new RegExp(`^${word} (\\d{1,2}),? (\\d{4})$`, 'i').exec(s); if (m) return real(+m[3], month(m[1]), +m[2]) ? `${m[3]}-${pad(month(m[1]))}-${pad(m[2])}` : null;
+  m = new RegExp(`^${word}[ -](\\d{4})$`, 'i').exec(s); if (m) return `${m[2]}-${pad(month(m[1]))}`;
+  m = /^(\d{1,2})([/.-])(\d{1,2})\2(\d{4})$/.exec(s); if (m && order) { const [d, mo] = order === 'dmy' ? [m[1], m[3]] : [m[3], m[1]]; return real(+m[4], +mo, +d) ? `${m[4]}-${pad(mo)}-${pad(d)}` : null; }
+  return null;
+}
+
+/** The type of a column from its cells, or a word about why it stays text. */
+function typeOf(name, cells, mark, dates, wanted) {
+  const known = cells.filter((c) => !MISSING.has(c.text.trim().toLowerCase())); const some = new Set(known); const at = (c) => `line ${c.line}: ${show(c.text.trim())}`;
+  const empty = cells.length - known.length; const asText = (warning) => ({ type: 'text', values: cells.map((c) => (c.text.trim() === '' ? null : c.text.trim())), warning });
+  const numbers = () => {
+    const got = known.map((c) => numberOf(c.text, mark)); const bad = known.filter((_, i) => got[i] === null); const units = [...new Set(got.filter(Boolean).map((g) => g.unit))];
+    const done = () => { let k = 0; return { type: 'number', values: cells.map((c) => (some.has(c) ? got[k++].value : null)), unit: units[0] ?? '', decimals: got.reduce((a, g) => Math.max(a, g.decimals), 0) }; };
+    return { bad, units, done, share: known.length ? 1 - bad.length / known.length : 0 };
+  };
+  if (wanted === 'text') return asText();
+  if (wanted === 'number') { const n = numbers(); if (n.bad.length) fail(`column "${name}", ${at(n.bad[0])} is not a number`); if (n.units.length > 1) fail(`column "${name}" holds numbers in ${n.units.map((u) => u || 'no unit').join(' and ')}`); return n.done(); }
+  const slash = known.filter((c) => /^\d{1,2}([/.-])\d{1,2}\1\d{4}$/.test(c.text.trim())); let order = dates; let twoWays = false;
+  if (slash.length && !order) { const parts = slash.map((c) => c.text.trim().split(/[/.-]/).map(Number)); const first = parts.some((p) => p[0] > 12); const second = parts.some((p) => p[1] > 12); if (first !== second) order = first ? 'dmy' : 'mdy'; else twoWays = !first; }
+  const days = known.map((c) => dateOf(c.text, order));
+  if (known.length && days.every(Boolean)) { let k = 0; return { type: 'date', values: cells.map((c) => (some.has(c) ? days[k++] : null)) }; }
+  if (wanted === 'date') fail(`column "${name}", ${at(known.find((_, i) => days[i] === null) ?? { line: 1, text: '' })} is not a date${twoWays ? '; say with dates: "dmy" or "mdy" what comes first' : ''}`);
+  if (twoWays && slash.length === known.length) return asText(`column "${name}", ${at(slash[0])} can be read in two ways, so it stays text; say with dates: "dmy" (day first) or "mdy" (month first)`);
+  if (!known.length) return { type: 'text', values: cells.map(() => null), warning: empty ? `column "${name}" is empty` : undefined };
+  const n = numbers(); if (!n.bad.length && n.units.length === 1) return n.done();
+  if (!n.bad.length) return asText(`column "${name}" mixes ${n.units.map((u) => u || 'numbers without a unit').join(' and ')}, so it stays text`);
+  return asText(n.share >= 0.8 ? `column "${name}" stays text because of ${n.bad.length} of ${known.length} cells, the first in ${at(n.bad[0])}` : undefined);
+}
+
+/**
+ * A CSV text to typed rows. options: separator (',' ';' tab or '|'), decimal ('.' or ','), dates ('dmy' or 'mdy'), types ({ column: 'text' | 'number' | 'date' }).
+ * → { columns: [{ name, type, missing, unit?, decimals? }], rows: [{ column: text | number | ISO date | null }], warnings: [sentence], separator, decimal }
+ */
+export function readCsv(text, options) {
+  const o = optionsOf(options, ['separator', 'decimal', 'dates', 'types'], 'options'); if (typeof text !== 'string') fail('text must be a string: the content of the file, for example await (await fetch("./data.csv")).text()');
+  if (text.startsWith('PK\u0003\u0004')) fail('this is a workbook (.xlsx), not a CSV file: save the sheet as "CSV UTF-8" first'); if (/^\s*<(!doctype|html)/i.test(text)) fail('this is a web page, not a CSV file: the address probably leads to a sign-in or an error page'); if (text.includes('\u0000')) fail('the text holds zero bytes: the file is not UTF-8 (perhaps UTF-16); save it as "CSV UTF-8"');
+  let s = text.replace(/^\uFEFF/, '').replace(/\r(?!\n)/g, '\n'); const warnings = []; const said = /^sep=(.)\r?\n/i.exec(s); if (said) s = s.slice(said[0].length); if (s.includes('\uFFFD')) warnings.push('some letters could not be read: the file is not UTF-8; save it as "CSV UTF-8"');
+  if (o.separator !== undefined && o.separator !== null && (typeof o.separator !== 'string' || o.separator.length !== 1 || /["\r\n]/.test(o.separator))) fail(`options.separator must be one character, got ${show(o.separator)}`); const sep = o.separator ?? said?.[1] ?? separatorOf(s);
+  const lines = split(s, sep); if (!lines.length) fail('the file is empty'); const head = lines.shift().cells.map((c) => c.trim()); if (lines.length > LIMITS.rows) fail(`the file has ${lines.length} rows; the limit is ${LIMITS.rows}. Summarise it first`);
+  while (head.length > 1 && head.at(-1) === '' && lines.every((l) => (l.cells[head.length - 1] ?? '').trim() === '')) head.pop(); if (head.length > LIMITS.columns) fail(`the file has ${head.length} columns; the limit is ${LIMITS.columns}`);
+  const names = []; head.forEach((h, i) => { let name = h || `Column ${i + 1}`; if (!h) warnings.push(`column ${i + 1} has no name; it is called "${name}"`); for (let k = 2; names.includes(name); k += 1) { name = `${h || `Column ${i + 1}`} (${k})`; if (!names.includes(name)) warnings.push(`two columns are called "${h}"; the later one is now "${name}"`); } names.push(name); });
+  const short = []; for (const l of lines) { if (l.cells.length < names.length) { short.push(l.line); while (l.cells.length < names.length) l.cells.push(''); } else if (l.cells.slice(names.length).some((c) => c.trim() !== '')) fail(`line ${l.line} has ${l.cells.length} cells, the head has ${names.length}: a cell that holds ${sep === '\t' ? 'a tab' : show(sep)} must stand in quotes`); }
+  if (short.length) warnings.push(`${short.length === 1 ? `line ${short[0]} has` : `${short.length} lines have`} fewer cells than the head${short.length > 1 ? ` (the first is line ${short[0]})` : ''}; what is not there is missing`);
+  const types = o.types ?? {}; if (!plain(types)) fail('options.types must be an object'); for (const [k, v] of Object.entries(types)) { if (!names.includes(k)) fail(`options.types names "${k}", which is not a column; there are ${names.join(', ')}`); oneOf(v, ['text', 'number', 'date'], `options.types["${k}"]`); }
+  const cellsOf = names.map((_, i) => lines.map((l) => ({ text: l.cells[i], line: l.line }))); const found = decimalOf(cellsOf.flatMap((cells, i) => (types[names[i]] === 'text' ? [] : cells.map((c) => c.text)))); const mark = oneOf(o.decimal, ['.', ','], 'options.decimal', found.mark);
+  if (found.either && o.decimal === undefined && sep !== ',') warnings.push(`${show(found.either)} is read with "${/[.,]/.exec(found.either)[0]}" ${/[.,]/.exec(found.either)[0] === mark ? 'as the decimal sign' : 'between thousands'}; if that is wrong, set decimal: "${mark === '.' ? ',' : '.'}"`);
+  const dates = oneOf(o.dates, ['dmy', 'mdy'], 'options.dates', null);
+  const columns = []; const values = names.map((name, i) => { const t = typeOf(name, cellsOf[i], mark, dates, types[name]); if (t.warning) warnings.push(t.warning); columns.push({ name, type: t.type, missing: t.values.filter((v) => v === null).length, ...(t.type === 'number' ? { unit: t.unit, decimals: t.decimals } : {}) }); return t.values; });
+  return { columns, rows: lines.map((_, r) => Object.fromEntries(names.map((n, i) => [n, values[i][r]]))), warnings, separator: sep, decimal: mark };
+}
+
+// ------------------------------------------------------------------ rows
+const has = (v) => v !== null && v !== undefined;
+const rowsOf = (rows) => (Array.isArray(rows) ? rows : fail('rows must be a list of objects, for example readCsv(text).rows'));
+function columnOf(rows, name, path) {
+  if (typeof name !== 'string' || !name) fail(`${path} must be the name of a column`); if (rows.length && !rows.some((r) => plain(r) && Object.hasOwn(r, name))) fail(`${path} names "${name}", which no row has; there are ${Object.keys(rows[0] ?? {}).join(', ')}`); return name;
+}
+/** The different values of a column in their order: numbers and dates rising, texts as they come first. Missing ones are left out. */
+export function distinct(rows, column) {
+  columnOf(rowsOf(rows), column, 'column'); const all = [...new Set(rows.map((r) => r[column]).filter(has))]; if (all.every((v) => typeof v === 'number')) return all.sort((a, b) => a - b); return all.length && all.every((v) => ISO.test(v)) ? all.sort() : all;
+}
+/** The rows that fit: { column: value }, { column: [values] }, { column: { from, to } } (both ends belong to it, a day also to its month) or { column: (value, row) => true }. */
+export function filterRows(rows, where) {
+  rowsOf(rows); if (!plain(where)) fail('where must be an object like { Route: "Harbour Loop" }');
+  const tests = Object.entries(where).filter(([, w]) => w !== undefined).map(([name, w]) => {
+    columnOf(rows, name, 'where'); if (typeof w === 'function') return (r) => w(r[name], r); if (Array.isArray(w)) { const set = new Set(w); return (r) => set.has(r[name]); }
+    if (!plain(w)) return (r) => (r[name] ?? null) === w; const { from, to } = optionsOf(w, ['from', 'to'], `where["${name}"]`); const near = (v, end) => (typeof v === 'string' && typeof end === 'string' && ISO.test(v) ? v.slice(0, end.length) : v);
+    return (r) => { const v = r[name] ?? null; return v !== null && (from === undefined || near(v, from) >= from) && (to === undefined || near(v, to) <= to); };
+  });
+  return rows.filter((r) => tests.every((t) => t(r)));
+}
+
+/** A sum that does not drift: 0.1 ten times is 1. */
+function sumOf(list) { let sum = 0; let rest = 0; for (const v of list) { const t = sum + v; rest += Math.abs(sum) >= Math.abs(v) ? sum - t + v : v - t + sum; sum = t; } const all = sum + rest; return Number.isFinite(all) ? Number(all.toPrecision(15)) : fail('the sum is too large for a number'); }
+const HOW = {
+  sum: sumOf, mean: (l) => Number((sumOf(l) / l.length).toPrecision(15)), median: (l) => { const s = [...l].sort((a, b) => a - b); const m = s.length >> 1; return s.length % 2 ? s[m] : Number(((s[m - 1] + s[m]) / 2).toPrecision(15)); },
+  min: (l) => l.reduce((a, b) => Math.min(a, b)), max: (l) => l.reduce((a, b) => Math.max(a, b)),
+};
+/**
+ * One number for many rows. No known value gives null, never 0; `count` counts rows (or known values of a column), `distinct` its different values.
+ * per: a second column; the result is the sum of `value` over the sum of `per` (on time per departure, cost per hour). A mean of daily rates would
+ * count a day with one departure as much as a day with forty.
+ */
+export function measure(rows, options) {
+  const o = optionsOf(options, ['value', 'how', 'per'], 'options'); if (o.per !== undefined) {
+    if (o.value === undefined || !(o.how === undefined || o.how === 'sum')) fail('options.per divides one sum by another: name the column with options.value and leave options.how out'); columnOf(rowsOf(rows), o.per, 'options.per'); columnOf(rows, o.value, 'options.value');
+    const both = rows.filter((r) => has(r[o.value]) && has(r[o.per])); const below = measure(both, { value: o.per }); return below ? Number((measure(both, { value: o.value }) / below).toPrecision(15)) : null;
+  }
+  const how = oneOf(o.how, MEASURES, 'options.how', o.value === undefined ? 'count' : 'sum'); rowsOf(rows); if (o.value === undefined) { if (how !== 'count') fail(`options.value must name the column for "${how}"`); return rows.length; }
+  columnOf(rows, o.value, 'options.value'); const known = rows.map((r) => r[o.value]).filter(has); if (how === 'count') return known.length; if (how === 'distinct') return new Set(known).size;
+  const bad = known.find((v) => typeof v !== 'number' || !Number.isFinite(v)); if (bad !== undefined) fail(`column "${o.value}" holds ${show(bad)}: "${how}" needs numbers`); return known.length ? HOW[how](known) : null;
+}
+
+// ------------------------------------------------------------------ groups
+const ISO = /^\d{4}-\d{2}(-\d{2}(T[\d:.+Z-]*)?)?$/; const DAY = 86400000; const utc = (iso) => Date.parse(`${iso.slice(0, 10)}T00:00:00Z`); const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
+const PERIOD = {
+  day: (d) => d.slice(0, 10), week: (d) => { const t = utc(d); return iso(t - ((new Date(t).getUTCDay() + 6) % 7) * DAY); }, month: (d) => d.slice(0, 7), quarter: (d) => `${d.slice(0, 4)}-Q${Math.ceil(+d.slice(5, 7) / 3)}`, year: (d) => d.slice(0, 4),
+};
+const NEXT = {
+  day: (k) => iso(utc(k) + DAY), week: (k) => iso(utc(k) + 7 * DAY), month: (k) => (k.slice(5) === '12' ? `${+k.slice(0, 4) + 1}-01` : `${k.slice(0, 5)}${pad(+k.slice(5) + 1)}`), quarter: (k) => (k.endsWith('4') ? `${+k.slice(0, 4) + 1}-Q1` : `${k.slice(0, 6)}${+k.slice(6) + 1}`), year: (k) => String(+k + 1),
+};
+/** A day, month, quarter or year of `summarise` in words: '2027-02' → 'Feb 2027', '2027-02-08' → '8 Feb', '2027-Q1' → 'Q1 2027'. options: lang ('en-GB'), year (true: also for a day). */
+export function periodName(key, options) {
+  const o = optionsOf(options, ['lang', 'year'], 'options'); const s = String(key); const q = /^(\d{4})-Q([1-4])$/.exec(s); if (q) return `Q${q[2]} ${q[1]}`; if (/^\d{4}$/.test(s)) return s; if (!ISO.test(s)) fail(`${show(key)} is not a day, month, quarter or year of summarise`);
+  const day = s.length > 7; let format; try { format = new Intl.DateTimeFormat(o.lang ?? 'en-GB', { timeZone: 'UTC', month: 'short', ...(day ? { day: 'numeric' } : {}), ...(!day || o.year ? { year: 'numeric' } : {}) }); } catch { fail(`options.lang ${show(o.lang)} is not a language tag such as "en-GB"`); } return format.format(new Date(day ? utc(s) : utc(`${s}-01`)));
+}
+/** Days up to five weeks, months up to four years, then years. Weeks and quarters only when they are asked for. */
+function stepOf(values, wanted) {
+  const monthly = values.some((v) => v.length === 7); if (wanted) { if (monthly && (wanted === 'day' || wanted === 'week')) fail(`options.step "${wanted}" needs days, but the column holds months`); return wanted; }
+  const days = values.map((v) => utc(v.length === 7 ? `${v}-01` : v)); const span = (days.reduce((a, b) => Math.max(a, b)) - days.reduce((a, b) => Math.min(a, b))) / DAY; return span > 1461 ? 'year' : span > 35 || monthly ? 'month' : 'day';
+}
+
+/**
+ * Rows to { categories, series, step?, missing }, as every chart of the chart kit takes them.
+ *   by      the column of the categories. A date column is put into periods (step: day, week, month, quarter, year; else by the length of the
+ *           time shown), and a period without rows stays in the row as null (count: 0), so that a gap is seen. Numbers rise, texts come as in the file.
+ *   value, how   the column and what to do with it: sum (default), mean, median, min, max, count, distinct. Without value: the number of rows.
+ *   per     a second column: the sum of `value` over the sum of `per`, for every rate
+ *   split   a second column: one series for each of its values
+ *   order   'desc' or 'asc' by the total, or 'name'; not for dates
+ *   limit, most   so many categories and so many series; the rest is taken together as `other` ("Other") and worked out from its own rows
+ * `missing` counts the rows without a value, a category or a series; they are in no number of the result.
+ */
+export function summarise(rows, options) {
+  const o = optionsOf(options, ['by', 'value', 'how', 'per', 'split', 'step', 'order', 'limit', 'most', 'other', 'name'], 'options'); rowsOf(rows); columnOf(rows, o.by, 'options.by'); if (o.split !== undefined) columnOf(rows, o.split, 'options.split');
+  const how = oneOf(o.how, MEASURES, 'options.how', o.value === undefined ? 'count' : 'sum'); if (o.value === undefined && how !== 'count') fail(`options.value must name the column for "${how}"`); if (o.value !== undefined) columnOf(rows, o.value, 'options.value'); if (o.per !== undefined) columnOf(rows, o.per, 'options.per'); const ask = { value: o.value, how: o.how, per: o.per };
+  const order = oneOf(o.order, ['asc', 'desc', 'name', 'file'], 'options.order', null); const step = oneOf(o.step, STEPS, 'options.step', null); const other = o.other ?? 'Other'; if (typeof other !== 'string' || !other) fail('options.other must be a text');
+  for (const k of ['limit', 'most']) if (o[k] !== undefined && (!Number.isInteger(o[k]) || o[k] < 1)) fail(`options.${k} must be a whole number from 1`);
+  const used = rows.filter((r) => has(r[o.by]) && (o.split === undefined || has(r[o.split])) && (o.value === undefined || has(r[o.value])) && (o.per === undefined || has(r[o.per]))); const missing = rows.length - used.length;
+  // Periods are laid over every row that has a date, so that a series without values at the end does not shorten the axis.
+  const dated = rows.map((r) => r[o.by]).filter(has); const time = dated.length > 0 && dated.every((v) => typeof v === 'string' && ISO.test(v)); if (step && dated.length && !time) fail(`options.step needs a date column, and "${o.by}" holds ${show(dated.find((v) => !(typeof v === 'string' && ISO.test(v))))}`); if (time && (order || o.limit)) fail(`options.${order ? 'order' : 'limit'} is not for dates: they stand in their order, use filterRows for a shorter time`);
+  const period = time ? stepOf(dated, step) : null; const keyOf = time ? PERIOD[period] : (v) => v;
+  const total = (list) => measure(list, ask) ?? -Infinity; const groups = (list, key) => { const m = new Map(); for (const r of list) { const k = key(r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); } return m; };
+  /** The largest n values by their own rows; everything else goes by one name. */
+  const keep = (list, column, n, word) => { const m = groups(list, (r) => r[column]); if (n === undefined || m.size <= n) return (v) => v; if (n < 2) fail(`options.${word} must be at least 2 when there is a rest to show`); const best = new Set([...m].sort((a, b) => total(b[1]) - total(a[1])).slice(0, n - 1).map(([k]) => k)); if (best.has(other)) fail(`"${other}" is a value of "${column}"; give the rest another name with options.other`); return (v) => (best.has(v) ? v : other); };
+  const short = keep(used, o.by, o.limit, 'limit'); const key = (r) => (time ? keyOf(r[o.by]) : short(r[o.by])); const byCategory = groups(used, key); let categories;
+  if (time) { const keys = dated.map(keyOf).sort(); categories = []; for (let k = keys[0]; k <= keys.at(-1); k = NEXT[period](k)) { categories.push(k); if (categories.length > LIMITS.categories) fail(`the time from ${keys[0]} to ${keys.at(-1)} has more than ${LIMITS.categories} steps of a ${period}; take a longer step`); } }
+  else {
+    categories = [...byCategory.keys()]; if (categories.length > LIMITS.categories) fail(`"${o.by}" has ${categories.length} different values; use options.limit`); const sum = new Map([...byCategory].map(([k, l]) => [k, total(l)]));
+    if (order === 'asc' || order === 'desc') categories.sort((a, b) => (order === 'asc' ? sum.get(a) - sum.get(b) : sum.get(b) - sum.get(a)) || 0); else if (order === 'name') categories.sort((a, b) => (typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b), 'en', { numeric: true }))); else if (order !== 'file' && categories.every((c) => typeof c === 'number')) categories.sort((a, b) => a - b);
+    if (categories.includes(other) && o.limit) categories = [...categories.filter((c) => c !== other), other];
+  }
+  const label = o.split === undefined ? null : keep(used, o.split, o.most, 'most'); let names = label ? [...new Set(distinct(used, o.split).map(label))] : [null]; if (label && names.includes(other)) names = [...names.filter((n) => n !== other), other];
+  const cell = groups(used, (r) => JSON.stringify([key(r), label ? label(r[o.split]) : null])); const none = how === 'count' || how === 'distinct' ? 0 : null; const name = o.name ?? (o.value === undefined ? 'Rows' : o.value);
+  return { categories: categories.map((c) => (typeof c === 'boolean' ? String(c) : c)), series: names.map((n) => ({ name: n === null ? name : String(n), values: categories.map((c) => { const l = cell.get(JSON.stringify([c, n])); return l ? measure(l, ask) : none; }) })), ...(period ? { step: period } : {}), missing };
+}
+
+/**
+ * The last period with a value and the one that stands before it (`back` steps: 1, or 12 for the same month of the year before):
+ * { period, value, previousPeriod, previous, change, ratio }. ratio is change / |previous|, null when there is nothing to compare or it is 0.
+ */
+export function latest(rows, options) {
+  const o = optionsOf(options, ['by', 'value', 'how', 'per', 'step', 'back'], 'options'); const back = o.back ?? 1; if (!Number.isInteger(back) || back < 1) fail('options.back must be a whole number from 1'); const { back: _, ...rest } = o; const s = summarise(rows, rest); if (s.categories.length && !s.step && !s.categories.every((c) => typeof c === 'number')) fail(`options.by must be a column of dates or numbers, and "${o.by}" is neither`);
+  const v = s.series[0]?.values ?? []; let i = v.length - 1; while (i >= 0 && v[i] === null) i -= 1; if (i < 0) return { period: null, value: null, previousPeriod: null, previous: null, change: null, ratio: null };
+  const previous = v[i - back] ?? null; const change = previous === null ? null : Number((v[i] - previous).toPrecision(15)); return { period: s.categories[i], value: v[i], previousPeriod: s.categories[i - back] ?? null, previous, change, ratio: change === null || previous === 0 ? null : change / Math.abs(previous) };
+}
+
+/** Rows to a CSV text for a download (UTF-8 with a mark that Excel understands). A text that a spreadsheet would run as a formula gets a ' in front. */
+export function writeCsv(rows, columns) {
+  rowsOf(rows); const names = columns ?? Object.keys(rows[0] ?? {}); if (!Array.isArray(names) || names.some((n) => typeof n !== 'string')) fail('columns must be a list of column names'); names.forEach((n) => columnOf(rows, n, 'columns'));
+  const cell = (v) => { if (v === null || v === undefined) return ''; if (typeof v === 'number') return String(v); const s = /^[=+\-@\t\r]/.test(String(v)) ? `'${v}` : String(v); return /[",\r\n;]|^\s|\s$/.test(s) ? `"${s.replaceAll('"', '""')}"` : s; };
+  return `\uFEFF${[names.map(cell), ...rows.map((r) => names.map((n) => cell(r[n])))].map((l) => l.join(',')).join('\r\n')}\r\n`;
+}

@@ -42,6 +42,7 @@
     "light-dark": "Light and dark mode values.",
     "typography": "Font families and type scale.",
     "icon": "Icons as inline SVG.",
+    "data-file": "Numbers from a CSV file: reading, grouping, measures.",
     "logic-helper": "Logic without a visual of its own (selection, formatting, palette maths).",
     "tooling": "Command-line helper run from a library checkout.",
     "consumer-check": "For the agent that builds in another project: the skill, the report it fills in and the checks of its page.",
@@ -841,6 +842,22 @@
         "Firefox and Safari rendering",
         "Screen-reader pass",
         "Real Windows contrast theme"
+      ]
+    },
+    "kit-data": {
+      "title": "Data kit",
+      "use_for": "A CSV file as the source of a page: reads separators, units and dates, sums by month, route or any column, rates as sum over sum, the change against the period before; its results are the input of the charts and the table.",
+      "not_for": "Anything visual, workbooks (.xlsx), more than 200,000 rows, joins of several files.",
+      "tags": [
+        "data-file"
+      ],
+      "limits": [
+        "What can be read in two ways stays text and is named in the warnings: print them.",
+        "Times have no zone; a time counts for the day it is written on.",
+        "Original code without a port behind it."
+      ],
+      "not_run": [
+        "Firefox and Safari"
       ]
     },
     "kit-motion": {

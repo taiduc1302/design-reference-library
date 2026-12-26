@@ -92,6 +92,7 @@ MEANS = {
     'skeleton': 'loading', 'spinner': 'loading', 'load': 'loading', 'wait': 'loading', 'empty': 'empty-state', 'pictogram': 'icon', 'symbol': 'icon', 'animation': 'motion', 'move': 'motion', 'fade': 'motion', 'transition': 'motion', 'animate': 'motion',
     'survey': 'form', 'questionnaire': 'form', 'input': 'form', 'field': 'form', 'checkbox': 'form', 'signup': 'form', 'contact': 'form', 'slider': 'form', 'calculator': 'form', 'calculate': 'form', 'estimate': 'form', 'question': 'form', 'ask': 'form', 'booking': 'form', 'tick': 'form filter-panel', 'choose': 'form filter-panel', 'registration': 'form',
     'site': 'website', 'homepage': 'website', 'portfolio': 'website', 'gallery': 'website', 'photo': 'website', 'article': 'website', 'blog': 'website', 'pricing': 'website', 'faq': 'website', 'hero': 'website', 'testimonial': 'website',
+    'csv': 'data-file', 'excel': 'data-file', 'spreadsheet': 'data-file', 'aggregate': 'data-file', 'sum': 'data-file', 'pivot': 'data-file', 'average': 'data-file', 'median': 'data-file', 'month': 'chart-line data-file', 'sales': 'chart-line data-file',
 }
 MOST = 8
 
@@ -430,7 +431,8 @@ def main(argv: list[str] | None = None) -> int:
                     out.append(f"    not for: {item['not_for']}")
                 if words:
                     fit = fits[item['id']]
-                    absent = [w for w in words if w not in fit['points'] and w not in fit['against']]
+                    # A source such as a CSV file is asked of the page, not of each part: the item that reads it stands in the list itself.
+                    absent = [w for w in words if w not in fit['points'] and w not in fit['against'] and w not in SOURCE_WORDS]
                     out.append(f"    matches: {', '.join(typed[w] + (' (one of its other charts? look)' if w in fit['unsure'] else '') for w in fit['points'])}" + (f"; not found here: {', '.join(typed[w] for w in absent)}" if absent else '')
                                + (f"; ITS \"NOT FOR\" NAMES: {', '.join(typed[w] for w in fit['against'])}" if fit['against'] else ''))
             if args.need and more > 0:
