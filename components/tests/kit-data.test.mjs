@@ -99,7 +99,7 @@ test('filterRows: the ends of a time are parts of a date; writeCsv keeps the uni
   const rows = readCsv('D,V\n2026-12-30,1\n2027-01-02,2\n2027-04-02,3').rows; const n = (w) => filterRows(rows, { D: w }).length; assert.deepEqual([n({ from: '2027' }), n({ to: '2026' }), n({ from: '2027-Q1', to: '2027-Q1' }), n({ from: '2027-01-02' })], [2, 1, 1, 2]);
   for (const from of ['01/01/2027', '2027-1', 2027]) refuses(() => n({ from }), /must be a year, a quarter, a month or a day/); refuses(() => filterRows(rows, { V: { from: '2' } }), /must be a number/);
   const months = readCsv('D,V\n2027-01,1\n2027-02,2\n2027-03,4\n2027-04,8').rows; const sum = (w, list = months) => measure(filterRows(list, { D: w }), { value: 'V' }); assert.deepEqual([sum({ from: '2027-02-01', to: '2027-03-31' }), sum({ from: '2027-02', to: '2027-03' }), sum({ from: '2027-02-01T00:00:00.000Z', to: '2027-02-28T23:59' })], [6, 6, 2]); refuses(() => sum({ from: '2027-02-15' }), /"2027-02-15" lies inside a month, and the column holds months; take "2027-02"/); refuses(() => sum({ to: '2027-03-30' }), /lies inside a month/);
-  assert.equal(sum({ from: '2027-01-02T00:00' }, rows), 5); refuses(() => sum({ from: '2027-01-02T08:00' }, rows), /lies inside a day, and the column holds days/); assert.equal(sum({ from: '2027-01-02T08:00' }, readCsv('D,V\n2027-01-02T07:40,1\n2027-01-02T09:00,2').rows), 2);
+  assert.equal(sum({ from: '2027-01-02T00:00' }, rows), 5); refuses(() => sum({ from: '2027-01-02T08:00' }, rows), /lies inside a day, and the column holds days/); assert.equal(filterRows([{ T: '2027-03-08T07:40' }, { T: '2027-03-08T07:39' }], { T: { from: '2027-03-08T07:40:00', to: '2027-03-08T07:40:00' } }).length, 1); assert.equal(sum({ from: '2027-01-02T08:00' }, readCsv('D,V\n2027-01-02T07:40,1\n2027-01-02T09:00,2').rows), 2);
   const money = readCsv('a,b\n$5,5%\n-$7.5,7%'); assert.equal(writeCsv(money.rows, money.columns), '\uFEFFa,b\r\n$5,5%\r\n-$7.5,7%\r\n'); assert.deepEqual(readCsv(writeCsv(money.rows, money.columns)).columns, money.columns);
 });
 
@@ -108,7 +108,27 @@ test('csv: a list between commas is asked about and does not change the decimal 
   const told = readCsv('Floors,Cost\n"1,2","1,200"', { types: { Floors: 'text' } }); assert.deepEqual([told.rows, told.warnings], [[{ Floors: '1,2', Cost: 1200 }], []]); assert.deepEqual(readCsv('Floors,Cost\n"1,2","1,200"', { decimal: ',' }).rows, [{ Floors: 1.2, Cost: 1.2 }]); assert.equal(readCsv('Floors,Cost\n"1,2,3","1,200"\n"1,2","1,300"').rows[0].Cost, 1200);
   // What only a number can be decides for the file, and nothing is asked.
   for (const text of ['Preis,Umsatz\n"12,50 €",1.234', 'Preis,Umsatz\n"0,25",1.234', 'Preis,Umsatz\n"1.250,5",1.234', 'Preis,Umsatz\n"-2,5",1.234']) { const de = readCsv(text); assert.equal(de.rows[0].Umsatz, 1234, text); assert.deepEqual(de.warnings, [], text); }
-  const open = readCsv('Preis,Umsatz\n"12,5",1.234'); assert.equal(open.rows[0].Umsatz, 1234); assert.equal(open.warnings.length, 2); assert.match(readCsv('Nr,Preis,Umsatz\n1.1,"0,25",1.234').warnings.join(), /"1\.234" is read with "\." as the decimal sign/);
+  const open = readCsv('Preis,Umsatz\n"12,5",1.234'); assert.equal(open.rows[0].Umsatz, 1234); assert.equal(open.warnings.length, 2); const chapter = readCsv('Nr,Preis,Umsatz\n1.1,"0,25",1.234'); assert.deepEqual([chapter.rows[0], chapter.warnings], [{ Nr: 1.1, Preis: 0.25, Umsatz: 1234 }, []]);
+});
+
+test('csv: no number is off by a thousand without a question', () => {
+  const said = (r, name) => r.warnings.filter((w) => w.startsWith(`column "${name}"`)).join();
+  // One column with a point beside German prices; the same columns with other separators.
+  const mixed = readCsv('Ort,Breite,Preis,Rabatt,Gewicht\nBerlin,52.52,"12,50","3,5","4,560"\nBonn,50.73,"9,99","4,5","3,120"'); assert.deepEqual(mixed.rows.map((r) => r.Gewicht), [4.56, 3.12]); assert.match(said(mixed, 'Gewicht'), /"4,560" is read with "," as the decimal sign/);
+  const back = readCsv('Datum,Kapitel,Preis,Rabatt,Umsatz\n13.01.2027,1.1,"12,50","3,5",1.234\n14.01.2027,1.2,"9,99","4,5",2.500'); assert.equal(back.rows[0].Umsatz, 1234); assert.equal(said(back, 'Preis'), '');
+  for (const sep of [';', '\t']) { const r = readCsv(['Preis;Kurs;Breite', '12,50;1.085;52.52', '9,99;1.092;48.13'].join('\n').replaceAll(';', sep)); assert.match(said(r, 'Kurs'), /"1\.085" is read with "\."/); assert.equal(said(r, 'Preis'), ''); }
+  assert.match(said(readCsv('Floors\tWeight\tPrice\n1,2\t1.234\t10.50\n3,4\t2.345\t9.95'), 'Weight'), /"1\.234" is read/);
+  // Money with three decimals, or days as 13.01.2027, in a file with commas between the cells.
+  for (const text of ['Datum,Umsatz\n2027-01-13,1.234 €\n2027-01-14,2.500 €', 'Datum,Umsatz\n13.01.2027,1.234', 'Datum,Umsatz\n13.01.2027,"1,234"']) assert.match(said(readCsv(text), 'Umsatz'), /is read with/, text);
+  // What is plain stays without a question.
+  for (const text of ['Date,Cost\n2027-01-13,"1,234"', 'Date,Weight\n2027-01-13,1.234', 'Date,Cost\n13.01.2027,"1,234 €"', 'Datum,Menge,Preis\n2027-01-05,"0,5","12,50"\n2027-01-06,"1.234,5","9,99"', 'Datum,Preis\n2027-01-05,"4805,10"\n2027-01-06,"2623,45"']) assert.deepEqual(readCsv(text).warnings, [], text);
+  assert.deepEqual(readCsv('Datum;Umsatz\n13.01.2027;1,23E+05\n14.01.2027;2,5E+05').rows.map((r) => r.Umsatz), [123000, 250000]);
+});
+
+test('csv: "decimal" answers for the columns that decide nothing; 1.1 and 1.10 are asked about', () => {
+  const text = 'Date,Route,V,Kurs,Cost\n2026-10-01,A,"12,50",1.08,"1,200"\n2026-10-02,B,"9,99",1.09,"1,300"'; const r = readCsv(text, { decimal: ',' }); assert.deepEqual([r.rows[0], r.warnings], [{ Date: '2026-10-01', Route: 'A', V: 12.5, Kurs: 1.08, Cost: 1.2 }, []]);
+  assert.equal(readCsv(text, { types: { V: 'number' } }).rows[0].V, 12.5); assert.equal(types(readCsv('Floors,W\n"1,2",3', { decimal: '.' })), 'text number'); // the file has a point, so "1,2" is a list
+  const chapters = 'Chapter,Cost\n1.1,10\n1.2,20\n1.10,30'; assert.match(readCsv(chapters).warnings.join(), /column "Chapter": "1\.1" and "1\.10" are read as the same number.*types: \{ "Chapter": "text" \}/); assert.deepEqual(summarise(readCsv(chapters, { types: { Chapter: 'text' } }).rows, { by: 'Chapter', value: 'Cost' }).categories.length, 3); assert.deepEqual(readCsv(chapters, { types: { Chapter: 'number' } }).warnings, []); assert.deepEqual(readCsv('V\n1.10\n1.10\n2.50\n3.05').warnings, []);
 });
 
 test('csv: fractions as programs write them, accounts as Excel writes them, small numbers', () => {
@@ -118,8 +138,8 @@ test('csv: fractions as programs write them, accounts as Excel writes them, smal
 });
 
 test('csv: a year of two digits is named in every way of writing; numbers of chapters and parts are not', () => {
-  for (const cells of ['Jan-27\nFeb-27', '8-Mar-27\n9-Mar-27', '1.2.27\n3.2.27', '01-02-27\n03-02-27', "Jan '27", '3/18/26 7:40 PM', '2026-01-01\n8-Mar-27']) { const r = readCsv(`d\n${cells}`); assert.equal(types(r), 'text'); assert.match(r.warnings.join(), /line \d: ".*27|26.*" has a year of two digits/, cells); assert.match(r.warnings.join(), /year of two digits/, cells); }
-  for (const cells of ['1.2.9\n1.2.10\n1.2.11', '03-30-00\n33-41-00', 'May\nMarch']) assert.deepEqual(readCsv(`d\n${cells}`).warnings, [], cells);
+  for (const cells of ['Jan-27\nFeb-27', '8-Mar-27\n9-Mar-27', '1.2.27\n3.2.27', '01-02-27\n03-02-27', "Jan '27", '3/18/26 7:40 PM', '2026-01-01\n8-Mar-27']) { const r = readCsv(`Date\n${cells}`); assert.equal(types(r), 'text'); assert.match(r.warnings.join(), /line \d: ".*27|26.*" has a year of two digits/, cells); assert.match(r.warnings.join(), /year of two digits/, cells); }
+  for (const cells of ['1.2.9\n1.2.10\n1.2.11', '1.2.10\n1.2.11\n1.3.12', '03-30-00\n33-41-00', '03-30-00\n05-12-00\n09-29-00', '20-10-30\n20-11-45', 'Mar 15\nMar 16', 'May\nMarch']) assert.deepEqual(readCsv(`d\n${cells}`).warnings, [], cells);
   // Both ways of a day, and one that is in no calendar: this stopped with an error of its own.
   assert.match(readCsv('d\n03/04/2027\n2027-02-30').warnings.join(), /line 3: "2027-02-30"/); assert.match(readCsv('d\n03/04/2027\n03/18/26').warnings.join(), /line 3: "03\/18\/26" has a year of two digits/);
 });

@@ -30,4 +30,4 @@ Drag or arrow keys move the map, the buttons, a double click, plus and minus zoo
 
 The scale holds for the middle of the map. Shapes across the 180th meridian are not cut.
 
-**Source and status.** Original code. Not reviewed by the owner; checked in Chromium, Firefox and WebKit ([what that covers](../README.md#browsers)), and with a local tile server only.
+**Source and status.** Original code. Not reviewed by the owner; checked in Chromium, Firefox and WebKit (what that covers: "Browsers" in `components/kit/README.md` of the library), and with a local tile server only.

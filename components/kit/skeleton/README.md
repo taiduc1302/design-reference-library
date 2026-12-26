@@ -20,4 +20,4 @@ try { back(renderStatCard(await reload())); } catch { back(); }         // and r
 
 Use it when loading takes longer than about 300 ms; below that, wait with nothing. Show an error as an error: never leave a skeleton standing.
 
-**Source and status.** Original code. Not reviewed by the owner; checked in Chromium, Firefox and WebKit ([what that covers](../README.md#browsers)).
+**Source and status.** Original code. Not reviewed by the owner; checked in Chromium, Firefox and WebKit (what that covers: "Browsers" in `components/kit/README.md` of the library).

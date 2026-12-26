@@ -103,4 +103,4 @@ Choose `radio` for up to six options, `select` above that. Ask one thing per fie
 
 **Limits.** At most 60 fields and 300 options. File types are compared by their ending only. No pages in steps, no repeating groups, no rich text. The decimal key of a phone follows the phone's region, not `decimal`.
 
-**Source and status.** Original code; the behaviour follows public guidance of the GOV.UK Design System and WAI, no code is taken from there. Not reviewed by the owner. Checked in Chromium, Firefox and WebKit ([what that covers](../README.md#browsers)). Not checked with a screen reader or on a phone.
+**Source and status.** Original code; the behaviour follows public guidance of the GOV.UK Design System and WAI, no code is taken from there. Not reviewed by the owner. Checked in Chromium, Firefox and WebKit (what that covers: "Browsers" in `components/kit/README.md` of the library). Not checked with a screen reader or on a phone.

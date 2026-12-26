@@ -46,4 +46,4 @@ Words are options (`closeLabel`, `label`, `placeholder`, `emptyText`, `countText
 - Needs the Popover API and `:modal` (Chrome and Edge 114, Safari 17, Firefox 125).
 - No submenus, no nested menus, no right-to-left placement of `start` and `end`.
 
-**Source and status.** Original code; behaviour follows the W3C ARIA Authoring Practices. Icons: [Lucide](../icons/README.md). Not reviewed by the owner; checked in Chromium, Firefox and WebKit ([what that covers](../README.md#browsers)), not with a screen reader.
+**Source and status.** Original code; behaviour follows the W3C ARIA Authoring Practices. Icons: [Lucide](../icons/README.md). Not reviewed by the owner; checked in Chromium, Firefox and WebKit (what that covers: "Browsers" in `components/kit/README.md` of the library), not with a screen reader.

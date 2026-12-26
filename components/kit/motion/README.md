@@ -22,4 +22,4 @@ await moveList(list, () => list.append(...[...list.children].sort(byDelay)));
 
 `reveal` takes `distance` (12 px), `duration` and `stagger` (40 ms, at most five steps) and returns `{ destroy }`, which shows everything and ends it; `moveList` takes `duration`. A second `moveList` while the first still runs goes on from where the items are. Neither touches a `transform` or `translate` that a part has of its own.
 
-**Source and status.** Original code. Not reviewed by the owner; checked in Chromium, Firefox and WebKit ([what that covers](../README.md#browsers)).
+**Source and status.** Original code. Not reviewed by the owner; checked in Chromium, Firefox and WebKit (what that covers: "Browsers" in `components/kit/README.md` of the library).

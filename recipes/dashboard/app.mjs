@@ -39,7 +39,7 @@ function seriesOf(c) {
 
 // ------------------------------------------------------------------ how a number is written
 const unitOf = (f) => (f.percent ? '%' : f.unit ?? (f.per || !f.value || ['count', 'distinct'].includes(f.how) ? '' : columnOf(f.value)?.unit ?? '')); const sign = (unit) => (/^[$£€¥₹₩]$/.test(unit) ? { prefix: unit } : unit ? { suffix: ` ${unit}` } : {});
-/** Decimals that data.json leaves open: as many as the column has for a sum, one more for a mean or a rate, at most two. Where all numbers are below 0.1 the largest shows two digits, or they would read 0. */
+/** Decimals that data.json leaves open: as many as the column has for a sum, one more for a mean or a rate, at most two. Where all numbers are below 0.1 the largest shows two digits, or it would read 0; six decimals are the most. */
 function digits(f, values) {
   if ((f.decimals ?? null) !== null) return f.decimals; if (!f.value || ['count', 'distinct'].includes(f.how)) return 0;
   const most = values.reduce((a, v) => Math.max(a, Math.abs(v ?? 0)), 0); const small = most > 0 && most < 0.1 ? Math.min(6, 1 - Math.floor(Math.log10(most))) : 0; const own = f.percent && f.per ? 0 : Math.max(0, (columnOf(f.value)?.decimals ?? 0) - (f.percent ? 2 : 0));
@@ -51,7 +51,8 @@ const used = (hows) => new Set([...page.figures, ...page.charts].filter((f) => h
 const names = new Set(columns.filter((c) => c.type === 'number' && !c.unit && !c.decimals && !c.grouped && !added.has(c.name) && (NAME.test(c.name) || CAMEL.test(c.name) || (!picked.has(c.name) && rows.every((r) => year(r[c.name]))))).map((c) => c.name)); const grouping = (f) => !(names.has(f.value) && ['min', 'max'].includes(f.how));
 const format = (f, values) => ({ decimals: digits(f, values), grouping: grouping(f), ...sign(unitOf(f)) }); const plain = (v, places = 0, thousands = true) => roundHalfAway(v, places).toLocaleString('en', { minimumFractionDigits: places, maximumFractionDigits: places, useGrouping: thousands });
 const write = (f, v) => { if (v === null) return '–'; const { prefix = '', suffix = '' } = sign(unitOf(f)); const size = plain(Math.abs(v), digits(f, [v]), grouping(f)); return `${v < 0 && /[1-9]/.test(size) ? '−' : ''}${prefix}${size}${suffix}`; }; // what is printed as 0 has no sign
-const ask = (f) => ({ value: f.value, how: f.how, per: f.per }); const scale = (f, v) => (v === null ? null : f.percent ? v * 100 : v);
+/** What a figure or a chart asks of the rows. A column that stayed text has no sum: that one says so in its place, and the rest of the page is drawn. */
+const ask = (f) => { const text = ['count', 'distinct'].includes(f.how) ? undefined : [f.value, f.per].find((n) => n !== undefined && columnOf(n) && columnOf(n).type !== 'number'); if (text !== undefined) throw new Error(`the column "${text}" holds ${columnOf(text).type === 'date' ? 'dates' : 'texts'}, not only numbers`); return { value: f.value, how: f.how, per: f.per }; }; const scale = (f, v) => (v === null ? null : f.percent ? v * 100 : v);
 
 // ------------------------------------------------------------------ what stands on the page
 const make = (tag, props = {}, ...inside) => { const e = Object.assign(document.createElement(tag), props); e.append(...inside.filter((x) => x !== null)); return e; };
@@ -93,8 +94,8 @@ function chart(c) {
   const inside = !monthly && (state.month !== null || months.length === 1); const wanted = state.month !== null && ['quarter', 'year'].includes(c.step) ? undefined : c.step; const step = wanted ?? (inside ? 'day' : state.month === null && months.length > (c.type === 'line' ? 240 : 40) ? 'year' : 'month');
   const list = c.split === undefined || alone ? shown() : shown().map((r) => (c.nameOf(r[c.split]) === r[c.split] ? r : { ...r, [c.split]: 'Other' })); const s = summarise(list, { by, split: c.split, ...ask(c), ...(time ? { step } : dated ? { step: c.step } : { step: c.step === 'none' ? 'none' : undefined, order: c.order ?? 'desc', limit: c.limit ?? 12 }) });
   const series = c.split === undefined || alone ? s.series : c.names.map((name) => s.series.find((x) => x.name === name) ?? { name, values: s.categories.map(() => null) });
-  // The days of one month stand upright, with 1 to 31 under them. Many bars of another kind lie down and choose their own height.
-  const bars = c.type !== 'line'; const days = time && inside && step === 'day'; const daily = days && bars; const many = bars && !daily && s.categories.length > 14; const heading = state.month ? `${c.title}, ${periodName(state.month)}` : c.title;
+  // The days of one month stand upright, with 1 to 31 under them. Many bars of another kind lie down and choose their own height, also bars side by side for several groups.
+  const bars = c.type !== 'line'; const days = time && inside && step === 'day'; const daily = days && bars; const many = bars && !daily && (s.categories.length > 14 || (c.type === 'bar' && s.categories.length * series.length > 17)); const heading = state.month ? `${c.title}, ${periodName(state.month)}` : c.title;
   const data = { categories: !time && !dated ? s.categories : daily ? s.categories.map((k) => String(Number(k.slice(8)))) : s.categories.map((k) => periodName(k)), series: series.map((x) => ({ name: x.name, values: x.values.map((v) => scale(c, v)) })) }; const options = { style: 'plain', theme, title: heading, format: format(c, data.series.flatMap((x) => x.values)), ...(many ? {} : { height: c.height ?? 260 }), ...(daily ? { orientation: 'vertical' } : {}), ...(c.type === 'line' ? { labels: 'last' } : { labels: data.categories.length <= 14 }) };
   // A group keeps its colour when it is the only one left.
   const at = alone ? c.names.indexOf(String(c.nameOf(state.group))) : 0; for (const night of ['', 'dark-']) for (const [own, other] of [['accent', 'series'], ['on-accent', 'on-series']]) { if (at > 0) c.place.style.setProperty(`--look-${night}${own}`, `var(--look-${night}${other}-${at + 1})`); else c.place.style.removeProperty(`--look-${night}${own}`); }
@@ -102,6 +103,9 @@ function chart(c) {
 }
 /** A chart that refuses its numbers says so in its place; the rest of the page goes on, and no old chart stays under a new filter. */
 function drawChart(c) { try { if (!c.view) c.place.replaceChildren(); chart(c); } catch (error) { c.view?.destroy(); c.view = null; c.place.replaceChildren(make('p', { className: 'refused', textContent: `This chart cannot be drawn. ${error.message}` })); console.error(error); } }
+
+/** The same for a figure. */
+function drawFigure(f) { try { return figure(f); } catch (error) { console.error(error); return make('div', {}, make('dt', { textContent: f.label }), make('dd', {}, make('strong', { textContent: '–' }), make('small', { textContent: `cannot be worked out: ${error.message}` }))); } }
 
 /** Under the filters: the group, the time and the rows that are shown, and what is in no number or in no chart. On paper this line is all that is left of the filters. */
 function status(now) {
@@ -119,7 +123,7 @@ function rowsOf(now) {
   return { caption: `${page.table.title}${few ? ` (${few}; the CSV file has all)` : ''}`, columns: heads, rows: (page.table.newestFirst ? [...now].sort(newest) : now).slice(0, 5000).map((r) => Object.fromEntries(heads.map((h, i) => { const v = r[h.label]; return [h.key, columns[i].type === 'number' || v === null ? v : String(v)]; }))), state: { pageSize: 10 } };
 }
 function draw() {
-  const now = shown(); figures.replaceChildren(...page.figures.map(figure)); charts.forEach(drawChart); said.textContent = status(now);
+  const now = shown(); figures.replaceChildren(...page.figures.map(drawFigure)); charts.forEach(drawChart); said.textContent = status(now);
   if (page.table) { const input = rowsOf(now); if (list) list.update(input); else list = mountDataTable(table, input, { contrast: 'aa', theme }); }
 }
 draw(); document.documentElement.dataset.ready = '1';

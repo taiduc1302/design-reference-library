@@ -20,12 +20,14 @@ A whole page from a file, with filter, figures, charts and table: `python script
 
 | In the file | What happens |
 |---|---|
-| `Place;Price, EUR` over `Rome;1,50` | the separator is the sign that stands equally often in every line; where two do, `;` goes before `,`, and it is said |
+| `Place;Price, EUR` over `Rome;1,50` | the separator is the sign that stands equally often in every line; where two do, `;` goes before `,`, and it is said unless every comma below the head stands in a number |
 | `03/04/2027`, and no day above 12 in the column | text, until you say `dates: 'dmy'` or `'mdy'` |
-| one `Total`, a `29.02.2023`, a year of two digits (`03/18/26`, `Jan-27`, `8-Mar-27`) or both ways of writing among the dates | text, with the line of the first such cell |
+| one `Total`, a `29.02.2023`, a year of two digits (`03/18/26`, `Jan-27`, `8-Mar-27`; `1.2.27` and `01-02-27` only in a column that is called Date or the like) or both ways of writing among the dates | text, with the line of the first such cell |
 | `1926-11-05` or `9999-12-31` in a column of 2026: up to a quarter of the dates, more than 20 years from all others | a date, with a warning that names its line; `types: { Date: 'date' }` says that it is right |
-| only `1.234` in a column of a file with `;` | read as 1.234, with a warning; `decimal: ','` makes it 1234. Each column shows its own decimal sign: chapters 1.1 decide nothing about a turnover |
-| `"1,2"` in a file with `,` between its cells | read as 1.2, with a warning, because it may be a list; `types: { Floors: 'text' }` or `decimal: ','` answers it. It does not make 1.2 of `"1,200"` in another column |
+| only `1.234` in a column | the file decides: 1234 beside `12,50`, else 1.234. Where the file shows both signs, has `;` or tabs, days like `13.01.2027`, or the cells say `1.234 €`, there is a warning; `decimal: ','` makes it 1234, `decimal: '.'` 1.234. A column that shows its own sign (`1.08`, `12,50 €`) keeps it, whatever `decimal` says |
+| only `"1,234"` in a file with `,` between its cells | 1234, without a word where nothing in the file speaks for a decimal comma: this one cannot be seen |
+| `"1,2"` in a file with `,` between its cells | read as 1.2, with a warning, because it may be a list; `types: { Floors: 'text' }` or `decimal: ','` answers it. It does not make 1.2 of `"1,200"` in another column. Prices such as `"12,50"` are not asked about where another column shows `0,5` |
+| `1.1` and `1.10` in one column | read as one number, with a warning; `types: { Chapter: 'text' }` keeps the names apart |
 | `$5` and `€6` in one column, or one `about 6` among numbers | text, with the line of the first such cell |
 | `007`, a whole number of more than 15 digits, `4010-01` | text: a name, not a quantity and not a month |
 | `$ (300.00)`, `$ -`, as Excel writes accounts | -300 and 0 |
@@ -55,4 +57,4 @@ A whole page from a file, with filter, figures, charts and table: `python script
 
 **Limits.** 200,000 rows, 200 columns, UTF-8. No time zones: a time stays as it is written and counts for its day. No joins of two files.
 
-**Source and status.** Original code. Tested in Node; the dashboard recipe is checked in Chromium, Firefox and WebKit ([what that covers](../README.md#browsers)).
+**Source and status.** Original code. Tested in Node; the dashboard recipe is checked in Chromium, Firefox and WebKit (what that covers: "Browsers" in `components/kit/README.md` of the library).

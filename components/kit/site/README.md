@@ -77,4 +77,4 @@ The kit does not check them: text needs a contrast of 4.5 against its ground, so
 
 **Limits.** 20 sections, 7 links in the head. No forms (forms kit), no carousel, no cookie banner, no blog. A `place` is empty without script. The colours need a browser of 2024 or later (`light-dark()`).
 
-**Source and status.** Original code and pictures; it replaces the old starter in `patterns/website`. Not reviewed by the owner; checked in Chromium, Firefox and WebKit ([what that covers](../README.md#browsers)).
+**Source and status.** Original code and pictures; it replaces the old starter in `patterns/website`. Not reviewed by the owner; checked in Chromium, Firefox and WebKit (what that covers: "Browsers" in `components/kit/README.md` of the library).
