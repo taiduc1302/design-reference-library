@@ -37,8 +37,8 @@ const CHECKS = {
   solid_corners: ['solid', g => corners(weld(g.solid).points, REFERENCE.solid)],
 };
 
-// The same corners, in any order: none missing, none extra.
-function corners(got, want) {
+/** The same corners, in any order: none missing, none extra. Returns null, or what is wrong. */
+export function corners(got, want) {
   const lost = want.filter(w => !got.some(p => distance(p, w) <= TOLERANCE.length));
   const extra = got.filter(p => !want.some(w => distance(p, w) <= TOLERANCE.length));
   return !lost.length && !extra.length ? null

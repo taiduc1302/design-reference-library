@@ -44,11 +44,26 @@ FAIL. The numbers fit the reference when they are read as unit mm, axes east, so
 
 A plan has no body and a body has no plan, so each file alone ends as `INCOMPLETE`. `release()` hands out the measured numbers only when the files together pass every check and still have the bytes that were checked.
 
-Readers: SVG (`line`, `polyline`, `polygon`, `path` with M, L, Z), ASCII DXF (`LINE`, closed `LWPOLYLINE`), GLB (triangles, nodes that are moved or scaled). A reader looks for the named elements only and does not judge the rest of the drawing. For these elements, and for everything around them that can move, hide or repeat them, it has a list of what it understands and refuses the file for anything else: arcs, transforms (also in a style), rotated nodes, heights in a plan, an outline that is not closed, blocks, a DXF unit code other than 0, 1, 2, 4, 5 and 6. A real export may well be refused; then simplify it, or hand over the numbers. For another source, give its numbers to `checkSource({geometry, frame})`; the shape is described at the top of `adapters.mjs`.
+## One model, three drawings
+
+`views.mjs` draws a plan, a section and a body from one model of a trench, reads the three files back and compares them: every corner of the body must stand where the plan and the section put it, and the volume must be section times length. A view made from another state of the model (dug deeper, mirrored, one metre shorter, 0.1 m lower) is reported with the point where it differs.
+
+```sh
+node views.mjs out      # writes plan.svg, section.svg, body.glb and view.svg
+```
+
+![The reference trench as a body, seen from the north-east and from above](fixtures/view.svg)
+
+The picture is drawn from the body file. It is an illustration: nothing may be measured in it.
+
+## The readers
+
+SVG (`line`, `polyline`, `polygon`, `path` with M, L, Z), ASCII DXF (`LINE`, closed `LWPOLYLINE`), GLB (triangles, nodes that are moved or scaled). A reader looks for the named elements only and does not judge the rest of the drawing. For these elements, and for everything around them that can move, hide or repeat them, it has a list of what it understands and refuses the file for anything else: arcs, transforms (also in a style), rotated nodes, heights in a plan, an outline that is not closed, blocks, a DXF unit code other than 0, 1, 2, 4, 5 and 6. A real export may well be refused; then simplify it, or hand over the numbers. For another source, give its numbers to `checkSource({geometry, frame})`; the shape is described at the top of `adapters.mjs`.
 
 ## What it proves
 
 - The harness agrees with hand-made numbers for three hand-typed sources: millimetres with Y down, metres with Y up, and the glTF axes.
+- A plan, a section and a body drawn from one model agree with the hand-made numbers and with each other, for this trench and for 60 generated ones.
 - Flipped Y, millimetres read as metres (and the reverse), swapped axes, parts in different units, a moved body, an open body, a body drawn twice, a line that runs there and back and a file changed after the check all fail with an explanation.
 
 ## What it does not prove

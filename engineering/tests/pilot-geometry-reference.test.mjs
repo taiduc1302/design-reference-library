@@ -9,6 +9,7 @@ import {checkFile, checkSource, release} from '../pilots/geometry-reference/chec
 import {readDxf, readGlb, readSvg} from '../pilots/geometry-reference/adapters.mjs';
 import {areaOf, distance, lengthOf, toSurvey, volumeOf} from '../pilots/geometry-reference/measure.mjs';
 import {REFERENCE} from '../pilots/geometry-reference/reference.mjs';
+import {TRENCH, buildBody, compareViews, drawAll, drawPlan, drawSection, drawView} from '../pilots/geometry-reference/views.mjs';
 
 const file = name => readFileSync(new URL(`../pilots/geometry-reference/fixtures/${name}`, import.meta.url));
 const SVG = {unit: 'mm', axes: ['east', 'south'], origin: [0, 15]}, DXF = {unit: 'm', axes: ['east', 'north']};
@@ -171,6 +172,47 @@ test('a node that was moved and scaled above the mesh is read where it stands', 
   const half = POINTS.map(([x, y, z]) => [(x - 1) * 500, y * 500, z * 500]);
   const nodes = [{name: 'scene', children: [1], scale: [2, 2, 2]}, {name: 'site', children: [2], scale: [0.001, 0.001, 0.001], translation: [0.5, 0, 0]}, {name: 'trench', mesh: 0}];
   assert.deepEqual(failed(checkFile('trench.glb', glb(half, FACES, {nodes}), GLB)), []);
+});
+
+test('a plan, a section and a body drawn from one model agree with the hand-made reference and with each other', () => {
+  const {plan, section, body} = drawAll(TRENCH), bytes = Buffer.from(plan);
+  const {length_m, area_m2, volume_m3} = release([{checked: checkFile('plan.svg', bytes, SVG), bytes}, {checked: checkFile('body.glb', body, GLB), bytes: body}]);
+  assert.deepEqual([length_m, area_m2, volume_m3].map(v => Number(v.toFixed(4))), [10, 25, 26.25]);
+  const drawn = readSvg(section, {line: null, outline: 'section'}).geometry.outline.map(([x, y]) => [x / 1000, 21 - y / 1000]);
+  assert.deepEqual(drawn, REFERENCE.section);
+  assert.equal(areaOf(drawn), REFERENCE.sectionArea);
+  assert.deepEqual(compareViews({plan, section, body}), []);
+  // Other trenches: any direction, depth and slope. The expected volume comes from the formula, not from the drawing.
+  let seed = 11;
+  const between = (low, high) => low + (seed = (seed * 48271) % 2147483647) / 2147483647 * (high - low);
+  for (let i = 0; i < 60; i++) {
+    const model = {a: [between(0, 10), between(0, 15)], b: [between(0, 10), between(0, 15)], bottom: between(17, 18.5), depth: between(0.5, 2.5),
+      width: between(0.6, 2), left: between(0, 2), right: between(0, 2)};
+    const views = drawAll(model), top = model.width + (model.left + model.right) * model.depth;
+    assert.deepEqual(compareViews(views), [], JSON.stringify(model));
+    const {solid} = toSurvey(readGlb(views.body).geometry, GLB);
+    assert.ok(Math.abs(volumeOf(solid) - (top + model.width) / 2 * model.depth * distance(model.a, model.b)) < 1e-3);
+  }
+});
+
+test('trap: views of two states of one trench contradict each other', () => {
+  const now = drawAll(TRENCH), told = change => compareViews({...now, ...change}).map(c => c.split(':')[0]);
+  const BODY_WRONG = 'the body does not fit the plan and the section', EDGE_WRONG = 'the edge in the plan does not fit the section', VOLUME_WRONG = 'the volume is not section times length';
+  assert.deepEqual(told({section: drawSection({...TRENCH, bottom: 18.2, depth: 1.8})}), [BODY_WRONG, EDGE_WRONG, VOLUME_WRONG]); // dug deeper
+  assert.deepEqual(told({section: drawSection({...TRENCH, left: 0, right: 1})}), [BODY_WRONG, EDGE_WRONG], 'a mirrored section has the same area');
+  assert.deepEqual(told({plan: drawPlan({...TRENCH, b: [7.4, 10.2]})}), [BODY_WRONG, VOLUME_WRONG]); // one metre shorter
+  assert.deepEqual(told({plan: drawPlan({...TRENCH, a: TRENCH.b, b: TRENCH.a})}), [BODY_WRONG], 'seen from the other end the slope is on the other side');
+  assert.deepEqual(told({body: buildBody({...TRENCH, bottom: 18.4})}), [BODY_WRONG]); // the same body, 0.1 m lower
+  assert.match(compareViews({...now, body: buildBody({...TRENCH, bottom: 18.4})})[0], /nothing at \(0, -2, 20\), but a point at \(0, -2, 19\.9\)/);
+});
+
+test('the picture is drawn from the body file, says that it is an illustration, and is the committed one', () => {
+  const picture = drawView(buildBody(TRENCH));
+  assert.equal(picture, file('view.svg').toString().replaceAll('\r\n', '\n'));
+  assert.match(picture, /Illustration\. Do not measure in this picture/);
+  assert.equal(picture.match(/<path/g).length, 3, 'from this side one sees the top, the end and the upright side');
+  assert.notEqual(drawView(buildBody({...TRENCH, depth: 2})), picture);
+  assert.throws(() => readSvg(picture), /0 elements for id/, 'no part of it can be taken for a plan');
 });
 
 test('the readers refuse what they do not understand', () => {
