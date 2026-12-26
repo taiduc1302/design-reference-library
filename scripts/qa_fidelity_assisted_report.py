@@ -150,6 +150,10 @@ def read_through(page):
             setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done))), 140); })""", y)
         y += int(vh * 0.6)
     page.wait_for_timeout(2600)
+    try:  # the last reveals may still be fading in; what has not begun by now stays hidden and is counted by the caller
+        page.wait_for_function("[...document.querySelectorAll('[data-reveal]')].every((e) => getComputedStyle(e).opacity === '1')", timeout=15000)
+    except Exception:
+        pass
 
 
 def picture_at_rest(page, path, freeze_js):
