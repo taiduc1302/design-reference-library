@@ -4763,7 +4763,8 @@
         "function": [
           "FormError",
           "checkForm",
-          "readNumber"
+          "readNumber",
+          "readPosted"
         ],
         "constant": [
           "EXAMPLE_REPORT",

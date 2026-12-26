@@ -21,6 +21,18 @@ mountForm(document.querySelector('#form'), form, {
 const { values, errors } = checkForm(form, answers);           // on the server, before anything is stored
 ```
 
+## Where the answers arrive
+
+`checkForm` in the page is a help for the reader, not protection: run it again on the server, with the same `decimal`. Any JSON gets an error there, never an exception. What a browser posts by itself (`action`, no script) looks different: a ticked box is `yes`, one ticked choice a text. `readPosted` makes answers of it:
+
+```js
+const posted = readPosted(form, await request.formData());     // or: new URLSearchParams(body)
+const { values, errors } = checkForm(form, posted);
+if (Object.keys(errors).length) return renderForm(form, { action: '/reports', values: posted, errors });
+```
+
+**Files do not survive JSON**: `JSON.stringify` makes `{}` of them, and `checkForm` then says "Add a file". Send a form with a `file` field as the browser would, `body: new FormData(document.querySelector('#form form'))` in `onSubmit`, and use `readPosted`.
+
 ## Members
 
 | Of | Members |
@@ -35,7 +47,7 @@ const { values, errors } = checkForm(form, answers);           // on the server,
 | `check` | one box: `true` or `false`; `required` means it must be ticked |
 | `file` | `accept: ['.pdf']`, `maxMb`, `multiple` |
 
-Options: `id`, `theme` (`light`, `dark`, `auto`), `labels` (every text of the kit, for another language), `decimal` (`,` for 12,5), `values`, `errors`, `headingLevel`, `action` and `method` for a form without `onSubmit`, `onSubmit`, `onChange(id, raw, { values, errors })`, `result`. `raw` is what stands in the field, `values` holds checked answers: numbers as numbers. `mountForm` returns `{ values, read(), check(), set(values), setErrors(errors), destroy() }`; an error under the key `''` belongs to the whole form. `readNumber('1 234,5', ',')` is the reader of numbers.
+Options: `id`, `theme` (`light`, `dark`, `auto`), `labels` (every text of the kit, for another language), `decimal` (`,` for 12,5), `values`, `errors`, `headingLevel`, `action` and `method` for a form without `onSubmit`, `onSubmit`, `onChange(id, raw, { values, errors })`, `result`. `raw` is what stands in the field, `values` holds checked answers: numbers as numbers. `mountForm` returns `{ values, read(), check(), set(values), setErrors(errors), destroy() }`; an error under the key `''` belongs to the whole form. `readNumber('1 234,5', ',')` is the reader of numbers: `0,125` with decimal `.` is no number to it, and neither is one above 9007199254740991, which would lose digits. An order or account number is a `text`.
 
 ## A calculator
 
@@ -66,7 +78,7 @@ The result is a text or `{ label, value, text, rows: [[name, value]] }`. Take th
 - While it is being sent a second press does nothing; after a failure all answers are still there.
 - `renderForm` gives the same form as a string. Without script the browser does the checking, and questions that depend on an answer stay away.
 
-Choose `radio` for up to six options, `select` above that. Ask one thing per field and only what you will use. **`checkForm` in the page is a help for the reader, not protection: run it again on the server.**
+Choose `radio` for up to six options, `select` above that. Ask one thing per field and only what you will use.
 
 **Limits.** At most 60 fields and 300 options. File types are compared by their ending only. No pages in steps, no repeating groups, no rich text.
 

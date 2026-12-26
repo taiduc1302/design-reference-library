@@ -9,7 +9,7 @@
 import { callback, element, nextId } from '../overlays/core.mjs';
 import { asked, checkField, esc, fail, fill, readForm, readLabels, text as words } from './check.mjs';
 
-export { checkForm, readNumber, FormError, FIELD_TYPES, LABELS, LIMITS } from './check.mjs';
+export { checkForm, readPosted, readNumber, FormError, FIELD_TYPES, LABELS, LIMITS } from './check.mjs';
 export { EXAMPLE_REPORT } from './examples.mjs';
 
 function readOptions(options, live) {
