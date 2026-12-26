@@ -15,8 +15,8 @@
 <noscript>This page needs JavaScript.</noscript>
 <script>
 // Until the page is drawn, a mistake stands on the page itself: a wrong entry in data.json, a file that is missing, no web server.
-addEventListener('error', (e) => {
-  if (document.documentElement.dataset.ready || !(e.error || e.target.tagName === 'SCRIPT')) return; const said = e.error?.message ?? 'app.mjs or a file it asks for did not load.';
+for (const kind of ['error', 'unhandledrejection']) addEventListener(kind, (e) => {
+  const why = e.error ?? e.reason; if (document.documentElement.dataset.ready || !(why || e.target.tagName === 'SCRIPT') || document.querySelector('[role=alert]')) return; const said = why?.message ?? 'app.mjs or a file it asks for did not load.';
   const box = document.createElement('p'); box.setAttribute('role', 'alert'); box.style.cssText = 'margin:0;padding:1rem 1.25rem;background:#8C1D18;color:#FFFFFF;font:1rem/1.5 system-ui,sans-serif';
   box.textContent = location.protocol === 'file:' ? 'This page needs a web server. In its folder run "python -m http.server 8000", then open http://localhost:8000/.' : `This page could not be drawn. ${/JSON/.test(said) ? 'data.json is missing or is not valid JSON: ' : ''}${said} What the page says is in data.json.`; document.body.prepend(box);
 }, true);

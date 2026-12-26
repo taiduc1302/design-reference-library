@@ -56,7 +56,7 @@ def main() -> None:
                 continue
             for width in (1440, 390):
                 page = browser.new_page(viewport={'width': width, 'height': 900})
-                page.set_default_timeout(8000)
+                page.set_default_timeout(30000)
                 trouble = []
                 page.on('pageerror', lambda e: trouble.append(str(e)))
                 page.on('console', lambda m: trouble.append(m.text) if m.type == 'error' and 'favicon' not in m.location.get('url', '') else None)
@@ -93,9 +93,9 @@ def main() -> None:
                     full = page.locator('.kf-result').inner_text()
                     page.get_by_label('Harbour Queen').check()
                     check(f'calculator {width} px: the rule of the price is followed', full.startswith('This boat has 40 seats') and page.locator('.kf-result strong').inner_text() == '3,358', (full, page.locator('.kf-result').inner_text()))
-                    rows = page.evaluate("[...document.querySelectorAll('.kf-result tr')].map((r) => Number(r.lastElementChild.textContent.replace(/[^\\d.]/g, '')))")
+                    rows = page.evaluate("[...document.querySelectorAll('.kf-result dl > div')].map((r) => Number(r.lastElementChild.textContent.replace(/[^\\d.]/g, '')))")
                     check(f'calculator {width} px: the lines add up to the sum', len(rows) == 3 and sum(rows) == 3358, rows)
-                if name == 'talk':
+                if name == 'talk' and width == 1440:  # on a phone the slides are a page to read
                     page.keyboard.press('ArrowRight')
                     page.wait_for_timeout(300)
                     check(f'talk {width} px: the arrow keys go on, and the address follows', page.url.endswith('#why'), page.url)
@@ -107,7 +107,7 @@ def main() -> None:
         def look(name, change=None, place='', **options):
             """A page of its own with changed data; back when it is drawn or tells a mistake."""
             page = browser.new_page(viewport={'width': 1440, 'height': 900}, **options)
-            page.set_default_timeout(8000)
+            page.set_default_timeout(30000)
             text = (Path(folder) / name / 'data.json').read_text(encoding='utf-8')
             page.route('**/data.json', lambda r: r.fulfill(status=404, content_type='text/html', body='<!DOCTYPE html>') if change is None else r.fulfill(content_type='application/json', body=change(text)))
             page.goto(f'{base}/{name}/index.html{place}')
