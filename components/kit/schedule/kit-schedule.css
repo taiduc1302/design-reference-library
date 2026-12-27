@@ -44,7 +44,7 @@
 .ks .ks-axis { position: relative; font-size: 0.75rem; line-height: 1.375rem; color: var(--ks-muted); }
 .ks .ks-axis::before { content: '\200b'; } /* a line without a letter: the row is as high as the text size of the reader asks for */
 /* A label ends where the next one begins. When larger letters need more, "Mar 2027" goes on two lines, and the second is not seen. */
-.ks .ks-axis span { position: absolute; inset-block: 0; overflow: hidden; padding-left: 3px; unicode-bidi: plaintext; }
+.ks .ks-axis span { position: absolute; inset-block: 0; overflow: hidden; padding: 0 2px 0 3px; unicode-bidi: plaintext; }
 .ks .ks-axis--today span { overflow: visible; white-space: nowrap; padding: 0; color: var(--ks-text); font-weight: 600; }
 .ks .ks-body { position: relative; }
 .ks .ks-back { position: absolute; inset-block: 0; inset-inline: calc(var(--ks-names) + 8px) 8px; pointer-events: none; }
