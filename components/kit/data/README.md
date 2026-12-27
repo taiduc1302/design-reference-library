@@ -41,7 +41,7 @@ A whole page from a file, with filter, figures, charts and table: `python script
 
 | Function | Gives |
 |---|---|
-| `summarise(rows, { by, value, how, per, split, step, order, limit, most })` | `{ categories, series, step, missing }` for every chart |
+| `summarise(rows, { by, value, how, per, split, step, order, limit, most, absent })` | `{ categories, series, step, missing, missingIn? }` for every chart |
 | `measure(rows, { value, how, per })` | one number |
 | `latest(rows, { by, value, how, per, step, back })` | the last period and the one before; `back: 12` compares with the same month a year ago |
 | `filterRows(rows, { Route: 'Loop', Date: { from: '2027-01', to: '2027-02' } })` | the rows that fit; both ends belong to it. A year, quarter (`2027-Q1`), month or day; `01/02/2027` is refused. In a column of months the first or last day of a month stands for the month, and a day between them is refused |
@@ -50,9 +50,10 @@ A whole page from a file, with filter, figures, charts and table: `python script
 - `how`: `sum` (default), `mean`, `median`, `min`, `max`, `count`, `distinct`.
 - **Rates: `per`, not `mean`.** `value: 'On time', per: 'Planned'` divides the sums. A mean of daily percentages counts a day with one trip as much as a day with forty.
 - Codes that look like months (`2010-01`): `step: 'none'` leaves them as they are.
-- A period without rows stays in the row as `null`, so the line has a gap instead of a shortcut.
+- A period without rows stays in the row as `null`, so the line has a gap instead of a shortcut. With `split` the same holds for one series.
+- **For a stacked chart take `absent: 0`:** a series without rows in a period that has others is 0 there, so the total is whole. One that has rows there and no value is `null`; a series or a category that has no value at all is in the result too, which it is not without the option. Whether a row that is not in the file is nothing or was forgotten cannot be seen: write what is not known as a row with an empty cell. Only for `sum` and `count`.
 - `limit` and `most` fold the small categories and series into "Other", worked out from its own rows. What is called "Other" in the file goes there too; `other` gives the rest another name.
-- `missing` says how many rows are in no number of the result. Show it when it is not 0.
+- `missing` says how many rows are in no number of the result. Show it when it is not 0; `missingIn` then says for each category how many rows its numbers lack (a count of values lacks only those without a series), and `incomplete` of the stacked chart marks those bars.
 - A month that is not over is shorter than the one before: leave it out with `filterRows`, or say so.
 
 **Limits.** 200,000 rows, 200 columns, UTF-8. No time zones: a time stays as it is written and counts for its day. No joins of two files.

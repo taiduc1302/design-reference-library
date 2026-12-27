@@ -169,9 +169,9 @@ SSR "yes" means that the render function returns its HTML string in plain Node, 
 | `kit-map` | fluid | - | max-width: 30rem | - | yes | yes | 15 (`--kx-*`) | 6 |
 | `kit-motion` | - | - | - | yes | - | - | 5 (`--km-*`) | 4 |
 | `kit-overlays` | fluid | - | max-width: 30rem | yes | yes | yes | 16 (`--ko-*`) | 5 |
-| `kit-print` | fluid | - | max-width: 52rem, max-width: 30rem | - | - | - | 7 (`--kp-*`) | 4 |
+| `kit-print` | fluid | - | max-width: 52rem, max-width: 30rem | - | - | - | 8 (`--kp-*`) | 4 |
 | `kit-schedule` | fluid | max-width: 72rem, max-width: 44rem, min-width: 44.01rem | max-width: 30rem | yes | yes | yes | 17 (`--ks-*`, `--stop*`) | 6 |
-| `kit-site` | page | - | min-width: 76rem, min-width: 52rem, max-width: 30rem | - | yes | yes | 14 (`--ku-*`) | 5 |
+| `kit-site` | page | - | min-width: 76rem, min-width: 52rem, max-width: 30rem | - | yes | yes | 16 (`--ku-*`) | 5 |
 | `kit-skeleton` | fluid | - | - | yes | yes | - | 1 (`--kl-*`) | 4 |
 | `kit-tour` | fluid | - | max-width: 30rem | - | yes | yes | 8 (`--kg-*`) | 5 |
 | `kit-type` | fluid | - | max-width: 30rem | - | - | - | - | 4 |

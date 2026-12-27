@@ -11,7 +11,7 @@ const MOUNT = { line: mountLineChart, bar: mountBarChart, stacked: mountStackedB
 const page = JSON.parse(await (await near('./data.json')).text());
 const only = (o, where, names) => { if (typeof o !== 'object' || o === null || Array.isArray(o)) throw new Error(`${where} must stand in braces { }`); for (const k of Object.keys(o)) if (!names.includes(k)) throw new Error(`${where ? `${where}.` : ''}${k} is not a field here; there are ${names.join(', ')}.`); };
 const NUMBER = ['value', 'how', 'per', 'percent', 'decimals', 'unit'];
-only(page, '', ['title', 'text', 'theme', 'file', 'read', 'date', 'filter', 'period', 'figures', 'charts', 'table']); for (const [k, names] of [['filter', ['column', 'all']], ['period', ['label', 'all']], ['table', ['title', 'newestFirst']]]) if (page[k] !== undefined) only(page[k], k, names);
+only(page, '', ['title', 'text', 'theme', 'file', 'read', 'date', 'filter', 'period', 'figures', 'charts', 'table']); for (const [k, names] of [['filter', ['column', 'label', 'all']], ['period', ['label', 'all']], ['table', ['title', 'newestFirst']]]) if (page[k] !== undefined) only(page[k], k, names);
 for (const k of ['figures', 'charts']) if (page[k] !== undefined && !Array.isArray(page[k])) throw new Error(`${k} must be a list in brackets [ ]`);
 (page.figures ??= []).forEach((f, i) => only(f, `figures[${i}]`, ['label', 'lowerIsBetter', ...NUMBER]));
 (page.charts ??= []).forEach((c, i) => { only(c, `charts[${i}]`, ['type', 'title', 'split', 'by', 'step', 'order', 'limit', 'height', 'wide', ...NUMBER]); if (!Object.hasOwn(MOUNT, c.type)) throw new Error(`charts[${i}].type must be ${Object.keys(MOUNT).join(', ')}, not ${JSON.stringify(c.type)}.`); });
@@ -20,7 +20,9 @@ for (const k of ['figures', 'charts']) if (page[k] !== undefined && !Array.isArr
 const csv = await (await near(page.file)).text(); let read; try { read = readCsv(csv, page.read); } catch (error) { error.message = `${page.file}: ${error.message}`; throw error; }
 const { rows, columns, warnings } = read; const columnOf = (name) => columns.find((c) => c.name === name);
 if (columnOf(page.date)?.type !== 'date') { const why = columnOf(page.date) ? warnings.find((w) => w.startsWith(`column "${page.date}"`)) ?? `column "${page.date}" holds no dates` : `there is no column "${page.date}", which data.json names as "date"; there are ${columns.map((c) => c.name).join(', ')}`; throw new Error(`${page.file}: ${why}.${/two ways/.test(why) ? ' An answer such as { "dates": "dmy" } goes into "read" in data.json.' : ''}`); }
-const pick = page.filter?.column; const groups = pick === undefined ? [] : distinct(rows, pick);
+/** The groups of a column by name, Bay 2 before Bay 10: in the file they come as it happens. */
+const inOrder = (name) => { const all = distinct(rows, name); return columnOf(name)?.type === 'text' ? all.sort((a, b) => a.localeCompare(b, 'en', { numeric: true })) : all; };
+const pick = page.filter?.column; const groups = pick === undefined ? [] : inOrder(pick);
 // Every month from the first to the last. A year such as 9999 would make thousands of them: then those that have rows.
 let months; try { months = summarise(rows, { by: page.date, step: 'month' }).categories; } catch { months = [...new Set(distinct(rows, page.date).map((d) => d.slice(0, 7)))]; }
 const monthly = distinct(rows, page.date).some((d) => d.length === 7); // months without days: a chosen month stays one step
@@ -33,7 +35,7 @@ const part = {}; {
 }
 /** The series of a split chart keep their places, and so their colours, whatever the filter leaves. Of more groups than the chart takes the largest stand for themselves, the rest is "Other", also a group that is called so in the file. */
 function seriesOf(c) {
-  const all = distinct(rows, c.split); const most = MOST[c.type]; if (all.length <= most) return { names: all.map(String), nameOf: (v) => v };
+  const all = inOrder(c.split); const most = MOST[c.type]; if (all.length <= most) return { names: all.map(String), nameOf: (v) => v };
   const best = summarise(rows, { by: c.split, ...ask(c), order: 'desc', limit: most }).categories.slice(0, most - 1); return { names: [...all.filter((v) => best.includes(v)).map(String), 'Other'], nameOf: (v) => (v === null || best.includes(v) ? v : 'Other') };
 }
 
@@ -67,7 +69,7 @@ const doubts = warnings.length ? make('div', { className: 'doubts', role: 'note'
 const theme = page.theme ?? 'light'; document.documentElement.dataset.theme = theme;
 document.title = page.title; document.body.append(make('main', {},
   make('header', {}, make('h1', { textContent: page.title }), page.text ? make('p', { textContent: page.text }) : null), doubts,
-  make('div', { className: 'filters' }, pick === undefined ? null : select(pick, page.filter.all ?? 'All', groups, String, 'group'), select(page.period?.label ?? 'Time', page.period?.all ?? 'Whole time', months, (m) => periodName(m), 'month'), said),
+  make('div', { className: 'filters' }, pick === undefined ? null : select(page.filter.label ?? pick, page.filter.all ?? 'All', groups, String, 'group'), select(page.period?.label ?? 'Time', page.period?.all ?? 'Whole time', months, (m) => periodName(m), 'month'), said),
   figures, make('div', { className: 'charts' }, ...charts.map((c) => c.box)), page.table ? make('section', { className: 'rows' }, table, save) : null));
 
 // ------------------------------------------------------------------ the numbers
@@ -84,6 +86,8 @@ function figure(f) {
   else if (before) { const then = filterRows(inGroup(), { [page.date]: { from: before, to: before } }); const old = scale(f, measure(then, ask(f))); const points = unitOf(f) === '%'; const change = now === null || old === null || (!points && old === 0) ? null : points ? now - old : ((now - old) / Math.abs(old)) * 100;
     const gaps = ['count', 'distinct'].includes(f.how) ? [] : [[before, then], [state.month, own]].map(([m, list]) => [m, list.filter((r) => r[f.value] === null || r[f.per] === null).length, list.length]).filter(([, k]) => k).map(([m, k, all]) => `; ${plain(k)} of ${plain(all)} values not known in ${periodName(m)}`);
     if (change !== null) beside = ornament(() => `${renderDeltaPill({ delta: change }, { style: 'plain', theme, title: f.label, lowerIsBetter: f.lowerIsBetter, format: { decimals: 1, suffix: points ? ' points' : ' %' } })}<small>on ${periodName(before)}${gaps.join('')}</small>`); }
+  // A rate leaves out a row that has only one of its two numbers: the sums beside it may count that row.
+  const both = f.per === undefined ? own.length : own.filter((r) => r[f.value] !== null && r[f.per] !== null).length; if (now !== null && !/ not known in /.test(beside) && own.some((r) => f.per !== undefined && (r[f.value] === null) !== (r[f.per] === null))) beside += `<small>from ${plain(both)} of ${plain(own.length)} rows</small>`;
   const value = make('dd', {}, make('strong', { textContent: write(f, now) })); value.insertAdjacentHTML('beforeend', beside); return make('div', {}, make('dt', { textContent: f.label }), value);
 }
 
@@ -92,11 +96,14 @@ function chart(c) {
   const by = c.by ?? page.date; const time = by === page.date; const dated = !time && columnOf(by)?.type === 'date' && c.step !== 'none'; const alone = c.split !== undefined && c.split === pick && state.group !== null;
   // A chosen month is drawn in days, or as itself where the file has none: as a quarter or a year it would carry the name of a longer time.
   const inside = !monthly && (state.month !== null || months.length === 1); const wanted = state.month !== null && ['quarter', 'year'].includes(c.step) ? undefined : c.step; const step = wanted ?? (inside ? 'day' : state.month === null && months.length > (c.type === 'line' ? 240 : 40) ? 'year' : 'month');
-  const list = c.split === undefined || alone ? shown() : shown().map((r) => (c.nameOf(r[c.split]) === r[c.split] ? r : { ...r, [c.split]: 'Other' })); const s = summarise(list, { by, split: c.split, ...ask(c), ...(time ? { step } : dated ? { step: c.step } : { step: c.step === 'none' ? 'none' : undefined, order: c.order ?? 'desc', limit: c.limit ?? 12 }) });
-  const series = c.split === undefined || alone ? s.series : c.names.map((name) => s.series.find((x) => x.name === name) ?? { name, values: s.categories.map(() => null) });
+  const list = c.split === undefined || alone ? shown() : shown().map((r) => (c.nameOf(r[c.split]) === r[c.split] ? r : { ...r, [c.split]: 'Other' })); // In a stack a group without rows is nothing, not a value that nobody knows: the total is whole. A row without its number is one, and its bar is marked.
+  const parts = c.type === 'stacked' && c.per === undefined && ['sum', 'count', undefined].includes(c.how);
+  const s = summarise(list, { by, split: c.split, ...ask(c), ...(parts ? { absent: 0 } : {}), ...(time ? { step } : dated ? { step: c.step } : { step: c.step === 'none' ? 'none' : undefined, order: c.order ?? 'desc', limit: c.limit ?? 12 }) });
+  const series = c.split === undefined || alone ? s.series : c.names.map((name) => s.series.find((x) => x.name === name) ?? { name, values: s.categories.map((_, i) => (parts && s.series.some((x) => x.values[i] !== null) ? 0 : null)) }); // a group that is not in the result has no rows here
+  const bar = (i) => series.some((x) => x.values[i] !== null); const lost = (i) => bar(i) && Boolean(s.missingIn?.[i]); const torn = s.categories.some((_, i) => bar(i) && !lost(i) && series.some((x) => x.values[i] === null)); // two reasons for an asterisk: the file lacks a value, or a mean has no rows of a group
   // The days of one month stand upright, with 1 to 31 under them. Many bars of another kind lie down and choose their own height, also bars side by side for several groups.
   const bars = c.type !== 'line'; const days = time && inside && step === 'day'; const daily = days && bars; const many = bars && !daily && (s.categories.length > 14 || (c.type === 'bar' && s.categories.length * series.length > 17)); const heading = state.month ? `${c.title}, ${periodName(state.month)}` : c.title;
-  const data = { categories: !time && !dated ? s.categories : daily ? s.categories.map((k) => String(Number(k.slice(8)))) : s.categories.map((k) => periodName(k)), series: series.map((x) => ({ name: x.name, values: x.values.map((v) => scale(c, v)) })) }; const options = { style: 'plain', theme, title: heading, format: format(c, data.series.flatMap((x) => x.values)), ...(many ? {} : { height: c.height ?? 260 }), ...(daily ? { orientation: 'vertical' } : {}), ...(c.type === 'line' ? { labels: 'last' } : { labels: data.categories.length <= 14 }) };
+  const data = { categories: !time && !dated ? s.categories : daily ? s.categories.map((k) => String(Number(k.slice(8)))) : s.categories.map((k) => periodName(k)), series: series.map((x) => ({ name: x.name, values: x.values.map((v) => scale(c, v)) })) }; const options = { style: 'plain', theme, title: heading, format: format(c, data.series.flatMap((x) => x.values)), ...(many ? {} : { height: c.height ?? 260 }), ...(daily ? { orientation: 'vertical' } : {}), ...(c.type === 'line' ? { labels: 'last' } : { labels: data.categories.length <= 14 }), ...(c.type === 'stacked' && s.categories.some((_, i) => lost(i)) ? { incomplete: data.categories.filter((_, i) => lost(i)), words: { incomplete: `* ${torn ? 'a part is missing or ' : ''}a value is not known` } } : {}) };
   // A group keeps its colour when it is the only one left.
   const at = alone ? c.names.indexOf(String(c.nameOf(state.group))) : 0; for (const night of ['', 'dark-']) for (const [own, other] of [['accent', 'series'], ['on-accent', 'on-series']]) { if (at > 0) c.place.style.setProperty(`--look-${night}${own}`, `var(--look-${night}${other}-${at + 1})`); else c.place.style.removeProperty(`--look-${night}${own}`); }
   if (c.view) c.view.update(data, options); else c.view = MOUNT[c.type](c.place, data, options);
@@ -112,7 +119,7 @@ function status(now) {
   const known = distinct(now, page.date); const ends = [known[0], known.at(-1)].map((k) => k && periodName(k, { year: true })); const days = !known.length ? 'nothing here' : ends[0] === ends[1] ? ends[0] : ends.join(' to '); const without = (name) => now.filter((r) => r[name] === null).length;
   const numbers = [...new Set([...page.figures, ...page.charts].flatMap((f) => [f.value, f.per]).filter((n) => columnOf(n)?.type === 'number'))].map((n) => [n, without(n)]).filter(([, k]) => k); const places = [...new Set([page.date, pick, ...page.charts.flatMap((c) => [c.by, c.split])].filter((n) => n !== undefined))].map((n) => [n, without(n)]).filter(([, k]) => k);
   const short = Object.keys(part).filter((m) => state.month === null || state.month === m).map((m) => `${periodName(m)} ${part[m]}`);
-  return [...(state.group === null ? [] : [`${pick}: ${state.group}`]), `${days}, ${plain(now.length)} rows`, ...(short.length ? [short.join(', ')] : []), ...(numbers.length ? [`not known: ${numbers.map(([n, k]) => `${n} in ${plain(k)}`).join(', ')}`] : []), ...(places.length ? [`${places.map(([n, k]) => `${plain(k)} without ${n}`).join(', ')}: in the figures, not in every chart`] : [])].join('; ');
+  return [...(state.group === null ? [] : [`${page.filter.label ?? pick}: ${state.group}`]), `${days}, ${plain(now.length)} rows`, ...(short.length ? [short.join(', ')] : []), ...(numbers.length ? [`not known: ${numbers.map(([n, k]) => `${n} in ${plain(k)}`).join(', ')}`] : []), ...(places.length ? [`${places.map(([n, k]) => `${plain(k)} without ${n}`).join(', ')}: in the figures, not in every chart`] : [])].join('; ');
 }
 
 // ------------------------------------------------------------------ the rows; the table takes 5,000 of them and 24 columns, the CSV file takes all

@@ -524,6 +524,8 @@ test('data table: text filter, pages and the counts that are shown', () => {
   assert.equal(v.pages, 2);
   assert.equal(v.rows.length, 3);
   assert.match(renderDataTable(t), /role='status' aria-live='polite'>0 selected · 1–3 of 5 matching rows \(9 in all\)</);
+  const typed = (filter) => /class='kd-table__status'[^>]* data-filter='([^']*)'/.exec(renderDataTable({ ...t, state: { filter } }))?.[1];
+  assert.deepEqual([typed('CATAMARAN'), typed(' <b> two '), typed('  '), typed()], ['CATAMARAN', '&lt;b&gt; two', '', ''], 'the words for paper, where the field is hidden');
   assert.match(renderDataTable(t), /data-table-page='prev' data-kd-focus='prev' aria-disabled='true'>Previous<\/button><span class='kd-table__page'>Page 1 of 2<\/span><button type='button' class='kd-table__btn' data-table-page='next' data-kd-focus='next' aria-disabled='false'>/);
   const second = tableView({ ...t, state: nextTableState(v, { type: 'page', page: 'next' }) });
   assert.deepEqual([second.state.page, second.rows.length, second.from, second.to], [2, 2, 4, 5]);

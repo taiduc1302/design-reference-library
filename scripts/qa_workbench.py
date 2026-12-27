@@ -166,6 +166,18 @@ def page_part(base, project, folder):
         redraw('#options', '{"theme": "dark"}')
         dark = host.evaluate("(h) => getComputedStyle(h.querySelector('[class^=kg]') ?? h.firstElementChild).backgroundColor")
         check('options are used', light != dark or host.locator('[data-theme=dark]').count() == 1, (light, dark))
+        ground = lambda: host.evaluate('(h) => { const s = getComputedStyle(h.ownerDocument.body); return [s.backgroundColor, s.color]; }')
+        night, day = ['rgb(26, 32, 41)', 'rgb(232, 236, 242)'], ['rgb(255, 255, 255)', 'rgb(26, 26, 26)']
+        note = lambda: page.evaluate("document.querySelector('#code').textContent").split('\n')[0]
+        check('a dark drawing stands on a dark ground, and the code says that it needs one', ground() == night and note().startswith('<!-- theme "dark": the page around it needs a dark ground'), (ground(), note()))
+        redraw('#options', '{"theme": "auto"}')
+        turned = []
+        for scheme in ('dark', 'light', 'dark', 'light'):
+            page.emulate_media(color_scheme=scheme)
+            page.wait_for_timeout(200)
+            turned.append(ground())
+        check('with theme "auto" the ground turns with the system, without another drawing', turned == [night, day, night, day], turned)
+        redraw('#options', '{"theme": "dark"}')
         before = host.inner_html()
         page.fill('#input', '{"type": "flow",')
         page.wait_for_function("document.querySelector('#error').textContent.startsWith('Data is not valid JSON')")
@@ -224,6 +236,14 @@ def page_part(base, project, folder):
             page.wait_for_timeout(150)
             sizes[name] = page.evaluate("(() => { const f = document.querySelector('#preview'); return [f.offsetWidth, Math.round(f.getBoundingClientRect().width), document.querySelector('#stage').clientWidth]; })()")
         check('widths: the page inside has that width and fits', all((k == 'Full' or v[0] == int(k)) and v[1] <= v[2] + 1 for k, v in sizes.items()), sizes)
+        other = new_page(browser, base)
+        other.goto(f'{base}/gallery/workbench.html?id=kit-print')
+        other.wait_for_function(DRAWN)
+        other.fill('#options', '{"theme": "dark"}')
+        other.wait_for_function("document.querySelector('#hint').textContent !== '' && document.querySelector('#code').textContent.includes('\"dark\"')")
+        got = [other.inner_text('#hint'), other.evaluate("document.querySelector('#code').textContent").split('\n')[0], other.frame_locator('#preview').locator('body').evaluate('(b) => getComputedStyle(b).backgroundColor')]
+        check('a theme that the drawing does not read: said, no dark ground, and none asked for in the code', '“theme”' in got[0] and got[1].startswith('<link ') and got[2] == day[0], got)
+        other.context.close()
         page.fill('#find', 'gantt')
         check('search', page.locator('#list a').count() == 1 and page.inner_text('#count').startswith('1 of'), page.inner_text('#count'))
         page.locator('#list a').click()

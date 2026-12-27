@@ -22,6 +22,9 @@ test('every chart has the plain style and carries its own rules: no class of a p
     for (const [, all] of markup.matchAll(/class='([^']+)'/g)) for (const c of all.split(' ')) if (/^kc[xmp]/.test(c) && !/^kcx-|^kcx__legend|^kcx$/.test(c)) assert.ok(PLAIN_CSS.includes(`.${c}`), `${name}: .${c} has no plain rule`);
   }
   assert.throws(() => plain('LineChart', kit.EXAMPLE_LINE, { theme: 'night' }), /options\.theme must be "light", "dark" or "auto"/);
+  // The other styles have one look: on a dark page their words could not be read.
+  for (const [name, example] of EVERY) for (const theme of ['dark', 'auto']) assert.throws(() => kit[`render${name}`](example.data, { ...example.options, style: undefined, theme }), /options\.theme "(dark|auto)" needs options\.style "plain"; the style "city"/, name);
+  assert.throws(() => kit.renderLineChart(kit.EXAMPLE_LINE.data, { style: 'assisted', theme: 'dark' }), /its dark ground is options\.surface/); assert.ok(kit.renderLineChart(kit.EXAMPLE_LINE.data, { theme: 'light' }));
   assert.equal(kit.renderLineChart(kit.EXAMPLE_LINE.data, kit.EXAMPLE_LINE.options).includes('<style>'), false);
 });
 

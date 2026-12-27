@@ -320,7 +320,7 @@ def text_of(lib: Path, relative: str | None) -> str:
 
 def show(item: dict, kind: str, info: dict, lib: Path) -> list[str]:
     status = item['status']
-    state = f"{status.get('fidelity') or 'not catalogued'} / {status.get('qa') or '-'}" + ('' if status.get('approved') else '; no reviewer verdict: do not call it source-faithful')
+    state = f"{status.get('fidelity') or ('a kit, no fidelity status' if item['kind'] == 'kit' else 'not catalogued')} / {status.get('qa') or '-'}" + ('' if status.get('approved') else '; no reviewer verdict: do not call it source-faithful')
     out = [f"{item['id']}  ({item['kind']})  {item['title']}", f"  use for:  {item['use_for']}"]
     if item['not_for']:
         out.append(f"  not for:  {item['not_for']}")

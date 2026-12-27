@@ -32,8 +32,19 @@ test('the data is right for its kits, and the sums and dates agree', async () =>
 
 test('the dashboard: every column that its settings name is in the file, and the file is read without a warning', async () => {
   const kitData = await kit('data'); const p = data('dashboard'); const { rows, columns, warnings } = kitData.readCsv(readFileSync(join(root, 'recipes/dashboard', p.file), 'utf8'), p.read); assert.deepEqual(warnings, []); const type = Object.fromEntries(columns.map((c) => [c.name, c.type]));
-  assert.equal(type[p.date], 'date'); assert.equal(type[p.filter.column], 'text'); for (const f of [...p.figures, ...p.charts]) { assert.equal(type[f.value], 'number', f.value); if (f.per) assert.equal(type[f.per], 'number', f.per); if (f.split) assert.ok(type[f.split], f.split); assert.ok(kitData.measure(rows, { value: f.value, per: f.per }) > 0); }
+  assert.equal(type[p.date], 'date'); assert.equal(type[p.filter.column], 'text'); for (const f of [...p.figures, ...p.charts]) { assert.equal(type[f.value], 'number', f.value); if (f.per) assert.equal(type[f.per], 'number', f.per); if (f.split) assert.ok(type[f.split], f.split); if (f.by) assert.ok(type[f.by], f.by); assert.ok(kitData.measure(rows, { value: f.value, per: f.per }) > 0); }
   for (const r of rows) assert.ok(r['On time'] + r.Cancelled <= r.Planned && r['On time'] >= 0, JSON.stringify(r));
+});
+
+test('the dashboard: every field of data.json stands in the README', async () => {
+  const app = readFileSync(join(root, 'recipes/dashboard/app.mjs'), 'utf8'); const words = readFileSync(join(root, 'recipes/README.md'), 'utf8').split("**The dashboard's `data.json`.**")[1].split('**Numbers on the dashboard.**')[0];
+  const lists = app.split('\n').filter((l) => /\bonly\(|^const NUMBER/.test(l)).flatMap((l) => [...l.matchAll(/\[((?:'\w+'(?:, )?)+)(?:, \.\.\.NUMBER)?\]/g)].flatMap((m) => m[1].match(/\w+/g))); assert.ok(lists.length > 25); for (const f of new Set(lists)) assert.match(words, new RegExp(`[\`{ ]${f}\\b`), f);
+});
+
+test('the dashboard: text on its series colours can be read, by day and by night', async () => {
+  const css = readFileSync(join(root, 'recipes/dashboard/page.css'), 'utf8'); const own = (n) => new RegExp(`--look-${n}: (#[0-9A-F]{6});`).exec(css)?.[1]; const { PLAIN_ROLES } = await import('../components/kit/charts/plain-css.mjs'); const usual = (n, night) => Object.values(PLAIN_ROLES).find(([name]) => name === n)[night ? 2 : 1];
+  const light = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  for (const night of [false, true]) for (const slot of ['accent', 'series-2', 'series-3', 'series-4', 'series-5', 'series-6']) { const [a, b] = [slot, `on-${slot}`].map((n) => light(own(`${night ? 'dark-' : ''}${n}`) ?? usual(n, night))).sort((x, y) => y - x); assert.ok((a + 0.05) / (b + 0.05) >= 4.5, `${night ? 'dark ' : ''}${slot}: ${((a + 0.05) / (b + 0.05)).toFixed(2)}`); }
 });
 
 test('what the example data claims can be so', async () => {
@@ -50,7 +61,7 @@ test('every page tells a mistake on the page itself, with the same few lines', (
 test('start_page writes a folder that stands alone, and never over somebody\'s files', { timeout: 120000 }, () => {
   const dir = mkdtempSync(join(tmpdir(), 'drl-recipe-'));
   try {
-    const out = join(dir, 'page'); const r = run('--recipe', 'public-site', '--out', out); assert.equal(r.status, 0, r.stderr); for (const ref of asked(out)) { assert.doesNotMatch(ref, /^\.\.\//); assert.ok(existsSync(resolve(out, ref)), ref); }
+    const out = join(dir, 'page'); const r = run('--recipe', 'public-site', '--out', out); assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /kit-site: .*a kit, no fidelity status/); assert.doesNotMatch(r.stdout, /not catalogued/); for (const ref of asked(out)) { assert.doesNotMatch(ref, /^\.\.\//); assert.ok(existsSync(resolve(out, ref)), ref); }
     // The parts bring their own imports with them: follow them all.
     const seen = new Set(); const follow = (file) => { if (seen.has(file)) return; seen.add(file); assert.ok(existsSync(file), file); for (const [, ref] of readFileSync(file, 'utf8').matchAll(/^(?:import|export)[^'";]*? from '(\.[^']+)'/gm)) follow(resolve(dirname(file), ref)); }; follow(join(out, 'app.mjs')); assert.ok(seen.size > 5); assert.ok(existsSync(join(out, 'design-reference-library/NOTICE.md')));
     // write.mjs puts the page into index.html, with what a link preview asks for.

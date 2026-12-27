@@ -5,8 +5,11 @@ Screen: example page at 1200, 390 and 320 px without overflow, the styles of a t
 table heading on every page, page numbers and footer, bookmarks, title, tags, embedded Inter; every kind of block at 24
 heights near the foot of a page: a heading stays with what follows it, rows, figures and notes are not cut.
 Pictures and charts inside a single HTML file, and its page size when a browser prints it.
+Drawings of the other kits: the bars of a schedule stand under its axis on every paper, and nothing looks other than alone.
+A stylesheet of your own with a typeface, a picture and another stylesheet beside it; the page number has its typeface.
 Failures that must be noticed, for a PDF and an HTML file: a one-pager on two pages, a missing picture, a table wider and
-a figure taller than the page; a refused document, an input that is no JSON, a file that cannot be written.
+a figure taller than the page; a missing typeface, a stylesheet from the web, a refused document, an input that is no
+JSON, a file that cannot be written.
 
 Requires pypdf besides Playwright. Usage: python scripts/qa_kit_print.py     (files: .qa-output/kit-print/)
 """
@@ -24,6 +27,8 @@ from threading import Thread
 from playwright.sync_api import sync_playwright
 from pypdf import PdfReader
 
+from qa_kit_site import edges
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / '.qa-output' / 'kit-print'
 FOOTER = 'Harbourline "works" office'
@@ -36,6 +41,7 @@ class Quiet(SimpleHTTPRequestHandler):
 
 
 PAPERS = [('A4', 'across'), ('Letter', 'across'), ('A3', 'upright'), ('A3', 'across'), ('Tabloid', 'upright'), ('Tabloid', 'across')]
+MM = {'A4': (210, 297), 'Letter': (215.9, 279.4), 'A3': (297, 420), 'Tabloid': (279.4, 431.8)}
 WORDS = 'A sentence that is long enough to show where a line of text ends on a wide sheet of paper. ' * 4
 
 def build(name, *args):
@@ -55,6 +61,33 @@ def charts():
     """Three charts of the chart kit as markup: SVG, boxes, and one with a typeface of its own."""
     run = subprocess.run(['node', '--input-type=module', '-e', CHARTS % json.dumps((ROOT / 'components/kit/charts/index.mjs').as_uri())], capture_output=True, encoding='utf-8', check=True)
     return json.loads(run.stdout)
+
+
+DRAWN = """import { renderSchedule } from %s; import { renderDiagram } from %s; import { renderMap } from %s; process.stdout.write(JSON.stringify([
+renderSchedule({ title: 'Berth', tasks: [{ id: 'a', name: 'Set-up', start: '2027-03-01', days: 5 }, { name: 'Dredging', after: 'a', days: 8 }] }), renderDiagram('flowchart LR\\n a[Ask] --> b[Answer]'),
+renderMap({ title: 'Quays', features: { type: 'FeatureCollection', features: [{ type: 'Feature', properties: { name: 'North Quay' }, geometry: { type: 'Point', coordinates: [-30, 45] } }] } })]));"""
+
+
+def other_kits():
+    """A schedule, a diagram and a map as strings."""
+    run = subprocess.run(['node', '--input-type=module', '-e', DRAWN % tuple(json.dumps((ROOT / f'components/kit/{k}/index.mjs').as_uri()) for k in ('schedule', 'diagram', 'map'))], capture_output=True, encoding='utf-8', check=True)
+    return json.loads(run.stdout)
+
+
+# The sheet of the open page on another paper; then where the axis and the rows of a schedule begin and end, in px.
+ON_PAPER = "([size, across]) => { const sheet = document.querySelector('.kp'); sheet.dataset.size = size; sheet.toggleAttribute('data-landscape', across); }"
+ROWS = "['.ks-back', '.ks-track'].map((q) => [...new Set([...document.querySelectorAll(`.ks ${q}`)].map((e) => { const r = e.getBoundingClientRect(); return `${r.left.toFixed(1)} to ${r.right.toFixed(1)}`; }))])"
+# What looks other in the sheet than in a box beside it that is as wide and has the same letters. Every element of a drawing is asked, but not the drawing itself.
+OTHER = """() => { const kits = '.kc, .ks, .kw, .kx'; const about = ['marginTop', 'marginBottom', 'paddingLeft', 'maxWidth', 'fontSize', 'fontWeight', 'lineHeight', 'color', 'textDecorationLine', 'textWrap', 'boxSizing']; const out = [];
+  document.querySelectorAll('details').forEach((d) => { d.open = true; });
+  for (const kit of [...document.querySelectorAll(kits)].filter((e) => !e.parentElement.closest(kits))) {
+    const parts = [...kit.querySelectorAll('*')]; const place = document.createComment(''); const beside = document.createElement('div'); const around = getComputedStyle(kit.parentElement);
+    const look = (e) => { const s = getComputedStyle(e); const [r, o] = [e.getBoundingClientRect(), kit.getBoundingClientRect()]; return r.width || r.height ? [...about.map((k) => `${k} ${s[k]}`), r.left - o.left, r.top - o.top, r.width, r.height] : []; };
+    const was = parts.map(look); Object.assign(beside.style, { width: `${kit.getBoundingClientRect().width}px`, font: around.font, color: around.color, overflowWrap: around.overflowWrap }); kit.replaceWith(place); document.body.append(beside); beside.append(kit);
+    parts.forEach((e, i) => { const now = look(e); const changed = was[i].filter((v, k) => (typeof v === 'number' ? Math.abs(v - now[k]) > 0.3 : v !== now[k])); if (changed.length) out.push([`${kit.classList[0]} ${e.tagName.toLowerCase()}.${e.getAttribute('class') ?? ''}`, changed]); });
+    place.replaceWith(kit); beside.remove();
+  }
+  return out; }"""
 
 
 def near_the_foot():
@@ -97,6 +130,8 @@ def main() -> None:
         'phone': {'kind': 'report', 'title': f'**{LONG}**', 'sections': [{'title': LONG, 'body': [{'figure': {'src': 'pics/phone.svg', 'alt': 'A phone', 'caption': 'Under the phone'}}]}]},
         'names': {'kind': 'report', 'title': 'T', 'sections': [{'title': 'S', 'body': [{'figure': {'src': f'pics/{n}', 'alt': n}} for n in NAMES] + [{'figure': {'html': '<img alt="a > b" src="pics/one.png"><svg viewBox="0 0 9 9"><image href=\'pics/one.png\' width="9" height="9"/></svg>'}}]}]},
         'charts': {'kind': 'report', 'title': 'T', 'sections': [{'title': 'S', 'body': [{'figure': {'html': c}} for c in charts()]}]},
+        'drawn': {'kind': 'report', 'title': 'T', 'sections': [{'title': 'S', 'body': [{'figure': {'html': c}} for c in other_kits()]}]},
+        'own': {'kind': 'report', 'title': 'A look of its own', 'sections': [{'title': 'S', 'body': ['Handgloves and 0123456789.', {'html': '<ul class="mine"><li>One</li><li>Two</li></ul>'}]}]},
         **{f'{size}-{way}'.lower(): {'kind': 'report', 'size': size, 'landscape': way == 'across', 'title': 'Photos and a wide table', 'sections': [
             {'title': 'Pictures', 'body': [WORDS, {'photos': {'columns': 3, 'items': [{'src': 'pics/phone.svg', 'alt': 'A phone', 'caption': f'Photo {i + 1}. What it shows, in words that take two lines under it'} for i in range(5)]}}, 'After the photos.']},
             {'title': 'Alone', 'body': [{'photos': {'columns': 1, 'items': [{'src': 'pics/one.png', 'alt': 'One'}]}}]},
@@ -108,19 +143,30 @@ def main() -> None:
     for name in NAMES:
         (OUT / 'pics' / name).write_bytes(PIXEL)
     (OUT / 'pics' / 'phone.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="2340"><rect width="1080" height="2340" fill="#1D4ED8"/></svg>', encoding='utf-8')
+    (OUT / 'own.css').write_text(':root { --look-accent: #0B6B53; --look-font: Georgia, serif; } /* </style> */', encoding='utf-8')
+    (OUT / 'own' / 'parts').mkdir(parents=True, exist_ok=True)
+    (OUT / 'own' / 'face.woff2').write_bytes((ROOT / 'components/fidelity/fonts/cormorant-garamond-latin-700.woff2').read_bytes())
+    for name, css in {'look.css': '@import url("parts/face.css") all; @import \'./parts/colour.css\';\n:root { --look-font: "Own Face", serif; }', 'parts/colour.css': '@import "../look.css"; :root { --look-accent: #0B6B53; }',
+                      'parts/face.css': '/* url(nothing.png) */ @font-face { font-family: "Own Face"; font-weight: 100 900; src: url(../face.woff2?v=1) format("woff2"); }\n.kp h1 { background: url("leaf.svg") no-repeat; } .kp h2 { background: url(pics/one.png); }',
+                      'gone.css': '@font-face { font-family: "Own Face"; src: url(gone.woff2); } :root { --look-font: "Own Face", serif; }', 'broken.css': '@font-face { font-family: "Own Face"; src: url(parts/broken.woff2); } :root { --look-font: "Own Face", serif; }',
+                      'web.css': '@import "https://example.org/look.css";', 'parts/broken.woff2': 'not a typeface', 'parts/leaf.svg': '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="#0B6B53"/></svg>'}.items():
+        (OUT / 'own' / name).write_text(css, encoding='utf-8')
     (OUT / 'comma.json').write_text('{"kind": "letter",}', encoding='utf-8')
     for name, value in inputs.items():
         (OUT / f'{name}.json').write_text(json.dumps(value), encoding='utf-8')
     jobs = {**{k: (f'{k}.pdf', '--example', k, '--footer', FOOTER) for k in ('letter', 'report', 'one-pager')}, **{k: (f'{k}.pdf', '--input', str(OUT / f'{k}.json')) for k in inputs}, 'html': ('report.html', '--example', 'report'),
-            **{f'{k} as HTML': (f'{k}.html', '--input', str(OUT / f'{k}.json')) for k in ('long', 'missing', 'outside', 'wide', 'tall', 'names', 'charts')},
+            **{f'{k} as HTML': (f'{k}.html', '--input', str(OUT / f'{k}.json')) for k in ('long', 'missing', 'outside', 'wide', 'tall', 'names', 'charts', 'drawn')}, 'own colours': ('own.html', '--input', str(OUT / 'drawn.json'), '--css', str(OUT / 'own.css')), 'no css': ('x.pdf', '--example', 'letter', '--css', str(OUT / 'no-such.css')),
+            **{name: (file, '--input', str(OUT / 'own.json'), '--css', str(OUT / css)) for name, file, css in (('own typeface', 'own-face.pdf', 'own/look.css'), ('own typeface as HTML', 'own-face.html', 'own/look.css'), ('typeface of the system', 'own-system.pdf', 'own.css'),
+               ('typeface missing', 'x1.pdf', 'own/gone.css'), ('typeface missing as HTML', 'x1.html', 'own/gone.css'), ('typeface broken', 'x2.pdf', 'own/broken.css'), ('stylesheet from the web', 'x3.pdf', 'own/web.css'))},
             'comma': ('x.pdf', '--input', str(OUT / 'comma.json')), 'no input': ('x.pdf', '--input', str(OUT / 'no-such.json')), 'locked': ('folder.pdf', '--example', 'letter')}
     with ThreadPoolExecutor(3) as pool:
         done = dict(zip(jobs, pool.map(lambda a: build(*a), jobs.values())))
 
-    for name in (*(f'{size}-{way}'.lower() for size, way in PAPERS), 'letter', 'report', 'one-pager', 'us', 'html', 'foot', 'phone', 'names', 'charts', 'names as HTML', 'charts as HTML'):
+    for name in (*(f'{size}-{way}'.lower() for size, way in PAPERS), 'letter', 'report', 'one-pager', 'us', 'html', 'foot', 'phone', 'names', 'charts', 'names as HTML', 'charts as HTML', 'drawn', 'drawn as HTML', 'own colours', 'own', 'own typeface', 'own typeface as HTML', 'typeface of the system'):
         check(f'{name}: made without a problem', done[name][0] == 0, done[name][1][-300:])
     noticed = {'long': r'takes \d+ pages', 'missing': r'local: no-such\.png', 'outside': r'https://example\.org/x\.png', 'wide': 'wider than the page', 'tall': 'taller than the page.*Too tall'}
-    for name, words in {**noticed, **{f'{k} as HTML': v for k, v in noticed.items()}, 'refused': 'colour is not a field here', 'comma': r'comma\.json is not JSON', 'no input': r'no-such\.json cannot be read', 'locked': r'folder\.pdf cannot be written'}.items():
+    for name, words in {**noticed, **{f'{k} as HTML': v for k, v in noticed.items()}, 'refused': 'colour is not a field here', 'comma': r'comma\.json is not JSON', 'no input': r'no-such\.json cannot be read', 'no css': r'no-such\.css cannot be read', 'typeface missing': r'typeface not found or not local: gone\.woff2 in gone\.css', 'typeface missing as HTML': r'typeface not found or not local: gone\.woff2 in gone\.css',
+                        'typeface broken': 'typeface that the browser cannot read: "?Own Face', 'stylesheet from the web': r'stylesheet not found or not local: https://example\.org/look\.css', 'locked': r'folder\.pdf cannot be written'}.items():
         code, said = done[name]
         check(f'{name}: noticed and the command fails', code == 1 and re.search(words, said) and 'Traceback' not in said and said.count('PROBLEM') <= 5, (code, said[-200:]))
 
@@ -157,6 +203,8 @@ def main() -> None:
     check('title and tags', readers['report'].metadata.title == 'Winter season 2026/27' and all('/StructTreeRoot' in r.trailer['/Root'] for r in readers.values()), readers['report'].metadata.title)
     fonts = {str(f.get_object()['/BaseFont']) for r in readers.values() for p in r.pages for f in p['/Resources']['/Font'].values()}
     check('only the embedded Inter is used', fonts and all('Inter' in f for f in fonts), fonts)
+    faces = {k: {str(f.get_object()['/BaseFont']).split('+')[-1].split('-')[0].split(',')[0] for p in PdfReader(OUT / f'{k}.pdf').pages for f in p['/Resources']['/Font'].values()} for k in ('own-face', 'own-system')}
+    check('--css: a typeface from a file beside the stylesheet, and one typeface for the text and the page number', faces['own-face'] == {'CormorantGaramond'} and len(faces['own-system']) == 1, faces)
     check('letter: text can be copied', 'Dear neighbours,' in pages['letter'][0] and 'Hammering, 9:00 to 16:00' in pages['letter'][0])
 
     server = ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(ROOT)))
@@ -196,13 +244,45 @@ def main() -> None:
         drawn = page.evaluate(STYLED) + page.evaluate("[[...document.querySelectorAll('.kc')].every((e) => e.getBoundingClientRect().height > 80)]")
         check('charts of the chart kit are drawn with their styles', drawn == ['none', 'flex', True, True], drawn)
         page.screenshot(path=str(OUT / 'charts.png'), full_page=True)
+        page.goto((OUT / 'drawn.html').as_uri(), wait_until='load')
+        looks = page.evaluate("""[...document.querySelectorAll('.ks-bar')].map((e) => { const r = e.getBoundingClientRect(); return r.width > 20 && r.height > 8 && getComputedStyle(e).backgroundColor; }).concat([getComputedStyle(document.querySelector('.ks .ks-title')).marginTop, getComputedStyle(document.querySelectorAll('.ks .ks-row')[1]).marginTop,
+          getComputedStyle(document.querySelector('.kw-line path')).fill, getComputedStyle(document.querySelector('.kx')).display !== 'inline' && document.querySelector('.kx-draw').getBoundingClientRect().height > 80])""")
+        check('a schedule, a diagram and a map are drawn with their styles', looks == ['rgb(199, 215, 242)'] * 2 + ['0px', '0px', 'none', True], looks)
+        page.screenshot(path=str(OUT / 'drawn.png'), full_page=True)
+        page.emulate_media(media='print')
+        rows, other = {}, []
+        for size, way in (('A4', 'upright'), ('Letter', 'upright'), *PAPERS):
+            page.evaluate(ON_PAPER, [size, way == 'across'])
+            page.set_viewport_size({'width': round((MM[size][way == 'across'] - 36) / 25.4 * 96), 'height': 900})
+            rows[f'{size} {way}'] = page.evaluate(ROWS)
+            other += [(size, way, *o) for o in page.evaluate(OTHER)]
+        check('a schedule on every paper: the rows of its bars are as wide as its axis', all(len(axis) == 1 and axis == tracks for axis, tracks in rows.values()), rows)
+        page.goto((OUT / 'charts.html').as_uri(), wait_until='load')
+        page.evaluate('document.fonts.ready')
+        other += [('charts', *o) for o in page.evaluate(OTHER)]
+        check('charts, a schedule, a diagram and a map look in the sheet as they do alone', not other, (len(other), other[:4]))
+        page.emulate_media(media='null')
+        page.set_viewport_size({'width': 390, 'height': 900})
+        shades = {}
+        for name, box in (('wide', '.kp-scroll'), ('charts', '.kp-figure')):
+            page.goto((OUT / f'{name}.html').as_uri(), wait_until='load')
+            shades[name] = edges(page, box)
+        check('390 px: a table and a chart show at the edge that they go on, and that they end', all(s[1] > 15 and s[3] < 3 and s[2] > 15 and s[0] < 3 for s in shades.values()), shades)
+        page.goto((OUT / 'own.html').as_uri(), wait_until='load')
+        own = page.evaluate("[getComputedStyle(document.querySelector('.kp')).fontFamily, getComputedStyle(document.querySelector('.kp')).getPropertyValue('--kp-accent'), getComputedStyle(document.querySelector('.ks-bar')).borderTopColor]")
+        check('--css: the page and the kits in it take the colours and the typeface', own == ['Georgia, serif', '#0B6B53', 'rgb(11, 107, 83)'], own)
+        page.goto((OUT / 'own-face.html').as_uri(), wait_until='load')
+        face = page.evaluate("document.fonts.ready.then(() => [[...document.fonts].some((f) => f.family.includes('Own Face') && f.status === 'loaded'), ...['h1', 'h2'].map((q) => getComputedStyle(document.querySelector(q)).backgroundImage.slice(0, 21)), getComputedStyle(document.querySelector('.kp')).getPropertyValue('--kp-accent')])")
+        check('--css: what the stylesheet names is inside the HTML file, typeface, picture and stylesheets', face == [True, 'url("data:image/svg+x', 'url("data:image/png;b', '#0B6B53'], face)
+        gap = page.evaluate("getComputedStyle(document.querySelectorAll('.mine li')[1]).marginTop")
+        check('a list with a class of its own keeps the space between its entries', gap.startswith('3.77'), gap)
         version = browser.version
         browser.close()
     server.shutdown()
     failed = sum(not r['pass'] for r in results)
     (OUT / 'report-checks.json').write_text(json.dumps({'chromium': version, 'checks': results}, indent=2), encoding='utf-8')
     print(f'{len(results)} checks, {failed} failure(s)')
-    sys.exit(1 if failed or len(results) < 56 else 0)
+    sys.exit(1 if failed or len(results) < 76 else 0)
 
 
 if __name__ == '__main__':

@@ -15,7 +15,7 @@ const view = mountLineChart(document.querySelector('#chart'), {
     { name: 'Harbour Loop', values: [91.2, 89.8, 92.4, 93.1] },
     { name: 'Network average', role: 'benchmark', values: [90.1, 90.3, 90.9, 91.0] },
   ],
-}, { title: 'On-time departures, %' });
+}, { style: 'plain', title: 'On-time departures, %' });
 // view.update(nextData, nextOptions); view.destroy();
 </script>
 ```
@@ -30,7 +30,7 @@ const view = mountLineChart(document.querySelector('#chart'), {
 renderLineChart(data, { style: 'plain', title: 'Ridership', width: 640, theme: 'dark' });
 ```
 
-- `theme`: `'light'` (default), `'dark'` or `'auto'` (follows the system). The chart paints no ground; it stands on that of the page.
+- `theme`: `'light'` (default), `'dark'` or `'auto'` (follows the system). The default style is `city`, and that has a light look only: `'dark'` and `'auto'` without `style: 'plain'` are refused. The chart paints no ground; it stands on that of the page.
 - Colours and typeface come from the page: `--look-accent`, `--look-text`, `--look-muted`, `--look-line`, `--look-surface`, `--look-font`, `--look-series-2` … `-6`, `--look-good`, `--look-bad`, and the same names after `--look-dark-` for the dark theme. All of them with their values: `PLAIN_ROLES` in [`plain-css.mjs`](./plain-css.mjs). The `--kc-…` properties below are for the other styles.
 - Load Inter for the exact look ([`../type/type.css`](../type/)); without it the system's typeface is taken. A string render lays its text out with the widths of Inter, which are built in; a mounted chart measures the typeface of the page and is drawn again when that has loaded.
 - `LineChart` also takes `axis: 'nice' | 'zero' | { min, max }`, `area: true` (one line, from zero), `labels: 'last' | 'all' | 'none'` and `reference: { value, label? }`. The names stand at the ends of the lines while they fit there, otherwise in a legend. Two benchmarks have two kinds of dashes. Dates (`'2027-03-01'`) and rising numbers stand on a true scale.
@@ -64,6 +64,8 @@ Three charts read their data in a shape of their own:
 
 Totals, running totals and differences keep every digit that the values have, up to 15. Where a number finds no room beside or under its bar it is left out; the tooltip has it, and up to 24 rows the text alternative.
 
+**Numbers.** There is no sign between the thousands unless you ask for it: `format: { decimals: 0, prefix: '$' }` prints `$47500`, with `grouping: true` it is `$47,500`. The sign follows `locale`. `compact: true` prints `$47.5K` with one decimal.
+
 **Options of every chart:** `style`, `title` (also the accessible name), `description` (replaces the generated text alternative), `format: { decimals, prefix, suffix, compact, sign, grouping }` or a function, `locale` / `decimal`. Every chart but the sparkline and the pill also takes `width`, `height` (not the calendar) and `table: true` (adds a visually hidden data table); line charts take `maxLabelChars` (2 or more) for the category labels. `highlight` must name one of the categories.
 
 | Chart | Further options |
@@ -77,7 +79,7 @@ Totals, running totals and differences keep every digit that the values have, up
 | `Sparkline`, `city` | `width`, `height`, `fluid`, `markers: 'extremes' \| 'selected' \| 'none'`, `selected: category`, `lowerIsBetter`, `axisLabels`, `colors`, `animate` |
 | `Sparkline`, `assisted` | `surface`, `width` (300), `height` (42), `fluid`, `colors: { line }` |
 | Stacked, donut, waterfall, calendar, bullet, scatter | `patterns: true` (a texture beside each colour, also for the bands of the bullet chart; calendar: squares that grow with the value), `words` (the few words the chart writes itself, for example `{ total: 'Gesamt' }`), `legend: false` (not calendar and donut), `emptyText` |
-| `StackedBarChart` | `mode: 'value' \| 'share'`, `orientation: 'auto' \| 'vertical' \| 'horizontal'` (auto: columns while every name and every total fits), `sort: 'desc' \| 'asc'` (by total), `labels: false`, `shareDecimals` |
+| `StackedBarChart` | `mode: 'value' \| 'share'`, `orientation: 'auto' \| 'vertical' \| 'horizontal'` (auto: columns while every name and every total fits), `sort: 'desc' \| 'asc'` (by total), `labels: false`, `shareDecimals`, `incomplete: [categories]` (their values are not all known: the total gets the asterisk of a missing part, in mode `share` the row stays empty) |
 | `DonutChart` | `centerLabel`, `sort`, `labels: false` (shares on the ring), `shareDecimals` |
 | `WaterfallChart` | `orientation`, `lowerIsBetter`, `tolerance` |
 | `CalendarChart` | `weekStart: 'monday' \| 'sunday'`; `locale` also sets the names of days and months; the height follows from the weeks, so `height` is refused |
@@ -101,9 +103,10 @@ The kit's own charts add `--kc-ink` (names and values), `--kc-on-series-1` … `
 - Each chart has an accessible name and a text alternative with the range, low and peak; the kit's own charts name every value up to 24 rows or points, the calendar gives extremes and monthly averages.
 - In the calendar Up and Down move by a day, Left and Right by a week. On the donut the pointer finds a part on the ring and in the legend.
 - `prefers-reduced-motion` removes the entrance motion (the kit's own charts have none). `forced-colors` keeps the marks visible: the City charts take system colours; the kit's own charts replace hue by outline and texture; the `assisted` and `peaches` charts keep the author's colours on their own surface (a plate), with the focus ring and tooltip in system colours.
-- A missing value (`null`) is a gap: lines and areas stop and start again, a bar row keeps its place without a bar, and the text alternative says "no data". In a stacked bar the total gets an asterisk, or in share mode the row stays empty; the donut calls its sum the known total; a missing calendar day is an outline. Shares are never rounded to 0 % or 100 % unless that is what they are ("<1%").
+- A missing value (`null`) is a gap: lines and areas stop and start again, a bar row keeps its place without a bar, and the text alternative says "no data". In a stacked bar the total gets an asterisk, which also stands without a number (`labels: false`, or no room for it), or in share mode the row stays empty; the donut calls its sum the known total; a missing calendar day is an outline. Shares are never rounded to 0 % or 100 % unless that is what they are ("<1%").
+- On paper a mounted chart wider than 640 px is drawn anew at that width and fills its place, so that its words keep their size (`beforeprint`; not with a fixed `width`). On a sheet across they come out larger. A chart that stands in a narrow column on paper is still made smaller: let it take the whole width there.
 - On a page that is read from the right (`dir="rtl"`) the drawings and their tooltips still run from left to right, in every style.
-- `theme` is for the `plain` style. The `city` and `peaches` looks are light, `assisted` has its dark and its paper surface (`options.surface`).
+- `theme` is for the `plain` style, in the others `'dark'` and `'auto'` are refused. The `city` and `peaches` looks are light, `assisted` has its dark and its paper surface (`options.surface`).
 - Checked in Chromium, Firefox and WebKit (what that covers: "Browsers" in `components/kit/README.md` of the library). Not run: screen readers, a real Windows contrast theme, touch devices.
 
 ## Where the look comes from

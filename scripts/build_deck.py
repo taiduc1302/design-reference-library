@@ -18,7 +18,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from build_document_pdf import ROOT, data_uri, embedded_fonts, read_input, save, serve_page, with_chart_styles, with_pictures
+from build_document_pdf import ROOT, data_uri, embedded_fonts, read_input, save, serve_page, with_kit_styles, with_pictures
 
 KIT = ROOT / 'components' / 'kit' / 'deck'
 RENDER = """
@@ -53,7 +53,7 @@ def main() -> None:
     document = read_input(args.input, 'deck') if args.input else None
     folder = args.input.resolve().parent if args.input else KIT
     problems = []
-    html, missing = with_pictures(with_chart_styles(page_of(document, args.lang, not single_file)), folder)
+    html, missing = with_pictures(with_kit_styles(page_of(document, args.lang, not single_file)), folder)
 
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:

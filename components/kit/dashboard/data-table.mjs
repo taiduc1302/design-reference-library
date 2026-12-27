@@ -309,7 +309,7 @@ function tableHtml(v, stem, opts) {
     (v.columns.some((c) => c.sortable) ? `<label class='kd-table__sortby'><span>${e(L.sortBy)}</span><select data-table-sortby data-kd-focus='sortby'>${sortOptions(v)}</select></label>` : '');
   return `<div class='kd-table' data-kd-stem='${stem}'${theme === 'light' ? '' : ` data-theme='${theme}'`}${v.features.stickyFirst ? " data-sticky-first=''" : ''}${v.features.selection ? " data-selection=''" : ''}>` +
     `<div class='kd-table__bar'><div class='kd-table__caption' id='${stem}-cap'>${e(v.caption)}</div>${tools}</div>` +
-    `<div class='kd-table__status' id='${stem}-status' role='status' aria-live='polite'>${e(statusText(v))}</div>` +
+    `<div class='kd-table__status' id='${stem}-status' data-filter='${e(v.state.filter.trim())}' role='status' aria-live='polite'>${e(statusText(v))}</div>` +
     `<div class='kd-table__live'>${liveHtml(v, stem)}</div></div>`;
 }
 
@@ -356,7 +356,9 @@ export function mountDataTable(target, input, opts = {}) {
     const tpl = doc.createElement('template');
     tpl.innerHTML = liveHtml(view, stem);
     live.replaceChildren(tpl.content);
-    target.querySelector('.kd-table__status').textContent = statusText(view);
+    const status = target.querySelector('.kd-table__status');
+    status.textContent = statusText(view);
+    status.dataset.filter = view.state.filter.trim(); // for paper, where the field is gone
     const sortby = target.querySelector('[data-table-sortby]');
     if (sortby) sortby.value = view.state.sort ? `${view.state.sort.key}:${view.state.sort.dir}` : '';
     mixed();

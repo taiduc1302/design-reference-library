@@ -137,6 +137,28 @@ test('stacked bars: a missing part is said, never counted as 0', () => {
   assert.equal(boxes(share).length, 2, 'only the complete bar is drawn');
   assert.equal(desc(share), 'A: Online 40 (no share), Counter no data; B: Online 67%, Counter 33%.');
 });
+test('stacked bars: a bar whose values are not all known is marked, the others are not', () => {
+  const data = { categories: ['A', 'B'], series: [{ name: 'Online', values: [40, 10] }, { name: 'Counter', values: [2, 0] }] }; const o = { format: { decimals: 0 }, table: true };
+  const html = kit.renderStackedBarChart(data, { ...o, incomplete: ['A'], words: { incomplete: '* a value is not known' } });
+  assert.match(html, />42\*</); assert.match(html, />10</); assert.match(html, />\* a value is not known</); assert.equal(desc(html), 'A: Online 40, Counter 2, Total 42 (a value is not known); B: Online 10, Counter 0, Total 10.'); assert.match(html, /<td>42 \(a value is not known\)<\/td>/);
+  assert.equal(kit.renderStackedBarChart(data, { ...o, incomplete: [] }), kit.renderStackedBarChart(data, o)); assert.equal(boxes(kit.renderStackedBarChart(data, { mode: 'share', incomplete: ['A'] })).length, 1, 'no shares of a sum that is not whole');
+  for (const wrong of [['C'], 'A']) refuses(() => kit.renderStackedBarChart(data, { incomplete: wrong }), /options\.incomplete must be a list of names from data\.categories/);
+});
+test('stacked bars: the asterisk of a bar that is not whole stays where its number does not', () => {
+  const at = (data, o) => { const html = kit.renderStackedBarChart(data, o); return [textsOf(html).filter((t) => t.cls === 'kcx__val').map((t) => t.s), />\* a part is missing</.test(html)]; };
+  const torn = { categories: ['A', 'B'], series: [{ name: 'Online', values: [40, 10] }, { name: 'Counter', values: [null, 5] }] }; const whole = { ...torn, series: [torn.series[0], { name: 'Counter', values: [2, 5] }] };
+  for (const orientation of ['auto', 'vertical', 'horizontal']) {
+    assert.deepEqual(at(torn, { orientation, labels: false }), [['*'], true], `${orientation}, labels off`); assert.deepEqual(at(whole, { orientation, labels: false, incomplete: ['B'] }), [['*'], true]);
+    assert.deepEqual(at(whole, { orientation, labels: false }), [[], false]); assert.deepEqual(at(torn, { orientation, labels: false, mode: 'share' }), [[], false], 'a share that cannot be worked out draws no bar');
+  }
+  // numbers that find no room: over columns that stand close, beside bars with long names
+  const wide = { categories: ['Harbour Loop by night', 'North Quay by night', 'Island Hopper by night'], series: [{ name: 'x', values: [4e9, 4e9, 4e9] }, { name: 'y', values: [null, 2e9, null] }] }; const o = { width: 200, format: { decimals: 0, grouping: true, suffix: ' t' } };
+  assert.deepEqual(at(wide, { ...o, orientation: 'horizontal' }), [['*', '*'], true]);
+  const [over, note] = at(wide, { ...o, width: 240, orientation: 'vertical' }); assert.equal(over.filter((t) => t.endsWith('*')).length, 2, over.join(' ')); assert.ok(note);
+  // forty columns, narrower than the sign: every one that is not whole has its own
+  const many = { categories: Array.from({ length: 40 }, (_, i) => `${i + 1}`), series: [{ name: 'x', values: Array.from({ length: 40 }, (_, i) => (i % 8 < 3 ? null : 5)) }, { name: 'y', values: Array(40).fill(3) }] };
+  for (const width of [200, 240, 557]) for (const style of ['city', 'plain']) assert.equal(at(many, { style, width, orientation: 'vertical' })[0].filter((t) => t.endsWith('*')).length, 15, `${style}, ${width} px`);
+});
 test('stacked bars: shares, sorting and refusals', () => {
   const html = kit.renderStackedBarChart(sales, { mode: 'share', orientation: 'vertical' });
   assert.deepEqual(lines(html, true).map((g) => g.text), ['0%', '25%', '50%', '75%', '100%']);

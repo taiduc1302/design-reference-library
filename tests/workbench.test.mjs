@@ -33,6 +33,9 @@ test('kits: every example goes to its own function', async () => {
 test('code to copy: stylesheets, call and data, and nothing that ends the script', () => {
   const item = { id: 'x-y', css: ['components/a.css'], entrypoint: 'components/a.mjs' }; const e = { render: 'renderA', mount: 'mountA', before: ['gap'], input: { a: '</script><b>\u2028' }, options: { theme: 'dark' } };
   const code = snippetOf(item, e, undefined, '../lib/'); assert.match(code, /href="\.\.\/lib\/components\/a\.css"/); assert.match(code, /mountA\(host, "gap", input, options\);/); assert.equal(code.split('</script>').length, 2); assert.doesNotMatch(code, /\u2028/);
+  const first = (options, unread) => snippetOf(item, e, { input: 1, options, unread }).split('\n')[0]; const frame = readFileSync(new URL('../gallery/workbench-frame.html', import.meta.url), 'utf8');
+  assert.match(first({ theme: 'dark' }), /^<!-- theme "dark": the page around it needs a dark ground, for example body \{/); assert.match(first({ theme: 'auto' }, ['stile']), /^<!-- theme "auto": .* @media \(prefers-color-scheme: dark\) \{ body \{/); for (const theme of ['dark', 'auto']) { const [, colours] = /body (\{[^}]*\})/.exec(first({ theme })); assert.ok(frame.includes(`body[data-ground='${theme}'] ${colours}`), 'the ground of the preview'); }
+  for (const [options, unread] of [[{ theme: 'light' }], [{ theme: 'constructor' }], [{}], [{ theme: 'dark' }, ['theme']], [{ theme: 'auto' }, ['theme']]]) assert.match(first(options, unread), /^<link /, `${JSON.stringify(options)}, not read: ${unread}`);
   assert.match(snippetOf(item, { ...e, mount: null, before: [] }, { input: 1 }), /host\.innerHTML = renderA\(input\);/); assert.equal(commandOf(item), 'python scripts/export_component.py --id x-y --out <your project>');
 });
 

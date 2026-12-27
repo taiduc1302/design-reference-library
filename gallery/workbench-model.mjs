@@ -85,12 +85,15 @@ export function baseOf(text) {
 export const FOLDER = './design-reference-library/';
 const links = (item, base) => item.css.map((c) => `<link rel="stylesheet" href="${base}${c}">`); const styled = (item) => (boxOf(item) ? ` style="${boxOf(item)}"` : '');
 
-/** A page part to copy: stylesheets, host and module script. `base` is the way from the page to the library. The name of the host comes from the content, so that two parts of one kit can stand on one page. */
-export function snippetOf(item, example, { input, options } = example, base = FOLDER) {
+// What a drawing with this theme needs around it; workbench-frame.html gives it the same.
+const NIGHT = 'body { background: #1A2029; color: #E8ECF2; }'; const GROUND = { dark: `a dark ground, for example ${NIGHT}`, auto: `a ground that is dark when the system is, for example @media (prefers-color-scheme: dark) { ${NIGHT} }` };
+
+/** A page part to copy: stylesheets, host and module script. `base` is the way from the page to the library. The name of the host comes from the content, so that two parts of one kit can stand on one page. `unread`: the options that the drawing did not ask for. */
+export function snippetOf(item, example, { input, options, unread = [] } = example, base = FOLDER) {
   const call = example.mount ?? example.render; const args = [...example.before.map(literal), 'input', ...(options === undefined ? [] : ['options'])]; const data = [`const input = ${literal(input)};`, ...(options === undefined ? [] : [`const options = ${literal(options)};`])];
   let h = 0x811c9dc5; for (const c of `${call}(${args})${data}`) h = Math.imul(h ^ c.codePointAt(0), 0x01000193) >>> 0; const id = `${item.id}-${h.toString(36)}`;
   return [
-    ...links(item, base), `<div id="${id}"${styled(item)}></div>`, '<script type="module">', `import { ${call} } from '${base}${item.entrypoint}';`, ...data,
+    ...(Object.hasOwn(GROUND, options?.theme) && !unread.includes('theme') ? [`<!-- theme "${options.theme}": the page around it needs ${GROUND[options.theme]} -->`] : []), ...links(item, base), `<div id="${id}"${styled(item)}></div>`, '<script type="module">', `import { ${call} } from '${base}${item.entrypoint}';`, ...data,
     `const host = document.querySelector('#${id}');`, example.mount ? `${call}(${['host', ...args].join(', ')});` : `host.innerHTML = ${call}(${args.join(', ')});`, '</script>', '',
   ].join('\n');
 }

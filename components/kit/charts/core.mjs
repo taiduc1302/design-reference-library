@@ -26,6 +26,8 @@ const show = (v) => (typeof v === 'string' ? `"${v.length > 24 ? v.slice(0, 24) 
 export function pickStyle(fn, options, styles, fallback) {
   const style = options?.style ?? fallback;
   if (!Object.hasOwn(styles, style)) fail(fn, `options.style ${show(style)} is not available for this chart; use one of ${Object.keys(styles).map((s) => `"${s}"`).join(', ')}`);
+  const theme = options?.theme ?? 'light'; // the other styles have one look: on a dark page their words could not be read, and nobody would be told
+  if (style !== 'plain' && theme !== 'light') fail(fn, `options.theme ${show(theme)} needs options.style "plain"; the style "${style}" does not follow a theme${style === 'assisted' ? ', its dark ground is options.surface' : ''}`);
   return style;
 }
 
@@ -277,6 +279,8 @@ function setHtml(el, html) {
   el.replaceChildren(template.content);
 }
 
+/** Paper is some 640 px wide between its margins, in the pixels a chart is drawn in. */
+const PAPER = 640;
 const easeCubicOut = (k) => 1 - (1 - k) ** 3;
 let mounts = 0;
 
@@ -301,10 +305,11 @@ export function mountChart(fn, build, target, data, options = {}) {
   let lastWidth = 0;
   let viaKeyboard = false;
   let paints = 0;
+  let paper = false;
   const serial = ++mounts;
   const reduced = () => state.options.animate === false || !!mq?.matches;
   // repaint: this instance has been drawn before (styles whose entrance is a CSS animation play it once, not on every resize)
-  const env = () => ({ mounted: true, serial, measure, face: state.options.style === 'plain' ? win?.getComputedStyle?.(target)?.getPropertyValue?.('--look-font')?.trim() : undefined, width: target.clientWidth || undefined, reduce: reduced(), progress, repaint: paints > 0, hover: active >= 0 && model?.points?.[active] ? model.points[active].hit ?? { index: active } : null });
+  const env = () => ({ mounted: true, serial, measure, face: state.options.style === 'plain' ? win?.getComputedStyle?.(target)?.getPropertyValue?.('--look-font')?.trim() : undefined, width: (paper ? PAPER : target.clientWidth) || undefined, reduce: reduced(), progress, repaint: paints > 0, hover: active >= 0 && model?.points?.[active] ? model.points[active].hit ?? { index: active } : null });
   const q = (sel) => target.querySelector(sel);
 
   function paintCanvas() {
@@ -444,6 +449,12 @@ export function mountChart(fn, build, target, data, options = {}) {
   };
   const onFocusOut = (ev) => { if (!target.contains(ev.relatedTarget)) { viaKeyboard = false; hide(); } };
   const onMotion = () => { paint(); };
+  // A chart drawn for a wide window would be made small on paper, and its words with it. Before the page is printed it is drawn as wide as paper and then fills its place; how wide that is no page is told.
+  const onPrint = (ev) => {
+    const was = paper; paper = ev.type === 'beforeprint' && target.clientWidth > PAPER && typeof state.options.width !== 'number';
+    if (paper || was) paint();
+    if (paper) for (const svg of target.querySelectorAll('.kc__canvas > svg, .kc__canvas > figure > svg')) svg.style.width = '100%';
+  };
   // Drawn with the widths of a stand-in until the page's typeface has loaded. Safari tells when a face begins to load and never that it is done (no 'loadingdone'), the promise is kept everywhere.
   let gone = false;
   // Every face that loads anywhere on the page is told: a chart that would come out the same stays as it is.
@@ -454,6 +465,7 @@ export function mountChart(fn, build, target, data, options = {}) {
   target.addEventListener('focusout', onFocusOut);
   mq?.addEventListener?.('change', onMotion);
   doc.fonts?.addEventListener?.('loading', onFonts);
+  for (const when of ['beforeprint', 'afterprint']) win?.addEventListener?.(when, onPrint);
   let ro = null;
   paint();
   if (doc.fonts?.status === 'loading') onFonts();
@@ -470,6 +482,7 @@ export function mountChart(fn, build, target, data, options = {}) {
       win?.cancelAnimationFrame?.(raf);
       ro?.disconnect();
       mq?.removeEventListener?.('change', onMotion);
+      for (const when of ['beforeprint', 'afterprint']) win?.removeEventListener?.(when, onPrint);
       gone = true;
       doc.fonts?.removeEventListener?.('loading', onFonts);
       target.removeEventListener('pointermove', onMove);

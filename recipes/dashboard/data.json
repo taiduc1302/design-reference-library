@@ -16,7 +16,8 @@
   "charts": [
     { "type": "line", "title": "Passengers", "value": "Passengers", "split": "Route", "wide": true },
     { "type": "line", "title": "Left on time, % of planned trips", "value": "On time", "per": "Planned", "percent": true, "split": "Route", "decimals": 1 },
-    { "type": "stacked", "title": "Cancelled trips", "value": "Cancelled", "split": "Route" }
+    { "type": "stacked", "title": "Cancelled trips", "value": "Cancelled", "split": "Route" },
+    { "type": "bar", "title": "Passengers by route", "value": "Passengers", "by": "Route", "wide": true, "height": 180 }
   ],
   "table": { "title": "Every day", "newestFirst": true }
 }

@@ -9,11 +9,14 @@ import re
 import shutil
 import subprocess
 import sys
+from collections import Counter
 from functools import partial
+from io import BytesIO
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
 
+from PIL import Image
 from playwright.sync_api import sync_playwright
 from pypdf import PdfReader
 
@@ -37,6 +40,18 @@ CONTRAST = """() => { const c = document.createElement('canvas').getContext('2d'
   const lum = (p) => { const f = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(p[0]) + 0.7152 * f(p[1]) + 0.0722 * f(p[2]); }; const out = []; let n = 0; const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (walk.nextNode()) { const e = walk.currentNode.parentElement; if (!walk.currentNode.textContent.trim() || !e.getClientRects().length) continue; n += 1; let g = e; while (g && rgb(getComputedStyle(g).backgroundColor)[3] < 255) g = g.parentElement; const s = getComputedStyle(e); const [x, y] = [lum(rgb(s.color)), lum(g ? rgb(getComputedStyle(g).backgroundColor) : [255, 255, 255])].sort((p, q) => q - p); const r = (x + 0.05) / (y + 0.05); if (r < 4.5) out.push([e.textContent.slice(0, 40), r.toFixed(2)]); }
   return { n, out }; }"""
+
+
+def edges(page, selector):
+    """How far from the ground in the middle the left and right edge of a box that scrolls is (0 to 255), at the start and at the end of its way."""
+    box = page.locator(selector).first
+    out = []
+    for at in (0, 99999):
+        box.evaluate('(e, x) => { e.scrollLeft = x; }', at)
+        shot = Image.open(BytesIO(box.screenshot(animations='disabled'))).convert('L')
+        ground = [Counter(shot.getpixel((x, y)) for y in range(shot.height)).most_common(1)[0][0] for x in (1, shot.width // 2, shot.width - 2)]
+        out += [abs(ground[1] - ground[0]), abs(ground[1] - ground[2])]
+    return out
 
 
 class Quiet(SimpleHTTPRequestHandler):
@@ -196,6 +211,14 @@ def main() -> None:
         check('390 px: beside the names of the rows each column can be seen whole', room[0] <= 0.42 and min(room[1:]) >= 0.99, room)
         page.close()
 
+        page = open_page('offers', 390)
+        shade = edges(page, '.ku-table')
+        check('390 px: a table shows at its edge that it goes on, and that it ends', shade[1] > 15 and shade[3] < 3, shade)
+        page.set_viewport_size({'width': 1440, 'height': 900})
+        shade = edges(page, '.ku-table')
+        check('1440 px: a table that has room casts no shadow', max(shade) < 3, shade)
+        page.close()
+
         page = open_page('mixed')
         shapes = page.evaluate("[...document.querySelectorAll('.ku-pictures img')].map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.height), Math.abs(r.width / r.height - e.getAttribute('width') / e.getAttribute('height')) < 0.02]; })")
         rows = {}
@@ -269,7 +292,7 @@ def main() -> None:
     failed = sum(not r['pass'] for r in results)
     (OUT / 'report.json').write_text(json.dumps({'chromium': version, 'checks': results}, indent=2), encoding='utf-8')
     print(f'{len(results)} checks, {failed} failure(s)')
-    sys.exit(1 if failed or len(results) < 65 else 0)
+    sys.exit(1 if failed or len(results) < 67 else 0)
 
 
 if __name__ == '__main__':

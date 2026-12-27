@@ -85,7 +85,7 @@ addEventListener('message', (event) => {
   if (m.ready === true) { state.ready = true; draw(); return; } if (m.ready === false) { problem(`The preview could not be loaded: ${m.error}`); busy(false); return; }
   if (m.height && m.height !== state.height) { state.height = m.height; fit(); }
   if (m.turn !== state.turn || wait) return; busy(false);
-  if (m.ok) { problem(); state.drawn = true; renew(); ui.hint.textContent = m.unread.length ? `Not read while drawing: the option ${m.unread.map((k) => `“${k}”`).join(', ')}. Check the name.` : ''; ui.main.dataset.drawn = `${state.item.id}/${state.example.id}/${m.turn}`; } else problem(m.error);
+  if (m.ok) { problem(); state.drawn = true; state.now.unread = m.unread; renew(); ui.hint.textContent = m.unread.length ? `Not read while drawing: the option ${m.unread.map((k) => `“${k}”`).join(', ')}. Check the name.` : ''; ui.main.dataset.drawn = `${state.item.id}/${state.example.id}/${m.turn}`; } else problem(m.error);
 });
 
 // The focus goes to the title, as after opening a page: the title is read out, and the item is the next stop of the Tab key.

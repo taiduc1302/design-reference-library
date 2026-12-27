@@ -1,15 +1,17 @@
 /*
  * Print kit. On the screen an article is a sheet of paper on a desk; on paper the sheet is the page itself.
  * Sizes are in points and millimetres on purpose: the page is the measure, not the window.
+ * Rules for bare elements end where another kit draws (.kc a chart, .ks a schedule, .kw a diagram, .kx a map): narrower lists would move the bars of a schedule away from its dates.
+ * The page number and the footer stand outside the sheet: of the custom properties they know those of :root.
  */
-@page kp-a4 { size: A4; margin: 20mm 18mm 18mm; @bottom-left { content: ''; font: 8pt 'Inter', sans-serif; color: #566070; } @bottom-right { content: counter(page) ' / ' counter(pages); font: 8pt 'Inter', sans-serif; color: #566070; } }
-@page kp-a4-wide { size: A4 landscape; margin: 20mm 18mm 18mm; @bottom-left { content: ''; font: 8pt 'Inter', sans-serif; color: #566070; } @bottom-right { content: counter(page) ' / ' counter(pages); font: 8pt 'Inter', sans-serif; color: #566070; } }
-@page kp-letter { size: Letter; margin: 20mm 18mm 18mm; @bottom-left { content: ''; font: 8pt 'Inter', sans-serif; color: #566070; } @bottom-right { content: counter(page) ' / ' counter(pages); font: 8pt 'Inter', sans-serif; color: #566070; } }
-@page kp-letter-wide { size: Letter landscape; margin: 20mm 18mm 18mm; @bottom-left { content: ''; font: 8pt 'Inter', sans-serif; color: #566070; } @bottom-right { content: counter(page) ' / ' counter(pages); font: 8pt 'Inter', sans-serif; color: #566070; } }
-@page kp-a3 { size: A3; margin: 20mm 18mm 18mm; @bottom-left { content: ''; font: 8pt 'Inter', sans-serif; color: #566070; } @bottom-right { content: counter(page) ' / ' counter(pages); font: 8pt 'Inter', sans-serif; color: #566070; } }
-@page kp-a3-wide { size: A3 landscape; margin: 20mm 18mm 18mm; @bottom-left { content: ''; font: 8pt 'Inter', sans-serif; color: #566070; } @bottom-right { content: counter(page) ' / ' counter(pages); font: 8pt 'Inter', sans-serif; color: #566070; } }
-@page kp-tabloid { size: 11in 17in; margin: 20mm 18mm 18mm; @bottom-left { content: ''; font: 8pt 'Inter', sans-serif; color: #566070; } @bottom-right { content: counter(page) ' / ' counter(pages); font: 8pt 'Inter', sans-serif; color: #566070; } }
-@page kp-tabloid-wide { size: 17in 11in; margin: 20mm 18mm 18mm; @bottom-left { content: ''; font: 8pt 'Inter', sans-serif; color: #566070; } @bottom-right { content: counter(page) ' / ' counter(pages); font: 8pt 'Inter', sans-serif; color: #566070; } }
+@page kp-a4 { size: A4; margin: 20mm 18mm 18mm; font: 8pt var(--kp-font, var(--look-font, 'Inter')), sans-serif; color: var(--look-muted, #566070); @bottom-left { content: ''; } @bottom-right { content: counter(page) ' / ' counter(pages); } }
+@page kp-a4-wide { size: A4 landscape; margin: 20mm 18mm 18mm; font: 8pt var(--kp-font, var(--look-font, 'Inter')), sans-serif; color: var(--look-muted, #566070); @bottom-left { content: ''; } @bottom-right { content: counter(page) ' / ' counter(pages); } }
+@page kp-letter { size: Letter; margin: 20mm 18mm 18mm; font: 8pt var(--kp-font, var(--look-font, 'Inter')), sans-serif; color: var(--look-muted, #566070); @bottom-left { content: ''; } @bottom-right { content: counter(page) ' / ' counter(pages); } }
+@page kp-letter-wide { size: Letter landscape; margin: 20mm 18mm 18mm; font: 8pt var(--kp-font, var(--look-font, 'Inter')), sans-serif; color: var(--look-muted, #566070); @bottom-left { content: ''; } @bottom-right { content: counter(page) ' / ' counter(pages); } }
+@page kp-a3 { size: A3; margin: 20mm 18mm 18mm; font: 8pt var(--kp-font, var(--look-font, 'Inter')), sans-serif; color: var(--look-muted, #566070); @bottom-left { content: ''; } @bottom-right { content: counter(page) ' / ' counter(pages); } }
+@page kp-a3-wide { size: A3 landscape; margin: 20mm 18mm 18mm; font: 8pt var(--kp-font, var(--look-font, 'Inter')), sans-serif; color: var(--look-muted, #566070); @bottom-left { content: ''; } @bottom-right { content: counter(page) ' / ' counter(pages); } }
+@page kp-tabloid { size: 11in 17in; margin: 20mm 18mm 18mm; font: 8pt var(--kp-font, var(--look-font, 'Inter')), sans-serif; color: var(--look-muted, #566070); @bottom-left { content: ''; } @bottom-right { content: counter(page) ' / ' counter(pages); } }
+@page kp-tabloid-wide { size: 17in 11in; margin: 20mm 18mm 18mm; font: 8pt var(--kp-font, var(--look-font, 'Inter')), sans-serif; color: var(--look-muted, #566070); @bottom-left { content: ''; } @bottom-right { content: counter(page) ' / ' counter(pages); } }
 
 .kp {
   --kp-text: var(--look-text, #1F2733); --kp-muted: var(--look-muted, #566070); --kp-line: var(--look-line, #C9CFD8); --kp-soft: var(--look-tint, #F1F3F6); --kp-accent: var(--look-accent, #1D4ED8);
@@ -25,21 +27,21 @@
 .kp[data-size='Tabloid'] { width: 279.4mm; min-height: 431.8mm; --kp-tall: 300mm; }
 .kp[data-size='Tabloid'][data-landscape] { width: 431.8mm; min-height: 279.4mm; --kp-tall: 170mm; }
 /* On a wide sheet a line of text stays as long as one can read; tables, pictures and photos take the whole width. */
-.kp:is([data-landscape], [data-size='A3'], [data-size='Tabloid']) :is(p, ul, ol, blockquote, .kp-note):not(.kp-lines) { max-width: 175mm; }
+.kp:is([data-landscape], [data-size='A3'], [data-size='Tabloid']) :is(p, ul, ol, blockquote, .kp-note):not(.kp-lines):not(:where(.kc, .ks, .kw, .kx) *) { max-width: 175mm; }
 .kp-desk { margin: 0; padding: clamp(0px, 3vw, 2rem) 0; background: #E3E7EC; }
-.kp *, .kp *::before { box-sizing: border-box; }
-.kp :is(h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote, table, pre) { margin: 0; }
+.kp *:not(:where(.kc, .ks, .kw, .kx) *), .kp *:not(:where(.kc, .ks, .kw, .kx) *)::before { box-sizing: border-box; }
+.kp :is(h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote, table, pre):not(:where(.kc, .ks, .kw, .kx) *) { margin: 0; }
 /* :where, or the class would make the rule heavier than the ones for a heading and for the name under a quote. */
-.kp :is(:where(.kp-scroll), p, ul, ol, figure, blockquote, aside, pre) + *, .kp section > section { margin-top: 3mm; }
-.kp :is(h1, h2, h3) { text-wrap: balance; }
-.kp :is(p, li, dd) { text-wrap: pretty; }
-.kp h1 { font-size: 21pt; font-weight: 700; line-height: 1.18; letter-spacing: -0.015em; }
-.kp h2 { font-size: 13.5pt; font-weight: 650; line-height: 1.3; margin-top: 8mm; }
-.kp h3 { font-size: 10.5pt; font-weight: 650; line-height: 1.35; margin-top: 5mm; }
-.kp :is(h1, h2, h3) + * { margin-top: 2mm; }
-.kp :is(ul, ol) { padding-left: 5mm; }
-.kp li + li:not(.kc *) { margin-top: 1mm; }
-.kp a { color: var(--kp-accent); text-decoration: underline; text-underline-offset: 2px; }
+.kp :is(:where(.kp-scroll), p, ul, ol, figure, blockquote, aside, pre) + *:not(:where(.kc, .ks, .kw, .kx) *), .kp section > section { margin-top: 3mm; }
+.kp :is(h1, h2, h3):not(:where(.kc, .ks, .kw, .kx) *) { text-wrap: balance; }
+.kp :is(p, li, dd):not(:where(.kc, .ks, .kw, .kx) *) { text-wrap: pretty; }
+.kp h1:not(:where(.kc, .ks, .kw, .kx) *) { font-size: 21pt; font-weight: 700; line-height: 1.18; letter-spacing: -0.015em; }
+.kp h2:not(:where(.kc, .ks, .kw, .kx) *) { font-size: 13.5pt; font-weight: 650; line-height: 1.3; margin-top: 8mm; }
+.kp h3:not(:where(.kc, .ks, .kw, .kx) *) { font-size: 10.5pt; font-weight: 650; line-height: 1.35; margin-top: 5mm; }
+.kp :is(h1, h2, h3) + *:not(:where(.kc, .ks, .kw, .kx) *) { margin-top: 2mm; }
+.kp :is(ul, ol):not(:where(.kc, .ks, .kw, .kx) *) { padding-left: 5mm; }
+.kp li + li:not(:where(.kc, .ks, .kw, .kx) *) { margin-top: 1mm; }
+.kp a:not(:where(.kc, .ks, .kw, .kx) *) { color: var(--kp-accent); text-decoration: underline; text-underline-offset: 2px; }
 .kp .kp-lines > * { display: block; }
 .kp .kp-title .kp-subtitle { font-size: 12.5pt; line-height: 1.45; color: var(--kp-muted); margin-top: 2mm; }
 .kp .kp-title .kp-meta { font-size: 9pt; color: var(--kp-muted); margin-top: 3mm; }
@@ -66,7 +68,7 @@
 .kp .kp-note { padding: 2.5mm 3.5mm; background: var(--kp-soft); font-size: 9.5pt; }
 .kp blockquote { padding-left: 4mm; border-left: 1.5pt solid var(--kp-text); font-size: 11.5pt; }
 
-.kp .kp-summary { margin-top: 7mm; padding: 4mm 5mm; background: var(--kp-soft); }
+.kp .kp-summary { margin-top: 7mm; padding: 4mm 5mm; --kp-here: var(--kp-soft); background: var(--kp-soft); }
 .kp .kp-contents { margin-top: 7mm; }
 .kp .kp-contents__title { font-weight: 650; }
 .kp .kp-contents ol { list-style: none; padding: 0; margin-top: 1.5mm; columns: 2; column-gap: 8mm; }
@@ -92,7 +94,7 @@
 .kp .kp-figures dd { font-size: 17pt; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
 .kp .kp-figures .kp-figures__note { font-size: 9pt; font-weight: 400; line-height: 1.4; letter-spacing: 0; color: var(--kp-muted); }
 .kp .kp-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(50mm, 1fr)); gap: 2mm 8mm; }
-.kp .kp-columns h2 { margin-top: 5mm; }
+.kp .kp-columns h2:not(:where(.kc, .ks, .kw, .kx) *) { margin-top: 5mm; }
 .kp.kp--one-pager .kp-foot { margin-top: 8mm; padding-top: 2.5mm; border-top: 0.5pt solid var(--kp-line); font-size: 8.5pt; color: var(--kp-muted); }
 
 @media screen and (max-width: 52rem) {
@@ -101,7 +103,8 @@
   .kp .kp-contents ol { columns: 1; }
   .kp .kp-photos { grid-template-columns: minmax(0, 1fr); }
   /* A drawing keeps a size at which its words can be read, and scrolls. */
-  .kp .kp-figure:has(> :is(svg, .kc)), .kp .kp-scroll { overflow-x: auto; }
+  .kp .kp-figure:has(> :is(svg, .kc)), .kp .kp-scroll { overflow-x: auto; /* and casts a shadow at the edge it goes beyond */
+    background: linear-gradient(90deg, var(--kp-here, #FFFFFF) 40%, transparent) 0 0 / 2rem 100% no-repeat local, linear-gradient(270deg, var(--kp-here, #FFFFFF) 40%, transparent) 100% 0 / 2rem 100% no-repeat local, linear-gradient(90deg, #1F27332E, #1F273300) 0 0 / 0.625rem 100% no-repeat, linear-gradient(270deg, #1F27332E, #1F273300) 100% 0 / 0.625rem 100% no-repeat; }
   .kp .kp-figure > :is(svg, .kc) { min-width: min(34rem, var(--kp-own, 0px)); }
   .kp .kp-figure > figcaption { position: sticky; left: 0; }
   .kp .kp-table :is(th, td) { padding-right: 0.5rem; }

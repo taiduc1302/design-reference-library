@@ -214,7 +214,7 @@ def host_css(item: dict) -> str:
 def status_line(item: dict) -> str:
     status = item['status']
     if not status.get('fidelity'):
-        return 'Status: not catalogued.'
+        return 'Status: a kit, so it has no fidelity status: that compares a port with its source.' if item['kind'] == 'kit' else 'Status: not catalogued.'
     approved = 'approved' if status.get('approved') else 'not approved as source-faithful'
     return f"Status: {status['fidelity']} / {status['qa']} ({approved})."
 
@@ -539,7 +539,7 @@ def export(ids: list[str], out: Path, flatten: bool, force: bool, dry_run: bool)
     print(f'library commit: {revision.get("commit") or "unknown"}{" (exported files have uncommitted changes)" if revision.get("dirty") else ""}'
           + (f'; stripped prefix: {prefix}/' if prefix else ''))
     for item in manifest['items']:
-        status = item['status']['fidelity'] or 'not catalogued'
+        status = item['status']['fidelity'] or ('a kit, no fidelity status' if item['kind'] == 'kit' else 'not catalogued')
         print(f'  {item["id"]}: {item["entrypoint"] or ", ".join(item["css"])} | example {item["example"]} | {status}')
     if conflicts:
         print(f'replaced {len(conflicts)} locally changed file(s) (--force)')

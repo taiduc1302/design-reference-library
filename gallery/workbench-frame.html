@@ -9,6 +9,9 @@
 <style>
 body { margin: 0; padding: 16px; background: #FFFFFF; color: #1a1a1a; font: 14px/1.5 system-ui, sans-serif; }
 body[data-host='page'] { padding: 0; }
+/* A drawing with theme "dark" or "auto" paints no ground of its own: it stands on that of the page, and "auto" turns with the system. */
+body[data-ground='dark'] { background: #1A2029; color: #E8ECF2; }
+@media (prefers-color-scheme: dark) { body[data-ground='auto'] { background: #1A2029; color: #E8ECF2; } }
 </style>
 <script type="module" src="./workbench-frame.mjs"></script>
 </head>

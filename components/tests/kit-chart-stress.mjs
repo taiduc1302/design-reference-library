@@ -77,6 +77,7 @@ for (const orientation of ['auto', 'vertical', 'horizontal']) {
   S(`forty-${t}`, seq(40, (i) => `${i + 1}`), [s('x', seq(40, (i) => 1000 + i * 37.3)), s('y', seq(40, (i) => 700 + i * 5.1))], o);
   S(`mixed-${t}`, MON.slice(0, 6), [s('Fares', [12, -4, 5, -7, 0, 3]), s('Freight', [-2, 6, 5, -2, 0, null])], o);
   S(`allneg-${t}`, MON.slice(0, 6), [s('Fares', [-12, -4, -5, -7, 0, -3]), s('Freight', [-2, -6, -5, -2, 0, null])], o);
+  for (const labels of [true, false]) S(`gaps-${labels ? '' : 'nolab-'}${t}`, seq(40, (i) => `${i + 1}`), [s('x', seq(40, (i) => (i % 9 < 3 ? null : 1000 + ((i * 7) % 11) * 90))), s('y', seq(40, (i) => 700 + i * 5.1))], { ...o, labels });
   S(`share-${t}`, MON.slice(0, 6), [s('Fares', [12, 4, 5, 7, 0, 3]), s('Freight', [2, 6, 5, 2, 0, null]), s('Mail', [0.01, 6, 5, 2, 0, 5])], { ...o, mode: 'share' });
   S(`equal-${t}`, seq(12, (i) => `W${i}`), [s('x', seq(12, () => 1234.5)), s('y', seq(12, () => 345.6))], o);
   S(`six-${t}`, ['A', 'B'], ['Online shop', 'Counter', 'On board', 'Travel agent', 'Season ticket', 'Other'].map((n, k) => s(n, [10 + k, 20 - k])), o);
@@ -169,8 +170,9 @@ export function textsOf(html) {
     if (shape !== undefined) { const b = /^M([-\d.]+) ([-\d.]+)h([-\d.]+)v([-\d.]+)h/.exec(shape); part = b && [+b[1], +b[2], +b[1] + +b[3], +b[2] + +b[4]]; continue; }
     const get = (name, or = '') => new RegExp(` ${name}='([^']*)'`).exec(attrs)?.[1] ?? or; const cls = get('class'); const [x, y] = [+get('x'), +get('y')]; let w = 0; let s = '';
     for (const [, own, a, b] of inner.replace(/<title>[\s\S]*?<\/title>/g, '').matchAll(/<tspan class='([^']*)'>([^<]*)<\/tspan>|([^<]+)/g)) { const t = unescape(a ?? b); s += t; const c = own ?? cls; const big = c.includes('kcx__big'); w += inter(t, plain, big ? (plain ? 19.5 : 17.33) : plain ? 12 : 10.67, big || c.includes('kcx__strong') ? 600 : 400); }
-    const x0 = x - { start: 0, middle: w / 2, end: w }[get('text-anchor', 'start')]; const h = cls.includes('kcx__big') ? 7 : plain ? 4.3 : 3.9;
-    texts.push({ s, cls, x0, x1: x0 + w, y0: y - h, y1: y + h, part: cls.includes('kcx__on') ? part : null });
+    let up = cls.includes('kcx__big') ? 7 : plain ? 4.3 : 3.9; let down = up; if (s === '*') { w = plain ? 4.7 : 4.2; up *= 1.26; down = 0; } // an asterisk alone: its ink, in the upper half of a box that is wider
+    const x0 = x - { start: 0, middle: w / 2, end: w }[get('text-anchor', 'start')];
+    texts.push({ s, cls, x0, x1: x0 + w, y0: y - up, y1: y + down, part: cls.includes('kcx__on') ? part : null });
   }
   return texts;
 }

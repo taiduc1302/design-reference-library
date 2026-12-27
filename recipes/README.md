@@ -27,6 +27,41 @@ The command copies the recipe's files (`dashboard` also has its `data.csv`), exp
 | [`pictures`](./pictures/) | one message as PNG files for a link preview and for posts (`scripts/build_pictures.py`) | charts |
 | [`report`](./report/) | a document for paper or as a PDF (`scripts/build_document_pdf.py`) | print |
 
+**The dashboard's `data.json`.** Columns are named as in the first line of the file. A name that is not here stops the page with a message.
+
+| Field | Is |
+|---|---|
+| `title`, `text?`, `theme?` | heading, one line under it, `light` (default), `dark` or `auto` |
+| `file`, `read?` | the CSV file; how it is to be read, as in [`readCsv`](../components/kit/data/README.md#reading): `{ "decimal": ",", "dates": "dmy" }` |
+| `date` | the column of dates: the axis of the charts and the filter for a month |
+| `filter? { column, label?, all? }` | a column to choose a group from, the words over the list (default: the name of the column), the words for all of them |
+| `period? { label?, all? }` | the same words for the months |
+| `figures? [{ label, … }]` | the numbers at the top. `lowerIsBetter: true` turns the colours of the change round |
+| `charts? [{ type, title, … }]` | `type` is `line` (up to 4 groups), `bar` (3) or `stacked` (6). `wide: true` takes the whole width. `height` is in px (default 260); with more than 14 months or categories, or more than 17 bars of type `bar`, a chart takes the height that it needs instead (a line and the days of one month do not) |
+| `table? { title, newestFirst? }` | the rows themselves |
+
+| In a figure or a chart | Is |
+|---|---|
+| `value` | the column of the numbers |
+| `how` | `sum` (default), `mean`, `median`, `min`, `max`, `distinct`, or `count`: without `value` it counts the rows, with it the filled cells |
+| `per` | a second column: the sum of `value` divided by the sum of `per`. `percent: true` writes it as % |
+| `decimals`, `unit` | how it is written; the unit is read from the file where it stands there (`$5`) |
+
+| Only in a chart | Is |
+|---|---|
+| `split` | a column: one line, bar or part for each of its groups |
+| `by` | another column than the date for the categories: `{ "type": "bar", "title": "Jobs by type", "how": "count", "by": "Type" }` |
+| `order`, `limit` | with `by`: `desc` (default, the largest first), `asc`, `name` or `file`; so many categories, the rest is "Other" (default 12) |
+| `step` | `day`, `week`, `month`, `quarter` or `year`; without it the page chooses by the length of the time. `none` leaves codes such as `2010-01` as they are |
+
+Groups stand in the order of their names, Bay 2 before Bay 10. Where another order is meant, put it into the names (`1 Low`, `2 High`).
+
+**What is missing in the file.** In a stacked chart of sums or counts a group without rows in a month is nothing there, and the total is whole. A row without its number or its group gives its bar an asterisk, also where there are too many bars for numbers; a bar of which no number is known is a dash. Where means, extremes or rates are stacked, a group without rows is not nothing: its bar has the asterisk too. A row that somebody forgot cannot be seen: write it with an empty cell. A rate is worked out from the rows that have both numbers, and says from how many when some have only one of them. The line under the filters counts the cells that are not known.
+
+**The dashboard on paper.** The charts are drawn anew for the sheet and stand under each other. The table prints the ten rows that are on the screen and the words that they were searched for; "Save these rows as CSV" gives all.
+
+**The report as a PDF** has the colours and the typeface of `page.css` only when the command is told: `python scripts/build_document_pdf.py --input data.json --css page.css --out report.pdf`. The print dialog of the browser takes them by itself.
+
 **Numbers on the dashboard.** `"decimals"` of a figure or a chart says how many decimals it prints. Without it a sum, a minimum and a maximum have as many as their column in the file, a mean and a rate (`"per"`) one more, at most two; where all numbers are below 0.1 the largest shows two digits, so that it does not read 0 (six decimals at most). The rows show up to six. Years, and whole numbers in a column that is called ID, Code, Order No. or the like, have no thousands sign, unless the page adds them up. A chart with more groups than it takes puts the rest, and a group that the file itself calls "Other", under "Other". A month is compared with the month before; values that the file lacks in either are counted beside the change.
 
 For a report page in the look of the City Sustainability Scorecard start from [`components/kit/dashboard/examples/ferry-dashboard.html`](../components/kit/dashboard/examples/ferry-dashboard.html).
