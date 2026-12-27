@@ -20,8 +20,8 @@
  */
 export const STATES = Object.freeze(['late', 'due', 'arrived', 'expected', 'processed', 'none']);
 const FIELDS = { month: ['every', 'day'], quarter: ['every', 'month', 'day'], year: ['every', 'month', 'day'], once: ['every', 'date'] };
-const fail = (message) => { throw new TypeError(message); }; const pad = (n) => String(n).padStart(2, '0'); const show = (v) => JSON.stringify(v) ?? String(v);
-const whole = (v, least, most) => Number.isInteger(v) && v >= least && v <= most;
+const fail = (message) => { throw new TypeError(`${message}.`); }; const pad = (n) => String(n).padStart(2, '0'); const show = (v) => JSON.stringify(v) ?? String(v);
+const whole = (v, least, most) => Number.isInteger(v) && v >= least && v <= most; const HALF = 183; // days: half a year
 
 // ------------------------------------------------------------------ days and months
 const number = (day) => Date.parse(`${day}T00:00:00Z`) / 864e5; const text = (n) => new Date(n * 864e5).toISOString().slice(0, 10);
@@ -77,15 +77,29 @@ export function itemsOf(senders, months, records, today) {
     return { sender, month, due, last, arrived: arrived && arrived <= today ? arrived : null, processed: processed && processed <= today ? processed : null, state: stateOf({ due, last, arrived, processed }, today), days: due && daysBetween(due, today) };
   }));
 }
+/**
+ * What is strange about a line of the file, or null. A line belongs to the month in which its document was due. Written by hand it often has the month in which the document came,
+ * or a wrong year; then the document stays late although it is here.
+ *   nothing  nothing falls due in the month of the line
+ *   other    the document came more than two weeks before its day, or more than half a year after it, and nearer to another due day, for which the file has no line
+ *   early    it came more than half a year before its day (what is due only once may come as early as it likes)
+ * → { why, other: the month that was probably meant, or null }. has(month): whether the file has a line of this sender for that month.
+ */
+export function oddLine(sender, month, { arrived, processed }, has) {
+  const came = arrived ?? processed; if (!came) return null; const due = dueIn(sender, month); const after = due && daysBetween(due, came); if (due && after >= -14 && after <= HALF) return null;
+  const away = (m) => Math.abs(daysBetween(dueIn(sender, m), came)); const near = monthsFrom(addMonths(came.slice(0, 7), -12), 25).filter((m) => dueIn(sender, m)).reduce((a, m) => (a === null || away(m) < away(a) ? m : a), due ? month : null); const other = near !== null && near !== month && !has(near) ? near : null;
+  return !due || other ? { why: due ? 'other' : 'nothing', other } : after < -HALF && sender.rhythm.every !== 'once' ? { why: 'early', other } : null;
+}
 /** What has not arrived although its day has come: late first, then due, each with the oldest day first. */
 export const missingOf = (items) => ['late', 'due'].flatMap((state) => items.filter((i) => i.state === state).sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : 0)));
 /**
- * What comes next, by day, from today to `end`: { day, what, sender, item? }. Today: ask for what is late, process what has arrived. Later: the last day of grace of what
- * is due, the day on which something is due, the end of an agreement.
+ * What comes next, by day, from today to `end`: { day, what, sender, item? }. Today, whatever `end` is: ask for what is late, see to what is due, process what has arrived.
+ * Later: the last day of grace of what is due (today it stands for "due now"), the day on which something is due, the end of an agreement.
  */
 export function stepsOf(items, senders, today, end) {
-  const order = ['ask', 'process', 'grace', 'due', 'end']; const step = (what, day, item) => ({ day, what, sender: item.sender, item });
-  const steps = [...missingOf(items).map((i) => (i.state === 'late' ? step('ask', today, i) : step('grace', i.last, i))), ...items.filter((i) => i.state === 'arrived').sort((a, b) => (a.arrived < b.arrived ? -1 : a.arrived > b.arrived ? 1 : 0)).map((i) => step('process', today, i)),
+  const order = ['ask', 'now', 'process', 'grace', 'due', 'end']; const step = (what, day, item) => ({ day, what, sender: item.sender, item });
+  const waits = (i) => { const grace = i.last > i.due; return [...(grace && i.last === today ? [] : [step('now', today, i)]), ...(grace ? [step('grace', i.last, i)] : [])]; };
+  const steps = [...missingOf(items).flatMap((i) => (i.state === 'late' ? [step('ask', today, i)] : waits(i))), ...items.filter((i) => i.state === 'arrived').sort((a, b) => (a.arrived < b.arrived ? -1 : a.arrived > b.arrived ? 1 : 0)).map((i) => step('process', today, i)),
     ...items.filter((i) => i.state === 'expected').map((i) => step('due', i.due, i)), ...senders.filter((s) => s.until && s.until >= today).map((s) => ({ day: s.until, what: 'end', sender: s }))];
   return steps.filter((s) => s.day <= end).sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : order.indexOf(a.what) - order.indexOf(b.what)));
 }
