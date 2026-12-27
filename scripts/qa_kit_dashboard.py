@@ -901,6 +901,13 @@ def data_table(browser, base, check):
     page.keyboard.type('cat')
     check('data table: typing filters the rows, the field keeps the focus and its text', len(first()) == 5 and status() == '2 selected · 1–5 of 5 matching rows (9 in all)'
           and page.evaluate("document.activeElement.value") == 'cat' and page.locator(f'{t} .kd-table__pager').count() == 0, status())
+    told = lambda: page.evaluate(f"(() => {{ const s = document.querySelector(`{t} .kd-table__status`); return [getComputedStyle(document.querySelector(`{t} .kd-table__search`)).display, getComputedStyle(s, '::after').content.replace('attr(data-filter)', s.dataset.filter ?? '')]; }})()")
+    screen = told()
+    page.emulate_media(media='print')
+    paper = told()
+    page.emulate_media(media='screen')
+    page.focus(f'{t} [data-table-filter]')  # what is not there has no focus
+    check('data table: on paper the field is gone and its words stand in the line that counts the rows', screen[0] != 'none' and screen[1] == 'none' and paper[0] == 'none' and 'cat' in paper[1], (screen, paper))
     page.keyboard.type('zz')
     check('data table: no match shows the empty state with a way out', page.locator(f'{t} .kd-table__empty').count() == 1 and status().endswith('0 rows'), status())
     page.focus(f'{t} [data-table-clear]')

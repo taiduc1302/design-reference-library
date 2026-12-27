@@ -65,8 +65,11 @@ FILES = {
     'a sum that rounds to zero': (lines('Date,Route,V', [f'{d},A,-0.01' for d in TEN]), {'figures': [{'label': 'Sum', 'value': 'V', 'decimals': 0}]}, [], ['Sum 0']),
     'values that are missing in the month before': (lines('Date,Route,V', [f'2026-10-{d:02d},A,{"n/a" if d < 3 else 10}' for d in range(1, 32)] + [f'2026-11-{d:02d},A,10' for d in range(1, 31)]), {}, [('Time', '2026-11')], ['on Oct 2026; 2 of 31 values not known in Oct 2026']),
     'a small group that is chosen': (lines('Date,Route,V', [f'{d},R{z},{z}' for d in TEN for z in range(9)]), {}, [('Route', 'R3')], ['Sum 120', 'Route: R3; 1 Oct 2026 to 9 Nov 2026, 40 rows']),
+    'a group of which no number is known': (lines('Date,Route,V', [f'2026-{m}-{d},{z},5' for m in (10, 11) for d in ('03', '09') for z in 'AB'] + ['2026-11-20,C,']), {'charts': [{'type': 'stacked', 'title': 'Parts', 'value': 'V', 'split': 'Route'}]}, [], ['Oct 2026: A 10, B 10, C 0, Total 20;', 'Nov 2026: A 10, B 10, C no data', '20*', '* a value is not known']),
+    'a count of rows, one without its group': (lines('Date,Route,V', [f'2026-10-0{d},{z},' for d in (1, 2) for z in 'AB'] + ['2026-10-05,,1', '2026-11-03,A,1']), {'charts': [{'type': 'stacked', 'title': 'Parts', 'how': 'count', 'split': 'Route'}]}, [], ['A 2, B 2, Total 4 (a value is not known)', 'A 1, B 0, Total 1.', '4*', '!1*', '1 without Route']),
+    'a stack of means, one group without rows': (lines('Date,Route,V', [f'2026-{m}-{d},{z},5' for m in (10, 11) for d in ('03', '09') for z in 'AB' if (m, z) != (11, 'B')]), {'charts': [{'type': 'stacked', 'title': 'Parts', 'value': 'V', 'how': 'mean', 'split': 'Route'}]}, [], ['* a part is missing', '5.0*', '!not known']),
     'a stack in which a group has no rows, and one a cell without its number': (lines('Date,Route,V', [f'2026-{m:02d}-{d:02d},{z},{"" if (m, d, z) == (11, 5, "A") else 1}' for m in (10, 11) for d in range(1, 31) for z in 'ABC' if (m, z) != (10, 'B')] + ['2026-12-31,A,1']), {'charts': [{'type': 'stacked', 'title': 'Parts', 'value': 'V', 'split': 'Route'}]}, [], ['60', '!60*', '89*', '* a value is not known', 'Oct 2026: A 30, B 0, C 30, Total 60;', 'Total 89 (a value is not known)', '!no data']),
-    'groups in the order of their names, a label, a rate that leaves out rows': (lines('Date,bay,V,H', [f'{d},Bay {z},10,{"" if d < "2026-10-03" else 2}' for d in TEN for z in (10, 3, 1)]), {'filter': {'column': 'bay', 'label': 'Workshop bay', 'all': 'All bays'}, 'figures': [{'label': 'Rate', 'value': 'V', 'per': 'H'}, {'label': 'Sum', 'value': 'V'}], 'charts': [{'type': 'line', 'title': 'Sum', 'value': 'V', 'split': 'bay'}]}, [], ['Workshop bay All bays Bay 1 Bay 3 Bay 10', 'Rate 5.0 from 114 of 120 rows', 'Sum 1,200 ']),
+    'groups in the order of their names, a label, a rate that leaves out rows': (lines('Date,bay,V,H', [f'{d},Bay {z},10,{"" if d < "2026-10-03" else 2}' for d in TEN for z in (10, 3, 1)]), {'filter': {'column': 'bay', 'label': 'Workshop bay', 'all': 'All bays'}, 'figures': [{'label': 'Rate', 'value': 'V', 'per': 'H'}, {'label': 'Sum', 'value': 'V'}], 'charts': [{'type': 'line', 'title': 'Sum', 'value': 'V', 'split': 'bay'}]}, [], ['Workshop bay', 'All bays Bay 1 Bay 3 Bay 10', 'Rate 5.0 from 114 of 120 rows', 'Sum 1,200 ']),
     'dates that can be read in two ways': (lines('Date,Route,V', [f'0{m}/0{m + 1}/2026,A,1' for m in range(1, 8)]), {}, [], ['data.csv: column "Date"', 'can be read in two ways', '{ "dates": "dmy" }', '!is in data.json.']),
     'a misspelt name': (lines('Date,Route,V', ['2026-10-01,A,1']), {'figures': [{'label': 'Sum', 'value': 'V', 'lowerIsbetter': True}]}, [], ['figures[0].lowerIsbetter is not a field here']),
     'a kind of chart that is not there': (lines('Date,Route,V', ['2026-10-01,A,1']), {'charts': [{'type': 'pie', 'title': 'P', 'value': 'V'}]}, [], ['charts[0].type must be line, bar, stacked, not "pie"']),
@@ -192,10 +195,19 @@ def main() -> None:
             page = look('dashboard', lambda s, o=own: json.dumps({**DASHBOARD, **o}), csv=csv)
             for label, option in press:
                 page.locator('.filters label').filter(has_text=label).first.locator('select').select_option(option)
-            got = page.evaluate("[document.querySelector('[role=alert]')?.textContent, document.querySelector('main')?.innerText, ...[...document.querySelectorAll('.chart desc')].map((e) => e.textContent)].filter(Boolean).join('\\n').replace(/\\s+/g, ' ')")
+            got = page.evaluate("[document.querySelector('[role=alert]')?.textContent, document.querySelector('main')?.innerText, ...[...document.querySelectorAll('.filters select')].map((e) => [...e.options].map((o) => o.text).join(' ')), ...[...document.querySelectorAll('.chart desc')].map((e) => e.textContent)].filter(Boolean).join('\\n').replace(/\\s+/g, ' ')")
             absent = [w for w in wanted if w.lstrip('!') in got and w[0] == '!' or w[0] != '!' and w not in got]
             check(f'dashboard with {what}', not absent, (absent, got[:700]))
             page.screenshot(path=str(OUT / f"csv-{what.split(',')[0].replace(' ', '-')}.png"), full_page=True)
+            page.close()
+        # More bars than have room for numbers: the asterisk of the one that is not whole stands alone, at its bar.
+        csv = lines('Date,Route,V', [f'{2026 + m // 12}-{m % 12 + 1:02d}-05,{z},{"" if (m, z) == (3, "B") else 5}' for m in range(15) for z in 'AB'])
+        for wide in (False, True):
+            page = look('dashboard', lambda s, w=wide: json.dumps({**DASHBOARD, 'charts': [{'type': 'stacked', 'title': 'Parts', 'value': 'V', 'split': 'Route', 'wide': w}]}), csv=csv)
+            got = page.evaluate('''() => { const svg = document.querySelector('.chart svg'); const up = svg.closest('[data-kc-orientation]').dataset.kcOrientation === 'vertical'; const at = (e) => { const b = e.getBoundingClientRect(); return up ? b.left + b.width / 2 : b.top + b.height / 2; };
+              const bars = [...new Set([...svg.querySelectorAll('.kcm')].filter((e) => !e.closest('.kcx__legend')).map((e) => Math.round(at(e))))].sort((a, b) => a - b); const signs = [...svg.querySelectorAll('.kcx__val')]; return { up, bars: bars.length, step: bars[1] - bars[0], signs: signs.map((e) => [e.textContent, at(e) - bars[3]]), note: svg.textContent.includes('* a value is not known') }; }''')
+            check(f'dashboard with fifteen months{", wide" if wide else ""}: the asterisk stands without a number, at the month that lacks a value', got['bars'] == 15 and got['note'] and len(got['signs']) == 1 and got['signs'][0][0] == '*' and abs(got['signs'][0][1]) < got['step'] / 3, got)
+            page.screenshot(path=str(OUT / f'csv-fifteen-months{"-wide" if wide else ""}.png'), full_page=True)
             page.close()
         # On paper: the words of the charts keep their size, and the heading row is there again on the next page. It is moved in small steps, or the table might not break.
         page = look('dashboard', lambda s: s)
@@ -212,6 +224,11 @@ def main() -> None:
                 sheets = [s.extract_text() for s in PdfReader(OUT / 'dashboard.pdf').pages]
                 broken += [s for s in [[t for t in sheets if re.search(r'2027-0\d-\d\d', t)]] if len(s) > 1]
             check('dashboard on paper: a table that goes on has its heading again, nothing to press', broken and all('CANCELLED' in t for s in broken for t in s) and not any('Next' in t for s in broken for t in s), (len(broken), [t[:80] for s in broken for t in s if 'CANCELLED' not in t][:3]))
+            page.evaluate("document.querySelector('main').style.paddingTop = ''")
+            page.locator('[data-table-filter]').fill('night')
+            (OUT / 'dashboard.pdf').write_bytes(page.pdf(format='A4', print_background=True))
+            told = re.search(r'[^\n]*matching rows[^\n]*', '\n'.join(s.extract_text() for s in PdfReader(OUT / 'dashboard.pdf').pages))
+            check('dashboard on paper: the words that the rows were searched for are there', told and '"night"' in told[0], told and told[0])
         page.close()
 
         page = browser.new_page()
@@ -240,7 +257,7 @@ def main() -> None:
     failed = sum(not r['pass'] for r in results)
     (OUT / 'report.json').write_text(json.dumps({'chromium': version, 'checks': results}, indent=2), encoding='utf-8')
     print(f'{len(results)} checks, {failed} failure(s)')
-    sys.exit(1 if failed or len(results) < 4 * len(recipes) + 30 + len(FILES) else 0)
+    sys.exit(1 if failed or len(results) < 4 * len(recipes) + 32 + len(FILES) else 0)
 
 
 if __name__ == '__main__':

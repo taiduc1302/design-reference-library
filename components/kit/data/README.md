@@ -51,9 +51,9 @@ A whole page from a file, with filter, figures, charts and table: `python script
 - **Rates: `per`, not `mean`.** `value: 'On time', per: 'Planned'` divides the sums. A mean of daily percentages counts a day with one trip as much as a day with forty.
 - Codes that look like months (`2010-01`): `step: 'none'` leaves them as they are.
 - A period without rows stays in the row as `null`, so the line has a gap instead of a shortcut. With `split` the same holds for one series.
-- **For a stacked chart take `absent: 0`:** a series without rows in a period that has others is 0 there, so the total is whole. A series whose rows have no value stays `null`. Whether a row that is not in the file is nothing or was forgotten cannot be seen: write what is not known as a row with an empty cell. Only for `sum` and `count`.
+- **For a stacked chart take `absent: 0`:** a series without rows in a period that has others is 0 there, so the total is whole. One that has rows there and no value is `null`; a series or a category that has no value at all is in the result too, which it is not without the option. Whether a row that is not in the file is nothing or was forgotten cannot be seen: write what is not known as a row with an empty cell. Only for `sum` and `count`.
 - `limit` and `most` fold the small categories and series into "Other", worked out from its own rows. What is called "Other" in the file goes there too; `other` gives the rest another name.
-- `missing` says how many rows are in no number of the result. Show it when it is not 0; `missingIn` then says how many of them belong to each category (`incomplete` of the stacked chart marks those bars).
+- `missing` says how many rows are in no number of the result. Show it when it is not 0; `missingIn` then says for each category how many rows its numbers lack (a count of values lacks only those without a series), and `incomplete` of the stacked chart marks those bars.
 - A month that is not over is shorter than the one before: leave it out with `filterRows`, or say so.
 
 **Limits.** 200,000 rows, 200 columns, UTF-8. No time zones: a time stays as it is written and counts for its day. No joins of two files.

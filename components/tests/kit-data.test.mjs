@@ -52,6 +52,14 @@ test('summarise: a series without rows is nothing in a stack, a row without its 
   assert.equal('missingIn' in summarise(rows, { by: 'Date' }), false); for (const wrong of [{ how: 'mean' }, { per: 'Hours' }]) refuses(() => summarise(rows, { ...ask, ...wrong, absent: 0 }), /options\.absent is for sums/); refuses(() => summarise(rows, { ...ask, absent: 1 }), /options\.absent must be 0/);
 });
 
+test('summarise: in a sum a series or a category that has rows and no value is not known, not left out', () => {
+  const rows = readCsv('Date,Vehicle,Type,Hours\n2027-01-04,V01,Brakes,2\n2027-02-01,V01,Tyres,4\n2027-02-02,V02,Glass,\n2027-03-01,V03,,1\n2027-03-02,V03,Tyres,1').rows; const of = (o) => { const s = summarise(rows, { value: 'Hours', split: 'Type', absent: 0, ...o }); return [s.categories.join(' '), Object.fromEntries(s.series.map((x) => [x.name, x.values])), s.missingIn]; };
+  assert.deepEqual(of({ by: 'Date' }), ['2027-01 2027-02 2027-03', { Brakes: [2, 0, 0], Tyres: [0, 4, 1], Glass: [0, null, 0] }, [0, 1, 1]]); assert.deepEqual(of({ by: 'Date', most: 2 })[1], { Tyres: [0, 4, 1], Other: [2, null, 0] }, 'in the rest it is not known either; a row without a type is no part of the rest');
+  assert.deepEqual(of({ by: 'Vehicle', order: 'desc' }), ['V01 V03 V02', { Brakes: [2, 0, null], Tyres: [4, 1, null], Glass: [0, 0, null] }, [0, 1, 1]]); assert.deepEqual(of({ by: 'Vehicle', order: 'desc', limit: 2 }), ['V01 Other', { Brakes: [2, 0], Tyres: [4, 1], Glass: [0, null] }, [0, 2]]);
+  assert.deepEqual(of({ by: 'Date', how: 'count' }).slice(1), [{ Brakes: [1, 0, 0], Tyres: [0, 1, 1], Glass: [0, 0, 0] }, [0, 0, 1]], 'a count of values lacks a value without a series, not a row without a value');
+  const plain = summarise(rows, { by: 'Vehicle', value: 'Hours' }); assert.deepEqual([plain.categories, plain.missing], [['V01', 'V03'], 1], 'without absent the row is only counted as missing');
+});
+
 test('summarise: order, a rest that is worked out from its own rows, wrong questions', () => {
   const rows = [['a', 1], ['b', 5], ['c', 3], ['d', 4], ['c', 9]].map(([k, v]) => ({ k, v })); assert.deepEqual(summarise(rows, { by: 'k', value: 'v', order: 'desc' }).categories, ['c', 'b', 'd', 'a']);
   const top = summarise(rows, { by: 'k', value: 'v', how: 'mean', order: 'desc', limit: 3 }); assert.deepEqual(top.categories, ['c', 'b', 'Other']); assert.deepEqual(top.series[0].values, [6, 5, 2.5]);

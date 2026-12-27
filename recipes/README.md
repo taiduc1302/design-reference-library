@@ -37,13 +37,13 @@ The command copies the recipe's files (`dashboard` also has its `data.csv`), exp
 | `filter? { column, label?, all? }` | a column to choose a group from, the words over the list (default: the name of the column), the words for all of them |
 | `period? { label?, all? }` | the same words for the months |
 | `figures? [{ label, … }]` | the numbers at the top. `lowerIsBetter: true` turns the colours of the change round |
-| `charts? [{ type, title, … }]` | `type` is `line` (up to 4 groups), `bar` (3) or `stacked` (6). `wide: true` takes the whole width, `height` is in px (default 260) |
+| `charts? [{ type, title, … }]` | `type` is `line` (up to 4 groups), `bar` (3) or `stacked` (6). `wide: true` takes the whole width. `height` is in px (default 260); with more than 14 months or categories, or more than 17 bars of type `bar`, a chart takes the height that it needs instead (a line and the days of one month do not) |
 | `table? { title, newestFirst? }` | the rows themselves |
 
 | In a figure or a chart | Is |
 |---|---|
 | `value` | the column of the numbers |
-| `how` | `sum` (default), `mean`, `median`, `min`, `max`, `distinct`, or `count`: without `value` it counts the rows |
+| `how` | `sum` (default), `mean`, `median`, `min`, `max`, `distinct`, or `count`: without `value` it counts the rows, with it the filled cells |
 | `per` | a second column: the sum of `value` divided by the sum of `per`. `percent: true` writes it as % |
 | `decimals`, `unit` | how it is written; the unit is read from the file where it stands there (`$5`) |
 
@@ -56,11 +56,11 @@ The command copies the recipe's files (`dashboard` also has its `data.csv`), exp
 
 Groups stand in the order of their names, Bay 2 before Bay 10. Where another order is meant, put it into the names (`1 Low`, `2 High`).
 
-**What is missing in the file.** In a stacked chart a group without rows in a month counts as nothing, and the total is whole. A row whose cell is empty gives its bar an asterisk. A row that somebody forgot cannot be seen: write it with an empty cell. A rate is worked out from the rows that have both numbers, and says from how many when that is not all.
+**What is missing in the file.** In a stacked chart of sums or counts a group without rows in a month is nothing there, and the total is whole. A row without its number or its group gives its bar an asterisk, also where there are too many bars for numbers; a bar of which no number is known is a dash. Where means, extremes or rates are stacked, a group without rows is not nothing: its bar has the asterisk too. A row that somebody forgot cannot be seen: write it with an empty cell. A rate is worked out from the rows that have both numbers, and says from how many when some have only one of them. The line under the filters counts the cells that are not known.
 
-**The dashboard on paper.** The charts are drawn anew for the sheet and stand under each other. The table prints the ten rows that are on the screen; "Save these rows as CSV" gives all.
+**The dashboard on paper.** The charts are drawn anew for the sheet and stand under each other. The table prints the ten rows that are on the screen and the words that they were searched for; "Save these rows as CSV" gives all.
 
-**The report as a PDF** has the colours of `page.css` only when the command is told: `python scripts/build_document_pdf.py --input data.json --css page.css --out report.pdf`. The print dialog of the browser takes them by itself.
+**The report as a PDF** has the colours and the typeface of `page.css` only when the command is told: `python scripts/build_document_pdf.py --input data.json --css page.css --out report.pdf`. The print dialog of the browser takes them by itself.
 
 **Numbers on the dashboard.** `"decimals"` of a figure or a chart says how many decimals it prints. Without it a sum, a minimum and a maximum have as many as their column in the file, a mean and a rate (`"per"`) one more, at most two; where all numbers are below 0.1 the largest shows two digits, so that it does not read 0 (six decimals at most). The rows show up to six. Years, and whole numbers in a column that is called ID, Code, Order No. or the like, have no thousands sign, unless the page adds them up. A chart with more groups than it takes puts the rest, and a group that the file itself calls "Other", under "Other". A month is compared with the month before; values that the file lacks in either are counted beside the change.
 

@@ -290,9 +290,10 @@ function stepOf(values, wanted) {
  *   order   'desc' or 'asc' by the total, or 'name'; not for dates
  *   limit, most   so many categories and so many series; the rest is taken together as `other` ("Other") and worked out from its own rows;
  *           a value that is called so in the file belongs to the rest
- *   absent  0: a series without rows in a category that has rows is 0 there, not null. For parts that are added up; for sums only
+ *   absent  0: a series without rows in a category that has rows is 0 there, not null; one that has rows and no value is null there. A series or
+ *           a category that has rows and no value at all is in the result too. For parts that are added up; for sums only
  * `missing` counts the rows without a value, a category or a series; they are in no number of the result. When it is not 0, `missingIn` says
- * for each category how many of its rows are among them.
+ * for each category how many rows its numbers lack: these, but for a count of values only those that have a value and no series.
  */
 export function summarise(rows, options) {
   const o = optionsOf(options, ['by', 'value', 'how', 'per', 'split', 'step', 'order', 'limit', 'most', 'other', 'name', 'absent'], 'options'); rowsOf(rows); columnOf(rows, o.by, 'options.by'); if (o.split !== undefined) columnOf(rows, o.split, 'options.split');
@@ -307,15 +308,17 @@ export function summarise(rows, options) {
   const total = (list) => measure(list, ask) ?? -Infinity; const groups = (list, key) => { const m = new Map(); for (const r of list) { const k = key(r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); } return m; };
   /** The largest n values by their own rows; everything else goes by one name. A value that has this name already ("Other" in the file) belongs to it, however large it is. */
   const keep = (list, column, n, word) => { const m = groups(list, (r) => r[column]); if (n === undefined || m.size <= n) return (v) => v; if (n < 2) fail(`options.${word} must be at least 2 when there is a rest to show`); const best = new Set([...m].filter(([k]) => k !== other).sort((a, b) => total(b[1]) - total(a[1])).slice(0, n - 1).map(([k]) => k)); return (v) => (best.has(v) ? v : other); };
-  const short = keep(used, o.by, o.limit, 'limit'); const key = (r) => (time ? keyOf(r[o.by]) : short(r[o.by])); const byCategory = groups(used, key); let categories;
+  // What has rows and no value belongs to the parts of a sum: left out, it would seem to have no rows.
+  const found = o.absent === 0 ? rows.filter((r) => has(r[o.by]) && (o.split === undefined || has(r[o.split]))) : used;
+  const short = keep(found, o.by, o.limit, 'limit'); const key = (r) => (time ? keyOf(r[o.by]) : short(r[o.by])); const byCategory = groups(used, key); let categories;
   if (time) { const keys = dated.map(keyOf).sort(); categories = []; for (let k = keys[0]; ; k = NEXT[period](k)) { categories.push(k); if (k === keys.at(-1)) break; if (categories.length >= LIMITS.categories) fail(`the time from ${keys[0]} to ${keys.at(-1)} has more than ${LIMITS.categories} steps of a ${period}; take a longer step`); } }
   else {
-    categories = [...byCategory.keys()]; if (categories.length > LIMITS.categories) fail(`"${o.by}" has ${categories.length} different values; use options.limit`); const sum = new Map([...byCategory].map(([k, l]) => [k, total(l)]));
+    const all = groups(found, key); categories = [...all.keys()]; if (categories.length > LIMITS.categories) fail(`"${o.by}" has ${categories.length} different values; use options.limit`); const sum = new Map([...all].map(([k, l]) => [k, total(l)]));
     if (order === 'asc' || order === 'desc') categories.sort((a, b) => (order === 'asc' ? sum.get(a) - sum.get(b) : sum.get(b) - sum.get(a)) || 0); else if (order === 'name') categories.sort((a, b) => (typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b), 'en', { numeric: true }))); else if (order !== 'file' && categories.every((c) => typeof c === 'number' || (o.limit && c === other))) categories.sort((a, b) => (a === other) - (b === other) || a - b);
     if (categories.includes(other) && o.limit) categories = [...categories.filter((c) => c !== other), other];
   }
-  const label = o.split === undefined ? null : keep(used, o.split, o.most, 'most'); let names = label ? [...new Set(distinct(used, o.split).map(label))] : [null]; if (label && names.includes(other)) names = [...names.filter((n) => n !== other), other];
-  const cellOf = (r) => JSON.stringify([key(r), label ? label(r[o.split]) : null]); const cell = groups(used, cellOf); const torn = missing ? rows.filter((r) => has(r[o.by]) && !whole(r)) : []; const holes = groups(torn, key); const unknown = new Set(torn.map(cellOf));
+  const label = o.split === undefined ? null : keep(found, o.split, o.most, 'most'); let names = label ? [...new Set(distinct(found, o.split).map(label))] : [null]; if (label && names.includes(other)) names = [...names.filter((n) => n !== other), other];
+  const cellOf = (r) => JSON.stringify([key(r), label ? label(r[o.split]) : null]); const cell = groups(used, cellOf); const torn = missing ? rows.filter((r) => has(r[o.by]) && !whole(r)) : []; const holes = groups(how === 'count' ? torn.filter((r) => o.value === undefined || has(r[o.value])) : torn, key); const unknown = new Set(torn.filter((r) => !label || has(r[o.split])).map(cellOf));
   /** No row in a category that has others is nothing, a row without its value is not known. */
   const without = (c, id) => (o.absent === 0 && byCategory.has(c) && !unknown.has(id) ? 0 : none); const none = how === 'count' || how === 'distinct' ? 0 : null; const name = o.name ?? (o.value === undefined ? 'Rows' : o.value);
   return { categories: categories.map((c) => (typeof c === 'boolean' ? String(c) : c)), series: names.map((n) => ({ name: n === null ? name : String(n), values: categories.map((c) => { const id = JSON.stringify([c, n]); const l = cell.get(id); return l ? measure(l, ask) : without(c, id); }) })), ...(period ? { step: period } : {}), missing, ...(missing ? { missingIn: categories.map((c) => holes.get(c)?.length ?? 0) } : {}) };
