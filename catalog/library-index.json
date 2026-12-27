@@ -5152,12 +5152,14 @@
       },
       "dependencies": {
         "modules": [
-          "components/kit/data/index.mjs"
+          "components/kit/data/index.mjs",
+          "components/kit/data/numbers.mjs"
         ],
         "styles": [],
         "assets": [],
         "closure": [
-          "components/kit/data/index.mjs"
+          "components/kit/data/index.mjs",
+          "components/kit/data/numbers.mjs"
         ],
         "companions": [],
         "items": [],
@@ -5230,7 +5232,8 @@
       "export_files": [
         "LICENSE",
         "components/kit/data/README.md",
-        "components/kit/data/index.mjs"
+        "components/kit/data/index.mjs",
+        "components/kit/data/numbers.mjs"
       ],
       "design_system": null,
       "design_systems": []
