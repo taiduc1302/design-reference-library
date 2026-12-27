@@ -45,6 +45,7 @@ No item has the owner's visual verdict yet, so none is `SOURCE_FAITHFUL`.
 - [Provenance](COMPONENT_PROVENANCE.md) — precise source commits and concept notes.
 - [Component manifest](../catalog/components.json) — states and test scope.
 - [Component QA](QA_COMPONENTS_2026-11-12.md) — tested logic and remaining browser limitations.
+- [QA over real HTTP](QA_HTTP_2026-12-27.md) — the pages in Chromium, Firefox and WebKit, a finger, larger text; faults, repairs and what no script can answer.
 
 ## Versioning
 
