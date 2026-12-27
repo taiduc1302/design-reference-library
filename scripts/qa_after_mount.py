@@ -16,8 +16,9 @@ The port comparisons look at pictures of one mounted item. This script looks at 
   report    Assisted Report: Tab reaches the chart panels, a section link moves the reading position, the option
             reducedMotion stops the shader, the browser voice survives pause and stop, a refused microphone is said;
   repairs   Assisted Report: without options it is the author's page, flaws included; `repairSource` hides the pointer dot
-            until the pointer moves, shows headlines with whole tails and fits the large section words to their column,
-            and moves nothing else; `labels` reach the briefing's controls and the browser voice, as text only;
+            until the pointer moves, shows headlines with whole letters and fits the large section words to their column,
+            and moves nothing else; `labels` reach the briefing's controls and the browser voice, as text only, and a
+            long unit leaves the bars of the segments their room on a phone;
   gallery   the page can be used by keyboard from the top; a broken catalogue entry is named and hides no other;
   demos     a state in the address that no fixture has opens the default state;
   scale     words in the drawn frame of a report page stand where the layout says, at 1920 px and after the window changed.
@@ -456,7 +457,7 @@ def part_repairs(run: Run, only=None):
         else if (getComputedStyle(x).backgroundImage !== 'none') put('background-image', 'linear-gradient(#f0f, #f0f)'); else if (x !== e || !e.querySelector('*')) put('-webkit-text-fill-color', '#f0f'); }
       e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(), more = 0.4 * parseFloat(getComputedStyle(e).fontSize);
       return { x: 0, y: Math.max(0, Math.floor(r.y - more)), width: innerWidth, height: Math.ceil(r.height + 2 * more) }; }"""
-    letters = {'hero': 'Égjpqy', 'closing': 'Égjpqy', 'headline': 'Égjpqy', 'words': ['Services', 'Dienstleistungsgesellschaft']}
+    letters = {'hero': 'jÉgpqyÎ', 'closing': 'jÉgpqyÎ', 'headline': 'jÉgpqyÎ', 'words': ['Services', 'Dienstleistungsgesellschaft']}
     heads = {'opening': '.ar-hero-display', 'closing': '.ar-closing h2', 'section': '#ar-growth .ar-section-head h2'}
 
     def ink(page, clip):
@@ -464,12 +465,13 @@ def part_repairs(run: Run, only=None):
         return ImageChops.multiply(ImageChops.multiply(red.point(lambda v: 255 if v > 190 else 0), green.point(lambda v: 255 if v < 90 else 0)), blue.point(lambda v: 255 if v > 190 else 0))
 
     def lost(page):
-        """How many rows of pixels the letters lose at the top and at the bottom, per headline."""
+        """How many pixels, three to a CSS pixel, the letters are cut at the left, the top, the right and the bottom, per headline.
+        One is the difference between the two ways of drawing the edge of a letter."""
         out = {}
         for name, sel in heads.items():
             seen = ink(page, page.evaluate(colour, [sel, False])).getbbox()
             whole = ink(page, page.evaluate(colour, [sel, True])).getbbox()
-            out[name] = [seen[1] - whole[1], whole[3] - seen[3]] if seen and whole else 'no letters'
+            out[name] = [seen[0] - whole[0], seen[1] - whole[1], whole[2] - seen[2], whole[3] - seen[3]] if seen and whole else [9999] * 4
         return out
 
     words = """() => [...document.querySelectorAll('.ar-divider-word')].map((e) => { const g = document.createRange(); g.selectNodeContents(e); return [Math.round(g.getBoundingClientRect().width * 10) / 10, Math.round(e.getBoundingClientRect().width * 10) / 10]; })"""
@@ -483,12 +485,14 @@ def part_repairs(run: Run, only=None):
         moved = max((abs(a - b) for x, y in zip(before, after) for a, b in zip(x, y)), default=0)
         if width >= 390:  # at 320 px the section words of the author's report are set smaller, and the page is shorter
             run.check(f'repairs: at {width} px nothing of the page moves', len(before) == len(after) > 30 and moved < 0.2, f'{len(after)} places, at most {moved:.3f} px')
+        page.close()
+        page = run.open(width=width, height=height, reduced_motion='reduce', device_scale_factor=3)
         page.evaluate(mount, [{}, letters])
         source = lost(page)
-        run.check(f'repairs: at {width} px without the option the tails are cut as in the source', all(top > 0 and tail > 0 for top, tail in source.values()), source)
+        run.check(f'repairs: at {width} px without the option the letters are cut as in the source, the hook of a j too', all(min(cut[1], cut[3]) > 1 for cut in source.values()) and min(source['opening'][0], source['section'][0], source['section'][2]) > 1, source)
         page.evaluate(mount, [{'repairSource': True}, letters])
         repaired = lost(page)
-        run.check(f'repairs: at {width} px no headline loses a tail or an accent', list(repaired.values()) == [[0, 0]] * 3, repaired)
+        run.check(f'repairs: at {width} px no headline loses a tail, an accent or the hook of a j', all(max(cut) <= 1 for cut in repaired.values()), repaired)
         page.evaluate(mount, [{'repairSource': True}, letters])
         got = page.evaluate(words)
         run.check(f'repairs: at {width} px the section words fit their column, a long one too', all(0 < w <= room for w, room in got) and got[1][0] > 0.95 * got[1][1], got)
@@ -523,6 +527,20 @@ def part_repairs(run: Run, only=None):
     run.check('repairs: a label is text, not markup', own['noMicrophone'] in got['state'] and page.evaluate("!document.querySelector('#evil, #t img[src=x]')"), got['state'][:260])
     page.evaluate('window.h.destroy()')
     run.close(page, 'repairs, labels')
+
+    # a unit longer than the source's "B" beside the bars of the segments
+    bars = """() => { const box = document.querySelector('[data-chart=segment-bars]'), room = box.getBoundingClientRect(), texts = [...box.querySelectorAll('text')].map((e) => e.getBoundingClientRect());
+      const drawn = [...box.querySelectorAll('path[fill="#20252E"], path[fill="#12b76a"]')].map((e) => e.getBoundingClientRect());
+      return { bars: drawn.map((r) => Math.round(r.width)), outside: texts.filter((t) => t.left < room.left - 1 || t.right > room.right + 1).length,
+        over: drawn.filter((r) => texts.some((t) => t.right > r.left + 1 && t.left < r.right - 1 && t.bottom > r.top + 1 && t.top < r.bottom - 1)).length }; }"""
+    for width in (390, 320):
+        page = run.open(width=width, height=740, reduced_motion='reduce')
+        for unit in (' Mrd. €', ' Mrd. EUR', ' billion €', ' Milliarden €'):
+            page.evaluate(mount, [{'fitLabels': True, 'labels': {'currency': '', 'billions': unit}}, None])
+            got = page.evaluate(bars)
+            run.check(f'repairs: at {width} px the segments keep their bars with amounts in "{unit.strip()}"', len(got['bars']) == 4 and min(got['bars']) >= 15 and got['outside'] == got['over'] == 0, got)
+        page.evaluate('window.h.destroy()')
+        run.close(page, f'repairs, units at {width} px')
 
 
 # ---------------------------------------------------------------- gallery
