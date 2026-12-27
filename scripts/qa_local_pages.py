@@ -9,8 +9,8 @@ at 1440, 1024, 768, 390 and 320 px, and with dark colours, forced colours and re
 no page errors, no failed or foreign request, no horizontal page overflow, a visible focus mark on every control that
 Tab reaches, a new control with each of the first 12 presses of Tab, a live region where results change, no running
 animation under reduced motion.
-The Knowledge Explorer is also checked for search, filters, empty state, paging, source links, a catalogue that fails
-to load, and retry. HTTP is part of the check: there is no fallback to an inlined page.
+The Knowledge Explorer is also checked for search, filters, empty state, paging, source links, catalogues that fail to
+load or are cut off, retry, the way to the overview and back, and use with the keyboard alone at 390 px. HTTP is part of the check: there is no fallback to an inlined page.
 Screenshots and report.json go to .qa-output/local-pages/. They do not replace a review with a screen reader.
 """
 import argparse
@@ -145,6 +145,7 @@ def check_knowledge(browser, base, check):
 
     context = browser.new_context(viewport={'width': 1440, 'height': 900})
     page = context.new_page()
+    settled = "document.querySelector('#cards').getAttribute('aria-busy') === 'false'"
     page.route('**/engineering/catalog.json', lambda route: route.fulfill(status=500, body='broken'))
     page.goto(base + path, wait_until='load')
     page.wait_for_function("document.querySelector('#cards').getAttribute('aria-busy') === 'false'")
@@ -155,6 +156,55 @@ def check_knowledge(browser, base, check):
     page.click('#retry')
     page.wait_for_function("document.querySelector('#cards').getAttribute('aria-busy') === 'false' && document.querySelector('#errors').hidden")
     check('knowledge: retry recovers', 'unavailable' not in status_text(page) and not page.locator('#retry').is_visible(), status_text(page))
+    # The same without a mouse, and with a file that arrives and is no catalogue: the button that is pressed goes away, the reader does not.
+    page.route('**/engineering/catalog.json', lambda route: route.fulfill(status=200, content_type='application/json', body='{"records": ['))
+    page.reload(wait_until='load')
+    page.wait_for_function(settled)
+    check('knowledge: a catalogue that is cut off is reported', page.locator('#errors').is_visible() and page.locator('#cards article').count() > 0, status_text(page))
+    page.focus('#retry')
+    page.keyboard.press('Enter')
+    page.wait_for_function(settled)
+    check('knowledge: a retry that fails keeps the focus on its button', page.evaluate('document.activeElement.id') == 'retry', page.evaluate('document.activeElement.outerHTML.slice(0, 80)'))
+    page.unroute('**/engineering/catalog.json')
+    page.keyboard.press('Enter')
+    page.wait_for_function(settled + " && document.querySelector('#errors').hidden")
+    check('knowledge: a retry that works takes the focus to the results', page.evaluate('document.activeElement.id') == 'results', page.evaluate('document.activeElement.outerHTML.slice(0, 80)'))
+    page.route('**/*.json', lambda route: route.abort())
+    page.reload(wait_until='load')
+    page.wait_for_function(settled)
+    check('knowledge: without any catalogue the page says so', 'No catalog records available' in page.locator('#cards').inner_text() and page.locator('#retry').is_visible(), status_text(page))
+    context.close()
+
+    # A phone, keys only: to the search, to a filter, to the records, on to more, and to the other pages.
+    log = {'errors': [], 'failed': [], 'foreign': []}
+    context = browser.new_context(viewport={'width': 390, 'height': 844})
+    page = open_page(context, base, path, ready, log)
+    at = lambda: page.evaluate("document.activeElement.id || document.activeElement.textContent.trim()")  # noqa: E731
+    tab_to = lambda want: any(page.keyboard.press('Tab') or at() == want for _ in range(80))  # noqa: E731
+    everything = status_text(page)
+    reached = tab_to('query')
+    page.keyboard.type('revision')
+    found = status_text(page)
+    check('knowledge 390 keys: the search is reached and narrows the list', reached and found != everything and page.locator('#cards article').count() > 0, found)
+    reached = tab_to('priority')
+    page.keyboard.press('ArrowDown')
+    narrowed = status_text(page)
+    check('knowledge 390 keys: an arrow key chooses in a filter', reached and page.locator('#priority').input_value() != 'all' and narrowed != found, narrowed)
+    reached = tab_to('Clear filters')
+    page.keyboard.press('Enter')
+    check('knowledge 390 keys: the filters are cleared', reached and status_text(page) == everything and page.locator('#query').input_value() == '', status_text(page))
+    reached = tab_to('Evidence, acceptance and sources')
+    page.keyboard.press('Enter')
+    check('knowledge 390 keys: a record opens and stays inside the window', reached and page.locator('#cards details[open]').count() == 1 and page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth'))
+    page.screenshot(path=str(OUT / 'knowledge-390-open.png'))
+    page.focus('#more')
+    shown = page.locator('#cards article').count()
+    page.keyboard.press('Enter')
+    check('knowledge 390 keys: more records, and the focus stays', page.locator('#cards article').count() > shown and at() in ('more', 'results'), at())
+    check('knowledge 390 keys: no errors, failed or foreign requests', not any(log.values()), {k: v[:2] for k, v in log.items() if v} or '')
+    page.click('header a >> nth=0')
+    page.wait_for_load_state('load')
+    check('knowledge: the head leads to the overview, and Back returns', page.url.rstrip('/').endswith('/gallery') and bool(page.go_back(wait_until='load')) and page.url.endswith('/knowledge.html'), page.url)
     context.close()
 
 
