@@ -21,6 +21,8 @@ from threading import Thread
 
 from playwright.sync_api import TimeoutError as PlaywrightTimeout, sync_playwright
 
+from qa_local_pages import FIELDS_JS
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / '.qa-output' / 'workbench'
 DRAWN = "document.querySelector('#main').getAttribute('aria-busy') === 'false'"
@@ -148,6 +150,8 @@ def page_part(base, project, folder):
         page = new_page(browser, base)
         page.goto(f'{base}/gallery/workbench.html?id=kit-diagram')
         page.wait_for_function(DRAWN)
+        pale = [f for f in page.evaluate(FIELDS_JS) if (f['words'] or 99) < 4.5 or f['edge'] < 3]
+        check('the words of an empty field have a contrast of 4.5, the edge of a field 3', not pale, pale)
         host = page.frame_locator('#preview').locator('#host')
         flow = json.dumps({'type': 'flow', 'title': 'Mine', 'nodes': [{'id': 'a', 'label': 'First <img src=x onerror="top.hit=1">'}, {'id': 'b', 'label': 'Second'}], 'edges': [{'from': 'a', 'to': 'b'}]})
 

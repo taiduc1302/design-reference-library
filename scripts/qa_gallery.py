@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Browser smoke test for gallery/fidelity.html.
 
-Checks at 1440 and 390 px that the catalog loads without a reported problem, every source-based entry
+Checks at 1440, 1024 and 390 px that the catalog loads without a reported problem, every source-based entry
 renders an article, every entry has a LIVE factory (or stands in NO_LIVE) and mounts something, every LIVE
-factory belongs to an entry, the page makes no request outside the local server and logs no errors, and
-nothing overflows horizontally.
+factory belongs to an entry, the page makes no request outside the local server and logs no errors,
+nothing overflows horizontally, and nothing lies over the window before the reader opened it.
 
 Usage: python scripts/qa_gallery.py
 """
@@ -39,7 +39,7 @@ def main():
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch()
-            for width in (1440, 390):
+            for width in (1440, 1024, 390):
                 page = browser.new_page(viewport={'width': width, 'height': 900})
                 errors, foreign = [], []
                 page.on('pageerror', lambda e: errors.append(str(e)))
@@ -57,11 +57,13 @@ def main():
                     return !live || live.getBoundingClientRect().height < 20 || !(live.childElementCount || live.matches('iframe'));
                 }).map((a) => a.getAttribute('aria-labelledby').replace('port-', ''))''')
                 over = page.evaluate('document.scrollingElement.scrollWidth - innerWidth')
+                # Below 1000 px the tutorial port is a sheet over the whole window: here it has to stay in its frame.
+                lies_over = page.evaluate("(() => { let n = document.elementFromPoint(innerWidth / 2, innerHeight / 2); while (n && getComputedStyle(n).position !== 'fixed') n = n.parentElement; return n ? n.className || n.tagName : ''; })()")
                 dead = page.evaluate("[...document.querySelectorAll('.actions')].filter((p) => [...p.children].some((x) => x.tagName !== 'A')).map((p) => p.textContent)")
                 ok = (status.startswith(f'{len(source)} source-based') and not dead and articles == len(source) and live_errors == 0 and not reported and not set(empty) - set(NO_LIVE)
-                      and not errors and not foreign and over <= 0)
+                      and not errors and not foreign and over <= 0 and not lies_over)
                 print(f'{width}px: {"PASS" if ok else "FAIL"} status="{status}" articles={articles}/{len(source)} '
-                      f'live_errors={live_errors} without_live_content={empty} reported="{reported[:160]}" actions_without_link={dead} overflow={over} errors={errors[:2]} external={foreign[:2]}')
+                      f'live_errors={live_errors} without_live_content={empty} reported="{reported[:160]}" actions_without_link={dead} overflow={over} over_the_window="{lies_over}" errors={errors[:2]} external={foreign[:2]}')
                 if not ok:
                     failures.append(width)
                 page.close()

@@ -31,6 +31,7 @@
 .kf input[type='file'] { display: block; width: 100%; margin-top: 0.375rem; font: inherit; font-size: 0.9375rem; }
 .kf input[type='file']::file-selector-button { min-height: 2.75rem; margin-inline-end: 0.75rem; padding: 0 1rem; border: 1px solid var(--kf-edge); border-radius: var(--kf-radius); background: var(--kf-surface); color: var(--kf-text); font: inherit; cursor: pointer; }
 .kf .kf-short :is(input, select, .kf-with) { max-width: 13rem; }
+.kf .kf-short input[type='date'] { width: auto; min-width: min(100%, 13rem); max-width: 100%; } /* a day is read whole, with larger letters too */
 .kf [data-wrong] :is(input, select, textarea) { border-color: var(--kf-wrong); }
 .kf .kf-with { display: flex; align-items: baseline; gap: 0.5rem; }
 .kf .kf-with input { flex: 1; min-width: 0; }

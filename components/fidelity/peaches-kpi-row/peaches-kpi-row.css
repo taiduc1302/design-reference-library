@@ -40,6 +40,7 @@
   line-height: normal;
   text-align: left;
   -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%; /* the cards have the sizes of the source: larger letters would lie on one another */
 }
 
 .wop-kpi *,

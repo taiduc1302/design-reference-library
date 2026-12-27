@@ -74,6 +74,10 @@ LINKS = """() => { const out = []; let n = 0; const box = (e) => e.getBoundingCl
       const space = down ? to.top - end : end - to.bottom; if (space < -1.5 || space > 3) out.push(`${key} stops ${space.toFixed(1)} px from its bar`);
       const begin = down ? vertical[0].top : vertical[vertical.length - 1].bottom; if (Math.abs(begin - (from.top + from.bottom) / 2) > 1.6) out.push(`${key} does not start at its bar`); } }
   return [n, out.slice(0, 6)]; }"""
+LARGE_AXIS = """() => { const out = []; for (const a of document.querySelectorAll('.ks-axis')) { if (!a.getClientRects().length) continue; const row = a.getBoundingClientRect(); let end = -1e9;
+  for (const s of a.children) { const b = s.getBoundingClientRect(), r = document.createRange(); r.setStart(s.firstChild, 0); r.setEnd(s.firstChild, a.matches('.ks-axis--today') ? s.textContent.length : /^\\S+/.exec(s.textContent)[0].length); const w = r.getBoundingClientRect();
+    if (w.top < row.top - 1 || w.bottom > row.bottom + 1) out.push(`"${s.textContent}" is ${Math.round(w.height)} px high in a row of ${Math.round(row.height)}`); if (w.right > b.right + 1) out.push(`"${s.textContent}" is cut in its first word`);
+    if (b.left < end - 1) out.push(`"${s.textContent}" lies ${Math.round(end - b.left)} px under the label before it`); end = b.right; } } return out; }"""
 CONTRAST = """() => { const rgb = (c) => c.match(/[\\d.]+/g).map(Number); const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
   const ratio = (a, b) => { const [x, y] = [lum(rgb(a)), lum(rgb(b))].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); }; const out = [];
   for (const ks of document.querySelectorAll('.ks')) { const s = getComputedStyle(ks); const off = document.createElement('i'); off.style.color = 'var(--ks-off)'; ks.append(off); const shade = getComputedStyle(off).color; off.remove();
@@ -140,6 +144,13 @@ def main() -> None:
             check(f'{width}, right to left: dates and words keep their own order', not order, order)
             page.screenshot(path=str(OUT / f'rtl-{width}.png'), full_page=True)
             page.close()
+
+        page = open_page(390)
+        # The text size a reader sets doubles letters and lines, and no other measure of the page.
+        page.add_style_tag(content='.ks .ks-axis { font-size: 1.5rem !important; line-height: 2.75rem !important; }')
+        wrong = page.evaluate(LARGE_AXIS)
+        check('390, letters twice as large: a label of the axis stands whole in its row up to its first word and ends before the next one', not wrong, wrong[:5])
+        page.close()
 
         page = open_page(390)
         bare = page.evaluate("""() => import('/components/kit/schedule/index.mjs').then((m) => { const out = []; for (let d = 1; d <= 7; d += 1) for (let days = 1; days <= 8; days += 1) { window.first.update({ title: 'Short', tasks: [{ name: 'A', start: `2027-03-0${d}`, days }] });

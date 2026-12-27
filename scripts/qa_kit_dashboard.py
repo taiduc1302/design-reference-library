@@ -927,6 +927,22 @@ def data_table(browser, base, check):
         const before = [cell.getBoundingClientRect().left, last.getBoundingClientRect().left]; s.scrollLeft = 300;
         return [s.scrollWidth > s.clientWidth, s.getAttribute('tabindex'), before[0] - cell.getBoundingClientRect().left, before[1] - last.getBoundingClientRect().left, getComputedStyle(cell).backgroundColor]; }})()""")
     check('data table: a wide table scrolls under its first column, and the scrolling region is a Tab stop', sticky[0] and sticky[1] == '0' and abs(sticky[2]) < 1 and sticky[3] > 250 and sticky[4] != 'rgba(0, 0, 0, 0)', sticky)
+    # How much of the button that has the focus lies in the region and beside the column that stays, in per cent.
+    free = """() => { const a = document.activeElement, s = a.closest('.kd-table__scroll').getBoundingClientRect(), stays = a.closest('.kd-table__first') ? s.left : a.closest('table').querySelector('thead .kd-table__first').getBoundingClientRect().right, r = a.getBoundingClientRect();
+        return Math.round(100 * Math.max(0, Math.min(r.right, s.right) - Math.max(r.left, stays)) / r.width); }"""
+    page.locator(f'{wide} thead [data-table-sort]').last.focus()
+    along = [page.evaluate(free)]
+    for key in ('Shift+Tab', 'Tab'):
+        for _ in range(page.locator(f'{wide} thead [data-table-sort]').count() - 1):
+            page.keyboard.press(key)
+            along.append(page.evaluate(free))
+    check('data table: a button of the header that gets the focus is never hidden under the first column', len(along) > 15 and min(along) > 0, along)
+    place = page.evaluate("""async (kit) => { const { mountDataTable } = await import(kit + '/data-table.mjs'); const d = document.createElement('div'); d.className = 'cty'; d.style.width = '640px'; document.body.append(d);
+        const more = Array.from({ length: 9 }, (_, i) => `m${i}`), input = { caption: 'T', columns: [{ key: 'n', label: 'Name' }, ...more.map((key) => ({ key, label: `Measure number ${key}` }))], rows: [1, 2, 3].map((r) => ({ id: `r${r}`, n: `Route ${r}`, ...Object.fromEntries(more.map((k, i) => [k, r * i])) })), features: { selection: true } };
+        const table = mountDataTable(d, input), region = () => d.querySelector('.kd-table__scroll'), out = [];
+        for (const act of [() => d.querySelector("[data-table-select='r2']").click(), () => table.update(input)]) { region().scrollLeft = 300; act(); out.push(Math.round(region().scrollLeft)); }
+        d.remove(); return out; }""", KIT)
+    check('data table: the columns the reader scrolled to stay in view after a click and after update()', place == [300, 300], place)
     kept = page.evaluate("""async (kit) => { const { mountDataTable } = await import(kit + '/data-table.mjs'); const d = document.createElement('div'); document.body.append(d);
         const columns = [{ key: 'n', label: 'Name' }, { key: 'v', label: 'Value' }], rows = [{ id: 'a', n: 'A', v: -3 }, { id: 'b', n: 'B', v: -10 }], order = () => [...d.querySelectorAll('tbody tr')].map((r) => r.dataset.row).join('');
         const table = mountDataTable(d, { caption: 'T', columns, rows }); d.querySelector("[data-table-sort='v']").click(); const out = [order()];

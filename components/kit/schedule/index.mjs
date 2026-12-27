@@ -180,7 +180,7 @@ function draw(input, options, interactive) {
   }).join('');
 
   const axes = AXES.map(([name, width]) => [name, axisTicks(lo, hi, width, fmt)]);
-  const axis = axes.map(([name, ticks]) => `<div class="ks-axis ks-at-${name}">${ticks.map((t) => (t.label ? `<span style="left:${pct(x(t.n))}">${esc(t.label)}</span>` : '')).join('')}</div>`).join('');
+  const axis = axes.map(([name, ticks]) => `<div class="ks-axis ks-at-${name}">${ticks.map((t, k) => (t.label ? `<span style="left:${pct(x(t.n))};max-width:${pct((k + 1 < ticks.length ? x(ticks[k + 1].n) : 1) - x(t.n))}">${esc(t.label)}</span>` : '')).join('')}</div>`).join('');
   const grid = axes.map(([name, ticks]) => `<div class="ks-grid ks-at-${name}">${ticks.map((t) => `<i style="left:${pct(x(t.n))}"></i>`).join('')}</div>`).join('');
   // Days off are shaded while one of them is still wide enough to see (about 3 px on the wide layout).
   const off = []; const works = (n) => plan.calendar.workdays.includes(weekday(n)) && !plan.calendar.holidays.includes(isoDate(n));

@@ -33,6 +33,7 @@
   font-family: var(--wtt-font);
   line-height: normal;
   text-align: left;
+  -webkit-text-size-adjust: 100%; /* the tower has the size of the source: larger letters would be cut off */
 }
 .wtt[data-flow="import"] { --wtt-accent: #D4A86A; --wtt-bg-warm: #F5F0E6; }
 .wtt *, .wtt *::before, .wtt *::after { box-sizing: border-box; margin: 0; padding: 0; line-height: inherit; }

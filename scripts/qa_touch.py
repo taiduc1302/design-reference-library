@@ -4,7 +4,7 @@ hover alone, targets are 24 px at least and 44 px where the main thing is done, 
 without the page behind it, turning the phone keeps what was there, and text at 200 % stays inside.
 
     python scripts/qa_touch.py [--only targets,charts]        # Chromium: also swipes and pinches, sent as the browser gets them from a screen
-    python scripts/qa_in_browser.py webkit qa_touch.py        # WebKit: taps, sizes, turning; a swipe cannot be sent there and is counted as not run
+    python scripts/qa_in_browser.py webkit qa_touch.py        # WebKit: taps, sizes, turning; swipes and text at 200 % cannot be asked there and are counted as not run
 
 This is an emulation: the window, the touch events and the coarse pointer of a phone in a browser on this computer. It has no thumb, no
 keyboard that covers half the page, no address bar that comes and goes. It does not replace a phone in the hand.
@@ -31,10 +31,10 @@ PAGES = {
     f'{KITS}charts/examples/gallery.html': [], f'{KITS}dashboard/examples/items.html': [], f'{KITS}dashboard/examples/ferry-dashboard.html': ['[aria-label^="Filters"]'],
     f'{KITS}deck/examples/deck.html': [], f'{KITS}diagram/examples/gallery.html': [], f'{KITS}forms/examples/form.html': ['.kf-send'], f'{KITS}icons/examples/gallery.html': [],
     f'{KITS}map/examples/map.html': ['.kx-list summary'], f'{KITS}map/examples/map.html?show=kinds': [], f'{KITS}motion/examples/motion.html': [], f'{KITS}overlays/examples/overlays.html': ['#menu', '#rename', '#search', '#save'],
-    f'{KITS}print/examples/documents.html': [], f'{KITS}schedule/examples/schedule.html': [], f'{KITS}site/examples/site.html': ['a.ku-enlarge'], f'{KITS}site/examples/site.html?page=article': ['a.ku-enlarge'],
+    f'{KITS}print/examples/documents.html': [], f'{KITS}schedule/examples/schedule.html': [], f'{KITS}site/examples/site.html': [], f'{KITS}site/examples/site.html?page=article': [],
     f'{KITS}skeleton/examples/skeleton.html': [], f'{KITS}tour/examples/tour.html': ['.help'], f'{KITS}type/examples/specimen.html': [],
     **{f'recipes/{p.parent.name}/index.html': [] for p in sorted(ROOT.glob('recipes/*/index.html'))},
-    'gallery/index.html': [], 'gallery/knowledge.html': ['.card summary'], 'gallery/opportunities.html': [], 'gallery/workbench.html': ['details summary'], 'gallery/fidelity.html': ['.details summary'], 'components/demo/index.html': [],
+    'gallery/index.html': [], 'gallery/knowledge.html': ['.card summary'], 'gallery/opportunities.html': [], 'gallery/workbench.html': ['details summary'], 'gallery/fidelity.html': ['.details summary', '.details details:nth-of-type(3) summary'], 'components/demo/index.html': [],
 }
 # What a page is there for: to go on, to send, to choose, to close. Everything else needs 24 px and is listed when it is under 44.
 MAIN = ('.kf :is(button, select, textarea), .kf input:not([type=radio], [type=checkbox]), .kf-choice label, .ku :is(nav a, .ku-first, .ku-second, summary), .ku-look-bar button, .ko-button, .ko-item, .ko-tab, .kg-button, .kk-bar button, '
@@ -45,8 +45,8 @@ AUDIT = """(main) => {
   const own = (e) => { const all = new Set([e, ...(e.labels ?? [])]); return (n) => { for (; n; n = n.parentElement) if (all.has(n)) return true; return false; }; };
   const name = (e) => { const c = String(e.className?.baseVal ?? e.className ?? '').split(' ')[0]; return e.tagName.toLowerCase() + (c ? `.${c}` : '') + (e.type && e.type !== 'button' ? `[${e.type}]` : ''); };
   const said = (e) => (e.getAttribute('aria-label') ?? e.textContent ?? '').trim().replace(/\\s+/g, ' ').slice(0, 24);
-  const out = { small: {}, main: {}, listed: {}, zoom: {}, over: document.documentElement.scrollWidth - document.documentElement.clientWidth, seen: 0 }; const add = (k, e, what) => { (out[k][name(e)] ??= []).push(`${what} "${said(e)}"`); };
-  const top = [...document.querySelectorAll('dialog:modal, [popover]:popover-open')].pop();
+  const out = { small: {}, main: {}, listed: {}, zoom: {}, under: {}, over: document.documentElement.scrollWidth - document.documentElement.clientWidth, seen: 0 }; const add = (k, e, what) => { (out[k][name(e)] ??= []).push(`${what} "${said(e)}"`); };
+  const top = [...document.querySelectorAll('dialog:modal, [popover]:popover-open, [aria-modal=true]')].filter((e) => e.checkVisibility()).pop();
   for (const e of document.querySelectorAll('a[href], button, input, select, textarea, summary, label:has(input), [tabindex="0"]:is([role=button], [role=tab], [role=option]), [role=menuitem], [role=option]')) {
     if (!e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && !e.labels?.length || e.disabled || e.closest('[inert], .ku-skip, .skip, .skip-link, .live-host') || top && !top.contains(e)) continue;
     if (e.matches('select, textarea, input:not([type=radio], [type=checkbox], [type=range], [type=file], [type=color], [type=submit], [type=button])') && parseFloat(getComputedStyle(e).fontSize) < 16) add('zoom', e, getComputedStyle(e).fontSize);
@@ -55,14 +55,36 @@ AUDIT = """(main) => {
     if (e.tagName === 'A' && getComputedStyle(e).display === 'inline' && (e.closest('sup') || [...e.parentElement.childNodes].some((n) => n.nodeType === 3 && n.data.trim()))) continue;
     e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); const mine = own(e); const at = (x, y) => { const t = document.elementFromPoint(x, y); return Boolean(t) && mine(t); };
     // What a finger hits, not the box that is drawn: from the middle outwards as long as it is this target. A link that breaks into two lines is measured in its first.
-    const r = e.getClientRects()[0]; if (!r) continue; const [x, y] = [r.left + r.width / 2, r.top + r.height / 2]; if (!at(x, y)) continue; out.seen += 1;
+    const r = e.getClientRects()[0]; if (!r) continue; const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
+    if (!at(x, y)) { const t = document.elementFromPoint(x, y); add('under', e, t ? name(t) : 'nothing'); continue; } out.seen += 1; // something else lies over it, and a finger does not reach it
     const reach = (dx, dy) => { let n = 0; while (n < 24 && at(x + dx * (n + 1), y + dy * (n + 1))) n += 1; return n; };
     const [w, h] = [reach(-1, 0) + reach(1, 0) + 1, reach(0, -1) + reach(0, 1) + 1];
     if (Math.min(w, h) < 24) add('small', e, `${w}x${h}`); else if (h < 43.5 || w < 43.5) add(e.matches(main) ? 'main' : 'listed', e, `${w}x${h}`);
   }
   scrollTo(0, 0); return out; }"""
-# Text that is cut off, in a box that hides what is too long, and was not at 100 %. The pictures of recipes/pictures have a size of their own: no reader enlarges the letters in a PNG.
-CUT = """(mark) => [...document.querySelectorAll('body *')].filter((e) => { const s = getComputedStyle(e); if (e.closest('svg, .picture') || !mark && e.hasAttribute('data-cut') || !e.checkVisibility() || !e.innerText?.trim()) return false; const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && (e.scrollWidth > e.clientWidth + 2 && /hidden|clip/.test(s.overflowX) || e.scrollHeight > e.clientHeight + 4 && /hidden|clip/.test(s.overflowY)); }).map((e) => { if (mark) e.setAttribute('data-cut', ''); return e; }).map((e) => `${e.tagName.toLowerCase()}.${String(e.className).split(' ')[0]} ${e.scrollWidth}/${e.clientWidth} ${e.scrollHeight}/${e.clientHeight} "${e.innerText.trim().slice(0, 30)}"`).slice(0, 5)"""
+# What larger letters do to a page, text by text, without what is so at 100 % already: a text is cut off by a box that hides what is too long; it lies on another text (measured on the
+# middle half of the lines: two boxes may touch, their letters may not); two numbers of a table stand without a gap and read as one; a number leaves the circle drawn around it; a day is
+# longer than its field. The pictures of recipes/pictures have a size of their own: no reader enlarges the letters in a PNG. The time axis of a schedule leaves out a year that has no room.
+TEXTS = """(first) => {
+  const all = { left: -1e9, right: 1e9, top: -1e9, bottom: 1e9 }, parts = new Map(), lines = [], out = [], known = (window.__known ??= new Set());
+  const say = (key, words) => { if (known.has(key)) return; known.add(key); if (!first) out.push(words); }, short = (t) => `"${t.data.trim().slice(0, 24)}"`;
+  const inside = (a, b, x, y) => ({ left: x ? Math.max(a.left, b.left) : a.left, right: x ? Math.min(a.right, b.right) : a.right, top: y ? Math.max(a.top, b.top) : a.top, bottom: y ? Math.min(a.bottom, b.bottom) : a.bottom });
+  // Of an element: what is seen now (null for what stays while the page scrolls: that lies over other texts by its nature), and what can be seen once every box that scrolls was scrolled.
+  const boxes = (e) => { if (!e || e === document.documentElement) return [all, all]; if (parts.has(e)) return parts.get(e); let [now, ever] = boxes(e.parentElement); const s = getComputedStyle(e), r = e.getBoundingClientRect(), [x, y] = [s.overflowX, s.overflowY];
+    if (/fixed|sticky/.test(s.position)) now = null; if (s.position === 'fixed') ever = all;
+    if (e !== document.body) { if (now && !/visible/.test(x + y)) now = inside(now, r, true, true); ever = /auto|scroll/.test(x + y) ? all : inside(ever, r, x !== 'visible', y !== 'visible'); } parts.set(e, [now, ever]); return parts.get(e); };
+  const range = document.createRange(), walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), keeps = (l) => getComputedStyle(l.e).webkitTextSizeAdjust === '100%';
+  while (walk.nextNode()) { const t = walk.currentNode, e = t.parentElement; if (!t.data.trim() || e.closest('svg, .picture, option, script, style') || !e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+    t.no ??= (window.__texts = (window.__texts ?? 0) + 1); range.selectNodeContents(t); const [now, ever] = boxes(e);
+    for (const r of range.getClientRects()) { const l = { left: r.left, right: r.right, top: r.top + r.height / 4, bottom: r.bottom - r.height / 4 }; if (!e.closest('.ks-axis') && (l.left < ever.left - 2 || l.right > ever.right + 2 || l.top < ever.top - 1 || l.bottom > ever.bottom + 1)) say(`cut ${t.no}`, `${short(t)} is cut off`);
+      const seen = now && inside(l, now, true, true); if (seen && seen.right - seen.left > 2 && seen.bottom - seen.top > 2) lines.push({ t, e, cell: e.closest('td, th'), ...seen }); } }
+  lines.sort((a, b) => a.top - b.top);
+  lines.forEach((a, i) => { for (let k = i + 1; k < lines.length && lines[k].top < a.bottom - 1; k += 1) { const b = lines[k], over = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+    if (a.t !== b.t && (over > 2 || over > -2 && a.cell && b.cell && a.cell !== b.cell) && !(keeps(a) && keeps(b))) say([a.t.no, b.t.no].sort().join(), `${short(a.t)} ${over > 2 ? 'on' : 'without a gap before'} ${short(b.t)}`); } });
+  document.querySelectorAll('li').forEach((e, i) => { const s = getComputedStyle(e, '::before'); if (/counter/.test(s.content) && e.checkVisibility() && parseFloat(s.lineHeight) > parseFloat(s.height) + 1) say(`number ${i}`, `a number with a line of ${s.lineHeight} in a circle of ${s.height}`); });
+  document.querySelectorAll('input[type=date]').forEach((e, i) => { const c = e.cloneNode(); c.style.cssText = 'position:absolute;width:max-content;min-width:0;max-width:none'; e.after(c); const need = c.offsetWidth; c.remove(); if (e.checkVisibility() && need > e.offsetWidth + 1) say(`day ${i}`, `a day of ${need} px in a field of ${e.offsetWidth}`); });
+  return out.slice(0, 8); }"""
+LARGE = 'html { -webkit-text-size-adjust: 200% !important; text-size-adjust: 200% !important; }'
 STAND = '''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>x</title>{css}
 <body style="margin:0;padding:16px;padding-bottom:2400px;font:16px/1.5 system-ui"><p id="beside">A line of the page.</p><main id="h"></main></body></html>'''
 
@@ -132,11 +154,14 @@ class Touch:
         page.wait_for_timeout(350)
         return True
 
+    def leave_out(self, name, why):
+        self.skipped.append(name)
+        print(f'NOT_RUN {name}: this browser {why}')
+
     def need_finger(self, name):
         """True in Chromium. Elsewhere the check is written down as not run."""
         if not self.real:
-            self.skipped.append(name)
-            print(f'NOT_RUN {name}: this browser takes no swipe from a script')
+            self.leave_out(name, 'takes no swipe from a script')
         return self.real
 
 
@@ -158,17 +183,18 @@ def part_targets(t: Touch):
     for device in (PHONE, TABLET):
         for address, opens in PAGES.items():
             name = f"{address.removeprefix(KITS).replace('examples/', '').replace('/index.html', '')} {device}"
-            found = {'small': {}, 'main': {}, 'zoom': {}, 'over': 0, 'seen': 0}
+            found = {'small': {}, 'main': {}, 'zoom': {}, 'under': {}, 'over': 0, 'seen': 0}
             for press in (None, *opens):
                 page = t.open(address, device)
                 if press:
                     if not page.locator(press).count():
+                        t.check(f'{name}: {press} is there to be opened', False)
                         page.context.close()
                         continue
                     page.locator(press).first.tap()
                     page.wait_for_timeout(300)
                 one = page.evaluate(AUDIT, MAIN)
-                for k in ('small', 'main', 'zoom'):
+                for k in ('small', 'main', 'zoom', 'under'):
                     found[k] |= one[k]
                 for k, v in one['listed'].items():
                     listed.setdefault(k, v[0])
@@ -179,8 +205,8 @@ def part_targets(t: Touch):
                 if trouble:
                     t.check(f'{name}: no error', False, trouble[:2])
             first = lambda d: {k: (len(v), v[0]) for k, v in d.items()}  # noqa: E731
-            t.check(f"{name}: {found['seen']} targets, none under 24 px, the main ones 44; no field that makes the phone zoom; nothing wider than the window",
-                    not found['small'] and not found['main'] and not found['zoom'] and found['over'] <= 0, {k: first(found[k]) for k in ('small', 'main', 'zoom') if found[k]} | ({'wider by': found['over']} if found['over'] > 0 else {}))
+            wrong = {k: first(found[k]) for k in ('small', 'main', 'zoom', 'under') if found[k]} | ({'wider by': found['over']} if found['over'] > 0 else {})
+            t.check(f"{name}: {found['seen']} targets, nothing lies over one, none under 24 px, the main ones 44; no field that makes the phone zoom; nothing wider than the window", not wrong, wrong)
     for k, v in sorted(listed.items()):
         print(f'     24 to 43 px, not a main action: {k} {v}')
     t.listed = listed
@@ -188,19 +214,35 @@ def part_targets(t: Touch):
 
 def part_text(t: Touch):
     """The text at 200 %, as Safari's own button and Android's font size do it: letters of every unit grow, the window stays. The City look holds its letters in fixed boxes
-    and refuses (`text-size-adjust: 100%`): how many texts of a page do so is said, not counted as a fault."""
+    and refuses (`text-size-adjust: 100%`), so do the ports with the size of their source: how many texts of a page do so is said, not counted as a fault."""
+    page = t.stand()
+    line = "document.querySelector('#beside').getBoundingClientRect().height"
+    was = page.evaluate(line)
+    page.add_style_tag(content=LARGE)
+    grown = page.evaluate(line) / was
+    page.context.close()
+    if grown < 1.5:
+        t.leave_out('text at 200 %', 'does not enlarge the letters of a page')
+        return
     for address in PAGES:
         page = t.open(address)
         was = page.evaluate("document.body.innerText.length && document.documentElement.scrollHeight")
         page.evaluate("document.getAnimations().forEach((a) => { try { a.finish(); } catch { a.cancel(); } })")  # a card that is still sliding in is wider than its list
-        page.evaluate(CUT, True)
-        page.add_style_tag(content='html { -webkit-text-size-adjust: 200% !important; text-size-adjust: 200% !important; }')
+        page.evaluate(TEXTS, True)
+        page.add_style_tag(content=LARGE)
         page.wait_for_timeout(300)
-        over, cut, grown = page.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth'), page.evaluate(CUT, False), page.evaluate('document.documentElement.scrollHeight') / was
+        over, wrong, grown = page.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth'), page.evaluate(TEXTS, False), page.evaluate('document.documentElement.scrollHeight') / was
         name = address.removeprefix(KITS).replace('examples/', '').replace('/index.html', '')
         keeps, texts = page.evaluate("(() => { const all = [...document.querySelectorAll('body *')].filter((e) => e.checkVisibility() && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim())); return [all.filter((e) => getComputedStyle(e).webkitTextSizeAdjust === '100%').length, all.length]; })()")
-        t.check(f"{name}: text at 200 % ({grown:.1f} times as high{f'; {keeps} of {texts} texts keep their size' if keeps else ''}) stays inside", over <= 0 and not cut, (over, cut))
-        page.screenshot(path=str(OUT / f"text-{name.replace('/', '-').replace('?', '-')}.png"), full_page=True)
+        t.check(f"{name}: text at 200 % ({grown:.1f} times as high{f'; {keeps} of {texts} texts keep their size' if keeps else ''}) stays inside and apart", over <= 0 and not wrong, (over, wrong))
+        # A picture of the whole page would set the letters back to 100 %. So the window is made tall and goes down the page, four pictures at most.
+        high = page.evaluate('document.documentElement.scrollHeight')
+        tall = min(high, 4000)
+        page.set_viewport_size({'width': page.viewport_size['width'], 'height': tall})
+        for i in range(min(4, -(-high // tall))):
+            page.evaluate('(y) => scrollTo({ top: y, behavior: "instant" })', i * tall)
+            page.wait_for_timeout(100)
+            page.screenshot(path=str(OUT / f"text-{name.replace('/', '-').replace('?', '-')}-{i + 1}.png"))
         page.context.close()
 
 
@@ -422,6 +464,9 @@ def part_site(t: Touch):
     tap(page, 'a.ku-enlarge')
     shown = lambda: page.evaluate("document.querySelector('.ku-look[open] img')?.alt")  # noqa: E731
     t.check('pictures: a tap enlarges one', shown() == 'Quay 1', shown())
+    page.wait_for_timeout(200)
+    one = page.evaluate(AUDIT, MAIN)
+    t.check('pictures: the three buttons under it are 44 px and free', one['seen'] == 3 and not any(one[k] for k in ('small', 'main', 'listed', 'under')), one)
     if t.need_finger('pictures: swipes'):
         was = page.evaluate('scrollY')
         t.drag(page, (300, 300), (80, 310))
@@ -525,7 +570,18 @@ def part_recipes(t: Touch):
     page.context.close()
 
 
-PARTS = {n: globals()[f'part_{n}'] for n in ('targets', 'text', 'charts', 'dashboard', 'overlays', 'map', 'deck', 'site', 'tour', 'forms', 'schedule', 'recipes')}
+def part_gallery(t: Touch):
+    page = t.open('gallery/fidelity.html')
+    page.locator('.live-button', has_text='Open tutorial').tap()
+    page.wait_for_timeout(200)
+    sheet = page.evaluate("document.elementFromPoint(innerWidth / 2, 80)?.closest('.ctu')?.dataset.layout")
+    page.locator('.ctu-btn[data-kind=close]').tap()
+    free = page.evaluate("!document.querySelector('.ctu') && scrollY > 0")
+    t.check('gallery: a tap opens the tutorial as a sheet over the page, closing it gives the page back at the same place', sheet == 'sheet' and free, (sheet, free))
+    page.context.close()
+
+
+PARTS = {n: globals()[f'part_{n}'] for n in ('targets', 'text', 'charts', 'dashboard', 'overlays', 'map', 'deck', 'site', 'tour', 'forms', 'schedule', 'recipes', 'gallery')}
 
 
 def main() -> int:

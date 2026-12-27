@@ -36,6 +36,7 @@
   text-align: left;
   text-transform: none;
   cursor: pointer;
+  -webkit-text-size-adjust: 100%; /* the card has the size of the source: larger letters would be cut off */
 }
 .cpk *, .cpk *::before, .cpk *::after { box-sizing: border-box; margin: 0; padding: 0; border: 0; font: inherit; line-height: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; background: none; }
 .cpk strong { font-weight: bold; }

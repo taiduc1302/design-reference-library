@@ -35,12 +35,13 @@ MODES = [(f'{w}', {'viewport': {'width': w, 'height': h}}) for w, h in ((1440, 9
 ]
 # How well the words of an empty field and the edge that shows where a field is stand out from their ground.
 FIELDS_JS = """() => {
-    const pen = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true });
-    const over = (top, under) => { pen.fillStyle = `rgb(${under})`; pen.fillRect(0, 0, 1, 1); pen.fillStyle = top; pen.fillRect(0, 0, 1, 1); return [...pen.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+    // Computed colours are written as rgb(), rgba() or color(srgb …). A canvas would read every notation, but WebKit on Windows has failed to give its pixel back.
+    const parts = (c) => { const part = /^(?:rgba?|(color)\\(srgb)\\b/.exec(c); if (!part) throw new Error(`a colour this check cannot read: ${c}`); const n = c.match(/[\\d.]+(?:e-?\\d+)?/g).map(Number); return [...n.slice(0, 3).map((v) => (part[1] ? v * 255 : v)), n[3] ?? 1]; };
+    const over = (top, under) => { const [r, g, b, a] = parts(top); return [r, g, b].map((v, i) => v * a + under[i] * (1 - a)); };
     const ground = (e) => e ? over(getComputedStyle(e).backgroundColor, ground(e.parentElement)) : [255, 255, 255];
     const lum = (c) => { const [r, g, b] = c.map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
     const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return Math.round((x + 0.05) / (y + 0.05) * 100) / 100; };
-    return [...document.querySelectorAll('input, select')].filter((e) => e.checkVisibility() && !/checkbox|radio/.test(e.type)).map((e) => {
+    return [...document.querySelectorAll('input, select, textarea')].filter((e) => e.checkVisibility() && !/checkbox|radio/.test(e.type)).map((e) => {
       const s = getComputedStyle(e); const own = ground(e); const around = ground(e.parentElement);
       return { name: e.id || e.getAttribute('aria-label') || e.tagName, words: e.placeholder ? ratio(over(getComputedStyle(e, '::placeholder').color, own), own) : null, edge: Math.max(ratio(over(s.borderTopColor, around), around), ratio(own, around)) };
     });
@@ -60,9 +61,10 @@ class Quiet(SimpleHTTPRequestHandler):
 
 
 # Controls Tab can stop at (one per radio group); the browser is the judge of the order, this is only their number.
-TABBABLE_JS = """() => {
+TABBABLE_JS = """(links) => {
     const groups = new Set();
     return [...document.querySelectorAll('a[href], button, input, select, textarea, summary, [tabindex]')].filter((e) => {
+        if (!links && e.matches('a')) return false;
         if (e.disabled || e.tabIndex < 0 || !e.checkVisibility({ visibilityProperty: true }) || e.closest('[inert]')) return false;
         if (e.type !== 'radio') return true;
         const key = e.name; if (groups.has(key)) return false; groups.add(key); return true;
@@ -81,7 +83,17 @@ def open_page(context, base, path, ready, log):
     return page
 
 
-def check_modes(browser, base, name, check):
+def tab_takes_links(browser):
+    """Safari's Tab leaves out links until the reader turns that on: there they are not counted, and the skip link is not asked for."""
+    page = browser.new_page()
+    page.set_content('<a href="#x">A link</a> <button>A button</button>')
+    page.keyboard.press('Tab')
+    first = page.evaluate('document.activeElement.tagName')
+    page.close()
+    return first == 'A'
+
+
+def check_modes(browser, base, name, check, links):
     path, ready, live = PAGES[name]
     for mode, settings in MODES:
         log = {'errors': [], 'failed': [], 'foreign': []}
@@ -98,7 +110,7 @@ def check_modes(browser, base, name, check):
             check(f'{name} {mode}: nothing animates', running == 0, f'{running} running')
         page.screenshot(path=str(OUT / f'{name}-{mode}.png'))
         reached, unmarked, again = 0, [], []
-        expected = min(12, page.evaluate(TABBABLE_JS))
+        expected = min(12, page.evaluate(TABBABLE_JS, links))
         for _ in range(12):
             page.keyboard.press('Tab')
             state = page.evaluate(FOCUS_JS)
@@ -115,7 +127,7 @@ def check_modes(browser, base, name, check):
         context.close()
 
 
-def check_knowledge(browser, base, check):
+def check_knowledge(browser, base, check, links):
     path, ready, _ = PAGES['knowledge']
     log = {'errors': [], 'failed': [], 'foreign': []}
     context = browser.new_context(viewport={'width': 1440, 'height': 900})
@@ -124,9 +136,12 @@ def check_knowledge(browser, base, check):
     status = page.locator('#result-status')
     first = status.inner_text()
     check('knowledge: status names shown, matching and loaded records', 'Showing' in first and 'loaded' in first, first)
-    page.keyboard.press('Tab')
-    page.keyboard.press('Enter')
-    check('knowledge: the skip link moves focus to the results', page.evaluate("document.activeElement.id") == 'results')
+    if links:
+        page.keyboard.press('Tab')
+        page.keyboard.press('Enter')
+        check('knowledge: the skip link moves focus to the results', page.evaluate("document.activeElement.id") == 'results')
+    else:
+        print('NOT_RUN knowledge: the skip link moves focus to the results: Tab leaves out links in this browser')
     page.fill('#query', 'ENG-006')
     check('knowledge: search by id', cards.count() >= 1 and 'ENG-006' in cards.first.inner_text(), f'{cards.count()} cards')
     page.fill('#query', 'no-such-record-7f3a')
@@ -250,16 +265,17 @@ def main() -> int:
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True)
             version = browser.version
+            named, links = browser.browser_type.name.capitalize(), tab_takes_links(browser)
             for name in ([args.only] if args.only else PAGES):
-                check_modes(browser, base, name, check)
+                check_modes(browser, base, name, check, links)
             if args.only in (None, 'knowledge'):
-                check_knowledge(browser, base, check)
+                check_knowledge(browser, base, check, links)
             browser.close()
     finally:
         server.shutdown()
     failed = [r for r in results if not r['pass']]
-    (OUT / 'report.json').write_text(json.dumps({'browser': f'Chromium {version}', 'checks': results}, indent=2), encoding='utf-8')
-    print(f'{len(results) - len(failed)} of {len(results)} checks passed (Chromium {version}); screenshots in {OUT.relative_to(ROOT)}')
+    (OUT / 'report.json').write_text(json.dumps({'browser': f'{named} {version}', 'checks': results}, indent=2), encoding='utf-8')
+    print(f'{len(results) - len(failed)} of {len(results)} checks passed ({named} {version}); screenshots in {OUT.relative_to(ROOT)}')
     return 1 if failed else 0
 
 
