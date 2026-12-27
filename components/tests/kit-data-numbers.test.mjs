@@ -172,6 +172,7 @@ test('1.234 or 1234: for each condition of the rule a file that hangs on it', ()
   ['Tag;Menge / 13.01;1.234 / 14.02;2.345', 'Tag 13.01, Menge 1.234 ?'],
   ['System;Menge / 10.11;12.345 / 10.12;8.120', 'System 10.11, Menge 12.345 ?'],
   ['System;Menge / 0.10;12.345 / 0.11;8.120', 'System 0.1, Menge 12.345 ?'],
+  ['Position;Menge / 1.40;1.234 / 1.50;2.345', 'Position 1.4, Menge 1.234 ?'],
   // Shares and round prices are none of these.
   ['Date;Share;Menge / 2027-01-13;0.05;1.234 / 2027-01-14;0.07;2.345', 'Share 0.05, Menge 1.234'],
   ['Item\tPrice\tUnits / A\t12.00\t1,234 / B\t15.00\t2,345 / C\t9.25\t3,456 / D\t7.25\t950', 'Item A, Price 12, Units 1234'],
@@ -328,7 +329,7 @@ function maker(seed) {
   const odd = {
     Floors: () => pick(['1,2', '3', '2,5', '1,2,3', '4,7']), Pair: () => `${int(1, 5)},${int(6, 9)}`, Cell: () => `(${int(1, 9)},${int(1, 9)})`,
     Seasons: () => { const y = year(); return `${y},${y + 1}`; }, Trades: () => `0${int(1, 4)},0${int(5, 9)}`,
-    Position: chapter, 'LV-Pos': chapter, Kapitel: chapter, Version: (r) => `1.${r}`, Release: (r) => `1.${r}${r % 2 ? '.1' : ''}`,
+    Position: (r) => `${chapter(r)}0`, 'LV-Pos': chapter, Kapitel: chapter, Version: (r) => `1.${r}`, Release: (r) => `1.${r}${r % 2 ? '.1' : ''}`,
     Client: () => `10.${int(0, 255)}.${int(100, 255)}.${int(100, 254)}`,
     Monat: (r) => (r < 3 ? `${10 + r}.2026` : `${1 + (r % 9)}.2027`), Month: (r) => `2027.${two(1 + (r % 12))}`,
     Woche: (r) => `${1 + (r % 52)}.2027`, KW: (r) => `2027.${two(1 + (r % 52))}`,
