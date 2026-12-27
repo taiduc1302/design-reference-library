@@ -81,7 +81,7 @@ export function startPlayer(root, options) {
     event.preventDefault(); wake();
   };
   let unseen = false; // the touch that brings the faded bar back presses no button of it
-  const onClick = (event) => { if (unseen && bar.contains(event.target)) return; const b = event.target.closest('[data-do]'); if (b && bar.contains(b)) doIt[b.dataset.do](); else if (!event.target.closest('a[href], button')) pick(event); };
+  const onClick = (event) => { const lost = unseen; unseen = false; if (lost && bar.contains(event.target)) return; const b = event.target.closest('[data-do]'); if (b && bar.contains(b)) doIt[b.dataset.do](); else if (!event.target.closest('a[href], button')) pick(event); };
   let from = null;
   const onDown = (event) => { unseen = event.pointerType === 'touch' && root.hasAttribute('data-quiet'); wake(event); from = event.pointerType === 'mouse' || mode !== 'present' ? null : [event.clientX, event.clientY]; };
   const onUp = (event) => { if (!from) return; const [dx, dy] = [event.clientX - from[0], event.clientY - from[1]]; from = null; if (Math.abs(dx) > 48 && Math.abs(dx) > 2 * Math.abs(dy)) go(at + (dx < 0 ? 1 : -1)); };

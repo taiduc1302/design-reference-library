@@ -402,6 +402,9 @@ def part_deck(t: Touch):
     t.check('deck: the next tap there goes on', page.evaluate(index) == was + 1, page.evaluate(index))
     page.wait_for_timeout(3200)
     t.check('deck: after a tap on its button the bar fades again', page.evaluate("getComputedStyle(document.querySelector('.kk-bar')).opacity") == '0')
+    tap(page, '.kk-bar [data-do=next]')
+    page.evaluate("document.querySelector('.kk-bar [data-do=next]').click()")
+    t.check('deck: only that one tap is lost, not a click that comes without a finger, as from a screen reader', page.evaluate(index) == was + 2, (was, page.evaluate(index)))
     if t.need_finger('deck: enlarged with two fingers'):
         was = page.evaluate(index)
         t.fingers(page, [(480, 350), (540, 350)], [(330, 350), (690, 350)])
