@@ -1,5 +1,5 @@
 /**
- * Pictures of a section with `enlarge` in a dialog: arrow keys and buttons go on, Escape and a press beside the picture close it.
+ * Pictures of a section with `enlarge` in a dialog: arrow keys, buttons and a swipe go on, Escape and a press beside the picture close it.
  * Without this file the same links open the picture itself.
  */
 import { esc } from '../print/blocks.mjs';
@@ -21,8 +21,14 @@ export function enlargePictures(host, { labels = {} } = {}) {
   };
   const onBox = (event) => { const b = event.target.closest('button'); if (b ? b.dataset.go === '0' : event.target === box) box.close(); else if (b) show(at + Number(b.dataset.go)); };
   const onKey = (event) => { const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key]; if (step && all.length > 1) { event.preventDefault(); show(at + step); } };
+  // One finger sideways goes on. Two fingers enlarge the picture, and then one finger moves it.
+  let from = null;
+  const onDown = (event) => { from = event.isPrimary && event.pointerType === 'touch' && all.length > 1 && !(doc.defaultView.visualViewport?.scale > 1.01) ? [event.clientX, event.clientY] : null; };
+  const onUp = (event) => { if (!from) return; const [dx, dy] = [event.clientX - from[0], event.clientY - from[1]]; from = null; if (Math.abs(dx) > 48 && Math.abs(dx) > 2 * Math.abs(dy)) show(at + (dx < 0 ? 1 : -1)); };
+  const onLost = () => { from = null; };
   // The focus goes back to the picture that was shown last, not to the one that was pressed first.
   const onClose = () => { all[at]?.focus(); img.removeAttribute('src'); };
   host.addEventListener('click', onClick); box.addEventListener('click', onBox); box.addEventListener('keydown', onKey); box.addEventListener('close', onClose);
+  box.addEventListener('pointerdown', onDown); box.addEventListener('pointerup', onUp); box.addEventListener('pointercancel', onLost);
   return { destroy() { host.removeEventListener('click', onClick); if (box.open) box.close(); box.remove(); } };
 }

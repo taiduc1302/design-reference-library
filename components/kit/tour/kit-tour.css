@@ -31,6 +31,7 @@ html:has(dialog.kg[data-bar]:modal) { scrollbar-gutter: stable; }
 .kg-card .kg-button { min-height: 2.25rem; padding: 0 0.875rem; border: 1px solid var(--kg-edge); border-radius: 6px; background: none; color: inherit; font: inherit; font-weight: 550; cursor: pointer; }
 .kg-card .kg-button--main { border-color: var(--kg-accent); background: var(--kg-accent); color: var(--kg-on-accent); }
 .kg-card .kg-button--quiet { padding: 0 0.25rem; border-color: transparent; color: var(--kg-muted); }
+@media (pointer: coarse) { .kg-card .kg-button { min-width: 2.75rem; min-height: 2.75rem; } }
 .kg-card .kg-button:hover { text-decoration: underline; text-underline-offset: 0.2em; }
 .kg-card .kg-button:focus-visible { outline: 2px solid var(--kg-accent); outline-offset: 2px; }
 @media (forced-colors: active) { .kg-shade { forced-color-adjust: none; } .kg-card { border: 2px solid CanvasText; } .kg-card .kg-button--main { border-width: 3px; } }

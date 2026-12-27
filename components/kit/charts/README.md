@@ -97,14 +97,14 @@ The kit's own charts add `--kc-ink` (names and values), `--kc-on-series-1` … `
 
 ## Behaviour and accessibility
 
-- A mounted line or bar chart is one Tab stop. Arrow keys, Home and End read the values in a tooltip and a polite live region; Escape closes it. Pointer hover shows the same tooltip.
+- A mounted line or bar chart is one Tab stop. Arrow keys, Home and End read the values in a tooltip and a polite live region; Escape closes it. Pointer hover shows the same tooltip; on a touch screen a tap shows it and leaves it there, a second tap or one beside the chart takes it away.
 - Each chart has an accessible name and a text alternative with the range, low and peak; the kit's own charts name every value up to 24 rows or points, the calendar gives extremes and monthly averages.
 - In the calendar Up and Down move by a day, Left and Right by a week. On the donut the pointer finds a part on the ring and in the legend.
 - `prefers-reduced-motion` removes the entrance motion (the kit's own charts have none). `forced-colors` keeps the marks visible: the City charts take system colours; the kit's own charts replace hue by outline and texture; the `assisted` and `peaches` charts keep the author's colours on their own surface (a plate), with the focus ring and tooltip in system colours.
 - A missing value (`null`) is a gap: lines and areas stop and start again, a bar row keeps its place without a bar, and the text alternative says "no data". In a stacked bar the total gets an asterisk, or in share mode the row stays empty; the donut calls its sum the known total; a missing calendar day is an outline. Shares are never rounded to 0 % or 100 % unless that is what they are ("<1%").
 - On a page that is read from the right (`dir="rtl"`) the drawings and their tooltips still run from left to right, in every style.
 - `theme` is for the `plain` style. The `city` and `peaches` looks are light, `assisted` has its dark and its paper surface (`options.surface`).
-- Checked in Chromium, Firefox and WebKit (what that covers: "Browsers" in `components/kit/README.md` of the library). Not run: screen readers, a real Windows contrast theme, touch devices.
+- Checked in Chromium, Firefox and WebKit (what that covers: "Browsers" in `components/kit/README.md` of the library). Touch is emulated. Not run: screen readers, a real Windows contrast theme, a real phone.
 
 ## Where the look comes from
 

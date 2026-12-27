@@ -101,6 +101,7 @@
   .cty.kd-shell .cty-v[data-kd-type='tile-slicer']:not([data-kd-as]) :is(.cty-tiles__title, .cty-tiles__sub) { position: static; padding: 6px 12px 0; max-height: none; white-space: normal; margin: 0; }
   .cty.kd-shell .cty-v[data-kd-type='tile-slicer']:not([data-kd-as]) .cty-tiles__grid { position: static; transform: none; margin: 12px; grid-template-columns: 1fr 1fr; grid-auto-rows: 110px; }
 }
+@media (pointer: coarse) { @container (max-width: 999px) { .cty.kd .cty-nav__item { height: 44px; } } }
 @media (forced-colors: active) {
   .cty .kd-card { border: 1px solid CanvasText; }
   .cty.kd-shell .cty-v[data-kd-surface] { border: 1px solid CanvasText; }

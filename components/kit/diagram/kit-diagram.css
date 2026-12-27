@@ -61,6 +61,7 @@
 
 .kw .kw-text { margin-top: 0.75rem; }
 .kw .kw-text summary { width: fit-content; min-height: 1.5rem; color: var(--kw-muted); cursor: pointer; }
+@media (pointer: coarse) { .kw .kw-text summary { padding: 0.75rem 0; } }
 .kw .kw-text :is(ul, ol) { margin-top: 0.375rem; padding-left: 1.375rem; max-width: 75ch; }
 .kw .kw-text .kw-when { list-style: none; }
 @media (forced-colors: active) {

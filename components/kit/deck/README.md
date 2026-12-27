@@ -29,7 +29,7 @@ Write the title as the sentence the slide has to prove, not as a topic. Texts ar
 
 ## Keys
 
-Right, down, Page Down and Space go forward, left, up, Page Up and Shift+Space back, Home and End to the ends. O shows all slides, N the notes (press Tab until they have the focus to scroll long ones with the keys), F the full screen. A swipe works on touch. The bar with the same actions fades while nobody moves.
+Right, down, Page Down and Space go forward, left, up, Page Up and Shift+Space back, Home and End to the ends. O shows all slides, N the notes (press Tab until they have the focus to scroll long ones with the keys), F the full screen. A swipe works on touch. The bar with the same actions fades while nobody moves. A telephone that is turned keeps its place: the slide that was being read is shown, and the page stands at the slide that was shown.
 
 `mountDeck` inside a larger page listens only while the focus is in the deck; a click on a slide puts it there. `{ keys: 'page', address: true }` is for a page that is only a deck. Two decks in one page need an `id` for each slide: the default ones are `slide-1`, `slide-2` in both. `update(input)` keeps the slide, the mode and open notes. Notes are on the same screen as the slide: there is no second window for the speaker.
 

@@ -72,6 +72,7 @@
 .kp .kp-contents ol { list-style: none; padding: 0; margin-top: 1.5mm; columns: 2; column-gap: 8mm; }
 .kp .kp-contents li { break-inside: avoid; }
 .kp .kp-contents a { color: inherit; text-decoration: none; }
+@media screen and (pointer: coarse) { .kp .kp-contents a { display: inline-block; padding: 0.4rem 0; } }
 .kp .kp-no { color: var(--kp-muted); font-weight: 500; }
 
 .kp.kp--letter .kp-letterhead { display: flex; justify-content: space-between; gap: 10mm; }

@@ -56,7 +56,6 @@
 .ko .ko-danger, .ko .ko-danger .ko-item__icon { color: var(--ko-danger); }
 .ko .ko-item[aria-disabled='true'] { color: var(--ko-muted); cursor: default; }
 .ko .ko-line { height: 1px; margin: 4px 0; background: var(--ko-line); }
-@media (pointer: coarse) { .ko .ko-item { min-height: 2.75rem; } }
 
 /* Dialog */
 .ko-dialog, .ko-command { width: min(30rem, calc(100vw - 2rem)); max-height: min(85dvh, 44rem); margin: auto; padding: 0; border: 1px solid var(--ko-line); border-radius: 12px; background: var(--ko-surface); box-shadow: var(--ko-shadow); overflow: hidden; }
@@ -108,6 +107,12 @@ html:has(dialog.ko[data-bar]:modal) { scrollbar-gutter: stable; }
 .ko .ko-command__group { padding: 0.5rem 0.625rem 0.25rem; color: var(--ko-muted); font-size: 0.75rem; font-weight: 600; }
 .ko .ko-command__empty { margin: 0; padding: 1.5rem 1rem; color: var(--ko-muted); text-align: center; }
 
+/* A finger: 44 px. A field with smaller letters than 16 px would make Safari enlarge the page around it. */
+@media (pointer: coarse) {
+  .ko :is(.ko-item, .ko-button, .ko-tab) { min-height: 2.75rem; }
+  .ko .ko-button--icon { width: 2.75rem; }
+  .ko.ko-dialog :is(input, select, textarea) { font-size: max(1rem, 16px); }
+}
 @media (prefers-reduced-motion: no-preference) {
   .ko:is([popover]:popover-open, dialog[open]) { animation: ko-in 120ms ease-out; }
   .ko .ko-toast { animation: ko-rise 180ms ease-out; }

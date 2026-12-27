@@ -72,6 +72,18 @@
 .cty.kd .cpi :is(.cpi-head, .cpi-text) { overflow-wrap: anywhere; }
 .cty.kd .cpi .kd-insight__why { margin-top: 6px; font-size: 12px; color: #64748B; }
 
+/* A finger: see kit-table.css. The close button keeps its place and takes the room around it. */
+@media (pointer: coarse) {
+  .cty .kd-filter__btn { min-height: 44px; }
+  .cty.kd .cty-slicer select { font-size: 16px; }
+  .cty .kd-filter select { height: 44px; }
+  .cty .kd-filter div:has(> .cty-slicer) { height: 50px !important; }
+  .cty .kd-check { min-height: 44px; padding-block: 14px; }
+  .cty .kd-check input { top: 14px; }
+  .cty .kd-filter__list { max-height: 186px; }
+  .cty.kd .cty-v:has(> :is(.cty-close, .cty-ico)) { overflow: visible; }
+  .cty.kd :is(.cty-close, .cty-ico)::after { content: ''; position: absolute; inset: min(0px, (100% - 44px) / 2); }
+}
 @media (forced-colors: active) {
   .cty .kd-box--filter, .cty .kd-panel .kd-sheet { border: 1px solid CanvasText; }
   .cty .kd-check input { opacity: 1; position: static; appearance: auto; }

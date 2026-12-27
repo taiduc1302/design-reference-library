@@ -45,7 +45,7 @@ To start from a whole page with a form, a map or a schedule, take one of the pag
 
 Every section takes `id`, `title`, `text` and `tone` (`plain`, `tint`, `strong`). A picture is `{ src, alt, width, height, caption, href }`; the size keeps the page still while it loads. The hero takes `meta` (who, when) and `picture`, beside the words or with `wide: true` below them. Texts take `**bold**` and `[words](https://…)`. The rest: `theme` (`light`, `dark`, `auto`), `lang`, `logo`, `home`, `footer: { text, links }`, and `labels` for the words of the kit, so that no English is left on a page in another language: `skip`, `nav`, `footer`, `yes`, `no`, `best`, `pick`, `contents`, `notes`, `note`, `back`, `table`.
 
-Pictures with `enlarge` are links to their file. `enlargePictures(document.body)` in a script of the page opens them in a dialog instead, with the arrow keys to go on; its `labels` are `dialog`, `close`, `before`, `after` and `count`. A picture that is embedded as `data:` has no file to open and is refused there.
+Pictures with `enlarge` are links to their file. `enlargePictures(document.body)` in a script of the page opens them in a dialog instead, with the arrow keys or a swipe to go on; its `labels` are `dialog`, `close`, `before`, `after` and `count`. A picture that is embedded as `data:` has no file to open and is refused there.
 
 An address is `https:`, `http:`, `mailto:`, `tel:`, a path or the `#id` of a section, in a text as everywhere else. A link to `#something` that is on no section is refused, and so are script addresses, `example.com` without its `https://`, and pictures without a size or an `alt`.
 

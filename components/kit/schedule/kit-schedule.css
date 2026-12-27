@@ -59,6 +59,8 @@
 .ks .ks-name { min-width: 0; align-self: center; padding-block: 0.375rem; padding-inline: 0 0.75rem; }
 .ks .ks-label { display: block; font-weight: 500; overflow-wrap: anywhere; }
 .ks button.ks-label { width: 100%; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 500; text-align: start; cursor: pointer; min-height: 1.5rem; }
+/* A finger: the name takes the height of its row. */
+@media (pointer: coarse) { .ks button.ks-label::after { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; width: min(100%, var(--ks-names)); } }
 .ks button.ks-label:hover { text-decoration: underline; text-underline-offset: 2px; }
 .ks button.ks-label:focus-visible { outline: 2px solid var(--ks-focus); outline-offset: 2px; border-radius: 2px; }
 .ks .ks-detail { display: block; color: var(--ks-muted); font-size: 0.75rem; line-height: 1.45; }
@@ -113,6 +115,7 @@
   .ks .ks-name { padding: 0.5rem 8px 0.125rem; background: var(--ks-surface); position: relative; }
   .ks .ks-group__name { padding-inline: 8px; background: var(--ks-surface); position: relative; }
   .ks .ks-row .ks-track { height: 2rem; }
+  .ks button.ks-label::after { width: 100% !important; }
   .ks .ks-link { display: none; }
 }
 @container (min-width: 44.01rem) {
