@@ -7,7 +7,7 @@ python scripts/start_page.py --list
 python scripts/start_page.py --recipe project-page --out ../my-page
 ```
 
-The command copies the recipe's files (`dashboard` also has its `data.csv`), exports the kits the page needs beside them (with licences and `NOTICE.md`), and tells you how to look at it. Then change `data.json`; a mistake in it, or a page opened without a web server, is named at the top of the page. Nothing of yours is overwritten; a second run into the same folder is refused.
+The command copies the recipe's files (`dashboard` and `document-calendar` also have a `data.csv`), exports the kits the page needs beside them (with licences and `NOTICE.md`), and tells you how to look at it. Then change `data.json`; a mistake in it, or a page opened without a web server, is named at the top of the page. Nothing of yours is overwritten; a second run into the same folder is refused.
 
 **Before it goes public.** The page is drawn by script. A link preview, many search engines and readers without script see only what is in `index.html`. For the four recipes with the site kit run `node write.mjs` in the folder, now and after each change of `data.json`: it puts the words, title, description, language and preview into `index.html`. Schedule, map, diagram and form still need script. In the others write the title into `index.html` yourself.
 
@@ -18,6 +18,7 @@ The command copies the recipe's files (`dashboard` also has its `data.csv`), exp
 | Recipe | For | Kits |
 |---|---|---|
 | [`dashboard`](./dashboard/) | numbers that come as a CSV file: figures, charts, a filter, the rows. Put your file in place of `data.csv` and name its columns in `data.json`. What the file leaves open (a decimal sign, a day or a month first) is asked on the page | data, charts, dashboard |
+| [`document-calendar`](./document-calendar/) | statements, invoices and permits that come again and again: what is late or due today, a table of senders and months, the days of a month, the next steps. Senders and their rules are in `data.json`, what has come is in `data.csv` | data, overlays, icons |
 | [`project-page`](./project-page/) | where a project stands: figures, schedule, map, how something is decided, questions | site, schedule, map, diagram |
 | [`public-site`](./public-site/) | a service, a product or a person, with a form to get in touch | site, forms |
 | [`article`](./article/) | a long text: contents beside it, tables, code, notes at the foot | site |
@@ -28,6 +29,17 @@ The command copies the recipe's files (`dashboard` also has its `data.csv`), exp
 | [`report`](./report/) | a document for paper or as a PDF (`scripts/build_document_pdf.py`) | print |
 
 **Numbers on the dashboard.** `"decimals"` of a figure or a chart says how many decimals it prints. Without it a sum, a minimum and a maximum have as many as their column in the file, a mean and a rate (`"per"`) one more, at most two; where all numbers are below 0.1 the largest shows two digits, so that it does not read 0 (six decimals at most). The rows show up to six. Years, and whole numbers in a column that is called ID, Code, Order No. or the like, have no thousands sign, unless the page adds them up. A chart with more groups than it takes puts the rest, and a group that the file itself calls "Other", under "Other". A month is compared with the month before; values that the file lacks in either are counted beside the change.
+
+**When a document is late.** The state of a document follows from days alone; the rules stand at the top of [`due.mjs`](./document-calendar/due.mjs) and are tested. Each sender in `data.json` has a `rhythm`:
+
+| `"rhythm"` | Due |
+|---|---|
+| `{ "every": "month", "day": 5 }` | on day 5; `"last"` is the last day of the month, and so is a day that the month does not have (30 is 28 or 29 February) |
+| `{ "every": "quarter", "month": 2, "day": "last" }` | in the second month of each quarter: February, May, August, November |
+| `{ "every": "year", "month": 3, "day": 31 }` | once a year |
+| `{ "every": "once", "date": "2027-03-12" }` | on this day |
+
+`"grace"` is the number of days after the due day in which nothing is late yet; `"from"` and `"until"` are the first and the last day on which something can be due, such as the time of an agreement. Weekends and holidays count like all days. `data.csv` has a line for each document that came: sender, the month **in which it was due** (`2027-02`), the day it arrived, the day it was processed. Leave out `"today"` to use the reader's clock, and take `"months": { "back": 8, "count": 12 }` for a table that moves on with the time; something that was due before the first column is in no count. A reader can note an arrival on the page: the note stays in that browser, fills only what the file leaves open, and can be saved as a CSV file that takes the place of `data.csv`. The page approves nothing in any system. For another language translate `"words"` and set `"lang"`, and `"dir": "rtl"` for one that is read from the right.
 
 For a report page in the look of the City Sustainability Scorecard start from [`components/kit/dashboard/examples/ferry-dashboard.html`](../components/kit/dashboard/examples/ferry-dashboard.html).
 

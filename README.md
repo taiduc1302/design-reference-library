@@ -10,13 +10,13 @@ A curated, implementation-ready reference library for websites, web applications
 
 | You want | Start with |
 |---|---|
-| a whole page today | [`recipes/`](recipes/README.md): dashboard from a CSV file, project page, public site, article, comparison, calculator, slides, printed report, pictures for posts. `python scripts/start_page.py --recipe dashboard --out ../my-page` copies one with everything it needs; then change its `data.json` |
+| a whole page today | [`recipes/`](recipes/README.md): dashboard from a CSV file, calendar of documents that are due or missing, project page, public site, article, comparison, calculator, slides, printed report, pictures for posts. `python scripts/start_page.py --recipe dashboard --out ../my-page` copies one with everything it needs; then change its `data.json` |
 | one part for a page you have: a chart, a table, a schedule, a map, a diagram, a form, a menu | [`components/kit/`](components/kit/README.md), and one command that copies it with its licences: `python scripts/export_component.py --id kit-charts --out ../my-page` |
 | to look before you choose | `python -m http.server 8765`, then the workbench at `http://localhost:8765/gallery/workbench.html`: put your own data in and copy the code |
 | an AI agent to build it for you | [`skill/design-reference-library/SKILL.md`](skill/design-reference-library/SKILL.md), or the block in [`docs/AGENTS_SNIPPET.md`](docs/AGENTS_SNIPPET.md) for the agent's own repository |
 | the look of a published report, close to its source | [`docs/USING_THIS_LIBRARY.md`](docs/USING_THIS_LIBRARY.md), and the [ports](#source-first-visual-library-visual-fidelity-redesign) below |
 
-![The nine recipes: dashboard, project page, public site, article, comparison, calculator, talk, report, pictures](docs/evidence/recipes/overview.png)
+![Nine of the ten recipes: dashboard, project page, public site, article, comparison, calculator, talk, report, pictures](docs/evidence/recipes/overview.png)
 
 No build step and no package to install for the pages themselves; Python 3 and Node.js 18 run the commands.
 

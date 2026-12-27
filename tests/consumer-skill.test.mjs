@@ -601,6 +601,7 @@ test('--need answers people who do not know the names of the parts', { skip }, (
     'menu on the left side': 'kit-dashboard', 'calendar with the busy days': 'kit-charts', 'this year against last year': 'kit-charts', 'budget against actual': 'kit-charts', 'where the money goes': '~kit-charts',
     'company website': 'kit-site page:public-site', 'compare three offers': 'page:comparison', 'wheel that turns while it loads': 'kit-skeleton', 'our own colours': '~design-system-pbi-theme',
     'history of our company year by year': '~kit-dashboard', 'line chart': 'kit-charts !page:calculator !page:comparison', 'long text to read': 'kit-site page:article', 'video player': '-video',
+    'which statements are missing': 'page:document-calendar', 'invoices that are overdue': 'page:document-calendar', 'permits and their expiry dates': 'page:document-calendar',
     'sign up sheet for a course': 'kit-forms', 'visitors per month': 'kit-charts', 'buttons to switch between months': 'kit-dashboard', 'first steps for new users': 'kit-tour',
   };
   const wrong = answers(Object.keys(PLAIN)).flatMap(({ ids, recipes, text }, n) => {
@@ -700,7 +701,7 @@ test('what the item list says about a call is true for every kit: brackets, opti
 }));
 
 test('what an agent reads before it opens the skill names every kind of page the kits and recipes make', () => {
-  const SUBJECT = { 'kit-charts': /chart/, 'kit-dashboard': /dashboard/, 'kit-data': /CSV file/, dashboard: /dashboard/, pictures: /picture for a post/, 'kit-deck': /slides/, 'kit-diagram': /diagram/, 'kit-forms': /form\b/, 'kit-map': /map/, 'kit-print': /letter for paper/,
+  const SUBJECT = { 'kit-charts': /chart/, 'kit-dashboard': /dashboard/, 'kit-data': /CSV file/, dashboard: /dashboard/, 'document-calendar': /documents that are due or missing/, pictures: /picture for a post/, 'kit-deck': /slides/, 'kit-diagram': /diagram/, 'kit-forms': /form\b/, 'kit-map': /map/, 'kit-print': /letter for paper/,
     'kit-schedule': /schedule/, 'kit-site': /public page/, 'kit-tour': /guided tour/,
     'project-page': /project page/, 'public-site': /public page/, article: /article/, calculator: /calculator/, comparison: /comparison/, talk: /slides/, report: /report/ };
   const HELPERS = ['kit-icons', 'kit-motion', 'kit-overlays', 'kit-skeleton', 'kit-type']; // parts of a page that somebody already builds
