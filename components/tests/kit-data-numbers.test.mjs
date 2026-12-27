@@ -81,7 +81,7 @@ test('1.234 or 1234: files of the third reading, years, rooms, notes, addresses,
   ['Date;V / 2027-01-13;12,50 / 2027-01-14;1,250', 'V 12.5 !', { decimal: '.' }],
   ['Date;V / 2027-01-13;1.234 / 2027-01-14;12.50 / 2027-01-15;1,500', 'V 1.234 ?'],
   ['Date;V / 2027-01-13;12,50 / 2027-01-14;12,75 / 2027-01-15;1.500 / 2027-01-16;3.25', 'V 12,50 !'],
-  ['Date\tV / 2027-01-13\t(1,234) / 2027-01-14\t2,345.5', 'V -1234 ?'],
+  ['Date\tV / 2027-01-13\t(1,234) / 2027-01-14\t2,345.5', 'V -1234'],
 ]));
 
 test('1.234 or 1234: files of the fourth reading, one odd cell, words among prices, positions, brackets', () => {
@@ -139,9 +139,34 @@ test('1.234 or 1234: the rule as the README tells it', () => {
     ['Date;Floors;N / 2027-01-13;1,2;5 / 2027-01-14;3,4;6', 'Floors 1.2, N 5'],
     ['Date;Floors;N / 2027-01-13;1,2;5.5 / 2027-01-14;3,4;6.5', 'Floors 1.2 ?, N 5.5'],
   ]);
-  // Three cells of many lines are a strong column, two are not.
-  const sparse = (n) => outcome(forty('Date;Rabatt;Umsatz', (i, day) => `${day};${i < n ? `${5 + i},5` : ''};1.234`));
-  assert.deepEqual([sparse(3), sparse(2)], ['Rabatt 5.5, Umsatz 1234', 'Rabatt 5.5, Umsatz 1234 ?']);
+  // Two cells are enough for a strong column if the rest is empty or whole; one may be a slip.
+  const few = (n, rest) => outcome(forty('Date;Rabatt;Umsatz', (i, day) => `${day};${i < n ? `${5 + i},5` : rest};1.234`));
+  for (const rest of ['', '10']) assert.deepEqual([few(2, rest), few(1, rest)], ['Rabatt 5.5, Umsatz 1234', 'Rabatt 5.5, Umsatz 1234 ?']);
+  // One is enough where it shows what the sign in 1.234 does.
+  for (const [one, value] of [['1.234,50', 1234], ['1.234.567', 1234], ['0.567', 1.234], ['0,5', 1234]]) {
+    const { rows, warnings } = readCsv(forty('Date;Menge', (i, day) => `${day};${i === 6 ? one : '1.234'}`));
+    assert.deepEqual([rows[0].Menge, warnings.length], [value, one === '0,5' ? 1 : 0], one);
+  }
+});
+
+test('1.234 or 1234: numbers among words show their sign as well', () => {
+  /** [the first Umsatz, whether it is asked about] in 40 lines that all hold these words. */
+  const asked = (head, line) => {
+    const { rows, warnings } = readCsv(forty(head, (_, day) => `${day}${line}`));
+    return [rows[0].Umsatz, warnings.some((w) => w.startsWith('column "Umsatz": "1.234"'))];
+  };
+  const commas = '12,50 EUR / 12,5 kg / 12,50 €/Stück / 12,5 Stunden / 12,5 °C / 12,5 Mio. € / ab 12,50 € / 5,5 x 3,2 / 12,50- / 12,- / 1.234,-- €';
+  for (const words of commas.split(' / ')) assert.deepEqual(asked('Datum,Wert,Umsatz', `,"${words}",1.234`), [1234, true], words);
+  const beside = (words) => asked('Datum;Wert;Preis;Umsatz', `;${words};12,50;1.234`);
+  const points = 'CHF 12.50 / 12.5 kg / $12.50/ea / 12.5 h / US$ 12.50 / 12.5 m2 / 1,234.50 in all';
+  for (const words of points.split(' / ')) assert.deepEqual(beside(words), [1234, true], words);
+  // Chapters, versions, names and times show nothing, and 12.5 hours looks like 1.1 Earthworks.
+  const names = '1.1 Erdarbeiten / Kapitel 1.1 / Version 2.1 / USB 3.0 Kabel / 7.30 Uhr / 12.30 h / 3.5. / 1.234 Stück / 2.1 fehlt / 10.000 km / 12.5 hours';
+  for (const words of names.split(' / ')) assert.deepEqual(beside(words), [1234, false], words);
+  // What may be a list among words raises a question only where no column is sure of the point.
+  const both = (words) => ['7', '12.50'].map((rate) => asked('Date,Words,Rate,Umsatz', `,"${words}",${rate},1.234`));
+  for (const words of ['Rooms 10,12', 'about 12,50 each', '2019,2020 edition']) assert.deepEqual(both(words), [[1.234, true], [1.234, false]], words);
+  for (const words of ['1,234 units', '5,5-dimethyl', 'Main St 12, Rome']) assert.deepEqual(both(words), [[1.234, false], [1.234, false]], words);
 });
 
 test('1.234 or 1234: the forms that nobody can see come out as the README says', () => check([
@@ -215,14 +240,15 @@ function maker(seed) {
     const [v, t] = plain(2, 1, 9999)(way); return rnd() < 0.3 ? [-v, pick([`(${t})`, `-${t}`])] : [v, t];
   };
 
-  // Columns that can only be numbers. Between commas "12,50" may be a list.
-  const strong = [plain(2, 0.01, 0.99), plain(2, 1, 999, ' €'), plain(2, 10000, 999999)]; const price = plain(2, 1, 99);
+  const words = ['1.1 Erdarbeiten', 'Kapitel 2.1', '7.30 Uhr', 'USB 3.0', '3.5.', '1,2,3', 'late', '10.20.30.40', 'A-17'];
   const ordinary = [
-    price, plain(1, 0.1, 40), short(2, 0.1, 99), plain(3, 0.05, 99), short(3, 0.05, 99), plain(2, 100, 99999), loss, // prices, rates, quantities, sums
+    plain(2, 1, 99), plain(1, 0.1, 40), short(2, 0.1, 99), plain(3, 0.05, 99), short(3, 0.05, 99), plain(2, 100, 99999), loss, // prices, rates, quantities, sums
     plain(0, 200, 99999), plain(0, 1000, 9999), plain(0, 200000, 9999999), plain(0, 0, 500), // whole numbers
     () => { const y = int(1990, 2030); return [y, String(y)]; },
     () => [null, pick(['ok', 'late', 'checked'])], () => [null, pick(['4010-01', 'A-17', '007'])],
-    (way) => [null, `${write(some(2, 0.1, 99), 2, way)} kg`], // stays text, but shows its sign to everybody
+    // These stay text: a unit shows its sign to everybody, the others show nothing.
+    (way) => [null, write(some(2, 0.1, 99), 2, way) + pick([' kg', ' EUR', ' €/Stück', '-', way.mark === ',' ? ' Stunden' : ' h'])],
+    () => [null, pick(words), true],
   ];
   // Columns that do not belong to the numbers: (number of the line) → text.
   const chapter = (r) => `${1 + Math.floor(r / 9)}.${1 + (r % 9)}`; const year = () => int(2010, 2025);
@@ -241,9 +267,12 @@ function maker(seed) {
     const cells = (make) => Array.from({ length: rows }, () => (rnd() < gaps ? [null, ''] : make(way)));
     const columns = Array.from({ length: int(1, 3) }, () => ({ cells: cells(pick(ordinary)) }));
     if (withStrong) {
-      const make = pick(way.mark === ',' && sep === ',' ? strong : [...strong, price]); const column = cells(make);
-      // Three cells are enough in a long file, more than half of the lines in a short one.
-      for (let r = 0; column.filter((c) => c[1]).length < Math.min(3, Math.floor(rows / 2) + 1); r += 1) column[r] = make(way);
+      // Amounts that can only be numbers. Between commas "12,50" may be a list, 12,50 € is none. Two cells that show the sign are
+      // enough, whatever the others are: the same, empty, whole numbers or whole thousands.
+      const unit = pick(['', ' €']); const list = way.mark === ',' && sep === ',' && !unit;
+      const make = plain(2, ...pick([[0.01, 0.99], [10000, 999999], list ? [0.01, 0.99] : [1, 99]]), unit);
+      const column = cells(pick([make, make, plain(0, 0, 999, unit), plain(0, 1000, 99999, unit)]));
+      for (let r = 0; r < Math.min(2, rows); r += 1) column[r] = make(way);
       columns.splice(int(0, columns.length), 0, { cells: column });
     }
     columns.forEach((c, i) => { c.name = `N${i + 1}`; });

@@ -3,8 +3,9 @@
  *
  *  1. A cell shows a comma if only a decimal comma makes a number of it (12,5  1.234,56  1.234.567), a point if only a
  *     decimal point does (12.5  1,234.56). It is open if both do (1.234  1,234). Everything else shows nothing.
- *  2. A column is strong evidence for the sign that most of its known cells show, unless they may be lists (1,2) or
- *     chapters (1.1). Whatever else shows a sign is weak evidence; a single cell among words is only a doubt.
+ *  2. A column is strong evidence for a sign if two of its cells show it, most of the others are numbers or empty, and it can
+ *     be neither lists (1,2) nor chapters (1.1). One cell is enough if it tells what the sign in 1.234 does, as 1.234,50 and
+ *     0.567 do. Whatever else shows a sign is weak evidence, 12,50 EUR too; a single cell among words is only a doubt.
  *  3. Open cells are read with the sign of more strong columns, else of more weak ones, else as whole thousands; with the
  *     point where nothing shows a sign. A column that shows a sign itself keeps it, whatever the others say; only a single
  *     cell among open ones is a slip if a strong column or the caller says otherwise.
@@ -13,7 +14,8 @@
  *  5. In every other case each column with open cells is asked about, with both readings; also one that shows the other sign
  *     than the caller gave.
  *
- * So one odd cell or column can raise a question, but never silence one. README.md lists what nobody can see. Original code.
+ * So whatever speaks for the other sign, be it a single odd cell, raises the question. README.md lists what nobody can see.
+ * Original code.
  */
 const MISSING = new Set(['', '-', '–', '—', '.', '..', 'n/a', 'na', '#n/a', 'null', 'nan']);
 export const isMissing = (text) => MISSING.has(text.trim().toLowerCase());
@@ -72,9 +74,12 @@ const POSITION = /(?:^|[^\p{L}])(?:pos|position|item|ziffer|punkt|release|revisi
 const PARTS = { ',': /^\d+(?:,\s*\d+)+$/, '.': /^\d+(?:\.\d+)+$/ }; // 1,2,3 and 1.1.2, where they are no numbers
 const BRACKETS = /^\(.*\)$/; // (3,4) is a loss, or a place in a grid
 const HUNDREDS = /^[^\d.,]*[1-9]\d\d[^\d.,]*$/; // 950
-/** 12,50 EUR  CHF 12.50  12.5 kg  12,50 €/t  <0,05: a number in a unit that this kit does not read. Not 1.1 Earthworks. */
-const MEASURED = new RegExp(`^(?:[A-Z]{3} ?|[<>≤≥~≈±] ?)?([-+]?\\d[\\d.,'’ \u00A0\u2009\u202F]*?) ?`
-  + '(?:(?:[$€£¥₹₩]|\\p{L}{1,3}[²³]?)(?:/\\p{L}{1,3}[²³]?)?\\.?)?$', 'u');
+// A number with a short unit: CHF 12.50  12.5 kg  $12.50/ea  <0.05  12,50-. Not 1.1 Earthworks, USB 3.0 or 3.5. (a day).
+const BEFORE = '(?:[A-Z]{3}(?=.*[.,]\\d\\d(?!\\d))|[A-Z]{0,2}\\p{Sc}|(?:ca|Fr|Rs|kr)\\.?|[<>≤≥~≈±]) ?';
+const DIGITS = '[-+\u2212]?\\d(?:[\\d.,\'’ \u00A0\u2009\u202F]*\\d)?';
+const BEHIND = ' ?(?:[\\p{Sc}%‰°*]|\\p{L}{1,3}(?!\\p{L})[²³23]?\\.?)';
+const MEASURED = new RegExp(`^(?:${BEFORE})?${DIGITS}(?:${BEHIND}){0,2}(?: ?/ ?\\p{L}+[²³23]?\\.?)?-?$`, 'u');
+const CLOCK = /\d\.[0-5]\d ?(?:uhr|h|[ap]\.?m\.?)$/i; // 7.30 Uhr
 
 /** Whether a cell can only be a number, neither two of a list nor a chapter: -2,5  12,5 €  0,25  4,05  12,00  4805,10. */
 function onlyNumber(text, sign, sep) {
@@ -83,8 +88,23 @@ function onlyNumber(text, sign, sep) {
   const [, a, b] = pair;
   if (a === '0' && b.length > 1) return true;
   if (sign === '.') return a.length > 2 || b.length > 2;
-  if (sep === ';' && +a >= +b) return true; // people who part cells with ; write decimal commas, and a list goes up: 12,5 is none
+  // People who part cells with ; write decimal commas, and a list goes up: 12,5 is none.
+  if (sep === ';' && +a >= +b) return true;
   return (a.length > 3 && b.length < 4) || b === '00' || (/^0\d/.test(b) && a.length !== b.length);
+}
+
+/**
+ * The sign that a cell of words shows: a comma in 12,50 EUR, ab 12,50 €, 12,5 Stunden, 12,50- and 12,-, a point in 12.5 kg.
+ * 'perhaps' a comma: "Rooms 1,2" may be a list. Nothing in 5,5-dimethyl.
+ */
+function shownIn(cell) {
+  if (!/\d[.,][\d–—-]/.test(cell)) return '';
+  const text = cell.replace(/,[–—-]+/g, ',00').replace(/[()]/g, '');
+  const numbers = text.match(/\d[\d.,]*\d(?!\d|-\p{L})/gu) ?? [];
+  const commas = numbers.filter((t) => shownBy(t) === ',');
+  const measured = MEASURED.test(text);
+  if (commas.length) return measured || /\p{Sc}/u.test(text) || commas.some((t) => onlyNumber(t, ',', ';')) ? ',' : 'perhaps';
+  return numbers.some((t) => shownBy(t) === '.' && (t.includes(',') || (measured && !CLOCK.test(text)))) ? '.' : '';
 }
 
 /** 0,10 beside 7,9: one hand writes 7,90 or 0,1. These are places in a grid. */
@@ -94,25 +114,26 @@ function uneven(cells) {
 }
 
 /** What a column says for one sign: { voice, list: its first cell if it may be a list, price: all have two decimals }. */
-function evidence({ name, type, cells, signs, words, rows }, sign, sep) {
+function evidence({ name, type, cells, signs, words, rows, open }, sign, sep) {
   const shown = cells.filter((_, i) => signs[i] === sign);
   const n = shown.length;
   if (!n || (sign === '.' && CHAPTER.test(name))) return { voice: 0, list: null, price: false };
   const between = sign === ',' && sep === ',';
   const price = shown.every((c) => /[.,]\d\d\D*$/.test(c));
-  // Two cells, or half of them, that can only be numbers settle it, and so do prices, except between commas.
+  // Two cells, or half of them, that can only be numbers settle it. So do prices, except between commas, and 1.234 beside 12,5.
   const grid = sign === ',' && (shown.every((c) => BRACKETS.test(c)) || (sep !== ';' && uneven(shown)));
   const certain = shown.filter((c) => onlyNumber(c, sign, sep)).length;
-  const settled = type === 'number' || (!grid && (certain > 1 || certain * 2 >= n || (price && !between)));
+  const numbers = certain > 1 || certain * 2 >= n || (price && !between) || open?.includes(other(sign));
+  const settled = type === 'number' || (!grid && numbers);
   const list = sign === ',' && !settled ? shown[0] : null;
   const odd = words.length + signs.filter((s) => s === other(sign)).length;
   const parts = words.filter((w) => PARTS[sign].test(w)).length;
   if ((n === 1 && odd * 2 >= cells.length) || parts * 4 > cells.length) return { voice: DOUBT, list, price };
-  // Most cells: more than half, or half where 0.567 stands beside an open 1.234. One or two must fill the rows as well.
-  const twice = n * 2 + (signs.includes('open') && shown.every((c) => /[.,]\d{3}$/.test(c)) ? 1 : 0);
-  const most = twice > cells.length && (n > 2 || twice > rows);
+  // One cell may be a slip, unless it is the only line or tells what the sign in 1.234 does: 1.234,50 and 0.567 do.
+  const same = open && new RegExp(`[${/[.,]/.exec(open)}]\\d{3}(?!\\d)`);
+  const enough = n > 1 || rows === 1 || (same && shown.some((c) => same.test(c)));
   const doubtful = (sign === '.' && POSITION.test(name)) || (between && odd * 4 > cells.length);
-  if (!most || doubtful || !(settled || price)) return { voice: list ? LIST : WEAK, list, price };
+  if (!enough || odd * 2 >= cells.length || doubtful || !(settled || price)) return { voice: list ? LIST : WEAK, list, price };
   return { voice: settled ? SURE : STRONG, list, price };
 }
 
@@ -127,10 +148,10 @@ function look({ name, type, cells: known, rows }, sep) {
   const certain = Math.max(comma, point);
   const words = comma || point ? cells.filter((c, i) => !signs[i] && !numberOf(c, '.')) : [];
   const first = open ? cells[signs.indexOf('open')] : null;
-  const column = { name, type, cells, signs, words, rows };
+  const column = { name, type, cells, signs, words, rows, open: first };
   const says = { ',': evidence(column, ',', sep), '.': evidence(column, '.', sep) };
   // 12,50 EUR and 12.5 kg are no numbers here, but they show a sign all the same.
-  const measured = cells.filter((c, i) => !signs[i] && /\d[.,]\d/.test(c)).map((c) => shownBy(MEASURED.exec(c)?.[1] ?? ''));
+  const measured = cells.filter((_, i) => !signs[i]).map(shownIn);
   for (const sign of [',', '.']) {
     const n = measured.filter((s) => s === sign).length;
     if (n) says[sign].voice = Math.max(says[sign].voice, n > 1 ? WEAK : DOUBT);
@@ -142,7 +163,9 @@ function look({ name, type, cells: known, rows }, sep) {
   const parted = says[first?.includes('.') ? ',' : '.'];
   if (hundreds && hundreds * 4 >= certain) parted.voice = Math.max(parted.voice, WEAK);
   const own = comma === point ? null : comma > point ? ',' : '.';
-  return { says, open: certain > open ? null : first, own, proof: cells[signs.indexOf(own)], slip: certain === 1 && open > 2 };
+  const hint = measured.includes('perhaps');
+  const slip = certain === 1 && open > 2;
+  return { says, hint, open: certain > open ? null : first, own, proof: cells[signs.indexOf(own)], slip };
 }
 
 // ------------------------------------------------------------------ 3. to 5. the file
@@ -176,9 +199,11 @@ export function signsOf(columns, { sep, decimal }) {
   const backed = decimal || count(mark, STRONG) > 0;
   const signOf = (c) => (c.own && !(c.slip && backed) ? c.own : mark);
 
-  // 4. In a file with commas between its cells one expects the point, unless days like 13.01.2027 or "1.234 €" hint at a comma.
+  // 4. In a file with commas between its cells one expects the point, unless days like 13.01.2027, "1.234 €" or "Rooms 1,2" hint
+  // at a decimal comma.
   const dotted = columns.some((c) => c.cells.slice(0, 200).some((t) => DAY.test(t)));
-  const expected = (e, sign) => sign === '.' && sep === ',' && !(MONEY.test(e) ? e.includes('.') : dotted);
+  const hinted = all.some((c) => c.hint);
+  const expected = (e, sign) => sign === '.' && sep === ',' && !hinted && !(MONEY.test(e) ? e.includes('.') : dotted);
   const quiet = (e, sign) => !count(other(sign), DOUBT) && (count(sign, SURE) || expected(e, sign));
 
   // 5. Whether 1,2 is a list is asked too, unless another column is sure of the comma or nothing in the file hangs on it.
