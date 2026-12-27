@@ -230,9 +230,11 @@ def part_repeat(run: Run, only=None):
         return next(int(m['value']) for m in cdp.send('Performance.getMetrics')['metrics'] if m['name'] == 'Nodes')
 
     def left_over(enough):
-        """The count when `enough(before, now)`; a busy computer gives nodes back late, so up to five seconds are waited for that. What is kept for good stays."""
+        """The count when `enough(before, now)`; a busy computer gives nodes back late, so up to five seconds are waited for that, and
+        the browser keeps the item that lay under the mouse until the mouse moves again. What is kept for good stays."""
         now = nodes()
-        for _ in range(16):
+        for turn in range(16):
+            page.mouse.move(500 + turn % 2, 250)
             page.wait_for_timeout(300)
             before, now = now, nodes()
             if enough(before, now):
