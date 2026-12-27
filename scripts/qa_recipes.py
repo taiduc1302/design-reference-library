@@ -193,7 +193,7 @@ def calendar(browser, base: str, folder: Path, check) -> None:
     other.wait_for_function("document.querySelectorAll('tbody tr').length === 4")
     check('document-calendar: an address that names nobody is told', 'is left out: "Nobody"' in other.locator('.said').inner_text(), other.locator('.said').inner_text())
     other.close()
-    page.locator('.cell.late').first.click()
+    page.locator('.cell.due').first.click()
     refusals = page.evaluate("""() => { const e = document.querySelector('dialog [name=arrived]'); e.type = 'text'; return ['yesterday', '2027-02-29', '2027-03-01', '2027-02-26'].map((v) => { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); return e.validationMessage; }); }""")
     page.keyboard.press('Escape')
     check('document-calendar: where a browser takes the day as plain text, the page refuses what is no day or after today', all('2027-02-26' in r for r in refusals[:3]) and refusals[3] == '', refusals)
