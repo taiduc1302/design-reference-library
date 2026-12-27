@@ -6,7 +6,7 @@
 
 Serves this checkout on 127.0.0.1 with a free port and opens it in Chromium (Python Playwright). Each page is checked
 at 1440, 1024, 768, 390 and 320 px, and with dark colours, forced colours and reduced motion:
-no page errors, no failed or foreign request, no horizontal page overflow, a visible focus mark on every control that
+no page errors, no failed or foreign request, no horizontal page overflow, fields that can be seen, a visible focus mark on every control that
 Tab reaches, a new control with each of the first 12 presses of Tab, a live region where results change, no running
 animation under reduced motion.
 The Knowledge Explorer is also checked for search, filters, empty state, paging, source links, catalogues that fail to
@@ -33,6 +33,18 @@ MODES = [(f'{w}', {'viewport': {'width': w, 'height': h}}) for w, h in ((1440, 9
     ('forced-colors', {'viewport': {'width': 1024, 'height': 768}, 'forced_colors': 'active'}),
     ('reduced-motion', {'viewport': {'width': 390, 'height': 844}, 'reduced_motion': 'reduce'}),
 ]
+# How well the words of an empty field and the edge that shows where a field is stand out from their ground.
+FIELDS_JS = """() => {
+    const pen = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true });
+    const over = (top, under) => { pen.fillStyle = `rgb(${under})`; pen.fillRect(0, 0, 1, 1); pen.fillStyle = top; pen.fillRect(0, 0, 1, 1); return [...pen.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+    const ground = (e) => e ? over(getComputedStyle(e).backgroundColor, ground(e.parentElement)) : [255, 255, 255];
+    const lum = (c) => { const [r, g, b] = c.map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return Math.round((x + 0.05) / (y + 0.05) * 100) / 100; };
+    return [...document.querySelectorAll('input, select')].filter((e) => e.checkVisibility() && !/checkbox|radio/.test(e.type)).map((e) => {
+      const s = getComputedStyle(e); const own = ground(e); const around = ground(e.parentElement);
+      return { name: e.id || e.getAttribute('aria-label') || e.tagName, words: e.placeholder ? ratio(over(getComputedStyle(e, '::placeholder').color, own), own) : null, edge: Math.max(ratio(over(s.borderTopColor, around), around), ratio(own, around)) };
+    });
+}"""
 FOCUS_JS = """() => {
     const e = document.activeElement; if (!e || e === document.body) return null;
     const s = getComputedStyle(e);
@@ -78,6 +90,9 @@ def check_modes(browser, base, name, check):
         over = page.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth')
         check(f'{name} {mode}: no horizontal overflow', over <= 0, f'{over} px')
         check(f'{name} {mode}: live region present', page.locator(live).count() > 0)
+        if mode in ('1440', 'dark'):
+            pale = [f for f in page.evaluate(FIELDS_JS) if (f['words'] or 99) < 4.5 or f['edge'] < 3]
+            check(f'{name} {mode}: the words of an empty field have a contrast of 4.5, the edge of a field 3', not pale, pale[:3] or '')
         if mode == 'reduced-motion':
             running = page.evaluate("document.getAnimations().filter((a) => a.playState === 'running').length")
             check(f'{name} {mode}: nothing animates', running == 0, f'{running} running')
@@ -202,6 +217,10 @@ def check_knowledge(browser, base, check):
     page.keyboard.press('Enter')
     check('knowledge 390 keys: more records, and the focus stays', page.locator('#cards article').count() > shown and at() in ('more', 'results'), at())
     check('knowledge 390 keys: no errors, failed or foreign requests', not any(log.values()), {k: v[:2] for k, v in log.items() if v} or '')
+    page.click('header a >> nth=1')
+    page.wait_for_url('**/PRIORITIES.md')
+    check('knowledge: the head leads to the priorities', 'riorit' in page.locator('body').inner_text(), page.url)
+    page.go_back(wait_until='load')
     page.click('header a >> nth=0')
     page.wait_for_load_state('load')
     check('knowledge: the head leads to the overview, and Back returns', page.url.rstrip('/').endswith('/gallery') and bool(page.go_back(wait_until='load')) and page.url.endswith('/knowledge.html'), page.url)

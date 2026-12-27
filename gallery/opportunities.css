@@ -22,7 +22,7 @@ h1 { font-size: clamp(30px, 5vw, 53px); letter-spacing: -.045em; line-height: 1.
 h2 { margin: 0 0 18px; font-size: 20px; letter-spacing: -.02em; }
 .filter-grid { display: grid; grid-template-columns: 1.5fr repeat(4, minmax(110px, 1fr)); gap: 12px; align-items: end; }
 .field { display: flex; flex-direction: column; gap: 7px; font-size: 12px; font-weight: 700; }
-.field input, .field select { width: 100%; min-width: 0; height: 44px; border: 1px solid #9ca7ba; border-radius: 8px; background: white; color: var(--ink); padding: 0 10px; font-size: 13px; font-weight: 400; }
+.field input, .field select { width: 100%; min-width: 0; height: 44px; border: 1px solid #8791a0; border-radius: 8px; background: white; color: var(--ink); padding: 0 10px; font-size: 13px; font-weight: 400; }
 .clear-button { min-height: 44px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-muted); cursor: pointer; padding: 8px; font-size: 13px; font-weight: 700; }
 .clear-button:hover { background: var(--accent-soft); }
 .results-head { display: flex; align-items: start; justify-content: space-between; gap: 20px; }
@@ -77,4 +77,10 @@ td a { color: #224ac1; font-weight: 700; }
   .priority-high { color: #ffb69c; }
   .priority-medium { color: #f5d18d; }
   .skip-link { background: var(--ink); color: var(--canvas); }
+}
+
+/* A finger: letters that do not make a phone zoom into the field, links as high as a fingertip without moving their line. */
+@media (pointer: coarse) {
+  .field input, .field select { font-size: 16px; }
+  .header-inner a, .results-head a, td a { display: inline-block; padding-block: 14px; margin-block: -14px; }
 }

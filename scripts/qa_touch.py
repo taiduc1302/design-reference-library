@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""The kits and the recipes as a phone and a tablet would use them: a finger taps, swipes and pans, nothing works by hover alone, targets are
-24 px at least and 44 px where the main thing is done, a field does not make the phone zoom in, a panel scrolls without the page behind it,
-turning the phone keeps what was there, and text at 200 % stays inside.
+"""The kits, the recipes and the pages of the gallery as a phone and a tablet would use them: a finger taps, swipes and pans, nothing works by
+hover alone, targets are 24 px at least and 44 px where the main thing is done, a field does not make the phone zoom in, a panel scrolls
+without the page behind it, turning the phone keeps what was there, and text at 200 % stays inside.
 
     python scripts/qa_touch.py [--only targets,charts]        # Chromium: also swipes and pinches, sent as the browser gets them from a screen
     python scripts/qa_in_browser.py webkit qa_touch.py        # WebKit: taps, sizes, turning; a swipe cannot be sent there and is counted as not run
@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / '.qa-output' / 'touch'
 PHONE, TABLET = 'iPhone 13', 'iPad Mini'
 KITS = 'components/kit/'
-# Every page of the kits and the recipes, and what must be opened on it to see all its targets.
+# Every page of the kits, the recipes and the gallery, and what must be opened on it to see all its targets.
 PAGES = {
     f'{KITS}charts/examples/gallery.html': [], f'{KITS}dashboard/examples/items.html': [], f'{KITS}dashboard/examples/ferry-dashboard.html': ['[aria-label^="Filters"]'],
     f'{KITS}deck/examples/deck.html': [], f'{KITS}diagram/examples/gallery.html': [], f'{KITS}forms/examples/form.html': ['.kf-send'], f'{KITS}icons/examples/gallery.html': [],
@@ -34,10 +34,13 @@ PAGES = {
     f'{KITS}print/examples/documents.html': [], f'{KITS}schedule/examples/schedule.html': [], f'{KITS}site/examples/site.html': ['a.ku-enlarge'], f'{KITS}site/examples/site.html?page=article': ['a.ku-enlarge'],
     f'{KITS}skeleton/examples/skeleton.html': [], f'{KITS}tour/examples/tour.html': ['.help'], f'{KITS}type/examples/specimen.html': [],
     **{f'recipes/{p.parent.name}/index.html': [] for p in sorted(ROOT.glob('recipes/*/index.html'))},
+    'gallery/index.html': [], 'gallery/knowledge.html': ['.card summary'], 'gallery/opportunities.html': [], 'gallery/workbench.html': ['details summary'], 'gallery/fidelity.html': ['.details summary'], 'components/demo/index.html': [],
 }
 # What a page is there for: to go on, to send, to choose, to close. Everything else needs 24 px and is listed when it is under 44.
 MAIN = ('.kf :is(button, select, textarea), .kf input:not([type=radio], [type=checkbox]), .kf-choice label, .ku :is(nav a, .ku-first, .ku-second, summary), .ku-look-bar button, .ko-button, .ko-item, .ko-tab, .kg-button, .kk-bar button, '
-        '.kx-buttons button, .kx-key button, .kd-table__btn, .kd-table__search input, .kd-table__sortby select, .kd-filter__btn, .kd-empty__btn, .cty-close, .cty-nav__item, .cty-ico')
+        '.kx-buttons button, .kx-key button, .kd-table__btn, .kd-table__search input, .kd-table__sortby select, .kd-filter__btn, .kd-empty__btn, .cty-close, .cty-nav__item, .cty-ico, '
+        '#filters :is(input, select, button), #more, #retry, .items :is(input, select), .tools select, #widths label, .actions button, .load, .hero-actions a, .dr-button, .dr-table__search')
+# A port in the fidelity gallery (.live-host) keeps the sizes of its source, and a link that jumps over the head shows with a keyboard only.
 AUDIT = """(main) => {
   const own = (e) => { const all = new Set([e, ...(e.labels ?? [])]); return (n) => { for (; n; n = n.parentElement) if (all.has(n)) return true; return false; }; };
   const name = (e) => { const c = String(e.className?.baseVal ?? e.className ?? '').split(' ')[0]; return e.tagName.toLowerCase() + (c ? `.${c}` : '') + (e.type && e.type !== 'button' ? `[${e.type}]` : ''); };
@@ -45,7 +48,7 @@ AUDIT = """(main) => {
   const out = { small: {}, main: {}, listed: {}, zoom: {}, over: document.documentElement.scrollWidth - document.documentElement.clientWidth, seen: 0 }; const add = (k, e, what) => { (out[k][name(e)] ??= []).push(`${what} "${said(e)}"`); };
   const top = [...document.querySelectorAll('dialog:modal, [popover]:popover-open')].pop();
   for (const e of document.querySelectorAll('a[href], button, input, select, textarea, summary, label:has(input), [tabindex="0"]:is([role=button], [role=tab], [role=option]), [role=menuitem], [role=option]')) {
-    if (!e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && !e.labels?.length || e.disabled || e.closest('[inert], .ku-skip') || top && !top.contains(e)) continue;
+    if (!e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && !e.labels?.length || e.disabled || e.closest('[inert], .ku-skip, .skip, .skip-link, .live-host') || top && !top.contains(e)) continue;
     if (e.matches('select, textarea, input:not([type=radio], [type=checkbox], [type=range], [type=file], [type=color], [type=submit], [type=button])') && parseFloat(getComputedStyle(e).fontSize) < 16) add('zoom', e, getComputedStyle(e).fontSize);
     if (e.tagName === 'LABEL' && !e.matches(main)) continue;
     // A link in a line of text has the height of its line.
@@ -296,6 +299,13 @@ def part_overlays(t: Touch):
     page.touchscreen.tap(300, 500)
     page.wait_for_timeout(150)
     t.check('menu: a tap beside it closes it', page.locator('.ko-menu').count() == 0)
+
+    page.evaluate("""() => { const b = document.querySelector('#open'); const icon = b.cloneNode(); icon.id = 'print'; icon.innerHTML = '<svg width="20" height="20"></svg>'; icon.onclick = () => { window.printed = (window.printed ?? 0) + 1; };
+      b.after(icon); O.attachTooltip(icon, { text: 'Print the plan', names: true, delay: 100 }); }""")
+    named = page.get_by_role('button', name='Print the plan').count()
+    page.locator('#print').tap()
+    page.wait_for_timeout(600)
+    t.check('tooltip: a tap does the work of the button and leaves no tooltip; the button has its name without it', named == 1 and page.evaluate("window.printed === 1 && !document.querySelector('.ko-tip:popover-open')"), (named, page.evaluate('window.printed')))
 
     page.evaluate("void toaster.show({ text: 'Plan saved', duration: 1200 })")
     tap(page, '.ko-toast__text')
