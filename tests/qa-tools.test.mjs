@@ -96,3 +96,30 @@ out = {'captures': q.CAPTURES, **{name: q.capture_again(*args) for name, args in
   assert.deepEqual(value, { captures: 3, 'blocks only, within the limit': true, 'no block differs': false, 'only the known blocks differ': false,
     'one more than the known blocks': true, 'over the pixel limit': false, 'a measure without a block rule': false, 'such a measure over its limit': false });
 });
+
+test('visual regression: one shade and one pixel count, a second way of drawing does not', { skip }, (t) => {
+  if (run('-c', 'import PIL, numpy').status !== 0) return t.skip('NOT_RUN: Pillow and numpy are not installed');
+  const out = ask(`
+import io
+from PIL import Image, ImageDraw
+from visual_regression import judge, chosen
+def png(box=(10, 10, 30, 20), ink=(29, 78, 216), size=(100, 80), dot=None):
+    im = Image.new('RGB', size, 'white'); d = ImageDraw.Draw(im); d.rectangle(box, fill=ink)
+    if dot: d.point((90, 70), fill=dot)
+    held = io.BytesIO(); im.save(held, 'PNG'); return held.getvalue()
+def told(a, b):
+    r = judge(a, b); r.pop('mask', None); return r
+a = png()
+out = {'same': told([a], [png()]), 'shade': told([a, a], [png(ink=(29, 78, 217))] * 2), 'shift': told([a, a], [png(box=(11, 10, 31, 20))] * 2), 'taller': told([a], [png(size=(100, 90))]),
+  'two ways': told([a, png(dot='red')], [png(dot='blue'), a]), 'restless': told([a, png(dot='red')], [png(dot='blue'), png(dot='green')]),
+  'restless and moved': told([a, png(dot='red')], [png(box=(11, 10, 31, 20), dot='blue'), png(box=(11, 10, 31, 20), dot='green')]),
+  'only': chosen(['kit-map', 'recipe article', 'page gallery/index.html', 'page components/kit/map/examples/map.html'], 'kit-map,recipes,gallery')}`);
+  assert.deepEqual([out.same.is, out['two ways'].is, out.restless.is], ['same', 'same', 'unsteady']);
+  assert.deepEqual([out.shade.is, out.shade.pixels, out.shade.most, out.shade.box], ['changed', 21 * 11, 1, [10, 10, 31, 21]]);
+  assert.deepEqual([out.shift.is, out.shift.pixels, out.shift.box], ['changed', 22, [10, 10, 32, 21]]);
+  assert.deepEqual([out.taller.is, out.taller.pixels, out.taller.sizes], ['changed', 1000, [[100, 80], [100, 90]]]);
+  assert.deepEqual([out['restless and moved'].is, out['restless and moved'].pixels], ['changed', 22]);
+  assert.deepEqual(out.only, ['kit-map', 'recipe article', 'page gallery/index.html']);
+  const calls = [[['HEAD', '--only', 'nope'], /nope/], [['nope-1'], /no such commit: nope-1/], [[], /name the commit/]];
+  for (const [args, words] of calls) { const done = run('scripts/visual_regression.py', ...args); assert.equal(done.status, 2, args.join(' ')); assert.match(done.stderr, words); }
+});
