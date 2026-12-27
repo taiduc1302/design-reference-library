@@ -239,7 +239,9 @@ test('1.234 or 1234: for each condition of the rule a file that hangs on it', ()
   ['Ort;Breite;Einwohner / Bonn;50,7374;330.579 / Ulm;48,4011;126.405', 'Ort Bonn, Breite 50.7374, Einwohner 330579'],
   ['Date;Rooms;Weight / 2027-01-13;999,1000;1.234 / 2027-01-14;998,1001;2.345', 'Rooms 999.1 ?, Weight 1234 ?'],
   ['Date,Cell,Weight / 2027-01-13,"125,5",1.234 / 2027-01-14,"130,7",2.345', 'Cell 125.5 ?, Weight 1234 ?'],
-  // One word in five takes nothing away from a strong column between commas, two in five make of one 12,50 no more than weak evidence.
+  // One word in five takes nothing away from a strong column between commas, one in three does. Two in five make of one 12,50 no more than
+  // weak evidence.
+  ['Date,Cell,Weight / 2027-01-13,"0,12",1.234 / 2027-01-14,"4,05",2.345 / 2027-01-15,all,3.456', 'Cell 0,12 !, Weight 1234 ?'],
   ['Date,Rate,Umsatz / 2027-01-13,"0,25",1.234 / 2027-01-14,"0,35",2.345 / 2027-01-15,"0,45", / 2027-01-16,"0,55", / 2027-01-17,ok,',
     'Rate 0,25 !, Umsatz 1234'],
   ['Date;Wert;Umsatz / 2027-01-13;ok;1.234 / 2027-01-14;ok;2.345 / 2027-01-15;12,50; / 2027-01-16;7; / 2027-01-17;8;', 'Wert ok !, Umsatz 1234 ?'],
@@ -409,6 +411,8 @@ const WAYS = [
   { name: 'plain comma', mark: ',', group: '', days: ['Y-M-D', 'D.M.Y'], seps: [';', '\t', ','] },
 ];
 
+const LISTS = ['Floors', 'Pair', 'Cell', 'Seasons', 'Trades'];
+
 function maker(seed) {
   const rnd = random(seed); const int = (a, b) => a + Math.floor(rnd() * (b - a + 1)); const pick = (list) => list[int(0, list.length - 1)];
   const write = (value, places, { mark, group }) => {
@@ -487,11 +491,12 @@ function maker(seed) {
   };
   /** A number that is written in the other way; not 1.234,50, which tells what the sign in a 1.234 beside it does. */
   const wrong = ({ way }) => { const mark = way.mark === '.' ? ',' : '.'; return pick([`0${mark}00`, `9${mark}99`, `0${mark}5`, `-1${mark}5`, `9${mark}99 €`]); };
-  /** The same file with one cell that does not belong there. */
-  function oddCell(f) {
-    const columns = f.columns.map((c) => ({ ...c, cells: [...c.cells] })); const spoilt = pick(columns);
-    spoilt.cells[int(0, f.days.length - 1)] = [null, pick([wrong(f), wrong(f), 'auf Anfrage', '1,2,3', '1.2.3', '10.0.0.1']), true];
-    return { ...f, columns, spoilt };
+  /** The same file with one cell that does not belong there; blank: with nothing in this cell; known: how many cells of its column are not empty. */
+  function oddCell(f, at = int(0, f.columns.length - 1)) {
+    const line = int(0, f.days.length - 1);
+    const put = (cell) => ({ ...f, columns: f.columns.map((c, i) => (i === at ? { ...c, cells: c.cells.map((old, r) => (r === line ? cell : old)) } : c)) });
+    const after = put([null, pick([wrong(f), wrong(f), 'auf Anfrage', '1,2,3', '1.2.3', '10.0.0.1']), true]);
+    return { ...after, blank: put([null, '']), known: after.columns[at].cells.filter(([, t]) => t !== '').length };
   }
   /** The same file with one cell or one column that does not belong there. */
   function spoil(f) {
@@ -503,8 +508,8 @@ function maker(seed) {
     })));
   }
   /** The same file with columns of texts: one, or two that stand together, as the places on the earth and the hours do. */
-  function texts(f) {
-    const [name, make] = pick(Object.entries(odd)); const second = { Breite: 'Ost', Ost: 'Breite', Anfang: 'Feierabend', Feierabend: 'Anfang' }[name];
+  function texts(f, among = Object.keys(odd)) {
+    const name = pick(among); const make = odd[name]; const second = { Breite: 'Ost', Ost: 'Breite', Anfang: 'Feierabend', Feierabend: 'Anfang' }[name];
     return second ? beside(beside(f, name, make), second, odd[second]) : beside(f, name, make);
   }
   return { file, spoil, oddCell, texts };
@@ -563,10 +568,11 @@ test('no number is wrong by a thousand without a question, and odd cells or colu
 test('one odd cell among three or more never turns a right number into a wrong one without a question, even where no other cell shows a sign', () => {
   const { file, texts, oddCell } = maker(SEED + 5); const faults = [];
   for (let n = 0; n < FILES; n += 1) {
-    const before = n % 3 ? texts(file(false)) : file(false); const after = oddCell(before);
-    if (after.spoilt.cells.filter(([, t]) => t !== '').length < 3) continue;
-    const was = read(before).columns; const r = read(after);
-    for (const [name, c] of r.columns) if (was.get(name).right && !c.right && !c.named) faults.push(about(`${name}, ${before.way.name}`, r));
+    // In every third file it stands anywhere, in the others in a column of lists.
+    const g = n % 3 ? texts(file(false), LISTS) : texts(file(false));
+    const f = n % 3 ? oddCell(g, g.columns.findIndex((c) => LISTS.includes(c.name))) : oddCell(g); if (f.known < 3) continue;
+    const was = read(f.blank).columns; const r = read(f);
+    for (const [name, c] of r.columns) if (was.get(name).right && !c.right && !c.named) faults.push(about(`${name}, ${f.way.name}`, r));
   }
   none(faults);
 });
