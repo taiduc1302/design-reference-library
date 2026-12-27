@@ -1,0 +1,335 @@
+/**
+ * Is 1.234 in a file 1.234 or 1234? The rule stands in components/kit/data/numbers.mjs. Here are the files that readers found wrong,
+ * the forms that nobody can see, and a generator of files whose truth is known. All data is invented.
+ * To search longer:  FILES=100000 SEED=7 node --test components/tests/kit-data-numbers.test.mjs
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readCsv } from '../kit/data/index.mjs';
+
+// ------------------------------------------------------------------ files with a name
+/** What came out, in one line: the first value of each column but the dates; "?" where a question names the column, "!" where a word about its text does. */
+function outcome(csv, options) {
+  const { columns, rows, warnings } = readCsv(csv, options);
+  return columns.filter((c) => c.type !== 'date').map((c) => {
+    const said = warnings.filter((w) => w.startsWith(`column "${c.name}"`)).join();
+    return `${c.name} ${rows[0][c.name]}${/decimal: "/.test(said) ? ' ?' : said ? ' !' : ''}`;
+  }).join(', ');
+}
+/** A file stands in one line here, with " / " for the end of a line. */
+const check = (cases) => { for (const [file, expected, options] of cases) assert.equal(outcome(file.replaceAll(' / ', '\n'), options), expected, file); };
+/** Forty lines: (number of the line, its day) → the line. */
+const forty = (head, line) => [head, ...Array.from({ length: 40 }, (_, i) => line(i, `2027-01-${String(1 + (i % 28)).padStart(2, '0')}`))].join('\n');
+
+test('1.234 or 1234: files of the first two readings, lists beside costs, thousands beside prices', () => check([
+  ['Id,Floors,Cost / 1,"1,2","1,200" / 2,"1,3","1,350"', 'Id 1, Floors 1.2 ?, Cost 1200 ?'],
+  ['Id,Floors,Cost / 1,"1,2","1,234" / 2,"2,3","5,678" / 3,4,"12,000" / 4,,900', 'Id 1, Floors 1.2 ?, Cost 1234 ?'],
+  ['Id,Floors,Cost / 1,1-2,"1,200" / 2,1-3,"1,350"', 'Id 1, Floors 1-2, Cost 1200'],
+  ['Floors,Rent,Area / "1,2","1,200",85.5 / "3,4","1,350",90.0', 'Floors 1.2 ?, Rent 1200 ?, Area 85.5'],
+  ['Datum,Kapitel,Preis,Rabatt,Umsatz / 13.01.2027,1.1,"12,50","3,5",1.234 / 14.01.2027,1.2,"9,99","4,5",2.500',
+    'Kapitel 1.1, Preis 12.5, Rabatt 3.5 ?, Umsatz 1234 ?'],
+  ['Ort,Breite,Preis,Rabatt,Gewicht / Berlin,52.52,"12,50","3,5","4,560" / Bonn,50.73,"9,99","4,5","3,120"',
+    'Ort Berlin, Breite 52.52, Preis 12.5 ?, Rabatt 3.5 ?, Gewicht 4.56 ?'],
+  ['A,B,C,D / "1,2","3,4",1.1,"4,560"', 'A 1.2 ?, B 3.4 ?, C 1.1, D 4560 ?'],
+  ['A,C,D / "12,50",1.1,1.234', 'A 12.5 ?, C 1.1, D 1234 ?'],
+  ['A,B,C,D / "0,50","3,4",1.1,"4,560"', 'A 0.5, B 3.4, C 1.1, D 4.56 ?'],
+  ['Preis,Gewicht / "12,50","4,560" / "9,99","3,120"', 'Preis 12.5 ?, Gewicht 4.56 ?'],
+  ['Preis,Gewicht,X / "12,50","4,560","5,3e-7" / "9,99","3,120","4,1e-7"', 'Preis 12.5, Gewicht 4.56, X 5.3e-7'],
+  ['Preis,Kurs,Breite / "12,50",1.085,52.52 / "9,99",1.092,48.13', 'Preis 12.5 ?, Kurs 1085 ?, Breite 52.52'],
+  ['Datum,Preis / 2027-01-05,"12,50" / 2027-01-06,"9,99" / 2027-01-07,"1234,00"', 'Preis 12.5 ?'],
+  ['Datum,Menge,Preis / 2027-01-05,"0,5","12,50" / 2027-01-06,"1.234,5","9,99"', 'Menge 0.5, Preis 12.5'],
+  ['Floors\tWeight / 1,2\t1.234 / 3,4\t2.345', 'Floors 1.2 ?, Weight 1234 ?'],
+  ['Floors\tWeight\tPrice / 1,2\t1.234\t10.50 / 3,4\t2.345\t9.95', 'Floors 1.2 ?, Weight 1.234 ?, Price 10.5'],
+  ['Units\tPrice / 1,234\t10.50 / 2,345\t9.95', 'Units 1234, Price 10.5'],
+  ['Name;Units;Price / A;1,234;10.50 / B;2,100;9.95', 'Name A, Units 1234, Price 10.5'],
+  ['Day,Umsatz / 13.01.2027,1.234 / 14.01.2027,2.500', 'Umsatz 1.234 ?'],
+  ['Day,Umsatz / 2027-01-13,1.234 € / 2027-01-14,2.500 €', 'Umsatz 1.234 ?'],
+  ['Ort;Umsatz / A;1.234 / B;950 / C;2.100', 'Ort A, Umsatz 1234 ?'],
+  ["D;V;Kurs / 2027-01-05;1'234.50;1.085 / 2027-01-06;12.50;1.092", 'V 1234.5, Kurs 1.085'],
+  ["D;V;W / 2027-01-05;1'234.50;1,5 / 2027-01-06;2'012.50;2,5", 'V 1234.5, W 1.5 ?'],
+  ['D|V / 2027-01-05|1,234 / 2027-01-06|12,000', 'V 1234 ?'],
+]));
+
+test('1.234 or 1234: files of the third reading, years, rooms, notes, addresses, levels', () => check([
+  ['Date,Seasons,Weight / 2027-01-13,"2019,2020",1.234 / 2027-01-14,"2021,2022",2.345', 'Seasons 2019.202 ?, Weight 1234 ?'],
+  ['Date;Seasons;Weight / 2027-01-13;2019,2020;1.234 / 2027-01-14;2021,2022;2.345', 'Seasons 2019.202 ?, Weight 1234 ?'],
+  ['Date,Seasons,Cost / 2027-01-13,"2019,2020","1,234" / 2027-01-14,"2021,2022","2,345"', 'Seasons 2019.202 ?, Cost 1234 ?'],
+  ['Date,Seasons,Weight / 2027-01-13,"2019,2020",1.234 / 2027-01-14,2021,2.345 / 2027-01-15,"2019,2020,2021",2.345',
+    'Seasons 2019,2020 !, Weight 1.234 ?'],
+  ['Date,Hours,Years,Weight / 2027-01-13,7.5,"2019,2020",1.234 / 2027-01-14,8.25,"2021,2022",2.345',
+    'Hours 7.5, Years 2019.202 ?, Weight 1234 ?'],
+  ['Date,Extensions,Hours / 2027-01-13,"4012,4015",1.250 / 2027-01-14,"4013,4016",2.500', 'Extensions 4012.4015 ?, Hours 1250 ?'],
+  ['Date,Rooms,Cost,Rate / 2027-01-13,"1201,1305","1,234",10.50 / 2027-01-14,"1402,1403","2,345",9.95',
+    'Rooms 1201.1305 ?, Cost 1234 ?, Rate 10.5'],
+  ['Date,Seats,Cost,Rate / 2027-01-13,"12,14","1,234",10.50 / 2027-01-14,"16,18","2,345",9.95', 'Seats 12.14 ?, Cost 1234 ?, Rate 10.5'],
+  ['Date,Trades,Hours / 2027-01-13,"01,02",1.250 / 2027-01-14,"03,04",2.500', 'Trades 01,02, Hours 1.25'],
+  ['Date,Codes,Weight / 2027-01-13,"A,B",1.234 / 2027-01-14,"3,04",2.345', 'Codes A,B !, Weight 1.234 ?'],
+  ['Date,Q3,Seconds / 2027-01-13,"1,3",1.250 / 2027-01-14,"0,2",2.125', 'Q3 1.3 ?, Seconds 1250 ?'],
+  ['Date,Note,Seconds / 2027-01-13,ok,1.234 / 2027-01-14,"0,5",2.345', 'Note ok !, Seconds 1.234 ?'],
+  ['Date,Client,Seconds / 2027-01-13,10.0.0.1,1.234 / 2027-01-14,192.168.100.200,2.345', 'Client 10.0.0.1, Seconds 1.234'],
+  ['Date,Client,Seconds / 2027-01-13,192.168.100.201,1.234 / 2027-01-14,192.168.100.200,2.345', 'Client 192.168.100.201, Seconds 1.234'],
+  ['Date;Client;Seconds / 2027-01-13;192.168.100.201;1.234 / 2027-01-14;192.168.100.200;2.345', 'Client 192.168.100.201, Seconds 1.234 ?'],
+  ['Date,Level,Price,Volume / 2027-01-13,1.23,"0,25",1.234 / 2027-01-14,1.35,"0,35",2.345', 'Level 1.23, Price 0.25, Volume 1234 ?'],
+  ['Date,Weight per item,Fee,Mass / 2027-01-13,1.23,"$2,50",1.234 / 2027-01-14,1.35,"$3,50",2.345',
+    'Weight per item 1.23, Fee 2.5, Mass 1234 ?'],
+  ['Datum;Water level;Flow / 13.01.2027;1.23;1.234 / 14.01.2027;1.35;2.345', 'Water level 1.23, Flow 1.234'],
+  ['Datum,Preis / 2027-01-05,"4805,10" / 2027-01-06,"2623,45"', 'Preis 4805.1'],
+  ['Datum,Preis,W / 2027-01-05,"4,05",1.234 / 2027-01-06,"2,15",2.345', 'Preis 4.05, W 1234'],
+  ['Preis;Kurs;Breite / 12,50;1.085;52.52 / 9,99;1.092;48.13', 'Preis 12.5, Kurs 1085 ?, Breite 52.52'],
+  ['Preis;Kurs;Breite / 12,50;1.085;52.52 / 9,99;1.092;48.13', 'Preis 12.5, Kurs 1.085, Breite 52.52', { decimal: '.' }],
+  ['Preis;Kurs;Breite / 12,50;1.085;52.52 / 9,99;1.092;48.13', 'Preis 12.5, Kurs 1085, Breite 52.52', { decimal: ',' }],
+  ['Date;V / 2027-01-13;12,50 / 2027-01-14;1,250', 'V 12.5 !', { decimal: '.' }],
+  ['Date;V / 2027-01-13;1.234 / 2027-01-14;12.50 / 2027-01-15;1,500', 'V 1.234 ?'],
+  ['Date;V / 2027-01-13;12,50 / 2027-01-14;12,75 / 2027-01-15;1.500 / 2027-01-16;3.25', 'V 12,50 !'],
+  ['Date\tV / 2027-01-13\t(1,234) / 2027-01-14\t2,345.5', 'V -1234 ?'],
+]));
+
+test('1.234 or 1234: files of the fourth reading, one odd cell, words among prices, positions, brackets', () => {
+  for (const odd of ['0.00', '9.99', '"1,2,3"']) {
+    const { rows, warnings } = readCsv(forty('Datum,Preis,Umsatz', (i, day) => `${day},${i === 6 ? odd : '"12,50"'},1.234`));
+    assert.equal(rows[0].Umsatz, 1234, odd); assert.match(warnings.join(), /"Preis" stays text because of 1 of 40 cells, the first in line 8/);
+    assert.match(warnings.join(), /"Umsatz": "1\.234" is read with "\." between thousands; if that is right, set decimal: ",", if not, set decimal: "\."/);
+  }
+  check([
+    ['Date,Preis,Umsatz / 2027-01-13,"0,50",1.234 / 2027-01-14,9.99,2.345 / 2027-01-15,"8,25",3.456 / 2027-01-16,"8,25",3.456',
+      'Preis 0,50 !, Umsatz 1234 ?'],
+    ['Date;Preis;Umsatz / 2027-01-13;0,50;1.234 / 2027-01-14;9.99;2.345 / 2027-01-15;8,25;3.456 / 2027-01-16;8,25;3.456',
+      'Preis 0,50 !, Umsatz 1234 ?'],
+    ['Date;Preis;Umsatz / 2027-01-13;auf Anfrage;1.234 / 2027-01-14;12,50;2.345', 'Preis auf Anfrage !, Umsatz 1.234 ?'],
+    ['Date;Preis;Umsatz / 2027-01-13;auf Anfrage;1.234 / 2027-01-14;12,50;2.345 / 2027-01-15;auf Anfrage;3.456 / 2027-01-16;9,50;1.500',
+      'Preis auf Anfrage !, Umsatz 1234 ?'],
+    ['Date,Note,Price,Volume / 2027-01-13,ok,"0,25",1.234 / 2027-01-14,10.5,"0,35",2.345 / 2027-01-15,late,"0,45",3.456',
+      'Note ok, Price 0.25, Volume 1234 ?'],
+    ['Datum;Position;Satz;Umsatz / 2027-01-13;1.1;12,5;1.234 / 2027-01-14;1.2;9,5;2.345', 'Position 1.1, Satz 12.5, Umsatz 1234 ?'],
+    ['Datum;LV-Pos;Satz;Umsatz / 2027-01-13;1.1;12,5;1.234 / 2027-01-14;1.2;9,5;2.345', 'LV-Pos 1.1, Satz 12.5, Umsatz 1234 ?'],
+    ['Datum,Position,Preis,Umsatz / 2027-01-13,1.1,"12,50",1.234 / 2027-01-14,1.2,"9,50",2.345',
+      'Position 1.1, Preis 12.5 ?, Umsatz 1234 ?'],
+    ['Date;Floors;Weight / 2027-01-13;1,2;1.234 / 2027-01-14;3,4;2.345', 'Floors 1.2 ?, Weight 1234 ?'],
+    ['Date;Floors;Weight / 2027-01-13;1,2;1.234 / 2027-01-14;3,4;2.345', 'Floors 1,2 !, Weight 1.234', { decimal: '.' }],
+    ['Date\tFloors\tWeight / 2027-01-13\t1,2\t1.234 / 2027-01-14\t3\t2.345', 'Floors 1,2 !, Weight 1.234', { decimal: '.' }],
+    ['Date,Floors,Weight / 2027-01-13,"1,2",1.234 / 2027-01-14,"1,2,3",2.345', 'Floors 1,2 !, Weight 1.234 ?'],
+    ['Date,Cell,Weight / 2027-01-13,"(3,4)",1.234 / 2027-01-14,"(5,6)",2.345', 'Cell -3.4 ?, Weight 1234 ?'],
+    ['Datum,Preis,Umsatz / 2027-01-13,"10,00",1.234 / 2027-01-14,"12,00",2.345', 'Preis 10, Umsatz 1234'],
+    ['Datum,Note,Umsatz / 2027-01-13,"5,0",1.234 / 2027-01-14,"3,0",2.345', 'Note 5 ?, Umsatz 1234 ?'],
+    ['Datum;Note;Umsatz / 2027-01-13;5,0;1.234 / 2027-01-14;3,0;2.345', 'Note 5, Umsatz 1234'],
+    // Found while the rule was written: floors that begin at 0, places in a grid.
+    [forty('Date,Floors,Weight', (i, day) => `${day},"${i % 5},${(i % 5) + 1}",1.234`), 'Floors 0.1 ?, Weight 1234 ?'],
+    [forty('Date,Cell,Weight', (i, day) => `${day},"${(i * 7) % 21},${(i * 5) % 21}",1.234`), 'Cell 0 ?, Weight 1234 ?'],
+  ]);
+});
+
+test('1.234 or 1234: the rule as the README tells it', () => {
+  check([
+    // Weak evidence: a unit that stays text, 950 above 1.234, 1 234 and 1 234,50.
+    ['Date,Preis,Umsatz / 2027-01-13,"12,50 EUR",1.234 / 2027-01-14,"9,50 EUR",2.345', 'Preis 12,50 EUR, Umsatz 1234 ?'],
+    ['Date;Load;Preis;Umsatz / 2027-01-13;12.5 kg;12,50;1.234 / 2027-01-14;9.5 kg;9,50;2.345', 'Load 12.5 kg, Preis 12.5, Umsatz 1234 ?'],
+    ['Date;Titel;Preis;Umsatz / 2027-01-13;1.1 Erdarbeiten;12,50;1.234 / 2027-01-14;1.2 Mauerwerk;9,50;2.345',
+      'Titel 1.1 Erdarbeiten, Preis 12.5, Umsatz 1234'],
+    ['Date,Umsatz / 2027-01-13,1.234 / 2027-01-14,950', 'Umsatz 1234 ?'],
+    ['Date;Umsatz;Rate / 2027-01-13;1 234;1.085 / 2027-01-14;950;1.092', 'Umsatz 1234, Rate 1.085 ?'],
+    ['Date;Umsatz;Rate / 2027-01-13;1 234,50;1.085 / 2027-01-14;950,00;1.092', 'Umsatz 1234.5, Rate 1085 ?'],
+    // As many votes for one sign as for the other: whole thousands.
+    ['Date;Umsatz;Preis;Rate / 2027-01-13;1.234;12,50;1.08 / 2027-01-14;2.345;9,50;1.09', 'Umsatz 1234 ?, Preis 12.5, Rate 1.08'],
+    // Nothing shows a sign.
+    ['Date,A,B / 2027-01-13,1.234,"1,234" / 2027-01-14,2.345,"2,345"', 'A 1.234, B 1234'],
+    ['Date;A;B / 2027-01-13;1.234;1,234 / 2027-01-14;2.345;2,345', 'A 1.234 ?, B 1234 ?'],
+    // Lists: asked about unless a column leaves no doubt or nothing hangs on them; years always.
+    ['Date,Floors,Rate / 2027-01-13,"1,2","0,25" / 2027-01-14,"3,4","0,35"', 'Floors 1.2, Rate 0.25'],
+    ['Date,Seasons,Rate / 2027-01-13,"2019,2020","0,25" / 2027-01-14,"2020,2021","0,35"', 'Seasons 2019.202 ?, Rate 0.25'],
+    ['Date;Floors;N / 2027-01-13;1,2;5 / 2027-01-14;3,4;6', 'Floors 1.2, N 5'],
+    ['Date;Floors;N / 2027-01-13;1,2;5.5 / 2027-01-14;3,4;6.5', 'Floors 1.2 ?, N 5.5'],
+  ]);
+  // Three cells of many lines are a strong column, two are not.
+  const sparse = (n) => outcome(forty('Date;Rabatt;Umsatz', (i, day) => `${day};${i < n ? `${5 + i},5` : ''};1.234`));
+  assert.deepEqual([sparse(3), sparse(2)], ['Rabatt 5.5, Umsatz 1234', 'Rabatt 5.5, Umsatz 1234 ?']);
+});
+
+test('1.234 or 1234: the forms that nobody can see come out as the README says', () => check([
+  // The sign that is meant stands in no cell: 1234, 1.234 and 1.085.
+  ['Date,Umsatz / 2027-01-13,1.234 / 2027-01-14,2.500', 'Umsatz 1.234'],
+  ['Date,Gewicht / 2027-01-13,"1,234" / 2027-01-14,"2,500"', 'Gewicht 1234'],
+  ['Datum;Preis;Kurs / 2027-01-13;12,50;1.085 / 2027-01-14;9,99;1.092', 'Preis 12.5, Kurs 1085'],
+  ['Date,Version,Umsatz / 2027-01-13,1.1,1.234 / 2027-01-14,1.2,2.500', 'Version 1.1, Umsatz 1.234'],
+  // Two of a list that are written as only a price is.
+  ['Date,Floors,Weight / 2027-01-13,"0,12",1.234 / 2027-01-14,"4,05",2.345', 'Floors 0.12, Weight 1234'],
+  ['Date;Seats;Weight / 2027-01-13;12,14;1.234 / 2027-01-14;16,18;2.345', 'Seats 12.14, Weight 1234'],
+  // More cells with a wrong sign than open ones.
+  ['Date;Umsatz;Preis / 2027-01-13;0.5;12,50 / 2027-01-14;0.7;9,99 / 2027-01-15;1.234;8,25', 'Umsatz 0.5, Preis 12.5'],
+]));
+
+test('1.234 or 1234: a column keeps the sign that it shows itself, and is asked about; one odd cell among many is named', () => {
+  const rates = 'Date;Rate;Preis;Umsatz / 2027-01-13;1.08;12,50;1.234 / 2027-01-14;1.085;9,50;2.345 / 2027-01-15;1.092;9,50;3.456';
+  check([
+    [rates, 'Rate 1.08 ?, Preis 12.5, Umsatz 1234 ?'],
+    [rates, 'Rate 1.08 !, Preis 12.5, Umsatz 1234', { decimal: ',' }],
+    [rates, 'Rate 1.08, Preis 12.5, Umsatz 1234', { decimal: ',', types: { Rate: 'number' } }],
+    [rates, 'Rate 1.08, Preis 12.5, Umsatz 1.234', { decimal: '.' }],
+  ]);
+  assert.deepEqual(readCsv(rates.replaceAll(' / ', '\n'), { decimal: ',' }).warnings, ['column "Rate": "1.085" is read with "." as the decimal sign, '
+    + 'as "1.08" in the same column shows; if that is right, set types: { "Rate": "number" }, if not, correct "1.08"']);
+  const slip = forty('Date;Umsatz;Preis', (i, day) => `${day};${i === 6 ? '0.5' : '1.234'};12,50`);
+  for (const options of [undefined, { decimal: ',' }]) {
+    assert.match(readCsv(slip, options).warnings.join(), /"Umsatz" stays text because of 1 of 40 cells, the first in line 8: "0\.5"/);
+  }
+});
+
+test('the name of a zone behind a time is left out in every way of writing a day', () => {
+  const day = (cell, separator = ',') => readCsv(`Date${separator}V\n${cell}${separator}5`).rows[0].Date;
+  assert.equal(day('2026-10-13 9:05 AM EST'), '2026-10-13T09:05'); assert.equal(day('10/13/2026 9:05 AM EST'), '2026-10-13T09:05');
+  assert.equal(day('10/13/2026 9:05 PM GMT+2'), '2026-10-13T21:05'); assert.equal(day('13.10.2026 9:05 MEZ', ';'), '2026-10-13T09:05');
+  assert.equal(day('10/13/2026 9:05 AM late'), '10/13/2026 9:05 AM late');
+});
+
+// ------------------------------------------------------------------ files whose truth is known
+const random = (seed) => () => {
+  seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+const FILES = Number(process.env.FILES ?? 3000); const SEED = Number(process.env.SEED ?? 1);
+
+/** Ways of writing: the decimal sign, the sign between thousands, the day, what stands between the cells. */
+const WAYS = [
+  { name: 'US', mark: '.', group: ',', days: ['Y-M-D', 'M/D/Y'], seps: [',', ',', '\t', ';'] },
+  { name: 'German', mark: ',', group: '.', days: ['Y-M-D', 'D.M.Y'], seps: [';', ';', '\t', ','] },
+  { name: 'Swiss', mark: '.', group: "'", days: ['Y-M-D', 'D.M.Y'], seps: [';', ',', '\t'] },
+  { name: 'French', mark: ',', group: ' ', days: ['Y-M-D', 'D/M/Y'], seps: [';', '\t', ','] },
+  { name: 'French, thin space', mark: ',', group: '\u202F', days: ['Y-M-D', 'D/M/Y'], seps: [';', '\t', ','] },
+  { name: 'plain point', mark: '.', group: '', days: ['Y-M-D', 'M/D/Y'], seps: [',', ',', '\t', ';'] },
+  { name: 'plain comma', mark: ',', group: '', days: ['Y-M-D', 'D.M.Y'], seps: [';', '\t', ','] },
+];
+
+function maker(seed) {
+  const rnd = random(seed); const int = (a, b) => a + Math.floor(rnd() * (b - a + 1)); const pick = (list) => list[int(0, list.length - 1)];
+  const write = (value, places, { mark, group }) => {
+    const [whole, rest] = value.toFixed(places).split('.');
+    return whole.replace(/\B(?=(\d{3})+(?!\d))/g, group) + (rest ? mark + rest : '');
+  };
+  const some = (places, from, to) => int(from * 10 ** places, to * 10 ** places) / 10 ** places;
+  // Each maker of cells: (way of writing) → [value, text]. A cell without a value is no number.
+  const plain = (places, from, to, tail = '') => (way) => { const v = some(places, from, to); return [v, write(v, places, way) + tail]; };
+  /** Without the zeros at the end, as programs write numbers. */
+  const short = (places, from, to) => (way) => {
+    const v = some(places, from, to); return [v, write(v, (String(v).split('.')[1] ?? '').length, way)];
+  };
+  const loss = (way) => {
+    const [v, t] = plain(2, 1, 9999)(way); return rnd() < 0.3 ? [-v, pick([`(${t})`, `-${t}`])] : [v, t];
+  };
+
+  // Columns that can only be numbers. Between commas "12,50" may be a list.
+  const strong = [plain(2, 0.01, 0.99), plain(2, 1, 999, ' €'), plain(2, 10000, 999999)]; const price = plain(2, 1, 99);
+  const ordinary = [
+    price, plain(1, 0.1, 40), short(2, 0.1, 99), plain(3, 0.05, 99), short(3, 0.05, 99), plain(2, 100, 99999), loss, // prices, rates, quantities, sums
+    plain(0, 200, 99999), plain(0, 1000, 9999), plain(0, 200000, 9999999), plain(0, 0, 500), // whole numbers
+    () => { const y = int(1990, 2030); return [y, String(y)]; },
+    () => [null, pick(['ok', 'late', 'checked'])], () => [null, pick(['4010-01', 'A-17', '007'])],
+    (way) => [null, `${write(some(2, 0.1, 99), 2, way)} kg`], // stays text, but shows its sign to everybody
+  ];
+  // Columns that do not belong to the numbers: (number of the line) → text.
+  const chapter = (r) => `${1 + Math.floor(r / 9)}.${1 + (r % 9)}`; const year = () => int(2010, 2025);
+  const odd = {
+    Floors: () => pick(['1,2', '3', '2,5', '1,2,3', '4,7']), Pair: () => `${int(1, 5)},${int(6, 9)}`, Cell: () => `(${int(1, 9)},${int(1, 9)})`,
+    Seasons: () => { const y = year(); return `${y},${y + 1}`; }, Trades: () => `0${int(1, 4)},0${int(5, 9)}`,
+    Position: chapter, 'LV-Pos': chapter, Kapitel: chapter, Version: (r) => `1.${r}`, Release: (r) => `1.${r}${r % 2 ? '.1' : ''}`,
+    Client: () => `10.${int(0, 255)}.${int(100, 255)}.${int(100, 254)}`,
+  };
+  const day = (r, form) => form.replace('Y', 2027).replace('M', String(1 + (r % 12)).padStart(2, '0')).replace('D', 13 + (r % 15));
+
+  /** { way, sep, days, columns: [{ name, cells: [[value or null, text, true where it does not belong there]] }] } */
+  function file(withStrong) {
+    const way = pick(WAYS); const sep = pick(way.seps); const form = pick(way.days); const rows = pick([1, 2, 3, 4, 6, 12, 40]);
+    const gaps = rnd() < 0.5 ? pick([0.2, 0.6, 0.85]) : 0;
+    const cells = (make) => Array.from({ length: rows }, () => (rnd() < gaps ? [null, ''] : make(way)));
+    const columns = Array.from({ length: int(1, 3) }, () => ({ cells: cells(pick(ordinary)) }));
+    if (withStrong) {
+      const make = pick(way.mark === ',' && sep === ',' ? strong : [...strong, price]); const column = cells(make);
+      // Three cells are enough in a long file, more than half of the lines in a short one.
+      for (let r = 0; column.filter((c) => c[1]).length < Math.min(3, Math.floor(rows / 2) + 1); r += 1) column[r] = make(way);
+      columns.splice(int(0, columns.length), 0, { cells: column });
+    }
+    columns.forEach((c, i) => { c.name = `N${i + 1}`; });
+    return { way, sep, days: Array.from({ length: rows }, (_, r) => day(r, form)), columns };
+  }
+  /** The same file with one cell or one column that does not belong there. */
+  function spoil(f) {
+    const mark = f.way.mark === '.' ? ',' : '.'; const wrong = () => pick([`0${mark}00`, `9${mark}99`, `0${mark}5`]);
+    const line = int(0, f.days.length - 1); const columns = f.columns.map((c) => ({ ...c, cells: [...c.cells] }));
+    if (rnd() < 0.5 && f.days.length > 1) {
+      pick(columns).cells[line] = [null, pick([wrong(), wrong(), 'auf Anfrage', '1,2,3', '1.2.3', '10.0.0.1']), true];
+      return { ...f, columns };
+    }
+    const other = { mark, group: '' }; const [name, make] = pick(Object.entries({
+      ...odd, Note: (r) => (r === line ? wrong() : 'ok'), Odd: (r) => (r === line ? wrong() : ''),
+      Fee: () => write(some(2, 1, 99), 2, other), Load: () => `${write(some(1, 1, 99), 1, other)} kg`,
+    }));
+    columns.splice(int(0, columns.length), 0, { name, cells: f.days.map((_, r) => [null, make(r), true]) });
+    return { ...f, columns };
+  }
+  return { file, spoil };
+}
+
+/** The file as a text. */
+function text({ sep, days, columns }) {
+  const lines = [['Date', ...columns.map((c) => c.name)], ...days.map((d, r) => [d, ...columns.map((c) => c.cells[r][1])])];
+  return lines.map((line) => line.map((t) => (t.includes(sep) ? `"${t}"` : t)).join(sep)).join('\n');
+}
+/** What the kit makes of it. columns: name → { right: every value is the true one, named: a warning names the column }, only those with numbers. */
+function read(f, options) {
+  const csv = text(f); const { rows, warnings } = readCsv(csv, options);
+  const same = (a, b) => typeof a === 'number' && Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b));
+  const columns = new Map(f.columns.filter((c) => c.cells.some(([v]) => v !== null)).map((c) => [c.name, {
+    right: c.cells.every(([v], r) => v === null || same(rows[r][c.name], v)), named: warnings.some((w) => w.startsWith(`column "${c.name}"`)),
+  }]));
+  return { csv, warnings, columns };
+}
+
+/** The decimal sign that anybody can see in a cell, or null: 0.5 shows a point, 1.234.567 a comma, 1.234 nothing. */
+function signIn(cell) {
+  const s = cell.replace(/[^\d.,]/g, ''); if (!/[.,]/.test(s) || /^[1-9]\d{0,2}[.,]\d{3}$/.test(s)) return null;
+  const last = /[.,](?=\d*$)/.exec(s)[0]; const thousands = s.split(last).length > 2; return thousands === (last === ',') ? '.' : ',';
+}
+/**
+ * The only files that are left out: the sign with which a column is meant stands in no cell but the odd ones, nor does a 950 above
+ * 1.234 tell it, or a 1 234.
+ */
+function canBeSeen(f, name) {
+  const { mark, group } = f.way; const texts = (columns) => columns.flatMap((c) => c.cells.filter(([, , odd]) => !odd).map(([, t]) => t));
+  if (texts(f.columns).some((t) => signIn(t) === mark)) return true;
+  if (group !== '.' && group !== ',') return group !== '' && texts(f.columns).some((t) => new RegExp(`\\d${group}\\d{3}`).test(t));
+  const own = texts(f.columns.filter((c) => c.name === name)); return own.some((t) => /^[1-9]\d\d$/.test(t)) && own.some((t) => t.includes(group));
+}
+/** Fails with the shortest file that shows a fault. */
+function none(faults) {
+  const [first] = faults.sort((a, b) => a.length - b.length); assert.equal(first, undefined, `${faults.length} files, the shortest:\n${first}`);
+}
+const about = (why, { csv, warnings }) => `${why}\n${csv}\n${warnings.join('\n') || 'no warning'}`;
+
+test('no number is wrong by a thousand without a question, and one odd cell or column never makes it so', () => {
+  const { file, spoil } = maker(SEED); const faults = [];
+  for (let n = 0; n < FILES; n += 1) {
+    const before = file(n % 5 < 2); const after = spoil(before);
+    for (const f of [before, after]) {
+      const r = read(f);
+      for (const [name, c] of r.columns) if (!c.right && !c.named && canBeSeen(f, name)) faults.push(about(`${name}, ${f.way.name}`, r));
+    }
+  }
+  none(faults);
+});
+
+test('ordinary files with one column that can only be numbers are read rightly and without a question', () => {
+  const { file } = maker(SEED + 1); const faults = [];
+  for (let n = 0; n < FILES; n += 1) {
+    const r = read(file(true)); const asked = r.warnings.some((w) => /decimal/.test(w));
+    if (asked || [...r.columns.values()].some((c) => !c.right)) faults.push(about('asked or wrong', r));
+  }
+  none(faults);
+});
+
+test('the right answer to the question makes every number right, or names the column with the odd cell', () => {
+  const { file, spoil } = maker(SEED + 2); const faults = [];
+  for (let n = 0; n < FILES / 3; n += 1) {
+    const f = file(false); const options = { decimal: f.way.mark }; const plain = read(f, options); const spoilt = read(spoil(f), options);
+    if ([...plain.columns.values()].some((c) => !c.right)) faults.push(about(f.way.name, plain));
+    if ([...spoilt.columns.values()].some((c) => !c.right && !c.named)) faults.push(about(f.way.name, spoilt));
+  }
+  none(faults);
+});

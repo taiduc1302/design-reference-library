@@ -24,14 +24,12 @@ A whole page from a file, with filter, figures, charts and table: `python script
 | `03/04/2027`, and no day above 12 in the column | text, until you say `dates: 'dmy'` or `'mdy'` |
 | one `Total`, a `29.02.2023`, a year of two digits (`03/18/26`, `Jan-27`, `8-Mar-27`; `1.2.27` and `01-02-27` only in a column that is called Date or the like) or both ways of writing among the dates | text, with the line of the first such cell |
 | `1926-11-05` or `9999-12-31` in a column of 2026: up to a quarter of the dates, more than 20 years from all others | a date, with a warning that names its line; `types: { Date: 'date' }` says that it is right |
-| only `1.234` in a column | the file decides: 1234 beside `12,50`, else 1.234. Where the file shows both signs, has `;` or tabs, days like `13.01.2027`, or the cells say `1.234 €`, there is a warning; `decimal: ','` makes it 1234, `decimal: '.'` 1.234. A column that shows its own sign (`1.08`, `12,50`) keeps it, whatever `decimal` says; only `"1,2"` between commas becomes text with `decimal: '.'`, and that is said |
-| one `0,5` among notes, an address such as `192.168.100.200`, `01,02` | text. It does not make 1234 of `1.234` in another column. A column of which more than half are numbers, such as prices with one `on request`, still speaks for the file; between commas `1.234` is asked about then |
-| only `"1,234"` in a file with `,` between its cells | 1234, without a word where nothing in the file speaks for a decimal comma: this one cannot be seen |
-| `"1,2"`, `"2019,2020"` in a file with `,` between its cells | read as 1.2, with a warning, because it may be a list; `types: { Floors: 'text' }` or `decimal: ','` answers it. It does not make 1.2 of `"1,200"` in another column. `"12,14"`, which may be a price, does where fewer columns show a point as in `10.50`; that is asked about too. Prices such as `"12,50"` are not asked about where another column shows `0,5` |
-| `"0,1"`, `"4,05"` or `"1201,315"` as a list of two | read as a number with a decimal comma, and 1.234 beside it as 1234, without a word: this one cannot be seen. Set `types: { Floors: 'text' }` |
+| `1.234` or `1,234`, and nothing else in a column | 1.234 or 1234: the file decides, or a warning asks. See [below](#1234-or-1234) |
+| `1,2`, `2019,2020` or `(3,4)`: a number, a list or a place in a grid | a number with a decimal comma, and a warning that asks; `types: { Floors: 'text' }` or `decimal: ','` answers it, with `decimal: '.'` it stays text. Not asked where another column leaves no doubt about the comma, such as `12,5 €` or `0,25` (years are), nor in a file with `;` or tabs in which nothing hangs on it |
+| `01,02`, `1,2,3`, an address such as `192.168.100.200` | text |
 | a last line without a date, where all others have one, that is called `Total` or holds the sum of a column | a row like the others, with a warning that names its line: it doubles every sum. Totals in the middle, two lines of them, or in a file without dates cannot be seen: take them out |
 | `1.1` and `1.10` in one column | read as one number, with a warning; `types: { Chapter: 'text' }` keeps the names apart |
-| `$5` and `€6` in one column, or one `about 6` among numbers | text, with the line of the first such cell |
+| `$5` and `€6` in one column, one `about 6` among numbers, `0.00` among `12,50` | text, with the line of the first such cell |
 | `007`, a whole number of more than 15 digits, `4010-01` | text: a name, not a quantity and not a month |
 | `$ (300.00)`, `$ -`, as Excel writes accounts | -300 and 0 |
 | empty, `-`, `n/a` among numbers | `null`, counted in `columns[i].missing`; never 0 |
@@ -39,6 +37,22 @@ A whole page from a file, with filter, figures, charts and table: `python script
 | a line with too many cells, an open quote | refused, with its line |
 
 `types: { Code: 'text' }` sets a column yourself. A workbook (`.xlsx`) is refused: save the sheet as "CSV UTF-8".
+
+### 1.234 or 1234
+
+One rule answers it for the whole file. It stands in [`numbers.mjs`](./numbers.mjs).
+
+1. **A cell** shows a decimal comma (`12,5`, `1.234,56`, `1.234.567`), a decimal point (`12.5`, `1,234.56`) or nothing, or it is open: `1.234` and `1,234` are numbers with either sign.
+2. **A column** is strong evidence for the sign that most of its known cells show (three at least, or more than half of the lines), unless they may be a list (`1,2`) or a chapter (`1.1` in a column called Position). Between commas `"12,50"` votes as strongly, but may be a list as well, so the question stays. Everything else that shows a sign is weak evidence: a few numbers among words, one `0.00` among `12,50`, `12,50 EUR`, which stays text; also `950` above `1.234`, and `1 234` or `1'234`, beside which no point parts thousands.
+3. **Open cells** are read with the sign of more strong columns, else of more weak ones, else as whole thousands. Where nothing shows a sign, the point is the decimal sign. A column that shows a sign itself (`1.08` above `1.085`) keeps it, whatever the others or `decimal` say. Only a single such cell among three or more open ones is taken for a slip where a strong column or `decimal` says otherwise: then the column stays text, with the line of that cell.
+4. **Nothing is asked** where you gave `decimal` (only a column that shows the other sign is still named; `types: { Rate: 'number' }` says that it is right), or where nothing speaks for the other sign and a strong column stands. Nor where nothing shows a sign at all in a file with `,` between its cells, without days like `13.01.2027` or amounts like `1.234 €`.
+5. **Else a warning asks**: it names the column, how its first open cell was read, and what to set if that is right and if it is not (`decimal: ','` or `decimal: '.'`).
+
+So one odd cell or column can raise a question, but never silence one. **What nobody can see** comes out without a question. If your files are of this kind, set `decimal` or `types` yourself:
+
+- The sign that is meant stands in no cell. Only `1.234`, or only `"1,234"`, between commas is read with a decimal point; a rate `1.085` beside nothing but `12,50` is 1085. `1.1` in a column called Nr, Chapter, Section, Version, Code or ID and a number inside a sentence do not count as a sign.
+- A list, a place in a grid or a chapter that is written like a price is a number: `"0,25"`, `"4,05"`, `"12,00"` or `"1201,315"` in two of its cells or in half of them, `12,14` throughout in a file with `;` or tabs, `7,3` in a file with `;` (a list goes up), and `1.10`, `1.20` in a column whose name does not say what they are.
+- A column in which more cells show a wrong sign than are open keeps the wrong sign.
 
 ## Numbers
 
