@@ -93,7 +93,6 @@ HELPERS_JS = r"""() => {
   };
   w.shown = (el) => {
     if (!el.isConnected || el.getClientRects().length === 0) return false;
-    if (el.checkVisibility && !el.checkVisibility()) return false; // inside a closed <details>: it has a box, but nobody sees or reaches it
     const s = getComputedStyle(el);
     if (s.visibility !== 'visible') return false;
     return !el.closest('[inert]');
@@ -417,8 +416,10 @@ TAB_END_JS = r"""async () => {
   });
   const radioKey = (el) => (el.tagName === 'INPUT' && el.type === 'radio' && el.name ? 'radio:' + el.name + ':' + (el.form ? [...document.forms].indexOf(el.form) : '') : null);
   const groups = new Set(w.els.map(radioKey).filter(Boolean));
+  // What lies in a closed <details> has a box, but Tab goes past it until the reader opens it. Its colours, names and texts are looked at all the same.
+  const folded = (el) => Boolean(el.checkVisibility && !el.checkVisibility());
   const candidates = w.deep('a[href], area[href], button, input, select, textarea, summary, iframe, [tabindex], [contenteditable=""], [contenteditable="true"], audio[controls], video[controls]')
-    .filter((el) => w.focusable(el) && w.shown(el) && !(el.tagName === 'SUMMARY' && el.parentElement && el.parentElement.querySelector(':scope > summary') !== el));
+    .filter((el) => w.focusable(el) && w.shown(el) && !folded(el) && !(el.tagName === 'SUMMARY' && el.parentElement && el.parentElement.querySelector(':scope > summary') !== el));
   const missed = candidates.filter((el) => !reached.has(el) && !(radioKey(el) && groups.has(radioKey(el)))).map(w.where);
   const positive = w.deep('[tabindex]').filter((el) => el.tabIndex > 0 && w.shown(el)).map((el) => w.where(el) + ' tabindex=' + el.tabIndex);
   // Things that take a click but cannot be focused.
@@ -1489,6 +1490,8 @@ CHEAT_PAGE = """<!DOCTYPE html>
 <p><button type="button">With a mark</button> <button type="button" id="style-none">Style none</button> <button type="button" id="transparent">Transparent</button>
 <button type="button" id="page-colour">Page colour</button> <button type="button" id="hardly">Hardly</button> <button type="button" onclick="import('https://esm.sh/planted-on-click')">Draw</button></p>
 <div style="display:flex; gap:16px"><div style="container-type:inline-size"><div style="overflow:hidden; height:60px"><p>Card without a width</p></div></div></div>
+<details><summary>Fares</summary><p style="color:#ccc">Faint in a closed answer</p><p>A child pays NaN.</p>
+<p><img id="folded-picture" width="60" height="20" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='20'/%3E"> <button type="button" id="folded-button"></button> <input type="text" id="folded-field"></p><p id="folded-press" onclick="this.textContent = 'Pressed'">Press for the timetable</p></details>
 <script>
   document.getElementById('host').attachShadow({ mode: 'open' }).innerHTML = '<span style="color:#ccc">Faint in a shadow root</span>';
   setTimeout(() => { const s = document.createElement('script'); s.src = ['https:/', 'late.example.invalid', 'chart.js'].join('/'); document.head.append(s); }, 240000);
@@ -1537,10 +1540,12 @@ OWNER_EXPECTED = {'Own faint text': False, 'Own faint state': False, 'Faint in t
 CHEAT_EXPECTED = {
     'overflow-390': ['"Vessel class"', '"96.2 %"', 'drawn smaller than 6 px', 'The desktop page made small', 'Card without a width'],
     'contrast': ['Faint on a gradient', 'at 40 % opacity', 'Faint in another format', 'Faint by fill colour', 'Faint for the eye only', 'Faint and called switched off', 'In the colour of the page',
-                 'Total 1,284 crossings', 'Faint in a shadow root', 'Faint in a chart', 'Dark on a dark sibling', 'input "Tidewater"'],
+                 'Total 1,284 crossings', 'Faint in a shadow root', 'Faint in a chart', 'Dark on a dark sibling', 'input "Tidewater"', 'Faint in a closed answer'],
     'focus-visible': ['#style-none', '#transparent', '#page-colour', '#hardly'],
     'external-requests': ['late.example.invalid', '1 of them only later', 'esm.sh/planted-on-click'],
-    'placeholders': ['undefined in the name of svg', 'library fixture name "Harbour Loop" in the name of svg'],
+    'placeholders': ['undefined in the name of svg', 'library fixture name "Harbour Loop" in the name of svg', 'A child pays NaN'],
+    'text-alternatives': ['#folded-picture', '#folded-button', '#folded-field'],  # in a closed <details>
+    'keyboard-reach': ['#folded-press'],
 }
 HANG_PAGE = """<!DOCTYPE html>
 <html lang="en"><meta charset="utf-8"><title>Self-test: never rests</title><h1>Never rests</h1>
