@@ -24,8 +24,7 @@ try {
       // Drawn as text first: what the component refuses is refused here, and the last good picture stays.
       const html = mod[render](...rest); handle?.destroy?.(); handle = null; host.replaceChildren();
       if (mount) handle = mod[mount](host, ...before, ...rest); else host.innerHTML = html;
-      // A drawing with theme "dark" or "auto" paints no ground of its own: it stands on that of the page.
-      const night = asked.has('theme') && (options.theme === 'dark' || (options.theme === 'auto' && matchMedia.call(window, '(prefers-color-scheme: dark)').matches)); document.body.style.cssText = night ? 'background:#1A2029;color:#E8ECF2' : '';
+      document.body.dataset.ground = asked.has('theme') ? options.theme : ''; // workbench-frame.html has the colours
       await document.fonts.ready; await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
       root.removeAttribute('data-used'); root.dataset.turn = turn; tell({ turn, ok: true, height: height(), unread: Object.keys(options ?? {}).filter((k) => !asked.has(k)) });
     } catch (error) { root.dataset.turn = turn; tell({ turn, ok: false, error: sentenceOf(error) }); } finally { window.matchMedia = matchMedia; }
