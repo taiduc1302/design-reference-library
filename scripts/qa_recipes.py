@@ -3,9 +3,10 @@
 from there, and opened at 1440 and 390 px: all files found, no error, one main heading, nothing wider than the window, each part drawn. Then
 the sites in dark, addresses with a #place, a mistake in data.json, no web server, and index.html after write.mjs without script.
 
-Usage: python scripts/qa_recipes.py     (pictures and report: .qa-output/recipes/)
+Requires pypdf besides Playwright. Usage: python scripts/qa_recipes.py     (pictures and report: .qa-output/recipes/)
 """
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -15,13 +16,14 @@ from pathlib import Path
 from threading import Thread
 
 from playwright.sync_api import sync_playwright
+from pypdf import PdfReader
 
 from qa_kit_site import CONTRAST
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / '.qa-output' / 'recipes'
 # What must be on the page: selector and how many at least.
-PARTS = {'dashboard': [('.figures > div', 4), ('.chart svg', 3), ('.table tbody tr', 10), ('.filters select', 2)], 'pictures': [('[data-picture]', 3), ('[data-picture] svg', 3)], 'project-page': [('.ku-figures > div', 4), ('#plan .ks', 1), ('#where .kx-draw', 1), ('#decision svg', 1), ('details', 2)], 'public-site': [('.ku-steps li', 4), ('form.kf', 1), ('.kf-field', 5)], 'article': [('.ku-contents a', 4), ('.ku-table', 1), ('.kp-code', 1), ('.ku-notes li', 3)], 'calculator': [('.kf-result strong', 1), ('.kf-slide', 1)], 'comparison': [('.ku-compare tbody tr', 6), ('.ku-tag', 5)], 'talk': [('section', 6)], 'report': [('table', 1), ('h2', 3)]}
+PARTS = {'dashboard': [('.figures > div', 4), ('.chart svg', 4), ('.table tbody tr', 10), ('.filters select', 2)], 'pictures': [('[data-picture]', 3), ('[data-picture] svg', 3)], 'project-page': [('.ku-figures > div', 4), ('#plan .ks', 1), ('#where .kx-draw', 1), ('#decision svg', 1), ('details', 2)], 'public-site': [('.ku-steps li', 4), ('form.kf', 1), ('.kf-field', 5)], 'article': [('.ku-contents a', 4), ('.ku-table', 1), ('.kp-code', 1), ('.ku-notes li', 3)], 'calculator': [('.kf-result strong', 1), ('.kf-slide', 1)], 'comparison': [('.ku-compare tbody tr', 6), ('.ku-tag', 5)], 'talk': [('section', 6)], 'report': [('table', 1), ('h2', 3)]}
 # A colour that only page.css gives: selector, property, value.
 OWN = {'project-page': ('.ku-first', 'backgroundColor', 'rgb(11, 107, 83)'), 'public-site': ('.ku-first', 'backgroundColor', 'rgb(154, 52, 18)'), 'article': ('.ku-contents a', 'color', 'rgb(107, 63, 160)'), 'comparison': ('.ku-tag', 'color', 'rgb(29, 78, 137)'), 'calculator': ('.kf', 'accentColor', 'rgb(11, 107, 83)')}
 SITES = {'project-page': 'questions', 'public-site': 'ask', 'article': 'part-5', 'comparison': 'open'}  # each with a #place far down
@@ -63,6 +65,8 @@ FILES = {
     'a sum that rounds to zero': (lines('Date,Route,V', [f'{d},A,-0.01' for d in TEN]), {'figures': [{'label': 'Sum', 'value': 'V', 'decimals': 0}]}, [], ['Sum 0']),
     'values that are missing in the month before': (lines('Date,Route,V', [f'2026-10-{d:02d},A,{"n/a" if d < 3 else 10}' for d in range(1, 32)] + [f'2026-11-{d:02d},A,10' for d in range(1, 31)]), {}, [('Time', '2026-11')], ['on Oct 2026; 2 of 31 values not known in Oct 2026']),
     'a small group that is chosen': (lines('Date,Route,V', [f'{d},R{z},{z}' for d in TEN for z in range(9)]), {}, [('Route', 'R3')], ['Sum 120', 'Route: R3; 1 Oct 2026 to 9 Nov 2026, 40 rows']),
+    'a stack in which a group has no rows, and one a cell without its number': (lines('Date,Route,V', [f'2026-{m:02d}-{d:02d},{z},{"" if (m, d, z) == (11, 5, "A") else 1}' for m in (10, 11) for d in range(1, 31) for z in 'ABC' if (m, z) != (10, 'B')] + ['2026-12-31,A,1']), {'charts': [{'type': 'stacked', 'title': 'Parts', 'value': 'V', 'split': 'Route'}]}, [], ['60', '!60*', '89*', '* a value is not known', 'Oct 2026: A 30, B 0, C 30, Total 60;', 'Total 89 (a value is not known)', '!no data']),
+    'groups in the order of their names, a label, a rate that leaves out rows': (lines('Date,bay,V,H', [f'{d},Bay {z},10,{"" if d < "2026-10-03" else 2}' for d in TEN for z in (10, 3, 1)]), {'filter': {'column': 'bay', 'label': 'Workshop bay', 'all': 'All bays'}, 'figures': [{'label': 'Rate', 'value': 'V', 'per': 'H'}, {'label': 'Sum', 'value': 'V'}], 'charts': [{'type': 'line', 'title': 'Sum', 'value': 'V', 'split': 'bay'}]}, [], ['Workshop bay All bays Bay 1 Bay 3 Bay 10', 'Rate 5.0 from 114 of 120 rows', 'Sum 1,200 ']),
     'dates that can be read in two ways': (lines('Date,Route,V', [f'0{m}/0{m + 1}/2026,A,1' for m in range(1, 8)]), {}, [], ['data.csv: column "Date"', 'can be read in two ways', '{ "dates": "dmy" }', '!is in data.json.']),
     'a misspelt name': (lines('Date,Route,V', ['2026-10-01,A,1']), {'figures': [{'label': 'Sum', 'value': 'V', 'lowerIsbetter': True}]}, [], ['figures[0].lowerIsbetter is not a field here']),
     'a kind of chart that is not there': (lines('Date,Route,V', ['2026-10-01,A,1']), {'charts': [{'type': 'pie', 'title': 'P', 'value': 'V'}]}, [], ['charts[0].type must be line, bar, stacked, not "pie"']),
@@ -188,11 +192,28 @@ def main() -> None:
             page = look('dashboard', lambda s, o=own: json.dumps({**DASHBOARD, **o}), csv=csv)
             for label, option in press:
                 page.locator('.filters label').filter(has_text=label).first.locator('select').select_option(option)
-            got = page.evaluate("[document.querySelector('[role=alert]')?.textContent, document.querySelector('main')?.innerText].filter(Boolean).join('\\n').replace(/\\s+/g, ' ')")
+            got = page.evaluate("[document.querySelector('[role=alert]')?.textContent, document.querySelector('main')?.innerText, ...[...document.querySelectorAll('.chart desc')].map((e) => e.textContent)].filter(Boolean).join('\\n').replace(/\\s+/g, ' ')")
             absent = [w for w in wanted if w.lstrip('!') in got and w[0] == '!' or w[0] != '!' and w not in got]
             check(f'dashboard with {what}', not absent, (absent, got[:700]))
             page.screenshot(path=str(OUT / f"csv-{what.split(',')[0].replace(' ', '-')}.png"), full_page=True)
             page.close()
+        # On paper: the words of the charts keep their size, and the heading row is there again on the next page. It is moved in small steps, or the table might not break.
+        page = look('dashboard', lambda s: s)
+        wide = page.evaluate("[...document.querySelectorAll('.chart svg')].map((e) => Math.round(e.viewBox.baseVal.width))")
+        page.evaluate("dispatchEvent(new Event('beforeprint'))")
+        paper = page.evaluate("[...document.querySelectorAll('.chart svg')].map((e) => Math.round(e.viewBox.baseVal.width))")
+        page.evaluate("dispatchEvent(new Event('afterprint'))")
+        check('dashboard: charts are drawn for paper and again for the window', max(wide) > 1000 and max(paper) == 640 and page.evaluate("[...document.querySelectorAll('.chart svg')].map((e) => Math.round(e.viewBox.baseVal.width))") == wide, (wide, paper))
+        if browser.browser_type.name == 'chromium':
+            broken = []
+            for gap in range(0, 1200, 60):
+                page.evaluate("(h) => { document.querySelector('main').style.paddingTop = `${h}px`; }", gap)
+                (OUT / 'dashboard.pdf').write_bytes(page.pdf(format='A4', print_background=True))
+                sheets = [s.extract_text() for s in PdfReader(OUT / 'dashboard.pdf').pages]
+                broken += [s for s in [[t for t in sheets if re.search(r'2027-0\d-\d\d', t)]] if len(s) > 1]
+            check('dashboard on paper: a table that goes on has its heading again, nothing to press', broken and all('CANCELLED' in t for s in broken for t in s) and not any('Next' in t for s in broken for t in s), (len(broken), [t[:80] for s in broken for t in s if 'CANCELLED' not in t][:3]))
+        page.close()
+
         page = browser.new_page()
         page.goto((Path(folder) / 'talk' / 'index.html').as_uri())
         page.wait_for_timeout(500)
@@ -219,7 +240,7 @@ def main() -> None:
     failed = sum(not r['pass'] for r in results)
     (OUT / 'report.json').write_text(json.dumps({'chromium': version, 'checks': results}, indent=2), encoding='utf-8')
     print(f'{len(results)} checks, {failed} failure(s)')
-    sys.exit(1 if failed or len(results) < 4 * len(recipes) + 28 + len(FILES) else 0)
+    sys.exit(1 if failed or len(results) < 4 * len(recipes) + 30 + len(FILES) else 0)
 
 
 if __name__ == '__main__':

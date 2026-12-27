@@ -45,6 +45,7 @@ The neutral kits (all with "none, original" above, the charts with `style: 'plai
 | `--look-accent-soft` | its pale version: bars of a schedule, the main path of a diagram, a chosen row |
 | `--look-series-2` … `-6` | the further series of a chart and kinds of a map (2 to 4 there). The defaults go with a blue accent |
 | `--look-on-accent` | text on the accent |
+| `--look-on-series-2` … `-6` | text on a part of a stacked chart or a donut in that colour. By day white, on 5 dark (`#10192B`), because the default 5 is a gold; by night dark on all. Set it with your own series colour: 4.5:1 |
 | `--look-good` | better, done |
 | `--look-bad` | worse, errors |
 | `--look-on-bad` | text on it |
