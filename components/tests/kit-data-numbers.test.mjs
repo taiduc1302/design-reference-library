@@ -157,13 +157,34 @@ test('1.234 or 1234: the rule as the README tells it', () => {
 
 test('1.234 or 1234: for each condition of the rule a file that hangs on it', () => check([
   // 10.2027 is a month. 1.10 in a column called Position votes weakly, 12,5 strongly.
-  ['Monat;Preis;Umsatz / 10.2027;12,50;1.234 / 11.2027;9,99;2.345', 'Monat 10.2027 !, Preis 12.5, Umsatz 1234'],
+  ['Monat;Preis;Umsatz / 10.2027;12,50;1.234 / 11.2027;9,99;2.345', 'Monat 10.2027, Preis 12.5, Umsatz 1234'],
   ['Date;Position;Satz;Gewicht / 2027-01-13;1.10;12,5;1,234 / 2027-01-14;1.20;9,5;2,345', 'Position 1.1, Satz 12.5, Gewicht 1.234 ?'],
   // 125.5 and two of 9.75 are no chapters, 9.5 may be one.
   ['Date;Pressure;Volume / 2027-01-13;1013.2;1.234 / 2027-01-14;998.5;2.345', 'Pressure 1013.2, Volume 1.234'],
   ['Date;Rate;Volume / 2027-01-13;9.75;1.234 / 2027-01-14;10.85;2.345 / 2027-01-15;9.5; / 2027-01-16;8.5; / 2027-01-17;8.5;',
     'Rate 9.75, Volume 1.234'],
   ['Date;Rate;Volume / 2027-01-13;9.5;1.234 / 2027-01-14;8.5;2.345', 'Rate 9.5, Volume 1.234 ?'],
+  // Months, weeks, days without a year, versions and chapters of two digits do not answer the question about 1.234.
+  ['Monat;Menge / 10.2027;1.234 / 11.2027;2.345', 'Monat 10.2027, Menge 1.234 ?'],
+  ['Monat;Menge / 2027.01;1.234 / 2027.02;2.345', 'Monat 2027.01, Menge 1.234 ?'],
+  ['Woche;Menge / 27.2027;1.234 / 28.2027;2.345', 'Woche 27.2027, Menge 1.234 ?'],
+  ['Woche;Menge / 2027.27;1.234 / 2027.28;2.345', 'Woche 2027.27, Menge 1.234 ?'],
+  ['Tag;Menge / 13.01;1.234 / 14.02;2.345', 'Tag 13.01, Menge 1.234 ?'],
+  ['System;Menge / 10.11;12.345 / 10.12;8.120', 'System 10.11, Menge 12.345 ?'],
+  ['System;Menge / 0.10;12.345 / 0.11;8.120', 'System 0.1, Menge 12.345 ?'],
+  // Shares and round prices are none of these.
+  ['Date;Share;Menge / 2027-01-13;0.05;1.234 / 2027-01-14;0.07;2.345', 'Share 0.05, Menge 1.234'],
+  ['Item\tPrice\tUnits / A\t12.00\t1,234 / B\t15.00\t2,345 / C\t9.25\t3,456 / D\t7.25\t950', 'Item A, Price 12, Units 1234'],
+  // 1.1954 is written like a month, but stays a number beside German prices; 1.1854 above it shows that it is a rate.
+  ['Datum;Preis;Kurs / 2027-01-13;12,50;1.1954 / 2027-01-14;9,99;1.1987', 'Preis 12.5, Kurs 1.1954'],
+  ['Date;Rate;Volume / 2027-01-13;1.1854;1.234 / 2027-01-14;1.1954;2.345', 'Rate 1.1854, Volume 1.234'],
+  // Rates and places on the earth have four or more decimals and are no lists of two; 2019,2020 and 999,1000 may be.
+  ['Datum;Kurs;Umsatz / 2027-01-13;1,1254;1.234 / 2027-01-14;1,1312;2.345', 'Kurs 1.1254, Umsatz 1234'],
+  ['Ort,Breite,Einwohner / Bonn,"50,73743",330.579 / Ulm,"48,40108",126.405', 'Ort Bonn, Breite 50.73743, Einwohner 330579'],
+  ['Date;Rooms;Weight / 2027-01-13;999,1000;1.234 / 2027-01-14;998,1001;2.345', 'Rooms 999.1 ?, Weight 1234 ?'],
+  // 4 123 speaks against thousands in 1,234, unless the caller has called it a text.
+  ['Date,Code,Units / 2027-01-13,4 123,"1,234" / 2027-01-14,4 124,"2,345"', 'Code 4123, Units 1.234 ?'],
+  ['Date,Code,Units / 2027-01-13,4 123,"1,234" / 2027-01-14,4 124,"2,345"', 'Code 4 123, Units 1234', { types: { Code: 'text' } }],
   // (1.234,50) is a loss; (12,14) may be a place in a grid, also in one line only.
   ['Date;Verlust;Umsatz / 2027-01-13;(1.234,50);1.234 / 2027-01-14;(2.345,50);2.345', 'Verlust -1234.5, Umsatz 1234'],
   ['Date;Cell;Weight / 2027-01-13;(12,14);1.234 / 2027-01-14;(10,12);2.345', 'Cell -12.14 ?, Weight 1234 ?'],
@@ -202,7 +223,7 @@ test('1.234 or 1234: numbers among words show their sign as well', () => {
     for (const name of list.split(' / ')) assert.deepEqual(asked(`Datum;${name};Preis;Umsatz`, `;${cell};12,50;1.234`), [1234, open], name);
   };
   called('Pos.-Nr. / Positionsnummer / Kontonr / Gegenkonto / Account No. / Cost code', '10.20', false);
-  called('Beginn / Ende / Uhrzeit / Start time / to', '7.30', false);
+  called('Beginn / Ende / Uhrzeit / Start time / to / Departure / Abfahrt', '7.30', false);
   called('Rate / Position / Beginn / Skonto', '10.75', true);
   // What may be a list among words raises a question only where no column is sure of the point.
   const both = (words) => ['7', '12.50'].map((rate) => asked('Date,Words,Rate,Umsatz', `,"${words}",${rate},1.234`));
@@ -220,9 +241,14 @@ test('1.234 or 1234: the forms that nobody can see come out as the README says',
   ['Date,Gewicht / 2027-01-13,"1,234" / 2027-01-14,"2,500"', 'Gewicht 1234'],
   ['Datum;Preis;Kurs / 2027-01-13;12,50;1.085 / 2027-01-14;9,99;1.092', 'Preis 12.5, Kurs 1085'],
   ['Date,Version,Umsatz / 2027-01-13,1.1,1.234 / 2027-01-14,1.2,2.500', 'Version 1.1, Umsatz 1.234'],
+  ['Datum,Preis / 13.01.2027,"1,679 €" / 14.01.2027,"1,689 €"', 'Preis 1679'],
   // Two of a list that are written as only a price is.
   ['Date,Floors,Weight / 2027-01-13,"0,12",1.234 / 2027-01-14,"4,05",2.345', 'Floors 0.12, Weight 1234'],
   ['Date;Seats;Weight / 2027-01-13;12,14;1.234 / 2027-01-14;16,18;2.345', 'Seats 12.14, Weight 1234'],
+  ['Date;Lots;Weight / 2027-01-13;5,1200;1.234 / 2027-01-14;7,1315;2.345', 'Lots 5.12, Weight 1234'],
+  // An article, a version or a time that is written as only an amount is.
+  ['Datum;Artikel;Menge / 2027-01-13;1200.10;1.234 / 2027-01-14;1201.20;2.345', 'Artikel 1200.1, Menge 1.234'],
+  ['Datum;Schicht;Menge / 2027-01-13;7.45;1.234 / 2027-01-14;15.45;2.345', 'Schicht 7.45, Menge 1.234'],
   // More cells with a wrong sign than open ones.
   ['Date;Umsatz;Preis / 2027-01-13;0.5;12,50 / 2027-01-14;0.7;9,99 / 2027-01-15;1.234;8,25', 'Umsatz 0.5, Preis 12.5'],
 ]));
@@ -297,14 +323,19 @@ function maker(seed) {
     () => [null, pick(words), true],
   ];
   // Columns that do not belong to the numbers: (number of the line) → text.
+  const two = (n) => String(n).padStart(2, '0');
   const chapter = (r) => `${1 + Math.floor(r / 9)}.${1 + (r % 9)}`; const year = () => int(2010, 2025);
   const odd = {
     Floors: () => pick(['1,2', '3', '2,5', '1,2,3', '4,7']), Pair: () => `${int(1, 5)},${int(6, 9)}`, Cell: () => `(${int(1, 9)},${int(1, 9)})`,
     Seasons: () => { const y = year(); return `${y},${y + 1}`; }, Trades: () => `0${int(1, 4)},0${int(5, 9)}`,
     Position: chapter, 'LV-Pos': chapter, Kapitel: chapter, Version: (r) => `1.${r}`, Release: (r) => `1.${r}${r % 2 ? '.1' : ''}`,
     Client: () => `10.${int(0, 255)}.${int(100, 255)}.${int(100, 254)}`,
+    Monat: (r) => (r < 3 ? `${10 + r}.2026` : `${1 + (r % 9)}.2027`), Month: (r) => `2027.${two(1 + (r % 12))}`,
+    Woche: (r) => `${1 + (r % 52)}.2027`, KW: (r) => `2027.${two(1 + (r % 52))}`,
+    Tag: (r) => `${13 + (r % 15)}.${two(1 + (r % 12))}`, Titel: (r) => `${1 + Math.floor(r / 20)}.${10 + (r % 20)}`,
+    System: (r) => `10.${10 + (r % 9)}`, Build: (r) => `0.${9 + (r % 20)}`,
   };
-  const day = (r, form) => form.replace('Y', 2027).replace('M', String(1 + (r % 12)).padStart(2, '0')).replace('D', 13 + (r % 15));
+  const day = (r, form) => form.replace('Y', 2027).replace('M', two(1 + (r % 12))).replace('D', 13 + (r % 15));
 
   /** { way, sep, days, columns: [{ name, cells: [[value or null, text, true where it does not belong there]] }] } */
   function file(withStrong) {
@@ -313,33 +344,39 @@ function maker(seed) {
     const cells = (make) => Array.from({ length: rows }, () => (rnd() < gaps ? [null, ''] : make(way)));
     const columns = Array.from({ length: int(1, 3) }, () => ({ cells: cells(pick(ordinary)) }));
     if (withStrong) {
-      // Amounts that can only be numbers. Between commas "12,50" may be a list, 12,50 € is none. Two cells that show the sign are
-      // enough, whatever the others are: the same, empty, whole numbers or whole thousands.
-      const unit = pick(['', ' €']); const list = way.mark === ',' && sep === ',' && !unit;
-      const make = plain(2, ...pick([[0.01, 0.99], [10000, 999999], list ? [0.01, 0.99] : [1, 99]]), unit);
-      const column = cells(pick([make, make, plain(0, 0, 999, unit), plain(0, 1000, 99999, unit)]));
-      for (let r = 0; r < Math.min(2, rows); r += 1) column[r] = make(way);
+      // Amounts that can only be numbers: 12.75 and 12.00, since 12.10 may be a chapter; 0,75 between commas, since "12,50" may be a
+      // list there; any with a unit. Two such cells are enough, whatever the others are: prices, empty, whole numbers or thousands.
+      const unit = pick(['', ' €']); const most = !unit && way.mark === ',' && sep === ',' ? 0 : 98; const least = !unit && way.mark === '.' ? 32 : 1;
+      const price = (from, to, cents) => () => { const v = int(from, to) + (rnd() < 0.2 ? 0 : int(cents, 99) / 100); return [v, write(v, 2, way) + unit]; };
+      const sure = pick([price(0, 0, least), price(0, most, least), price(10000, 999999, 0)]);
+      const column = cells(pick([sure, price(0, 98, 0), plain(0, 0, 999, unit), plain(0, 1000, 99999, unit)]));
+      for (let r = 0; r < Math.min(2, rows); r += 1) column[r] = sure();
       columns.splice(int(0, columns.length), 0, { cells: column });
     }
     columns.forEach((c, i) => { c.name = `N${i + 1}`; });
     return { way, sep, days: Array.from({ length: rows }, (_, r) => day(r, form)), columns };
   }
+  /** The same file with one more column of texts that are no numbers. */
+  const beside = (f, name, make) => {
+    const columns = [...f.columns]; columns.splice(int(0, columns.length), 0, { name, cells: f.days.map((_, r) => [null, make(r), true]) });
+    return { ...f, columns };
+  };
   /** The same file with one cell or one column that does not belong there. */
   function spoil(f) {
     const mark = f.way.mark === '.' ? ',' : '.'; const wrong = () => pick([`0${mark}00`, `9${mark}99`, `0${mark}5`]);
-    const line = int(0, f.days.length - 1); const columns = f.columns.map((c) => ({ ...c, cells: [...c.cells] }));
+    const line = int(0, f.days.length - 1);
     if (rnd() < 0.5 && f.days.length > 1) {
+      const columns = f.columns.map((c) => ({ ...c, cells: [...c.cells] }));
       pick(columns).cells[line] = [null, pick([wrong(), wrong(), 'auf Anfrage', '1,2,3', '1.2.3', '10.0.0.1']), true];
       return { ...f, columns };
     }
-    const other = { mark, group: '' }; const [name, make] = pick(Object.entries({
+    const other = { mark, group: '' };
+    return beside(f, ...pick(Object.entries({
       ...odd, Note: (r) => (r === line ? wrong() : 'ok'), Odd: (r) => (r === line ? wrong() : ''),
       Fee: () => write(some(2, 1, 99), 2, other), Load: () => `${write(some(1, 1, 99), 1, other)} kg`,
-    }));
-    columns.splice(int(0, columns.length), 0, { name, cells: f.days.map((_, r) => [null, make(r), true]) });
-    return { ...f, columns };
+    })));
   }
-  return { file, spoil };
+  return { file, spoil, texts: (f) => beside(f, ...pick(Object.entries(odd))) };
 }
 
 /** The file as a text. */
@@ -386,6 +423,15 @@ test('no number is wrong by a thousand without a question, and one odd cell or c
       const r = read(f);
       for (const [name, c] of r.columns) if (!c.right && !c.named && canBeSeen(f, name)) faults.push(about(`${name}, ${f.way.name}`, r));
     }
+  }
+  none(faults);
+});
+
+test('lists, chapters, versions, days, months, weeks and addresses never take a question away', () => {
+  const { file, texts } = maker(SEED + 3); const faults = [];
+  for (let n = 0; n < FILES; n += 1) {
+    const f = file(false); const before = read(f).columns; const r = read(texts(f));
+    for (const [name, c] of r.columns) if (!c.right && !c.named && before.get(name).named) faults.push(about(`${name}, ${f.way.name}`, r));
   }
   none(faults);
 });

@@ -177,7 +177,7 @@ export function readCsv(text, options) {
   if (short.length) warnings.push(`${short.length === 1 ? `line ${short[0]} has` : `${short.length} lines have`} fewer cells than the head${short.length > 1 ? ` (the first is line ${short[0]})` : ''}; what is not there is missing`);
   const types = o.types ?? {}; if (!plain(types)) fail('options.types must be an object'); for (const [k, v] of Object.entries(types)) { if (!names.includes(k)) fail(`options.types names "${k}", which is not a column; there are ${names.join(', ')}`); oneOf(v, ['text', 'number', 'date'], `options.types["${k}"]`); }
   const cellsOf = names.map((_, i) => lines.map((l) => ({ text: l.cells[i], line: l.line }))); oneOf(o.decimal, ['.', ','], 'options.decimal');
-  // 1.234 or 1234? The rule stands in numbers.mjs. It sees only what the caller has not called a text or a date.
+  // 1.234 or 1234? The rule stands in numbers.mjs. A column that the caller has called a text or a date shows no sign there.
   const read = signsOf(names.map((name, i) => ({ name, type: types[name], cells: cellsOf[i].filter((c) => !isMissing(c.text)).map((c) => c.text.trim()), rows: lines.length })), { sep, decimal: o.decimal ?? null }); const { mark } = read;
   const inNumber = (c) => /^[^\d,]*\d[\d.\s]*,\d+[^\d,]*$/.test(c) || !c.includes(','); if (guess?.doubt && !(guess.doubt === ',' && lines.every((l) => l.cells.every(inNumber)))) warnings.push(`${sep === '\t' ? 'a tab' : show(sep)} and ${show(guess.doubt)} stand equally often in every line; ${sep === '\t' ? 'the tab' : show(sep)} is taken as the separator. If that is wrong, set separator: ${show(guess.doubt)}`);
   const dates = oneOf(o.dates, ['dmy', 'mdy'], 'options.dates', null);
