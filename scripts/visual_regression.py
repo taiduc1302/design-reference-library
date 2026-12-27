@@ -9,7 +9,8 @@ pixel by pixel. Every example of every item of the workbench, the recipes and th
 There is no tolerance: one pixel that differs by one shade counts. The browser draws some pages in two ways, so a page that differs is drawn
 again, up to three times on each side, and it is the same as soon as one picture of each side agrees. A place that also changes from one
 drawing of the same state to the next says nothing and is left out; a page that differs only there is drawn up to six times and then listed
-as unsteady.
+as unsteady. A page that differs by a few pixels of one or two shades is drawn up to six times too: the browser rounds a corner now and then
+in another way.
 Prints a short list and writes .qa-output/visual/report.html with before, after and difference. No picture belongs in the repository.
 A look at what changed, no verdict: whether a change is meant is for you to say. No network, no service, nothing is installed.
 Ends with 0 when nothing looks different, 1 when something does or was not drawn, 2 when the call was wrong.
@@ -109,15 +110,25 @@ def export(commit: str, folder: Path) -> None:
         tar.extractall(folder, filter='data')
 
 
-def jobs_of(folder: Path) -> dict[str, tuple[str, str]]:
-    """What a state has to show: name -> (kind, address). A state older than the workbench has no items here."""
+def jobs_of(files: set[str], read) -> dict[str, tuple[str, str]]:
+    """What a state has to show: name -> (kind, address). `files` are its paths, `read` gives the text of one. A state older than the workbench has no items here."""
     jobs = {}
-    if (folder / 'gallery/workbench-frame.html').is_file():
-        items = json.loads((folder / 'catalog/library-index.json').read_text(encoding='utf-8'))['items']
+    if 'gallery/workbench-frame.html' in files:
+        items = json.loads(read('catalog/library-index.json'))['items']
         jobs |= {i['id']: ('item', i['id']) for i in items if (i.get('primary') or {}).get('render') and i['primary'].get('fixture')}
-    jobs |= {f'recipe {p.parent.name}': ('recipe', p.relative_to(folder).as_posix()) for p in sorted(folder.glob('recipes/*/index.html'))}
-    pages = [*folder.glob('gallery/*.html'), *folder.glob('components/demo/index.html'), *folder.glob('components/kit/*/examples/*.html')]
-    return jobs | {f'page {(q := p.relative_to(folder).as_posix())}': ('page', q) for p in sorted(pages) if p.name != 'workbench-frame.html'}
+    jobs |= {f"recipe {f.split('/')[1]}": ('recipe', f) for f in sorted(files) if re.fullmatch(r'recipes/[^/]+/index\.html', f)}
+    page = re.compile(r'gallery/(?!workbench-frame)[^/]+\.html|components/demo/index\.html|components/kit/[^/]+/examples/[^/]+\.html')
+    return jobs | {f'page {f}': ('page', f) for f in sorted(files) if page.fullmatch(f)}
+
+
+def in_folder(folder: Path) -> dict[str, tuple[str, str]]:
+    files = {p.relative_to(folder).as_posix() for part in ('gallery', 'recipes', 'components') for p in (folder / part).rglob('*.html')}
+    return jobs_of(files, lambda f: (folder / f).read_text(encoding='utf-8'))
+
+
+def in_commit(commit: str) -> dict[str, tuple[str, str]]:
+    files = set(git('ls-tree', '-r', '-z', '--name-only', commit).stdout.decode('utf-8').split('\0'))
+    return jobs_of(files, lambda f: git('show', f'{commit}:{f}').stdout.decode('utf-8'))
 
 
 def chosen(names: list[str], only: str | None) -> list[str]:
@@ -228,8 +239,11 @@ def judge(before: list[bytes], after: list[bytes]) -> dict:
 
 
 def unsettled(before: list, after: list) -> bool:
-    """Differs only where drawings of one state differ too: another drawing may show that both states draw the same pictures."""
-    return all(isinstance(x, bytes) for x in before + after) and judge(before, after)['is'] == 'unsteady'
+    """Differs only where drawings of one state differ too, or by as little as the browser does by itself: another drawing may show that both states draw the same pictures."""
+    if not all(isinstance(x, bytes) for x in before + after):
+        return False
+    told = judge(before, after)
+    return told['is'] == 'unsteady' or told['is'] == 'changed' and told['most'] <= 2 and told['pixels'] < 100
 
 
 def compare(browser, bases, sides, name: str, width: int) -> list[dict]:
@@ -320,7 +334,7 @@ def report(rows: list[dict], head: str) -> str:
 
 def run(before: Path, after: Path, only: str | None, workers: int) -> list[dict]:
     from playwright.sync_api import sync_playwright
-    known = [jobs_of(before), jobs_of(after)]
+    known = [in_folder(before), in_folder(after)]
     names = chosen(list(dict.fromkeys([*known[1], *known[0]])), only)
     bases = [serve(before), serve(after)]
     todo, rows, broken = queue.Queue(), [], []
@@ -398,6 +412,8 @@ def main() -> int:
     if found.returncode:
         parser.error(f'no such commit: {args.commit}')
     sha = found.stdout.decode().strip()
+    if args.only:  # a wrong name is told now, not after the commit was written out
+        chosen([*in_folder(ROOT), *in_commit(sha)], args.only)
     started = time.time()
     with tempfile.TemporaryDirectory(prefix='drl-visual-', ignore_cleanup_errors=True) as held:
         export(sha, Path(held))

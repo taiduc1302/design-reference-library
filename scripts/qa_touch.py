@@ -84,6 +84,10 @@ TEXTS = """(first) => {
   document.querySelectorAll('li').forEach((e, i) => { const s = getComputedStyle(e, '::before'); if (/counter/.test(s.content) && e.checkVisibility() && parseFloat(s.lineHeight) > parseFloat(s.height) + 1) say(`number ${i}`, `a number with a line of ${s.lineHeight} in a circle of ${s.height}`); });
   document.querySelectorAll('input[type=date]').forEach((e, i) => { const c = e.cloneNode(); c.style.cssText = 'position:absolute;width:max-content;min-width:0;max-width:none'; e.after(c); const need = c.offsetWidth; c.remove(); if (e.checkVisibility() && need > e.offsetWidth + 1) say(`day ${i}`, `a day of ${need} px in a field of ${e.offsetWidth}`); });
   return out.slice(0, 8); }"""
+# Files that are there are not yet a page that is drawn: on a busy computer the gallery of the ports goes on for seconds. Ready is what says so and has not changed for a while.
+READY = """() => { const at = performance.now(), now = `${document.querySelectorAll('*').length} ${document.documentElement.scrollHeight}`, seen = (window.__seen ??= { now: '', at });
+  if (seen.now !== now) { seen.now = now; seen.at = at; }
+  return at - seen.at > 300 && !document.querySelector(':is(main, #cards)[aria-busy=true]') && ![...document.querySelectorAll('#status, #result-status')].some((e) => /^Loading/.test(e.textContent)); }"""
 LARGE = 'html { -webkit-text-size-adjust: 200% !important; text-size-adjust: 200% !important; }'
 STAND = '''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>x</title>{css}
 <body style="margin:0;padding:16px;padding-bottom:2400px;font:16px/1.5 system-ui"><p id="beside">A line of the page.</p><main id="h"></main></body></html>'''
@@ -116,6 +120,7 @@ class Touch:
         page.on('pageerror', lambda e: page.trouble.append(str(e)))
         page.goto(f'{self.base}/{address}', wait_until='networkidle')
         page.evaluate('document.fonts.ready.then(() => true)')
+        page.wait_for_function(READY)
         return page
 
     def stand(self, *kits, device=PHONE, landscape=False):
@@ -231,6 +236,7 @@ def part_text(t: Touch):
         page.evaluate(TEXTS, True)
         page.add_style_tag(content=LARGE)
         page.wait_for_timeout(300)
+        page.wait_for_function(READY)
         over, wrong, grown = page.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth'), page.evaluate(TEXTS, False), page.evaluate('document.documentElement.scrollHeight') / was
         name = address.removeprefix(KITS).replace('examples/', '').replace('/index.html', '')
         keeps, texts = page.evaluate("(() => { const all = [...document.querySelectorAll('body *')].filter((e) => e.checkVisibility() && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim())); return [all.filter((e) => getComputedStyle(e).webkitTextSizeAdjust === '100%').length, all.length]; })()")

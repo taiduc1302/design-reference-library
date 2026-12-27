@@ -229,6 +229,16 @@ def part_repeat(run: Run, only=None):
             cdp.send('HeapProfiler.collectGarbage')
         return next(int(m['value']) for m in cdp.send('Performance.getMetrics')['metrics'] if m['name'] == 'Nodes')
 
+    def left_over(enough):
+        """The count when `enough(before, now)`; a busy computer gives nodes back late, so up to five seconds are waited for that. What is kept for good stays."""
+        now = nodes()
+        for _ in range(16):
+            page.wait_for_timeout(300)
+            before, now = now, nodes()
+            if enough(before, now):
+                break
+        return now
+
     for name in names:
         page.evaluate("window.__live.host = document.querySelector('#t'); window.__before = window.__left()")
         left, kept = [], {}
@@ -242,8 +252,7 @@ def part_repeat(run: Run, only=None):
             left.append(page.evaluate("""() => { const gl = [...document.querySelectorAll('#t canvas')].map((c) => c.getContext('webgl2') ?? c.getContext('webgl')).filter(Boolean);
                 window.__now[1](); window.__now = null; return [...window.__left(window.__before), ...gl.filter((g) => !g.isContextLost()).map(() => 'WebGL context')]; }"""))
             if i in (4, 19):  # after a round of five the browser has every SVG picture; their nodes stay in its cache
-                page.wait_for_timeout(200)
-                kept[i] = nodes()
+                kept[i] = left_over((lambda before, now: before == now) if i == 4 else (lambda before, now: now <= kept[4] + 50))
         worst = max(left, key=len)
         run.check(f'repeat: {name}, nothing is left directly after any of 20 destroys', not worst, f'{len(worst)}: {sorted(set(worst))}' if worst else '')
         run.check(f'repeat: {name} keeps no nodes', kept[19] <= kept[4] + 50 and page.evaluate("document.querySelector('#t').childElementCount") == 0, f'{kept[4]} after 5, {kept[19]} after 20')

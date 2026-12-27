@@ -113,14 +113,14 @@ a = png()
 out = {'same': told([a], [png()]), 'shade': told([a, a], [png(ink=(29, 78, 217))] * 2), 'shift': told([a, a], [png(box=(11, 10, 31, 20))] * 2), 'taller': told([a], [png(size=(100, 90))]),
   'two ways': told([a, png(dot='red')], [png(dot='blue'), a]), 'restless': told([a, png(dot='red')], [png(dot='blue'), png(dot='green')]),
   'restless and moved': told([a, png(dot='red')], [png(box=(11, 10, 31, 20), dot='blue'), png(box=(11, 10, 31, 20), dot='green')]),
-  'draw on': [unsettled([a, png(dot='red')], [png(dot='blue'), png(dot='green')]), unsettled([a, a], [png(ink=(29, 78, 217))] * 2), unsettled([a, 'not drawn'], [a])],
+  'draw on': [unsettled([a, png(dot='red')], [png(dot='blue'), png(dot='green')]), unsettled([a, a], [png(ink=(29, 78, 217))] * 2), unsettled([a, 'not drawn'], [a]), unsettled([a, a], [png(dot=(254, 254, 254))] * 2)],
   'only': chosen(['kit-map', 'recipe article', 'page gallery/index.html', 'page components/kit/map/examples/map.html'], 'kit-map,recipes,gallery')}`);
   assert.deepEqual([out.same.is, out['two ways'].is, out.restless.is], ['same', 'same', 'unsteady']);
   assert.deepEqual([out.shade.is, out.shade.pixels, out.shade.most, out.shade.box], ['changed', 21 * 11, 1, [10, 10, 31, 21]]);
   assert.deepEqual([out.shift.is, out.shift.pixels, out.shift.box], ['changed', 22, [10, 10, 32, 21]]);
   assert.deepEqual([out.taller.is, out.taller.pixels, out.taller.sizes], ['changed', 1000, [[100, 80], [100, 90]]]);
   assert.deepEqual([out['restless and moved'].is, out['restless and moved'].pixels], ['changed', 22]);
-  assert.deepEqual(out['draw on'], [true, false, false]);
+  assert.deepEqual(out['draw on'], [true, false, false, true]);
   assert.deepEqual(out.only, ['kit-map', 'recipe article', 'page gallery/index.html']);
   const calls = [[['HEAD', '--only', 'nope'], /nope/], [['nope-1'], /no such commit: nope-1/], [[], /name the commit/]];
   for (const [args, words] of calls) { const done = run('scripts/visual_regression.py', ...args); assert.equal(done.status, 2, args.join(' ')); assert.match(done.stderr, words); }
