@@ -5,14 +5,15 @@ Usage:
     python scripts/build_document_pdf.py --input letter.json --out letter.pdf
     python scripts/build_document_pdf.py --example report --out report.pdf --footer "Winter season 2026/27"
     python scripts/build_document_pdf.py --input report.json --out report.html      (one file, fonts inside)
-    python scripts/build_document_pdf.py --input data.json --css page.css --out report.pdf      (your colours and typeface)
+    python scripts/build_document_pdf.py --input data.json --css page.css --out report.pdf      (your colours and typeface;
+                                                      the files that page.css names are looked up beside it and put inside)
 
 The JSON is the input of renderDocument: { "kind": "letter" | "report" | "one-pager", "size": "A4" | "Letter" | "A3" | "Tabloid", "landscape": true, ... }.
 Relative picture addresses are looked up beside the input file. What the chart, schedule, diagram and map kits
 draw as a string can stand in `html`: their stylesheets are added. No network: a request that leaves this machine is blocked and makes the command fail. The PDF has a text layer,
 tags, bookmarks from the headings, a title and page numbers. Both files are laid out as pages and checked: a missing
-picture, something wider than the page and a figure or table row taller than it make the command fail, and so does a
-one-pager that needs a second page; --allow-overflow lets it have one.
+picture or typeface, something wider than the page and a figure or table row taller than it make the command fail, and so
+does a one-pager that needs a second page; --allow-overflow lets it have one.
 
 Requires the Python Playwright package with its Chromium, and node.
 """
@@ -24,7 +25,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
-from urllib.parse import unquote, urljoin, urlsplit
+from urllib.parse import quote, unquote, urljoin, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 KIT = ROOT / 'components' / 'kit' / 'print'
@@ -34,6 +35,8 @@ DRAWN = {'ks': 'schedule', 'kw': 'diagram', 'kx': 'map'}  # root class of a kit 
 CHART_FONTS = ROOT / 'components' / 'fidelity' / 'fonts' / 'fonts.css'
 ORIGIN = 'http://document.localhost'
 MIME = {'.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml'}
+FONTS = {'.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.otf': 'font/otf'}
+WHAT = {'image': 'picture', 'font': 'typeface', 'stylesheet': 'stylesheet'}  # what the browser asks for, in the words of a message
 RENDER = """
 import { readFileSync } from 'node:fs';
 import * as kit from %s;
@@ -85,13 +88,47 @@ def standalone(document: dict | None, example: str | None, *, pdf: bool, title=N
     return run.stdout
 
 
-def local_picture(address: str, folder: Path) -> Path | None:
-    """The file an address means: by its name as it is written ("chart #3.png"), or read as an address ("chart%20one.png?v=2")."""
+def local_file(address: str, folder: Path, kinds: dict[str, str] = MIME, inside: bool = True) -> Path | None:
+    """The file an address means: by its name as it is written ("chart #3.png"), or read as an address ("chart%20one.png?v=2").
+    A document may name what lies in its own folder (`inside`), a stylesheet of the person also what lies beside that."""
     for name in (address, unquote(urlsplit(address).path)):
         path = (folder / name.lstrip('/\\')).resolve()
-        if folder.resolve() in path.parents and path.suffix.lower() in MIME and path.is_file():
+        if (not inside or folder.resolve() in path.parents) and path.suffix.lower() in kinds and path.is_file():
             return path
     return None
+
+
+QUOTED = r'''"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*\''''
+COMMENT = r'/\*[^*]*\*+(?:[^/*][^*]*\*+)*/'
+CSS_ADDRESS = re.compile(rf'''{COMMENT}|(?P<at>@import(?:\s|{COMMENT})*)?(?:url\(\s*(?P<url>{QUOTED}|[^()"'\s]+)\s*\)|(?P<text>{QUOTED}))''', re.S | re.I)
+
+
+def own_styles(path: Path, folder: Path, lost: dict[str, str], above: tuple[Path, ...] = ()) -> str:
+    """The stylesheet of the person with the typefaces, pictures and stylesheets that it names inside it. They are looked up as a
+    browser does, from the stylesheet that names them, then in `folder`, that of the document, where a "/" before them begins.
+    What is not there gets an address that the page can still ask for; `lost` says what stood in its place. Not every name in a
+    stylesheet is asked for: of several formats of a typeface the browser takes one."""
+    path = path.resolve()
+
+    def put(m):
+        address = (m['url'] or (m['text'] if m['at'] else None) or '').strip('"\'')
+        if not address or re.match(r'data:|https?:|//|#', address, re.I):
+            return m[0]
+        kinds = {'.css': 'text/css'} if m['at'] else {**MIME, **FONTS}
+        places = () if re.match(r'[a-z][a-z0-9+.-]*:', address, re.I) else (folder,) if address[0] == '/' else (path.parent, folder)
+        file = next(filter(None, (local_file(address, place, kinds, inside=False) for place in places)), None)
+        if file is None:
+            to = f"{ORIGIN}/{len(lost)}/{quote(address, safe='')}"
+            lost[to] = f'{address} in {path.name}'
+        elif m['at']:  # as an address, not as text: what follows an import, a medium or a layer, holds as it stands; a circle ends
+            text = '' if file in (path, *above) else own_styles(file, folder, lost, (path, *above))
+            to = f"data:text/css;charset=utf-8;base64,{base64.b64encode(text.encode('utf-8')).decode('ascii')}"
+        else:
+            part = urlsplit(address).fragment  # a part of an SVG
+            to = data_uri(file, kinds[file.suffix.lower()]) + (f"#{quote(part, safe='/(),=&:;')}" if part else '')
+        return f'{"@import " if m["at"] else ""}url("{to}")'
+
+    return CSS_ADDRESS.sub(put, read_css(path))
 
 
 PICTURE_TAG = re.compile(r'''<(?:img|image)\b(?:[^>"']|"[^"]*"|'[^']*')*>''', re.I)
@@ -106,7 +143,7 @@ def with_pictures(html: str, folder: Path) -> tuple[str, list[str]]:
         address = markup.unescape(m[3].strip('"\''))
         if m[2].lower() not in ('src', 'href', 'xlink:href') or re.match('data:|#', address, re.I):
             return m[0]
-        picture = None if re.match(r'[a-z][a-z0-9+.-]*:', address, re.I) else local_picture(address, folder)
+        picture = None if re.match(r'[a-z][a-z0-9+.-]*:', address, re.I) else local_file(address, folder)
         if not picture:
             missing.append(address)
             return m[0]
@@ -115,8 +152,9 @@ def with_pictures(html: str, folder: Path) -> tuple[str, list[str]]:
     return PICTURE_TAG.sub(lambda tag: ATTRIBUTE.sub(put, tag[0]), html), missing
 
 
-def serve_page(page, html: str, folder: Path, missing: list[str], problems: list[str], single_file: bool) -> None:
-    """Open the page. It has its pictures inside; what it still asks for is a local picture of a stylesheet (served for a PDF) or a problem."""
+def serve_page(page, html: str, folder: Path, missing: list[str], problems: list[str], single_file: bool, lost: dict[str, str] | None = None) -> None:
+    """Open the page. It has its pictures inside; what it still asks for is a local file that a style in the document names (served for a PDF)
+    or a problem. `lost`: what own_styles did not find."""
     def plain(address):
         return unquote(urljoin(f'{ORIGIN}/', address).split('#')[0])
     known = {plain(m) for m in missing}
@@ -126,12 +164,15 @@ def serve_page(page, html: str, folder: Path, missing: list[str], problems: list
         url = route.request.url
         if url == f'{ORIGIN}/':
             return route.fulfill(body=html, content_type='text/html; charset=utf-8')
-        picture = local_picture(url.removeprefix(ORIGIN), folder) if url.startswith(f'{ORIGIN}/') else None
-        if picture and not single_file:
-            return route.fulfill(body=picture.read_bytes(), content_type=MIME[picture.suffix.lower()])
+        told = (lost or {}).get(url)
+        file = local_file(url.removeprefix(ORIGIN), folder, {**MIME, **FONTS}) if url.startswith(f'{ORIGIN}/') and not told else None
+        if file and not single_file:
+            return route.fulfill(body=file.read_bytes(), content_type={**MIME, **FONTS}[file.suffix.lower()])
         if plain(url) not in known and not url.endswith('/favicon.ico'):
             known.add(plain(url))
-            problems.append(f"{'picture not put into the file, use <img>' if picture else 'picture not found or not local'}: {unquote(url.removeprefix(f'{ORIGIN}/'))}")
+            what = WHAT.get(route.request.resource_type, 'file')
+            why = 'not found or not local' if not file else 'not put into the file, use <img>' if what == 'picture' else 'not put into the file, write it as a data: address'
+            problems.append(f"{what} {why}: {told or unquote(url.removeprefix(f'{ORIGIN}/'))}")
         return route.abort()
 
     page.route('**/*', serve)
@@ -164,7 +205,7 @@ def save(path: Path, data: bytes) -> None:
         raise SystemExit(f'{path} cannot be written ({error.strerror}): is it open in another program?')
 
 
-def lay_out(html: str, missing: list[str], folder: Path, size: str, landscape: bool, single_file: bool) -> dict:
+def lay_out(html: str, missing: list[str], folder: Path, size: str, landscape: bool, single_file: bool, lost: dict[str, str] | None = None) -> dict:
     """Lay `html` out as pages and return {'pdf', 'pages', 'problems'}."""
     from playwright.sync_api import sync_playwright
     problems = []
@@ -172,9 +213,13 @@ def lay_out(html: str, missing: list[str], folder: Path, size: str, landscape: b
         browser = p.chromium.launch()
         page = browser.new_page(viewport={'width': 794, 'height': 1123})
 
-        serve_page(page, html, folder, missing, problems, single_file)
+        serve_page(page, html, folder, missing, problems, single_file, lost)
         page.emulate_media(media='print')
-        page.evaluate('Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode().catch(() => {}))])')
+        # The page number stands outside the sheet: it knows only what :root says, and no typeface is loaded for it.
+        page.evaluate("""() => { const face = getComputedStyle(document.querySelector('.kp')).fontFamily; document.documentElement.style.setProperty('--kp-font', face);
+          return Promise.all([document.fonts.load(`8pt ${face}`).catch(() => {}), document.fonts.ready, ...[...document.images].map((i) => i.decode().catch(() => {}))]); }""")
+        if not any(p.startswith('typeface') for p in problems):
+            problems += page.evaluate("[...new Set([...document.fonts].filter((f) => f.status === 'error').map((f) => `typeface that the browser cannot read: ${f.family}`))]")
         # Measured at the width of the page's text: what is wider is cut off on paper, a figure or row that is taller is cut in two.
         width, height = {'A4': (210, 297), 'Letter': (215.9, 279.4), 'A3': (297, 420), 'Tabloid': (279.4, 431.8)}[size][::-1 if landscape else 1]
         page.set_viewport_size({'width': round((width - 36) / 25.4 * 96), 'height': 1000})
@@ -208,9 +253,10 @@ def main() -> None:
     document = read_input(args.input, 'document') if args.input else None
     folder = args.input.resolve().parent if args.input else KIT
     html = standalone(document, args.example, pdf=not single_file, title=args.title, lang=args.lang, footer=args.footer, page_numbers=not args.no_page_numbers)
-    html, missing = with_pictures(with_kit_styles(html, read_css(args.css) if args.css else ''), folder)
+    lost = {}
+    html, missing = with_pictures(with_kit_styles(html, own_styles(args.css, folder, lost) if args.css else ''), folder)
     kind, size, landscape = re.search(r'class="kp kp--([\w-]+)" data-size="(\w+)"( data-landscape)?', html).groups()
-    result = lay_out(html, missing, folder, size, bool(landscape), single_file)
+    result = lay_out(html, missing, folder, size, bool(landscape), single_file, lost)
     problems = result['problems']
     if kind == 'one-pager' and result['pages'] != 1 and not args.allow_overflow:
         problems.append(f"the one-pager takes {result['pages']} pages: shorten it, or pass --allow-overflow")

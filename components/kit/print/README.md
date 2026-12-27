@@ -8,11 +8,11 @@ python scripts/build_document_pdf.py --input letter.json --out letter.pdf
 python scripts/build_document_pdf.py --input data.json --css page.css --out report.pdf
 ```
 
-`--css` takes your stylesheet with the `--look-…` colours and typeface; without it the PDF has those of the kit.
+`--css` takes your stylesheet with the `--look-…` colours and typeface; without it the PDF has those of the kit. The files that it names (typefaces, pictures, other stylesheets in `@import`) are looked up from where it lies, as in a browser, and put into the file; one that is not there or stands on the web makes the command fail. Take a typeface with a file for each weight: of a variable one Chromium puts drawings of the letters into a PDF, which can still be copied but take more room.
 
-The PDF has a text layer, tags, bookmarks from the headings, a title and page numbers. `--out report.html` gives one HTML file with the fonts and pictures inside. For both the command fails when a picture is missing, when something is wider than the page, when a figure or a table row is taller than it, or when a one-pager needs a second page.
+The PDF has a text layer, tags, bookmarks from the headings, a title and page numbers. `--out report.html` gives one HTML file with the fonts and pictures inside. For both the command fails when a picture or a typeface is missing, when something is wider than the page, when a figure or a table row is taller than it, or when a one-pager needs a second page.
 
-In a page of your own link `../type/type.css` and `kit-print.css` and insert `renderDocument(input)`. For page numbers and a footer line in the browser's print dialog use `renderStandalone(article, { title, lang?, footer?, pageNumbers?, styles })`.
+In a page of your own link `../type/type.css` and `kit-print.css` and insert `renderDocument(input)`. For page numbers and a footer line in the browser's print dialog use `renderStandalone(article, { title, lang?, footer?, pageNumbers?, styles })`. They stand outside the sheet and take `--look-font` and `--look-muted` from `:root`.
 
 ## Input
 

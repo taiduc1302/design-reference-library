@@ -77,8 +77,18 @@ test('every paper size lies upright or on its side, each with a page of its own'
   refused(() => renderLetter({ ...EXAMPLE_LETTER, landscape: true }), /^landscape is not a field here/); refused(() => page({ landscape: 'yes' }), /^landscape must be true or false/);
 });
 
+// Where another kit draws, the sheet's rules for bare elements end. For the rest they read as without this part, which has no weight.
+const END = ':not(:where(.kc, .ks, .kw, .kx) *)'; const SHEET = rulesOf(readFileSync(new URL('../kit/print/kit-print.css', import.meta.url), 'utf8'));
+
+test('a rule for bare elements ends where another kit draws, or it would move bars away from their dates', () => {
+  assert.deepEqual(rulesOf(`p${END} {}`)[0].weight, [0, 0, 1], 'the end has no weight');
+  // Bare: no class of a part of the sheet, but for three that stand in a rule for bare elements. Where a page may break is said for drawings too.
+  const bare = SHEET.filter((r) => !/\.kp-/.test(r.selector.replace(/:where\(\.kp-scroll\)|\.kp-note|:not\(\.kp-lines\)/g, '')) && / .*(\*|\b(p|ul|ol|li|h[1-6]|a|figure|table)\b)/.test(r.selector) && !/^(break-|orphans)/.test(r.body));
+  assert.ok(bare.length >= 14, `${bare.length} rules`); assert.deepEqual(bare.filter((r) => !r.selector.includes(END)).map((r) => r.selector), []);
+});
+
 test('the distance after a text, a list or a table gives way to the one of a heading and of the name under a quote', () => {
-  const rules = rulesOf(readFileSync(new URL('../kit/print/kit-print.css', import.meta.url), 'utf8')).filter((r) => /(^|[ ;])margin(-top)?:/.test(r.body)); const of = (selector) => rules.find((r) => r.selector === selector) ?? assert.fail(`no rule ${selector}`);
+  const rules = SHEET.filter((r) => /(^|[ ;])margin(-top)?:/.test(r.body)).map((r) => ({ ...r, selector: r.selector.replace(END, '') })); const of = (selector) => rules.find((r) => r.selector === selector) ?? assert.fail(`no rule ${selector}`);
   const after = rules.find((r) => r.selector.endsWith('+ *') && r.selector.includes('blockquote')); for (const kind of ['p', 'ul', 'ol', '.kp-scroll', 'figure', 'aside', 'pre']) assert.ok(new RegExp(`[(, ]${kind.replace('.', '\\.')}[,)]`).test(after.selector), `${kind} keeps its distance`);
   assert.equal(winner(rules.find((r) => r.selector.includes('h1, h2, h3, p, ul')), after), after, 'before the margins that are taken away');
   assert.ok(!rules.some((r) => r.selector === '.kp .kp-code'), 'a block of code keeps the distance to the text above it');
