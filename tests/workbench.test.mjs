@@ -33,6 +33,7 @@ test('kits: every example goes to its own function', async () => {
 test('code to copy: stylesheets, call and data, and nothing that ends the script', () => {
   const item = { id: 'x-y', css: ['components/a.css'], entrypoint: 'components/a.mjs' }; const e = { render: 'renderA', mount: 'mountA', before: ['gap'], input: { a: '</script><b>\u2028' }, options: { theme: 'dark' } };
   const code = snippetOf(item, e, undefined, '../lib/'); assert.match(code, /href="\.\.\/lib\/components\/a\.css"/); assert.match(code, /mountA\(host, "gap", input, options\);/); assert.equal(code.split('</script>').length, 2); assert.doesNotMatch(code, /\u2028/);
+  const ground = /<!-- theme "dark": the page around it needs a dark ground/; assert.match(snippetOf(item, e, { input: 1, options: { theme: 'dark' } }), ground); assert.doesNotMatch(snippetOf(item, e, { input: 1, options: { theme: 'light' } }), ground);
   assert.match(snippetOf(item, { ...e, mount: null, before: [] }, { input: 1 }), /host\.innerHTML = renderA\(input\);/); assert.equal(commandOf(item), 'python scripts/export_component.py --id x-y --out <your project>');
 });
 

@@ -90,7 +90,7 @@ export function snippetOf(item, example, { input, options } = example, base = FO
   const call = example.mount ?? example.render; const args = [...example.before.map(literal), 'input', ...(options === undefined ? [] : ['options'])]; const data = [`const input = ${literal(input)};`, ...(options === undefined ? [] : [`const options = ${literal(options)};`])];
   let h = 0x811c9dc5; for (const c of `${call}(${args})${data}`) h = Math.imul(h ^ c.codePointAt(0), 0x01000193) >>> 0; const id = `${item.id}-${h.toString(36)}`;
   return [
-    ...links(item, base), `<div id="${id}"${styled(item)}></div>`, '<script type="module">', `import { ${call} } from '${base}${item.entrypoint}';`, ...data,
+    ...(options?.theme === 'dark' ? ['<!-- theme "dark": the page around it needs a dark ground, for example body { background: #1A2029; color: #E8ECF2; } -->'] : []), ...links(item, base), `<div id="${id}"${styled(item)}></div>`, '<script type="module">', `import { ${call} } from '${base}${item.entrypoint}';`, ...data,
     `const host = document.querySelector('#${id}');`, example.mount ? `${call}(${['host', ...args].join(', ')});` : `host.innerHTML = ${call}(${args.join(', ')});`, '</script>', '',
   ].join('\n');
 }

@@ -166,6 +166,7 @@ def page_part(base, project, folder):
         redraw('#options', '{"theme": "dark"}')
         dark = host.evaluate("(h) => getComputedStyle(h.querySelector('[class^=kg]') ?? h.firstElementChild).backgroundColor")
         check('options are used', light != dark or host.locator('[data-theme=dark]').count() == 1, (light, dark))
+        check('a dark drawing stands on a dark ground', host.evaluate('(h) => getComputedStyle(h.ownerDocument.body).backgroundColor') == 'rgb(26, 32, 41)')
         before = host.inner_html()
         page.fill('#input', '{"type": "flow",')
         page.wait_for_function("document.querySelector('#error').textContent.startsWith('Data is not valid JSON')")
