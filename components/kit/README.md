@@ -79,6 +79,7 @@ The browser scripts are written for Chromium 151 on Windows. `python scripts/qa_
 - **Safari's own ways,** no faults of a page: a button gets no focus from the mouse, and Tab leaves out links until the reader turns that on. Checks that count links with Tab, or expect the focus where the mouse was, fail there for this reason (some in `qa_kit_site.py`, `qa_kit_dashboard.py`, `qa_local_pages.py` and `qa_fidelity_design_systems.py`).
 - **Firefox's own ways:** Tab also stops at a list that scrolls, and after a jump to a section every round of Tab begins there. One check of `qa_kit_dashboard.py` counts these stops and fails there.
 - **Not the same pixels.** Letters are drawn a little differently: on slides narrower than about 1000 px one line in fifty may break at another word in WebKit, and in Firefox two charts differ from their port by a shade that nobody sees.
+- **Seen in Chromium only so far:** the charts drawn anew for paper, the heading row of a printed dashboard table, the shadow at the edge of a table that scrolls, and the later changes of the dashboard recipe (26 December 2026).
 - **Nobody has looked** in Safari itself, on a phone, or with a screen reader.
 
 Files to copy into another project: `python scripts/export_component.py --id kit-dashboard,kit-charts,kit-schedule,kit-overlays,kit-print,kit-deck,kit-diagram,kit-motion,kit-skeleton,kit-map,kit-tour,kit-data,kit-forms,kit-site,kit-icons,kit-type --out <folder>` (see [`docs/USING_THIS_LIBRARY.md`](../../docs/USING_THIS_LIBRARY.md)).
