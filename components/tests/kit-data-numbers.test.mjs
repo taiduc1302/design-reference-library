@@ -164,12 +164,14 @@ test('1.234 or 1234: numbers among words show their sign as well', () => {
   const commas = '12,50 EUR / 12,5 kg / 12,50 €/Stück / 12,5 Stunden / 12,5 °C / 12,5 Mio. € / ab 12,50 € / 5,5 x 3,2 / 12,50- / 12,- / 1.234,-- €';
   for (const words of commas.split(' / ')) assert.deepEqual(asked('Datum,Wert,Umsatz', `,"${words}",1.234`), [1234, true], words);
   const beside = (words) => asked('Datum;Wert;Preis;Umsatz', `;${words};12,50;1.234`);
-  const points = 'CHF 12.50 / 12.5 kg / $12.50/ea / 12.5 h / 33.45 h / US$ 12.50 / 12.5 m2 / 1,234.50 in all';
-  for (const words of points.split(' / ')) assert.deepEqual(beside(words), [1234, true], words);
+  const points = 'CHF 12.50 / 12.5 kg / $12.50/ea / 12.5 h / 33.45 h / US$ 12.50 / 12.5 m2 / 1,234.50 in all / –12.50 / 12.5"';
+  const amounts = 'from $12.50 / 12.50 € each / 3.5 EUR / $1.5 million / SFr. 12.50';
+  for (const words of `${points} / ${amounts}`.split(' / ')) assert.deepEqual(beside(words), [1234, true], words);
   // Chapters, versions, names and times show nothing; 12.5 hours looks like 1.1 Earthworks.
-  const names = '1.1 Erdarbeiten / Kapitel 1.1 / Version 2.1 / USB 3.0 / 2.0 TDI / 1.234 Stück / 2.1 fehlt / 10.000 km / 12.5 hours / 612 345 678';
+  const names = '1.1 Erdarbeiten / Kapitel 1.1 / Version 2.1 / USB 3.0 / 2.0 TDI / 1.1 Zaun, 500 € / 2.1 fehlt / 12.5 hours';
+  const others = 'Rechnung 2027.15 / 1.1-1.5 / 1.234 Stück / 10.000 km / 1.234 € netto / 612 345 678';
   const times = '7.30 Uhr / 12.30 h / 13.01.2027 7.30 / 3.5.';
-  for (const words of `${names} / ${times}`.split(' / ')) assert.deepEqual(beside(words), [1234, false], words);
+  for (const words of `${names} / ${others} / ${times}`.split(' / ')) assert.deepEqual(beside(words), [1234, false], words);
   // Names of columns whose point parts no number, as offices call them; a rate is none.
   const called = (list, cell, open) => {
     for (const name of list.split(' / ')) assert.deepEqual(asked(`Datum;${name};Preis;Umsatz`, `;${cell};12,50;1.234`), [1234, open], name);
@@ -179,8 +181,12 @@ test('1.234 or 1234: numbers among words show their sign as well', () => {
   called('Rate / Position / Beginn / Skonto', '10.75', true);
   // What may be a list among words raises a question only where no column is sure of the point.
   const both = (words) => ['7', '12.50'].map((rate) => asked('Date,Words,Rate,Umsatz', `,"${words}",${rate},1.234`));
-  for (const words of ['Rooms 10,12', 'about 12,50 each', '2019,2020 edition']) assert.deepEqual(both(words), [[1.234, true], [1.234, false]], words);
+  for (const words of ['Rooms 10,12', '1,3-5,8', 'about 12,50 each', '2019,2020 edition']) assert.deepEqual(both(words), [[1.234, true], [1.234, false]], words);
   for (const words of ['1,234 units', '5,5-dimethyl', 'Main St 12, Rome']) assert.deepEqual(both(words), [[1.234, false], [1.234, false]], words);
+  // A long cell, such as a list of 30,000 numbers, takes as long as its length says, not as its square: that would be minutes.
+  const start = performance.now();
+  for (const cell of ['1.234,'.repeat(30000), `1.5 ${'1'.repeat(180000)}-a`]) readCsv(`A;B;C / 1;${cell};1.234 / 2;ok;2.345`.replaceAll(' / ', '\n'));
+  assert.ok(performance.now() - start < 3000, 'two cells of 180,000 characters');
 });
 
 test('1.234 or 1234: the forms that nobody can see come out as the README says', () => check([

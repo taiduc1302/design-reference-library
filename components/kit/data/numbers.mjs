@@ -78,11 +78,14 @@ const PARTS = { ',': /^\d+(?:,\s*\d+)+$/, '.': /^\d+(?:\.\d+)+$/ }; // 1,2,3 and
 const BRACKETS = /^\(.*\)$/; // (3,4) is a loss, or a place in a grid
 const HUNDREDS = /^[^\d.,]*[1-9]\d\d[^\d.,]*$/; // 950
 // A number with a short unit: CHF 12.50  12.5 kg  $12.50/ea  <0.05  12,50-. Not 1.1 Earthworks or 3.5. (a day).
-const BEFORE = '(?:[A-Z]{3}|[A-Z]{0,2}\\p{Sc}|(?:ca|Fr|Rs|kr)\\.?|[<>≤≥~≈±]) ?';
-const DIGITS = '[-+\u2212]?\\d(?:[\\d.,\'’ \u00A0\u2009\u202F]*\\d)?';
-const BEHIND = ' ?(?:[\\p{Sc}%‰°*]|\\p{L}{1,3}(?!\\p{L})[²³23]?\\.?)';
-const MEASURED = new RegExp(`^(?:${BEFORE})?(${DIGITS})(?:${BEHIND}){0,2}(?: ?/ ?\\p{L}+[²³23]?\\.?)?-?$`, 'u');
-const MODEL = /^[A-Z]{3} ?\d+\.\d$|^\d+\.\d ?[A-Z]{3}$/; // USB 3.0, 2.0 TDI
+const BEFORE = '(?:[A-Z]{3}|[A-Z]{0,2}\\p{Sc}|(?:ca|[Ss]?Fr|R[ps]|kr)\\.?|[<>≤≥~≈±]) ?';
+const DIGITS = '\\d(?:[\\d.,\'’ \u00A0\u2009\u202F]*\\d)?';
+const BEHIND = ' ?(?:[\\p{Sc}%‰°*"″]|\\p{L}{1,3}(?!\\p{L})[²³23]?\\.?)';
+const MEASURED = new RegExp(`^(?:${BEFORE})?[-+–\u2212]?(${DIGITS})(?:${BEHIND}){0,2}(?: ?/ ?\\p{L}+[²³23]?\\.?)?-?$`, 'u');
+// The numbers among words, each with a currency before or behind it (from $12.50, 12.50 EUR each) or a name (5,5-dimethyl).
+const COIN = '(?:\\p{Sc}|EUR|USD|CHF|GBP)';
+const AMONG = new RegExp(`(${COIN} ?)?(\\d[\\d.,]*\\d)(?:( ?${COIN})|(-\\p{L}))?`, 'gu');
+const MODEL = /^[A-Z]{3} ?\d\.\d$|^\d\.\d ?[A-Z]{3}$/; // USB 3.0, 2.0 TDI
 const CLOCK = /^(?:[01]?\d|2[0-4])\.[0-5]\d(?: ?(?:uhr|h|[ap]\.?m)\.?)?$/i; // 7.30, 7.30 Uhr
 
 /** Whether a cell can only be a number, neither two of a list nor a chapter: -2,5  12,5 €  0,25  4,05  12,00  4805,10. */
@@ -98,21 +101,22 @@ function onlyNumber(text, sign, sep) {
 }
 
 /**
- * The sign that a cell of words shows: a comma in 12,50 EUR, ab 12,50 €, 12,5 Stunden, 12,50- and 12,-, a point in 12.5 kg.
- * 'perhaps' a comma: "Rooms 1,2" may be a list. Nothing in 5,5-dimethyl.
+ * The sign that a cell of words shows: a comma in 12,50 EUR, 12,5 Stunden, 12,50- and 12,-, a point in 12.5 kg and from $12.50.
+ * 'perhaps' a comma: "Rooms 1,2" may be a list. A point in 1.1 Earthworks shows nothing.
  */
 function shownIn(cell) {
   if (!/\d[.,][\d–—-]/.test(cell)) return '';
   const text = cell.replace(/,[–—-]+/g, ',00').replace(/[()]/g, '');
-  const measured = shownBy(MEASURED.exec(text)?.[1] ?? '');
-  const numbers = text.match(/\d[\d.,]*\d(?!\d|-\p{L})/gu) ?? [];
-  const commas = numbers.filter((t) => shownBy(t) === ',');
-  if (commas.length) {
-    const sure = measured === ',' || /\p{Sc}/u.test(text) || commas.some((t) => onlyNumber(t, ',', ';'));
-    return sure ? ',' : 'perhaps';
+  const measured = MODEL.test(text) || CLOCK.test(text) ? '' : shownBy(MEASURED.exec(text)?.[1] ?? '');
+  if (measured === ',' || measured === '.') return measured;
+  let hint = '';
+  for (const [, before, number, behind, name] of text.matchAll(AMONG)) {
+    const sign = name ? '' : shownBy(number);
+    if (sign !== ',' && sign !== '.') continue;
+    if (before || behind || (sign === ',' ? onlyNumber(number, ',', ';') : number.includes(','))) return sign;
+    if (sign === ',') hint = 'perhaps';
   }
-  if (measured === '.' && !MODEL.test(text) && !CLOCK.test(text)) return '.';
-  return numbers.some((t) => t.includes(',') && shownBy(t) === '.') ? '.' : '';
+  return hint;
 }
 
 /** 0,10 beside 7,9: one hand writes 7,90 or 0,1. These are places in a grid. */
