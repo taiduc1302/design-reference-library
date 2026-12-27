@@ -79,7 +79,7 @@ const BEFORE = '(?:[A-Z]{3}(?=.*[.,]\\d\\d(?!\\d))|[A-Z]{0,2}\\p{Sc}|(?:ca|Fr|Rs
 const DIGITS = '[-+\u2212]?\\d(?:[\\d.,\'’ \u00A0\u2009\u202F]*\\d)?';
 const BEHIND = ' ?(?:[\\p{Sc}%‰°*]|\\p{L}{1,3}(?!\\p{L})[²³23]?\\.?)';
 const MEASURED = new RegExp(`^(?:${BEFORE})?${DIGITS}(?:${BEHIND}){0,2}(?: ?/ ?\\p{L}+[²³23]?\\.?)?-?$`, 'u');
-const CLOCK = /\d\.[0-5]\d ?(?:uhr|h|[ap]\.?m\.?)$/i; // 7.30 Uhr
+const CLOCK = /^(?:[01]?\d|2[0-4])\.[0-5]\d ?(?:uhr|h|[ap]\.?m\.?)$/i; // 7.30 Uhr
 
 /** Whether a cell can only be a number, neither two of a list nor a chapter: -2,5  12,5 €  0,25  4,05  12,00  4805,10. */
 function onlyNumber(text, sign, sep) {

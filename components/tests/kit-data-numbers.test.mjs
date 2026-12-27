@@ -158,9 +158,9 @@ test('1.234 or 1234: numbers among words show their sign as well', () => {
   const commas = '12,50 EUR / 12,5 kg / 12,50 €/Stück / 12,5 Stunden / 12,5 °C / 12,5 Mio. € / ab 12,50 € / 5,5 x 3,2 / 12,50- / 12,- / 1.234,-- €';
   for (const words of commas.split(' / ')) assert.deepEqual(asked('Datum,Wert,Umsatz', `,"${words}",1.234`), [1234, true], words);
   const beside = (words) => asked('Datum;Wert;Preis;Umsatz', `;${words};12,50;1.234`);
-  const points = 'CHF 12.50 / 12.5 kg / $12.50/ea / 12.5 h / US$ 12.50 / 12.5 m2 / 1,234.50 in all';
+  const points = 'CHF 12.50 / 12.5 kg / $12.50/ea / 12.5 h / 33.45 h / US$ 12.50 / 12.5 m2 / 1,234.50 in all';
   for (const words of points.split(' / ')) assert.deepEqual(beside(words), [1234, true], words);
-  // Chapters, versions, names and times show nothing, and 12.5 hours looks like 1.1 Earthworks.
+  // Chapters, versions, names and times show nothing; 12.5 hours looks like 1.1 Earthworks.
   const names = '1.1 Erdarbeiten / Kapitel 1.1 / Version 2.1 / USB 3.0 Kabel / 7.30 Uhr / 12.30 h / 3.5. / 1.234 Stück / 2.1 fehlt / 10.000 km / 12.5 hours';
   for (const words of names.split(' / ')) assert.deepEqual(beside(words), [1234, false], words);
   // What may be a list among words raises a question only where no column is sure of the point.
@@ -246,8 +246,9 @@ function maker(seed) {
     plain(0, 200, 99999), plain(0, 1000, 9999), plain(0, 200000, 9999999), plain(0, 0, 500), // whole numbers
     () => { const y = int(1990, 2030); return [y, String(y)]; },
     () => [null, pick(['ok', 'late', 'checked'])], () => [null, pick(['4010-01', 'A-17', '007'])],
-    // These stay text: a unit shows its sign to everybody, the others show nothing.
-    (way) => [null, write(some(2, 0.1, 99), 2, way) + pick([' kg', ' EUR', ' €/Stück', '-', way.mark === ',' ? ' Stunden' : ' h'])],
+    // These stay text: a unit shows its sign to everybody, so does 12,5 with a longer word (12,50 may be two of a list there).
+    (way) => [null, write(some(2, 0.1, 99), 2, way) + pick([' kg', ' EUR', ' €/Stück', ' m³', '-'])],
+    (way) => [null, write(some(1, 10, 99), 1, way) + (way.mark === ',' ? ' Stunden' : ' t')],
     () => [null, pick(words), true],
   ];
   // Columns that do not belong to the numbers: (number of the line) → text.
