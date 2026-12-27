@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Browser checks of what happens after a mount: focus, keys, reduced motion, several items on one page, destroy().
 
-    python scripts/qa_after_mount.py                      # all parts, a minute and a half
+    python scripts/qa_after_mount.py                      # all parts, about two minutes
     python scripts/qa_after_mount.py --only gallery,city  # see PARTS for the names
 
 The port comparisons look at pictures of one mounted item. This script looks at what a picture does not show:
@@ -15,6 +15,10 @@ The port comparisons look at pictures of one mounted item. This script looks at 
             tutorial gets the focus back although new data has redrawn it, a guide with new content keeps it;
   report    Assisted Report: Tab reaches the chart panels, a section link moves the reading position, the option
             reducedMotion stops the shader, the browser voice survives pause and stop, a refused microphone is said;
+  repairs   Assisted Report: without options it is the author's page, flaws included; `repairSource` hides the pointer dot
+            until the pointer moves, shows headlines with whole letters and fits the large section words to their column,
+            and moves nothing else; `labels` reach the briefing's controls and the browser voice, as text only, and a
+            long unit leaves the bars of the segments their room on a phone;
   gallery   the page can be used by keyboard from the top; a broken catalogue entry is named and hides no other;
   demos     a state in the address that no fixture has opens the default state;
   scale     words in the drawn frame of a report page stand where the layout says, at 1920 px and after the window changed.
@@ -311,10 +315,10 @@ COUNT_DRAWS = """(() => { window.__draws = 0; const get = HTMLCanvasElement.prot
   HTMLCanvasElement.prototype.getContext = function (...a) { const c = get.apply(this, a);
     if (c && c.drawArrays && !c.__counted) { c.__counted = true; const draw = c.drawArrays.bind(c); c.drawArrays = (...b) => { window.__draws++; return draw(...b); }; } return c; }; })();"""
 # A voice that behaves as the Web Speech API says: cancel() empties the queue and does not touch the paused state.
-VOICE = """(() => { const voice = window.__voice = { said: [], queue: [], paused: false, speaking: false };
+VOICE = """(() => { const voice = window.__voice = { said: [], queue: [], paused: false, speaking: false, lang: [] };
   const go = () => { if (!voice.paused && !voice.speaking && voice.queue.length) { voice.speaking = true; voice.said.push(voice.queue.shift()); } };
   window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
-  Object.defineProperty(window, 'speechSynthesis', { value: { speak(u) { voice.queue.push(u.text); go(); }, cancel() { voice.queue = []; voice.speaking = false; }, pause() { voice.paused = true; }, resume() { voice.paused = false; go(); },
+  Object.defineProperty(window, 'speechSynthesis', { value: { speak(u) { voice.queue.push(u.text); voice.lang.push(u.lang); go(); }, cancel() { voice.queue = []; voice.speaking = false; }, pause() { voice.paused = true; }, resume() { voice.paused = false; go(); },
     get speaking() { return voice.speaking; }, get paused() { return voice.paused; } } });
   window.webkitSpeechRecognition = undefined;
   window.SpeechRecognition = class { start() { window.__mic = this; } stop() {} }; })();"""
@@ -391,6 +395,152 @@ def part_report(run: Run, only=None):
     run.check('report: without the option the shader moves', page.evaluate('window.__draws') > 2, f"{page.evaluate('window.__draws')} frames")
     page.evaluate('window.h.destroy()')
     run.close(page, 'report')
+
+
+def part_repairs(run: Run, only=None):
+    """The options repairSource and labels. Whether a headline is cut is read from the picture: its letters in one colour as the
+    page clips them, against the same letters without any clipping."""
+    from PIL import Image, ImageChops
+    mount = """async ([options, texts]) => { const at = '/components/fidelity/assisted-report/';
+      const { REPORT } = await import(at + 'fixtures.mjs'), r = JSON.parse(JSON.stringify(REPORT));
+      const { hero, closing, headline, words } = texts ?? {};
+      if (hero) r.copy.hero.display = hero; if (closing) r.copy.closing.headline = closing; if (headline) r.copy.growth.headline = headline;
+      if (words) [r.copy.growth.divider, r.copy.segments.divider] = words;
+      window.h?.destroy(); document.querySelector('#t').replaceChildren();
+      window.h = (await import(at + 'assisted-report.mjs')).mountAssistedReport(document.querySelector('#t'), r, { shaders: false, paperWarp: false, ...options });
+      await document.fonts.ready; await new Promise((f) => setTimeout(f, 250)); }"""
+    pointer = """() => { const at = (s) => { const e = document.querySelector(s), r = e.getBoundingClientRect(); return getComputedStyle(e).display === 'none' ? null : [Math.round(r.x + r.width / 2), Math.round(r.y + r.height / 2)]; };
+      return { dot: at('.ar-cur-dot'), ring: at('.ar-cur-ring'), cursor: getComputedStyle(document.querySelector('.ar-root')).cursor }; }"""
+    hidden = {'dot': None, 'ring': None}
+    shown = lambda got: {k: got[k] for k in hidden}
+    near = lambda at, x, y: at is not None and abs(at[0] - x) <= 2 and abs(at[1] - y) <= 2
+
+    page = run.open()
+    page.evaluate(mount, [{}, None])
+    got = page.evaluate(pointer)
+    run.check('repairs: without the option the dot and the ring wait in the corner, as in the source', got == {'dot': [0, 0], 'ring': [0, 0], 'cursor': 'none'}, got)
+    page.evaluate(mount, [{'repairSource': True}, None])
+    got = page.evaluate(pointer)
+    run.check('repairs: no dot and no ring before the pointer moves, and the system pointer is there', shown(got) == hidden and got['cursor'] != 'none', got)
+    page.mouse.move(700, 400)
+    page.wait_for_timeout(60)
+    got = page.evaluate(pointer)
+    run.check('repairs: with the first movement both stand at the pointer, not on their way from the corner', near(got['dot'], 700, 400) and near(got['ring'], 700, 400) and got['cursor'] == 'none', got)
+    page.mouse.move(300, 300)
+    page.wait_for_timeout(1200)
+    got = page.evaluate(pointer)
+    run.check('repairs: then they follow it', near(got['dot'], 300, 300) and near(got['ring'], 300, 300), got)
+    page.evaluate(mount, [{'repairSource': True, 'reducedMotion': True}, None])
+    page.mouse.move(500, 420)
+    page.wait_for_timeout(100)
+    run.check('repairs: under the option reducedMotion they never show', shown(page.evaluate(pointer)) == hidden, page.evaluate(pointer))
+    page.evaluate('window.h.destroy()')
+    run.close(page, 'repairs, pointer')
+    page = run.open(reduced_motion='reduce')
+    page.evaluate(mount, [{'repairSource': True}, None])
+    page.mouse.move(500, 420)
+    page.wait_for_timeout(100)
+    run.check('repairs: under the system setting for reduced motion neither', shown(page.evaluate(pointer)) == hidden, page.evaluate(pointer))
+    page.close()
+    page = run.open(forced_colors='active')
+    page.evaluate(mount, [{'repairSource': True}, None])
+    page.mouse.move(500, 420)
+    page.wait_for_timeout(100)
+    got = page.evaluate(pointer)
+    run.check('repairs: in forced colours, where the dot is hidden, the system pointer stays', got['cursor'] != 'none' and got['dot'] is None, got)
+    page.close()
+
+    # headlines and section words
+    colour = """([sel, free]) => { const e = document.querySelector(sel); document.querySelectorAll('.ar-nav, .ar-vo, .ar-cur-dot, .ar-cur-ring, .ar-grain, .ar-orbit, .ar-hero-face').forEach((x) => { x.style.display = 'none'; });
+      for (const x of [e, ...e.querySelectorAll('*')]) { const put = (k, v) => x.style.setProperty(k, v, 'important');
+        if (free) { put('background', 'none'); put('-webkit-text-fill-color', '#f0f'); put('overflow', 'visible'); put('clip-path', 'none'); }
+        else if (getComputedStyle(x).backgroundImage !== 'none') put('background-image', 'linear-gradient(#f0f, #f0f)'); else if (x !== e || !e.querySelector('*')) put('-webkit-text-fill-color', '#f0f'); }
+      e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(), more = 0.4 * parseFloat(getComputedStyle(e).fontSize);
+      return { x: 0, y: Math.max(0, Math.floor(r.y - more)), width: innerWidth, height: Math.ceil(r.height + 2 * more) }; }"""
+    letters = {'hero': 'jÉgpqyÎ', 'closing': 'jÉgpqyÎ', 'headline': 'jÉgpqyÎ', 'words': ['Services', 'Dienstleistungsgesellschaft']}
+    heads = {'opening': '.ar-hero-display', 'closing': '.ar-closing h2', 'section': '#ar-growth .ar-section-head h2'}
+
+    def ink(page, clip):
+        red, green, blue = Image.open(io.BytesIO(page.screenshot(clip=clip))).convert('RGB').split()
+        return ImageChops.multiply(ImageChops.multiply(red.point(lambda v: 255 if v > 190 else 0), green.point(lambda v: 255 if v < 90 else 0)), blue.point(lambda v: 255 if v > 190 else 0))
+
+    def lost(page):
+        """How many pixels, three to a CSS pixel, the letters are cut at the left, the top, the right and the bottom, per headline.
+        One is the difference between the two ways of drawing the edge of a letter."""
+        out = {}
+        for name, sel in heads.items():
+            seen = ink(page, page.evaluate(colour, [sel, False])).getbbox()
+            whole = ink(page, page.evaluate(colour, [sel, True])).getbbox()
+            out[name] = [seen[0] - whole[0], seen[1] - whole[1], whole[2] - seen[2], whole[3] - seen[3]] if seen and whole else [9999] * 4
+        return out
+
+    words = """() => [...document.querySelectorAll('.ar-divider-word')].map((e) => { const g = document.createRange(); g.selectNodeContents(e); return [Math.round(g.getBoundingClientRect().width * 10) / 10, Math.round(e.getBoundingClientRect().width * 10) / 10]; })"""
+    places = """() => [...document.querySelectorAll('.ar-root section, .ar-root p, .ar-root h2, .ar-root .ar-btn, .ar-root .ar-chart-panel, .ar-root .ar-kpi, .ar-root footer')].filter((e) => !e.closest('.ar-vo') && !e.matches('.ar-closing h2')).map((e) => { const r = e.getBoundingClientRect(); return [r.x, r.y + scrollY, r.width, r.height]; })"""
+    for width, height in ((1440, 900), (390, 844), (320, 740)):
+        page = run.open(width=width, height=height, reduced_motion='reduce')
+        page.evaluate(mount, [{}, None])
+        before = page.evaluate(places)
+        page.evaluate(mount, [{'repairSource': True}, None])
+        after = page.evaluate(places)
+        moved = max((abs(a - b) for x, y in zip(before, after) for a, b in zip(x, y)), default=0)
+        if width >= 390:  # at 320 px the section words of the author's report are set smaller, and the page is shorter
+            run.check(f'repairs: at {width} px nothing of the page moves', len(before) == len(after) > 30 and moved < 0.2, f'{len(after)} places, at most {moved:.3f} px')
+        page.close()
+        page = run.open(width=width, height=height, reduced_motion='reduce', device_scale_factor=3)
+        page.evaluate(mount, [{}, letters])
+        source = lost(page)
+        run.check(f'repairs: at {width} px without the option the letters are cut as in the source, the hook of a j too', all(min(cut[1], cut[3]) > 1 for cut in source.values()) and min(source['opening'][0], source['section'][0], source['section'][2]) > 1, source)
+        page.evaluate(mount, [{'repairSource': True}, letters])
+        repaired = lost(page)
+        run.check(f'repairs: at {width} px no headline loses a tail, an accent or the hook of a j', all(max(cut) <= 1 for cut in repaired.values()), repaired)
+        page.evaluate(mount, [{'repairSource': True}, letters])
+        got = page.evaluate(words)
+        run.check(f'repairs: at {width} px the section words fit their column, a long one too', all(0 < w <= room for w, room in got) and got[1][0] > 0.95 * got[1][1], got)
+        page.evaluate('window.h.destroy()')
+        run.close(page, f'repairs, {width} px')
+    page = run.open(reduced_motion='reduce')
+    page.evaluate(mount, [{'repairSource': True}, None])
+    page.set_viewport_size({'width': 320, 'height': 740})
+    page.wait_for_timeout(300)
+    small = page.evaluate(words)
+    page.set_viewport_size({'width': 1440, 'height': 900})
+    page.wait_for_timeout(300)
+    sizes = page.evaluate("[...document.querySelectorAll('.ar-divider-word')].map((e) => e.style.fontSize)")
+    run.check('repairs: the section words follow a new window size, and are the source\'s again where they fit', small[0][1] < 300 and all(w <= room for w, room in small) and sizes == ['', ''], [small, sizes])
+    page.close()
+
+    # labels: the controls of the briefing and the browser voice
+    page = run.open(init=[VOICE])
+    texts = "() => { const q = (s) => document.querySelector(s); return { round: q('.ar-vo-orb').getAttribute('aria-label'), state: (window.h.voice.elements.menu.textContent + ' ' + q('.ar-vo').textContent).replace(/\\s+/g, ' '), html: q('#t').innerHTML }; }"
+    own = {'start': 'Führung beginnen', 'stateIdle': 'Führung', 'menu': '<b id=evil>Bericht</b>', 'full': 'Gesamter Bericht', 'answer': 'Per Stimme antworten',
+           'listening': 'Ich höre · {examples}', 'readAloud': 'Vorlesen', 'noMicrophone': '<img src=x onerror=alert(1)>', 'stop': 'Beenden', 'lang': 'de-DE'}
+    page.evaluate(mount, [{'labels': own}, None])
+    round_button = page.evaluate(texts)['round']
+    page.evaluate("window.h.voice.elements.menu.querySelector('[data-optin=speak]').click(); window.h.engine.start()")
+    page.evaluate("window.h.voice.elements.menu.querySelector('[data-optin=listen]').click()")
+    got = page.evaluate(texts)
+    langs = page.evaluate("[window.__voice.lang, window.__mic?.lang]")
+    run.check('repairs: labels stand in the briefing', round_button == 'Führung beginnen' and got['round'] == 'Beenden' and all(own[k] in got['state'] for k in ('menu', 'full', 'readAloud')) and 'Ich höre · ' in got['state'] and not any(left in got['state'] for left in ('The Briefing', 'Full briefing', 'Read aloud', 'Listening')), [round_button, got['round'], got['state'][:200]])
+    run.check('repairs: the browser voice and the microphone get the language', langs[0] and set(langs[0]) == {'de-DE'} and langs[1] == 'de-DE', langs)
+    page.evaluate("window.__mic.onerror({ error: 'not-allowed' })")
+    got = page.evaluate(texts)
+    run.check('repairs: a label is text, not markup', own['noMicrophone'] in got['state'] and page.evaluate("!document.querySelector('#evil, #t img[src=x]')"), got['state'][:260])
+    page.evaluate('window.h.destroy()')
+    run.close(page, 'repairs, labels')
+
+    # a unit longer than the source's "B" beside the bars of the segments
+    bars = """() => { const box = document.querySelector('[data-chart=segment-bars]'), room = box.getBoundingClientRect(), texts = [...box.querySelectorAll('text')].map((e) => e.getBoundingClientRect());
+      const drawn = [...box.querySelectorAll('path[fill="#20252E"], path[fill="#12b76a"]')].map((e) => e.getBoundingClientRect());
+      return { bars: drawn.map((r) => Math.round(r.width)), outside: texts.filter((t) => t.left < room.left - 1 || t.right > room.right + 1).length,
+        over: drawn.filter((r) => texts.some((t) => t.right > r.left + 1 && t.left < r.right - 1 && t.bottom > r.top + 1 && t.top < r.bottom - 1)).length }; }"""
+    for width in (390, 320):
+        page = run.open(width=width, height=740, reduced_motion='reduce')
+        for unit in (' Mrd. €', ' Mrd. EUR', ' billion €', ' Milliarden €'):
+            page.evaluate(mount, [{'fitLabels': True, 'labels': {'currency': '', 'billions': unit}}, None])
+            got = page.evaluate(bars)
+            run.check(f'repairs: at {width} px the segments keep their bars with amounts in "{unit.strip()}"', len(got['bars']) == 4 and min(got['bars']) >= 15 and got['outside'] == got['over'] == 0, got)
+        page.evaluate('window.h.destroy()')
+        run.close(page, f'repairs, units at {width} px')
 
 
 # ---------------------------------------------------------------- gallery
@@ -479,7 +629,7 @@ def part_scale(run: Run, only=None):
         page.close()
 
 
-PARTS = {'scale': part_scale, 'destroy': part_destroy, 'repeat': part_repeat, 'city': part_city, 'report': part_report, 'gallery': part_gallery, 'demos': part_demos}
+PARTS = {'scale': part_scale, 'destroy': part_destroy, 'repeat': part_repeat, 'city': part_city, 'report': part_report, 'repairs': part_repairs, 'gallery': part_gallery, 'demos': part_demos}
 
 
 def main():

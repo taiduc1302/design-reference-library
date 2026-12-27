@@ -14,6 +14,9 @@ import { initMotion, initCounters, counterText, moveReadingPosition } from './mo
 import { mountVoice } from './voice.mjs';
 import { ShaderLab } from './shaders.mjs';
 import { PaperWarp } from './paper-warp.mjs';
+import { readLabels, fill, figures } from './labels.mjs';
+
+export { LABELS } from './labels.mjs';
 
 export const SOURCE = Object.freeze({
   repository: 'gusbavia/assisted-report',
@@ -187,6 +190,7 @@ function safePrefix(p) {
   if (typeof p !== 'string' || !/^[A-Za-z][\w-]{0,40}$/.test(p)) fail('options.idPrefix', 'must start with a letter and contain only letters, digits, _ or -');
   return p;
 }
+const wantsRepair = (v) => { if (given(v) && typeof v !== 'boolean') fail('options.repairSource', 'must be true or false'); return v === true; };
 
 /* ------------------------------------------------------------- rendering */
 const rich = (parts) => parts.map((x) => (typeof x === 'string' ? escapeHtml(x)
@@ -198,8 +202,8 @@ const few = (items) => (items.length < 4 ? ' ar-few' : '');
 const place = (i, n, places, radius) => (n === places ? '' : ` style="transform: rotateY(${+(360 * i / n).toFixed(2)}deg) translateZ(${radius}px)"`);
 const face = (f, style) => `<div class="ar-face3d ar-${f.tone === 'neg' ? 'neg' : 'pos'}"${style}><small>${escapeHtml(f.label)}</small><b>${escapeHtml(f.value)}</b><i>${escapeHtml(f.note)}</i></div>`;
 
-function chartPanel(id, chart, key, F, { enter = 'iso', short = false } = {}) {
-  const spec = chartSpec(key, F);
+function chartPanel(id, chart, key, F, labels, { enter = 'iso', short = false } = {}) {
+  const spec = chartSpec(key, F, { labels });
   return `<div class="ar-chart-panel" data-enter="${enter}" id="${id}" tabindex="0" role="group" aria-labelledby="${id}-t">
         <div class="ar-chart-title">
           <h3 id="${id}-t">${escapeHtml(chart.title)}</h3>
@@ -209,18 +213,22 @@ function chartPanel(id, chart, key, F, { enter = 'iso', short = false } = {}) {
       </div>`;
 }
 
-function transcript(B, id) {
-  const items = B.chapters.map((c) => `<li><h3>${escapeHtml(c.title)}</h3><p><span class="ar-transcript-kind">Briefing</span> ${escapeHtml(c.text)}</p><p><span class="ar-transcript-kind">In detail</span> ${escapeHtml(c.detail)}</p></li>`).join('');
-  return `<div class="ar-transcript"><div class="ar-wrap"><details id="${id}"><summary>Briefing transcript</summary><ol>${items}</ol></details></div></div>`;
+function transcript(B, id, labels) {
+  const items = B.chapters.map((c) => `<li><h3>${escapeHtml(c.title)}</h3><p><span class="ar-transcript-kind">${escapeHtml(labels.transcriptText)}</span> ${escapeHtml(c.text)}</p><p><span class="ar-transcript-kind">${escapeHtml(labels.transcriptDetail)}</span> ${escapeHtml(c.detail)}</p></li>`).join('');
+  return `<div class="ar-transcript"><div class="ar-wrap"><details id="${id}"><summary>${escapeHtml(labels.transcript)}</summary><ol>${items}</ol></details></div></div>`;
 }
 
 /**
- * The whole page as an escaped HTML string; needs no DOM. options: idPrefix ('ar'); null is the same as no options.
+ * The whole page as an escaped HTML string; needs no DOM. options: idPrefix ('ar'), labels and repairSource as for the
+ * mount (fitting the section words needs the mount); null is the same as no options.
  * A page that never mounts it shows the texts only where scripting is off: until then the reveals keep them hidden.
  */
 export function renderAssistedReport(report, options = {}) {
   validateReport(report);
   const p = safePrefix(options?.idPrefix ?? 'ar');
+  const labels = readLabels(options?.labels, fail);
+  const repair = wantsRepair(options?.repairSource);
+  const { billions, percent } = figures(labels);
   const { fin: F, copy: C, briefing: B } = report;
   const id = (k) => `${p}-${k}`;
   const kpis = C.kpis.map((k) => {
@@ -238,8 +246,8 @@ export function renderAssistedReport(report, options = {}) {
   const segCards = F.segments.map((s) => `
         <div class="ar-seg-card" data-reveal="up">
           <span class="ar-seg-name">${escapeHtml(s.name)}</span>
-          <span class="ar-seg-rev" data-count="${num(s.revenue)}" data-prefix="$" data-suffix="B">${escapeHtml(counterText(s.revenue, { prefix: '$', suffix: 'B' }))}</span>
-          <span class="ar-seg-meta"><span>${s.growth < 0 ? '−' : '+'}${escapeHtml(Math.abs(s.growth).toFixed(1))}% YoY</span><b>${escapeHtml(s.margin.toFixed(1))}% margin</b></span>
+          <span class="ar-seg-rev" data-count="${num(s.revenue)}" data-prefix="${escapeHtml(labels.currency)}" data-suffix="${escapeHtml(labels.billions)}">${escapeHtml(billions(s.revenue))}</span>
+          <span class="ar-seg-meta"><span>${escapeHtml(fill(labels.cardGrowth, { value: `${s.growth < 0 ? '−' : '+'}${percent(Math.abs(s.growth).toFixed(1))}` }))}</span><b>${escapeHtml(fill(labels.cardMargin, { value: percent(s.margin.toFixed(1)) }))}</b></span>
           <span class="ar-seg-bar" aria-hidden="true"><i style="width: ${Math.round(maxRev ? s.revenue / maxRev * 100 : 0)}%"></i></span>
         </div>`).join('');
   const T = C.summary;
@@ -253,13 +261,13 @@ export function renderAssistedReport(report, options = {}) {
           </tbody>
         </table>`;
 
-  return `<div class="ar-root" data-ar-root>
-<a class="ar-skip" href="#${id('transcript')}">Skip to the briefing transcript</a>
+  return `<div class="ar-root${repair ? ' ar-repaired' : ''}" data-ar-root>
+<a class="ar-skip" href="#${id('transcript')}">${escapeHtml(labels.skip)}</a>
 <div class="ar-grain" aria-hidden="true"></div>
 <div class="ar-cur-dot" aria-hidden="true"></div>
 <div class="ar-cur-ring" aria-hidden="true"></div>
 
-<nav class="ar-nav" aria-label="Report sections">
+<nav class="ar-nav" aria-label="${escapeHtml(labels.sections)}">
   <a class="ar-wordmark" href="#${id('top')}">${escapeHtml(C.nav.wordmark)}<em>.</em></a>
   <div class="ar-nav-links">
     ${C.nav.links.map(([t, l]) => `<a href="#${id(escapeHtml(t))}">${escapeHtml(l)}</a>`).join('\n    ')}
@@ -303,14 +311,14 @@ export function renderAssistedReport(report, options = {}) {
       <h2 data-split>${escapeHtml(C.growth.headline)}</h2>
       <p data-reveal="up">${rich(C.growth.body)}</p>
     </div>
-    ${chartPanel(id('chart-revenue'), C.growth.chart, 'revenue-area', F)}
+    ${chartPanel(id('chart-revenue'), C.growth.chart, 'revenue-area', F, labels)}
     <div class="ar-two-col" id="${id('margin')}">
       <div>
         <span class="ar-eyebrow" data-reveal="fade">${escapeHtml(C.margin.eyebrow)}</span>
         <h3 data-reveal="up">${escapeHtml(C.margin.headline)}</h3>
         <p data-reveal="up">${rich(C.margin.body)}</p>
       </div>
-      ${chartPanel(id('chart-margin'), C.margin.chart, 'margin-line', F, { enter: 'right', short: true })}
+      ${chartPanel(id('chart-margin'), C.margin.chart, 'margin-line', F, labels, { enter: 'right', short: true })}
     </div>
   </div>
 </section>
@@ -332,14 +340,14 @@ export function renderAssistedReport(report, options = {}) {
       </div>
       <div class="ar-seg-grid${few(F.segments)}" data-stagger="90">${segCards}
       </div>
-      ${chartPanel(id('chart-segbars'), C.segments.chart, 'segment-bars', F, { short: true })}
+      ${chartPanel(id('chart-segbars'), C.segments.chart, 'segment-bars', F, labels, { short: true })}
     </div>
   </section>
 
   <section class="ar-section ar-sec-regions" id="${id('regions')}">
     <div class="ar-wrap">
       <div class="ar-two-col ar-flip">
-        ${chartPanel(id('chart-regions'), C.regions.chart, 'region-donut', F, { enter: 'left', short: true })}
+        ${chartPanel(id('chart-regions'), C.regions.chart, 'region-donut', F, labels, { enter: 'left', short: true })}
         <div>
           <span class="ar-eyebrow" data-reveal="fade">${escapeHtml(C.regions.eyebrow)}</span>
           <h3 data-reveal="up">${escapeHtml(C.regions.headline)}</h3>
@@ -356,7 +364,7 @@ export function renderAssistedReport(report, options = {}) {
         <h2 data-split>${escapeHtml(C.cashflow.headline)}</h2>
         <p data-reveal="up">${rich(C.cashflow.body)}</p>
       </div>
-      ${chartPanel(id('chart-waterfall'), C.cashflow.chart, 'cash-waterfall', F)}
+      ${chartPanel(id('chart-waterfall'), C.cashflow.chart, 'cash-waterfall', F, labels)}
     </div>
   </section>
 
@@ -382,7 +390,7 @@ export function renderAssistedReport(report, options = {}) {
         <h2 data-split>${escapeHtml(C.aging.headline)}</h2>
         <p data-reveal="up">${rich(C.aging.body)}</p>
       </div>
-      ${chartPanel(id('chart-aging'), C.aging.chart, 'aging-heatmap', F)}
+      ${chartPanel(id('chart-aging'), C.aging.chart, 'aging-heatmap', F, labels)}
     </div>
   </section>
 
@@ -403,7 +411,7 @@ export function renderAssistedReport(report, options = {}) {
       ${C.footer.map((f) => `<span>${escapeHtml(f)}</span>`).join('\n      ')}
     </div>
   </footer>
-  ${transcript(B, id('transcript'))}
+  ${transcript(B, id('transcript'), labels)}
 </div>
 </div>`;
 }
@@ -415,13 +423,18 @@ const mq = (q) => (typeof matchMedia === 'function' ? matchMedia(q).matches : fa
  * Mount the live page into `host`.
  * options: idPrefix ('ar'), reducedMotion (default: the media query), shaders (true),
  * paperWarp (true), storageKey for the CC preference, fitLabels (false, as the source: at phone
- * width long region names, the heatmap's column labels and more than seven waterfall bars collide).
+ * width long region names, the heatmap's column labels and more than seven waterfall bars collide),
+ * repairSource (false: the source's own flaws stay, as in the comparison with it; true: the dot and the ring wait for the
+ * pointer, headlines keep their tails and accents, the large section words fit their column),
+ * labels (the words, units and languages the page writes itself: LABELS holds the names and defaults).
  */
 export function mountAssistedReport(host, report, options = {}) {
   if (!host || typeof host.querySelector !== 'function') fail('host', 'must be a DOM element');
   options ??= {};
   const idPrefix = options.idPrefix ?? 'ar';
-  host.innerHTML = renderAssistedReport(report, { idPrefix });
+  const labels = readLabels(options.labels, fail);
+  const repair = wantsRepair(options.repairSource);
+  host.innerHTML = renderAssistedReport(report, { idPrefix, repairSource: repair, labels });
   const root = host.querySelector('.ar-root');
   const reduce = options.reducedMotion ?? mq('(prefers-reduced-motion: reduce)');
   root.classList.toggle('ar-still', reduce); // the stylesheet's own animations stop for the option as for the system setting
@@ -442,16 +455,16 @@ export function mountAssistedReport(host, report, options = {}) {
   if (!reduce && options.paperWarp !== false) {
     try { warp = new PaperWarp(root.querySelector('.ar-paper-lines')).start(); } catch { warp = null; }
   }
-  const charts = initCharts(root, F, { reduce, fitLabels: options.fitLabels === true });
+  const charts = initCharts(root, F, { reduce, fitLabels: options.fitLabels === true, labels });
   const counters = initCounters(root, { reduce });
   const motion = initMotion(root, {
-    reduce, fine,
+    reduce, fine, repair,
     onAnchor: (el) => {
       if (el.tagName === 'DETAILS') { el.open = true; el.querySelector('summary').focus({ preventScroll: true }); } else moveReadingPosition(el);
     },
   });
   const targets = B.chapters.map((c) => root.querySelector(`[id="${idPrefix}-${c.target}"]`));
-  const voice = mountVoice(root, { chapters: B.chapters, lines: B.lines, menuTitle: B.menuTitle ?? undefined, idPrefix, reduce, targetOf: (i) => targets[i], storageKey: options.storageKey });
+  const voice = mountVoice(root, { chapters: B.chapters, lines: B.lines, menuTitle: B.menuTitle ?? undefined, idPrefix, reduce, targetOf: (i) => targets[i], storageKey: options.storageKey, labels });
 
   return {
     root,

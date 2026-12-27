@@ -3753,6 +3753,7 @@
           "components/fidelity/city-yoy-pill/city-yoy-pill.mjs",
           "components/fidelity/city-shared/city-shared.mjs",
           "components/fidelity/assisted-report/motion.mjs",
+          "components/fidelity/assisted-report/labels.mjs",
           "components/fidelity/city-dashboard/city-page-html.mjs",
           "components/kit/type/measure.mjs",
           "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
@@ -3786,6 +3787,7 @@
         "closure": [
           "components/fidelity/assisted-report/assisted-report.css",
           "components/fidelity/assisted-report/charts.mjs",
+          "components/fidelity/assisted-report/labels.mjs",
           "components/fidelity/assisted-report/motion.mjs",
           "components/fidelity/city-dashboard/city-dashboard.css",
           "components/fidelity/city-dashboard/city-data.mjs",
@@ -3875,6 +3877,7 @@
         "components/fidelity/city-yoy-pill/city-yoy-pill.mjs",
         "components/fidelity/city-shared/city-shared.mjs",
         "components/fidelity/assisted-report/motion.mjs",
+        "components/fidelity/assisted-report/labels.mjs",
         "components/fidelity/city-dashboard/city-page-html.mjs",
         "components/kit/type/measure.mjs",
         "components/fidelity/peaches-kpi-row/peaches-kpi-row.mjs",
@@ -4189,6 +4192,7 @@
         "components/fidelity/assisted-report/LICENSE-assisted-report.txt",
         "components/fidelity/assisted-report/assisted-report.css",
         "components/fidelity/assisted-report/charts.mjs",
+        "components/fidelity/assisted-report/labels.mjs",
         "components/fidelity/assisted-report/motion.mjs",
         "components/fidelity/city-dashboard/LICENSE-city-sustainability-scorecard.txt",
         "components/fidelity/city-dashboard/city-dashboard.css",
@@ -8754,6 +8758,7 @@
         ],
         "constant": [
           "HERO_SHADER",
+          "LABELS",
           "SOURCE",
           "TARGET_IDS"
         ]
@@ -8796,6 +8801,7 @@
           "components/fidelity/assisted-report/voice.mjs",
           "components/fidelity/assisted-report/shaders.mjs",
           "components/fidelity/assisted-report/paper-warp.mjs",
+          "components/fidelity/assisted-report/labels.mjs",
           "components/fidelity/assisted-report/tour.mjs"
         ],
         "styles": [
@@ -8815,6 +8821,7 @@
           "components/fidelity/assisted-report/assisted-report.css",
           "components/fidelity/assisted-report/assisted-report.mjs",
           "components/fidelity/assisted-report/charts.mjs",
+          "components/fidelity/assisted-report/labels.mjs",
           "components/fidelity/assisted-report/motion.mjs",
           "components/fidelity/assisted-report/paper-warp.mjs",
           "components/fidelity/assisted-report/shaders.mjs",
@@ -9019,6 +9026,7 @@
         "components/fidelity/assisted-report/demo.mjs",
         "components/fidelity/assisted-report/fixtures.mjs",
         "components/fidelity/assisted-report/input.schema.json",
+        "components/fidelity/assisted-report/labels.mjs",
         "components/fidelity/assisted-report/motion.mjs",
         "components/fidelity/assisted-report/paper-warp.mjs",
         "components/fidelity/assisted-report/shaders.mjs",
