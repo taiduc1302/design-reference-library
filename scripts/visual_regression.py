@@ -8,7 +8,8 @@ pixel by pixel. Every example of every item of the workbench, the recipes and th
 
 There is no tolerance: one pixel that differs by one shade counts. The browser draws some pages in two ways, so a page that differs is drawn
 again, up to three times on each side, and it is the same as soon as one picture of each side agrees. A place that also changes from one
-drawing of the same state to the next says nothing and is left out; a page that differs only there is listed as unsteady.
+drawing of the same state to the next says nothing and is left out; a page that differs only there is drawn up to six times and then listed
+as unsteady.
 Prints a short list and writes .qa-output/visual/report.html with before, after and difference. No picture belongs in the repository.
 A look at what changed, no verdict: whether a change is meant is for you to say. No network, no service, nothing is installed.
 Ends with 0 when nothing looks different, 1 when something does or was not drawn, 2 when the call was wrong.
@@ -35,7 +36,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / '.qa-output' / 'visual'
 WIDTHS = (1440, 390)
-DRAWS = 3
+DRAWS, MOST_DRAWS = 3, 6
 TALLEST = 40000  # px of a page that are compared
 WITH_PICTURES = 150  # changes that the report shows; the others it lists
 
@@ -138,6 +139,11 @@ def chosen(names: list[str], only: str | None) -> list[str]:
 # ---------------------------------------------------------------- drawing
 def shoot(page) -> bytes:
     high = page.evaluate(STILL_JS)
+    if page.frames[1:]:  # what a frame shows comes later, and the page takes its height from it
+        for frame in page.frames[1:]:
+            frame.wait_for_load_state()
+            frame.evaluate(STILL_JS)
+        high = page.evaluate(STILL_JS)
     size = page.viewport_size
     return page.screenshot(full_page=True, clip={'x': 0, 'y': 0, 'width': size['width'], 'height': min(high, TALLEST)}, caret='hide')
 
@@ -221,14 +227,19 @@ def judge(before: list[bytes], after: list[bytes]) -> dict:
     return {'is': 'changed', 'pixels': int(mask.sum()), 'most': most, 'box': [int(cols[0]), int(rows[0]), int(cols[-1]) + 1, int(rows[-1]) + 1], 'sizes': [list(pixels(p).shape[1::-1]) for p in (before[-1], after[-1])], 'mask': mask}
 
 
+def unsettled(before: list, after: list) -> bool:
+    """Differs only where drawings of one state differ too: another drawing may show that both states draw the same pictures."""
+    return all(isinstance(x, bytes) for x in before + after) and judge(before, after)['is'] == 'unsteady'
+
+
 def compare(browser, bases, sides, name: str, width: int) -> list[dict]:
     """One page at one width on both sides -> what is to be told."""
     if None in sides:
         return [{'name': name, 'width': width, 'view': '', 'is': 'new' if sides[0] is None else 'gone'}]
     first = [tried(browser, base, *side, width) for base, side in zip(bases, sides)]
     drawings = {v: ([first[0].get(v)], [first[1].get(v)]) for v in dict.fromkeys([*first[0], *first[1]])}
-    for _ in range(DRAWS - 1):
-        open_ = [v for v, (a, b) in drawings.items() if a[0] is not None and b[0] is not None and not set(a) & set(b)]
+    for more in range(1, MOST_DRAWS):
+        open_ = [v for v, (a, b) in drawings.items() if a[0] is not None and b[0] is not None and not set(a) & set(b) and (more < DRAWS or unsettled(a, b))]
         if not open_:
             break
         for n, (base, side) in enumerate(zip(bases, sides)):
