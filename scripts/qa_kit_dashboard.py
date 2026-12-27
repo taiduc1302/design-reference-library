@@ -621,6 +621,19 @@ def unbroken_words(browser, base, report, only):
         page.close()
 
 
+def safari(page):
+    return page.context.browser.browser_type.name == 'webkit'
+
+
+def choose(page, selector):
+    """With the mouse; in Safari's engine, which gives a button or a link no focus from the mouse, with the keyboard."""
+    if safari(page):
+        page.focus(selector)
+        page.keyboard.press('Enter')
+    else:
+        page.click(selector)
+
+
 def interaction(browser, base, report, only):
     fail = report['failures']
 
@@ -735,10 +748,10 @@ def interaction(browser, base, report, only):
         check('report shell: scaled canvas paints the sidebar label where layout puts it', painted is not None and painted[0] >= rect[1] - 2 and painted[1] <= rect[3] + 2, f'layout {round(rect[1])}..{round(rect[3])}, painted {painted}')
         page.keyboard.press('Tab')
         check('report shell: first Tab stop is the navigation', page.evaluate("document.activeElement.classList.contains('cty-nav__item')"))
-        page.click(".cty-nav__item[data-page='routes']")
+        choose(page, ".cty-nav__item[data-page='routes']")
         check('report shell: navigation calls onNavigate and the active page moves', page.get_attribute(".cty-nav__item[data-page='routes']", 'aria-current') == 'page' and 'routes' in page.inner_text('#log'))
         check('report shell: focus stays on the chosen page link after the update', page.evaluate("document.activeElement.dataset.page") == 'routes')
-        page.click(".cty-toggle__btn[data-view='routes']")
+        choose(page, ".cty-toggle__btn[data-view='routes']")
         check('report shell: toggle calls onSelect and the pane changes', 'Ridership' in page.inner_text('.cty-viewpane') and page.get_attribute(".cty-toggle__btn[data-view='routes']", 'aria-pressed') == 'true'
               and page.evaluate("document.activeElement.dataset.view") == 'routes')
         page.click(".cty-tile[data-order='m2']")
@@ -887,7 +900,7 @@ def data_table(browser, base, check):
     status = lambda sel=t: page.inner_text(f'{sel} .kd-table__status')
     check('data table: starts sorted as the state says, five rows of nine', first() == ['saltmarsh', 'marrow', 'kestrel', 'lantern', 'circular'] and status() == '2 selected · 1–5 of 9 rows', f'{first()} {status()}')
     page.click(f"{t} [data-table-sort='riders']")
-    if page.context.browser.browser_type.name == 'webkit':
+    if safari(page):
         page.focus(f"{t} [data-table-sort='riders']")  # Safari gives a button no focus from the mouse
     check('data table: a click on a header sorts ascending and moves aria-sort', first()[0] == 'outer' and page.get_attribute(f"{t} th:has([data-table-sort='riders'])", 'aria-sort') == 'ascending'
           and page.get_attribute(f"{t} th:has([data-table-sort='punctuality'])", 'aria-sort') == 'none' and page.evaluate("document.activeElement.dataset.tableSort") == 'riders', first())
@@ -1002,8 +1015,12 @@ def blocks(browser, base, check, only):
                 }}); }}""")
             check(f'bar list {width}: every bar has the length of its value on one common scale (within 0.1 px)', len(lists) == 4 and all(i['off'] <= 0.1 and len(i['widths']) == 1 and i['cells'] == i['rows'] and i['order'] for i in lists), lists)
             if width == 1280:
-                page.keyboard.press('Tab')
-                check('bar list: a name with a link is reached with Tab and shows its focus', page.evaluate("(() => { const a = document.activeElement; return a.matches('.kd-bars__row a') && a.getAttribute('href') === '#routes' && getComputedStyle(a).outlineStyle !== 'none'; })()"))
+                if safari(page):
+                    print('NOT_RUN bar list: a link by Tab: Tab leaves out links in this browser')
+                    page.focus('.kd-bars__row a')
+                else:
+                    page.keyboard.press('Tab')
+                check(f"bar list: a name with a link {'' if safari(page) else 'is reached with Tab and '}shows its focus", page.evaluate("(() => { const a = document.activeElement; return a.matches('.kd-bars__row a') && a.getAttribute('href') === '#routes' && getComputedStyle(a).outlineStyle !== 'none'; })()"))
             check(f'bar list {width}: no console errors', not page.errors, page.errors[:2])
             page.close()
     if wanted('status-dot'):
@@ -1070,7 +1087,7 @@ def blocks(browser, base, check, only):
             window.__ids = []; window.__es = mountEmptyState(d, EXAMPLE_EMPTY_STATE, {{ onAction: (id) => window.__ids.push(id) }}); }}""")
         page.keyboard.press('Tab')
         page.keyboard.press('Enter')
-        page.click("#es [data-action='all']")
+        choose(page, "#es [data-action='all']")
         role = page.evaluate("['#es', \"[data-variant='empty']\"].map((s) => document.querySelector(`${s} .kd-empty`).getAttribute('role'))")
         page.evaluate("window.__es.update({ title: 'Loaded', actions: [{ id: 'all', label: 'Show all' }] })")
         focus = page.evaluate("document.activeElement.dataset.action")

@@ -528,7 +528,10 @@ def main():
                 try:
                     PARTS[name](run)
                 except Exception as error:  # a part that stops early has checks that did not run
-                    run.check(f'{name}: the part ran to its end', False, str(error).split('\n')[0][:300])
+                    if 'not in this browser' in str(error):  # said by qa_in_browser.py: only Chromium can be asked
+                        print(f'NOT_RUN {name}: {error}')
+                    else:
+                        run.check(f'{name}: the part ran to its end', False, str(error).split('\n')[0][:300])
                 print(f'     {name}: {time.time() - start:.0f} s', flush=True)
             version = browser.version
             browser.close()
