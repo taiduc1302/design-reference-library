@@ -69,17 +69,21 @@ const [DOUBT, LIST, WEAK, STRONG, SURE] = [1, 2, 3, 4, 5];
 const other = (sign) => (sign === ',' ? '.' : ',');
 
 /** In a column of this name 1.1 is a name and shows nothing; in one of the next it may be one. A water level is measured. */
-const CHAPTER = /^pos\.?$|(?:^|[^\p{L}])(?:nr|no|kapitel|chapter|(?<!cross[ _-])section|abschnitt|version|code|id)\.?$/iu;
+const CHAPTER = new RegExp('^pos\\.?$|(?:nr|nummer|number|(?<!s)konto|account)\\.?$'
+  + '|(?:^|[^\\p{L}])(?:no|kapitel|chapter|(?<!cross[ _-])section|abschnitt|version|code|id)\\.?$', 'iu');
 const POSITION = /(?:^|[^\p{L}])(?:pos|position|item|ziffer|punkt|release|revision)\.?$/iu;
+/** In a column of this name 7.30 is half past seven. */
+const HOURS = /^(?:von|bis|from|to)$|(?:^|[^\p{L}])(?:start|ende?|time|departure|arrival)$|(?:beginn|zeit|uhr)$/iu;
 const PARTS = { ',': /^\d+(?:,\s*\d+)+$/, '.': /^\d+(?:\.\d+)+$/ }; // 1,2,3 and 1.1.2, where they are no numbers
 const BRACKETS = /^\(.*\)$/; // (3,4) is a loss, or a place in a grid
 const HUNDREDS = /^[^\d.,]*[1-9]\d\d[^\d.,]*$/; // 950
-// A number with a short unit: CHF 12.50  12.5 kg  $12.50/ea  <0.05  12,50-. Not 1.1 Earthworks, USB 3.0 or 3.5. (a day).
-const BEFORE = '(?:[A-Z]{3}(?=.*[.,]\\d\\d(?!\\d))|[A-Z]{0,2}\\p{Sc}|(?:ca|Fr|Rs|kr)\\.?|[<>≤≥~≈±]) ?';
+// A number with a short unit: CHF 12.50  12.5 kg  $12.50/ea  <0.05  12,50-. Not 1.1 Earthworks or 3.5. (a day).
+const BEFORE = '(?:[A-Z]{3}|[A-Z]{0,2}\\p{Sc}|(?:ca|Fr|Rs|kr)\\.?|[<>≤≥~≈±]) ?';
 const DIGITS = '[-+\u2212]?\\d(?:[\\d.,\'’ \u00A0\u2009\u202F]*\\d)?';
 const BEHIND = ' ?(?:[\\p{Sc}%‰°*]|\\p{L}{1,3}(?!\\p{L})[²³23]?\\.?)';
 const MEASURED = new RegExp(`^(?:${BEFORE})?(${DIGITS})(?:${BEHIND}){0,2}(?: ?/ ?\\p{L}+[²³23]?\\.?)?-?$`, 'u');
-const CLOCK = /^(?:[01]?\d|2[0-4])\.[0-5]\d ?(?:uhr|h|[ap]\.?m\.?)$/i; // 7.30 Uhr
+const MODEL = /^[A-Z]{3} ?\d+\.\d$|^\d+\.\d ?[A-Z]{3}$/; // USB 3.0, 2.0 TDI
+const CLOCK = /^(?:[01]?\d|2[0-4])\.[0-5]\d(?: ?(?:uhr|h|[ap]\.?m)\.?)?$/i; // 7.30, 7.30 Uhr
 
 /** Whether a cell can only be a number, neither two of a list nor a chapter: -2,5  12,5 €  0,25  4,05  12,00  4805,10. */
 function onlyNumber(text, sign, sep) {
@@ -87,7 +91,7 @@ function onlyNumber(text, sign, sep) {
   if (!pair) return !BRACKETS.test(text);
   const [, a, b] = pair;
   if (a === '0' && b.length > 1) return true;
-  if (sign === '.') return a.length > 2 || b.length > 2;
+  if (sign === '.') return a.length > 2 || b.length > 2 || +b > 31; // no chapter has 75 parts
   // People who part cells with ; write decimal commas, and a list goes up: 12,5 is none.
   if (sep === ';' && +a >= +b) return true;
   return (a.length > 3 && b.length < 4) || b === '00' || (/^0\d/.test(b) && a.length !== b.length);
@@ -103,8 +107,11 @@ function shownIn(cell) {
   const measured = shownBy(MEASURED.exec(text)?.[1] ?? '');
   const numbers = text.match(/\d[\d.,]*\d(?!\d|-\p{L})/gu) ?? [];
   const commas = numbers.filter((t) => shownBy(t) === ',');
-  if (commas.length) return measured === ',' || /\p{Sc}/u.test(text) || commas.some((t) => onlyNumber(t, ',', ';')) ? ',' : 'perhaps';
-  if (measured === '.' && !CLOCK.test(text)) return '.';
+  if (commas.length) {
+    const sure = measured === ',' || /\p{Sc}/u.test(text) || commas.some((t) => onlyNumber(t, ',', ';'));
+    return sure ? ',' : 'perhaps';
+  }
+  if (measured === '.' && !MODEL.test(text) && !CLOCK.test(text)) return '.';
   return numbers.some((t) => t.includes(',') && shownBy(t) === '.') ? '.' : '';
 }
 
@@ -118,7 +125,8 @@ function uneven(cells) {
 function evidence({ name, type, cells, signs, words, rows, open }, sign, sep) {
   const shown = cells.filter((_, i) => signs[i] === sign);
   const n = shown.length;
-  if (!n || (sign === '.' && CHAPTER.test(name))) return { voice: 0, list: null, price: false };
+  const named = CHAPTER.test(name) || (HOURS.test(name) && shown.every((c) => CLOCK.test(c)));
+  if (!n || (sign === '.' && named)) return { voice: 0, list: null, price: false };
   const between = sign === ',' && sep === ',';
   const price = shown.every((c) => /[.,]\d\d\D*$/.test(c));
   // Two cells, or half of them, that can only be numbers settle it. So do prices, except between commas, and 1.234 beside 12,5.
@@ -188,8 +196,11 @@ export function signsOf(columns, { sep, decimal }) {
   const all = columns.map((c) => look(c, sep));
   const open = all.map((c) => c.open).filter(Boolean);
   const voices = { ',': all.map((c) => c.says[','].voice), '.': all.map((c) => c.says['.'].voice) };
-  // A file that writes 1 234 or 1'234 does not part its thousands with the sign in 1.234.
-  const spaced = (t) => SPACED.test(t) && (numberOf(t, ',') ?? numberOf(t, '.'))?.grouped;
+  // A file that writes 1 234 or 1'234 does not part its thousands with the sign in 1.234. 612 345 678 is a telephone.
+  const spaced = (t) => {
+    const n = SPACED.test(t) ? numberOf(t, ',') ?? numberOf(t, '.') : null;
+    return n?.grouped && Math.abs(n.value) < 1e8;
+  };
   if (open.length && columns.some((c) => c.cells.some(spaced))) {
     for (const sign of [',', '.']) if (open.some((e) => e.includes(sign))) voices[sign].push(WEAK);
   }
