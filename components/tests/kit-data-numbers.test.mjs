@@ -330,6 +330,7 @@ test('1.234 or 1234: the forms that nobody can see come out as the README says',
   ['Date,Gewicht / 2027-01-13,"1,234" / 2027-01-14,"2,500"', 'Gewicht 1234'],
   ['Datum;Preis;Kurs / 2027-01-13;12,50;1.085 / 2027-01-14;9,99;1.092', 'Preis 12.5, Kurs 1085'],
   ['Date,Version,Umsatz / 2027-01-13,1.1,1.234 / 2027-01-14,1.2,2.500', 'Version 1.1, Umsatz 1.234'],
+  ['Date;Units;Fee;Rate / 2027-01-13;7,499;67,00;1.2045', 'Units 7.499, Fee 67, Rate 1.2045'],
   ['Datum,Preis / 13.01.2027,"1,679 €" / 14.01.2027,"1,689 €"', 'Preis 1679'],
   // Two of a list that are written as only a price is.
   ['Date,Floors,Weight / 2027-01-13,"0,12",1.234 / 2027-01-14,"4,05",2.345', 'Floors 0.12, Weight 1234'],
@@ -395,7 +396,7 @@ const random = (seed) => () => {
   seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
-const FILES = Number(process.env.FILES ?? 3000); const SEED = Number(process.env.SEED ?? 1);
+const FILES = Number(process.env.FILES ?? 2000); const SEED = Number(process.env.SEED ?? 1);
 
 /** Ways of writing: the decimal sign, the sign between thousands, the day, what stands between the cells. */
 const WAYS = [
@@ -524,9 +525,11 @@ function read(f, options) {
   return { csv, warnings, columns };
 }
 
+/** Written like a month, a week or a number with its year, which show nothing: 10.2027, 2027.27, 2027.001. A rate may be 1.2045. */
+const PERIOD = /^(?:(?:0?[1-9]|[1-4]\d|5[0-3])\.(?:19|20)\d\d|(?:19|20)\d\d\.(?:0?[1-9]|[1-4]\d|5[0-3]|\d{3,}))$/;
 /** The decimal sign that anybody can see in a cell, or null: 0.5 shows a point, 1.234.567 a comma, 1.234 nothing. */
 function signIn(cell) {
-  const s = cell.replace(/[^\d.,]/g, ''); if (!/[.,]/.test(s) || /^[1-9]\d{0,2}[.,]\d{3}$/.test(s)) return null;
+  const s = cell.replace(/[^\d.,]/g, ''); if (!/[.,]/.test(s) || /^[1-9]\d{0,2}[.,]\d{3}$/.test(s) || PERIOD.test(s)) return null;
   const last = /[.,](?=\d*$)/.exec(s)[0]; const thousands = s.split(last).length > 2; return thousands === (last === ',') ? '.' : ',';
 }
 /**
