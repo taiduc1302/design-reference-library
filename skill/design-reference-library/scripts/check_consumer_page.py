@@ -1332,7 +1332,7 @@ GOOD_PAGE = """<!DOCTYPE html>
 """
 
 # Looks like a fault to a simple check and is none: an entrance effect, the back of a card, a list that scrolls,
-# a checkbox drawn by its label, a pale separator, text far down a long page.
+# a checkbox drawn by its label, a pale separator, text far down a long page, a page that grows while it is scrolled.
 FAIR_PAGE = """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1357,6 +1357,7 @@ FAIR_PAGE = """<!DOCTYPE html>
   .dot, .off button, .off label { color: #cbd5e1; }
   .long { width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .far { margin-top: 17000px; padding: 8px; background: linear-gradient(#0a1628, #1a2942); color: #fff; }
+  html { overflow-anchor: none; } .last { margin-bottom: 600px; } .last button:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -1370,6 +1371,9 @@ FAIR_PAGE = """<!DOCTYPE html>
 <p class="off"><button type="button" disabled>Previous page</button> <label><input type="checkbox" disabled>Not on this route</label></p>
 <p class="long">Saint Aurelia Outer Harbour Night Service by way of the Old Customs Wharf</p>
 <p class="far">The foot of a long page</p>
+<div id="room"></div>
+<p class="last"><button type="button">Show the week before</button></p>
+<script>addEventListener('scroll', () => { document.getElementById('room').style.height = scrollY > 9000 ? '80px' : '0'; });</script>
 <div inert style="width:0; height:60px; overflow:hidden"><p>Closed drawer</p></div>
 </body>
 </html>

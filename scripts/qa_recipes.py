@@ -31,7 +31,10 @@ SITES = {'project-page': 'questions', 'public-site': 'ask', 'article': 'part-5',
 WRONG = {'an extra comma': ('project-page', lambda s: s.replace('"items": [', '"items": [,', 1), 'data.json is missing or is not valid JSON'), 'a misspelt name': ('project-page', lambda s: s.replace('"value"', '"valu"', 1), 'sections[0].items[0].valu is not a field here'), 'a task after nobody': ('project-page', lambda s: s.replace('"after": "setup"', '"after": "nobody"'), 'nobody'), 'no data.json': ('talk', None, 'data.json is missing or is not valid JSON'), 'a wrong word in a report': ('report', lambda s: s.replace('"subtitle"', '"subtitel"', 1), 'subtitel is not a field here'),
          'a source that nobody registered': ('review-queue', lambda s: s.replace('"sources": [{ "id": "C-204", "version": "C", "page": 1, "place": "plan, north half" }', '"sources": [{ "id": "C-205", "version": "C" }', 1), 'items[0].sources[0].id is "C-205", which "sources" does not name'),
          'a value from a source of another item': ('review-queue', lambda s: s.replace('"value": 412.5, "source": "S-120"', '"value": 412.5, "source": "SV"', 1), 'items[2].compare.values[0].source is "SV", which is not among the sources of this item'),
+         'a source that an item names twice': ('review-queue', lambda s: s.replace('"value": 48, "source": 1', '"value": 48, "source": "S-120"', 1), 'items[16].compare.values[0].source is "S-120", which this item names more than once; write its place among them instead, 1 or 2'),
+         'a place that no source has': ('review-queue', lambda s: s.replace('"value": 48, "source": 2', '"value": 48, "source": 3', 1), 'items[16].compare.values[1].source is 3, which is not among the sources of this item'),
          'a number in quotation marks': ('review-queue', lambda s: s.replace('"value": 5960', '"value": "5960"', 1), 'items[0].compare.values holds a number beside a text'),
+         'all numbers in quotation marks': ('review-queue', lambda s: s.replace('"value": 6418', '"value": "6,418"', 1).replace('"value": 5960', '"value": "5,960"', 1).replace('"value": 6402', '"value": "6,402"', 1), 'items[0].compare.tolerance is for numbers, and these values are texts; write numbers without quotation marks'),
          'a tolerance of two kinds': ('review-queue', lambda s: s.replace('{ "percent": 2 }', '{ "percent": 2, "amount": 1 }', 1), 'items[0].compare.tolerance must be'),
          'two items with one id': ('review-queue', lambda s: s.replace('"id": "Q-02"', '"id": "Q-01"', 1), 'items[1].id is "Q-01", and so is that of another item'),
          'a day that is not there': ('review-queue', lambda s: s.replace('"due": "2027-03-05"', '"due": "2027-02-30"', 1), 'items[1].due must be a day such as'),
@@ -84,6 +87,9 @@ FILES = {
 
 QUEUE = """() => ({ rows: [...document.querySelectorAll('.row')].filter((r) => r.getClientRects().length).map((r) => r.querySelector('.id').textContent), pills: [...document.querySelectorAll('.pill')].map((p) => Number(p.querySelector('.n').textContent)), kind: [...document.querySelectorAll('select')].map((s) => [...s.options].map((o) => [o.value, Number(o.textContent.replace(/[\u2066-\u2069]/g, '').match(/\\((\\d+)\\)/)[1])])), open: document.querySelector('.panel').hidden ? null : document.querySelector('h2 .id').textContent, over: document.documentElement.scrollWidth - innerWidth, said: document.querySelector('.said').textContent, y: scrollY })"""
 WIDER = """() => [...document.querySelectorAll('main *')].filter((e) => { if (e.closest('svg, .kw-view, .heard, .ko-sr') || !e.getClientRects().length) return false; const r = e.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth + 1 || [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim().length > 5) && r.width < 30 && r.height > 90; }).map((e) => [e.tagName, e.className, e.textContent.slice(0, 30)]).slice(0, 4)"""
+
+
+TOP = '(e) => e.getBoundingClientRect().top'
 
 
 def ranked(data):
@@ -152,8 +158,14 @@ def review_queue(browser, base, look, check, source):
     gaps = page.locator('.values .gap').all_inner_texts()
     check('review-queue: the differences are worked out', [g.replace('\u00a0', ' ').strip() for g in gaps] == ['+458 m² (+7.7 %)', '+16 m² (+0.2 %)'], gaps)
     page.wait_for_function("(document.querySelector('.seen img') ?? {}).naturalWidth > 0")
+    page.locator('.row').filter(has_text='Q-17').click()
+    pages = page.locator('.values .from').all_inner_texts()
+    check('review-queue: values from two pages of one drawing name each its own', pages == ['S-120, version C, page 3', 'S-120, version C, page 4'], pages)
+    levels = page.evaluate("[...document.querySelectorAll('h1, h2, h3, h4')].filter((e) => e.getClientRects().length).map((e) => Number(e.tagName[1]))")
+    check('review-queue: the headings leave no level out', levels[0] == 1 and levels.count(2) == 5 and all(b <= a + 1 for a, b in zip(levels, levels[1:])), levels)
+    page.locator('.row').filter(has_text='Q-01').click()
     mark(page, 'Sent back').click()
-    hint = page.locator('.hint').inner_text()
+    hint = note(page).get_attribute('placeholder') or ''
     note(page).fill('=1+1 "bay", missing;\nask')
     page.locator('.row').filter(has_text='Q-02').click()
     mark(page, 'Accepted').click()
@@ -258,6 +270,7 @@ def review_queue(browser, base, look, check, source):
         row.scroll_into_view_if_needed()
         page.wait_for_timeout(100)
         was = page.evaluate(QUEUE)
+        stood = row.evaluate(TOP)
         row.click()
         over = page.evaluate("(() => { const p = document.querySelector('.panel'); const r = p.getBoundingClientRect(); return [r.left, r.top, r.width, r.height, p.getAttribute('role'), p.contains(document.activeElement), document.getAnimations().length, document.querySelector('.queue').inert]; })()")
         out = []
@@ -268,10 +281,65 @@ def review_queue(browser, base, look, check, source):
         page.get_by_role('button', name='Back to the list').click() if how == 'button' else page.keyboard.press('Escape') if how == 'Escape' else page.go_back()
         page.wait_for_function("document.querySelector('.panel').hidden")
         page.wait_for_timeout(200)
-        then = page.evaluate(QUEUE)
+        stands = row.evaluate(TOP)  # in the window: the first note puts a box above the list, so the page itself is longer now
         focus = page.evaluate("document.activeElement.querySelector('.id')?.textContent")
-        check(f'review-queue 390 px: the panel lies over the list, and closing it ({how}) gives back the place', over[:6] == [0, 0, 390, 844, 'dialog', True] and over[6:] == [0, True] and all(out) and abs(then['y'] - was['y']) < 3 and was['y'] > 500 and focus == was['rows'][14] and '#item' not in page.url, (over, out, was['y'], then['y'], focus, page.url))
+        check(f'review-queue 390 px: the panel lies over the list, and closing it ({how}) gives back the place', over[:6] == [0, 0, 390, 844, 'dialog', True] and over[6:] == [0, True] and all(out) and abs(stands - stood) < 3 and was['y'] > 500 and focus == was['rows'][14] and '#item' not in page.url, (over, out, was['y'], stood, stands, focus, page.url))
         page.close()
+
+    page = look('review-queue', lambda s: s, viewport={'width': 390, 'height': 844})
+    low = page.locator('.row').first.evaluate('(e) => e.getBoundingClientRect().bottom')
+    page.locator('input[type=search]').fill('pipe')
+    page.locator('.row:visible').first.click()  # before the address has the search
+    page.go_back()
+    page.wait_for_function("document.querySelector('.panel').hidden")
+    page.wait_for_timeout(400)
+    kept = (page.locator('input[type=search]').input_value(), len(page.evaluate(QUEUE)['rows']))
+    check('review-queue 390 px: a whole item is seen before anybody scrolls, and a search just typed is still there after Back', low <= 844 and kept[0] == 'pipe' and 0 < kept[1] < 30, (low, kept))
+    page.close()
+    page = look('review-queue', lambda s: s, viewport={'width': 390, 'height': 844})
+    page.locator('.row').nth(2).click()
+    for _ in range(9):
+        page.get_by_role('button', name='Item after').click()
+    page.get_by_role('button', name='Back to the list').click()
+    page.wait_for_function("document.querySelector('.panel').hidden")
+    page.wait_for_timeout(400)
+    end = page.evaluate("(() => { const e = document.activeElement; const r = e.getBoundingClientRect(); return [e.querySelector('.id')?.textContent, r.top, r.bottom]; })()")
+    check('review-queue 390 px: whoever went on in the panel comes back to the last item, in view', end[0] == ranked(data)[11] and end[1] > -1 and end[2] < 845, end)
+    page.close()
+    page = look('review-queue', lambda s: s, '#item=Q-01', viewport={'width': 390, 'height': 844}, reduced_motion='reduce')
+    box = page.locator('.mark').first.bounding_box()
+    page.get_by_role('button', name='Back to the list').click()
+    x, y = box['x'] + box['width'] / 2, box['y'] + box['height'] / 2
+    page.locator('.row').nth(5).evaluate('(e, y) => { const r = e.getBoundingClientRect(); scrollBy(0, r.top + r.height / 2 - y); }', y)
+    page.mouse.dblclick(x, y)
+    page.wait_for_timeout(200)
+    twice = (page.evaluate(QUEUE)['open'], page.evaluate('localStorage.length'))
+    check('review-queue 390 px: the second click of a double click on a row marks nothing', twice == ('Q-01', 0), twice)
+    page.locator('.mark').first.click()
+    page.wait_for_timeout(1100)  # the second click of the first double click is no longer waited for
+    box = page.locator('.back').bounding_box()
+    page.mouse.dblclick(box['x'] + 40, box['y'] + 20)
+    page.wait_for_timeout(400)
+    after = page.evaluate("[location.pathname.split('/').pop() + location.hash, document.querySelector('.panel')?.hidden, document.querySelectorAll('.row .badge.accepted').length]")
+    check('review-queue 390 px: a click after that does, and a double click on "back" goes back to the list, no further', after == ['index.html', True, 1], after)
+    page.close()
+    for width, height, place in ((1440, 900, ''), (390, 844, '#item=Q-01')):
+        page = look('review-queue', lambda s: s, place, viewport={'width': width, 'height': height}, reduced_motion='reduce')
+        tops = [[round(e.evaluate(TOP)) for e in (*page.locator('.mark').all(), page.locator('.panel'), page.locator('.row').first)]]
+        for name in ('Sent back', 'Accepted', 'On hold', 'Take the mark back', 'Sent back'):
+            page.locator('.marks button').filter(has_text=name).click()
+            page.wait_for_timeout(100)
+            tops.append([round(e.evaluate(TOP)) for e in (*page.locator('.mark').all(), page.locator('.panel'), *([page.locator('.row').first] if width == 1440 else []))])
+        check(f'review-queue {width} px: a mark moves nothing under the pointer', all(t == tops[0][:len(t)] for t in tops), tops)
+        page.close()
+    page = look('review-queue', lambda s: s)
+    hid = []
+    for _ in range(9):
+        page.get_by_role('button', name='Next one waiting').click()
+        page.wait_for_timeout(60)
+        hid += page.evaluate("(() => { const r = document.querySelector('.row[aria-current]').getBoundingClientRect(); return r.top < -1 || r.bottom > innerHeight + 1 ? [[document.querySelector('h2#open-item .id').textContent, r.top, r.bottom]] : []; })()")
+    check('review-queue: "next one waiting" brings its row into view', not hid, hid)
+    page.close()
 
     # All widths, both themes, an odd language: long words everywhere, or read from the right.
     long = lambda d: every_text(d, lambda t: f'{t} Donaudampfschifffahrtsgesellschaftskapitaenswitwe')
@@ -322,13 +390,13 @@ def review_queue(browser, base, look, check, source):
 
     # Numbers near the limit, a zero, an old mark, an unknown address, a browser that keeps nothing, a picture that is not there.
     def near(d):
-        pairs = [(102, 100), (102.04, 100), (5, 0), (0, 0), (1.1, 1), (-3, 3)]
-        d['items'] = [{**d['items'][0], 'id': f'N{i}', 'sources': [], 'compare': {'unit': 'm', 'tolerance': {'percent': 10 if i == 4 else 2}, 'values': [{'label': 'A', 'value': a}, {'label': 'B', 'value': b}]}, 'picture': {'src': './none.svg', 'alt': 'x'}} for i, (a, b) in enumerate(pairs)]
+        pairs = [(102, 100), (102.04, 100), (5, 0), (0, 0), (1.1, 1), (-3, 3), (1234567.891, 1234567.89)]
+        d['items'] = [{**d['items'][0], 'id': f'N{i}', 'sources': [], 'compare': {'unit': 'm', 'tolerance': {'percent': {4: 10, 6: 0}.get(i, 2)}, 'values': [{'label': 'A', 'value': a}, {'label': 'B', 'value': b}]}, 'picture': {'src': './none.svg', 'alt': 'x'}} for i, (a, b) in enumerate(pairs)]
         return d
     page = look('review-queue', lambda s: json.dumps(near(json.loads(s))))
     say = page.locator('.row').evaluate_all("(all) => Object.fromEntries(all.map((r) => [r.querySelector('.id').textContent, [r.closest('.group').classList[1], r.querySelector('.why').textContent.replaceAll('\u00a0', ' ')]]))")
     page.wait_for_function("document.querySelector('.seen')?.textContent.includes('did not load')")
-    check('review-queue: a value on the limit is inside, one just beyond it does not read like the limit, nothing is divided by zero', say == {'N0': ['inside', '2.0 % apart, 2 % allowed'], 'N1': ['outside', '2.04 % apart, 2 % allowed'], 'N2': ['outside', '5 m apart, 2 % allowed'], 'N3': ['inside', 'No difference'], 'N4': ['inside', '10.0 % apart, 10 % allowed'], 'N5': ['outside', '200.0 % apart, 2 % allowed']}, say)
+    check('review-queue: a value on the limit is inside, one just beyond it does not read like the limit, nothing is divided by zero', say == {'N0': ['inside', '2.0 % apart, 2 % allowed'], 'N1': ['outside', '2.04 % apart, 2 % allowed'], 'N2': ['outside', '5 m apart, 2 % allowed'], 'N3': ['inside', 'No difference'], 'N4': ['inside', '10.0 % apart, 10 % allowed'], 'N5': ['outside', '200.0 % apart, 2 % allowed'], 'N6': ['outside', '0.001 m apart, 0 % allowed']}, say)
     page.close()
     page = look('review-queue', lambda s: s, '#item=Q-01&kind=Weight')
     odd_place = page.locator('main > .odd').inner_text()
@@ -337,7 +405,14 @@ def review_queue(browser, base, look, check, source):
     page.route('**/data.json', lambda r: r.fulfill(content_type='application/json', body=source.replace('"value": 5960', '"value": 6400', 1).replace('"id": "Q-02"', '"id": "Q-02b"', 1)))
     page.reload()
     page.wait_for_function("document.documentElement.dataset.ready === '1'")
-    since = page.locator('.after').inner_text()
+    since = page.locator('.since').inner_text()
+    old = []
+    for do in (lambda: note(page).fill('ask again'), lambda: mark(page, 'Accepted').click()):
+        do()
+        with page.expect_download() as got:
+            page.get_by_role('button', name='Save as CSV').click()
+        old.append((page.locator('.since').is_visible(), [r['Changed since'] for r in tables.DictReader(io.StringIO(Path(got.value.path()).read_text(encoding='utf-8-sig'), newline=''))]))
+    check('review-queue: a note does not make an old mark a new one, marking again does', old == [(True, ['yes']), (False, [''])], old)
     page.goto(f'{base}/review-queue/index.html#item=Q-02')
     page.wait_for_function("document.querySelector('main > .odd').textContent.includes('Q-02')")
     check('review-queue: an address that asks for what is not there says so, and a mark says when its item has changed', '“Weight”' in odd_place and 'The item has changed since your mark.' in since, (odd_place, since))
