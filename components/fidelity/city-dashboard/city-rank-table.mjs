@@ -26,12 +26,12 @@ export function metricSeriesByCity(data, ctx) {
     .filter((p) => !isBlank(p.value))]));
 }
 
-export function renderRankTableWithCells(rows, data, ctx, { decimal = '.', metricName = 'Selected metric' } = {}) {
+export function renderRankTableWithCells(rows, data, ctx, { decimal = '.', metricName = 'Selected metric', animate = true } = {}) {
   const fmt = (v) => (isBlank(v) ? '' : formatDax(v, '0.0').replace('.', decimal));
   const cities = metricSeriesByCity(data, ctx);
   const selectedYear = ctx.year ?? null;
   const cell = (fn, city) => {
-    try { return fn({ city, cities, selectedYear }, { metric: metricName }); } catch { return ''; }
+    try { return fn({ city, cities, selectedYear }, { metric: metricName, animate }); } catch { return ''; }
   };
   const cols = RANK_TABLE_COLUMNS.map((c) => `<col style='width:${c.width}px'>`).join('');
   return `<table class='cty-table cty-table--cells'><colgroup>${cols}</colgroup><thead><tr>${RANK_TABLE_COLUMNS.map((c) => `<th scope='col'>${c.label}</th>`).join('')}</tr></thead><tbody>` +

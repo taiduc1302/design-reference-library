@@ -10,6 +10,7 @@ The port comparisons look at pictures of one mounted item. This script looks at 
   repeat    the Assisted Report, the City report and the tutorials, 20 times each and destroyed in the middle of their
             movement: the same count directly afterwards, no WebGL context and no nodes kept (a page may hold about 16
             contexts, then the browser takes the oldest away);
+  motion    a reader who wants less motion gets no port that moves by itself, in its styles, its drawings or its pictures;
   city      keyboard focus after a view switch, after new data and inside an iframe; two tutorials; a tutorial shown
             without focus leaves the page's keys alone; Alt+Left stays the browser's own; the button that opened a
             tutorial gets the focus back although new data has redrawn it, a guide with new content keeps it;
@@ -166,6 +167,30 @@ def part_destroy(run: Run, only=None):
         run.check(f'destroy: {name} leaves nothing behind', filled and not left['extra'] and not left['children'] and not left['inert'], left if left['extra'] or left['children'] or left['inert'] else '')
         page.evaluate("window.scrollTo(0, 0); document.activeElement.blur(); document.querySelector('#t').replaceChildren()")
     run.close(page, 'destroy')
+
+
+# ---------------------------------------------------------------- a reader who wants less motion
+# What moves by itself after a mount: running animations of the styles, animations in a drawing, and pictures with one inside, which no style can stop.
+MOVES = """async () => {
+  const out = {}, t = document.querySelector('#t');
+  for (const name of Object.keys(window.__items)) {
+    const item = await window.__items[name](t); if (name === 'city-executive-summary') item.update({ view: 'Ranking' });
+    await new Promise((ok) => setTimeout(ok, 80));
+    out[name] = document.getAnimations().filter((a) => a.playState === 'running' && t.contains(a.effect?.target) && a.effect.getComputedTiming().activeDuration > 20).length + t.querySelectorAll('animate, animateTransform, animateMotion').length
+      + [...t.querySelectorAll('img')].filter((i) => i.src.startsWith('data:image/svg') && decodeURIComponent(i.src).includes('<animate')).length;
+    item.destroy(); t.replaceChildren(); }
+  return out; }"""
+
+
+def part_motion(run: Run, only=None):
+    for wish in ('reduce', 'no-preference'):
+        page = run.open(width=1280, reduced_motion=wish)
+        moves = {name: n for name, n in page.evaluate(MOVES).items() if n}
+        if wish == 'reduce':
+            run.check('motion: with reduced motion no port moves by itself', not moves, moves)
+        else:
+            run.check('motion: without that wish the ranking of the summary draws its lines', moves.get('city-executive-summary', 0) > 5, moves)
+        run.close(page, f'motion ({wish})')
 
 
 # ---------------------------------------------------------------- the same, twenty times
@@ -479,7 +504,7 @@ def part_scale(run: Run, only=None):
         page.close()
 
 
-PARTS = {'scale': part_scale, 'destroy': part_destroy, 'repeat': part_repeat, 'city': part_city, 'report': part_report, 'gallery': part_gallery, 'demos': part_demos}
+PARTS = {'scale': part_scale, 'destroy': part_destroy, 'motion': part_motion, 'repeat': part_repeat, 'city': part_city, 'report': part_report, 'gallery': part_gallery, 'demos': part_demos}
 
 
 def main():

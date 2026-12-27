@@ -103,7 +103,8 @@ export function ownIds(html, idPrefix) {
 }
 
 /** Executive Summary page. `input` = { data, city, year, metricOrder, view, tileImages?, decimal?, allYearsLabel? };
- *  `options` = { hrefFor?, idPrefix? }, or null. Set `idPrefix` when a second City page shares the document, so that their ids differ. */
+ *  `options` = { hrefFor?, idPrefix?, animate? }, or null. Set `idPrefix` when a second City page shares the document, so that their ids differ.
+ *  `animate: false` draws the trend lines of the ranking at once. */
 export function renderExecutiveSummary(input, options = {}) {
   checkCityState(requireInput(input));
   return executiveSummaryPage(input, options);
@@ -111,11 +112,11 @@ export function renderExecutiveSummary(input, options = {}) {
 
 /** The page without the checks, for the report. It has checked its state, and draws an empty page for a city or a year without rows. */
 export function executiveSummaryPage(input, options = {}) {
-  const { hrefFor, idPrefix } = options ?? {};
-  return ownIds(executiveSummaryHtml(input, { hrefFor }), idPrefix);
+  const { hrefFor, idPrefix, animate } = options ?? {};
+  return ownIds(executiveSummaryHtml(input, { hrefFor, animate }), idPrefix);
 }
 
-function executiveSummaryHtml(input, { hrefFor } = {}) {
+function executiveSummaryHtml(input, { hrefFor, animate } = {}) {
   const view = VIEWS.includes(input.view) ? input.view : 'Trend';
   const m = executiveModel(input.data, input);
   const L = EXEC_LAYOUT;
@@ -127,7 +128,7 @@ function executiveSummaryHtml(input, { hrefFor } = {}) {
     Compare: visual('barHeader', L.barHeader, renderBarHeader(m.compare, m.ctx)) +
       visual('columnChart', L.columnChart, renderColumnChart({ columns: m.compare.columns, selectedCity: m.ctx.city, decimal: input.decimal ?? '.' })),
     Ranking: visual('tableHeader', L.tableHeader, renderTableHeader(m.ranking, m.ctx)) +
-      visual('table', L.table, renderRankTableWithCells(m.ranking.rows, input.data, m.ctx, { decimal: input.decimal ?? '.', metricName: METRICS[m.ctx.metricOrder]?.name })),
+      visual('table', L.table, renderRankTableWithCells(m.ranking.rows, input.data, m.ctx, { decimal: input.decimal ?? '.', metricName: METRICS[m.ctx.metricOrder]?.name, animate })),
   };
   return `<div class='cty' data-page='Executive Summary' data-view='${view}'>` +
     "<div class='cty__stage'><div class='cty__canvas'>" + frameSvg() +
@@ -160,7 +161,7 @@ let mounted = 0;
  *  The Executive Summary and the report count together. */
 export const nextMountPrefix = () => (++mounted > 1 ? `cty${mounted}` : '');
 
-/** Mounts the page with its interactions; returns { update, state, destroy }. `options` = { idPrefix?, hrefFor?, onChange?, onAction? }, or null.
+/** Mounts the page with its interactions; returns { update, state, destroy }. `options` = { idPrefix?, hrefFor?, animate?, onChange?, onAction? }, or null.
  *  The second and later City pages of a document get their own ids; `options.idPrefix` sets the prefix yourself. */
 export function mountExecutiveSummary(target, input, options = {}) {
   if (!target || typeof target.replaceChildren !== 'function') throw new TypeError('target must be a DOM element');
@@ -169,6 +170,7 @@ export function mountExecutiveSummary(target, input, options = {}) {
   checkCityState(state);
   const idPrefix = opts.idPrefix ?? nextMountPrefix();
   const doc = target.ownerDocument;
+  const media = doc.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)');
   const Observer = doc.defaultView?.ResizeObserver;
   const ro = typeof Observer === 'function' ? new Observer(() => fit()) : null;
   function fit() {
@@ -186,7 +188,7 @@ export function mountExecutiveSummary(target, input, options = {}) {
     const focusSel = active?.dataset?.view ? `[data-view='${active.dataset.view}']`
       : active?.dataset?.order ? `[data-order='${active.dataset.order}']` : null;
     const tpl = doc.createElement('template');
-    tpl.innerHTML = renderExecutiveSummary(state, { hrefFor: opts.hrefFor, idPrefix });
+    tpl.innerHTML = renderExecutiveSummary(state, { hrefFor: opts.hrefFor, idPrefix, animate: opts.animate ?? !media?.matches });
     target.replaceChildren(tpl.content);
     fit();
     if (focusKey && focusSel) target.querySelector(`[data-visual='${focusKey}'] ${focusSel}`)?.focus();
@@ -223,6 +225,7 @@ export function mountExecutiveSummary(target, input, options = {}) {
   }
   target.addEventListener('click', onClick);
   target.addEventListener('keydown', onKey);
+  media?.addEventListener?.('change', render);
   const unwireDismiss = wireDismissReset(target, '.cty-card');
   render();
   ro?.observe(target);
@@ -230,6 +233,6 @@ export function mountExecutiveSummary(target, input, options = {}) {
     /** Merges `next` into the state; a state that is refused leaves the page as it is. */
     update(next) { const merged = { ...state, ...next }; checkCityState(merged); state = merged; render(); },
     get state() { return state; },
-    destroy() { ro?.disconnect(); unwireDismiss(); target.removeEventListener('click', onClick); target.removeEventListener('keydown', onKey); target.replaceChildren(); },
+    destroy() { ro?.disconnect(); media?.removeEventListener?.('change', render); unwireDismiss(); target.removeEventListener('click', onClick); target.removeEventListener('keydown', onKey); target.replaceChildren(); },
   };
 }
