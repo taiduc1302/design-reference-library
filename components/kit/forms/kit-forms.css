@@ -48,7 +48,7 @@
 .kf .kf-summary > :first-child { font-weight: 650; }
 .kf .kf-summary ul { margin-top: 0.25rem; padding-inline-start: 1.25rem; }
 .kf .kf-summary a { color: var(--kf-wrong); text-underline-offset: 0.15em; overflow-wrap: anywhere; }
-@media (pointer: coarse) { .kf .kf-summary a { display: inline-block; padding: 0.625rem 0; } }
+@media (pointer: coarse) { .kf .kf-summary a { display: block; padding: 0.625rem 0; } }
 .kf .kf-slide { display: flex; align-items: center; gap: 1rem; min-height: 2.75rem; }
 .kf .kf-slide input { flex: 1; min-width: 0; min-height: 2.75rem; margin: 0; padding: 0; border: 0; background: none; accent-color: var(--kf-accent); }
 .kf .kf-slide output { min-width: 5.5rem; font-weight: 600; }

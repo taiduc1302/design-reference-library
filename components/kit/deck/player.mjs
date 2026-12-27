@@ -63,7 +63,7 @@ export function startPlayer(root, options) {
     fullscreen: () => { if (doc.fullscreenElement) doc.exitFullscreen(); else root.requestFullscreen?.().catch(() => {}); },
   };
   const pick = (event) => { const s = event.target.closest?.('.kk-slide'); if (mode !== 'overview' || !s) return false; at = slides.indexOf(s); setMode('present'); locate(); return true; };
-  const onKey = (event) => {
+  const onKey = (event) => { unseen = false;
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || mode === 'read') return;
     if (keys !== 'page' && !root.contains(event.target)) return;
     const el = event.target;
@@ -80,9 +80,10 @@ export function startPlayer(root, options) {
     if (mode === 'overview') slides[at].focus({ preventScroll: true });
     event.preventDefault(); wake();
   };
-  const onClick = (event) => { const b = event.target.closest('[data-do]'); if (b && bar.contains(b)) doIt[b.dataset.do](); else if (!event.target.closest('a[href], button')) pick(event); };
+  let unseen = false; // the touch that brings the faded bar back presses no button of it
+  const onClick = (event) => { if (unseen && bar.contains(event.target)) return; const b = event.target.closest('[data-do]'); if (b && bar.contains(b)) doIt[b.dataset.do](); else if (!event.target.closest('a[href], button')) pick(event); };
   let from = null;
-  const onDown = (event) => { wake(event); from = event.pointerType === 'mouse' || mode !== 'present' ? null : [event.clientX, event.clientY]; };
+  const onDown = (event) => { unseen = event.pointerType === 'touch' && root.hasAttribute('data-quiet'); wake(event); from = event.pointerType === 'mouse' || mode !== 'present' ? null : [event.clientX, event.clientY]; };
   const onUp = (event) => { if (!from) return; const [dx, dy] = [event.clientX - from[0], event.clientY - from[1]]; from = null; if (Math.abs(dx) > 48 && Math.abs(dx) > 2 * Math.abs(dy)) go(at + (dx < 0 ? 1 : -1)); };
   const onHash = () => { const i = slides.findIndex((s) => `#${s.id}` === win.location.hash); if (i >= 0) { at = i; show(); if (mode !== 'present') slides[at].scrollIntoView({ block: 'nearest' }); } };
   // Another form at the same place: the slide that was read is shown, the slide that was shown stands at the top of the window. A deck that is not in view leaves the page where it is.
