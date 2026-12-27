@@ -62,8 +62,8 @@ function shownBy(text) {
 
 // ------------------------------------------------------------------ 2. a column
 /**
- * How strongly a column speaks for a sign. LIST is weak: 1,2 may be a list. STRONG is "12,50" between commas: a price, but it may
- * be a list as well, so the question stays. SURE can be nothing but numbers.
+ * How strongly a column speaks for a sign. LIST is weak: 1,2 is rather a list. STRONG is "12,50" between commas: a price, but it
+ * may be a list as well, so the question stays. SURE can be nothing but numbers.
  */
 const [DOUBT, LIST, WEAK, STRONG, SURE] = [1, 2, 3, 4, 5];
 const other = (sign) => (sign === ',' ? '.' : ',');
@@ -133,8 +133,11 @@ function evidence({ name, type, cells, signs, words, rows, open }, sign, sep) {
   const same = open && new RegExp(`[${/[.,]/.exec(open)}]\\d{3}(?!\\d)`);
   const enough = n > 1 || rows === 1 || (same && shown.some((c) => same.test(c)));
   const doubtful = (sign === '.' && POSITION.test(name)) || (between && odd * 4 > cells.length);
-  if (!enough || odd * 2 >= cells.length || doubtful || !(settled || price)) return { voice: list ? LIST : WEAK, list, price };
-  return { voice: settled ? SURE : STRONG, list, price };
+  const strong = enough && odd * 2 < cells.length && !doubtful && (settled || price);
+  if (strong) return { voice: settled ? SURE : STRONG, list, price };
+  // 1,2 goes up as a list does. 7,3 does not, and 12,50 looks like a price.
+  const up = list && !price && !shown.some((c) => onlyNumber(c.replace(/[()]/g, ''), ',', ';'));
+  return { voice: up ? LIST : WEAK, list, price };
 }
 
 /**
@@ -154,7 +157,7 @@ function look({ name, type, cells: known, rows }, sep) {
   const measured = cells.filter((_, i) => !signs[i]).map(shownIn);
   for (const sign of [',', '.']) {
     const n = measured.filter((s) => s === sign).length;
-    if (n) says[sign].voice = Math.max(says[sign].voice, n > 1 ? WEAK : DOUBT);
+    if (n) says[sign].voice = Math.max(says[sign].voice, n > 1 || rows === 1 ? WEAK : DOUBT);
   }
   // Beside 1,2,3 a 12,50 may be a list as well.
   if (comma && words.some((w) => PARTS[','].test(w))) says['.'].voice ||= DOUBT;

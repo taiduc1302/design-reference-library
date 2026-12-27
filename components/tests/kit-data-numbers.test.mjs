@@ -128,6 +128,10 @@ test('1.234 or 1234: the rule as the README tells it', () => {
     ['Date,Umsatz / 2027-01-13,1.234 / 2027-01-14,950', 'Umsatz 1234 ?'],
     ['Date;Umsatz;Rate / 2027-01-13;1 234;1.085 / 2027-01-14;950;1.092', 'Umsatz 1234, Rate 1.085 ?'],
     ['Date;Umsatz;Rate / 2027-01-13;1 234,50;1.085 / 2027-01-14;950,00;1.092', 'Umsatz 1234.5, Rate 1085 ?'],
+    // Possible lists alone never make 1.2 of 1,200; 7,3 and 12,50 look like numbers.
+    ['Date;Floors;Units / 2027-01-13;1,2;1,200 / 2027-01-14;3,4;1,300', 'Floors 1.2 ?, Units 1200 ?'],
+    ['Date\tRate\tUnits / 2027-01-13\t7,3\t1,200 / 2027-01-14\t9,4\t1,300', 'Rate 7.3 ?, Units 1.2 ?'],
+    ['Date,Preis,Menge / 2027-01-13,"12,50","1,200" / 2027-01-14,,"1,300"', 'Preis 12.5 ?, Menge 1.2 ?'],
     // As many votes for one sign as for the other: whole thousands.
     ['Date;Umsatz;Preis;Rate / 2027-01-13;1.234;12,50;1.08 / 2027-01-14;2.345;9,50;1.09', 'Umsatz 1234 ?, Preis 12.5, Rate 1.08'],
     // Nothing shows a sign.
