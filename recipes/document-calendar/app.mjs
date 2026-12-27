@@ -143,10 +143,11 @@ function drawTable(items, records) {
   const was = table.querySelector('.wide'); const box = make('div', { className: shown.length > 14 ? 'wide long' : 'wide', onscroll: () => edges() }, grid); const frame = make('div', { className: 'frame' }, box); const rest = rows.length - shown.length;
   table.replaceChildren(heading(words.table, 'table-title'), make('p', { id: 'keys', className: 'small', textContent: words.keys }), frame, ...(rest ? [make('p', { className: 'rest', textContent: say(words.more, { n: rest }) }), make('button', { type: 'button', textContent: say(words.moreSenders, { n: rest }), onclick: () => { state.all = true; const next = keyOf(rows[ROWS][0].sender.name, months[0]); draw(); goTo(cellOf(next)); } })] : []));
   const hidden = () => Math.abs(box.scrollLeft); const most = () => box.scrollWidth - box.clientWidth; edges = () => { frame.classList.toggle('before', hidden() > 4); frame.classList.toggle('after', hidden() < most() - 4); }; // where the table goes on; the gap beside a cell is nothing to see
-  // Narrow: the present month is in sight, with the edge of the one before it, and it stays so when the letters come late or a phone is turned, until the reader moves the table.
+  // Narrow: the present month is in sight, with the edge of the one before it. When the letters come late or a phone is turned, it gets this place again, until the reader moves the table.
   fit = () => {
+    if (Math.abs(hidden() - Math.min(placed, most())) > 2) { edges(); return; }
     const [a, b, c] = [grid.tHead.rows[0].cells[months.indexOf(column) + 1], box, grid.querySelector('th')].map((e) => e.getBoundingClientRect()); const [before, after] = rtl ? [c.left - a.right, a.left - b.left] : [a.left - c.right, b.right - a.right]; // the room beside the month
-    if (Math.abs(hidden() - Math.min(placed, most())) < 2) { if (Math.min(before, after) < -1) box.scrollLeft += (before - Math.max(0, Math.min(PEEK, before + after))) * (rtl ? -1 : 1); placed = hidden(); } edges();
+    const to = after - hidden() < -1 ? before + hidden() - Math.max(0, Math.min(PEEK, before + after)) : 0; box.scrollLeft = rtl ? -to : to; placed = hidden(); edges(); // 0: it is in sight from the first month on
   };
   if (was) box.scrollTo(was.scrollLeft, was.scrollTop); else placed = 0; fit(); for (const e of [box, grid]) sizes.observe(e);
 }

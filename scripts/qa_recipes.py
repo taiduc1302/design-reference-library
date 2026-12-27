@@ -117,6 +117,10 @@ class Quiet(SimpleHTTPRequestHandler):
         pass
 
 
+class Server(ThreadingHTTPServer):
+    request_queue_size = 64  # a browser opens six connections at once: with the usual 5 places one of them now and then waited for half a second
+
+
 def owed(senders: list, text: str, today: str, months: list) -> dict:
     """Every state worked out a second time from the rules in the README, without due.mjs: (sender, month) -> (state, due, last day of grace, arrived, processed)."""
     came = {(r['Sender'], r['Month']): (r['Arrived'], r['Processed']) for r in DictReader(StringIO(text))}
@@ -486,16 +490,18 @@ def calendar(browser, base: str, folder: Path, check) -> None:
         check(f'document-calendar, {what}: fits at four widths, no word broken, the present month in sight', all(f == [0, 0, 0, 0, True] for f in found.values()), found)
     for way, own in (('left', german), ('right', right)):
         page = draw(own, width=390)
-        in_sight = [page.evaluate(calm) and page.evaluate(present)]
-        for change in ({'content': 'html { font-size: 125%; }'}, (844, 390), (390, 844), 'moved', (400, 844)):
-            if change == 'moved':
-                page.evaluate("document.querySelector('.wide').scrollLeft = 0")
-            elif isinstance(change, dict):
-                page.add_style_tag(**change)
-            else:
-                page.set_viewport_size({'width': change[0], 'height': change[1]})
-            in_sight.append(page.evaluate(calm) and (page.evaluate(present) if change != (400, 844) else page.evaluate("document.querySelector('.wide').scrollLeft")))
-        say(f'read from the {way}: larger letters or a phone that is turned do not take the present month out of sight, and a table that was moved stays where it is', in_sight == [True, True, True, True, False, 0], in_sight)
+        stands = lambda: page.evaluate(calm) and page.evaluate(f"[{present}, Math.round(Math.abs(document.querySelector('.wide').scrollLeft))]")
+        turned = [stands()]
+        for width, height in ((844, 390), (390, 844)) * 2:
+            page.set_viewport_size({'width': width, 'height': height})
+            page.wait_for_function(f'innerWidth === {width}')
+            turned.append(stands())
+        page.add_style_tag(content='html { font-size: 125%; }')
+        larger = stands()
+        page.evaluate("document.querySelector('.wide').scrollLeft = 0")
+        page.set_viewport_size({'width': 400, 'height': 844})
+        moved = stands()
+        say(f'read from the {way}: on a phone that is turned and with larger letters the present month gets its place again, and a table that was moved stays where it is', all(s[0] for s in (*turned, larger)) and turned[0] == turned[2] == turned[4] and larger[1] > turned[0][1] and moved == [False, 0], (turned, larger, moved))
         page.close()
     reached = []
     for (own, csv), width in ((cases['longer words on every day'], 768), *((cases['as it is'], w) for w in (1440, 768, 390))):
@@ -577,7 +583,7 @@ def main() -> None:
     with tempfile.TemporaryDirectory(prefix='drl-recipes-') as folder, sync_playwright() as p:
         started = {n: subprocess.Popen([sys.executable, str(ROOT / 'scripts/start_page.py'), '--recipe', n, '--out', str(Path(folder) / n)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT) for n in recipes}
         said = {n: (s.communicate()[0].decode('utf-8', 'replace'), s.returncode) for n, s in started.items()}
-        server = ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=folder))
+        server = Server(('127.0.0.1', 0), partial(Quiet, directory=folder))
         Thread(target=server.serve_forever, daemon=True).start()
         base = f'http://127.0.0.1:{server.server_port}'
         browser = p.chromium.launch()
