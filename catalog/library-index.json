@@ -5006,7 +5006,7 @@
         "forced_colors": true,
         "focus_styles": true,
         "aria_markup": true,
-        "print_styles": false
+        "print_styles": true
       },
       "custom_properties": {
         "count": 0,
@@ -6971,12 +6971,13 @@
         "print_styles": true
       },
       "custom_properties": {
-        "count": 7,
+        "count": 8,
         "prefixes": [
           "--kp-"
         ],
         "names": [
           "--kp-accent",
+          "--kp-here",
           "--kp-line",
           "--kp-muted",
           "--kp-photos",
@@ -7427,12 +7428,13 @@
         "print_styles": true
       },
       "custom_properties": {
-        "count": 14,
+        "count": 16,
         "prefixes": [
           "--ku-"
         ],
         "names": [
           "--ku-accent",
+          "--ku-end",
           "--ku-ground",
           "--ku-here",
           "--ku-line",
@@ -7442,6 +7444,7 @@
           "--ku-on-accent",
           "--ku-on-strong",
           "--ku-radius",
+          "--ku-shade",
           "--ku-strong",
           "--ku-text",
           "--ku-tint",

@@ -121,7 +121,8 @@ body > .ku > main { flex: 1 0 auto; }
 .ku .ku-look-bar button { min-width: 2.75rem; min-height: 2.75rem; padding: 0 0.875rem; border: 1px solid var(--ku-muted); border-radius: var(--ku-radius); background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
 .ku .ku-look-bar button:hover { background: var(--ku-tint); }
 .ku .ku-look-bar button:focus-visible { outline: 3px solid var(--ku-link); outline-offset: 2px; }
-.ku .ku-table { overflow-x: auto; }
+/* What goes on beyond an edge casts a shadow there: the two patches of ground move with the table and cover it where the table ends. */
+.ku .ku-table { --ku-end: var(--ku-here, var(--ku-ground)); --ku-shade: color-mix(in srgb, var(--ku-text) 18%, transparent); overflow-x: auto; background: linear-gradient(90deg, var(--ku-end) 40%, transparent) 0 0 / 2rem 100% no-repeat local, linear-gradient(270deg, var(--ku-end) 40%, transparent) 100% 0 / 2rem 100% no-repeat local, linear-gradient(90deg, var(--ku-shade), transparent) 0 0 / 0.625rem 100% no-repeat, linear-gradient(270deg, var(--ku-shade), transparent) 100% 0 / 0.625rem 100% no-repeat; }
 .ku .ku-table table { width: 100%; border-collapse: collapse; overflow-wrap: break-word; }
 /* The names of the rows stay in view and take at most 40 % of a telephone, so that a whole column has room beside them. */
 .ku .ku-table .ku-compare { --ku-names: min(10rem, 36vw); table-layout: fixed; min-width: calc(var(--ku-columns) * 9rem + var(--ku-names)); }
@@ -179,7 +180,7 @@ body > .ku > main { flex: 1 0 auto; }
   .ku .ku-section:not(:has(.ku-prose)) { break-inside: avoid; }
   .ku :is(figure, li, tr, blockquote, aside, .ku-row, .ku-figures > div) { break-inside: avoid; }
   /* Paper does not scroll: a table takes the width there is. */
-  .ku .ku-table { overflow: visible; }
+  .ku .ku-table { overflow: visible; background: none; }
   .ku .ku-table table { min-width: 0; font-size: 0.8125rem; overflow-wrap: anywhere; }
   .ku .ku-table table:has(tr > :nth-child(9)) { font-size: 0.5625rem; } /* twelve months still stand with whole words */
   .ku .ku-table table:has(tr > :nth-child(9)) :is(th, td) { padding-right: 0.25rem; }

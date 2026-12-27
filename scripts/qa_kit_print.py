@@ -24,6 +24,8 @@ from threading import Thread
 from playwright.sync_api import sync_playwright
 from pypdf import PdfReader
 
+from qa_kit_site import edges
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / '.qa-output' / 'kit-print'
 FOOTER = 'Harbourline "works" office'
@@ -54,6 +56,17 @@ LONG = 'The pier needs 40 new boards before spring, and the berth beside it a ne
 def charts():
     """Three charts of the chart kit as markup: SVG, boxes, and one with a typeface of its own."""
     run = subprocess.run(['node', '--input-type=module', '-e', CHARTS % json.dumps((ROOT / 'components/kit/charts/index.mjs').as_uri())], capture_output=True, encoding='utf-8', check=True)
+    return json.loads(run.stdout)
+
+
+DRAWN = """import { renderSchedule } from %s; import { renderDiagram } from %s; import { renderMap } from %s; process.stdout.write(JSON.stringify([
+renderSchedule({ title: 'Berth', tasks: [{ id: 'a', name: 'Set-up', start: '2027-03-01', days: 5 }, { name: 'Dredging', after: 'a', days: 8 }] }), renderDiagram('flowchart LR\\n a[Ask] --> b[Answer]'),
+renderMap({ title: 'Quays', features: { type: 'FeatureCollection', features: [{ type: 'Feature', properties: { name: 'North Quay' }, geometry: { type: 'Point', coordinates: [-30, 45] } }] } })]));"""
+
+
+def other_kits():
+    """A schedule, a diagram and a map as strings."""
+    run = subprocess.run(['node', '--input-type=module', '-e', DRAWN % tuple(json.dumps((ROOT / f'components/kit/{k}/index.mjs').as_uri()) for k in ('schedule', 'diagram', 'map'))], capture_output=True, encoding='utf-8', check=True)
     return json.loads(run.stdout)
 
 
@@ -97,6 +110,7 @@ def main() -> None:
         'phone': {'kind': 'report', 'title': f'**{LONG}**', 'sections': [{'title': LONG, 'body': [{'figure': {'src': 'pics/phone.svg', 'alt': 'A phone', 'caption': 'Under the phone'}}]}]},
         'names': {'kind': 'report', 'title': 'T', 'sections': [{'title': 'S', 'body': [{'figure': {'src': f'pics/{n}', 'alt': n}} for n in NAMES] + [{'figure': {'html': '<img alt="a > b" src="pics/one.png"><svg viewBox="0 0 9 9"><image href=\'pics/one.png\' width="9" height="9"/></svg>'}}]}]},
         'charts': {'kind': 'report', 'title': 'T', 'sections': [{'title': 'S', 'body': [{'figure': {'html': c}} for c in charts()]}]},
+        'drawn': {'kind': 'report', 'title': 'T', 'sections': [{'title': 'S', 'body': [{'figure': {'html': c}} for c in other_kits()]}]},
         **{f'{size}-{way}'.lower(): {'kind': 'report', 'size': size, 'landscape': way == 'across', 'title': 'Photos and a wide table', 'sections': [
             {'title': 'Pictures', 'body': [WORDS, {'photos': {'columns': 3, 'items': [{'src': 'pics/phone.svg', 'alt': 'A phone', 'caption': f'Photo {i + 1}. What it shows, in words that take two lines under it'} for i in range(5)]}}, 'After the photos.']},
             {'title': 'Alone', 'body': [{'photos': {'columns': 1, 'items': [{'src': 'pics/one.png', 'alt': 'One'}]}}]},
@@ -108,19 +122,20 @@ def main() -> None:
     for name in NAMES:
         (OUT / 'pics' / name).write_bytes(PIXEL)
     (OUT / 'pics' / 'phone.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="2340"><rect width="1080" height="2340" fill="#1D4ED8"/></svg>', encoding='utf-8')
+    (OUT / 'own.css').write_text(':root { --look-accent: #0B6B53; --look-font: Georgia, serif; } /* </style> */', encoding='utf-8')
     (OUT / 'comma.json').write_text('{"kind": "letter",}', encoding='utf-8')
     for name, value in inputs.items():
         (OUT / f'{name}.json').write_text(json.dumps(value), encoding='utf-8')
     jobs = {**{k: (f'{k}.pdf', '--example', k, '--footer', FOOTER) for k in ('letter', 'report', 'one-pager')}, **{k: (f'{k}.pdf', '--input', str(OUT / f'{k}.json')) for k in inputs}, 'html': ('report.html', '--example', 'report'),
-            **{f'{k} as HTML': (f'{k}.html', '--input', str(OUT / f'{k}.json')) for k in ('long', 'missing', 'outside', 'wide', 'tall', 'names', 'charts')},
+            **{f'{k} as HTML': (f'{k}.html', '--input', str(OUT / f'{k}.json')) for k in ('long', 'missing', 'outside', 'wide', 'tall', 'names', 'charts', 'drawn')}, 'own colours': ('own.html', '--input', str(OUT / 'drawn.json'), '--css', str(OUT / 'own.css')), 'no css': ('x.pdf', '--example', 'letter', '--css', str(OUT / 'no-such.css')),
             'comma': ('x.pdf', '--input', str(OUT / 'comma.json')), 'no input': ('x.pdf', '--input', str(OUT / 'no-such.json')), 'locked': ('folder.pdf', '--example', 'letter')}
     with ThreadPoolExecutor(3) as pool:
         done = dict(zip(jobs, pool.map(lambda a: build(*a), jobs.values())))
 
-    for name in (*(f'{size}-{way}'.lower() for size, way in PAPERS), 'letter', 'report', 'one-pager', 'us', 'html', 'foot', 'phone', 'names', 'charts', 'names as HTML', 'charts as HTML'):
+    for name in (*(f'{size}-{way}'.lower() for size, way in PAPERS), 'letter', 'report', 'one-pager', 'us', 'html', 'foot', 'phone', 'names', 'charts', 'names as HTML', 'charts as HTML', 'drawn', 'drawn as HTML', 'own colours'):
         check(f'{name}: made without a problem', done[name][0] == 0, done[name][1][-300:])
     noticed = {'long': r'takes \d+ pages', 'missing': r'local: no-such\.png', 'outside': r'https://example\.org/x\.png', 'wide': 'wider than the page', 'tall': 'taller than the page.*Too tall'}
-    for name, words in {**noticed, **{f'{k} as HTML': v for k, v in noticed.items()}, 'refused': 'colour is not a field here', 'comma': r'comma\.json is not JSON', 'no input': r'no-such\.json cannot be read', 'locked': r'folder\.pdf cannot be written'}.items():
+    for name, words in {**noticed, **{f'{k} as HTML': v for k, v in noticed.items()}, 'refused': 'colour is not a field here', 'comma': r'comma\.json is not JSON', 'no input': r'no-such\.json cannot be read', 'no css': r'no-such\.css cannot be read', 'locked': r'folder\.pdf cannot be written'}.items():
         code, said = done[name]
         check(f'{name}: noticed and the command fails', code == 1 and re.search(words, said) and 'Traceback' not in said and said.count('PROBLEM') <= 5, (code, said[-200:]))
 
@@ -196,13 +211,27 @@ def main() -> None:
         drawn = page.evaluate(STYLED) + page.evaluate("[[...document.querySelectorAll('.kc')].every((e) => e.getBoundingClientRect().height > 80)]")
         check('charts of the chart kit are drawn with their styles', drawn == ['none', 'flex', True, True], drawn)
         page.screenshot(path=str(OUT / 'charts.png'), full_page=True)
+        page.goto((OUT / 'drawn.html').as_uri(), wait_until='load')
+        looks = page.evaluate("""[...document.querySelectorAll('.ks-bar')].map((e) => { const r = e.getBoundingClientRect(); return r.width > 20 && r.height > 8 && getComputedStyle(e).backgroundColor; }).concat([getComputedStyle(document.querySelector('.ks .ks-title')).marginTop, getComputedStyle(document.querySelectorAll('.ks .ks-row')[1]).marginTop,
+          getComputedStyle(document.querySelector('.kw-line path')).fill, getComputedStyle(document.querySelector('.kx')).display !== 'inline' && document.querySelector('.kx-draw').getBoundingClientRect().height > 80])""")
+        check('a schedule, a diagram and a map are drawn with their styles', looks == ['rgb(199, 215, 242)'] * 2 + ['0px', '0px', 'none', True], looks)
+        page.screenshot(path=str(OUT / 'drawn.png'), full_page=True)
+        page.set_viewport_size({'width': 390, 'height': 900})
+        shades = {}
+        for name, box in (('wide', '.kp-scroll'), ('charts', '.kp-figure')):
+            page.goto((OUT / f'{name}.html').as_uri(), wait_until='load')
+            shades[name] = edges(page, box)
+        check('390 px: a table and a chart show at the edge that they go on, and that they end', all(s[1] > 15 and s[3] < 3 and s[2] > 15 and s[0] < 3 for s in shades.values()), shades)
+        page.goto((OUT / 'own.html').as_uri(), wait_until='load')
+        own = page.evaluate("[getComputedStyle(document.querySelector('.kp')).fontFamily, getComputedStyle(document.querySelector('.kp')).getPropertyValue('--kp-accent'), getComputedStyle(document.querySelector('.ks-bar')).borderTopColor]")
+        check('--css: the page and the kits in it take the colours and the typeface', own == ['Georgia, serif', '#0B6B53', 'rgb(11, 107, 83)'], own)
         version = browser.version
         browser.close()
     server.shutdown()
     failed = sum(not r['pass'] for r in results)
     (OUT / 'report-checks.json').write_text(json.dumps({'chromium': version, 'checks': results}, indent=2), encoding='utf-8')
     print(f'{len(results)} checks, {failed} failure(s)')
-    sys.exit(1 if failed or len(results) < 56 else 0)
+    sys.exit(1 if failed or len(results) < 63 else 0)
 
 
 if __name__ == '__main__':

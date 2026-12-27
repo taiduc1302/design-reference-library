@@ -38,7 +38,7 @@
 .kp h3 { font-size: 10.5pt; font-weight: 650; line-height: 1.35; margin-top: 5mm; }
 .kp :is(h1, h2, h3) + * { margin-top: 2mm; }
 .kp :is(ul, ol) { padding-left: 5mm; }
-.kp li + li:not(.kc *) { margin-top: 1mm; }
+.kp :is(ul, ol):not([class]) > li + li:not(.kc *) { margin-top: 1mm; } /* a list with a class belongs to a kit that draws inside */
 .kp a { color: var(--kp-accent); text-decoration: underline; text-underline-offset: 2px; }
 .kp .kp-lines > * { display: block; }
 .kp .kp-title .kp-subtitle { font-size: 12.5pt; line-height: 1.45; color: var(--kp-muted); margin-top: 2mm; }
@@ -66,7 +66,7 @@
 .kp .kp-note { padding: 2.5mm 3.5mm; background: var(--kp-soft); font-size: 9.5pt; }
 .kp blockquote { padding-left: 4mm; border-left: 1.5pt solid var(--kp-text); font-size: 11.5pt; }
 
-.kp .kp-summary { margin-top: 7mm; padding: 4mm 5mm; background: var(--kp-soft); }
+.kp .kp-summary { margin-top: 7mm; padding: 4mm 5mm; --kp-here: var(--kp-soft); background: var(--kp-soft); }
 .kp .kp-contents { margin-top: 7mm; }
 .kp .kp-contents__title { font-weight: 650; }
 .kp .kp-contents ol { list-style: none; padding: 0; margin-top: 1.5mm; columns: 2; column-gap: 8mm; }
@@ -101,7 +101,8 @@
   .kp .kp-contents ol { columns: 1; }
   .kp .kp-photos { grid-template-columns: minmax(0, 1fr); }
   /* A drawing keeps a size at which its words can be read, and scrolls. */
-  .kp .kp-figure:has(> :is(svg, .kc)), .kp .kp-scroll { overflow-x: auto; }
+  .kp .kp-figure:has(> :is(svg, .kc)), .kp .kp-scroll { overflow-x: auto; /* and casts a shadow at the edge it goes beyond */
+    background: linear-gradient(90deg, var(--kp-here, #FFFFFF) 40%, transparent) 0 0 / 2rem 100% no-repeat local, linear-gradient(270deg, var(--kp-here, #FFFFFF) 40%, transparent) 100% 0 / 2rem 100% no-repeat local, linear-gradient(90deg, #1F27332E, #1F273300) 0 0 / 0.625rem 100% no-repeat, linear-gradient(270deg, #1F27332E, #1F273300) 100% 0 / 0.625rem 100% no-repeat; }
   .kp .kp-figure > :is(svg, .kc) { min-width: min(34rem, var(--kp-own, 0px)); }
   .kp .kp-figure > figcaption { position: sticky; left: 0; }
   .kp .kp-table :is(th, td) { padding-right: 0.5rem; }

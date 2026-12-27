@@ -1,3 +1,3 @@
 /* Yours. Colours and typeface of all kits on the page, change them here, not in the kits: --look-accent, -on-accent, -accent-soft, -text, -muted,
-   -line, -edge, -surface, -tint, -good, -bad, -font. */
+   -line, -edge, -surface, -tint, -good, -bad, -font. The print dialog of the browser keeps them; scripts/build_document_pdf.py takes them with --css page.css. */
 body { margin: 0; }

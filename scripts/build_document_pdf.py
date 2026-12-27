@@ -5,10 +5,11 @@ Usage:
     python scripts/build_document_pdf.py --input letter.json --out letter.pdf
     python scripts/build_document_pdf.py --example report --out report.pdf --footer "Winter season 2026/27"
     python scripts/build_document_pdf.py --input report.json --out report.html      (one file, fonts inside)
+    python scripts/build_document_pdf.py --input data.json --css page.css --out report.pdf      (your colours and typeface)
 
 The JSON is the input of renderDocument: { "kind": "letter" | "report" | "one-pager", "size": "A4" | "Letter" | "A3" | "Tabloid", "landscape": true, ... }.
-Relative picture addresses are looked up beside the input file. A chart of the chart kit in `html` gets that kit's
-stylesheet. No network: a request that leaves this machine is blocked and makes the command fail. The PDF has a text layer,
+Relative picture addresses are looked up beside the input file. What the chart, schedule, diagram and map kits
+draw as a string can stand in `html`: their stylesheets are added. No network: a request that leaves this machine is blocked and makes the command fail. The PDF has a text layer,
 tags, bookmarks from the headings, a title and page numbers. Both files are laid out as pages and checked: a missing
 picture, something wider than the page and a figure or table row taller than it make the command fail, and so does a
 one-pager that needs a second page; --allow-overflow lets it have one.
@@ -29,6 +30,7 @@ ROOT = Path(__file__).resolve().parent.parent
 KIT = ROOT / 'components' / 'kit' / 'print'
 TYPE = ROOT / 'components' / 'kit' / 'type'
 CHARTS = ROOT / 'components' / 'kit' / 'charts' / 'kit-charts.css'
+DRAWN = {'ks': 'schedule', 'kw': 'diagram', 'kx': 'map'}  # root class of a kit whose string can stand in a document
 CHART_FONTS = ROOT / 'components' / 'fidelity' / 'fonts' / 'fonts.css'
 ORIGIN = 'http://document.localhost'
 MIME = {'.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml'}
@@ -63,11 +65,16 @@ def flat_css(path: Path) -> str:
     return re.sub(r"url\('(\./[^']+\.woff2)'\)", lambda m: f"url('{data_uri(path.parent / m[1], 'font/woff2')}')", text)
 
 
-def with_chart_styles(html: str) -> str:
-    """A chart of the chart kit is nothing without its stylesheet, and two of its looks have a typeface of their own."""
+def with_kit_styles(html: str, own: str = '') -> str:
+    """A chart of the chart kit is nothing without its stylesheet, and two of its looks have a typeface of their own. A schedule,
+    a diagram and a map come after the sheet of the document, whose rules for headings and lists would win otherwise; `own`, the
+    stylesheet of the person, comes last."""
     styles = set(re.findall(r'''<div class=['"]kc [^>]*data-kc-style=['"]([\w-]+)''', html))
     sheets = ([CHART_FONTS] if styles & {'assisted', 'peaches'} else []) + ([CHARTS] if styles else [])
-    return html.replace('<style>', ''.join(f'<style>\n{flat_css(s)}</style>\n' for s in sheets) + '<style>', 1)
+    html = html.replace('<style>', ''.join(f'<style>\n{flat_css(s)}</style>\n' for s in sheets) + '<style>', 1)
+    drawn = {m for m in re.findall(r'''<\w+\b[^>]*?\sclass=["'](k[swx])[\s"']''', html)}
+    after = [flat_css(ROOT / 'components' / 'kit' / kit / f'kit-{kit}.css') for root, kit in DRAWN.items() if root in drawn] + ([re.sub(r'</(?=style)', r'<\\/', own, flags=re.I)] if own else [])
+    return html.replace('</head>', ''.join(f'<style>\n{s}</style>\n' for s in after) + '</head>', 1)
 
 
 def standalone(document: dict | None, example: str | None, *, pdf: bool, title=None, lang='en', footer=None, page_numbers=True) -> str:
@@ -132,6 +139,13 @@ def serve_page(page, html: str, folder: Path, missing: list[str], problems: list
     page.evaluate('Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode().catch(() => {}))])')
 
 
+def read_css(path: Path) -> str:
+    try:
+        return path.read_text(encoding='utf-8-sig')
+    except (OSError, UnicodeDecodeError) as error:
+        raise SystemExit(f'{path} cannot be read: {getattr(error, "strerror", None) or "it is not UTF-8"}')
+
+
 def read_input(path: Path, what: str) -> dict:
     try:
         value = json.loads(path.read_text(encoding='utf-8-sig'))
@@ -181,6 +195,7 @@ def main() -> None:
     source.add_argument('--input', type=Path, help='JSON file')
     source.add_argument('--example', choices=['letter', 'report', 'one-pager'])
     parser.add_argument('--out', type=Path, required=True, help='.pdf or .html')
+    parser.add_argument('--css', type=Path, help='your stylesheet, for example page.css of the report recipe: it comes after those of the kits')
     parser.add_argument('--title', help='title of the file; default: the title or subject of the document')
     parser.add_argument('--lang', default='en')
     parser.add_argument('--footer', help='text at the bottom left of every page')
@@ -193,7 +208,7 @@ def main() -> None:
     document = read_input(args.input, 'document') if args.input else None
     folder = args.input.resolve().parent if args.input else KIT
     html = standalone(document, args.example, pdf=not single_file, title=args.title, lang=args.lang, footer=args.footer, page_numbers=not args.no_page_numbers)
-    html, missing = with_pictures(with_chart_styles(html), folder)
+    html, missing = with_pictures(with_kit_styles(html, read_css(args.css) if args.css else ''), folder)
     kind, size, landscape = re.search(r'class="kp kp--([\w-]+)" data-size="(\w+)"( data-landscape)?', html).groups()
     result = lay_out(html, missing, folder, size, bool(landscape), single_file)
     problems = result['problems']
