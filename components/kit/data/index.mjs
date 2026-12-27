@@ -290,14 +290,17 @@ function stepOf(values, wanted) {
  *   order   'desc' or 'asc' by the total, or 'name'; not for dates
  *   limit, most   so many categories and so many series; the rest is taken together as `other` ("Other") and worked out from its own rows;
  *           a value that is called so in the file belongs to the rest
- * `missing` counts the rows without a value, a category or a series; they are in no number of the result.
+ *   absent  0: a series without rows in a category that has rows is 0 there, not null. For parts that are added up; for sums only
+ * `missing` counts the rows without a value, a category or a series; they are in no number of the result. When it is not 0, `missingIn` says
+ * for each category how many of its rows are among them.
  */
 export function summarise(rows, options) {
-  const o = optionsOf(options, ['by', 'value', 'how', 'per', 'split', 'step', 'order', 'limit', 'most', 'other', 'name'], 'options'); rowsOf(rows); columnOf(rows, o.by, 'options.by'); if (o.split !== undefined) columnOf(rows, o.split, 'options.split');
+  const o = optionsOf(options, ['by', 'value', 'how', 'per', 'split', 'step', 'order', 'limit', 'most', 'other', 'name', 'absent'], 'options'); rowsOf(rows); columnOf(rows, o.by, 'options.by'); if (o.split !== undefined) columnOf(rows, o.split, 'options.split');
   const how = oneOf(o.how, MEASURES, 'options.how', o.value === undefined ? 'count' : 'sum'); if (o.value === undefined && how !== 'count') fail(`options.value must name the column for "${how}"`); if (o.value !== undefined) columnOf(rows, o.value, 'options.value'); if (o.per !== undefined) columnOf(rows, o.per, 'options.per'); const ask = { value: o.value, how: o.how, per: o.per };
   const order = oneOf(o.order, ['asc', 'desc', 'name', 'file'], 'options.order', null); const plainText = o.step === 'none'; const step = plainText ? null : oneOf(o.step, [...STEPS, 'none'], 'options.step', null); const other = o.other ?? 'Other'; if (typeof other !== 'string' || !other) fail('options.other must be a text');
   for (const k of ['limit', 'most']) if (o[k] !== undefined && (!Number.isInteger(o[k]) || o[k] < 1)) fail(`options.${k} must be a whole number from 1`);
-  const used = rows.filter((r) => has(r[o.by]) && (o.split === undefined || has(r[o.split])) && (o.value === undefined || has(r[o.value])) && (o.per === undefined || has(r[o.per]))); const missing = rows.length - used.length;
+  if (has(o.absent) && (o.absent !== 0 || o.per !== undefined || !['sum', 'count'].includes(how))) fail(o.absent === 0 ? 'options.absent is for sums: a mean, an extreme or a rate of no rows is not 0' : `options.absent must be 0 or left out, got ${show(o.absent)}`);
+  const whole = (r) => has(r[o.by]) && (o.split === undefined || has(r[o.split])) && (o.value === undefined || has(r[o.value])) && (o.per === undefined || has(r[o.per])); const used = rows.filter(whole); const missing = rows.length - used.length;
   // Periods are laid over every row that has a date, so that a series without values at the end does not shorten the axis.
   const dated = rows.map((r) => r[o.by]).filter(has); const time = !plainText && dated.length > 0 && dated.every(isDate); if (step && dated.length && !time) fail(`options.step needs a date column, and "${o.by}" holds ${show(dated.find((v) => !isDate(v)))}`); if (time && (order || o.limit)) fail(`options.${order ? 'order' : 'limit'} is not for dates: they stand in their order, use filterRows for a shorter time`);
   const period = time ? stepOf(dated, step) : null; const keyOf = time ? PERIOD[period] : (v) => v;
@@ -312,8 +315,10 @@ export function summarise(rows, options) {
     if (categories.includes(other) && o.limit) categories = [...categories.filter((c) => c !== other), other];
   }
   const label = o.split === undefined ? null : keep(used, o.split, o.most, 'most'); let names = label ? [...new Set(distinct(used, o.split).map(label))] : [null]; if (label && names.includes(other)) names = [...names.filter((n) => n !== other), other];
-  const cell = groups(used, (r) => JSON.stringify([key(r), label ? label(r[o.split]) : null])); const none = how === 'count' || how === 'distinct' ? 0 : null; const name = o.name ?? (o.value === undefined ? 'Rows' : o.value);
-  return { categories: categories.map((c) => (typeof c === 'boolean' ? String(c) : c)), series: names.map((n) => ({ name: n === null ? name : String(n), values: categories.map((c) => { const l = cell.get(JSON.stringify([c, n])); return l ? measure(l, ask) : none; }) })), ...(period ? { step: period } : {}), missing };
+  const cellOf = (r) => JSON.stringify([key(r), label ? label(r[o.split]) : null]); const cell = groups(used, cellOf); const torn = missing ? rows.filter((r) => has(r[o.by]) && !whole(r)) : []; const holes = groups(torn, key); const unknown = new Set(torn.map(cellOf));
+  /** No row in a category that has others is nothing, a row without its value is not known. */
+  const without = (c, id) => (o.absent === 0 && byCategory.has(c) && !unknown.has(id) ? 0 : none); const none = how === 'count' || how === 'distinct' ? 0 : null; const name = o.name ?? (o.value === undefined ? 'Rows' : o.value);
+  return { categories: categories.map((c) => (typeof c === 'boolean' ? String(c) : c)), series: names.map((n) => ({ name: n === null ? name : String(n), values: categories.map((c) => { const id = JSON.stringify([c, n]); const l = cell.get(id); return l ? measure(l, ask) : without(c, id); }) })), ...(period ? { step: period } : {}), missing, ...(missing ? { missingIn: categories.map((c) => holes.get(c)?.length ?? 0) } : {}) };
 }
 
 /**

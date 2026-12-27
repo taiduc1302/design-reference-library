@@ -40,9 +40,16 @@ test('csv: missing values, short lines, double and empty names are said', () => 
 const trips = readCsv('Date,Route,Passengers\n2027-01-30,Loop,10\n2027-02-01,Loop,20\n2027-02-03,Island,5\n2027-04-02,Loop,\n2027-04-09,Island,7').rows;
 
 test('summarise: months stand in a row, a month without rows is a gap', () => {
-  const s = summarise(trips, { by: 'Date', value: 'Passengers' }); assert.deepEqual(s, { categories: ['2027-01', '2027-02', '2027-03', '2027-04'], series: [{ name: 'Passengers', values: [10, 25, null, 7] }], step: 'month', missing: 1 });
+  const s = summarise(trips, { by: 'Date', value: 'Passengers' }); assert.deepEqual(s, { categories: ['2027-01', '2027-02', '2027-03', '2027-04'], series: [{ name: 'Passengers', values: [10, 25, null, 7] }], step: 'month', missing: 1, missingIn: [0, 0, 0, 1] });
   assert.deepEqual(summarise(trips, { by: 'Date' }).series[0].values, [1, 2, 0, 2]); const split = summarise(trips, { by: 'Date', value: 'Passengers', split: 'Route' }); assert.deepEqual(split.series, [{ name: 'Loop', values: [10, 20, null, null] }, { name: 'Island', values: [null, 5, null, 7] }]);
   assert.deepEqual(summarise(trips, { by: 'Date', step: 'quarter' }).categories, ['2027-Q1', '2027-Q2']); assert.deepEqual(summarise(filterRows(trips, { Date: { to: '2027-02' } }), { by: 'Date', step: 'week' }).categories, ['2027-01-25', '2027-02-01']); assert.deepEqual(summarise(trips, { by: 'Date', step: 'year' }).categories, ['2027']);
+});
+
+test('summarise: a series without rows is nothing in a stack, a row without its value is not known', () => {
+  const rows = readCsv('Date,Type,Hours\n2027-01-04,Brakes,2\n2027-01-05,Tyres,3\n2027-01-06,Tyres,\n2027-02-01,Tyres,4\n2027-04-01,Brakes,\n2027-04-02,Tyres,1\n2027-04-03,,5').rows; const ask = { by: 'Date', value: 'Hours', split: 'Type' }; const of = (s) => Object.fromEntries(s.series.map((x) => [x.name, x.values]));
+  assert.deepEqual(of(summarise(rows, ask)), { Brakes: [2, null, null, null], Tyres: [3, 4, null, 1] });
+  const s = summarise(rows, { ...ask, absent: 0 }); assert.deepEqual(of(s), { Brakes: [2, 0, null, null], Tyres: [3, 4, null, 1] }); assert.equal(s.missing, 3); assert.deepEqual(s.missingIn, [1, 0, 0, 2]);
+  assert.equal('missingIn' in summarise(rows, { by: 'Date' }), false); for (const wrong of [{ how: 'mean' }, { per: 'Hours' }]) refuses(() => summarise(rows, { ...ask, ...wrong, absent: 0 }), /options\.absent is for sums/); refuses(() => summarise(rows, { ...ask, absent: 1 }), /options\.absent must be 0/);
 });
 
 test('summarise: order, a rest that is worked out from its own rows, wrong questions', () => {

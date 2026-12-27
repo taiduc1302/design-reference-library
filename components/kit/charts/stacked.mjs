@@ -4,7 +4,8 @@
  * data    { categories, series: [{ name, values: (number|null)[] }] } — the parts of each bar, at most six, drawn from the
  *         zero line outwards in the order of the legend. Negative parts stack on the other side of the zero line.
  * options mode 'value' (default) or 'share' (every bar is 100 %), orientation 'vertical', 'horizontal' or 'auto'
- *         (default: columns while every name fits under its column and every total over it, otherwise bars), sort, labels, legend, words
+ *         (default: columns while every name fits under its column and every total over it, otherwise bars), sort, labels, legend, words,
+ *         incomplete: categories whose values are not all known: their total is marked like that of a bar with a part that is null
  */
 import { fail, pickStyle, sizeOption, seriesData, numberFormat, describeSeries, srTable, mountChart, oneOf } from './core.mjs';
 import { niceAxis, plus } from './scale.mjs';
@@ -37,15 +38,16 @@ function city(norm, o, env) {
   const fmt = numberFormat(FN, o, { decimals: 1 });
   const pct = shareFormat(FN, o);
   const share = mode === 'share';
+  const torn = o.incomplete ?? []; if (!Array.isArray(torn) || torn.some((c) => !norm.categories.includes(c))) fail(FN, `options.incomplete must be a list of names from data.categories, got ${JSON.stringify(o.incomplete)}`);
   let rows = norm.labels.map((name, i) => {
     const values = norm.series.map((s) => s.values[i]);
     values.forEach((v, k) => { if (share && v < 0) fail(FN, `data.series "${norm.series[k].name}" has a negative value (${v}) for "${name}": shares need parts of 0 or more. Use mode "value"`); });
     const known = values.filter((v) => v !== null);
-    const missing = values.length - known.length;
+    const partly = torn.includes(norm.categories[i]); const missing = values.length - known.length + (partly ? 1 : 0);
     const stack = stackOf(values);
     // a share needs every part; without one (or with nothing to divide) the bar stays empty
     const none = !known.length || (share && (missing > 0 || stack.up === 0));
-    return { name, i, values, missing, none, ...stack };
+    return { name, i, values, missing, partly, none, ...stack };
   });
   if (o.sort === 'desc' || o.sort === 'asc') rows = [...rows].sort((a, b) => a.none - b.none || (a.none ? 0 : (o.sort === 'asc' ? 1 : -1) * (a.net - b.net)) || a.name.localeCompare(b.name));
   else if (o.sort !== undefined && o.sort !== false && o.sort !== 'none') fail(FN, `options.sort must be "desc", "asc" or false, got ${JSON.stringify(o.sort)}`);
@@ -123,13 +125,14 @@ function city(norm, o, env) {
         rows: [...norm.series.map((q, j) => ({ name: q.name, value: value(r, j), color: colorOf(SLOTS[j]) })), ...(r.values.some((v) => v !== null) ? [{ name: words.total + (r.missing ? '*' : ''), value: fmt(r.net), color: 'transparent' }] : [])] });
     });
   }
-  // text alternative: every part and the total; the total of a bar with a missing part is not known
-  const sums = norm.labels.map((_, i) => { const r = rows.find((q) => q.i === i); return r.missing ? null : r.net; });
+  // text alternative: every part and the total; the total of a bar with a part that is null is not known, that of an incomplete one says so
+  const sums = norm.labels.map((_, i) => { const r = rows.find((q) => q.i === i); return r.values.includes(null) ? null : r.partly ? { valueOf: () => r.net } : r.net; });
+  const say = (v) => (typeof v === 'object' ? `${fmt(v.valueOf())} (${words.incomplete.replace(/^\*\s*/, '')})` : fmt(v));
   const withTotal = { ...norm, series: [...norm.series, { name: words.total, values: sums }] };
   const shares = { ...norm, series: norm.series.map((s, k) => ({ name: s.name, values: norm.labels.map((_, i) => { const r = rows.find((q) => q.i === i); return r.values[k] === null || (r.none && n > 24) ? null : { x: r.values[k], total: r.none ? 0 : r.up, valueOf() { return this.x / (this.total || 1); } }; }) })) };
   return drawing({ fn: FN, chart: 'stacked-bar', title, W, H, o, env, points, empty, seed: [norm.categories, norm.series], body,
-    desc: empty ? '' : share ? describeSeries(shares, (v) => (v.total ? pct(v.x, v.total) : `${fmt(v.x)} (${words.noShare})`)) : describeSeries(withTotal, fmt),
-    table: o.table ? srTable(withTotal, fmt, title) : '', attrs: ` data-kc-orientation='${vertical ? 'vertical' : 'horizontal'}'` });
+    desc: empty ? '' : share ? describeSeries(shares, (v) => (v.total ? pct(v.x, v.total) : `${fmt(v.x)} (${words.noShare})`)) : describeSeries(withTotal, say),
+    table: o.table ? srTable(withTotal, say, title) : '', attrs: ` data-kc-orientation='${vertical ? 'vertical' : 'horizontal'}'` });
 }
 
 /** One drawing, two looks: "plain" takes its colours, type and text sizes from plain-css.mjs. */

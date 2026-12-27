@@ -137,6 +137,13 @@ test('stacked bars: a missing part is said, never counted as 0', () => {
   assert.equal(boxes(share).length, 2, 'only the complete bar is drawn');
   assert.equal(desc(share), 'A: Online 40 (no share), Counter no data; B: Online 67%, Counter 33%.');
 });
+test('stacked bars: a bar whose values are not all known is marked, the others are not', () => {
+  const data = { categories: ['A', 'B'], series: [{ name: 'Online', values: [40, 10] }, { name: 'Counter', values: [2, 0] }] }; const o = { format: { decimals: 0 }, table: true };
+  const html = kit.renderStackedBarChart(data, { ...o, incomplete: ['A'], words: { incomplete: '* a value is not known' } });
+  assert.match(html, />42\*</); assert.match(html, />10</); assert.match(html, />\* a value is not known</); assert.equal(desc(html), 'A: Online 40, Counter 2, Total 42 (a value is not known); B: Online 10, Counter 0, Total 10.'); assert.match(html, /<td>42 \(a value is not known\)<\/td>/);
+  assert.equal(kit.renderStackedBarChart(data, { ...o, incomplete: [] }), kit.renderStackedBarChart(data, o)); assert.equal(boxes(kit.renderStackedBarChart(data, { mode: 'share', incomplete: ['A'] })).length, 1, 'no shares of a sum that is not whole');
+  for (const wrong of [['C'], 'A']) refuses(() => kit.renderStackedBarChart(data, { incomplete: wrong }), /options\.incomplete must be a list of names from data\.categories/);
+});
 test('stacked bars: shares, sorting and refusals', () => {
   const html = kit.renderStackedBarChart(sales, { mode: 'share', orientation: 'vertical' });
   assert.deepEqual(lines(html, true).map((g) => g.text), ['0%', '25%', '50%', '75%', '100%']);
