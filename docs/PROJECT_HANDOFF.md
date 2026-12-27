@@ -22,10 +22,10 @@ No item has the owner's visual verdict yet, so none is `SOURCE_FAITHFUL`.
 
 | Project | Primary visual problem | Candidate pattern |
 |---|---|---|
-| Canada Tender Finder | Find relevant opportunities and next bid actions fast | Dashboard priority queue + filters + evidence state |
+| Canada Tender Finder | Find relevant opportunities and next bid actions fast | Dashboard priority queue + filters + evidence state: start from the recipe [`review-queue`](../recipes/review-queue/) |
 | AI Model Advisor | Compare price, latency, accuracy and reliability on equal footing | Normalized KPI cards + decision matrix + confidence labels |
 | Statement Calendar | Show due, expected, uploaded and processed document states | Compact status table + calendar timeline |
-| Civil Takeoff QA | Surface scale checks, quantity mismatches and review hold points | Verification queue + evidence/detail side panel |
+| Civil Takeoff QA | Surface scale checks, quantity mismatches and review hold points | Verification queue + evidence/detail side panel: the recipe [`review-queue`](../recipes/review-queue/) |
 | Client proposals / presentations | Tell one evidence-backed story with clear next action | Technical briefing slides / guided narrative |
 
 ## Suggested agent instruction

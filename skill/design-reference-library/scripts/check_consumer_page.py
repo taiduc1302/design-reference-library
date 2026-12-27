@@ -439,12 +439,14 @@ TAB_END_JS = r"""async () => {
 }"""
 
 # One control for the pixel comparison: bring it into view and give the picture region (the control and 10 px around it).
-FOCUS_VIEW_JS = r"""(index) => {
+FOCUS_VIEW_JS = r"""async (index) => {
   const w = window.__ccp;
   const el = w.els[index];
   if (!el || !el.isConnected || el.tagName === 'IFRAME') return null;
   const face = w.face(el);
   face.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+  // A page may lay itself out anew when it is scrolled: measure where the control stands after that, not before.
+  await new Promise((done) => { setTimeout(done, 300); requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done))); });
   const r = face.getBoundingClientRect();
   if (!r.width || !r.height) return null;
   const left = Math.max(0, Math.floor(r.left - 10)), top = Math.max(0, Math.floor(r.top - 10));

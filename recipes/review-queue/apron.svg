@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 560" width="640" height="560" font-family="Inter, system-ui, Arial, sans-serif" font-size="15" fill="#1B2430">
+  <defs><pattern id="not-in-the-bill" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V10" stroke="#A33A12" stroke-width="3"/></pattern></defs>
+  <path d="M0 0H640V560H0z" fill="#FFFFFF"/>
+  <path d="M0 502.5H640V560H0z" fill="#DCE8F0"/>
+  <text x="270" y="534.5" text-anchor="middle" fill="#2F5570">Water</text>
+  <path d="M70 130h400v372.5h-400z" fill="#E3F0EB" stroke="#0B6B53" stroke-width="3"/>
+  <g stroke="#0B6B53" stroke-width="1.5" stroke-dasharray="14 10" opacity="0.55"><path d="M90 200H450"/><path d="M90 244H450"/><path d="M90 288H450"/><path d="M90 332H450"/><path d="M90 376H450"/><path d="M90 420H450"/></g>
+  <path d="M130 80h229v50h-229z" fill="url(#not-in-the-bill)" stroke="#A33A12" stroke-width="3"/>
+  <path d="M175 144h190v44h-190z" fill="#E3F0EB"/>
+  <text x="270" y="172" text-anchor="middle" font-size="18" font-weight="600">Main field, in the bill</text>
+  <text x="244.5" y="46" text-anchor="middle" font-size="18" font-weight="600" fill="#8F2F0C">Bus bay, not in the bill</text>
+  <text x="244.5" y="68" text-anchor="middle" fill="#8F2F0C">45.8 m × 10.0 m</text>
+  <text x="486" y="316.25">74.5 m</text>
+  <text x="270" y="488.5" text-anchor="middle">80.0 m</text>
+  <g stroke="#1B2430" stroke-width="2" fill="none"><path d="M590 90V50M580 62L590 48L600 62"/></g><text x="590" y="112" text-anchor="middle">N</text>
+</svg>

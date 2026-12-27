@@ -23,7 +23,7 @@ Read this first: no item has the owner's visual verdict yet, so none is `SOURCE_
 6. **Keep the notices.** `NOTICE.md` holds a text to paste into your project. The MIT and OFL files must stay with the code.
 7. **Check it in your project**: your real labels (length, language), narrow width, keyboard, contrast on your background. Two scripts help, from a checkout or from the exported copy (see [Checks and the report](#checks-and-the-report)).
 
-**A whole page instead of one item.** `python scripts/start_page.py --list` names the [recipes](../recipes/README.md): a project page, a public site with a form, a talk, a report. `--recipe project-page --out ../my-page` copies one and exports its kits beside it; after that you replace the words and figures in its `data.json`, and in `app.mjs` where the page works something out (the calculator).
+**A whole page instead of one item.** `python scripts/start_page.py --list` names the [recipes](../recipes/README.md): a project page, a public site with a form, a queue of items to check with their evidence, a talk, a report. `--recipe project-page --out ../my-page` copies one and exports its kits beside it; after that you replace the words and figures in its `data.json`, and in `app.mjs` where the page works something out (the calculator).
 
 **A whole look instead of one item.** Each design system carries a `DESIGN.md` (`DESIGN-city.md`, `DESIGN-peaches.md`, `DESIGN-pbi-theme.md` beside its stylesheet; exported with it and named as `design_doc` in the manifest): colours with their roles, type, radii, shadows, the pairs that fail contrast, what the look is for and not for, and the items of the library that exist in it. Copy it into a project as `DESIGN.md` and tell the agent to build in that look.
 

@@ -7,7 +7,7 @@ python scripts/start_page.py --list
 python scripts/start_page.py --recipe project-page --out ../my-page
 ```
 
-The command copies the recipe's files (`dashboard` also has its `data.csv`), exports the kits the page needs beside them (with licences and `NOTICE.md`), and tells you how to look at it. Then change `data.json`; a mistake in it, or a page opened without a web server, is named at the top of the page. Nothing of yours is overwritten; a second run into the same folder is refused.
+The command copies the recipe's files (`dashboard` also has its `data.csv`, `review-queue` its pictures), exports the kits the page needs beside them (with licences and `NOTICE.md`), and tells you how to look at it. Then change `data.json`; a mistake in it, or a page opened without a web server, is named at the top of the page. Nothing of yours is overwritten; a second run into the same folder is refused.
 
 **Before it goes public.** The page is drawn by script. A link preview, many search engines and readers without script see only what is in `index.html`. For the four recipes with the site kit run `node write.mjs` in the folder, now and after each change of `data.json`: it puts the words, title, description, language and preview into `index.html`. Schedule, map, diagram and form still need script. In the others write the title into `index.html` yourself.
 
@@ -19,6 +19,7 @@ The command copies the recipe's files (`dashboard` also has its `data.csv`), exp
 |---|---|---|
 | [`dashboard`](./dashboard/) | numbers that come as a CSV file: figures, charts, a filter, the rows. Put your file in place of `data.csv` and name its columns in `data.json`. What the file leaves open (a decimal sign, a day or a month first) is asked on the page | data, charts, dashboard |
 | [`project-page`](./project-page/) | where a project stands: figures, schedule, map, how something is decided, questions | site, schedule, map, diagram |
+| [`review-queue`](./review-queue/) | items that wait for a person's check: what matters most first, filters with their numbers, and the evidence of each item beside the list. The reader's marks stay in the browser | data, diagram, overlays |
 | [`public-site`](./public-site/) | a service, a product or a person, with a form to get in touch | site, forms |
 | [`article`](./article/) | a long text: contents beside it, tables, code, notes at the foot | site |
 | [`calculator`](./calculator/) | a price, a quantity or a duration from a few answers, shown line by line | forms |
@@ -28,6 +29,13 @@ The command copies the recipe's files (`dashboard` also has its `data.csv`), exp
 | [`report`](./report/) | a document for paper or as a PDF (`scripts/build_document_pdf.py`) | print |
 
 **Numbers on the dashboard.** `"decimals"` of a figure or a chart says how many decimals it prints. Without it a sum, a minimum and a maximum have as many as their column in the file, a mean and a rate (`"per"`) one more, at most two; where all numbers are below 0.1 the largest shows two digits, so that it does not read 0 (six decimals at most). The rows show up to six. Years, and whole numbers in a column that is called ID, Code, Order No. or the like, have no thousands sign, unless the page adds them up. A chart with more groups than it takes puts the rest, and a group that the file itself calls "Other", under "Other". A month is compared with the month before; values that the file lacks in either are counted beside the change.
+
+**The review queue.** Its order is worked out, not written: an item whose source has a newer version in `"sources"`, one outside its tolerance, one with a value that is not known (`null`), one that agrees. `"groups"` holds these four with their names and reasons, and their order there is the order on the page; inside a group stands first what is needed first, then what is further apart. Every value is compared with the first one: `"tolerance": { "percent": 2 }` counts from the value beside it, `{ "amount": 0 }` is for counts, and texts (a steel grade) are the same or not. An item without `"compare"` has nothing to be compared with.
+
+- A mark (accepted, sent back, on hold) and a note stay in the browser under the name in `"store"` and the item's `id`; give another page another name. They are sent nowhere and approve nothing in any system, and the page says so. They leave as CSV or JSON; the page does not read such a file back. When the values, the sources or the text of an item change afterwards, its mark says so.
+- The address holds the filters and the open item behind the `#`, so no server is told what somebody searched for. Marks are not in it.
+- All words are in `data.json`, also those of the buttons; `"lang"`, `"dir": "rtl"` and `"diagramWords"` are for another language. A picture lies beside the page: name it in `"picture"` with words that say what it shows.
+- 500 items are checked. The list is drawn whole, so thousands need pages or a table of their own.
 
 For a report page in the look of the City Sustainability Scorecard start from [`components/kit/dashboard/examples/ferry-dashboard.html`](../components/kit/dashboard/examples/ferry-dashboard.html).
 

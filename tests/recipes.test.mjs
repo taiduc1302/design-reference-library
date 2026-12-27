@@ -43,6 +43,16 @@ test('what the example data claims can be so', async () => {
   const { renderSite } = await kit('site'); const words = renderSite(data('article')).replace(/<[^>]*>/g, ' ').split(/\s+/).length; assert.match(data('article').hero.meta, new RegExp(`${['No', 'One', 'Two', 'Three', 'Four'][Math.round(words / 230)]} minutes to read`), `${words} words`);
 });
 
+test('the review queue: pictures, sizes and texts of the items agree with their values', () => {
+  const p = data('review-queue'); const item = (id) => p.items.find((it) => it.id === id); const value = (id, i) => item(id).compare.values[i].value; const picture = (id) => readFileSync(join(root, 'recipes/review-queue', item(id).picture.src), 'utf8');
+  assert.deepEqual(p.items.filter((it) => it.picture).map((it) => it.picture.src.replace('./', '')).sort(), [...recipes['review-queue'].files].sort()); assert.ok(p.items.length >= 28 && p.items.length <= 32);
+  // The apron: field and bay in the picture make the measured area, the field alone the bill; the gravel is that area times its thickness.
+  const sizes = [...picture('Q-01').matchAll(/([\d.]+) m/g)].map((m) => Number(m[1])); assert.deepEqual([...sizes].sort((a, b) => a - b), [10, 45.8, 74.5, 80]); assert.equal(80 * 74.5, value('Q-01', 1)); assert.equal(Math.round(80 * 74.5 + 45.8 * 10), value('Q-01', 0)); assert.match(item('Q-24').found[0], /Q-01 times 0\.45 m/); assert.equal(Number((value('Q-01', 0) * 0.45).toFixed(1)), value('Q-24', 0));
+  assert.equal([...picture('Q-02').matchAll(/<circle /g)].length, value('Q-02', 0)); assert.equal(27.5 * 6 * 2.5, value('Q-03', 0)); assert.equal(27.5 * 6 * 2.35, value('Q-03', 1)); for (const v of [value('Q-03', 0), value('Q-03', 1)]) assert.ok(item('Q-03').diagram.nodes.some((n) => n.label === `${v.toFixed(2)} m³`), v);
+  // Who says "measured on version B" names that version as the source, and an old one was followed by the day the new one came.
+  for (const it of p.items) { const said = `${it.found.join(' ')} ${it.history[0].text}`.match(/(?:[Mm]easured|[Cc]ounted) on version ([A-Z])/)?.[1]; if (said) assert.equal(it.sources[0].version, said, it.id); for (const s of it.sources) if (s.version !== p.sources[s.id].version) assert.ok(it.history.some((h) => h.date === p.sources[s.id].date && h.text.startsWith(`Version ${p.sources[s.id].version} `)), `${it.id} ${s.id}`); else assert.ok(it.history[0].date >= p.sources[s.id].date || s.id === 'BQ', `${it.id}: measured before ${s.id} was there`); }
+});
+
 test('every page tells a mistake on the page itself, with the same few lines', () => {
   const told = Object.keys(recipes).map((name) => readFileSync(join(root, 'recipes', name, 'index.html'), 'utf8').match(/<script>[\s\S]*?<\/script>/)?.[0]); assert.ok(told[0]); assert.equal(new Set(told).size, 1); assert.match(told[0], /role', 'alert'/);
 });
