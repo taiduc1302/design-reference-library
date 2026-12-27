@@ -165,8 +165,9 @@ test('1.234 or 1234: numbers among words show their sign as well', () => {
   const points = 'CHF 12.50 / 12.5 kg / $12.50/ea / 12.5 h / 33.45 h / US$ 12.50 / 12.5 m2 / 1,234.50 in all';
   for (const words of points.split(' / ')) assert.deepEqual(beside(words), [1234, true], words);
   // Chapters, versions, names and times show nothing; 12.5 hours looks like 1.1 Earthworks.
-  const names = '1.1 Erdarbeiten / Kapitel 1.1 / Version 2.1 / USB 3.0 Kabel / 7.30 Uhr / 12.30 h / 3.5. / 1.234 Stück / 2.1 fehlt / 10.000 km / 12.5 hours';
-  for (const words of names.split(' / ')) assert.deepEqual(beside(words), [1234, false], words);
+  const names = '1.1 Erdarbeiten / Kapitel 1.1 / Version 2.1 / USB 3.0 Kabel / 1.234 Stück / 2.1 fehlt / 10.000 km / 12.5 hours';
+  const times = '7.30 Uhr / 12.30 h / 13.01.2027 7.30 / 3.5.';
+  for (const words of `${names} / ${times}`.split(' / ')) assert.deepEqual(beside(words), [1234, false], words);
   // What may be a list among words raises a question only where no column is sure of the point.
   const both = (words) => ['7', '12.50'].map((rate) => asked('Date,Words,Rate,Umsatz', `,"${words}",${rate},1.234`));
   for (const words of ['Rooms 10,12', 'about 12,50 each', '2019,2020 edition']) assert.deepEqual(both(words), [[1.234, true], [1.234, false]], words);
