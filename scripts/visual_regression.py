@@ -89,8 +89,12 @@ class Quiet(SimpleHTTPRequestHandler):
             pass  # a page was left while a file was on its way
 
 
+class Server(ThreadingHTTPServer):
+    request_queue_size = 128  # with the usual five a busy computer refuses connections that it only had to answer later
+
+
 def serve(folder: Path) -> str:
-    server = ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(folder)))
+    server = Server(('127.0.0.1', 0), partial(Quiet, directory=str(folder)))
     server.daemon_threads = True
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return f'http://127.0.0.1:{server.server_port}'
