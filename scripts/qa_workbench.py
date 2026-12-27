@@ -59,8 +59,8 @@ PICTURE = """(h) => { const r = h.getBoundingClientRect(); const e = h.firstElem
 def copied(page, what):
     page.evaluate("document.querySelector('#copied').textContent = ''; navigator.clipboard.writeText('nothing')")
     page.locator(f'[data-copy={what}]').click()
-    page.wait_for_function("document.querySelector('#copied').textContent !== ''")
-    return page.evaluate('navigator.clipboard.readText()').replace('\r\n', '\n'), page.inner_text('#copied')
+    said = page.wait_for_function("document.querySelector('#copied').textContent").json_value()  # kept as it is seen: the word goes away after four seconds
+    return page.evaluate('navigator.clipboard.readText()').replace('\r\n', '\n'), said
 
 
 def paste(copy, project, *texts, motion='no-preference'):

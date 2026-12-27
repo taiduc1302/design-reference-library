@@ -116,14 +116,16 @@ def equivalence(browser, base, report, only):
                 if suffix and state != case['states'][0]:
                     continue
                 name = f"{slug(case['id'])}--{slug(state)}{suffix}"
-                paths = {}
-                for side in ('port', 'kit'):
-                    paths[side] = OUT / f'{side}-{name}.png'
-                    errs = shot(browser, f"{base}{HARNESS}?case={case['id']}&state={state}&side={side}", case['size'], paths[side],
-                                motion=case['motion'], settle=case['settleFor'].get(state, case['settle']), action=action, dpr=case['dpr'])
-                    if errs:
-                        fail.append(f'{name} ({side}): console errors {errs[:2]}')
-                pct, max_diff = compare(paths['port'], paths['kit'], OUT / f'eq-{name}.png')
+                paths = {side: OUT / f'{side}-{name}.png' for side in ('port', 'kit')}
+                for _ in range(3):  # WebKit draws the edges of a few letters in two ways: a pair that differs by shades alone is drawn again
+                    for side in ('port', 'kit'):
+                        errs = shot(browser, f"{base}{HARNESS}?case={case['id']}&state={state}&side={side}", case['size'], paths[side],
+                                    motion=case['motion'], settle=case['settleFor'].get(state, case['settle']), action=action, dpr=case['dpr'])
+                        if errs:
+                            fail.append(f'{name} ({side}): console errors {errs[:2]}')
+                    pct, max_diff = compare(paths['port'], paths['kit'], OUT / f'eq-{name}.png')
+                    if pct > 0 or max_diff == 0:
+                        break
                 report['equivalence'].append({'case': case['id'], 'item': case['item'], 'state': state + suffix, 'size': case['size'], 'diff_pct': pct, 'max_channel_diff': max_diff})
                 print(f"eq {case['id']:34} {state + suffix:18} diff {pct:5.2f} %  max {max_diff}", flush=True)
                 if pct > 0 or max_diff > 0:  # strict: not one pixel may differ, even below the suite's threshold
@@ -943,12 +945,20 @@ def data_table(browser, base, check):
     # How much of the button that has the focus lies in the region and beside the column that stays, in per cent.
     free = """() => { const a = document.activeElement, s = a.closest('.kd-table__scroll').getBoundingClientRect(), stays = a.closest('.kd-table__first') ? s.left : a.closest('table').querySelector('thead .kd-table__first').getBoundingClientRect().right, r = a.getBoundingClientRect();
         return Math.round(100 * Math.max(0, Math.min(r.right, s.right) - Math.max(r.left, stays)) / r.width); }"""
+
+    def beside():
+        for _ in range(10):  # WebKit scrolls a moment after the focus: hidden is what is still hidden after a second
+            part = page.evaluate(free)
+            if part:
+                break
+            page.wait_for_timeout(100)
+        return part
     page.locator(f'{wide} thead [data-table-sort]').last.focus()
-    along = [page.evaluate(free)]
+    along = [beside()]
     for key in ('Shift+Tab', 'Tab'):
         for _ in range(page.locator(f'{wide} thead [data-table-sort]').count() - 1):
             page.keyboard.press(key)
-            along.append(page.evaluate(free))
+            along.append(beside())
     check('data table: a button of the header that gets the focus is never hidden under the first column', len(along) > 15 and min(along) > 0, along)
     place = page.evaluate("""async (kit) => { const { mountDataTable } = await import(kit + '/data-table.mjs'); const d = document.createElement('div'); d.className = 'cty'; d.style.width = '640px'; document.body.append(d);
         const more = Array.from({ length: 9 }, (_, i) => `m${i}`), input = { caption: 'T', columns: [{ key: 'n', label: 'Name' }, ...more.map((key) => ({ key, label: `Measure number ${key}` }))], rows: [1, 2, 3].map((r) => ({ id: `r${r}`, n: `Route ${r}`, ...Object.fromEntries(more.map((k, i) => [k, r * i])) })), features: { selection: true } };
