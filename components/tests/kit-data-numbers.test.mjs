@@ -149,7 +149,11 @@ test('1.234 or 1234: files of the fifth reading, words with a comma, what counts
   ['time,distance / 2027-01-13,12.345 / 2027-01-14,101.234 / 2027-01-15,250 / 2027-01-16,99.875', 'distance 12.345 ?'],
   ['time;distance / 2027-01-13;12.345 / 2027-01-14;101.234 / 2027-01-15;250 / 2027-01-16;99.875', 'distance 12345 ?'],
   ['time;distance / 2027-01-13;12.345 / 2027-01-14;101.234 / 2027-01-15;250 / 2027-01-16;99.8 / 2027-01-17;101.25', 'distance 12.345'],
-  // One amount that stands in no list settles its column.
+  // Where an amount stands that is in no list, nobody asks about a list. But one amount among possible lists makes no numbers of the others,
+  // neither in three lines nor in forty.
+  ['Id,Floors,Cost / 1,"1,2","1,200" / 2,"1,3","1,350" / 3,"9,99 \u20ac","1,400"', 'Id 1, Floors 1,2 !, Cost 1.2 ?'],
+  ['Id\tFloors\tCost / 1\t1,2\t1,200 / 2\t1,3\t1,350 / 3\t-1,5\t1,400', 'Id 1, Floors 1.2, Cost 1.2 ?'],
+  [forty('Date,Floors,Cost', (i, day) => `${day},${i === 3 ? '"1,2"' : i === 7 ? '"9,99 \u20ac"' : 3},"1,234"`), 'Floors 3 !, Cost 1.234 ?'],
   ['Fecha,Importe / 13/01/2027,"-6.353,05" / 14/01/2027,"17,27" / 15/01/2027,"35,73" / 16/01/2027,"55,95"', 'Importe -6353.05'],
   // An amount in euros with a point hints at a comma in the whole file, on either side of the number.
   ['Artikel,Bestand / "Cola 0,5-l-Dose",1.234 / "Riesling 0,75-l-Flasche",2.500', 'Artikel Cola 0,5-l-Dose, Bestand 1.234 ?'],
@@ -367,6 +371,8 @@ test('1.234 or 1234: a column keeps the sign that it shows itself, and is asked 
   assert.match(readCsv('Date;Rate;Preis\n2027-01-13;1.085;12,50\n2027-01-14;1.08;9,50\n2027-01-15;1.092;9,50').warnings.join(), /"1\.085" is read with.*, as "1\.08" in the/);
   assert.throws(() => readCsv(rates.replaceAll(' / ', '\n'), { types: { Rate: '1,5' } }), /column "Rate", line 2: "1\.08" is not a number/);
   assert.throws(() => readCsv(rates.replaceAll(' / ', '\n'), { types: { Rate: '1;5' } }), /options\.types\["Rate"\]/);
+  // The question about a list names a cell that may be one.
+  assert.match(readCsv('Floors,W\n"0,25",3\n"1,2",4\n"1,3",5').warnings.join(), /^column "Floors": "1,2" is read as a number/);
   // A possible list in a file that is read with the point: `decimal: ","` would change the others.
   assert.match(readCsv('Seats;Price;Units\n12,14;10.50;1,234\n1,2;9.95;2,345').warnings[0], /if that is right, set types: \{ "Seats": "number" \}; if it is a list/);
   const slip = forty('Date;Umsatz;Preis', (i, day) => `${day};${i === 6 ? '0.5' : '1.234'};12,50`);
@@ -478,18 +484,20 @@ function maker(seed) {
     const columns = [...f.columns]; columns.splice(int(0, columns.length), 0, { name, cells: f.days.map((_, r) => [null, make(r, f.days.length), true]) });
     return { ...f, columns };
   };
+  /** A number that is written in the other way; not 1.234,50, which tells what the sign in a 1.234 beside it does. */
+  const wrong = ({ way }) => { const mark = way.mark === '.' ? ',' : '.'; return pick([`0${mark}00`, `9${mark}99`, `0${mark}5`, `-1${mark}5`, `9${mark}99 €`]); };
+  /** The same file with one cell that does not belong there. */
+  function oddCell(f) {
+    const columns = f.columns.map((c) => ({ ...c, cells: [...c.cells] })); const spoilt = pick(columns);
+    spoilt.cells[int(0, f.days.length - 1)] = [null, pick([wrong(f), wrong(f), 'auf Anfrage', '1,2,3', '1.2.3', '10.0.0.1']), true];
+    return { ...f, columns, spoilt };
+  }
   /** The same file with one cell or one column that does not belong there. */
   function spoil(f) {
-    const mark = f.way.mark === '.' ? ',' : '.'; const wrong = () => pick([`0${mark}00`, `9${mark}99`, `0${mark}5`]);
-    const line = int(0, f.days.length - 1);
-    if (rnd() < 0.5 && f.days.length > 1) {
-      const columns = f.columns.map((c) => ({ ...c, cells: [...c.cells] }));
-      pick(columns).cells[line] = [null, pick([wrong(), wrong(), 'auf Anfrage', '1,2,3', '1.2.3', '10.0.0.1']), true];
-      return { ...f, columns };
-    }
-    const other = { mark, group: '' };
+    if (rnd() < 0.5 && f.days.length > 1) return oddCell(f);
+    const other = { mark: f.way.mark === '.' ? ',' : '.', group: '' }; const line = int(0, f.days.length - 1);
     return beside(f, ...pick(Object.entries({
-      ...odd, Note: (r) => (r === line ? wrong() : 'ok'), Odd: (r) => (r === line ? wrong() : ''),
+      ...odd, Note: (r) => (r === line ? wrong(f) : 'ok'), Odd: (r) => (r === line ? wrong(f) : ''),
       Fee: () => write(some(2, 1, 99), 2, other), Load: () => `${write(some(1, 1, 99), 1, other)} kg`,
     })));
   }
@@ -498,7 +506,7 @@ function maker(seed) {
     const [name, make] = pick(Object.entries(odd)); const second = { Breite: 'Ost', Ost: 'Breite', Anfang: 'Feierabend', Feierabend: 'Anfang' }[name];
     return second ? beside(beside(f, name, make), second, odd[second]) : beside(f, name, make);
   }
-  return { file, spoil, texts };
+  return { file, spoil, oddCell, texts };
 }
 
 /** The file as a text. */
@@ -541,10 +549,21 @@ test('no number is wrong by a thousand without a question, and odd cells or colu
   const { file, spoil, texts } = maker(SEED); const faults = [];
   for (let n = 0; n < FILES; n += 1) {
     const before = file(n % 5 < 2); const after = spoil(before);
-    for (const f of [before, after, texts(n % 2 ? before : after)]) {
+    for (const f of [before, after, n % 2 ? texts(before) : spoil(texts(before))]) {
       const r = read(f);
       for (const [name, c] of r.columns) if (!c.right && !c.named && canBeSeen(f, name)) faults.push(about(`${name}, ${f.way.name}`, r));
     }
+  }
+  none(faults);
+});
+
+test('one odd cell among three or more never turns a right number into a wrong one without a question, even where no other cell shows a sign', () => {
+  const { file, texts, oddCell } = maker(SEED + 5); const faults = [];
+  for (let n = 0; n < FILES; n += 1) {
+    const before = n % 3 ? texts(file(false)) : file(false); const after = oddCell(before);
+    if (after.spoilt.cells.filter(([, t]) => t !== '').length < 3) continue;
+    const was = read(before).columns; const r = read(after);
+    for (const [name, c] of r.columns) if (was.get(name).right && !c.right && !c.named) faults.push(about(`${name}, ${before.way.name}`, r));
   }
   none(faults);
 });

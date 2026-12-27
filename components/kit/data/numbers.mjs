@@ -178,14 +178,16 @@ function evidence({ name, type, cells, signs, words, rows, open }, sign, sep) {
   if (!n || (sign === '.' && named)) return { voice: 0, list: null, price: false };
   const between = sign === ',' && sep === ',';
   const price = sign === ',' && all(/,\d\d\D*$/); // 12.10 may be a chapter, a version or a day
-  // A cell that is no pair at all, such as -6.353,05 or 12,5 €, settles it: it stands in no list. So do two cells, or half of
-  // them, that can only be numbers, prices, except between commas, and 1.234 beside 12,5.
-  const amount = shown.some((c) => !PAIR.test(c) && !PLACE.test(c));
   const grid = sign === ',' && (all(PLACE) || (sep !== ';' && uneven(shown)));
-  const certain = shown.filter((c) => onlyNumber(c, sign, sep)).length;
-  const numbers = certain > 1 || certain * 2 >= n || (price && !between) || open?.includes(other(sign));
-  const settled = type === 'number' || amount || (!grid && numbers);
-  const list = sign === ',' && !settled ? shown[0] : null;
+  // Two cells that can only be numbers settle it, or the only one that shows the sign, or one of two that the column has. So do
+  // prices, except between commas, and 1.234 beside 12,5.
+  const loose = shown.filter((c) => !onlyNumber(c, sign, sep));
+  const certain = n - loose.length;
+  const numbers = certain > 1 || !loose.length || certain * 2 >= cells.length || (price && !between) || open?.includes(other(sign));
+  const settled = type === 'number' || (!grid && numbers);
+  // Where -6.353,05 or 12,50 € stands nobody asks about a list. But it may be a single odd cell: the column speaks no louder for it.
+  const amount = shown.some((c) => !PAIR.test(c) && !PLACE.test(c));
+  const list = sign === ',' && !settled && !amount ? loose[0] ?? shown[0] : null;
   const odd = words.length + signs.filter((s) => s === other(sign)).length;
   const parts = words.filter((w) => PARTS[sign].test(w)).length;
   if ((n === 1 && odd * 2 >= cells.length) || parts * 4 > cells.length) return { voice: DOUBT, list, price };
