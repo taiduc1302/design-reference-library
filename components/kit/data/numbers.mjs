@@ -75,7 +75,7 @@ const POSITION = /(?:^|[^\p{L}])(?:pos|position|item|ziffer|punkt|release|revisi
 /** In a column of this name 7.30 is half past seven. */
 const HOURS = /^(?:von|bis|from|to)$|(?:^|[^\p{L}])(?:start|ende?|time|departure|arrival)$|(?:beginn|zeit|uhr)$/iu;
 const PARTS = { ',': /^\d+(?:,\s*\d+)+$/, '.': /^\d+(?:\.\d+)+$/ }; // 1,2,3 and 1.1.2, where they are no numbers
-const BRACKETS = /^\(.*\)$/; // (3,4) is a loss, or a place in a grid
+const PLACE = /^\(\d{1,3},\d{1,3}\)$/; // (3,4) is a loss, or a place in a grid
 const HUNDREDS = /^[^\d.,]*[1-9]\d\d[^\d.,]*$/; // 950
 // A number with a short unit: CHF 12.50  12.5 kg  $12.50/ea  <0.05  12,50-. Not 1.1 Earthworks or 3.5. (a day).
 const BEFORE = '(?:[A-Z]{3}|[A-Z]{0,2}\\p{Sc}|(?:ca|[Ss]?Fr|R[ps]|kr)\\.?|[<>≤≥~≈±]) ?';
@@ -91,10 +91,10 @@ const CLOCK = /^(?:[01]?\d|2[0-4])\.[0-5]\d(?: ?(?:uhr|h|[ap]\.?m)\.?)?$/i; // 7
 /** Whether a cell can only be a number, neither two of a list nor a chapter: -2,5  12,5 €  0,25  4,05  12,00  4805,10. */
 function onlyNumber(text, sign, sep) {
   const pair = /^(\d+)[.,](\d+)$/.exec(text);
-  if (!pair) return !BRACKETS.test(text);
+  if (!pair) return !PLACE.test(text);
   const [, a, b] = pair;
   if (a === '0' && b.length > 1) return true;
-  if (sign === '.') return a.length > 2 || b.length > 2 || +b > 31; // no chapter has 75 parts
+  if (sign === '.') return a.length > 2 || +b > 31; // no chapter has 75 parts
   // People who part cells with ; write decimal commas, and a list goes up: 12,5 is none.
   if (sep === ';' && +a >= +b) return true;
   return (a.length > 3 && b.length < 4) || b === '00' || (/^0\d/.test(b) && a.length !== b.length);
@@ -134,7 +134,7 @@ function evidence({ name, type, cells, signs, words, rows, open }, sign, sep) {
   const between = sign === ',' && sep === ',';
   const price = shown.every((c) => /[.,]\d\d\D*$/.test(c));
   // Two cells, or half of them, that can only be numbers settle it. So do prices, except between commas, and 1.234 beside 12,5.
-  const grid = sign === ',' && (shown.every((c) => BRACKETS.test(c)) || (sep !== ';' && uneven(shown)));
+  const grid = sign === ',' && (shown.every((c) => PLACE.test(c)) || (sep !== ';' && uneven(shown)));
   const certain = shown.filter((c) => onlyNumber(c, sign, sep)).length;
   const numbers = certain > 1 || certain * 2 >= n || (price && !between) || open?.includes(other(sign));
   const settled = type === 'number' || (!grid && numbers);
@@ -175,9 +175,10 @@ function look({ name, type, cells: known, rows }, sep) {
   // Beside 1,2,3 a 12,50 may be a list as well.
   if (comma && words.some((w) => PARTS[','].test(w))) says['.'].voice ||= DOUBT;
   // 950 above 1.234: here the point parts thousands. Not where many cells show a sign: 950, 12.5, 1.234 only leave out zeros.
-  const hundreds = open && open >= certain ? cells.filter((c) => HUNDREDS.test(c)).length : 0;
-  const parted = says[first?.includes('.') ? ',' : '.'];
-  if (hundreds && hundreds * 4 >= certain) parted.voice = Math.max(parted.voice, WEAK);
+  if (open && open >= certain && cells.some((c) => HUNDREDS.test(c))) {
+    const parted = says[first.includes('.') ? ',' : '.'];
+    parted.voice = Math.max(parted.voice, WEAK);
+  }
   const own = comma === point ? null : comma > point ? ',' : '.';
   const hint = measured.includes('perhaps');
   const slip = certain === 1 && open > 2;

@@ -155,6 +155,31 @@ test('1.234 or 1234: the rule as the README tells it', () => {
   }
 });
 
+test('1.234 or 1234: for each condition of the rule a file that hangs on it', () => check([
+  // 10.2027 is a month. 1.10 in a column called Position votes weakly, 12,5 strongly.
+  ['Monat;Preis;Umsatz / 10.2027;12,50;1.234 / 11.2027;9,99;2.345', 'Monat 10.2027 !, Preis 12.5, Umsatz 1234'],
+  ['Date;Position;Satz;Gewicht / 2027-01-13;1.10;12,5;1,234 / 2027-01-14;1.20;9,5;2,345', 'Position 1.1, Satz 12.5, Gewicht 1.234 ?'],
+  // 125.5 and two of 9.75 are no chapters, 9.5 may be one.
+  ['Date;Pressure;Volume / 2027-01-13;1013.2;1.234 / 2027-01-14;998.5;2.345', 'Pressure 1013.2, Volume 1.234'],
+  ['Date;Rate;Volume / 2027-01-13;9.75;1.234 / 2027-01-14;10.85;2.345 / 2027-01-15;9.5; / 2027-01-16;8.5; / 2027-01-17;8.5;',
+    'Rate 9.75, Volume 1.234'],
+  ['Date;Rate;Volume / 2027-01-13;9.5;1.234 / 2027-01-14;8.5;2.345', 'Rate 9.5, Volume 1.234 ?'],
+  // (1.234,50) is a loss; (12,14) may be a place in a grid, also in one line only.
+  ['Date;Verlust;Umsatz / 2027-01-13;(1.234,50);1.234 / 2027-01-14;(2.345,50);2.345', 'Verlust -1234.5, Umsatz 1234'],
+  ['Date;Cell;Weight / 2027-01-13;(12,14);1.234 / 2027-01-14;(10,12);2.345', 'Cell -12.14 ?, Weight 1234 ?'],
+  ['Date;Floors;Weight / 2027-01-13;1,2;1.234 / 2027-01-14;(3,4);2.345', 'Floors 1.2 ?, Weight 1234 ?'],
+  // With ; between the cells 12,50 and 17,9 may stand in one column. A 1,2,3 makes a list of 12,14 too.
+  ['Date;Preis;Umsatz / 2027-01-13;12,50;1.234 / 2027-01-14;17,9;2.345 / 2027-01-15;21,5;3.456', 'Preis 12.5, Umsatz 1234'],
+  ['Date;Rooms;Weight / 2027-01-13;12,14;1.234 / 2027-01-14;10,12; / 2027-01-15;11,12; / 2027-01-16;11,12; / 2027-01-17;1,2,3;',
+    'Rooms 12,14 !, Weight 1234 ?'],
+  // 950 above 1.234 says nothing where more cells show the sign. 0.5 is a slip only if a strong column says so.
+  ['Date;W;Preis;V / 2027-01-13;950;12.50;1.234 / 2027-01-14;12.5;9.99;2.345 / 2027-01-15;1.234;8.50; / 2027-01-16;7.25;8.50;',
+    'W 950, Preis 12.5, V 1.234'],
+  ['Date;Preis;W / 2027-01-13;12,50 EUR;1.234 / 2027-01-14;9,99 EUR;0.5 / 2027-01-15;;2.345 / 2027-01-16;;3.456', 'Preis 12,50 EUR, W 1.234 ?'],
+  // One line: its cell counts fully.
+  ['Date;Preis;Umsatz / 2027-01-13;12,50 EUR;1.234', 'Preis 12,50 EUR, Umsatz 1234 ?'],
+]));
+
 test('1.234 or 1234: numbers among words show their sign as well', () => {
   /** [the first Umsatz, whether it is asked about] in 40 lines that all hold these words. */
   const asked = (head, line) => {
@@ -164,7 +189,7 @@ test('1.234 or 1234: numbers among words show their sign as well', () => {
   const commas = '12,50 EUR / 12,5 kg / 12,50 €/Stück / 12,5 Stunden / 12,5 °C / 12,5 Mio. € / ab 12,50 € / 5,5 x 3,2 / 12,50- / 12,- / 1.234,-- €';
   for (const words of commas.split(' / ')) assert.deepEqual(asked('Datum,Wert,Umsatz', `,"${words}",1.234`), [1234, true], words);
   const beside = (words) => asked('Datum;Wert;Preis;Umsatz', `;${words};12,50;1.234`);
-  const points = 'CHF 12.50 / 12.5 kg / $12.50/ea / 12.5 h / 33.45 h / US$ 12.50 / 12.5 m2 / 1,234.50 in all / –12.50 / 12.5"';
+  const points = 'CHF 12.50 / (12.5 kg) / $12.50/ea / 12.5 h / 33.45 h / US$ 12.50 / 12.5 m2 / Total 1,234.50 / –12.50 / 12.5"';
   const amounts = 'from $12.50 / 12.50 € each / 3.5 EUR / $1.5 million / SFr. 12.50';
   for (const words of `${points} / ${amounts}`.split(' / ')) assert.deepEqual(beside(words), [1234, true], words);
   // Chapters, versions, names and times show nothing; 12.5 hours looks like 1.1 Earthworks.
