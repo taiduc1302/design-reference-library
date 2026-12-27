@@ -402,6 +402,8 @@ function popIn(p, x, L, clip) {
   return reach < 0 ? 0 : Math.min(1, reach / 24);
 }
 
+const BAR_ROOM = 48; // the least the bars keep beside the names when an amount is longer than the source's
+
 function segmentBars(F, labels) {
   const { billions } = figures(labels);
   const segs = [...F.segments].sort((a, b) => a.revenue - b.revenue);
@@ -412,15 +414,17 @@ function segmentBars(F, labels) {
     layout(W, H, measure) {
       const font = fontString(13, 500);
       const lw = Math.max(...segs.map((s) => measure(s.name, font)));
-      const end = 48 + Math.max(...segs.map((s) => extraRoom(measure, fontString(13, 600), billions(s.revenue), fmtB(s.revenue))));
-      const gx = 8 + lw + 8, gy = 8, gw = W - 8 - end - lw - 8, gh = H - 16;
-      const band = gh / segs.length;
+      const more = Math.max(...segs.map((s) => extraRoom(measure, fontString(13, 600), billions(s.revenue), fmtB(s.revenue))));
+      const end = 48 + more, beside = W - 8 - end - lw - 8;
+      const above = more > 0 && beside < BAR_ROOM; // a long unit on a narrow page: each name goes above its bar
+      const gx = above ? 8 : 8 + lw + 8, gy = 8, gw = above ? W - 8 - end : beside, gh = H - 16;
+      const band = gh / segs.length, h = above ? Math.max(4, Math.min(26, band - 20)) : 26;
       const bars = segs.map((s, i) => {
-        const cy = gy + gh - (i + 0.5) * band;
+        const cy = gy + gh - (i + 0.5) * band + (above ? 9 : 0);
         const len = (s.revenue - scale.min) / (scale.max - scale.min) * gw;
-        return { s, i, cy, len, x: gx, y: cy - 13, h: 26, color: i === segs.length - 1 ? COLORS.GREEN : COLORS.NAVY };
+        return { s, i, cy, len, x: gx, y: cy - h / 2, h, color: i === segs.length - 1 ? COLORS.GREEN : COLORS.NAVY };
       });
-      return { W, H, gx, gy, gw, gh, band, bars, end };
+      return { W, H, gx, gy, gw, gh, band, bars, end, above };
     },
     draw(L, p, hover) {
       let s = '';
@@ -429,7 +433,9 @@ function segmentBars(F, labels) {
         s += `<path d="M${r2(L.gx)} ${y}H${r2(L.gx + L.gw)}" stroke="${PAPER.axis}" stroke-width="1" stroke-dasharray="4 4" fill="none"/>`;
       }
       for (const b of L.bars) {
-        s += text(L.gx - 8, b.cy, b.s.name, { size: 13, weight: 500, fill: COLORS.NAVY, anchor: 'end' });
+        s += L.above
+          ? text(L.gx, b.y - 10, b.s.name, { size: 13, weight: 500, fill: COLORS.NAVY, anchor: 'start' })
+          : text(L.gx - 8, b.cy, b.s.name, { size: 13, weight: 500, fill: COLORS.NAVY, anchor: 'end' });
         const w = b.len * p;
         s += `<path d="${roundRectPath(b.x, b.y, w, b.h, [0, 2, 2, 0])}" fill="${b.color}"${hover && hover.index === b.i ? ' fill-opacity="0.9"' : ''}/>`;
         if (p > 0) s += text(b.x + w + 5, b.cy, billions(b.s.revenue), { size: 13, weight: 600, fill: COLORS.NAVY, anchor: 'start' });

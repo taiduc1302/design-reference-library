@@ -233,7 +233,7 @@ The same input is `examples[1]` of [`input.schema.json`](./input.schema.json); `
   - `shaders` (`true`): the moving green light behind the title (WebGL2; a still gradient where that is missing).
   - `paperWarp` (`true`): the moving background of the light half (WebGL2; nothing where that is missing).
   - `reducedMotion` (default: what the reader's system asks for): `true` or `false` decides the motion made by script. See [Interaction and accessibility](#interaction-and-accessibility) for what it does not reach.
-  - `repairSource` (`false`): repairs three flaws of the author's page, which the page keeps without it. The dot and the ring that replace the pointer stay away until the pointer moves, and always under reduced motion. The title, the section headlines and the closing headline show whole tails (g, j, p, q, y) and accents. A large section word that is wider than its column is set smaller until it fits on one line. Nothing else moves by more than 0.1 px, measured at 1440 and 390 px. Anything but `true` or `false` is refused.
+  - `repairSource` (`false`): repairs three flaws of the author's page, which the page keeps without it. The dot and the ring that replace the pointer stay away until the pointer moves, and always under reduced motion. The title, the section headlines and the closing headline show whole letters: tails (g, j, p, q, y), accents, and what reaches past the side of a word, such as the hook of a j. A large section word that is wider than its column is set smaller until it fits on one line. Nothing else moves by more than 0.1 px, measured at 1440 and 390 px; the gradient of the title and of the closing headline differs by at most 5 of 255 levels. Anything but `true` or `false` is refused.
   - `labels`: an object with your own currency sign, unit letters, fixed words, text alternatives and speech language, for a report in another currency or language. A name you leave out keeps its text. All names and what they do not reach: [Hard-wired copy](#hard-wired-copy).
   - `storageKey` (`'assisted-report-cc'`): `localStorage` key of the captions on/off choice. Storage that is blocked is ignored.
 
@@ -252,7 +252,7 @@ Two switches in the menu are off until the reader turns them on, and appear only
 - *Read aloud with the browser voice* speaks the same texts with `speechSynthesis`; a chapter then waits until the voice has finished.
 - *Answer by voice* listens with the browser's speech recognition while the menu is open (some browsers send the sound to a server). It understands a chapter's title, "full briefing", and the English words of the source for the part a chapter shows ("cash", "margin", "outlook").
 
-Both use the language `labels.lang` (`en-US`). In a language other than English a spoken answer is matched with the chapter titles and `labels.full` only.
+Both use the language `labels.lang` (`en-US`). In a language other than English a spoken answer is matched with the chapter titles and `labels.full` only. A chapter title that contains the text of `labels.full` ("Annual report" and "Report") starts its chapter when the whole title is said.
 
 From code: `engine.start()` opens the menu, `engine.pick('full')` or `engine.pick('2')` (the third chapter) chooses in it, `engine.togglePause()`, `engine.stop()`; `engine.state` is `idle`, `menu`, `live` or `paused`, `engine.index` the chapter. Nothing starts by itself when the page loads.
 
@@ -538,13 +538,13 @@ mountAssistedReport(host, report, {
 });
 ```
 
-This prints "8.4 bn €" and "210 m €". Give `renderAssistedReport` the same `labels`, if you use both. `{places}` are filled in by the page; a label can use the places its default has and may leave them out. Every label is printed as text, never as markup. Refused with a `TypeError` that names the label: an unknown name, anything but a string, an empty text (only `currency`, `billions`, `millions` and `percent` may be empty), a place the label does not have, a `lang` that is no language tag. `null` counts as left out.
+This prints "8.4 bn €" and "210 m €". Give `renderAssistedReport` the same `labels`, if you use both. `{places}` are filled in by the page; a label can use the places its default has and may leave them out. Every label is printed as text, never as markup. Refused with a `TypeError` that names the label: `labels` that is no plain object (an array, a `Map`), an unknown name, anything but a string, an empty text (only `currency`, `billions`, `millions` and `percent` may be empty), a place the label does not have, a `lang` that is no language tag. `null` counts as left out.
 
 <!-- usage:begin listing labels -->
 | Name in `labels` | Default | Where it stands |
 |---|---|---|
 | `currency` | `$` | Before every amount the page writes. Empty where the sign belongs behind the number: put it into `billions` and `millions` then |
-| `billions` | `B` | After amounts in billions: segment cards, bars, first chart, waterfall axis. A space before a unit is part of it |
+| `billions` | `B` | After amounts in billions: segment cards, bars, first chart, waterfall axis. A space before a unit is part of it. On a phone a long unit takes its room from the charts (see "the room" below) |
 | `millions` | `M` | After amounts in millions: receivables. A cell has room for about 5 characters at 390 px; it may be empty, the panel names the unit |
 | `percent` | `%` | After percentages: segment cards, margin chart, regions |
 | `cardGrowth` | `{value} YoY` | Segment card, left |
@@ -605,7 +605,7 @@ This prints "8.4 bn €" and "210 m €". Give `renderAssistedReport` the same `
 - the marks between parts: the comma and the colon in text alternatives, the "+" before growth;
 - the English topic words of a spoken answer ("cash", "margin", "outlook"): they work with an English `lang` only and have no counterpart in another language;
 - the `lang` attribute of your page, which screen readers follow, and the direction of writing: right-to-left was not tried;
-- the room: at 390 px a cell of the receivables holds about five characters ("$214M"). Longer amounts run into the next cell, with `fitLabels` too; use a short `millions`, or an empty one.
+- the room: at 390 px a cell of the receivables holds about five characters ("$214M"). Longer amounts run into the next cell, with `fitLabels` too; use a short `millions`, or an empty one. A long `billions` takes its room from the charts. Beside the bars of the segments the names move above the bars where less than 48 px would be left; the first chart and the waterfall only get narrower: of 240 px at a 320 px window the first chart keeps 125 px with " Mrd. €", 83 px with " Milliarden €" and 6 px with a unit of 23 characters.
 
 ## Theming
 
@@ -658,7 +658,7 @@ Known gaps:
 
 - The number of regions (three) and receivable buckets (five) is fixed; everything else takes any length.
 - A tile's delta, a segment's margin and the last column of the table are green, also for a fall. A negative growth gets a minus sign, not another colour.
-- In the title and the closing headline the tails of g, j, p, q and y in the last line are trimmed, as in the source (ARP-4), and so are accents on capitals in the first line. `repairSource: true` shows them whole.
+- In the title and the closing headline the tails of g, j, p, q and y in the last line are trimmed, as in the source (ARP-4), and so are accents on capitals in the first line and the hook of a j at the start of a line. `repairSource: true` shows them whole.
 - Billions are printed with one decimal: a quarter of 0.46 becomes "$0.5B". For a smaller company the bars are right and the labels too coarse.
 - No sound, no wheel smoothing and a similar, not identical, light-half background: deviations D1 to D3 of [SOURCE.md](./SOURCE.md).
 - Defects found while writing this file are listed in [`docs/handoff/usage-docs.md`](../../../docs/handoff/usage-docs.md).

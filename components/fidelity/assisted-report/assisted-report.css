@@ -873,11 +873,13 @@
 
 /* options.repairSource: flaws of the source that its faithful copy keeps. The dot and the ring wait for the first movement of the
    pointer; under reduced motion it never gets the class. A gradient clipped to the text, and the box of a sliding word, are cut
-   to a line lower than the letters: room for tails and accents, taken back from the margins so that nothing else moves. */
+   to a line lower than the letters, and as wide as the word, which a j, an accent or an f overhangs: room for tails and accents,
+   taken back from the margins so that nothing else moves. */
 .ar-root.ar-repaired:not(.ar-has-cursor) .ar-cur-dot, .ar-root.ar-repaired:not(.ar-has-cursor) .ar-cur-ring { display: none; }
-.ar-root.ar-repaired .ar-hero-display { padding: 0.16em 0; margin: calc(0.5rem - 0.16em) 0 calc(1.6rem - 0.16em); }
-.ar-root.ar-repaired .ar-closing h2 { padding: 0.16em 0; margin: calc(1rem - 0.16em) auto calc(1.4rem - 0.16em); }
-.ar-root.ar-repaired .ar-gl-word { padding: 0.12em 0; margin: -0.12em 0; }
+.ar-root.ar-repaired .ar-hero-display { padding: 0.16em 0.12em; margin: calc(0.5rem - 0.16em) -0.12em calc(1.6rem - 0.16em); }
+.ar-root.ar-repaired .ar-closing h2 { padding: 0.16em 0.12em; max-width: calc(16ch + 0.24em);
+  margin: calc(1rem - 0.16em) calc(max(0px, (100% - 16ch) / 2) - 0.12em) calc(1.4rem - 0.16em); }
+.ar-root.ar-repaired .ar-gl-word { padding: 0.12em; margin: -0.12em; }
 .ar-root.ar-repaired .ar-gl-word-in { clip-path: none !important; } /* the class of a shown element cuts to its line as well */
 
 /* forced colours (Windows High Contrast): keep gradient-clipped text readable */

@@ -78,7 +78,8 @@ const TOPIC_TARGETS = ['top', 'chart-revenue', 'chart-margin', 'chart-segbars', 
  * What a spoken answer asks for: 'full', a chapter number as a string, or null. Without `chapters` the number counts the
  * author's nine; with them it is the chapter whose title was said, or the one that shows the part of the page the words
  * stand for, so a briefing with fewer or other chapters does not start the wrong one. In another language than English the
- * words of the source mean nothing: the titles and the name of the full briefing are left.
+ * words of the source mean nothing: the titles and the name of the full briefing are left. That name does not count where
+ * it is a part of a longer title that was said ("Bericht" in "Lagebericht").
  */
 export function matchSpokenTopic(heard, chapters, labels = LABELS) {
   const h = String(heard).toLowerCase();
@@ -87,13 +88,16 @@ export function matchSpokenTopic(heard, chapters, labels = LABELS) {
   const title = (c) => String(c.title || c.id || '').toLowerCase();
   const said = at((c) => title(c) === h.trim());
   if (said) return said;
-  if (h.includes(labels.full.toLowerCase())) return 'full';
-  if (/^en\b/i.test(labels.lang)) for (const [rx, target] of TOPIC_RX) {
+  const full = labels.full.toLowerCase(), english = /^en\b/i.test(labels.lang);
+  const titles = chapters.map((c, i) => [title(c), String(i)]).filter(([t]) => t && h.includes(t));
+  if (!english) titles.sort(([a], [b]) => b.length - a.length); // the longest title said, not one that is a part of it
+  if (h.includes(full) && !titles.some(([t]) => t !== full && t.includes(full))) return 'full';
+  if (english) for (const [rx, target] of TOPIC_RX) {
     if (!rx.test(h)) continue;
     const i = target === 'full' ? target : at((c) => c.target === TOPIC_TARGETS[target]);
     if (i) return i;
   }
-  return at((c) => title(c) && h.includes(title(c)));
+  return titles.length ? titles[0][1] : null;
 }
 /** Two chapter titles for the "say …" hint of the menu: segments and cash flow as in the source, else the first ones. */
 export function spokenExamples(chapters) {

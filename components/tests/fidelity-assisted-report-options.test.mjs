@@ -78,7 +78,7 @@ test('without the options every text and drawing is the one of 6c19556', () => {
 
 test('options.labels: a wrong type, an unknown name, a place that is not filled in and a wrong language are refused by name', () => {
   const refuses = (labels, message) => assert.throws(() => renderAssistedReport(REPORT, { labels }), (error) => { assert.equal(error.constructor, TypeError); assert.equal(error.message, `assisted-report: ${message}`); return true; });
-  for (const wrong of ['€', 5, true, [], ['€']]) refuses(wrong, 'options.labels must be an object');
+  for (const wrong of ['€', 5, true, [], ['€'], new Map([['currency', '€']]), new Date(0), () => ({})]) refuses(wrong, 'options.labels must be an object');
   for (const name of ['curency', 'constructor', 'toString', '0']) refuses({ [name]: 'x' }, `options.labels.${name} is not a label; use ${Object.keys(LABELS).join(', ')}`);
   for (const name of Object.keys(LABELS)) {
     const empty = ['currency', 'billions', 'millions', 'percent'].includes(name);
@@ -128,6 +128,21 @@ test('options.labels: a report in euros reads as one', () => {
   }
 });
 
+test('options.labels: a long unit does not take the room of the segment bars; the names go above them where it is short', () => {
+  const layout = (labels, W, F = REPORT.fin) => { const spec = charts.chartSpec('segment-bars', F, { labels: { ...LABELS, ...labels } }), L = spec.layout(W, 300, measure); return { L, svg: spec.draw(L, 1, null) }; };
+  const nine = { ...REPORT.fin, segments: Array.from({ length: 9 }, (_, i) => ({ ...REPORT.fin.segments[0], name: `Segment ${i + 1}`, revenue: 10 + i })) };
+  for (const F of [REPORT.fin, nine]) for (const W of [240, 310, 1104]) for (const billions of [' Mrd. €', ' Mrd. EUR', ' billion €', ' Milliarden €']) {
+    const { L, svg } = layout({ currency: '', billions }, W, F);
+    assert.ok(L.gw >= 48, `${W}, ${billions}: ${L.gw}`);
+    assert.ok(!svg.includes(' d=""'), `${W}, ${billions}: a bar is missing`);
+    if (L.above) L.bars.forEach((b, i) => { // name, bar and the next name below one another
+      assert.ok(b.y - 17 >= L.gy - 0.01 && b.y + b.h <= L.gy + L.gh + 0.01 && (i === 0 || b.y + b.h <= L.bars[i - 1].y - 17));
+    });
+  }
+  assert.deepEqual([240, 1104].map((W) => layout({ billions: ' Mrd. €' }, W).L.above), [true, false]);
+  assert.deepEqual([240, 310, 1104].map((W) => layout({}, W).L.above), [false, false, false]); // the source's own unit: its drawing
+});
+
 test('options.labels: nothing reaches the markup unescaped, and a filled-in text is not read as a place or a pattern', () => {
   const evil = `<img src=x onerror="alert(1)">'&`;
   const labels = Object.fromEntries(Object.keys(LABELS).filter((k) => k !== 'lang').map((k) => [k, evil]));
@@ -145,6 +160,11 @@ test('a spoken answer in another language: chapter titles and the name of the fu
   const de = { ...LABELS, lang: 'de-DE', full: 'Gesamter Bericht' };
   const heard = (text, labels) => tour.matchSpokenTopic(text, chapters, labels);
   assert.deepEqual(['bitte den gesamter bericht', 'die Rentabilität bitte', 'margin', 'full'].map((t) => heard(t, de)), ['full', '1', null, null]);
+  // the name of the full briefing inside a chapter title that was said, or a title inside another
+  const own = [{ title: 'Lage', target: 'top' }, { title: 'Lagebericht', target: 'closing' }], short = { ...LABELS, lang: 'de-DE', full: 'Bericht' };
+  assert.deepEqual(['den Lagebericht bitte', 'die Lage bitte', 'den Bericht bitte', 'den Bericht mit der Lage'].map((t) => tour.matchSpokenTopic(t, own, short)), ['1', '0', 'full', 'full']);
+  assert.equal(tour.matchSpokenTopic('the annual report please', [{ title: 'Annual report', target: 'closing' }], { ...LABELS, full: 'Report' }), '0');
+  assert.equal(tour.matchSpokenTopic('the full briefing on ships please', [{ title: 'Full briefing on ships', target: 'closing' }]), 'full'); // the source's words, as before
   assert.deepEqual(['full briefing', 'margin', 'everything'].map((t) => heard(t)), ['full', '1', 'full']);
 });
 

@@ -9,7 +9,7 @@ import { counterText } from './motion.mjs';
 /* [name, text of the source, where it stands]. {name} in a text is filled in; only the places a text has here may be used. */
 const LIST = [
   ['currency', '$', 'Before every amount the page writes. Empty where the sign belongs behind the number: put it into `billions` and `millions` then'],
-  ['billions', 'B', 'After amounts in billions: segment cards, bars, first chart, waterfall axis. A space before a unit is part of it'],
+  ['billions', 'B', 'After amounts in billions: segment cards, bars, first chart, waterfall axis. A space before a unit is part of it. On a phone a long unit takes its room from the charts (see "the room" below)'],
   ['millions', 'M', 'After amounts in millions: receivables. A cell has room for about 5 characters at 390 px; it may be empty, the panel names the unit'],
   ['percent', '%', 'After percentages: segment cards, margin chart, regions'],
   ['cardGrowth', '{value} YoY', 'Segment card, left'],
@@ -78,7 +78,7 @@ const isLanguage = (tag) => { try { return Intl.getCanonicalLocales(tag).length 
 /** Defaults with the caller's texts over them; null is the same as leaving one out. `fail(field, why)` throws. */
 export function readLabels(given, fail) {
   if (given === undefined || given === null) return LABELS;
-  if (typeof given !== 'object' || Array.isArray(given)) fail('options.labels', 'must be an object');
+  if (Object.prototype.toString.call(given) !== '[object Object]') fail('options.labels', 'must be an object');
   const labels = { ...LABELS };
   for (const [name, text] of Object.entries(given)) {
     const at = `options.labels.${name}`;
