@@ -162,7 +162,7 @@ function totalsLine(columns, values) {
 }
 
 /**
- * A CSV text to typed rows. options: separator (',' ';' tab or '|'), decimal ('.' or ','), dates ('dmy' or 'mdy'), types ({ column: 'text' | 'number' | 'date' }).
+ * A CSV text to typed rows. options: separator (',' ';' tab or '|'), decimal ('.' or ','), dates ('dmy' or 'mdy'), types ({ column: 'text' | 'number' | 'date' | '1.5' | '1,5' }; the last two are numbers with this decimal sign).
  * → { columns: [{ name, type, missing, unit?, decimals?, grouped? (true: written with a sign between the thousands) }], rows: [{ column: text | number | ISO date | null }], warnings: [sentence], separator, decimal }
  */
 export function readCsv(text, options) {
@@ -175,19 +175,23 @@ export function readCsv(text, options) {
   const names = []; head.forEach((h, i) => { let name = h || `Column ${i + 1}`; if (!h) warnings.push(`column ${i + 1} has no name; it is called "${name}"`); for (let k = 2; names.includes(name); k += 1) { name = `${h || `Column ${i + 1}`} (${k})`; if (!names.includes(name)) warnings.push(`two columns are called "${h}"; the later one is now "${name}"`); } names.push(name); });
   const short = []; for (const l of lines) { if (l.cells.length < names.length) { short.push(l.line); while (l.cells.length < names.length) l.cells.push(''); } else if (l.cells.slice(names.length).some((c) => c.trim() !== '')) fail(`line ${l.line} has ${l.cells.length} cells, the head has ${names.length}: a cell that holds ${sep === '\t' ? 'a tab' : show(sep)} must stand in quotes`); }
   if (short.length) warnings.push(`${short.length === 1 ? `line ${short[0]} has` : `${short.length} lines have`} fewer cells than the head${short.length > 1 ? ` (the first is line ${short[0]})` : ''}; what is not there is missing`);
-  const types = o.types ?? {}; if (!plain(types)) fail('options.types must be an object'); for (const [k, v] of Object.entries(types)) { if (!names.includes(k)) fail(`options.types names "${k}", which is not a column; there are ${names.join(', ')}`); oneOf(v, ['text', 'number', 'date'], `options.types["${k}"]`); }
+  const types = o.types ?? {}; if (!plain(types)) fail('options.types must be an object'); for (const [k, v] of Object.entries(types)) { if (!names.includes(k)) fail(`options.types names "${k}", which is not a column; there are ${names.join(', ')}`); oneOf(v, ['text', 'number', 'date', '1.5', '1,5'], `options.types["${k}"]`); }
   const cellsOf = names.map((_, i) => lines.map((l) => ({ text: l.cells[i], line: l.line }))); oneOf(o.decimal, ['.', ','], 'options.decimal');
   // 1.234 or 1234? The rule stands in numbers.mjs. A column that the caller has called a text or a date shows no sign there.
-  const read = signsOf(names.map((name, i) => ({ name, type: types[name], cells: cellsOf[i].filter((c) => !isMissing(c.text)).map((c) => c.text.trim()), rows: lines.length })), { sep, decimal: o.decimal ?? null }); const { mark } = read;
+  const told = names.map((n) => ({ '1.5': '.', '1,5': ',' })[types[n]]); const wanted = names.map((n, i) => (told[i] ? 'number' : types[n]));
+  const read = signsOf(names.map((name, i) => ({ name, type: wanted[i], sign: told[i], cells: cellsOf[i].filter((c) => !isMissing(c.text)).map((c) => c.text.trim()), rows: lines.length })), { sep, decimal: o.decimal ?? null }); const { mark } = read;
   const inNumber = (c) => /^[^\d,]*\d[\d.\s]*,\d+[^\d,]*$/.test(c) || !c.includes(','); if (guess?.doubt && !(guess.doubt === ',' && lines.every((l) => l.cells.every(inNumber)))) warnings.push(`${sep === '\t' ? 'a tab' : show(sep)} and ${show(guess.doubt)} stand equally often in every line; ${sep === '\t' ? 'the tab' : show(sep)} is taken as the separator. If that is wrong, set separator: ${show(guess.doubt)}`);
   const dates = oneOf(o.dates, ['dmy', 'mdy'], 'options.dates', null);
   const columns = []; const values = names.map((name, i) => {
-    const { mark: sign, open, proof, list, stays } = read.columns[i]; const t = typeOf(name, cellsOf[i], sign, dates, types[name]); const kept = stays && t.type === 'text'; if (t.warning && !kept) warnings.push(t.warning);
-    if (list && t.type === 'number') warnings.push(`column "${name}": ${show(list)} is read as a number with "," as the decimal sign; if that is right, set ${o.decimal ? `types: { ${show(name)}: "number" }` : 'decimal: ","'}; if it is a list, set types: { ${show(name)}: "text" }`);
+    const { mark: sign, open, proof, list, stays } = read.columns[i]; const t = typeOf(name, cellsOf[i], sign, dates, wanted[i]); const kept = stays && t.type === 'text'; if (t.warning && !kept) warnings.push(t.warning);
+    // What a question offers for a right reading leaves the other columns as they are: `decimal` only if the file is read with this sign.
+    const right = (used) => (used === mark ? `decimal: "${mark}"` : `types: { ${show(name)}: "${open ? `1${used}5` : 'number'}" }`);
+    if (list && t.type === 'number') warnings.push(`column "${name}": ${show(list)} is read as a number with "," as the decimal sign; if that is right, set ${right(',')}; if it is a list, set types: { ${show(name)}: "text" }`);
     if (kept) warnings.push(`column "${name}" stays text: ${show(list)} has a ",", and decimal is "."; if it is a list, set types: { ${show(name)}: "text" }, if it is a number, "number"`);
     if (open && t.type === 'number') {
-      const [at] = /[.,]/.exec(open); const how = `column "${name}": ${show(open)} is read with "${at}" ${at === sign ? 'as the decimal sign' : 'between thousands'}`;
-      warnings.push(o.decimal ? `${how}, as ${show(proof)} in the same column shows; if that is right, set types: { ${show(name)}: "number" }, if not, correct ${show(proof)}` : `${how}; if that is right, set decimal: "${sign}", if not, set decimal: "${sign === '.' ? ',' : '.'}"`);
+      const [at] = /[.,]/.exec(open); const how = `${show(open)} is read with "${at}" ${at === sign ? 'as the decimal sign' : 'between thousands'}`;
+      const [why, wrong] = proof ? [`, as ${show(proof)} in the same column shows`, `correct ${show(proof)}`] : ['', `set decimal: "${sign === '.' ? ',' : '.'}"`];
+      warnings.push(`column "${name}": ${how}${why}; if that is right, set ${right(sign)}, if not, ${wrong}`);
     }
     const same = t.type === 'number' && !types[name] && !t.unit && t.decimals > 1 ? twice(cellsOf[i]) : null; if (same) warnings.push(`column "${name}": ${show(same[0])} and ${show(same[1])} are read as the same number; if they are names, set types: { ${show(name)}: "text" }, if they are numbers, "number"`);
     columns.push({ name, type: t.type, missing: t.values.filter((v) => v === null).length, ...(t.type === 'number' ? { unit: t.unit, decimals: t.decimals, ...(t.grouped ? { grouped: true } : {}) } : {}) }); return t.values;
