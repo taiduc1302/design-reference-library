@@ -150,8 +150,8 @@ function evidence({ name, type, cells, signs, words, rows, open }, sign, sep) {
 }
 
 /**
- * One column: what it says for both signs, its first open cell unless the others outnumber those, the sign it shows itself, the
- * first cell that shows it, and whether that is a slip: the only one among open cells.
+ * One column: what it says for both signs, whether its words hint at a comma (Rooms 1,2), its first open cell unless the others
+ * outnumber those, the sign it shows itself, the first cell that shows it, and whether that is a slip: the only one among open cells.
  */
 function look({ name, type, cells: known, rows }, sep) {
   const cells = type === 'text' || type === 'date' ? [] : known;
@@ -164,9 +164,9 @@ function look({ name, type, cells: known, rows }, sep) {
   const says = { ',': evidence(column, ',', sep), '.': evidence(column, '.', sep) };
   // 12,50 EUR and 12.5 kg are no numbers here, but they show a sign all the same.
   const measured = cells.filter((_, i) => !signs[i]).map(shownIn);
-  for (const sign of [',', '.']) {
+  for (const [sign, numbers] of [[',', comma], ['.', point]]) {
     const n = measured.filter((s) => s === sign).length;
-    if (n) says[sign].voice = Math.max(says[sign].voice, n > 1 || rows === 1 ? WEAK : DOUBT);
+    if (n) says[sign].voice = Math.max(says[sign].voice, n + numbers > 1 || rows === 1 ? WEAK : DOUBT);
   }
   // Beside 1,2,3 a 12,50 may be a list as well.
   if (comma && words.some((w) => PARTS[','].test(w))) says['.'].voice ||= DOUBT;

@@ -132,6 +132,8 @@ test('1.234 or 1234: the rule as the README tells it', () => {
     ['Date;Floors;Units / 2027-01-13;1,2;1,200 / 2027-01-14;3,4;1,300', 'Floors 1.2 ?, Units 1200 ?'],
     ['Date\tRate\tUnits / 2027-01-13\t7,3\t1,200 / 2027-01-14\t9,4\t1,300', 'Rate 7.3 ?, Units 1.2 ?'],
     ['Date,Preis,Menge / 2027-01-13,"12,50","1,200" / 2027-01-14,,"1,300"', 'Preis 12.5 ?, Menge 1.2 ?'],
+    // A number with its minus behind stays text, but shows its sign together with the others.
+    ['Konto;Betrag;Saldo / 4400;12,13-;1.234 / 4401;13,50;1.235', 'Konto 4400, Betrag 12,13- !, Saldo 1234 ?'],
     // As many votes for one sign as for the other: whole thousands.
     ['Date;Umsatz;Preis;Rate / 2027-01-13;1.234;12,50;1.08 / 2027-01-14;2.345;9,50;1.09', 'Umsatz 1234 ?, Preis 12.5, Rate 1.08'],
     // Nothing shows a sign.
