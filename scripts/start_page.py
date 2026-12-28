@@ -5,7 +5,7 @@ Usage:
     python scripts/start_page.py --list
     python scripts/start_page.py --recipe project-page --out ../my-page
 
-Written to <out>: index.html, app.mjs, data.json, page.css, for a site also write.mjs, for a dashboard data.csv (yours from now on) and
+Written to <out>: index.html, app.mjs, data.json, page.css, for a site also write.mjs, for some recipes data.csv and more (yours from now on) and
 design-reference-library/ (the kits with licences and NOTICE.md; refresh them later with scripts/export_component.py). A folder that already
 holds one of these files is refused.
 """
@@ -59,7 +59,7 @@ def main() -> int:
             text = text.replace(up, f'./{EXPORT_DIR}/components/')
         (out / name).write_text(text, encoding='utf-8', newline='\n')
     print(f'\nThe page is in {out}. Look at it:\n  python -m http.server 8000 --directory "{out}"\n  http://localhost:8000/\nIts words and figures are made up: replace them in data.json, and in app.mjs where the page works something out. Its colours are in page.css.'
-          + (' Its numbers come from data.csv: put your own file in its place.' if 'data.csv' in files else '')
+          + (' Its rows come from data.csv: put your own file in its place.' if 'data.csv' in files else '')
           + ('\nBefore it goes public, run node write.mjs in the folder: index.html then holds the words, the title and the link preview too.' if site else ''))
     return 0
 

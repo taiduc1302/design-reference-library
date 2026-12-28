@@ -24,6 +24,37 @@
       "data.csv"
     ]
   },
+  "document-calendar": {
+    "title": "Documents that are due, here or missing",
+    "use_for": "Statements, invoices and permits that come again and again: which are late or due today, a table of senders and months, the days of a month and the next steps by date.",
+    "words": [
+      "document",
+      "statement",
+      "invoice",
+      "permit",
+      "due",
+      "overdue",
+      "late",
+      "missing",
+      "deadline",
+      "expected",
+      "received",
+      "calendar",
+      "reminder",
+      "monthly",
+      "expiry"
+    ],
+    "items": [
+      "kit-data",
+      "kit-icons",
+      "kit-overlays",
+      "kit-type"
+    ],
+    "files": [
+      "data.csv",
+      "due.mjs"
+    ]
+  },
   "project-page": {
     "title": "One page about a project",
     "use_for": "People who want to know where a project stands: figures, schedule, map, how a decision is made, questions.",

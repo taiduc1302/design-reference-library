@@ -7,7 +7,7 @@ python scripts/start_page.py --list
 python scripts/start_page.py --recipe project-page --out ../my-page
 ```
 
-The command copies the recipe's files (`dashboard` also has its `data.csv`, `review-queue` its pictures), exports the kits the page needs beside them (with licences and `NOTICE.md`), and tells you how to look at it. Then change `data.json`; a mistake in it, or a page opened without a web server, is named at the top of the page. Nothing of yours is overwritten; a second run into the same folder is refused.
+The command copies the recipe's files (`dashboard` and `document-calendar` also have a `data.csv`, `review-queue` its pictures), exports the kits the page needs beside them (with licences and `NOTICE.md`), and tells you how to look at it. Then change `data.json`; a mistake in it, or a page opened without a web server, is named at the top of the page. Nothing of yours is overwritten; a second run into the same folder is refused.
 
 **Before it goes public.** The page is drawn by script. A link preview, many search engines and readers without script see only what is in `index.html`. For the four recipes with the site kit run `node write.mjs` in the folder, now and after each change of `data.json`: it puts the words, title, description, language and preview into `index.html`. Schedule, map, diagram and form still need script. In the others write the title into `index.html` yourself.
 
@@ -18,6 +18,7 @@ The command copies the recipe's files (`dashboard` also has its `data.csv`, `rev
 | Recipe | For | Kits |
 |---|---|---|
 | [`dashboard`](./dashboard/) | numbers that come as a CSV file: figures, charts, a filter, the rows. Put your file in place of `data.csv` and name its columns in `data.json`. What the file leaves open (a decimal sign, a day or a month first) is asked on the page | data, charts, dashboard |
+| [`document-calendar`](./document-calendar/) | statements, invoices and permits that come again and again: what is late or due today, a table of senders and months, the days of a month, the next steps. Senders and their rules are in `data.json`, what has come is in `data.csv` | data, overlays, icons |
 | [`project-page`](./project-page/) | where a project stands: figures, schedule, map, how something is decided, questions | site, schedule, map, diagram |
 | [`review-queue`](./review-queue/) | items that wait for a person's check: what matters most first, filters with their numbers, and the evidence of each item beside the list. The reader's marks stay in the browser | data, diagram, overlays |
 | [`public-site`](./public-site/) | a service, a product or a person, with a form to get in touch | site, forms |
@@ -64,6 +65,21 @@ Groups stand in the order of their names, Bay 2 before Bay 10. Where another ord
 **The report as a PDF** has the colours and the typeface of `page.css` only when the command is told: `python scripts/build_document_pdf.py --input data.json --css page.css --out report.pdf`. The print dialog of the browser takes them by itself.
 
 **Numbers on the dashboard.** `"decimals"` of a figure or a chart says how many decimals it prints. Without it a sum, a minimum and a maximum have as many as their column in the file, a mean and a rate (`"per"`) one more, at most two; where all numbers are below 0.1 the largest shows two digits, so that it does not read 0 (six decimals at most). The rows show up to six. Years, and whole numbers in a column that is called ID, Code, Order No. or the like, have no thousands sign, unless the page adds them up. A chart with more groups than it takes puts the rest, and a group that the file itself calls "Other", under "Other". A month is compared with the month before; values that the file lacks in either are counted beside the change.
+
+**When a document is late.** The state of a document follows from days alone; the rules stand at the top of [`due.mjs`](./document-calendar/due.mjs) and are tested. Each sender in `data.json` has a `rhythm`:
+
+| `"rhythm"` | Due |
+|---|---|
+| `{ "every": "month", "day": 5 }` | on day 5; `"last"` is the last day of the month, and so is a day that the month does not have (30 is 28 or 29 February) |
+| `{ "every": "quarter", "month": 2, "day": "last" }` | in the second month of each quarter: February, May, August, November |
+| `{ "every": "year", "month": 3, "day": 31 }` | once a year |
+| `{ "every": "once", "date": "2027-03-12" }` | on this day |
+
+`"grace"` is the number of days after the due day in which nothing is late yet; `"from"` and `"until"` are the first and the last day on which something can be due, such as the time of an agreement. Weekends and holidays count like all days. Leave out `"today"` to use the reader's clock, and take `"months": { "back": 8, "count": 12 }` for a table that moves on with the time. Something that was due before the first column is in no count; behind the last column everything up to today counts, and the page asks for other months. The day below a state in the table is the day of that state: due, arrived or processed.
+
+`data.csv` has a line for each document that came: sender, the month **in which it was due** (`2027-02`), the day it arrived, the day it was processed. Excel may turn the month into `Feb-27`; the page reads that too, and a whole day (`2027-02-01`). It asks about a line in whose month nothing was due: mostly the month in which the document came was written there. It also asks when a document came nearer to another due day whose month has no line, and it came more than two weeks early, or more than half a year late, or it arrived after its days of grace and within five days of that other day. A document that really came that late raises the same question until the other line is there. Lines that touch none of the months that count are not asked about.
+
+A reader can note an arrival on the page. The note stays in that browser, belongs to the address and the title of the page, and fills only what the file leaves open; when the file later contradicts it, the page asks, as long as the table has that month. The CSV file with the notes takes the place of `data.csv`: the separator and all other cells stay as they were. Save it before you change the title or the name of a sender. The page approves nothing in any system. On paper folded lists are open, and a table of more than twelve months shows signs and days without words. For another language translate `"words"` and set `"lang"`, and `"dir": "rtl"` for one that is read from the right.
 
 **The review queue.** Its order is worked out, not written: an item whose source has a newer version in `"sources"`, one outside its tolerance, one with a value that is not known (`null`), one that agrees. `"groups"` holds these four with their names and reasons, and their order there is the order on the page; inside a group stands first what is needed first, then what is further apart. Every value is compared with the first one: `"tolerance": { "percent": 2 }` counts from the value beside it, `{ "amount": 0 }` is for counts, and texts (a steel grade) are the same or not. An item without `"compare"` has nothing to be compared with. The `"source"` of a value is the `id` of one of the item's sources, or its place among them (1, 2, …) where two pages of one drawing stand there.
 
