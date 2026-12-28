@@ -165,16 +165,19 @@ function rising(cells) {
  * A single cell of another form, such as 9,99, may be a slip and does not make numbers of them.
  */
 function groupedNames(name, cells, shown) {
-  const rest = shown.filter((c) => !GROUPS.test(c)).length;
-  if (rest > 1 || rest === shown.length) return false;
-  return CHAPTER.test(name) || POSITION.test(name) || !cells.some((c) => /^[-(\u2212]?\d{1,2}[.,]\d{3}/.test(c)) || rising(shown.filter((c) => GROUPS.test(c)));
+  const grouped = shown.filter((c) => GROUPS.test(c));
+  if (!grouped.length || shown.length - grouped.length > 1) return false;
+  return CHAPTER.test(name) || POSITION.test(name) || !cells.some((c) => /^[-(\u2212]?\d{1,2}[.,]\d{3}/.test(c)) || rising(grouped);
 }
 
 /** The cells that tell what the sign in an open cell such as 1.234 does: 1.024.621 and 1.234,50 part thousands with it, 0.567 does not. */
 const TELLING = { '.': /\.\d{3}(?!\d)/, ',': /,\d{3}(?!\d)/ };
 const tells = (cells, open) => { const form = open && TELLING[/[.,]/.exec(open)[0]]; return Boolean(form) && cells.some((c) => form.test(c)); };
 
-/** What a column says for one sign: { voice, list: its first cell if it may be a list, price: a comma and two decimals in all, groups: nothing but 1.024.621 }. */
+/**
+ * What a column says for one sign: { voice, list: its first cell if it may be a list, price: a comma and two decimals in all, groups:
+ * nothing but numbers like 1.024.621 }.
+ */
 function evidence({ name, type, cells, signs, words, rows, open, dotted }, sign, sep) {
   const shown = cells.filter((_, i) => signs[i] === sign);
   const n = shown.length;

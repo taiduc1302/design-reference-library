@@ -631,8 +631,11 @@ function maker(seed) {
       Fee: () => write(some(2, 1, 99), 2, other), Load: () => `${write(some(1, 1, 99), 1, other)} kg`,
     })));
   }
-  /** The same file with columns of texts: one, or two that stand together, as the places on the earth and the hours do. */
-  function texts(f, among = Object.keys(odd)) {
+  /**
+   * The same file with columns of texts: one, or two that stand together, as the places on the earth and the hours do. Account # only where a
+   * test names it: nobody can see that 1.250 beside 10.200.500 is not 1250.
+   */
+  function texts(f, among = Object.keys(odd).filter((name) => name !== 'Account #')) {
     const name = pick(among); const make = odd[name]; const second = { Breite: 'Länge', Länge: 'Breite', Lat: 'Long (deg)', 'Long (deg)': 'Lat', Anfang: 'Feierabend', Feierabend: 'Anfang' }[name];
     return second ? beside(beside(f, name, make), second, odd[second]) : beside(f, name, make);
   }
