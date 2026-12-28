@@ -66,7 +66,8 @@
 .kk .kp-table :is(th, td) { padding: 0.6em 1em 0.6em 0; text-align: left; vertical-align: top; font-weight: 400; border-bottom: 1px solid var(--kk-line); }
 .kk .kp-table thead th { font-size: 0.75em; font-weight: 600; color: var(--kk-muted); border-bottom: 2px solid var(--kk-text); vertical-align: bottom; }
 .kk .kp-table .kp-right { text-align: right; white-space: nowrap; padding-right: 0; font-variant-numeric: tabular-nums; } /* not everywhere: it widens hyphens too */
-.kk .kp-table .kp-right + .kp-right { padding-left: 1em; } /* or two numbers of a full table read as one */
+.kk .kp-table .kp-right + * { padding-left: 1em; } /* or a number and what follows it in a full table read as one */
+.kk .kp-table thead .kp-right + * { padding-left: 1.3333em; } /* as wide as the gap below it: the letters are smaller here */
 .kk .kp-table tbody th { font-weight: 600; }
 .kk .kp-table .kp-total > * { font-weight: 700; }
 
@@ -120,6 +121,7 @@
   .kk[data-mode='read'] :is(.kp-figure > figcaption, .kk-source, .kk-page) { font-size: 0.75rem; }
   .kk[data-mode='read'] .kp-table { font-size: 0.875rem; }
   .kk[data-mode='read'] .kp-table thead th { font-size: 0.75rem; }
+  .kk[data-mode='read'] .kp-table thead .kp-right + * { padding-left: 0.875rem; }
   .kk[data-mode='read'] ol.kk-steps { grid-auto-flow: row; gap: 1rem; }
   .kk[data-mode='read'] .kk-steps li { border-top: 0; border-left: 3px solid var(--kk-text); padding: 0 0 0 1.5rem; }
   .kk[data-mode='read'] .kk-steps li::before { top: 0; left: calc(-1.5px - 0.8em); } /* its middle on the middle of the line */
