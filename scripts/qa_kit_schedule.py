@@ -173,11 +173,11 @@ def main() -> None:
         check('short plans at 390: always a date on the axis, never two on each other', not bare, bare)
         page.close()
 
-        # A label is read whole or not at all, in every language: letters of East Asia are twice as wide, and "5月20" is no date.
+        # A label is read whole or not at all, in every language: letters of East Asia, Tamil and Malayalam are nearly twice as wide, and "5月20" is no date.
         for width in (320, 360, 390, 700, 1440):
             page = open_page(width)
-            cut, seen = page.evaluate(CUT, [['en-GB', 'de', 'ja', 'zh', 'ko', 'ar', 'ru'], [5, 8, 12, 20, 45, 90, 150, 300, 420, 2000], ['2027-05-20', '2027-03-01', '2027-12-28']])
-            check(f'{width}: the axis cuts no label in seven languages, {seen} labels of 210 plans', seen > 400 and not cut, (len(cut), cut[:5]))
+            cut, seen = page.evaluate(CUT, [['en-GB', 'de', 'ja', 'zh', 'ko', 'ar', 'ru', 'ta', 'ml'], [5, 8, 12, 20, 45, 90, 150, 300, 420, 2000], ['2027-05-20', '2027-03-01', '2027-12-28', '2028-02-27']])
+            check(f'{width}: the axis cuts no label in nine languages, {seen} labels of 360 plans', seen > 400 and not cut, (len(cut), cut[:5]))
             page.close()
 
         page = open_page(1440)

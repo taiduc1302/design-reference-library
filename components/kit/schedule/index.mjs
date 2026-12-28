@@ -27,7 +27,8 @@ export const LABELS = Object.freeze({
 const AXES = [['narrow', 236], ['mid', 470], ['wide', 860]];
 const CHAR = 7.4;
 const EAST = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu; // a letter of East Asia is as wide as the text is high: 12 px
-const wide = (label) => label.length * CHAR + (label.match(EAST)?.length ?? 0) * (12 - CHAR);
+const BROAD = /[\p{Script=Tamil}\p{Script=Malayalam}]/gu; // up to 13.3 px a sign
+const wide = (label) => label.length * CHAR + (label.match(EAST)?.length ?? 0) * (12 - CHAR) + (label.match(BROAD)?.length ?? 0) * (14 - CHAR);
 const MONTHS = [1, 2, 3, 6];
 
 function ticksOf(lo, hi, kind, step, fmt) {
