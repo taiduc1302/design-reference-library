@@ -960,6 +960,22 @@ def data_table(browser, base, check):
             page.keyboard.press(key)
             along.append(beside())
     check('data table: a button of the header that gets the focus is never hidden under the first column', len(along) > 15 and min(along) > 0, along)
+    # The browser scrolls to what is wholly hidden and leaves a button that shows 7 % where it is; the kit brings the whole button out, for the keyboard only: under a mouse nothing may move away.
+    page.evaluate("""async (kit) => { const { mountDataTable } = await import(kit + '/data-table.mjs'); const d = document.createElement('div'); d.className = 'cty'; d.id = 'months'; d.style.width = '788px'; document.body.append(d);
+        const more = Array.from({ length: 12 }, (_, i) => `m${i}`); mountDataTable(d, { caption: 'T', columns: [{ key: 'n', label: 'Route' }, ...more.map((key, i) => ({ key, label: `Month number ${i + 1}`, format: { decimals: 0 } }))], rows: [1, 2, 3].map((r) => ({ id: `r${r}`, n: `Line ${r}`, ...Object.fromEntries(more.map((k, i) => [k, r * i])) })), features: { selection: true } }); }""", KIT)
+    page.locator('#months [data-table-sort]').first.focus()
+    page.keyboard.press('Shift+Tab')
+    whole = []
+    for key in ['Tab'] * 13 + ['Shift+Tab'] * 12:
+        page.keyboard.press(key)
+        page.wait_for_timeout(120)
+        whole.append(page.evaluate(free))
+    check('data table: a button of the header that the keyboard reaches is seen whole beside the first column', min(whole) >= 99, whole)
+    still = page.evaluate("""() => { const s = document.querySelector('#months .kd-table__scroll'), stays = s.querySelector('thead .kd-table__first').getBoundingClientRect().right, b = s.querySelectorAll('[data-table-sort]')[4]; s.scrollLeft = 0; const r = b.getBoundingClientRect(); s.scrollLeft = r.left - stays + r.width / 2; return [s.scrollLeft, b.getBoundingClientRect().right - 12, r.top + r.height / 2]; }""")
+    page.mouse.click(still[1], page.evaluate("(() => { const r = document.querySelector('#months [data-table-sort]').getBoundingClientRect(); return r.top + r.height / 2; })()"))
+    after = page.evaluate("[document.querySelector('#months .kd-table__scroll').scrollLeft, document.querySelector('#months th[aria-sort=ascending], #months th[aria-sort=descending]')?.innerText.trim()]")
+    check('data table: a click on a button that is half hidden sorts by it and moves no column', abs(after[0] - still[0]) < 1 and after[1].lower() == 'month number 4', (still, after))
+    page.evaluate("document.querySelector('#months').remove()")
     place = page.evaluate("""async (kit) => { const { mountDataTable } = await import(kit + '/data-table.mjs'); const d = document.createElement('div'); d.className = 'cty'; d.style.width = '640px'; document.body.append(d);
         const more = Array.from({ length: 9 }, (_, i) => `m${i}`), input = { caption: 'T', columns: [{ key: 'n', label: 'Name' }, ...more.map((key) => ({ key, label: `Measure number ${key}` }))], rows: [1, 2, 3].map((r) => ({ id: `r${r}`, n: `Route ${r}`, ...Object.fromEntries(more.map((k, i) => [k, r * i])) })), features: { selection: true } };
         const table = mountDataTable(d, input), region = () => d.querySelector('.kd-table__scroll'), out = [];

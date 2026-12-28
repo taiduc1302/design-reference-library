@@ -343,6 +343,14 @@ export function mountDataTable(target, input, opts = {}) {
     scroller.style.scrollPaddingLeft = stay.length ? `${stay.reduce((sum, th) => sum + th.offsetWidth, 0)}px` : '';
     if (left > 0) scroller.scrollLeft = left; // drawn anew: the reader stays at the columns he was reading
   };
+  // The browser scrolls to a button that is wholly hidden, and leaves one that is half under the columns that stay. For the keyboard only: from under a mouse the button would go away before the click.
+  const onFocus = ({ target: el }) => {
+    const scroller = region(); if (!scroller?.contains(el) || el === scroller || !el.matches(':focus-visible') || root().hasAttribute('data-sticky-first') && el.closest('.kd-table__sel, .kd-table__first')) return;
+    const box = scroller.getBoundingClientRect(); const size = box.width / scroller.offsetWidth || 1; const r = el.getBoundingClientRect(); // the report shell draws its page smaller
+    const left = box.left + (parseFloat(scroller.style.scrollPaddingLeft) || 0) * size; const right = box.left + scroller.clientWidth * size;
+    const by = r.left < left || r.width > right - left ? r.left - left : Math.max(0, r.right - right);
+    if (by) scroller.scrollLeft += by / size;
+  };
   const mixed = () => { const box = target.querySelector('[data-table-select-page]'); if (box) box.indeterminate = box.hasAttribute('data-mixed'); };
   function paintAll() {
     const left = region()?.scrollLeft;
@@ -400,6 +408,7 @@ export function mountDataTable(target, input, opts = {}) {
   target.addEventListener('click', onClick);
   target.addEventListener('input', onInput);
   target.addEventListener('change', onChangeEvent);
+  target.addEventListener('focusin', onFocus);
   const ro = typeof win?.ResizeObserver === 'function' ? new win.ResizeObserver(() => fit()) : null;
   paintAll();
   ro?.observe(target);
@@ -421,7 +430,7 @@ export function mountDataTable(target, input, opts = {}) {
       if (key !== null) [...target.querySelectorAll('[data-kd-focus]')].find((el) => el.getAttribute('data-kd-focus') === key)?.focus();
     },
     state: () => view.state,
-    destroy() { ro?.disconnect(); target.removeEventListener('click', onClick); target.removeEventListener('input', onInput); target.removeEventListener('change', onChangeEvent); target.replaceChildren(); },
+    destroy() { ro?.disconnect(); target.removeEventListener('click', onClick); target.removeEventListener('input', onInput); target.removeEventListener('change', onChangeEvent); target.removeEventListener('focusin', onFocus); target.replaceChildren(); },
   };
 }
 
