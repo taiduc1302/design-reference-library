@@ -165,6 +165,8 @@ test('1.234 or 1234: files of the fifth reading, words with a comma, what counts
 
 test('1.234 or 1234: files of the sixth reading, names with a hyphen, places with two decimals, titles, days with points, a cell that tells', () => check([
   // 2,5-kW-Motor and 2,5-stündig show a comma, whatever follows the hyphen.
+  // Between commas too, where 5,5-dimethyl and 7,5-stündig raise none: bar has fewer than five letters.
+  ['Artikel,Wirkungsgrad,Bestand / "7,5-bar-Ventil",92.75,1.234 / "2,5-bar-Ventil",93.80,2.500', 'Artikel 7,5-bar-Ventil, Wirkungsgrad 92.75, Bestand 1.234 ?'],
   ['Artikel;Wirkungsgrad;Bestand / 2,5-kW-Motor;92.75;1.234 / 4,5-kW-Motor;93.80;2.500', 'Artikel 2,5-kW-Motor, Wirkungsgrad 92.75, Bestand 1.234 ?'],
   ['Artikel,Bestand / "2,5-kW-Motor",1.234 / "4,5-kW-Motor",2.500', 'Artikel 2,5-kW-Motor, Bestand 1.234 ?'],
   ['Schicht;Wirkungsgrad;Bestand / 4,5-stündig;92.75;1.234 / 7,5-stündig;93.80;2.500', 'Schicht 4,5-stündig, Wirkungsgrad 92.75, Bestand 1.234 ?'],
@@ -180,6 +182,8 @@ test('1.234 or 1234: files of the sixth reading, names with a hyphen, places wit
   // 1.024.621 tells what the point in 330.579 does. 0.567 may be a slip where another column shows a comma.
   ['Ort;Einwohner;Breite;Länge / Westhafen;1.024.621;50.73;7.10 / Nordkai;330.579;48.40;9.99 / Oststadt;84.210;53.55;9.93',
     'Ort Westhafen, Einwohner 1024621, Breite 50.73, Länge 7.1'],
+  // Only weak evidence is passed over so: "12,50" between commas is more.
+  ['City,Views,Preis / A,"1,024,621","12,50" / B,"330,579","14,90" / C,"84,210","19,20"', 'City A, Views 1024621 ?, Preis 12.5 ?'],
   ['Ort;Einwohner;Preis / Westhafen;1.024.621;9.75 / Nordkai;330.579;8.85 / Oststadt;84.210;7.75', 'Ort Westhafen, Einwohner 1024621 ?, Preis 9.75'],
   ['Datum;Menge;Preis / 2027-01-13;0.567;12,50 / 2027-01-14;1.234;9,99', 'Menge 0.567 ?, Preis 12.5'],
   ['OZ;Kurztext;Menge;EP;GP / 1.1;Aushub;1.250;12,50;15.625,00 / 1.2;Verfüllung;312,5;18,00;5.625,00 / 1.3;Planum;2.400;1,20;2.880,00 / 1.4;Schotter;845;22,40;18.928,00',
@@ -350,25 +354,58 @@ test('1.234 or 1234: numbers among words show their sign as well', () => {
   assert.ok(performance.now() - start < 3000, 'three cells of 180,000 characters');
 });
 
+test('1.234 or 1234: an account 101.200.500, a telephone, a subnet or a list of rooms is no proof of a sign, an amount is', () => check([
+  ['Account,Fund,Budget / 101.200.500,Fuel,"1,250" / 101.200.510,Parts,"3,400" / 101.200.520,Training,"2,100"', 'Account 101200500, Fund Fuel, Budget 1250 ?'],
+  ['Account\tActual\tBudget / 1.200.500\t$1,250\t1,300 / 1.200.510\t$3,400\t2,100', 'Account 1200500, Actual 1250 ?, Budget 1300 ?'],
+  ['Item;Load / 1.200.500;1.250 / 1.200.510;2.310', 'Item 1200500, Load 1250 ?'],
+  ['Phone,Fee / 912.345.678,"1,250" / 913.345.678,"2,310"', 'Phone 912345678, Fee 1250 ?'],
+  ['Subnet,Latency / 192.168.100,1.250 / 192.168.110,2.310', 'Subnet 192168100, Latency 1250 ?'],
+  // What counts up, whatever its name is.
+  ['Teil;Menge / 1.200.500;1.250 / 1.200.510;2.310 / 1.200.520;3.120 / 1.300.100;2.310', 'Teil 1200500, Menge 1250 ?'],
+  ['Rooms;Sales / 101,102,103;1.234 / 201,202,203;2.345', 'Rooms 101102103, Sales 1.234 ?'],
+  // Amounts: one of them is smaller, or they do not count up. A total proves its own column beside accounts.
+  ['Land;Umsatz;Menge / A;101.200.500;1.250 / B;84.210.300;2.310', 'Land A, Umsatz 101200500, Menge 1250'],
+  ['Land;Umsatz;Menge / A;101.200.500;1.250 / B;-84.210;2.310 / C;230.100.400;1.310', 'Land A, Umsatz 101200500, Menge 1250'],
+  ['Stadt;Einwohner;Menge / A;1.024.621;1.250 / B;3.330.579;2.310 / C;1.200.500;1.100 / D;2.100.300;1.900', 'Stadt A, Einwohner 1024621, Menge 1250'],
+  ['Day\tVisits\tFee / 1\t1,024,621\t1,250 / 2\t1,200,500\t2,310 / 3\t1,300,100\t1,100 / 4\t2,100,300\t1,900', 'Day 1, Visits 1024621, Fee 1250'],
+  ['Account,Fund,Budget / 101.200.500,Fuel,"1,250" / 101.200.510,Parts,"3,400" / Total,,"1,012,100"', 'Account 101.200.500 !, Fund Fuel, Budget 1250'],
+]));
+
+test('1.234 or 1234: places on the earth are known by any name that holds the word, Breite and Länge only if they are no width and length', () => {
+  const towns = (heads, cells, open = '330.579') => `Ort;${heads};Leute / A;${cells[0]};${open} / B;${cells[1]};126.405`;
+  const quiet = (file) => !readCsv(file.replaceAll(' / ', '\n')).warnings.length; const earth = ['50.73;7.10', '48.40;9.99'];
+  const places = 'Lat;Long / Breite (°);Länge (°) / Breite [°];Laenge [°] / Latitude (deg);Longitude (deg) / Latitude WGS84;Longitude WGS84 / LATITUDE_N;LONGITUDE_E'
+    + ' / GeoBreite;GeoLänge / Geobreite;Geolänge / Geo-Lat;Geo-Long / stopLat;stopLon / Latitud;Longitud / Latitudine;Longitudine / geogr. Breite;geogr. Länge';
+  for (const heads of places.split(' / ')) assert.equal(quiet(towns(heads, earth)), false, heads);
+  // Near the equator too, if the name of the latitude can mean nothing else.
+  assert.equal(quiet(towns('Lat;Long', ['1.35;103.82', '3.14;101.69'])), false);
+  // A width and a length: too small or too large for a place, or a length alone.
+  for (const [heads, ...cells] of [['Breite;Länge', '0.12;4.50', '0.05;3.00'], ['Breite;Länge', '120.50;50.75', '48.40;60.75'], ['Länge;Alto', '50.73;7.10', '48.40;9.99'], ['Longitud;Alto', '50.73;7.10', '48.40;9.99']]) {
+    assert.equal(quiet(towns(heads, cells)), true, heads);
+  }
+});
+
 test('1.234 or 1234: each name of a column that the README lists says that 2.45 is a chapter or 7.42 a time, and no other name does', () => {
   const readme = readFileSync(new URL('../kit/data/README.md', import.meta.url), 'utf8');
   const chapters = 'Number / No. / Pos. / Account / Cost centre / Cost center / Chapter / Section / Version / Firmware / Code / ID / Article / SKU / Room / NACE'
     + ' / Nummer / Nr. / Konto / Kostenstelle / Kapitel / Abschnitt / Artikel / Raum / WZ / OZ / Ordnungszahl';
   const positions = 'Position / Item / Release / Revision / Ziffer / Punkt';
-  const places = 'Lat / Lon / Lng / Latitude / Longitude / Latitud / Longitud / Breite / Länge / Breitengrad / Längengrad';
+  const places = 'Lat / Lon / Lng / Latitude / Longitude / Latitud / Breite / Breitengrad / Längengrad'; const lengths = 'Long / Longitud / Länge';
   const hours = 'From / To / Start / Begin / End / Finish / Time / Departure / Arrival / Von / Bis / Beginn / Anfang / Kommen / Gehen / Ende / Dienstende / Arbeitsende'
     + ' / Schichtende / Feierabend / Zeit / Uhr / Abfahrt / Ankunft / Abflug';
   /** Whether 1.234 is asked about where only this column shows a sign, and beside German prices. */
   const asked = (name, [a, b]) => ['', ';Preis'].map((more) => /"V": "1\.234" is read/.test(readCsv(
     `Date;${name};V${more}\n2027-01-13;${a};1.234${more && ';12,50'}\n2027-01-14;${b};2.345${more && ';9,99'}`).warnings.join()));
   const each = (names, cells, expected) => { for (const name of names.split(' / ')) assert.deepEqual(asked(name, cells), expected, name); };
-  for (const name of [chapters, positions, places, hours].join(' / ').split(' / ')) assert.match(readme, new RegExp(`(?<!\\p{L})${name.replace('.', '\\.')}(?!\\p{L})`, 'u'), name);
+  for (const name of [chapters, positions, places, lengths, hours].join(' / ').split(' / ')) assert.match(readme, new RegExp(`(?<!\\p{L})${name.replace('.', '\\.')}(?!\\p{L})`, 'u'), name);
   // A chapter and a time show nothing, a position may be one: it still speaks against the comma. Every other point is a number.
   each(chapters, ['2.45', '2.46'], [true, false]); each(hours, ['7.42', '15.37'], [true, false]); each(positions, ['2.45', '2.46'], [true, true]); each(places, ['50.73', '48.40'], [true, true]);
+  // Accounts such as 1.200.500 are asked about where nothing else shows a comma.
+  each(`${chapters} / ${positions}`, ['1.200.500', '1.200.510'], [true, false]); each('Rate / Umsatz', ['1.200.500', '1.200.510'], [false, false]);
   each('Pos.-Nr. / Positionsnummer / Kontonr / Gegenkonto / Account No. / Cost code / LV-Kapitel / Account 2 / Konto (2) / Code2', ['2.45', '2.46'], [true, false]);
   each('Uhrzeit / Start time / Schichtbeginn / Ankunftszeit / Start 1', ['7.42', '15.37'], [true, false]);
-  each('stop_lat / Laenge / GPS Lon', ['50.73', '48.40'], [true, true]);
-  each('Rate / Rate 2 / Plate / Salon / Bandbreite / Skonto / Cross section / Bewertung / Grid / Trend / Dividende / Spende / Start / Ende', ['2.45', '2.76'], [false, true]);
+  each('stop_lat / GPS Lon', ['50.73', '48.40'], [true, true]);
+  each('Rate / Rate 2 / Plate / Salon / Bandbreite / Skonto / Cross section / Bewertung / Grid / Trend / Dividende / Spende / Start / Ende / Long / Länge / Longitud / Breite', ['2.45', '2.76'], [false, true]);
 });
 
 test('1.234 or 1234: the forms that nobody can see come out as the README says', () => check([
@@ -509,6 +546,10 @@ function maker(seed) {
     Rechnung: (r) => `2027.${String(r + 1).padStart(3, '0')}`, Kostenstelle: () => `${int(12, 45)}00.${int(1, 9)}0`,
     Breite: () => some(4, 47, 54).toFixed(pick([2, 2, 4])), Länge: () => some(4, 6, 15).toFixed(pick([2, 2, 4])),
     Anfang: () => `${int(6, 9)}.${two(int(0, 59))}`, Feierabend: () => `${int(14, 20)}.${two(int(0, 59))}`, Schicht: () => `${int(6, 20)}.${pick(['15', '30', '45'])}`,
+    // Accounts, telephones and lists of rooms in groups of three.
+    Konto: () => `${int(1, 999)}.${int(100, 999)}.${int(100, 999)}`, Telefon: () => `${int(200, 999)}.${int(100, 999)}.${int(100, 999)}`,
+    Zimmer: () => { const n = int(1, 9) * 100; return `${n + 1},${n + 2},${n + 3}`; },
+    Lat: () => some(4, 0, 60).toFixed(pick([2, 2, 4])), 'Long (deg)': () => some(4, 6, 15).toFixed(pick([2, 2, 4])),
     // What only goes up, from the fourth line on.
     Material: (r, rows) => (rows > 3 ? `${1200 + Math.floor(r / 3)}.${10 * (1 + (r % 3))}` : 'ok'),
   };
@@ -559,7 +600,7 @@ function maker(seed) {
   }
   /** The same file with columns of texts: one, or two that stand together, as the places on the earth and the hours do. */
   function texts(f, among = Object.keys(odd)) {
-    const name = pick(among); const make = odd[name]; const second = { Breite: 'Länge', Länge: 'Breite', Anfang: 'Feierabend', Feierabend: 'Anfang' }[name];
+    const name = pick(among); const make = odd[name]; const second = { Breite: 'Länge', Länge: 'Breite', Lat: 'Long (deg)', 'Long (deg)': 'Lat', Anfang: 'Feierabend', Feierabend: 'Anfang' }[name];
     return second ? beside(beside(f, name, make), second, odd[second]) : beside(f, name, make);
   }
   return { file, spoil, oddCell, texts, beside };

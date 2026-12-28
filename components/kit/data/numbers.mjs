@@ -11,10 +11,11 @@
  *  2. Strong are two cells that show the sign, most of the others numbers or empty, that can be neither lists (1,2) nor names:
  *     chapters, versions, days, times, what counts up (1.1  0.10  13.01  7.45  1200.10). One cell is enough beside open ones if
  *     it tells what their sign does, as 1.234,50 and 0.567 do. Weak are 12,50 EUR and 50.7374, which programs write with a point
- *     in every country, as they do 50.73 under Latitude. A single cell among words, or a comma there that may part a list, is
- *     only a doubt; so is, between commas, any comma with words or units, where a program may have written the numbers and people the titles.
+ *     in every country, as they do 50.73 under Latitude, and 101.200.500, which may be an account. A single cell among words, or
+ *     a comma there that may part a list, is only a doubt; so is, between commas, any comma with words or units, where a program
+ *     may have written the numbers and people the titles.
  *  3. A point may come from a program or a chapter, but nobody writes 12,5 who does not count so. Between commas "12,50" may be
- *     a list: alone it yields to a sure point. Possible lists alone make whole thousands, nothing at all makes a decimal point.
+ *     a list: alone it yields to a sure point. Possible lists and accounts alone make whole thousands, nothing at all makes a decimal point.
  *     A column that shows a sign itself keeps it, whatever the others say; only a single cell among open ones is a slip if a
  *     strong column or the caller says otherwise.
  *  4. Not even a doubt may speak for the other sign. Only where a cell of the column tells what the sign of the open ones does,
@@ -80,8 +81,13 @@ const CHAPTER = new RegExp('^pos\\.?$|(?:nr|nummer|number|(?<!s)konto|account|ko
   + '|(?:^|[^\\p{L}])(?:no|kapitel|chapter|(?<!cross[ _-])section|abschnitt|version|firmware|code|id|article|artikel|sku|room|raum'
   + '|nace|wz|oz|ordnungszahl)\\.?$', 'iu');
 const POSITION = /(?:^|[^\p{L}])(?:pos|position|item|ziffer|punkt|release|revision)\.?$/iu;
-/** Places on the earth, which programs write with a point in every country: 50.7374, but 50.73 as well. */
-const EARTH = /(?:^|[^\p{L}])(?:lat|lon|lng|latitude?|longitude?|(?:breite|l(?:ä|ae)nge)(?:ngrad)?)$/iu;
+/**
+ * Places on the earth, which programs write with a point in every country: 50.7374, but 50.73 as well. Any name that holds the word:
+ * Latitude (deg), LATITUDE_N, GeoBreite. Breite, Länge, Longitud and Long mean a width or a length too, see placesOf.
+ */
+const wordOf = (words) => new RegExp(`(?<!\\p{L})(?:geo)?(?:${words})(?!\\p{L})`, 'iu');
+const [LATITUDE, LONGITUDE] = [wordOf('lat|latitud\\p{L}*|breitengrade?'), wordOf('lon|lng|longitud\\p{L}+|l(?:ä|ae)ngengrade?')];
+const [WIDTH, LENGTH] = [wordOf('breite'), wordOf('l(?:ä|ae)nge|longitud|long')];
 /** In a column of this name 7.30 is half past seven. */
 const HOURS = new RegExp('^(?:from|to|von|bis|kommen|gehen)$|(?:^|[^\\p{L}])(?:start|begin|end|finish|time|departure|arrival|ende)$'
   + '|(?:beginn|anfang|zeit|uhr|(?:dienst|arbeits|schicht)ende|feierabend|abfahrt|ankunft|abflug)$', 'iu');
@@ -91,6 +97,7 @@ const PERIOD = new RegExp(`^(?:${WEEK}\\.${YEAR}|${YEAR}\\.(?:${WEEK}|\\d{3,}))$
 const QUARTER = /^(?:1?\d|2[0-4])\.(?:00|15|30|45)$/; // of an hour: 7.45, 16.15
 const PROGRAM = /^[-+\u2212]?\d+\.\d{4,}$/; // 50.7374, 1.0854
 const PAIR = /^(\d+)[.,](\d+)$/;
+const GROUPS = /^\d{1,3}([.,])\d{3}(?:\1\d{3})+$/; // 1.024.621, but 101.200.500 may be an account and 101,102,103 a list
 const PARTS = { ',': /^\d+(?:,\s*\d+)+$/, '.': /^\d+(?:\.\d+)+$/ }; // 1,2,3 and 1.1.2, where they are no numbers
 const PLACE = /^\(\d{1,3},\d{1,3}\)$/; // (3,4) is a loss, or a place in a grid
 const HUNDREDS = /^[^\d.,]*[1-9]\d\d[^\d.,]*$/; // 950
@@ -163,8 +170,25 @@ function uneven(cells) {
 function rising(cells) {
   if (/^0\.0/.test(cells[0])) return false;
   const steps = cells.filter((c, i) => c !== cells[i - 1]).map((c) => c.split('.').map(Number));
-  const up = ([a, b], i) => { const [x, y] = steps[i - 1] ?? [-1, 0]; return a > x || (a === x && b > y); };
+  const up = (step, i) => { const k = step.findIndex((n, j) => n !== steps[i - 1]?.[j]); return !i || step[k] > steps[i - 1][k]; };
   return steps.length > 3 && steps.every(up);
+}
+
+/**
+ * Whether 101.200.500 may be an account, a part, a telephone or a subnet, and 101,102,103 a list of rooms: the name of the column
+ * says so, or three digits stand in front in every cell, or they count up. An amount has 84.210 or 1.024.621 beside it.
+ */
+function groupedNames(name, cells, shown, sign) {
+  if (!shown.every((c) => GROUPS.test(c))) return false;
+  return CHAPTER.test(name) || POSITION.test(name) || !cells.some((c) => /^[-(\u2212]?\d{1,2}[.,]/.test(c)) || (sign === ',' && rising(shown));
+}
+
+/** Which columns hold places on the earth. A Breite does if its largest value fits, 20 to 90; Länge, Longitud and Long do beside a latitude. */
+function placesOf(columns) {
+  const names = columns.map((c) => c.name.replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2')); // stopLat
+  const fits = ({ cells }) => { const top = cells.reduce((m, c) => Math.max(m, Math.abs(numberOf(c, '.')?.value ?? 0)), 0); return top >= 20 && top <= 90; };
+  const latitude = columns.map((c, i) => LATITUDE.test(names[i]) || (WIDTH.test(names[i]) && fits(c)));
+  return latitude.map((is, i) => is || LONGITUDE.test(names[i]) || (LENGTH.test(names[i]) && latitude.includes(true)));
 }
 
 /** Whether points tell little about the way in which people write in this file: 50.7374 of a program, 7.45, what counts up. */
@@ -175,7 +199,7 @@ function doubtfulPoints(cells) {
 }
 
 /** What a column says for one sign: { voice, list: its first cell if it may be a list, price: a comma and two decimals in all }. */
-function evidence({ name, type, cells, signs, words, rows, open, dotted }, sign, sep) {
+function evidence({ name, type, cells, signs, words, rows, open, dotted, place }, sign, sep) {
   const shown = cells.filter((_, i) => signs[i] === sign);
   const n = shown.length;
   const all = (form) => shown.every((c) => form.test(c));
@@ -198,10 +222,11 @@ function evidence({ name, type, cells, signs, words, rows, open, dotted }, sign,
   const odd = words.length + signs.filter((s) => s === other(sign)).length;
   const parts = words.filter((w) => PARTS[sign].test(w)).length;
   if ((n === 1 && odd * 2 >= cells.length) || parts * 4 > cells.length) return { voice: DOUBT, list, price };
+  if (groupedNames(name, cells, shown, sign)) return { voice: LIST, list, price };
   // One cell may be a slip, unless it is the only line or tells what the sign in 1.234 does: 1.234,50 and 0.567 do.
   const same = open && new RegExp(`[${/[.,]/.exec(open)}]\\d{3}(?!\\d)`);
   const enough = n > 1 || rows === 1 || (same && shown.some((c) => same.test(c)));
-  const doubtful = sign === '.' ? POSITION.test(name) || EARTH.test(name) || doubtfulPoints(shown) : between && odd * 4 > cells.length;
+  const doubtful = sign === '.' ? POSITION.test(name) || place || doubtfulPoints(shown) : between && odd * 4 > cells.length;
   const strong = enough && odd * 2 < cells.length && !doubtful && (settled || price);
   if (strong) return { voice: settled ? SURE : STRONG, list, price };
   // 1,2 goes up as a list does. 7,3 does not, and 12,50 looks like a price.
@@ -217,7 +242,7 @@ const cellsOf = ({ type, cells }) => (type === 'text' || type === 'date' ? [] : 
  * first cell that shows it, whether two do, whether that is a slip: the only one among open cells, and whether one tells what the sign
  * in the open cells does.
  */
-function look(whole, sep, dotted) {
+function look(whole, sep, dotted, place) {
   const { type, rows } = whole;
   const name = whole.name.replace(COUNTED, '');
   const cells = cellsOf(whole);
@@ -226,7 +251,7 @@ function look(whole, sep, dotted) {
   const certain = Math.max(comma, point);
   const words = comma || point ? cells.filter((c, i) => !signs[i] && !numberOf(c, '.')) : [];
   const first = open ? cells[signs.indexOf('open')] : null;
-  const column = { name, type, cells, signs, words, rows, open: first, dotted };
+  const column = { name, type, cells, signs, words, rows, open: first, dotted, place };
   const says = { ',': evidence(column, ',', sep), '.': evidence(column, '.', sep) };
   // 12,50 EUR and 12.5 kg are no numbers here, but they show a sign all the same.
   const texts = cells.filter((_, i) => !signs[i]);
@@ -272,7 +297,8 @@ const YEARS = /^\d{4,},\d{4,}$/; // 2019,2020: hardly ever a number
  */
 export function signsOf(columns, { sep, decimal }) {
   const dotted = columns.some((c) => c.cells.slice(0, 200).some((t) => DAY.test(t)));
-  const all = columns.map((c) => look(c, sep, dotted));
+  const places = placesOf(columns);
+  const all = columns.map((c, i) => look(c, sep, dotted, places[i]));
   const open = all.map((c) => c.open).filter(Boolean);
   const best = { ',': Math.max(0, ...all.map((c) => c.says[','].voice)), '.': Math.max(0, ...all.map((c) => c.says['.'].voice)) };
   // A file that writes 1 234 or 1'234 does not part its thousands with the sign in 1.234. 612 345 678 is a telephone.
