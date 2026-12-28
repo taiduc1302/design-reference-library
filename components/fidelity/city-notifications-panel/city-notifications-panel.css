@@ -31,6 +31,7 @@
   letter-spacing: normal;
   text-align: left;
   text-transform: none;
+  -webkit-text-size-adjust: 100%; /* the panel has the size of the source: larger letters would be cut off */
 }
 .cnp *, .cnp *::before, .cnp *::after { box-sizing: border-box; margin: 0; padding: 0; border: 0; font: inherit; line-height: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; background: none; overflow: hidden; scrollbar-width: none; }
 .cnp ::-webkit-scrollbar { display: none; width: 0; height: 0; }

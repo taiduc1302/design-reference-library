@@ -116,14 +116,16 @@ def equivalence(browser, base, report, only):
                 if suffix and state != case['states'][0]:
                     continue
                 name = f"{slug(case['id'])}--{slug(state)}{suffix}"
-                paths = {}
-                for side in ('port', 'kit'):
-                    paths[side] = OUT / f'{side}-{name}.png'
-                    errs = shot(browser, f"{base}{HARNESS}?case={case['id']}&state={state}&side={side}", case['size'], paths[side],
-                                motion=case['motion'], settle=case['settleFor'].get(state, case['settle']), action=action, dpr=case['dpr'])
-                    if errs:
-                        fail.append(f'{name} ({side}): console errors {errs[:2]}')
-                pct, max_diff = compare(paths['port'], paths['kit'], OUT / f'eq-{name}.png')
+                paths = {side: OUT / f'{side}-{name}.png' for side in ('port', 'kit')}
+                for _ in range(3):  # WebKit draws the edges of a few letters in two ways: a pair that differs by shades alone is drawn again
+                    for side in ('port', 'kit'):
+                        errs = shot(browser, f"{base}{HARNESS}?case={case['id']}&state={state}&side={side}", case['size'], paths[side],
+                                    motion=case['motion'], settle=case['settleFor'].get(state, case['settle']), action=action, dpr=case['dpr'])
+                        if errs:
+                            fail.append(f'{name} ({side}): console errors {errs[:2]}')
+                    pct, max_diff = compare(paths['port'], paths['kit'], OUT / f'eq-{name}.png')
+                    if pct > 0 or max_diff == 0:
+                        break
                 report['equivalence'].append({'case': case['id'], 'item': case['item'], 'state': state + suffix, 'size': case['size'], 'diff_pct': pct, 'max_channel_diff': max_diff})
                 print(f"eq {case['id']:34} {state + suffix:18} diff {pct:5.2f} %  max {max_diff}", flush=True)
                 if pct > 0 or max_diff > 0:  # strict: not one pixel may differ, even below the suite's threshold
@@ -621,6 +623,19 @@ def unbroken_words(browser, base, report, only):
         page.close()
 
 
+def safari(page):
+    return page.context.browser.browser_type.name == 'webkit'
+
+
+def choose(page, selector):
+    """With the mouse; in Safari's engine, which gives a button or a link no focus from the mouse, with the keyboard."""
+    if safari(page):
+        page.focus(selector)
+        page.keyboard.press('Enter')
+    else:
+        page.click(selector)
+
+
 def interaction(browser, base, report, only):
     fail = report['failures']
 
@@ -735,10 +750,10 @@ def interaction(browser, base, report, only):
         check('report shell: scaled canvas paints the sidebar label where layout puts it', painted is not None and painted[0] >= rect[1] - 2 and painted[1] <= rect[3] + 2, f'layout {round(rect[1])}..{round(rect[3])}, painted {painted}')
         page.keyboard.press('Tab')
         check('report shell: first Tab stop is the navigation', page.evaluate("document.activeElement.classList.contains('cty-nav__item')"))
-        page.click(".cty-nav__item[data-page='routes']")
+        choose(page, ".cty-nav__item[data-page='routes']")
         check('report shell: navigation calls onNavigate and the active page moves', page.get_attribute(".cty-nav__item[data-page='routes']", 'aria-current') == 'page' and 'routes' in page.inner_text('#log'))
         check('report shell: focus stays on the chosen page link after the update', page.evaluate("document.activeElement.dataset.page") == 'routes')
-        page.click(".cty-toggle__btn[data-view='routes']")
+        choose(page, ".cty-toggle__btn[data-view='routes']")
         check('report shell: toggle calls onSelect and the pane changes', 'Ridership' in page.inner_text('.cty-viewpane') and page.get_attribute(".cty-toggle__btn[data-view='routes']", 'aria-pressed') == 'true'
               and page.evaluate("document.activeElement.dataset.view") == 'routes')
         page.click(".cty-tile[data-order='m2']")
@@ -887,7 +902,7 @@ def data_table(browser, base, check):
     status = lambda sel=t: page.inner_text(f'{sel} .kd-table__status')
     check('data table: starts sorted as the state says, five rows of nine', first() == ['saltmarsh', 'marrow', 'kestrel', 'lantern', 'circular'] and status() == '2 selected · 1–5 of 9 rows', f'{first()} {status()}')
     page.click(f"{t} [data-table-sort='riders']")
-    if page.context.browser.browser_type.name == 'webkit':
+    if safari(page):
         page.focus(f"{t} [data-table-sort='riders']")  # Safari gives a button no focus from the mouse
     check('data table: a click on a header sorts ascending and moves aria-sort', first()[0] == 'outer' and page.get_attribute(f"{t} th:has([data-table-sort='riders'])", 'aria-sort') == 'ascending'
           and page.get_attribute(f"{t} th:has([data-table-sort='punctuality'])", 'aria-sort') == 'none' and page.evaluate("document.activeElement.dataset.tableSort") == 'riders', first())
@@ -934,6 +949,46 @@ def data_table(browser, base, check):
         const before = [cell.getBoundingClientRect().left, last.getBoundingClientRect().left]; s.scrollLeft = 300;
         return [s.scrollWidth > s.clientWidth, s.getAttribute('tabindex'), before[0] - cell.getBoundingClientRect().left, before[1] - last.getBoundingClientRect().left, getComputedStyle(cell).backgroundColor]; }})()""")
     check('data table: a wide table scrolls under its first column, and the scrolling region is a Tab stop', sticky[0] and sticky[1] == '0' and abs(sticky[2]) < 1 and sticky[3] > 250 and sticky[4] != 'rgba(0, 0, 0, 0)', sticky)
+    # How much of the button that has the focus lies in the region and beside the column that stays, in per cent.
+    free = """() => { const a = document.activeElement, s = a.closest('.kd-table__scroll').getBoundingClientRect(), stays = a.closest('.kd-table__first') ? s.left : a.closest('table').querySelector('thead .kd-table__first').getBoundingClientRect().right, r = a.getBoundingClientRect();
+        return Math.round(100 * Math.max(0, Math.min(r.right, s.right) - Math.max(r.left, stays)) / r.width); }"""
+
+    def beside():
+        for _ in range(10):  # WebKit scrolls a moment after the focus: hidden is what is still hidden after a second
+            part = page.evaluate(free)
+            if part:
+                break
+            page.wait_for_timeout(100)
+        return part
+    page.locator(f'{wide} thead [data-table-sort]').last.focus()
+    along = [beside()]
+    for key in ('Shift+Tab', 'Tab'):
+        for _ in range(page.locator(f'{wide} thead [data-table-sort]').count() - 1):
+            page.keyboard.press(key)
+            along.append(beside())
+    check('data table: a button of the header that gets the focus is never hidden under the first column', len(along) > 15 and min(along) > 0, along)
+    # The browser scrolls to what is wholly hidden and leaves a button that shows 7 % where it is; the kit brings the whole button out, for the keyboard only: under a mouse nothing may move away.
+    page.evaluate("""async (kit) => { const { mountDataTable } = await import(kit + '/data-table.mjs'); const d = document.createElement('div'); d.className = 'cty'; d.id = 'months'; d.style.width = '788px'; document.body.append(d);
+        const more = Array.from({ length: 12 }, (_, i) => `m${i}`); mountDataTable(d, { caption: 'T', columns: [{ key: 'n', label: 'Route' }, ...more.map((key, i) => ({ key, label: `Month number ${i + 1}`, format: { decimals: 0 } }))], rows: [1, 2, 3].map((r) => ({ id: `r${r}`, n: `Line ${r}`, ...Object.fromEntries(more.map((k, i) => [k, r * i])) })), features: { selection: true } }); }""", KIT)
+    page.locator('#months [data-table-sort]').first.focus()
+    page.keyboard.press('Shift+Tab')
+    whole = []
+    for key in ['Tab'] * 13 + ['Shift+Tab'] * 12:
+        page.keyboard.press(key)
+        page.wait_for_timeout(120)
+        whole.append(page.evaluate(free))
+    check('data table: a button of the header that the keyboard reaches is seen whole beside the first column', min(whole) >= 99, whole)
+    still = page.evaluate("""() => { const s = document.querySelector('#months .kd-table__scroll'), stays = s.querySelector('thead .kd-table__first').getBoundingClientRect().right, b = s.querySelectorAll('[data-table-sort]')[4]; s.scrollLeft = 0; const r = b.getBoundingClientRect(); s.scrollLeft = r.left - stays + r.width / 2; return [s.scrollLeft, b.getBoundingClientRect().right - 12, r.top + r.height / 2]; }""")
+    page.mouse.click(still[1], page.evaluate("(() => { const r = document.querySelector('#months [data-table-sort]').getBoundingClientRect(); return r.top + r.height / 2; })()"))
+    after = page.evaluate("[document.querySelector('#months .kd-table__scroll').scrollLeft, document.querySelector('#months th[aria-sort=ascending], #months th[aria-sort=descending]')?.innerText.trim()]")
+    check('data table: a click on a button that is half hidden sorts by it and moves no column', abs(after[0] - still[0]) < 1 and after[1].lower() == 'month number 4', (still, after))
+    page.evaluate("document.querySelector('#months').remove()")
+    place = page.evaluate("""async (kit) => { const { mountDataTable } = await import(kit + '/data-table.mjs'); const d = document.createElement('div'); d.className = 'cty'; d.style.width = '640px'; document.body.append(d);
+        const more = Array.from({ length: 9 }, (_, i) => `m${i}`), input = { caption: 'T', columns: [{ key: 'n', label: 'Name' }, ...more.map((key) => ({ key, label: `Measure number ${key}` }))], rows: [1, 2, 3].map((r) => ({ id: `r${r}`, n: `Route ${r}`, ...Object.fromEntries(more.map((k, i) => [k, r * i])) })), features: { selection: true } };
+        const table = mountDataTable(d, input), region = () => d.querySelector('.kd-table__scroll'), out = [];
+        for (const act of [() => d.querySelector("[data-table-select='r2']").click(), () => table.update(input)]) { region().scrollLeft = 300; act(); out.push(Math.round(region().scrollLeft)); }
+        d.remove(); return out; }""", KIT)
+    check('data table: the columns the reader scrolled to stay in view after a click and after update()', place == [300, 300], place)
     kept = page.evaluate("""async (kit) => { const { mountDataTable } = await import(kit + '/data-table.mjs'); const d = document.createElement('div'); document.body.append(d);
         const columns = [{ key: 'n', label: 'Name' }, { key: 'v', label: 'Value' }], rows = [{ id: 'a', n: 'A', v: -3 }, { id: 'b', n: 'B', v: -10 }], order = () => [...d.querySelectorAll('tbody tr')].map((r) => r.dataset.row).join('');
         const table = mountDataTable(d, { caption: 'T', columns, rows }); d.querySelector("[data-table-sort='v']").click(); const out = [order()];
@@ -993,8 +1048,12 @@ def blocks(browser, base, check, only):
                 }}); }}""")
             check(f'bar list {width}: every bar has the length of its value on one common scale (within 0.1 px)', len(lists) == 4 and all(i['off'] <= 0.1 and len(i['widths']) == 1 and i['cells'] == i['rows'] and i['order'] for i in lists), lists)
             if width == 1280:
-                page.keyboard.press('Tab')
-                check('bar list: a name with a link is reached with Tab and shows its focus', page.evaluate("(() => { const a = document.activeElement; return a.matches('.kd-bars__row a') && a.getAttribute('href') === '#routes' && getComputedStyle(a).outlineStyle !== 'none'; })()"))
+                if safari(page):
+                    print('NOT_RUN bar list: a link by Tab: Tab leaves out links in this browser')
+                    page.focus('.kd-bars__row a')
+                else:
+                    page.keyboard.press('Tab')
+                check(f"bar list: a name with a link {'' if safari(page) else 'is reached with Tab and '}shows its focus", page.evaluate("(() => { const a = document.activeElement; return a.matches('.kd-bars__row a') && a.getAttribute('href') === '#routes' && getComputedStyle(a).outlineStyle !== 'none'; })()"))
             check(f'bar list {width}: no console errors', not page.errors, page.errors[:2])
             page.close()
     if wanted('status-dot'):
@@ -1061,7 +1120,7 @@ def blocks(browser, base, check, only):
             window.__ids = []; window.__es = mountEmptyState(d, EXAMPLE_EMPTY_STATE, {{ onAction: (id) => window.__ids.push(id) }}); }}""")
         page.keyboard.press('Tab')
         page.keyboard.press('Enter')
-        page.click("#es [data-action='all']")
+        choose(page, "#es [data-action='all']")
         role = page.evaluate("['#es', \"[data-variant='empty']\"].map((s) => document.querySelector(`${s} .kd-empty`).getAttribute('role'))")
         page.evaluate("window.__es.update({ title: 'Loaded', actions: [{ id: 'all', label: 'Show all' }] })")
         focus = page.evaluate("document.activeElement.dataset.action")

@@ -213,9 +213,10 @@ const TILE_ART_NAMES = ['skyline', 'house', 'transit', 'park', 'industry'];
  * The Executive Summary page as report-shell input. `input` is what the port's renderExecutiveSummary takes
  * ({ data, city, year, metricOrder, view, tileImages?, decimal?, allYearsLabel? }) and is checked in the same way: a city
  * that is not listed or a year without a row throws, with the same message. The three charts are the port's own (charts
- * are not part of the dashboard kit) and go in as slot markup.
+ * are not part of the dashboard kit) and go in as slot markup. `animate: false` draws the trend lines of the ranking at
+ * once: pass it when the reader prefers reduced motion, the markup cannot ask.
  */
-export function cityExecutiveShell(input, { hrefFor = () => null } = {}) {
+export function cityExecutiveShell(input, { hrefFor = () => null, animate } = {}) {
   const view = VIEWS.includes(input.view) ? input.view : 'Trend';
   const m = computeExecutiveModel(input.data, input);
   const L = EXEC_LAYOUT;
@@ -233,7 +234,7 @@ export function cityExecutiveShell(input, { hrefFor = () => null } = {}) {
     ],
     Ranking: [
       { ...at('tableHeader'), item: { type: 'chart-header', input: cityTableHeader(m.ranking, m.ctx) } },
-      { ...at('table'), html: renderRankTableWithCells(m.ranking.rows, input.data, m.ctx, { decimal, metricName: METRICS[m.ctx.metricOrder]?.name }) },
+      { ...at('table'), html: renderRankTableWithCells(m.ranking.rows, input.data, m.ctx, { decimal, metricName: METRICS[m.ctx.metricOrder]?.name, animate }) },
     ],
   };
   return {

@@ -121,7 +121,7 @@ const table = mountDataTable(element, {
 - **Filter.** Every word typed must occur in the row, in any column, as it is drawn ("94.8", not 94.8000). A number is also found the way it is typed on a keyboard: 184200 for 184,200 and -2.4 for −2.4. The field keeps its focus while the rows change. On paper it is not there: what was typed follows the line that counts the rows.
 - **Pages.** Previous and Next with "Page 2 of 5"; a button at the end is `aria-disabled` and keeps the focus. `features.pagination: false` shows every row.
 - **Selection** (`features.selection`). A checkbox per row and one for the page (mixed when part of it is chosen). The selection survives sorting, filtering and paging; it holds the rows' ids, so give each row an `id` (a row without one is known by its position). The status line says "3 selected · 1–10 of 48 rows" and is a live region.
-- **Sticky first column.** When the columns need more room than there is, the region scrolls sideways under the first column and becomes a Tab stop.
+- **Sticky first column.** When the columns need more room than there is, the region scrolls sideways under the first column and becomes a Tab stop. A button that the keyboard reaches is scrolled out beside that column until it is seen whole, and the columns the reader scrolled to stay in view when the rows are drawn anew.
 - **Narrow container (520 px and less, so also 390 px screens).** No sideways scrolling: each row is a card, the first cell its title, every other cell a line with the column label at the left. The column headers are hidden there; a "Sort by" select takes their place. With `features.selection` the checkbox for the whole page stands above the cards, with its words beside it.
 - **Empty.** No rows at all: `empty.title` and `empty.text`. No row matches the filter: a message with a "Clear filter" button.
 - **Colours and theme.** The table takes the page's `--look-…` colours and typeface where they are set (the table of names is in `components/kit/README.md`), a property of its own wins over them (`.cty .kd-table { --kd-t-accent: … }`, on the table and not on `:root`). `{ theme: 'dark' }` or `'auto'` as an option draws it dark; the other items of this kit are light only, as the source report is.
@@ -211,7 +211,7 @@ const table = mountDataTable(element, await loadRoutes());   // the same element
 - A header action of the shell can say that its pane is showing: `expanded: true` writes `aria-expanded`.
 - Long titles in the page header end in an ellipsis on wide pages and wrap in narrow containers.
 - Type is the author's: 9–12 px in many places. That is small for body reading.
-- Checked in Chromium, Firefox and WebKit (what that covers: "Browsers" in `components/kit/README.md` of the library). Not run: screen readers, a real Windows contrast theme, touch devices.
+- Checked in Chromium, Firefox and WebKit (what that covers: "Browsers" in `components/kit/README.md` of the library). Touch is emulated. Not run: screen readers, a real Windows contrast theme, a real phone.
 
 ## Where the look comes from
 

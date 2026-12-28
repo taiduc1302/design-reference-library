@@ -66,7 +66,7 @@ const LIVE = {
     const [{ mountTutorial }, { placeholderRegions }] = await Promise.all([
       import('../components/fidelity/city-tutorial/city-tutorial.mjs'), import('../components/fidelity/city-tutorial/fixtures.mjs')]);
     const wrap = el('div', undefined, 'live-host');
-    wrap.style.cssText = 'position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:#F3F5F8';
+    wrap.style.cssText = 'position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:#F3F5F8;-webkit-text-size-adjust:100%;text-size-adjust:100%'; // a drawing of the page: its letters shrink and grow with it
     const page = el('div');
     page.style.cssText = 'position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0';
     for (const r of placeholderRegions('temporal-analysis')) {
@@ -80,10 +80,11 @@ const LIVE = {
     const button = el('button', 'Open tutorial', 'live-button');
     button.type = 'button';
     let handle = null;
-    const open = (step = 1, focus = true) => { handle?.destroy(); handle = mountTutorial(host, { page: 'temporal-analysis', step, trigger: button, layout: 'auto', focus }); };
-    button.addEventListener('click', () => open());
+    const open = (options) => { handle?.destroy(); handle = mountTutorial(host, { page: 'temporal-analysis', trigger: button, ...options }); };
+    button.addEventListener('click', () => open({ step: 1 }));
     new ResizeObserver(() => { page.style.transform = `scale(${wrap.clientWidth / 1280})`; }).observe(wrap);
-    queueMicrotask(() => open(3, false)); // shown at step 3 (the author screenshot's step) without taking focus
+    // Shown at step 3 (the author screenshot's step) without taking focus, and at every width inside its frame: below 1000 px the port is a sheet over the whole window, which only the reader opens.
+    queueMicrotask(() => open({ step: 3, focus: false, layout: 'canvas' }));
     const outer = el('div');
     outer.append(button, wrap);
     return outer;
@@ -210,7 +211,7 @@ function originalPreview(entry) {
   }
   const box = el('div', undefined, 'crop');
   const geometry = cropBackground(preview.image_px, preview.crop_box_px);
-  box.style.aspectRatio = geometry.aspectRatio;
+  box.style.setProperty('--ratio', geometry.aspectRatio);
   const button = el('button', 'Load author screenshot from GitHub (pinned commit)', 'load');
   button.type = 'button';
   button.addEventListener('click', () => {

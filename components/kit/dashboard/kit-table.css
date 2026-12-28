@@ -111,6 +111,14 @@
   .cty .kd-table .kd-table__sort { display: contents; }
   .cty .kd-table tbody tr { break-inside: avoid; }
 }
+/* A finger: 44 px, 24 px for a box in a row. A field with smaller letters than 16 px would make Safari enlarge the page around it. */
+@media (pointer: coarse) {
+  .cty .kd-table :is(input[type='search'], select) { height: 44px; font-size: 16px; }
+  .cty .kd-table :is(.kd-table__btn, .kd-table__sort) { min-height: 44px; }
+  .cty .kd-table input[type='checkbox'] { width: 24px; height: 24px; }
+  .cty .kd-table .kd-table__all { min-height: 44px; align-content: center; }
+}
+@media (pointer: coarse) { @container (max-width: 520px) { .cty .kd-table tbody .kd-table__sel { padding: 4px; } .cty .kd-table__all { padding-right: 9px; } } }
 @media (forced-colors: active) {
   .cty .kd-table { border: 1px solid CanvasText; }
   .cty .kd-table tbody tr[data-selected] > * { outline: 1px solid Highlight; outline-offset: -1px; }

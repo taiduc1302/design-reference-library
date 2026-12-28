@@ -71,4 +71,5 @@
   .kx :is(.kx-line, .kx-area).kx-strong { stroke: Highlight; } .kx .kx-point.kx-strong { fill: Highlight; }
   .kx .kx-key button { border-color: ButtonText; } /* the kinds keep their shapes; lines and areas are told apart by their names and the list */
 }
+@media (pointer: coarse) { .kx .kx-buttons button { width: 2.75rem; height: 2.75rem; } .kx :is(.kx-key button, .kx-list button) { min-height: 2.75rem; } .kx .kx-list summary { padding: 0.6875rem 0; } }
 @media print { .kx .kx-buttons, .kx .kx-hint { display: none; } .kx .kx-frame, .kx .kx-still { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }

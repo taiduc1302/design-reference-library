@@ -116,9 +116,11 @@ These are **research leads**, not checked reusable components. No code, media, e
 
 Browse research-only candidates locally: run `python -m http.server 8765` from the repository root and open [`gallery/opportunities.html`](gallery/opportunities.html). This is a searchable index of **unverified research leads**, not vetted components. [Pilot acceptance specifications](docs/CHANMENG666_PILOT_ACCEPTANCE_2026-11-17.md) document the next three experiments.
 
-Run offline research checks with `npm test` and `python scripts/validate_chanmeng666_research.py`. Optional five-mode real-browser QA: `python scripts/qa_opportunities.py` after installing Playwright + Chromium locally. `python scripts/qa_after_mount.py` checks in the same way what a picture does not show: focus, keys, reduced motion and `destroy()` of every port, and the gallery with a broken catalogue entry. Do not claim browser QA passed if the browser cannot launch or local HTTP is blocked.
+Run offline research checks with `npm test` and `python scripts/validate_chanmeng666_research.py`. Optional five-mode real-browser QA: `python scripts/qa_opportunities.py` after installing Playwright + Chromium locally. `python scripts/qa_after_mount.py` checks in the same way what a picture does not show: focus, keys, reduced motion and `destroy()` of every port, and the gallery with a broken catalogue entry. `python scripts/visual_regression.py <commit>` draws every item, recipe and main page of that commit and of the working tree at two widths, light and dark, and writes one local page with what looks different; `python scripts/qa_touch.py` uses the kits, the recipes and these gallery pages as a phone and a tablet would (emulated). Do not claim browser QA passed if the browser cannot launch or local HTTP is blocked.
 
 **QA status (PR #1, merged 2026-11-18):** Focused Node tests (23/23), catalog validation, and isolated Chromium checks passed. **Full `npm run check` from a complete checkout, real HTTP/ESM browser testing, and final manual accessibility review were NOT performed.** They are not required to keep the research catalog published; the remaining checks are tracked in [issue #9](https://github.com/taiduc1302/design-reference-library/issues/9). If the gallery is later used as production UI, run these checks first. Evidence and limitations: [opportunity browser QA report](docs/QA_OPPORTUNITIES_2026-11-18.md).
+
+**Since then (27 December 2026):** `npm run check` on a complete checkout and the pages over real HTTP passed, in Chromium, Firefox and WebKit: [record with faults, repairs and limits](docs/QA_HTTP_2026-12-27.md). The accessibility review by a person, a screen reader and a real telephone are still open.
 
 ## How to use this library for a new project
 
@@ -152,10 +154,10 @@ See [`docs/FORKS.md`](docs/FORKS.md) for the four one-click Fork links or manual
 ## Next milestones
 
 1. Create and verify the four real upstream forks (blocked on GitHub Fork permission/UI or CLI).
-2. Complete packaged HTTP/CSP and cross-browser QA; isolated Chromium screenshot and interaction QA now passed five widths. See [`docs/QA_COMPONENTS_2026-11-12.md`](docs/QA_COMPONENTS_2026-11-12.md).
+2. Try the pages under a strict content security policy, in Safari itself and on a real telephone. Real HTTP and three browsers are done: [`docs/QA_HTTP_2026-12-27.md`](docs/QA_HTTP_2026-12-27.md).
 3. Review the [Tender Finder PR #110](https://github.com/taiduc1302/canada-tender-finder/pull/110) and [AI Model Advisor PR #23](https://github.com/taiduc1302/ai-model-advisor/pull/23) UX pilots, then use the patterns in other projects only after their individual safety/visual acceptance gates.
 4. Add more website, presentation and report components only after evaluating reuse demand and license provenance.
-5. Add screenshot visual regressions and accessibility audits as an opt-in local workflow, without GitHub Actions.
+5. Add accessibility audits as an opt-in local workflow, without GitHub Actions. Screenshot comparisons exist: `scripts/visual_regression.py`.
 
 ## License
 

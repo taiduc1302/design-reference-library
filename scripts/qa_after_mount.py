@@ -10,6 +10,7 @@ The port comparisons look at pictures of one mounted item. This script looks at 
   repeat    the Assisted Report, the City report and the tutorials, 20 times each and destroyed in the middle of their
             movement: the same count directly afterwards, no WebGL context and no nodes kept (a page may hold about 16
             contexts, then the browser takes the oldest away);
+  motion    a reader who wants less motion gets no port that moves by itself, in its styles, its drawings or its pictures;
   city      keyboard focus after a view switch, after new data and inside an iframe; two tutorials; a tutorial shown
             without focus leaves the page's keys alone; Alt+Left stays the browser's own; the button that opened a
             tutorial gets the focus back although new data has redrawn it, a guide with new content keeps it;
@@ -172,6 +173,30 @@ def part_destroy(run: Run, only=None):
     run.close(page, 'destroy')
 
 
+# ---------------------------------------------------------------- a reader who wants less motion
+# What moves by itself after a mount: running animations of the styles, animations in a drawing, and pictures with one inside, which no style can stop.
+MOVES = """async () => {
+  const out = {}, t = document.querySelector('#t');
+  for (const name of Object.keys(window.__items)) {
+    const item = await window.__items[name](t); if (name === 'city-executive-summary') item.update({ view: 'Ranking' });
+    await new Promise((ok) => setTimeout(ok, 80));
+    out[name] = document.getAnimations().filter((a) => a.playState === 'running' && t.contains(a.effect?.target) && a.effect.getComputedTiming().activeDuration > 20).length + t.querySelectorAll('animate, animateTransform, animateMotion').length
+      + [...t.querySelectorAll('img')].filter((i) => i.src.startsWith('data:image/svg') && decodeURIComponent(i.src).includes('<animate')).length;
+    item.destroy(); t.replaceChildren(); }
+  return out; }"""
+
+
+def part_motion(run: Run, only=None):
+    for wish in ('reduce', 'no-preference'):
+        page = run.open(width=1280, reduced_motion=wish)
+        moves = {name: n for name, n in page.evaluate(MOVES).items() if n}
+        if wish == 'reduce':
+            run.check('motion: with reduced motion no port moves by itself', not moves, moves)
+        else:
+            run.check('motion: without that wish the ranking of the summary draws its lines', moves.get('city-executive-summary', 0) > 5, moves)
+        run.close(page, f'motion ({wish})')
+
+
 # ---------------------------------------------------------------- the same, twenty times
 REPEAT = """async () => {
   const f = (path) => import('/components/fidelity/' + path);
@@ -208,6 +233,18 @@ def part_repeat(run: Run, only=None):
             cdp.send('HeapProfiler.collectGarbage')
         return next(int(m['value']) for m in cdp.send('Performance.getMetrics')['metrics'] if m['name'] == 'Nodes')
 
+    def left_over(enough):
+        """The count when `enough(before, now)`; a busy computer gives nodes back late, so up to five seconds are waited for that, and
+        the browser keeps the item that lay under the mouse until the mouse moves again. What is kept for good stays."""
+        now = nodes()
+        for turn in range(16):
+            page.mouse.move(500 + turn % 2, 250)
+            page.wait_for_timeout(300)
+            before, now = now, nodes()
+            if enough(before, now):
+                break
+        return now
+
     for name in names:
         page.evaluate("window.__live.host = document.querySelector('#t'); window.__before = window.__left()")
         left, kept = [], {}
@@ -221,8 +258,7 @@ def part_repeat(run: Run, only=None):
             left.append(page.evaluate("""() => { const gl = [...document.querySelectorAll('#t canvas')].map((c) => c.getContext('webgl2') ?? c.getContext('webgl')).filter(Boolean);
                 window.__now[1](); window.__now = null; return [...window.__left(window.__before), ...gl.filter((g) => !g.isContextLost()).map(() => 'WebGL context')]; }"""))
             if i in (4, 19):  # after a round of five the browser has every SVG picture; their nodes stay in its cache
-                page.wait_for_timeout(200)
-                kept[i] = nodes()
+                kept[i] = left_over((lambda before, now: before == now) if i == 4 else (lambda before, now: now <= kept[4] + 50))
         worst = max(left, key=len)
         run.check(f'repeat: {name}, nothing is left directly after any of 20 destroys', not worst, f'{len(worst)}: {sorted(set(worst))}' if worst else '')
         run.check(f'repeat: {name} keeps no nodes', kept[19] <= kept[4] + 50 and page.evaluate("document.querySelector('#t').childElementCount") == 0, f'{kept[4]} after 5, {kept[19]} after 20')
@@ -638,7 +674,7 @@ def part_scale(run: Run, only=None):
         page.close()
 
 
-PARTS = {'scale': part_scale, 'destroy': part_destroy, 'repeat': part_repeat, 'city': part_city, 'report': part_report, 'repairs': part_repairs, 'gallery': part_gallery, 'demos': part_demos}
+PARTS = {'scale': part_scale, 'destroy': part_destroy, 'motion': part_motion, 'repeat': part_repeat, 'city': part_city, 'report': part_report, 'repairs': part_repairs, 'gallery': part_gallery, 'demos': part_demos}
 
 
 def main():
@@ -662,7 +698,10 @@ def main():
                 try:
                     PARTS[name](run)
                 except Exception as error:  # a part that stops early has checks that did not run
-                    run.check(f'{name}: the part ran to its end', False, str(error).split('\n')[0][:300])
+                    if 'not in this browser' in str(error):  # said by qa_in_browser.py: only Chromium can be asked
+                        print(f'NOT_RUN {name}: {error}')
+                    else:
+                        run.check(f'{name}: the part ran to its end', False, str(error).split('\n')[0][:300])
                 print(f'     {name}: {time.time() - start:.0f} s', flush=True)
             version = browser.version
             browser.close()

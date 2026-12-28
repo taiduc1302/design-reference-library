@@ -194,6 +194,7 @@ def main() -> None:
         box.get_by_role('button', name='Next picture').click()
         round_trip = said()
         page.keyboard.press('Escape')
+        page.wait_for_function("!document.querySelector('.ku-look img').hasAttribute('src')")  # the browser tells of the closing a moment after it
         back = page.evaluate("[document.activeElement.querySelector('img')?.alt, document.querySelector('dialog').open]")
         check('a picture opens large, keys and buttons go on, Escape leads back', first == ('Picture 2', 'Number 2', '2 of 4') and whole and second[0] == 'Picture 3' and round_trip[2] == '1 of 4' and back == ['Picture 1', False], (first, whole, second, round_trip, back))
         page.get_by_role('link', name='Picture 5').click()

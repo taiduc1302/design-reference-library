@@ -154,6 +154,7 @@
 .cty .kd-skel__shape :is(.cty-tile, .cty-tile__label) { color: #252423; background: none !important; box-shadow: none; } /* white wording on a picture: here there is no picture */
 .cty .kd-skel__shape .kd-table tbody td::before { color: transparent !important; }
 
+@media (pointer: coarse) { .cty .kd-block__link { display: inline-block; padding: 5px 0; margin: -5px 0; } .cty .kd-track__notes summary { padding: 14px 0; } .cty .kd-empty .kd-empty__btn { min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) {
   .cty .kd-status[data-pulse] .kd-status__mark::after { animation: none; opacity: 0; }
   .cty .kd-skel__shape { animation: none; }

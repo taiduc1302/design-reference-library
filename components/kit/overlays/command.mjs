@@ -69,7 +69,7 @@ export function openCommandMenu(options) {
     if (go !== undefined) { event.preventDefault(); if (shown.length) mark(go); } else if (event.key === 'Enter') { event.preventDefault(); choose(at); }
   });
   const index = (event) => [...list.querySelectorAll('[role=option]')].indexOf(event.target.closest('[role=option]'));
-  list.addEventListener('pointerdown', (event) => event.preventDefault()); // the focus stays in the field
+  list.addEventListener('pointerdown', (event) => { if (event.pointerType !== 'touch') event.preventDefault(); }); // the focus stays in the field; for a finger Safari would leave out the click with it
   let spot = ''; // Safari sends a move also when the rows scroll under a pointer that lies still
   list.addEventListener('pointermove', (event) => { const now = `${event.screenX} ${event.screenY}`; if (now === spot) return; spot = now; const i = index(event); if (i >= 0 && i !== at) mark(i); });
   list.addEventListener('click', (event) => choose(index(event)));

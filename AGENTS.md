@@ -29,6 +29,7 @@ The research inventory in `catalog/chanmeng666-opportunity-matrix.json` and its 
 - Read the research note and inspect exact upstream source/files/licenses before proposing any integration.
 - Do not install third-party agent skills or packages, run arbitrary hooks, copy artwork/media, or share private data while exploring an opportunity.
 - Test the gallery with `npm test` and `python scripts/validate_chanmeng666_research.py`; browser screenshot testing is optional and must be identified as `NOT_RUN` when unavailable.
+- After a change of a kit, a port or a recipe: `python scripts/visual_regression.py <commit before it>` shows every page that looks different (a few minutes, nothing is kept in Git), `python scripts/qa_touch.py` asks for taps, swipes and sizes on an emulated phone and tablet.
 - Pilot a single isolated feature with synthetic evidence, clear rollback conditions and project-specific QA. Follow target repository coordination rules before editing it.
 
 ### dchantlos source research (not a reusable component)

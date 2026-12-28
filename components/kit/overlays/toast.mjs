@@ -27,10 +27,12 @@ export function createToaster(options) {
   region.append(list); doc.body.append(polite, urgent, region);
   const live = new Map(); // node → { left, since, timer }
   let held = false; let back = null;
+  // A finger that is gone leaves :hover on what it touched until the next touch elsewhere: that is no pointer on the message.
+  let lifted = false; const over = (node) => !lifted && node.matches(':hover');
   const run = (node) => { const t = live.get(node); if (!t || t.left === Infinity || t.timer) return; t.since = performance.now(); t.timer = setTimeout(() => remove(node), Math.min(t.left, 2 ** 31 - 1)); }; // a longer timer would run at once
   const stop = (node) => { const t = live.get(node); if (!t?.timer) return; clearTimeout(t.timer); t.timer = 0; t.left = Math.max(800, t.left - (performance.now() - t.since)); };
   // The region itself takes the focus from a press beside a button, and in Safari from every press: that is nobody reading.
-  const settle = () => { const hold = doc.hidden || region.matches(':hover') || (region.contains(doc.activeElement) && doc.activeElement !== region); if (hold === held) return; held = hold; for (const n of live.keys()) (held ? stop : run)(n); };
+  const settle = () => { const hold = doc.hidden || over(region) || (region.contains(doc.activeElement) && doc.activeElement !== region); if (hold === held) return; held = hold; for (const n of live.keys()) (held ? stop : run)(n); };
   const remove = (node) => {
     if (!live.has(node)) return;
     stop(node); live.delete(node);
@@ -56,7 +58,7 @@ export function createToaster(options) {
   const say = (where, words, node) => { waiting.get(where).push({ words, node }); if (!busy.has(where)) speak(where); };
   const onFocus = (event) => { if (!region.contains(event.relatedTarget)) back = event.relatedTarget; settle(); };
   const later = () => setTimeout(settle, 0);
-  region.addEventListener('pointerenter', settle); region.addEventListener('pointerleave', later); region.addEventListener('focusin', onFocus); region.addEventListener('focusout', later); doc.addEventListener('visibilitychange', settle);
+  region.addEventListener('pointerenter', () => { lifted = false; settle(); }); region.addEventListener('pointerleave', (event) => { lifted = event.pointerType === 'touch'; later(); }); region.addEventListener('focusin', onFocus); region.addEventListener('focusout', later); doc.addEventListener('visibilitychange', settle);
   return {
     show(message) {
       const m = typeof message === 'string' ? { text: message } : message ?? {};
@@ -74,7 +76,7 @@ export function createToaster(options) {
       live.set(node, { left: m.duration ?? (stays ? Infinity : Math.max(duration, m.text.length * 50)), timer: 0, since: 0 });
       list.append(node);
       // Full: the oldest message that may leave by itself goes, but not one that the reader is on.
-      while (live.size > limit) { const old = [...live.keys()].find((n) => n !== node && live.get(n).left !== Infinity && !n.matches(':hover') && !n.contains(doc.activeElement)); if (!old) break; remove(old); }
+      while (live.size > limit) { const old = [...live.keys()].find((n) => n !== node && live.get(n).left !== Infinity && !over(n) && !n.contains(doc.activeElement)); if (!old) break; remove(old); }
       if (!region.matches(':popover-open')) region.showPopover();
       settle(); if (!held) region.scrollTop = region.scrollHeight;
       say(kind === 'error' ? urgent : polite, m.text, node);

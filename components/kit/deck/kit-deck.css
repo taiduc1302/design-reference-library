@@ -38,7 +38,7 @@
 .kk .kk-points li::marker { color: var(--kk-accent); }
 .kk ol.kk-steps { flex: 1; list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-content: center; counter-reset: step; }
 .kk .kk-steps li { counter-increment: step; position: relative; padding: 1.5em 1.2em 0 0; border-top: 3px solid var(--kk-text); }
-.kk .kk-steps li::before { content: counter(step); position: absolute; top: -0.85em; left: 0; width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--kk-text); color: var(--kk-surface); font-size: 0.8em; font-weight: 700; line-height: 1.6em; text-align: center; }
+.kk .kk-steps li::before { content: counter(step); position: absolute; top: -0.85em; left: 0; width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--kk-text); color: var(--kk-surface); font-size: 0.8em; font-weight: 700; line-height: 1.6em; text-align: center; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } /* a number in a drawn circle keeps its size, the words beside it grow */
 .kk .kk-steps h3, .kk .kk-compare h3 { font-weight: 700; font-size: 1.1em; line-height: 1.3; }
 .kk .kk-steps .kk-text { font-size: 0.85em; color: var(--kk-muted); margin-top: 0.3em; }
 .kk .kk-number { flex: 1; display: flex; flex-direction: column; justify-content: center; }
@@ -66,6 +66,8 @@
 .kk .kp-table :is(th, td) { padding: 0.6em 1em 0.6em 0; text-align: left; vertical-align: top; font-weight: 400; border-bottom: 1px solid var(--kk-line); }
 .kk .kp-table thead th { font-size: 0.75em; font-weight: 600; color: var(--kk-muted); border-bottom: 2px solid var(--kk-text); vertical-align: bottom; }
 .kk .kp-table .kp-right { text-align: right; white-space: nowrap; padding-right: 0; font-variant-numeric: tabular-nums; } /* not everywhere: it widens hyphens too */
+.kk .kp-table .kp-right + * { padding-left: 1em; } /* or a number and what follows it in a full table read as one */
+.kk .kp-table thead .kp-right + * { padding-left: 1.3333em; } /* as wide as the gap below it: the letters are smaller here */
 .kk .kp-table tbody th { font-weight: 600; }
 .kk .kp-table .kp-total > * { font-weight: 700; }
 
@@ -86,10 +88,12 @@
 .kk .kk-bar[hidden] { display: none; }
 .kk[data-quiet][data-mode='present'] .kk-bar { opacity: 0; }
 .kk[data-quiet][data-mode='present'] { cursor: none; }
-.kk .kk-bar:is(:hover, :focus-within) { opacity: 1 !important; }
+.kk .kk-bar:has(:focus-visible) { opacity: 1 !important; }
+@media (hover: hover) { .kk .kk-bar:hover { opacity: 1 !important; } } /* a finger leaves :hover behind */
 .kk .kk-count { font-variant-numeric: tabular-nums; padding: 0 0.375rem; font-size: 0.8125rem; white-space: nowrap; }
 .kk .kk-bar button { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0; border: 0; border-radius: 0.375rem; background: none; color: inherit; cursor: pointer; }
 .kk .kk-bar button[hidden] { display: none; }
+@media (pointer: coarse) { .kk .kk-bar button { width: 2.75rem; height: 2.75rem; } }
 .kk .kk-bar button:hover { background: var(--kk-soft); }
 .kk .kk-bar button:disabled { color: var(--kk-quiet); cursor: default; background: none; }
 .kk .kk-bar button[aria-pressed='true'] { background: var(--kk-text); color: var(--kk-surface); }
@@ -104,7 +108,7 @@
 
 /* Read, where the place is narrower than a phone held upright: the canvas becomes a page. */
 @container (max-width: 39.99rem) {
-  .kk[data-mode='read'] .kk-canvas { aspect-ratio: auto; font-size: 1rem; }
+  .kk[data-mode='read'] .kk-canvas { aspect-ratio: auto; font-size: 1rem; overflow-x: auto; } /* a table in letters of twice the size is wider than a telephone */
   .kk[data-mode='read'] .kk-slide--figure .kp-figure { min-height: 0; }
   .kk[data-mode='read'] .kp-figure > .kc { zoom: normal; }
   .kk[data-mode='read'] .kk-in { margin: 1.75rem 1.125rem 2.25rem; }
@@ -117,6 +121,7 @@
   .kk[data-mode='read'] :is(.kp-figure > figcaption, .kk-source, .kk-page) { font-size: 0.75rem; }
   .kk[data-mode='read'] .kp-table { font-size: 0.875rem; }
   .kk[data-mode='read'] .kp-table thead th { font-size: 0.75rem; }
+  .kk[data-mode='read'] .kp-table thead .kp-right + * { padding-left: 0.875rem; }
   .kk[data-mode='read'] ol.kk-steps { grid-auto-flow: row; gap: 1rem; }
   .kk[data-mode='read'] .kk-steps li { border-top: 0; border-left: 3px solid var(--kk-text); padding: 0 0 0 1.5rem; }
   .kk[data-mode='read'] .kk-steps li::before { top: 0; left: calc(-1.5px - 0.8em); } /* its middle on the middle of the line */

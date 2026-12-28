@@ -338,7 +338,11 @@ export function mountReportShell(target, input, opts = {}) {
       if (el.tagName === 'A' && !el.getAttribute('href')?.startsWith('#')) return; // a real link navigates
       event.preventDefault();
       opts.onNavigate?.(el.dataset.page);
-    } else if (el.dataset.action) opts.onAction?.(el.dataset.action);
+    } else if (el.dataset.action) {
+      // Safari gives a button no focus from the mouse; without it a closed pane would not know where to give the focus back.
+      if (!el.closest('.kd-panel')) el.focus({ preventScroll: true });
+      opts.onAction?.(el.dataset.action);
+    }
   };
   target.addEventListener('click', onClick);
   const unwire = [

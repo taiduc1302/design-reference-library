@@ -22,6 +22,20 @@ export function startPlayer(root, options) {
   let mode = options?.mode ?? (root.clientWidth < NARROW ? 'read' : 'present');
   let quiet = 0; let held = Boolean(options?.mode);
 
+  // While the slides are a page to read, one rule says which one is shown: the slide in view. It is looked up at every scroll, whoever moved the page: the reader, the browser after a reload, an address. When the telephone is turned, the slide seen before counts.
+  let put = at; let pane = doc; let width = root.clientWidth; // the slide put in place last, what scrolls the deck, the width at which slides are looked up
+  const view = () => { const page = pane === doc; const box = page ? doc.scrollingElement : pane; const high = page ? win.innerHeight : box.clientHeight; return { top: page ? 0 : box.getBoundingClientRect().top, high, end: box.scrollTop + high >= box.scrollHeight - 2 }; };
+  const half = (e, { top, high } = view()) => { const r = e.getBoundingClientRect(); return Math.min(r.bottom, top + high) - Math.max(r.top, top) >= Math.min(r.height, high) / 2; }; // it is half seen, or fills half of the window
+  const seen = () => {
+    const v = view(); if (!half(root, v)) return at; // something else is read
+    // At the end of the page a slide may be too low to reach the top: the one that was put there counts as long as it is seen from its beginning, else the last one.
+    if (v.end) { const y = slides[put].getBoundingClientRect().top; return y > v.top - 2 && y < v.top + v.high ? put : slides.length - 1; }
+    const i = slides.findIndex((s) => half(s, v)); return i < 0 ? at : i;
+  };
+  const look = () => { if (mode !== 'read' || root.clientWidth !== width) return; const i = seen(); if (i !== at) { at = i; show(); locate(); } };
+  const onScroll = (event) => { if (event.target !== doc && !event.target.contains(root)) return; pane = event.target; look(); };
+  const bring = () => { put = at; (mode === 'present' ? root : slides[at]).scrollIntoView(mode === 'overview' ? { block: 'nearest' } : { block: mode === 'read' ? 'start' : 'nearest', behavior: 'instant' }); };
+
   const show = () => {
     const had = root.contains(doc.activeElement);
     root.dataset.mode = mode;
@@ -44,23 +58,24 @@ export function startPlayer(root, options) {
   const go = (i) => {
     const next = Math.max(0, Math.min(i, slides.length - 1));
     if (next === at) return;
-    at = next; show();
-    if (mode !== 'present') slides[at].scrollIntoView({ block: 'nearest' });
+    const here = half(root); at = next; show();
+    if (mode !== 'present' || here && !half(root)) bring(); // Safari follows the address once more, to the slide that is hidden now: to the top of the page
     locate();
   };
   const setMode = (next) => {
     mode = next; show();
     if (mode === 'overview') slides[at].focus({ preventScroll: true });
-    if (mode !== 'present') slides[at].scrollIntoView({ block: 'nearest' });
+    if (mode !== 'present') bring();
   };
-  const wake = () => { root.removeAttribute('data-quiet'); win.clearTimeout(quiet); quiet = win.setTimeout(() => { if (mode === 'present' && !bar.matches(':focus-within, :hover')) root.setAttribute('data-quiet', ''); }, 2500); };
+  let finger = false; // it leaves :hover behind on the button it pressed
+  const wake = (event) => { if (event?.pointerType) finger = event.pointerType === 'touch'; root.removeAttribute('data-quiet'); win.clearTimeout(quiet); quiet = win.setTimeout(() => { if (mode === 'present' && !bar.querySelector(':focus-visible') && !(bar.matches(':hover') && !finger)) root.setAttribute('data-quiet', ''); }, 2500); };
   const doIt = {
     previous: () => go(at - 1), next: () => go(at + 1), overview: () => setMode(mode === 'overview' ? 'present' : 'overview'),
     notes: () => { root.toggleAttribute('data-notes'); show(); },
     fullscreen: () => { if (doc.fullscreenElement) doc.exitFullscreen(); else root.requestFullscreen?.().catch(() => {}); },
   };
   const pick = (event) => { const s = event.target.closest?.('.kk-slide'); if (mode !== 'overview' || !s) return false; at = slides.indexOf(s); setMode('present'); locate(); return true; };
-  const onKey = (event) => {
+  const onKey = (event) => { unseen = false;
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || mode === 'read') return;
     if (keys !== 'page' && !root.contains(event.target)) return;
     const el = event.target;
@@ -77,19 +92,27 @@ export function startPlayer(root, options) {
     if (mode === 'overview') slides[at].focus({ preventScroll: true });
     event.preventDefault(); wake();
   };
-  const onClick = (event) => { const b = event.target.closest('[data-do]'); if (b && bar.contains(b)) doIt[b.dataset.do](); else if (!event.target.closest('a[href], button')) pick(event); };
+  let unseen = false; // the touch that brings the faded bar back presses no button of it. A click that comes without a finger (detail 0, as from a screen reader) counts
+  const onClick = (event) => { const lost = unseen && event.detail > 0; unseen = false; if (lost && bar.contains(event.target)) return; const b = event.target.closest('[data-do]'); if (b && bar.contains(b)) doIt[b.dataset.do](); else if (!event.target.closest('a[href], button')) pick(event); };
   let from = null;
-  const onDown = (event) => { wake(); from = event.pointerType === 'mouse' || mode !== 'present' ? null : [event.clientX, event.clientY]; };
+  const onDown = (event) => { unseen = event.pointerType === 'touch' && root.hasAttribute('data-quiet'); wake(event); from = event.pointerType === 'mouse' || mode !== 'present' ? null : [event.clientX, event.clientY]; };
   const onUp = (event) => { if (!from) return; const [dx, dy] = [event.clientX - from[0], event.clientY - from[1]]; from = null; if (Math.abs(dx) > 48 && Math.abs(dx) > 2 * Math.abs(dy)) go(at + (dx < 0 ? 1 : -1)); };
-  const onHash = () => { const i = slides.findIndex((s) => `#${s.id}` === win.location.hash); if (i >= 0) { at = i; show(); if (mode !== 'present') slides[at].scrollIntoView({ block: 'nearest' }); } };
+  const onHash = () => { const i = slides.findIndex((s) => `#${s.id}` === win.location.hash); if (i >= 0) { at = i; show(); bring(); } };
+  // Another width: the slide that was read is shown, the slide that was shown stands at the top of the window. A deck that is not in view leaves the page and the address as they are.
+  const refit = () => {
+    const next = held ? mode : root.clientWidth < NARROW ? 'read' : mode === 'read' ? 'present' : mode; const turned = root.clientWidth !== width; width = root.clientWidth;
+    if (next !== mode) { const here = half(root); mode = next; show(); if (here) { bring(); locate(); } return; }
+    if (mode !== 'read') return;
+    if (turned) { if (seen() !== at) bring(); } else if (!half(slides[at])) look(); // turned, but still too narrow for slides; or the page has grown while it loads
+  };
   // The width of its place decides between slides and reading, unless the caller asked for a mode.
   let sized = 0;
-  const watch = typeof win.ResizeObserver === 'function' ? new win.ResizeObserver(() => { win.cancelAnimationFrame(sized); sized = win.requestAnimationFrame(() => { if (held) return; const narrow = root.clientWidth < NARROW; if (narrow !== (mode === 'read')) { mode = narrow ? 'read' : 'present'; show(); } }); }) : null; // in the next frame: a change of the layout inside the observer is an error in Safari's console
+  const watch = typeof win.ResizeObserver === 'function' ? new win.ResizeObserver(() => { win.cancelAnimationFrame(sized); sized = win.requestAnimationFrame(refit); }) : null; // in the next frame: a change of the layout inside the observer is an error in Safari's console
 
-  const listeners = [[doc, 'keydown', onKey], [root, 'click', onClick], [root, 'pointerdown', onDown], [root, 'pointerup', onUp], [root, 'pointercancel', () => { from = null; }], [root, 'pointermove', wake], [root, 'focusin', wake], ...(address ? [[win, 'hashchange', onHash]] : [])];
-  for (const [on, name, run] of listeners) on.addEventListener(name, run);
+  const listeners = [[doc, 'keydown', onKey], [root, 'click', onClick], [root, 'pointerdown', onDown], [root, 'pointerup', onUp], [root, 'pointercancel', () => { from = null; }], [root, 'pointermove', wake], [root, 'focusin', wake], [doc, 'scroll', onScroll, true], ...(address ? [[win, 'hashchange', onHash]] : [])];
+  for (const [on, name, run, all] of listeners) on.addEventListener(name, run, all); // all: also what scrolls inside the page
   if (address && win.location.hash) onHash();
-  show(); wake(); watch?.observe(root);
+  show(); if (win.scrollY) look(); wake(); watch?.observe(root); // the browser may have put the page back already
   return {
     go, setMode(next) { held = next === 'read'; setMode(next); }, next: doIt.next, previous: doIt.previous,
     get index() { return at; }, get mode() { return mode; },
@@ -97,9 +120,9 @@ export function startPlayer(root, options) {
     replace(other) {
       const had = root.contains(doc.activeElement);
       Object.assign(root.dataset, { theme: other.dataset.theme, countLabel: other.dataset.countLabel }); root.replaceChildren(...other.childNodes);
-      find(); at = Math.min(at, slides.length - 1); show(); keep(had); locate();
+      find(); at = Math.min(at, slides.length - 1); show(); keep(had); locate(); put = Math.min(put, slides.length - 1);
     },
-    destroy() { root.removeAttribute('tabindex'); watch?.disconnect(); win.cancelAnimationFrame(sized); win.clearTimeout(quiet); for (const [on, name, run] of listeners) on.removeEventListener(name, run); },
+    destroy() { root.removeAttribute('tabindex'); watch?.disconnect(); win.cancelAnimationFrame(sized); win.clearTimeout(quiet); for (const [on, name, run, all] of listeners) on.removeEventListener(name, run, all); },
   };
 }
 

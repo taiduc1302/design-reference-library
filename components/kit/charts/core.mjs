@@ -287,7 +287,7 @@ let mounts = 0;
 /**
  * Mount a chart built by `build(data, options, env)` → { html, canvas, width, height, points, hit, duration }, and for
  * some charts pick(x, y) → index of the point there, or -1, and keys: { ArrowRight: 7, … } (points per key press).
- * Adds: pointer and keyboard tooltips (arrow keys, Home/End, Escape), a focus cursor, a polite live region,
+ * Adds: pointer, touch (a tap) and keyboard tooltips (arrow keys, Home/End, Escape), a focus cursor, a polite live region,
  * responsive width (when options.width is not set), the style's entrance motion unless reduced motion is on.
  * Returns { update(data, options?), destroy() }.
  */
@@ -428,8 +428,11 @@ export function mountChart(fn, build, target, data, options = {}) {
     return model.hit === 'x' || bestD <= (model.hitRadius ?? 28) ? best : -1;
   }
 
-  const onMove = (ev) => { if (viaKeyboard && ev.movementX === 0 && ev.movementY === 0) return; viaKeyboard = false; const i = nearest(ev); if (i < 0) hide(); else if (i !== active) show(i, false); };
-  const onLeave = () => { if (!viaKeyboard) hide(); };
+  // A finger has no hover: a tap shows the value and leaves it, a tap on the same mark or beside the chart takes it away. A finger that moves is scrolling the page.
+  const onTap = (ev) => { if (ev.pointerType !== 'touch') return; viaKeyboard = false; const i = nearest(ev); if (i < 0 || i === active) hide(); else show(i, true); };
+  const onBeside = (ev) => { if (ev.pointerType === 'touch' && active >= 0 && !target.contains(ev.target)) hide(); };
+  const onMove = (ev) => { if (ev.pointerType === 'touch') return; if (viaKeyboard && ev.movementX === 0 && ev.movementY === 0) return; viaKeyboard = false; const i = nearest(ev); if (i < 0) hide(); else if (i !== active) show(i, false); };
+  const onLeave = (ev) => { if (!viaKeyboard && ev.pointerType !== 'touch') hide(); };
   const onKey = (ev) => {
     const plot = ev.target.closest?.('.kc__plot');
     const n = model?.points?.length ?? 0;
@@ -461,6 +464,8 @@ export function mountChart(fn, build, target, data, options = {}) {
   const onFonts = () => { doc.fonts.ready.then(() => { if (!gone && state.options.style === 'plain' && build(state.data, state.options, env()).canvas !== model.canvas) paint(); }); };
   target.addEventListener('pointermove', onMove);
   target.addEventListener('pointerleave', onLeave);
+  target.addEventListener('pointerup', onTap);
+  doc.addEventListener('pointerdown', onBeside);
   target.addEventListener('keydown', onKey);
   target.addEventListener('focusout', onFocusOut);
   mq?.addEventListener?.('change', onMotion);
@@ -487,6 +492,8 @@ export function mountChart(fn, build, target, data, options = {}) {
       doc.fonts?.removeEventListener?.('loading', onFonts);
       target.removeEventListener('pointermove', onMove);
       target.removeEventListener('pointerleave', onLeave);
+      target.removeEventListener('pointerup', onTap);
+      doc.removeEventListener('pointerdown', onBeside);
       target.removeEventListener('keydown', onKey);
       target.removeEventListener('focusout', onFocusOut);
       target.replaceChildren();

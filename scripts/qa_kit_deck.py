@@ -214,6 +214,22 @@ def main() -> None:
         check('a tap brings the bar back', faded and comes(page, f"{FADED} === '1'") and page.evaluate('window.deck.player.index') == 1, faded)
         page.close()
 
+        # A number stands at the right end of its cell and a text at the left of the next one: without a gap the two read as one word.
+        page = open_page()
+        page.evaluate("""() => window.deck.update({ title: 'T', slides: [{ layout: 'table', title: 'The northern line loses most', table: { columns: ['Quay', { label: 'Trips 2025', align: 'right' }, { label: 'Trips 2026', align: 'right' }, 'What changes', { label: 'Boats', align: 'right' }, 'Crew'],
+            rows: [['North Quay', '12,480', '11,204', 'One boat fewer from November', '2', 'Day and night'], ['Lighthouse', '9,310', '9,122', 'The last boat at nine', '1', 'Day']] } }] })""")
+        gaps = page.evaluate("""() => { const words = (c) => { const r = document.createRange(); r.selectNodeContents(c); return r.getBoundingClientRect(); };
+            return [...document.querySelectorAll('.kp-table tr')].flatMap((tr) => [...tr.children].slice(1).map((c, i) => Math.round(words(c).left - words(tr.children[i]).right))); }""")
+        check('two cells of a table never touch, whatever stands in them', len(gaps) == 15 and min(gaps) >= 16, gaps)
+        page.screenshot(path=str(OUT / 'table.png'))
+        starts = []
+        for width in (1280, 390):
+            page.set_viewport_size({'width': width, 'height': 720})
+            page.wait_for_function(f"document.querySelector('.kk').dataset.mode === '{'read' if width < 640 else 'present'}'")
+            starts += page.evaluate("""() => { const left = (c) => { const r = document.createRange(); r.selectNodeContents(c); return r.getBoundingClientRect().left; }; const rows = [...document.querySelectorAll('.kp-table tr')]; return [0, 3, 5].map((i) => Math.max(...rows.map((r) => left(r.children[i]))) - Math.min(...rows.map((r) => left(r.children[i])))); }""")
+        check('the head of a column of words begins where its words begin, as a slide and as a page', max(starts) < 1, starts)
+        page.close()
+
         for query in ('', '?theme=dark'):
             page = open_page(query=query)
             page.evaluate("window.deck.player.setMode('read')")

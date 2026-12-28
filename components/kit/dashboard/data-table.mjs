@@ -333,19 +333,32 @@ export function mountDataTable(target, input, opts = {}) {
   const stem = idPrefixOf(opts, 'kd-table');
   const withState = (state) => ({ ...current, state });
   const root = () => target.querySelector('.kd-table');
-  // The region scrolls sideways only when the columns need more room: then it is a Tab stop.
-  const fit = () => {
-    const scroller = target.querySelector('.kd-table__scroll');
+  // The region scrolls sideways only when the columns need more room: then it is a Tab stop, and what gets the focus under the columns that stay is scrolled out beside them.
+  const region = () => target.querySelector('.kd-table__scroll');
+  const fit = (left) => {
+    const scroller = region();
     if (!scroller) return;
     if (scroller.scrollWidth > scroller.clientWidth + 1) scroller.setAttribute('tabindex', '0'); else scroller.removeAttribute('tabindex');
+    const stay = root().hasAttribute('data-sticky-first') ? [...scroller.querySelectorAll('thead :is(.kd-table__sel, .kd-table__first)')] : [];
+    scroller.style.scrollPaddingLeft = stay.length ? `${stay.reduce((sum, th) => sum + th.offsetWidth, 0)}px` : '';
+    if (left > 0) scroller.scrollLeft = left; // drawn anew: the reader stays at the columns he was reading
+  };
+  // The browser scrolls to a button that is wholly hidden, and leaves one that is half under the columns that stay. For the keyboard only: from under a mouse the button would go away before the click.
+  const onFocus = ({ target: el }) => {
+    const scroller = region(); if (!scroller?.contains(el) || el === scroller || !el.matches(':focus-visible') || root().hasAttribute('data-sticky-first') && el.closest('.kd-table__sel, .kd-table__first')) return;
+    const box = scroller.getBoundingClientRect(); const size = box.width / scroller.offsetWidth || 1; const r = el.getBoundingClientRect(); // the report shell draws its page smaller
+    const left = box.left + (parseFloat(scroller.style.scrollPaddingLeft) || 0) * size; const right = box.left + scroller.clientWidth * size;
+    const by = r.left < left || r.width > right - left ? r.left - left : Math.max(0, r.right - right);
+    if (by) scroller.scrollLeft += by / size;
   };
   const mixed = () => { const box = target.querySelector('[data-table-select-page]'); if (box) box.indeterminate = box.hasAttribute('data-mixed'); };
   function paintAll() {
+    const left = region()?.scrollLeft;
     const tpl = doc.createElement('template');
     tpl.innerHTML = host(tableHtml(view, stem, opts), { item: 'data-table', boxClass: 'kd-box--table' }, opts); // every caller value is escaped
     target.replaceChildren(tpl.content);
     mixed();
-    fit();
+    fit(left);
   }
   /** After an interaction only the rows, the pager and the status change: the filter field keeps its caret. */
   function paintLive() {
@@ -353,6 +366,7 @@ export function mountDataTable(target, input, opts = {}) {
     if (!live) { paintAll(); return; }
     const active = doc.activeElement;
     const key = active && live.contains(active) ? active.getAttribute('data-kd-focus') : null;
+    const left = region()?.scrollLeft;
     const tpl = doc.createElement('template');
     tpl.innerHTML = liveHtml(view, stem);
     live.replaceChildren(tpl.content);
@@ -362,7 +376,7 @@ export function mountDataTable(target, input, opts = {}) {
     const sortby = target.querySelector('[data-table-sortby]');
     if (sortby) sortby.value = view.state.sort ? `${view.state.sort.key}:${view.state.sort.dir}` : '';
     mixed();
-    fit();
+    fit(left);
     if (key !== null) {
       const again = [...live.querySelectorAll('[data-kd-focus]')].find((el) => el.getAttribute('data-kd-focus') === key);
       (again ?? (key === 'clear' ? target.querySelector('[data-table-filter]') : live.querySelector('[data-kd-focus]')))?.focus();
@@ -396,7 +410,8 @@ export function mountDataTable(target, input, opts = {}) {
   target.addEventListener('click', onClick);
   target.addEventListener('input', onInput);
   target.addEventListener('change', onChangeEvent);
-  const ro = typeof win?.ResizeObserver === 'function' ? new win.ResizeObserver(fit) : null;
+  target.addEventListener('focusin', onFocus);
+  const ro = typeof win?.ResizeObserver === 'function' ? new win.ResizeObserver(() => fit()) : null;
   paintAll();
   ro?.observe(target);
   return {
@@ -417,7 +432,7 @@ export function mountDataTable(target, input, opts = {}) {
       if (key !== null) [...target.querySelectorAll('[data-kd-focus]')].find((el) => el.getAttribute('data-kd-focus') === key)?.focus();
     },
     state: () => view.state,
-    destroy() { ro?.disconnect(); target.removeEventListener('click', onClick); target.removeEventListener('input', onInput); target.removeEventListener('change', onChangeEvent); target.replaceChildren(); },
+    destroy() { ro?.disconnect(); target.removeEventListener('click', onClick); target.removeEventListener('input', onInput); target.removeEventListener('change', onChangeEvent); target.removeEventListener('focusin', onFocus); target.replaceChildren(); },
   };
 }
 
