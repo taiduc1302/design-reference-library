@@ -336,7 +336,7 @@ What you can rely on (after `mountPeachesDashboard`):
 - `prefers-reduced-motion: reduce` shows drawn lines, fades and bars in their final state and stops the waffle's 5-second advance; `forced-colors: active` is styled.
 
 Known gaps:
-- In a narrow trend chart (the stack at 390 px) the labels that would run into each other are left out; the tooltip still gives every year (deviation D18).
+- In a narrow trend chart (the stack at 390 px) the labels that would run into each other are left out; the tooltip still gives every year (deviation D18). Two changes below the years that would touch stand on two lines, and a third that finds no room is left out (D19).
 - The tile map carries values as colour only; the numbers are in the Tabular View.
 - Not run: screen readers, Firefox, Safari, a real Windows contrast theme.
 

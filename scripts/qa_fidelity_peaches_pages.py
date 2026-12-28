@@ -528,22 +528,27 @@ def behaviour(browser, base, harness, report, block_foreign):
     overlaps = """() => {
       const svg = document.querySelector("[data-chart='trend'] svg");
       if (!svg) return ['no trend chart'];
+      if (svg.getBoundingClientRect().width > innerWidth - 20) return ['the chart is not narrow'];
       const box = (el) => { const r = el.getBoundingClientRect(); return { text: el.textContent, l: r.left, r: r.right, t: r.top, b: r.bottom }; };
       const texts = [...svg.querySelectorAll('text')];
       const years = texts.filter((t) => t.classList.contains('wt-yr')).map(box);
       const values = texts.filter((t) => !t.classList.contains('wt-yr') && !t.closest('.wt-tip-box') && t.getAttribute('font-size') === '10px').map(box);
       const pills = [...svg.querySelectorAll('.wt-tip-box rect')].map(box);
+      // The changes below the years: a covered sign turns a fall into a rise, so here nothing may touch.
+      const changes = texts.filter((t) => t.getAttribute('font-size') === '7px' && t.getAttribute('font-weight') === '600').map((t) => ({ ...box(t), y: Number(t.getAttribute('y')) }));
       const hit = (a, b) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > 0.5 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 0.5;
       const out = [];
       for (const list of [years, values]) for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) if (hit(list[i], list[j])) out.push(list[i].text + ' on ' + list[j].text);
+      for (let i = 0; i < changes.length; i++) for (let j = i + 1; j < changes.length; j++) if (Math.abs(changes[i].y - changes[j].y) < 6 && Math.min(changes[i].r, changes[j].r) > Math.max(changes[i].l, changes[j].l)) out.push(changes[i].text + ' on ' + changes[j].text);
+      if (changes.length < 2) out.push('no changes below the years found');
       for (const v of values) for (const p of pills) if ((v.l + v.r) / 2 > p.l && (v.l + v.r) / 2 < p.r && hit(v, p)) out.push(v.text + ' under a call-out');
       if (!years.length || !pills.length) out.push('no year labels or call-outs found');
       return out;
     }"""
-    for width in (390, 320):
-        for metric in (None, 'Export Value', 'Trade Balance'):
+    for width in (430, 390, 360, 320):
+        for metric in (None, 'Export Value', 'Import Value', 'Trade Balance'):
             pg = browser.new_context(viewport={'width': width, 'height': 900}).new_page()
-            pg.goto(f'{base}{harness}?state=base&page=Overview', wait_until='networkidle')
+            pg.goto(f'{base}{DIR}/demo.html?state=base&page=Overview', wait_until='networkidle')  # the harness holds the page at 1280 px
             pg.wait_for_timeout(800)
             if metric:
                 pg.locator(f".wopd-bs__cell[data-value='{metric}']").first.click()

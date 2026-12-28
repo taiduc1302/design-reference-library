@@ -83,6 +83,33 @@ test('trend chart: in a narrow chart labels that would run into each other are l
   }
 });
 
+test('trend chart: the changes below the years never cover the sign or a digit of one another, also with long numbers (PPG-11)', () => {
+  const below = (svg) => [...svg.matchAll(/<text x="([\d.]+)" y="([\d.]+)"[^>]*font-size="7px" font-weight="600"[^>]*>([^<]*)<\/text>/g)].map(([, x, y, text]) => ({ x: Number(x), y: Number(y), text }));
+  // Width in Jost semibold, measured in Chromium in parts of the font size.
+  const WIDTH = { 0: 0.643, 1: 0.491, 2: 0.629, 3: 0.597, 4: 0.662, 5: 0.62, 6: 0.64, 7: 0.579, 8: 0.602, 9: 0.64, '.': 0.315, '+': 0.656, '-': 0.219, '%': 0.867 };
+  const half = (t) => [...t.text].reduce((w, c) => w + WIDTH[c], 0) * 3.5;
+  const touching = (list) => list.flatMap((a, i) => list.slice(i + 1).filter((b) => Math.abs(a.y - b.y) < 6 && Math.abs(a.x - b.x) < half(a) + half(b) + 0.5).map((b) => `${a.text} on ${b.text}`));
+  let seed = 11; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const series = ['Production', 'Export Value', 'Import Value', 'Trade Balance'].map((m) => overviewTrend(model, ctx, m));
+  for (let k = 0; k < 120; k += 1) series.push({ vals: Array.from({ length: 15 }, () => (k % 3 ? 20 + rnd() ** 4 * 60000 : (rnd() - 0.5) * 10 ** (1 + rnd() * 6))), years: Array.from({ length: 15 }, (_, i) => 2010 + i), isProd: k % 3 > 0, isBalance: k % 3 === 0 });
+  for (const [W, H] of [[566, 191], [374, 118], [334, 118], [264, 118]]) {
+    let drawn = 0; let marks = 0;
+    for (const [i, t] of series.entries()) {
+      const { svg, meta } = buildTrendSvg(t, W, H); const list = below(svg);
+      assert.deepEqual(touching(list), [], `series ${i} at ${W}`);
+      assert.ok(list.every((l) => l.y <= H - 3), 'inside the picture');
+      if (i < 4) assert.equal(list.length, Object.keys(meta.yoyMarks).length, `series ${i} at ${W}: with the numbers of the report every change is still there`);
+      if (i < 4 && W === 566) assert.ok(list.every((l) => l.y === H - 40 + 29), 'at the size of the report all on the line of the measure');
+      drawn += list.length; marks += Object.keys(meta.yoyMarks).length;
+    }
+    assert.ok(drawn > marks * 0.85, `${W}: ${drawn} of ${marks} drawn`);
+  }
+  // The 0 of the balance axis does not stand on the sign of the first value either.
+  const vals = [-800000, 900000, 200000, -900000, ...Array(11).fill(100000)]; const t = { vals, years: vals.map((_, i) => 2010 + i), isProd: false, isBalance: true };
+  const first = /<text x="48" y="([\d.]+)" text-anchor="middle"[^>]*font-size="10px"/.exec(buildTrendSvg(t, 334, 118).svg); const zero = /y="([\d.]+)" text-anchor="end"/.exec(buildTrendSvg(t, 334, 118).svg);
+  assert.ok(!first || !zero || Math.abs(first[1] - zero[1]) > 7, `first value at ${first?.[1]}, 0 at ${zero?.[1]}`);
+});
+
 test('trend chart: same marks as the measure script', () => {
   const t = overviewTrend(model, ctx, 'Production');
   const { svg, meta } = buildTrendSvg(t, 566, 191);
