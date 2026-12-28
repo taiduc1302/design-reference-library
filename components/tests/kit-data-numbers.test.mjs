@@ -363,6 +363,12 @@ test('1.234 or 1234: an account 101.200.500, a telephone, a subnet or a list of 
   // What counts up, whatever its name is.
   ['Teil;Menge / 1.200.500;1.250 / 1.200.510;2.310 / 1.200.520;3.120 / 1.300.100;2.310', 'Teil 1200500, Menge 1250 ?'],
   ['Rooms;Sales / 101,102,103;1.234 / 201,202,203;2.345', 'Rooms 101102103, Sales 1.234 ?'],
+  // One odd cell among them proves nothing either, two do, and so does an amount with a comma behind the points.
+  ['Konto;Load / 892.830.615;24.394 / 12.991.496;76.974 / 946.113.326;23.191 / 9,99;39.481', 'Konto 892830615, Load 24394 ?'],
+  ['Phone;Load / 683.379.253;24.394 / 1.2.3;76.974 / 961.757.716;23.191 / 217.536.838;39.481', 'Phone 683.379.253 !, Load 24394 ?'],
+  ['Phone;Load / 683.379.253;24.394 / 961.757.716;23.191 / 9,99;39.481', 'Phone 683379253, Load 24394 ?'],
+  ['Account;Load / 683.379.253;24.394 / 961.757.716;23.191 / 9,99;39.481 / 12,75;1.250', 'Account 683379253, Load 24394'],
+  ['Umsatz;Menge / 101.200.500;1.250 / 230.100.400;2.310 / 1.234,50;1.900', 'Umsatz 101200500, Menge 1250'],
   // Amounts: one of them is smaller, or they do not count up. A total proves its own column beside accounts.
   ['Land;Umsatz;Menge / A;101.200.500;1.250 / B;84.210.300;2.310', 'Land A, Umsatz 101200500, Menge 1250'],
   ['Land;Umsatz;Menge / A;101.200.500;1.250 / B;-84.210;2.310 / C;230.100.400;1.310', 'Land A, Umsatz 101200500, Menge 1250'],

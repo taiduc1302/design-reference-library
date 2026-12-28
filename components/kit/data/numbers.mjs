@@ -176,11 +176,13 @@ function rising(cells) {
 
 /**
  * Whether 101.200.500 may be an account, a part, a telephone or a subnet, and 101,102,103 a list of rooms: the name of the column
- * says so, or three digits stand in front in every cell, or they count up. An amount has 84.210 or 1.024.621 beside it.
+ * says so, or three digits stand in front in every cell, or those with points count up. An amount has 84.210 or 1.024.621 beside it.
+ * A single cell of another form, such as 9,99, may be a slip and does not make numbers of them.
  */
-function groupedNames(name, cells, shown, sign) {
-  if (!shown.every((c) => GROUPS.test(c))) return false;
-  return CHAPTER.test(name) || POSITION.test(name) || !cells.some((c) => /^[-(\u2212]?\d{1,2}[.,]/.test(c)) || (sign === ',' && rising(shown));
+function groupedNames(name, cells, shown) {
+  const rest = shown.filter((c) => !GROUPS.test(c)).length;
+  if (rest > 1 || rest === shown.length) return false;
+  return CHAPTER.test(name) || POSITION.test(name) || !cells.some((c) => /^[-(\u2212]?\d{1,2}[.,]\d{3}/.test(c)) || rising(shown);
 }
 
 /** Which columns hold places on the earth. A Breite does if its largest value fits, 20 to 90; Länge, Longitud and Long do beside a latitude. */
@@ -222,7 +224,7 @@ function evidence({ name, type, cells, signs, words, rows, open, dotted, place }
   const odd = words.length + signs.filter((s) => s === other(sign)).length;
   const parts = words.filter((w) => PARTS[sign].test(w)).length;
   if ((n === 1 && odd * 2 >= cells.length) || parts * 4 > cells.length) return { voice: DOUBT, list, price };
-  if (groupedNames(name, cells, shown, sign)) return { voice: LIST, list, price };
+  if (groupedNames(name, cells, shown)) return { voice: LIST, list, price };
   // One cell may be a slip, unless it is the only line or tells what the sign in 1.234 does: 1.234,50 and 0.567 do.
   const same = open && new RegExp(`[${/[.,]/.exec(open)}]\\d{3}(?!\\d)`);
   const enough = n > 1 || rows === 1 || (same && shown.some((c) => same.test(c)));
