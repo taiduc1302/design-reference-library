@@ -36,17 +36,17 @@ test('1.234 or 1234: files of the first two readings, lists beside costs, thousa
   ['A,B,C,D / "0,50","3,4",1.1,"4,560"', 'A 0.5, B 3.4, C 1.1, D 4.56 ?'],
   ['Preis,Gewicht / "12,50","4,560" / "9,99","3,120"', 'Preis 12.5 ?, Gewicht 4.56 ?'],
   ['Preis,Gewicht,X / "12,50","4,560","5,3e-7" / "9,99","3,120","4,1e-7"', 'Preis 12.5, Gewicht 4.56, X 5.3e-7'],
-  ['Preis,Kurs,Breite / "12,50",1.085,52.52 / "9,99",1.092,48.13', 'Preis 12.5 ?, Kurs 1085 ?, Breite 52.52'],
+  ['Preis,Kurs,Breite / "12,50",1.085,52.52 / "9,99",1.092,48.13', 'Preis 12.5 ?, Kurs 1.085 ?, Breite 52.52'],
   ['Datum,Preis / 2027-01-05,"12,50" / 2027-01-06,"9,99" / 2027-01-07,"1234,00"', 'Preis 12.5 ?'],
   ['Datum,Menge,Preis / 2027-01-05,"0,5","12,50" / 2027-01-06,"1.234,5","9,99"', 'Menge 0.5, Preis 12.5'],
   ['Floors\tWeight / 1,2\t1.234 / 3,4\t2.345', 'Floors 1.2 ?, Weight 1234 ?'],
   ['Floors\tWeight\tPrice / 1,2\t1.234\t10.50 / 3,4\t2.345\t9.95', 'Floors 1.2 ?, Weight 1.234 ?, Price 10.5'],
-  ['Units\tPrice / 1,234\t10.50 / 2,345\t9.95', 'Units 1234, Price 10.5'],
-  ['Name;Units;Price / A;1,234;10.50 / B;2,100;9.95', 'Name A, Units 1234, Price 10.5'],
+  ['Units\tPrice / 1,234\t10.50 / 2,345\t9.95', 'Units 1234 ?, Price 10.5'],
+  ['Name;Units;Price / A;1,234;10.50 / B;2,100;9.95', 'Name A, Units 1234 ?, Price 10.5'],
   ['Day,Umsatz / 13.01.2027,1.234 / 14.01.2027,2.500', 'Umsatz 1.234 ?'],
   ['Day,Umsatz / 2027-01-13,1.234 € / 2027-01-14,2.500 €', 'Umsatz 1.234 ?'],
   ['Ort;Umsatz / A;1.234 / B;950 / C;2.100', 'Ort A, Umsatz 1234 ?'],
-  ["D;V;Kurs / 2027-01-05;1'234.50;1.085 / 2027-01-06;12.50;1.092", 'V 1234.5, Kurs 1.085'],
+  ["D;V;Kurs / 2027-01-05;1'234.50;1.085 / 2027-01-06;12.50;1.092", 'V 1234.5, Kurs 1.085 ?'],
   ["D;V;W / 2027-01-05;1'234.50;1,5 / 2027-01-06;2'012.50;2,5", 'V 1234.5, W 1.5 ?'],
   ['D|V / 2027-01-05|1,234 / 2027-01-06|12,000', 'V 1234 ?'],
 ]));
@@ -73,7 +73,7 @@ test('1.234 or 1234: files of the third reading, years, rooms, notes, addresses,
   ['Date,Level,Price,Volume / 2027-01-13,1.23,"0,25",1.234 / 2027-01-14,1.35,"0,35",2.345', 'Level 1.23, Price 0.25, Volume 1234 ?'],
   ['Date,Weight per item,Fee,Mass / 2027-01-13,1.23,"$2,50",1.234 / 2027-01-14,1.35,"$3,50",2.345',
     'Weight per item 1.23, Fee 2.5, Mass 1234 ?'],
-  ['Datum;Water level;Flow / 13.01.2027;1.23;1.234 / 14.01.2027;1.35;2.345', 'Water level 1.23, Flow 1.234'],
+  ['Datum;Water level;Flow / 13.01.2027;1.23;1.234 / 14.01.2027;1.35;2.345', 'Water level 1.23, Flow 1.234 ?'],
   ['Datum,Preis / 2027-01-05,"4805,10" / 2027-01-06,"2623,45"', 'Preis 4805.1'],
   ['Datum,Preis,W / 2027-01-05,"4,05",1.234 / 2027-01-06,"2,15",2.345', 'Preis 4.05, W 1234'],
   ['Preis;Kurs;Breite / 12,50;1.085;52.52 / 9,99;1.092;48.13', 'Preis 12.5, Kurs 1085 ?, Breite 52.52'],
@@ -129,19 +129,20 @@ test('1.234 or 1234: files of the fifth reading, words with a comma, what counts
   // At equal evidence the comma leads, whatever the number of columns.
   ['Ort;Fl\u00e4che;Tiefe;H\u00f6he;Einwohner / Bonn;141,06;12.75;64.85;330.579 / Ulm;118,69;9.85;48.75;126.405',
     'Ort Bonn, Fl\u00e4che 141.06, Tiefe 12.75, H\u00f6he 64.85, Einwohner 330579 ?'],
-  // Numbers that run through a year, a cost centre by its name, others because they only go up, repeated ones too.
+  // Numbers that run through a year, a cost centre, a time that starts at zero, round prices: with ; no point of another column answers
+  // the question, whatever it is.
   ['Rechnung;Datum;Kunde;Umsatz / 2027.001;13.01.2027;Hafenamt;1.234 / 2027.002;14.01.2027;Werft;2.500 / 2027.003;18.01.2027;Reederei;12.750',
     'Rechnung 2027.001, Kunde Hafenamt, Umsatz 1.234 ?'],
   ['Kostenstelle;Ist / 1200.10;1.234 / 1200.20;2.500 / 1300.10;1.750', 'Kostenstelle 1200.1, Ist 1.234 ?'],
   ['Material;Ist / 1200.10;1.234 / 1200.20;2.500 / 1200.20;4.100 / 1300.10;1.750 / 1310.10;2.250', 'Material 1200.1, Ist 1.234 ?'],
-  ['Material;Ist / 1200.40;1.234 / 1200.20;2.500 / 1300.10;1.750 / 1310.10;2.250', 'Material 1200.4, Ist 1.234'],
-  // A time that starts at zero or close to it goes up too, but it is measured.
-  ['t;U / 0.001;1.234 / 0.002;1.250 / 0.003;1.262 / 0.004;1.271', 't 0.001, U 1.234'],
-  ['t;U / 0.00;1.234 / 0.25;1.250 / 0.50;1.262 / 0.75;1.271 / 1.00;1.280', 't 0, U 1.234'],
-  // Hours whatever their column is called, by quarters; round prices are none.
+  ['Datum;Material;Menge / 2027-01-13;1200.10;1.234 / 2027-01-14;1201.20;2.345', 'Material 1200.1, Menge 1.234 ?'],
+  ['Datum;Schicht;Menge / 2027-01-13;7.40;1.234 / 2027-01-14;15.50;2.345', 'Schicht 7.4, Menge 1.234 ?'],
+  ['Material;Ist / 1200.40;1.234 / 1200.20;2.500 / 1300.10;1.750 / 1310.10;2.250', 'Material 1200.4, Ist 1.234 ?'],
+  ['t;U / 0.001;1.234 / 0.002;1.250 / 0.003;1.262 / 0.004;1.271', 't 0.001, U 1.234 ?'],
+  ['t;U / 0.00;1.234 / 0.25;1.250 / 0.50;1.262 / 0.75;1.271 / 1.00;1.280', 't 0, U 1.234 ?'],
   ['Datum;Anfang;Ende;Umsatz / 13.01.2027;7.45;15.45;1.234 / 14.01.2027;8.45;16.45;2.500', 'Anfang 7.45, Ende 15.45, Umsatz 1.234 ?'],
   ['Datum;Schicht;Menge / 2027-01-13;7.45;1.234 / 2027-01-14;15.30;2.345', 'Schicht 7.45, Menge 1.234 ?'],
-  ['Datum;Satz;Menge / 2027-01-13;7.00;1.234 / 2027-01-14;15.00;2.345', 'Satz 7, Menge 1.234'],
+  ['Datum;Satz;Menge / 2027-01-13;7.00;1.234 / 2027-01-14;15.00;2.345', 'Satz 7, Menge 1.234 ?'],
   // Years and floors behind a comma are no decimals; three capitals are a currency only if there is one of this name.
   ['Date,Memo,Units / 2027-01-13,"Deposit Jan 12,2027","1,234" / 2027-01-14,"Refund Jan 13,2027","2,345"', 'Memo Deposit Jan 12,2027, Units 1234'],
   ['Date,Memo,Units / 2027-01-13,"LOT 1,2","1,234" / 2027-01-14,"LOT 3,4","2,345"', 'Memo LOT 1,2, Units 1234 ?'],
@@ -170,7 +171,7 @@ test('1.234 or 1234: files of the sixth reading, names with a hyphen, places wit
   ['Artikel;Wirkungsgrad;Bestand / 2,5-kW-Motor;92.75;1.234 / 4,5-kW-Motor;93.80;2.500', 'Artikel 2,5-kW-Motor, Wirkungsgrad 92.75, Bestand 1.234 ?'],
   ['Artikel,Bestand / "2,5-kW-Motor",1.234 / "4,5-kW-Motor",2.500', 'Artikel 2,5-kW-Motor, Bestand 1.234 ?'],
   ['Schicht;Wirkungsgrad;Bestand / 4,5-stündig;92.75;1.234 / 7,5-stündig;93.80;2.500', 'Schicht 4,5-stündig, Wirkungsgrad 92.75, Bestand 1.234 ?'],
-  // Places on the earth are weak evidence whatever their decimals are.
+  // Places on the earth answer nothing, whatever their decimals are.
   ['Datum;Breite;Länge;Diesel / 13.01.2027;50.73;7.10;1,497 € / 14.01.2027;48.40;9.99;1,783 € / 15.01.2027;53.55;9.93;1,642 €',
     'Breite 50.73, Länge 7.1, Diesel 1497 ?'],
   ['Ort;Breite;Länge;Einwohner / Westhafen;50.73;7.10;330.579 / Nordkai;48.40;9.99;126.405 / Oststadt;53.55;9.93;84.210',
@@ -182,9 +183,9 @@ test('1.234 or 1234: files of the sixth reading, names with a hyphen, places wit
   // 1.024.621 tells what the point in 330.579 does. 0.567 may be a slip where another column shows a comma.
   ['Ort;Einwohner;Breite;Länge / Westhafen;1.024.621;50.73;7.10 / Nordkai;330.579;48.40;9.99 / Oststadt;84.210;53.55;9.93',
     'Ort Westhafen, Einwohner 1024621, Breite 50.73, Länge 7.1'],
-  // Only weak evidence is passed over so: "12,50" between commas is more.
+  // Points in other columns are passed over so, "12,50" between commas is not.
   ['City,Views,Preis / A,"1,024,621","12,50" / B,"330,579","14,90" / C,"84,210","19,20"', 'City A, Views 1024621 ?, Preis 12.5 ?'],
-  ['Ort;Einwohner;Preis / Westhafen;1.024.621;9.75 / Nordkai;330.579;8.85 / Oststadt;84.210;7.75', 'Ort Westhafen, Einwohner 1024621 ?, Preis 9.75'],
+  ['Ort;Einwohner;Preis / Westhafen;1.024.621;9.75 / Nordkai;330.579;8.85 / Oststadt;84.210;7.75', 'Ort Westhafen, Einwohner 1024621, Preis 9.75'],
   ['Datum;Menge;Preis / 2027-01-13;0.567;12,50 / 2027-01-14;1.234;9,99', 'Menge 0.567 ?, Preis 12.5'],
   ['OZ;Kurztext;Menge;EP;GP / 1.1;Aushub;1.250;12,50;15.625,00 / 1.2;Verfüllung;312,5;18,00;5.625,00 / 1.3;Planum;2.400;1,20;2.880,00 / 1.4;Schotter;845;22,40;18.928,00',
     'OZ 1.1, Kurztext Aushub, Menge 1250, EP 12.5, GP 15625'],
@@ -198,8 +199,9 @@ test('1.234 or 1234: files of the sixth reading, names with a hyphen, places wit
   // A point beside a unit was not written by hand in a comma country: it still beats a possible list.
   ['Date,Floors,Load,Weight / 2027-01-13,"1,2",12.5 kg,1.234 / 2027-01-14,"3,4",9.5 kg,2.345', 'Floors 1.2 ?, Load 12.5 kg, Weight 1.234 ?'],
   ['SKU;Title;Weight / a;Folie 0,5 l;1.250 / b;Dose 0,33 l;1.850 / c;Dose 0,75 l;2.450', 'SKU a, Title Folie 0,5 l, Weight 1250 ?'],
-  // One column says 1,085, another 50.879. The answer for the one leaves the other as it is.
-  ['Fecha;Peso;Unidades;Latitud / 10/01/2027;56,057;2.540.964;50.879 / 13/01/2027;63,015;2.326.292;50.678', 'Peso 56.057, Unidades 2540964, Latitud 50.879',
+  // One column says 1,085, another 50.879. The answer for the one leaves the other as it is. 2.540.964 may be an account: it says nothing
+  // about the comma in 56,057.
+  ['Fecha;Peso;Unidades;Latitud / 10/01/2027;56,057;2.540.964;50.879 / 13/01/2027;63,015;2.326.292;50.678', 'Peso 56.057 ?, Unidades 2540964, Latitud 50.879',
     { types: { Latitud: '1.5' } }],
   // Conditions that no other file hangs on: a slip stands alone, possible lists are no prices, one 7,3 makes numbers of a column.
   ['Datum;Kurs;Umsatz / 2027-01-13;1.08;12,50 / 2027-01-14;1.085;9,90 / 2027-01-15;1.09;14,75 / 2027-01-16;1.092;8,20 / 2027-01-17;1.078;11,60', 'Kurs 1.08 ?, Umsatz 12.5'],
@@ -249,18 +251,17 @@ test('1.234 or 1234: for each condition of the rule a file that hangs on it', ()
   // 10.2027 is a month. 1.10 in a column called Position votes weakly, 12,5 strongly.
   ['Monat;Preis;Umsatz / 10.2027;12,50;1.234 / 11.2027;9,99;2.345', 'Monat 10.2027, Preis 12.5, Umsatz 1234'],
   ['Date;Position;Satz;Gewicht / 2027-01-13;1.10;12,5;1,234 / 2027-01-14;1.20;9,5;2,345', 'Position 1.1, Satz 12.5, Gewicht 1.234 ?'],
-  // 125.5 and two of 9.75 are no chapters, 9.5 may be one.
-  ['Date;Pressure;Volume / 2027-01-13;1013.2;1.234 / 2027-01-14;998.5;2.345', 'Pressure 1013.2, Volume 1.234'],
+  // With ; between the cells no point in another column answers the question: 1013.2, 9.75 and 0.05 are no chapters, but a program may
+  // have written them.
+  ['Date;Pressure;Volume / 2027-01-13;1013.2;1.234 / 2027-01-14;998.5;2.345', 'Pressure 1013.2, Volume 1.234 ?'],
   ['Date;Rate;Volume / 2027-01-13;9.75;1.234 / 2027-01-14;10.85;2.345 / 2027-01-15;9.5; / 2027-01-16;8.5; / 2027-01-17;8.5;',
-    'Rate 9.75, Volume 1.234'],
+    'Rate 9.75, Volume 1.234 ?'],
   ['Date;Rate;Volume / 2027-01-13;9.5;1.234 / 2027-01-14;8.5;2.345', 'Rate 9.5, Volume 1.234 ?'],
-  ['Date;Pressure;Volume / 2027-01-13;998.5;1.234 / 2027-01-14;997.5;2.345', 'Pressure 998.5, Volume 1.234'],
+  ['Date;Pressure;Volume / 2027-01-13;998.5;1.234 / 2027-01-14;997.5;2.345', 'Pressure 998.5, Volume 1.234 ?'],
   // Two cells that show the sign are enough for their own column, whatever they may be.
   ['Date;V / 2027-01-13;1.5 / 2027-01-14;2.5 / 2027-01-15;1.234 / 2027-01-16;3.456', 'V 1.5'],
-  // Prices over three lines that go up are prices, over four they may be numbers of articles.
-  ['Name;Preis;Menge / Boje;2.50;1.234 / Seil;9.99;2.345 / Anker;45.75;1.500', 'Name Boje, Preis 2.5, Menge 1.234'],
+  ['Name;Preis;Menge / Boje;2.50;1.234 / Seil;9.99;2.345 / Anker;45.75;1.500', 'Name Boje, Preis 2.5, Menge 1.234 ?'],
   ['Name;Preis;Menge / Boje;2.50;1.234 / Seil;9.99;2.345 / Anker;45.75;1.500 / Mast;95.85;1.750', 'Name Boje, Preis 2.5, Menge 1.234 ?'],
-  // Half of the points are those of a program.
   ['Ort;Lat;Einwohner / Bonn;50.7374;330.579 / Ulm;48.4;126.405 / Kiel;54.3213;246.243', 'Ort Bonn, Lat 50.7374, Einwohner 330.579 ?'],
   // Months, weeks, days without a year, versions and chapters of two digits do not answer the question about 1.234.
   ['Monat;Menge / 10.2027;1.234 / 11.2027;2.345', 'Monat 10.2027, Menge 1.234 ?'],
@@ -271,9 +272,8 @@ test('1.234 or 1234: for each condition of the rule a file that hangs on it', ()
   ['System;Menge / 10.11;12.345 / 10.12;8.120', 'System 10.11, Menge 12.345 ?'],
   ['System;Menge / 0.10;12.345 / 0.11;8.120', 'System 0.1, Menge 12.345 ?'],
   ['Position;Menge / 1.40;1.234 / 1.50;2.345', 'Position 1.4, Menge 1.234 ?'],
-  // Shares and round prices are none of these.
-  ['Date;Share;Menge / 2027-01-13;0.05;1.234 / 2027-01-14;0.07;2.345', 'Share 0.05, Menge 1.234'],
-  ['Item\tPrice\tUnits / A\t12.00\t1,234 / B\t15.00\t2,345 / C\t9.25\t3,456 / D\t7.25\t950', 'Item A, Price 12, Units 1234'],
+  ['Date;Share;Menge / 2027-01-13;0.05;1.234 / 2027-01-14;0.07;2.345', 'Share 0.05, Menge 1.234 ?'],
+  ['Item\tPrice\tUnits / A\t12.00\t1,234 / B\t15.00\t2,345 / C\t9.25\t3,456 / D\t7.25\t950', 'Item A, Price 12, Units 1234 ?'],
   // 1.1954 is written like a month, but stays a number beside German prices. Programs write rates so in every country: 1.234 is asked about.
   ['Datum;Preis;Kurs / 2027-01-13;12,50;1.1954 / 2027-01-14;9,99;1.1987', 'Preis 12.5, Kurs 1.1954'],
   ['Date;Rate;Volume / 2027-01-13;1.1854;1.234 / 2027-01-14;1.1954;2.345', 'Rate 1.1854, Volume 1.234 ?'],
@@ -303,7 +303,7 @@ test('1.234 or 1234: for each condition of the rule a file that hangs on it', ()
     'Rooms 12,14 !, Weight 1234 ?'],
   // 950 above 1.234 says nothing where more cells show the sign. 0.5 is a slip only if a strong column says so.
   ['Date;W;Preis;V / 2027-01-13;950;12.50;1.234 / 2027-01-14;12.5;9.99;2.345 / 2027-01-15;1.234;8.50; / 2027-01-16;7.25;8.50;',
-    'W 950, Preis 12.5, V 1.234'],
+    'W 950, Preis 12.5, V 1.234 ?'],
   ['Date;W;Preis / 2027-01-13;12.345;12.75 / 2027-01-14;250;9.85 / 2027-01-15;99.8;9.75', 'W 12.345 ?, Preis 12.75'],
   ['Date;Preis;W / 2027-01-13;12,50 EUR;1.234 / 2027-01-14;9,99 EUR;0.5 / 2027-01-15;;2.345 / 2027-01-16;;3.456', 'Preis 12,50 EUR, W 1.234 ?'],
   // It takes three open cells beside it, and "12,50" between commas is strong enough, as is the caller.
@@ -342,7 +342,7 @@ test('1.234 or 1234: numbers among words show their sign as well', () => {
   const between = (sep, words, other) => asked(['Date', 'Words', 'Other', 'Umsatz'].join(sep), `${sep}"${words}"${sep}${other}${sep}1.234`);
   for (const words of quantities.split(' / ')) assert.deepEqual([between(';', words, '50.7374'), between(';', words, '12.50')], [[1234, true], [1.234, true]], words);
   for (const words of doubts.split(' / ')) assert.deepEqual([between(';', words, '50.7374'), between(';', words, '12.50')], [[1.234, true], [1.234, true]], words);
-  for (const words of nothing.split(' / ')) assert.deepEqual(['12.50', '12,50'].map((other) => between(';', words, other)), [[1.234, false], [1234, false]], words);
+  for (const words of nothing.split(' / ')) assert.deepEqual(['12.50', '12,50'].map((other) => between(';', words, other)), [[1.234, true], [1234, false]], words);
   // What may be a list among words raises a question between commas only where no column is sure of the point.
   const both = (words) => ['7', '12.50'].map((other) => between(',', words, other));
   for (const words of ['Rooms 10,12', '1,3-5,8', 'about 12,50 each', 'LOT 1,2']) assert.deepEqual(both(words), [[1.234, true], [1.234, false]], words);
@@ -373,45 +373,70 @@ test('1.234 or 1234: an account 101.200.500, a telephone, a subnet or a list of 
   ['Land;Umsatz;Menge / A;101.200.500;1.250 / B;84.210.300;2.310', 'Land A, Umsatz 101200500, Menge 1250'],
   ['Land;Umsatz;Menge / A;101.200.500;1.250 / B;-84.210;2.310 / C;230.100.400;1.310', 'Land A, Umsatz 101200500, Menge 1250'],
   ['Stadt;Einwohner;Menge / A;1.024.621;1.250 / B;3.330.579;2.310 / C;1.200.500;1.100 / D;2.100.300;1.900', 'Stadt A, Einwohner 1024621, Menge 1250'],
-  ['Day\tVisits\tFee / 1\t1,024,621\t1,250 / 2\t1,200,500\t2,310 / 3\t1,300,100\t1,100 / 4\t2,100,300\t1,900', 'Day 1, Visits 1024621, Fee 1250'],
+  ['Day\tVisits\tFee / 1\t1,024,621\t1,250 / 2\t1,200,500\t2,310 / 3\t1,300,100\t1,100 / 4\t2,100,300\t1,900', 'Day 1, Visits 1024621, Fee 1250 ?'],
   ['Account,Fund,Budget / 101.200.500,Fuel,"1,250" / 101.200.510,Parts,"3,400" / Total,,"1,012,100"', 'Account 101.200.500 !, Fund Fuel, Budget 1250'],
 ]));
 
-test('1.234 or 1234: places on the earth are known by any name that holds the word, Breite and Länge only if they are no width and length', () => {
-  const towns = (heads, cells, open = '330.579') => `Ort;${heads};Leute / A;${cells[0]};${open} / B;${cells[1]};126.405`;
-  const quiet = (file) => !readCsv(file.replaceAll(' / ', '\n')).warnings.length; const earth = ['50.73;7.10', '48.40;9.99'];
-  const places = 'Lat;Long / Breite (°);Länge (°) / Breite [°];Laenge [°] / Latitude (deg);Longitude (deg) / Latitude WGS84;Longitude WGS84 / LATITUDE_N;LONGITUDE_E'
-    + ' / GeoBreite;GeoLänge / Geobreite;Geolänge / Geo-Lat;Geo-Long / stopLat;stopLon / Latitud;Longitud / Latitudine;Longitudine / geogr. Breite;geogr. Länge';
-  for (const heads of places.split(' / ')) assert.equal(quiet(towns(heads, earth)), false, heads);
-  // Near the equator too, if the name of the latitude can mean nothing else.
-  assert.equal(quiet(towns('Lat;Long', ['1.35;103.82', '3.14;101.69'])), false);
-  // A width and a length: too small or too large for a place, or a length alone.
-  for (const [heads, ...cells] of [['Breite;Länge', '0.12;4.50', '0.05;3.00'], ['Breite;Länge', '120.50;50.75', '48.40;60.75'], ['Länge;Alto', '50.73;7.10', '48.40;9.99'], ['Longitud;Alto', '50.73;7.10', '48.40;9.99']]) {
-    assert.equal(quiet(towns(heads, cells)), true, heads);
+test('1.234 or 1234: no column of points answers the question about another one, whatever its name and its numbers are', () => {
+  // [the first number of people, whether it is asked about]
+  const people = (file) => { const { rows, warnings } = readCsv(file.replaceAll(' / ', '\n')); return [rows[0].Leute, warnings.some((w) => w.startsWith('column "Leute"'))]; };
+  const names = 'Lat;Long / Breite;Länge / Latitude (deg);Longitude (deg) / GPSLatitude;GPSLongitude / GPSLat;GPSLon / stop_lat;stop_lon / Nord;Ost / Temperatur;Pegel / Wirkungsgrad;Preis';
+  const cells = [['50.73;7.10', '48.40;9.99'], ['1.35;103.82', '-1.29;36.82'], ['50.73;7.10', '999;999'], ['50.73;7.10', '4840;9.99'], ['21.35;92.75', '19.80;93.80'], ['1013.2;0.05', '998.5;0.07'], ['50.7374;7.0982', '48.4011;9.9876']];
+  for (const heads of names.split(' / ')) {
+    for (const [a, b] of cells) {
+      const file = (x, y) => `Ort;${heads};Leute / A;${a};${x} / B;${b};${y}`; const head = `${heads} ${a}`;
+      assert.deepEqual(people(file('330.579', '126.405')), [330.579, true], head); assert.deepEqual(people(file('330,579', '126,405')), [330579, true], head);
+      assert.deepEqual(people(file('330.579', '126.405').replaceAll(';', '\t')), [330.579, true], head);
+      // Between commas one expects the point, but not beside days like 13.01.2027.
+      const days = `Datum,${heads},Leute / 13.01.2027,${a},330.579 / 14.01.2027,${b},126.405`.replaceAll(';', ',');
+      assert.deepEqual(people(days), [330.579, true], head); assert.deepEqual(people(days.replace('13.01.2027', '2027-01-13').replace('14.01.2027', '2027-01-14')), [330.579, false], head);
+    }
   }
+  // The column itself does: two cells with the point, or one that tells what the sign of the others does.
+  check([
+    ['Ort;Tiefe / A;1.234 / B;12.5 / C;7.25', 'Ort A, Tiefe 1.234'], ['Ort;Tiefe / A;1.234 / B;2.345 / C;0.567', 'Ort A, Tiefe 1.234'], ['Ort\tLeute / A\t1,234 / B\t2,345.50', 'Ort A, Leute 1234'],
+    ['Ort;Tiefe / A;1.234 / B;12.5 / C;2.345', 'Ort A, Tiefe 1.234 ?'], ['Ort;Tiefe / A;1.234 / B;2.345', 'Ort A, Tiefe 1.234', { decimal: '.' }], ['Ort;Tiefe / A;1.234 / B;2.345', 'Ort A, Tiefe 1.234', { types: { Tiefe: '1.5' } }],
+  ]);
 });
 
-test('1.234 or 1234: each name of a column that the README lists says that 2.45 is a chapter or 7.42 a time, and no other name does', () => {
+test('1.234 or 1234: accounts say nothing about a sign that they do not show, whatever their column is called', () => {
+  for (const name of ['Account #', 'Acct', 'Part #', 'Account Number (GL)', 'GL', 'Ledger', 'Umsatz']) {
+    for (const [a, b] of [['10.200.500', '10.100.510'], ['1.200.500', '1.100.510'], ['1.024.621', '3.330.579'], ['1.024.621.300', '1.012.330.579']]) {
+      for (const unit of ['', '$']) assert.match(readCsv(`${name},Text,Budget\n${a},Fuel,"${unit}1,250"\n${b},Parts,"${unit}3,400"`).warnings.join(), /column "Budget": "\$?1,250" is read/, `${name} ${a}`);
+      // The point they do show: it parts thousands, unless the name says that they are accounts.
+      assert.equal(readCsv(`${name};Text;Budget\n${a};Fuel;1.250\n${b};Parts;3.400`).rows[0].Budget, 1250, `${name} ${a}`);
+    }
+  }
+  check([
+    ['Umsatz;Menge / 1.024.621.300;1.250 / 1.012.330.579;2.310', 'Umsatz 1024621300, Menge 1250'],
+    // Accounts that count up over four lines, not over three, with one cell of another form among them.
+    ['GL;Load / 1.200.500;1.250 / 1.200.510;2.310 / 1.300.100;2.310', 'GL 1200500, Load 1250'],
+    ['GL;Load / 1.200.500;1.250 / 1.200.510;2.310 / 1.200.520;3.120 / 1.300.100;2.310', 'GL 1200500, Load 1250 ?'],
+    ['GL;Load / 1.200.500;1.250 / 1.200.510;2.310 / 1.200.520;3.120 / 1.300.100;2.310 / 9,99;1.240', 'GL 1200500, Load 1250 ?'],
+    // With ; between the cells the comma of 1,679 stays the decimal sign beside telephones and articles.
+    ['Station;Telefon;Diesel;Liter / A;912.345.678;1,679;1.250 / B;913.345.678;1,689;2.310', 'Station A, Telefon 912345678, Diesel 1.679 ?, Liter 1250 ?'],
+    ['Station;Telefon;Diesel / A;912.345.678;1,679 / B;913.345.678;1,689', 'Station A, Telefon 912345678, Diesel 1.679 ?'],
+    ['Artikelnummer;Gewicht kg;Bestand / 883.200.500;24,081;75.959 / 883.200.510;25,545;23.138', 'Artikelnummer 883200500, Gewicht kg 24.081 ?, Bestand 75959 ?'],
+    ['Land;Umsatz;Paket;Filialen / A;101.200.500;12.5 kg;1.250 / B;230.100.400;3.5 kg;1.310', 'Land A, Umsatz 101200500, Paket 12.5 kg, Filialen 1250 ?'],
+  ]);
+});
+
+test('1.234 or 1234: each name of a column that the README lists says that 2.45 is a chapter, and no other name does', () => {
   const readme = readFileSync(new URL('../kit/data/README.md', import.meta.url), 'utf8');
   const chapters = 'Number / No. / Pos. / Account / Cost centre / Cost center / Chapter / Section / Version / Firmware / Code / ID / Article / SKU / Room / NACE'
     + ' / Nummer / Nr. / Konto / Kostenstelle / Kapitel / Abschnitt / Artikel / Raum / WZ / OZ / Ordnungszahl';
   const positions = 'Position / Item / Release / Revision / Ziffer / Punkt';
-  const places = 'Lat / Lon / Lng / Latitude / Longitude / Latitud / Breite / Breitengrad / Längengrad'; const lengths = 'Long / Longitud / Länge';
-  const hours = 'From / To / Start / Begin / End / Finish / Time / Departure / Arrival / Von / Bis / Beginn / Anfang / Kommen / Gehen / Ende / Dienstende / Arbeitsende'
-    + ' / Schichtende / Feierabend / Zeit / Uhr / Abfahrt / Ankunft / Abflug';
   /** Whether 1.234 is asked about where only this column shows a sign, and beside German prices. */
   const asked = (name, [a, b]) => ['', ';Preis'].map((more) => /"V": "1\.234" is read/.test(readCsv(
     `Date;${name};V${more}\n2027-01-13;${a};1.234${more && ';12,50'}\n2027-01-14;${b};2.345${more && ';9,99'}`).warnings.join()));
   const each = (names, cells, expected) => { for (const name of names.split(' / ')) assert.deepEqual(asked(name, cells), expected, name); };
-  for (const name of [chapters, positions, places, lengths, hours].join(' / ').split(' / ')) assert.match(readme, new RegExp(`(?<!\\p{L})${name.replace('.', '\\.')}(?!\\p{L})`, 'u'), name);
-  // A chapter and a time show nothing, a position may be one: it still speaks against the comma. Every other point is a number.
-  each(chapters, ['2.45', '2.46'], [true, false]); each(hours, ['7.42', '15.37'], [true, false]); each(positions, ['2.45', '2.46'], [true, true]); each(places, ['50.73', '48.40'], [true, true]);
+  for (const name of [chapters, positions].join(' / ').split(' / ')) assert.match(readme, new RegExp(`(?<!\\p{L})${name.replace('.', '\\.')}(?!\\p{L})`, 'u'), name);
+  // A chapter shows nothing. Every other point speaks against the comma.
+  each(chapters, ['2.45', '2.46'], [true, false]); each(positions, ['2.45', '2.46'], [true, true]);
   // Accounts such as 1.200.500 are asked about where nothing else shows a comma.
   each(`${chapters} / ${positions}`, ['1.200.500', '1.200.510'], [true, false]); each('Rate / Umsatz', ['1.200.500', '1.200.510'], [false, false]);
   each('Pos.-Nr. / Positionsnummer / Kontonr / Gegenkonto / Account No. / Cost code / LV-Kapitel / Account 2 / Konto (2) / Code2', ['2.45', '2.46'], [true, false]);
-  each('Uhrzeit / Start time / Schichtbeginn / Ankunftszeit / Start 1', ['7.42', '15.37'], [true, false]);
-  each('stop_lat / GPS Lon', ['50.73', '48.40'], [true, true]);
-  each('Rate / Rate 2 / Plate / Salon / Bandbreite / Skonto / Cross section / Bewertung / Grid / Trend / Dividende / Spende / Start / Ende / Long / Länge / Longitud / Breite', ['2.45', '2.76'], [false, true]);
+  each('Rate / Rate 2 / Plate / Skonto / Cross section / Grid / Start / Ende / Lat / Breite', ['2.45', '2.76'], [true, true]);
 });
 
 test('1.234 or 1234: the forms that nobody can see come out as the README says', () => check([
@@ -426,9 +451,8 @@ test('1.234 or 1234: the forms that nobody can see come out as the README says',
   ['Date,Floors,Weight / 2027-01-13,"0,12",1.234 / 2027-01-14,"4,05",2.345', 'Floors 0.12, Weight 1234'],
   ['Date;Seats;Weight / 2027-01-13;12,14;1.234 / 2027-01-14;16,18;2.345', 'Seats 12.14, Weight 1234'],
   ['Date;Lots;Weight / 2027-01-13;5,1200;1.234 / 2027-01-14;7,1315;2.345', 'Lots 5.12, Weight 1234'],
-  // An article, a version or a time that is written as only an amount is, under a name that does not tell it.
-  ['Datum;Material;Menge / 2027-01-13;1200.10;1.234 / 2027-01-14;1201.20;2.345', 'Material 1200.1, Menge 1.234'],
-  ['Datum;Schicht;Menge / 2027-01-13;7.40;1.234 / 2027-01-14;15.50;2.345', 'Schicht 7.4, Menge 1.234'],
+  // Accounts and subnets under a name that does not tell it.
+  ['Subnet;Latency / 10.200.100;1.250 / 10.200.110;2.310', 'Subnet 10200100, Latency 1250'],
   // Between commas a list among words is common: beside a sure point it raises no question.
   ['Objekt,Miete,Preis,Umsatz / A,"ab 22,50",12.50,1.234 / B,"ab 32,50",9.99,2.345', 'Objekt A, Miete ab 22,50, Preis 12.5, Umsatz 1.234'],
   // More cells with a wrong sign than open ones.
@@ -555,6 +579,9 @@ function maker(seed) {
     // Accounts, telephones and lists of rooms in groups of three.
     Konto: () => `${int(1, 999)}.${int(100, 999)}.${int(100, 999)}`, Telefon: () => `${int(200, 999)}.${int(100, 999)}.${int(100, 999)}`,
     Zimmer: () => { const n = int(1, 9) * 100; return `${n + 1},${n + 2},${n + 3}`; },
+    // Whatever a program writes with a point.
+    GPSLatitude: () => some(2, -30, 70).toFixed(2), Pegel: () => String(some(2, 0.1, 99)),
+    'Account #': () => `${pick([1, 10, int(1, 99)])}.${int(100, 999)}.${int(100, 999)}`,
     Lat: () => some(4, 0, 60).toFixed(pick([2, 2, 4])), 'Long (deg)': () => some(4, 6, 15).toFixed(pick([2, 2, 4])),
     // What only goes up, from the fourth line on.
     Material: (r, rows) => (rows > 3 ? `${1200 + Math.floor(r / 3)}.${10 * (1 + (r % 3))}` : 'ok'),
@@ -683,13 +710,29 @@ test('lists, chapters, versions, days, months, weeks and addresses never take a 
   none(faults);
 });
 
-test('ordinary files with one column that can only be numbers are read rightly and without a question', () => {
-  const { file } = maker(SEED + 1); const faults = [];
+test('no column of points and no column of accounts answers for another one', () => {
+  const { file, texts } = maker(SEED + 8); const faults = [];
   for (let n = 0; n < FILES; n += 1) {
-    const r = read(file(true)); const asked = r.warnings.some((w) => /decimal/.test(w));
-    if (asked || [...r.columns.values()].some((c) => !c.right)) faults.push(about('asked or wrong', r));
+    const f = file(false); const before = read(f).columns; const g = texts(f, ['GPSLatitude', 'Pegel', 'Breite', 'Lat', 'Material', 'Schicht', 'Account #', 'Konto']); const r = read(g);
+    for (const [name, c] of r.columns) {
+      if (c.right || c.named || (!before.get(name).right && !before.get(name).named)) continue;
+      // Accounts under a name that does not tell it say that the point in 1.250 parts thousands: README, what nobody can see.
+      if (!(g.columns.some((x) => x.name === 'Account #') && f.columns.find((x) => x.name === name).cells.some(([, t]) => /\d\.\d{3}(?!\d)/.test(t)))) faults.push(about(`${name}, ${f.way.name}`, r));
+    }
   }
   none(faults);
+});
+
+test('ordinary files with one column that can only be numbers are read rightly, and asked about only where the point stands in other columns alone', () => {
+  const { file } = maker(SEED + 1); const faults = []; let asked = 0;
+  for (let n = 0; n < FILES; n += 1) {
+    const f = file(true); const r = read(f);
+    // Between commas one expects the point, unless the days have points.
+    const expected = f.way.mark === ',' || (f.sep === ',' && !/^\d\d\.\d/.test(f.days[0]));
+    const shows = (name) => f.columns.find((c) => c.name === name).cells.filter(([, t]) => signIn(t) === '.').length > 1;
+    for (const [name, c] of r.columns) { if (!c.right || (c.named && (expected || shows(name)))) faults.push(about(`${name} is asked about or wrong`, r)); asked += c.named; }
+  }
+  none(faults); assert.ok(asked < FILES / 10, `${asked} questions`);
 });
 
 test('titles with a comma never turn the numbers that a program wrote between commas', () => {

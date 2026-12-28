@@ -4,26 +4,26 @@
  *  1. A cell shows a comma (12,5  1.234,56), a point (12.5  1,234.56) or nothing, or it is open: 1.234 is a number with either.
  *  2. A column that can only be numbers is strong evidence for the sign it shows. Whatever else shows a sign is weak evidence.
  *  3. Open cells are read with the sign that has the better evidence, at equal evidence with the comma.
- *  4. Nothing is asked if the caller gave the sign, or if a strong column stands and nothing speaks for the other sign.
- *  5. In every other case each column with open cells is asked about, with both readings.
+ *  4. Each column with open cells is asked about, with both readings, unless the caller gave the sign, the column shows it itself, a
+ *     strong column shows a comma, or commas part the cells and the point is what one expects there. A point in another column never
+ *     answers the question: it may come from a program, be it a place on the earth, a temperature or a cost centre.
+ *  5. Whatever speaks for the other sign, be it a single odd cell, brings the question back.
  *
  * More closely:
  *  2. Strong are two cells that show the sign, most of the others numbers or empty, that can be neither lists (1,2) nor names:
- *     chapters, versions, days, times, what counts up (1.1  0.10  13.01  7.45  1200.10). One cell is enough beside open ones if
- *     it tells what their sign does, as 1.234,50 and 0.567 do. Weak are 12,50 EUR and 50.7374, which programs write with a point
- *     in every country, as they do 50.73 under Latitude, and 101.200.500, which may be an account. A single cell among words, or
- *     a comma there that may part a list, is only a doubt; so is, between commas, any comma with words or units, where a program
- *     may have written the numbers and people the titles.
- *  3. A point may come from a program or a chapter, but nobody writes 12,5 who does not count so. Between commas "12,50" may be
- *     a list: alone it yields to a sure point. Possible lists and accounts alone make whole thousands, nothing at all makes a decimal point.
- *     A column that shows a sign itself keeps it, whatever the others say; only a single cell among open ones is a slip if a
- *     strong column or the caller says otherwise.
- *  4. Not even a doubt may speak for the other sign. Only where a cell of the column tells what the sign of the open ones does,
- *     as 1.024.621 does, weak evidence elsewhere is no matter. Without a doubt nothing is asked either if the column shows its
- *     sign in two cells, or if the point is taken in a file with commas between its cells, where one expects it.
- *  5. So is a column that shows the other sign than the caller gave for the file. What he says of a single column is final.
+ *     chapters, versions, days. One cell is enough beside open ones if it tells what their sign does, as 1.234,50 and 0.567 do. Weak are
+ *     12,50 EUR and 50.7374, which programs write with a point in every country, and 101.200.500, which may be an account. A single cell
+ *     among words, or a comma there that may part a list, is only a doubt; so is, between commas, any comma with words or units, where a
+ *     program may have written the numbers and people the titles.
+ *  3. Nobody writes 12,5 who does not count so. Between commas "12,50" may be a list: alone it yields to a sure point. Possible lists and
+ *     accounts alone make whole thousands, but in a file with ; the comma of 1,679 stays the decimal sign beside accounts. Nothing at all
+ *     makes a decimal point. A column that shows a sign itself keeps it, whatever the others say; only a single cell among open ones is a
+ *     slip if a strong column or the caller says otherwise.
+ *  4. A column shows its sign itself in two cells, or in one that tells what the sign of the open ones does. 10.200.500 and 1.024.621 in
+ *     another column look alike, whatever its name is: they say what the point in 1.250 does, but nothing about the comma in 1,250.
+ *     A column that shows the other sign than the caller gave for the file is asked about too. What he says of a single column is final.
  *
- * Apart from that, whatever speaks for the other sign, be it a single odd cell, raises the question. README.md lists what nobody can see.
+ * README.md lists what nobody can see.
  * Original code.
  */
 const MISSING = new Set(['', '-', '–', '—', '.', '..', 'n/a', 'na', '#n/a', 'null', 'nan']);
@@ -76,25 +76,14 @@ const [DOUBT, LIST, WEAK, STRONG, SURE] = [1, 2, 3, 4, 5];
 const other = (sign) => (sign === ',' ? '.' : ',');
 
 const COUNTED = / ?\(?\d{1,4}\)?$/; // Account 2, and Account (2) where two columns are called Account
-/** In a column of this name 1.1 is a name and shows nothing; in one of the next it may be one. A water level is measured. */
+/** In a column of this name 1.1 is a name and shows nothing. Here and in the next 1.200.500 is one, too. */
 const CHAPTER = new RegExp('^pos\\.?$|(?:nr|nummer|number|(?<!s)konto|account|kostenstelle|cost cent(?:er|re))\\.?$'
   + '|(?:^|[^\\p{L}])(?:no|kapitel|chapter|(?<!cross[ _-])section|abschnitt|version|firmware|code|id|article|artikel|sku|room|raum'
   + '|nace|wz|oz|ordnungszahl)\\.?$', 'iu');
 const POSITION = /(?:^|[^\p{L}])(?:pos|position|item|ziffer|punkt|release|revision)\.?$/iu;
-/**
- * Places on the earth, which programs write with a point in every country: 50.7374, but 50.73 as well. Any name that holds the word:
- * Latitude (deg), LATITUDE_N, GeoBreite. Breite, Länge, Longitud and Long mean a width or a length too, see placesOf.
- */
-const wordOf = (words) => new RegExp(`(?<!\\p{L})(?:geo)?(?:${words})(?!\\p{L})`, 'iu');
-const [LATITUDE, LONGITUDE] = [wordOf('lat|latitud\\p{L}*|breitengrade?'), wordOf('lon|lng|longitud\\p{L}+|l(?:ä|ae)ngengrade?')];
-const [WIDTH, LENGTH] = [wordOf('breite'), wordOf('l(?:ä|ae)nge|longitud|long')];
-/** In a column of this name 7.30 is half past seven. */
-const HOURS = new RegExp('^(?:from|to|von|bis|kommen|gehen)$|(?:^|[^\\p{L}])(?:start|begin|end|finish|time|departure|arrival|ende)$'
-  + '|(?:beginn|anfang|zeit|uhr|(?:dienst|arbeits|schicht)ende|feierabend|abfahrt|ankunft|abflug)$', 'iu');
 /** A month, a week or a number that runs through its year: 10.2027, 2027.27, 2027.001. A column of nothing else shows nothing. */
 const WEEK = '(?:0?[1-9]|[1-4]\\d|5[0-3])'; const YEAR = '(?:19|20)\\d\\d';
 const PERIOD = new RegExp(`^(?:${WEEK}\\.${YEAR}|${YEAR}\\.(?:${WEEK}|\\d{3,}))$`);
-const QUARTER = /^(?:1?\d|2[0-4])\.(?:00|15|30|45)$/; // of an hour: 7.45, 16.15
 const PROGRAM = /^[-+\u2212]?\d+\.\d{4,}$/; // 50.7374, 1.0854
 const PAIR = /^(\d+)[.,](\d+)$/;
 const GROUPS = /^\d{1,3}([.,])\d{3}(?:\1\d{3})+$/; // 1.024.621, but 101.200.500 may be an account and 101,102,103 a list
@@ -163,12 +152,8 @@ function uneven(cells) {
   return ends.some((e) => e.length === 1) && ends.some((e) => /\d0/.test(e));
 }
 
-/**
- * Whether four different cells or more only go up, as what counts does: 1200.10, 1200.20, 1200.20, 1300.10, 1310.10. A time that
- * starts at 0.00 goes up too, but it is measured.
- */
+/** Whether four different accounts or more only go up, as what counts does: 1.200.500, 1.200.510, 1.200.510, 1.300.100, 1.310.100. */
 function rising(cells) {
-  if (/^0\.0/.test(cells[0])) return false;
   const steps = cells.filter((c, i) => c !== cells[i - 1]).map((c) => c.split('.').map(Number));
   const up = (step, i) => { const k = step.findIndex((n, j) => n !== steps[i - 1]?.[j]); return !i || step[k] > steps[i - 1][k]; };
   return steps.length > 3 && steps.every(up);
@@ -182,31 +167,19 @@ function rising(cells) {
 function groupedNames(name, cells, shown) {
   const rest = shown.filter((c) => !GROUPS.test(c)).length;
   if (rest > 1 || rest === shown.length) return false;
-  return CHAPTER.test(name) || POSITION.test(name) || !cells.some((c) => /^[-(\u2212]?\d{1,2}[.,]\d{3}/.test(c)) || rising(shown);
+  return CHAPTER.test(name) || POSITION.test(name) || !cells.some((c) => /^[-(\u2212]?\d{1,2}[.,]\d{3}/.test(c)) || rising(shown.filter((c) => GROUPS.test(c)));
 }
 
-/** Which columns hold places on the earth. A Breite does if its largest value fits, 20 to 90; Länge, Longitud and Long do beside a latitude. */
-function placesOf(columns) {
-  const names = columns.map((c) => c.name.replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2')); // stopLat
-  const fits = ({ cells }) => { const top = cells.reduce((m, c) => Math.max(m, Math.abs(numberOf(c, '.')?.value ?? 0)), 0); return top >= 20 && top <= 90; };
-  const latitude = columns.map((c, i) => LATITUDE.test(names[i]) || (WIDTH.test(names[i]) && fits(c)));
-  return latitude.map((is, i) => is || LONGITUDE.test(names[i]) || (LENGTH.test(names[i]) && latitude.includes(true)));
-}
+/** The cells that tell what the sign in an open cell such as 1.234 does: 1.024.621 and 1.234,50 part thousands with it, 0.567 does not. */
+const TELLING = { '.': /\.\d{3}(?!\d)/, ',': /,\d{3}(?!\d)/ };
+const tells = (cells, open) => { const form = open && TELLING[/[.,]/.exec(open)[0]]; return Boolean(form) && cells.some((c) => form.test(c)); };
 
-/** Whether points tell little about the way in which people write in this file: 50.7374 of a program, 7.45, what counts up. */
-function doubtfulPoints(cells) {
-  if (cells.filter((c) => PROGRAM.test(c)).length * 2 >= cells.length) return true;
-  const all = (form) => cells.every((c) => form.test(c));
-  return all(PAIR) && ((all(QUARTER) && !all(/\.00$/)) || rising(cells));
-}
-
-/** What a column says for one sign: { voice, list: its first cell if it may be a list, price: a comma and two decimals in all }. */
-function evidence({ name, type, cells, signs, words, rows, open, dotted, place }, sign, sep) {
+/** What a column says for one sign: { voice, list: its first cell if it may be a list, price: a comma and two decimals in all, groups: nothing but 1.024.621 }. */
+function evidence({ name, type, cells, signs, words, rows, open, dotted }, sign, sep) {
   const shown = cells.filter((_, i) => signs[i] === sign);
   const n = shown.length;
   const all = (form) => shown.every((c) => form.test(c));
-  const named = CHAPTER.test(name) || (HOURS.test(name) && all(CLOCK)) || all(PERIOD);
-  if (!n || (sign === '.' && named)) return { voice: 0, list: null, price: false };
+  if (!n || (sign === '.' && (CHAPTER.test(name) || all(PERIOD)))) return { voice: 0, list: null, price: false };
   const between = sign === ',' && sep === ',';
   const price = sign === ',' && all(/,\d\d\D*$/); // 12.10 may be a chapter, a version or a day
   const grid = sign === ',' && (all(PLACE) || (sep !== ';' && uneven(shown)));
@@ -224,13 +197,12 @@ function evidence({ name, type, cells, signs, words, rows, open, dotted, place }
   const odd = words.length + signs.filter((s) => s === other(sign)).length;
   const parts = words.filter((w) => PARTS[sign].test(w)).length;
   if ((n === 1 && odd * 2 >= cells.length) || parts * 4 > cells.length) return { voice: DOUBT, list, price };
-  if (groupedNames(name, cells, shown)) return { voice: LIST, list, price };
+  if (groupedNames(name, cells, shown)) return { voice: sep === ';' ? WEAK : LIST, list, price };
   // One cell may be a slip, unless it is the only line or tells what the sign in 1.234 does: 1.234,50 and 0.567 do.
-  const same = open && new RegExp(`[${/[.,]/.exec(open)}]\\d{3}(?!\\d)`);
-  const enough = n > 1 || rows === 1 || (same && shown.some((c) => same.test(c)));
-  const doubtful = sign === '.' ? POSITION.test(name) || place || doubtfulPoints(shown) : between && odd * 4 > cells.length;
+  const enough = n > 1 || rows === 1 || tells(shown, open);
+  const doubtful = sign === '.' ? shown.filter((c) => PROGRAM.test(c)).length * 2 >= n : between && odd * 4 > cells.length;
   const strong = enough && odd * 2 < cells.length && !doubtful && (settled || price);
-  if (strong) return { voice: settled ? SURE : STRONG, list, price };
+  if (strong) return { voice: settled ? SURE : STRONG, list, price, groups: all(GROUPS) };
   // 1,2 goes up as a list does. 7,3 does not, and 12,50 looks like a price.
   const up = list && !price && !shown.some((c) => onlyNumber(c.replace(/[()]/g, ''), ',', ';'));
   return { voice: up ? LIST : WEAK, list, price };
@@ -241,10 +213,10 @@ const cellsOf = ({ type, cells }) => (type === 'text' || type === 'date' ? [] : 
 
 /**
  * One column: what it says for both signs, its first open cell unless the others outnumber those, the sign it shows itself, the
- * first cell that shows it, whether two do, whether that is a slip: the only one among open cells, and whether one tells what the sign
- * in the open cells does.
+ * first cell that shows it, whether the column settles it itself: with two such cells or with one that tells what the sign in the open
+ * cells does (told), and whether it is a slip: the only one among open cells.
  */
-function look(whole, sep, dotted, place) {
+function look(whole, sep, dotted) {
   const { type, rows } = whole;
   const name = whole.name.replace(COUNTED, '');
   const cells = cellsOf(whole);
@@ -253,7 +225,7 @@ function look(whole, sep, dotted, place) {
   const certain = Math.max(comma, point);
   const words = comma || point ? cells.filter((c, i) => !signs[i] && !numberOf(c, '.')) : [];
   const first = open ? cells[signs.indexOf('open')] : null;
-  const column = { name, type, cells, signs, words, rows, open: first, dotted, place };
+  const column = { name, type, cells, signs, words, rows, open: first, dotted };
   const says = { ',': evidence(column, ',', sep), '.': evidence(column, '.', sep) };
   // 12,50 EUR and 12.5 kg are no numbers here, but they show a sign all the same.
   const texts = cells.filter((_, i) => !signs[i]);
@@ -277,10 +249,8 @@ function look(whole, sep, dotted, place) {
   }
   const own = comma === point ? null : comma > point ? ',' : '.';
   const slip = certain === 1 && open > 2;
-  // 1.024.621 and 1.234,50 tell what the point in 330.579 does: it parts thousands.
-  const mark = first && /[.,]/.exec(first)[0];
-  const tells = Boolean(first && own === other(mark) && cells.some((c, i) => signs[i] === own && c.includes(mark)));
-  return { says, hint, open: certain > open ? null : first, own, proof: cells[signs.indexOf(own)], twice: certain > 1, slip, tells };
+  const told = own !== null && tells(cells.filter((_, i) => signs[i] === own), first);
+  return { says, hint, open: certain > open ? null : first, own, proof: cells[signs.indexOf(own)], itself: certain > 1 || told, slip, told };
 }
 
 // ------------------------------------------------------------------ 3. to 5. the file
@@ -299,8 +269,7 @@ const YEARS = /^\d{4,},\d{4,}$/; // 2019,2020: hardly ever a number
  */
 export function signsOf(columns, { sep, decimal }) {
   const dotted = columns.some((c) => c.cells.slice(0, 200).some((t) => DAY.test(t)));
-  const places = placesOf(columns);
-  const all = columns.map((c, i) => look(c, sep, dotted, places[i]));
+  const all = columns.map((c) => look(c, sep, dotted));
   const open = all.map((c) => c.open).filter(Boolean);
   const best = { ',': Math.max(0, ...all.map((c) => c.says[','].voice)), '.': Math.max(0, ...all.map((c) => c.says['.'].voice)) };
   // A file that writes 1 234 or 1'234 does not part its thousands with the sign in 1.234. 612 345 678 is a telephone.
@@ -322,13 +291,17 @@ export function signsOf(columns, { sep, decimal }) {
   const signOf = (c) => (c.own && !(c.slip && backed) ? c.own : mark);
   const turning = all.map((c, i) => Boolean(c.open && !c.own && !columns[i].sign));
 
-  // 4. In a file with commas between its cells one expects the point, unless days like 13.01.2027, 1.234 € or words hint at a comma.
-  const hinted = all.some((c) => c.hint) || open.some((e) => EURO.test(e));
-  const expected = (e, sign) => sign === '.' && sep === ',' && !hinted && (!dotted || MONEY.test(e));
-  const unopposed = (c, sign) => (c.tells ? best[other(sign)] < STRONG : !best[other(sign)]);
-  const quiet = (c, sign) => unopposed(c, sign) && (best[sign] === SURE || (c.twice && c.own === sign) || expected(c.open, sign));
+  // 4. Between commas one expects the point, unless days like 13.01.2027 or 1.234 € speak for a comma, or words do and no column is sure
+  // of the point.
+  const hinted = open.some((e) => EURO.test(e)) || (best['.'] < SURE && all.some((c) => c.hint));
+  const expected = (e) => sep === ',' && !hinted && (!dotted || MONEY.test(e));
+  // 10.200.500 may be an account. It says nothing about the comma in 1,250.
+  const commas = (e) => all.some(({ says: { ',': k } }) => k.voice === SURE && !(k.groups && e.includes(',')));
+  // Where 1.024.621 or 1.234,50 stands in the column itself, points elsewhere do not matter, nor do weak commas where 1,234.50 stands.
+  const unopposed = (c, sign) => !best[other(sign)] || (c.told && (sign === ',' || best[','] < STRONG));
+  const quiet = (c, sign) => unopposed(c, sign) && ((c.itself && c.own === sign) || (sign === ',' ? commas(c.open) : expected(c.open)));
 
-  // 5. Whether 1,2 is a list is asked too, unless another column is sure of the comma or nothing in the file hangs on it.
+  // Whether 1,2 is a list is asked too, unless another column is sure of the comma or nothing in the file hangs on it.
   const matters = sep === ',' || open.length || best['.'];
   const unclear = (list) => (decimal ? decimal === '.' : matters && (best[','] < SURE || YEARS.test(list)));
   return { mark, columns: all.map((c, i) => {
