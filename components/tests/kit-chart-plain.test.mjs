@@ -45,7 +45,7 @@ test('the slots take the six checked colours in the checked order', () => {
 });
 
 test('line: names at the ends while they fit, else a legend; gaps stay open; an area starts at zero', () => {
-  const two = kit.renderLineChart({ categories: ['a', 'b', 'c'], series: [{ name: 'North', values: [1, 2, 9] }, { name: 'South', role: 'benchmark', values: [1, 2, 3] }] }, P); assert.match(two, /kcx__strong'>9\.0<\/tspan> North/); assert.doesNotMatch(two, /kcx__legend/); assert.match(two, /data-dash=''/);
+  const two = kit.renderLineChart({ categories: ['a', 'b', 'c'], series: [{ name: 'North', values: [1, 2, 9] }, { name: 'South', role: 'benchmark', values: [1, 2, 3] }] }, P); assert.match(two, /kcx__strong'>9\.0<\/tspan><tspan> North<\/tspan>/); assert.doesNotMatch(two, /kcx__legend/); assert.match(two, /data-dash=''/);
   const close = kit.renderLineChart({ categories: ['a', 'b', 'c'], series: ['N', 'S', 'E', 'W'].map((name) => ({ name, values: [1, 90, 5] })) }, { ...P, height: 140 }); assert.match(close, /kcx__legend/);
   assert.match(kit.renderLineChart({ categories: ['a', 'b'], series: [{ name: 'A name that takes far more than a third of the whole width of this chart', values: [1, 2] }, { name: 'B', values: [3, 9] }] }, { ...P, width: 300 }), /kcx__legend/);
   const gap = bare(kit.renderLineChart(one([1, 2, null, 4, null, 6, 7]), P)); assert.equal(/class='kcp-line' d='([^']+)'/.exec(gap)[1].split('M').length - 1, 2); assert.equal(gap.split('<circle').length - 1, 2, 'the value alone and the last one');

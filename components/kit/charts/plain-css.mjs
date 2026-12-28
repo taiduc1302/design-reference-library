@@ -31,7 +31,7 @@ export const PLAIN_CSS = [
   `${P} :is(.kc__canvas>*,.kc-tip){direction:ltr}`, // text-anchor follows the direction: on a page read from the right the texts would stand on the bars
   `${P} .kc-sr{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}`,
   `${P} .kcx,${P} .kcx text{font:400 12px/1.2 var(--look-font, ${PLAIN_FAMILY});font-variant-numeric:tabular-nums;letter-spacing:normal;word-spacing:normal}`,
-  `${P} .kcx text{fill:var(--kc-label);stroke:none;dominant-baseline:central}`,
+  `${P} .kcx text{fill:var(--kc-label);stroke:none;dominant-baseline:central}${P} .kcx tspan{dominant-baseline:inherit}`, // WebKit does not hand it down to a tspan; Firefox moves words that stand bare behind one, so number and name both have theirs
   `${P} .kcx :is(.kcx__cat,.kcx__val,.kcx__strong,.kcx__big){fill:var(--kc-ink)}${P} .kcx .kcx__strong{font-weight:600}${P} .kcx .kcx__big{font-size:19.5px;font-weight:600}${P} .kcx .kcx__axis{fill:var(--kc-label);font-style:normal}${P} .kcx .kcx__on{fill:var(--kc-on,#FFFFFF)}`,
   `${P} .kcx :is(.kcx__grid,.kcx__zero,.kcx__link,.kcx__target,.kcx__none,.kcx__track,.kcp-ref){fill:none;stroke:var(--kc-grid);stroke-width:1}`,
   `${P} .kcx .kcx__grid{stroke-dasharray:none;opacity:1}${P} .kcx .kcx__zero{stroke:var(--kc-benchmark)}${P} .kcx .kcx__link{stroke:var(--kc-label);stroke-dasharray:2 2}${P} .kcx .kcx__target{stroke:var(--kc-reference);stroke-width:2.5}${P} .kcx .kcx__track{stroke:var(--kc-band-3);stroke-width:inherit}${P} .kcx .kcp-ref{stroke:var(--kc-label);stroke-dasharray:4 3}`,

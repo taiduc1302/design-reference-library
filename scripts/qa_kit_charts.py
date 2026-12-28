@@ -18,7 +18,8 @@
 4. TYPES — the chart types that the kit draws with its own code (stacked bars, donut, waterfall, calendar, bullet,
    scatter): at 1440/390/320 px no two labels overlap, none is cut off or larger than its part; the pointer finds the
    ring part from the ring and from its legend row; the arrow keys of the calendar move by a day and by a week; in
-   forced colours every part has a sign of its own; textures appear only with options.patterns or in forced colours.
+   forced colours every part has a sign of its own; textures appear only with options.patterns or in forced colours;
+   the number at the end of a line stands on one line with the name beside it.
 5. STRESS: the inputs of components/tests/kit-chart-stress.mjs, as a string and mounted, at 200 to 900 px with Inter
    loaded: no text is cut, meets another or is larger than its part; in forced colours every line, band and day step
    has a sign of its own; a chart mounted before Inter has loaded is drawn again with it.
@@ -485,10 +486,35 @@ STRESS = """async ({ part, parts, widths, signs }) => {
 }""".replace('TEXTS_OF', TEXTS_OF).replace('SIGNS_OF', SIGNS_OF)
 
 
+# The number at the end of a line is a tspan of its own. By default WebKit does not hand its height on the line down to it, and Firefox moves the words that stand bare behind one.
+LEVEL = """async () => {
+  const kit = await import('/components/kit/charts/index.mjs'); const host = document.createElement('div'); host.style.width = '640px'; document.body.append(host);
+  kit.mountLineChart(host, { categories: ['a', 'b'], series: [{ name: '888', values: [800, 888] }, { name: '777', values: [100, 777] }] }, { style: 'plain', animate: false });
+  await document.fonts.ready; await new Promise((ok) => setTimeout(ok, 300)); const box = (n) => { const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(); return [b.left, b.right, b.top, b.bottom]; };
+  return [...host.querySelectorAll('text:has(tspan)')].map((t) => [...t.childNodes].map(box)); }"""
+
+
+def run_level(browser, base, report):
+    """The ink of the number at the end of a line stands as high as that of the name beside it (both made of figures, so that the letters are alike)."""
+    from PIL import Image
+    page = browser.new_page(viewport={'width': 700, 'height': 500}, device_scale_factor=3, reduced_motion='reduce')
+    page.goto(f'{base}/.qa-output/kit-charts/blank.html')
+    boxes = page.evaluate(LEVEL)
+    shot = Image.open(io.BytesIO(page.screenshot())).convert('L').point(lambda v: 255 if v < 150 else 0)
+    page.close()
+    off = []
+    for line in boxes:
+        top, bottom = min(b[2] for b in line) - 3, max(b[3] for b in line) + 3
+        ink = [shot.crop(tuple(round(3 * v) for v in (b[0], top, b[1], bottom))).getbbox() for b in line]
+        off.append(None if len(ink) != 2 or None in ink else round(max(abs(ink[0][1] - ink[1][1]), abs(ink[0][3] - ink[1][3])) / 3, 2))
+    report['types']['level'] = off
+    if len(off) != 2 or None in off or max(off) > 0.7:
+        report['failures'].append(f'types: the number at the end of a line and the name beside it do not stand on one line (px apart: {off})')
+
+
 def run_stress(browser, base, report):
     """The stress inputs in a browser with Inter: text at nine widths, signs in forced colours, the typeface that arrives late."""
     entry = report['stress'] = {}
-    (OUT / 'blank.html').write_text(BLANK, encoding='utf-8')
     for name, widths, forced in (('texts', (200, 240, 290, 320, 390, 480, 557, 700, 900), 'none'), ('signs', (560,), 'active')):
         ctx = browser.new_context(viewport={'width': 1000, 'height': 900}, reduced_motion='reduce', forced_colors=forced)
         ctx.set_default_timeout(90000)
@@ -594,6 +620,7 @@ def main():
         parser.error('--case needs the part equivalence')
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / 'harness.html').write_text(HARNESS, encoding='utf-8')
+    (OUT / 'blank.html').write_text(BLANK, encoding='utf-8')
 
     from playwright.sync_api import sync_playwright
     server, base = serve()
@@ -601,7 +628,7 @@ def main():
               'equivalence': [], 'gallery': [], 'keyboard': [], 'hostile': [], 'failures': []}
     evidence_shots = []
     run = {'equivalence': lambda b: run_equivalence(b, base, report, args.case.split(',') if args.case else None), 'gallery': lambda b: run_gallery(b, base, report, evidence_shots), 'keyboard': lambda b: run_keyboard(b, base, report),
-           'hostile': lambda b: run_hostile(b, base, report, evidence_shots), 'forced': lambda b: run_forced(b, base, report, evidence_shots), 'types': lambda b: run_types(b, base, report), 'stress': lambda b: run_stress(b, base, report), 'paper': lambda b: run_paper(b, base, report)}
+           'hostile': lambda b: run_hostile(b, base, report, evidence_shots), 'forced': lambda b: run_forced(b, base, report, evidence_shots), 'types': lambda b: (run_types(b, base, report), run_level(b, base, report)), 'stress': lambda b: run_stress(b, base, report), 'paper': lambda b: run_paper(b, base, report)}
 
     def work(group):
         """The parts of one group one after another in a browser of their own."""

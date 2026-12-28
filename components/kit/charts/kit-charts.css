@@ -93,6 +93,7 @@
    Stacked bars, donut, waterfall, calendar, bullet, scatter: City text sizes and colour roles, no port behind them. */
 .kc .kcx { display: block; overflow: visible; font: 400 10.67px/1.2 var(--cty-font); }
 .kc .kcx text { fill: var(--kc-label, #605E5C); stroke: none; font: 400 10.67px/1.2 var(--cty-font); dominant-baseline: central; letter-spacing: normal; word-spacing: normal; }
+.kc .kcx tspan { dominant-baseline: inherit; }
 .kc .kcx :is(.kcx__cat, .kcx__val, .kcx__strong, .kcx__big) { fill: var(--kc-ink, #252423); }
 .kc .kcx .kcx__strong { font-weight: 600; }
 .kc .kcx .kcx__big { font: 600 17.33px/1.2 var(--cty-font-semibold); }

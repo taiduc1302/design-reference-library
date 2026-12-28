@@ -169,7 +169,7 @@ export function textsOf(html) {
   for (const [, shape, attrs, inner] of body.matchAll(/<path class='kcm'[^>]*? d='([^']*)'|<text([^>]*)>([\s\S]*?)<\/text>/g)) {
     if (shape !== undefined) { const b = /^M([-\d.]+) ([-\d.]+)h([-\d.]+)v([-\d.]+)h/.exec(shape); part = b && [+b[1], +b[2], +b[1] + +b[3], +b[2] + +b[4]]; continue; }
     const get = (name, or = '') => new RegExp(` ${name}='([^']*)'`).exec(attrs)?.[1] ?? or; const cls = get('class'); const [x, y] = [+get('x'), +get('y')]; let w = 0; let s = '';
-    for (const [, own, a, b] of inner.replace(/<title>[\s\S]*?<\/title>/g, '').matchAll(/<tspan class='([^']*)'>([^<]*)<\/tspan>|([^<]+)/g)) { const t = unescape(a ?? b); s += t; const c = own ?? cls; const big = c.includes('kcx__big'); w += inter(t, plain, big ? (plain ? 19.5 : 17.33) : plain ? 12 : 10.67, big || c.includes('kcx__strong') ? 600 : 400); }
+    for (const [, own, a, b] of inner.replace(/<title>[\s\S]*?<\/title>/g, '').matchAll(/<tspan(?: class='([^']*)')?>([^<]*)<\/tspan>|([^<]+)/g)) { const t = unescape(a ?? b); s += t; const c = own ?? cls; const big = c.includes('kcx__big'); w += inter(t, plain, big ? (plain ? 19.5 : 17.33) : plain ? 12 : 10.67, big || c.includes('kcx__strong') ? 600 : 400); }
     let up = cls.includes('kcx__big') ? 7 : plain ? 4.3 : 3.9; let down = up; if (s === '*') { w = plain ? 4.7 : 4.2; up *= 1.26; down = 0; } // an asterisk alone: its ink, in the upper half of a box that is wider
     const x0 = x - { start: 0, middle: w / 2, end: w }[get('text-anchor', 'start')];
     texts.push({ s, cls, x0, x1: x0 + w, y0: y - up, y1: y + down, part: cls.includes('kcx__on') ? part : null });
