@@ -51,8 +51,8 @@ summary { width: fit-content; padding: 0.25rem 0; color: var(--accent); font-siz
 
 /* Month by month. With large letters too the names leave more than half of the window to the months. */
 .table { --names: min(11.5rem, 42vw); } .frame { position: relative; isolation: isolate; margin: 0.75rem -1.125rem 0; } .wide { position: relative; overflow-x: auto; scroll-padding-inline-start: var(--names); } .rest { display: none; }
-/* A shadow at the edge behind which the table goes on */
-.frame::before, .frame::after { content: ''; position: absolute; inset-block: 0; z-index: 3; width: 0.875rem; background: linear-gradient(to right, light-dark(rgb(27 36 48 / 0.3), rgb(0 0 0 / 0.75)), transparent); opacity: 0; pointer-events: none; } .frame::before { inset-inline-start: var(--names); } .frame::after { inset-inline-end: 0; }
+/* At the edge behind which the table goes on: a line, and a shadow so faint that the text below it can still be read */
+.frame::before, .frame::after { content: ''; position: absolute; inset-block: 0; z-index: 3; width: 0.875rem; border-left: 1px solid var(--edge); background: linear-gradient(to right, light-dark(rgb(27 36 48 / 0.14), rgb(0 0 0 / 0.22)), transparent); opacity: 0; pointer-events: none; } .frame::before { inset-inline-start: calc(var(--names) - 1px); } .frame::after { inset-inline-end: -1px; } /* over the lines that stand there anyway */
 .frame.before::before, .frame.after::after { opacity: 1; } .frame::after, [dir='rtl'] .frame::before { transform: scaleX(-1); } [dir='rtl'] .frame::after { transform: none; }
 .long { max-height: min(44rem, 85vh); overflow-y: auto; scroll-padding-top: 4rem; }
 table { width: 100%; border-collapse: separate; border-spacing: 0; }

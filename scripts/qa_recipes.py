@@ -209,6 +209,19 @@ def calendar(browser, base: str, folder: Path, check) -> None:
     calm = "document.fonts.ready.then(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true)))))"
     present = "(() => { const m = document.querySelector('th.present'); if (!m) return true; const [a, b, c] = [m, document.querySelector('.wide'), document.querySelector('thead th')].map((e) => e.getBoundingClientRect()); return document.dir === 'rtl' ? a.right <= c.left + 1 && a.left >= b.left - 1 : a.left >= c.right - 1 && a.right <= b.right + 1; })()"
 
+    # The edge at which the table goes on: the least contrast of a text of the table under the darkest place of the shadow (which darkens the text too, or only its ground), and of the line there.
+    edge = r"""(() => {
+      const rgb = (c) => c.match(/[\d.]+/g).map(Number); const f = (v) => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; const lum = ([r, g, b]) => 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+      const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05); const ground = (e) => { const c = rgb(getComputedStyle(e).backgroundColor); return c[3] === 0 ? ground(e.parentElement) : c; };
+      const frame = document.querySelector('.frame'); const texts = [], lines = [];
+      for (const css of ['::before', '::after'].map((part) => getComputedStyle(frame, part))) {
+        const [r, g, b, a = 1] = css.backgroundImage.match(/rgba?\([^)]*\)/g).map(rgb).sort((m, n) => (n[3] ?? 1) - (m[3] ?? 1))[0]; const under = (c) => [r, g, b].map((v, i) => v * a + c[i] * (1 - a));
+        for (const e of frame.querySelectorAll('thead th + th *, .cell *')) { const text = rgb(getComputedStyle(e).color), back = under(ground(e)); texts.push(ratio(text, back), ratio(under(text), back)); }
+        for (const e of [document.body, frame, frame.querySelector('thead th')]) lines.push(parseFloat(css.borderLeftWidth) >= 1 ? ratio(rgb(css.borderLeftColor), ground(e)) : 1);
+      }
+      return [Math.min(...texts), Math.min(...lines)];
+    })()"""
+
     def soon(p, what) -> bool:
         try:
             p.wait_for_function(what)
@@ -541,7 +554,7 @@ def calendar(browser, base: str, folder: Path, check) -> None:
     page.close()
     for theme in ('light', 'dark', 'auto'):
         page = draw({'theme': theme}, color_scheme='dark' if theme == 'auto' else 'light', reduced_motion='reduce')
-        low = page.evaluate(CONTRAST)
+        low, below = page.evaluate(CONTRAST), page.evaluate(edge)
         page.locator('.cell.late').first.click()
         moving = page.evaluate('document.getAnimations().length')
         inside = page.evaluate(CONTRAST)
@@ -551,7 +564,7 @@ def calendar(browser, base: str, folder: Path, check) -> None:
         dark = page.evaluate("(() => { const n = (e) => getComputedStyle(e).color.match(/\\d+/g).slice(0, 3).reduce((a, v) => a + Number(v), 0); return [Math.max(...[...document.querySelectorAll('main .sign, main .small, main h2, main .cell')].map(n)), [...document.querySelectorAll('.filters select, main button:not(.cell, .name)')].filter((e) => e.getClientRects().length).length]; })()")
         page.set_viewport_size({'width': 1046, 'height': 718})  # an A4 sheet on its side between its margins
         wide = page.evaluate("[document.querySelector('table').getBoundingClientRect().right <= innerWidth + 1, [...document.querySelectorAll('.cell .sign')].filter((e) => e.getBoundingClientRect().right > e.closest('td').getBoundingClientRect().right + 1).length]")
-        check(f'document-calendar {theme}: every text can be read, nothing moves with reduced motion, on paper dark on white, without controls, twelve months wide', not low['out'] and not inside['out'] and moving == 0 and dark[0] < 400 and dark[1] == 0 and wide == [True, 0], (low['out'][:4], inside['out'][:4], moving, dark, wide))
+        check(f'document-calendar {theme}: every text can be read, under the shadow at the edge of the table too, nothing moves with reduced motion, on paper dark on white, without controls, twelve months wide', not low['out'] and not inside['out'] and below[0] >= 4.5 and below[1] >= 3 and moving == 0 and dark[0] < 400 and dark[1] == 0 and wide == [True, 0], (low['out'][:4], inside['out'][:4], below, moving, dark, wide))
         page.close()
     page = draw(forced_colors='active')
     lined = page.evaluate("(() => { const wide = (at) => parseFloat(getComputedStyle(document.querySelector(at)).borderTopWidth); const own = document.body.appendChild(document.createElement('i')); own.style.color = 'rgb(1, 2, 3)'; const sets = getComputedStyle(own).color !== 'rgb(1, 2, 3)'; own.remove(); return [matchMedia('(forced-colors: active)').matches, Math.min(wide('.cell.late'), wide('.cell.due')) - wide('.cell.expected'), wide('.cell.late .sign'), wide('.now .sign.late'), getComputedStyle(document.querySelector('.day[aria-current]')).outlineStyle, sets, new Set([...document.querySelectorAll('.legend .sign, .legend .sign .ki')].map((e) => getComputedStyle(e).color)).size]; })()")
