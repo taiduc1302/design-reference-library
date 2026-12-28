@@ -894,5 +894,6 @@
   .ar-root .ar-vo-bars i, .ar-root .ar-bv-bars i { background: ButtonText; }
   .ar-root .ar-hl { background: Mark; color: MarkText; forced-color-adjust: none; }
   .ar-root.ar-repaired.ar-has-cursor, .ar-root.ar-repaired.ar-has-cursor a, .ar-root.ar-repaired.ar-has-cursor .ar-btn { cursor: revert; } /* the dot is hidden here */
+  .ar-root.ar-repaired .ar-gl-word { forced-color-adjust: none; color: CanvasText; -webkit-text-fill-color: currentColor; } /* or each word gets a plate of the ground's colour, which covers the tails of the line above */
   .ar-root a:focus-visible, .ar-root button:focus-visible, .ar-root [tabindex]:focus-visible { outline-color: Highlight; }
 }

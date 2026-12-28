@@ -448,6 +448,15 @@ def part_repairs(run: Run, only=None):
     page.wait_for_timeout(100)
     got = page.evaluate(pointer)
     run.check('repairs: in forced colours, where the dot is hidden, the system pointer stays', got['cursor'] != 'none' and got['dot'] is None, got)
+    # The browser lays a plate of the ground's colour under each word there: the line below must not cover the tails of the one above.
+    page.evaluate(mount, [{'repairSource': True, 'reducedMotion': True}, {'headline': 'jgpqy jgpqy jgpqy jgpqy jgpqy'}])
+    grey = lambda: Image.open(io.BytesIO(page.screenshot(clip=clip))).convert('L')
+    clip = page.evaluate("""() => { const h = document.querySelector('#ar-growth .ar-section-head h2'); h.scrollIntoView({ block: 'center' }); const r = h.getBoundingClientRect(); return { x: r.x - 9, y: r.y - 9, width: r.width + 18, height: r.height + 18 }; }""")
+    page.wait_for_timeout(100)
+    together = grey()
+    lines = page.evaluate("""() => { const words = [...document.querySelectorAll('#ar-growth .ar-section-head h2 .ar-gl-word')], first = words[0].getBoundingClientRect().top; const below = words.filter((w) => w.getBoundingClientRect().top > first + 9); below.forEach((w) => { w.style.visibility = 'hidden'; }); return below.length; }""")
+    gone = ImageChops.multiply(grey().point(lambda v: 255 if v < 60 else 0), together.point(lambda v: 255 if v > 150 else 0)).histogram()[255]
+    run.check('repairs: in forced colours the second line of a section headline leaves the tails of the first', lines > 0 and gone == 0, f'{lines} words below, {gone} px covered')
     page.close()
 
     # headlines and section words
