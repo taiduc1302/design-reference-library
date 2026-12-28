@@ -300,8 +300,9 @@ export function signsOf(columns, { sep, decimal }) {
   const expected = (e) => sep === ',' && !hinted && (!dotted || MONEY.test(e));
   // 10.200.500 may be an account. It says nothing about the comma in 1,250.
   const commas = (e) => all.some(({ says: { ',': k } }) => k.voice === SURE && !(k.groups && e.includes(',')));
-  // Where 1.024.621 or 1.234,50 stands in the column itself, points elsewhere do not matter, nor do weak commas where 1,234.50 stands.
-  const unopposed = (c, sign) => !best[other(sign)] || (c.told && (sign === ',' || best[','] < STRONG));
+  // Where 1.024.621 or 1.234,50 stands above 330.579, points elsewhere do not matter, nor do weak commas where 1,234.50 stands above 1,234.
+  const parts = (c, sign) => c.told && c.open.includes(other(sign));
+  const unopposed = (c, sign) => !best[other(sign)] || (parts(c, sign) && (sign === ',' || best[','] < STRONG));
   const quiet = (c, sign) => unopposed(c, sign) && ((c.itself && c.own === sign) || (sign === ',' ? commas(c.open) : expected(c.open)));
 
   // Whether 1,2 is a list is asked too, unless another column is sure of the comma or nothing in the file hangs on it.

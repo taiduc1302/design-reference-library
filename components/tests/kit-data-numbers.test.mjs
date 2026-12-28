@@ -187,6 +187,8 @@ test('1.234 or 1234: files of the sixth reading, names with a hyphen, places wit
   ['City,Views,Preis / A,"1,024,621","12,50" / B,"330,579","14,90" / C,"84,210","19,20"', 'City A, Views 1024621 ?, Preis 12.5 ?'],
   ['Ort;Einwohner;Preis / Westhafen;1.024.621;9.75 / Nordkai;330.579;8.85 / Oststadt;84.210;7.75', 'Ort Westhafen, Einwohner 1024621, Preis 9.75'],
   ['Datum;Menge;Preis / 2027-01-13;0.567;12,50 / 2027-01-14;1.234;9,99', 'Menge 0.567 ?, Preis 12.5'],
+  ['Datum;Menge;Preis / 2027-01-13;0,567;12.50 / 2027-01-14;1,234;9.99', 'Menge 0.567 ?, Preis 12.5'],
+  ['Datum;Menge;Preis / 2027-01-13;0.567;12,50 EUR / 2027-01-14;1.234;9,99 EUR', 'Menge 0.567 ?, Preis 12,50 EUR'],
   ['OZ;Kurztext;Menge;EP;GP / 1.1;Aushub;1.250;12,50;15.625,00 / 1.2;Verfüllung;312,5;18,00;5.625,00 / 1.3;Planum;2.400;1,20;2.880,00 / 1.4;Schotter;845;22,40;18.928,00',
     'OZ 1.1, Kurztext Aushub, Menge 1250, EP 12.5, GP 15625'],
   // One 1,07 among 1,085: a single 0,5 among thousands looks the same, so it is asked about.
