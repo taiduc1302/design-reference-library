@@ -5,9 +5,9 @@ Usage:
     python scripts/start_page.py --list
     python scripts/start_page.py --recipe project-page --out ../my-page
 
-Written to <out>: index.html, app.mjs, data.json, page.css, for a site also write.mjs, for a dashboard data.csv (yours from now on) and
-design-reference-library/ (the kits with licences and NOTICE.md; refresh them later with scripts/export_component.py). A folder that already
-holds one of these files is refused.
+Written to <out>: index.html, app.mjs, data.json, page.css, for a site also write.mjs, for a dashboard data.csv, for a review queue its
+pictures (all yours from now on), and design-reference-library/ (the kits with licences and NOTICE.md; refresh them later with
+scripts/export_component.py). A folder that already holds one of these files is refused.
 """
 import argparse
 import json
