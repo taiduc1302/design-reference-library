@@ -22,24 +22,19 @@ export function startPlayer(root, options) {
   let mode = options?.mode ?? (root.clientWidth < NARROW ? 'read' : 'present');
   let quiet = 0; let held = Boolean(options?.mode);
 
-  // While the slides are a page to read: the slide the reader has scrolled to, for the moment the telephone is turned. -1 as long as the page stands where opening, an address or a turn has put it.
-  let read = -1; let stood = 0; let size = '';
-  const measure = () => `${root.clientWidth} ${root.clientHeight} ${win.innerHeight}`;
-  const stand = () => { read = -1; stood = slides[at].getBoundingClientRect().top; size = measure(); };
-  const onScroll = (event) => {
-    const page = event.target === doc; if (mode !== 'read' || !page && !event.target.contains(root)) return;
-    const now = measure();
-    // The page also moves by itself: when it is turned, and when it grows while it loads.
-    if (read < 0 && now !== size) { stand(); return; }
-    if (read >= 0 && parseFloat(now) !== parseFloat(size)) return;
-    const box = page ? doc.scrollingElement : event.target; const [top, high] = page ? [0, win.innerHeight] : [box.getBoundingClientRect().top, box.clientHeight]; const end = box.scrollTop + high >= box.scrollHeight - 2;
-    // At the end of the page a slide that has not reached the top was put there and not scrolled to: the browser follows an address once more when the letters have come.
-    if (read < 0) { const y = slides[at].getBoundingClientRect().top; if (Math.abs(y - stood) < 2) return; if (end && y > top - 2 && y < top + high) { stood = y; return; } }
-    // The first slide that is still half seen, or fills half of the window; at the end of the page the last one, which may be too low to reach the top.
-    const i = end ? -1 : slides.findIndex((s) => { const r = s.getBoundingClientRect(); return r.bottom - Math.max(r.top, top) >= Math.min(r.height, high) / 2; });
-    read = i < 0 ? slides.length - 1 : i; size = now;
+  // While the slides are a page to read, one rule says which one is shown: the slide in view. It is looked up at every scroll, whoever moved the page: the reader, the browser after a reload, an address. When the telephone is turned, the slide seen before counts.
+  let put = at; let pane = doc; let width = root.clientWidth; // the slide put in place last, what scrolls the deck, the width at which slides are looked up
+  const view = () => { const page = pane === doc; const box = page ? doc.scrollingElement : pane; const high = page ? win.innerHeight : box.clientHeight; return { top: page ? 0 : box.getBoundingClientRect().top, high, end: box.scrollTop + high >= box.scrollHeight - 2 }; };
+  const half = (e, { top, high } = view()) => { const r = e.getBoundingClientRect(); return Math.min(r.bottom, top + high) - Math.max(r.top, top) >= Math.min(r.height, high) / 2; }; // it is half seen, or fills half of the window
+  const seen = () => {
+    const v = view(); if (!half(root, v)) return at; // something else is read
+    // At the end of the page a slide may be too low to reach the top: the one that was put there counts as long as it is seen from its beginning, else the last one.
+    if (v.end) { const y = slides[put].getBoundingClientRect().top; return y > v.top - 2 && y < v.top + v.high ? put : slides.length - 1; }
+    const i = slides.findIndex((s) => half(s, v)); return i < 0 ? at : i;
   };
-  const bring = (block) => { slides[at].scrollIntoView(mode === 'read' ? { block, behavior: 'instant' } : { block }); stand(); };
+  const look = () => { if (mode !== 'read' || root.clientWidth !== width) return; const i = seen(); if (i !== at) { at = i; show(); locate(); } };
+  const onScroll = (event) => { if (event.target !== doc && !event.target.contains(root)) return; pane = event.target; look(); };
+  const bring = () => { put = at; (mode === 'present' ? root : slides[at]).scrollIntoView(mode === 'overview' ? { block: 'nearest' } : { block: mode === 'read' ? 'start' : 'nearest', behavior: 'instant' }); };
 
   const show = () => {
     const had = root.contains(doc.activeElement);
@@ -63,14 +58,14 @@ export function startPlayer(root, options) {
   const go = (i) => {
     const next = Math.max(0, Math.min(i, slides.length - 1));
     if (next === at) return;
-    at = next; show();
-    if (mode !== 'present') bring('nearest');
+    const here = half(root); at = next; show();
+    if (mode !== 'present' || here && !half(root)) bring(); // Safari follows the address once more, to the slide that is hidden now: to the top of the page
     locate();
   };
   const setMode = (next) => {
     mode = next; show();
     if (mode === 'overview') slides[at].focus({ preventScroll: true });
-    if (mode !== 'present') bring('nearest');
+    if (mode !== 'present') bring();
   };
   let finger = false; // it leaves :hover behind on the button it pressed
   const wake = (event) => { if (event?.pointerType) finger = event.pointerType === 'touch'; root.removeAttribute('data-quiet'); win.clearTimeout(quiet); quiet = win.setTimeout(() => { if (mode === 'present' && !bar.querySelector(':focus-visible') && !(bar.matches(':hover') && !finger)) root.setAttribute('data-quiet', ''); }, 2500); };
@@ -102,23 +97,22 @@ export function startPlayer(root, options) {
   let from = null;
   const onDown = (event) => { unseen = event.pointerType === 'touch' && root.hasAttribute('data-quiet'); wake(event); from = event.pointerType === 'mouse' || mode !== 'present' ? null : [event.clientX, event.clientY]; };
   const onUp = (event) => { if (!from) return; const [dx, dy] = [event.clientX - from[0], event.clientY - from[1]]; from = null; if (Math.abs(dx) > 48 && Math.abs(dx) > 2 * Math.abs(dy)) go(at + (dx < 0 ? 1 : -1)); };
-  const onHash = () => { const i = slides.findIndex((s) => `#${s.id}` === win.location.hash); if (i >= 0) { at = i; show(); if (mode !== 'present') bring(mode === 'read' ? 'start' : 'nearest'); } };
-  // Another form at the same place: the slide that was read is shown, the slide that was shown stands at the top of the window. A deck that is not in view leaves the page where it is.
+  const onHash = () => { const i = slides.findIndex((s) => `#${s.id}` === win.location.hash); if (i >= 0) { at = i; show(); bring(); } };
+  // Another width: the slide that was read is shown, the slide that was shown stands at the top of the window. A deck that is not in view leaves the page and the address as they are.
   const refit = () => {
-    const box = root.getBoundingClientRect(); const here = box.top < win.innerHeight / 2 && box.bottom > win.innerHeight / 2;
-    if (mode === 'read' && read >= 0) at = read;
-    mode = mode === 'read' ? 'present' : 'read'; show(); locate();
-    if (here) (mode === 'read' ? slides[at] : root).scrollIntoView({ block: mode === 'read' ? 'start' : 'nearest', behavior: 'instant' });
-    stand();
+    const next = held ? mode : root.clientWidth < NARROW ? 'read' : mode === 'read' ? 'present' : mode; const turned = root.clientWidth !== width; width = root.clientWidth;
+    if (next !== mode) { const here = half(root); mode = next; show(); if (here) { bring(); locate(); } return; }
+    if (mode !== 'read') return;
+    if (turned) { if (seen() !== at) bring(); } else if (!half(slides[at])) look(); // turned, but still too narrow for slides; or the page has grown while it loads
   };
   // The width of its place decides between slides and reading, unless the caller asked for a mode.
   let sized = 0;
-  const watch = typeof win.ResizeObserver === 'function' ? new win.ResizeObserver(() => { win.cancelAnimationFrame(sized); sized = win.requestAnimationFrame(() => { if (!held && root.clientWidth < NARROW !== (mode === 'read')) refit(); else if (read < 0) stand(); else size = measure(); }); }) : null; // in the next frame: a change of the layout inside the observer is an error in Safari's console
+  const watch = typeof win.ResizeObserver === 'function' ? new win.ResizeObserver(() => { win.cancelAnimationFrame(sized); sized = win.requestAnimationFrame(refit); }) : null; // in the next frame: a change of the layout inside the observer is an error in Safari's console
 
   const listeners = [[doc, 'keydown', onKey], [root, 'click', onClick], [root, 'pointerdown', onDown], [root, 'pointerup', onUp], [root, 'pointercancel', () => { from = null; }], [root, 'pointermove', wake], [root, 'focusin', wake], [doc, 'scroll', onScroll, true], ...(address ? [[win, 'hashchange', onHash]] : [])];
   for (const [on, name, run, all] of listeners) on.addEventListener(name, run, all); // all: also what scrolls inside the page
   if (address && win.location.hash) onHash();
-  show(); stand(); wake(); watch?.observe(root);
+  show(); if (win.scrollY) look(); wake(); watch?.observe(root); // the browser may have put the page back already
   return {
     go, setMode(next) { held = next === 'read'; setMode(next); }, next: doIt.next, previous: doIt.previous,
     get index() { return at; }, get mode() { return mode; },
@@ -126,7 +120,7 @@ export function startPlayer(root, options) {
     replace(other) {
       const had = root.contains(doc.activeElement);
       Object.assign(root.dataset, { theme: other.dataset.theme, countLabel: other.dataset.countLabel }); root.replaceChildren(...other.childNodes);
-      find(); at = Math.min(at, slides.length - 1); show(); keep(had); locate(); if (read < 0) stand(); else read = Math.min(read, slides.length - 1);
+      find(); at = Math.min(at, slides.length - 1); show(); keep(had); locate(); put = Math.min(put, slides.length - 1);
     },
     destroy() { root.removeAttribute('tabindex'); watch?.disconnect(); win.cancelAnimationFrame(sized); win.clearTimeout(quiet); for (const [on, name, run, all] of listeners) on.removeEventListener(name, run, all); },
   };

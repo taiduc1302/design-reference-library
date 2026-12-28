@@ -476,6 +476,50 @@ def part_deck(t: Touch):
                 wrong.append((i, want, seen))
         t.check(f'deck: every slide of the talk that is read on a {device} is still there after six turns', n > 4 and not wrong, wrong)
         page.context.close()
+    # The browser puts a page back where it was read. The slide in view counts there too, and the address names no other one: after a reload, after Back, after a turn and more scrolling.
+    ready = "document.querySelectorAll('.kk[data-mode] .kk-slide').length > 4"
+    state = "[document.querySelector('.kk').dataset.mode, [...document.querySelectorAll('.kk-slide')].findIndex((s) => s.hasAttribute('data-current')), [...document.querySelectorAll('.kk-slide')].findIndex((s) => '#' + s.id === location.hash)]"
+    for address in (example, talk):
+        for way in ('a reload', 'Back', 'a turn, more scrolling and a reload'):
+            page, i = t.open(address), 3
+            if way.startswith('a turn'):
+                page.evaluate(third, 1)
+                page.wait_for_timeout(200)
+                turned(page, 2)
+            page.evaluate(third, i)
+            page.wait_for_timeout(200)
+            named = page.evaluate(state)[2]
+            if way == 'Back':
+                page.goto(f'{t.base}/recipes/README.md')
+                page.go_back(wait_until='networkidle')
+            else:
+                page.reload(wait_until='networkidle')
+            page.wait_for_function(ready)
+            page.wait_for_timeout(400)
+            at, seen = page.evaluate(top, i), []
+            for _ in range(6):
+                t.turn(page)
+                seen.append(page.evaluate(state))
+            t.check(f'deck: {address.removeprefix(KITS)} after {way} stands at slide {i + 1} and keeps it through six turns, and the address names it', named == i and abs(at) < 3 and seen == [['present', i, i], ['read', i, i]] * 3, (named, at, seen))
+            page.context.close()
+    # Between other content: on its side the deck is lower than half of the upright window, and is in view all the same. Who reads something else is left alone, with the address.
+    page = t.stand('components/kit/type/type.css', f'{KITS}deck/kit-deck.css')
+    page.evaluate(f"import('/{KITS}deck/index.mjs').then((k) => {{ document.querySelector('#beside').style.height = '900px'; document.body.style.paddingInline = 0; window.deck = k.mountDeck(document.querySelector('#h'), k.EXAMPLE_DECK, {{ address: true }}); }})")
+    page.wait_for_timeout(300)
+    page.evaluate(third, 4)
+    page.wait_for_timeout(200)
+    seen = []
+    for _ in range(3):
+        t.turn(page)
+        seen.append([page.evaluate(current), page.evaluate("(() => { const r = document.querySelector('.kk').getBoundingClientRect(); return r.top > -2 && r.bottom < innerHeight + 2; })()")])
+        t.turn(page)
+        seen.append([page.evaluate(current), abs(page.evaluate(top, 4)) < 3])
+    t.check('deck: between other content, the slide that is read stays in the window through six turns', seen == [[4, True]] * 6, seen)
+    page.evaluate("scrollTo({ top: 0, behavior: 'instant' }); history.replaceState(null, '', '#beside')")
+    page.wait_for_timeout(200)
+    turned(page, 2)
+    t.check('deck: who reads the words above it keeps the place and the address when the phone is turned', page.evaluate('[scrollY, location.hash]') == [0, '#beside'], page.evaluate('[scrollY, location.hash]'))
+    page.context.close()
     page = t.browser.new_page(viewport={'width': 1200, 'height': 800})
     page.goto(f'{t.base}/{talk}', wait_until='networkidle')
     page.wait_for_function("document.documentElement.dataset.ready === '1'")
