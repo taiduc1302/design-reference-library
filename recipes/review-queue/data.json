@@ -181,7 +181,7 @@
   "columns": { "id": "Item", "title": "Quantity", "kind": "Kind", "person": "Who checks", "due": "Needed", "state": "Mark", "note": "Note", "at": "Marked at", "changed": "Changed since" },
   "words": {
     "order": "What matters most stands first: the groups in this order, in each group what is needed first, then what is further apart.",
-    "state": "Your mark", "kind": "Kind", "person": "Who checks", "search": "Search in items, sources and your notes", "all": "All", "count": "{name} ({n})",
+    "state": "Your mark", "kind": "Kind", "person": "Who checks", "search": "Search items, sources and your notes", "all": "All", "count": "{name} ({n})",
     "shown": "{n} of {all} items", "searched": "“{q}”", "showAll": "Show all items", "none": "No item fits these filters.", "empty": "Nothing waits for a check.",
     "noItem": "The address names an item “{id}”, which is not in this list.", "noFilter": "The address asks for “{value}”, which no filter here has.",
     "keys": "Arrow keys move through the list, Enter opens an item.",
@@ -194,7 +194,7 @@
     "only": "Marks and notes stay in this browser. They are not sent anywhere and approve nothing in any system.",
     "marked": "Marked {date}", "undo": "Take the mark back", "changed": "The item has changed since your mark.", "nextWaiting": "Next one waiting",
     "said": "{id}: {state}. Kept in this browser, not sent anywhere.", "undone": "{id}: the mark is taken back.",
-    "yours": "Your marks and notes: {n}.", "stranger": "Marks for items that are not in this list: {n}. The files hold them too.",
+    "yours": "Your marks and notes: {n}.", "outdated": "Changed since your mark: {n}", "stranger": "Marks for items that are not in this list: {n}. The files hold them too.",
     "csv": "Save as CSV", "json": "Save as JSON", "remove": "Delete them", "removeTitle": "Delete all your marks and notes?", "removeText": "They are in this browser only. Save them as a file first if you still need them.", "keep": "Keep them", "close": "Close",
     "cannotKeep": "This browser keeps nothing for this page. Save your marks as a file before you close it.", "file": "my-marks", "yes": "yes"
   }

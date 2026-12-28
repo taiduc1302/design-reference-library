@@ -15,10 +15,12 @@ import sys
 import tempfile
 from datetime import date, datetime, timezone
 from decimal import Decimal
+from fractions import Fraction
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
+from urllib.request import urlopen
 
 from playwright.sync_api import sync_playwright
 
@@ -41,6 +43,11 @@ WRONG = {'an extra comma': ('project-page', lambda s: s.replace('"items": [', '"
          'all numbers in quotation marks': ('review-queue', lambda s: s.replace('"value": 6418', '"value": "6,418"', 1).replace('"value": 5960', '"value": "5,960"', 1).replace('"value": 6402', '"value": "6,402"', 1), 'items[0].compare.tolerance is for numbers, and these values are texts; write numbers without quotation marks'),
          'a tolerance of two kinds': ('review-queue', lambda s: s.replace('{ "percent": 2 }', '{ "percent": 2, "amount": 1 }', 1), 'items[0].compare.tolerance must be'),
          'two items with one id': ('review-queue', lambda s: s.replace('"id": "Q-02"', '"id": "Q-01"', 1), 'items[1].id is "Q-01", and so is that of another item'),
+         'an id with a space too many': ('review-queue', lambda s: s.replace('"id": "Q-02"', '"id": "Q-01 "', 1), 'items[1].id is "Q-01 ", and another item writes "Q-01"'),
+         'a kind written in two ways': ('review-queue', lambda s: s.replace('"kind": "Area"', '"kind": "area"', 1), 'and another item writes "area"; write it the same way in both places'),
+         'a person with two spaces between the names': ('review-queue', lambda s: s.replace('"person": "Ines Calloway"', '"person": "Ines  Calloway"', 1), 'and another item writes "Ines  Calloway"'),
+         'a number of 16 digits': ('review-queue', lambda s: s.replace('"value": 5960', '"value": 9007199254740991', 1), 'items[0].compare.values[1].value has more than 15 digits'),
+         'a tolerance of 16 digits': ('review-queue', lambda s: s.replace('{ "percent": 2 }', '{ "amount": 1000000000000000 }', 1), 'items[0].compare.tolerance.amount has more than 15 digits'),
          'a day that is not there': ('review-queue', lambda s: s.replace('"due": "2027-03-05"', '"due": "2027-02-30"', 1), 'items[1].due must be a day such as'),
          'a word that is missing': ('review-queue', lambda s: s.replace('"nextWaiting": "Next one waiting",', '', 1), 'words.nextWaiting must be a text'),
          'a word with a wrong place': ('review-queue', lambda s: s.replace('{n} of {all} items', '{m} of {all} items', 1), 'words.shown has {m}; it can fill {n}, {all}'),
@@ -119,7 +126,7 @@ def ranked(data):
             t = c['tolerance']
             room = lambda v: exact(t['percent']) * abs(exact(v)) / 100 if 'percent' in t else exact(t['amount'])
             over = any(abs(exact(first) - exact(v)) > room(v) for v in others)
-            far = max((abs(first - v) / abs(v) for v in others), default=-1)
+            far = max((Fraction(abs(exact(first) - exact(v))) / Fraction(abs(exact(v))) for v in others), default=-1)
         group = 'old' if old else 'outside' if over else 'open' if not c or None in values else 'inside'
         return names.index(group), it.get('due', '9999'), -far, i
     return [it['id'] for _, it in sorted(enumerate(data['items']), key=key)]
@@ -191,8 +198,9 @@ def review_queue(browser, base, look, check, source):
             wrong += [(at, value, n, rows)] if rows != n else []
             for i, k in enumerate(page.evaluate(QUEUE)['pills']):
                 page.locator('.pill input').nth(i).check()
-                rows = len(page.evaluate(QUEUE)['rows'])
-                wrong += [(at, value, i, k, rows)] if rows != k else []
+                then = page.evaluate(QUEUE)
+                wrong += [(at, value, i, k, len(then['rows']))] if len(then['rows']) != k else []
+                wrong += [(at, value, i, 'the number in the menu', then['kind'][at])] if dict(then['kind'][at])[value] != k else []
             page.locator('.pill input').first.check()
         box.select_option('')
     page.locator('input[type=search]').fill('OUTFALL')
@@ -527,6 +535,70 @@ def queue_panel(browser, base, look, check, source):
     page.close()
 
 
+def queue_old(browser, base, look, check, source):
+    """Marks whose items have changed since: told in the list beside a long note, counted, found, and on the way of "Next one waiting"."""
+    changed = json.loads(source)
+    for i in (0, 2):
+        changed['items'][i]['compare']['values'][1]['value'] = 3000
+    told = 'Checked against the drawing on Tuesday; the bus bay belongs to it, and the bill will be corrected with its next issue, as was agreed at the meeting on site.'
+    # Is every letter of it inside all boxes that cut something off, and nothing over it?
+    seen = """(id) => { const row = [...document.querySelectorAll('.row')].find((r) => r.querySelector('.id').textContent === id); row.scrollIntoView({ block: 'center' }); const walk = document.createTreeWalker(row, NodeFilter.SHOW_TEXT); let t = walk.nextNode(); while (t && !t.data.includes('The item has changed since your mark.')) t = walk.nextNode(); if (!t) return 'not there'; const range = document.createRange(); const from = t.data.indexOf('The item has changed'); range.setStart(t, from); range.setEnd(t, from + 36); const boxes = [...range.getClientRects()]; if (!boxes.length) return 'not there';
+      for (let e = t.parentElement; e !== document.body; e = e.parentElement) if (e.getClientRects().length && getComputedStyle(e).overflowY !== 'visible') { const b = e.getBoundingClientRect(); if (boxes.some((r) => r.top < b.top - 1 || r.bottom > b.bottom + 1 || r.left < b.left - 1 || r.right > b.right + 1)) return `cut off by ${e.className}`; } return t.parentElement.parentElement.querySelector('svg') ? '' : 'without a sign'; }"""
+    for width, height in ((1440, 900), (390, 844)):
+        page = look('review-queue', lambda s: s, viewport={'width': width, 'height': height}, reduced_motion='reduce')
+        for id_ in ('Q-01', 'Q-02', 'Q-03'):
+            page.goto(f'{base}/review-queue/index.html#item={id_}')
+            page.wait_for_function(f"!document.querySelector('.panel').hidden && document.querySelector('h2#open-item .id').textContent === '{id_}'")
+            page.locator('.mark').first.click()
+            page.get_by_label('Your note', exact=True).fill(told)
+        page.unroute('**/data.json')
+        page.route('**/data.json', answer(json.dumps(changed)))
+        page.goto(f'{base}/review-queue/index.html?again')
+        page.wait_for_function(READY)
+        cut = {i: page.evaluate(seen, i) for i in ('Q-01', 'Q-02', 'Q-03')}
+        check(f'review-queue {width} px: an old mark is told in the list whatever the length of the note', cut == {'Q-01': '', 'Q-02': 'not there', 'Q-03': ''}, cut)
+        page.locator('input[type=search]').fill('has changed since')
+        hits = page.evaluate(HITS)
+        page.locator('input[type=search]').fill('')
+        way = []
+        if width >= 960:
+            for _ in range(29):
+                press(page, 'Next one waiting')
+                way.append(page.evaluate(OPENED))
+        else:
+            page.locator('.row').first.click()
+            page.wait_for_timeout(1100)
+            for _ in range(29):
+                press(page, 'Next one waiting')
+                way.append(page.evaluate(OPENED))
+            press(page, 'Back to the list')
+            page.wait_for_function("document.querySelector('.panel').hidden")
+            page.wait_for_timeout(1100)
+        check(f'review-queue {width} px: the search finds the old marks, and "next one waiting" stops at them but not at a mark that still holds', sorted(hits) == ['Q-01', 'Q-03'] and {'Q-01', 'Q-03'} <= set(way) and 'Q-02' not in way and len(set(way)) == 29, (hits, way))
+        # The way from the head of the page: also out of a filter that hides them, and not out of one that shows them.
+        page.locator('.pill input').nth(1).check()
+        count = page.locator('.older').inner_text()
+        got = []
+        for state in (None, 2, None):
+            if state is not None:
+                page.locator('.pill input').nth(state).check()
+            page.locator('.older').click()
+            got.append((page.evaluate(OPENED), page.locator('.pill input:checked').get_attribute('value'), page.evaluate(HITS).count(page.evaluate(OPENED)) if width >= 960 else 1))
+            if width < 960:
+                page.wait_for_timeout(1100)
+                press(page, 'Back to the list')
+                page.wait_for_function("document.querySelector('.panel').hidden")
+                page.wait_for_timeout(1100)
+        fine = count.strip() == 'Changed since your mark: 2' and [g[1:] for g in got] == [('', 1), ('accepted', 1), ('accepted', 1)] and {g[0] for g in got[1:]} <= {'Q-01', 'Q-03'} and (width < 960 or {g[0] for g in got[1:]} == {'Q-01', 'Q-03'})
+        for id_ in ('Q-01', 'Q-03'):
+            page.goto(f'{base}/review-queue/index.html?again#item={id_}')
+            page.wait_for_function(f"!document.querySelector('.panel').hidden && document.querySelector('h2#open-item .id').textContent === '{id_}'")
+            page.wait_for_timeout(1100)
+            page.locator('.mark').first.click()
+        check(f'review-queue {width} px: the number of old marks stands beside that of the marks and leads to them, until each is marked again', fine and not page.locator('.older').is_visible() and not page.locator('.row .aged:not([hidden])').count(), (count, got, page.locator('.sum').inner_text()))
+        page.close()
+
+
 def queue_marks(browser, base, look, check, source):
     """A mark and a note in every place where they are told, and what makes a mark an old one."""
     data = json.loads(source)
@@ -578,8 +650,8 @@ def queue_marks(browser, base, look, check, source):
         page.route('**/data.json', answer(json.dumps(changed)))
         page.reload()
         page.wait_for_function(READY)
-        got = [page.locator('.since').is_visible(), [r.inner_text() for r in page.locator('.row').filter(has=page.locator('.note:not(:empty)')).locator('.note').all()], {r['Item']: (r['Mark'], r['Changed since']) for r in files_of(page)[0]}]
-        if got[0] != old or sorted(got[1]) != sorted((['The item has changed since your mark.'] if old else []) + ['only a note']) or got[2] != {'Q-01': ('Accepted', 'yes' if old else ''), 'Q-02': ('Waiting', '')}:
+        got = [page.locator('.since').is_visible(), [page.locator('.row').filter(has=page.locator(f'.id:text-is("{k}")')).locator(x).all_inner_texts() for k, x in (('Q-01', '.aged:visible'), ('Q-01', '.note:visible'), ('Q-02', '.aged:visible'), ('Q-02', '.note:visible'))], {r['Item']: (r['Mark'], r['Changed since']) for r in files_of(page)[0]}]
+        if got[0] != old or got[1] != [['The item has changed since your mark.'] if old else [], [], [], ['only a note']] or got[2] != {'Q-01': ('Accepted', 'yes' if old else ''), 'Q-02': ('Waiting', '')}:
             wrong.append((what, got))
     check('review-queue: a mark is old when the values, the sources or the text of its item have changed, not when the file is only written anew, and a note alone never is', not wrong, wrong[:3])
     page.close()
@@ -645,6 +717,22 @@ def queue_limits(browser, base, look, check, source):
     check('review-queue: on the limit is inside and one last digit further is outside, with small and large numbers, amounts and per cent', not wrong, (len(wrong), len(pairs), wrong[:5]))
     page.close()
 
+    # The same in per cent, whatever the computer makes of it: such items keep the order of the file.
+    ties = [(D('12.43'), D('11.3')), (D('0.77'), D('0.7'))]
+    for _ in range(300):
+        b, times, share = dice.randint(1, 999), dice.randint(2, 97), dice.randint(3, 60)
+        ties += [(D(b * (100 + share)).scaleb(-3), D(b * 100).scaleb(-3)), (D(b * times * (100 + share)).scaleb(-4), D(b * times * 100).scaleb(-4))]
+
+    def tied(text):
+        d = json.loads(text)
+        plain = {k: v for k, v in d['items'][0].items() if k not in ('picture', 'due')}
+        d['items'] = [{**plain, 'id': f'E{i:03d}', 'sources': [], 'compare': {'unit': 'm', 'tolerance': {'percent': 2}, 'values': [{'label': 'A', 'value': float(a)}, {'label': 'B', 'value': float(b)}]}} for i, (a, b) in enumerate(ties)]
+        return json.dumps(d)
+    page = look('review-queue', tied)
+    got, want = page.evaluate(HITS), ranked(json.loads(tied(source)))
+    check('review-queue: items that are equally far apart in per cent keep the order of the file', got == want and got.index('E000') + 1 == got.index('E001'), [(i, a, b) for i, (a, b) in enumerate(zip(got, want)) if a != b][:5])
+    page.close()
+
     # Fractions as programs add them up, more decimals than anybody reads, a version that the register does not know yet, a picture inside data.json.
     def odd(text):
         d = json.loads(text)
@@ -653,8 +741,13 @@ def queue_limits(browser, base, look, check, source):
         d['items'][0]['sources'][0]['version'] = 'D'
         d['items'][0]['picture']['src'] = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='60'/%3E"
         d['items'] += extra
+        texts = [{**d['items'][1], 'id': f'T{i}', 'sources': [], 'compare': {'values': [{'label': 'A', 'value': 'S355J2'}, {'label': 'B', 'value': v}]}} for i, v in enumerate(('s355j2', ' S355J2'))]
+        mixed = {**d['items'][1], 'id': 'M0', 'sources': [], 'compare': {'unit': 't', 'tolerance': {'amount': 1}, 'values': [{'label': 'A', 'value': 10}, {'label': 'B', 'value': None}, {'label': 'C', 'value': 20}]}}
+        d['items'] += [*texts, mixed]
+        d['sources']['C-204']['link'] = './sheets/c-204.pdf'
         return json.dumps(d)
     page = look('review-queue', odd)
+    title = page.locator('.sources li').filter(has_text='C-204').locator('a')
     said = page.evaluate(WHY)
     cards = []
     for i in range(5):
@@ -663,6 +756,9 @@ def queue_limits(browser, base, look, check, source):
     page.locator('.row').filter(has_text='Q-01').click()
     newer = one_line(page.locator('.sources .old').inner_text())
     check('review-queue: what a computer adds up is read as it is meant, and no value gets decimals that data.json does not give it', [said[f'F{i}'] for i in range(5)] == [['inside', 'No difference'], ['inside', 'No difference'], ['outside', '0.00000025 t apart, 0 allowed'], ['inside', '0.72 t apart, 1 allowed'], ['inside', '0.010 t apart, 0.01 allowed']] and cards == [['0.3 t', '0.3 t'], ['28.5 t', '28.5 t'], ['0.00000025 t', '0.0000005 t'], ['14.28 t', '15 t'], ['100.015 t', '100.005 t']], ([said[f'F{i}'] for i in range(5)], cards))
+    link = [(a.inner_text(), a.get_attribute('href')) for a in title.all()]
+    check('review-queue: a source with an address is a link', link == [('Apron and vehicle lanes', './sheets/c-204.pdf')], link)
+    check('review-queue: texts that differ in capitals only are not the same, a space at the end is nothing; a value beyond the tolerance counts more than one that is not known', [said['T0'], said['T1'], said['M0']] == [['outside', 'Not the same'], ['inside', 'The same'], ['outside', '10 t apart, 1 allowed; Not known: B']], [said['T0'], said['T1'], said['M0']])
     check('review-queue: a version that the register does not have is told without guessing which is the later one; a picture inside data.json has no link that opens nothing', said['Q-01'] == ['old', 'C-204: version D here, C is current; 7.7 % apart, 2 % allowed'] and newer == 'Current is version C of 9 Feb 2027' and page.locator('.seen img').count() == 1 and page.locator('figcaption a').count() == 0, (said['Q-01'], newer, page.locator('figcaption').inner_text()))
     page.close()
 
@@ -676,8 +772,9 @@ ROOMY = """() => { const at = (e) => e.getBoundingClientRect(); const panel = at
 def queue_room(browser, base, look, check, source):
     """The room of the evidence in the windows people have, the list that follows the open item, a tablet that is turned."""
     bad = {}
-    for width, height, least, values in ((1920, 1080, .5, 5), (1440, 900, .5, 5), (1366, 650, .38, 5), (1280, 720, .38, 5), (1024, 768, .5, 5), (768, 1024, .5, 5), (390, 844, .45, 4), (390, 664, .6, 4)):
+    for width, height, least, values in ((1920, 1080, .5, 5), (1440, 900, .5, 5), (1366, 650, .38, 5), (1280, 720, .38, 5), (1366, 600, .35, 5), (1280, 600, .35, 5), (1280, 577, .35, 5), (1200, 577, .35, 5), (1024, 577, .35, 5), (960, 577, .35, 5), (1024, 768, .5, 5), (768, 1024, .5, 5), (390, 844, .45, 4), (390, 664, .6, 4)):
         page = look('review-queue', lambda s: s, '#item=Q-01', viewport={'width': width, 'height': height}, reduced_motion='reduce')
+        page.evaluate("document.fonts.ready.then(() => new Promise((done) => requestAnimationFrame(() => setTimeout(done))))")  # measured in the typeface that the reader sees
         got = page.evaluate(ROOMY)
         fine = got['evidence'] >= least * height and got['marks'] and sum(got['seen']) >= values and got['over'] == (width < 960) and (got['over'] or got['page'] <= 0)
         page.screenshot(path=str(OUT / f'queue-room-{width}x{height}.png'))
@@ -685,6 +782,16 @@ def queue_room(browser, base, look, check, source):
             bad[f'{width}x{height}'] = got
         page.close()
     check('review-queue: as an item opens, its values with their differences and all three marks are in view, and the evidence has the most room', not bad, bad)
+
+    cut = {}
+    for width, height in ((1920, 1080), (1440, 900), (1280, 720), (1200, 700), (1024, 768), (960, 700), (390, 844), (320, 568)):
+        page = look('review-queue', lambda s: s, viewport={'width': width, 'height': height}, reduced_motion='reduce')
+        page.evaluate("document.fonts.ready.then(() => 0)")
+        got = page.evaluate("[...document.querySelectorAll('.tools select')].map((e) => { const has = e.offsetWidth; e.style.width = 'max-content'; const needs = e.offsetWidth; e.style.width = ''; return [has, needs]; })")
+        if any(has < needs - 1 for has, needs in got):
+            cut[width] = got
+        page.close()
+    check('review-queue: a menu has room for its longest entry, or the number at the end of a name would be cut off', not cut, cut)
 
     where = """() => { const r = document.querySelector('.row[aria-current]').getBoundingClientRect(); let e = document.querySelector('.row[aria-current]').parentElement; let [top, end] = [0, innerHeight]; for (; e; e = e.parentElement) if (e.getClientRects().length && getComputedStyle(e).overflowY === 'auto') { const b = e.getBoundingClientRect(); [top, end] = [Math.max(top, b.top), Math.min(end, b.bottom)]; } return [r.top >= top - 1 && r.bottom <= end + 1, Math.round(document.querySelectorAll('.step')[1].getBoundingClientRect().top), scrollY]; }"""
     lost = []
@@ -773,6 +880,36 @@ def queue_windows(browser, base, look, check, source):
     check('review-queue without an item: marks that are left can still be taken out, beside the words of the page', apart and 'not in this list: 1.' in lone and page.get_by_role('button', name='Save as CSV').is_visible() and len(files_of(page)[0]) == 1, (apart, lone))
     context.close()
 
+    # Two folders of one server, each with its own marks; then a store in which something else has written.
+    context = browser.new_context(viewport={'width': 1440, 'height': 900})
+    here, there = context.new_page(), context.new_page()
+
+    def moved(route):
+        with urlopen(route.request.url.replace('/another-queue/', '/review-queue/')) as file:
+            route.fulfill(content_type=file.headers['Content-Type'], body=file.read())
+    there.route('**/another-queue/**', moved)
+    for window, folder, which in ((here, 'review-queue', 0), (there, 'another-queue', 1)):
+        window.goto(f'{base}/{folder}/index.html#item=Q-01')
+        window.wait_for_function(READY)
+        window.locator('.mark').nth(which).click()
+    two = []
+    for window in (here, there):
+        window.reload()
+        window.wait_for_function(READY)
+        two.append(window.locator('.row[aria-current] .state').inner_text())
+    check('review-queue: the same page in another folder has marks of its own', two == ['Accepted', 'Sent back'], two)
+    stands = lambda: [m.inner_text() for m in here.locator('[role=alert]').all()] or ['', *here.evaluate(QUEUE)['pills']]
+    here.evaluate("(() => { const [k] = Object.keys(localStorage).filter((x) => x.includes('/review-queue/')); const good = JSON.parse(localStorage.getItem(k))['Q-01']; localStorage.setItem(k, JSON.stringify({ 'Q-01': { ...good, state: 'approved' }, 'Q-02': { ...good, state: 'held' }, 'Q-03': 'accepted', 'Q-05': null, 'Q-06': { state: 'accepted' }, 'Q-07': { ...good, at: 'yesterday' } })); })()")
+    here.reload()
+    here.wait_for_function(READY)
+    damaged = stands()
+    here.evaluate("localStorage.setItem(Object.keys(localStorage).find((x) => x.includes('/review-queue/')), 'not ours')")
+    here.reload()
+    here.wait_for_function(READY)
+    damaged += stands()
+    check('review-queue: a damaged entry in the store of the browser is left out, and the sound ones beside it stand', damaged == ['', 30, 29, 0, 0, 1, '', 30, 30, 0, 0, 0], damaged)
+    context.close()
+
     page = look('review-queue', lambda s: json.dumps({**json.loads(s), 'lang': 'he', 'dir': 'rtl'}), '#item=Q-01')
     seen = [page.locator('.values strong').first.evaluate(AS_SEEN), page.locator('.values .gap').first.evaluate(AS_SEEN), page.locator('.row[aria-current] .why').evaluate(AS_SEEN)]
     check('review-queue read from the right: a value and its difference are written the same way round', seen[0] == '6,418 m²' and '+458 m²' in seen[1] and '7.7 %' in seen[2], seen)
@@ -825,7 +962,7 @@ def queue_paper(browser, base, look, check, source):
     check('review-queue on paper from a phone: the list, then the open item with its mark and the whole note', not absent and all(told) and not any(w in ' '.join(told) for w in ('Back to the list', 'Take the mark back', 'Save as CSV', 'On hold')), (absent, [len(t) for t in told], told[-1][:900]))
 
 
-QUEUE_TELLS = (queue_panel, queue_marks, queue_files, queue_limits, queue_room, queue_windows, queue_paper)
+QUEUE_TELLS = (queue_panel, queue_old, queue_marks, queue_files, queue_limits, queue_room, queue_windows, queue_paper)
 
 
 class Quiet(SimpleHTTPRequestHandler):
