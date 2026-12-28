@@ -448,18 +448,20 @@ test('1.234 or 1234: neither the name of a column nor the form of a month hides 
   const asked = (name, cells, sep = ';') => /"V": "1\.236" is read/.test(readCsv([['Ware', name, 'Preis', 'V'], ...cells.map((c, i) => [`W${i}`, c, `${12 - i},50`, `${1 + i}.236`])]
     .map((line) => line.join(sep)).join('\n')).warnings.join());
   const names = 'Weight oz / Mach number / Refractive number / Raum / Account / Account 2 / Konto / Kostenstelle / Code / Pos. / Version';
-  const jump = '12.5 7.25 / 412.75 398.5 / 412.75 / 0.85 0.79 / 0.05 / 1.4521 1.3330 / 12.5 14.25 / 7.25 12.5 / 1.12 1.85 / 1.2 1.1 / 4400.10 4400.20';
+  const jump = '12.5 7.25 / 412.75 398.5 / 412.75 / 0.85 0.79 / 0.05 / 1.4521 1.3330 / 1.4521 1.4523 / 12.5 14.25 / 7.25 12.5 / 1.12 1.85 / 1.2 1.1 / 4400.10 4400.20';
   for (const name of names.split(' / ')) for (const cells of jump.split(' / ')) for (const sep of [';', '\t']) assert.equal(asked(name, cells.split(' '), sep), true, `${name} ${cells}`);
   // Chapters go on: 1.10 after 1.9, 2.1 after 1.10; they may come twice, and by tens.
   const chapters = '1.1 1.2 1.3 / 1.9 1.10 2.1 / 1.1 1.1 1.2 2.1 2.2 / 1.10 1.20 2.10 / 12.1';
   for (const name of names.split(' / ')) for (const cells of chapters.split(' / ')) assert.equal(asked(name, cells.split(' ')), false, `${name} ${cells}`);
   // Months, weeks and running numbers stay in a year or go to the next one, rates between 1.19 and 1.21 and heights do not.
-  const periods = '10.2027 11.2027 / 12.2026 1.2027 / 1.2027 12.2026 / 12.2025 12.2026 12.2027 / 2026.52 2027.01 / 2027.003 2027.001 2027.002 / 2027.2001 2027.2002';
+  const periods = '10.2027 11.2027 / 12.2026 1.2027 / 1.2027 12.2026 / 12.2025 12.2026 12.2027 / 2026.52 2027.01 / 2027.003 2027.001 2027.002 / 2027.2001 2027.2005';
   for (const cells of periods.split(' / ')) assert.equal(asked('EURUSD', cells.split(' ')), false, cells);
   for (const cells of ['1.1985 1.2010 1.1992', '1.1985 1.1992', '1.2010 1.1990', '1950.25 1987.50', '2027.27 2025.27']) assert.equal(asked('EURUSD', cells.split(' ')), true, cells);
   check([
     ['Ware;Weight oz;Preis;Volumen / A;12.5;12,50;1.236 / B;7.25;9,75;2.871', 'Ware A, Weight oz 12.5, Preis 12.5, Volumen 1236 ?'],
     ['Datum;EURUSD;Preis;Gewicht / 2027-02-01;1.1985;12,50;1.236 / 2027-02-02;1.2010;13,75;3.423 / 2027-02-03;1.1992;11,80;2.871', 'EURUSD 1.1985, Preis 12.5, Gewicht 1236 ?'],
+    // They ask, but do not turn the proposal: cost centres look so, too.
+    ['Ware;Kostenstelle;Preis;Menge / A;1200.10;12,50 EUR;1.236 / B;1200.20;9,75 EUR;2.871', 'Ware A, Kostenstelle 1200.1, Preis 12,50 EUR, Menge 1236 ?'],
   ]);
 });
 

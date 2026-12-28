@@ -153,16 +153,15 @@ function uneven(cells) {
 }
 
 /**
- * Whether the points of a column are in names only, which show nothing: chapters under a name for them, months, weeks, running numbers.
+ * Whether the points of a column whose name or form speaks for names are in names only: chapters, months, weeks, running numbers.
  * A name does not prove it, since Weight oz and Account hold numbers as well, nor does a form, since 1.1985 is a rate. The next line does:
  * after 1.9 comes 1.10 or 2.1, and after 12.2026 comes a month of the same year or of the next one, while 12.5 and 7.25 jump.
  */
-function namesOnly(name, cells) {
+function namesOnly(cells) {
   const steps = cells.map((c) => c.split('.').map(Number)); const year = (step) => step.find((n) => n > 1899);
   const go = (follows) => steps.every((step, i) => !i || follows(step, steps[i - 1]));
   if (cells.every((c) => PERIOD.test(c))) return go((now, last) => Math.abs(year(now) - year(last)) < 2);
-  return CHAPTER.test(name) && cells.every((c) => /^[1-9]\d?\.\d\d?$/.test(c))
-    && go(([a, b], [c, d]) => (a === c ? b >= d && b <= d + 10 : a === c + 1));
+  return cells.every((c) => /^[1-9]\d?\.\d\d?$/.test(c)) && go(([a, b], [c, d]) => (a === c ? b >= d && b <= d + 10 : a === c + 1));
 }
 
 /** Whether four different accounts or more only go up, as what counts does: 1.200.500, 1.200.510, 1.200.510, 1.300.100, 1.310.100. */
@@ -197,7 +196,7 @@ function evidence({ name, type, cells, signs, words, rows, open, dotted }, sign,
   const all = (form) => shown.every((c) => form.test(c));
   if (!n) return { voice: 0, list: null, price: false };
   // Where the name or the form speaks for names, but the lines do not go on like them, the points raise the question and propose nothing.
-  if (sign === '.' && (CHAPTER.test(name) || all(PERIOD))) return { voice: namesOnly(name, shown) ? 0 : DOUBT, list: null, price: false };
+  if (sign === '.' && (CHAPTER.test(name) || all(PERIOD))) return { voice: namesOnly(shown) ? 0 : DOUBT, list: null, price: false };
   const between = sign === ',' && sep === ',';
   const price = sign === ',' && all(/,\d\d\D*$/); // 12.10 may be a chapter, a version or a day
   const grid = sign === ',' && (all(PLACE) || (sep !== ';' && uneven(shown)));
