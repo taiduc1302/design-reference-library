@@ -73,6 +73,9 @@ TEN = [f'2026-10-{d:02d}' for d in range(1, 32)] + [f'2026-11-{d:02d}' for d in 
 lines = lambda head, rows: '\n'.join([head, *rows])
 # Files as people have them: what stands in the file, own entries of data.json, what is chosen, what the page must say (! what it must not).
 FILES = {
+    'amounts with a currency code': (lines('Date;Route;V', [f"{d};A;CHF 1'234.50" for d in TEN]), {}, [], ['Please check how data.csv was read', 'column "V" stays text: line 2: "CHF 1\'234.50"', '!Answers go into "read"']),
+    'letters that are not UTF-8': (lines('Date,Route,V', [f'{d},M\ufffdhle,1' for d in TEN]), {}, [], ['the file is not UTF-8', '!Answers go into "read"']),
+    'more questions than have room': (lines('Date;Route;V;A;B;C;D;E', [f'{d};A{";1.500" * 6}' for d in TEN]), {}, [], ['column "D"', '!column "E"', '1 more', '!console', 'Answers go into "read"']),
     'rows without a date or a group': (lines('Date,Route,V', [f'{d},A,1' for d in TEN] + [',A,1000', '2026-10-05,,500']), {}, [], ['1,540', '42 rows', '1 without Date, 1 without Route: in the figures, not in every chart']),
     'a decimal sign that is open': (lines('Date;Route;V', [f'{d};A;1.500' for d in TEN]), {}, [], ['Please check how data.csv was read', 'column "V": "1.500" is read with "." as the decimal sign', '"read" in data.json']),
     'the answer in read': (lines('Date;Route;V', [f'{d};A;1.500' for d in TEN]), {'read': {'decimal': ','}}, [], ['60,000', '!Please check']),
@@ -1053,7 +1056,7 @@ DUE = {
     'the same line a week before the next due day': ({'senders': [sender('Kiosk')], 'months': {'first': '2027-01', 'count': 2}}, f'{HEAD}\nKiosk,2027-01,2027-01-29,', None, ['1 document is late.', '!Please check']),
     'arrived and processed on one day': ({'senders': [sender()], 'months': {'first': '2027-02', 'count': 1}}, f'{HEAD}\nA,2027-02,2027-02-04,2027-02-04', None, ['Nothing is late or due today.', '!Please check']),
     'an agreement that ends': ({'senders': [sender(until='2027-03-10')], 'months': {'first': '2027-02', 'count': 2}}, f'{HEAD}\nA,2027-02,2027-02-04,2027-02-05', None, ['Fri, 5 Mar 2027 Falls due A March 2027 Wed, 10 Mar 2027 The agreement ends A']),
-    'more questions than have room': ({'senders': [sender()]}, '\n'.join([HEAD, *[f'B{i},2027-02,2027-02-04,' for i in range(12)]]), None, ['"B4" is in the file', '!"B5"', 'and 7 more, in the console']),
+    'more questions than have room': ({'senders': [sender()]}, '\n'.join([HEAD, *[f'B{i},2027-02,2027-02-04,' for i in range(12)]]), None, ['"B4" is in the file', '!"B5"', '7 more', '!console']),
     'months behind the table': ({'senders': [sender()], 'months': {'first': '2027-01', 'count': 2}}, f'{HEAD}\nA,2027-03,2027-02-25,', None, ['Arrived 0', 'Months after February 2027 are in none of these numbers.', 'Today Ask for it A January 2027 Ask for it A February 2027 Process it A March 2027']),
     'a wrong year in a month': ({}, lambda rows: rows + 'Northlight Energy,2026-02,2027-02-13,2027-02-15', None, ['4 documents are late.', '"Northlight Energy", February 2026: it was here on Sat, 13 Feb 2027, nearer to the due day of February 2027']),
     'a line for a month in which nothing is due, and the right one': ({}, lambda rows: rows + 'Saltmarsh Telecom,2026-09,2026-09-21,', None, ['"Saltmarsh Telecom", September 2026: nothing falls due in this month. Is the month right?', '!Was it']),
@@ -1120,8 +1123,6 @@ def calendar(browser, base: str, folder: Path, check) -> None:
         page.set_default_timeout(30000)
         page.wrong = []
         page.on('pageerror', lambda e: page.wrong.append(str(e)))
-        page.warned = []
-        page.on('console', lambda m: page.warned.append(m.text) if m.type == 'warning' else None)
         if clock:
             page.clock.set_fixed_time(clock[0])
         text = json.dumps({k: v for k, v in {**data, **(own or {})}.items() if v is not None})
@@ -1402,9 +1403,12 @@ def calendar(browser, base: str, folder: Path, check) -> None:
     page.close()
     against = '\n'.join([HEAD, *[f'S{i},2027-01,2027-01-20,' for i in range(6)]])
     page = draw(six, '\n'.join([against, *[f'B{i},2027-02,2027-02-04,' for i in range(7)]]), ctx=ctx)
-    asks = words(page, '.doubts')
-    say('of many questions about the file and about notes five each stand on the page, and the console has them all', all(w in asks for w in ('"S0", January 2027: arrived Wed, 20 Jan 2027, processed Mon, 11 Jan 2027 (your note)', '"S4"', 'and 1 more', '"B4"', 'and 2 more')) and '"S5"' not in asks
-        and [sum(f'"{n}{i}"' in w for w in page.warned) for n, most in (('S', 6), ('B', 7)) for i in range(most)] == [1] * 13, (asks, page.warned))
+    asks = [words(page, '.doubts')]
+    page.locator('.doubts summary').click()
+    page.locator('.filters select').first.select_option('S1')
+    asks.append(words(page, '.doubts'))
+    say('of many questions about the file and about notes the first stand open, a press shows the rest, and they stay open', '"S0", January 2027: arrived Wed, 20 Jan 2027, processed Mon, 11 Jan 2027 (your note)' in asks[0] and '2 more' in asks[0] and '"B5"' not in asks[0]
+        and [asks[1].count(f'"{n}{i}"') for n, most in (('S', 6), ('B', 7)) for i in range(most)] == [1] * 13, asks)
     page.close()
     page = draw({**six, 'today': '2027-06-10'}, against, ctx=ctx)
     gone = (words(page, '.doubts'), words(page, 'thead th.present'))
@@ -1691,6 +1695,12 @@ def main() -> None:
             page.goto(f'{base}/{name}/index.html{place}')
             page.wait_for_function("document.documentElement.dataset.ready === '1' || document.querySelector('[role=alert]')")
             return page
+
+        # Read on a phone, a dark talk has the ground of the page between its slides.
+        page = look('talk', lambda s: s.replace('"title":', '"theme": "dark", "title":', 1), viewport={'width': 390, 'height': 844})
+        grounds = page.evaluate("['body', '.kk-canvas'].map((e) => getComputedStyle(document.querySelector(e)).backgroundColor)")
+        check('talk: a dark one is dark between its slides too', grounds == ['rgb(5, 7, 10)', 'rgb(18, 22, 29)'], grounds)
+        page.close()
 
         for name, place in SITES.items():
             for theme in ('dark', 'auto'):

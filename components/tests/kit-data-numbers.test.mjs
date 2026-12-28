@@ -188,7 +188,7 @@ test('1.234 or 1234: files of the sixth reading, names with a hyphen, places wit
   ['Ort;Einwohner;Preis / Westhafen;1.024.621;9.75 / Nordkai;330.579;8.85 / Oststadt;84.210;7.75', 'Ort Westhafen, Einwohner 1024621, Preis 9.75'],
   ['Datum;Menge;Preis / 2027-01-13;0.567;12,50 / 2027-01-14;1.234;9,99', 'Menge 0.567 ?, Preis 12.5'],
   ['Datum;Menge;Preis / 2027-01-13;0,567;12.50 / 2027-01-14;1,234;9.99', 'Menge 0.567 ?, Preis 12.5'],
-  ['Datum;Menge;Preis / 2027-01-13;0.567;12,50 EUR / 2027-01-14;1.234;9,99 EUR', 'Menge 0.567 ?, Preis 12,50 EUR'],
+  ['Datum;Menge;Preis / 2027-01-13;0.567;12,50 EUR / 2027-01-14;1.234;9,99 EUR', 'Menge 0.567 ?, Preis 12,50 EUR !'],
   ['OZ;Kurztext;Menge;EP;GP / 1.1;Aushub;1.250;12,50;15.625,00 / 1.2;Verfüllung;312,5;18,00;5.625,00 / 1.3;Planum;2.400;1,20;2.880,00 / 1.4;Schotter;845;22,40;18.928,00',
     'OZ 1.1, Kurztext Aushub, Menge 1250, EP 12.5, GP 15625'],
   // One 1,07 among 1,085: a single 0,5 among thousands looks the same, so it is asked about.
@@ -214,7 +214,7 @@ test('1.234 or 1234: files of the sixth reading, names with a hyphen, places wit
 test('1.234 or 1234: the rule as the README tells it', () => {
   check([
     // Weak evidence: a unit that stays text, 950 above 1.234, 1 234 and 1 234,50.
-    ['Date,Preis,Umsatz / 2027-01-13,"12,50 EUR",1.234 / 2027-01-14,"9,50 EUR",2.345', 'Preis 12,50 EUR, Umsatz 1234 ?'],
+    ['Date,Preis,Umsatz / 2027-01-13,"12,50 EUR",1.234 / 2027-01-14,"9,50 EUR",2.345', 'Preis 12,50 EUR !, Umsatz 1234 ?'],
     ['Date;Load;Preis;Umsatz / 2027-01-13;12.5 kg;12,50;1.234 / 2027-01-14;9.5 kg;9,50;2.345', 'Load 12.5 kg, Preis 12.5, Umsatz 1234 ?'],
     ['Date;Titel;Preis;Umsatz / 2027-01-13;1.1 Erdarbeiten;12,50;1.234 / 2027-01-14;1.2 Mauerwerk;9,50;2.345',
       'Titel 1.1 Erdarbeiten, Preis 12.5, Umsatz 1234'],
@@ -307,7 +307,7 @@ test('1.234 or 1234: for each condition of the rule a file that hangs on it', ()
   ['Date;W;Preis;V / 2027-01-13;950;12.50;1.234 / 2027-01-14;12.5;9.99;2.345 / 2027-01-15;1.234;8.50; / 2027-01-16;7.25;8.50;',
     'W 950, Preis 12.5, V 1.234 ?'],
   ['Date;W;Preis / 2027-01-13;12.345;12.75 / 2027-01-14;250;9.85 / 2027-01-15;99.8;9.75', 'W 12.345 ?, Preis 12.75'],
-  ['Date;Preis;W / 2027-01-13;12,50 EUR;1.234 / 2027-01-14;9,99 EUR;0.5 / 2027-01-15;;2.345 / 2027-01-16;;3.456', 'Preis 12,50 EUR, W 1.234 ?'],
+  ['Date;Preis;W / 2027-01-13;12,50 EUR;1.234 / 2027-01-14;9,99 EUR;0.5 / 2027-01-15;;2.345 / 2027-01-16;;3.456', 'Preis 12,50 EUR !, W 1.234 ?'],
   // It takes three open cells beside it, and "12,50" between commas is strong enough, as is the caller.
   ['Date;W;Preis / 2027-01-13;1.234;12,50 / 2027-01-14;0.5;9,99 / 2027-01-15;2.345;9,99', 'W 1.234 ?, Preis 12.5'],
   ['Date;W;Preis / 2027-01-13;1.234;12,50 / 2027-01-14;0.5;9,99 / 2027-01-15;2.345;9,99 / 2027-01-16;3.456;9,99', 'W 1.234 !, Preis 12.5'],
@@ -315,7 +315,7 @@ test('1.234 or 1234: for each condition of the rule a file that hangs on it', ()
   ['Date;W / 2027-01-13;1.234 / 2027-01-14;0.5 / 2027-01-15;2.345 / 2027-01-16;3.456', 'W 1.234 ?'],
   ['Date;W / 2027-01-13;1.234 / 2027-01-14;0.5 / 2027-01-15;2.345 / 2027-01-16;3.456', 'W 1.234 !', { decimal: ',' }],
   // One line: its cell counts fully.
-  ['Date;Preis;Umsatz / 2027-01-13;12,50 EUR;1.234', 'Preis 12,50 EUR, Umsatz 1234 ?'],
+  ['Date;Preis;Umsatz / 2027-01-13;12,50 EUR;1.234', 'Preis 12,50 EUR !, Umsatz 1234 ?'],
 ]));
 
 test('1.234 or 1234: numbers among words show their sign as well', () => {
@@ -461,7 +461,7 @@ test('1.234 or 1234: neither the name of a column nor the form of a month hides 
     ['Ware;Weight oz;Preis;Volumen / A;12.5;12,50;1.236 / B;7.25;9,75;2.871', 'Ware A, Weight oz 12.5, Preis 12.5, Volumen 1236 ?'],
     ['Datum;EURUSD;Preis;Gewicht / 2027-02-01;1.1985;12,50;1.236 / 2027-02-02;1.2010;13,75;3.423 / 2027-02-03;1.1992;11,80;2.871', 'EURUSD 1.1985, Preis 12.5, Gewicht 1236 ?'],
     // They ask, but do not turn the proposal: cost centres look so, too.
-    ['Ware;Kostenstelle;Preis;Menge / A;1200.10;12,50 EUR;1.236 / B;1200.20;9,75 EUR;2.871', 'Ware A, Kostenstelle 1200.1, Preis 12,50 EUR, Menge 1236 ?'],
+    ['Ware;Kostenstelle;Preis;Menge / A;1200.10;12,50 EUR;1.236 / B;1200.20;9,75 EUR;2.871', 'Ware A, Kostenstelle 1200.1, Preis 12,50 EUR !, Menge 1236 ?'],
   ]);
 });
 

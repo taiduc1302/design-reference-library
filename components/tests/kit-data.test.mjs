@@ -25,6 +25,15 @@ test('csv: a number that can be read in two ways is named', () => {
   assert.deepEqual(readCsv('n;m\n1.234;a', { decimal: ',' }).warnings, []);
 });
 
+test('csv: a column of amounts with a currency code or a dash stays text, and that is said', () => {
+  const said = (cells, options) => { const r = readCsv(`Day;V\n${cells.map((c) => `2027-03-14;${c}`).join('\n')}`, options); assert.equal(r.columns[1].type, 'text', cells[0]); return r.warnings; };
+  for (const cells of [["CHF 1'234.50", 'CHF 12\u2019000.00'], ["Fr. 1'234.50"], ["1'234.50 CHF"], ["1'234.-", "2'000.\u2013"], ["1'234.- CHF"], ['USD 1,234.50', 'EUR -20'], ['1,234.50 USD'], ['$1,234.50 CAD'], ['12,50 EUR', '9,99 EUR', '-'], ['CHF 5', '7.50 CHF', '9']]) {
+    const w = said(cells); assert.equal(w.length, 1, `${cells}: ${w}`); assert.ok(w[0].startsWith(`column "V" stays text: line 2: "${cells[0]}" is an amount with letters or a dash beside it`), w[0]);
+  }
+  for (const cells of [['Bay 2', 'Bay 10'], ['KLM 123'], ['12.5 kg'], ['Fr'], ['CHF'], ['EUR 1.2.3'], ['CHF 5', 'free', 'on request']]) assert.deepEqual(said(cells), [], cells[0]);
+  assert.deepEqual(said(["CHF 1'234.50"], { types: { V: 'text' } }), []); for (const c of ['\u00a31,234.50', '\u00a5500', '\u20ac5']) assert.equal(readCsv(`V\n"${c}"`).columns[0].type, 'number', c);
+});
+
 test('csv: dates; day and month are never guessed', () => {
   assert.deepEqual(readCsv('d\n2027-03-08\n8 March 2027\n"Mar 8, 2027"\n2027/3/8').rows.map((r) => r.d), Array(4).fill('2027-03-08')); assert.equal(readCsv('d\n2027-03\nApril 2027').rows[1].d, '2027-04');
   assert.equal(readCsv('d\n03/04/2027\n25/04/2027').rows[0].d, '2027-04-03'); assert.equal(readCsv('d\n03/04/2027\n04/25/2027').rows[0].d, '2027-03-04');

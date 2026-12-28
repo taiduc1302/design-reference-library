@@ -27,7 +27,7 @@ const STATE = Object.fromEntries(STATES.map((s) => [s, ''])); const WORDS = {
   states: STATE, rules: STATE, late: 'n', due: 'n', onlyDue: 'n', allHere: '', scope: 'day from to', fixed: 'day clock', outside: 'day', ago: 'n day', dueToday: '', grace: 'day', more: 'n', saveMissing: '', legend: '', whichDay: '', beyond: 'month', nothingApproved: '',
   sender: '', allSenders: '', state: '', allStates: '', showAll: '', shown: 'n all', with: 'state', unknown: 'what', nobody: '', empty: '', table: '', keys: '', moreSenders: 'n', month: '', earlier: '', later: '', dueDay: '', quietMonth: '', quietFilter: '', steps: '', until: 'day', noSteps: 'day', noStepsFilter: 'day', today: '',
   step: { ask: '', now: '', process: '', grace: '', due: '', end: '' }, facts: { document: '', rule: '', due: '', grace: '', arrived: '', processed: '', agreement: '' }, rhythm: { monthDay: 'day', monthLast: '', quarterDay: 'months day', quarterLast: 'months', yearDay: 'date', yearLast: 'months', once: 'date' }, agreement: { from: 'from', until: 'until', both: 'from until' },
-  unknownDay: '', note: '', noteAbout: '', wrongDay: 'day', keep: '', close: '', yours: '', kept: 'sender month', unkept: 'sender month', notKept: '', notes: 'n', saveNotes: '', stray: 'n', forget: '', elsewhere: 'n title', check: 'file', strange: 'sender', blank: 'n', twice: 'sender month', future: 'sender month day', backwards: 'sender month', clash: 'sender month arrived processed', noDue: 'sender month', noDueBut: 'sender month other', otherMonth: 'sender month day other', tooEarly: 'sender month day', furtherDoubts: 'n', csv: { sender: '', kind: '', document: '', month: '', due: '', state: '', days: '' },
+  unknownDay: '', note: '', noteAbout: '', wrongDay: 'day', keep: '', close: '', yours: '', kept: 'sender month', unkept: 'sender month', notKept: '', notes: 'n', saveNotes: '', stray: 'n', forget: '', elsewhere: 'n title', check: 'file', strange: 'sender', blank: 'n', twice: 'sender month', future: 'sender month day', backwards: 'sender month', clash: 'sender month arrived processed', noDue: 'sender month', noDueBut: 'sender month other', otherMonth: 'sender month day other', tooEarly: 'sender month day', csv: { sender: '', kind: '', document: '', month: '', due: '', state: '', days: '' },
 };
 const FORMS = ['zero', 'one', 'two', 'few', 'many', 'other'];
 (function check(given, wanted, where) {
@@ -202,13 +202,12 @@ function askFile() {
   }
   return list;
 }
-let asked = []; let warned = ''; // the questions about the file, and what the console was told last
+let asked = []; // the questions about the file
 /** What data.json, the file and the notes say strangely is asked here, until it is put right. The file may have learnt more since a note was made, and then the two may contradict each other: asked while the table has the month, where the note can be put right. */
 function drawDoubts(records) {
   const clashes = [...records].filter(([key, r]) => r.mine && months.includes(monthIn(key)) && r.arrived && r.arrived <= today && r.processed && r.processed < r.arrived).map(([key, r]) => say(words.clash, { sender: senderOf(key), month: monthLong(monthIn(key)), ...Object.fromEntries(DAYS.map((k) => [k, `${long(r[k])}${r.mine.includes(k) ? ` (${words.yours})` : ''}`])) }));
   const groups = [['data.json', senders.length && !months.includes(today.slice(0, 7)) ? [say(words.outside, { day: long(today) })] : []], [page.file.replace(/^\.\//, ''), asked], [words.yours, clashes]].filter(([, all]) => all.length); doubtful.hidden = !groups.length;
-  doubtful.replaceChildren(...groups.flatMap(([name, all]) => [make('p', { textContent: say(words.check, { file: name }) }), make('ul', {}, ...all.slice(0, 5).map((w) => make('li', { textContent: w })), all.length > 5 ? make('li', { textContent: say(words.furtherDoubts, { n: all.length - 5 }) }) : null)]));
-  const whole = [asked, clashes].filter((all) => all.length > 5).flat(); if (whole.join('\n') !== warned) for (const w of whole) console.warn(w); warned = whole.join('\n');
+  doubtful.replaceChildren(...groups.flatMap(([name, all]) => [make('p', { textContent: say(words.check, { file: name }) }), ...cut(`doubts ${name}`, all, 5, (some) => make('ul', {}, ...some.map((w) => make('li', { textContent: w }))))]));
 }
 
 // ------------------------------------------------------------------ one month of one sender, with the note of the reader
@@ -232,7 +231,7 @@ function goBack({ e, part, item, nth }) {
 }
 /** Drawn anew without a wish of the reader, who keeps the place: a document, or any other button at its number. */
 function again() {
-  const at = document.activeElement; const spot = spotOf(at); const part = at?.closest('section, .notes'); const stops = () => (part ? [...part.querySelectorAll('button, summary, h2, .month')] : []); const nth = stops().indexOf(at);
+  const at = document.activeElement; const spot = spotOf(at); const part = at?.closest('section, .notes, .doubts'); const stops = () => (part ? [...part.querySelectorAll('button, summary, h2, .month')] : []); const nth = stops().indexOf(at);
   draw(); if (spot) goBack(spot); else if (nth >= 0 && !at.isConnected) stops()[nth]?.focus({ preventScroll: true });
 }
 

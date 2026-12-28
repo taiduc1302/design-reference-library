@@ -34,7 +34,7 @@ summary { width: fit-content; padding: 0.25rem 0; color: var(--accent); font-siz
 .sign:is(.expected, .none, .day-due, .end, .processed) { padding-inline: 0; } .sign:is(.expected, .none, .day-due, .end) { color: var(--muted); }
 
 .doubts { margin-top: 1.25rem; padding: 0.75rem 1rem; border: 1px solid var(--edge); border-inline-start-width: 4px; border-radius: 6px; background: var(--surface); font-size: 0.875rem; }
-.doubts ul, .notes ul { margin-top: 0.25rem; padding-inline-start: 1.25rem; list-style: disc; } .doubts ul + p { margin-top: 0.5rem; }
+.doubts ul, .notes ul { margin-top: 0.25rem; padding-inline-start: 1.25rem; list-style: disc; } .doubts :is(ul, details) + p { margin-top: 0.5rem; }
 
 .now { margin-top: 1.25rem; border-inline-start: 6px solid var(--good); } .now.late { border-inline-start-color: var(--bad); }
 .now h2 { font-size: 1.5rem; letter-spacing: -0.01em; }

@@ -14,7 +14,7 @@ A whole page from a file, with filter, figures, charts and table: `python script
 
 ## Reading
 
-`readCsv(text, options)` gives `{ columns, rows, warnings, separator, decimal }`. It finds the separator, the decimal sign, units (`$ € %`), losses in brackets, and dates (`2027-03-08`, `8 March 2027`, `03/08/2027`, `2027-03-08 7:40`, `2027/03/08 9:05:33 AM EST`; `20270308` in a column that is called Date or the like, elsewhere with `types: { Booked: 'date' }`), which become ISO texts.
+`readCsv(text, options)` gives `{ columns, rows, warnings, separator, decimal }`. It finds the separator, the decimal sign, units (`$ € £ ¥ ₽ ₴ ₹ ₩ %`), losses in brackets, and dates (`2027-03-08`, `8 March 2027`, `03/08/2027`, `2027-03-08 7:40`, `2027/03/08 9:05:33 AM EST`; `20270308` in a column that is called Date or the like, elsewhere with `types: { Booked: 'date' }`), which become ISO texts.
 
 **It does not guess.** What can be read in two ways stays text and stands in `warnings`; print them, or ask the person:
 
@@ -30,6 +30,7 @@ A whole page from a file, with filter, figures, charts and table: `python script
 | a last line without a date, where all others have one, that is called `Total` or holds the sum of a column | a row like the others, with a warning that names its line: it doubles every sum. Totals in the middle, two lines of them, or in a file without dates cannot be seen: take them out |
 | `1.1` and `1.10` in one column | read as one number, with a warning; `types: { Chapter: 'text' }` keeps the names apart |
 | `$5` and `€6` in one column | text, with a warning that names both |
+| `CHF 1'234.50`, `12,50 EUR` or `1'234.-` in more than half of a column | text, with a warning: write the number alone or with one of the signs above; the code can stand where the number is shown (`"unit"` in the dashboard recipe). Other words beside all numbers (`12.5 kg`) make a text of the column without a warning |
 | one `about 6` among numbers, `0.00` among `12,50` | text, with the line of the first such cell |
 | `007`, a whole number of more than 15 digits, `4010-01` | text: a name, not a quantity and not a month |
 | `$ (300.00)`, `$ -`, as Excel writes accounts | -300 and 0 |

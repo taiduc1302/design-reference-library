@@ -17,7 +17,8 @@ test('every recipe is listed, whole, and asks only for files of the kits it name
   for (const [name, r] of Object.entries(recipes)) {
     const dir = join(root, 'recipes', name); assert.deepEqual(readdirSync(dir).sort(), [...files, ...(r.files ?? [])].sort(), name); const carried = new Set(r.items.flatMap((id) => index.items.find((i) => i.id === id).dependencies.closure));
     for (const ref of asked(dir)) { const at = resolve(dir, ref); assert.ok(existsSync(at), `${name}: ${ref}`); if (ref.startsWith('../')) assert.ok(carried.has(at.slice(root.length).replaceAll('\\', '/')), `${name}: ${ref} does not come with ${r.items.join(', ')}`); }
-    assert.ok(readFileSync(join(root, 'recipes/README.md'), 'utf8').includes(`(./${name}/)`), name);
+    const row = readFileSync(join(root, 'recipes/README.md'), 'utf8').split('\n').find((l) => l.startsWith('|') && l.includes(`(./${name}/)`)); assert.ok(row, name);
+    assert.deepEqual(row.split('|').at(-2).trim().split(', ').sort(), r.items.map((id) => id.slice(4)).filter((id) => id !== 'type').sort(), `${name}: the kits in its row`);
   }
 });
 
@@ -36,9 +37,15 @@ test('the dashboard: every column that its settings name is in the file, and the
   for (const r of rows) assert.ok(r['On time'] + r.Cancelled <= r.Planned && r['On time'] >= 0, JSON.stringify(r));
 });
 
-test('the dashboard: every field of data.json stands in the README', async () => {
-  const app = readFileSync(join(root, 'recipes/dashboard/app.mjs'), 'utf8'); const words = readFileSync(join(root, 'recipes/README.md'), 'utf8').split("**The dashboard's `data.json`.**")[1].split('**Numbers on the dashboard.**')[0];
-  const lists = app.split('\n').filter((l) => /\bonly\(|^const NUMBER/.test(l)).flatMap((l) => [...l.matchAll(/\[((?:'\w+'(?:, )?)+)(?:, \.\.\.NUMBER)?\]/g)].flatMap((m) => m[1].match(/\w+/g))); assert.ok(lists.length > 25); for (const f of new Set(lists)) assert.match(words, new RegExp(`[\`{ ]${f}\\b`), f);
+/** The fields that a part of recipes/README.md explains: what stands in the first cell of a row, and in the second one a word that begins an explanation (`wide: true` takes …). */
+const explained = (from, to) => new Set(readFileSync(join(root, 'recipes/README.md'), 'utf8').split(from)[1].split(to)[0].split('\n').filter((l) => l.startsWith('| `')).flatMap((l) => { const [, first, second] = l.split('|'); return [...[...first.matchAll(/`([^`]+)`/g)].flatMap((m) => m[1].match(/\w+/g)), ...[...second.matchAll(/`(\w+)(?:: \w+)?` (?:is|takes|turns|writes)\b/g)].map((m) => m[1])]; }));
+const lists = (code) => new Set([...code.matchAll(/\[((?:'\w+'(?:, )?)+)(?:, \.\.\.NUMBER)?\]/g)].flatMap((m) => m[1].match(/\w+/g)));
+
+test('the dashboard and the review queue: every field stands in a table of the README', () => {
+  const app = (name) => readFileSync(join(root, 'recipes', name, 'app.mjs'), 'utf8').split('\n'); const fields = lists(app('dashboard').filter((l) => /\bonly\(|^const NUMBER/.test(l)).join('\n')); assert.ok(fields.size > 25);
+  assert.deepEqual([...fields].filter((f) => !explained("**The dashboard's `data.json`.**", '**Numbers on the dashboard.**').has(f)), []);
+  const queue = app('review-queue'); const own = lists(queue.slice(queue.findIndex((l) => l.startsWith('function compare('))).flatMap((l) => l.match(/\bonly\([^()]*\]\)/g) ?? []).join('\n')); assert.ok(own.size > 20, [...own].join());
+  assert.deepEqual([...own].filter((f) => !explained('**The review queue.**', 'For a report page').has(f)), []);
 });
 
 test('the dashboard: text on its series colours can be read, by day and by night', async () => {

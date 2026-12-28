@@ -20,7 +20,7 @@ The command copies the recipe's files (`dashboard` and `document-calendar` also 
 | [`dashboard`](./dashboard/) | numbers that come as a CSV file: figures, charts, a filter, the rows. Put your file in place of `data.csv` and name its columns in `data.json`. What the file leaves open (a decimal sign, a day or a month first) is asked on the page | data, charts, dashboard |
 | [`document-calendar`](./document-calendar/) | statements, invoices and permits that come again and again: what is late or due today, a table of senders and months, the days of a month, the next steps. Senders and their rules are in `data.json`, what has come is in `data.csv` | data, overlays, icons |
 | [`project-page`](./project-page/) | where a project stands: figures, schedule, map, how something is decided, questions | site, schedule, map, diagram |
-| [`review-queue`](./review-queue/) | items that wait for a person's check: what matters most first, filters with their numbers, and the evidence of each item beside the list. The reader's marks stay in the browser | data, diagram, overlays |
+| [`review-queue`](./review-queue/) | items that wait for a person's check: what matters most first, filters with their numbers, and the evidence of each item beside the list. The reader's marks stay in the browser | data, diagram, overlays, icons |
 | [`public-site`](./public-site/) | a service, a product or a person, with a form to get in touch | site, forms |
 | [`article`](./article/) | a long text: contents beside it, tables, code, notes at the foot | site |
 | [`calculator`](./calculator/) | a price, a quantity or a duration from a few answers, shown line by line | forms |
@@ -29,7 +29,7 @@ The command copies the recipe's files (`dashboard` and `document-calendar` also 
 | [`pictures`](./pictures/) | one message as PNG files for a link preview and for posts (`scripts/build_pictures.py`) | charts |
 | [`report`](./report/) | a document for paper or as a PDF (`scripts/build_document_pdf.py`) | print |
 
-**The dashboard's `data.json`.** Columns are named as in the first line of the file. A name that is not here stops the page with a message.
+**The dashboard's `data.json`.** Columns are named as in the first line of the file. A name that is not here stops the page with a message. The page speaks English: it writes 1,234.5 and Feb 2027 also for a German file, and has sentences of its own. There is no `"lang"`; another language means changing `app.mjs`.
 
 | Field | Is |
 |---|---|
@@ -81,7 +81,19 @@ Groups stand in the order of their names, Bay 2 before Bay 10. Where another ord
 
 A reader can note an arrival on the page. The note stays in that browser, belongs to the address and the title of the page, and fills only what the file leaves open; when the file later contradicts it, the page asks, as long as the table has that month. The CSV file with the notes takes the place of `data.csv`: the separator and all other cells stay as they were. Save it before you change the title or the name of a sender. The page approves nothing in any system. On paper folded lists are open, and a table of more than twelve months shows signs and days without words. For another language translate `"words"` and set `"lang"`, and `"dir": "rtl"` for one that is read from the right.
 
-**The review queue.** Its order is worked out, not written: an item that was measured on another version than the one in `"sources"`, one outside its tolerance, one with a value that is not known (`null`), one that agrees. `"groups"` holds these four with their names and reasons, and their order there is the order on the page; inside a group stands first what is needed first, then what is further apart. Every value is compared with the first one, and of several the one that is furthest away counts: `"tolerance": { "percent": 2 }` counts from the value beside it, `{ "amount": 0 }` is for counts, and texts (a steel grade) are the same or not. What is exactly on the limit is inside: the page counts in decimal steps, not in the fractions of the computer. Every number stands there with the decimals that it has in `data.json`, six at most (a very small one keeps two digits), and 15 digits in all: a computer keeps no more, so a number from 1,000,000,000,000,000 on is named as a mistake. An item without `"compare"` has nothing to be compared with. The `"source"` of a value is the `id` of one of the item's sources, or its place among them (1, 2, …) where two pages of one drawing stand there.
+**The review queue.** Its order is worked out, not written: an item that was measured on another version than the one in `"sources"`, one outside its tolerance, one with a value that is not known (`null`), one that agrees. `"groups"` holds these four with their names and reasons, and their order there is the order on the page; inside a group stands first what is needed first, then what is further apart. Every value is compared with the first one, and of several the one that is furthest away counts: `"tolerance": { "percent": 2 }` counts from the value beside it, `{ "amount": 0 }` is for counts, and texts (a steel grade) are the same or not. What is exactly on the limit is inside: the page counts in decimal steps, not in the fractions of the computer. Every number stands there with the decimals that it has in `data.json`, six at most (a very small one keeps two digits; zeros at the end are not kept, `12.50` is shown as 12.5), and 15 digits in all: a computer keeps no more, so a number from 1,000,000,000,000,000 on is named as a mistake. An item without `"compare"` has nothing to be compared with. The `"source"` of a value is the `id` of one of the item's sources, or its place among them (1, 2, …) where two pages of one drawing stand there.
+
+| In an item (`?` may be left out) | Is |
+|---|---|
+| `id`, `title`, `kind`, `person` | texts. Marks are kept by the `id`; kinds and persons are the choices of the filters |
+| `found` | what the check found: a text or a list of texts |
+| `sources [{ id, version, page?, place? }]` | where it was measured; each `id` is a name in the `"sources"` at the top. `[]` where there is none |
+| `due?`, `waits?` | the day on which it is needed (`2027-03-12`), and what waits for it |
+| `compare? { unit?, tolerance, values [{ label, value, source? }] }` | two values or more |
+| `tolerance { percent }` or `tolerance { amount }` | how far numbers may be apart; texts have none |
+| `picture? { src, alt, caption? }` | a file beside the page or an `https` address, and words that say what it shows |
+| `diagram?` | a drawing, as the [diagram kit](../components/kit/diagram/README.md) takes it |
+| `history? [{ date, text }]` | what happened before |
 
 - A mark (accepted, sent back, on hold) and a note stay in the browser under the folder of the page, the name in `"store"` and the item's `id`: give a second page in one folder another name, and expect no marks when a page has moved to another address. They are sent nowhere and approve nothing in any system, and the page says so. A mark does not move an item in the list.
 - They leave as CSV or JSON, with the time on the reader's clock and its distance from UTC (`2026-12-27T18:30:00-07:00`); the page does not read such a file back. When the values, the tolerance, the sources or the text of an item change afterwards, its mark says so, in the list too, until somebody marks it again; a note alone does not count as a look. How many such marks there are stands beside the number of your marks, and leads through all of them, also those that a filter hides; "Next one waiting" stops at them as well.

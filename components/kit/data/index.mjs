@@ -121,6 +121,9 @@ function twice(cells) {
   const seen = new Map(); for (const c of cells) { const s = c.text.trim(); if (!/^\d+[.,]\d+$/.test(s)) continue; const key = s.replace(/0+$/, ''); const first = seen.get(key); if (first === undefined) seen.set(key, s); else if (first !== s) return [first, s]; }
   return null;
 }
+/** What stands beside an amount and makes a text of it: CHF 1'234.50, 12,50 EUR, 1'234.-. */
+const COIN = "(?:AUD|BGN|BRL|CAD|CHF|CNY|CZK|DKK|EUR|GBP|HKD|HUF|ILS|INR|JPY|KRW|MXN|NOK|NZD|PLN|RON|RUB|SEK|SGD|THB|TRY|UAH|USD|ZAR|[Ee]uros?|S?Fr\\.?|R[ps]\\.?|kr\\.?)"; const BESIDE = new RegExp(`^${COIN} ?|[.,][–—-]+(?= ?${COIN}?$)|(?<=[\\d.,–—-]) ?${COIN}$`, 'gu');
+const amount = (text) => { const s = text.trim(); const bare = s.replace(BESIDE, ''); return bare !== s && Boolean(numberOf(bare, '.') ?? numberOf(bare, ',')); };
 /** The type of a column from its cells, or a word about why it stays text. */
 function typeOf(name, cells, mark, dates, wanted) {
   const known = cells.filter((c) => !isMissing(c.text)); const some = new Set(known); const at = (c) => `line ${c.line}: ${show(c.text.trim())}`;
@@ -148,7 +151,8 @@ function typeOf(name, cells, mark, dates, wanted) {
   }
   // A column of which at least half are numbers, with this sign or with the other, does not become text without a word.
   const words = n.bad.filter((c) => !/[.,]/.test(c.text) || !numberOf(c.text, mark === ',' ? '.' : ',')).length;
-  return asText(words * 2 <= known.length ? `column "${name}" stays text because of ${n.bad.length} of ${known.length} cells, the first in ${at(n.bad[0])}` : undefined);
+  if (words * 2 <= known.length) return asText(`column "${name}" stays text because of ${n.bad.length} of ${known.length} cells, the first in ${at(n.bad[0])}`);
+  const amounts = known.filter((c) => amount(c.text)); return asText(amounts.length * 2 > known.length ? `column "${name}" stays text: ${at(amounts[0])} is an amount with letters or a dash beside it; write the number alone, or with a sign such as $, € or %` : undefined);
 }
 
 const TOTAL = /^(?:(?:grand|sub)[ -]?)?totals?(?![\p{L}\d])|^(?:gesamt|zwischen)?summe(?!\p{L})|^gesamt$|^sum$|^(?:итого|всего)(?!\p{L})/iu;
