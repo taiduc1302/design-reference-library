@@ -36,7 +36,7 @@ test('1.234 or 1234: files of the first two readings, lists beside costs, thousa
   ['A,B,C,D / "0,50","3,4",1.1,"4,560"', 'A 0.5, B 3.4, C 1.1, D 4.56 ?'],
   ['Preis,Gewicht / "12,50","4,560" / "9,99","3,120"', 'Preis 12.5 ?, Gewicht 4.56 ?'],
   ['Preis,Gewicht,X / "12,50","4,560","5,3e-7" / "9,99","3,120","4,1e-7"', 'Preis 12.5, Gewicht 4.56, X 5.3e-7'],
-  ['Preis,Kurs,Breite / "12,50",1.085,52.52 / "9,99",1.092,48.13', 'Preis 12.5 ?, Kurs 1.085 ?, Breite 52.52'],
+  ['Preis,Kurs,Breite / "12,50",1.085,52.52 / "9,99",1.092,48.13', 'Preis 12.5 ?, Kurs 1085 ?, Breite 52.52'],
   ['Datum,Preis / 2027-01-05,"12,50" / 2027-01-06,"9,99" / 2027-01-07,"1234,00"', 'Preis 12.5 ?'],
   ['Datum,Menge,Preis / 2027-01-05,"0,5","12,50" / 2027-01-06,"1.234,5","9,99"', 'Menge 0.5, Preis 12.5'],
   ['Floors\tWeight / 1,2\t1.234 / 3,4\t2.345', 'Floors 1.2 ?, Weight 1234 ?'],
@@ -163,6 +163,46 @@ test('1.234 or 1234: files of the fifth reading, words with a comma, what counts
   ['Date,Floors,Rate,Weight / 2027-01-13,"1,2","0,12",1.234 / 2027-01-14,"3,4","4,05",2.345', 'Floors 1,2 !, Rate 0.12, Weight 1.234', { decimal: '.' }],
 ]));
 
+test('1.234 or 1234: files of the sixth reading, names with a hyphen, places with two decimals, titles, days with points, a cell that tells', () => check([
+  // 2,5-kW-Motor and 2,5-stündig show a comma, whatever follows the hyphen.
+  ['Artikel;Wirkungsgrad;Bestand / 2,5-kW-Motor;92.75;1.234 / 4,5-kW-Motor;93.80;2.500', 'Artikel 2,5-kW-Motor, Wirkungsgrad 92.75, Bestand 1.234 ?'],
+  ['Artikel,Bestand / "2,5-kW-Motor",1.234 / "4,5-kW-Motor",2.500', 'Artikel 2,5-kW-Motor, Bestand 1.234 ?'],
+  ['Schicht;Wirkungsgrad;Bestand / 4,5-stündig;92.75;1.234 / 7,5-stündig;93.80;2.500', 'Schicht 4,5-stündig, Wirkungsgrad 92.75, Bestand 1.234 ?'],
+  // Places on the earth are weak evidence whatever their decimals are.
+  ['Datum;Breite;Länge;Diesel / 13.01.2027;50.73;7.10;1,497 € / 14.01.2027;48.40;9.99;1,783 € / 15.01.2027;53.55;9.93;1,642 €',
+    'Breite 50.73, Länge 7.1, Diesel 1497 ?'],
+  ['Ort;Breite;Länge;Einwohner / Westhafen;50.73;7.10;330.579 / Nordkai;48.40;9.99;126.405 / Oststadt;53.55;9.93;84.210',
+    'Ort Westhafen, Breite 50.73, Länge 7.1, Einwohner 330.579 ?'],
+  // Beside days like 13.01.2027 a price that is no list settles it, "12,14" does not.
+  ['Datum,Artikel,Preis,Stück / 13.01.2027,Seil,"12,50",1.234 / 14.01.2027,Boje,"9,90",2.500 / 15.01.2027,Anker,"89,00",120', 'Artikel Seil, Preis 12.5, Stück 1234'],
+  ['Datum,Sitze,Gewicht / 13.01.2027,"12,14",1.234 / 14.01.2027,"16,18",2.500 / 15.01.2027,"17,19",3.120', 'Sitze 12.14, Gewicht 1234 ?'],
+  ['Datum,Artikel,Preis,Stück / 2027-01-13,Seil,"12,50",1.234 / 2027-01-14,Boje,"9,90",2.500 / 2027-01-15,Anker,"89,00",120', 'Artikel Seil, Preis 12.5 ?, Stück 1234 ?'],
+  // 1.024.621 tells what the point in 330.579 does. 0.567 may be a slip where another column shows a comma.
+  ['Ort;Einwohner;Breite;Länge / Westhafen;1.024.621;50.73;7.10 / Nordkai;330.579;48.40;9.99 / Oststadt;84.210;53.55;9.93',
+    'Ort Westhafen, Einwohner 1024621, Breite 50.73, Länge 7.1'],
+  ['Ort;Einwohner;Preis / Westhafen;1.024.621;9.75 / Nordkai;330.579;8.85 / Oststadt;84.210;7.75', 'Ort Westhafen, Einwohner 1024621 ?, Preis 9.75'],
+  ['Datum;Menge;Preis / 2027-01-13;0.567;12,50 / 2027-01-14;1.234;9,99', 'Menge 0.567 ?, Preis 12.5'],
+  ['OZ;Kurztext;Menge;EP;GP / 1.1;Aushub;1.250;12,50;15.625,00 / 1.2;Verfüllung;312,5;18,00;5.625,00 / 1.3;Planum;2.400;1,20;2.880,00 / 1.4;Schotter;845;22,40;18.928,00',
+    'OZ 1.1, Kurztext Aushub, Menge 1250, EP 12.5, GP 15625'],
+  // One 1,07 among 1,085: a single 0,5 among thousands looks the same, so it is asked about.
+  ['Datum;Kurs / 2027-01-13;1,085 / 2027-01-14;1,091 / 2027-01-15;1,07', 'Kurs 1.085 ?'],
+  ['Date;Units / 2027-01-13;1,085 / 2027-01-14;2,091 / 2027-01-15;0,5', 'Units 1.085 ?'],
+  // Between commas a comma in a title raises the question, but does not turn the numbers of a program. In a file with ; it does.
+  ['SKU,Title,Weight / a,"Folie 0,5 l",1.250 / b,"Dose 0,33 l",1.850 / c,"Dose 0,75 l",2.450', 'SKU a, Title Folie 0,5 l, Weight 1.25 ?'],
+  ['SKU,Title,Weight / a,"0,5 l Folie",1.250 / b,"0,33 l Dose",1.850', 'SKU a, Title 0,5 l Folie, Weight 1.25 ?'],
+  ['SKU,Size,Weight / a,"1,6 l",11.494 / b,"10,9 l",24.023', 'SKU a, Size 1,6 l, Weight 11.494 ?'],
+  // A point beside a unit was not written by hand in a comma country: it still beats a possible list.
+  ['Date,Floors,Load,Weight / 2027-01-13,"1,2",12.5 kg,1.234 / 2027-01-14,"3,4",9.5 kg,2.345', 'Floors 1.2 ?, Load 12.5 kg, Weight 1.234 ?'],
+  ['SKU;Title;Weight / a;Folie 0,5 l;1.250 / b;Dose 0,33 l;1.850 / c;Dose 0,75 l;2.450', 'SKU a, Title Folie 0,5 l, Weight 1250 ?'],
+  // One column says 1,085, another 50.879. The answer for the one leaves the other as it is.
+  ['Fecha;Peso;Unidades;Latitud / 10/01/2027;56,057;2.540.964;50.879 / 13/01/2027;63,015;2.326.292;50.678', 'Peso 56.057, Unidades 2540964, Latitud 50.879',
+    { types: { Latitud: '1.5' } }],
+  // Conditions that no other file hangs on: a slip stands alone, possible lists are no prices, one 7,3 makes numbers of a column.
+  ['Datum;Kurs;Umsatz / 2027-01-13;1.08;12,50 / 2027-01-14;1.085;9,90 / 2027-01-15;1.09;14,75 / 2027-01-16;1.092;8,20 / 2027-01-17;1.078;11,60', 'Kurs 1.08 ?, Umsatz 12.5'],
+  ['Date;Floors;Rooms;N;Weight / 2027-01-13;1,2;3,4;9.75;1.234 / 2027-01-14;3,4;5,6;10.85;2.345', 'Floors 1.2 ?, Rooms 3.4 ?, N 9.75, Weight 1.234 ?'],
+  ['Date\tRate\tUnits / 2027-01-13\t7,3\t1,200 / 2027-01-14\t1,4\t1,300', 'Rate 7.3 ?, Units 1.2 ?'],
+]));
+
 test('1.234 or 1234: the rule as the README tells it', () => {
   check([
     // Weak evidence: a unit that stays text, 950 above 1.234, 1 234 and 1 234,50.
@@ -278,8 +318,10 @@ test('1.234 or 1234: numbers among words show their sign as well', () => {
     const { rows, warnings } = readCsv(forty(head, (_, day) => `${day}${line}`));
     return [rows[0].Umsatz, warnings.some((w) => w.startsWith('column "Umsatz": "1.234"'))];
   };
-  const commas = '12,50 EUR / 12,5 kg / 12,50 €/Stück / 12,5 kg/m² / 1,1954 kg / 12,5 Stunden / 12,5 °C / 12,5 Mio. € / ab 12,50 € / 5,5 x 3,2 / 12,50- / 12,- / 1.234,-- €';
-  for (const words of commas.split(' / ')) assert.deepEqual(asked('Datum,Wert,Umsatz', `,"${words}",1.234`), [1234, true], words);
+  for (const words of ['12,50 EUR', '12,50-', '12,-', '1.234,-- €']) assert.deepEqual(asked('Datum,Wert,Umsatz', `,"${words}",1.234`), [1234, true], words);
+  // With words or units they may stand in a file whose numbers a program wrote: between commas they ask, but do not turn 1.234.
+  const commas = '12,5 kg / 12,50 €/Stück / 12,5 kg/m² / 1,1954 kg / 12,5 Stunden / 12,5 °C / 12,5 Mio. € / ab 12,50 € / 5,5 x 3,2 / Dose 0,33 l';
+  for (const words of commas.split(' / ')) assert.deepEqual([asked('Datum,Wert,Umsatz', `,"${words}",1.234`), asked('Datum;Wert;Umsatz', `;${words};1.234`)], [[1.234, true], [1234, true]], words);
   const beside = (words) => asked('Datum;Wert;Preis;Umsatz', `;${words};12,50;1.234`);
   const points = 'CHF 12.50 / (12.5 kg) / $12.50/ea / 12.5 km/h / 12.5 h / 33.45 h / US$ 12.50 / 12.5 m2 / Total 1,234.50 / –12.50 / 12.5"';
   const amounts = 'from $12.50 / 12.50 € each / 3.5 EUR / $1.5 million / SFr. 12.50';
@@ -291,8 +333,8 @@ test('1.234 or 1234: numbers among words show their sign as well', () => {
   for (const words of `${names} / ${others} / ${times}`.split(' / ')) assert.deepEqual(beside(words), [1234, false], words);
   // A number with a unit or a word behind it speaks for the comma as much as places on the earth do for the point, and so more.
   const quantities = '2,5 Zimmer / 4,50 Euro / 1,5 Liter / 2,5 Stunden / 4,5 Sterne / 2,5 % Skonto / abzgl. 2,5 % Skonto / 2,5 Mio. Euro / 0,5 l / 1,1954 Dollar';
-  const doubts = 'ab 22,50 / 4,5/5 / Cola 0,5-l-Dose / 2,5-cm-Rohr / 2,5-Zimmer-Wohnung / Rooms 10,12 / LOT 1,2 / 2,5 Zimmer, K\u00fcche';
-  const nothing = '1,234 units / 5,5-dimethyl / Main St 12, Rome / 2019,2020 edition / Jan 12,2027 / Q1,2027 / Bldg 4,2nd floor / 4,21st St';
+  const doubts = 'ab 22,50 / 4,5/5 / Cola 0,5-l-Dose / 2,5-cm-Rohr / 2,5-Zimmer-Wohnung / Rooms 10,12 / LOT 1,2 / 2,5 Zimmer, K\u00fcche / 2,5-kW-Motor / 2,5-st\u00fcndig / 5,5-dimethyl';
+  const nothing = '1,234 units / Main St 12, Rome / 2019,2020 edition / Jan 12,2027 / Q1,2027 / Bldg 4,2nd floor / 4,21st St';
   const between = (sep, words, other) => asked(['Date', 'Words', 'Other', 'Umsatz'].join(sep), `${sep}"${words}"${sep}${other}${sep}1.234`);
   for (const words of quantities.split(' / ')) assert.deepEqual([between(';', words, '50.7374'), between(';', words, '12.50')], [[1234, true], [1.234, true]], words);
   for (const words of doubts.split(' / ')) assert.deepEqual([between(';', words, '50.7374'), between(';', words, '12.50')], [[1.234, true], [1.234, true]], words);
@@ -300,6 +342,7 @@ test('1.234 or 1234: numbers among words show their sign as well', () => {
   // What may be a list among words raises a question between commas only where no column is sure of the point.
   const both = (words) => ['7', '12.50'].map((other) => between(',', words, other));
   for (const words of ['Rooms 10,12', '1,3-5,8', 'about 12,50 each', 'LOT 1,2']) assert.deepEqual(both(words), [[1.234, true], [1.234, false]], words);
+  assert.deepEqual([both('7,5-kWh-Speicher'), both('7,5-stündig')], [[[1.234, true], [1.234, true]], [[1.234, true], [1.234, false]]]);
   for (const words of nothing.split(' / ')) assert.deepEqual(both(words), [[1.234, false], [1.234, false]], words);
   // A long cell, such as a list of 30,000 numbers, takes as long as its length says, not as its square: that would be minutes.
   const start = performance.now();
@@ -310,20 +353,22 @@ test('1.234 or 1234: numbers among words show their sign as well', () => {
 test('1.234 or 1234: each name of a column that the README lists says that 2.45 is a chapter or 7.42 a time, and no other name does', () => {
   const readme = readFileSync(new URL('../kit/data/README.md', import.meta.url), 'utf8');
   const chapters = 'Number / No. / Pos. / Account / Cost centre / Cost center / Chapter / Section / Version / Firmware / Code / ID / Article / SKU / Room / NACE'
-    + ' / Nummer / Nr. / Konto / Kostenstelle / Kapitel / Abschnitt / Artikel / Raum / WZ';
+    + ' / Nummer / Nr. / Konto / Kostenstelle / Kapitel / Abschnitt / Artikel / Raum / WZ / OZ / Ordnungszahl';
   const positions = 'Position / Item / Release / Revision / Ziffer / Punkt';
+  const places = 'Lat / Lon / Lng / Latitude / Longitude / Latitud / Longitud / Breite / Länge / Breitengrad / Längengrad';
   const hours = 'From / To / Start / Begin / End / Finish / Time / Departure / Arrival / Von / Bis / Beginn / Anfang / Kommen / Gehen / Ende / Dienstende / Arbeitsende'
     + ' / Schichtende / Feierabend / Zeit / Uhr / Abfahrt / Ankunft / Abflug';
   /** Whether 1.234 is asked about where only this column shows a sign, and beside German prices. */
   const asked = (name, [a, b]) => ['', ';Preis'].map((more) => /"V": "1\.234" is read/.test(readCsv(
     `Date;${name};V${more}\n2027-01-13;${a};1.234${more && ';12,50'}\n2027-01-14;${b};2.345${more && ';9,99'}`).warnings.join()));
   const each = (names, cells, expected) => { for (const name of names.split(' / ')) assert.deepEqual(asked(name, cells), expected, name); };
-  for (const name of [chapters, positions, hours].join(' / ').split(' / ')) assert.match(readme, new RegExp(`(?<!\\p{L})${name.replace('.', '\\.')}(?!\\p{L})`, 'u'), name);
+  for (const name of [chapters, positions, places, hours].join(' / ').split(' / ')) assert.match(readme, new RegExp(`(?<!\\p{L})${name.replace('.', '\\.')}(?!\\p{L})`, 'u'), name);
   // A chapter and a time show nothing, a position may be one: it still speaks against the comma. Every other point is a number.
-  each(chapters, ['2.45', '2.46'], [true, false]); each(hours, ['7.42', '15.37'], [true, false]); each(positions, ['2.45', '2.46'], [true, true]);
+  each(chapters, ['2.45', '2.46'], [true, false]); each(hours, ['7.42', '15.37'], [true, false]); each(positions, ['2.45', '2.46'], [true, true]); each(places, ['50.73', '48.40'], [true, true]);
   each('Pos.-Nr. / Positionsnummer / Kontonr / Gegenkonto / Account No. / Cost code / LV-Kapitel / Account 2 / Konto (2) / Code2', ['2.45', '2.46'], [true, false]);
   each('Uhrzeit / Start time / Schichtbeginn / Ankunftszeit / Start 1', ['7.42', '15.37'], [true, false]);
-  each('Rate / Rate 2 / Skonto / Cross section / Bewertung / Grid / Trend / Dividende / Spende / Start / Ende', ['2.45', '2.76'], [false, true]);
+  each('stop_lat / Laenge / GPS Lon', ['50.73', '48.40'], [true, true]);
+  each('Rate / Rate 2 / Plate / Salon / Bandbreite / Skonto / Cross section / Bewertung / Grid / Trend / Dividende / Spende / Start / Ende', ['2.45', '2.76'], [false, true]);
 });
 
 test('1.234 or 1234: the forms that nobody can see come out as the README says', () => check([
@@ -363,6 +408,11 @@ test('1.234 or 1234: a column keeps the sign that it shows itself, and is asked 
     ['Date;Umsatz;Preis / 2027-01-13;1.234;12,50 / 2027-01-14;0.5;9,99 / 2027-01-15;2.345;9,99', 'Umsatz 1.234 ?, Preis 12.5',
       { decimal: ',', types: { Umsatz: 'number' } }],
   ]);
+  // What is offered for a wrong reading leaves a column alone that hangs on the same sign.
+  assert.match(readCsv('Fecha;Longitud;Peso;Unidades;Latitud\n10/01/2027;7.231282;56,057;2.540.964;50.879\n13/01/2027;7.202454;63,015;2.326.292;50.678').warnings.join('\n'),
+    /"Latitud": .*, if not, set types: \{ "Latitud": "1\.5" \}, or decimal: "\." if the whole file is written so$/m);
+  // A column that the caller has answered hangs on nothing any more.
+  assert.match(readCsv('Date;Kurs;Umsatz\n2027-01-13;1.085;1.234\n2027-01-14;1.092;2.345', { types: { Kurs: '1.5' } }).warnings.join(), /"Umsatz": .*, if not, set decimal: ","$/);
   // What the question about Rate offers must not turn Umsatz into 1.234: it speaks of one column, `decimal` of all that show no sign.
   const own = 'column "Rate": "1.085" is read with "." as the decimal sign, as "1.08" in the same column shows; if that is right, '
     + 'set types: { "Rate": "1.5" }, if not, correct "1.08"';
@@ -431,7 +481,7 @@ function maker(seed) {
   };
 
   const words = ['1.1 Erdarbeiten', 'Kapitel 2.1', '7.30 Uhr', 'USB 3.0', '3.5.', '1,2,3', 'late', '10.20.30.40', 'A-17', 'Jan 12,2027', 'Q1,2027',
-    'Bldg 4,2nd floor', '2019,2020 edition', '5,5-dimethyl'];
+    'Bldg 4,2nd floor', '2019,2020 edition'];
   const ordinary = [
     plain(2, 1, 99), plain(1, 0.1, 40), short(2, 0.1, 99), plain(3, 0.05, 99), short(3, 0.05, 99), plain(4, 0.5, 2), plain(2, 100, 99999), loss, // prices, quantities, rates, sums
     plain(0, 200, 99999), plain(0, 1000, 9999), plain(0, 200000, 9999999), plain(0, 0, 500), // whole numbers
@@ -440,7 +490,7 @@ function maker(seed) {
     // These stay text, but show their sign to everybody: a unit or a word behind the number, or one before it. Between commas such a cell may be a list.
     (way) => [null, write(some(2, 0.1, 99), 2, way) + pick([' kg', ' EUR', ' €/Stück', ' m³', '-'])],
     (way) => { const n = pick([1, 2]); return [null, write(some(n, 0.5, 99), n, way) + pick(way.mark === ',' ? [' Stunden', ' Liter', ' Zimmer', ' Euro', ' % Skonto'] : [' t', ' km', ' USD'])]; },
-    (way, sep) => { const n = pick([1, 2]); return [null, way.mark === ',' && sep !== ',' ? pick(['ab ', 'Sorte A, ']) + write(some(n, 0.5, 99), n, way) : 'ok']; },
+    (way, sep) => { const n = pick([1, 2]); return [null, way.mark === ',' && sep !== ',' ? pick([['ab '], ['Sorte A, '], ['', '-kW-Motor'], ['', '-stündig']]).join(write(some(n, 0.5, 99), n, way)) : 'ok']; },
     () => [null, pick(words), true],
   ];
   // Columns that do not belong to the numbers: (number of the line) → text.
@@ -449,7 +499,7 @@ function maker(seed) {
   const odd = {
     Floors: () => pick(['1,2', '3', '2,5', '1,2,3', '4,7']), Pair: () => `${int(1, 5)},${int(6, 9)}`, Cell: () => `(${int(1, 9)},${int(1, 9)})`,
     Seasons: () => { const y = year(); return `${y},${y + 1}`; }, Trades: () => `0${int(1, 4)},0${int(5, 9)}`,
-    Position: (r) => `${chapter(r)}0`, 'LV-Pos': chapter, Kapitel: chapter, Version: (r) => `1.${r}`, Release: (r) => `1.${r}${r % 2 ? '.1' : ''}`,
+    Position: (r) => `${chapter(r)}0`, 'LV-Pos': chapter, Kapitel: chapter, OZ: chapter, Version: (r) => `1.${r}`, Release: (r) => `1.${r}${r % 2 ? '.1' : ''}`,
     Client: () => `10.${int(0, 255)}.${int(100, 255)}.${int(100, 254)}`,
     Monat: (r) => (r < 3 ? `${10 + r}.2026` : `${1 + (r % 9)}.2027`), Month: (r) => `2027.${two(1 + (r % 12))}`,
     Woche: (r) => `${1 + (r % 52)}.2027`, KW: (r) => `2027.${two(1 + (r % 52))}`,
@@ -457,7 +507,7 @@ function maker(seed) {
     System: (r) => `10.${10 + (r % 9)}`, Build: (r) => `0.${9 + (r % 20)}`,
     // Numbers that run through a year, cost centres, places on the earth, hours: under their names, by quarters whatever they are called.
     Rechnung: (r) => `2027.${String(r + 1).padStart(3, '0')}`, Kostenstelle: () => `${int(12, 45)}00.${int(1, 9)}0`,
-    Breite: () => some(4, 47, 54).toFixed(4), Ost: () => some(4, 6, 15).toFixed(4),
+    Breite: () => some(4, 47, 54).toFixed(pick([2, 2, 4])), Länge: () => some(4, 6, 15).toFixed(pick([2, 2, 4])),
     Anfang: () => `${int(6, 9)}.${two(int(0, 59))}`, Feierabend: () => `${int(14, 20)}.${two(int(0, 59))}`, Schicht: () => `${int(6, 20)}.${pick(['15', '30', '45'])}`,
     // What only goes up, from the fourth line on.
     Material: (r, rows) => (rows > 3 ? `${1200 + Math.floor(r / 3)}.${10 * (1 + (r % 3))}` : 'ok'),
@@ -509,10 +559,10 @@ function maker(seed) {
   }
   /** The same file with columns of texts: one, or two that stand together, as the places on the earth and the hours do. */
   function texts(f, among = Object.keys(odd)) {
-    const name = pick(among); const make = odd[name]; const second = { Breite: 'Ost', Ost: 'Breite', Anfang: 'Feierabend', Feierabend: 'Anfang' }[name];
+    const name = pick(among); const make = odd[name]; const second = { Breite: 'Länge', Länge: 'Breite', Anfang: 'Feierabend', Feierabend: 'Anfang' }[name];
     return second ? beside(beside(f, name, make), second, odd[second]) : beside(f, name, make);
   }
-  return { file, spoil, oddCell, texts };
+  return { file, spoil, oddCell, texts, beside };
 }
 
 /** The file as a text. */
@@ -591,6 +641,33 @@ test('ordinary files with one column that can only be numbers are read rightly a
   for (let n = 0; n < FILES; n += 1) {
     const r = read(file(true)); const asked = r.warnings.some((w) => /decimal/.test(w));
     if (asked || [...r.columns.values()].some((c) => !c.right)) faults.push(about('asked or wrong', r));
+  }
+  none(faults);
+});
+
+test('titles with a comma never turn the numbers that a program wrote between commas', () => {
+  const { file, beside } = maker(SEED + 6); const faults = []; const titles = ['Folie 0,5 l', 'Dose 0,33 l', 'Bohrer 5,5 mm', '0,75 l Lack', '1,5 kg', 'Kabel 3x1,5 mm²', '2,5-kW-Motor', 'Seil'];
+  for (let n = 0; n < FILES; n += 1) {
+    const f = file(false); if (f.way.mark !== '.' || f.sep !== ',') continue;
+    const was = read(f).columns; const r = read(beside(f, 'Titel', (i) => titles[(i + n) % titles.length]));
+    for (const [name, c] of r.columns) if (was.get(name).right && !c.right) faults.push(about(`${name}, ${f.way.name}`, r));
+  }
+  none(faults);
+});
+
+test('what a question says for a wrong reading makes the column right and spoils no other without a word', () => {
+  const { file, texts } = maker(SEED + 7); const faults = [];
+  for (let n = 0; n < FILES; n += 1) {
+    let f = file(false); if (n % 2) f = texts(f);
+    // Numbers that a program wrote with three decimals and a point, whatever the others have.
+    if (n % 3 === 0) f = { ...f, columns: [...f.columns, { name: 'Level', cells: f.days.map((_, r) => [50.879 + r, (50.879 + r).toFixed(3)]) }] };
+    const r = read(f);
+    for (const w of r.warnings) {
+      const [, name, decimal, column, type] = /^column "(.+?)": .*, if not, set (?:decimal: "(.)"|types: \{ "(.+?)": "(.+?)" \})/.exec(w) ?? [];
+      if (!name || r.columns.get(name)?.right !== false) continue;
+      const after = read(f, decimal ? { decimal } : { types: { [column]: type } }).columns;
+      if (!after.get(name).right || [...after].some(([other, c]) => r.columns.get(other).right && !c.right && !c.named)) faults.push(about(`${f.way.name}, ${w}`, r));
+    }
   }
   none(faults);
 });
