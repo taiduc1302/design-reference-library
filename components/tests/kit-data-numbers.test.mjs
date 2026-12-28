@@ -533,7 +533,7 @@ function maker(seed) {
     // These stay text, but show their sign to everybody: a unit or a word behind the number, or one before it. Between commas such a cell may be a list.
     (way) => [null, write(some(2, 0.1, 99), 2, way) + pick([' kg', ' EUR', ' €/Stück', ' m³', '-'])],
     (way) => { const n = pick([1, 2]); return [null, write(some(n, 0.5, 99), n, way) + pick(way.mark === ',' ? [' Stunden', ' Liter', ' Zimmer', ' Euro', ' % Skonto'] : [' t', ' km', ' USD'])]; },
-    (way, sep) => { const n = pick([1, 2]); return [null, way.mark === ',' && sep !== ',' ? pick([['ab '], ['Sorte A, '], ['', '-kW-Motor'], ['', '-stündig']]).join(write(some(n, 0.5, 99), n, way)) : 'ok']; },
+    (way, sep) => { const n = pick([1, 2]); return [null, way.mark === ',' && sep !== ',' ? pick([['ab ', ''], ['Sorte A, ', ''], ['', '-kW-Motor'], ['', '-stündig']]).join(write(some(n, 0.5, 99), n, way)) : 'ok']; },
     () => [null, pick(words), true],
   ];
   // Columns that do not belong to the numbers: (number of the line) → text.
@@ -631,7 +631,7 @@ function read(f, options) {
 const PERIOD = /^(?:(?:0?[1-9]|[1-4]\d|5[0-3])\.(?:19|20)\d\d|(?:19|20)\d\d\.(?:0?[1-9]|[1-4]\d|5[0-3]|\d{3,}))$/;
 /** The decimal sign that anybody can see in a cell, or null: 0.5 shows a point, 1.234.567 a comma, 1.234 nothing. */
 function signIn(cell) {
-  const s = cell.replace(/[^\d.,]/g, ''); if (!/[.,]/.test(s) || /^[1-9]\d{0,2}[.,]\d{3}$/.test(s) || PERIOD.test(s)) return null;
+  const s = cell.replace(/[^\d.,]/g, ''); if (!/[.,]/.test(s) || !/\d/.test(s) || /^[1-9]\d{0,2}[.,]\d{3}$/.test(s) || PERIOD.test(s)) return null;
   const last = /[.,](?=\d*$)/.exec(s)[0]; const thousands = s.split(last).length > 2; return thousands === (last === ',') ? '.' : ',';
 }
 /**
