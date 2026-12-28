@@ -604,6 +604,8 @@ test('--need answers people who do not know the names of the parts', { skip }, (
     'which statements are missing': 'page:document-calendar', 'invoices that are overdue': 'page:document-calendar', 'permits and their expiry dates': 'page:document-calendar',
     'sign up sheet for a course': 'kit-forms', 'visitors per month': 'kit-charts', 'buttons to switch between months': 'kit-dashboard', 'first steps for new users': 'kit-tour',
     'list of things somebody has to check': 'page:review-queue', 'review queue with evidence beside it': 'page:review-queue', 'quantities that need verification': 'page:review-queue',
+    'approve quantities': 'page:review-queue', 'a list of invoices somebody has to approve': 'page:review-queue', 'to-do list with priorities': 'page:review-queue', 'a checklist': 'page:review-queue', 'differences between two bills': 'page:review-queue',
+    'chart of the difference between budget and actual': 'kit-charts !page:review-queue', 'how a request is approved': 'kit-diagram !page:review-queue',
   };
   const wrong = answers(Object.keys(PLAIN)).flatMap(({ ids, recipes, text }, n) => {
     const [need, want] = Object.entries(PLAIN)[n];

@@ -74,10 +74,13 @@
   },
   "review-queue": {
     "title": "A queue of items to check",
-    "use_for": "A list of items that wait for a person's check, what matters most first, with the evidence of each beside it: values and their difference, sources, a picture, history. The reader's marks and notes stay in the browser and leave it as a file.",
+    "use_for": "A list of items that wait for a person's check, what matters most first, with the evidence of each beside it: values and their difference (a drawing against a bill), sources, a picture, history. The reader's marks and notes stay in the browser and leave it as a file.",
     "words": [
       "review",
       "check",
+      "checklist",
+      "approve",
+      "exception",
       "verify",
       "verification",
       "queue",

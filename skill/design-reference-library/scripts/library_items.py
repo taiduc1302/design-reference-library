@@ -53,6 +53,7 @@ PHRASES = [(re.compile(pattern), word) for pattern, word in (
     (r'\bquestions and answers\b|\bfrequently asked\b', 'faq'),
     (r'\bpop(?:s|ping)?[ -]?up\b', 'popover'),
     (r'\bhand(?:ed|ing)?[ -]?outs?\b', 'print'),
+    (r'\bto-dos?\b(?: lists?\b)?|\bto ?do lists?\b|\btodos?\b', 'checklist'),
     (r'\b(?:fastest|slowest|cheapest|dearest|busiest|lowest|smallest|longest|shortest|strongest|weakest|most expensive)\b', 'best'),
     (r'\bwho does what\b|\bstart(?:ing)? and (?:end|finish)(?:ing)?\b', 'schedule'),
     (r'\bhow far\b(?: along| on)?', 'progress'),
@@ -147,7 +148,9 @@ def load(lib: Path, kind: str) -> tuple[list[dict], dict]:
 
 
 def stem(word: str) -> str:
-    """The singular of a plain English plural: charts -> chart, colours -> colour."""
+    """The singular of a plain English plural: charts -> chart, colours -> colour, priorities -> priority."""
+    if len(word) > 4 and word.endswith('ies'):
+        return word[:-3] + 'y'
     return word[:-1] if len(word) > 3 and word.endswith('s') and not word.endswith(('ss', 'us', 'is')) else word
 
 
