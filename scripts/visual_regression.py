@@ -13,7 +13,7 @@ as unsteady. A page that differs by a few pixels of one or two shades is drawn u
 in another way.
 Prints a short list and writes .qa-output/visual/report.html with before, after and difference. No picture belongs in the repository.
 A look at what changed, no verdict: whether a change is meant is for you to say. No network, no service, nothing is installed.
-Ends with 0 when nothing looks different, 1 when something does or was not drawn, 2 when the call was wrong.
+Ends with 0 when nothing looks different, 1 when something does or was not drawn, 2 when the call was wrong or named nothing to compare.
 """
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / '.qa-output' / 'visual'
 WIDTHS = (1440, 390)
 DRAWS, MOST_DRAWS = 3, 6
-TALLEST = 40000  # px of a page that are compared
+TALLEST = 40000  # px of a page in one picture; a longer page is compared in several
 WITH_PICTURES = 150  # changes that the report shows; the others it lists
 
 # Two changes that a reader would hardly see: what is done to a file, and the item that must be named for it.
@@ -137,8 +137,11 @@ def in_commit(commit: str) -> dict[str, tuple[str, str]]:
 
 def chosen(names: list[str], only: str | None) -> list[str]:
     """`only` holds names, parts of the names of recipes and pages, or "items", "recipes", "pages"."""
-    if not only:
+    if only is None:
         return names
+    if not only.replace(',', ' ').strip():
+        print('--only names nothing', file=sys.stderr)
+        raise SystemExit(2)
     kinds = {'items': lambda n: ' ' not in n, 'recipes': lambda n: n.startswith('recipe '), 'pages': lambda n: n.startswith('page ')}
     out = []
     for word in (w.strip() for w in only.split(',') if w.strip()):
@@ -152,7 +155,8 @@ def chosen(names: list[str], only: str | None) -> list[str]:
 
 
 # ---------------------------------------------------------------- drawing
-def shoot(page) -> bytes:
+def shoot(page, view: str) -> dict[str, bytes]:
+    """The pictures of a page as it stands: one, or one for every TALLEST px."""
     high = page.evaluate(STILL_JS)
     if page.frames[1:]:  # what a frame shows comes later, and the page takes its height from it
         for frame in page.frames[1:]:
@@ -160,7 +164,7 @@ def shoot(page) -> bytes:
             frame.evaluate(STILL_JS)
         high = page.evaluate(STILL_JS)
     size = page.viewport_size
-    return page.screenshot(full_page=True, clip={'x': 0, 'y': 0, 'width': size['width'], 'height': min(high, TALLEST)}, caret='hide')
+    return {f'{view}, from {y:,} px' if y else view: page.screenshot(full_page=True, clip={'x': 0, 'y': y, 'width': size['width'], 'height': min(high - y, TALLEST)}, caret='hide') for y in range(0, high, TALLEST)}
 
 
 def draw(browser, base: str, kind: str, address: str, width: int, wanted=None) -> dict[str, bytes | str]:
@@ -168,43 +172,57 @@ def draw(browser, base: str, kind: str, address: str, width: int, wanted=None) -
     context = browser.new_context(viewport={'width': width, 'height': 900}, reduced_motion='reduce', color_scheme='light')
     page = context.new_page()
     page.set_default_timeout(45000)  # a busy computer is not a fault of the page
-    out = {}
+    out, trouble = {}, []
+    page.on('pageerror', lambda e: trouble.append(str(e)))
+    page.on('console', lambda m: trouble.append(m.text) if m.type == 'error' else None)
     try:
         if kind == 'item':
+            page.add_init_script("addEventListener('message', (e) => { if (e.data?.ready === false) document.documentElement.dataset.failed = e.data.error; })")  # an item that cannot be loaded says why
             page.goto(f'{base}/gallery/workbench-frame.html?id={address}')
-            page.locator('body[data-host]').wait_for(state='attached')
+            page.locator('html[data-failed], body[data-host]').first.wait_for(state='attached')
+            if failed := page.evaluate('document.documentElement.dataset.failed'):
+                raise RuntimeError(failed)
             for turn, view in enumerate(page.evaluate(ITEM_JS, address), 1):
-                if wanted is None or view in wanted:
-                    out[view] = page.evaluate(DRAW_JS, [view, turn]) or shoot(page)
+                if wanted is None or view in {w.split(', from ')[0] for w in wanted}:
+                    failed = page.evaluate(DRAW_JS, [view, turn])
+                    out |= {view: failed} if failed else shoot(page, view)
             return out
         page.goto(f'{base}/{address}', wait_until='networkidle')
         if kind == 'recipe':
             page.wait_for_function("document.documentElement.dataset.ready === '1' || document.querySelector('[role=alert]')")
-        out['light'] = shoot(page)
+        out |= shoot(page, 'light')
         if kind == 'recipe':  # the theme stands in data.json, on top or in the part for the site kit; a page that knows no theme says so or stays as it was
             def dark(route):
-                data = route.fetch().json()
+                came = route.fetch()
+                try:
+                    data = came.json()
+                except ValueError:  # the page itself says what is wrong with its file
+                    return route.fulfill(response=came)
                 (data['site'] if isinstance(data.get('site'), dict) else data)['theme'] = 'dark'
-                route.fulfill(json=data)
+                return route.fulfill(json=data)
             page.route('**/data.json', dark)
             page.reload(wait_until='networkidle')
             page.wait_for_function("document.documentElement.dataset.ready === '1' || document.querySelector('[role=alert]')")
-            out['dark'] = shoot(page) if page.evaluate("document.documentElement.dataset.ready === '1'") else out['light']
+            out |= shoot(page, 'dark') if page.evaluate("document.documentElement.dataset.ready === '1'") else {v.replace('light', 'dark'): out[v] for v in list(out)}
         else:
             page.emulate_media(color_scheme='dark')
-            out['dark'] = shoot(page)
+            out |= shoot(page, 'dark')
         return out
+    except Exception as error:  # what the page says tells more than what was waited for in vain
+        said = [t for t in trouble if 'favicon' not in t]
+        raise RuntimeError(f'{said[0].splitlines()[0]} ({str(error).splitlines()[0]})' if said else str(error)) from error
     finally:
         context.close()
 
 
 def tried(*args) -> dict[str, bytes | str]:
+    """What draw() gives, or {'': the reason} when nothing of the page could be drawn."""
     for last in (False, True):
         try:
             return draw(*args)
         except Exception as error:  # noqa: BLE001 - one page must not hide the others
             if last:
-                return {'': f'not drawn: {str(error).splitlines()[0][:200]}'}
+                return {'': (str(error).splitlines() or [type(error).__name__])[0][:200]}
     return {}
 
 
@@ -250,11 +268,20 @@ def unsettled(before: list, after: list) -> bool:
     return told['is'] == 'unsteady' or told['is'] == 'changed' and told['most'] <= 2 and told['pixels'] < 100
 
 
+def undrawn(before, after) -> dict:
+    """What to tell when a side has a reason instead of a picture."""
+    return {'is': 'not drawn', 'why': ' | '.join(f'not drawn in the {where}: {x}' for where, x in (('commit', before), ('working tree', after)) if isinstance(x, str))}
+
+
 def compare(browser, bases, sides, name: str, width: int) -> list[dict]:
     """One page at one width on both sides -> what is to be told."""
     if None in sides:
         return [{'name': name, 'width': width, 'view': '', 'is': 'new' if sides[0] is None else 'gone'}]
     first = [tried(browser, base, *side, width) for base, side in zip(bases, sides)]
+    if any('' in f for f in first):  # its views are neither new nor gone
+        return [{'name': name, 'width': width, 'view': '', **undrawn(*(f.get('') for f in first))}]
+    if not any(first):
+        return [{'name': name, 'width': width, 'view': '', **undrawn('it shows no example', 'it shows no example')}]
     drawings = {v: ([first[0].get(v)], [first[1].get(v)]) for v in dict.fromkeys([*first[0], *first[1]])}
     for more in range(1, MOST_DRAWS):
         open_ = [v for v, (a, b) in drawings.items() if a[0] is not None and b[0] is not None and not set(a) & set(b) and (more < DRAWS or unsettled(a, b))]
@@ -265,15 +292,16 @@ def compare(browser, bases, sides, name: str, width: int) -> list[dict]:
             for v in open_:
                 if v in again:
                     drawings[v][n].append(again[v])
-    if all('dark' in f and f['dark'] == f['light'] for f in first):
-        del drawings['dark']  # a page without a dark theme
+    for view in [v for v in drawings if v.split(',')[0] == 'dark']:
+        if all(view in f and f[view] == f.get(view.replace('dark', 'light')) for f in first):
+            del drawings[view]  # a page without a dark theme
     out = []
     for view, (a, b) in drawings.items():
         row = {'name': name, 'width': width, 'view': view, 'drawn': len(a)}
         if a[0] is None or b[0] is None:
             row['is'] = 'new' if a[0] is None else 'gone'
         elif isinstance(a[-1], str) or isinstance(b[-1], str):
-            row |= {'is': 'not drawn', 'why': ' | '.join(f'{when}: {x[-1]}' for when, x in (('before', a), ('after', b)) if isinstance(x[-1], str))}
+            row |= undrawn(a[-1], b[-1])
         else:
             row |= judge([x for x in a if isinstance(x, bytes)], [x for x in b if isinstance(x, bytes)])
             if row['is'] == 'changed':
@@ -389,7 +417,8 @@ def prove(workers: int) -> int:
             if not change:
                 checks = {f'the same files twice, {len(rows)} views: nothing differs': not found}
             else:
-                checks = {f'{what} is found in {item}': item in found for what, (*_, item) in PROOF.items()} | {f'nothing is said of {UNTOUCHED}': UNTOUCHED not in found}
+                changed = {r['name'] for r in rows if r['is'] == 'changed'}
+                checks = {f'{what} is found in {item}': item in changed for what, (*_, item) in PROOF.items()} | {f'nothing is said of {UNTOUCHED}': UNTOUCHED not in found}
             for what, ok in checks.items():
                 bad += not ok
                 print(f"{'PASS' if ok else 'FAIL'} {what}")
@@ -416,12 +445,15 @@ def main() -> int:
     if found.returncode:
         parser.error(f'no such commit: {args.commit}')
     sha = found.stdout.decode().strip()
-    if args.only:  # a wrong name is told now, not after the commit was written out
+    if args.only is not None:  # a wrong name is told now, not after the commit was written out
         chosen([*in_folder(ROOT), *in_commit(sha)], args.only)
     started = time.time()
     with tempfile.TemporaryDirectory(prefix='drl-visual-', ignore_cleanup_errors=True) as held:
         export(sha, Path(held))
         rows = run(Path(held), ROOT, args.only, args.jobs)
+    if not rows:
+        print('nothing was compared', file=sys.stderr)
+        return 2
     told = [r for r in rows if r['is'] != 'same']
     own = len(git('status', '--porcelain').stdout.splitlines())
     changed = sum(r['is'] == 'changed' for r in told)
