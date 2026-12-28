@@ -252,7 +252,7 @@ function look(whole, sep, dotted) {
   }
   const own = comma === point ? null : comma > point ? ',' : '.';
   const slip = certain === 1 && open > 2;
-  const told = own !== null && tells(cells.filter((_, i) => signs[i] === own), first);
+  const told = first !== null && own !== null && tells(cells.filter((_, i) => signs[i] === own), first);
   return { says, hint, open: certain > open ? null : first, own, proof: cells[signs.indexOf(own)], itself: certain > 1 || told, slip, told };
 }
 
