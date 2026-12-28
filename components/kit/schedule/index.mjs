@@ -26,6 +26,8 @@ export const LABELS = Object.freeze({
 /* The axis is laid out for the narrowest plot of each layout, so labels cannot meet at any width above it. */
 const AXES = [['narrow', 236], ['mid', 470], ['wide', 860]];
 const CHAR = 7.4;
+const EAST = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu; // a letter of East Asia is as wide as the text is high: 12 px
+const wide = (label) => label.length * CHAR + (label.match(EAST)?.length ?? 0) * (12 - CHAR);
 const MONTHS = [1, 2, 3, 6];
 
 function ticksOf(lo, hi, kind, step, fmt) {
@@ -57,13 +59,13 @@ export function axisTicks(lo, hi, width, fmt) {
   for (const [kind, step] of steps) {
     const ticks = ticksOf(lo, hi, kind, step, fmt);
     if (!ticks.length) continue;
-    const room = (i, label) => i === ticks.length - 1 || at(ticks[i + 1].n) - at(ticks[i].n) >= label.length * CHAR + 10;
+    const room = (i, label) => i === ticks.length - 1 || at(ticks[i + 1].n) - at(ticks[i].n) >= wide(label) + 10;
     if (!ticks.every((t, i) => room(i, t.label))) continue;
     // The year stands with January and with the first month where there is room; the chart's heading always names it.
-    ticks.forEach((t, i) => { if (t.long && room(i, t.long) && (i < ticks.length - 1 || width - at(t.n) >= t.long.length * CHAR + 4)) t.label = t.long; });
+    ticks.forEach((t, i) => { if (t.long && room(i, t.long) && (i < ticks.length - 1 || width - at(t.n) >= wide(t.long) + 5)) t.label = t.long; });
     // The last label may stand too close to the edge: its line stays, the text goes.
     const last = ticks[ticks.length - 1];
-    if (width - at(last.n) < last.label.length * CHAR + 4) last.label = '';
+    if (width - at(last.n) < wide(last.label) + 5) last.label = '';
     if (ticks.some((t) => t.label)) return ticks;
   }
   return [{ n: lo, label: fmt.day.format(lo * 864e5) }];
@@ -180,7 +182,11 @@ function draw(input, options, interactive) {
   }).join('');
 
   const axes = AXES.map(([name, width]) => [name, axisTicks(lo, hi, width, fmt)]);
-  const axis = axes.map(([name, ticks]) => `<div class="ks-axis ks-at-${name}">${ticks.map((t, k) => (t.label ? `<span style="left:${pct(x(t.n))};max-width:${pct((k + 1 < ticks.length ? x(ticks[k + 1].n) : 1) - x(t.n))}">${esc(t.label)}</span>` : '')).join('')}</div>`).join('');
+  // With larger letters a label takes two lines, and one is seen: the one with the day, or with the month of "2027年5月". Many languages put it at the end.
+  const cutAt = (t) => { const [f, last, first] = t.long === t.label ? [fmt.monthYear, 'month', 'year'] : t.label === fmt.day.format(t.n * 864e5) ? [fmt.day, 'day', 'month'] : []; const parts = f?.formatToParts(t.n * 864e5) ?? []; const i = parts.findIndex((p) => p.type === last); return parts.findIndex((p) => p.type === first) < i ? parts.slice(0, i).map((p) => p.value).join('').length : 0; };
+  const ends = (t) => cutAt(t) > 0;
+  const words = (t) => { const i = cutAt(t); return i ? `${esc(t.label.slice(0, i))}${/\s$/.test(t.label.slice(0, i)) ? '' : '<wbr>'}${esc(t.label.slice(i))}` : esc(t.label); };
+  const axis = axes.map(([name, ticks]) => `<div class="ks-axis ks-at-${name}">${ticks.map((t, k) => (t.label ? `<span${ends(t) ? ' class="ks-ends"' : ''} style="left:${pct(x(t.n))};max-width:${pct((k + 1 < ticks.length ? x(ticks[k + 1].n) : 1) - x(t.n))}">${words(t)}</span>` : '')).join('')}</div>`).join('');
   const grid = axes.map(([name, ticks]) => `<div class="ks-grid ks-at-${name}">${ticks.map((t) => `<i style="left:${pct(x(t.n))}"></i>`).join('')}</div>`).join('');
   // Days off are shaded while one of them is still wide enough to see (about 3 px on the wide layout).
   const off = []; const works = (n) => plan.calendar.workdays.includes(weekday(n)) && !plan.calendar.holidays.includes(isoDate(n));

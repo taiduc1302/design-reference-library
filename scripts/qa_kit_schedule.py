@@ -78,6 +78,18 @@ LARGE_AXIS = """() => { const out = []; for (const a of document.querySelectorAl
   for (const s of a.children) { const b = s.getBoundingClientRect(), r = document.createRange(); r.setStart(s.firstChild, 0); r.setEnd(s.firstChild, a.matches('.ks-axis--today') ? s.textContent.length : /^\\S+/.exec(s.textContent)[0].length); const w = r.getBoundingClientRect();
     if (w.top < row.top - 1 || w.bottom > row.bottom + 1) out.push(`"${s.textContent}" is ${Math.round(w.height)} px high in a row of ${Math.round(row.height)}`); if (w.right > b.right + 1) out.push(`"${s.textContent}" is cut in its first word`);
     if (b.left < end - 1) out.push(`"${s.textContent}" lies ${Math.round(end - b.left)} px under the label before it`); end = b.right; } } return out; }"""
+CUT = """async ([locales, lengths, starts]) => { const cut = []; let seen = 0;
+  for (const locale of locales) for (const days of lengths) for (const start of starts) { window.first.update({ title: 'Berth', tasks: [{ name: 'A', start, days }] }, { locale });
+    for (const s of document.querySelectorAll('#json .ks-axis:not(.ks-axis--today) span')) { if (!s.getClientRects().length) continue; seen += 1; const b = s.getBoundingClientRect(), r = document.createRange(); r.selectNodeContents(s);
+      if ([...r.getClientRects()].some((w) => w.right > b.right + 0.5 || w.left < b.left - 0.5 || (w.top + w.bottom) / 2 > b.bottom || (w.top + w.bottom) / 2 < b.top)) cut.push(`${locale} ${start} ${days} days "${s.textContent}"`); } }
+  return [cut, seen]; }"""
+# What can be read of a label, letter by letter: with larger letters "Mar 15" may lose its month, never its day.
+LOST = """async (locales) => { const lost = []; let seen = 0;
+  for (const locale of locales) for (const days of [3, 5, 8, 12, 20]) { window.first.update({ title: 'Berth', tasks: [{ name: 'A', start: '2027-05-20', days }] }, { locale });
+    for (const s of document.querySelectorAll('#json .ks-axis:not(.ks-axis--today) span')) { if (!s.getClientRects().length) continue; seen += 1; const b = s.getBoundingClientRect(), walk = document.createTreeWalker(s, NodeFilter.SHOW_TEXT); let read = '';
+      while (walk.nextNode()) for (let i = 0; i < walk.currentNode.length; i += 1) { const r = document.createRange(); r.setStart(walk.currentNode, i); r.setEnd(walk.currentNode, i + 1); const w = r.getBoundingClientRect(), y = (w.top + w.bottom) / 2; if (w.right <= b.right + 1 && y > b.top && y < b.bottom) read += walk.currentNode.data[i]; }
+      const day = (locale === 'en-GB' ? /^\\d+/ : /\\d+(?=\\D*$)/).exec(s.textContent)[0]; if (!(read.match(/\\d+/g) ?? []).includes(day)) lost.push(`${locale} ${days} days "${s.textContent}" reads "${read}"`); } }
+  return [lost, seen]; }"""
 CONTRAST = """() => { const rgb = (c) => c.match(/[\\d.]+/g).map(Number); const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
   const ratio = (a, b) => { const [x, y] = [lum(rgb(a)), lum(rgb(b))].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); }; const out = [];
   for (const ks of document.querySelectorAll('.ks')) { const s = getComputedStyle(ks); const off = document.createElement('i'); off.style.color = 'var(--ks-off)'; ks.append(off); const shade = getComputedStyle(off).color; off.remove();
@@ -150,6 +162,9 @@ def main() -> None:
         page.add_style_tag(content='.ks .ks-axis { font-size: 1.5rem !important; line-height: 2.75rem !important; }')
         wrong = page.evaluate(LARGE_AXIS)
         check('390, letters twice as large: a label of the axis stands whole in its row up to its first word and ends before the next one', not wrong, wrong[:5])
+        lost, seen = page.evaluate(LOST, ['en-GB', 'en-US', 'ja', 'ko', 'hu'])
+        check(f'390, letters twice as large: of {seen} labels of days in five languages each shows its day', seen > 40 and not lost, (len(lost), lost[:5]))
+        page.screenshot(path=str(OUT / 'large-390.png'))
         page.close()
 
         page = open_page(390)
@@ -157,6 +172,13 @@ def main() -> None:
           const l = [...document.querySelectorAll('#json .ks-axis span')].filter((s) => s.getClientRects().length).map((s) => s.getBoundingClientRect()); if (!l.length || l.some((r, i) => i && r.left < l[i - 1].right + 2)) out.push([d, days, l.length]); } return out; })""")
         check('short plans at 390: always a date on the axis, never two on each other', not bare, bare)
         page.close()
+
+        # A label is read whole or not at all, in every language: letters of East Asia are twice as wide, and "5月20" is no date.
+        for width in (320, 360, 390, 700, 1440):
+            page = open_page(width)
+            cut, seen = page.evaluate(CUT, [['en-GB', 'de', 'ja', 'zh', 'ko', 'ar', 'ru'], [5, 8, 12, 20, 45, 90, 150, 300, 420, 2000], ['2027-05-20', '2027-03-01', '2027-12-28']])
+            check(f'{width}: the axis cuts no label in seven languages, {seen} labels of 210 plans', seen > 400 and not cut, (len(cut), cut[:5]))
+            page.close()
 
         page = open_page(1440)
         state = """() => [document.querySelectorAll('#json .ks-row[data-near]').length, document.querySelectorAll("#json button[aria-pressed='true']").length, document.querySelector('#json .ks').hasAttribute('data-picked')]"""
