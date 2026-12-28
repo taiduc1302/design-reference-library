@@ -193,19 +193,19 @@ function drawNotes(records) {
   notes.replaceChildren(...(own.size ? [make('p', { textContent: say(words.notes, { n: own.size }) }), button(words.saveNotes, () => save(page.file.split('/').at(-1), fileWith(own)))] : []),
     ...(stray.length ? [make('div', {}, make('p', { textContent: say(words.stray, { n: stray.length }) }), make('ul', {}, ...stray.map(line))), button(words.forget, () => { for (const [key] of stray) all.delete(key); keepNotes(all); draw(); goTo(notes.querySelector('button') ?? now.querySelector('h2')); })] : []), ...others.map(([title, n]) => make('p', { textContent: say(words.elsewhere, { n, title }) }))); notes.hidden = !notes.childElementCount;
 }
-/** What the file says strangely on the day `today`. */
+/** What the file says strangely on the day `today`. A line that touches no month that is counted changes nothing, and is not asked about. */
 function askFile() {
   const list = [...doubts]; for (const { sender, month, arrived, processed } of lines) {
     const tell = (word, more) => list.push(say(word, { sender, month: monthLong(month), ...more })); for (const day of [arrived, processed]) if (day > today) tell(words.future, { day: long(day) }); const came = arrived ?? processed; if (came > today) continue;
-    const odd = oddLine(byName.get(sender), month, { arrived, processed }, (m) => file.has(keyOf(sender, m))); if (!odd) continue; const more = { day: long(came), other: odd.other && monthLong(odd.other) };
-    if (odd.why !== 'nothing') tell(odd.other ? words.otherMonth : words.tooEarly, more); else if (odd.other) tell(words.noDueBut, more); else if (span.includes(month)) tell(words.noDue); // in a month that nobody sees it changes nothing
+    const odd = oddLine(byName.get(sender), month, { arrived, processed }, (m) => file.has(keyOf(sender, m))); if (!odd || !(span.includes(month) || span.includes(odd.other))) continue; const more = { day: long(came), other: odd.other && monthLong(odd.other) };
+    if (odd.why !== 'nothing') tell(odd.other ? words.otherMonth : words.tooEarly, more); else if (odd.other) tell(words.noDueBut, more); else tell(words.noDue);
   }
   return list;
 }
 let asked = []; let warned = ''; // the questions about the file, and what the console was told last
-/** What data.json, the file and the notes say strangely is asked here, until it is put right. The file may have learnt more since a note was made, and then the two may contradict each other. */
+/** What data.json, the file and the notes say strangely is asked here, until it is put right. The file may have learnt more since a note was made, and then the two may contradict each other: asked while the table has the month, where the note can be put right. */
 function drawDoubts(records) {
-  const clashes = [...records].filter(([, r]) => r.mine && r.arrived && r.arrived <= today && r.processed && r.processed < r.arrived).map(([key, r]) => say(words.clash, { sender: senderOf(key), month: monthLong(monthIn(key)), ...Object.fromEntries(DAYS.map((k) => [k, `${long(r[k])}${r.mine.includes(k) ? ` (${words.yours})` : ''}`])) }));
+  const clashes = [...records].filter(([key, r]) => r.mine && months.includes(monthIn(key)) && r.arrived && r.arrived <= today && r.processed && r.processed < r.arrived).map(([key, r]) => say(words.clash, { sender: senderOf(key), month: monthLong(monthIn(key)), ...Object.fromEntries(DAYS.map((k) => [k, `${long(r[k])}${r.mine.includes(k) ? ` (${words.yours})` : ''}`])) }));
   const groups = [['data.json', senders.length && !months.includes(today.slice(0, 7)) ? [say(words.outside, { day: long(today) })] : []], [page.file.replace(/^\.\//, ''), asked], [words.yours, clashes]].filter(([, all]) => all.length); doubtful.hidden = !groups.length;
   doubtful.replaceChildren(...groups.flatMap(([name, all]) => [make('p', { textContent: say(words.check, { file: name }) }), make('ul', {}, ...all.slice(0, 5).map((w) => make('li', { textContent: w })), all.length > 5 ? make('li', { textContent: say(words.furtherDoubts, { n: all.length - 5 }) }) : null)]));
   const whole = [asked, clashes].filter((all) => all.length > 5).flat(); if (whole.join('\n') !== warned) for (const w of whole) console.warn(w); warned = whole.join('\n');
@@ -216,7 +216,7 @@ async function open(item, from) {
   const key = keyOf(item.sender.name, item.month); const spot = spotOf(from); const own = known(key); const note = notesOf().get(key) ?? {}; const { sender } = item; const fact = (name, value) => (value ? [make('dt', { textContent: words.facts[name] }), make('dd', {}, value)] : []);
   const agreed = [sender.from && 'from', sender.until && 'until'].filter(Boolean); const day = (v, k) => (v ? `${long(v)}${own[k] ? '' : ` (${words.yours})`}` : words.unknownDay);
   const facts = make('dl', { className: 'facts' }, ...fact('document', sender.document && bdi(sender.document)), ...fact('rule', rhythmOf(sender)), ...(item.due ? [...fact('due', long(item.due)), ...fact('grace', long(item.last))] : []), ...(item.state === 'none' ? [] : [...fact('arrived', day(item.arrived, 'arrived')), ...fact('processed', day(item.processed, 'processed'))]), ...(agreed.length ? fact('agreement', say(words.agreement[agreed.length > 1 ? 'both' : agreed[0]], { from: sender.from && long(sender.from), until: sender.until && long(sender.until) })) : []));
-  const field = (k) => make('label', {}, make('span', { textContent: words.facts[k] }), make('input', { type: 'date', name: k, value: note[k] ?? '' })); const free = item.due ? DAYS.filter((k) => !own[k]) : []; const fields = free.map(field);
+  const field = (k) => make('label', {}, make('span', { textContent: words.facts[k] }), make('input', { type: 'date', name: k, value: note[k] ?? '' })); const free = item.due || note.arrived || note.processed ? DAYS.filter((k) => !own[k]) : []; const fields = free.map(field);
   const about = make('p', { id: 'note-about', className: 'small', textContent: words.noteAbout }); const content = make('div', { className: 'one', dir: page.dir ?? 'ltr' }, make('p', {}, sign(item.state), ' ', make('span', { textContent: words.rules[item.state] })), facts, fields.length ? make('fieldset', { aria: { describedby: 'note-about' } }, make('legend', { textContent: words.note }), ...fields, about) : null);
   const inputs = [...content.querySelectorAll('input')]; const value = (k) => inputs.find((e) => e.name === k)?.value || own[k] || '';
   /** The browser refuses a day after today, or an arrival after the processing, in its own words. Where it takes a date as plain text, the page refuses it. */

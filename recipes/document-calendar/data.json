@@ -111,8 +111,8 @@
     "clash": "\"{sender}\", {month}: arrived {arrived}, processed {processed}. Nothing can be processed before it arrives.",
     "noDue": "\"{sender}\", {month}: nothing falls due in this month. Is the month right?",
     "noDueBut": "\"{sender}\", {month}: nothing falls due in this month. Was it {other}? That month has no line.",
-    "otherMonth": "\"{sender}\", {month}: it came on {day}, nearer to the due day of {other}, and that month has no line. Is the month right?",
-    "tooEarly": "\"{sender}\", {month}: it came on {day}, more than half a year before it was due. Is the year right?",
+    "otherMonth": "\"{sender}\", {month}: it was here on {day}, nearer to the due day of {other}, and that month has no line. Is the month right?",
+    "tooEarly": "\"{sender}\", {month}: it was here on {day}, more than half a year before it was due. Is the year right?",
     "furtherDoubts": { "one": "and {n} more, in the console of the browser", "other": "and {n} more, in the console of the browser" },
     "csv": { "sender": "Sender", "kind": "Kind", "document": "Document", "month": "Month", "due": "Due", "state": "State", "days": "Days since due" }
   }

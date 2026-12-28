@@ -82,6 +82,8 @@ test('the document calendar: a line whose month is not the month in which its do
   // A month that was not changed: the document came within five days of the due day of another month, and that month has no line. In its own days of grace a document is in time.
   assert.deepEqual(odd('Northlight', '2026-10', '2027-02-10'), ['other', '2027-02']); assert.equal(odd('Northlight', '2026-10', '2027-02-10', '2027-02'), null); for (const [day, month] of [['2027-02-06', null], ['2027-02-07', '2027-02'], ['2027-02-12', '2027-02'], ['2027-02-17', '2027-02'], ['2027-02-18', null]]) assert.deepEqual(odd('Northlight', '2027-01', day), month && ['other', month], day);
   const patient = sender({ every: 'month', day: 5 }, { grace: 30 }); assert.equal(odd(patient, '2027-01', '2027-02-04'), null); assert.deepEqual(odd(patient, '2027-01', '2027-02-05'), ['other', '2027-02']); assert.equal(odd('Harbour dues', '2026-11', '2027-02-22'), null); assert.deepEqual(odd('Harbour dues', '2026-11', '2027-02-23'), ['other', '2027-02']);
+  // The day of processing does not say how late a document came; it says that it was there by then.
+  assert.equal(odd('Northlight', '2027-01', [null, '2027-02-12']), null); assert.deepEqual(odd('Lantern', '2027-01', [null, '2027-01-04']), ['other', '2026-12']);
   // Two weeks before its day a document is early, a day more and the nearer month is named.
   assert.equal(odd('Northlight', '2027-03', '2027-02-26'), null); assert.deepEqual(odd('Northlight', '2027-03', '2027-02-25'), ['other', '2027-02']);
   // Early, late and very late documents are what they are.

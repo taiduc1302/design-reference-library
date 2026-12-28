@@ -96,16 +96,18 @@ DUE = {
     'months as a spreadsheet saves them': ({'senders': [sender()], 'months': {'first': '2027-01', 'count': 2}}, f'{HEAD}\nA,Jan-27,2027-01-05,2027-01-06\nA,Feb 27,2027-02-04,', None, ['Nothing is late or due today.', '6 Jan', '4 Feb', '!Please check']),
     'months in another language': ({'senders': [sender()]}, 'Sender;Month;Arrived;Processed\nA;Mrz 27;25.03.2027;', None, ['data.csv: column "Month" of "A": "Mrz 27" is no month. Write a month as 2027-02, or as the whole day 2027-02-01', '!What the page says is in data.json']),
     'the month in which a document came, not that in which it was due': ({}, lambda rows: rows + '"Harbour dues, quarterly return",2026-12,2026-12-02,2026-12-04', None, ['4 documents are late.', 'Please check data.csv: "Harbour dues, quarterly return", December 2026: nothing falls due in this month. Was it November 2026? That month has no line.']),
-    'a line that is a month too late': ({}, lambda rows: rows.replace('Lantern Payroll,2027-01,2027-01-28,2027-01-29', 'Lantern Payroll,2027-01,2027-01-04,'), None, ['"Lantern Payroll", January 2027: it came on Mon, 4 Jan 2027, nearer to the due day of December 2026, and that month has no line. Is the month right?']),
-    'a copied line whose month was not changed': ({'senders': [sender('Kiosk')], 'months': {'first': '2027-01', 'count': 2}}, f'{HEAD}\nKiosk,2027-01,2027-02-04,', None, ['1 document is late.', 'Please check data.csv: "Kiosk", January 2027: it came on Thu, 4 Feb 2027, nearer to the due day of February 2027, and that month has no line. Is the month right?']),
+    'a line that is a month too late': ({}, lambda rows: rows.replace('Lantern Payroll,2027-01,2027-01-28,2027-01-29', 'Lantern Payroll,2027-01,2027-01-04,'), None, ['"Lantern Payroll", January 2027: it was here on Mon, 4 Jan 2027, nearer to the due day of December 2026, and that month has no line. Is the month right?']),
+    'a copied line whose month was not changed': ({'senders': [sender('Kiosk')], 'months': {'first': '2027-01', 'count': 2}}, f'{HEAD}\nKiosk,2027-01,2027-02-04,', None, ['1 document is late.', 'Please check data.csv: "Kiosk", January 2027: it was here on Thu, 4 Feb 2027, nearer to the due day of February 2027, and that month has no line. Is the month right?']),
+    'a line that has only the day of processing, a month later': ({'senders': [sender('Kiosk')], 'months': {'first': '2027-01', 'count': 2}}, f'{HEAD}\nKiosk,2027-01,,2027-02-04', None, ['1 document is late.', '!Please check']),
+    'an odd line in a month that is in no count': ({'senders': [sender('Kiosk')], 'months': {'first': '2027-01', 'count': 2}}, f'{HEAD}\nKiosk,2025-03,2025-04-07,2025-04-08\nKiosk,2025-08,2024-08-05,\nKiosk,2024-08,2024-08-05,\nKiosk,2027-01,2027-01-05,\nKiosk,2027-02,2027-02-05,', None, ['Nothing is late or due today.', '!Please check']),
     'the same line a week before the next due day': ({'senders': [sender('Kiosk')], 'months': {'first': '2027-01', 'count': 2}}, f'{HEAD}\nKiosk,2027-01,2027-01-29,', None, ['1 document is late.', '!Please check']),
     'arrived and processed on one day': ({'senders': [sender()], 'months': {'first': '2027-02', 'count': 1}}, f'{HEAD}\nA,2027-02,2027-02-04,2027-02-04', None, ['Nothing is late or due today.', '!Please check']),
     'an agreement that ends': ({'senders': [sender(until='2027-03-10')], 'months': {'first': '2027-02', 'count': 2}}, f'{HEAD}\nA,2027-02,2027-02-04,2027-02-05', None, ['Fri, 5 Mar 2027 Falls due A March 2027 Wed, 10 Mar 2027 The agreement ends A']),
     'more questions than have room': ({'senders': [sender()]}, '\n'.join([HEAD, *[f'B{i},2027-02,2027-02-04,' for i in range(12)]]), None, ['"B4" is in the file', '!"B5"', 'and 7 more, in the console']),
     'months behind the table': ({'senders': [sender()], 'months': {'first': '2027-01', 'count': 2}}, f'{HEAD}\nA,2027-03,2027-02-25,', None, ['Arrived 0', 'Months after February 2027 are in none of these numbers.', 'Today Ask for it A January 2027 Ask for it A February 2027 Process it A March 2027']),
-    'a wrong year in a month': ({}, lambda rows: rows + 'Northlight Energy,2026-02,2027-02-13,2027-02-15', None, ['4 documents are late.', '"Northlight Energy", February 2026: it came on Sat, 13 Feb 2027, nearer to the due day of February 2027']),
+    'a wrong year in a month': ({}, lambda rows: rows + 'Northlight Energy,2026-02,2027-02-13,2027-02-15', None, ['4 documents are late.', '"Northlight Energy", February 2026: it was here on Sat, 13 Feb 2027, nearer to the due day of February 2027']),
     'a line for a month in which nothing is due, and the right one': ({}, lambda rows: rows + 'Saltmarsh Telecom,2026-09,2026-09-21,', None, ['"Saltmarsh Telecom", September 2026: nothing falls due in this month. Is the month right?', '!Was it']),
-    'a wrong year in a day': ({}, lambda rows: rows + 'Northlight Energy,2026-06,2025-06-12,\nNorthlight Energy,2025-06,2025-06-12,', None, ['"Northlight Energy", June 2026: it came on Thu, 12 Jun 2025, more than half a year before it was due. Is the year right?']),
+    'a wrong year in a day': ({}, lambda rows: rows.replace('Northlight Energy,2026-07,2026-', 'Northlight Energy,2026-07,2025-') + 'Northlight Energy,2025-07,2025-07-13,', None, ['"Northlight Energy", July 2026: it was here on Sun, 13 Jul 2025, more than half a year before it was due. Is the year right?']),
     'a sender that nobody knows': ({'senders': [sender()]}, f'{HEAD}\nB,2027-02,2027-02-04,\n,2027-02,2027-02-04,', None, ['Please check data.csv', '"B" is in the file, but not among the senders', '1 line has no sender or no month']),
     'a line that is there twice, a day to come, a wrong order': ({'senders': [sender()], 'months': {'first': '2027-01', 'count': 2}}, f'{HEAD}\nA,2027-01,2027-01-04,\nA,2027-01,2027-01-06,2027-01-05\nA,2027-02,2027-02-28,', None, ['January 2027, is in the file twice. The later line counts.', 'January 2027: processed before it arrived.', 'February 2027: Sun, 28 Feb 2027 is after today', '1 document is late.']),
     'a cell that is no day': ({'senders': [sender()]}, f'{HEAD}\nA,2027-01,soon,\nA,2027-02,2027-02-04,', None, ['data.csv: column "Arrived"', 'line 2: "soon"', '!What the page says is in data.json']),
@@ -168,6 +170,8 @@ def calendar(browser, base: str, folder: Path, check) -> None:
         page.set_default_timeout(30000)
         page.wrong = []
         page.on('pageerror', lambda e: page.wrong.append(str(e)))
+        page.warned = []
+        page.on('console', lambda m: page.warned.append(m.text) if m.type == 'warning' else None)
         if clock:
             page.clock.set_fixed_time(clock[0])
         text = json.dumps({k: v for k, v in {**data, **(own or {})}.items() if v is not None})
@@ -438,6 +442,27 @@ def calendar(browser, base: str, folder: Path, check) -> None:
             asks.append(words(page, '.doubts'))
     say('a note that the file contradicts later is asked about, until it is put right', asks[:3] == ['', 'Please check your note: "A", February 2027: arrived Mon, 22 Feb 2027, processed Sat, 20 Feb 2027 (your note). Nothing can be processed before it arrives.', '']
         and asks[3:] == ['Please check your note: "A", February 2027: arrived Fri, 19 Feb 2027 (your note), processed Thu, 18 Feb 2027. Nothing can be processed before it arrives.', '', 'Please check data.csv: "A", February 2027: Sun, 28 Feb 2027 is after today and does not count yet.'], asks)
+    ctx.close()
+    # Such a note is asked about where it can be put right: its month is in the table, and its fields are there although nothing falls due any more.
+    ctx = browser.new_context()
+    six = {'senders': [sender(f'S{i}') for i in range(6)], 'months': {'back': 1, 'count': 3}}
+    page = draw(six, HEAD, ctx=ctx)
+    note(page, cell(page, 'S0', '2027-01'), '2027-01-10', '2027-01-11')
+    page.evaluate("() => { const at = Object.keys(localStorage)[0]; const [[key, days]] = Object.entries(JSON.parse(localStorage[at])); localStorage[at] = JSON.stringify(Object.fromEntries([0, 1, 2, 3, 4, 5].map((i) => [key.replace('S0', `S${i}`), days]))); }")
+    page.close()
+    against = '\n'.join([HEAD, *[f'S{i},2027-01,2027-01-20,' for i in range(6)]])
+    page = draw(six, '\n'.join([against, *[f'B{i},2027-02,2027-02-04,' for i in range(7)]]), ctx=ctx)
+    asks = words(page, '.doubts')
+    say('of many questions about the file and about notes five each stand on the page, and the console has them all', all(w in asks for w in ('"S0", January 2027: arrived Wed, 20 Jan 2027, processed Mon, 11 Jan 2027 (your note)', '"S4"', 'and 1 more', '"B4"', 'and 2 more')) and '"S5"' not in asks
+        and [sum(f'"{n}{i}"' in w for w in page.warned) for n, most in (('S', 6), ('B', 7)) for i in range(most)] == [1] * 13, (asks, page.warned))
+    page.close()
+    page = draw({**six, 'today': '2027-06-10'}, against, ctx=ctx)
+    gone = (words(page, '.doubts'), words(page, 'thead th.present'))
+    page.close()
+    page = draw({**six, 'senders': [sender('S0', until='2027-01-01')]}, f'{HEAD}\nS0,2027-01,2027-01-20,', ctx=ctx)
+    asks = [words(page, '.doubts')]
+    note(page, cell(page, 'S0', '2027-01'), None, '')
+    say('a note against the file is asked about while the table has its month, and can be taken out where nothing falls due any more', gone == ('', 'Jun 2027') and 'Please check your note: "S0", January 2027' in asks[0] and 'your note' not in words(page, '.doubts'), (gone, asks, words(page, '.doubts')))
     ctx.close()
     # A browser that lets a page store nothing: the page is whole, and a note that is lost is told.
     lost = []
