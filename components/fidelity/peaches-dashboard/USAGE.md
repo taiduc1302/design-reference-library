@@ -321,7 +321,7 @@ The embedded KPI row and trade tower keep their own properties (`--wop-acc`, `--
 ## Sizing and responsive behaviour
 
 - The root is as wide as `target` and is a size container. From 1000 px the page is the 1280 × 720 canvas scaled to that width (up to 1.5 times, so it stops growing at 1920 px); the height follows from the width.
-- Below 1000 px the canvas is replaced by a stack: a page bar, the slicers, then the visuals in reading order at full width, with the KPI row and the tower in their own narrow layouts. A second step at 520 px tightens it further.
+- Below 1000 px the canvas is replaced by a stack: a page bar, the slicers, then the visuals in reading order at full width, with the KPI row and the tower in their own narrow layouts. A second step at 520 px tightens it further; there the table of the Production page scrolls sideways.
 - The switch needs `mountPeachesDashboard` (it sets the layout from a `ResizeObserver`). A string from `renderPeachesPage` is always the canvas layout.
 - Type on the canvas is 8 to 14 px at 1280 px and scales with it.
 

@@ -556,6 +556,27 @@ def behaviour(browser, base, harness, report, block_foreign):
             found = pg.evaluate(overlaps)
             check(f'trend chart at {width} px, {metric or "Production"}: no label runs into another', not found, '; '.join(found[:4]))
             pg.context.close()
+        # The cover: the badge must not lie on the three figures. The table of yields: every country has a name that can be read.
+        pg = browser.new_context(viewport={'width': width, 'height': 900}, reduced_motion='reduce').new_page()
+        pg.goto(f'{base}{DIR}/demo.html?state=base&page=Welcome', wait_until='networkidle')
+        found = pg.evaluate("""() => {
+          const box = (el) => el.getBoundingClientRect(), out = [];
+          const words = [...document.querySelectorAll('.wopd .wc-center > *')], stats = [...document.querySelectorAll('.wopd .wc-stat')];
+          for (const w of words) for (const s of stats) { const a = box(w), b = box(s); if (Math.min(a.right, b.right) > Math.max(a.left, b.left) && Math.min(a.bottom, b.bottom) > Math.max(a.top, b.top)) out.push(w.textContent.trim().slice(0, 20) + ' on ' + s.textContent.trim()); }
+          const cover = box(document.querySelector('.wopd .wc-cover')); for (const e of [...words, ...stats]) if (box(e).top < cover.top || box(e).bottom > cover.bottom) out.push(e.textContent.trim().slice(0, 20) + ' is cut');
+          return stats.length === 3 && words.length ? out : ['cover not found'];
+        }""")
+        check(f'cover at {width} px: no word lies on a figure', not found, '; '.join(found[:4]))
+        pg.goto(f'{base}{DIR}/demo.html?state=yieldTable&page=Production', wait_until='networkidle')
+        found = pg.evaluate("""() => {
+          const names = [...document.querySelectorAll('.wopd .wf-tbl-page.active td:nth-child(2)')];
+          const heads = [...document.querySelectorAll('.wopd .wf-tbl th')], cells = [...document.querySelectorAll('.wopd .wf-tbl-page.active tr:first-child td')];
+          if (!names.length || heads.length !== cells.length) return ['no table'];
+          return [...names.filter((n) => n.clientWidth < 40 || n.scrollWidth > n.clientWidth).map((n) => n.textContent.trim() + ' in ' + n.clientWidth + ' px'),
+            ...heads.filter((h, i) => Math.abs(h.getBoundingClientRect().right - cells[i].getBoundingClientRect().right) > 1.5).map((h) => h.textContent + ' is not above its column')];
+        }""")
+        check(f'table of yields at {width} px: the names of the countries can be read, each heading is above its column', not found, '; '.join(found[:4]))
+        pg.context.close()
 
     for pname in ('Overview', 'Trade', 'Production', 'Tabular View'):
         shots = {}

@@ -504,7 +504,16 @@
 @container wopd (max-width: 520px) {
   .wopd .wf-slide { overflow-x: auto; }
   .wopd .wf-mini { flex: 0 0 150px; }
+  /* the fixed columns of the table are wider than a phone: it scrolls, or the column of the country names has no width left */
+  .wopd .wf-tbl-wrap { overflow-x: auto; }
+  .wopd .wf-tbl-wrap > .wf-tbl, .wopd .wf-tbl-body { min-width: 450px; }
   .wopd-v[data-visual='volume'] { height: 420px; }
+  /* the words of the cover and its three figures one below the other: both placed in one box, the badge covered the figures */
+  .wopd-v[data-visual='cover'] { height: auto; }
+  .wopd .wc-root { height: auto; }
+  .wopd .wc-cover { height: auto; min-height: 520px; display: flex; flex-direction: column; justify-content: space-between; gap: 28px; }
+  .wopd .wc-center { position: relative; top: auto; left: auto; transform: none; margin: 0 auto; padding-top: 48px; }
+  .wopd .wc-stats { position: relative; }
   .wopd .wtv-ft { flex-direction: column; gap: 8px; align-items: flex-start; }
 }
 

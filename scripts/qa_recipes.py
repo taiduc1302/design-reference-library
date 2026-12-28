@@ -1830,7 +1830,7 @@ def main() -> None:
     failed = sum(not r['pass'] for r in results)
     (OUT / 'report.json').write_text(json.dumps({'chromium': version, 'checks': results}, indent=2), encoding='utf-8')
     print(f'{len(results)} checks, {failed} failure(s)')
-    sys.exit(1 if failed or len(results) < 4 * len(recipes) + 170 + len(FILES) + len(WRONG) + len(DUE) else 0)
+    sys.exit(1 if failed or len(results) < 4 * len(recipes) + 192 + len(FILES) + len(WRONG) + len(DUE) else 0)
 
 
 if __name__ == '__main__':
