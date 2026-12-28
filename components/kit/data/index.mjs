@@ -183,15 +183,18 @@ export function readCsv(text, options) {
   const inNumber = (c) => /^[^\d,]*\d[\d.\s]*,\d+[^\d,]*$/.test(c) || !c.includes(','); if (guess?.doubt && !(guess.doubt === ',' && lines.every((l) => l.cells.every(inNumber)))) warnings.push(`${sep === '\t' ? 'a tab' : show(sep)} and ${show(guess.doubt)} stand equally often in every line; ${sep === '\t' ? 'the tab' : show(sep)} is taken as the separator. If that is wrong, set separator: ${show(guess.doubt)}`);
   const dates = oneOf(o.dates, ['dmy', 'mdy'], 'options.dates', null);
   const columns = []; const values = names.map((name, i) => {
-    const { mark: sign, open, proof, list, stays } = read.columns[i]; const t = typeOf(name, cellsOf[i], sign, dates, wanted[i]); const kept = stays && t.type === 'text'; if (t.warning && !kept) warnings.push(t.warning);
-    // What a question offers for a right reading leaves the other columns as they are: `decimal` only if the file is read with this sign.
+    const { mark: sign, open, proof, list, stays, others } = read.columns[i]; const t = typeOf(name, cellsOf[i], sign, dates, wanted[i]); const kept = stays && t.type === 'text'; if (t.warning && !kept) warnings.push(t.warning);
+    // What a question offers must not turn a column that was right without a word: `decimal` for a right reading only if the file is read
+    // with this sign, for a wrong one only if no other column hangs on it. After "number" for a possible list the others may be read anew,
+    // and are asked about.
     const right = (used) => (used === mark ? `decimal: "${mark}"` : `types: { ${show(name)}: "${open ? `1${used}5` : 'number'}" }`);
     if (list && t.type === 'number') warnings.push(`column "${name}": ${show(list)} is read as a number with "," as the decimal sign; if that is right, set ${right(',')}; if it is a list, set types: { ${show(name)}: "text" }`);
     if (kept) warnings.push(`column "${name}" stays text: ${show(list)} has a ",", and decimal is "."; if it is a list, set types: { ${show(name)}: "text" }, if it is a number, "number"`);
     if (open && t.type === 'number') {
       const [at] = /[.,]/.exec(open); const how = `${show(open)} is read with "${at}" ${at === sign ? 'as the decimal sign' : 'between thousands'}`;
-      const [why, wrong] = proof ? [`, as ${show(proof)} in the same column shows`, `correct ${show(proof)}`] : ['', `set decimal: "${sign === '.' ? ',' : '.'}"`];
-      warnings.push(`column "${name}": ${how}${why}; if that is right, set ${right(sign)}, if not, ${wrong}`);
+      const turned = sign === '.' ? ',' : '.'; const file = `decimal: "${turned}"`; const wrong = others ? `types: { ${show(name)}: "1${turned}5" }, or ${file} if the whole file is written so` : file;
+      const [why, not] = proof ? [`, as ${show(proof)} in the same column shows`, `correct ${show(proof)}`] : ['', `set ${wrong}`];
+      warnings.push(`column "${name}": ${how}${why}; if that is right, set ${right(sign)}, if not, ${not}`);
     }
     const same = t.type === 'number' && !types[name] && !t.unit && t.decimals > 1 ? twice(cellsOf[i]) : null; if (same) warnings.push(`column "${name}": ${show(same[0])} and ${show(same[1])} are read as the same number; if they are names, set types: { ${show(name)}: "text" }, if they are numbers, "number"`);
     columns.push({ name, type: t.type, missing: t.values.filter((v) => v === null).length, ...(t.type === 'number' ? { unit: t.unit, decimals: t.decimals, ...(t.grouped ? { grouped: true } : {}) } : {}) }); return t.values;
