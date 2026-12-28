@@ -199,6 +199,27 @@ def check_knowledge(browser, base, check, links):
     page.keyboard.press('Enter')
     page.wait_for_function(settled + " && document.querySelector('#errors').hidden")
     check('knowledge: a retry that works takes the focus to the results', page.evaluate('document.activeElement.id') == 'results', page.evaluate('document.activeElement.outerHTML.slice(0, 80)'))
+    # The files come slowly, and the reader goes on: what is typed meanwhile stays in the field, and so does the focus.
+    held = []
+    page.route('**/engineering/catalog.json', lambda route: route.fulfill(status=500, body='broken'))
+    page.reload(wait_until='load')
+    page.wait_for_function(settled)
+    page.unroute('**/engineering/catalog.json')
+    page.route('**/engineering/catalog.json', lambda route: held.append(route))
+    page.click('#retry')
+    page.click('#query')
+    page.keyboard.type('evid')
+    for _ in range(50):  # until the page has asked for the file that is kept back
+        if held:
+            break
+        page.wait_for_timeout(100)
+    for route in held:
+        route.continue_()
+    page.wait_for_function(settled + " && document.querySelector('#errors').hidden")
+    page.keyboard.type('ence')
+    at = page.evaluate("[document.activeElement.id, document.querySelector('#query').value]")
+    check('knowledge: who types while the files are loaded again keeps the field', at == ['query', 'evidence'], at)
+    page.unroute('**/engineering/catalog.json')
     page.route('**/*.json', lambda route: route.abort())
     page.reload(wait_until='load')
     page.wait_for_function(settled)
