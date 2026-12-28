@@ -11,7 +11,7 @@ The command copies the recipe's files (`dashboard` and `document-calendar` also 
 
 **Before it goes public.** The page is drawn by script. A link preview, many search engines and readers without script see only what is in `index.html`. For the four recipes with the site kit run `node write.mjs` in the folder, now and after each change of `data.json`: it puts the words, title, description, language and preview into `index.html`. Schedule, map, diagram and form still need script. In the others write the title into `index.html` yourself.
 
-**Colours and theme.** `"theme": "dark"` or `"auto"` in the site's data reaches the kits inside as well. `page.css` holds your colours as pairs for both themes.
+**Colours and theme.** `"theme": "dark"` or `"auto"` in the site's data reaches the kits inside as well. The dashboard, the document calendar and the review queue take it at the top of `data.json`, the calculator as an option of the form in `app.mjs` (`theme: 'dark'`), the talk as `"light"` or `"dark"`. In these nine `page.css` holds your colours as pairs for both themes. The report is white, as paper is, and the pictures have the colours of their `page.css`: these two have no theme.
 
 **Newer kits.** From a checkout of the library run `python scripts/export_component.py --id kit-site,kit-forms --out ../my-page` with the kits of your recipe. Your files stay as they are, and a kit you changed is not overwritten without `--force`.
 

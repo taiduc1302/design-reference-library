@@ -3,8 +3,10 @@
   --kf-text: var(--look-text, #1F2733); --kf-muted: var(--look-muted, #566070); --kf-surface: var(--look-surface, #FFFFFF); --kf-line: var(--look-line, #DEE2E8); --kf-edge: var(--look-edge, #7D8898); --kf-accent: var(--look-accent, #1D4ED8); --kf-on-accent: var(--look-on-accent, #FFFFFF); --kf-wrong: var(--look-bad, #B42318); --kf-wrong-soft: #FEF3F2; --kf-radius: 6px;
   width: 100%; max-width: 44rem; margin: 0; color: var(--kf-text); color-scheme: light; accent-color: var(--kf-accent); font: 400 1rem/1.5 var(--kf-font, var(--look-font, 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif));
 }
-.kf:where([data-theme='dark']) { --kf-text: var(--look-dark-text, #E8ECF2); --kf-muted: var(--look-dark-muted, #A8B2C0); --kf-surface: var(--look-dark-surface, #1A2029); --kf-line: var(--look-dark-line, #323B48); --kf-edge: var(--look-dark-edge, #7C8899); --kf-accent: var(--look-dark-accent, #9DBDF7); --kf-on-accent: var(--look-dark-on-accent, #10192B); --kf-wrong: var(--look-dark-bad, #FFA197); --kf-wrong-soft: #33201F; color-scheme: dark; }
-@media (prefers-color-scheme: dark) {
+@media screen { /* on paper a dark form is light: the ground is white there */
+  .kf:where([data-theme='dark']) { --kf-text: var(--look-dark-text, #E8ECF2); --kf-muted: var(--look-dark-muted, #A8B2C0); --kf-surface: var(--look-dark-surface, #1A2029); --kf-line: var(--look-dark-line, #323B48); --kf-edge: var(--look-dark-edge, #7C8899); --kf-accent: var(--look-dark-accent, #9DBDF7); --kf-on-accent: var(--look-dark-on-accent, #10192B); --kf-wrong: var(--look-dark-bad, #FFA197); --kf-wrong-soft: #33201F; color-scheme: dark; }
+}
+@media screen and (prefers-color-scheme: dark) {
   .kf:where([data-theme='auto']) { --kf-text: var(--look-dark-text, #E8ECF2); --kf-muted: var(--look-dark-muted, #A8B2C0); --kf-surface: var(--look-dark-surface, #1A2029); --kf-line: var(--look-dark-line, #323B48); --kf-edge: var(--look-dark-edge, #7C8899); --kf-accent: var(--look-dark-accent, #9DBDF7); --kf-on-accent: var(--look-dark-on-accent, #10192B); --kf-wrong: var(--look-dark-bad, #FFA197); --kf-wrong-soft: #33201F; color-scheme: dark; }
 }
 .kf, .kf *, .kf *::before { box-sizing: border-box; }

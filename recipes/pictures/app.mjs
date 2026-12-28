@@ -14,7 +14,7 @@ function picture(p) {
   // The chart takes the place that the words leave; the title grows as far as they allow it.
   const fits = () => box.scrollHeight <= p.height && box.scrollWidth <= p.width && (!data.chart || wide || chart.clientHeight >= 150 * ZOOM);
   let size = wide ? 76 : 96; do { title.style.fontSize = `${size}px`; size -= 2; } while (!fits() && size > 44);
-  if (data.chart) { const { type, data: numbers, options } = data.chart; chart.innerHTML = `<div style="zoom:${ZOOM}">${DRAW[type](numbers, { ...options, style: 'plain', width: Math.floor(chart.clientWidth / ZOOM), height: Math.floor(chart.clientHeight / ZOOM) })}</div>`; }
+  if (data.chart) { const { type, data: numbers, options } = data.chart; chart.innerHTML = `<div style="zoom:${ZOOM}">${DRAW[type](numbers, { ...options, style: 'plain', theme: 'light', width: Math.floor(chart.clientWidth / ZOOM), height: Math.floor(chart.clientHeight / ZOOM) })}</div>`; }
 }
 
 const main = document.body.appendChild(make('main', {}, make('h1', { textContent: 'Pictures' }))); document.title = `Pictures: ${data.title}`; await document.fonts.load('700 40px Inter'); await document.fonts.load('400 40px Inter'); data.pictures.forEach(picture);

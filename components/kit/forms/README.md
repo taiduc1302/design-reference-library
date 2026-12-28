@@ -47,7 +47,7 @@ if (Object.keys(errors).length) return renderForm(form, { action: '/reports', va
 | `check` | one box: `true` or `false`; `required` means it must be ticked |
 | `file` | `accept: ['.pdf']`, `maxMb`, `multiple` |
 
-Options: `id`, `theme` (`light`, `dark`, `auto`), `labels` (every text of the kit, for another language), `decimal` (`,` for 12,5), `values`, `errors`, `headingLevel`, `action` and `method` for a form without `onSubmit`, `onSubmit`, `onChange(id, raw, { values, errors })`, `result`. `raw` is what stands in the field, the `values` beside it are checked answers: numbers as numbers.
+Options: `id`, `theme` (`light`, `dark`, `auto`; the form has no ground of its own, so a dark one needs a dark page: `:root { color-scheme: dark; }` or a background; on paper it is light), `labels` (every text of the kit, for another language), `decimal` (`,` for 12,5), `values`, `errors`, `headingLevel`, `action` and `method` for a form without `onSubmit`, `onSubmit`, `onChange(id, raw, { values, errors })`, `result`. `raw` is what stands in the field, the `values` beside it are checked answers: numbers as numbers.
 
 `mountForm` returns:
 

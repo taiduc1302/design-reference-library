@@ -1,5 +1,7 @@
 /* Yours. Colours and typeface of all kits on the page, change them here, not in the kits: --look-accent, -on-accent, -accent-soft, -text, -muted,
    -line, -edge, -surface, -tint, -good, -bad, -font; the same after --look-dark- for the dark theme (`theme` in app.mjs). */
 :root { --look-accent: #0B6B53; --look-dark-accent: #84D3BA; }
-body { margin: 0; }
+/* The form has no ground of its own. The page gives it one and follows the theme of the form; on paper both are light. */
+@media screen { :root:has(.kf[data-theme='dark']) { color-scheme: dark; } :root:has(.kf[data-theme='auto']) { color-scheme: light dark; } }
+body { margin: 0; background: light-dark(#FFFFFF, #11151B); }
 main { max-width: 42rem; margin: 0 auto; padding: 2rem 1.25rem; }

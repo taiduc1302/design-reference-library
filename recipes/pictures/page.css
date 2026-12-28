@@ -1,4 +1,4 @@
-/* Yours. The look of the pictures; the chart takes the --look-… colours. Nothing here is smaller than 30 px: on a phone that is about 11 px. */
+/* Yours. The look of the pictures; the chart takes the --look-… colours. There is no theme: for a dark picture write dark colours here. Nothing here is smaller than 30 px: on a phone that is about 11 px. */
 .picture { --look-accent: #0B6B53; --look-text: #14233B; --look-muted: #4A5667; --look-line: #C9D3DC; --look-surface: #F3F7F5;
   display: flex; flex-direction: column; gap: 28px; box-sizing: border-box; overflow: hidden; padding: 72px; background: var(--look-surface); color: var(--look-text); font: 400 34px/1.35 'Inter', 'Inter Fallback', system-ui, sans-serif; }
 .picture > * { margin: 0; }

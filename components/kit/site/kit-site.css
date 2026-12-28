@@ -172,6 +172,7 @@ body > .ku > main { flex: 1 0 auto; }
 }
 @media (forced-colors: active) { .ku .ku-first { border: 2px solid LinkText; } .ku .ku-section[data-tone='strong'] { border-block: 1px solid CanvasText; } }
 @media print {
+  :root:has(> body > .ku[data-theme]) { color-scheme: light; }
   .ku[data-theme] { display: block; min-height: 0; color-scheme: light; }
   .ku .ku-skip, .ku .ku-top nav { display: none; }
   .ku .ku-section, .ku .ku-hero { padding: 1rem 0; }

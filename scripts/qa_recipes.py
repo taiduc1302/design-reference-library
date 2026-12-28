@@ -29,6 +29,11 @@ from pypdf import PdfReader
 
 from qa_kit_site import CONTRAST
 
+# The words of a drawing: their fill against the ground behind the drawing. Those on a bar have a colour made for it.
+INK = CONTRAST.replace("const s = getComputedStyle(e);", "if (!e.ownerSVGElement || e.closest('.kcx__on')) continue; const s = getComputedStyle(e);").replace('rgb(s.color)', 'rgb(s.fill)')
+assert INK.count('s.fill') == 1 and INK.count('.kcx__on') == 1
+# How bright the ground of the page is, 0 to 255: the colour of body or html, or what the browser paints where neither has one.
+GROUND = "() => { const c = document.createElement('canvas').getContext('2d'); const probe = document.body.appendChild(document.createElement('i')); probe.style.cssText = 'display:none;color-scheme:inherit;color:Canvas'; probe.style.colorScheme = getComputedStyle(document.documentElement).colorScheme; c.fillStyle = getComputedStyle(probe).color; probe.remove(); c.fillRect(0, 0, 1, 1); for (const e of [document.documentElement, document.body, document.querySelector('body > .ku')]) if (e) { c.fillStyle = getComputedStyle(e).backgroundColor; c.fillRect(0, 0, 1, 1); } return Math.max(...c.getImageData(0, 0, 1, 1).data.slice(0, 3)); }"
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / '.qa-output' / 'recipes'
 # What must be on the page: selector and how many at least.
@@ -1701,6 +1706,40 @@ def main() -> None:
         grounds = page.evaluate("['body', '.kk-canvas'].map((e) => getComputedStyle(document.querySelector(e)).backgroundColor)")
         check('talk: a dark one is dark between its slides too', grounds == ['rgb(5, 7, 10)', 'rgb(18, 22, 29)'], grounds)
         page.close()
+
+        # The dark look of every recipe that has one, as its page.css or data.json is told: the page is dark, not only the kit on it. The pictures have none, whatever their chart is told.
+        def dark(name, theme, **options):
+            page = browser.new_page(**{'color_scheme': 'dark' if theme == 'auto' else 'light', 'reduced_motion': 'reduce', **options})
+            if name == 'calculator':  # its theme is an option of the form
+                text = (Path(folder) / name / 'app.mjs').read_text(encoding='utf-8')
+                page.route('**/calculator/app.mjs', lambda r: r.fulfill(content_type='text/javascript', body=text.replace('headingLevel: 1,', f"headingLevel: 1, theme: '{theme}',", 1)))
+            else:
+                data = json.loads((Path(folder) / name / 'data.json').read_text(encoding='utf-8'))
+                (data['chart']['options'] if name == 'pictures' else data.get('site', data))['theme'] = theme
+                page.route('**/data.json', lambda r: r.fulfill(content_type='application/json', body=json.dumps(data)))
+            page.goto(f'{base}/{name}/index.html')
+            page.wait_for_function("document.documentElement.dataset.ready === '1' || document.querySelector('[role=alert]')")
+            page.wait_for_timeout(200)
+            return page
+
+        for name in [n for n in recipes if n not in ('report', 'pictures')]:
+            for width in (1440, 390):
+                seen = {}
+                for theme in ('dark', 'auto') if name != 'talk' else ('dark',):
+                    page = dark(name, theme, viewport={'width': width, 'height': 900})
+                    seen[theme] = (page.evaluate(CONTRAST)['out'][:4], page.evaluate(INK)['out'][:4], page.evaluate(GROUND))
+                    page.close()
+                check(f'{name} {width} px, dark: the ground of the page is dark and every text can be read', all(not a and not b and g < 40 for a, b, g in seen.values()), seen)
+        page = dark('pictures', 'dark', viewport={'width': 1440, 'height': 900})
+        low = page.evaluate(INK)['out']
+        check('pictures: the chart keeps the colours of the picture, which has one look', not low and page.locator('[data-picture] svg text').count() > 9, low[:4])
+        page.close()
+        for name in ('dashboard', 'calculator', 'public-site'):  # the kits of these are dark by themselves
+            page = dark(name, 'dark', viewport={'width': 794, 'height': 900})
+            page.emulate_media(media='print')
+            low = page.evaluate(CONTRAST)['out'] + page.evaluate(INK)['out']
+            check(f'{name}, dark, on paper: every text can be read on white', not low and page.evaluate(GROUND) > 240 and page.evaluate('getComputedStyle(document.documentElement).colorScheme') != 'dark', (low[:4], page.evaluate(GROUND)))
+            page.close()
 
         for name, place in SITES.items():
             for theme in ('dark', 'auto'):
