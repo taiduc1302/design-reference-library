@@ -21,7 +21,7 @@
 export const STATES = Object.freeze(['late', 'due', 'arrived', 'expected', 'processed', 'none']);
 const FIELDS = { month: ['every', 'day'], quarter: ['every', 'month', 'day'], year: ['every', 'month', 'day'], once: ['every', 'date'] };
 const fail = (message) => { throw new TypeError(`${message}.`); }; const pad = (n) => String(n).padStart(2, '0'); const show = (v) => JSON.stringify(v) ?? String(v);
-const whole = (v, least, most) => Number.isInteger(v) && v >= least && v <= most; const HALF = 183; // days: half a year
+const whole = (v, least, most) => Number.isInteger(v) && v >= least && v <= most; const HALF = 183; const NEAR = 5; // days: half a year, and what is close to a due day
 
 // ------------------------------------------------------------------ days and months
 const number = (day) => Date.parse(`${day}T00:00:00Z`) / 864e5; const text = (n) => new Date(n * 864e5).toISOString().slice(0, 10);
@@ -81,13 +81,14 @@ export function itemsOf(senders, months, records, today) {
  * What is strange about a line of the file, or null. A line belongs to the month in which its document was due. Written by hand it often has the month in which the document came,
  * or a wrong year; then the document stays late although it is here.
  *   nothing  nothing falls due in the month of the line
- *   other    the document came more than two weeks before its day, or more than half a year after it, and nearer to another due day, for which the file has no line
+ *   other    the document came nearer to another due day, for which the file has no line, and it came more than two weeks before its own day, or more than half a year after it,
+ *            or after its days of grace and at most five days before or after that other day. One that really came that late is asked about until the other line is there
  *   early    it came more than half a year before its day (what is due only once may come as early as it likes)
  * → { why, other: the month that was probably meant, or null }. has(month): whether the file has a line of this sender for that month.
  */
 export function oddLine(sender, month, { arrived, processed }, has) {
-  const came = arrived ?? processed; if (!came) return null; const due = dueIn(sender, month); const after = due && daysBetween(due, came); if (due && after >= -14 && after <= HALF) return null;
-  const away = (m) => Math.abs(daysBetween(dueIn(sender, m), came)); const near = monthsFrom(addMonths(came.slice(0, 7), -12), 25).filter((m) => dueIn(sender, m)).reduce((a, m) => (a === null || away(m) < away(a) ? m : a), due ? month : null); const other = near !== null && near !== month && !has(near) ? near : null;
+  const came = arrived ?? processed; if (!came) return null; const due = dueIn(sender, month); const after = due && daysBetween(due, came); if (due && after >= -14 && after <= (sender.grace ?? 0)) return null; // in time
+  const away = (m) => Math.abs(daysBetween(dueIn(sender, m), came)); const near = monthsFrom(addMonths(came.slice(0, 7), -12), 25).filter((m) => dueIn(sender, m)).reduce((a, m) => (a === null || away(m) < away(a) ? m : a), due ? month : null); const other = near !== null && near !== month && !has(near) ? near : null; if (due && after >= -14 && after <= HALF && !(other && away(other) <= NEAR)) return null; // late
   return !due || other ? { why: due ? 'other' : 'nothing', other } : after < -HALF && sender.rhythm.every !== 'once' ? { why: 'early', other } : null;
 }
 /** What has not arrived although its day has come: late first, then due, each with the oldest day first. */

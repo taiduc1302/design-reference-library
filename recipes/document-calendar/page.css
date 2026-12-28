@@ -92,6 +92,8 @@ main .cell:focus-visible { outline-offset: -1px; }
   .table { --names: min(8.5rem, 42vw); } .frame { margin-inline: -0.875rem; } tr > th:first-child { padding-inline-start: 0.875rem; }
   .month > .weekdays, .free { display: none; } .month, .days ol { display: block; } .month { overflow: visible; } .days ol { border-inline-start: 0; } .day { min-height: 0; padding: 0.5rem 0.375rem; border-inline-end: 0; font-size: 0.875rem; } .weekday { display: inline; } .day ul li { column-gap: 0.5rem; } .day .sign { overflow-wrap: anywhere; }
 }
+/* On a phone the table comes before the explanation of its signs, which each say their word. Nothing in it can be pressed, so the way of Tab stays that of the page. */
+@media screen and (max-width: 45rem) { main { display: flex; flex-direction: column; } .legend { order: 1; } .days, .steps { order: 2; } }
 @media (forced-colors: active) { .sign.processed .ki { color: inherit; } .sign:is(.late, .due) { border: 1px solid; } .cell .sign { border: 0; } .cell:is(.late, .due) { border-width: 3px; } .day[aria-current] { outline: 2px solid; outline-offset: -2px; } }
 @media print, (forced-colors: active) { .sign.arrived, .day .sign.arrived { padding-inline: 0; } } /* it has no ground there */
 @page { size: A4 landscape; margin: 10mm; }

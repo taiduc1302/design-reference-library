@@ -24,10 +24,10 @@ senders.forEach((s, i) => { const at = `senders[${i}]`; only(s, at, ['name', 'ki
 
 /** Every word of the page and what may stand in braces in it. Beside {n} a word may have a form for each number: { "one": …, "other": … }. */
 const STATE = Object.fromEntries(STATES.map((s) => [s, ''])); const WORDS = {
-  states: STATE, rules: STATE, late: 'n', due: 'n', onlyDue: 'n', allHere: '', scope: 'day from to', fixed: 'day clock', outside: 'day', ago: 'n day', dueToday: '', grace: 'day', more: 'n', saveMissing: '', legend: '', whichDay: '', nothingApproved: '',
+  states: STATE, rules: STATE, late: 'n', due: 'n', onlyDue: 'n', allHere: '', scope: 'day from to', fixed: 'day clock', outside: 'day', ago: 'n day', dueToday: '', grace: 'day', more: 'n', saveMissing: '', legend: '', whichDay: '', beyond: 'month', nothingApproved: '',
   sender: '', allSenders: '', state: '', allStates: '', showAll: '', shown: 'n all', with: 'state', unknown: 'what', nobody: '', empty: '', table: '', keys: '', moreSenders: 'n', month: '', earlier: '', later: '', dueDay: '', quietMonth: '', quietFilter: '', steps: '', until: 'day', noSteps: 'day', noStepsFilter: 'day', today: '',
   step: { ask: '', now: '', process: '', grace: '', due: '', end: '' }, facts: { document: '', rule: '', due: '', grace: '', arrived: '', processed: '', agreement: '' }, rhythm: { monthDay: 'day', monthLast: '', quarterDay: 'months day', quarterLast: 'months', yearDay: 'date', yearLast: 'months', once: 'date' }, agreement: { from: 'from', until: 'until', both: 'from until' },
-  unknownDay: '', note: '', noteAbout: '', wrongDay: 'day', keep: '', close: '', yours: '', kept: 'sender month', unkept: 'sender month', notKept: '', notes: 'n', saveNotes: '', stray: 'n', forget: '', elsewhere: 'n title', check: 'file', strange: 'sender', blank: 'n', twice: 'sender month', future: 'sender month day', backwards: 'sender month', noDue: 'sender month', noDueBut: 'sender month other', otherMonth: 'sender month day other', tooEarly: 'sender month day', furtherDoubts: 'n', csv: { sender: '', kind: '', document: '', month: '', due: '', state: '', days: '' },
+  unknownDay: '', note: '', noteAbout: '', wrongDay: 'day', keep: '', close: '', yours: '', kept: 'sender month', unkept: 'sender month', notKept: '', notes: 'n', saveNotes: '', stray: 'n', forget: '', elsewhere: 'n title', check: 'file', strange: 'sender', blank: 'n', twice: 'sender month', future: 'sender month day', backwards: 'sender month', clash: 'sender month arrived processed', noDue: 'sender month', noDueBut: 'sender month other', otherMonth: 'sender month day other', tooEarly: 'sender month day', furtherDoubts: 'n', csv: { sender: '', kind: '', document: '', month: '', due: '', state: '', days: '' },
 };
 const FORMS = ['zero', 'one', 'two', 'few', 'many', 'other'];
 (function check(given, wanted, where) {
@@ -123,9 +123,10 @@ function drawNow(items) {
   const button = make('button', { type: 'button', textContent: words.saveMissing, onclick: () => save('missing.csv', writeCsv(missing.map((i) => ({ sender: i.sender.name, kind: i.sender.kind ?? '', document: i.sender.document ?? '', month: i.month, due: i.due, state: words.states[i.state], days: i.days })).map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [words.csv[k], v]))))) });
   now.replaceChildren(title, make('p', { className: 'small', textContent: say(words.scope, { day: long(today), from: monthLong(span[0]), to: monthLong(span.at(-1)) }) }), ...(missing.length ? [...cut('now', missing, FEW.missing, list), button] : []));
 }
-function drawLegend(items) {
+/** beyond: whether the next steps go on behind the last month that is counted. */
+function drawLegend(items, beyond) {
   const often = (s) => items.filter((i) => i.state === s).length;
-  legend.replaceChildren(heading(words.legend), make('dl', {}, ...STATES.map((s) => make('div', {}, make('dt', {}, sign(s)), make('dd', {}, s === 'none' ? null : make('strong', { textContent: number.format(often(s)) }), make('span', { textContent: words.rules[s] }))))), make('p', { className: 'small', textContent: `${words.whichDay} ${words.nothingApproved}` }));
+  legend.replaceChildren(heading(words.legend), make('dl', {}, ...STATES.map((s) => make('div', {}, make('dt', {}, sign(s)), make('dd', {}, s === 'none' ? null : make('strong', { textContent: number.format(often(s)) }), make('span', { textContent: words.rules[s] }))))), make('p', { className: 'small', textContent: [words.whichDay, beyond ? say(words.beyond, { month: monthLong(span.at(-1)) }) : '', words.nothingApproved].filter(Boolean).join(' ') }));
 }
 
 /** One row for a sender, one column for a month. One stop for Tab; the arrow keys go on from there. */
@@ -192,15 +193,22 @@ function drawNotes(records) {
   notes.replaceChildren(...(own.size ? [make('p', { textContent: say(words.notes, { n: own.size }) }), button(words.saveNotes, () => save(page.file.split('/').at(-1), fileWith(own)))] : []),
     ...(stray.length ? [make('div', {}, make('p', { textContent: say(words.stray, { n: stray.length }) }), make('ul', {}, ...stray.map(line))), button(words.forget, () => { for (const [key] of stray) all.delete(key); keepNotes(all); draw(); goTo(notes.querySelector('button') ?? now.querySelector('h2')); })] : []), ...others.map(([title, n]) => make('p', { textContent: say(words.elsewhere, { n, title }) }))); notes.hidden = !notes.childElementCount;
 }
-/** What data.json and the file say strangely is asked here, until it is put right. */
-function drawDoubts() {
+/** What the file says strangely on the day `today`. */
+function askFile() {
   const list = [...doubts]; for (const { sender, month, arrived, processed } of lines) {
     const tell = (word, more) => list.push(say(word, { sender, month: monthLong(month), ...more })); for (const day of [arrived, processed]) if (day > today) tell(words.future, { day: long(day) }); const came = arrived ?? processed; if (came > today) continue;
     const odd = oddLine(byName.get(sender), month, { arrived, processed }, (m) => file.has(keyOf(sender, m))); if (!odd) continue; const more = { day: long(came), other: odd.other && monthLong(odd.other) };
     if (odd.why !== 'nothing') tell(odd.other ? words.otherMonth : words.tooEarly, more); else if (odd.other) tell(words.noDueBut, more); else if (span.includes(month)) tell(words.noDue); // in a month that nobody sees it changes nothing
   }
-  const groups = [['data.json', senders.length && !months.includes(today.slice(0, 7)) ? [say(words.outside, { day: long(today) })] : []], [page.file.replace(/^\.\//, ''), list]].filter(([, all]) => all.length); doubtful.hidden = !groups.length;
-  doubtful.replaceChildren(...groups.flatMap(([name, all]) => [make('p', { textContent: say(words.check, { file: name }) }), make('ul', {}, ...all.slice(0, 5).map((w) => make('li', { textContent: w })), all.length > 5 ? make('li', { textContent: say(words.furtherDoubts, { n: all.length - 5 }) }) : null)])); return list;
+  return list;
+}
+let asked = []; let warned = ''; // the questions about the file, and what the console was told last
+/** What data.json, the file and the notes say strangely is asked here, until it is put right. The file may have learnt more since a note was made, and then the two may contradict each other. */
+function drawDoubts(records) {
+  const clashes = [...records].filter(([, r]) => r.mine && r.arrived && r.arrived <= today && r.processed && r.processed < r.arrived).map(([key, r]) => say(words.clash, { sender: senderOf(key), month: monthLong(monthIn(key)), ...Object.fromEntries(DAYS.map((k) => [k, `${long(r[k])}${r.mine.includes(k) ? ` (${words.yours})` : ''}`])) }));
+  const groups = [['data.json', senders.length && !months.includes(today.slice(0, 7)) ? [say(words.outside, { day: long(today) })] : []], [page.file.replace(/^\.\//, ''), asked], [words.yours, clashes]].filter(([, all]) => all.length); doubtful.hidden = !groups.length;
+  doubtful.replaceChildren(...groups.flatMap(([name, all]) => [make('p', { textContent: say(words.check, { file: name }) }), make('ul', {}, ...all.slice(0, 5).map((w) => make('li', { textContent: w })), all.length > 5 ? make('li', { textContent: say(words.furtherDoubts, { n: all.length - 5 }) }) : null)]));
+  const whole = [asked, clashes].filter((all) => all.length > 5).flat(); if (whole.join('\n') !== warned) for (const w of whole) console.warn(w); warned = whole.join('\n');
 }
 
 // ------------------------------------------------------------------ one month of one sender, with the note of the reader
@@ -232,7 +240,7 @@ function again() {
 function draw() {
   sizes.disconnect(); for (const d of document.querySelectorAll('[data-list]')) opened[d.open ? 'add' : 'delete'](d.dataset.list); // looked up, because the event "toggle" may come too late
   const records = recordsOf(); const end = addDays(today, ahead); const beyond = monthsFrom(span.at(-1), 1 + Math.max(0, monthsBetween(span.at(-1), end.slice(0, 7)))).slice(1); // the next steps may lie behind the last column
-  const everything = itemsOf(senders, span, records, today); const later = itemsOf(senders, beyond, records, today); drawNow(everything); drawLegend(everything); for (const box of filters.querySelectorAll('select')) box.value = state[box.dataset.key] ?? ''; reset.hidden = state.sender === null && state.state === null;
+  const everything = itemsOf(senders, span, records, today); const later = itemsOf(senders, beyond, records, today); drawNow(everything); drawLegend(everything, stepsOf(later, [], today, end).length > 0); drawDoubts(records); for (const box of filters.querySelectorAll('select')) box.value = state[box.dataset.key] ?? ''; reset.hidden = state.sender === null && state.state === null;
   const has = state.state === null ? null : new Set(everything.filter((i) => i.state === state.state).map((i) => i.sender.name)); const some = senders.filter((s) => (state.sender === null || s.name === state.sender) && (!has || has.has(s.name))); const those = new Set(some); const own = (list) => list.filter((i) => those.has(i.sender)); const fits = (list) => own(list).filter((i) => !has || i.state === state.state); const filtered = !reset.hidden; const columns = new Set(months);
   drawTable(own(everything).filter((i) => columns.has(i.month)), records); drawDays(fits(everything), filtered); drawSteps(fits([...everything, ...later]), has ? [] : some, end, filtered); drawNotes(records);
   said.textContent = [told, unknown ? say(words.unknown, { what: `"${unknown}"` }) : '', `${say(words.shown, { n: some.length, all: senders.length })}${has ? ` ${say(words.with, { state: words.states[state.state] })}` : ''}`].filter(Boolean).join(' ');
@@ -243,7 +251,7 @@ let clock; let night; const untilMidnight = () => { const t = new Date(); return
 function begin() {
   const day = todayOf(page.today); const onClock = todayOf(); clearTimeout(night); night = setTimeout(begin, untilMidnight()); if (day === today && onClock === clock) return; clock = onClock; const fixed = head.querySelector('.fixed'); fixed.hidden = !page.today || page.today === clock; fixed.textContent = say(words.fixed, { day: long(day), clock: long(clock) }); if (day === today) return;
   today = day; months = monthsFrom(first ?? addMonths(today.slice(0, 7), -back), count); const present = today.slice(0, 7); const from = months[0] < present ? months[0] : present; const to = months.at(-1) > present ? months.at(-1) : present; span = monthsFrom(from, monthsBetween(from, to) + 1);
-  const list = drawDoubts(); if (list.length > 5) for (const w of list) console.warn(w); fromAddress(); if (senders.length) again();
+  asked = askFile(); fromAddress(); if (senders.length) again(); else drawDoubts(new Map());
 }
 document.title = page.title; document.body.append(make('main', {}, head, doubtful, ...(senders.length ? [now, legend, filters, table, notes, days, steps] : [make('p', { className: 'empty', textContent: words.empty })])));
 begin(); // in its place already: the table looks how wide it is
