@@ -84,6 +84,14 @@ TEXTS = """(first) => {
   document.querySelectorAll('li').forEach((e, i) => { const s = getComputedStyle(e, '::before'); if (/counter/.test(s.content) && e.checkVisibility() && parseFloat(s.lineHeight) > parseFloat(s.height) + 1) say(`number ${i}`, `a number with a line of ${s.lineHeight} in a circle of ${s.height}`); });
   document.querySelectorAll('input[type=date]').forEach((e, i) => { const c = e.cloneNode(); c.style.cssText = 'position:absolute;width:max-content;min-width:0;max-width:none'; e.after(c); const need = c.offsetWidth; c.remove(); if (e.checkVisibility() && need > e.offsetWidth + 1) say(`day ${i}`, `a day of ${need} px in a field of ${e.offsetWidth}`); });
   return out.slice(0, 8); }"""
+# Which texts did not grow: those whose style refuses it, those that are drawn (a browser leaves the letters inside an svg as they are), and any other, which nobody meant.
+HEIGHT = "const height = (t) => { const r = document.createRange(); r.selectNodeContents(t); return r.getClientRects()[0]?.height ?? 0; };"
+MARK = "() => { " + HEIGHT + """ window.__high = []; const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) { const t = walk.currentNode, e = t.parentElement; if (t.data.trim() && !e.closest('script, style, option') && e.checkVisibility({ visibilityProperty: true }) && height(t)) window.__high.push([t, height(t)]); } }"""
+KEPT = "() => { " + HEIGHT + """ const out = { all: 0, refuses: 0, drawn: 0, other: [] };
+  for (const [t, was] of window.__high) { const now = t.isConnected && height(t); if (!now) continue; out.all += 1; if (now > was * 1.3) continue; const e = t.parentElement;
+    if (e.closest('svg')) out.drawn += 1; else if (getComputedStyle(e).webkitTextSizeAdjust === '100%') out.refuses += 1; else out.other.push(`"${t.data.trim().slice(0, 24)}" does not grow`); }
+  return out; }"""
 # Files that are there are not yet a page that is drawn: on a busy computer the gallery of the ports goes on for seconds. Ready is what says so and has not changed for a while.
 READY = """() => { const at = performance.now(), now = `${document.querySelectorAll('*').length} ${document.documentElement.scrollHeight}`, seen = (window.__seen ??= { now: '', at });
   if (seen.now !== now) { seen.now = now; seen.at = at; }
@@ -219,7 +227,8 @@ def part_targets(t: Touch):
 
 def part_text(t: Touch):
     """The text at 200 %, as Safari's own button and Android's font size do it: letters of every unit grow, the window stays. The City look holds its letters in fixed boxes
-    and refuses (`text-size-adjust: 100%`), so do the ports with the size of their source: how many texts of a page do so is said, not counted as a fault."""
+    and refuses (`text-size-adjust: 100%`), so do the ports with the size of their source: and so does every letter that is drawn inside an svg, as in charts,
+    diagrams and maps: how many texts of a page keep their size is said, not counted as a fault. Any other text that does not grow is one."""
     page = t.stand()
     line = "document.querySelector('#beside').getBoundingClientRect().height"
     was = page.evaluate(line)
@@ -234,13 +243,15 @@ def part_text(t: Touch):
         was = page.evaluate("document.body.innerText.length && document.documentElement.scrollHeight")
         page.evaluate("document.getAnimations().forEach((a) => { try { a.finish(); } catch { a.cancel(); } })")  # a card that is still sliding in is wider than its list
         page.evaluate(TEXTS, True)
+        page.evaluate(MARK)
         page.add_style_tag(content=LARGE)
         page.wait_for_timeout(300)
         page.wait_for_function(READY)
         over, wrong, grown = page.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth'), page.evaluate(TEXTS, False), page.evaluate('document.documentElement.scrollHeight') / was
         name = address.removeprefix(KITS).replace('examples/', '').replace('/index.html', '')
-        keeps, texts = page.evaluate("(() => { const all = [...document.querySelectorAll('body *')].filter((e) => e.checkVisibility() && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim())); return [all.filter((e) => getComputedStyle(e).webkitTextSizeAdjust === '100%').length, all.length]; })()")
-        t.check(f"{name}: text at 200 % ({grown:.1f} times as high{f'; {keeps} of {texts} texts keep their size' if keeps else ''}) stays inside and apart", over <= 0 and not wrong, (over, wrong))
+        kept = page.evaluate(KEPT)
+        said = ''.join(f'; {kept[k]} of {kept["all"]} texts {why}' for k, why in (('refuses', 'refuse it'), ('drawn', 'are drawn and keep their size')) if kept[k])
+        t.check(f'{name}: text at 200 % ({grown:.1f} times as high{said}) stays inside and apart, and all other text grows', over <= 0 and not wrong and not kept['other'], (over, wrong, kept['other'][:5]))
         # A picture of the whole page would set the letters back to 100 %. So the window is made tall and goes down the page, four pictures at most.
         high = page.evaluate('document.documentElement.scrollHeight')
         tall = min(high, 4000)
@@ -435,6 +446,48 @@ def part_deck(t: Touch):
     t.check('deck: upright again, the page stands at the slide that was shown', page.evaluate(state) == 'read 6' and -200 < at < 300, (page.evaluate(state), at))
     page.context.close()
 
+    # Turned six times, a deck stays at its slide: as it opens, opened at an address, and at every slide the reader scrolls to. The slides of a talk are lower than the window, so several are in it.
+    current = "[...document.querySelectorAll('.kk-slide')].findIndex((s) => s.hasAttribute('data-current'))"
+
+    def turned(page, times=6):
+        seen = []
+        for _ in range(times):
+            t.turn(page)
+            seen.append(page.evaluate(current))
+        return seen
+    talk, example = 'recipes/talk/index.html', f'{KITS}deck/examples/deck.html'
+    for device in (PHONE, 'Pixel 7'):
+        for address, want in ((talk, 0), (example, 0), (f'{example}#closed', 2), (f'{example}#ask', 6), (f'{example}#end', 7)):
+            page = t.open(address, device)
+            seen = turned(page)
+            t.check(f"deck: {address.removeprefix(KITS)} opened on a {device} and turned six times stays at slide {want + 1}", seen == [want] * 6, seen)
+            page.context.close()
+        page = t.open(talk, device)
+        n, wrong = page.locator('.kk-slide').count(), []
+        for i in range(n):
+            page.evaluate('scrollTo({ top: 0, behavior: "instant" })')
+            page.wait_for_timeout(100)
+            page.evaluate(third, i)
+            page.wait_for_timeout(200)
+            # The end of the page is the last slide, also where that is too low to reach the top of the window.
+            want = i if page.evaluate(top, i) == 0 and page.evaluate('scrollY + innerHeight < document.documentElement.scrollHeight - 2') else n - 1
+            seen = turned(page)
+            if seen != [want] * 6:
+                wrong.append((i, want, seen))
+        t.check(f'deck: every slide of the talk that is read on a {device} is still there after six turns', n > 4 and not wrong, wrong)
+        page.context.close()
+    page = t.browser.new_page(viewport={'width': 1200, 'height': 800})
+    page.goto(f'{t.base}/{talk}', wait_until='networkidle')
+    page.wait_for_function("document.documentElement.dataset.ready === '1'")
+    page.keyboard.press('ArrowRight')
+    seen = []
+    for width in (500, 1200) * 3:
+        page.set_viewport_size({'width': width, 'height': 800})
+        page.wait_for_timeout(250)
+        seen.append(page.evaluate(current))
+    t.check('deck: a window made narrow and wide again three times stays at its slide', seen == [1] * 6, seen)
+    page.context.close()
+
     page = t.open(f'{KITS}deck/examples/deck.html', TABLET, landscape=True)
     index = 'window.deck.player.index'
     if t.need_finger('deck: swipes'):
@@ -453,6 +506,12 @@ def part_deck(t: Touch):
     tap(page, '.kk-bar [data-do=next]')
     page.evaluate("document.querySelector('.kk-bar [data-do=next]').click()")
     t.check('deck: only that one tap is lost, not a click that comes without a finger, as from a screen reader', page.evaluate(index) == was + 2, (was, page.evaluate(index)))
+    if t.need_finger('deck: a swipe while the bar has faded'):
+        page.evaluate('window.deck.player.go(0)')
+        page.wait_for_function("document.querySelector('.kk').hasAttribute('data-quiet')")
+        t.drag(page, (700, 300), (300, 310))
+        seen = [page.evaluate(index)] + [page.evaluate(f"document.querySelector('.kk-bar [data-do=next]').click() ?? {index}") for _ in range(2)]
+        t.check('deck: a swipe while the bar has faded goes on, and no click after it is lost', seen == [1, 2, 3], seen)
     if t.need_finger('deck: enlarged with two fingers'):
         was = page.evaluate(index)
         t.fingers(page, [(480, 350), (540, 350)], [(330, 350), (690, 350)])
