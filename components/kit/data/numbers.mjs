@@ -5,8 +5,8 @@
  *  2. A column that can only be numbers is strong evidence for the sign it shows. Whatever else shows a sign is weak evidence.
  *  3. Open cells are read with the sign that has the better evidence, at equal evidence with the comma.
  *  4. Each column with open cells is asked about, with both readings, unless the caller gave the sign, the column shows it itself, a
- *     strong column shows a comma, or commas part the cells and the point is what one expects there. A point in another column never
- *     answers the question: it may come from a program, be it a place on the earth, a temperature or a cost centre.
+ *     strong column shows a comma, or commas part the cells and the point is what one expects there. With ; tab or | between the cells,
+ *     and beside days like 13.01.2027, a point in another column never answers the question: a program may have written it.
  *  5. Whatever speaks for the other sign, be it a single odd cell, brings the question back.
  *
  * More closely:
@@ -76,12 +76,12 @@ const [DOUBT, LIST, WEAK, STRONG, SURE] = [1, 2, 3, 4, 5];
 const other = (sign) => (sign === ',' ? '.' : ',');
 
 const COUNTED = / ?\(?\d{1,4}\)?$/; // Account 2, and Account (2) where two columns are called Account
-/** In a column of this name 1.1 is a name and shows nothing. Here and in the next 1.200.500 is one, too. */
+/** In a column of this name 1.1 may be a name, if the cells go on like chapters. Here and in the next 1.200.500 is one, too. */
 const CHAPTER = new RegExp('^pos\\.?$|(?:nr|nummer|number|(?<!s)konto|account|kostenstelle|cost cent(?:er|re))\\.?$'
   + '|(?:^|[^\\p{L}])(?:no|kapitel|chapter|(?<!cross[ _-])section|abschnitt|version|firmware|code|id|article|artikel|sku|room|raum'
   + '|nace|wz|oz|ordnungszahl)\\.?$', 'iu');
 const POSITION = /(?:^|[^\p{L}])(?:pos|position|item|ziffer|punkt|release|revision)\.?$/iu;
-/** A month, a week or a number that runs through its year: 10.2027, 2027.27, 2027.001. A column of nothing else shows nothing. */
+/** A month, a week or a number that runs through its year: 10.2027, 2027.27, 2027.001. So is a rate, 1.1985: see namesOnly. */
 const WEEK = '(?:0?[1-9]|[1-4]\\d|5[0-3])'; const YEAR = '(?:19|20)\\d\\d';
 const PERIOD = new RegExp(`^(?:${WEEK}\\.${YEAR}|${YEAR}\\.(?:${WEEK}|\\d{3,}))$`);
 const PROGRAM = /^[-+\u2212]?\d+\.\d{4,}$/; // 50.7374, 1.0854
@@ -152,6 +152,19 @@ function uneven(cells) {
   return ends.some((e) => e.length === 1) && ends.some((e) => /\d0/.test(e));
 }
 
+/**
+ * Whether the points of a column are in names only, which show nothing: chapters under a name for them, months, weeks, running numbers.
+ * A name does not prove it, since Weight oz and Account hold numbers as well, nor does a form, since 1.1985 is a rate. The next line does:
+ * after 1.9 comes 1.10 or 2.1, and after 12.2026 comes a month of the same year or of the next one, while 12.5 and 7.25 jump.
+ */
+function namesOnly(name, cells) {
+  const steps = cells.map((c) => c.split('.').map(Number)); const year = (step) => step.find((n) => n > 1899);
+  const go = (follows) => steps.every((step, i) => !i || follows(step, steps[i - 1]));
+  if (cells.every((c) => PERIOD.test(c))) return go((now, last) => Math.abs(year(now) - year(last)) < 2);
+  return CHAPTER.test(name) && cells.every((c) => /^[1-9]\d?\.\d\d?$/.test(c))
+    && go(([a, b], [c, d]) => (a === c ? b >= d && b <= d + 10 : a === c + 1));
+}
+
 /** Whether four different accounts or more only go up, as what counts does: 1.200.500, 1.200.510, 1.200.510, 1.300.100, 1.310.100. */
 function rising(cells) {
   const steps = cells.filter((c, i) => c !== cells[i - 1]).map((c) => c.split('.').map(Number));
@@ -182,7 +195,9 @@ function evidence({ name, type, cells, signs, words, rows, open, dotted }, sign,
   const shown = cells.filter((_, i) => signs[i] === sign);
   const n = shown.length;
   const all = (form) => shown.every((c) => form.test(c));
-  if (!n || (sign === '.' && (CHAPTER.test(name) || all(PERIOD)))) return { voice: 0, list: null, price: false };
+  if (!n) return { voice: 0, list: null, price: false };
+  // Where the name or the form speaks for names, but the lines do not go on like them, the points raise the question and propose nothing.
+  if (sign === '.' && (CHAPTER.test(name) || all(PERIOD))) return { voice: namesOnly(name, shown) ? 0 : DOUBT, list: null, price: false };
   const between = sign === ',' && sep === ',';
   const price = sign === ',' && all(/,\d\d\D*$/); // 12.10 may be a chapter, a version or a day
   const grid = sign === ',' && (all(PLACE) || (sep !== ';' && uneven(shown)));

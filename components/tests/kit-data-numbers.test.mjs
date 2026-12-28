@@ -396,6 +396,7 @@ test('1.234 or 1234: no column of points answers the question about another one,
   }
   // The column itself does: two cells with the point, or one that tells what the sign of the others does.
   check([
+    ['Ort,A / x,"12.5" / x,"950" / x,"1.234"', 'Ort x, A 12.5 ?'], ['Ort,A,B / x,"0,567","1.234" / x,"1,234",""', 'Ort x, A 0.567, B 1234'],
     ['Ort;Tiefe / A;1.234 / B;12.5 / C;7.25', 'Ort A, Tiefe 1.234'], ['Ort;Tiefe / A;1.234 / B;2.345 / C;0.567', 'Ort A, Tiefe 1.234'], ['Ort\tLeute / A\t1,234 / B\t2,345.50', 'Ort A, Leute 1234'],
     ['Ort;Tiefe / A;1.234 / B;12.5 / C;2.345', 'Ort A, Tiefe 1.234 ?'], ['Ort;Tiefe / A;1.234 / B;2.345', 'Ort A, Tiefe 1.234', { decimal: '.' }], ['Ort;Tiefe / A;1.234 / B;2.345', 'Ort A, Tiefe 1.234', { types: { Tiefe: '1.5' } }],
   ]);
@@ -411,7 +412,8 @@ test('1.234 or 1234: accounts say nothing about a sign that they do not show, wh
   }
   check([
     ['Umsatz;Menge / 1.024.621.300;1.250 / 1.012.330.579;2.310', 'Umsatz 1024621300, Menge 1250'],
-    // Accounts that count up over four lines, not over three, with one cell of another form among them.
+    // Accounts that count up over four lines, not over three, with one cell of another form among them. One may come twice.
+    ['GL;Load / 1.200.500;1.250 / 1.200.510;2.310 / 1.200.510;3.120 / 1.300.100;2.310 / 1.310.100;2.310', 'GL 1200500, Load 1250 ?'],
     ['GL;Load / 1.200.500;1.250 / 1.200.510;2.310 / 1.300.100;2.310', 'GL 1200500, Load 1250'],
     ['GL;Load / 1.200.500;1.250 / 1.200.510;2.310 / 1.200.520;3.120 / 1.300.100;2.310', 'GL 1200500, Load 1250 ?'],
     ['GL;Load / 1.200.500;1.250 / 1.200.510;2.310 / 1.200.520;3.120 / 1.300.100;2.310 / 9,99;1.240', 'GL 1200500, Load 1250 ?'],
@@ -441,6 +443,26 @@ test('1.234 or 1234: each name of a column that the README lists says that 2.45 
   each('Rate / Rate 2 / Plate / Skonto / Cross section / Grid / Start / Ende / Lat / Breite', ['2.45', '2.76'], [true, true]);
 });
 
+test('1.234 or 1234: neither the name of a column nor the form of a month hides numbers that do not go on like chapters or months', () => {
+  /** Whether 1.236 is asked about beside German prices and a column of this name with these cells. */
+  const asked = (name, cells, sep = ';') => /"V": "1\.236" is read/.test(readCsv([['Ware', name, 'Preis', 'V'], ...cells.map((c, i) => [`W${i}`, c, `${12 - i},50`, `${1 + i}.236`])]
+    .map((line) => line.join(sep)).join('\n')).warnings.join());
+  const names = 'Weight oz / Mach number / Refractive number / Raum / Account / Account 2 / Konto / Kostenstelle / Code / Pos. / Version';
+  const jump = '12.5 7.25 / 412.75 398.5 / 412.75 / 0.85 0.79 / 0.05 / 1.4521 1.3330 / 12.5 14.25 / 7.25 12.5 / 1.12 1.85 / 1.2 1.1 / 4400.10 4400.20';
+  for (const name of names.split(' / ')) for (const cells of jump.split(' / ')) for (const sep of [';', '\t']) assert.equal(asked(name, cells.split(' '), sep), true, `${name} ${cells}`);
+  // Chapters go on: 1.10 after 1.9, 2.1 after 1.10; they may come twice, and by tens.
+  const chapters = '1.1 1.2 1.3 / 1.9 1.10 2.1 / 1.1 1.1 1.2 2.1 2.2 / 1.10 1.20 2.10 / 12.1';
+  for (const name of names.split(' / ')) for (const cells of chapters.split(' / ')) assert.equal(asked(name, cells.split(' ')), false, `${name} ${cells}`);
+  // Months, weeks and running numbers stay in a year or go to the next one, rates between 1.19 and 1.21 and heights do not.
+  const periods = '10.2027 11.2027 / 12.2026 1.2027 / 1.2027 12.2026 / 12.2025 12.2026 12.2027 / 2026.52 2027.01 / 2027.003 2027.001 2027.002 / 2027.2001 2027.2002';
+  for (const cells of periods.split(' / ')) assert.equal(asked('EURUSD', cells.split(' ')), false, cells);
+  for (const cells of ['1.1985 1.2010 1.1992', '1.1985 1.1992', '1.2010 1.1990', '1950.25 1987.50', '2027.27 2025.27']) assert.equal(asked('EURUSD', cells.split(' ')), true, cells);
+  check([
+    ['Ware;Weight oz;Preis;Volumen / A;12.5;12,50;1.236 / B;7.25;9,75;2.871', 'Ware A, Weight oz 12.5, Preis 12.5, Volumen 1236 ?'],
+    ['Datum;EURUSD;Preis;Gewicht / 2027-02-01;1.1985;12,50;1.236 / 2027-02-02;1.2010;13,75;3.423 / 2027-02-03;1.1992;11,80;2.871', 'EURUSD 1.1985, Preis 12.5, Gewicht 1236 ?'],
+  ]);
+});
+
 test('1.234 or 1234: the forms that nobody can see come out as the README says', () => check([
   // The sign that is meant stands in no cell: 1234, 1.234 and 1.085.
   ['Date,Umsatz / 2027-01-13,1.234 / 2027-01-14,2.500', 'Umsatz 1.234'],
@@ -457,6 +479,10 @@ test('1.234 or 1234: the forms that nobody can see come out as the README says',
   ['Subnet;Latency / 10.200.100;1.250 / 10.200.110;2.310', 'Subnet 10200100, Latency 1250'],
   // Between commas a list among words is common: beside a sure point it raises no question.
   ['Objekt,Miete,Preis,Umsatz / A,"ab 22,50",12.50,1.234 / B,"ab 32,50",9.99,2.345', 'Objekt A, Miete ab 22,50, Preis 12.5, Umsatz 1.234'],
+  // Numbers that happen to go on like chapters under a name for them, a rate that hardly moves or stands alone.
+  ['Ware;Weight oz;Preis;V / A;12.25;12,50;1.236 / B;12.5;9,75;2.871', 'Ware A, Weight oz 12.25, Preis 12.5, V 1236 ?'],
+  ['Ware;Weight oz;Preis;V / A;12.2;12,50;1.236 / B;12.5;9,75;2.871', 'Ware A, Weight oz 12.2, Preis 12.5, V 1236'],
+  ['Datum;EURUSD;Preis;V / 2027-02-01;1.1985;12,50;1.236 / 2027-02-02;1.1986;9,75;2.871', 'EURUSD 1.1985, Preis 12.5, V 1236'],
   // More cells with a wrong sign than open ones.
   ['Date;Umsatz;Preis / 2027-01-13;0.5;12,50 / 2027-01-14;0.7;9,99 / 2027-01-15;1.234;8,25', 'Umsatz 0.5, Preis 12.5'],
 ]));
@@ -659,12 +685,17 @@ function read(f, options) {
   return { csv, warnings, columns };
 }
 
-/** Written like a month, a week or a number with its year, which show nothing: 10.2027, 2027.27, 2027.001. A rate may be 1.2045. */
+/** Written like a month, a week or a number with its year: 10.2027, 2027.27, 2027.001. A rate may be 1.2045. */
 const PERIOD = /^(?:(?:0?[1-9]|[1-4]\d|5[0-3])\.(?:19|20)\d\d|(?:19|20)\d\d\.(?:0?[1-9]|[1-4]\d|5[0-3]|\d{3,}))$/;
 /** The decimal sign that anybody can see in a cell, or null: 0.5 shows a point, 1.234.567 a comma, 1.234 nothing. */
 function signIn(cell) {
-  const s = cell.replace(/[^\d.,]/g, ''); if (!/[.,]/.test(s) || !/\d/.test(s) || /^[1-9]\d{0,2}[.,]\d{3}$/.test(s) || PERIOD.test(s)) return null;
+  const s = cell.replace(/[^\d.,]/g, ''); if (!/[.,]/.test(s) || !/\d/.test(s) || /^[1-9]\d{0,2}[.,]\d{3}$/.test(s)) return null;
   const last = /[.,](?=\d*$)/.exec(s)[0]; const thousands = s.split(last).length > 2; return thousands === (last === ',') ? '.' : ',';
+}
+/** Whether the points of a column look like nothing but months with their year: the years of two lines that follow each other are next to each other. */
+function likeMonths(texts) {
+  const cells = texts.filter((t) => signIn(t) === '.'); const year = (t) => Number(/(?:19|20)\d\d/.exec(t)[0]);
+  return cells.every((t) => PERIOD.test(t)) && cells.every((t, i) => !i || Math.abs(year(t) - year(cells[i - 1])) < 2);
 }
 /**
  * The only files that are left out: the sign with which a column is meant stands in no cell but the odd ones, nor does a 950 above
@@ -672,7 +703,7 @@ function signIn(cell) {
  */
 function canBeSeen(f, name) {
   const { mark, group } = f.way; const texts = (columns) => columns.flatMap((c) => c.cells.filter(([, , odd]) => !odd).map(([, t]) => t));
-  if (texts(f.columns).some((t) => signIn(t) === mark)) return true;
+  if (f.columns.some((c) => { const all = texts([c]); return all.some((t) => signIn(t) === mark) && !(mark === '.' && likeMonths(all)); })) return true;
   if (group !== '.' && group !== ',') return group !== '' && texts(f.columns).some((t) => new RegExp(`\\d${group}\\d{3}`).test(t));
   const own = texts(f.columns.filter((c) => c.name === name)); return own.some((t) => /^[1-9]\d\d$/.test(t)) && own.some((t) => t.includes(group));
 }
@@ -724,6 +755,16 @@ test('no column of points and no column of accounts answers for another one', ()
       // Accounts under a name that does not tell it say that the point in 1.250 parts thousands: README, what nobody can see.
       if (!(g.columns.some((x) => x.name === 'Account #') && f.columns.find((x) => x.name === name).cells.some(([, t]) => /\d\.\d{3}(?!\d)/.test(t)))) faults.push(about(`${name}, ${f.way.name}`, r));
     }
+  }
+  none(faults);
+});
+
+test('a name for chapters takes no question away from numbers that go down, beside prices that people wrote with a comma', () => {
+  const { file, beside } = maker(SEED + 9); const faults = []; const names = ['Weight oz', 'Account', 'Mach number', 'Raum', 'Kostenstelle (2)'];
+  for (let n = 0; n < FILES; n += 1) {
+    const f = file(false); if (f.way.mark !== '.' || f.days.length < 2) continue; const [top, step] = [[98, 1.37], [8, 0.13], [912, 2.25]][n % 3];
+    const r = read(beside(beside(f, 'Preis', (i) => `${12 + (i % 7)},50`), names[n % names.length], (i) => (top - step * i).toFixed(2)));
+    for (const [name, c] of r.columns) if (!c.right && !c.named) faults.push(about(`${name}, ${f.way.name}`, r));
   }
   none(faults);
 });
