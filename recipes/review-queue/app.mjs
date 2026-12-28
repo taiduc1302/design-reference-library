@@ -45,6 +45,7 @@ const clean = (v) => (Number.isInteger(v) ? v : Number(v.toPrecision(15))); // w
 const parts = (v) => String(v).match(/^(-?\d+)(?:\.(\d+))?(?:e([+-]\d+))?$/); const digits = (v) => { const [, , after = '', e = 0] = parts(v); return Math.max(0, after.length - Number(e)); };
 /** A number counted in steps of so many decimals. Whole steps are exact, fractions in a computer are not: 3489008.91 − 3489008.90 is one step of 0.01, and as fractions 0.0100000002. */
 const inSteps = (v, places) => { const [, before, after = '', e = 0] = parts(v); return BigInt(before + after) * 10n ** BigInt(places + Number(e) - after.length); };
+const less = (a, b) => (a === b ? 0 : a < b ? -1 : 1); const further = ([m, n], [k, l]) => less(k * n, m * l); // the larger of two parts, [difference, value it is a part of] in whole steps, stands first
 const round = (v, places) => Math.round(Number((v * 10 ** places).toPrecision(15))) / 10 ** places; // half away from zero; 28.499999999999996 is a half that the computer missed
 const places = (v) => Math.min(digits(v), 15, Math.max(6, 1 - Math.floor(Math.log10(Math.abs(v))))); // six decimals at most, but two digits of a number that is smaller than that
 /** The fewest decimals, from so many on, with which a number does not read like nothing where it is something, nor like the limit where it lies beyond it: 2.04 % beside 2 % allowed is not printed as 2.0 %. */
@@ -77,9 +78,9 @@ function compare(c, at, own) {
     const [a, b] = [inSteps(first, deep), inSteps(value, deep)]; const over = percent ? far(a - b) * 100n * 10n ** BigInt(deep) > room * far(b) : far(a - b) > room; const amount = Number(`${a - b}e-${deep}`);
     const part = Math.abs(amount / value) * 100; const share = amount === 0 ? 0 : Number.isFinite(part) ? part : null; const p = share === null || (amount !== 0 && round(share, 6) === 0) ? null : enough(share, 1, percent ? limit : null, over); // what would read 0.000000 %, or is a part of nothing, is told as an amount only
     const long = enough(amount, from, percent ? null : limit, over) ?? 15; const shown = (signed) => withUnit(write(amount, long, signed), c.unit);
-    return { over, amount, share, gap: p === null ? say('differenceOnly', { amount: shown(true) }) : say('difference', { amount: shown(true), share: withUnit(write(amount < 0 ? -share : share, p, true), '%') }), bare: percent && p !== null ? withUnit(write(share, p), '%') : withUnit(write(Math.abs(amount), long), c.unit), parted: [far(a - b), far(b)], excess: amount === 0 ? 0 : Math.abs(amount) / (percent ? (limit / 100) * Math.abs(value) : limit) };
+    return { over, amount, share, gap: p === null ? say('differenceOnly', { amount: shown(true) }) : say('difference', { amount: shown(true), share: withUnit(write(amount < 0 ? -share : share, p, true), '%') }), bare: percent && p !== null ? withUnit(write(share, p), '%') : withUnit(write(Math.abs(amount), long), c.unit), parted: a === b ? [0n, 1n] : [far(a - b), far(b)] };
   });
-  const worst = rest.filter((r) => r.amount !== undefined).sort((x, y) => y.over - x.over || (x.excess === y.excess ? 0 : x.excess < y.excess ? 1 : -1))[0] ?? null;
+  const worst = rest.filter((r) => r.parted).sort((x, y) => (percent ? further(x.parted, y.parted) : less(y.parted[0], x.parted[0])))[0] ?? null; // by what the tolerance counts
   return { ...told, rest, worst, allowed: percent ? withUnit(write(limit), '%') : write(limit), made: [c.unit ?? '', kind, limit] };
 }
 /** What stands on the page about a value and about a source, for the panel and for the search. */
@@ -88,8 +89,9 @@ const whence = (it, v) => { const s = it.sources[v.from - 1]; return s ? joined(
 /** A text without accents, raised figures, marks of direction and capitals, so that "m2" finds "m²" and "-14" finds "−14". */
 const fold = (s) => s.normalize('NFKD').replace(/[\p{M}\p{Cf}]/gu, '').replaceAll('−', '-').toLowerCase(); const plain = (html) => { const t = document.createElement('template'); t.innerHTML = html.replaceAll('<', ' <'); return t.content.textContent; };
 const seen = new Set(); const spelt = { id: new Map(), kind: new Map(), person: new Map() };
-/** Two items that mean the same id, kind or person write it the same way: a space too many or another capital would make two of it that a reader cannot tell apart. */
-const alike = (key, v, where) => { const plain = v.trim().replace(/\s+/g, ' '); const k = key === 'id' ? plain : plain.toLowerCase(); const was = spelt[key].get(k); if (was !== undefined && was !== v) fail(`${where} is ${JSON.stringify(v)}, and another item writes ${JSON.stringify(was)}; write it the same way in both places${key === 'id' ? ', or give one of them another id' : ''}`); spelt[key].set(k, v); };
+const unseen = (v) => JSON.stringify(v).replace(/[\u00a0\u0300-\u036f\p{Cf}]/gu, (c) => `\\u${c.codePointAt(0).toString(16).padStart(4, '0')}`); // signs that nobody sees, by their numbers
+/** Two items that mean the same id, kind or person write it the same way: a space too many, another capital or a sign that nobody sees would make two of it that a reader cannot tell apart. */
+const alike = (key, v, where) => { const k = v.normalize('NFC').replace(/\p{Cf}/gu, '').replace(/\s+/g, ' ').trim().toLowerCase(); const was = spelt[key].get(k); if (was !== undefined && was !== v) fail(`${where} is ${unseen(v)}, and another item writes ${unseen(was)}; write it the same way in both places${key === 'id' ? ', or give one of them another id' : ''}`); spelt[key].set(k, v); };
 const sameVersion = (v) => v.trim().toLowerCase().replace(/\d+/g, (n) => n.replace(/^0+(?=\d)/, ''));
 const items = many(page.items, 'items').map((given, i) => {
   const at = `items[${i}]`; only(given, at, ['id', 'title', 'kind', 'person', 'due', 'waits', 'found', 'sources', 'compare', 'picture', 'diagram', 'history']); for (const k of ['id', 'title', 'kind', 'person']) text(given[k], `${at}.${k}`); if (seen.has(given.id)) fail(`${at}.id is "${given.id}", and so is that of another item; marks are kept by it`); seen.add(given.id); for (const k of ['id', 'kind', 'person']) alike(k, given[k], `${at}.${k}`);
@@ -110,11 +112,11 @@ const items = many(page.items, 'items').map((given, i) => {
   // What the search looks through: all that the page shows of the item, and its numbers also without signs between the thousands.
   it.words = fold([it.id, it.title, it.kind, it.person, it.due ? dated(it.due) : '', it.waits, why, ...found, ...(c ? c.values.flatMap((v, k) => [v.label, shownValue(it, v), String(v.value ?? ''), whence(it, v), k ? c.rest[k - 1].gap : '']) : []), ...sources.flatMap((s) => [s.id, s.now.title, whereIn(s), nowLine(s)]), it.picture?.alt, it.picture?.caption, sketch, ...history.flatMap((h) => [dated(h.date), h.text])].filter(Boolean).join('\n')); return it;
 });
-const rank = (it) => page.groups.findIndex((g) => g.id === it.group); const less = (a, b) => (a === b ? 0 : a < b ? -1 : 1);
-/** How far an item is apart, as [difference, value it is a part of] in whole steps: what is the same in per cent is the same here to the last digit. Without a comparison it is less than nothing, a part of nothing and another text are more than any number. */
-const part = (it) => { const w = it.compared?.worst; return !w ? [-1n, 1n] : w.parted ? (w.amount === 0 ? [0n, 1n] : w.parted) : [1n, 0n]; }; const further = (a, b) => { const [[m, n], [k, l]] = [part(a), part(b)]; return less(k * n, m * l); };
+const rank = (it) => page.groups.findIndex((g) => g.id === it.group);
+/** How far an item is apart: what is the same in per cent is the same here to the last digit. Without a comparison it is less than nothing, a part of nothing and another text are more than any number. */
+const part = (it) => { const w = it.compared?.worst; return !w ? [-1n, 1n] : w.parted ?? [1n, 0n]; };
 // The order: the group, then the day it is needed (without one last), then the larger difference, then as in the file. A mark does not move an item.
-items.sort((a, b) => less(rank(a), rank(b)) || less(a.due ?? '9999', b.due ?? '9999') || further(a, b) || a.i - b.i); const byId = new Map(items.map((it) => [it.id, it]));
+items.sort((a, b) => less(rank(a), rank(b)) || less(a.due ?? '9999', b.due ?? '9999') || further(part(a), part(b)) || a.i - b.i); const byId = new Map(items.map((it) => [it.id, it]));
 
 // ------------------------------------------------------------------ the marks: in this browser only
 const store = `review-queue ${location.pathname.replace(/[^/]*$/, '')} ${page.store}`; let marks = new Map(); let keeps = true;
@@ -159,7 +161,7 @@ const panel = make('aside', { className: 'panel', tabIndex: -1 }, make('div', { 
 const left = make('div', { className: 'left', tabIndex: -1 }, tools, said, queue); const covered = [head, odd, left]; const main = make('main', {}, head, odd, make('div', { className: 'both' }, left, panel), veil, heard); document.body.append(main);
 
 // ------------------------------------------------------------------ the evidence of one item
-const section = (title, ...inside) => make('section', {}, make('h3', { textContent: title }), ...inside); let drawing = null; let drawn = null;
+const section = (title, ...inside) => make('section', {}, make('h3', { textContent: title }), ...inside); let drawing = null; let drawn = null; let last; // the item in the panel, and the one that was there last
 function values(it) {
   const c = it.compared; if (!c) return section(say('values'), make('p', { textContent: say('nothing') })); const from = (v) => (v.from ? make('span', { className: 'from', textContent: whence(it, v) }) : null); const gap = (r) => (r?.gap ? make('span', { className: r.over ? 'gap over' : 'gap' }, icon(r.over ? ICON.outside : ICON.inside), r.gap) : null);
   return section(say('values'), make('dl', { className: 'values' }, ...c.values.map((v, i) => make('div', {}, make('dt', { textContent: v.label }), make('dd', {}, make('strong', { textContent: shownValue(it, v), className: v.value === null ? 'unknown' : '' }), from(v), gap(c.rest[i - 1]))))), make('p', { className: `verdict ${it.group}` }, icon(ICON[it.group], 18), make('span', { textContent: it.why })), c.words || !c.worst ? null : make('p', { className: 'small', textContent: say('how', { first: c.values[0].label }) }));
@@ -177,9 +179,9 @@ function evidence(it) {
 // Is there room for the panel beside the list? The paper of a printer has none, but what is open on the screen is to be printed, so paper is not asked.
 const room = matchMedia('(min-width: 60rem) and (min-height: 36rem)'); const printing = matchMedia('print'); let beside = room.matches; const visible = () => items.filter((it) => !rows.get(it.id).box.hidden);
 /** The item in the panel: the chosen one; beside the list else the first of the list. */
-const chosen = () => byId.get(view.item) ?? (beside ? visible()[0] : undefined); const later = (some) => { const it = chosen(); const rest = some.filter((x) => x !== it); return rest.find((x) => items.indexOf(x) > items.indexOf(it)) ?? rest[0]; };
-/** What still waits for a look: what has no mark, and what has changed since its mark. The way to the old marks goes on where the filters end. */
-const nextWaiting = () => later(visible().filter((x) => stateOf(x) === 'waiting' || stale(x))); const nextOld = () => later(visible().filter(stale)) ?? later(items.filter(stale)) ?? items.find(stale); const showAll = () => { Object.assign(view, { state: '', kind: '', person: '', q: '' }); search.value = ''; draw(); };
+const chosen = () => byId.get(view.item) ?? (beside ? visible()[0] : undefined); const later = (some) => { const it = chosen() ?? last; const rest = some.filter((x) => x !== it); return rest.find((x) => items.indexOf(x) > items.indexOf(it)) ?? rest[0]; };
+/** What still waits for a look: what has no mark, and what has changed since its mark. The way to the old marks goes through all of them in the order of the list, whatever the filters show. */
+const nextWaiting = () => later(visible().filter((x) => stateOf(x) === 'waiting' || stale(x))); const nextOld = () => { const past = items.filter(stale); return later(past) ?? past[0]; }; const showAll = () => { Object.assign(view, { state: '', kind: '', person: '', q: '' }); search.value = ''; draw(); };
 /** The list goes to the open item when somebody comes to that by another way than its row. */
 const follow = () => { const it = chosen(); if (beside && it) rows.get(it.id).row.scrollIntoView({ block: 'nearest' }); };
 const fits = (it, but) => (but === 'state' || !view.state || stateOf(it) === view.state) && (but === 'kind' || !view.kind || it.kind === view.kind) && (but === 'person' || !view.person || it.person === view.person); const found = (it, asked) => asked.every((w) => it.words.includes(w) || fold(`${marks.get(it.id)?.note ?? ''}\n${stale(it) ? say('changed') : ''}`).includes(w));
@@ -194,7 +196,7 @@ function draw() {
 function showPanel() {
   const it = chosen(); const over = Boolean(it) && !beside; panel.hidden = !it; veil.hidden = !over; document.documentElement.classList.toggle('beside', beside); document.documentElement.classList.toggle('covered', over); for (const e of covered) e.inert = over; if (over) { panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); } else { panel.removeAttribute('role'); panel.removeAttribute('aria-modal'); }
   const shown = visible(); const at = shown.indexOf(it); const stop = at < 0 ? shown[0] : it; for (const x of items) { const { row } = rows.get(x.id); row.tabIndex = x === stop ? 0 : -1; if (x === it) row.setAttribute('aria-current', 'true'); else row.removeAttribute('aria-current'); } if (!it) { drawn = null; return; }
-  if (drawn !== it) { name.replaceChildren(make('span', { className: 'id', textContent: it.id }), ' ', it.title); evidence(it); drawn = it; note.value = marks.get(it.id)?.note ?? ''; }
+  if (drawn !== it) { name.replaceChildren(make('span', { className: 'id', textContent: it.id }), ' ', it.title); evidence(it); drawn = last = it; note.value = marks.get(it.id)?.note ?? ''; }
   const m = marks.get(it.id); if (document.activeElement !== note) note.value = m?.note ?? ''; paper.textContent = m?.note.trim() ?? ''; paper.parentNode.hidden = !paper.textContent; place.textContent = at < 0 ? say('notShown') : say('position', { n: (at + 1).toLocaleString(lang), all: shown.length.toLocaleString(lang) }); steps[0].disabled = !neighbour(-1); steps[1].disabled = !neighbour(1);
   for (const { s, b } of buttons) b.setAttribute('aria-pressed', String(m?.state === s)); foot.dataset.state = stateOf(it); note.placeholder = ['returned', 'held'].includes(m?.state) ? say('sayWhy') : ''; after.textContent = m?.state ? say('marked', { date: TIME.format(new Date(m.at)) }) : ''; since.hidden = !stale(it); undo.hidden = !m?.state; onward.hidden = !nextWaiting();
 }
