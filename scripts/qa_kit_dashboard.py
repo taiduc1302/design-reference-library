@@ -1216,10 +1216,16 @@ def hostile(browser, base, report, only):
             continue
         name = slug(case['id'])
         paths = {}
-        for side, q in (('plain', ''), ('hostile', '&hostile=1')):
-            paths[side] = OUT / f'hostile-{name}-{side}.png'
-            shot(browser, f"{base}{HARNESS}?case={case['id']}&state={case['state']}&side=kit{q}", case['size'], paths[side], motion=case['motion'], settle=case['settle'], dpr=1)
-        pct, max_diff = compare(paths['plain'], paths['hostile'], OUT / f'hostile-{name}.png')
+        # Firefox now and then draws the same page with other shades (also twice without the stylesheet), so there a pair that differs
+        # is taken again, twice at most: what the stylesheet changes differs in every pair.
+        for again in range(3 if browser.browser_type.name == 'firefox' else 1):
+            for side, q in (('plain', ''), ('hostile', '&hostile=1')):
+                paths[side] = OUT / f'hostile-{name}-{side}.png'
+                shot(browser, f"{base}{HARNESS}?case={case['id']}&state={case['state']}&side=kit{q}", case['size'], paths[side], motion=case['motion'], settle=case['settle'], dpr=1)
+            pct, max_diff = compare(paths['plain'], paths['hostile'], OUT / f'hostile-{name}.png')
+            if pct == 0 and max_diff == 0:
+                break
+            print(f"host {case['id']:34} pair {again + 1} differs: {pct:.2f} %, max {max_diff}")
         report['hostile_css'].append({'case': case['id'], 'diff_pct': pct, 'max_channel_diff': max_diff})
         print(f"host {case['id']:34} diff {pct:5.2f} %  max {max_diff}")
         if pct > 0 or max_diff > 0:
