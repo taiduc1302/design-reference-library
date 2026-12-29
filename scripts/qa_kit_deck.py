@@ -58,11 +58,15 @@ def comes(page, state):
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    results = []
+    results, skipped = [], []
 
     def check(name, ok, detail=''):
         results.append({'check': name, 'pass': bool(ok), 'detail': str(detail)})
         print(f"{'PASS' if ok else 'FAIL'} {name}{'' if ok else f': {detail}'}")
+
+    def not_run(name, why):  # only Chromium can be asked: said and counted, never as passed
+        skipped.append(name)
+        print(f'NOT_RUN {name}: {why}')
 
     first = {'layout': 'title', 'title': 'A'}
     inputs = {
@@ -197,8 +201,10 @@ def main() -> None:
             check(f'{width}: the number of a step lies in the middle of its line, the text under a figure keeps its distance', abs(step + 1.5) < 0.5 and gap >= 12, (step, gap))
             page.screenshot(path=str(OUT / f'read-{width}.png'), full_page=True)
             page.close()
+        swipes, tap = 'a swipe to the left goes on, to the right back, up and down nothing', 'a tap brings the bar back'
+        real = browser.browser_type.name == 'chromium'
         page = open_page(1024, 700, has_touch=True)
-        finger = page.context.new_cdp_session(page)
+        finger = page.context.new_cdp_session(page) if real else None
 
         def swipe(x, y, to_x, to_y, steps=10):  # through the browser's own input, which may take the gesture away for scrolling
             finger.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': y}]})
@@ -207,11 +213,15 @@ def main() -> None:
             finger.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
             page.evaluate(FRAMES)
             return page.evaluate('window.deck.player.index')
-        went = [swipe(800, 300, 300, 310), swipe(800, 300, 300, 290), swipe(300, 300, 800, 300), swipe(500, 200, 520, 600)]
-        check('a swipe to the left goes on, to the right back, up and down nothing', went == [1, 2, 1, 1], went)
-        faded = comes(page, f"{FADED} === '0'")
-        swipe(500, 300, 500, 300, 0)
-        check('a tap brings the bar back', faded and comes(page, f"{FADED} === '1'") and page.evaluate('window.deck.player.index') == 1, faded)
+        if real:
+            went = [swipe(800, 300, 300, 310), swipe(800, 300, 300, 290), swipe(300, 300, 800, 300), swipe(500, 200, 520, 600)]
+            check(swipes, went == [1, 2, 1, 1], went)
+            faded = comes(page, f"{FADED} === '0'")
+            swipe(500, 300, 500, 300, 0)
+            check(tap, faded and comes(page, f"{FADED} === '1'") and page.evaluate('window.deck.player.index') == 1, faded)
+        else:
+            for name in (swipes, tap):
+                not_run(name, 'only Chromium takes touches as a screen sends them')
         page.close()
 
         # A number stands at the right end of its cell and a text at the left of the next one: without a gap the two read as one word.
@@ -291,13 +301,14 @@ def main() -> None:
         for width in (1280, 2560):
             page = browser.new_page(viewport={'width': width, 'height': width * 9 // 16})
             page.goto((OUT / 'charts.html').as_uri(), wait_until='load')
-            seen = []
+            seen, styled = [], []
             for i in range(4):
                 page.evaluate('document.fonts.ready')
                 seen.append(page.evaluate("""() => { const c = document.querySelector('[data-current] .kk-canvas').getBoundingClientRect(); const e = document.querySelector('[data-current] .kc svg, [data-current] .cty-bc, [data-current] img'); const r = e.getBoundingClientRect(); const t = e.querySelector('text, .cty-bc__cat'); return [r.width / c.width, r.height / c.height, r.bottom < c.bottom, t ? t.getBoundingClientRect().height / c.height : 1].map((v) => (v === true ? v : Math.round(v * 100) / 100)); }"""))
                 page.screenshot(path=str(OUT / f'chart-{i + 1}-{width}.png'))
+                styled.append(page.evaluate(STYLED))  # on every slide: Safari's engine lets go of a typeface that is on no slide in view
                 page.keyboard.press('ArrowRight')
-            check(f'{width}: charts of the chart kit are drawn with their styles', page.evaluate(STYLED) == ['none', 'flex', True], page.evaluate(STYLED))
+            check(f'{width}: charts of the chart kit are drawn with their styles', all(s[:2] == ['none', 'flex'] for s in styled) and any(s[2] for s in styled), styled)
             page.evaluate("location.hash = '#slide-2'")
             page.wait_for_function("document.querySelector('[data-current] .cty-bc__cat')")
             cut = page.evaluate("[...document.querySelectorAll('.cty-bc__cat')].map((e) => [e.textContent, e.scrollHeight, e.clientHeight]).filter((e) => e[1] > e[2])")
@@ -308,9 +319,9 @@ def main() -> None:
         browser.close()
     server.shutdown()
     failed = sum(not r['pass'] for r in results)
-    (OUT / 'report.json').write_text(json.dumps({'chromium': version, 'checks': results}, indent=2), encoding='utf-8')
-    print(f'{len(results)} checks, {failed} failure(s)')
-    sys.exit(1 if failed or len(results) < 55 else 0)
+    (OUT / 'report.json').write_text(json.dumps({browser.browser_type.name: version, 'checks': results, 'not_run': skipped}, indent=2), encoding='utf-8')
+    print(f'{len(results)} checks, {failed} failure(s), {len(skipped)} not run in this browser')
+    sys.exit(1 if failed or len(results) + len(skipped) < 55 else 0)
 
 
 if __name__ == '__main__':

@@ -1734,7 +1734,7 @@ def main() -> None:
         low = page.evaluate(INK)['out']
         check('pictures: the chart keeps the colours of the picture, which has one look', not low and page.locator('[data-picture] svg text').count() > 9, low[:4])
         page.close()
-        for name in ('dashboard', 'calculator', 'public-site'):  # the kits of these are dark by themselves
+        for name in ('dashboard', 'calculator', 'public-site', 'project-page'):  # the kits of these are dark by themselves
             page = dark(name, 'dark', viewport={'width': 794, 'height': 900})
             page.emulate_media(media='print')
             low = page.evaluate(CONTRAST)['out'] + page.evaluate(INK)['out']
@@ -1830,7 +1830,7 @@ def main() -> None:
     failed = sum(not r['pass'] for r in results)
     (OUT / 'report.json').write_text(json.dumps({'chromium': version, 'checks': results}, indent=2), encoding='utf-8')
     print(f'{len(results)} checks, {failed} failure(s)')
-    sys.exit(1 if failed or len(results) < 4 * len(recipes) + 192 + len(FILES) + len(WRONG) + len(DUE) else 0)
+    sys.exit(1 if failed or len(results) < 4 * len(recipes) + 193 + len(FILES) + len(WRONG) + len(DUE) else 0)
 
 
 if __name__ == '__main__':

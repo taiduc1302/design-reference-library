@@ -486,7 +486,12 @@
   .wopd .wk-card { flex: 1 1 160px; min-height: 140px; }
   .wopd .wk-val { font-size: 30px; }
   .wopd-v[data-visual='viewMode'], .wopd-v[data-visual='prodMetric'] { order: 2; height: 40px; }
-  .wopd-v[data-visual='waffle'] { order: 3; background: #fff; border-radius: 12px; height: 340px; overflow: hidden; }
+  /* the card grows with a long country name: the slides share one cell instead of lying in a box of fixed height, which cut the name */
+  .wopd-v[data-visual='waffle'] { order: 3; background: #fff; border-radius: 12px; height: auto; min-height: 340px; display: flex; overflow: hidden; }
+  .wopd .wf-card { height: auto; }
+  .wopd .wf-carousel { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .wopd .wf-slide { position: relative; inset: auto; grid-area: 1 / 1; }
+  .wopd .wf-mini { padding-block: 3px; } /* with the 8 px of the wide page a card of short names would grow too */
   .wopd .wf-sl-labels { display: none; }
   .wopd-v[data-visual='volume'] { order: 4; height: 340px; }
   .wopd-v[data-visual='tabular'] { order: 1; height: 560px; }

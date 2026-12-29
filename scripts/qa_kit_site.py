@@ -18,6 +18,8 @@ from threading import Thread
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
+
+from qa_local_pages import tab_takes_links
 from pypdf import PdfReader
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -77,11 +79,15 @@ def drawing(address: str) -> str:
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    results = []
+    results, skipped = [], []
 
     def check(name, ok, detail=''):
         results.append({'check': name, 'pass': bool(ok), 'detail': str(detail)})
         print(f"{'PASS' if ok else 'FAIL'} {name}{'' if ok else f': {detail}'}")
+
+    def not_run(name, why):  # only Chromium can be asked: said and counted, never as passed
+        skipped.append(name)
+        print(f'NOT_RUN {name}: {why}')
 
     made = subprocess.run(['node', '--input-type=module', '-e', MAKE], cwd=ROOT, capture_output=True, text=True, encoding='utf-8')
     if made.returncode:
@@ -110,7 +116,8 @@ def main() -> None:
                 page.wait_for_timeout(800)
             else:
                 page.goto(f'{base}/index.html', wait_until='networkidle')
-            page.evaluate('document.fonts.ready')
+            if options.get('java_script_enabled', True):  # without script Firefox never answers a question that waits
+                page.evaluate('document.fonts.ready')
             return page
 
         for which in ('light', 'article', 'odd', 'gallery', 'offers', 'mixed'):
@@ -136,12 +143,16 @@ def main() -> None:
         page = open_page('light')
         marks = page.evaluate("[...document.querySelectorAll('header, main, footer, nav')].map((e) => e.tagName + (e.getAttribute('aria-label') ?? ''))")
         check('landmarks', page.get_by_role('banner').count() == 1 and page.get_by_role('main').count() == 1 and page.get_by_role('contentinfo').count() == 1 and page.get_by_role('navigation', name='Main').count() == 1 and page.get_by_role('navigation', name='Footer').count() == 1, marks)
-        page.keyboard.press('Tab')
-        first = page.evaluate("[document.activeElement.className, document.activeElement.getBoundingClientRect().top >= 0]")
-        page.keyboard.press('Enter')
-        page.keyboard.press('Tab')
-        after = page.evaluate('document.activeElement.textContent')
-        check('the first Tab offers the way past the head', first == ['ku-skip', True] and after == 'See the lines', (first, after))
+        links = tab_takes_links(browser)
+        if links:
+            page.keyboard.press('Tab')
+            first = page.evaluate("[document.activeElement.className, document.activeElement.getBoundingClientRect().top >= 0]")
+            page.keyboard.press('Enter')
+            page.keyboard.press('Tab')
+            after = page.evaluate('document.activeElement.textContent')
+            check('the first Tab offers the way past the head', first == ['ku-skip', True] and after == 'See the lines', (first, after))
+        else:
+            not_run('the first Tab offers the way past the head', 'Tab leaves out links in this browser')
         shift = page.evaluate("new Promise((ok) => { let s = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) s += e.value; }).observe({ type: 'layout-shift', buffered: true }); setTimeout(() => ok(s), 300); })")
         check('pictures keep their place while they load', shift < 0.01, shift)
         summary = page.get_by_text('Can I take my dog?')
@@ -155,13 +166,13 @@ def main() -> None:
         check('pictures of rows take nearly half of the row', len(shares) == 2 and min(shares) > 0.4, shares)
         page.evaluate('document.activeElement.blur()')
         if browser.browser_type.name == 'firefox':
-            page.evaluate("location.hash = ''")  # Firefox starts every round of Tab at the section the address names, not at the top
+            page.locator('.ku-skip').focus()  # Firefox starts every round of Tab at the section the address names, not at the top
         rings = {}
         for _ in range(40):
             page.keyboard.press('Tab')
             kind, ring = page.evaluate("(() => { const e = document.activeElement; const s = getComputedStyle(e); return [e.className || e.tagName, s.outlineStyle === 'solid' && parseFloat(s.outlineWidth) >= 2]; })()")
             rings[kind] = rings.get(kind, True) and ring
-        check('whatever the Tab reaches has a ring', all(rings.get(k) for k in ('A', 'SUMMARY', 'ku-table', 'ku-first')) and all(v for k, v in rings.items() if k != 'BODY'), rings)
+        check('whatever the Tab reaches has a ring', all(rings.get(k) for k in ('SUMMARY', 'ku-table', *(('A', 'ku-first') if links else ()))) and all(v for k, v in rings.items() if k != 'BODY'), rings)
         page.emulate_media(media='print')
         page.wait_for_timeout(100)
         there = page.evaluate("[...document.querySelectorAll('.ku img, .ku-table')].map((e) => e.checkVisibility() && e.getBoundingClientRect().height > 20)")
@@ -249,19 +260,28 @@ def main() -> None:
             page.close()
 
         # Paper: nothing is cut off at the edge, no heading stands alone at the foot of a sheet, a dark page prints dark on white.
+        real = browser.browser_type.name == 'chromium'
+
         def sheets(which):
             page = open_page(which)
-            page.pdf(path=str(OUT / f'{which}.pdf'), format='A4', margin={k: '15mm' for k in ('top', 'right', 'bottom', 'left')})
+            if real:
+                page.pdf(path=str(OUT / f'{which}.pdf'), format='A4', margin={k: '15mm' for k in ('top', 'right', 'bottom', 'left')})
             heads = page.evaluate("[...document.querySelectorAll('h2, h3')].map((e) => e.textContent.trim())")
             page.emulate_media(media='print')
             ink = page.evaluate("[getComputedStyle(document.querySelector('.ku')).backgroundColor, getComputedStyle(document.querySelector('h1')).color]")
             page.close()
-            return [' '.join(s.extract_text().split()) for s in PdfReader(OUT / f'{which}.pdf').pages], heads, ink
+            return [' '.join(s.extract_text().split()) for s in PdfReader(OUT / f'{which}.pdf').pages] if real else [], heads, ink
         text, _, ink = sheets('offers')
         lost = [w for w in 'Ardent Kestrel Norden 13,100 Alder Fir January September December 12,234'.split() if w not in ' '.join(text)]
-        check('on paper: every column of every table', not lost, lost)
+        if real:
+            check('on paper: every column of every table', not lost, lost)
+        else:
+            not_run('on paper: every column of every table', 'only Chromium makes a PDF here')
         check('a dark page prints dark on white', ink == ['rgb(255, 255, 255)', 'rgb(27, 36, 48)'], ink)
         for which in ('light', 'article'):
+            if not real:
+                not_run(f'{which} on its sheets: no heading alone at the foot, no figure without its note', 'only Chromium makes a PDF here')
+                continue
             text, heads, _ = sheets(which)
             alone = [h for s in text[:-1] for h in heads if s.endswith(h)]  # the last sheet ends with the foot of the page, whose links have the same names
             split = [v for v, note in (('94.0 %', 'within five minutes'), ('412,000', 'more than the winter')) if which == 'light' and not any(v in s.replace('\u00a0', ' ') and note in s for s in text)]
@@ -291,9 +311,9 @@ def main() -> None:
         browser.close()
     server.shutdown()
     failed = sum(not r['pass'] for r in results)
-    (OUT / 'report.json').write_text(json.dumps({'chromium': version, 'checks': results}, indent=2), encoding='utf-8')
-    print(f'{len(results)} checks, {failed} failure(s)')
-    sys.exit(1 if failed or len(results) < 67 else 0)
+    (OUT / 'report.json').write_text(json.dumps({browser.browser_type.name: version, 'checks': results, 'not_run': skipped}, indent=2), encoding='utf-8')
+    print(f'{len(results)} checks, {failed} failure(s), {len(skipped)} not run in this browser')
+    sys.exit(1 if failed or len(results) + len(skipped) < 67 else 0)
 
 
 if __name__ == '__main__':

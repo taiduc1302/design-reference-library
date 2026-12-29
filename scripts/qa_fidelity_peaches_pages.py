@@ -577,6 +577,19 @@ def behaviour(browser, base, harness, report, block_foreign):
         }""")
         check(f'table of yields at {width} px: the names of the countries can be read, each heading is above its column', not found, '; '.join(found[:4]))
         pg.context.close()
+    # The dot charts: a country name of 40 letters breaks into several lines and must not be cut at the top of its card, nor the volume at its foot.
+    for width in (560, 521, 390, 320):
+        pg = browser.new_context(viewport={'width': width, 'height': 900}, reduced_motion='reduce').new_page()
+        pg.goto(f'{base}{DIR}/demo.html?state=longLabels&page=Production', wait_until='networkidle')
+        found = pg.evaluate("""() => {
+          const box = (e) => e.getBoundingClientRect(), room = box(document.querySelector('.wopd .wf-carousel'));
+          const minis = [...document.querySelectorAll('.wopd .wf-mini')];
+          if (!minis.some((m) => m.querySelector('.wf-name').textContent.length > 40)) return ['no long name'];
+          return minis.flatMap((m) => ['.wf-name', '.wf-vol', '.wf-ov-rank', '.wf-ov-bar'].map((q) => m.querySelector(q)).filter((e) => box(e).top < room.top - 0.5 || box(e).bottom > room.bottom + 0.5)
+            .map((e) => `${e.className} of ${m.querySelector('.wf-name').textContent}: ${Math.round(box(e).top - room.top)} to ${Math.round(box(e).bottom - room.top)} of ${Math.round(room.height)}`));
+        }""")
+        check(f'dot charts at {width} px: a long country name is whole, on the card and in its explanation', not found, '; '.join(found[:4]))
+        pg.context.close()
 
     for pname in ('Overview', 'Trade', 'Production', 'Tabular View'):
         shots = {}

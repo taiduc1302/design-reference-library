@@ -22,7 +22,7 @@ const map = mountMap(document.querySelector('#map'), {
 - `attribution? [{ text, href? }]`: always visible under the map.
 - `tiles? { url, minZoom?, maxZoom? }`: a background map as `https://…/{z}/{x}/{y}.png`, or a path of your own site that begins with `/` or `./`. Other placeholders such as `{s}` are refused. The map goes no closer than `maxZoom` and zooms out no further than `minZoom`; a view that needs more room to show everything has no background. **Then the reader's browser asks that server**, which sees the address and the place. Read the server's terms of use; `attribution` is required. Without tiles nothing is loaded.
 
-Options: `height` (420), `theme`, `labels`, `className`, `list: false`; `mountMap` returns `{ fit, goTo([lon, lat], zoom?), view, update, destroy }`. `update(input?, options?)` changes what you name and keeps the rest: earlier options, a view the reader has chosen, the keyboard focus, the opened list.
+Options: `height` (420), `theme` (`light`, `dark`, `auto`; on paper every map is light), `labels`, `className`, `list: false`; `mountMap` returns `{ fit, goTo([lon, lat], zoom?), view, update, destroy }`. `update(input?, options?)` changes what you name and keeps the rest: earlier options, a view the reader has chosen, the keyboard focus, the opened list.
 
 ## Use
 

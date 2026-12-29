@@ -188,7 +188,8 @@ TEXTS_JS = """(scope) => {
         const s = getComputedStyle(el);
         const b = el.getBoundingClientRect();
         const x = s.overflowX !== 'visible' && !el.ownerSVGElement, y = s.overflowY !== 'visible' && !el.ownerSVGElement;
-        const c = { l: x ? Math.max(up.l, b.left) : up.l, r: x ? Math.min(up.r, b.right) : up.r, t: y ? Math.max(up.t, b.top) : up.t, b: y ? Math.min(up.b, b.bottom) : up.b };
+        const edge = (side) => parseFloat(s[`border${side}Width`]) || 0; // what is cut ends inside the border: its line is no ground of the text
+        const c = { l: x ? Math.max(up.l, b.left + edge('Left')) : up.l, r: x ? Math.min(up.r, b.right - edge('Right')) : up.r, t: y ? Math.max(up.t, b.top + edge('Top')) : up.t, b: y ? Math.min(up.b, b.bottom - edge('Bottom')) : up.b };
         clips.set(el, c);
         return c;
     };
@@ -804,6 +805,8 @@ def filter_panel(browser, base, check):
     check('filter panel: an arrow key on the select changes the choice and reports the values', len(ev) == 1 and ev[0]['values'] == {'season': 'winter-2025', 'route': ['kestrel', 'tidewater']}, ev[-1:])
     check('filter panel: the summary follows the select', summary('season') == 'Winter 2025–26', summary('season'))
     page.keyboard.press('Tab')
+    if page.context.browser.browser_type.name == 'firefox' and page.evaluate("(() => { const e = document.activeElement; return e.matches('.kd-filter__list') && e.scrollHeight > e.clientHeight; })()"):
+        page.keyboard.press('Tab')  # Firefox stops at a list that scrolls, so that the arrow keys can move it
     first = page.evaluate("[document.activeElement.type, document.activeElement.value, document.activeElement.checked]")
     ring = page.evaluate("getComputedStyle(document.activeElement.nextElementSibling).outlineStyle")
     check('filter panel: Tab moves to the first checkbox, which shows a focus ring', first == ['checkbox', 'kestrel', True] and ring != 'none', f'{first} {ring}')
@@ -1094,7 +1097,7 @@ def blocks(browser, base, check, only):
                 let hit = 0; const n = 720;
                 for (let i = 0; i < n; i++) {{ const a = (i + 0.5) / n * 2 * Math.PI; const p = svg.createSVGPoint(); p.x = 50 + 43 * Math.sin(a); p.y = 50 - 43 * Math.cos(a);
                     if (arc) {{ const q = p.matrixTransform(svg.getScreenCTM()).matrixTransform(arc.getScreenCTM().inverse()); if (arc.isPointInStroke(q)) hit += 1; }} }}
-                const m = mark && (() => {{ const b = mark.getBBox(); const c = svg.createSVGPoint(); c.x = 50; c.y = 7; const at = c.matrixTransform(mark.getCTM()); const o = svg.createSVGPoint(); o.x = 50; o.y = 50; const mid = o.matrixTransform(svg.getCTM()); return (Math.atan2(at.x - mid.x, mid.y - at.y) / (2 * Math.PI) + 1) % 1; }})();
+                const m = mark && (() => {{ const b = mark.getBBox(); const c = svg.createSVGPoint(); c.x = 50; c.y = 7; const at = c.matrixTransform(mark.getScreenCTM()); const o = svg.createSVGPoint(); o.x = 50; o.y = 50; const mid = o.matrixTransform(svg.getScreenCTM()); /* Firefox leaves the scale of the viewBox out of the getCTM of the svg itself */ return (Math.atan2(at.x - mid.x, mid.y - at.y) / (2 * Math.PI) + 1) % 1; }})();
                 const v = ring.querySelector('.kd-ring__value'); const range = document.createRange(); range.selectNodeContents(v); const w = range.getBoundingClientRect().width; const inner = svg.getBoundingClientRect().width * 0.74;
                 return {{ name, painted: hit / n, want: Math.min(1, (input.value ?? 0) / (input.max ?? 100)), target: m, wantTarget: input.target == null ? null : input.target / (input.max ?? 100), text: v.textContent, fits: w <= inner }};
             }}); }}""")
