@@ -153,6 +153,11 @@
 @media (prefers-reduced-motion: reduce) {
   .ar-root [data-reveal], .ar-root .ar-gl-word-in { transition: none; opacity: 1; transform: none; clip-path: none; }
 }
+/* VF-06 addition: without script nothing reveals the texts of renderAssistedReport(), so they start visible */
+@media (scripting: none) {
+  .ar-root:not(.ar-ready) [data-reveal] { opacity: 1; transform: none; clip-path: none; }
+  .ar-root:not(.ar-ready) .ar-hl { background-size: 100% 72%; }
+}
 
 /* ==========================================================================
    page layout (index.html <style>)
@@ -275,6 +280,11 @@
 .ar-root .ar-kpi-delta { font-size: 0.82rem; color: var(--ar-accent); }
 .ar-root .ar-kpi-spark { height: 42px; margin-top: auto; }
 @media (max-width: 900px) { .ar-root .ar-kpis { grid-template-columns: repeat(2, 1fr); } }
+/* VF-06 addition: the source always has four tiles; one to three fill the strip, and an odd last tile fills its row */
+@media (min-width: 901px) {
+  .ar-root .ar-kpis.ar-few { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+}
+@media (max-width: 900px) { .ar-root .ar-kpis > .ar-kpi:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 
 /* giant divider words */
 .ar-root .ar-divider-word {
@@ -400,6 +410,11 @@
 .ar-root .ar-seg-card .ar-seg-bar i { display: block; height: 100%; background: var(--ar-accent-deep); border-radius: 2px; }
 @media (max-width: 1000px) { .ar-root .ar-seg-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 560px)  { .ar-root .ar-seg-grid { grid-template-columns: 1fr; } }
+/* VF-06 addition: the same for one to three segment cards */
+@media (min-width: 1001px) {
+  .ar-root .ar-seg-grid.ar-few { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+}
+@media (max-width: 1000px) { .ar-root .ar-seg-grid > .ar-seg-card:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 
 /* closing */
 .ar-root .ar-closing { text-align: center; padding: calc(var(--ar-section-y) * 1.15) 0; }
@@ -847,6 +862,26 @@
   .ar-root .ar-vo-arc .ar-prog { transition: opacity 0.4s; }
 }
 
+/* options.reducedMotion on a system that does not ask for it: the animations of this file stop too */
+.ar-root.ar-still .ar-grain, .ar-root.ar-still .ar-hero-cube, .ar-root.ar-still .ar-scroll-cue::after,
+.ar-root.ar-still .ar-btn-voice.ar-is-live .ar-bv-bars i, .ar-root.ar-still .ar-vo.ar-is-idle .ar-vo-bars i,
+.ar-root.ar-still .ar-vo-menu-hint .ar-dot, .ar-root.ar-still .ar-vo.ar-is-paused .ar-vo-ring { animation: none; }
+.ar-root.ar-still [data-reveal], .ar-root.ar-still .ar-gl-word-in { transition: none; opacity: 1; transform: none; clip-path: none; }
+.ar-root.ar-still .ar-hl { background-size: 100% 72%; }
+.ar-root.ar-still .ar-orbit { width: auto; height: auto; display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+.ar-root.ar-still .ar-orbit .ar-face3d { position: relative; transform: none !important; padding: 1.2rem 1.6rem; }
+
+/* options.repairSource: flaws of the source that its faithful copy keeps. The dot and the ring wait for the first movement of the
+   pointer; under reduced motion it never gets the class. A gradient clipped to the text, and the box of a sliding word, are cut
+   to a line lower than the letters, and as wide as the word, which a j, an accent or an f overhangs: room for tails and accents,
+   taken back from the margins so that nothing else moves. */
+.ar-root.ar-repaired:not(.ar-has-cursor) .ar-cur-dot, .ar-root.ar-repaired:not(.ar-has-cursor) .ar-cur-ring { display: none; }
+.ar-root.ar-repaired .ar-hero-display { padding: 0.16em 0.12em; margin: calc(0.5rem - 0.16em) -0.12em calc(1.6rem - 0.16em); }
+.ar-root.ar-repaired .ar-closing h2 { padding: 0.16em 0.12em; max-width: calc(16ch + 0.24em);
+  margin: calc(1rem - 0.16em) calc(max(0px, (100% - 16ch) / 2) - 0.12em) calc(1.4rem - 0.16em); }
+.ar-root.ar-repaired .ar-gl-word { padding: 0.12em; margin: -0.12em; }
+.ar-root.ar-repaired .ar-gl-word-in { clip-path: none !important; } /* the class of a shown element cuts to its line as well */
+
 /* forced colours (Windows High Contrast): keep gradient-clipped text readable */
 @media (forced-colors: active) {
   .ar-root .ar-hero-display, .ar-root .ar-divider-word, .ar-root .ar-closing h2 {
@@ -858,5 +893,7 @@
   .ar-root .ar-vo-cap, .ar-root .ar-chart-panel, .ar-root .ar-btn, .ar-root .ar-btn-voice { border: 1px solid ButtonText; }
   .ar-root .ar-vo-bars i, .ar-root .ar-bv-bars i { background: ButtonText; }
   .ar-root .ar-hl { background: Mark; color: MarkText; forced-color-adjust: none; }
+  .ar-root.ar-repaired.ar-has-cursor, .ar-root.ar-repaired.ar-has-cursor a, .ar-root.ar-repaired.ar-has-cursor .ar-btn { cursor: revert; } /* the dot is hidden here */
+  .ar-root.ar-repaired .ar-gl-word { forced-color-adjust: none; color: CanvasText; -webkit-text-fill-color: currentColor; } /* or each word gets a plate of the ground's colour, which covers the tails of the line above */
   .ar-root a:focus-visible, .ar-root button:focus-visible, .ar-root [tabindex]:focus-visible { outline-color: Highlight; }
 }

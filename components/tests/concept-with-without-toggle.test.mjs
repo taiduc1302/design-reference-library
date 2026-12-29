@@ -37,6 +37,14 @@ test('default render is static markup for pages without JavaScript', () => {
   assert.match(html, /<span class="wwt-sr" data-sr="metric-0">91%<\/span>/);
 });
 
+test('a metric or split part that is not an object is refused with its path, not with an engine error', () => {
+  const id = /^(metrics|split\.parts)\[1\]\.id must match /;
+  for (const bad of [null, undefined, 7, 'x']) {
+    assert.throws(() => normalizeInput({ ...BASE_INPUT, metrics: [BASE_INPUT.metrics[0], bad] }), { name: 'TypeError', message: id }, String(bad));
+    assert.throws(() => normalizeInput({ ...BASE_INPUT, split: { ...BASE_INPUT.split, parts: [BASE_INPUT.split.parts[0], bad] } }), { name: 'TypeError', message: id }, String(bad));
+  }
+});
+
 test('interactive render: native two-option radio group with visible labels and a live region', () => {
   const html = renderWithWithoutToggle(BASE_INPUT, { idPrefix: 'q', interactive: true, state: 'without' });
   assert.match(html, /data-state="without" data-mode="interactive"/);
@@ -196,6 +204,13 @@ test('CSS is scoped, has motion and forced-colour handling and no external resou
   }
   assert.ok(selectors.length > 40);
   for (const selector of selectors) assert.match(selector, /^\.wwt($|[.[:\s])/, `unscoped selector: ${selector}`);
+});
+
+test('labels must be an object (WWT-1); null options are no options', () => {
+  for (const labels of ['With', 5, true, ['With']]) assert.throws(() => normalizeInput({ ...BASE_INPUT, labels }), { name: 'TypeError', message: 'labels must be an object' });
+  assert.deepEqual(normalizeInput({ ...BASE_INPUT, labels: null }).labels, normalizeInput({ ...BASE_INPUT, labels: {} }).labels);
+  const stable = (html) => html.replace(/wwt-\d+/g, 'wwt-n');
+  assert.equal(stable(renderWithWithoutToggle(BASE_INPUT, null)), stable(renderWithWithoutToggle(BASE_INPUT)));
 });
 
 function luminance(hex) {

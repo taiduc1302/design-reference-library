@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Peaches report pages - usage example (fictional data)</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../peaches-kpi-row/peaches-kpi-row.css">
+<link rel="stylesheet" href="../peaches-trade-tower/peaches-trade-tower.css">
+<link rel="stylesheet" href="./peaches-dashboard.css">
+<style>
+  body { margin: 0; background: #E9E7E4; }
+  #report { max-width: 1920px; margin: 0 auto; } /* the page is as wide as this element; its height follows */
+</style>
+</head>
+<body>
+<div id="report"></div>
+<p id="status" aria-live="polite" hidden></p>
+<script type="module">
+import { mountPeachesDashboard } from './peaches-dashboard.mjs';
+
+// Fictional data in the shape of the source model: countries, production rows and trade rows.
+// Units: production t, area ha, yield kg/ha; trade value in 1000 USD, trade quantity t.
+const input = {
+  page: 'Overview',
+  year: 2025,
+  continent: null,
+  country: null,
+  metric: 'Production',
+  prodMetric: 'Production',
+  viewMode: 'Waffle',
+  tradeFlow: 'Export',
+  sourceLabel: 'Harbourline freight ledger',
+  credit: ['Harbourline Ferry Network', 'fictional data'],
+  data: {
+    countries: [
+      { name: 'Maren Isles', continent: 'Europe' },
+      { name: 'Skerry Union', continent: 'Europe' },
+      { name: 'Tidewater', continent: 'Americas' },
+      { name: 'Brightwater', continent: 'Asia' },
+      { name: 'Lantern Rock', continent: 'Oceania' },
+    ],
+    // [country, tonnes in 2010, growth per year, yield kg/ha]: one row per element and year.
+    production: [['Maren Isles', 2400000, 0.02, 21000], ['Skerry Union', 900000, 0.035, 17500], ['Tidewater', 1500000, -0.01, 19000], ['Brightwater', 3100000, 0.015, 24000], ['Lantern Rock', 310000, 0.04, 15500]]
+      .flatMap(([country, start, growth, kgPerHa]) => [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025].flatMap((year) => {
+        const tonnes = Math.round(start * (1 + growth) ** (year - 2010));
+        return [
+          { country, year, element: 'Production', value: tonnes },
+          { country, year, element: 'Area harvested', value: Math.round(tonnes * 1000 / kgPerHa) },
+          { country, year, element: 'Yield', value: kgPerHa },
+        ];
+      })),
+    // [country, export value in 2010 (1000 USD), import value, growth per year, USD per tonne].
+    trade: [['Maren Isles', 520000, 90000, 0.03, 1450], ['Skerry Union', 140000, 210000, 0.05, 1600], ['Tidewater', 260000, 180000, 0.01, 1300], ['Brightwater', 95000, 310000, 0.04, 1500], ['Lantern Rock', 12000, 160000, 0.06, 1700]]
+      .flatMap(([country, exported, imported, growth, usdPerTonne]) => [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025].flatMap((year) => {
+        const k = (1 + growth) ** (year - 2010);
+        return [
+          { country, year, element: 'Export value', value: Math.round(exported * k) },
+          { country, year, element: 'Import value', value: Math.round(imported * k) },
+          { country, year, element: 'Export quantity', value: Math.round(exported * k * 1000 / usdPerTonne) },
+          { country, year, element: 'Import quantity', value: Math.round(imported * k * 1000 / usdPerTonne) },
+        ];
+      })),
+  },
+};
+
+const report = mountPeachesDashboard(document.querySelector('#report'), input, {
+  // The reader changed page, year, region or a metric: keep the state if you want to restore it later.
+  onChange: (state) => { document.querySelector('#status').textContent = `${state.page} ${state.year ?? ''}`; },
+  // 'page' after a click in the sidebar, 'tutorial' after a click on "How to read" (open your guide here).
+  onAction: (action, value) => console.info(action, value),
+});
+// report.update({ page: 'Trade', tradeFlow: 'Import' }) changes part of the state; report.state reads it;
+// report.destroy() removes the listeners and the markup.
+</script>
+</body>
+</html>

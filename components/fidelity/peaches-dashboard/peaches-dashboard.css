@@ -37,6 +37,10 @@
 /* ---------------------------------------------------------------- canvas */
 .wopd__stage { position: relative; width: 100%; height: calc(720px * var(--wopd-k)); overflow: hidden; }
 .wopd__canvas { position: relative; width: 1280px; height: 720px; transform: scale(var(--wopd-k)); transform-origin: 0 0; background: #F5F5F4; }
+/* Chromium keeps the glyph size and place of SVG text from the layout before the scale was set, so the words of the frame stood
+   beside their icons. With geometricPrecision it measures them without the scale. Only where the canvas is scaled: at 1:1 the
+   letters stay those of the source page. */
+.wopd[data-scaled] .wopd__canvas svg text { text-rendering: geometricPrecision; }
 .wopd__frame { position: absolute; inset: 0; display: block; width: 1280px; height: 720px; }
 .wopd__main { display: contents; }
 .wopd-v {
@@ -364,6 +368,10 @@
 .wopd .wv-wrap:focus-visible { box-shadow: inset 0 0 0 2px #E8906A; }
 .wopd .wv-over { position: absolute; top: 0; left: 0; width: 100%; height: 100%; color: white; padding: 24px; opacity: 0; transition: opacity 0.35s ease; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; pointer-events: none; }
 .wopd .wv-wrap:hover .wv-over, .wopd .wv-wrap:focus .wv-over, .wopd .wv-wrap[data-explain='true'] .wv-over { opacity: 1; pointer-events: auto; }
+/* A second tap closes an explanation: a touch screen leaves :hover and the focus on the tapped tile, so the script marks
+   it with data-dismissed. After every reveal rule above (same specificity). The KPI row and the tower have this rule in their own sheets. */
+.wopd .wti-root[data-dismissed] .wti-over, .wopd .wmh-card[data-dismissed] .wmh-ov, .wopd .wk-card[data-dismissed] .wk-ov,
+.wopd .wf-mini[data-dismissed] .wf-over, .wopd .wv-wrap[data-dismissed] .wv-over { opacity: 0; pointer-events: none; }
 
 /* ================================================================ Page 4 - 001 - Tabular View */
 .wopd .wtv-canvas { width: 100%; height: 100%; background: #F5F5F4; font-family: var(--wopd-jost); }
@@ -478,7 +486,12 @@
   .wopd .wk-card { flex: 1 1 160px; min-height: 140px; }
   .wopd .wk-val { font-size: 30px; }
   .wopd-v[data-visual='viewMode'], .wopd-v[data-visual='prodMetric'] { order: 2; height: 40px; }
-  .wopd-v[data-visual='waffle'] { order: 3; background: #fff; border-radius: 12px; height: 340px; overflow: hidden; }
+  /* the card grows with a long country name: the slides share one cell instead of lying in a box of fixed height, which cut the name */
+  .wopd-v[data-visual='waffle'] { order: 3; background: #fff; border-radius: 12px; height: auto; min-height: 340px; display: flex; overflow: hidden; }
+  .wopd .wf-card { height: auto; }
+  .wopd .wf-carousel { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .wopd .wf-slide { position: relative; inset: auto; grid-area: 1 / 1; }
+  .wopd .wf-mini { padding-block: 3px; } /* with the 8 px of the wide page a card of short names would grow too */
   .wopd .wf-sl-labels { display: none; }
   .wopd-v[data-visual='volume'] { order: 4; height: 340px; }
   .wopd-v[data-visual='tabular'] { order: 1; height: 560px; }
@@ -496,7 +509,16 @@
 @container wopd (max-width: 520px) {
   .wopd .wf-slide { overflow-x: auto; }
   .wopd .wf-mini { flex: 0 0 150px; }
+  /* the fixed columns of the table are wider than a phone: it scrolls, or the column of the country names has no width left */
+  .wopd .wf-tbl-wrap { overflow-x: auto; }
+  .wopd .wf-tbl-wrap > .wf-tbl, .wopd .wf-tbl-body { min-width: 450px; }
   .wopd-v[data-visual='volume'] { height: 420px; }
+  /* the words of the cover and its three figures one below the other: both placed in one box, the badge covered the figures */
+  .wopd-v[data-visual='cover'] { height: auto; }
+  .wopd .wc-root { height: auto; }
+  .wopd .wc-cover { height: auto; min-height: 520px; display: flex; flex-direction: column; justify-content: space-between; gap: 28px; }
+  .wopd .wc-center { position: relative; top: auto; left: auto; transform: none; margin: 0 auto; padding-top: 48px; }
+  .wopd .wc-stats { position: relative; }
   .wopd .wtv-ft { flex-direction: column; gap: 8px; align-items: flex-start; }
 }
 

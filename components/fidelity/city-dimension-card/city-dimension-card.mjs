@@ -9,7 +9,7 @@
  * markup: icon, large value, caption, a 2015-2024 sparkline image with a
  * selected-year dot, and a blue "Quick Guide" that slides up on hover.
  */
-import { CITY_SOURCE, idStem, CITY_DIMENSIONS, escapeHtml, escapeXml, formatDax, requireText, requireYear, svgDataUri, daxInt, yearSeries, wireDisclosure, replaceWithHtml } from '../city-shared/city-shared.mjs';
+import { CITY_SOURCE, idStem, CITY_DIMENSIONS, escapeHtml, escapeXml, formatDax, requireInput, requireText, requireYear, scaleWarnings, svgDataUri, daxInt, yearSeries, wireDisclosure, replaceWithHtml } from '../city-shared/city-shared.mjs';
 
 export const SOURCE = Object.freeze({
   ...CITY_SOURCE,
@@ -55,19 +55,38 @@ const MID_YEAR = 2020;
 const xOf = (year) => 5 + daxInt(74 * ((year - X_MIN) / (X_MAX - X_MIN)));
 
 /**
+ * The year labels under the line. The measure prints three literals: 2015 and 2020 at their places on the axis, and "2024" at
+ * the last point (LastX), whatever year that point has. With 'data' the last label names its year, and a label that it
+ * would touch is left out (a label is 9 units wide).
+ */
+function yearLabels(mode, lastYear, LastX) {
+  const first = { x: 5, text: String(X_MIN), anchor: 'start', fill: '#9E9E9E' };
+  const mid = { x: xOf(MID_YEAR), text: String(MID_YEAR), anchor: 'middle', fill: '#B0B0B0' };
+  if (mode === 'source') return [first, mid, { ...first, x: LastX, text: String(X_MAX), anchor: 'end' }];
+  if (lastYear === X_MIN) return [first];
+  return [...(LastX - first.x >= 19 ? [first] : []), ...(LastX - mid.x >= 14 ? [mid] : []), { ...first, x: LastX, text: String(lastYear), anchor: 'end' }];
+}
+
+/**
  * @param {object} input
  * @param {keyof CARD_DIMENSIONS} input.dimension  'overall' is the mean of the five raw dimension values
  * @param {string} input.city  the selected city (the source sparkline needs one)
  * @param {number|null} [input.year]  SELECTEDVALUE('City Metrics'[Year]); null: no dot, value = mean over the years
  * @param {{livability, affordability, transit, emissions, greenSpace}} input.series  yearly series per dimension
+ * @param {'source'|'data'} [input.yearLabels='source']  'source': the measure's literal "2024" under the last point;
+ *   'data': the year of the last point
+ * @returns {object} the measure VARs, the headline text, and `warnings`: sentences about input that is drawn as the source draws it
+ *   but is probably not meant (data that ends before 2024, a selected year without a place on the axis, a value outside 0 to 100). Never printed.
  */
 export function computeDimensionCardModel(input) {
-  if (!input || typeof input !== 'object') throw new TypeError('input must be an object');
-  const dim = CARD_DIMENSIONS[input.dimension];
+  requireInput(input);
+  const dim = Object.hasOwn(CARD_DIMENSIONS, input.dimension) ? CARD_DIMENSIONS[input.dimension] : null; // not an inherited key such as "constructor"
   if (!dim) throw new RangeError(`dimension must be one of ${Object.keys(CARD_DIMENSIONS).join(', ')}`);
   const CurrentCity = requireText(input.city, 'city');
   const SelectedYear = input.year == null ? null : requireYear(input.year, 'year');
   const HasYearFilter = SelectedYear !== null;
+  const labelMode = input.yearLabels ?? 'source';
+  if (labelMode !== 'source' && labelMode !== 'data') throw new RangeError('yearLabels must be "source" or "data"');
   let series;
   if (input.dimension === 'overall') {
     const all = Object.fromEntries(CITY_DIMENSIONS.map((d) => [d, yearSeries(input.series?.[d], `series.${d}`)]));
@@ -99,19 +118,31 @@ export function computeDimensionCardModel(input) {
       BulletColor: (dim.lowerIsBetter ? Diff <= 0 : Diff >= 0) ? '#0066CC' : '#C75B5B',
       SelectedX: xOf(SelectedYear),
       SelectedY: 24 - (4 + daxInt(16 * ((ValCurrent - YMinValue) / SafeRange))),
+      /** false: the year is outside the axis, so the dot lies outside the image (as in the source) and marks nothing. */
+      visible: SelectedYear >= X_MIN && SelectedYear <= X_MAX,
     };
   }
+  const FirstDataYear = rows[0].year;
+  const LastDataYear = rows.at(-1).year;
+  const warnings = [];
+  if (labelMode === 'source' && LastDataYear < X_MAX) {
+    warnings.push(`the last label is the literal ${X_MAX} of the source, but the data ends in ${LastDataYear}: "${X_MAX}" stands under the point of ${LastDataYear}. Pass yearLabels: "data".`);
+  }
+  if (dot && !dot.visible) warnings.push(`year ${SelectedYear} is outside ${X_MIN} to ${X_MAX}, the years of the sparkline: its value is printed, but no dot marks it.`);
+  warnings.push(...scaleWarnings(series.map((r) => [`${input.dimension === 'overall' ? 'the mean of the five series' : `series.${input.dimension}`} for ${r.year}`, r.value])));
   // [Avg …] in the card's filter context: the selected year, or every year when no year is selected.
   const headline = HasYearFilter ? ValCurrent : series.reduce((s, r) => s + r.value, 0) / series.length;
   return {
     dimension: input.dimension, CurrentCity, SelectedYear, HasYearFilter, rows: withY, YMinValue, YMaxValue, Points, LastX, MidX, dot,
+    FirstDataYear, LastDataYear, labels: yearLabels(labelMode, LastDataYear, LastX), warnings,
     GradID: dim.grad + CurrentCity.replace(/[ -]/g, '').replace(/[^A-Za-z0-9_.]/g, ''),
     valueText: formatDax(headline, '0.0') + dim.unit,
   };
 }
 
-/** SVG_Raw of the measures (`animate: false` draws the end state for reduced motion). */
-export function dimensionSparklineSvg(input, { animate = true } = {}) {
+/** SVG_Raw of the measures (`animate: false` draws the end state for reduced motion). `options` may be null or left out. */
+export function dimensionSparklineSvg(input, options = {}) {
+  const { animate = true } = options ?? {};
   const m = computeDimensionCardModel(input);
   const x = escapeXml;
   const anim = (s) => (animate ? s : '');
@@ -134,9 +165,7 @@ export function dimensionSparklineSvg(input, { animate = true } = {}) {
     + (animate ? "stroke-dasharray='500' stroke-dashoffset='500'>" : '>')
     + anim("<animate attributeName='stroke-dashoffset' from='500' to='0' dur='1.2s' begin='0s' fill='freeze' />")
     + '</polyline>'
-    + `<text x='5' y='28' ${font} fill='#9E9E9E' text-anchor='start'>2015</text>`
-    + `<text x='${m.MidX}' y='28' ${font} fill='#B0B0B0' text-anchor='middle'>2020</text>`
-    + `<text x='${m.LastX}' y='28' ${font} fill='#9E9E9E' text-anchor='end'>2024</text>`
+    + m.labels.map((l) => `<text x='${l.x}' y='28' ${font} fill='${l.fill}' text-anchor='${l.anchor}'>${l.text}</text>`).join('')
     + (m.dot ? `<circle cx='${m.dot.SelectedX}' cy='${m.dot.SelectedY}' r='2.8' fill='${m.dot.BulletColor}' stroke='white' stroke-width='1.5'>`
       + anim("<animate attributeName='opacity' from='0' to='1' dur='0.5s' begin='1s' fill='freeze' />") + '</circle>' : '')
     + '</svg>';
@@ -144,13 +173,16 @@ export function dimensionSparklineSvg(input, { animate = true } = {}) {
 
 let counter = 0;
 
-export function renderDimensionCard(input, { idPrefix, animate = true } = {}) {
+/** Returns escaped HTML. `options` may be null or left out. */
+export function renderDimensionCard(input, options = {}) {
+  const { idPrefix, animate = true } = options ?? {};
   const m = computeDimensionCardModel(input);
   const d = CARD_DIMENSIONS[m.dimension];
   const e = escapeHtml;
   const id = idStem(idPrefix, `cdc-${++counter}`);
   const guide = d.guide.map((s) => (typeof s === 'string' ? e(s) : `<strong>${e(s.strong)}</strong>`)).join('');
-  const alt = `${d.caption} 2015–2024${m.dot ? `, ${m.SelectedYear} marked` : ''}`;
+  // The years that have data and a place on the axis; "marked" only when the dot is inside the image.
+  const alt = `${d.caption} ${m.FirstDataYear}${m.LastDataYear === m.FirstDataYear ? '' : `–${m.LastDataYear}`}${m.dot?.visible ? `, ${m.SelectedYear} marked` : ''}`;
   return `<article class="cdc" data-dimension="${e(m.dimension)}" tabindex="0" aria-labelledby="${id}-v ${id}-c" aria-describedby="${id}-d">`
     + '<div class="cdc-box"><div class="cdc-content">'
     + `<div class="cdc-icon-row">${d.icon}</div>`
@@ -166,7 +198,7 @@ export function renderDimensionCard(input, { idPrefix, animate = true } = {}) {
 export function mountDimensionCard(target, input, options = {}) {
   if (!target || typeof target.replaceChildren !== 'function') throw new TypeError('target must be a DOM element');
   const media = target.ownerDocument.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)');
-  const render = (data) => replaceWithHtml(target, renderDimensionCard(data, { ...options, animate: options.animate ?? !media?.matches }));
+  const render = (data) => replaceWithHtml(target, renderDimensionCard(data, { ...options, animate: options?.animate ?? !media?.matches }));
   render(input);
   const unwire = wireDisclosure(target, '.cdc');
   return { update: render, destroy() { unwire(); target.replaceChildren(); } };

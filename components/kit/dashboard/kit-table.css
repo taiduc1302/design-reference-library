@@ -1,0 +1,129 @@
+/* Dashboard kit — data table. Original styles of this repository (no port, no third-party code); the
+   colours, the focus ring and the 15 px panel radius are those of the City look in kit-city.css.
+   Wide container: a table that scrolls sideways under a fixed first column when it must.
+   Narrow container (520 px and less): every row is a card with a label beside each value. */
+.cty .kd-box--table { overflow: visible; }
+.cty .kd-table, .cty .kd-table * { box-sizing: border-box; }
+/* The colours come from the page's --look-… properties where it sets them (see ../README.md), else from here. */
+.cty .kd-table {
+  --kd-t-ink: var(--look-text, #252423); --kd-t-muted: var(--look-muted, #605E5C); --kd-t-line: var(--look-line, #E6E4E2); --kd-t-rule: var(--look-edge, #C8C6C4); --kd-t-edge: var(--look-edge, #8A8886);
+  --kd-t-accent: var(--look-accent, #0066CC); --kd-t-surface: var(--look-surface, #fff); --kd-t-hover: var(--look-tint, #F7F7F9); --kd-t-chosen: var(--look-accent-soft, #EAF2FB);
+  --kd-t-good: var(--look-good, #047857); --kd-t-bad: var(--look-bad, #B91C1C);
+  --kd-t-off: #A19F9D; --kd-t-ring: var(--look-accent, #04A8D1);
+  display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; border-radius: 15px; background: var(--kd-t-surface); color: var(--kd-t-ink); font: 400 13px/1.35 var(--look-font, var(--cty-font)); text-align: left; }
+.cty .kd-table:where([data-theme='dark']) {
+  --kd-t-ink: var(--look-dark-text, #E8ECF2); --kd-t-muted: var(--look-dark-muted, #A8B2C0); --kd-t-line: var(--look-dark-line, #323B48); --kd-t-rule: var(--look-dark-edge, #4A5667); --kd-t-edge: var(--look-dark-edge, #7D8898); --kd-t-accent: var(--look-dark-accent, #9DBDF7); --kd-t-surface: var(--look-dark-surface, #1A2029); --kd-t-hover: var(--look-dark-tint, #222A35); --kd-t-chosen: var(--look-dark-accent-soft, #22375F); --kd-t-good: var(--look-dark-good, #7FD19B); --kd-t-bad: var(--look-dark-bad, #F2A29B); --kd-t-off: #7D8898; --kd-t-ring: var(--look-dark-accent, #9DBDF7); color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  .cty .kd-table:where([data-theme='auto']) {
+    --kd-t-ink: var(--look-dark-text, #E8ECF2); --kd-t-muted: var(--look-dark-muted, #A8B2C0); --kd-t-line: var(--look-dark-line, #323B48); --kd-t-rule: var(--look-dark-edge, #4A5667); --kd-t-edge: var(--look-dark-edge, #7D8898); --kd-t-accent: var(--look-dark-accent, #9DBDF7); --kd-t-surface: var(--look-dark-surface, #1A2029); --kd-t-hover: var(--look-dark-tint, #222A35); --kd-t-chosen: var(--look-dark-accent-soft, #22375F); --kd-t-good: var(--look-dark-good, #7FD19B); --kd-t-bad: var(--look-dark-bad, #F2A29B); --kd-t-off: #7D8898; --kd-t-ring: var(--look-dark-accent, #9DBDF7); color-scheme: dark;
+  }
+}
+.cty .kd-table__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.cty .kd-table__caption { flex: 1 1 12em; min-width: 0; font: 600 15px/1.3 var(--look-font, var(--cty-font-semibold)); overflow-wrap: anywhere; }
+.cty .kd-table__search { display: block; flex: 0 1 220px; min-width: 0; }
+.cty .kd-table :is(input[type='search'], select) { display: block; width: 100%; height: 32px; margin: 0; padding: 0 10px; border: 1px solid var(--kd-t-edge); border-radius: 6px; background: var(--kd-t-surface); color: var(--kd-t-ink); font: 400 13px/1 var(--look-font, var(--cty-font)); appearance: auto; }
+.cty .kd-table input::placeholder { color: var(--kd-t-muted); opacity: 1; }
+.cty .kd-table__sortby { display: none; align-items: center; gap: 8px; flex: 1 1 100%; color: var(--kd-t-muted); font-size: 12px; }
+.cty .kd-table__sortby > span { max-width: 40%; overflow-wrap: anywhere; }
+.cty .kd-table__sortby select { flex: 1 1 0; min-width: 0; }
+.cty .kd-table__status { color: var(--kd-t-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.cty .kd-table__live { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.cty .kd-table__scroll { overflow-x: auto; max-width: 100%; border-radius: 6px; }
+
+.cty .kd-table table { width: 100%; border-collapse: separate; border-spacing: 0; font: inherit; }
+.cty .kd-table :is(th, td) { padding: 8px 12px; border-bottom: 1px solid var(--kd-t-line); background: var(--kd-t-surface); font-weight: 400; text-align: left; vertical-align: middle; white-space: nowrap; }
+.cty .kd-table thead th { padding: 0; border-bottom: 1px solid var(--kd-t-rule); color: var(--kd-t-muted); font: 600 11px/1.2 var(--look-font, var(--cty-font-semibold)); letter-spacing: 0.04em; text-transform: uppercase; }
+.cty .kd-table thead th > span { display: block; padding: 10px 12px; letter-spacing: inherit; text-transform: inherit; }
+.cty .kd-table [data-align='end'] { text-align: right; }
+.cty .kd-table [data-align='center'] { text-align: center; }
+.cty .kd-table [data-num] { font-variant-numeric: tabular-nums; }
+.cty .kd-table tbody [data-tone='good'] { color: var(--kd-t-good); }
+.cty .kd-table tbody [data-tone='bad'] { color: var(--kd-t-bad); }
+.cty .kd-table tbody th { font-weight: 600; white-space: normal; min-width: 9em; overflow-wrap: anywhere; }
+.cty .kd-table tbody tr:hover > * { background: var(--kd-t-hover); }
+.cty .kd-table tbody tr[data-selected] > * { background: var(--kd-t-chosen); }
+.cty .kd-table tbody tr:last-child > * { border-bottom-color: transparent; }
+/* The first column stays while the others scroll under it (and the selection column before it). */
+.cty .kd-table[data-sticky-first] .kd-table__first { position: sticky; left: 0; z-index: 1; box-shadow: 1px 0 0 var(--kd-t-line); }
+.cty .kd-table[data-sticky-first][data-selection] .kd-table__sel { position: sticky; left: 0; z-index: 1; }
+.cty .kd-table[data-sticky-first][data-selection] .kd-table__first { left: 40px; }
+.cty .kd-table .kd-table__sel { width: 40px; min-width: 40px; max-width: 40px; padding: 0 0 0 12px; }
+.cty .kd-table thead .kd-table__sel { padding: 0 0 0 12px; }
+.cty .kd-table__all { display: block; }
+.cty .kd-table__all > span { display: none; } /* the words of the box that selects the page: card view only */
+.cty .kd-table input[type='checkbox'] { display: block; width: 16px; height: 16px; margin: 0; accent-color: var(--kd-t-accent); cursor: pointer; }
+
+.cty .kd-table__sort { display: flex; align-items: center; gap: 6px; width: 100%; padding: 10px 12px; border-radius: 4px; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: inherit; }
+.cty .kd-table [data-align='end'] > .kd-table__sort { justify-content: flex-end; }
+.cty .kd-table [data-align='center'] > .kd-table__sort { justify-content: center; }
+.cty .kd-table__sort:hover { color: var(--kd-t-ink); }
+.cty .kd-table__sort > span { letter-spacing: inherit; text-transform: inherit; }
+.cty .kd-table .kd-table__arrow { flex: none; width: 9px; height: 12px; overflow: visible; }
+.cty .kd-table__arrow path { fill: var(--kd-t-edge); }
+.cty .kd-table :is([aria-sort='ascending'], [aria-sort='descending']) .kd-table__arrow path { fill: var(--kd-t-rule); }
+.cty .kd-table [aria-sort='ascending'] .kd-table__arrow [data-dir='asc'], .cty .kd-table [aria-sort='descending'] .kd-table__arrow [data-dir='desc'] { fill: var(--kd-t-accent); }
+.cty .kd-table [aria-sort='ascending'], .cty .kd-table [aria-sort='descending'] { color: var(--kd-t-ink); }
+
+.cty .kd-table__btn { max-width: 100%; min-height: 32px; padding: 0 12px; overflow-wrap: anywhere; border: 1px solid var(--kd-t-edge); border-radius: 6px; background: var(--kd-t-surface); color: var(--kd-t-ink); font: 600 12px/1 var(--look-font, var(--cty-font-semibold)); text-align: center; }
+.cty .kd-table__btn:hover { background: var(--kd-t-hover); }
+.cty .kd-table__btn[aria-disabled='true'] { border-color: var(--kd-t-rule); color: var(--kd-t-off); cursor: default; background: var(--kd-t-surface); }
+.cty .kd-table__pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; }
+.cty .kd-table__page { color: var(--kd-t-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.cty .kd-table__empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 28px 16px; border: 1px dashed var(--kd-t-rule); border-radius: 10px; color: var(--kd-t-muted); text-align: center; }
+.cty .kd-table__empty > * { max-width: 100%; overflow-wrap: anywhere; }
+.cty .kd-table__empty strong { color: var(--kd-t-ink); font: 600 14px/1.3 var(--look-font, var(--cty-font-semibold)); }
+.cty .kd-table__empty .kd-table__btn { margin-top: 6px; }
+.cty .kd-table :is(button, input, select, .kd-table__scroll):focus-visible { outline: 2px solid var(--kd-t-ring); outline-offset: 1px; }
+.cty .kd-table .kd-table__sort:focus-visible { outline-offset: -2px; } /* inside: outside, the scroll region cuts it off */
+
+@container (max-width: 520px) {
+  /* Card view: no sideways scrolling. Each row is a card: its first cell is the title, every other cell a
+     line with the column label at the left. Of the header row only the box that selects the page stays, with
+     its words, above the boxes of the cards; "Sort by" takes the place of the sort buttons. */
+  .cty .kd-table { padding: 12px; }
+  .cty .kd-table__search { flex: 1 1 100%; }
+  .cty .kd-table__sortby { display: flex; }
+  .cty .kd-table__scroll { overflow: visible; }
+  .cty .kd-table :is(table, tbody, tr, th, td) { display: block; width: auto; }
+  .cty .kd-table thead, .cty .kd-table[data-selection] thead th:not(.kd-table__sel) { display: none; }
+  .cty .kd-table[data-selection] thead:not(:has(+ tbody:empty)) { display: block; }
+  .cty .kd-table[data-selection] thead .kd-table__sel { position: static !important; width: auto; min-width: 0; max-width: none; padding: 0; border: 0; background: none; }
+  .cty .kd-table__all { display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-height: 32px; padding-right: 13px; cursor: pointer; }
+  .cty .kd-table__all > span { display: block; min-width: 0; color: var(--kd-t-muted); font: 400 12px/1.3 var(--look-font, var(--cty-font)); letter-spacing: 0; text-transform: none; text-align: right; white-space: normal; overflow-wrap: anywhere; }
+  .cty .kd-table__all > input { flex: none; }
+  .cty .kd-table tbody { display: flex; flex-direction: column; gap: 10px; }
+  .cty .kd-table tbody tr { position: relative; padding: 10px 12px; border: 1px solid var(--kd-t-line); border-radius: 12px; background: var(--kd-t-surface); }
+  .cty .kd-table tbody tr[data-selected] { border-color: var(--kd-t-accent); background: var(--kd-t-chosen); }
+  .cty .kd-table tbody :is(th, td) { padding: 4px 0; border: 0; background: none !important; white-space: normal; text-align: right; overflow-wrap: anywhere; }
+  .cty .kd-table tbody td:not(.kd-table__sel) { display: grid; grid-template-columns: minmax(0, 42%) minmax(0, 1fr); gap: 12px; align-items: baseline; }
+  .cty .kd-table tbody td:not(.kd-table__sel)::before { content: attr(data-label); color: var(--kd-t-muted); font: 600 11px/1.3 var(--look-font, var(--cty-font-semibold)); letter-spacing: 0.04em; text-transform: uppercase; text-align: left; }
+  .cty .kd-table tbody th { position: static !important; min-width: 0; padding: 0 0 6px; margin-bottom: 4px; border-bottom: 1px solid var(--kd-t-line); box-shadow: none !important; font: 600 14px/1.3 var(--look-font, var(--cty-font-semibold)); text-align: left; }
+  .cty .kd-table[data-selection] tbody th { padding-right: 36px; }
+  .cty .kd-table tbody .kd-table__sel { position: absolute !important; left: auto !important; top: 4px; right: 4px; width: 32px; min-width: 0; max-width: none; height: 32px; padding: 8px; }
+  .cty .kd-table__pager { justify-content: space-between; }
+}
+/* On paper nothing can be pressed. Chromium leaves a button out of the heading row that it repeats on the next page, so only its words stay in the cell. What was typed into the field stands in the line that counts the rows. */
+@media print {
+  .cty .kd-table :is(.kd-table__search, .kd-table__sortby, .kd-table__pager, .kd-table__arrow) { display: none; }
+  .cty .kd-table__status[data-filter]:not([data-filter=''])::after { content: ': "' attr(data-filter) '"'; overflow-wrap: anywhere; }
+  .cty .kd-table thead th:has(> .kd-table__sort) { padding: 10px 12px; }
+  .cty .kd-table .kd-table__sort { display: contents; }
+  .cty .kd-table tbody tr { break-inside: avoid; }
+}
+/* A finger: 44 px, 24 px for a box in a row. A field with smaller letters than 16 px would make Safari enlarge the page around it. */
+@media (pointer: coarse) {
+  .cty .kd-table :is(input[type='search'], select) { height: 44px; font-size: 16px; }
+  .cty .kd-table :is(.kd-table__btn, .kd-table__sort) { min-height: 44px; }
+  .cty .kd-table input[type='checkbox'] { width: 24px; height: 24px; }
+  .cty .kd-table .kd-table__all { min-height: 44px; align-content: center; }
+}
+@media (pointer: coarse) { @container (max-width: 520px) { .cty .kd-table tbody .kd-table__sel { padding: 4px; } .cty .kd-table__all { padding-right: 9px; } } }
+@media (forced-colors: active) {
+  .cty .kd-table { border: 1px solid CanvasText; }
+  .cty .kd-table tbody tr[data-selected] > * { outline: 1px solid Highlight; outline-offset: -1px; }
+  .cty .kd-table__arrow path { fill: GrayText; }
+  .cty .kd-table [aria-sort='ascending'] .kd-table__arrow [data-dir='asc'], .cty .kd-table [aria-sort='descending'] .kd-table__arrow [data-dir='desc'] { fill: Highlight; }
+  .cty .kd-table__btn[aria-disabled='true'] { color: GrayText; border-color: GrayText; }
+  .cty .kd-table tbody [data-tone] { color: CanvasText; }
+}

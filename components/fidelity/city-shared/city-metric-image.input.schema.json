@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/taiduc1302/design-reference-library/components/fidelity/city-shared/city-metric-image.input.schema.json",
+  "title": "City metric image picker arguments",
+  "description": "The two positional arguments of selectMetricImage(order, images) (metric-image.mjs), written as one object so that they can be described and tested: `order` is the first argument, `images` the second. The function never throws; where it has nothing to return it returns null.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "order"
+  ],
+  "properties": {
+    "order": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 4,
+      "description": "Position of the selected metric in the source's field parameter: 0 livability, 1 affordability (housing), 2 transit, 3 greenSpace, 4 emissions. Note that green space comes before emissions here. Anything else (null, undefined, 5, -1, 1.5, the string \"1\") returns null, as the measure returns BLANK when not exactly one metric is selected."
+    },
+    "images": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "description": "Your image per metric. A metric you leave out keeps the placeholder tile of this repository (64 × 64 line glyphs on dark blue, as SVG data URIs); so do all five without the argument or with null. Give null for a metric to have no picture for it.",
+      "properties": {
+        "livability": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Image URL for livability. Returned unchanged when it is an https URL, a relative path or a data URI of type png, jpeg, webp or svg+xml; otherwise null (http, protocol-relative //host, javascript:, other data types, a backslash or a control character, an empty string, a non-string). null: no picture for this metric."
+        },
+        "affordability": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Image URL for affordability. Returned unchanged when it is an https URL, a relative path or a data URI of type png, jpeg, webp or svg+xml; otherwise null (http, protocol-relative //host, javascript:, other data types, a backslash or a control character, an empty string, a non-string). null: no picture for this metric."
+        },
+        "transit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Image URL for transit. Returned unchanged when it is an https URL, a relative path or a data URI of type png, jpeg, webp or svg+xml; otherwise null (http, protocol-relative //host, javascript:, other data types, a backslash or a control character, an empty string, a non-string). null: no picture for this metric."
+        },
+        "greenSpace": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Image URL for greenSpace. Returned unchanged when it is an https URL, a relative path or a data URI of type png, jpeg, webp or svg+xml; otherwise null (http, protocol-relative //host, javascript:, other data types, a backslash or a control character, an empty string, a non-string). null: no picture for this metric."
+        },
+        "emissions": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Image URL for emissions. Returned unchanged when it is an https URL, a relative path or a data URI of type png, jpeg, webp or svg+xml; otherwise null (http, protocol-relative //host, javascript:, other data types, a backslash or a control character, an empty string, a non-string). null: no picture for this metric."
+        }
+      },
+      "default": null
+    }
+  },
+  "x-throws": [
+    {
+      "pointer": "/images",
+      "mutation": {
+        "set": [
+          "/a.png"
+        ]
+      },
+      "when": "images is neither an object nor null (an array, a string, a number)",
+      "error": "TypeError",
+      "message": "images must be an object { metric: url }"
+    }
+  ],
+  "x-fallbacks": [
+    {
+      "pointer": "/order",
+      "mutation": "remove",
+      "equals": null,
+      "schemaValid": false,
+      "result": "null: no single metric is selected."
+    },
+    {
+      "pointer": "/order",
+      "mutation": {
+        "set": null
+      },
+      "equals": null,
+      "result": "null."
+    },
+    {
+      "pointer": "/order",
+      "mutation": {
+        "set": 5
+      },
+      "equals": null,
+      "schemaValid": false,
+      "result": "Outside 0 to 4: null."
+    },
+    {
+      "pointer": "/order",
+      "mutation": {
+        "set": "2"
+      },
+      "equals": null,
+      "schemaValid": false,
+      "result": "A string is not a position: null."
+    },
+    {
+      "pointer": "/images",
+      "mutation": "remove",
+      "contains": [
+        "data:image/svg+xml;utf8,%3Csvg"
+      ],
+      "result": "The placeholder tile of the selected metric, as an SVG data URI."
+    },
+    {
+      "pointer": "/images/transit",
+      "mutation": "remove",
+      "result": "The placeholder tile of the metric you left out.",
+      "contains": [
+        "data:image/svg+xml;utf8,%3Csvg"
+      ]
+    },
+    {
+      "pointer": "/images/transit",
+      "mutation": {
+        "set": null
+      },
+      "equals": null,
+      "result": "null for a metric: no picture for it."
+    },
+    {
+      "pointer": "/images/transit",
+      "mutation": {
+        "set": "http://cdn.example/transit.webp"
+      },
+      "equals": null,
+      "result": "Not https: null."
+    },
+    {
+      "pointer": "/images/transit",
+      "mutation": {
+        "set": "//cdn.example/transit.webp"
+      },
+      "equals": null,
+      "result": "Protocol-relative: null."
+    },
+    {
+      "pointer": "/images/transit",
+      "mutation": {
+        "set": "img/transit.webp"
+      },
+      "equals": "img/transit.webp",
+      "result": "A relative path is returned unchanged."
+    },
+    {
+      "pointer": "/images",
+      "mutation": {
+        "set": null
+      },
+      "result": "null is no images: the placeholder tiles, as without the argument.",
+      "contains": [
+        "data:image/svg+xml;utf8,%3Csvg"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "order": 0
+    },
+    {
+      "order": 2,
+      "images": {
+        "livability": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 fill=%22%230066CC%22/%3E%3C/svg%3E",
+        "affordability": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 fill=%22%231565C0%22/%3E%3C/svg%3E",
+        "transit": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 fill=%22%23357B7B%22/%3E%3C/svg%3E",
+        "greenSpace": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 fill=%22%234A9B9B%22/%3E%3C/svg%3E",
+        "emissions": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 fill=%22%23C62828%22/%3E%3C/svg%3E"
+      }
+    }
+  ]
+}

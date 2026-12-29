@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Peaches tokens - usage example (fictional data)</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="./peaches.css">
+<style>
+  /* Everything below reads --peach-* only. */
+  body { margin: 0; background: var(--peach-canvas); font-family: var(--peach-font-body); color: var(--peach-text-primary); }
+  .ex { max-width: 640px; margin: 16px auto; padding: 0 16px; }
+  .ex h1 { margin: 0; font-family: var(--peach-font-display); font-weight: 700; font-size: var(--peach-text-2xl); line-height: 1.1; }
+  .ex-sub { margin: 4px 0 16px; font-size: var(--peach-text-lg); color: var(--peach-text-secondary); }
+  .ex-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .ex-card { padding: 16px; background: var(--peach-surface); border: 1px solid var(--peach-border); border-radius: var(--peach-radius-md); box-shadow: var(--peach-shadow-card); }
+  .ex-card--warm { background: var(--peach-surface-warm); box-shadow: var(--peach-ring-accent); }
+  .ex-label { margin: 0; font-size: var(--peach-text-sm); letter-spacing: 0.08em; text-transform: uppercase; color: var(--peach-text-muted); }
+  .ex-value { margin: 4px 0; font-size: var(--peach-text-xl); font-weight: 500; }
+  .ex-rule { margin: 8px 0; border: 0; border-top: 1px solid var(--peach-divider); }
+  .ex-up { color: var(--peach-positive); } .ex-down { color: var(--peach-negative); }
+  .ex-note { margin: 0; font-size: var(--peach-text-md); color: var(--peach-text-secondary); }
+  .ex-link { color: var(--peach-accent); font-size: var(--peach-text-lg); }
+  .ex-link:focus-visible { outline: 2px solid var(--peach-focus); outline-offset: 2px; border-radius: var(--peach-radius-xs); }
+</style>
+</head>
+<body>
+<!-- Fictional: freight carried by the Harbourline Ferry Network in 2025. -->
+<main class="ex">
+  <h1>Freight ledger</h1>
+  <p class="ex-sub">Harbourline Ferry Network · 2025</p>
+  <div class="ex-cards">
+    <section class="ex-card ex-card--warm">
+      <p class="ex-label">Tonnes carried</p>
+      <p class="ex-value">8.4M</p>
+      <hr class="ex-rule">
+      <p class="ex-note"><span class="ex-down">-2.2%</span> vs 2024</p>
+    </section>
+    <section class="ex-card">
+      <p class="ex-label">Busiest port</p>
+      <p class="ex-value">Maren Isles</p>
+      <hr class="ex-rule">
+      <p class="ex-note"><span class="ex-up">+11.3%</span> vs 2024</p>
+    </section>
+    <!-- Opt-in contrast variant: the same markup, muted text and accent darkened to WCAG AA. -->
+    <section class="ex-card peach-contrast-aa">
+      <p class="ex-label">Ports served</p>
+      <p class="ex-value">9</p>
+      <hr class="ex-rule">
+      <p class="ex-note"><a class="ex-link" href="#ports">Port list</a></p>
+    </section>
+  </div>
+  <p id="ports"><a class="ex-link" href="#top">Back to top</a></p>
+</main>
+</body>
+</html>

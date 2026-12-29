@@ -50,6 +50,9 @@
 }
 .cty-ov:hover .cty-ov__content, .cty-disclose:focus-visible .cty-ov__content, .cty-disclose[data-open='true'] .cty-ov__content { transform: translateX(-100%); opacity: 0; }
 .cty-ov:hover .cty-ov__tip, .cty-disclose:focus-visible .cty-ov__tip, .cty-disclose[data-open='true'] .cty-ov__tip { transform: translateX(-100%); opacity: 1; }
+/* A second tap closes: a touch screen leaves :hover and the focus on the tapped tile, so the script marks it. */
+.cty-disclose[data-dismissed] .cty-ov:hover .cty-ov__content, .cty-disclose[data-dismissed]:focus-visible .cty-ov__content { transform: none; opacity: 1; }
+.cty-disclose[data-dismissed] .cty-ov:hover .cty-ov__tip, .cty-disclose[data-dismissed]:focus-visible .cty-ov__tip { transform: none; opacity: 0; }
 .cty-v[data-visual='insight'] { overflow: hidden; }
 
 /* ---------------------------------------------------------------- Ranking: clustered bar charts */
@@ -103,7 +106,7 @@
 .cty-panel [data-visual='panel'] { font-size: 16px; line-height: 1.5; }
 .cty-slicer { display: block; width: 100%; height: 100%; }
 .cty-slicer select { display: block; box-sizing: border-box; width: 100%; height: 36px; margin-top: 3px; padding: 0 10px; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 6px;
-  background: rgba(255, 255, 255, 0.08); color: #fff; font: 400 13px/1 var(--cty-font); cursor: pointer; appearance: auto; }
+  background: rgba(255, 255, 255, 0.08); color: #fff; font: 400 13px/1 var(--cty-font); cursor: pointer; appearance: auto; color-scheme: dark; } /* Safari draws its own light box under the white words */
 .cty-slicer select option { color: #252423; background: #fff; }
 .cty-slicer select:focus-visible { outline: 2px solid #04A8D1; outline-offset: 1px; }
 .cty-panel .cnp-empty { padding: 20px; color: #fff; background: #0F1C2E; height: 100%; font-size: 12px; }

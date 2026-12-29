@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion kit: example</title>
+<link rel="stylesheet" href="../../type/type.css">
+<link rel="stylesheet" href="../kit-motion.css">
+<style>
+body { margin: 0; padding: 1.5rem clamp(1rem, 5vw, 4rem) 4rem; font: 400 1rem/1.5 'Inter', system-ui, sans-serif; color: #1F2733; background: #FFFFFF; }
+main { max-width: 44rem; margin: 0 auto; }
+h1, h2 { line-height: 1.25; letter-spacing: -0.01em; text-wrap: balance; }
+section { padding: 1.5rem 0; border-top: 1px solid #DEE2E8; min-height: 16rem; }
+button { min-height: 2.5rem; padding: 0 1rem; border: 1px solid #1F2733; border-radius: 6px; background: none; color: inherit; font: inherit; cursor: pointer; transition: background-color var(--km-fast) var(--km-out); }
+button:hover { background: #F1F3F6; }
+button:focus-visible { outline: 2px solid #1D4ED8; outline-offset: 2px; }
+ul { list-style: none; padding: 0; margin: 1rem 0 0; }
+li { display: flex; justify-content: space-between; padding: 0.625rem 0; border-bottom: 1px solid #DEE2E8; background: #FFFFFF; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<main>
+<h1>Five quays of the Harbourline Ferry Network</h1>
+<section><h2>Closed days last winter</h2><button type="button" id="sort">Sort by closed days</button>
+<ul id="list"><li data-v="4"><span>Café Pier</span><span>4 days</span></li><li data-v="2"><span>Lighthouse</span><span>2 days</span></li><li data-v="23"><span>North Quay</span><span>23 days</span></li><li data-v="3"><span>Old Harbour</span><span>3 days</span></li><li data-v="1"><span>Tidewater</span><span>1 day</span></li></ul></section>
+<section><h2>Why North Quay</h2><p>With east wind over 14 m/s the worn fender piles no longer hold a ferry over 600 t.</p></section>
+<section><h2>What happens now</h2><p>The berth is renewed from 1 April to 2 June. The ferries leave from Tidewater.</p></section>
+<section><h2>What changes for passengers</h2><p>The walk between the quays takes twelve minutes. Two sailings are added at 08:00.</p></section>
+<section><h2>Who to ask</h2><p>The harbour office answers questions about the closure.</p></section>
+</main>
+<script type="module">
+import { reveal, moveList } from '../index.mjs';
+reveal(document.querySelectorAll('section'));
+const list = document.querySelector('#list'); let most = true;
+document.querySelector('#sort').addEventListener('click', () => { const way = most ? -1 : 1; most = !most; window.moved = moveList(list, () => list.append(...[...list.children].sort((a, b) => way * (a.dataset.v - b.dataset.v)))); });
+document.documentElement.dataset.ready = '1';
+</script>
+</body>
+</html>

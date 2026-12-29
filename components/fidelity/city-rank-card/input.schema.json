@@ -1,0 +1,559 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/taiduc1302/design-reference-library/components/fidelity/city-rank-card/input.schema.json",
+  "title": "City rank card input",
+  "description": "Input of computeRankCardModel, renderRankCard and mountRankCard (city-rank-card.mjs): the selected city and, for every city that is ranked, its value this year and the year before. The code ignores unknown members; this schema rejects them to catch typos.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "dimension",
+    "city",
+    "cities"
+  ],
+  "properties": {
+    "dimension": {
+      "enum": [
+        "livability",
+        "affordability",
+        "transit",
+        "emissions",
+        "greenSpace"
+      ],
+      "description": "Selects the title, the Rank Insights text and the direction of the ranking: the highest value is #1, except affordability and emissions, where the lowest value is #1."
+    },
+    "city": {
+      "type": "string",
+      "pattern": "[^\\s\\uFEFF]",
+      "description": "The city the card is about. It must equal one `cities[].name` exactly (case and spaces included). It is not printed."
+    },
+    "year": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "The selected year. Optional: it is neither printed nor used to pick data, because \"this year\" is `current` and \"last year\" is `previous` of each row. When given it is checked and returned as `CurrentYear` by the compute function.",
+      "default": null
+    },
+    "cities": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Every city that takes part in the ranking, the selected one included, in any order. Ranks are dense: cities with the same value share a rank and the next rank is not skipped.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "[^\\s\\uFEFF]",
+            "description": "City name, unique in the list."
+          },
+          "current": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "The city's values this year, keyed by dimension. Only the member named by `dimension` is read. Missing object, missing member or null: the city has no value this year.",
+            "properties": {
+              "livability": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "livability value this year; a finite number, or null for no value. Read only when `dimension` is \"livability\"."
+              },
+              "affordability": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "affordability value this year; a finite number, or null for no value. Read only when `dimension` is \"affordability\"."
+              },
+              "transit": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "transit value this year; a finite number, or null for no value. Read only when `dimension` is \"transit\"."
+              },
+              "emissions": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "emissions value this year; a finite number, or null for no value. Read only when `dimension` is \"emissions\"."
+              },
+              "greenSpace": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "greenSpace value this year; a finite number, or null for no value. Read only when `dimension` is \"greenSpace\"."
+              }
+            }
+          },
+          "previous": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "The city's values the year before, keyed by dimension. Only the member named by `dimension` is read. Missing object, missing member or null: the city has no value the year before.",
+            "properties": {
+              "livability": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "livability value the year before; a finite number, or null for no value. Read only when `dimension` is \"livability\"."
+              },
+              "affordability": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "affordability value the year before; a finite number, or null for no value. Read only when `dimension` is \"affordability\"."
+              },
+              "transit": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "transit value the year before; a finite number, or null for no value. Read only when `dimension` is \"transit\"."
+              },
+              "emissions": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "emissions value the year before; a finite number, or null for no value. Read only when `dimension` is \"emissions\"."
+              },
+              "greenSpace": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "greenSpace value the year before; a finite number, or null for no value. Read only when `dimension` is \"greenSpace\"."
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-throws": [
+    {
+      "pointer": "",
+      "mutation": {
+        "set": null
+      },
+      "when": "input is not an object (null, a string, an array)",
+      "error": "TypeError",
+      "message": "input must be an object"
+    },
+    {
+      "pointer": "/dimension",
+      "mutation": "remove",
+      "when": "missing or not one of the five keys",
+      "error": "RangeError",
+      "message": "dimension must be one of livability, affordability, transit, emissions, greenSpace"
+    },
+    {
+      "pointer": "/dimension",
+      "mutation": {
+        "set": "overall"
+      },
+      "when": "unknown dimension (there is no overall rank card)",
+      "error": "RangeError",
+      "message": "dimension must be one of livability, affordability, transit, emissions, greenSpace"
+    },
+    {
+      "pointer": "/city",
+      "mutation": "remove",
+      "when": "missing, null, not a string, empty or blank",
+      "error": "TypeError",
+      "message": "city must be a non-empty string"
+    },
+    {
+      "pointer": "/city",
+      "mutation": {
+        "set": "Nowhere"
+      },
+      "schemaValid": true,
+      "when": "no row of `cities` has this name (a rule JSON Schema cannot express)",
+      "error": "RangeError",
+      "message": "cities has no row for Nowhere"
+    },
+    {
+      "pointer": "/year",
+      "mutation": {
+        "set": "2025"
+      },
+      "when": "a year written as a string",
+      "error": "TypeError",
+      "message": "year must be an integer year"
+    },
+    {
+      "pointer": "/cities",
+      "mutation": "remove",
+      "when": "missing or not an array",
+      "error": "TypeError",
+      "message": "cities must be an array"
+    },
+    {
+      "pointer": "/cities",
+      "mutation": {
+        "set": []
+      },
+      "when": "empty list: the selected city is not in it",
+      "error": "RangeError",
+      "message": "cities has no row for Lantern Rock"
+    },
+    {
+      "pointer": "/cities/0/name",
+      "mutation": "remove",
+      "when": "missing, not a string, empty or blank",
+      "error": "TypeError",
+      "message": "cities[0].name must be a non-empty string"
+    },
+    {
+      "pointer": "/cities/1/name",
+      "mutation": {
+        "set": "Port Maren"
+      },
+      "schemaValid": true,
+      "when": "two rows with the same name (a rule JSON Schema cannot express)",
+      "error": "RangeError",
+      "message": "cities has two rows for Port Maren"
+    },
+    {
+      "pointer": "/cities/1/current/transit",
+      "mutation": {
+        "set": "81.3"
+      },
+      "when": "a value that is neither a finite number nor null",
+      "error": "TypeError",
+      "message": "cities[1].current.transit must be a finite number"
+    },
+    {
+      "pointer": "/cities/1/previous/transit",
+      "mutation": {
+        "set": "70.4"
+      },
+      "when": "a previous value that is neither a finite number nor null",
+      "error": "TypeError",
+      "message": "cities[1].previous.transit must be a finite number"
+    },
+    {
+      "pointer": "/cities/1/current",
+      "mutation": {
+        "set": 81.3
+      },
+      "when": "the values of a city are not an object (a number, a string, an array)",
+      "error": "TypeError",
+      "message": "cities[1].current must be an object of values by dimension, or null"
+    },
+    {
+      "pointer": "/cities/1/previous",
+      "mutation": {
+        "set": [
+          70.4
+        ]
+      },
+      "when": "the same for the year before",
+      "error": "TypeError",
+      "message": "cities[1].previous must be an object of values by dimension, or null"
+    }
+  ],
+  "x-fallbacks": [
+    {
+      "pointer": "/cities/2/previous",
+      "mutation": "remove",
+      "contains": [
+        "<div class=\"crk-last\">N/A</div>",
+        "<div class=\"crk-pill\" data-tone=\"flat\">N/A</div>"
+      ],
+      "notContains": [
+        "crk-pct"
+      ],
+      "result": "The selected city has no value for the year before: \"N/A\" as last year's rank and in the pill, and no percentage."
+    },
+    {
+      "pointer": "/cities/2/current",
+      "mutation": "remove",
+      "contains": [
+        "#<span class=\"crk-number\" data-target=\"\"></span>",
+        "<div class=\"crk-last\">#2</div>",
+        "data-tone=\"flat\">N/A</div>",
+        "aria-label=\"Transit Rank: no value\""
+      ],
+      "notContains": [
+        "crk-pct"
+      ],
+      "result": "The selected city has no value this year: the rank is empty, so the card shows a bare \"#\", \"N/A\" in the pill and no percentage. The accessible name says \"Transit Rank: no value\", and computeRankCardModel(input).warnings names the city."
+    },
+    {
+      "pointer": "/cities/2/current/transit",
+      "mutation": {
+        "set": null
+      },
+      "contains": [
+        "#<span class=\"crk-number\" data-target=\"\"></span>"
+      ],
+      "result": "null is \"no value\": the same bare \"#\"."
+    },
+    {
+      "pointer": "/cities/0/current",
+      "mutation": "remove",
+      "contains": [
+        "data-target=\"3\">3</span>",
+        "data-tone=\"down\">↓1</div>"
+      ],
+      "result": "Another city without a value this year is left out of this year's ranking: the selected city moves up to #3."
+    },
+    {
+      "pointer": "/cities/0/current/transit",
+      "mutation": {
+        "set": 66.9
+      },
+      "contains": [
+        "data-target=\"3\">3</span>"
+      ],
+      "result": "A tie: both cities are #3 (dense ranking)."
+    },
+    {
+      "pointer": "/cities/2/previous/transit",
+      "mutation": {
+        "set": 66.9
+      },
+      "contains": [
+        "<span class=\"crk-pct\">0%</span>"
+      ],
+      "result": "The value did not change: the percentage reads \"0%\" without a sign."
+    },
+    {
+      "pointer": "/cities/2/current/transit",
+      "mutation": {
+        "set": 0
+      },
+      "contains": [
+        "data-target=\"5\">5</span>"
+      ],
+      "notContains": [
+        "crk-pct"
+      ],
+      "result": "A value of 0: the percentage (change divided by this year's value) is left out."
+    },
+    {
+      "pointer": "/dimension",
+      "mutation": {
+        "set": "emissions"
+      },
+      "contains": [
+        "Emissions Rank",
+        "data-target=\"4\">4</span>",
+        "<div class=\"crk-pill\" data-tone=\"flat\">—</div>",
+        "<span class=\"crk-pct\">+4.9%</span>"
+      ],
+      "result": "Lowest value first. Rank 4 in both years: a grey dash; the percentage is the change of the value, +4.9%, although the rank did not move."
+    },
+    {
+      "pointer": "/year",
+      "mutation": "remove",
+      "contains": [
+        "data-target=\"4\">4</span>",
+        "<div class=\"crk-last\">#2</div>",
+        "<span class=\"crk-pct\">-9.9%</span>"
+      ],
+      "result": "The same card: the year is not used."
+    },
+    {
+      "pointer": "/year",
+      "mutation": {
+        "set": 1900
+      },
+      "contains": [
+        "data-target=\"4\">4</span>",
+        "<div class=\"crk-last\">#2</div>",
+        "<span class=\"crk-pct\">-9.9%</span>"
+      ],
+      "result": "Any integer gives the same card: the year is not used."
+    },
+    {
+      "pointer": "/cities/2/current/transit",
+      "mutation": {
+        "set": -5
+      },
+      "contains": [
+        "<span class=\"crk-pct\">+"
+      ],
+      "result": "A value below zero: the percentage divides by it, so a fall reads as a rise (source arithmetic). computeRankCardModel(input).warnings says so."
+    }
+  ],
+  "examples": [
+    {
+      "dimension": "livability",
+      "city": "Larkhaven",
+      "year": 2024,
+      "cities": [
+        {
+          "name": "Larkhaven",
+          "current": {
+            "livability": 62.7,
+            "affordability": 34.6,
+            "transit": 69.2,
+            "emissions": 37.8,
+            "greenSpace": 41.3
+          },
+          "previous": {
+            "livability": 61.5,
+            "affordability": 33.9,
+            "transit": 68.6,
+            "emissions": 39.4,
+            "greenSpace": 38.8
+          }
+        },
+        {
+          "name": "Marrowdale",
+          "current": {
+            "livability": 56.4,
+            "affordability": 29.9,
+            "transit": 60.7,
+            "emissions": 47.2,
+            "greenSpace": 25.2
+          },
+          "previous": {
+            "livability": 57.3,
+            "affordability": 30.6,
+            "transit": 61.2,
+            "emissions": 45.7,
+            "greenSpace": 26.1
+          }
+        },
+        {
+          "name": "Quillmere",
+          "current": {
+            "livability": 66.3,
+            "affordability": 30.9,
+            "transit": 74.2,
+            "emissions": 51.8,
+            "greenSpace": 22.4
+          },
+          "previous": {
+            "livability": 65.9,
+            "affordability": 31.4,
+            "transit": 73.1,
+            "emissions": 49.2,
+            "greenSpace": 22.9
+          }
+        },
+        {
+          "name": "Ostbrook",
+          "current": {
+            "livability": 67,
+            "affordability": 41.2,
+            "transit": 61,
+            "emissions": 33.4,
+            "greenSpace": 44.6
+          },
+          "previous": {
+            "livability": 59.5,
+            "affordability": 40.1,
+            "transit": 60.2,
+            "emissions": 34,
+            "greenSpace": 43.7
+          }
+        }
+      ]
+    },
+    {
+      "dimension": "transit",
+      "city": "Lantern Rock",
+      "year": 2025,
+      "cities": [
+        {
+          "name": "Port Maren",
+          "current": {
+            "livability": 63.4,
+            "affordability": 38.9,
+            "transit": 74.6,
+            "emissions": 47.2,
+            "greenSpace": 28.1
+          },
+          "previous": {
+            "livability": 63,
+            "affordability": 39.2,
+            "transit": 72.8,
+            "emissions": 48.1,
+            "greenSpace": 27.8
+          }
+        },
+        {
+          "name": "Skerry Point",
+          "current": {
+            "livability": 71.8,
+            "affordability": 52.4,
+            "transit": 81.3,
+            "emissions": 39.5,
+            "greenSpace": 33.6
+          },
+          "previous": {
+            "livability": 69.9,
+            "affordability": 51.7,
+            "transit": 70.4,
+            "emissions": 41,
+            "greenSpace": 33.9
+          }
+        },
+        {
+          "name": "Lantern Rock",
+          "current": {
+            "livability": 58.6,
+            "affordability": 31.5,
+            "transit": 66.9,
+            "emissions": 52.8,
+            "greenSpace": 41.2
+          },
+          "previous": {
+            "livability": 59.3,
+            "affordability": 33,
+            "transit": 73.5,
+            "emissions": 50.2,
+            "greenSpace": 40.4
+          }
+        },
+        {
+          "name": "Ansel Quay",
+          "current": {
+            "livability": 66.1,
+            "affordability": 44.8,
+            "transit": 58.2,
+            "emissions": 61.4,
+            "greenSpace": 19.7
+          },
+          "previous": {
+            "livability": 64.5,
+            "affordability": 46.3,
+            "transit": 57.7,
+            "emissions": 63.9,
+            "greenSpace": 19.7
+          }
+        },
+        {
+          "name": "Brightwater",
+          "current": {
+            "livability": 69,
+            "affordability": 36.2,
+            "transit": 77,
+            "emissions": 44.1,
+            "greenSpace": 36.8
+          },
+          "previous": {
+            "livability": 70.2,
+            "affordability": 35.1,
+            "transit": 75.1,
+            "emissions": 43.6,
+            "greenSpace": 35.5
+          }
+        }
+      ]
+    }
+  ]
+}

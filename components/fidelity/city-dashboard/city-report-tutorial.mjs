@@ -29,16 +29,24 @@ export const TUTORIAL_TARGETS = {
 
 export function createReportTutorial(reportTarget, host, options = {}) {
   let handle = null;
+  const button = () => reportTarget.querySelector("[data-action='tutorial']");
   function open(pageName, step = 1) {
     const page = TUTORIAL_PAGES[pageName];
     if (!page || handle?.isOpen) return null;
     const targets = TUTORIAL_TARGETS[page] ?? {};
+    const trigger = button();
     handle = mountTutorial(host, {
       page,
       step,
-      trigger: reportTarget.querySelector("[data-action='tutorial']"),
+      trigger,
       targetsFor: (s) => (s.target && targets[s.target.key] ? reportTarget.querySelector(`[data-visual='${targets[s.target.key]}']`) : null),
-      onClose: () => { handle = null; options.onClose?.(); },
+      onClose: () => {
+        handle = null;
+        // New data redraws the report and with it the button: the focus goes back to the one that stands there now.
+        const { activeElement, body } = reportTarget.ownerDocument;
+        if (!trigger?.isConnected && (!activeElement || activeElement === body)) button()?.focus();
+        options.onClose?.();
+      },
       ...(options.tutorial ?? {}),
     });
     return handle;

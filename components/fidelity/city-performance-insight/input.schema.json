@@ -1,0 +1,226 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/taiduc1302/design-reference-library/components/fidelity/city-performance-insight/input.schema.json",
+  "title": "City performance insight input",
+  "description": "Input of computePerformanceInsightModel, renderPerformanceInsight and mountPerformanceInsight (city-performance-insight.mjs): the five dimension scores of one city for one period. The code ignores unknown members; this schema rejects them to catch typos.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "scores"
+  ],
+  "properties": {
+    "city": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "[^\\s\\uFEFF]",
+      "default": null,
+      "description": "Name printed at the start of the headline. With null or without the member the headline starts with \"No City\" (the source's text for no selection). An empty or blank string throws."
+    },
+    "scores": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "livability",
+        "affordability",
+        "transit",
+        "emissions",
+        "greenSpace"
+      ],
+      "description": "The five scores, each a finite number. The sentence assumes a 0-100 scale (it prints \"%\" and its thresholds are 50 and 70 for the mean, 200 for the variance) but no range is checked; computePerformanceInsightModel(input).warnings names a score outside it.",
+      "properties": {
+        "livability": {
+          "type": "number",
+          "description": "Livability score. Named \"livability\" when it is the highest of the five and \"livability\" when it is the lowest. Printed with one decimal and a percent sign."
+        },
+        "affordability": {
+          "type": "number",
+          "description": "Housing affordability score. Named \"housing affordability\" when it is the highest of the five and \"housing affordability\" when it is the lowest. Printed with one decimal and a percent sign."
+        },
+        "transit": {
+          "type": "number",
+          "description": "Transit score. Named \"transit infrastructure\" when it is the highest of the five and \"transit quality\" when it is the lowest. Printed with one decimal and a percent sign."
+        },
+        "emissions": {
+          "type": "number",
+          "description": "Emissions index. Compared raw like the other four: the highest value of the five is called the strength, so a high emissions index can be praised as \"emissions control\" (source behaviour). Named \"emissions control\" when it is the highest of the five and \"emissions management\" when it is the lowest. Printed with one decimal and a percent sign."
+        },
+        "greenSpace": {
+          "type": "number",
+          "description": "Green space share. Named \"green space coverage\" when it is the highest of the five and \"green space availability\" when it is the lowest. Printed with one decimal and a percent sign."
+        }
+      }
+    }
+  },
+  "x-throws": [
+    {
+      "pointer": "",
+      "mutation": {
+        "set": null
+      },
+      "when": "input is not an object (null, undefined, a string, a number, an array)",
+      "error": "TypeError",
+      "message": "input must be an object"
+    },
+    {
+      "pointer": "",
+      "mutation": {
+        "set": []
+      },
+      "when": "an array instead of the object",
+      "error": "TypeError",
+      "message": "input must be an object"
+    },
+    {
+      "pointer": "/city",
+      "mutation": {
+        "set": ""
+      },
+      "when": "empty or blank string, or not a string (null is accepted)",
+      "error": "TypeError",
+      "message": "city must be a non-empty string"
+    },
+    {
+      "pointer": "/scores",
+      "mutation": "remove",
+      "when": "scores missing or not an object: the first score is reported",
+      "error": "TypeError",
+      "message": "scores.livability must be a finite number"
+    },
+    {
+      "pointer": "/scores/livability",
+      "mutation": "remove",
+      "when": "missing, null, a string, NaN or Infinity",
+      "error": "TypeError",
+      "message": "scores.livability must be a finite number"
+    },
+    {
+      "pointer": "/scores/affordability",
+      "mutation": "remove",
+      "when": "missing, null, a string, NaN or Infinity",
+      "error": "TypeError",
+      "message": "scores.affordability must be a finite number"
+    },
+    {
+      "pointer": "/scores/transit",
+      "mutation": "remove",
+      "when": "missing, null, a string, NaN or Infinity",
+      "error": "TypeError",
+      "message": "scores.transit must be a finite number"
+    },
+    {
+      "pointer": "/scores/emissions",
+      "mutation": "remove",
+      "when": "missing, null, a string, NaN or Infinity",
+      "error": "TypeError",
+      "message": "scores.emissions must be a finite number"
+    },
+    {
+      "pointer": "/scores/greenSpace",
+      "mutation": "remove",
+      "when": "missing, null, a string, NaN or Infinity",
+      "error": "TypeError",
+      "message": "scores.greenSpace must be a finite number"
+    },
+    {
+      "pointer": "/scores/transit",
+      "mutation": {
+        "set": "74.6"
+      },
+      "when": "a number written as a string",
+      "error": "TypeError",
+      "message": "scores.transit must be a finite number"
+    }
+  ],
+  "x-fallbacks": [
+    {
+      "pointer": "/city",
+      "mutation": "remove",
+      "contains": [
+        "No City demonstrates moderate urban performance"
+      ],
+      "result": "The headline reads \"No City demonstrates … urban performance\"."
+    },
+    {
+      "pointer": "/city",
+      "mutation": {
+        "set": null
+      },
+      "contains": [
+        "No City demonstrates moderate urban performance"
+      ],
+      "result": "Same as a missing city: \"No City\"."
+    },
+    {
+      "pointer": "/scores",
+      "mutation": {
+        "set": {
+          "livability": 50,
+          "affordability": 50,
+          "transit": 50,
+          "emissions": 50,
+          "greenSpace": 50
+        }
+      },
+      "contains": [
+        "Excels in <span class=\"cpi-em\">livability</span> (50.0%), while <span class=\"cpi-em\">livability</span> (50.0%)",
+        "0/5 dimensions",
+        "well-balanced"
+      ],
+      "result": "All five equal: livability is named both as the strength and as the opportunity (first match in the source order), and 0/5 exceed the mean."
+    },
+    {
+      "pointer": "/scores/emissions",
+      "mutation": {
+        "set": 91.5
+      },
+      "contains": [
+        "Excels in <span class=\"cpi-em\">emissions control</span> (91.5%)"
+      ],
+      "result": "A high emissions index is praised: emissions is not inverted."
+    },
+    {
+      "pointer": "/scores/greenSpace",
+      "mutation": {
+        "set": -12
+      },
+      "contains": [
+        "(-12.0%)"
+      ],
+      "result": "No range check: a negative value is printed as it is (computePerformanceInsightModel(input).warnings names it)."
+    },
+    {
+      "pointer": "/scores/transit",
+      "mutation": {
+        "set": 74.65
+      },
+      "contains": [
+        "(74.7%)"
+      ],
+      "result": "Rounded half away from zero to one decimal."
+    }
+  ],
+  "examples": [
+    {
+      "city": "Larkhaven",
+      "scores": {
+        "livability": 62.7,
+        "affordability": 34.6,
+        "transit": 69.2,
+        "emissions": 37.8,
+        "greenSpace": 41.3
+      }
+    },
+    {
+      "city": "Port Maren",
+      "scores": {
+        "livability": 63.4,
+        "affordability": 38.9,
+        "transit": 74.6,
+        "emissions": 47.2,
+        "greenSpace": 28.1
+      }
+    }
+  ]
+}

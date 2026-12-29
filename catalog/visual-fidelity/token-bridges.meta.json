@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "note": "Hand-written: which token of each design system stands behind each role name of shadcn/ui and which behind the Tailwind theme names. scripts/build_token_bridges.py checks it and writes the stylesheets and docs/TOKEN_NAME_MAPPING.md.",
+  "leads": [
+    {
+      "id": "shadcn-ui/ui",
+      "commit": "7d685c2bd1f478c9227ccf762c5724d98d15bbcd",
+      "read": ["apps/v4/content/docs/(root)/theming.mdx", "apps/v4/registry/new-york-v4/ui/button.tsx", "apps/v4/registry/new-york-v4/ui/badge.tsx", "LICENSE.md"],
+      "licence": "MIT",
+      "taken": "The names of the role variables, that a role and its -foreground form a pair, and that Tailwind reads them as --color-<role>. No value, rule or text was copied."
+    },
+    {
+      "id": "tailwindlabs/tailwindcss",
+      "commit": "4a74dde2ee972de7f58548ac6f8b626ffc19f002",
+      "read": ["packages/tailwindcss/theme.css", "LICENSE"],
+      "licence": "MIT",
+      "taken": "The names of the theme namespaces (--color-*, --radius-*, --font-*). No value, rule or text was copied."
+    }
+  ],
+  "leads_not_used": {
+    "chakra-ui/chakra-ui": "Its semantic tokens are set in a JavaScript theme object, not by variable name: no file to generate.",
+    "material-components/material-web": "Its --md-sys-color-* names describe tonal roles that these three palettes do not have; a mapping would invent colours."
+  },
+  "systems": {
+    "city": {
+      "scopes": [":root", ".city-contrast-aa", "[data-city-contrast=\"aa\"]"],
+      "roles": {
+        "background": "canvas", "foreground": "text-primary",
+        "card": "surface", "card-foreground": "text-primary",
+        "popover": "surface", "popover-foreground": "text-primary",
+        "primary": "accent", "primary-foreground": "surface",
+        "secondary": "divider", "secondary-foreground": "text-primary",
+        "muted": "canvas", "muted-foreground": "text-secondary",
+        "accent": "accent-soft", "accent-foreground": "accent-strong",
+        "destructive": "negative-strong", "destructive-foreground": "surface",
+        "border": "border", "input": "text-context", "ring": "focus",
+        "chart-1": "chart-1", "chart-2": "chart-2", "chart-3": "chart-3", "chart-4": "chart-4", "chart-5": "chart-5",
+        "sidebar": "nav-bg", "sidebar-foreground": "nav-text",
+        "sidebar-primary": "nav-accent", "sidebar-primary-foreground": "nav-bg",
+        "sidebar-accent": "nav-bg-raised", "sidebar-accent-foreground": "nav-text",
+        "sidebar-border": "nav-divider", "sidebar-ring": "nav-focus"
+      },
+      "radius": "radius-inner",
+      "tailwind": { "radius-sm": "radius-sm", "radius-md": "radius-md", "radius-lg": "radius-inner", "radius-xl": "radius-card", "font-sans": "font" },
+      "notes": [
+        "`muted-foreground` is `--city-text-secondary`, not `--city-text-muted`: the author's muted grey is 2.66:1 on the canvas.",
+        "`destructive` is `--city-negative-strong`; the softer `--city-negative` means \"worse\" in the figures and is 4.13:1 on white.",
+        "`input` is the slate of the context line: the author's control border is 1.26:1 on a card, too faint to show where a field is.",
+        "The sidebar is the dark navigation column of the report. The look has no dark mode: a page class `dark` changes nothing."
+      ]
+    },
+    "peaches": {
+      "scopes": [":root", ".peach-contrast-aa", "[data-peach-contrast=\"aa\"]"],
+      "roles": {
+        "background": "canvas", "foreground": "text-primary",
+        "card": "surface", "card-foreground": "text-primary",
+        "popover": "surface", "popover-foreground": "text-primary",
+        "primary": "text-primary", "primary-foreground": "surface",
+        "secondary": "surface-warm-strong", "secondary-foreground": "text-primary",
+        "muted": "surface-warm", "muted-foreground": "text-secondary",
+        "accent": "accent-soft", "accent-foreground": "text-primary",
+        "destructive": "negative", "destructive-foreground": "surface",
+        "border": "border", "input": "text-secondary", "ring": "focus",
+        "chart-1": "chart-1", "chart-2": "chart-2", "chart-3": "chart-3", "chart-4": "chart-4", "chart-5": "chart-5",
+        "sidebar": "surface-warm", "sidebar-foreground": "text-primary",
+        "sidebar-primary": "text-primary", "sidebar-primary-foreground": "surface",
+        "sidebar-accent": "accent-soft", "sidebar-accent-foreground": "text-primary",
+        "sidebar-border": "border", "sidebar-ring": "focus"
+      },
+      "radius": "radius-md",
+      "tailwind": { "radius-sm": "radius-xs", "radius-md": "radius-sm", "radius-lg": "radius-md", "radius-xl": "radius-lg", "font-sans": "font-body", "font-serif": "font-display" },
+      "notes": [
+        "`primary` is the dark brown of the text, not the terracotta accent: no colour of the look reaches 4.5:1 on `--peach-accent` (white 3.74:1, brown 3.43:1). The terracotta stays as `ring` and `chart-1`; the light peach is `accent`.",
+        "`muted-foreground` is `--peach-text-secondary`: the author's muted grey is 2.63:1 on the canvas.",
+        "The two fonts are a stylesheet of their own, `components/fidelity/fonts/fonts.css`: load it too, or system fonts are used.",
+        "The look has no dark mode: a page class `dark` changes nothing."
+      ]
+    },
+    "pbi-theme": {
+      "scopes": [":root", ".pbi-theme"],
+      "roles": {
+        "background": "canvas", "foreground": "text-primary",
+        "card": "surface", "card-foreground": "text-primary",
+        "popover": "surface", "popover-foreground": "text-primary",
+        "primary": "accent", "primary-foreground": "on-accent",
+        "secondary": "surface-muted", "secondary-foreground": "text-primary",
+        "muted": "surface-muted", "muted-foreground": "text-secondary",
+        "accent": "accent-soft", "accent-foreground": "text-primary",
+        "destructive": "negative", "destructive-foreground": "text-heading",
+        "border": "border", "input": "text-muted", "ring": "focus",
+        "chart-1": "chart-1", "chart-2": "chart-2", "chart-3": "chart-3", "chart-4": "chart-4", "chart-5": "chart-5",
+        "sidebar": "background", "sidebar-foreground": "text-primary",
+        "sidebar-primary": "accent", "sidebar-primary-foreground": "on-accent",
+        "sidebar-accent": "accent-soft", "sidebar-accent-foreground": "text-primary",
+        "sidebar-border": "border", "sidebar-ring": "focus"
+      },
+      "modes": {
+        "dark": {
+          "scopes": [".pbi-theme[data-mode=\"dark\"]"],
+          "roles": {
+            "primary-foreground": "canvas", "sidebar-primary-foreground": "canvas",
+            "muted-foreground": "text-dark", "destructive-foreground": "background", "input": "border"
+          }
+        }
+      },
+      "radius": "radius",
+      "tailwind": { "font-sans": "font" },
+      "notes": [
+        "In dark mode five roles change token, because the engine's own pair fails there: `--pbi-on-accent` on `--pbi-accent` is 1.78:1, `--pbi-text-secondary` on a card 4.43:1.",
+        "Dark mode is the engine's: `class=\"pbi-theme\" data-mode=\"dark\"` on the page or a container. Set it together with the class `dark` if your components use `dark:` utilities.",
+        "`primary` is a fill. As a text colour the amber is 1.70:1 on the canvas in light mode: do not use `text-primary` for links, take `foreground` with an underline.",
+        "The shadcn/ui Button and Badge write their red label in white (`text-white`), which is 3.76:1 on the engine's red: write `text-destructive-foreground` there instead (4.81:1 light, 4.89:1 dark).",
+        "The engine has one radius; the steps `sm` to `xl` stay those of your project."
+      ]
+    }
+  }
+}

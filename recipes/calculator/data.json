@@ -1,0 +1,13 @@
+{
+  "form": {
+    "title": "What a charter costs", "text": "An evening on the water with your own guests. The price changes while you choose.", "submit": false,
+    "fields": [
+      { "id": "boat", "type": "radio", "label": "Boat", "required": true, "options": [{ "value": "small", "label": "Heron", "hint": "Up to 40 guests" }, { "value": "large", "label": "Harbour Queen", "hint": "Up to 140 guests" }] },
+      { "id": "hours", "type": "range", "label": "Time on the water", "min": 2, "max": 8, "step": 0.5, "unit": "hours" },
+      { "id": "guests", "type": "number", "label": "Guests", "whole": true, "min": 1, "required": true },
+      { "id": "food", "type": "check", "label": "With food" }
+    ]
+  },
+  "start": { "boat": "small", "hours": 3, "guests": 30, "food": true },
+  "prices": { "boats": { "small": { "hour": 240, "seats": 40 }, "large": { "hour": 610, "seats": 140 } }, "start": 380, "food": 28 }
+}

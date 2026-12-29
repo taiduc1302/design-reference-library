@@ -85,3 +85,73 @@ out = {'files': licence.get('files'), 'exported': [f for f in kit['export_files'
   assert.deepEqual(out.exported, both);
   assert.match(out.lost ?? '', /decision-table/);
 });
+
+test('Peaches pages: only a pair within its limit that differs by blocks alone is captured again', { skip }, () => {
+  const value = ask(`
+import qa_fidelity_peaches_pages as q
+cases = {'blocks only, within the limit': (0.02, 3, 1.0, 0), 'no block differs': (0.02, 0, 1.0, 0), 'only the known blocks differ': (0.16, 4, 1.0, 4),
+  'one more than the known blocks': (0.16, 5, 1.0, 4), 'over the pixel limit': (1.4, 3, 1.0, 0), 'a measure without a block rule': (2.1, 30, 3.0, 0),
+  'such a measure over its limit': (3.4, 30, 3.0, 0)}
+out = {'captures': q.CAPTURES, **{name: q.capture_again(*args) for name, args in cases.items()}}`);
+  assert.deepEqual(value, { captures: 3, 'blocks only, within the limit': true, 'no block differs': false, 'only the known blocks differ': false,
+    'one more than the known blocks': true, 'over the pixel limit': false, 'a measure without a block rule': false, 'such a measure over its limit': false });
+});
+
+test('visual regression: one shade and one pixel count, a second way of drawing does not', { skip }, (t) => {
+  if (run('-c', 'import PIL, numpy').status !== 0) return t.skip('NOT_RUN: Pillow and numpy are not installed');
+  const out = ask(`
+import io
+from PIL import Image, ImageDraw
+from visual_regression import judge, chosen, unsettled
+def png(box=(10, 10, 30, 20), ink=(29, 78, 216), size=(100, 80), dot=None):
+    im = Image.new('RGB', size, 'white'); d = ImageDraw.Draw(im); d.rectangle(box, fill=ink)
+    if dot: d.point((90, 70), fill=dot)
+    held = io.BytesIO(); im.save(held, 'PNG'); return held.getvalue()
+def told(a, b):
+    r = judge(a, b); r.pop('mask', None); return r
+a = png()
+out = {'same': told([a], [png()]), 'shade': told([a, a], [png(ink=(29, 78, 217))] * 2), 'shift': told([a, a], [png(box=(11, 10, 31, 20))] * 2), 'taller': told([a], [png(size=(100, 90))]),
+  'two ways': told([a, png(dot='red')], [png(dot='blue'), a]), 'restless': told([a, png(dot='red')], [png(dot='blue'), png(dot='green')]),
+  'restless and moved': told([a, png(dot='red')], [png(box=(11, 10, 31, 20), dot='blue'), png(box=(11, 10, 31, 20), dot='green')]),
+  'draw on': [unsettled([a, png(dot='red')], [png(dot='blue'), png(dot='green')]), unsettled([a, a], [png(ink=(29, 78, 217))] * 2), unsettled([a, 'not drawn'], [a]), unsettled([a, a], [png(dot=(254, 254, 254))] * 2)],
+  'only': chosen(['kit-map', 'recipe article', 'page gallery/index.html', 'page components/kit/map/examples/map.html'], 'kit-map,recipes,gallery')}`);
+  assert.deepEqual([out.same.is, out['two ways'].is, out.restless.is], ['same', 'same', 'unsteady']);
+  assert.deepEqual([out.shade.is, out.shade.pixels, out.shade.most, out.shade.box], ['changed', 21 * 11, 1, [10, 10, 31, 21]]);
+  assert.deepEqual([out.shift.is, out.shift.pixels, out.shift.box], ['changed', 22, [10, 10, 32, 21]]);
+  assert.deepEqual([out.taller.is, out.taller.pixels, out.taller.sizes], ['changed', 1000, [[100, 80], [100, 90]]]);
+  assert.deepEqual([out['restless and moved'].is, out['restless and moved'].pixels], ['changed', 22]);
+  assert.deepEqual(out['draw on'], [true, false, false, true]);
+  assert.deepEqual(out.only, ['kit-map', 'recipe article', 'page gallery/index.html']);
+  const calls = [[['HEAD', '--only', 'nope'], /nope/], ...[',', ' ', ''].map((only) => [['HEAD', '--only', only], /names nothing/]), [['nope-1'], /no such commit: nope-1/], [[], /name the commit/]];
+  for (const [args, words] of calls) { const done = run('scripts/visual_regression.py', ...args); assert.equal(done.status, 2, args.join(' ')); assert.match(done.stderr, words); }
+});
+
+test('visual regression: a page that one side cannot draw is told once with its reason, a long page to its end', { skip }, (t) => {
+  if (run('-c', 'import PIL, numpy').status !== 0) return t.skip('NOT_RUN: Pillow and numpy are not installed');
+  const out = ask(`
+import io
+import visual_regression as v
+from PIL import Image
+def png(shade):
+    held = io.BytesIO(); Image.new('RGB', (20, 10), (shade, 0, 0)).save(held, 'PNG'); return held.getvalue()
+def told(before, after):
+    v.tried = lambda browser, base, *rest: {'before': before, 'after': after}[base]
+    rows = v.compare(None, ['before', 'after'], [('item', 'x')] * 2, 'kit-forms', 390)
+    return [[r['is'], v.sentence(r)] for r in rows]
+drawn = {'default light': png(1), 'long light': png(2)}
+class Page:
+    frames, viewport_size = [None], {'width': 390, 'height': 900}
+    def evaluate(self, code): return 2 * v.TALLEST + 5
+    def screenshot(self, clip, **more): return [clip['y'], clip['height']]
+long = {'light': png(1), 'light, from 40,000 px': png(1), 'dark': png(1), 'dark, from 40,000 px': png(1)}
+out = {'after': told(drawn, {'': 'Unexpected token'}), 'before': told({'': 'Unexpected token'}, drawn), 'both': told({'': 'one'}, {'': 'two'}), 'a view': told(drawn, {**drawn, 'long light': 'no such date'}), 'none': told({}, {}),
+  'pieces': v.shoot(Page(), 'light'), 'end': told(long, {**long, 'light, from 40,000 px': png(9)})}`);
+  assert.deepEqual(out.after, [['not drawn', 'kit-forms 390 px: not drawn in the working tree: Unexpected token']]);
+  assert.deepEqual(out.before, [['not drawn', 'kit-forms 390 px: not drawn in the commit: Unexpected token']]);
+  assert.deepEqual(out.both, [['not drawn', 'kit-forms 390 px: not drawn in the commit: one | not drawn in the working tree: two']]);
+  assert.deepEqual(out['a view'].map(([is]) => is), ['same', 'not drawn']);
+  assert.match(out['a view'][1][1], /long light 390 px: not drawn in the working tree: no such date/);
+  assert.equal(out.none[0][0], 'not drawn');
+  assert.deepEqual(out.pieces, { light: [0, 40000], 'light, from 40,000 px': [40000, 40000], 'light, from 80,000 px': [80000, 5] });
+  assert.deepEqual(out.end.map(([is]) => is), ['same', 'changed', 'same']);
+});

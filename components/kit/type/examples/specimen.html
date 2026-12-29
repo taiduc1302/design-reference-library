@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Type kit: specimen</title>
+<link rel="stylesheet" href="../type.css">
+<style>
+  body { margin: 0; padding: 1.5rem clamp(0.75rem, 4vw, 3rem) 3rem; background: #fff; color: #1F2733; }
+  main { max-width: 60rem; } h2 { margin: 2.25rem 0 0.5rem; }
+  table { border-collapse: collapse; } td, th { padding: 0.25rem 1rem 0.25rem 0; text-align: right; border-bottom: 1px solid #DEE2E8; } th:first-child, td:first-child { text-align: left; }
+</style>
+</head>
+<body class="kt">
+<main>
+<h1 class="kt-title">Type kit</h1>
+<div id="scale"></div>
+<h2 class="kt-heading">Figures under each other</h2>
+<table class="kt-small kt-num"><thead><tr><th scope="col">Quay (fictional)</th><th scope="col">Passengers</th></tr></thead><tbody>
+<tr><td>North Quay</td><td data-figure>1,111,111</td></tr><tr><td>Tidewater</td><td data-figure>8,088,480</td></tr></tbody></table>
+<h2 class="kt-heading">Codes and Cyrillic</h2>
+<p class="kt-code" id="code">HFN-O0-1080</p>
+<p class="kt-body" id="cyrillic" lang="ru">Паромы вышли по расписанию: 94,2 %</p>
+</main>
+<script type="module">
+import { renderTypeSpecimen, EXAMPLE_SPECIMEN, whenFontReady } from '../index.mjs';
+document.querySelector('#scale').innerHTML = renderTypeSpecimen(EXAMPLE_SPECIMEN);
+document.documentElement.dataset.font = await whenFontReady() ? 'ready' : 'fallback';
+</script>
+</body>
+</html>

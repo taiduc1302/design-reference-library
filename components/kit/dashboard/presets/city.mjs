@@ -11,6 +11,10 @@ import { formatDax, daxText, isBlank, METRICS } from '../../../fidelity/city-das
 import { HEADER_VARIANTS, DIM_TIPS } from '../../../fidelity/city-dashboard/city-page-html.mjs';
 import { computeExecutiveModel, EXEC_LAYOUT, VIEWS, TILE_ORDERS } from '../../../fidelity/city-dashboard/city-dashboard.mjs';
 import { PAGES, renderLineChart, renderColumnChart } from '../../../fidelity/city-dashboard/city-native.mjs';
+import { PANEL_LAYOUT } from '../../../fidelity/city-dashboard/city-report.mjs';
+import { computePerformanceInsightModel } from '../../../fidelity/city-performance-insight/city-performance-insight.mjs';
+import { filterPanelValues } from '../../../fidelity/city-dashboard/city-report-data.mjs';
+import { years as dataYears } from '../../../fidelity/city-dashboard/city-data.mjs';
 import { renderRankTableWithCells } from '../../../fidelity/city-dashboard/city-rank-table.mjs';
 
 /** Options that reproduce the source: a BLANK measure prints nothing (the kit's own default is an en dash). */
@@ -122,10 +126,10 @@ export function cityStatCards(summary) {
 
 // ---------------------------------------------------------------- page headers
 /** Page-N - Header - Title and Context: the port's five variants as { title, context }. */
-export function cityPageHeader({ title, city, metricOrder = 0, year, period = '2015-2024' }) {
+export function cityPageHeader({ title, city, metricOrder = 0, year, period = '2015-2024', allYearsLabel = null }) {
   const items = HEADER_VARIANTS[title];
   if (!items) throw new Error(`unknown header ${title}`);
-  const value = { City: city ?? 'All Cities', Metric: (METRICS[metricOrder] ?? METRICS[0]).name, Year: daxText(year ?? new Date().getFullYear()), Period: period };
+  const value = { City: city ?? 'All Cities', Metric: (METRICS[metricOrder] ?? METRICS[0]).name, Year: daxText(year ?? allYearsLabel ?? new Date().getFullYear()), Period: period };
   return { title, context: items.map((k) => ({ label: k, value: value[k], accent: k === 'Metric' })) };
 }
 
@@ -207,10 +211,12 @@ const TILE_ART_NAMES = ['skyline', 'house', 'transit', 'park', 'industry'];
 
 /**
  * The Executive Summary page as report-shell input. `input` is what the port's renderExecutiveSummary takes
- * ({ data, city, year, metricOrder, view, tileImages?, decimal? }). The three charts are the port's own
- * (charts are not part of the dashboard kit) and go in as slot markup.
+ * ({ data, city, year, metricOrder, view, tileImages?, decimal?, allYearsLabel? }) and is checked in the same way: a city
+ * that is not listed or a year without a row throws, with the same message. The three charts are the port's own (charts
+ * are not part of the dashboard kit) and go in as slot markup. `animate: false` draws the trend lines of the ranking at
+ * once: pass it when the reader prefers reduced motion, the markup cannot ask.
  */
-export function cityExecutiveShell(input, { hrefFor = () => null } = {}) {
+export function cityExecutiveShell(input, { hrefFor = () => null, animate } = {}) {
   const view = VIEWS.includes(input.view) ? input.view : 'Trend';
   const m = computeExecutiveModel(input.data, input);
   const L = EXEC_LAYOUT;
@@ -228,7 +234,7 @@ export function cityExecutiveShell(input, { hrefFor = () => null } = {}) {
     ],
     Ranking: [
       { ...at('tableHeader'), item: { type: 'chart-header', input: cityTableHeader(m.ranking, m.ctx) } },
-      { ...at('table'), html: renderRankTableWithCells(m.ranking.rows, input.data, m.ctx, { decimal, metricName: METRICS[m.ctx.metricOrder]?.name }) },
+      { ...at('table'), html: renderRankTableWithCells(m.ranking.rows, input.data, m.ctx, { decimal, metricName: METRICS[m.ctx.metricOrder]?.name, animate }) },
     ],
   };
   return {
@@ -236,7 +242,7 @@ export function cityExecutiveShell(input, { hrefFor = () => null } = {}) {
     brand: CITY_BRAND,
     nav: { ...CITY_NAV, pages: CITY_NAV.pages.map((p) => ({ ...p, href: hrefFor(p.id) ?? undefined })) },
     support: CITY_SUPPORT,
-    header: cityPageHeader({ title: 'Executive Summary', city: m.ctx.city, metricOrder: m.ctx.metricOrder, year: m.ctx.year }),
+    header: cityPageHeader({ title: 'Executive Summary', city: m.ctx.city, metricOrder: m.ctx.metricOrder, year: m.ctx.year, allYearsLabel: input.allYearsLabel }),
     actions: CITY_ACTIONS,
     frames: CITY_EXEC_FRAMES,
     visuals: [
@@ -246,6 +252,60 @@ export function cityExecutiveShell(input, { hrefFor = () => null } = {}) {
       { ...at('toggle'), item: { type: 'toggle', input: { ariaLabel: 'Chart view', options: VIEWS.map((v) => ({ id: v, label: v })), active: view } } },
       { pane: view, visuals: views[view] },
     ],
+  };
+}
+// ---------------------------------------------------------------- filter pane → filter panel
+export const CITY_FILTER_COPY = Object.freeze({
+  title: 'Filters & Settings', subtitle: Object.freeze(['Select city and year to explore', 'performance metrics across time']),
+  city: Object.freeze({ label: 'City', hint: 'Compare individual city or view all' }),
+  year: Object.freeze({ label: 'Year', hint: 'Historical data from 2015 to 2024' }),
+  summary: 'Active Filters', footnote: Object.freeze({ label: 'Last refreshed', value: '16/01/2026' }), close: 'Close filters',
+});
+/** Where the author laid a slicer over the measure (its visual container on the canvas). */
+const slicerAt = (b) => ({ x: b.x, y: b.y, w: b.w, h: b.h });
+
+/**
+ * The filter pane ("Filter Panel - Complete" with the City and Year slicers) as filter-panel input.
+ * `state` = { data, city, year }: `year` is the year the page filters by (null = all years).
+ */
+export function cityFilterPanel(state) {
+  const c = CITY_FILTER_COPY;
+  const v = filterPanelValues({ city: state.city ?? null, year: state.year ?? null });
+  const L = PANEL_LAYOUT.filter;
+  return {
+    title: c.title, subtitle: [...c.subtitle],
+    groups: [
+      { id: 'city', ...c.city, options: state.data.cities.map((x) => ({ id: x.city, label: x.city })), value: state.city ?? null, none: { option: 'All', summary: v.SelectedCity }, at: slicerAt(L.city) },
+      { id: 'year', ...c.year, options: dataYears(state.data).map((y) => ({ id: String(y), label: String(y) })), value: isBlank(state.year) ? null : String(state.year), none: { option: 'All', summary: String(v.SelectedYear) }, at: slicerAt(L.year) },
+    ],
+    summary: { label: c.summary }, footnote: { ...c.footnote },
+    actions: { clear: false, close: c.close },
+  };
+}
+// ---------------------------------------------------------------- notification panels → notification panel
+const NOTE_TONE = { red: 'critical', amber: 'warning', blue: 'info', brand: 'accent' };
+const noteBody = (body) => body.map((s) => (typeof s === 'string' ? s : s.strong !== undefined ? { strong: s.strong } : { value: s.em, tone: NOTE_TONE[s.tone] }));
+/**
+ * A view of the port's notification measures (computeNotificationsModel, computePage2NotificationsModel,
+ * computeInsightsPanelModel in city-notifications-panel.mjs) as notification-panel input.
+ */
+export function cityNotifications(view) {
+  if (view.empty !== undefined) return { title: 'Notifications', items: [], empty: view.empty };
+  return {
+    title: view.title, subtitle: view.subtitle, badge: { text: view.badge.text, tone: NOTE_TONE[view.badge.tone] },
+    items: view.cards.map((c) => ({ tone: NOTE_TONE[c.tone], icon: c.icon, label: c.label, meta: c.meta, title: c.title, body: noteBody(c.body) })),
+    footer: { icon: view.footer.icon, label: view.footer.label, title: view.footer.title, body: noteBody(view.footer.body) },
+  };
+}
+// ---------------------------------------------------------------- performance insight → insight panel
+/** "Page 2 - Insight - Performance Analysis" as insight-panel input. `input` = { city, scores } of the port. */
+export function cityPerformanceInsight(input) {
+  const m = computePerformanceInsightModel(input);
+  return {
+    title: `${m.SelectedCityName} demonstrates ${m.OverallCategory} urban performance `,
+    body: ['Excels in ', { value: m.StrongestDimension }, ` (${m.maxText}%), while `, { value: m.WeakestDimension }, ` (${m.minText}%) presents the key development opportunity. `,
+      ...(m.IsBalanced ? ['Performance is ', { value: 'well-balanced', tone: 'good' }, ' across metrics.'] : [{ value: 'Variance', tone: 'bad' }, ' suggests focused intervention potential.']),
+      ' ', { strong: `${m.DimensionsAboveAvg}/5 dimensions` }, ' exceed baseline.'],
   };
 }
 export { PAGES as CITY_PAGES };

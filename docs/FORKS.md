@@ -46,3 +46,12 @@ gh api repos/taiduc1302/pbi-theme --jq '.parent.full_name'
 ```
 
 Expected output: corresponding `gusbavia/...` (not `null`). Only after seeing those results, update `catalog/upstreams.json` status for each verified fork from `NOT_PRESENT_AT_LAST_CHECK` to `VERIFIED_PARENT`. Sync each fork deliberately after reviewing upstream changes; do not treat fork merges as automatically approved component code.
+
+## Optional iOS design-system forks (2026-11-30)
+
+The connected GitHub actions still expose no fork-creation action; the expected owner/name repositories were inaccessible (404). These are proposed destinations, not verified forks. Read [the pinned Apple design source review](APPLE_DESIGN_SYSTEM_RESEARCH_2026-11-30.md) before copying any file. If preserving upstream history is desired, use the actual GitHub Fork button and leave **Copy the DEFAULT branch only** unchecked:
+
+- [iOS 26 Design System — Fork](https://github.com/seunghan91/ios26-design-system/fork) — preserve `main`, `feat/react-package`, `fix/tokens-dark-mode`; all observed commit SHAs are pinned in the upstream catalog.
+- [iOS 27 Design System — Fork](https://github.com/seunghan91/ios27-design-system/fork) — preserve `main`.
+
+Afterward verify parent using `gh api repos/taiduc1302/ios26-design-system --jq '.parent.full_name'` and the analogous iOS 27 command; confirm expected branches. A fork does not grant extra rights to Apple assets or imply production approval. Do not fork/copy the license-unresolved catalog or Smart Coder as a reusable-code source until clarified.

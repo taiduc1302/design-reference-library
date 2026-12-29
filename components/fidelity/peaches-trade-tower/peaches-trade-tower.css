@@ -33,6 +33,7 @@
   font-family: var(--wtt-font);
   line-height: normal;
   text-align: left;
+  -webkit-text-size-adjust: 100%; /* the tower has the size of the source: larger letters would be cut off */
 }
 .wtt[data-flow="import"] { --wtt-accent: #D4A86A; --wtt-bg-warm: #F5F0E6; }
 .wtt *, .wtt *::before, .wtt *::after { box-sizing: border-box; margin: 0; padding: 0; line-height: inherit; }
@@ -64,6 +65,8 @@
 .wtt .wtt-row:hover .wtt-tip,
 .wtt .wtt-row:focus-visible .wtt-tip,
 .wtt .wtt-row[data-explain="true"] .wtt-tip { opacity: 1; pointer-events: auto; }
+/* A second tap closes: a touch screen leaves :hover and the focus on the tapped row, so the script marks it (D4). */
+.wtt .wtt-row[data-dismissed] .wtt-tip { opacity: 0; pointer-events: none; }
 .wtt .wtt-row:focus-visible { outline: 2px solid var(--wtt-accent); outline-offset: -2px; }
 .wtt .wtt-tip-lbl { font-size: calc(9 * var(--u)); font-weight: 500; letter-spacing: calc(2 * var(--u)); text-transform: uppercase; color: var(--wtt-accent); margin-bottom: calc(4 * var(--u)); }
 .wtt .wtt-tip-txt { font-size: calc(11 * var(--u)); font-weight: 300; line-height: 1.5; color: #6B5D52; }

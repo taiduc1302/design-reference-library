@@ -1,24 +1,7 @@
 {
   "$comment": "Drives scripts/build_usage_docs.py, scripts/qa_usage_examples.py and components/tests/usage-docs.test.mjs. One entry per USAGE file. `cssVars` and `hardWired` hold the hand-written judgement text that the generator places in tables; everything else names files and exports that the test loads and runs.",
   "fictionalDomain": "Harbourline Ferry Network: an invented ferry operator, its invented ports and island states. No real company, place or figure.",
-  "notStarted": [
-    "peaches-report-pages",
-    "city-executive-summary",
-    "city-report-pages",
-    "design-system-pbi-theme",
-    "design-system-peaches",
-    "design-system-city",
-    "city-performance-insight",
-    "city-dimension-card",
-    "city-rank-card",
-    "city-tutorial",
-    "peaches-tutorial",
-    "city-ranking-cells",
-    "peaches-test-donut",
-    "city-metric-image",
-    "assisted-report",
-    "with-without-toggle"
-  ],
+  "notStarted": [],
   "entries": [
     {
       "id": "peaches-kpi-row",
@@ -353,12 +336,18 @@
           "css": ".cpk { --cpk-accent: rgb(1, 2, 3); }",
           "selector": ".cpk-icon",
           "property": "stroke",
-          "expectNot": "rgb(1, 2, 3)"
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ".cpk { --cpk-accent: rgb(1, 2, 3); }",
+          "selector": ".cpk-action",
+          "property": "background-color",
+          "expect": "color(srgb 0.00392157 0.00784314 0.0117647 / 0.12)"
         }
       ],
       "cssVars": {
         "--cpk-bg": "Card background and the background of the slide-up analysis.",
-        "--cpk-accent": "Left rule and title of the Action block, focus outline. The icon stroke and the Action block tint are literals (#4A9B9B) and do not follow it.",
+        "--cpk-accent": "Icon stroke, tint (12 %), left rule and title of the Action block, focus outline. In a browser without color-mix() the tint stays the source teal.",
         "--cpk-font": "Font stack. The default has no generic system-ui step: off Windows it falls back to the browser's sans-serif.",
         "--cpk-min-height": "Minimum card height; keeps the slide-up working in an auto-height host. Lower it only if the host has a fixed height."
       }
@@ -589,10 +578,57 @@
           "selector": ".crd-data",
           "property": "stroke",
           "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ":root { --crd-accent: rgb(1, 2, 3); }",
+          "selector": ".crd-data",
+          "property": "stroke",
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": "#radar { --crd-accent: rgb(1, 2, 3); }",
+          "selector": ".crd-value",
+          "property": "fill",
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": "#radar { --crd-grid: rgb(1, 2, 3); --crd-text: rgb(4, 5, 6); }",
+          "selector": ".crd-ring-4",
+          "property": "stroke",
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": "#radar { --crd-grid: rgb(1, 2, 3); --crd-text: rgb(4, 5, 6); }",
+          "selector": ".crd-name",
+          "property": "fill",
+          "expect": "rgb(4, 5, 6)"
+        },
+        {
+          "css": "body { color: red; }",
+          "selector": ".crd-ring-label-4",
+          "property": "fill",
+          "expect": "rgb(102, 102, 102)"
+        },
+        {
+          "css": "body { color: red; }",
+          "selector": ".crd-ring-label",
+          "property": "fill",
+          "expect": "rgb(153, 153, 153)"
+        },
+        {
+          "css": "body { color: red; }",
+          "selector": ".crd-dot",
+          "property": "stroke",
+          "expect": "rgb(255, 255, 255)"
         }
       ],
       "cssVars": {
-        "--crd-min-height": "Minimum height of the chart block (keeps it visible in a host without height). A host shorter than this is overflowed."
+        "--crd-min-height": "Minimum height of the chart block (keeps it visible in a host without height). A host shorter than this is overflowed.",
+        "--crd-accent": "Outline and area of the data polygon, value dots and value labels.",
+        "--crd-text": "First line of each axis label (\"Transit\").",
+        "--crd-muted": "Second line of each axis label and the ring labels. The 25, 50 and 75 % labels are lighter (#999999) than the rest (#666666) until you set it.",
+        "--crd-grid": "Rings, spokes and the dashed outer pentagon. They are five greys (#e8e8e8 to #c0c0c0) until you set it; then all take the one colour.",
+        "--crd-dot-ring": "Ring around each value dot. Set it to your background colour on a dark host."
       }
     },
     {
@@ -682,6 +718,2276 @@
         "--cnp-tone": "Internal: set per card from its tone. Do not override.",
         "--cnp-tone-15": "Internal: the faint card outline, set per card from its tone."
       }
+    },
+    {
+      "id": "city-performance-insight",
+      "catalogIds": [
+        "city-performance-insight"
+      ],
+      "folder": "city-performance-insight",
+      "doc": "USAGE.md",
+      "modules": [
+        "city-performance-insight.mjs"
+      ],
+      "stylesheets": [
+        "city-performance-insight.css"
+      ],
+      "tokenSheets": [
+        "../design-systems/city.css"
+      ],
+      "inputs": [
+        {
+          "schema": "input.schema.json",
+          "module": "city-performance-insight.mjs",
+          "render": "renderPerformanceInsight",
+          "compute": "computePerformanceInsightModel",
+          "mount": "mountPerformanceInsight",
+          "rootMarker": "<section class=\"cpi\">",
+          "fixture": {
+            "module": "fixtures.mjs",
+            "path": "BASE_INSIGHT"
+          }
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example.html",
+          "rootSelector": ".cpi",
+          "input": {
+            "schema": "input.schema.json",
+            "index": 1
+          }
+        }
+      ],
+      "exampleRenders": {
+        "input.schema.json": [
+          "Port Maren demonstrates moderate urban performance",
+          "Excels in transit infrastructure (74.6%), while green space availability (28.1%) presents the key development opportunity.",
+          "Variance suggests focused intervention potential.",
+          "2/5 dimensions exceed baseline."
+        ]
+      },
+      "hardWired": [
+        "<city> demonstrates strong|moderate|developing urban performance (headline)",
+        "No City (headline when no city is given)",
+        "Excels in <strength> (<value>%), while <opportunity> (<value>%) presents the key development opportunity.",
+        "livability / housing affordability / transit infrastructure / green space coverage / emissions control (strength, chosen by the highest score)",
+        "livability / housing affordability / transit quality / green space availability / emissions management (opportunity, chosen by the lowest score)",
+        "Performance is well-balanced across metrics.  /  Variance suggests focused intervention potential.",
+        "<n>/5 dimensions exceed baseline.",
+        "% (after both figures, whatever the unit of the scores)"
+      ],
+      "hardWiredProbes": [
+        " demonstrates ",
+        " urban performance ",
+        "Excels in ",
+        "presents the key development opportunity. ",
+        "Performance is ",
+        ">well-balanced<",
+        " across metrics.",
+        ">Variance<",
+        " suggests focused intervention potential.",
+        "/5 dimensions</span> exceed baseline.",
+        ">transit infrastructure<",
+        ">green space availability<",
+        ">housing affordability<"
+      ],
+      "themeProbes": [
+        {
+          "css": ".cpi .cpi-box { border-left-color: rgb(1, 2, 3); }",
+          "selector": ".cpi-box",
+          "property": "border-left-color",
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": "body { color: rgb(1, 2, 3); font-size: 30px; }",
+          "selector": ".cpi-text",
+          "property": "color",
+          "expectNot": "rgb(1, 2, 3)"
+        },
+        {
+          "css": "body { color: rgb(1, 2, 3); font-size: 30px; }",
+          "selector": ".cpi-text",
+          "property": "font-size",
+          "expect": "13px"
+        }
+      ],
+      "cssVars": {}
+    },
+    {
+      "id": "city-dimension-card",
+      "catalogIds": [
+        "city-dimension-card"
+      ],
+      "folder": "city-dimension-card",
+      "doc": "USAGE.md",
+      "modules": [
+        "city-dimension-card.mjs"
+      ],
+      "stylesheets": [
+        "city-dimension-card.css"
+      ],
+      "tokenSheets": [
+        "../design-systems/city.css"
+      ],
+      "inputs": [
+        {
+          "schema": "input.schema.json",
+          "module": "city-dimension-card.mjs",
+          "render": "renderDimensionCard",
+          "compute": "computeDimensionCardModel",
+          "mount": "mountDimensionCard",
+          "rootMarker": "<article class=\"cdc\"",
+          "fixture": {
+            "module": "fixtures.mjs",
+            "path": "BASE_CARDS.0"
+          }
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example.html",
+          "rootSelector": ".cdc",
+          "settleMs": 1800,
+          "input": {
+            "schema": "input.schema.json",
+            "index": 1
+          }
+        }
+      ],
+      "exampleRenders": {
+        "input.schema.json": [
+          "49.5",
+          "Avg Emissions Index",
+          "Avg Emissions Index 2015–2024, 2021 marked",
+          "Quick Guide",
+          "This index indicates air pollution and greenhouse gas emissions. Lower values indicate better air quality ."
+        ]
+      },
+      "hardWired": [
+        "Avg Livability Score / Avg Housing Affordability / Avg Transit Score / Avg Emissions Index / Green Space % / Overall Baseline (caption, chosen by dimension)",
+        "Quick Guide, followed by one fixed explanation per dimension, e.g. This index indicates air pollution and greenhouse gas emissions. Lower values indicate better air quality.",
+        "2015, 2020, 2024 (year labels inside the sparkline image; the last one names the year of the last point with yearLabels: \"data\")",
+        "% (after the greenSpace value only)",
+        "<caption> <first year>–<last year>, <year> marked (text alternative of the sparkline image; the years that have data)"
+      ],
+      "hardWiredProbes": [
+        ">Quick Guide<",
+        ">Overall Baseline<",
+        ">Avg Emissions Index<",
+        "Lower values indicate better air quality",
+        "average score across all 5 dimensions",
+        "%3E2015%3C%2Ftext%3E",
+        "%3E2020%3C%2Ftext%3E",
+        "%3E2024%3C%2Ftext%3E",
+        " 2015–2024, ",
+        " marked\""
+      ],
+      "themeProbes": [
+        {
+          "css": ".cdc { --cdc-accent: rgb(1, 2, 3); }",
+          "selector": ".cdc-tip",
+          "property": "background-color",
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ":root { --cdc-accent: rgb(1, 2, 3); }",
+          "selector": ".cdc-tip",
+          "property": "background-color",
+          "expectNot": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ".cards { --cdc-min-height: 300px; }",
+          "selector": ".cdc",
+          "property": "min-height",
+          "expect": "300px"
+        }
+      ],
+      "cssVars": {
+        "--cdc-accent": "Background of the Quick Guide and the focus outline. The line, the dot and the gradient inside the sparkline image are drawn with their own literals (#0066CC, #C75B5B) and do not follow it.",
+        "--cdc-min-height": "Minimum height of the card's content box (the card is 24 px taller: 12 px padding above and below). Keeps the card visible in a host without a height."
+      }
+    },
+    {
+      "id": "city-rank-card",
+      "catalogIds": [
+        "city-rank-card"
+      ],
+      "folder": "city-rank-card",
+      "doc": "USAGE.md",
+      "modules": [
+        "city-rank-card.mjs"
+      ],
+      "stylesheets": [
+        "city-rank-card.css"
+      ],
+      "tokenSheets": [
+        "../design-systems/city.css"
+      ],
+      "inputs": [
+        {
+          "schema": "input.schema.json",
+          "module": "city-rank-card.mjs",
+          "render": "renderRankCard",
+          "compute": "computeRankCardModel",
+          "mount": "mountRankCard",
+          "rootMarker": "<article class=\"crk\"",
+          "fixture": {
+            "module": "fixtures.mjs",
+            "path": "BASE_RANK_CARDS.0"
+          }
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example.html",
+          "rootSelector": ".crk",
+          "settleMs": 1800,
+          "input": {
+            "schema": "input.schema.json",
+            "index": 1
+          }
+        }
+      ],
+      "exampleRenders": {
+        "input.schema.json": [
+          "4",
+          "Transit Rank",
+          "Last Year Rank",
+          "#2",
+          "↓2",
+          "-9.9%",
+          "Rank Insights",
+          "Shows city position in Transit Quality. Lower rank = better performance. Upward arrows indicate improved ranking."
+        ]
+      },
+      "hardWired": [
+        "Livability Rank / Housing Rank / Transit Rank / Emissions Rank / Green Space Rank (title, chosen by dimension)",
+        "#<rank> (the number sign before the rank and before last year's rank)",
+        "Last Year Rank, YoY (row labels, shown in capitals)",
+        "↑<n> / ↓<n> / — / N/A (pill: places gained, places lost, no change, no previous rank)",
+        "Rank Insights, followed by one fixed sentence per dimension, e.g. Shows city position in Transit Quality. Lower rank = better performance. Upward arrows indicate improved ranking.",
+        "YoY tracks year-over-year change in the score value."
+      ],
+      "hardWiredProbes": [
+        ">Livability Rank<",
+        ">Transit Rank<",
+        ">Last Year Rank<",
+        ">YoY<",
+        ">Rank Insights<",
+        "Lower rank = better performance. Upward arrows indicate improved ranking.",
+        "YoY tracks year-over-year change in the score value."
+      ],
+      "themeProbes": [
+        {
+          "css": ".crk { --crk-accent: rgb(1, 2, 3); }",
+          "selector": ".crk-rank",
+          "property": "color",
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ":root { --crk-accent: rgb(1, 2, 3); }",
+          "selector": ".crk-rank",
+          "property": "color",
+          "expectNot": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ".cards { --crk-min-height: 300px; }",
+          "selector": ".crk",
+          "property": "min-height",
+          "expect": "300px"
+        },
+        {
+          "css": ".crk { --crk-accent: rgb(1, 2, 3); }",
+          "selector": ".crk-pill[data-tone=\"down\"]",
+          "property": "color",
+          "expectNot": "rgb(1, 2, 3)"
+        }
+      ],
+      "cssVars": {
+        "--crk-accent": "The large rank, the background of Rank Insights and the focus outline. The blue of the \"up\" pill (#0066CC on #E6F3FF) is a literal and does not follow it.",
+        "--crk-min-height": "Minimum height of the card's content box (the card is 24 px taller: 12 px padding above and below). Keeps the card visible in a host without a height."
+      }
+    },
+    {
+      "id": "peaches-test-donut",
+      "catalogIds": [
+        "peaches-test-donut"
+      ],
+      "folder": "peaches-test-donut",
+      "doc": "USAGE.md",
+      "modules": [
+        "peaches-test-donut.mjs"
+      ],
+      "stylesheets": [
+        "peaches-test-donut.css"
+      ],
+      "tokenSheets": [
+        "../design-systems/peaches.css"
+      ],
+      "inputs": [
+        {
+          "schema": "input.schema.json",
+          "module": "peaches-test-donut.mjs",
+          "render": "renderTestDonut",
+          "compute": "computeDonutModel",
+          "mount": "mountTestDonut",
+          "rootMarker": "<figure class=\"wtd\"",
+          "fixture": {
+            "module": "fixtures.mjs",
+            "path": "DONUT_BASE"
+          }
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example.html",
+          "rootSelector": ".wtd",
+          "input": {
+            "schema": "input.schema.json",
+            "index": 1
+          }
+        }
+      ],
+      "exampleRenders": {
+        "input.schema.json": [
+          "SAILINGS 821. Port Maren 50.2%, Skerry Point 32.6%, Lantern Rock 17.2%",
+          "SAILINGS",
+          "821"
+        ]
+      },
+      "hardWired": [
+        "SHARE (caption when no label is given)",
+        "<label> <valueText>. <part> <share>%, … (text alternative of the drawing)"
+      ],
+      "hardWiredProbes": [],
+      "themeProbes": [
+        {
+          "css": ".wtd { background: rgb(1, 2, 3); }",
+          "selector": ".wtd",
+          "property": "background-color",
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ".wtd { background: rgb(1, 2, 3); }",
+          "selector": ".wtd-svg circle[r=\"65\"]",
+          "property": "fill",
+          "expectNot": "rgb(1, 2, 3)"
+        },
+        {
+          "css": "body { letter-spacing: 5px; }",
+          "selector": ".wtd",
+          "property": "letter-spacing",
+          "expect": "normal"
+        }
+      ],
+      "cssVars": {}
+    },
+    {
+      "id": "city-ranking-cells",
+      "catalogIds": [
+        "city-ranking-cells"
+      ],
+      "folder": "city-ranking-cells",
+      "doc": "USAGE.md",
+      "modules": [
+        "city-ranking-cells.mjs"
+      ],
+      "stylesheets": [
+        "city-ranking-cells.css"
+      ],
+      "tokenSheets": [
+        "../design-systems/city.css"
+      ],
+      "inputs": [
+        {
+          "schema": "input.schema.json",
+          "module": "city-ranking-cells.mjs",
+          "render": "renderGapCellImage",
+          "compute": "computeGapModel",
+          "mount": "mountRankingCell",
+          "rootMarker": "<img class=\"crc\" data-kind=\"gap\"",
+          "fixture": {
+            "module": "fixtures.mjs",
+            "path": "RANKING_ROWS.0"
+          }
+        },
+        {
+          "schema": "input-yoy.schema.json",
+          "module": "city-ranking-cells.mjs",
+          "render": "renderYoyCellImage",
+          "compute": "computeYoyModel",
+          "mount": "mountRankingCell",
+          "rootMarker": "<img class=\"crc\" data-kind=\"yoy\"",
+          "fixture": {
+            "module": "fixtures.mjs",
+            "path": "RANKING_ROWS.0"
+          }
+        },
+        {
+          "schema": "input-sparkline.schema.json",
+          "module": "city-ranking-cells.mjs",
+          "render": "renderSparklineCellImage",
+          "compute": "computeSparklineModel",
+          "mount": "mountRankingCell",
+          "fixture": {
+            "module": "fixtures.mjs",
+            "path": "RANKING_ROWS.0"
+          }
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example.html",
+          "rootSelector": "img.crc",
+          "settleMs": 1800,
+          "input": {
+            "schema": "input.schema.json",
+            "index": 1
+          }
+        },
+        {
+          "file": "usage-example.html",
+          "rootSelector": "img.crc[data-kind=\"yoy\"]",
+          "settleMs": 1800,
+          "input": {
+            "schema": "input-yoy.schema.json",
+            "index": 1
+          }
+        },
+        {
+          "file": "usage-example.html",
+          "rootSelector": "img.crc[data-kind=\"sparkline\"]",
+          "settleMs": 1800,
+          "input": {
+            "schema": "input-sparkline.schema.json",
+            "index": 1
+          }
+        }
+      ],
+      "exampleRenders": {
+        "input.schema.json": [
+          "Lantern Rock 2024: -2.5 vs the all-cities benchmark"
+        ],
+        "input-yoy.schema.json": [
+          "Lantern Rock: -6.6 from 2023 to 2024, among the three smallest changes"
+        ],
+        "input-sparkline.schema.json": [
+          "Lantern Rock trend 2015–2024; 2024 marked, down from 2023"
+        ]
+      },
+      "hardWired": [
+        "<city> <year>: <metric> <gap> vs the all-cities benchmark (text alternative of the gap cell)",
+        ", among the three largest gaps / , among the three smallest gaps",
+        "<city>: <metric> <change> from <year - 1> to <year> (text alternative of the YoY cell)",
+        ", among the three largest changes / , among the three smallest changes",
+        "<city> <metric> trend 2015–2024 (text alternative of the sparkline cell)",
+        "; <year> marked, down from <year - 1> / ; <year> marked, not down from <year - 1> (only when the dot lies inside the image)",
+        "no value (in a text alternative when the cell is empty)",
+        "2015–2024 (the fixed window of the sparkline)"
+      ],
+      "hardWiredProbes": [
+        " vs the all-cities benchmark",
+        ", among the three smallest changes",
+        " trend 2015–2024",
+        " marked, down from "
+      ],
+      "themeProbes": [
+        {
+          "css": "table { --crc-width: 120px; }",
+          "selector": "img.crc",
+          "property": "width",
+          "expect": "120px"
+        },
+        {
+          "css": "td { --crc-height: 30px; }",
+          "selector": "img.crc",
+          "property": "height",
+          "expect": "30px"
+        }
+      ],
+      "cssVars": {
+        "--crc-width": "Displayed width of each cell image.",
+        "--crc-height": "Displayed height of each cell image. The pills are drawn 240 × 75 and the sparkline 84 × 22: at 77 × 22 the pills are stretched a little sideways, as in the report. Keep roughly that ratio (object-fit: fill)."
+      }
+    },
+    {
+      "id": "city-metric-image",
+      "catalogIds": [
+        "city-metric-image"
+      ],
+      "folder": "city-shared",
+      "doc": "USAGE.city-metric-image.md",
+      "modules": [
+        "metric-image.mjs"
+      ],
+      "stylesheets": [],
+      "tokenSheets": [
+        "../design-systems/city.css"
+      ],
+      "inputs": [
+        {
+          "schema": "city-metric-image.input.schema.json",
+          "module": "metric-image.mjs",
+          "render": "selectMetricImage",
+          "args": [
+            "order",
+            "images"
+          ],
+          "nullable": true
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example.city-metric-image.html",
+          "rootSelector": "#tile",
+          "uses": [
+            "selectMetricImage"
+          ],
+          "input": {
+            "schema": "city-metric-image.input.schema.json",
+            "index": 1
+          }
+        }
+      ],
+      "exampleRenders": {
+        "city-metric-image.input.schema.json": [
+          "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 fill=%22%23357B7B%22/%3E%3C/svg%3E"
+        ]
+      },
+      "hardWired": [],
+      "themeProbes": [],
+      "cssVars": {}
+    },
+    {
+      "id": "with-without-toggle",
+      "catalogIds": [
+        "with-without-toggle"
+      ],
+      "folder": "../concepts/with-without-toggle",
+      "doc": "USAGE.md",
+      "modules": [
+        "with-without-toggle.mjs"
+      ],
+      "stylesheets": [
+        "with-without-toggle.css"
+      ],
+      "inputs": [
+        {
+          "schema": "input.schema.json",
+          "module": "with-without-toggle.mjs",
+          "render": "renderWithWithoutToggle",
+          "compute": "normalizeInput",
+          "mount": "mountWithWithoutToggle",
+          "rootMarker": "<section class=\"wwt\"",
+          "fixture": {
+            "module": "fixtures.mjs",
+            "path": "BASE_INPUT"
+          }
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example.html",
+          "rootSelector": ".wwt",
+          "settleMs": 600,
+          "input": {
+            "schema": "input.schema.json",
+            "index": 1
+          }
+        }
+      ],
+      "exampleRenders": {
+        "input.schema.json": [
+          "Harbourline Ferry Network, Port Maren",
+          "The same Friday sailing, two ways",
+          "Boarding runs to the timetable",
+          "91%",
+          "7 min",
+          "+27 pts vs walk-up",
+          "−11 min vs walk-up",
+          "Cars left on the quay at departure",
+          "This is the sailing “With timed tickets”. The comparison switch needs JavaScript."
+        ]
+      },
+      "hardWired": [
+        "Compare, Without, With, Baseline, vs without, No change, Open, Closed (defaults of labels; each can be replaced)",
+        "Showing: <state>. The comparison switch needs JavaScript. (default static note; can be replaced)",
+        "+ / − before a change, pts as the change unit of a % metric",
+        "<count> / <total> (dot figure), <caption>: <count> of <total> and <caption>: <part> <value>, … (accessible names of the figures)"
+      ],
+      "hardWiredProbes": [],
+      "apiProseExempt": [
+        "render",
+        "mount"
+      ],
+      "themeProbes": [
+        {
+          "css": ".wwt { --wwt-ink: rgb(1, 2, 3); }",
+          "selector": ".wwt-title",
+          "property": "color",
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ":root { --wwt-ink: rgb(1, 2, 3); }",
+          "selector": ".wwt-title",
+          "property": "color",
+          "expectNot": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ".wwt { --wwt-series-1: rgb(1, 2, 3); }",
+          "selector": ".wwt-seg[data-slot=\"1\"]",
+          "property": "fill",
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": "body { color: rgb(1, 2, 3); }",
+          "selector": ".wwt-title",
+          "property": "color",
+          "expectNot": "rgb(1, 2, 3)"
+        }
+      ],
+      "cssVars": {
+        "--wwt-ink": "Title, headlines, metric values, figure captions, legend values.",
+        "--wwt-ink-2": "Intro, summaries, metric labels and units, legend names, the unselected option label.",
+        "--wwt-ink-3": "Eyebrow, change notes, static note, footnote, the \"/ total\" of the dot count.",
+        "--wwt-line": "Hairline around the control capsule and the cards.",
+        "--wwt-card": "Background of the control capsule, the metric tiles and the figure cards; also the gaps between bar parts.",
+        "--wwt-panel-without": "Panel surface in the \"without\" state.",
+        "--wwt-panel-with": "Panel surface in the \"with\" state.",
+        "--wwt-glow": "Lighter centre of the \"with\" surface, where the spreading circle started.",
+        "--wwt-thumb-without": "Sliding thumb under the \"without\" label.",
+        "--wwt-thumb-with": "Sliding thumb under the \"with\" label.",
+        "--wwt-on-thumb": "Label text on the thumb. Keep 4.5:1 against both thumb colours.",
+        "--wwt-focus": "Focus ring of the control.",
+        "--wwt-series-1": "First part of the split bar and its legend swatch.",
+        "--wwt-series-2": "Second part of the split bar.",
+        "--wwt-series-3": "Third part of the split bar.",
+        "--wwt-track-empty": "Unfilled end of the split bar.",
+        "--wwt-dot": "Open (filled) dots.",
+        "--wwt-dot-closed": "Outline of closed dots.",
+        "--wwt-ease-out": "Easing of the surface and copy transitions.",
+        "--wwt-ease-spring": "Easing of the thumb and of the dots.",
+        "--wwt-dur-reveal": "Time the \"with\" surface takes to spread.",
+        "--wwt-dur-reveal-without": "Time the \"without\" surface takes to spread.",
+        "--wwt-dur-thumb": "Time the thumb takes to slide.",
+        "--wwt-wash-r": "Internal: current radius of a surface circle. Do not override.",
+        "--wwt-wash-t": "Internal: transition of a surface circle. Do not override.",
+        "--wwt-fade": "Internal: transition of the copy variants. Do not override.",
+        "--wwt-ox": "Internal: x of the circle origin, set by the script from the chosen option.",
+        "--wwt-oy": "Internal: y of the circle origin, set by the script.",
+        "--wwt-gx": "Internal: x of the glow centre, set by the script.",
+        "--wwt-gy": "Internal: y of the glow centre, set by the script.",
+        "--wwt-r": "Internal: radius that covers the panel, set by the script."
+      }
+    },
+    {
+      "id": "city-executive-summary",
+      "catalogIds": [
+        "city-executive-summary"
+      ],
+      "folder": "city-dashboard",
+      "doc": "USAGE.city-executive-summary.md",
+      "modules": [
+        "city-dashboard.mjs"
+      ],
+      "stylesheets": [
+        "city-dashboard.css"
+      ],
+      "tokenSheets": [
+        "../design-systems/city.css"
+      ],
+      "inputs": [
+        {
+          "schema": "city-executive-summary.input.schema.json",
+          "module": "city-dashboard.mjs",
+          "render": "renderExecutiveSummary",
+          "mount": "mountExecutiveSummary",
+          "rootMarker": "<div class='cty' data-page='Executive Summary'",
+          "fixture": {
+            "module": "fixtures.mjs",
+            "path": "BASE"
+          }
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example.city-executive-summary.html",
+          "rootSelector": ".cty",
+          "settleMs": 800,
+          "input": {
+            "schema": "city-executive-summary.input.schema.json",
+            "index": 1
+          }
+        }
+      ],
+      "exampleRenders": {
+        "city-executive-summary.input.schema.json": [
+          "Port Maren",
+          "Transit Quality",
+          "63.4",
+          "out of 5 cities",
+          "Lower Tier",
+          "+3.0 vs avg",
+          "-3.8 vs avg",
+          "+19.7%",
+          "YoY (2023–2024): +0.8 pts",
+          "5 of 10 years above avg"
+        ]
+      },
+      "hardWired": [
+        "Executive Summary; City: / Metric: / Year: (header); All Cities (no city selected)",
+        "Choose a Page; Welcome, Executive Summary, Performance, Ranking, Temporal Analysis; Tutorial; SUPPORT (navigation)",
+        "Avg Livability Score, All Cities Avg, Gap; City Rank, Rank Context, out of <n> cities, Performance Tier, Upper Tier / Middle Tier / Lower Tier",
+        "Strongest Dimension, Weakest Dimension, Dimension Value, Gap vs Avg, <gap> vs avg; Housing Affordability / Transit Score / Green Space / Emissions",
+        "Quick Guide, Rank Insights and the explanation paragraph of each card",
+        "Select a Metric Below to Begin; Choose from the metrics below to explore city performance trends and insights; Livability Index, Housing Affordability, Transit Quality, Emissions (tiles)",
+        "Trend, Compare, Ranking (view switch)",
+        "<city> <metric> is improving|declining|stable <pct> over 10 years; YoY (<year - 1>–<year>): <change> pts; <n> of <n> years above avg",
+        "<city> <metric> (<value> pts) <pct> above|below benchmark; <n> cities above avg (<value> pts); <city> leads (<value>)",
+        "Rank: #<n>; Current Value: <value> pts; Biggest YoY gain: <city> (<change> pts); Rank, City, Value, 10y Trend, Yoy, Gap (table)",
+        "Benchmark (chart legend); Filters: choose a city or year; Notifications (button names)"
+      ],
+      "hardWiredProbes": [
+        "Choose a Page",
+        "Temporal Analysis",
+        "Avg Livability Score",
+        "All Cities Avg",
+        "Rank Context",
+        "Performance Tier",
+        "Strongest Dimension",
+        "Weakest Dimension",
+        "Quick Guide",
+        "Rank Insights",
+        "Select a Metric Below to Begin",
+        "over 10 years",
+        "years above avg",
+        "SUPPORT"
+      ],
+      "themeProbes": [
+        {
+          "css": ".cty { --cty-font: monospace; }",
+          "selector": ".cty",
+          "property": "font-family",
+          "expect": "monospace"
+        },
+        {
+          "css": ":root { --cty-font: monospace; }",
+          "selector": ".cty",
+          "property": "font-family",
+          "expectNot": "monospace"
+        }
+      ],
+      "cssVars": {
+        "--cty-k": "Scale of the 1280 × 720 canvas: container width ÷ 1280, at most 1.5. Set by mountExecutiveSummary on every resize; without it the canvas stays at 1:1. Do not set it yourself.",
+        "--cty-font": "Font stack of the page frame, the navigation, tiles, charts and table. The page header carries the source's inline \"Segoe UI\" and does not follow it.",
+        "--cty-font-semibold": "Font stack of the two semibold titles: the navigation title and the title above the metric tiles.",
+        "--x": "Internal: left edge of a visual on the canvas, written into the markup from the report layout.",
+        "--y": "Internal: top edge of a visual on the canvas.",
+        "--w": "Internal: width of a visual on the canvas.",
+        "--h": "Internal: height of a visual on the canvas.",
+        "--z": "Internal: stacking order of a visual, as in the report."
+      }
+    },
+    {
+      "id": "design-system-city",
+      "catalogIds": [
+        "design-system-city"
+      ],
+      "folder": "design-systems",
+      "doc": "USAGE.design-system-city.md",
+      "modules": [
+        "tokens.mjs"
+      ],
+      "stylesheets": [
+        "city.css"
+      ],
+      "requiredBlocks": [
+        "api",
+        "css-groups",
+        "classes",
+        "listing",
+        "example"
+      ],
+      "sections": [
+        "When to use it, when not",
+        "Files to load",
+        "API",
+        "Custom properties",
+        "Class names and attributes",
+        "What not to override",
+        "Sizing and responsive behaviour",
+        "Interaction and accessibility",
+        "Limits and deviations worth knowing",
+        "Links"
+      ],
+      "examples": [
+        {
+          "file": "usage-example-city.html",
+          "rootSelector": ".ex",
+          "module": false
+        }
+      ],
+      "cssGroups": [
+        {
+          "title": "Surfaces",
+          "pattern": "^--city-(canvas|frame|surface|surface-tint)$",
+          "effect": "Page frame, canvas behind the cards, card fill, tinted fill inside tables.",
+          "override": "Free. Keep the canvas darker than the surface, or the cards lose their edge (the card border is nearly white)."
+        },
+        {
+          "title": "Borders and dividers",
+          "pattern": "^--city-(border-card|divider|border|separator)$",
+          "effect": "Card outline, rule inside a card, control border, separator in the header line.",
+          "override": "Free. The first two are decorative (1.01 to 1.13:1 on white); do not rely on them to mark a boundary."
+        },
+        {
+          "title": "Text",
+          "pattern": "^--city-(heading|text-primary|text-strong|text-secondary|text-context|text-muted)$",
+          "effect": "Page title, KPI values, benchmark values, card labels, header context line, captions.",
+          "override": "Free. `--city-text-muted` fails AA as text (2.84:1 on white): use the contrast class or darken it for anything a reader must read."
+        },
+        {
+          "title": "Accent",
+          "pattern": "^--city-accent(-strong|-soft)?$",
+          "effect": "The one highlight colour: selected series, links, active controls; a stronger and a tinted step.",
+          "override": "Free, as a set of three. `--city-chart-1`, `--city-focus` and `--city-shadow-accent` hold the same blue as literals: change them too."
+        },
+        {
+          "title": "Status",
+          "pattern": "^--city-(positive|positive-strong|negative|negative-strong|negative-soft|warning)$",
+          "effect": "Better (teal), worse (muted red), warning (orange), each as text or mark; one tinted background for worse.",
+          "override": "With care: meaning is carried by colour alone in the source. `--city-positive` (3.25:1), `--city-negative` (4.13:1) and `--city-warning` (2.84:1) fail AA as text on white."
+        },
+        {
+          "title": "Charts",
+          "pattern": "^--city-(chart-inactive|chart-line|chart-benchmark|gridline|axis-label|chart-[1-6])$",
+          "effect": "Series roles: the trend line, the grey of everything not in focus, the benchmark, gridlines and axis labels. `--city-chart-1` to `--city-chart-6` repeat accent, positive, negative, warning, benchmark and inactive as literals.",
+          "override": "Free for the roles. Do not read `--city-chart-1` to `--city-chart-6` as a categorical palette: only four of them can be told apart and two are greys."
+        },
+        {
+          "title": "Dark navigation",
+          "pattern": "^--city-nav-(bg|bg-raised|bg-deep|backdrop|text|text-secondary|text-muted|text-label|divider|accent|negative|warning)$",
+          "effect": "The navy column and the dark cards: three background steps, the dimming colour behind a tutorial, four text steps, a divider and the three signal colours lightened for a dark ground.",
+          "override": "As a set: every `--city-nav-text*` value is tuned to `--city-nav-bg` (5.65 to 18.12:1). A light `--city-nav-bg` makes all of them unreadable."
+        },
+        {
+          "title": "Radii",
+          "pattern": "^--city-radius-",
+          "effect": "Corner radii from the page frame (32 px) and cards (15 px) down to a 2 px hairline.",
+          "override": "Free."
+        },
+        {
+          "title": "Shadows",
+          "pattern": "^--city-shadow-",
+          "effect": "Shadow of a floating panel and the blue glow under an accent button.",
+          "override": "Free. `--city-shadow-accent` holds the accent as a literal rgba value."
+        },
+        {
+          "title": "Font and type scale",
+          "pattern": "^--city-(font|text-(2xs|xs|sm|base|md|lg|xl|2xl|3xl|display))$",
+          "effect": "The font stack (Segoe UI, a system font that is not shipped, then `system-ui`) and ten sizes from 8 to 42 px.",
+          "override": "Sizes: yes, and for a page that scrolls you should (see sizing below). The stack: add your own first family, keep the fallbacks."
+        },
+        {
+          "title": "Focus",
+          "pattern": "^--city-(focus|nav-focus)$",
+          "effect": "Focus ring on light content and on the dark column. Added here: the source defines none.",
+          "override": "Keep at least 3:1 against the ground behind it (both defaults pass)."
+        }
+      ],
+      "classes": {
+        ".city-contrast-aa": "Opt-in on any container: sets six tokens (muted text, positive, negative, warning, chart-4, chart-5) to darker values that pass WCAG AA on white and canvas. Not the author's colours.",
+        "[data-city-contrast=\"aa\"]": "The same variant as an attribute, for markup where a class is awkward."
+      },
+      "listings": {
+        "contrast-failures": {
+          "module": "tokens.mjs",
+          "from": "DESIGN_SYSTEMS.systems.city.contrast",
+          "where": [
+            "pass",
+            false
+          ],
+          "columns": [
+            [
+              "Foreground",
+              "fg",
+              "code"
+            ],
+            [
+              "Background",
+              "bg",
+              "code"
+            ],
+            [
+              "Used as",
+              "kind"
+            ],
+            [
+              "Ratio",
+              "ratio"
+            ],
+            [
+              "Needs",
+              "threshold"
+            ]
+          ]
+        }
+      },
+      "themeProbes": [
+        {
+          "css": ":root { --city-accent: rgb(1, 2, 3); }",
+          "selector": ".ex-link",
+          "property": "color",
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ".ex-main { --city-accent: rgb(1, 2, 3); }",
+          "selector": ".ex-link",
+          "property": "color",
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": "",
+          "selector": ".ex-card:not(.city-contrast-aa) .ex-note",
+          "property": "color",
+          "expect": "rgb(153, 153, 153)"
+        },
+        {
+          "css": "",
+          "selector": ".city-contrast-aa .ex-note",
+          "property": "color",
+          "expect": "rgb(113, 113, 113)"
+        },
+        {
+          "css": "",
+          "selector": ".city-contrast-aa .ex-up",
+          "property": "color",
+          "expect": "rgb(62, 129, 129)"
+        },
+        {
+          "css": ":root { --city-nav-bg: rgb(1, 2, 3); }",
+          "selector": ".ex-nav",
+          "property": "background-color",
+          "expect": "rgb(1, 2, 3)"
+        }
+      ]
+    },
+    {
+      "id": "design-system-peaches",
+      "catalogIds": [
+        "design-system-peaches"
+      ],
+      "folder": "design-systems",
+      "doc": "USAGE.design-system-peaches.md",
+      "modules": [
+        "tokens.mjs"
+      ],
+      "stylesheets": [
+        "peaches.css"
+      ],
+      "requiredStylesheets": [
+        "peaches.css",
+        "../fonts/fonts.css"
+      ],
+      "requiredBlocks": [
+        "api",
+        "css-groups",
+        "classes",
+        "listing",
+        "example"
+      ],
+      "sections": [
+        "When to use it, when not",
+        "Files to load",
+        "API",
+        "Custom properties",
+        "Class names and attributes",
+        "What not to override",
+        "Sizing and responsive behaviour",
+        "Interaction and accessibility",
+        "Limits and deviations worth knowing",
+        "Links"
+      ],
+      "examples": [
+        {
+          "file": "usage-example-peaches.html",
+          "rootSelector": ".ex",
+          "module": false
+        }
+      ],
+      "cssGroups": [
+        {
+          "title": "Surfaces",
+          "pattern": "^--peach-(canvas|surface|surface-warm|surface-warm-strong)$",
+          "effect": "Page canvas, white card, cream card or panel, the stronger cream of an explanation overlay.",
+          "override": "Free. The accent reaches only 3.27:1 on the strong cream; a darker cream lowers it further."
+        },
+        {
+          "title": "Text",
+          "pattern": "^--peach-text-(primary|secondary|muted|faint)$",
+          "effect": "Brown ink for headings and values, a lighter brown for labels, grey for captions, a faint tone for decoration.",
+          "override": "Free. `--peach-text-muted` (2.87:1) and `--peach-text-faint` (2.20:1) fail AA as text on white: use the contrast class or darken them for anything a reader must read."
+        },
+        {
+          "title": "Borders and dividers",
+          "pattern": "^--peach-(border|border-strong|divider)$",
+          "effect": "Card border, the stronger border of a control, the rule inside a card.",
+          "override": "Free. All three are decorative (1.18 to 1.55:1 on white)."
+        },
+        {
+          "title": "Accent",
+          "pattern": "^--peach-accent(-light|-soft|-import)?$",
+          "effect": "The peach orange for the selected thing and for exports, two lighter steps, and the sand tone that marks imports.",
+          "override": "Free, as a set. `--peach-chart-1`, `--peach-theme-maximum` and `--peach-focus` hold the same orange as literals and `--peach-ring-accent` holds it as rgba: change them too."
+        },
+        {
+          "title": "Status",
+          "pattern": "^--peach-(positive|negative|negative-soft|warning)$",
+          "effect": "Rising or surplus (green), falling or deficit (red), a softer red, amber.",
+          "override": "With care: meaning is carried by colour. `--peach-warning` fails AA as text on white (2.83:1)."
+        },
+        {
+          "title": "Chart palette",
+          "pattern": "^--peach-chart-[1-8]$",
+          "effect": "The first eight data colours of the author's report theme, in order.",
+          "override": "Free. `--peach-chart-3` and `--peach-chart-7` are the same amber in the source, so the palette has seven distinct colours."
+        },
+        {
+          "title": "Report theme chrome",
+          "pattern": "^--peach-theme-",
+          "effect": "The neutral greys and the good, bad, neutral, maximum and minimum colours of the Power BI theme that surrounds the warm HTML visuals (native charts, tables, slicers).",
+          "override": "Free, but they are a second palette: use them only to match a native-chart look, not mixed with the warm tokens in one component."
+        },
+        {
+          "title": "Fonts",
+          "pattern": "^--peach-font-",
+          "effect": "Jost for body text, Cormorant Garamond for display headings, Segoe UI for the theme chrome.",
+          "override": "Add your family in front and keep the fallbacks. Jost and Cormorant Garamond come from `../fonts/fonts.css`; without that file the fallbacks (`system-ui`, Georgia) are used."
+        },
+        {
+          "title": "Radii",
+          "pattern": "^--peach-radius-",
+          "effect": "From a full pill and 16 px panels down to a 2 px hairline.",
+          "override": "Free."
+        },
+        {
+          "title": "Shadows and ring",
+          "pattern": "^--peach-(shadow-card|shadow-panel|ring-accent)$",
+          "effect": "Soft card shadow in the ink colour, the shadow of a side panel, the 1 px accent ring of a selected card.",
+          "override": "Free. The card shadow holds the ink and the ring holds the accent as literal rgba values."
+        },
+        {
+          "title": "Type scale",
+          "pattern": "^--peach-text-(2xs|xs|sm|base|md|lg|xl|2xl|display)$",
+          "effect": "Nine sizes from 8 to 52 px.",
+          "override": "Yes, and for a page that scrolls you should (see sizing below)."
+        },
+        {
+          "title": "Focus",
+          "pattern": "^--peach-focus$",
+          "effect": "Focus ring colour. Added here: the source defines none.",
+          "override": "Keep at least 3:1 against the ground behind it."
+        }
+      ],
+      "classes": {
+        ".peach-contrast-aa": "Opt-in on any container: sets nine tokens (muted and faint text, accent, import accent, warning, chart-2, chart-3, chart-7, theme third-level elements) to darker values that pass WCAG AA. Not the author's colours.",
+        "[data-peach-contrast=\"aa\"]": "The same variant as an attribute."
+      },
+      "listings": {
+        "contrast-failures": {
+          "module": "tokens.mjs",
+          "from": "DESIGN_SYSTEMS.systems.peaches.contrast",
+          "where": [
+            "pass",
+            false
+          ],
+          "columns": [
+            [
+              "Foreground",
+              "fg",
+              "code"
+            ],
+            [
+              "Background",
+              "bg",
+              "code"
+            ],
+            [
+              "Used as",
+              "kind"
+            ],
+            [
+              "Ratio",
+              "ratio"
+            ],
+            [
+              "Needs",
+              "threshold"
+            ]
+          ]
+        }
+      },
+      "themeProbes": [
+        {
+          "css": ":root { --peach-accent: rgb(1, 2, 3); }",
+          "selector": "#ports .ex-link",
+          "property": "color",
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ".ex { --peach-text-secondary: rgb(1, 2, 3); }",
+          "selector": ".ex-sub",
+          "property": "color",
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ".ex { --peach-text-primary: rgb(1, 2, 3); }",
+          "selector": ".ex h1",
+          "property": "color",
+          "expect": "rgb(61, 47, 40)"
+        },
+        {
+          "css": "",
+          "selector": "#ports .ex-link",
+          "property": "color",
+          "expect": "rgb(201, 106, 58)"
+        },
+        {
+          "css": "",
+          "selector": ".peach-contrast-aa .ex-link",
+          "property": "color",
+          "expect": "rgb(167, 87, 46)"
+        },
+        {
+          "css": "",
+          "selector": ".peach-contrast-aa .ex-label",
+          "property": "color",
+          "expect": "rgb(112, 112, 118)"
+        },
+        {
+          "css": ":root { --peach-accent: rgb(1, 2, 3); }",
+          "selector": ".peach-contrast-aa .ex-link",
+          "property": "color",
+          "expect": "rgb(167, 87, 46)"
+        },
+        {
+          "css": "",
+          "selector": ".ex h1",
+          "property": "font-family",
+          "expect": "\"Cormorant Garamond\", Georgia, serif"
+        }
+      ]
+    },
+    {
+      "id": "design-system-pbi-theme",
+      "catalogIds": [
+        "design-system-pbi-theme"
+      ],
+      "folder": "design-systems",
+      "doc": "USAGE.design-system-pbi-theme.md",
+      "modules": [
+        "pbi-theme-engine.mjs"
+      ],
+      "stylesheets": [
+        "pbi-theme.css"
+      ],
+      "requiredBlocks": [
+        "api",
+        "input",
+        "throws",
+        "fallbacks",
+        "css-groups",
+        "classes",
+        "example"
+      ],
+      "sections": [
+        "When to use it, when not",
+        "Files to load",
+        "API",
+        "Input",
+        "Custom properties",
+        "Class names and attributes",
+        "What not to override",
+        "Sizing and responsive behaviour",
+        "Interaction and accessibility",
+        "Limits and deviations worth knowing",
+        "Links"
+      ],
+      "inputs": [
+        {
+          "schema": "design-system-pbi-theme.input.schema.json",
+          "module": "pbi-theme-engine.mjs",
+          "render": "generatePalette",
+          "returns": "json"
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example-pbi-theme.html",
+          "rootSelector": "#report",
+          "input": {
+            "schema": "design-system-pbi-theme.input.schema.json",
+            "index": 1
+          },
+          "uses": [
+            "generatePalette",
+            "paletteToCssVariables"
+          ]
+        }
+      ],
+      "exampleRenders": {
+        "design-system-pbi-theme.input.schema.json": [
+          "accent_500\":\"#e8833a",
+          "accent_700\":\"#b0510c",
+          "data_1\":\"#e57321",
+          "data_2\":\"#2a9d8f",
+          "border_primary\":\"#8e9397",
+          "focus\":\"#b0510c",
+          "on_accent\":\"#1b1f22",
+          "warm_secondary\":true"
+        ]
+      },
+      "cssGroups": [
+        {
+          "title": "Engine: backgrounds",
+          "pattern": "^--pbi-(bg[123]|white)$",
+          "effect": "Three background steps and the card surface, in the hue of the primary colour.",
+          "override": "Only from `generatePalette`, all 39 engine values together (see below)."
+        },
+        {
+          "title": "Engine: text",
+          "pattern": "^--pbi-(text-(black|primary|dark|secondary|muted)|disabled-text|outspace-text)$",
+          "effect": "Five text steps, the text of a disabled control and the text outside the canvas.",
+          "override": "Only from `generatePalette`."
+        },
+        {
+          "title": "Engine: borders and lines",
+          "pattern": "^--pbi-(border-(primary|subtle|light|chrome|disabled)|shadow-color|ref-line)$",
+          "effect": "Border greys, the shadow colour and the reference-line colour. The same values in light and dark mode.",
+          "override": "Only from `generatePalette`. In dark mode these stay light greys (source behaviour)."
+        },
+        {
+          "title": "Engine: accent family",
+          "pattern": "^--pbi-accent-(50|200|400|500|700)$",
+          "effect": "The secondary brand colour (500) with two tints, a softer step and a shade.",
+          "override": "Only from `generatePalette`: the presets mix these steps and expect them to belong to one colour."
+        },
+        {
+          "title": "Engine: status",
+          "pattern": "^--pbi-(good|bad|warn)$",
+          "effect": "Fixed green and red, and a warning colour that is the secondary when it is warm.",
+          "override": "Free: these three are independent of the rest."
+        },
+        {
+          "title": "Engine: data colours",
+          "pattern": "^--pbi-data-[1-8]$",
+          "effect": "Chart palette: the secondary, the tertiary, the primary brought into a lightness band, and five derived hues.",
+          "override": "Free, but then check them against each other yourself: the engine spaces their hues."
+        },
+        {
+          "title": "Engine: filter pane",
+          "pattern": "^--pbi-filter-(bg|text|checkbox)$",
+          "effect": "Background, text and checkbox of a filter pane.",
+          "override": "Only from `generatePalette`."
+        },
+        {
+          "title": "Added: focus and text on the accent",
+          "pattern": "^--pbi-(focus|on-accent)$",
+          "effect": "Focus ring colour and the text colour on an accent fill. Not in the source; computed by the engine from the palette so both stay readable.",
+          "override": "Take them from `generatePalette` whenever the accent or the mode changes: in the stylesheet they are literals for the example brand."
+        },
+        {
+          "title": "Semantic names",
+          "pattern": "^--pbi-(canvas|background|surface|surface-muted|text-heading|border|accent|accent-strong|accent-soft|positive|negative|warning|chart-[1-8])$",
+          "effect": "Readable names that point at engine values with `var()`: canvas, surface, heading text, border, accent, positive, negative, warning, chart-1 to chart-8. Use these in your own markup.",
+          "override": "Do not set them to literals: they stop following the mode and the engine. They are resolved on the element that has `class=\"pbi-theme\"` (or on `:root`)."
+        },
+        {
+          "title": "Mood",
+          "pattern": "^--pbi-(padding|shadow|stroke-width|gridline-opacity|gridline-style|gridline-width|legend-order|row-padding|font|font-weight|font-emphasis|font-emphasis-weight)$",
+          "effect": "Card padding and shadow, line weight, gridlines, legend position, table row padding and the two font stacks. `data-mood` sets all of them at once.",
+          "override": "Free one by one; `data-mood` is the documented way to change them together."
+        },
+        {
+          "title": "Border style",
+          "pattern": "^--pbi-(radius|border-width|border-color)$",
+          "effect": "Corner radius, border width and border colour of cards, shapes and buttons. Set by the mood and again by `data-border`.",
+          "override": "Free; `data-border` is the documented way."
+        },
+        {
+          "title": "Text classes",
+          "pattern": "^--pbi-text-(callout|largelabel|largetitle|hero-section-title|hero-section-subtitle|section-header|section-header-large|report-header-title|report-header-subtitle|heading-[1-4])$",
+          "effect": "Thirteen named sizes in pt for a 1280 × 720 canvas; `data-resolution` swaps in the documented sizes for 1920 × 1080 and 1440 × 1080.",
+          "override": "Free. They are point sizes for a fixed canvas, not for a page that scrolls."
+        },
+        {
+          "title": "Preset internals: title and subtitle",
+          "pattern": "^--(title|subtitle)-(color|bg|size|weight)$",
+          "effect": "Set by each shape preset and read by `.pbi-shape__title` and `.pbi-shape__subtitle`.",
+          "override": "On a single shape, to adjust its title or subtitle. Not on a container: the presets set them again."
+        },
+        {
+          "title": "Preset internals: lines",
+          "pattern": "^--line-(width|color)$",
+          "effect": "Width and colour of the divider and separator shapes.",
+          "override": "On a single divider."
+        },
+        {
+          "title": "Preset internals: hover",
+          "pattern": "^--hover-(bg|color|border)$",
+          "effect": "Hover colours of a button preset.",
+          "override": "On a single button. They have no `pbi-` prefix, so do not reuse these names for your own properties inside the theme."
+        }
+      ],
+      "classes": {
+        ".pbi-theme": "The scope. Put it on a container (or use the `:root` defaults without it). Mode, mood, border and resolution attributes work only on this element.",
+        "[data-mode=\"dark\"]": "On `.pbi-theme`: the dark palette for the example brand, and `color-scheme: dark`.",
+        "[data-mood=\"bold\"]": "On `.pbi-theme`: tighter padding, 4 px radius, a drop shadow, heavier lines, no gridlines, DIN.",
+        "[data-mood=\"minimal\"]": "On `.pbi-theme`: wider padding, 10 px radius, no border, thin dashed gridlines, legend below, Segoe UI Light. Without the attribute the mood is \"professional\".",
+        "[data-border=\"default\"]": "On `.pbi-theme`: 6 px radius, 1 px border.",
+        "[data-border=\"rounded\"]": "On `.pbi-theme`: 12 px radius, 1 px lighter border.",
+        "[data-border=\"sharp\"]": "On `.pbi-theme`: square corners, 1 px border.",
+        "[data-border=\"none\"]": "On `.pbi-theme`: 8 px radius, no border.",
+        "[data-resolution=\"1920x1080\"]": "On `.pbi-theme`: the text-class sizes documented for that canvas.",
+        "[data-resolution=\"1440x1080\"]": "On `.pbi-theme`: the text-class sizes documented for that canvas. Without the attribute the sizes are those for 1280 × 720.",
+        ".pbi-shape": "A shape (a block). Alone it is the default preset: transparent, with the theme radius and padding. Add one modifier class for a named preset.",
+        ".pbi-shape__title": "Title line inside a shape; its size, weight and colour come from the preset.",
+        ".pbi-shape__subtitle": "Subtitle line inside a shape.",
+        ".pbi-shape--*": "The named shape presets of the source (Power BI `visualStyles.shape`). The dividers, separators and accent bars are empty elements; give the bars a length.",
+        ".pbi-btn": "A button. Alone it is the default preset (outline). Add one modifier class for a named preset. Hover, `:disabled` and `:focus-visible` are styled.",
+        ".pbi-btn--*": "The named button presets of the source (Power BI `visualStyles.actionButton`)."
+      },
+      "themeProbes": [
+        {
+          "css": "",
+          "selector": ".pbi-btn--brand",
+          "property": "background-color",
+          "expect": "rgb(232, 131, 58)"
+        },
+        {
+          "css": "",
+          "selector": ".pbi-btn--brand",
+          "property": "color",
+          "expect": "rgb(27, 31, 34)"
+        },
+        {
+          "css": "",
+          "selector": ".ex-dots li",
+          "property": "background-color",
+          "expect": "rgb(229, 115, 33)"
+        },
+        {
+          "css": "",
+          "selector": ".pbi-shape--report-header",
+          "property": "border-top-left-radius",
+          "expect": "12px"
+        },
+        {
+          "css": ".ex-row { --pbi-accent-500: rgb(1, 2, 3); }",
+          "selector": ".pbi-shape--metric-highlight",
+          "property": "border-left-color",
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ".ex-row { --pbi-data-1: rgb(1, 2, 3); }",
+          "selector": ".ex-dots li",
+          "property": "background-color",
+          "expect": "rgb(229, 115, 33)"
+        },
+        {
+          "css": "#report { --pbi-data-1: rgb(1, 2, 3) !important; }",
+          "selector": ".ex-dots li",
+          "property": "background-color",
+          "expect": "rgb(1, 2, 3)"
+        },
+        {
+          "css": "#report { --title-color: rgb(1, 2, 3); }",
+          "selector": ".pbi-shape--info-card .pbi-shape__title",
+          "property": "color",
+          "expectNot": "rgb(1, 2, 3)"
+        },
+        {
+          "css": ".pbi-shape--info-card { --title-color: rgb(1, 2, 3); }",
+          "selector": ".pbi-shape--info-card .pbi-shape__title",
+          "property": "color",
+          "expect": "rgb(1, 2, 3)"
+        }
+      ]
+    },
+    {
+      "id": "city-tutorial",
+      "catalogIds": [
+        "city-tutorial"
+      ],
+      "folder": "city-tutorial",
+      "doc": "USAGE.md",
+      "modules": [
+        "city-tutorial.mjs"
+      ],
+      "stylesheets": [
+        "city-tutorial.css"
+      ],
+      "tokenSheets": [
+        "../design-systems/city.css"
+      ],
+      "requiredBlocks": [
+        "api",
+        "input",
+        "throws",
+        "fallbacks",
+        "css-vars",
+        "example",
+        "hard-wired",
+        "listing"
+      ],
+      "inputs": [
+        {
+          "schema": "input.schema.json",
+          "module": "city-tutorial.mjs",
+          "render": "renderTutorialStep",
+          "compute": "computeTutorialStep",
+          "mount": "mountTutorial",
+          "renderArgs": [
+            {
+              "idPrefix": "ex"
+            }
+          ],
+          "rootMarker": "class=\"ctu\""
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example.html",
+          "rootSelector": ".ctu",
+          "settleMs": 600,
+          "input": {
+            "schema": "input.schema.json",
+            "index": 1
+          }
+        }
+      ],
+      "exampleRenders": {
+        "input.schema.json": [
+          "Tutorial · Step 3 of 7",
+          "Understanding the Rankings",
+          "Close tutorial",
+          "Next step",
+          "Back to previous step"
+        ]
+      },
+      "listings": {
+        "steps": {
+          "module": "city-tutorial.mjs",
+          "from": "TUTORIALS",
+          "each": "steps",
+          "columns": [
+            [
+              "`page`",
+              "$key",
+              "code"
+            ],
+            [
+              "`step`",
+              "n"
+            ],
+            [
+              "Card title",
+              "title"
+            ],
+            [
+              "Points at (`target.key`)",
+              "target.key",
+              "code"
+            ],
+            [
+              "Buttons",
+              "buttons[].text"
+            ],
+            [
+              "Source measure",
+              "measure",
+              "code"
+            ]
+          ]
+        }
+      },
+      "hardWired": [
+        "Every step card: step label (Tutorial · Step <n> of 7), title, lead, tiles, tips and the progress bar are the text of the 23 source measures (the MEASURES export)",
+        "CLOSE, NEXT, Start Tutorial, Close Tutorial and Explore (button art, drawn as images) and BACK (added)",
+        "Close tutorial, Next step, Start Tutorial, Close Tutorial and Explore, Back to previous step (accessible names of the buttons)",
+        "Close, Next, Back (button text in the sheet layout)",
+        "Tutorial dialog. Right and left arrow keys move between steps; Escape closes the tutorial. (hidden key hint)",
+        "<step label>: <title> (announced after Next or Back)",
+        "Card positions, arrow positions and angles, dimming colour #002F49 at 53 % transparency"
+      ],
+      "hardWiredProbes": [
+        "Tutorial · Step ",
+        "aria-label=\"Close tutorial\"",
+        "aria-label=\"Next step\"",
+        "aria-label=\"Start Tutorial\"",
+        "Right and left arrow keys move between steps; Escape closes the tutorial.",
+        "Welcome to the Urban Livability Dashboard",
+        "Understanding the Rankings"
+      ],
+      "cssVars": {
+        "--ctu-k": "Internal: scale of the overlay (target width / 1280), set by `mountTutorial` on every resize. Do not set it.",
+        "--ctu-z": "Stacking order of the overlay inside its target in the canvas layout. Set it on the target or any ancestor.",
+        "--ctu-transform": "Internal: the scale transform of the 1280 × 720 layer, set by `mountTutorial`. Static markup from `renderTutorialStep` has no transform and is drawn at 1280 × 720.",
+        "--x": "Internal: left edge of a card, arrow or button in canvas px, written inline by the renderer.",
+        "--y": "Internal: top edge, as above.",
+        "--w": "Internal: width, as above.",
+        "--h": "Internal: height, as above.",
+        "--z": "Internal: stacking order of the part inside the overlay, from the source report.",
+        "--ctu-progress": "Internal: width of the progress bar, written inline from the source measure.",
+        "--ctu-sheet-z": "Stacking order of the bottom sheet, which is fixed to the viewport. Raise it when your page has a header above 1000."
+      },
+      "themeProbes": [
+        {
+          "css": "#page { --ctu-z: 77; }",
+          "selector": ".ctu[data-layout='canvas']",
+          "property": "z-index",
+          "expect": "77"
+        },
+        {
+          "css": ":root { --ctu-z: 77; }",
+          "selector": ".ctu[data-layout='canvas']",
+          "property": "z-index",
+          "expect": "77"
+        },
+        {
+          "css": "",
+          "selector": "[data-tutorial-target]",
+          "property": "border-top-width",
+          "expect": "2px"
+        }
+      ]
+    },
+    {
+      "id": "peaches-tutorial",
+      "catalogIds": [
+        "peaches-tutorial"
+      ],
+      "folder": "peaches-tutorial",
+      "doc": "USAGE.md",
+      "modules": [
+        "peaches-tutorial.mjs"
+      ],
+      "stylesheets": [
+        "peaches-tutorial.css"
+      ],
+      "requiredStylesheets": [
+        "peaches-tutorial.css",
+        "../fonts/fonts.css"
+      ],
+      "tokenSheets": [
+        "../design-systems/peaches.css"
+      ],
+      "requiredBlocks": [
+        "api",
+        "input",
+        "throws",
+        "fallbacks",
+        "css-vars",
+        "example",
+        "hard-wired",
+        "listing"
+      ],
+      "inputs": [
+        {
+          "schema": "input.schema.json",
+          "module": "peaches-tutorial.mjs",
+          "render": "renderTutorialGuide",
+          "compute": "computeTutorialModel",
+          "mount": "mountTutorialGuide",
+          "renderArgs": [
+            {
+              "idPrefix": "ex",
+              "open": true
+            }
+          ],
+          "rootMarker": "class=\"wpt\"",
+          "fixture": {
+            "module": "fixtures.mjs",
+            "path": "TUTORIAL_STATES.customPanel"
+          },
+          "accepts": [
+            {
+              "module": "fixtures.mjs",
+              "path": "TUTORIAL_STATES.customCard"
+            },
+            {
+              "module": "peaches-tutorial.mjs",
+              "path": "GUIDE_KEYS.0"
+            },
+            {
+              "module": "peaches-tutorial.mjs",
+              "path": "GUIDE_KEYS.3"
+            }
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example.html",
+          "rootSelector": ".wpt-panel",
+          "settleMs": 500,
+          "input": {
+            "schema": "input.schema.json",
+            "index": 1
+          }
+        },
+        {
+          "file": "usage-example-card.html",
+          "rootSelector": ".wpt-card",
+          "settleMs": 500,
+          "input": {
+            "schema": "input.schema.json",
+            "index": 2
+          }
+        }
+      ],
+      "exampleRenders": {
+        "input.schema.json": [
+          "HOW TO READ",
+          "Fleet Page Guide",
+          "Each visual on this page explained.",
+          "On-time sailings",
+          "Hover the figure to see last week.",
+          "Skerry Point is closed in week 23.",
+          "All figures on this page are invented.",
+          "Close guide",
+          "Guide contents"
+        ]
+      },
+      "listings": {
+        "guides": {
+          "module": "peaches-tutorial.mjs",
+          "from": "TUTORIAL_GUIDES",
+          "columns": [
+            [
+              "Key",
+              "$key",
+              "code"
+            ],
+            [
+              "Variant",
+              "variant"
+            ],
+            [
+              "Source page",
+              "page"
+            ],
+            [
+              "Title",
+              "title"
+            ],
+            [
+              "Subtitle",
+              "subtitle"
+            ],
+            [
+              "Items or sections",
+              "items|count"
+            ],
+            [
+              "Sections",
+              "sections|count"
+            ],
+            [
+              "Source measure",
+              "path",
+              "code"
+            ]
+          ]
+        }
+      },
+      "hardWired": [
+        "HOW TO READ (the badge, unless you pass badge)",
+        "Close guide (accessible name of the close button; option labels.close)",
+        "Guide contents (accessible name of the scrolling list; option labels.contents)",
+        "How to read: Learn how to use this report (accessible name of the built-in trigger; option labels.trigger)",
+        "HOW TO READ / Learn how to use this report (drawn inside the trigger art; not changed by labels)",
+        "The four source guides: every title, subtitle, item, tip and note of TUTORIAL_GUIDES"
+      ],
+      "hardWiredProbes": [
+        "aria-label=\"Close guide\"",
+        "aria-label=\"Guide contents\"",
+        "role=\"dialog\""
+      ],
+      "cssVars": {
+        "--wpt-container-font": "Font stack of the layer itself (the source visual's container font).",
+        "--wpt-sans": "Body font of the panel variant (titles, descriptions, tips).",
+        "--wpt-serif": "Serif of the panel variant: the title and the item numbers.",
+        "--wpt-card-serif": "Serif of the card variant's title: Cormorant Garamond from `../fonts/fonts.css`, else Georgia.",
+        "--wpt-focus": "Focus outline colour of the close button and of a scrolling list. The trigger button sits outside `.wpt` and reads the same property from its own ancestors (fallback `#C96A3A`).",
+        "--wpt-z": "Stacking order of the guide layer inside its host.",
+        "--wpt-trigger-width": "Width of the built-in \"How to Read\" button; its height follows from the art's proportion."
+      },
+      "themeProbes": [
+        {
+          "css": ".wpt { --wpt-sans: monospace; }",
+          "selector": ".wpt-panel",
+          "property": "font-family",
+          "expect": "monospace"
+        },
+        {
+          "css": ":root { --wpt-sans: monospace; }",
+          "selector": ".wpt-panel",
+          "property": "font-family",
+          "expectNot": "monospace"
+        },
+        {
+          "css": "#page { --wpt-z: 77; }",
+          "selector": ".wpt",
+          "property": "z-index",
+          "expect": "77"
+        }
+      ]
+    },
+    {
+      "id": "peaches-report-pages",
+      "catalogIds": [
+        "peaches-report-pages"
+      ],
+      "folder": "peaches-dashboard",
+      "doc": "USAGE.md",
+      "modules": [
+        "peaches-dashboard.mjs"
+      ],
+      "stylesheets": [
+        "peaches-dashboard.css"
+      ],
+      "requiredStylesheets": [
+        "peaches-dashboard.css",
+        "../fonts/fonts.css",
+        "../peaches-kpi-row/peaches-kpi-row.css",
+        "../peaches-trade-tower/peaches-trade-tower.css"
+      ],
+      "tokenSheets": [
+        "../design-systems/peaches.css",
+        "../peaches-kpi-row/peaches-kpi-row.css",
+        "../peaches-trade-tower/peaches-trade-tower.css"
+      ],
+      "requiredBlocks": [
+        "api",
+        "input",
+        "throws",
+        "fallbacks",
+        "css-vars",
+        "example",
+        "hard-wired",
+        "listing"
+      ],
+      "inputs": [
+        {
+          "schema": "input.schema.json",
+          "module": "peaches-dashboard.mjs",
+          "render": "renderPeachesPage",
+          "compute": "computePage",
+          "mount": "mountPeachesDashboard",
+          "renderArgs": [
+            {
+              "idPrefix": "ex"
+            }
+          ],
+          "rootMarker": "class='wopd'",
+          "accepts": [
+            {
+              "module": "fixtures.mjs",
+              "path": "BASE"
+            },
+            {
+              "module": "fixtures.mjs",
+              "path": "STATES.country"
+            },
+            {
+              "module": "fixtures.mjs",
+              "path": "STATES.yieldTable"
+            },
+            {
+              "module": "fixtures.mjs",
+              "path": "STATES.sparse"
+            }
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example.html",
+          "rootSelector": ".wopd",
+          "settleMs": 900,
+          "input": {
+            "schema": "input.schema.json",
+            "index": 1
+          }
+        }
+      ],
+      "exampleRenders": {
+        "input.schema.json": [
+          "Harbourline Ferry Network",
+          "fictional data",
+          "Production 15y Trend",
+          "+27.4%",
+          "10.5M",
+          "+1.8% vs 2024",
+          "#1 Brightwater · 3.9M t · 37% share",
+          "5 countries · Harbourline freight ledger 2025",
+          "$1.6B",
+          "Maren Isles Leads",
+          "50.5% share",
+          "Europe",
+          "45%"
+        ]
+      },
+      "listings": {
+        "visuals": {
+          "module": "peaches-dashboard.mjs",
+          "from": "LAYOUTS",
+          "columns": [
+            [
+              "`page`",
+              "$key",
+              "code"
+            ],
+            [
+              "Visuals (`data-visual` keys, as drawn on the 1280 × 720 canvas)",
+              "$value|keys",
+              "code"
+            ]
+          ]
+        }
+      },
+      "hardWired": [
+        "PEACH ATLAS / WORLD EDITION 26 (sidebar emblem), Welcome, Overview, Production, Trade, Tabular View (page names)",
+        "The World of Peaches / Production · Trade · Global Insights, Who Grows / Volume · Area · Yield by Country, and the other page headers",
+        "Year, Region, All (slicers); How to read / Learn how to use this report",
+        "Every KPI label and sentence, with \"peach\" as the subject: GLOBAL PRODUCTION · TONNES, Global peach production reached <value> tonnes in <year> …",
+        "<metric> <n>y Trend, Total tonnes produced per year, YoY gain, YoY drop, PEAK, LOW, REGIONAL SHARE, Output distribution by continent",
+        "TRADE PENETRATION, MARKET OPPORTUNITY, TOP EXPORTER, TOP 3 RANKING, <n>-YEAR CAGR and the other Trade page labels",
+        "TOP PRODUCER, TOTAL PRODUCED, AREA HARVESTED, AVG YIELD, CAGR and their explanations on the Production page",
+        "TABULAR VIEW, Peach Data by Continent, Explore <n> countries · Search, group and sort freely, and the table's controls and column names",
+        "Explore Dashboard, Tonnes Produced, Hectares Harvested, Trade Deficit / Surplus (Welcome page)",
+        "$ … B, $ … M, … M, … K, t, ha, t/ha, % (currency symbol and units)"
+      ],
+      "hardWiredProbes": [
+        "PEACH ATLAS",
+        "The World of Peaches",
+        "Global peach production reached",
+        "REGIONAL SHARE",
+        "YoY gain",
+        "Learn how to use this report"
+      ],
+      "cssVars": {
+        "--wopd-k": "Internal: scale of the canvas, set by the mount from the width of the root (width / 1280, at most 1.5). Do not set it.",
+        "--wopd-jost": "Font stack of the HTML visuals (Jost from `../fonts/fonts.css`).",
+        "--wopd-serif": "Font stack of the display headings (Cormorant Garamond from `../fonts/fonts.css`).",
+        "--wopd-segoe": "Font stack of the native visuals (slicers, navigator, tile map): Segoe UI, a system font that is not shipped.",
+        "--x": "Internal: left edge of a visual in canvas px, written inline by the renderer.",
+        "--y": "Internal: top edge, as above.",
+        "--w": "Internal: width, as above.",
+        "--h": "Internal: height, as above.",
+        "--z": "Internal: stacking order of a visual, from the source report.",
+        "--u": "Internal unit of the embedded KPI row and trade tower; the page pins it (1 px on the canvas, 1.25 px for the tower in the stack). Do not set it.",
+        "--wtt-font": "Font of the embedded trade tower; the page points it at the Jost stack.",
+        "--wti-h1": "Internal: first colour of the Trade insight card's gradient, written inline per trade flow.",
+        "--wti-h2": "Internal: second colour, as above.",
+        "--wf-rgb": "Internal: accent of the waffle card as an r, g, b triple, written inline per production metric.",
+        "--wf-accent": "Internal: the same accent as a colour.",
+        "--wtv-control-font": "Font of the controls of the Tabular View (default Arial, as in the source measure). Set it on `.wopd` or any ancestor."
+      },
+      "themeProbes": [
+        {
+          "css": ".wopd { --wopd-jost: monospace; }",
+          "selector": ".wopd",
+          "property": "font-family",
+          "expect": "monospace"
+        },
+        {
+          "css": ":root { --wopd-jost: monospace; }",
+          "selector": ".wopd",
+          "property": "font-family",
+          "expectNot": "monospace"
+        }
+      ]
+    },
+    {
+      "id": "city-report-pages",
+      "catalogIds": [
+        "city-report-pages"
+      ],
+      "folder": "city-dashboard",
+      "doc": "USAGE.city-report-pages.md",
+      "modules": [
+        "city-report.mjs",
+        "city-report-tutorial.mjs"
+      ],
+      "stylesheets": [
+        "city-dashboard.css",
+        "city-report.css"
+      ],
+      "requiredStylesheets": [
+        "city-dashboard.css",
+        "city-report.css"
+      ],
+      "tokenSheets": [
+        "../design-systems/city.css"
+      ],
+      "requiredBlocks": [
+        "api",
+        "input",
+        "throws",
+        "fallbacks",
+        "css-vars",
+        "example",
+        "hard-wired",
+        "listing"
+      ],
+      "inputs": [
+        {
+          "schema": "city-report-pages.input.schema.json",
+          "module": "city-report.mjs",
+          "render": "renderCityReport",
+          "mount": "mountCityReport",
+          "renderArgs": [
+            {
+              "idPrefix": "ex",
+              "animate": false
+            }
+          ],
+          "rootMarker": "class='cty'",
+          "accepts": [
+            {
+              "module": "report-fixtures.mjs",
+              "path": "REPORT_STATES.welcome"
+            },
+            {
+              "module": "report-fixtures.mjs",
+              "path": "REPORT_STATES.performance"
+            },
+            {
+              "module": "report-fixtures.mjs",
+              "path": "REPORT_STATES.temporal"
+            }
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example-report.html",
+          "rootSelector": ".cty",
+          "settleMs": 900,
+          "input": {
+            "schema": "city-report-pages.input.schema.json",
+            "index": 1
+          }
+        }
+      ],
+      "exampleRenders": {
+        "city-report-pages.input.schema.json": [
+          "City Performance",
+          "Port Maren",
+          "2024",
+          "Port Maren demonstrates moderate urban performance",
+          "79.5%",
+          "38.4%",
+          "2/5 dimensions exceed baseline.",
+          "Transit Quality 80%",
+          "10-Year Overview"
+        ]
+      },
+      "listings": {
+        "visuals": {
+          "module": "city-report.mjs",
+          "from": "REPORT_LAYOUT",
+          "columns": [
+            [
+              "`page`",
+              "$key",
+              "code"
+            ],
+            [
+              "Visuals (`data-visual` keys)",
+              "$value|keys",
+              "code"
+            ]
+          ]
+        },
+        "sources": {
+          "module": "city-report.mjs",
+          "from": "PAGE_SOURCES",
+          "columns": [
+            [
+              "`page`",
+              "$key",
+              "code"
+            ],
+            [
+              "Source section",
+              "section",
+              "code"
+            ],
+            [
+              "Page background of the source",
+              "background",
+              "code"
+            ]
+          ]
+        }
+      },
+      "hardWired": [
+        "SUPPORT, CITY SUSTAIN-ABILITY, CS (sidebar), Choose a Page, the six page names, Tutorial",
+        "Page titles: Executive Summary, City Performance, City Rankings, Temporal Analysis, 10-Year Overview",
+        "City: <city or All Cities> • Year: <year> / • Period: 2015-2024 (header line; the period is fixed)",
+        "The five dimension names and every sentence of the insight, dimension, rank and peak cards (see the usage pages of those items)",
+        "<Dimension> Bar Chart, <city> is <n> points above average, Select a city to compare (Ranking page)",
+        "<Dimension> is improving ↗ / stable → / declining ↘ over 10 years • Best: … • Worst: … • <n> of 10 years above avg (Temporal Analysis page)",
+        "Historical Performance Data and the column names of the history table; 10-Year Overview (button)",
+        "Filter pane: Active Filters, City, Year, All, Last refreshed 16/01/2026 (a fixed date of the source)",
+        "Notifications: City Insights, <n> insights, No notifications available",
+        "Select an area to explore (Welcome page); LEARN MORE (default link label)"
+      ],
+      "hardWiredProbes": [
+        "Choose a Page",
+        "City Performance",
+        "demonstrates moderate urban performance",
+        "Select a city to compare",
+        ">City:<",
+        ">Year:<",
+        " exceed baseline."
+      ],
+      "cssVars": {
+        "--cty-font": "Font stack of the pages (Segoe UI, a system font that is not shipped, then `system-ui`).",
+        "--cty-font-semibold": "Font stack of the semibold titles.",
+        "--cty-k": "Internal: scale of the canvas, set by the mount from the width of the root (width / 1280, at most 1.5). Do not set it.",
+        "--x": "Internal: left edge of a visual in canvas px, written inline by the renderer.",
+        "--y": "Internal: top edge, as above.",
+        "--w": "Internal: width, as above.",
+        "--h": "Internal: height, as above.",
+        "--z": "Internal: stacking order of a visual, from the source report.",
+        "--ox": "Internal: horizontal offset of the filter pane's parts when the pane is laid out as a sheet below 1000 px.",
+        "--cat": "Internal: width of the category labels of a ranking bar chart, written inline from the longest city name.",
+        "--gap": "Internal: gap between the labels and the bars, as above.",
+        "--p": "Internal: length of one bar as a share of the track (0 to 1), written inline per bar.",
+        "--vl": "Internal: width reserved for the value labels of a bar chart.",
+        "--inner": "Internal: inner padding of the bars (share of the row height).",
+        "--fill": "Internal: colour of one bar (the selected city in blue, the others in grey), written inline."
+      },
+      "themeProbes": [
+        {
+          "css": ".cty { --cty-font: monospace; }",
+          "selector": ".cty",
+          "property": "font-family",
+          "expect": "monospace"
+        },
+        {
+          "css": ":root { --cty-font: monospace; }",
+          "selector": ".cty",
+          "property": "font-family",
+          "expectNot": "monospace"
+        }
+      ]
+    },
+    {
+      "id": "assisted-report",
+      "catalogIds": [
+        "assisted-report"
+      ],
+      "folder": "assisted-report",
+      "doc": "USAGE.md",
+      "modules": [
+        "assisted-report.mjs"
+      ],
+      "stylesheets": [
+        "assisted-report.css"
+      ],
+      "requiredStylesheets": [
+        "assisted-report.css",
+        "../fonts/fonts.css"
+      ],
+      "requiredBlocks": [
+        "api",
+        "input",
+        "throws",
+        "fallbacks",
+        "css-groups",
+        "example",
+        "hard-wired",
+        "listing"
+      ],
+      "inputs": [
+        {
+          "schema": "input.schema.json",
+          "module": "assisted-report.mjs",
+          "render": "renderAssistedReport",
+          "compute": "validateReport",
+          "mount": "mountAssistedReport",
+          "renderArgs": [
+            {
+              "idPrefix": "ex"
+            }
+          ],
+          "rootMarker": "class=\"ar-root\"",
+          "accepts": [
+            {
+              "module": "fixtures.mjs",
+              "path": "REPORT"
+            }
+          ],
+          "tryMembers": {
+            "rules": [
+              "^assisted-report: copy\\.kpis\\[\\d\\]\\.key must name a member of fin\\.kpi$",
+              "^assisted-report: fin\\.(revenueByQuarter|marginByYear) must be an array of \\d finite numbers$",
+              "^assisted-report: fin\\.aging\\.values must be an array of \\d rows, one per band$",
+              "^assisted-report: copy\\.summary\\.rows\\[\\d\\] must be an array of \\d cells, one per column$",
+              "^assisted-report: briefing\\..*ues\\[\\d\\] must be \\{ text, t0 >= 0, t1 >= t0 \\}$"
+            ]
+          }
+        }
+      ],
+      "examples": [
+        {
+          "file": "usage-example.html",
+          "rootSelector": ".ar-root",
+          "settleMs": 900,
+          "input": {
+            "schema": "input.schema.json",
+            "index": 1
+          }
+        }
+      ],
+      "exampleRenders": {
+        "input.schema.json": [
+          "On time.",
+          "$8.4B",
+          "96.4%",
+          "On-time departures",
+          "Vehicle decks",
+          "+10.9% YoY",
+          "18.1% margin",
+          "2-year change",
+          "+2.3 points",
+          "Quarterly revenue, USD billions, Q1 25 $1.6B to Q4 26 $2.0B",
+          "FY26 revenue by segment: Passengers $3.9B, Vehicle decks $2.7B, Freight $1.8B",
+          "Revenue by region, share of FY26 revenue: Inner Sound 48%, Outer Isles 33%, Skerry Coast 19%",
+          "Two more ships join in March. That is the briefing. Thank you."
+        ]
+      },
+      "listings": {
+        "labels": {
+          "module": "labels.mjs",
+          "from": "LABEL_LIST",
+          "columns": [
+            [
+              "Name in `labels`",
+              "name",
+              "code"
+            ],
+            [
+              "Default",
+              "text",
+              "code"
+            ],
+            [
+              "Where it stands",
+              "where"
+            ]
+          ]
+        }
+      },
+      "hardWired": [
+        "$<n>B on the segment cards, the bars, the first chart and the waterfall axis; $<n>M in the heatmap; one decimal for billions",
+        "<n>% YoY and <n>% margin (segment cards)",
+        "Skip to the briefing transcript, Report sections (skip link and name of the navigation); Briefing transcript, Briefing, In detail (transcript)",
+        "Text alternatives of the charts: Quarterly revenue, USD billions; Adjusted EBITDA margin by year; <last year> revenue by segment; Revenue by region, share of <last year> revenue; <last year> financial waterfall, USD billions; Receivables aging, USD millions, by invoice value band and days overdue",
+        "Tooltips: Revenue, Adj. EBITDA margin, <last year> revenue",
+        "Briefing menu: [ The Briefing ], Full briefing, Answer by voice, Read aloud with the browser voice",
+        "Briefing states: Guided tour, At your service, Briefing · 03/09, <title> · in detail, Paused, Paused · resumes when you step away, Briefing complete; CC; the names of the round buttons and the screen-reader status sentences",
+        "Language of the browser voice and of the speech recognition: en-US",
+        "The order of the sections and their chart types; the hero button scrolls to the growth section, the closing button to the top",
+        "Colours of the charts, of the moving background and of the pale green glow and borders (literals, not custom properties)"
+      ],
+      "hardWiredProbes": [
+        "Skip to the briefing transcript",
+        "Report sections",
+        "Briefing transcript",
+        "In detail",
+        "% YoY",
+        "Quarterly revenue, USD billions",
+        "Adjusted EBITDA margin by year",
+        "financial waterfall, USD billions",
+        "Receivables aging, USD millions, by invoice value band and days overdue"
+      ],
+      "cssGroups": [
+        {
+          "title": "Dark half",
+          "pattern": "^--ar-(bg|surface-[12]|line|ink|ink-soft|ink-dim)$",
+          "effect": "Background, chart panels, hairlines and three strengths of text above the seam, and in the briefing menu. `--ar-surface-2` is declared and read nowhere (as in the source).",
+          "override": "Yes. `--ar-ink-dim` colours the small labels and is below 4.5:1 on the background (3.18:1)."
+        },
+        {
+          "title": "Accent",
+          "pattern": "^--ar-(accent|accent-hi|accent-ink|accent-deep|mid)$",
+          "effect": "Buttons, tile deltas, badge, focus rings, orb and arc; `--ar-accent-ink` is the text on the green button, `--ar-accent-deep` the bars of the segment cards. `--ar-mid` is declared and read nowhere.",
+          "override": "Yes, but charts, the moving background, the glow and the translucent borders keep the source green: they are literals."
+        },
+        {
+          "title": "Up and down",
+          "pattern": "^--ar-(pos|neg)$",
+          "effect": "Margin and change columns on the light half; the note of a `neg` face.",
+          "override": "Yes."
+        },
+        {
+          "title": "Light half",
+          "pattern": "^--ar-(paper|paper-card|paper-line|navy|navy-soft|navy-dim)$",
+          "effect": "Background, cards, hairlines and three strengths of text below the seam.",
+          "override": "Yes. `--ar-navy-dim` colours the small labels and is below 4.5:1 (2.43:1)."
+        },
+        {
+          "title": "Type",
+          "pattern": "^--ar-(font-sans|tracking-label|fs-(eyebrow|body|lead|h2|display))$",
+          "effect": "Font stack, letter spacing of the bracketed labels and the fluid sizes.",
+          "override": "Yes. The sizes follow the window width (`vw`), not the width of the element. Axis labels of the charts are placed for the default font."
+        },
+        {
+          "title": "Rhythm",
+          "pattern": "^--ar-(section-y|gutter|maxw)$",
+          "effect": "Space between sections, side margin and widest text column.",
+          "override": "Yes."
+        },
+        {
+          "title": "Motion",
+          "pattern": "^--ar-(ease-out|reveal-dur)$",
+          "effect": "Curve and length of the reveals.",
+          "override": "Yes. Everything timed by script (charts, counters, scrolling) keeps its own lengths."
+        },
+        {
+          "title": "Internal",
+          "pattern": "^--ar-(mx|my|beat|h)$",
+          "effect": "Position of the light on a card, beat of the orb and height of its bars, written by script.",
+          "override": "No."
+        }
+      ],
+      "themeProbes": [
+        {
+          "css": ".ar-root { --ar-accent-ink: rgb(10, 20, 30); }",
+          "selector": ".ar-btn",
+          "property": "color",
+          "expect": "rgb(10, 20, 30)"
+        },
+        {
+          "css": ":root { --ar-accent-ink: rgb(10, 20, 30); }",
+          "selector": ".ar-btn",
+          "property": "color",
+          "expectNot": "rgb(10, 20, 30)"
+        },
+        {
+          "css": ".ar-root { --ar-maxw: 900px; }",
+          "selector": ".ar-wrap",
+          "property": "max-width",
+          "expect": "900px"
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Print kit: examples</title>
+<link rel="stylesheet" href="../../type/type.css">
+<link rel="stylesheet" href="../kit-print.css">
+<style>@media screen { main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; } main > * { min-width: 0; } }</style>
+</head>
+<body class="kp-desk">
+<main></main>
+<script type="module">
+import { renderDocument, EXAMPLE_LETTER, EXAMPLE_REPORT, EXAMPLE_ONE_PAGER } from '../index.mjs';
+document.querySelector('main').innerHTML = [EXAMPLE_ONE_PAGER, EXAMPLE_LETTER, EXAMPLE_REPORT].map(renderDocument).join('');
+document.documentElement.dataset.ready = '1';
+</script>
+</body>
+</html>

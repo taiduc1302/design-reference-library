@@ -38,6 +38,13 @@ export const DEFAULT_LABELS = Object.freeze({
   trigger: 'How to read: Learn how to use this report',
 });
 
+/** The accessible names: null and missing give the default; anything else must be readable text (a button without a name cannot be used). */
+function labelsOf(labels) {
+  if (labels == null) return DEFAULT_LABELS;
+  if (typeof labels !== 'object' || Array.isArray(labels)) throw new TypeError('labels must be an object');
+  return Object.fromEntries(Object.entries(DEFAULT_LABELS).map(([key, fallback]) => [key, labels[key] == null ? fallback : text(labels[key], `labels.${key}`)]));
+}
+
 const TONES = Object.freeze({
   // .item-icon inline styles of the page 4 measure
   mark: { warm: [CARD_PALETTE._BgWarm, CARD_PALETTE._Sub], accentStrong: ['rgba(201,106,58,0.15)', CARD_PALETTE._Accent], accentSoft: ['rgba(201,106,58,0.1)', CARD_PALETTE._Accent], green: ['rgba(74,122,59,0.1)', CARD_PALETTE._Green] },
@@ -232,17 +239,19 @@ const nextId = () => `wpt-${++counter}`;
  * HTML of the guide layer (`.wpt`), hidden unless `open: true`. It covers its
  * positioned container (the report's guide visual box).
  */
-export function renderTutorialGuide(input, { idPrefix, labels, open = false } = {}) {
+export function renderTutorialGuide(input, options = {}) {
+  const { idPrefix, labels, open = false } = options ?? {};
   const m = computeTutorialModel(input);
   const id = idStem(idPrefix, nextId());
-  const l = { ...DEFAULT_LABELS, ...(labels ?? {}) };
+  const l = labelsOf(labels);
   return `<div class="wpt" id="${e(id)}" data-variant="${m.variant}" data-guide="${e(m.key)}"${open ? '' : ' hidden'}>`
     + (m.variant === 'panel' ? panelMarkup(m, e(id), l) : cardMarkup(m, e(id), l)) + '</div>';
 }
 
 /** The report's "How to Read" image button as a disclosure button (theme art; press = measure 003.1). */
-export function renderHowToReadButton({ id, controls, expanded = false, label } = {}) {
-  const name = label ?? DEFAULT_LABELS.trigger;
+export function renderHowToReadButton(options = {}) {
+  const { id, controls, expanded = false, label } = options ?? {};
+  const name = label == null ? DEFAULT_LABELS.trigger : text(label, 'label');
   return `<button type="button" class="wpt-trigger"${id ? ` id="${e(id)}"` : ''} aria-haspopup="dialog" aria-expanded="${expanded ? 'true' : 'false'}"${controls ? ` aria-controls="${e(controls)}"` : ''} aria-label="${e(name)}">${art('trigger')}</button>`;
 }
 
@@ -261,9 +270,13 @@ const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select
  * @param {string|object} input  see computeTutorialModel
  * @param {{trigger?: HTMLElement, triggerHost?: HTMLElement, idPrefix?: string, labels?: object,
  *   open?: boolean, closeOnOverlay?: boolean, onToggle?: (open: boolean) => void}} [options]
+ * @returns {{isOpen: boolean, element: HTMLElement, trigger: HTMLElement|null, open(): void, close(): void, toggle(): void,
+ *   update(input: string|object): void, destroy(): void}}
  */
 export function mountTutorialGuide(host, input, options = {}) {
   if (!host || typeof host.append !== 'function') throw new TypeError('host must be a DOM element');
+  options ??= {}; // null means no options
+  const labels = labelsOf(options.labels); // before the host is touched
   const doc = host.ownerDocument;
   const win = doc.defaultView;
   const id = idStem(options.idPrefix, nextId());
@@ -279,7 +292,7 @@ export function mountTutorialGuide(host, input, options = {}) {
   let ownTrigger = null;
   if (!trigger && options.triggerHost) {
     const t = doc.createElement('template');
-    t.innerHTML = renderHowToReadButton({ id: `${id}-trigger`, controls: `${id}-dialog`, label: options.labels?.trigger });
+    t.innerHTML = renderHowToReadButton({ id: `${id}-trigger`, controls: `${id}-dialog`, label: labels.trigger });
     ownTrigger = t.content.firstElementChild;
     options.triggerHost.append(ownTrigger);
     trigger = ownTrigger;
@@ -301,13 +314,16 @@ export function mountTutorialGuide(host, input, options = {}) {
 
   const render = (data) => {
     const t = doc.createElement('template');
-    t.innerHTML = renderTutorialGuide(data, { idPrefix: id, labels: options.labels, open: isOpen }); // all text escaped
+    t.innerHTML = renderTutorialGuide(data, { idPrefix: id, labels, open: isOpen }); // all text escaped
     const next = t.content.firstElementChild;
+    const stops = () => [...root.querySelectorAll(FOCUSABLE)];
+    const held = isOpen && root.contains(doc.activeElement) ? stops().indexOf(doc.activeElement) : null; // an open guide keeps the focus
     if (root) { resize?.unobserve(root); root.replaceWith(next); } else host.append(next);
     root = next;
     mounted.add(root);
     resize?.observe(root);
     if (isOpen) syncScrollable();
+    if (held !== null) (stops()[held] ?? root.querySelector('[data-wpt-close]'))?.focus({ preventScroll: true });
   };
 
   const setInert = (on) => {
@@ -345,7 +361,7 @@ export function mountTutorialGuide(host, input, options = {}) {
   const onTrigger = () => api.toggle();
 
   const api = {
-    get open() { return isOpen; },
+    get isOpen() { return isOpen; }, // `open` is the method below
     get element() { return root; },
     get trigger() { return trigger; },
     open() {

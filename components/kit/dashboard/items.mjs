@@ -6,6 +6,17 @@ import { KitInputError } from './kit-core.mjs';
 import { renderStatCard } from './stat-card.mjs';
 import { renderPageHeader, renderChartHeader } from './page-header.mjs';
 import { renderToggle, renderTileSlicer } from './controls.mjs';
+import { renderFilterPanel } from './filter-panel.mjs';
+import { renderNotificationPanel } from './notification-panel.mjs';
+import { renderInsightPanel } from './insight-panel.mjs';
+import { renderDataTable } from './data-table.mjs';
+import { renderBarList } from './bar-list.mjs';
+import { renderTracker } from './tracker.mjs';
+import { renderStatusDot } from './status-dot.mjs';
+import { renderProgressRing } from './progress-ring.mjs';
+import { renderTimeline } from './timeline.mjs';
+import { renderEmptyState } from './empty-state.mjs';
+import { renderSkeleton } from './skeleton.mjs'; // draws the others by name: a circle of function imports, used only when called
 
 /** type → render(input, opts). Every renderer accepts `opts.bare` (fragment for a shell frame). */
 export const KIT_RENDERERS = Object.freeze({
@@ -14,6 +25,17 @@ export const KIT_RENDERERS = Object.freeze({
   'chart-header': renderChartHeader,
   toggle: renderToggle,
   'tile-slicer': renderTileSlicer,
+  'filter-panel': renderFilterPanel,
+  'notification-panel': renderNotificationPanel,
+  'insight-panel': renderInsightPanel,
+  'data-table': renderDataTable,
+  'bar-list': renderBarList,
+  'status-dot': renderStatusDot,
+  tracker: renderTracker,
+  'progress-ring': renderProgressRing,
+  timeline: renderTimeline,
+  'empty-state': renderEmptyState,
+  skeleton: renderSkeleton,
 });
 
 export function renderKitItem(type, input, opts = {}, path = 'item') {

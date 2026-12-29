@@ -60,30 +60,35 @@ export function createTween({ from, to, duration, ease = EASE.none, onUpdate, on
   return ctrl;
 }
 
-/** Runs tweens on requestAnimationFrame (browser only). */
+/** Runs tweens on requestAnimationFrame (browser only). kill() takes back the frame that was asked for. */
 export function rafTween(opts) {
   const t = createTween(opts);
-  const loop = (ms) => {
+  const end = t.kill;
+  let raf = 0;
+  const loop = () => {
     if (t.killed || t.done) return;
-    t.step(ms === undefined ? performance.now() : performance.now());
-    if (!t.done && !t.killed) requestAnimationFrame(loop);
+    t.step();
+    if (!t.done && !t.killed) raf = requestAnimationFrame(loop);
   };
+  t.kill = () => { end(); cancelAnimationFrame(raf); };
   t.step();
-  if (!t.done) requestAnimationFrame(loop);
+  if (!t.done) raf = requestAnimationFrame(loop);
   return t;
 }
 
 /**
  * gsap.quickTo equivalent: each call retargets a tween from the current value
- * with the full duration (power3.out).
+ * with the full duration (power3.out); kill() stops it where it is.
  */
 export function quickTo(apply, { duration, ease = EASE.power3Out, initial = 0 }) {
   let current = initial;
   let tween = null;
-  return (target) => {
+  const to = (target) => {
     if (tween) tween.kill();
     tween = rafTween({ from: current, to: target, duration, ease, onUpdate: (v) => { current = v; apply(v); } });
   };
+  to.kill = () => { if (tween) tween.kill(); };
+  return to;
 }
 
 /**
@@ -139,9 +144,10 @@ export const ENTER_TO = { x: 0, y: 0, rotateX: 0, rotateY: 0, scale: 1, autoAlph
 export const HERO_FROM = { rotateX: 0, scale: 1, y: 0, autoAlpha: 1 };
 export const HERO_TO = { rotateX: 10, scale: 0.92, y: -70, autoAlpha: 0.35 };
 
-/** Counter text, charts.js initCounters render(). */
+/** Counter text, charts.js initCounters render(). A figure below zero has its minus before the unit, as in the waterfall. */
 export function counterText(value, { prefix = '', suffix = '', decimals = 1 } = {}) {
-  return prefix + value.toFixed(decimals) + suffix;
+  const digits = Math.abs(value).toFixed(decimals);
+  return (value < 0 && Number(digits) !== 0 ? '\u2212' : '') + prefix + digits + suffix;
 }
 
 /** Parallax offset, motion.js applyParallax (rect includes the current transform, as upstream). */
@@ -177,10 +183,36 @@ export function splitWords(root) {
 }
 
 /**
+ * What a link to `el` does besides scrolling: Tab goes on from there. The glide replaces the browser's own jump, so the
+ * place is moved here. The section holds the focus, unmarked, until the reader goes on: Safari forgets a place that lost it.
+ */
+export function moveReadingPosition(el) {
+  if (el.hasAttribute('tabindex')) { el.focus({ preventScroll: true }); return; }
+  const { outline } = el.style;
+  el.setAttribute('tabindex', '-1');
+  el.style.outline = 'none';
+  el.addEventListener('blur', () => { el.removeAttribute('tabindex'); el.style.outline = outline; }, { once: true });
+  el.focus({ preventScroll: true });
+}
+
+/** options.repairSource: a large section word that is wider than its column is set smaller until it fits, on one line. */
+export function fitWords(root) {
+  root.querySelectorAll('.ar-divider-word').forEach((el) => {
+    el.style.fontSize = '';
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const room = el.getBoundingClientRect().width, width = range.getBoundingClientRect().width;
+    if (room > 0 && width > room) el.style.fontSize = `${Math.floor(parseFloat(getComputedStyle(el).fontSize) * room / width * 100) / 100}px`;
+  });
+}
+
+/**
  * Wire reveals, scrubbed scroll choreography, parallax, anchor glides, cursor,
  * spotlight and hero mouse parallax inside `root`. Returns { destroy, update, scrollToY }.
+ * repair (options.repairSource): the large section words are fitted to their column, and the dot and the ring begin at the
+ * first movement of the pointer, where it is.
  */
-export function initMotion(root, { reduce, fine, onAnchor } = {}) {
+export function initMotion(root, { reduce, fine, onAnchor, repair = false } = {}) {
   const cleanups = [];
   const on = (target, type, fn, opts) => { target.addEventListener(type, fn, opts); cleanups.push(() => target.removeEventListener(type, fn, opts)); };
   const ios = [];
@@ -230,8 +262,8 @@ export function initMotion(root, { reduce, fine, onAnchor } = {}) {
     const s = mix(from, ENTER_TO, p);
     el.style.transformOrigin = '50% 100%';
     el.style.transform = gsapTransform({ perspective: 1400, ...s });
+    // Without the visibility: hidden of autoAlpha: it draws the same, but Tab and screen readers would skip the panel.
     el.style.opacity = String(+s.autoAlpha.toFixed(4));
-    el.style.visibility = s.autoAlpha <= 0 ? 'hidden' : '';
   };
   if (!reduce) {
     const sheet = root.querySelector('.ar-hero-sheet');
@@ -309,7 +341,7 @@ export function initMotion(root, { reduce, fine, onAnchor } = {}) {
   };
 
   on(window, 'scroll', () => { applyParallax(); updateScrubs(false); }, { passive: true });
-  const refresh = () => { measure(); updateScrubs(true); };
+  const refresh = () => { if (repair) fitWords(root); measure(); updateScrubs(true); };
   on(window, 'resize', refresh, { passive: true });
   refresh();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
@@ -340,21 +372,28 @@ export function initMotion(root, { reduce, fine, onAnchor } = {}) {
   on(window, 'touchstart', stopAnchor, { passive: true });
 
   /* 5. life layer (sheets.js 3a-3c) */
+  const follow = (...args) => { const to = quickTo(...args); cleanups.push(to.kill); return to; };
   if (!reduce && fine) {
     const dot = root.querySelector('.ar-cur-dot');
     const ring = root.querySelector('.ar-cur-ring');
     if (dot && ring) {
-      root.classList.add('ar-has-cursor');
       const pos = { dx: 0, dy: 0, rx: 0, ry: 0 };
       const paint = () => {
         dot.style.transform = `translate(-50%, -50%) translate3d(${pos.dx}px, ${pos.dy}px, 0px)`;
         ring.style.transform = `translate(-50%, -50%) translate3d(${pos.rx}px, ${pos.ry}px, 0px)`;
       };
-      const dx = quickTo((v) => { pos.dx = v; paint(); }, { duration: 0.12 });
-      const dy = quickTo((v) => { pos.dy = v; paint(); }, { duration: 0.12 });
-      const rx = quickTo((v) => { pos.rx = v; paint(); }, { duration: 0.45 });
-      const ry = quickTo((v) => { pos.ry = v; paint(); }, { duration: 0.45 });
-      on(window, 'pointermove', (e) => { dx(e.clientX); dy(e.clientY); rx(e.clientX); ry(e.clientY); }, { passive: true });
+      let moveTo = null;
+      const begin = (x, y) => {
+        root.classList.add('ar-has-cursor');
+        Object.assign(pos, { dx: x, dy: y, rx: x, ry: y });
+        const dx = follow((v) => { pos.dx = v; paint(); }, { duration: 0.12, initial: x });
+        const dy = follow((v) => { pos.dy = v; paint(); }, { duration: 0.12, initial: y });
+        const rx = follow((v) => { pos.rx = v; paint(); }, { duration: 0.45, initial: x });
+        const ry = follow((v) => { pos.ry = v; paint(); }, { duration: 0.45, initial: y });
+        moveTo = (px, py) => { dx(px); dy(py); rx(px); ry(py); };
+      };
+      if (!repair) begin(0, 0); // as the source: both wait in the top left corner
+      on(window, 'pointermove', (e) => { if (!moveTo) begin(e.clientX, e.clientY); moveTo(e.clientX, e.clientY); }, { passive: true });
       root.querySelectorAll('a, .ar-btn, .ar-seg-card, .ar-kpi').forEach((el) => {
         on(el, 'pointerenter', () => ring.classList.add('ar-is-hover'));
         on(el, 'pointerleave', () => ring.classList.remove('ar-is-hover'));
@@ -364,8 +403,8 @@ export function initMotion(root, { reduce, fine, onAnchor } = {}) {
     if (inner) {
       const hp = { x: 0, y: 0 };
       const paint = () => { inner.style.transform = `translate(${hp.x.toFixed(3)}px, ${hp.y.toFixed(3)}px)`; };
-      const px = quickTo((v) => { hp.x = v; paint(); }, { duration: 0.9 });
-      const py = quickTo((v) => { hp.y = v; paint(); }, { duration: 0.9 });
+      const px = follow((v) => { hp.x = v; paint(); }, { duration: 0.9 });
+      const py = follow((v) => { hp.y = v; paint(); }, { duration: 0.9 });
       on(window, 'pointermove', (e) => {
         px(((e.clientX / innerWidth) - 0.5) * -14);
         py(((e.clientY / innerHeight) - 0.5) * -8);
@@ -406,15 +445,16 @@ export function initCounters(root, { reduce } = {}) {
     els.forEach((el) => render(el, parseFloat(el.dataset.count)));
     return { destroy() {} };
   }
+  const running = [];
   const io = new IntersectionObserver((entries) => {
     entries.forEach((e) => {
       if (!e.isIntersecting) return;
       const el = e.target;
       const goal = parseFloat(el.dataset.count);
-      rafTween({ from: 0, to: goal, duration: 1.6, ease: EASE.expoOut, onUpdate: (v, p) => render(el, p >= 1 ? goal : v) });
+      running.push(rafTween({ from: 0, to: goal, duration: 1.6, ease: EASE.expoOut, onUpdate: (v, p) => render(el, p >= 1 ? goal : v) }));
       io.unobserve(el);
     });
   }, { threshold: 0.5 });
   els.forEach((el) => io.observe(el));
-  return { destroy: () => io.disconnect() };
+  return { destroy() { io.disconnect(); running.forEach((t) => t.kill()); } };
 }

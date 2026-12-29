@@ -10,14 +10,20 @@
   - every file of the items' dependency closure at the same relative path as in the library, so relative
     imports, CSS @import and font url() keep working (modules, stylesheets, fonts, fixtures, companions),
   - SOURCE.md and, when present, USAGE.md / input.schema.json of each item, and the licence files to keep,
+  - the live pages those documents link to in the item's own folder (usage example, demo, kit gallery),
   - examples/<id>.html: a page that mounts the item with its default fixture (open it through a local web server),
   - NOTICE.md: attribution text for your project,
-  - MANIFEST.json: library commit, items, every file with its SHA-256, licences.
+  - MANIFEST.json: library commit, items, every file with its SHA-256, licences,
+  - skill/design-reference-library/: the consumer skill (SKILL.md), the report an agent fills in after it built
+    from the library, and the scripts that check the page and the report. They run without this checkout.
 --flatten drops the directory prefix shared by all copied files (for example components/fidelity/); relative
   positions between the files are unchanged.
-Re-running --out on an existing export adds the new items and refreshes all of them from this checkout. Files you
-changed in the export are never overwritten without --force, and nothing is deleted.
+Re-running --out on an existing export adds the new items and refreshes all of them from this checkout (the folder
+design-reference-library/ itself may be given as well). Files you changed in the export are never overwritten without
+--force, and nothing is deleted.
 --verify DIR re-computes the hashes listed in DIR's MANIFEST.json.
+Text files are written with LF line ends, so that an export made on Windows and one made elsewhere are the same. When git
+or an editor of your project changes only the line ends of a file, the file still counts as unchanged.
 
 The tool refuses to write inside this repository except under .qa-output/. It uses no network and no packages.
 Item data comes from catalog/library-index.json (python scripts/build_library_index.py).
@@ -45,6 +51,7 @@ MANIFEST = 'MANIFEST.json'
 NOTICE = 'NOTICE.md'
 EXAMPLES = 'examples'
 MANIFEST_VERSION = 1
+SKILL_ROOT = builder.SKILL_DIR.split('/')[0]  # the consumer skill keeps its library path in every export, flattened or not
 FIXTURE_PATH = builder.FIXTURE_PATH
 
 
@@ -52,16 +59,19 @@ class ExportError(Exception):
     pass
 
 
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open('rb') as handle:
-        for chunk in iter(lambda: handle.read(1 << 20), b''):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
 def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def lf(data: bytes) -> bytes:
+    """Text with LF line ends; a file with a NUL byte (font, picture) stays as it is."""
+    return data if b'\0' in data else data.replace(b'\r\n', b'\n')
+
+
+def is_same(data: bytes, digest: str) -> bool:
+    """Whether the file is the one with this SHA-256, whatever git has done to its line ends (also for a manifest of an
+    older export, which listed the CRLF files of a Windows checkout)."""
+    return digest in (sha256_bytes(data), sha256_bytes(lf(data)), sha256_bytes(lf(data).replace(b'\n', b'\r\n')))
 
 
 def load_index() -> dict:
@@ -94,7 +104,11 @@ def repository_worktrees() -> list[Path]:
 def check_destination(out: Path) -> Path:
     """Resolved export root (<out>/design-reference-library). It must not be inside this repository or one of
     its worktrees (only .qa-output/ of this checkout is allowed), and must not contain the repository."""
-    root = out.resolve() / EXPORT_DIR
+    out = out.resolve()
+    root = out if out.name == EXPORT_DIR and (out / MANIFEST).is_file() else out / EXPORT_DIR  # the export itself was named: refresh it, do not nest a second one
+    blocked = next((p for p in (root, *root.parents) if p.exists() and not p.is_dir()), None)
+    if blocked:
+        raise ExportError(f'{blocked} is a file, not a folder: choose another --out')
     sandbox = ROOT / '.qa-output'
     for tree in repository_worktrees():
         if inside(root, tree) and not (tree == ROOT and inside(root, sandbox)):
@@ -138,7 +152,7 @@ def recheck_closure(item: dict) -> None:
     """The committed index must still describe the code: recompute the closure and compare."""
     starts = [f for f in [item['entrypoint']] + item['css'] + ([item['fixtures']] if item['fixtures'] else []) if f]
     try:
-        now = set(builder.closure(starts)['files'])
+        now = set(builder.closure(starts)['files']) | {f for page in item.get('pages') or [] if builder.exists(page) for f in builder.page_closure(page)}
     except builder.BuildError as error:
         raise ExportError(f'{item["id"]}: {error}') from error
     missing = sorted(now - set(item['export_files']))
@@ -170,7 +184,7 @@ def mapper(files: list[str], flatten: bool):
         if prefix and rel.startswith(prefix + '/'):
             return rel[len(prefix) + 1:]
         return rel
-    reserved = {MANIFEST.lower(), NOTICE.lower(), EXAMPLES.lower()}
+    reserved = {MANIFEST.lower(), NOTICE.lower(), EXAMPLES.lower(), SKILL_ROOT}
     clash = sorted({f for f in files if to_export(f).split('/')[0].lower() in reserved})
     if clash:
         raise ExportError(f'library paths would collide with generated files: {clash[:3]}; export without --flatten')
@@ -200,7 +214,7 @@ def host_css(item: dict) -> str:
 def status_line(item: dict) -> str:
     status = item['status']
     if not status.get('fidelity'):
-        return 'Status: not catalogued.'
+        return 'Status: a kit, so it has no fidelity status: that compares a port with its source.' if item['kind'] == 'kit' else 'Status: not catalogued.'
     approved = 'approved' if status.get('approved') else 'not approved as source-faithful'
     return f"Status: {status['fidelity']} / {status['qa']} ({approved})."
 
@@ -373,6 +387,7 @@ def notice_md(index: dict, items: list[dict], revision: dict, to_export) -> str:
     lines += [
         '', '## Conditions', '',
         '- MIT: the copyright notice and the permission notice (the licence file) must be included in all copies or substantial portions of the code.',
+        '- ISC (Lucide icons): the copyright notice and the permission notice must appear in all copies; the file holds the MIT notice of the icons that come from Feather too.',
         '- SIL OFL 1.1 (fonts): keep the copyright notice and the licence with the font files; the fonts may be bundled and embedded, but not sold on their own.',
         '- The export contains no upstream photographs, flags, video, audio, datasets or logos. Placeholder art is original to design-reference-library; icons and markup taken from the upstream source are covered by its MIT licence. Do not hot-link upstream media.',
         '- Fidelity status: `SOURCE_ADAPTATION_PENDING` means the port has paired evidence but no reviewer verdict; it is not `SOURCE_FAITHFUL`. `VISUALLY_CHECKED` is isolated Chromium QA of the library demo, not QA of your project.',
@@ -415,21 +430,35 @@ def export(ids: list[str], out: Path, flatten: bool, force: bool, dry_run: bool)
 
     library_files = sorted({f for item in items for f in item['export_files']})
     prefix, to_export = mapper(library_files, flatten)
+    skill = index.get('consumer_skill') or {}
+    skill_files = list(skill.get('files') or [])
+    gone = [f for f in skill_files if not (ROOT / f).is_file()]
+    if gone or sorted(skill_files) != builder.skill_files():
+        raise ExportError(f'{builder.INDEX} is stale (consumer skill files changed{": " + ", ".join(gone[:3]) if gone else ""}). '
+                          'Run python scripts/build_library_index.py first.')
     old_prefix = (previous or {}).get('layout', {}).get('stripped_prefix', prefix)
     if old_prefix != prefix:
         raise ExportError(f'{root} was exported with "{old_prefix}/" dropped from the paths; with {", ".join(ids)} it would be "{prefix}/", which '
                           'would move the files your project already imports. Export all items together into an empty folder, or without --flatten.')
-    revision = library_revision(library_files)
+    revision = library_revision(library_files + skill_files)
 
-    planned: dict[str, dict] = {}  # export path -> {source|content, kind}
+    planned: dict[str, dict] = {}  # export path -> {content, kind, source?}
     for rel in library_files:
         target = to_export(rel)
         if target in planned:
             raise ExportError(f'two library files map to {target}')
         planned[target] = {'source': rel, 'kind': 'library'}
+    for rel in skill_files:  # not flattened: SKILL.md finds its scripts beside it, wherever the folder is
+        if rel in planned:
+            raise ExportError(f'a library file maps to the consumer skill path {rel}')
+        planned[rel] = {'source': rel, 'kind': 'skill'}
     for item in items:
         planned[f'{EXAMPLES}/{item["id"]}.html'] = {'content': example_html(item, to_export).encode('utf-8'), 'kind': 'generated', 'item': item['id']}
     planned[NOTICE] = {'content': notice_md(index, items, revision, to_export).encode('utf-8'), 'kind': 'generated'}
+
+    for plan in planned.values():
+        if 'source' in plan:
+            plan['content'] = lf((ROOT / plan['source']).read_bytes())
 
     # Never overwrite a file that was changed in the consuming project, or one this tool did not write.
     old_hashes = {f['path']: f['sha256'] for f in (previous or {}).get('files', [])}
@@ -440,13 +469,12 @@ def export(ids: list[str], out: Path, flatten: bool, force: bool, dry_run: bool)
             continue
         if dest.is_dir():
             raise ExportError(f'{dest} is a directory')
-        new_hash = sha256(ROOT / plan['source']) if 'source' in plan else sha256_bytes(plan['content'])
-        current = sha256(dest)
-        if current == new_hash:
+        current = dest.read_bytes()
+        if is_same(current, sha256_bytes(plan['content'])):
             continue
         if target not in old_hashes:
             conflicts.append(f'{target} (exists and was not written by this tool)')
-        elif current != old_hashes[target]:
+        elif not is_same(current, old_hashes[target]):
             conflicts.append(f'{target} (changed since the last export)')
     if conflicts and not force:
         raise ExportError('these files would be overwritten:\n  ' + '\n  '.join(conflicts) + '\nRe-run with --force to replace them.')
@@ -455,19 +483,12 @@ def export(ids: list[str], out: Path, flatten: bool, force: bool, dry_run: bool)
     for target in sorted(planned):
         plan = planned[target]
         dest = root / target
-        if 'source' in plan:
-            data_hash, size = sha256(ROOT / plan['source']), (ROOT / plan['source']).stat().st_size
-        else:
-            data_hash, size = sha256_bytes(plan['content']), len(plan['content'])
-        files_out.append({'path': target, 'sha256': data_hash, 'bytes': size, 'kind': plan['kind'],
+        files_out.append({'path': target, 'sha256': sha256_bytes(plan['content']), 'bytes': len(plan['content']), 'kind': plan['kind'],
                           **({'source': plan['source']} if 'source' in plan else {}), **({'item': plan['item']} if plan.get('item') else {})})
         if dry_run:
             continue
         dest.parent.mkdir(parents=True, exist_ok=True)
-        if 'source' in plan:
-            shutil.copyfile(ROOT / plan['source'], dest)
-        else:
-            dest.write_bytes(plan['content'])
+        dest.write_bytes(plan['content'])
 
     notices: dict[str, dict] = {}
     for item in items:
@@ -481,6 +502,8 @@ def export(ids: list[str], out: Path, flatten: bool, force: bool, dry_run: bool)
         'layout': {'root': EXPORT_DIR, 'flatten': flatten, 'stripped_prefix': prefix},
         'items': [{
             'id': item['id'], 'kind': item['kind'], 'title': item['title'],
+            'tags': item['tags'], 'use_for': item['use_for'], 'not_for': item.get('not_for'), 'limits': item.get('limits') or [],
+            'checks_not_run': len(item.get('not_run') or []), 'design_system': item.get('design_system'), 'design_systems': item.get('design_systems') or [],
             'entrypoint': to_export(item['entrypoint']) if item['entrypoint'] else None,
             'css': [to_export(f) for f in item['css']],
             'fonts': [to_export(f) for f in item['fonts']['files']],
@@ -491,6 +514,11 @@ def export(ids: list[str], out: Path, flatten: bool, force: bool, dry_run: bool)
             'source_doc': to_export(item['source_doc']) if item.get('source_doc') else None,
             'usage_doc': to_export(item['usage_doc']) if item.get('usage_doc') else None,
             'input_schema': to_export(item['input_schema']) if item.get('input_schema') else None,
+            'design_doc': to_export(item['design_doc']) if item.get('design_doc') else None,
+            **({'token_names': [to_export(f) for f in item['token_names']]} if item.get('token_names') else {}),
+            'pages': [to_export(f) for f in item.get('pages') or []],
+            **({'parts': [{**part, 'module': to_export(part['module'])} for part in item['parts']]} if item.get('parts') else {}),
+            **({'functions': [f for f in item['exports']['function'] if not f.endswith('Error')]} if item['kind'] == 'kit' else {}),
             'ssr_safe': item['ssr']['safe'],
             'status': item['status'],
             'material_deviations': item['deviations']['material'],
@@ -499,6 +527,7 @@ def export(ids: list[str], out: Path, flatten: bool, force: bool, dry_run: bool)
         } for item in items],
         'licences': list(notices.values()),
         'notice': NOTICE,
+        'consumer_skill': {k: skill[k] for k in ('folder', 'skill', 'report_template', 'picker', 'page_check', 'report_check') if k in skill} or None,
         'files': files_out,
     }
     stale = sorted(set(old_hashes) - set(planned))
@@ -510,13 +539,15 @@ def export(ids: list[str], out: Path, flatten: bool, force: bool, dry_run: bool)
     print(f'library commit: {revision.get("commit") or "unknown"}{" (exported files have uncommitted changes)" if revision.get("dirty") else ""}'
           + (f'; stripped prefix: {prefix}/' if prefix else ''))
     for item in manifest['items']:
-        status = item['status']['fidelity'] or 'not catalogued'
+        status = item['status']['fidelity'] or ('a kit, no fidelity status' if item['kind'] == 'kit' else 'not catalogued')
         print(f'  {item["id"]}: {item["entrypoint"] or ", ".join(item["css"])} | example {item["example"]} | {status}')
     if conflicts:
         print(f'replaced {len(conflicts)} locally changed file(s) (--force)')
     if stale:
         print('no longer part of the export (left in place, remove them yourself if unused):\n  ' + '\n  '.join(stale))
     print(f'next: serve the project over HTTP and open {EXPORT_DIR}/{EXAMPLES}/<id>.html; keep {EXPORT_DIR}/{NOTICE} with the code')
+    if skill:
+        print(f'for an agent: {EXPORT_DIR}/{skill["skill"]} says how to build from this copy and how to check and report the result')
     return 0
 
 
@@ -536,7 +567,7 @@ def verify(folder: Path) -> int:
         path = root / entry['path']
         if not path.is_file():
             problems.append(f'MISSING   {entry["path"]}')
-        elif sha256(path) != entry['sha256']:
+        elif not is_same(path.read_bytes(), entry['sha256']):
             problems.append(f'MODIFIED  {entry["path"]}')
     listed = {entry['path'] for entry in manifest.get('files', [])} | {MANIFEST}
     extra = sorted(p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file() and p.relative_to(root).as_posix() not in listed)
@@ -576,6 +607,13 @@ def list_items() -> int:
     return 0
 
 
+def utf8_output() -> None:
+    """A folder name outside the code page of a Windows console or pipe must not stop the run half-way."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, 'reconfigure'):
+            stream.reconfigure(encoding='utf-8', errors='replace')
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description='Export library items into another project (see the module docstring).')
     parser.add_argument('--list', action='store_true', help='print the items of the index')
@@ -586,6 +624,7 @@ def main() -> int:
     parser.add_argument('--dry-run', action='store_true', help='show what would be written')
     parser.add_argument('--verify', metavar='DIR', help='re-check the SHA-256 of every file listed in the export manifest')
     args = parser.parse_args()
+    utf8_output()
     try:
         if args.list:
             return list_items()
@@ -594,6 +633,8 @@ def main() -> int:
         if not args.id or not args.out:
             parser.error('use --list, --verify DIR, or --id ID[,ID...] --out DIR')
         ids = [i.strip() for i in args.id.split(',') if i.strip()]
+        if not ids:
+            parser.error('--id names no item')
         return export(ids, Path(args.out), args.flatten, args.force, args.dry_run)
     except ExportError as error:
         print(f'ERROR: {error}', file=sys.stderr)

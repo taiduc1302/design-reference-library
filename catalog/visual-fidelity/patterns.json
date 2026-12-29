@@ -641,6 +641,20 @@
           "summary": "Empty filter contexts show 0 where DAX would concatenate BLANK.",
           "reason": "Edge case; documented.",
           "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D18",
+          "material": false,
+          "summary": "Trend chart below 30 px from year to year: year and value labels that would touch another one or a call-out are left out.",
+          "reason": "The measure draws at one size; in the stack its labels ran into each other.",
+          "reviewer_acceptance": "PENDING"
+        },
+        {
+          "id": "D19",
+          "material": false,
+          "summary": "Trend chart: a year-on-year change that would touch another one stands one line lower, or is left out where that is full too.",
+          "reason": "In the stack one label covered the minus sign of the next; the source's script does so at that width.",
+          "reviewer_acceptance": "PENDING"
         }
       ],
       "source_observations": [
@@ -1128,7 +1142,7 @@
         {
           "id": "D4",
           "material": true,
-          "summary": "8 of 30 presets unspecified in the docs; values chosen from the same author's Peaches theme presets.",
+          "summary": "11 of 30 presets unspecified in the docs; values chosen from the same author's Peaches theme presets.",
           "reason": "Docs silent.",
           "reviewer_acceptance": "PENDING"
         },

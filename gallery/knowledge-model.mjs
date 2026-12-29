@@ -4,6 +4,7 @@ export const collections = Object.freeze([
   {id:"chan", label:"ChanMeng666 research", path:"../catalog/chanmeng666-opportunity-matrix.json"},
   {id:"dchantlos", label:"dchantlos research", path:"../catalog/dchantlos-opportunity-matrix.json"},
   {id:"design", label:"Design references", path:"../catalog/references.json"},
+  {id:"highstar", label:"High-star source sweep", path:"../catalog/high-star-opportunity-matrix.json"},
   {id:"components", label:"Original UI components", path:"../catalog/components.json"},
   {id:"byox", label:"BYOX discovery", path:"../engineering/research/build-your-own-x-index.json"},
   {id:"cc", label:"CodeCrafters discovery", path:"../engineering/research/codecrafters-repository-index.json"}
@@ -17,7 +18,7 @@ export function normalizeCollection(id, data) {
   if (!data || typeof data !== "object" || data.schema_version !== 1) throw Error("Unsupported catalog schema");
   const config=collections.find(x=>x.id===id);
   if (!config) throw Error("Unknown collection");
-  const key=({engineering:"patterns",chan:"records",dchantlos:"patterns",design:"references",components:"components",byox:"records",cc:"records"})[id];
+  const key=({engineering:"patterns",chan:"records",dchantlos:"patterns",design:"references",highstar:"records",components:"components",byox:"records",cc:"records"})[id];
   const rows=id==="cc"?[...list(data.author?.records),...list(data.organization?.records)].map(r=>({...r,id:r.repository})):data[key];
   if (!Array.isArray(rows) || !rows.length) throw Error("Missing or empty collection");
   const sources=new Map(list(data.sources).map(s=>[s.id,s]));
@@ -33,7 +34,7 @@ export function normalizeCollection(id, data) {
       links=list(r.source_ids).map(s=>{const x=sources.get(s);if(!x)throw Error("Unknown source ID: "+s);return {label:x.title,url:x.url,detail:x.reuse_status};});
       tags=list(r.source_ids);
     }else if(id==="chan"){
-      summary=r.applicability_note; risk=r.license_status+"; "+r.security_review;
+      summary=r.applicability_note; risk=[r.license_status,r.security_review].filter(Boolean).join("; ");
       links=[{label:r.id,url:r.source_url}]; tags=[r.upstream_kind];
     }else if(id==="dchantlos"){
       category="construction research"; summary=r.requirements; acceptance=r.pilot;
@@ -43,6 +44,11 @@ export function normalizeCollection(id, data) {
     }else if(id==="design"){
       summary=list(r.patterns).join("; "); risk=r.reuse_note; tags=list(r.categories);
       targets=["web-ux"]; links=[{label:r.author||r.name,url:r.source_url,detail:r.license}];
+    }else if(id==="highstar"){
+      summary=r.applicability_note;
+      risk=str(r.copy_rule)+(r.copy_rule_reason?" ("+r.copy_rule_reason+")":"")+"; licence: "+str(r.license_file_reading||r.license_api)+"; security review "+str(r.security_review);
+      links=[{label:r.id,url:r.source_url,detail:r.stars_observed===undefined?"":r.stars_observed+" stars"+(r.reviewed_on?" on "+r.reviewed_on:"")}];
+      tags=[r.addition_kind,r.upstream_kind,r.license_status];
     }else if(id==="byox"){
       status="DISCOVERY_ONLY"; priority=r.triage; summary="Tutorial directory entry; individual review pending."; risk=r.license_status; tags=[r.language,r.catalog_source_id]; links=[{label:r.title,url:r.url}];
     }else if(id==="cc"){

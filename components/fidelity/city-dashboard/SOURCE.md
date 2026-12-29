@@ -37,6 +37,7 @@
 | D7 | No | Line chart data labels use `.` by default (`decimal` option, `,` in the replica) | The author's screenshot was taken in a comma-decimal locale; the HTML measures use `.` |
 | D8 | No | Data-label selection at `labelDensity 20` is approximated as first, last and local extremes; native chart geometry (plot insets, label offsets, legend) is MEASURED on the screenshot | Power BI's label-collision algorithm is not public |
 | D9 | No | On the standalone Executive Summary mount the filter, notification and Tutorial buttons only emit `onAction`; the full report (`city-report.mjs`) wires the panels, and `city-report-tutorial.mjs` attaches the tutorial walkthrough (`../city-tutorial/`) to the Tutorial button of every page | Separate measures; the tutorial host must be a sibling of the report target |
+| D10 | No | The input is checked and a wrong field is named; `warnings` / `computeReportWarnings` name what is drawn as in the source but is probably not meant (N12, N13, a selected city without rows, rows of cities that are not listed, several rows for one city and year, scores outside 0 to 100); a history table row without a year in the sparkline range has an empty cell | The source reads a data model whose relations and types are checked by Power BI |
 
 ## Observations (kept as source behaviour)
 
@@ -44,6 +45,8 @@
 - **N2** The author's screenshot is internally inconsistent: the card says All Cities Avg 57.9 for 2024 and "10 of 10 years above avg", while the chart's dashed benchmark ends near 61.4 and crosses above the city in 2021. The replica keeps the card values (benchmark 57.9 in 2024), so its header reads "9 of 10" and the dashed line ends lower.
 - **N3** Contrast (computed): `#999999` labels on white 2.85:1; `#C75B5B` 4.13:1; tile labels are white on 46 %-opacity art (unselected) — low contrast by design upstream.
 - **N4** "Transit Score" (Strongest/Weakest name) vs "Transit Quality" (metric name) — the cards' icon SWITCH accepts both; tooltips fall back to the generic text for "Transit Score". Kept.
+- **N12** The header measures of the Executive Summary, Performance and Ranking pages read `SELECTEDVALUE(Year, YEAR(TODAY()))`: without one selected year they print today's year above averages of all years. Kept; `allYearsLabel` prints a text of the caller instead (D10).
+- **N13** "2015-2024", "over 10 years", "of 10 years above avg" and the two years the change is measured between are literals of the measures, whatever the model holds. Kept; the models' `warnings` say so (D10).
 - **N5** The Rank card tooltip mentions tiers "from 'Elite' to 'Improving'" while the measure returns Upper/Middle/Lower Tier. Kept.
 
 ## Evidence

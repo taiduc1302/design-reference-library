@@ -6,6 +6,7 @@ import { labelPlan, resolveAxis } from '../kit/charts/line.mjs';
 import { CASES } from '../kit/charts/examples/cases.mjs';
 import { EQUIVALENCE, comparable } from '../kit/charts/examples/equivalence.mjs';
 import { FERRY } from '../kit/charts/ferry.mjs';
+import { readFileSync } from 'node:fs';
 
 const count = (html, needle) => html.split(needle).length - 1;
 const throwsKit = (fn, pattern) => assert.throws(fn, (e) => e instanceof KitChartError && pattern.test(e.message), `expected KitChartError matching ${pattern}`);
@@ -36,7 +37,7 @@ test('gallery cases cover every exported chart and only fictional ferry data', (
 
 test('EXAMPLE_* inputs render', () => {
   for (const [name, example] of Object.entries(kit).filter(([k]) => k.startsWith('EXAMPLE_'))) {
-    const chart = { LINE: 'LineChart', BAR: 'BarChart', SPARKLINE: 'Sparkline', DELTA_PILL: 'DeltaPill' }[name.slice(8)];
+    const chart = { LINE: 'LineChart', BAR: 'BarChart', SPARKLINE: 'Sparkline', DELTA_PILL: 'DeltaPill', STACKED_BAR: 'StackedBarChart', DONUT: 'DonutChart', WATERFALL: 'WaterfallChart', CALENDAR: 'CalendarChart', BULLET: 'BulletChart', SCATTER: 'ScatterChart' }[name.slice(8)];
     assert.ok(chart && kit[`render${chart}`], `${name} maps to a chart`);
     assert.match(kit[`render${chart}`](example.data, example.options), /^<div class='kc /);
   }
@@ -287,6 +288,15 @@ test('delta pill: sign, highlight rules, missing previous value', () => {
   throwsKit(() => kit.renderDeltaPill(series, { at: 'W99' }), /not one of data\.categories/);
 });
 
+test('delta pill: a long text is squeezed to stay inside the pill, a short one keeps the markup of the report (CYP-2)', () => {
+  const svgOf = (html) => decodeURIComponent(html.match(/src="data:image\/svg\+xml[^,]*,([^"]*)"/)[1].replaceAll('&#39;', "'"));
+  const pill = (delta, format) => svgOf(kit.renderDeltaPill({ delta }, { format: { sign: true, ...format } }));
+  for (const [delta, format] of [[1.5], [-12.3], [100], [-1234.5], [12340.6], [1182000, { compact: true }]]) assert.doesNotMatch(pill(delta, format), /textLength/, String(delta));
+  assert.match(pill(-123456.7), / textLength='61' lengthAdjust='spacingAndGlyphs' fill='#C62828'>-123456\.7<\/text>/, '4.0 + 7 × 7.7 + 2.9 = 60.8 units');
+  assert.match(pill(12.5, { suffix: ' departures' }), / textLength='78' lengthAdjust='spacingAndGlyphs'/, 'at most 78 of the 90 units');
+  assert.match(kit.renderDeltaPill({ delta: 12.5 }, { format: { suffix: ' departures', sign: true } }), /alt="Change: \+12\.5 departures, better"/);
+});
+
 test('sparkline and pill names are escaped', () => {
   const evil = { categories: ['a', 'b'], series: [{ name: '"><script>x</script>', values: [1, 2] }] };
   for (const html of [kit.renderSparkline(evil), kit.renderDeltaPill(evil)]) assert.doesNotMatch(html, /<script/);
@@ -341,3 +351,307 @@ test('a missing value breaks the line (README: null is a gap), in every style an
   assert.equal(count(broken, "<polyline fill='none'"), 3);
   assert.doesNotMatch(broken, /NaN|undefined/);
 });
+
+// ------------------------------------------------------------------ styles "assisted" and "peaches"
+const one = (values, name = 'Trips') => ({ categories: values.map((_, i) => `W${i + 1}`), series: [{ name, values }] });
+const dOf = (html, needle) => [...html.matchAll(/<path d="([^"]*)"([^>]*)>/g)].filter((m) => m[2].includes(needle)).map((m) => m[1]);
+
+test('every chart names its styles; a style a chart does not have is refused with the list', () => {
+  assert.deepEqual(Object.keys(kit.LINE_STYLES), ['city', 'city-temporal', 'assisted', 'peaches', 'plain']);
+  assert.deepEqual(Object.keys(kit.BAR_STYLES), ['city', 'assisted', 'peaches', 'plain']);
+  assert.deepEqual(Object.keys(kit.SPARKLINE_STYLES), ['city', 'assisted', 'plain']);
+  throwsKit(() => kit.renderSparkline(one([1, 2]), { style: 'peaches' }), /options\.style "peaches" is not available for this chart; use one of "city", "assisted"/);
+  throwsKit(() => kit.renderDeltaPill({ value: 1, previous: 2 }, { style: 'assisted' }), /is not available for this chart; use one of "city"/);
+});
+
+test('assisted line: value axis steps are the nice steps of the source, checked against values worked out by hand', () => {
+  const ticks = (html) => [...html.matchAll(/text-anchor="end" font-size="11" fill="#5e5e5e">([^<]*)</g)].map((m) => m[1]);
+  // 7.4 … 12.8 with 0 in view: 12.8 / 5 = 2.56 -> step 3 (1, 2, 3, 5, 10 ladder) -> 0, 3, …, 15
+  assert.deepEqual(ticks(kit.renderLineChart(one([7.4, 9.2, 12.8]), { style: 'assisted', format: { decimals: 1, prefix: '$', suffix: 'B' } })), ['$0B', '$3B', '$6B', '$9B', '$12B', '$15B']);
+  // minimum fixed at 18, top 24.1: 6.1 / 5 = 1.22 -> step 1 -> 18 … 25
+  assert.deepEqual(ticks(kit.renderLineChart(one([21.1, 24.1]), { style: 'assisted', axis: { min: 18 }, format: { suffix: '%' } })), ['18%', '19%', '20%', '21%', '22%', '23%', '24%', '25%']);
+  // the ladder is 1, 2, 3, 5, 10 (below 1.5, 2.5, 4, 7): -40 … 130 -> 170 / 5 = 34 -> step 30 -> -60 … 150
+  assert.deepEqual(ticks(kit.renderLineChart(one([-40, 130]), { style: 'assisted', format: { decimals: 0 } })), ['-60', '-30', '0', '30', '60', '90', '120', '150']);
+  // 0.3 … 1.2 -> 1.2 / 5 = 0.24 -> step 0.2; a step with decimals prints them, with the locale's separator
+  assert.deepEqual(ticks(kit.renderLineChart(one([0.3, 1.2]), { style: 'assisted', locale: 'de-DE' })), ['0', '0,2', '0,4', '0,6', '0,8', '1', '1,2']);
+  assert.deepEqual(kit.assistedAxis('t', { min: 0, max: 100 }, [12, 40]).ticks, [0, 20, 40, 60, 80, 100]);
+});
+
+test('assisted line: wrong options are refused by name', () => {
+  const data = one([3, 5, 4]);
+  const draw = (options) => kit.renderLineChart(data, { style: 'assisted', ...options });
+  throwsKit(() => draw({ surface: 'neon' }), /options\.surface must be "dark" or "paper", got "neon"/);
+  throwsKit(() => draw({ axis: 'smart' }), /options\.axis must be "nice" or \{ min, max \} in the "assisted" style/);
+  throwsKit(() => draw({ axis: { min: 9 } }), /options\.axis leaves no room for the values: the axis would run from 9 to 5/);
+  throwsKit(() => draw({ axis: { max: '10' } }), /options\.axis\.max must be a finite number/);
+  for (const bad of [0, 1.5, -2, '4']) throwsKit(() => draw({ categoryStep: bad }), /options\.categoryStep must be a whole number of 1 or more/);
+  throwsKit(() => draw({ padding: { right: -1 } }), /options\.padding\.right must be a number of CSS pixels from 0 to 400/);
+  throwsKit(() => draw({ padding: { inner: 3 } }), /options\.padding\.inner is not a side/);
+  throwsKit(() => draw({ labels: 'some' }), /options\.labels must be "all", "last" or "none"/);
+  throwsKit(() => draw({ area: 'yes' }), /options\.area must be true or false/);
+  throwsKit(() => draw({ markers: 'extremes' }), /options\.markers must be true or false in the "assisted" style/);
+  throwsKit(() => draw({ measure: 12 }), /options\.measure must be a function/);
+  throwsKit(() => draw({ colors: { series: "red' onload='x" } }), /options\.colors\.series must be a CSS colour/);
+  throwsKit(() => draw({ colors: { line: '#fff' } }), /options\.colors\.line is not a colour role of this chart; use series, benchmark, bar, highlight/);
+  assert.match(draw({ colors: { series: ['#123456'] }, area: true }), /stroke="#123456"[\s\S]*|stop-color="#123456" stop-opacity="0.38"/);
+});
+
+test('assisted line: a missing value is a gap in the line and in its area; a lone value stays visible', () => {
+  const data = one([4, 6, null, 5, null, 7, 8]);
+  const plain = kit.renderLineChart(data, { style: 'assisted', markers: false, labels: 'none', area: true });
+  const [line] = dOf(plain, 'stroke="#2BFF88"');
+  assert.deepEqual([count(line, 'M'), count(line, 'h4')], [3, 1], 'two runs and one 4 px stroke for the value between the gaps');
+  const [areaPath] = dOf(plain, 'fill="url(#');
+  assert.deepEqual([count(areaPath, 'M'), count(areaPath, 'Z')], [2, 2], 'the area closes under each run');
+  const marked = kit.renderLineChart(data, { style: 'assisted', markers: true, labels: 'all' });
+  assert.equal(count(dOf(marked, 'stroke="#2BFF88"')[0], 'h4'), 0, 'with markers the lone value is its marker');
+  assert.equal(count(marked, '<circle '), 5);
+  assert.match(marked, /<desc>W1: 4\.0; W2: 6\.0; W3: no data; /);
+  assert.doesNotMatch(plain + marked, /NaN|undefined|Infinity/);
+});
+
+test('assisted and peaches: element ids are safe, stable and differ between charts', () => {
+  const a = kit.renderLineChart(one([1, 2, 3]), { style: 'assisted', area: true });
+  const b = kit.renderLineChart(one([1, 2, 4]), { style: 'assisted', area: true });
+  const idOf = (html) => html.match(/<clipPath id="([^"]+)c">/)[1];
+  assert.match(idOf(a), /^kc[0-9a-z]+$/);
+  assert.notEqual(idOf(a), idOf(b), 'different data, different ids');
+  assert.equal(a, kit.renderLineChart(one([1, 2, 3]), { style: 'assisted', area: true }), 'same input, same markup');
+  assert.notEqual(idOf(a), idOf(kit.renderLineChart(one([1, 2, 3]), { style: 'assisted', area: true, width: 400 })), 'another size has its own clip path');
+  const named = kit.renderLineChart(one([1, 2, 3]), { style: 'assisted', area: true, id: 'rev' });
+  assert.match(named, /<linearGradient id="revg"/); assert.match(named, /fill="url\(#revg\)"/); assert.match(named, /<g clip-path="url\(#revc\)">/);
+  assert.match(kit.renderLineChart(one([1, 2, 3]), { style: 'peaches', id: 'trend-1' }), /<linearGradient id="trend-1-areaGrad"[\s\S]*fill="url\(#trend-1-areaGrad\)"/);
+  assert.match(kit.renderSparkline(one([1, 2, 3]), { style: 'assisted', id: 'k1' }), /id="k1g"[\s\S]*id="k1c"/);
+  for (const style of ['assisted', 'peaches']) {
+    for (const bad of ['1st', 'a b', 'x"y', "a'b", 'a)b', '', 7, 'x'.repeat(65)]) throwsKit(() => kit.renderLineChart(one([1, 2, 3]), { style, id: bad }), /options\.id must start with a letter/);
+  }
+  assert.equal(kit.chartId('t', {}, ['a', 1]), kit.chartId('t', {}, ['a', 1]));
+  assert.notEqual(kit.chartId('t', {}, ['a', 1]), kit.chartId('t', {}, ['a', 2]));
+});
+
+test('assisted and peaches: every chart has a name and a text alternative, and caller text is escaped', () => {
+  const evil = { categories: ['<b>Q1</b>', "Q2'\"&", 'Q3'], series: [{ name: '<script>alert(1)</script>', values: [1, 2, 3] }] };
+  const two = { categories: evil.categories, series: [evil.series[0], { name: "O'Hara & <i>Sons</i>", values: [2, 1, 3] }] };
+  const charts = [
+    kit.renderLineChart(evil, { style: 'assisted', title: 'T <img src=x onerror=1>', table: true }),
+    kit.renderLineChart(evil, { style: 'peaches', title: 'T <img src=x onerror=1>', subtitle: '<i>s</i>', badge: '<u>b</u>', callouts: { high: '<b>H</b>', low: 'L' }, changeLabels: ['<i>up</i>', 'down'], table: true }),
+    kit.renderBarChart(evil, { style: 'assisted', title: 'T <img src=x onerror=1>', table: true }),
+    kit.renderBarChart(two, { style: 'peaches', title: 'T <img src=x onerror=1>', subtitle: '<i>s</i>', hint: '<u>h</u>', table: true }),
+    kit.renderSparkline(evil, { style: 'assisted', title: 'T <img src=x onerror=1>' }),
+  ];
+  for (const html of charts) {
+    assert.doesNotMatch(html, /<script|<img|<b>|<i>|<u>|onerror=1>/);
+    assert.match(html, /role=["']img["'] aria-label=["']T &lt;img src=x onerror=1&gt;/);
+    assert.match(html, /&lt;b&gt;Q1&lt;\/b&gt;/, 'the text alternative names the categories');
+  }
+  assert.match(charts[0], /<desc>&lt;b&gt;Q1&lt;\/b&gt;: 1\.0; Q2&#39;&quot;&amp;: 2\.0; Q3: 3\.0\.<\/desc>/);
+  assert.match(charts[3], /aria-label='T &lt;img src=x onerror=1&gt;\. &lt;b&gt;Q1&lt;\/b&gt;: &lt;script&gt;alert\(1\)&lt;\/script&gt; 33%, O&#39;Hara &amp; &lt;i&gt;Sons&lt;\/i&gt; 67%; /);
+  assert.match(charts[4], /aria-label="T &lt;img src=x onerror=1&gt;, &lt;b&gt;Q1&lt;\/b&gt;–Q3: 1\.0 to 3\.0, low 1\.0 \(&lt;b&gt;Q1&lt;\/b&gt;\), peak 3\.0 \(Q3\)"/);
+  for (const html of charts.slice(0, 4)) assert.match(html, /<div class='kc-sr'><table><caption>T &lt;img/);
+  assert.match(kit.renderLineChart(evil, { style: 'assisted', description: 'Rising all year.' }), /<desc>Rising all year\.<\/desc>/);
+  assert.match(kit.renderLineChart(evil, { style: 'peaches', description: 'Rising all year.' }), /<desc>Rising all year\.<\/desc>/);
+  for (const [fn, data, style] of [['renderLineChart', FERRY.stress.empty, 'assisted'], ['renderLineChart', FERRY.stress.allMissing, 'peaches'], ['renderBarChart', FERRY.stress.empty, 'assisted'], ['renderBarChart', FERRY.stress.empty, 'peaches'], ['renderSparkline', FERRY.stress.empty, 'assisted']]) {
+    const html = kit[fn](data, { style, title: 'Trips' });
+    assert.match(html, /data-empty='true'/, `${fn} ${style}`);
+    assert.match(html, /aria-label=["']Trips: no data["']/, `${fn} ${style}`);
+  }
+});
+
+test('assisted line: series roles, legend, labels and the room for the last label', () => {
+  const many = kit.renderLineChart(FERRY.stress.manySeries, { style: 'assisted', markers: false, labels: 'none' });
+  assert.equal(count(many, 'stroke-dasharray="4 4"'), 2, 'first benchmark in the line and in the legend');
+  assert.equal(count(many, 'stroke-dasharray="2 3"'), 2, 'second benchmark');
+  assert.equal(count(many, 'h14'), 6, 'six legend marks');
+  assert.ok(new Set([...kit.renderLineChart(FERRY.stress.manySeries, { style: 'assisted', width: 320 }).matchAll(/<path d="M[\d.]+ (\d+)h14"/g)].map((m) => m[1])).size >= 3, 'the legend wraps at 320 px');
+  assert.equal(count(many, 'stroke="#2BFF88"'), 2, 'primary line and its legend mark');
+  assert.match(many, /stroke="#f1f1f1" stroke-width="2"/);
+  assert.equal(count(kit.renderLineChart(FERRY.ridership, { style: 'assisted', legend: false }), 'h14'), 0);
+  const paper = kit.renderLineChart(FERRY.ridership, { style: 'assisted', surface: 'paper' });
+  assert.match(paper, /data-kc-surface='paper'/); assert.match(paper, /stroke="#12b76a" stroke-width="2"/); assert.doesNotMatch(paper, /#2BFF88/);
+  const last = kit.renderLineChart(one([5, 6, 7.25]), { style: 'assisted', labels: 'last', markers: false });
+  assert.equal(count(last, '<circle '), 1); assert.match(last, /font-weight="600" fill="#f1f1f1">7\.3<\/text>/);
+  const dense = kit.renderLineChart(FERRY.stress.manyPoints, { style: 'assisted', width: 320 });
+  assert.equal(count(dense, '<circle '), 1, '36 points: no markers, the last value is marked');
+  assert.ok(count(dense, 'fill="#5e5e5e">') - count(dense, 'text-anchor="end" font-size="11" fill="#5e5e5e"') <= 8, 'category labels thin out');
+  const long = kit.renderLineChart(FERRY.stress.longLabels, { style: 'assisted' });
+  assert.match(long, /text-anchor="start" font-size="11" fill="#5e5e5e">Harbour Loop vi…<title>Harbour Loop via Old Customs Wharf/, 'a shortened first label starts at the edge and keeps its full text');
+  // with a measurer the plot edge follows the real label width: 8 + widest tick label + 8
+  const wide = kit.renderLineChart(one([1, 2]), { style: 'assisted', measure: (text) => text.length * 10 });
+  assert.match(wide, /<path d="M46 /, 'the widest tick label ("0.5") is 3 characters = 30 px: 8 + 30 + 8');
+});
+
+test('assisted bars: order, accent, gaps, negative values, limits', () => {
+  const names = (html) => [...html.matchAll(/font-size="13" font-weight="500" fill="[^"]*">([^<]*)</g)].map((m) => m[1]);
+  const sorted = kit.renderBarChart(FERRY.emissions, { style: 'assisted', sort: 'desc', format: { decimals: 0 } });
+  assert.deepEqual(names(sorted), ['Estuary Shuttle', 'Airport Link', 'North Quay', 'Harbour Loop', 'Lighthouse Line', 'Island Hopper'], 'drawn bottom row first, as the source does');
+  assert.equal(count(sorted, 'fill="#12b76a"'), 1, 'the largest bar is accented');
+  assert.match(sorted, /fill="#12b76a"\/><text [^>]*>530</);
+  assert.equal(count(kit.renderBarChart(FERRY.emissions, { style: 'assisted', highlight: false }), 'fill="#12b76a"'), 0);
+  assert.match(kit.renderBarChart(FERRY.emissions, { style: 'assisted', highlight: 'North Quay', format: { decimals: 0 } }), /fill="#12b76a"\/><text [^>]*>388</);
+  const gap = kit.renderBarChart({ categories: ['a', 'b', 'c'], series: [{ name: 's', values: [4, null, -2] }] }, { style: 'assisted', format: { decimals: 0 } });
+  assert.equal(count(gap, '<path d="M') - count(gap, 'stroke-width="1"'), 2, 'the missing value has no bar');
+  assert.match(gap, />–<\/text>/); assert.match(gap, /<desc>a: 4; b: no data; c: -2\.<\/desc>/);
+  assert.equal(count(gap, 'stroke="rgba(32,37,46,0.08)"'), 1, 'negative values: a zero line');
+  const long = kit.renderBarChart({ categories: FERRY.stress.longLabels.categories, series: [FERRY.stress.longLabels.series[0]] }, { style: 'assisted', width: 320 });
+  assert.match(long, /…<title>Harbour Loop via Old Customs Wharf/);
+  throwsKit(() => kit.renderBarChart(FERRY.emissions, { style: 'assisted', orientation: 'vertical' }), /the "assisted" style draws horizontal bars only/);
+  throwsKit(() => kit.renderBarChart(FERRY.ridership, { style: 'assisted' }), /has 2 series; the bar chart draws one/);
+  throwsKit(() => kit.renderBarChart(FERRY.emissions, { style: 'assisted', sort: 'up' }), /options\.sort must be/);
+  throwsKit(() => kit.renderBarChart(FERRY.emissions, { style: 'assisted', surface: 'night' }), /options\.surface must be "dark" or "paper"/);
+  assert.doesNotMatch(kit.renderBarChart({ categories: ['a', 'b'], series: [{ name: 's', values: [0, 0] }] }, { style: 'assisted' }), /NaN|Infinity/);
+});
+
+test('assisted sparkline: gap, single value, colour', () => {
+  const broken = kit.renderSparkline(one([4, 2, null, 5, 6, null, 3]), { style: 'assisted' });
+  assert.deepEqual([count(dOf(broken, 'stroke="#2BFF88"')[0], 'M'), count(dOf(broken, 'fill="url(#')[0], 'Z')], [3, 2]);
+  assert.match(broken, /aria-label="Trips, W1–W7: 4\.0 to 3\.0, low 2\.0 \(W2\), peak 6\.0 \(W5\)"/);
+  assert.match(kit.renderSparkline(one([4]), { style: 'assisted' }), /aria-label="Trips, W1: 4\.0"/);
+  assert.match(kit.renderSparkline(one([4, 5]), { style: 'assisted', colors: { line: '#abcdef' }, width: 120, height: 30 }), /width="120" height="30"[\s\S]*stroke="#abcdef"/);
+  assert.doesNotMatch(kit.renderSparkline(one([5, 5, 5]), { style: 'assisted' }) + kit.renderSparkline(one([-5, -2]), { style: 'assisted' }), /NaN|Infinity/);
+  throwsKit(() => kit.renderSparkline(one([1, 2]), { style: 'assisted', colors: { area: '#fff' } }), /options\.colors\.area is not a colour role/);
+});
+
+test('peaches line: one series, call-outs, change marks, gaps, single value, dense labels', () => {
+  const data = one([10, 12, 9, 15, 14, 20]);
+  const html = kit.renderLineChart(data, { style: 'peaches', format: { decimals: 0 } });
+  assert.match(html, />PEAK<\/text><rect [^>]*><\/rect><text [^>]*>20<\/text>/); assert.match(html, />LOW<\/text><rect [^>]*><\/rect><text [^>]*>9<\/text>/);
+  // changes on the previous value: +20.0, -25.0, +66.7, -6.7, +42.9 %; the two largest rises and falls are marked unless a call-out stands there
+  assert.deepEqual([...html.matchAll(/font-size="7px" font-weight="600"[^>]*>([^<]*)</g)].map((m) => m[1]), ['+66.7%', '-6.7%'], 'W6 (+42.9) and W3 (-25.0) carry the call-outs');
+  assert.equal(count(html, 'class="wt-yr'), 6); assert.equal(count(html, 'class="wt-yr wt-yr-hi"'), 2);
+  assert.doesNotMatch(html, /wt-hdr/, 'no title, no header');
+  assert.match(kit.renderLineChart(data, { style: 'peaches', title: 'Trips', subtitle: 'per week', badge: 'TRIPS' }), /class='wt-hdr'>[\s\S]*>TRIPS<[\s\S]*>Trips<[\s\S]*>per week<[\s\S]*>Rise<[\s\S]*>Fall</);
+  assert.doesNotMatch(kit.renderLineChart(data, { style: 'peaches', title: 'Trips', header: false }), /wt-hdr/);
+  assert.match(kit.renderLineChart(data, { style: 'peaches', callouts: { high: 'BEST', low: 'WORST' } }), />BEST<[\s\S]*>WORST</);
+  const quiet = kit.renderLineChart(data, { style: 'peaches', callouts: false, changeMarks: false });
+  assert.equal(count(quiet, 'wt-tip-box') + count(quiet, 'stroke-dasharray="3,2"'), 0);
+  const zero = kit.renderLineChart(one([-4, 6, 2]), { style: 'peaches', axis: 'zero' });
+  assert.match(zero, /stroke-dasharray="4,3" stroke-opacity="0\.35"><\/line><text [^>]*>0<\/text>/);
+  const gap = kit.renderLineChart(one([4, 6, null, 5, null, 7, 8]), { style: 'peaches' });
+  const d = gap.match(/<path d="([^"]*)" class="wt-line">/)[1];
+  assert.deepEqual([count(d, 'M'), count(d, 'h0')], [3, 1], 'three runs, the lone value is a round-capped point');
+  assert.equal(count(gap, 'class="wt-hdot"'), 5); assert.match(gap, /<desc>W1: 4\.0; W2: 6\.0; W3: no data;/);
+  const single = kit.renderLineChart(one([182]), { style: 'peaches', format: { decimals: 0 } });
+  assert.equal(count(single, 'wt-tip-box'), 0); assert.match(single, />182<\/text>/); assert.match(single, /<circle cx="285" cy="[\d.]+" r="3" fill="#6B5D52">/);
+  const dense = kit.renderLineChart(FERRY.stress.manyPoints, { style: 'peaches', width: 320 });
+  assert.ok(count(dense, 'class="wt-yr') <= 9, 'category labels thin out');
+  assert.ok(dense.includes('class="wt-yr wt-yr-hi">Aug 25<'), 'the call-outs keep their category label');
+  assert.doesNotMatch(html + gap + single + dense + zero, /NaN|undefined|Infinity/);
+  throwsKit(() => kit.renderLineChart(FERRY.ridership, { style: 'peaches' }), /the "peaches" style draws one series .* got 2\. Use style "city" or "assisted"/);
+  throwsKit(() => kit.renderLineChart(data, { style: 'peaches', axis: 'smart' }), /options\.axis must be "data" or "zero", got "smart"/);
+  throwsKit(() => kit.renderLineChart(data, { style: 'peaches', callouts: 'yes' }), /options\.callouts must be true or false or \{ high, low \}/);
+  throwsKit(() => kit.renderLineChart(data, { style: 'peaches', changeMarks: 2 }), /options\.changeMarks must be true or false/);
+  throwsKit(() => kit.renderLineChart(data, { style: 'peaches', changeLabels: ['up'] }), /options\.changeLabels must be two captions/);
+  throwsKit(() => kit.renderLineChart(data, { style: 'peaches', colors: { line: 'url(x)' } }), /options\.colors\.line must be a CSS colour/);
+});
+
+test('peaches bars: two parts per row, focus, highlight, rows without data, refusals', () => {
+  const html = kit.renderBarChart(FERRY.ticketChannels, { style: 'peaches', title: 'Ticket sales by channel' });
+  const widths = [...html.matchAll(/class='wtb-seg wtb-(?:exp|imp)' style='width:(\d+)%/g)].map((m) => +m[1]);
+  // 412 / (412 + 221) = 65.09 %, 198 / 403 = 49.13 %, 96 / 283 = 33.92 %, 61 / 203 = 30.05 %, 88 / 159 = 55.35 %, 143 / 182 = 78.57 %
+  assert.deepEqual(widths, [65, 35, 49, 51, 34, 66, 30, 70, 55, 45, 79, 21]);
+  assert.match(html, /role='img' aria-label='Ticket sales by channel\. Harbour Loop: Online 65%, Counter 35%; North Quay: Online 49%, Counter 51%; /);
+  assert.equal(kit.renderBarChart({ categories: ['a'], series: [{ name: 'x', values: [1] }, { name: 'y', values: [1] }] }, { style: 'peaches' }).match(/width:(\d+)%/)[1], '50', 'a tie rounds up for the first part, as in the source');
+  const focus = kit.renderBarChart(FERRY.ticketChannels, { style: 'peaches', focusSeries: 'Counter', highlight: 'North Quay' });
+  assert.match(focus, /background:rgba\(212,168,106,0\.25\)'><span class='wtb-pct'><\/span>/, 'the part out of focus is a tint without its percentage');
+  assert.equal(count(focus, "style='opacity:0.35'"), 5); assert.equal(count(focus, "style='opacity:1'"), 1);
+  const holes = kit.renderBarChart({ categories: ['a', 'b', 'c'], series: [{ name: 'x', values: [3, null, 0] }, { name: 'y', values: [1, 2, 0] }] }, { style: 'peaches' });
+  assert.equal(count(holes, "data-kc-none='true'"), 2, 'a missing part and a row with nothing to split keep an empty track');
+  assert.match(holes, /aria-label='x and y\. a: x 75%, y 25%; b: no data; c: no data\.'/);
+  assert.match(kit.renderBarChart({ categories: FERRY.stress.longLabels.categories, series: [{ name: 'x', values: [1, 2, 3, 4] }, { name: 'y', values: [4, 3, 2, 1] }] }, { style: 'peaches', width: 400 }), /class='wtb-body' style='--kc-label:160px'/, 'long names widen the label column up to 40 %');
+  assert.doesNotMatch(kit.renderBarChart({ categories: ['North', 'South'], series: FERRY.ticketChannels.series.map((s) => ({ name: s.name, values: s.values.slice(0, 2) })) }, { style: 'peaches' }), /--kc-label/, 'short names keep the 54 px of the source');
+  assert.match(kit.renderBarChart(FERRY.ticketChannels, { style: 'peaches', colors: { first: '#224466' }, focusSeries: 'Online' }), /background:#224466;opacity:0\.22'/);
+  throwsKit(() => kit.renderBarChart(FERRY.emissions, { style: 'peaches' }), /data\.series must hold exactly two series, the two parts of each row .* got 1/);
+  throwsKit(() => kit.renderBarChart({ categories: ['a'], series: [1, 2, 3].map((v) => ({ name: `s${v}`, values: [v] })) }, { style: 'peaches' }), /has 3 series; the "peaches" style draws 2/);
+  throwsKit(() => kit.renderBarChart({ categories: ['a'], series: [{ name: 'x', values: [-1] }, { name: 'y', values: [2] }] }, { style: 'peaches' }), /data\.series "x" has a negative value \(-1\) for "a"/);
+  throwsKit(() => kit.renderBarChart(FERRY.ticketChannels, { style: 'peaches', focusSeries: 'Phone' }), /options\.focusSeries must be the name of one of the two series \("Online" or "Counter"\)/);
+  throwsKit(() => kit.renderBarChart(FERRY.ticketChannels, { style: 'peaches', orientation: 'vertical' }), /the "peaches" style draws horizontal share bars only/);
+  throwsKit(() => kit.renderBarChart(FERRY.ticketChannels, { style: 'peaches', colors: { third: '#fff' } }), /options\.colors\.third is not a colour role of this chart; use first, second/);
+});
+
+// ------------------------------------------------------------------ findings of the review of 2026-12-25
+const CHART_STYLES = [['renderLineChart', { style: 'city' }], ['renderLineChart', { style: 'city-temporal' }], ['renderLineChart', { style: 'assisted' }], ['renderLineChart', { style: 'peaches' }],
+  ['renderBarChart', { style: 'city' }], ['renderBarChart', { style: 'city', orientation: 'horizontal' }], ['renderBarChart', { style: 'assisted' }], ['renderSparkline', { style: 'city' }], ['renderSparkline', { style: 'assisted' }]];
+
+test('ids: two charts that differ only in an option never point at the same gradient or clip path (R1)', () => {
+  const idsOf = (html) => [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
+  const data = one([1, 2, 3, 4]);
+  const cases = {
+    'assisted line': ['renderLineChart', { style: 'assisted', area: true }, [{ padding: { left: 120, top: 90 } }, { colors: { series: '#ff0000' } }, { labels: 'last' }, { axis: { min: -5 } }, { format: { decimals: 3 } }, { measure: (s) => s.length * 9 }]],
+    'peaches line': ['renderLineChart', { style: 'peaches' }, [{ colors: { line: '#ff0000' } }, { axis: 'zero' }, { callouts: false }]],
+    'assisted sparkline': ['renderSparkline', { style: 'assisted' }, [{ colors: { line: '#ff0000' } }, { surface: 'paper' }]],
+  };
+  for (const [name, [fn, base, variants]] of Object.entries(cases)) {
+    const drawn = [{}, ...variants].map((v) => kit[fn](data, { ...base, ...v }));
+    const ids = drawn.map(idsOf);
+    assert.ok(ids.every((list) => list.length >= 1), `${name}: the drawing has ids`);
+    assert.equal(new Set(ids.flat()).size, ids.flat().length, `${name}: ${ids.map((x) => x[0]).join(' ')}`);
+    drawn.forEach((html, k) => { for (const [, ref] of html.matchAll(/url\(#([^)]+)\)/g)) assert.ok(ids[k].includes(ref), `${name}: url(#${ref}) is defined in the same chart`); });
+    assert.equal(drawn[1], kit[fn](data, { ...base, ...variants[0] }), `${name}: the same input gives the same markup`);
+    assert.doesNotMatch(drawn.join(''), /\u0000/, `${name}: no placeholder is left`);
+  }
+});
+
+test('very small, very large and close values draw in every style, with a bounded number of steps (R2)', () => {
+  for (const values of [[1e-5, 2e-5], [1e-6, 2e-6], [1e-7, -2e-7], [1e-9, 2e-9, 3e-9], [1e-60, 2e-60], [0.001, 0.004], [1e15, 1e15 + 1], [1e60, 3e60], [1e17, 1e17], [0, 0]]) {
+    for (const [fn, options] of CHART_STYLES) {
+      const html = kit[fn](one(values), options);
+      assert.doesNotMatch(html, /NaN|undefined|Infinity/, `${fn} ${JSON.stringify(options)} ${values}`);
+      assert.ok(html.length < 9000, `${fn} ${JSON.stringify(options)} ${values}: ${html.length} characters of markup`);
+    }
+  }
+  for (const v of [1.7e308, -1e101, 1e-101]) for (const [fn, options] of CHART_STYLES) throwsKit(() => kit[fn](one([1, v]), options), /values\[1\] \("Trips"\) is .*Give the values in another unit/);
+  // steps worked out by hand: 0…3e-9 in about five steps of 5e-10; 0…2e-7 in steps of 5e-8
+  assert.deepEqual(kit.assistedAxis('t', 'nice', [1e-9, 2e-9, 3e-9]), { min: 0, max: 3e-9, interval: 5e-10, ticks: [0, 5e-10, 1e-9, 1.5e-9, 2e-9, 2.5e-9, 3e-9] });
+  assert.deepEqual(kit.assistedAxis('t', { min: 1, max: 1.0000001 }, [1, 1.00000005]).ticks, [1, 1.00000002, 1.00000004, 1.00000006, 1.00000008, 1.0000001]);
+  assert.match(kit.renderLineChart(one([1e-7, 2e-7]), { style: 'assisted', format: { suffix: ' g' } }), />1\.5e-7 g<\/text>/, 'axis labels name the small steps');
+  throwsKit(() => kit.assistedAxis('t', { min: 1e16, max: 1e16 + 2 }, [1e16]), /too close together/);
+  // the temporal style: gridlines at their value, not at the value rounded to two decimals (0.002, 0.004 → 0)
+  const ys = [...kit.renderLineChart(one([0.001, 0.006]), { style: 'city-temporal', format: { decimals: 3 } }).matchAll(/class='cty-tc__value'[^>]* y='([\d.]+)'>([^<]*)</g)].map((m) => [Number(m[1]), m[2]]);
+  assert.deepEqual(ys.map((y) => y[1]), ['0', '0.002', '0.004', '0.006']);
+  assert.equal(new Set(ys.map((y) => y[0])).size, 4, 'four gridlines at four heights');
+});
+
+test('peaches line: a rise from 0 has no percentage (R3)', () => {
+  const html = kit.renderLineChart(one([0, 5, 3, 8, 2, 9]), { style: 'peaches', callouts: false });
+  assert.doesNotMatch(html, /[+-]0\.0%/);
+  // changes: 0→5 none, 5→3 -40, 3→8 +166.7, 8→2 -75, 2→9 +350
+  assert.deepEqual([...html.matchAll(/font-size="7px" font-weight="600"[^>]*>([^<]*)</g)].map((m) => m[1]).sort(), ['+166.7%', '+350.0%', '-40.0%', '-75.0%']);
+  assert.doesNotMatch(kit.renderLineChart(one([0, 5, 3]), { style: 'peaches', callouts: false }), /\+0\.0%/, 'no mark for the rise from 0');
+  assert.match(kit.renderLineChart(one([4, 4, 5]), { style: 'peaches', callouts: false }), />\+0\.0%</, 'an unchanged value is a change of 0 %');
+  const rows = (values) => kit.LINE_STYLES.peaches(seriesData('t', one(values)), { format: { decimals: 0 } }, {}).points.map((p) => p.rows[1]?.value);
+  assert.deepEqual(rows([0, 5, 4, 0, -3, 0, 0]), [undefined, '+5', '-20.0%', '-100.0%', '-3', '+100.0%', '+0.0%'], 'the tooltip gives the difference instead');
+});
+
+test('a refusal names the limit of the style that was asked for (R4)', () => {
+  const six = { categories: ['a'], series: Array.from({ length: 6 }, (_, i) => ({ name: `S${i}`, values: [i] })) };
+  throwsKit(() => kit.renderLineChart(six, { style: 'peaches' }), /^renderLineChart: the "peaches" style draws one series .* got 6\. Use style "city" or "assisted"/);
+  throwsKit(() => kit.renderLineChart(six, { style: 'city' }), /the "city" style draws at most 4 solid lines \(1 primary \+ 3 series\) and 2 benchmarks; got 6 solid lines/);
+});
+
+test('bar charts: a highlight that names no category is refused in every style (R5)', () => {
+  const two = { categories: ['a', 'b'], series: [{ name: 'x', values: [1, 2] }, { name: 'y', values: [3, 4] }] };
+  const first = { categories: two.categories, series: [two.series[0]] };
+  for (const [data, options] of [[two, { style: 'peaches' }], [first, { style: 'assisted' }], [first, { style: 'city' }], [first, { style: 'city', orientation: 'horizontal' }]]) {
+    throwsKit(() => kit.renderBarChart(data, { ...options, highlight: 'nope' }), /options\.highlight "nope" is not one of data\.categories/);
+    for (const highlight of ['a', false, null, undefined]) assert.match(kit.renderBarChart(data, { ...options, highlight }), /^<div class='kc /);
+    assert.match(kit.renderBarChart({ categories: [], series: [] }, { ...options, highlight: 'a' }), /data-empty='true'/, 'no rows yet: the empty state, not an error');
+  }
+});
+
+test('maxLabelChars and sort are checked, and the share bars can be sorted (R6)', () => {
+  for (const [fn, options] of CHART_STYLES.slice(0, 4)) for (const bad of [0, 1, -3, 1.5, 'x', NaN]) throwsKit(() => kit[fn](one([1, 2]), { ...options, maxLabelChars: bad }), /options\.maxLabelChars must be a whole number of 2 or more/);
+  assert.match(kit.renderLineChart({ categories: ['Lighthouse', 'b'], series: [{ name: 's', values: [1, 2] }] }, { style: 'assisted', maxLabelChars: 5 }), />Ligh…<title>Lighthouse</);
+  const data = { categories: ['a', 'b', 'c', 'd'], series: [{ name: 'x', values: [1, 3, null, 2] }, { name: 'y', values: [3, 1, 2, 2] }] }; // shares of x: 25, 75, none, 50 %
+  const order = (o) => [...kit.renderBarChart(data, { style: 'peaches', ...o }).matchAll(/class='wtb-label'[^>]*>([^<]*)</g)].map((m) => m[1]).join('');
+  assert.deepEqual([order({}), order({ sort: false }), order({ sort: 'desc' }), order({ sort: 'asc' }), order({ sort: 'desc', focusSeries: 'y' })], ['abcd', 'abcd', 'bdac', 'adbc', 'adbc']);
+  throwsKit(() => kit.renderBarChart(data, { style: 'peaches', sort: 'x' }), /options\.sort must be "desc", "asc" or false, got "x"/);
+});
+
+test('the catalogue shows the kit with the options of EXAMPLE_LINE, character for character', () => {
+  // the exported example page is written from these values: a damaged character there is a damaged title for the reader
+  const meta = JSON.parse(readFileSync(new URL('../../catalog/library-index.meta.json', import.meta.url), 'utf8')).items['kit-charts'];
+  for (const key of ['render_args', 'mount_args']) assert.deepEqual(meta.primary[key][1].value, kit.EXAMPLE_LINE.options, `primary.${key}`);
+  const index = JSON.parse(readFileSync(new URL('../../catalog/library-index.json', import.meta.url), 'utf8')).items.find((item) => item.id === 'kit-charts');
+  assert.doesNotMatch(JSON.stringify(index), /\u00e2\u20ac|\u00c3[\u0080-\u00bf]/, 'no UTF-8 text read as Windows-1252 in the generated entry');
+});
+

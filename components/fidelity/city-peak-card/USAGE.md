@@ -73,13 +73,13 @@ The same input is `examples[1]` of [`input.schema.json`](./input.schema.json); `
 | `SOURCE` | constant (object) | – |  |
 | `DIMENSIONS` | constant (object) | – | Per-measure differences, copied from the five DAX files. |
 | `computePeakCardModel` | `computePeakCardModel(input)` | 1 | Mirror of the measure VARs. |
-| `renderPeakCard` | `renderPeakCard(input, { idPrefix } = {})` | 1 | Returns escaped HTML; an empty string when no city is selected (source: |
+| `renderPeakCard` | `renderPeakCard(input, options = {})` | 1 | Returns escaped HTML; an empty string when no city is selected (source: BLANK()). |
 | `mountPeakCard` | `mountPeakCard(target, input, options = {})` | 2 | Mount into a DOM element. |
 <!-- usage:end api -->
 
-- **`renderPeakCard(input, { idPrefix })`** returns one `<article class="cpk" data-dimension="…">` as a string, or `''` when `city` is null or absent. `idPrefix` (optional) is the stem of the ids that link the card to its heading and analysis; default `cpk-<n>` from a counter that grows with every call. It must start with a letter and hold only letters, digits, `-` and `_` (at most 64 characters); anything else throws `TypeError`.
+- **`renderPeakCard(input, { idPrefix })`** returns one `<article class="cpk" data-dimension="…">` as a string, or `''` when `city` is null. Without the `city` member it throws. `idPrefix` (optional) is the stem of the ids that link the card to its heading and analysis; default `cpk-<n>` from a counter that grows with every call. It must start with a letter and hold only letters, digits, `-` and `_` (at most 64 characters); anything else throws `TypeError`.
 - **`mountPeakCard(target, input, options)`** renders into `target` (replacing its children) and returns `{ update(nextInput), destroy() }`. `update` takes a complete input. `destroy` removes the listeners (one of them on `document`, for Esc) and empties `target`: call it when you remove the card. Throws `TypeError: target must be a DOM element` when `target` has no `replaceChildren`.
-- **`computePeakCardModel(input)`** returns the values keyed by the source DAX variable names (`PeakYear`, `PeakValue`, `LowYear`, `Range`, `IsImproving`, `ActionPlan`, …) and the formatted strings (`peakText`, `lowText`, `rangeText`, `statusText`), plus `visible`.
+- **`computePeakCardModel(input)`** returns the values keyed by the source DAX variable names (`PeakYear`, `PeakValue`, `LowYear`, `Range`, `IsImproving`, `ActionPlan`, …) and the formatted strings (`peakText`, `lowText`, `rangeText`, `statusText`), plus `visible` and `warnings`: a list of sentences about input that is drawn as the source draws it but is probably not what you meant (no `currentYear` although the series ends in another year than 2024; no row for the year that is judged; a series that is not ten rows under the heading "10-Year Analysis"). It is empty for ordinary input and never printed on the card: read it in a test or log it.
 - No events or callbacks.
 - `DIMENSIONS` is the frozen per-dimension table (labels, thresholds, copy); `SOURCE` records the pin.
 
@@ -91,11 +91,11 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 | Field | Type | Required | Default | Meaning, units, formatting, behaviour when missing |
 |---|---|---|---|---|
 | `dimension` | "livability" \| "affordability" \| "transit" \| "emissions" \| "greenSpace" | yes | – | Selects the icon, every label, the unit ("%" for greenSpace, none otherwise), the action and status copy, and the rule for "best": the highest value, except emissions where the lowest value is the peak. |
-| `city` | string \| null | yes | – | Acts only as a switch: with a name the card renders, with null or without the member the function returns an empty string (the source measure returns BLANK when no city is selected). The name itself is never printed. An empty or blank string throws. Limits: not blank. |
-| `series` | array of object | yes | – | The dimension's value per year, any order, one row per year. Peak = best value, low = worst value; when several years tie, the latest year is named. RANGE = \|peak - low\|. Limits: at least 1 items. |
+| `city` | string \| null | yes | – | Acts only as a switch: with a name the card renders, with null the function returns an empty string (the source measure returns BLANK when no city is selected). The name itself is never printed. Leaving the member out throws, and so does an empty or blank string. Limits: not blank. |
+| `series` | array of object | yes | – | The dimension's value per year, any order, one row per year. Peak = best value, low = worst value; when several years tie, the latest year is named. RANGE = \|peak - low\|. The copy says "10-Year Analysis" for any number of rows (warnings names a series that is not ten rows). Limits: at least 1 items. |
 | `series[].year` | integer | yes | – | Calendar year (any integer). Printed as "2024: 74.6". |
 | `series[].value` | number | yes | – | Score for that year, printed with one decimal (rounded half away from zero). Scale is not checked; the copy says "pts" ("%" for greenSpace). |
-| `currentYear` | integer | no | `2024` | Year compared with the peak to pick the action and status: "near peak" when its value is at least 95 % of the peak (emissions: at most 105 % of the best). If the series has no row for this year the value counts as 0, which reads as far below the peak (emissions: as on target). The default is the source's hard-coded 2024: pass it whenever your series ends in another year. |
+| `currentYear` | integer | no | `2024` | Year compared with the peak to pick the action and status: "near peak" when its value is at least 95 % of the peak (emissions: at most 105 % of the best). If the series has no row for this year the value counts as 0, which reads as far below the peak (emissions: as on target). The default is the source's hard-coded 2024: pass it whenever your series ends in another year. computePeakCardModel(input).warnings says when the default does not fit the series or the year has no row. |
 <!-- usage:end input -->
 
 ### What throws
@@ -106,6 +106,7 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 | `the input` = `null` | input is not an object | `TypeError` | `input must be an object` |
 | `dimension` missing | missing or not one of the five keys | `RangeError` | `dimension must be one of livability, affordability, transit, emissions, greenSpace` |
 | `dimension` = `"safety"` | unknown dimension | `RangeError` | `dimension must be one of livability, affordability, transit, emissions, greenSpace` |
+| `city` missing | member left out (null is the way to say "no city selected") | `TypeError` | `city is required: pass the name, or null when no city is selected (the card then renders nothing)` |
 | `city` = `""` | empty or blank string (null is accepted) | `TypeError` | `city must be a non-empty string` |
 | `series` missing | missing or not an array (checked even when city is null) | `TypeError` | `series must be an array` |
 | `series` = `[]` | empty series | `RangeError` | `series must contain at least one year` |
@@ -120,10 +121,9 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12). The ta
 <!-- usage:begin fallbacks input.schema.json -->
 | Input | Result (no error) |
 |---|---|
-| `city` missing | Nothing is rendered: the function returns an empty string and mount leaves the host empty. |
-| `city` = `null` | Nothing is rendered (empty string). |
-| `currentYear` missing | 2024 is compared with the peak instead of the last year; here that flips the status. |
-| `currentYear` = `2030` | No row for that year: the value counts as 0, so the card reports a decline. |
+| `city` = `null` | Nothing is rendered: the function returns an empty string and mount leaves the host empty. This is the only way to get an empty card. |
+| `currentYear` missing | 2024 is compared with the peak instead of the last year; here that flips the status. Nothing on the card says so; computePeakCardModel(input).warnings does. |
+| `currentYear` = `2030` | No row for that year: the value counts as 0, so the card reports a decline (also reported in warnings). |
 | `series` = `[{"year": 2025, "value": 70.2}]` | One row: peak and low are the same year and RANGE is 0.0. |
 <!-- usage:end fallbacks -->
 
@@ -155,7 +155,7 @@ The exact strings are the `DIMENSIONS` export. The thresholds are fixed too: "ne
 | Property | Default | Declared on | Effect |
 |---|---|---|---|
 | `--cpk-bg` | `#0A1628` | `.cpk` | Card background and the background of the slide-up analysis. |
-| `--cpk-accent` | `#4A9B9B` | `.cpk` | Left rule and title of the Action block, focus outline. The icon stroke and the Action block tint are literals (#4A9B9B) and do not follow it. |
+| `--cpk-accent` | `#4A9B9B` | `.cpk` | Icon stroke, tint (12 %), left rule and title of the Action block, focus outline. In a browser without color-mix() the tint stays the source teal. |
 | `--cpk-font` | `Segoe UI, sans-serif` | `.cpk` | Font stack. The default has no generic system-ui step: off Windows it falls back to the browser's sans-serif. |
 | `--cpk-min-height` | `213px` (`var()` fallback) | not declared: set it on the root element or any ancestor | Minimum card height; keeps the slide-up working in an auto-height host. Lower it only if the host has a fixed height. |
 <!-- usage:end css-vars -->
@@ -188,8 +188,8 @@ Known gaps:
 
 ## Limits and deviations worth knowing
 
-- The panel title says "10-Year Analysis" and two sentences say "over the decade" for any series length.
-- `currentYear` defaults to 2024 (hard-coded in the source). A series ending in 2025 without `currentYear: 2025` is judged on its 2024 value; a series without that year is judged on 0.
+- The panel title says "10-Year Analysis" and two sentences say "over the decade" for any series length (source copy).
+- `currentYear` defaults to 2024 (hard-coded in the source). A series ending in 2025 without `currentYear: 2025` is judged on its 2024 value; a series without that year is judged on 0. Both cases, and a series that is not ten rows, are named in `computePeakCardModel(input).warnings`; the card itself is drawn as before.
 - For emissions "peak" means the lowest year, and the range sentence calls any range a "reduction" even when emissions rose.
 - Defects found while writing this file are listed in [`docs/handoff/usage-docs.md`](../../../docs/handoff/usage-docs.md).
 

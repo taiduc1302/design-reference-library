@@ -88,12 +88,12 @@ The same input is `examples[1]` of [`input.schema.json`](./input.schema.json); `
 | Export | Signature | `length` | Source comment |
 |---|---|---|---|
 | `SOURCE` | constant (object) | – |  |
-| `TONES` | constant (object) | – | Card tones: |
+| `TONES` | constant (object) | – | Card tones: the three alert colours of the measures (and the matching 15 % border). |
 | `ICONS` | constant (object) | – | Icon bodies copied from the measures (13 px, stroke 2.5). |
 | `computeInsightsPanelModel` | `computeInsightsPanelModel(input)` | 1 |  |
 | `computeNotificationsModel` | `computeNotificationsModel(input)` | 1 |  |
 | `computePage2NotificationsModel` | `computePage2NotificationsModel(input)` | 1 |  |
-| `renderNotificationsPanel` | `renderNotificationsPanel(view, { idPrefix, label } = {})` | 1 | Render a panel view ({title, subtitle, badge, cards, footer} or {empty}). |
+| `renderNotificationsPanel` | `renderNotificationsPanel(view, options = {})` | 1 | Render a panel view ({title, subtitle, badge, cards, footer} or {empty}). |
 | `renderInsightsPanel` | `renderInsightsPanel(input, options)` | 2 |  |
 | `renderNotificationsComplete` | `renderNotificationsComplete(input, options)` | 2 |  |
 | `renderPage2Notifications` | `renderPage2Notifications(input, options)` | 2 |  |
@@ -102,7 +102,7 @@ The same input is `examples[1]` of [`input.schema.json`](./input.schema.json); `
 | `mountPage2Notifications` | `mountPage2Notifications(…)` | 2 |  |
 <!-- usage:end api -->
 
-- **`renderNotificationsPanel(view, { idPrefix, label })`** returns one `<section class="cnp">` as a string, or `<p class="cnp-empty">` when `view.empty` is present. `idPrefix` (optional) is the stem of the heading id; default `cnp-<n>` from a counter that grows with every call. It must start with a letter and hold only letters, digits, `-` and `_`; anything else throws `TypeError`. `label` adds an `aria-label`, but the heading still names the section because `aria-labelledby` wins.
+- **`renderNotificationsPanel(view, { idPrefix, label })`** returns one `<section class="cnp">` as a string, or `<p class="cnp-empty">` when `view.empty` is present. `idPrefix` (optional) is the stem of the heading id; default `cnp-<n>` from a counter that grows with every call. It must start with a letter and hold only letters, digits, `-` and `_`; anything else throws `TypeError`. `label` (optional string) becomes the accessible name of the section (`aria-label`) in place of its heading; use it when a page shows several panels with the same heading. Without it the section is named by its `<h2>` (`aria-labelledby`). A `label` that is not a string throws `TypeError`.
 - **`renderInsightsPanel`, `renderNotificationsComplete`, `renderPage2Notifications`** take the scorecard data of one ready measure plus the same options.
 - **`computeInsightsPanelModel`, `computeNotificationsModel`, `computePage2NotificationsModel`** return the view for that data, with the intermediate values under `vars`. Change its texts and pass it to `renderNotificationsPanel` when only the wording has to differ.
 - **`mountInsightsPanel`, `mountNotificationsComplete`, `mountPage2Notifications`** take `(target, input, options)`, replace the children of `target` and return `{ update(nextInput), destroy() }`. They throw `TypeError: target must be a DOM element` when `target` has no `replaceChildren`.
@@ -149,19 +149,30 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12) for the
 | Input | Why | Error | Message |
 |---|---|---|---|
 | `the input` = `null` | view is not an object | `TypeError` | `view must be an object` |
-| `badge` missing | missing badge: not validated, the JavaScript engine's own error surfaces (V8 wording shown) | `TypeError` | `Cannot read properties of undefined (reading 'tone')` |
+| `badge` missing | missing badge | `TypeError` | `badge must be an object` |
 | `badge.tone` missing | missing tone | `RangeError` | `unknown tone undefined` |
 | `badge.tone` = `"green"` | tone outside red, amber, blue, brand | `RangeError` | `unknown tone green` |
-| `cards` missing | missing cards: not validated (V8 wording) | `TypeError` | `Cannot read properties of undefined (reading 'map')` |
+| `cards` missing | missing cards (pass an empty list for a panel without alert cards) | `TypeError` | `cards must be an array` |
 | `cards[0].tone` missing | card without tone | `RangeError` | `unknown tone undefined` |
 | `cards[0].icon` missing | card without icon | `RangeError` | `unknown icon or tone` |
 | `cards[0].icon` = `"bell"` | icon outside the seven names | `RangeError` | `unknown icon or tone` |
-| `cards[0].body` missing | card without body: not validated (V8 wording) | `TypeError` | `Cannot read properties of undefined (reading 'map')` |
-| `cards[0].body` = `"Swell above 3.5 m."` | body given as a string instead of a list of segments | `TypeError` | `body.map is not a function` |
-| `footer` missing | missing footer: not validated (V8 wording) | `TypeError` | `Cannot read properties of undefined (reading 'icon')` |
+| `cards[0].body` missing | card without body | `TypeError` | `cards[0].body must be an array` |
+| `cards[0].body` = `"Swell above 3.5 m."` | body given as a string instead of a list of segments | `TypeError` | `cards[0].body must be an array` |
+| `footer` missing | missing footer | `TypeError` | `footer must be an object` |
 | `footer.icon` missing | footer without icon | `RangeError` | `unknown icon or tone` |
-| `footer.body` missing | footer without body: not validated (V8 wording) | `TypeError` | `Cannot read properties of undefined (reading 'map')` |
+| `footer.body` missing | footer without body | `TypeError` | `footer.body must be an array` |
 | `footer.body[0].tone` missing | emphasised segment without tone | `RangeError` | `unknown tone undefined` |
+| `title` missing | missing text (before 2026-12-25 the panel printed the word "undefined") | `TypeError` | `title must be a string` |
+| `subtitle` missing | missing text (before 2026-12-25 the panel printed the word "undefined") | `TypeError` | `subtitle must be a string` |
+| `badge.text` missing | missing text (before 2026-12-25 the panel printed the word "undefined") | `TypeError` | `badge.text must be a string` |
+| `cards[0].label` missing | missing text (before 2026-12-25 the panel printed the word "undefined") | `TypeError` | `cards[0].label must be a string` |
+| `cards[0].meta` missing | missing text (before 2026-12-25 the panel printed the word "undefined") | `TypeError` | `cards[0].meta must be a string` |
+| `cards[0].title` missing | missing text (before 2026-12-25 the panel printed the word "undefined") | `TypeError` | `cards[0].title must be a string` |
+| `footer.label` missing | missing text (before 2026-12-25 the panel printed the word "undefined") | `TypeError` | `footer.label must be a string` |
+| `footer.title` missing | missing text (before 2026-12-25 the panel printed the word "undefined") | `TypeError` | `footer.title must be a string` |
+| `footer.body[0].em` missing | missing text (before 2026-12-25 the panel printed the word "undefined") | `TypeError` | `footer.body[0].em must be a string` |
+| `title` = `23` | a text that is not a string (a number, null, an object) | `TypeError` | `title must be a string` |
+| `the input` = `{"empty": 0}` | empty given but not a string | `TypeError` | `empty must be a string` |
 <!-- usage:end throws -->
 
 ### What is accepted silently
@@ -171,19 +182,10 @@ Schema: [`input.schema.json`](./input.schema.json) (JSON Schema 2020-12) for the
 |---|---|
 | `the input` = `{"empty": "No notices today"}` | Plain text instead of the panel. |
 | `cards` = `[]` | A panel with only the light footer card. |
-| `title` missing | Not validated: the heading reads "undefined". |
-| `subtitle` missing | Not validated: the context line reads "undefined". |
-| `badge.text` missing | Not validated: the badge reads "undefined". |
-| `cards[0].label` missing | Not validated: the label reads "undefined". |
-| `cards[0].meta` missing | Not validated: the meta text reads "undefined". |
-| `cards[0].title` missing | Not validated: the card heading reads "undefined". |
-| `footer.label` missing | Not validated: the footer label reads "undefined". |
-| `footer.title` missing | Not validated: the footer heading reads "undefined". |
-| `footer.body[0].em` missing | Not validated: the emphasised text reads "undefined". |
 | `badge.tone` = `"amber"` | Accepted, but the pill keeps the brand blue (no amber rule in the stylesheet). |
 <!-- usage:end fallbacks -->
 
-A missing text prints the word "undefined": validate your data against the schema before rendering.
+A missing part or a text that is not a string throws a `TypeError` that names it (`cards[0].title must be a string`); nothing prints the word "undefined" any more. An empty string is accepted and prints nothing.
 
 ### The three ready measures
 

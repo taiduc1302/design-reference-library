@@ -6,7 +6,7 @@ const stateSel = document.querySelector('#state');
 const status = document.querySelector('#status');
 stateSel.append(...Object.keys(all).map((k) => new Option(k, k)));
 const params = new URLSearchParams(location.search);
-stateSel.value = all[params.get('state')] ? params.get('state') : 'base';
+stateSel.value = Object.hasOwn(all, params.get('state')) ? params.get('state') : 'base';
 let handle;
 function start() {
   handle?.destroy();

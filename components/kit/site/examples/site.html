@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site kit: example</title>
+<link rel="stylesheet" href="../../type/type.css">
+<link rel="stylesheet" href="../kit-site.css">
+<style>body { margin: 0; }</style>
+</head>
+<body>
+<script type="module">
+import { renderSite, EXAMPLE_ARTICLE, EXAMPLE_FERRY } from '../index.mjs';
+const query = new URLSearchParams(location.search); const theme = query.get('theme') === 'dark' ? 'dark' : 'light'; const site = query.get('page') === 'article' ? EXAMPLE_ARTICLE : EXAMPLE_FERRY;
+document.body.insertAdjacentHTML('afterbegin', renderSite({ ...site, theme })); document.title = site.title;
+document.documentElement.dataset.ready = '1';
+</script>
+</body>
+</html>

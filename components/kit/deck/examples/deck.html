@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deck kit: example</title>
+<link rel="stylesheet" href="../../type/type.css">
+<link rel="stylesheet" href="../kit-deck.css">
+</head>
+<body class="kk-stage">
+<main id="deck"></main>
+<script type="module">
+import { mountDeck, EXAMPLE_DECK } from '../index.mjs';
+const theme = new URLSearchParams(location.search).get('theme') === 'dark' ? 'dark' : 'light';
+document.body.dataset.theme = theme;
+window.deck = mountDeck(document.querySelector('#deck'), { ...EXAMPLE_DECK, theme }, { keys: 'page', address: true });
+document.documentElement.dataset.ready = '1';
+</script>
+</body>
+</html>

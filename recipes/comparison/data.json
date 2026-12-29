@@ -1,0 +1,22 @@
+{
+  "name": "Fender piles, North Quay", "home": "#content", "title": "Fender piles: five offers", "description": "Five offers for 24 fender piles at North Quay, compared on the same scope.",
+  "nav": [{ "label": "Offers", "href": "#offers" }, { "label": "Reasons", "href": "#reasons" }, { "label": "Open points", "href": "#open" }],
+  "hero": { "title": "Take Fjord Marine, order by 30 April", "text": "Second in price, but the lowest offer leaves out the coating. With it Fjord is 19,000 cheaper, and four weeks earlier.", "meta": "For the board meeting of 21 April 2027" },
+  "sections": [
+    { "type": "compare", "id": "offers", "title": "The same scope, line by line", "text": "24 steel piles of 610 mm, delivered to the quay. Amounts in thousands.", "columns": ["Ardent Steel", "Bay Piling", "Fjord Marine", "Kestrel", "Norden"], "pick": "Fjord Marine",
+      "rows": [
+        ["Offer as received", { "value": "391", "best": true }, "447", "418", "462", "436"],
+        ["Coating, if left out", "+ 46", "in the price", "in the price", "in the price", "+ 46"],
+        ["Compared price", "437", "447", { "value": "418", "best": true }, "462", "482"],
+        ["Weeks to the quay", "14", "12", { "value": "10", "best": true }, "11", "16"],
+        ["Steel certificate 3.1", true, true, true, false, true],
+        ["Price holds until", "30 April", "15 May", "30 April", "30 April", { "value": "31 May", "best": true }]
+      ] },
+    { "type": "list", "id": "reasons", "tone": "tint", "title": "Why Fjord Marine", "items": [
+      { "title": "The price is whole", "text": "Coating, delivery and unloading are in it. We read the offer line by line on 14 April and asked about the crane." },
+      { "title": "Ten weeks", "text": "Piles on the quay by 9 July leave seven weeks before the autumn closure. With the next one, Kestrel, it would be six." },
+      { "title": "Known work", "text": "They supplied the piles at Tidewater in 2024. All 16 went in without a change." } ] },
+    { "type": "text", "id": "open", "title": "Open before the order", "body": [{ "steps": ["Written answer about the length of three piles, asked on 15 April.", "Proof of insurance for the unloading.", "Release of the money by the board on 21 April."] }, { "note": "If the order goes out after 30 April, Fjord wants to look at the steel price again." }] }
+  ],
+  "footer": { "text": "Made-up offers of made-up firms for the fictional Harbourline Ferry Network." }
+}

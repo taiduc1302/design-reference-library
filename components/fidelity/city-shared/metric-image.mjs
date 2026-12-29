@@ -37,13 +37,16 @@ export function metricForParameterOrder(order) {
 
 /**
  * The image URL the measure would return, taken from `images` (default: the placeholders).
+ * A metric that `images` leaves out keeps its placeholder; give null for a metric without a picture.
  * Returns null where the measure returns BLANK() or where the caller's URL is not a safe
- * image URL (https, relative, or data:image/png|jpeg|webp|svg+xml).
+ * image URL (https, relative, or data:image/png|jpeg|webp|svg+xml). Throws a TypeError when `images` is no object.
  * @param {number|null|undefined} order  'Parameter'[Parameter Order] when exactly one metric is selected
- * @param {Partial<Record<'livability'|'affordability'|'transit'|'greenSpace'|'emissions', string>>} [images]
+ * @param {Partial<Record<'livability'|'affordability'|'transit'|'greenSpace'|'emissions', string|null>>|null} [images]
  */
 export function selectMetricImage(order, images = METRIC_PLACEHOLDERS) {
+  if (images !== null && (typeof images !== 'object' || Array.isArray(images))) throw new TypeError('images must be an object { metric: url }');
   const key = metricForParameterOrder(order);
   if (key === null) return null;
-  return safeImageUrl(images?.[key] ?? null);
+  const own = images?.[key];
+  return own === undefined ? METRIC_PLACEHOLDERS[key] : safeImageUrl(own);
 }

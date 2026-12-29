@@ -75,7 +75,7 @@ const ID = /^[a-z][a-z0-9-]{0,31}$/;
 function uniqueIds(items, path) {
   const seen = new Set();
   for (const [i, item] of items.entries()) {
-    if (typeof item.id !== 'string' || !ID.test(item.id)) throw new TypeError(`${path}[${i}].id must match ${ID}`);
+    if (typeof item?.id !== 'string' || !ID.test(item.id)) throw new TypeError(`${path}[${i}].id must match ${ID}`); // also a row that is null or not an object
     if (seen.has(item.id)) throw new RangeError(`${path}[${i}].id "${item.id}" is not unique`);
     seen.add(item.id);
   }
@@ -97,6 +97,7 @@ function requireState(value, path) {
 export function normalizeInput(input) {
   if (!input || typeof input !== 'object') throw new TypeError('input must be an object');
   const rawLabels = input.labels ?? {};
+  if (typeof rawLabels !== 'object' || Array.isArray(rawLabels)) throw new TypeError('labels must be an object');
   const labels = {};
   for (const key of Object.keys(DEFAULT_LABELS)) labels[key] = rawLabels[key] == null ? DEFAULT_LABELS[key] : text(rawLabels[key], `labels.${key}`);
 
@@ -175,10 +176,21 @@ export function escapeHtml(value) {
     .replaceAll("'", '&#39;');
 }
 
+/** Half away from zero on the printed digits. This file has no imports, so the rule of components/fidelity/peaches-kpi-row/rounding.mjs stands here once more; rounding.test.mjs compares the two. */
+const roundHalfAway = (value, decimals) => {
+  const size = Math.abs(value);
+  if (size < 1e-6) return 0;
+  const [whole, fraction = ''] = String(size).split('.');
+  if (size >= 2 ** 53 || fraction.length <= decimals) return value;
+  const missing = Math.min(1e-3, Math.max(1e-9, size * 10 ** decimals * 2 ** -51));
+  const up = Number(`0.${fraction.slice(decimals)}`) >= 0.5 - missing;
+  return Math.sign(value) * Number(`${BigInt(whole + fraction.slice(0, decimals)) + (up ? 1n : 0n)}e-${decimals}`);
+};
+
 /** Fixed decimals, en-US grouping, never "-0". */
 export function formatNumber(value, decimals = 0) {
   if (!Number.isFinite(value)) return '–';
-  const rounded = Number(value.toFixed(decimals));
+  const rounded = roundHalfAway(value, decimals);
   return (Object.is(rounded, -0) ? 0 : rounded).toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 }
 
@@ -190,7 +202,7 @@ export function withUnit(formatted, unit) {
 
 /** Change from the "without" state to the "with" state, e.g. "+53 pts vs without". */
 export function formatDelta(metric, labels = DEFAULT_LABELS) {
-  const diff = Number((metric.values.with - metric.values.without).toFixed(metric.decimals));
+  const diff = roundHalfAway(metric.values.with - metric.values.without, metric.decimals);
   if (diff === 0) return `${labels.noChange} ${labels.deltaSuffix}`;
   const sign = diff > 0 ? '+' : '−';
   return `${sign}${withUnit(formatNumber(Math.abs(diff), metric.decimals), metric.deltaUnit)} ${labels.deltaSuffix}`;
@@ -325,7 +337,8 @@ function dotsMarkup(m, state, labels) {
  * controls, no live region): pass `interactive: true` only when the markup
  * will be mounted by mountWithWithoutToggle.
  */
-export function renderWithWithoutToggle(input, { idPrefix, interactive = false, state, headingLevel = 2 } = {}) {
+export function renderWithWithoutToggle(input, options = {}) {
+  const { idPrefix, interactive = false, state, headingLevel = 2 } = options ?? {};
   const m = normalizeInput(input);
   const id = resolveId(idPrefix);
   const s = state == null ? m.initialState : requireState(state, 'state');
@@ -357,6 +370,7 @@ ${m.footnote ? `<p class="wwt-footnote">${escapeHtml(m.footnote)}</p>` : ''}${in
  */
 export function mountWithWithoutToggle(target, input, options = {}) {
   if (!target || typeof target.replaceChildren !== 'function') throw new TypeError('target must be a DOM element');
+  options ??= {}; // null means no options
   const doc = target.ownerDocument;
   const win = doc.defaultView;
   const idPrefix = resolveId(options.idPrefix);

@@ -32,8 +32,9 @@ Each measure ends with a `<script>` (comment “JAVASCRIPT PARA CONTADOR ANIMADO
 | D4 | No | Styles to `crk-*` classes, tones by `data-tone`; root resets | No inline styles |
 | D5 | No | Typed input: the selected city, year and every city's current/previous values; unknown city throws | Ranks need the whole field |
 | D7 | No | Kept: the root is `content-box` with `height: 100%` plus padding, 24 px taller than its host (bottom clipped by the host as in the report) | Fidelity |
+| D8 | No | The “#” and the number stay on one line; container rules for a host narrower than 146 px (the insights scroll) and 130 px (smaller rank, the percentage may wrap); `year` is optional; a card without a rank is named “…: no value”; the model's `warnings` name a selected city without a value and a value below zero | The source card has a fixed width of 180 px, where nothing changes |
 
-Source observations kept: **N1** the percentage is the change in the *score* relative to the current score, not the change in rank. **N2** a missing previous rank prints “N/A” twice. **N3** with DENSE ranking, tied cities share a rank and the next rank is not skipped. **N4** contrast (computed): labels `#999999` 2.85:1 at 9 px; up pill 4.94:1, down pill 3.49:1, flat pill 2.61:1.
+Source observations kept: **N1** the percentage is the change in the *score* relative to the current score, not the change in rank. **N2** a missing previous rank prints “N/A” twice. **N3** with DENSE ranking, tied cities share a rank and the next rank is not skipped. **N5** a selected city without a value has a BLANK rank: `FORMAT(CurrentRank, "0")` is empty, so the card shows a bare “#” (in the source the counting script then writes “NaN”); a value below zero turns the sign of the percentage, because the measure divides `[YoY]` by the current average. Kept. **N4** contrast (computed): labels `#999999` 2.85:1 at 9 px; up pill 4.94:1, down pill 3.49:1, flat pill 2.61:1.
 
 ## Evidence (2026-12-09, Chromium via Playwright, Windows 11)
 

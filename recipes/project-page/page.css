@@ -1,0 +1,5 @@
+/* Yours. Colours and typeface of all kits on the page, change them here, not in the kits: --look-accent, -on-accent, -accent-soft, -text, -muted,
+   -line, -edge, -surface, -tint, -good, -bad, -font; the same after --look-dark- for the dark theme (`theme` in data.json). */
+:root { --look-accent: #0B6B53; --look-accent-soft: #CFE6DE; --look-dark-accent: #84D3BA; --look-dark-accent-soft: #1D4F42; }
+body { margin: 0; }
+.ku { --ku-strong: light-dark(#0F3B31, #17513F); } /* the ground of a section with tone "strong" */

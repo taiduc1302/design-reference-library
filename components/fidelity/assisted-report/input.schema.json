@@ -1,0 +1,3497 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/taiduc1302/design-reference-library/components/fidelity/assisted-report/input.schema.json",
+  "title": "Assisted Report input",
+  "description": "The report of renderAssistedReport, mountAssistedReport and validateReport (assisted-report.mjs): the numbers (fin), every text of the page (copy) and the guided tour (briefing). null counts as left out for optional members. The code ignores unknown members; this schema rejects them to catch typos.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "fin",
+    "copy",
+    "briefing"
+  ],
+  "properties": {
+    "fin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kpi",
+        "quarters",
+        "revenueByQuarter",
+        "years",
+        "marginByYear",
+        "segments",
+        "regions",
+        "waterfall",
+        "aging"
+      ],
+      "description": "The numbers. Members of the author's data.js that the page never reads (company, fiscalYear, months and the four other series by year) may stay; they are ignored.",
+      "properties": {
+        "kpi": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/figure",
+            "description": "One figure. The name is yours; the author uses revenue, ebitda, freeCashFlow and eps."
+          },
+          "description": "The figures of the tiles, by name. `copy.kpis` says which are shown, in which order and under which label. An entry no tile names is checked but not shown."
+        },
+        "revenueMonthly": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "minItems": 1,
+          "items": {
+            "type": "number"
+          },
+          "x-required": "when a tile draws `spark-revenue`",
+          "description": "Sparkline of a tile with `chart: \"spark-revenue\"`: any number of points."
+        },
+        "ebitdaMonthly": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "minItems": 1,
+          "items": {
+            "type": "number"
+          },
+          "x-required": "when a tile draws `spark-ebitda`",
+          "description": "The same for `spark-ebitda`."
+        },
+        "fcfMonthly": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "minItems": 1,
+          "items": {
+            "type": "number"
+          },
+          "x-required": "when a tile draws `spark-fcf`",
+          "description": "The same for `spark-fcf`."
+        },
+        "epsTrailing": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "minItems": 1,
+          "items": {
+            "type": "number"
+          },
+          "x-required": "when a tile draws `spark-eps`",
+          "description": "The same for `spark-eps`."
+        },
+        "quarters": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "pattern": "[^\\s\\uFEFF]"
+          },
+          "description": "Labels of the first chart, oldest first. Up to 5 are all printed, up to 10 every second one, more one in four."
+        },
+        "revenueByQuarter": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "number"
+          },
+          "description": "One value per entry of `quarters`, in billions: printed as \"$8.4B\" on the last point, in the tooltip and in the text alternative."
+        },
+        "years": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": [
+              "string",
+              "number"
+            ],
+            "pattern": "[^\\s\\uFEFF]"
+          },
+          "description": "Labels of the margin chart, oldest first. The last one is the year of the report: \"FY26 revenue by segment\" in the text alternatives and tooltips."
+        },
+        "marginByYear": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "number"
+          },
+          "description": "One percentage per entry of `years`. The axis starts at 18 % when no value is lower (as in the source), otherwise at 0."
+        },
+        "segments": {
+          "type": "array",
+          "minItems": 1,
+          "description": "One card and one bar each. Cards keep this order; the bars are sorted, and the largest is green. One to four fill a row on a wide window.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "revenue",
+              "growth",
+              "margin"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "[^\\s\\uFEFF]",
+                "description": "Name on the card and beside the bar. It does not wrap beside the bar and takes its room from it: at 390 px a name of 25 characters leaves the bars about a third of the chart."
+              },
+              "revenue": {
+                "type": "number",
+                "minimum": 0,
+                "description": "In billions, printed as \"$3.9B\"."
+              },
+              "growth": {
+                "type": "number",
+                "description": "Change on the year before in percent, printed as \"+10.2% YoY\" or with a minus sign."
+              },
+              "margin": {
+                "type": "number",
+                "description": "Percent, printed as \"27.5% margin\" in green, also when it is negative."
+              }
+            }
+          }
+        },
+        "regions": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "The three slices of the donut, clockwise from the top.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "share"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "[^\\s\\uFEFF]",
+                "description": "Name beside the slice; it does not wrap. At 390 px a name of more than about 6 characters runs over the edge of the page (as in the source) unless the option `fitLabels` is on."
+              },
+              "share": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Size of the slice, taken as a part of the sum of the three. The label (up to two decimals), the tooltip and the text alternative print this number with \"%\", so give percentages that add up to 100."
+              }
+            }
+          }
+        },
+        "waterfall": {
+          "type": "array",
+          "minItems": 1,
+          "description": "The bars, left to right. A bar is 36 px wide at every size: at 390 px more than 7 overlap (as in the source) unless the option `fitLabels` is on.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "value"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "[^\\s\\uFEFF]",
+                "description": "Label under the bar, set at an angle."
+              },
+              "value": {
+                "type": "number",
+                "description": "In billions. A step is added to the running sum by its sign: red down, green up. A total prints this number, but its bar is as high as the running sum: give the sum."
+              },
+              "type": {
+                "enum": [
+                  "total",
+                  "pos",
+                  "neg",
+                  null
+                ],
+                "default": null,
+                "description": "`total`: a dark bar from zero; the first one also starts the running sum. `pos` and `neg` are accepted from the author's data and change nothing: the sign decides."
+              }
+            }
+          }
+        },
+        "aging": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "buckets",
+            "bands",
+            "values"
+          ],
+          "description": "Receivables by size and days overdue, in millions.",
+          "properties": {
+            "buckets": {
+              "type": "array",
+              "minItems": 5,
+              "maxItems": 5,
+              "items": {
+                "type": [
+                  "string",
+                  "number"
+                ],
+                "pattern": "[^\\s\\uFEFF]"
+              },
+              "description": "The five columns, from no risk (green) to most (red). At 390 px labels longer than about 6 characters touch each other (as in the source) unless the option `fitLabels` is on."
+            },
+            "bands": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": [
+                  "string",
+                  "number"
+                ],
+                "pattern": "[^\\s\\uFEFF]"
+              },
+              "description": "The rows. They share a height of 420 px."
+            },
+            "values": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "array",
+                "minItems": 5,
+                "maxItems": 5,
+                "items": {
+                  "type": "number"
+                }
+              },
+              "description": "One row per band, five numbers each, printed as \"$210M\" without rounding. The colour is as deep as the number is large within its column."
+            }
+          }
+        }
+      },
+      "patternProperties": {
+        "^(company|fiscalYear|months|(revenue|ebitda|fcf|eps)ByYear)$": {}
+      }
+    },
+    "copy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nav",
+        "hero",
+        "kpis",
+        "growth",
+        "margin",
+        "segments",
+        "regions",
+        "cashflow",
+        "summary",
+        "aging",
+        "closing",
+        "footer"
+      ],
+      "description": "Every text of the page. Strings are escaped.",
+      "properties": {
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Not drawn: a place for the text of your `<title>` element."
+        },
+        "nav": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "wordmark",
+            "badge",
+            "links"
+          ],
+          "description": "The floating bar at the top.",
+          "properties": {
+            "wordmark": {
+              "type": "string",
+              "pattern": "[^\\s\\uFEFF]",
+              "description": "Name at the left of the bar; a green dot follows it. The bar does not wrap: at 320 px 11 characters and a badge of 6 fit."
+            },
+            "badge": {
+              "type": "string",
+              "description": "Text in the small pill at the right."
+            },
+            "links": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "prefixItems": [
+                  {
+                    "enum": [
+                      "growth",
+                      "margin",
+                      "segments",
+                      "regions",
+                      "cashflow",
+                      "summary",
+                      "aging",
+                      "transcript",
+                      "top",
+                      "chart-revenue",
+                      "chart-margin",
+                      "chart-segbars",
+                      "chart-regions",
+                      "chart-waterfall",
+                      "chart-table",
+                      "chart-aging",
+                      "closing"
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "[^\\s\\uFEFF]"
+                  }
+                ]
+              },
+              "description": "`[target, label]` pairs. Targets: `growth`, `margin`, `segments`, `regions`, `cashflow`, `summary`, `aging`, `transcript`, `top`, `chart-revenue`, `chart-margin`, `chart-segbars`, `chart-regions`, `chart-waterfall`, `chart-table`, `chart-aging`, `closing`. Hidden up to 720 px wide. May be empty."
+            }
+          }
+        },
+        "hero": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "eyebrow",
+            "display",
+            "lead",
+            "cta",
+            "voiceIdle",
+            "voiceLive",
+            "tag",
+            "scrollCue",
+            "cube"
+          ],
+          "description": "The first screen.",
+          "properties": {
+            "eyebrow": {
+              "type": "string",
+              "pattern": "[^\\s\\uFEFF]",
+              "description": "Label above the title, printed in brackets."
+            },
+            "display": {
+              "type": "string",
+              "pattern": "[^\\s\\uFEFF]",
+              "description": "The title of the page (`h1`), up to 192 px high: a few short words. The turning cube covers what reaches the right third of a wide window."
+            },
+            "lead": {
+              "$ref": "#/$defs/rich",
+              "description": "The sentence under the title: plain strings, `{ hl }` and `{ strong }` pieces."
+            },
+            "cta": {
+              "type": "string",
+              "pattern": "[^\\s\\uFEFF]",
+              "description": "Text of the green button; it always scrolls to the growth section."
+            },
+            "voiceIdle": {
+              "type": "string",
+              "pattern": "[^\\s\\uFEFF]",
+              "description": "Text of the briefing button."
+            },
+            "voiceLive": {
+              "type": "string",
+              "pattern": "[^\\s\\uFEFF]",
+              "description": "Text of the same button while the briefing runs."
+            },
+            "tag": {
+              "type": "string",
+              "description": "Small line after the buttons. May be empty."
+            },
+            "scrollCue": {
+              "type": "string",
+              "description": "Word at the right edge, set vertically and hidden from screen readers. May be empty."
+            },
+            "cube": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 4,
+              "items": {
+                "$ref": "#/$defs/face"
+              },
+              "description": "The turning cube beside the title. Decoration: hidden from screen readers and up to 1180 px wide, so repeat figures of the tiles."
+            }
+          }
+        },
+        "kpis": {
+          "type": "array",
+          "minItems": 1,
+          "description": "The tiles under the title. One to four fill a row; up to 900 px wide there are two in a row.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "key",
+              "label"
+            ],
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "[^\\s\\uFEFF]",
+                "description": "Name of the figure in `fin.kpi`."
+              },
+              "label": {
+                "type": "string",
+                "pattern": "[^\\s\\uFEFF]",
+                "description": "Label of the tile."
+              },
+              "chart": {
+                "enum": [
+                  "spark-revenue",
+                  "spark-ebitda",
+                  "spark-fcf",
+                  "spark-eps",
+                  null
+                ],
+                "default": null,
+                "description": "The sparkline in the tile, hidden from screen readers. Left out: none."
+              }
+            }
+          }
+        },
+        "growth": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "divider",
+            "eyebrow",
+            "headline",
+            "body",
+            "chart"
+          ],
+          "description": "Section with the quarterly chart.",
+          "properties": {
+            "divider": {
+              "type": "string",
+              "description": "Very large word before the section, hidden from screen readers. It does not wrap: about 8 characters fit; a longer one is cut at the right edge. May be empty."
+            },
+            "eyebrow": {
+              "type": "string",
+              "pattern": "[^\\s\\uFEFF]",
+              "description": "Label above the headline, printed in brackets."
+            },
+            "headline": {
+              "type": "string",
+              "pattern": "[^\\s\\uFEFF]",
+              "description": "Heading of the section."
+            },
+            "body": {
+              "$ref": "#/$defs/rich",
+              "description": "The paragraph: plain strings, `{ hl }` and `{ strong }` pieces, joined without spaces."
+            },
+            "chart": {
+              "$ref": "#/$defs/chart",
+              "description": "Heading of the chart panel."
+            }
+          }
+        },
+        "margin": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "eyebrow",
+            "headline",
+            "body",
+            "chart"
+          ],
+          "description": "Text and chart of the margin, inside the growth section.",
+          "properties": {
+            "eyebrow": {
+              "type": "string",
+              "pattern": "[^\\s\\uFEFF]",
+              "description": "Label above the headline, printed in brackets."
+            },
+            "headline": {
+              "type": "string",
+              "pattern": "[^\\s\\uFEFF]",
+              "description": "Heading of the section."
+            },
+            "body": {
+              "$ref": "#/$defs/rich",
+              "description": "The paragraph: plain strings, `{ hl }` and `{ strong }` pieces, joined without spaces."
+            },
+            "chart": {
+              "$ref": "#/$defs/chart",
+              "description": "Heading of the chart panel."
+            }
+          }
+        },
+        "segments": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "divider",
+            "eyebrow",
+            "headline",
+            "body",
+            "chart"
+          ],
+          "description": "Section with the segment cards and bars; the page turns from dark to light here.",
+          "properties": {
+            "divider": {
+              "type": "string",
+              "description": "Very large word before the section, hidden from screen readers. It does not wrap: about 8 characters fit; a longer one is cut at the right edge. May be empty."
+            },
+            "eyebrow": {
+              "type": "string",
+              "pattern": "[^\\s\\uFEFF]",
+              "description": "Label above the headline, printed in brackets."
+            },
+            "headline": {
+              "type": "string",
+              "pattern": "[^\\s\\uFEFF]",
+              "description": "Heading of the section."
+            },
+            "body": {
+              "$ref": "#/$defs/rich",
+              "description": "The paragraph: plain strings, `{ hl }` and `{ strong }` pieces, joined without spaces."
+            },
+            "chart": {
+              "$ref": "#/$defs/chart",
+              "description": "Heading of the chart panel."
+            }
+          }
+        },
+        "regions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "eyebrow",
+            "headline",
+            "body",
+            "chart"
+          ],
+          "description": "Section with the donut.",
+          "properties": {
+            "eyebrow": {
+              "type": "string",
+              "pattern": "[^\\s\\uFEFF]",
+              "description": "Label above the headline, printed in brackets."
+            },
+            "headline": {
+              "type": "string",
+              "pattern": "[^\\s\\uFEFF]",
+              "description": "Heading of the section."
+            },
+            "body": {
+              "$ref": "#/$defs/rich",
+              "description": "The paragraph: plain strings, `{ hl }` and `{ strong }` pieces, joined without spaces."
+            },
+            "chart": {
+              "$ref": "#/$defs/chart",
+              "description": "Heading of the chart panel."
+            }
+          }
+        },
+        "cashflow": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "eyebrow",
+            "headline",
+            "body",
+            "chart"
+          ],
+          "description": "Section with the waterfall.",
+          "properties": {
+            "eyebrow": {
+              "type": "string",
+              "pattern": "[^\\s\\uFEFF]",
+              "description": "Label above the headline, printed in brackets."
+            },
+            "headline": {
+              "type": "string",
+              "pattern": "[^\\s\\uFEFF]",
+              "description": "Heading of the section."
+            },
+            "body": {
+              "$ref": "#/$defs/rich",
+              "description": "The paragraph: plain strings, `{ hl }` and `{ strong }` pieces, joined without spaces."
+            },
+            "chart": {
+              "$ref": "#/$defs/chart",
+              "description": "Heading of the chart panel."
+            }
+          }
+        },
+        "summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "eyebrow",
+            "headline",
+            "head",
+            "rows"
+          ],
+          "description": "The table. It scrolls sideways when it is wider than its panel.",
+          "properties": {
+            "eyebrow": {
+              "type": "string",
+              "pattern": "[^\\s\\uFEFF]",
+              "description": "Label above the headline; also the accessible name of the table panel."
+            },
+            "headline": {
+              "type": "string",
+              "pattern": "[^\\s\\uFEFF]",
+              "description": "Heading of the section."
+            },
+            "head": {
+              "type": "array",
+              "minItems": 3,
+              "items": {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              "description": "Column labels. The first column names the rows, the last but one is the year of the report (dark and bold), the last is the change (green)."
+            },
+            "rows": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "array",
+                "minItems": 3,
+                "items": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "description": "One array per row, as many cells as `head`. Printed as given, no number is formatted."
+            }
+          }
+        },
+        "aging": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "eyebrow",
+            "headline",
+            "body",
+            "chart"
+          ],
+          "description": "Section with the receivables.",
+          "properties": {
+            "eyebrow": {
+              "type": "string",
+              "pattern": "[^\\s\\uFEFF]",
+              "description": "Label above the headline, printed in brackets."
+            },
+            "headline": {
+              "type": "string",
+              "pattern": "[^\\s\\uFEFF]",
+              "description": "Heading of the section."
+            },
+            "body": {
+              "$ref": "#/$defs/rich",
+              "description": "The paragraph: plain strings, `{ hl }` and `{ strong }` pieces, joined without spaces."
+            },
+            "chart": {
+              "$ref": "#/$defs/chart",
+              "description": "Heading of the chart panel."
+            }
+          }
+        },
+        "closing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "eyebrow",
+            "headline",
+            "body",
+            "orbit",
+            "cta"
+          ],
+          "description": "The last screen.",
+          "properties": {
+            "eyebrow": {
+              "type": "string",
+              "pattern": "[^\\s\\uFEFF]",
+              "description": "Label above the headline, printed in brackets."
+            },
+            "headline": {
+              "type": "string",
+              "pattern": "[^\\s\\uFEFF]",
+              "description": "Heading of the section."
+            },
+            "body": {
+              "$ref": "#/$defs/rich",
+              "description": "The paragraph: plain strings, `{ hl }` and `{ strong }` pieces, joined without spaces."
+            },
+            "orbit": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 6,
+              "items": {
+                "$ref": "#/$defs/face"
+              },
+              "description": "The ring of cards that turns with the scroll position. Hidden from screen readers."
+            },
+            "cta": {
+              "type": "string",
+              "pattern": "[^\\s\\uFEFF]",
+              "description": "Text of the button; it always scrolls back to the top."
+            }
+          }
+        },
+        "footer": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Lines of the footer. May be empty. Say here that figures are invented, if they are."
+        }
+      }
+    },
+    "briefing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chapters",
+        "lines"
+      ],
+      "description": "The guided tour. No sound is included: a silent clock shows the captions and moves the page by these times.",
+      "properties": {
+        "chapters": {
+          "type": "array",
+          "minItems": 1,
+          "description": "The chapters, in order. The menu offers each as a button and the transcript lists them all.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "title",
+              "target",
+              "text",
+              "detail",
+              "duration",
+              "cues",
+              "detailDuration",
+              "detailCues"
+            ],
+            "properties": {
+              "id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Not used by the page; a name for your own code."
+              },
+              "title": {
+                "type": "string",
+                "pattern": "[^\\s\\uFEFF]",
+                "description": "Name in the menu, the status line and the transcript."
+              },
+              "target": {
+                "enum": [
+                  "top",
+                  "chart-revenue",
+                  "chart-margin",
+                  "chart-segbars",
+                  "chart-regions",
+                  "chart-waterfall",
+                  "chart-table",
+                  "chart-aging",
+                  "closing"
+                ],
+                "description": "The part of the page the chapter scrolls to."
+              },
+              "text": {
+                "type": "string",
+                "pattern": "[^\\s\\uFEFF]",
+                "description": "The narration in the full briefing."
+              },
+              "detail": {
+                "type": "string",
+                "pattern": "[^\\s\\uFEFF]",
+                "description": "The narration when the reader picks this chapter alone."
+              },
+              "duration": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "Length of `text` in seconds; the next chapter follows 1.05 s later. From your own recording, or a reading time of about 2.5 words a second."
+              },
+              "cues": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/cue"
+                },
+                "description": "The sentences of `text` with their times. An empty list shows no captions."
+              },
+              "detailDuration": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "Length of `detail` in seconds."
+              },
+              "detailCues": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/cue"
+                },
+                "description": "The sentences of `detail` with their times."
+              }
+            }
+          }
+        },
+        "menuTitle": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "[^\\s\\uFEFF]",
+          "default": "How shall I proceed, sir?",
+          "description": "Heading of the briefing menu."
+        },
+        "lines": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "greeting",
+            "anything"
+          ],
+          "description": "What the voice says in the menu.",
+          "properties": {
+            "greeting": {
+              "$ref": "#/$defs/line",
+              "description": "Said when the menu opens."
+            },
+            "anything": {
+              "$ref": "#/$defs/line",
+              "description": "Said when the menu opens again after a single chapter."
+            }
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "copy": {
+            "type": "object",
+            "required": [
+              "kpis"
+            ],
+            "properties": {
+              "kpis": {
+                "type": "array",
+                "contains": {
+                  "type": "object",
+                  "required": [
+                    "chart"
+                  ],
+                  "properties": {
+                    "chart": {
+                      "const": "spark-revenue"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "copy"
+        ]
+      },
+      "then": {
+        "properties": {
+          "fin": {
+            "required": [
+              "revenueMonthly"
+            ],
+            "properties": {
+              "revenueMonthly": {
+                "type": "array"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "copy": {
+            "type": "object",
+            "required": [
+              "kpis"
+            ],
+            "properties": {
+              "kpis": {
+                "type": "array",
+                "contains": {
+                  "type": "object",
+                  "required": [
+                    "chart"
+                  ],
+                  "properties": {
+                    "chart": {
+                      "const": "spark-ebitda"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "copy"
+        ]
+      },
+      "then": {
+        "properties": {
+          "fin": {
+            "required": [
+              "ebitdaMonthly"
+            ],
+            "properties": {
+              "ebitdaMonthly": {
+                "type": "array"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "copy": {
+            "type": "object",
+            "required": [
+              "kpis"
+            ],
+            "properties": {
+              "kpis": {
+                "type": "array",
+                "contains": {
+                  "type": "object",
+                  "required": [
+                    "chart"
+                  ],
+                  "properties": {
+                    "chart": {
+                      "const": "spark-fcf"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "copy"
+        ]
+      },
+      "then": {
+        "properties": {
+          "fin": {
+            "required": [
+              "fcfMonthly"
+            ],
+            "properties": {
+              "fcfMonthly": {
+                "type": "array"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "copy": {
+            "type": "object",
+            "required": [
+              "kpis"
+            ],
+            "properties": {
+              "kpis": {
+                "type": "array",
+                "contains": {
+                  "type": "object",
+                  "required": [
+                    "chart"
+                  ],
+                  "properties": {
+                    "chart": {
+                      "const": "spark-eps"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "copy"
+        ]
+      },
+      "then": {
+        "properties": {
+          "fin": {
+            "required": [
+              "epsTrailing"
+            ],
+            "properties": {
+              "epsTrailing": {
+                "type": "array"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "figure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value"
+      ],
+      "properties": {
+        "value": {
+          "type": "number",
+          "description": "The figure. Counts up from zero when the tile comes into view."
+        },
+        "prefix": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Printed before the figure, without a space.",
+          "default": ""
+        },
+        "suffix": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Printed after the figure, without a space.",
+          "default": ""
+        },
+        "delta": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Small green line under the figure. Printed as given: there is no red version for a fall.",
+          "default": ""
+        },
+        "decimals": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 20,
+          "default": 1,
+          "description": "Digits after the point."
+        }
+      }
+    },
+    "rich": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "hl"
+            ],
+            "properties": {
+              "hl": {
+                "type": "string",
+                "description": "Words with the marker that sweeps across them as they come into view."
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "strong"
+            ],
+            "properties": {
+              "strong": {
+                "type": "string",
+                "description": "Words in bold."
+              }
+            }
+          }
+        ]
+      }
+    },
+    "chart": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "unit"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "pattern": "[^\\s\\uFEFF]",
+          "description": "Heading of the panel and its accessible name."
+        },
+        "unit": {
+          "type": "string",
+          "description": "Small line at the right of the heading; say here what the axis counts. May be empty."
+        }
+      }
+    },
+    "face": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "value",
+        "note"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "pattern": "[^\\s\\uFEFF]",
+          "description": "Small line above the figure."
+        },
+        "value": {
+          "type": [
+            "string",
+            "number"
+          ],
+          "pattern": "[^\\s\\uFEFF]",
+          "description": "The figure as text."
+        },
+        "note": {
+          "type": "string",
+          "description": "Line under the figure. May be empty."
+        },
+        "tone": {
+          "enum": [
+            "pos",
+            "neg",
+            null
+          ],
+          "default": "pos",
+          "description": "`neg` gives the face a red edge and note."
+        }
+      }
+    },
+    "cue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "t0",
+        "t1"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "One sentence of the caption."
+        },
+        "t0": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Second at which the sentence starts; the caption appears 0.08 s earlier."
+        },
+        "t1": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Second at which it ends, not before `t0`; the caption stays 0.22 s longer. A sentence after the end of the chapter is never shown."
+        }
+      }
+    },
+    "line": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "duration",
+        "cues"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "The sentence, for the screen-reader status and the browser voice."
+        },
+        "duration": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Length in seconds."
+        },
+        "cues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/cue"
+          },
+          "description": "The sentences with their times. An empty list shows no caption."
+        }
+      }
+    }
+  },
+  "x-throws": [
+    {
+      "pointer": "",
+      "mutation": {
+        "set": null
+      },
+      "when": "no report",
+      "error": "TypeError",
+      "message": "assisted-report: report must be an object"
+    },
+    {
+      "pointer": "/copy/kpis/0/key",
+      "mutation": {
+        "set": "profit"
+      },
+      "when": "a tile names a figure that is not in fin.kpi",
+      "error": "TypeError",
+      "message": "assisted-report: copy.kpis[0].key must name a member of fin.kpi",
+      "schemaValid": true
+    },
+    {
+      "pointer": "/fin/revenueMonthly",
+      "mutation": "remove",
+      "when": "a tile draws this series; without such a tile it may be left out",
+      "error": "TypeError",
+      "message": "assisted-report: fin.revenueMonthly must be an array of one or more finite numbers"
+    },
+    {
+      "pointer": "/fin/ebitdaMonthly",
+      "mutation": "remove",
+      "when": "a tile draws this series",
+      "error": "TypeError",
+      "message": "assisted-report: fin.ebitdaMonthly must be an array of one or more finite numbers"
+    },
+    {
+      "pointer": "/fin/quarters/0",
+      "mutation": "remove",
+      "when": "as many values as labels",
+      "error": "TypeError",
+      "message": "assisted-report: fin.revenueByQuarter must be an array of 7 finite numbers",
+      "schemaValid": true
+    },
+    {
+      "pointer": "/fin/marginByYear/0",
+      "mutation": "remove",
+      "when": "as many values as labels",
+      "error": "TypeError",
+      "message": "assisted-report: fin.marginByYear must be an array of 3 finite numbers",
+      "schemaValid": true
+    },
+    {
+      "pointer": "/fin/regions/2",
+      "mutation": "remove",
+      "when": "the donut has three slices",
+      "error": "TypeError",
+      "message": "assisted-report: fin.regions must hold exactly 3 regions (the donut has three slices)"
+    },
+    {
+      "pointer": "/fin/aging/buckets/4",
+      "mutation": "remove",
+      "when": "one colour per bucket",
+      "error": "TypeError",
+      "message": "assisted-report: fin.aging.buckets must hold exactly 5 labels (one colour per bucket)"
+    },
+    {
+      "pointer": "/fin/aging/values/0",
+      "mutation": "remove",
+      "when": "one row of figures per band",
+      "error": "TypeError",
+      "message": "assisted-report: fin.aging.values must be an array of 3 rows, one per band",
+      "schemaValid": true
+    },
+    {
+      "pointer": "/copy/summary/rows/0/4",
+      "mutation": "remove",
+      "when": "every row has as many cells as the head",
+      "error": "TypeError",
+      "message": "assisted-report: copy.summary.rows[0] must be an array of 5 cells, one per column",
+      "schemaValid": true
+    },
+    {
+      "pointer": "/copy/nav/links/0",
+      "mutation": {
+        "set": [
+          "grwoth",
+          "Growth"
+        ]
+      },
+      "when": "a link to a part the page does not have",
+      "error": "TypeError",
+      "message": "assisted-report: copy.nav.links[0][0] must be one of growth, margin, segments, regions, cashflow, summary, aging, transcript, top, chart-revenue, chart-margin, chart-segbars, chart-regions, chart-waterfall, chart-table, chart-aging, closing"
+    },
+    {
+      "pointer": "/briefing/chapters/0/target",
+      "mutation": {
+        "set": "#top"
+      },
+      "when": "without the #; one of the nine parts a chapter can show",
+      "error": "TypeError",
+      "message": "assisted-report: briefing.chapters[0].target must be one of top, chart-revenue, chart-margin, chart-segbars, chart-regions, chart-waterfall, chart-table, chart-aging, closing"
+    },
+    {
+      "pointer": "/briefing/chapters/0/cues/1/t1",
+      "mutation": {
+        "set": 2
+      },
+      "when": "the sentence ends before it starts",
+      "error": "TypeError",
+      "message": "assisted-report: briefing.chapters[0].cues[1] must be { text, t0 >= 0, t1 >= t0 }",
+      "schemaValid": true
+    },
+    {
+      "pointer": "/copy/kpis/0/chart",
+      "mutation": {
+        "set": "revenue-area"
+      },
+      "when": "not one of the four sparklines",
+      "error": "TypeError",
+      "message": "assisted-report: copy.kpis[0].chart must be one of spark-revenue, spark-ebitda, spark-fcf, spark-eps"
+    },
+    {
+      "pointer": "/copy/hero/lead",
+      "mutation": {
+        "set": "Revenue rose."
+      },
+      "when": "a paragraph is an array, also when it is one plain string",
+      "error": "TypeError",
+      "message": "assisted-report: copy.hero.lead must be a rich-text array"
+    },
+    {
+      "pointer": "/copy/hero/cube",
+      "mutation": {
+        "set": [
+          {
+            "label": "Side",
+            "value": 1,
+            "note": ""
+          },
+          {
+            "label": "Side",
+            "value": 2,
+            "note": ""
+          },
+          {
+            "label": "Side",
+            "value": 3,
+            "note": ""
+          },
+          {
+            "label": "Side",
+            "value": 4,
+            "note": ""
+          },
+          {
+            "label": "Side",
+            "value": 5,
+            "note": ""
+          }
+        ]
+      },
+      "when": "the cube has four sides, the closing ring six places",
+      "error": "TypeError",
+      "message": "assisted-report: copy.hero.cube must be an array of 1 to 4 faces"
+    },
+    {
+      "pointer": "/copy/hero/cube/0/tone",
+      "mutation": {
+        "set": "up"
+      },
+      "when": "not a tone",
+      "error": "TypeError",
+      "message": "assisted-report: copy.hero.cube[0].tone must be 'pos' or 'neg'"
+    },
+    {
+      "pointer": "/fin/waterfall/0/type",
+      "mutation": {
+        "set": "Total"
+      },
+      "when": "not a type",
+      "error": "TypeError",
+      "message": "assisted-report: fin.waterfall[0].type must be 'total', 'pos' or 'neg'"
+    },
+    {
+      "pointer": "/fin/kpi/revenue/decimals",
+      "mutation": {
+        "set": 1.5
+      },
+      "when": "not a whole number",
+      "error": "TypeError",
+      "message": "assisted-report: fin.kpi.revenue.decimals must be a whole number from 0 to 20"
+    },
+    {
+      "pointer": "/fin/regions/0/share",
+      "mutation": {
+        "set": "48"
+      },
+      "when": "a number written as text",
+      "error": "TypeError",
+      "message": "assisted-report: fin.regions[0].share must be a finite number >= 0"
+    },
+    {
+      "pointer": "/fin",
+      "mutation": "remove",
+      "when": "a whole section or part is missing",
+      "error": "TypeError",
+      "message": "assisted-report: fin must be an object",
+      "group": "section"
+    },
+    {
+      "pointer": "/fin/kpi",
+      "mutation": "remove",
+      "when": "a whole section or part is missing",
+      "error": "TypeError",
+      "message": "assisted-report: fin.kpi must be an object",
+      "group": "section"
+    },
+    {
+      "pointer": "/fin/kpi/revenue",
+      "mutation": "remove",
+      "when": "the figure a tile names is missing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.kpis[0].key must name a member of fin.kpi",
+      "schemaValid": true
+    },
+    {
+      "pointer": "/fin/kpi/revenue/value",
+      "mutation": "remove",
+      "when": "a figure is missing; text, NaN and null throw the same",
+      "error": "TypeError",
+      "message": "assisted-report: fin.kpi.revenue.value must be a finite number",
+      "group": "number"
+    },
+    {
+      "pointer": "/fin/kpi/ebitda/value",
+      "mutation": "remove",
+      "when": "a figure is missing; text, NaN and null throw the same",
+      "error": "TypeError",
+      "message": "assisted-report: fin.kpi.ebitda.value must be a finite number",
+      "group": "number"
+    },
+    {
+      "pointer": "/fin/kpi/onTime/value",
+      "mutation": "remove",
+      "when": "a figure is missing; text, NaN and null throw the same",
+      "error": "TypeError",
+      "message": "assisted-report: fin.kpi.onTime.value must be a finite number",
+      "group": "number"
+    },
+    {
+      "pointer": "/fin/quarters",
+      "mutation": "remove",
+      "when": "the labels are missing or empty",
+      "error": "TypeError",
+      "message": "assisted-report: fin.quarters must be an array of one or more labels",
+      "group": "labels"
+    },
+    {
+      "pointer": "/fin/revenueByQuarter",
+      "mutation": "remove",
+      "when": "the whole member is missing; the same rule as for its content",
+      "error": "TypeError",
+      "message": "assisted-report: fin.revenueByQuarter must be an array of 8 finite numbers"
+    },
+    {
+      "pointer": "/fin/years",
+      "mutation": "remove",
+      "when": "the labels are missing or empty",
+      "error": "TypeError",
+      "message": "assisted-report: fin.years must be an array of one or more labels",
+      "group": "labels"
+    },
+    {
+      "pointer": "/fin/marginByYear",
+      "mutation": "remove",
+      "when": "the whole member is missing; the same rule as for its content",
+      "error": "TypeError",
+      "message": "assisted-report: fin.marginByYear must be an array of 3 finite numbers"
+    },
+    {
+      "pointer": "/fin/segments",
+      "mutation": "remove",
+      "when": "a list is missing or empty",
+      "error": "TypeError",
+      "message": "assisted-report: fin.segments must be a non-empty array",
+      "group": "list"
+    },
+    {
+      "pointer": "/fin/segments/0/name",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: fin.segments[0].name must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/fin/segments/0/revenue",
+      "mutation": "remove",
+      "when": "a figure that cannot be negative is missing",
+      "error": "TypeError",
+      "message": "assisted-report: fin.segments[0].revenue must be a finite number >= 0",
+      "group": "positive"
+    },
+    {
+      "pointer": "/fin/segments/0/growth",
+      "mutation": "remove",
+      "when": "a figure is missing; text, NaN and null throw the same",
+      "error": "TypeError",
+      "message": "assisted-report: fin.segments[0].growth must be a finite number",
+      "group": "number"
+    },
+    {
+      "pointer": "/fin/segments/0/margin",
+      "mutation": "remove",
+      "when": "a figure is missing; text, NaN and null throw the same",
+      "error": "TypeError",
+      "message": "assisted-report: fin.segments[0].margin must be a finite number",
+      "group": "number"
+    },
+    {
+      "pointer": "/fin/regions",
+      "mutation": "remove",
+      "when": "the whole member is missing; the same rule as for its content",
+      "error": "TypeError",
+      "message": "assisted-report: fin.regions must hold exactly 3 regions (the donut has three slices)"
+    },
+    {
+      "pointer": "/fin/regions/0/name",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: fin.regions[0].name must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/fin/regions/0/share",
+      "mutation": "remove",
+      "when": "a figure that cannot be negative is missing",
+      "error": "TypeError",
+      "message": "assisted-report: fin.regions[0].share must be a finite number >= 0",
+      "group": "positive"
+    },
+    {
+      "pointer": "/fin/waterfall",
+      "mutation": "remove",
+      "when": "a list is missing or empty",
+      "error": "TypeError",
+      "message": "assisted-report: fin.waterfall must be a non-empty array",
+      "group": "list"
+    },
+    {
+      "pointer": "/fin/waterfall/0/name",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: fin.waterfall[0].name must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/fin/waterfall/0/value",
+      "mutation": "remove",
+      "when": "a figure is missing; text, NaN and null throw the same",
+      "error": "TypeError",
+      "message": "assisted-report: fin.waterfall[0].value must be a finite number",
+      "group": "number"
+    },
+    {
+      "pointer": "/fin/aging",
+      "mutation": "remove",
+      "when": "a whole section or part is missing",
+      "error": "TypeError",
+      "message": "assisted-report: fin.aging must be an object",
+      "group": "section"
+    },
+    {
+      "pointer": "/fin/aging/buckets",
+      "mutation": "remove",
+      "when": "the whole member is missing; the same rule as for its content",
+      "error": "TypeError",
+      "message": "assisted-report: fin.aging.buckets must hold exactly 5 labels (one colour per bucket)"
+    },
+    {
+      "pointer": "/fin/aging/bands",
+      "mutation": "remove",
+      "when": "the labels are missing or empty",
+      "error": "TypeError",
+      "message": "assisted-report: fin.aging.bands must be an array of one or more labels",
+      "group": "labels"
+    },
+    {
+      "pointer": "/fin/aging/values",
+      "mutation": "remove",
+      "when": "the whole member is missing; the same rule as for its content",
+      "error": "TypeError",
+      "message": "assisted-report: fin.aging.values must be an array of 3 rows, one per band"
+    },
+    {
+      "pointer": "/copy",
+      "mutation": "remove",
+      "when": "a whole section or part is missing",
+      "error": "TypeError",
+      "message": "assisted-report: copy must be an object",
+      "group": "section"
+    },
+    {
+      "pointer": "/copy/nav",
+      "mutation": "remove",
+      "when": "a whole section or part is missing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.nav must be an object",
+      "group": "section"
+    },
+    {
+      "pointer": "/copy/nav/wordmark",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: copy.nav.wordmark must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/copy/nav/badge",
+      "mutation": "remove",
+      "when": "a secondary text is missing; pass an empty string to print nothing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.nav.badge must be a string",
+      "group": "optional-text"
+    },
+    {
+      "pointer": "/copy/nav/links",
+      "mutation": "remove",
+      "when": "the whole member is missing; the same rule as for its content",
+      "error": "TypeError",
+      "message": "assisted-report: copy.nav.links must be an array of [target, label]"
+    },
+    {
+      "pointer": "/copy/hero",
+      "mutation": "remove",
+      "when": "a whole section or part is missing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.hero must be an object",
+      "group": "section"
+    },
+    {
+      "pointer": "/copy/hero/eyebrow",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: copy.hero.eyebrow must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/copy/hero/display",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: copy.hero.display must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/copy/hero/lead",
+      "mutation": "remove",
+      "when": "a paragraph is missing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.hero.lead must be a rich-text array",
+      "group": "paragraph"
+    },
+    {
+      "pointer": "/copy/hero/cta",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: copy.hero.cta must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/copy/hero/voiceIdle",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: copy.hero.voiceIdle must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/copy/hero/voiceLive",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: copy.hero.voiceLive must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/copy/hero/tag",
+      "mutation": "remove",
+      "when": "a secondary text is missing; pass an empty string to print nothing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.hero.tag must be a string",
+      "group": "optional-text"
+    },
+    {
+      "pointer": "/copy/hero/scrollCue",
+      "mutation": "remove",
+      "when": "a secondary text is missing; pass an empty string to print nothing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.hero.scrollCue must be a string",
+      "group": "optional-text"
+    },
+    {
+      "pointer": "/copy/hero/cube",
+      "mutation": "remove",
+      "when": "the whole member is missing; the same rule as for its content",
+      "error": "TypeError",
+      "message": "assisted-report: copy.hero.cube must be an array of 1 to 4 faces"
+    },
+    {
+      "pointer": "/copy/hero/cube/0/label",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: copy.hero.cube[0].label must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/copy/hero/cube/0/value",
+      "mutation": "remove",
+      "when": "the figure of a face is missing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.hero.cube[0].value must be a non-empty string or a finite number",
+      "group": "cell"
+    },
+    {
+      "pointer": "/copy/hero/cube/0/note",
+      "mutation": "remove",
+      "when": "a secondary text is missing; pass an empty string to print nothing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.hero.cube[0].note must be a string",
+      "group": "optional-text"
+    },
+    {
+      "pointer": "/copy/kpis",
+      "mutation": "remove",
+      "when": "a list is missing or empty",
+      "error": "TypeError",
+      "message": "assisted-report: copy.kpis must be a non-empty array",
+      "group": "list"
+    },
+    {
+      "pointer": "/copy/kpis/0/key",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: copy.kpis[0].key must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/copy/kpis/0/label",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: copy.kpis[0].label must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/copy/growth",
+      "mutation": "remove",
+      "when": "a whole section or part is missing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.growth must be an object",
+      "group": "section"
+    },
+    {
+      "pointer": "/copy/growth/divider",
+      "mutation": "remove",
+      "when": "a secondary text is missing; pass an empty string to print nothing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.growth.divider must be a string",
+      "group": "optional-text"
+    },
+    {
+      "pointer": "/copy/growth/eyebrow",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: copy.growth.eyebrow must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/copy/growth/headline",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: copy.growth.headline must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/copy/growth/body",
+      "mutation": "remove",
+      "when": "a paragraph is missing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.growth.body must be a rich-text array",
+      "group": "paragraph"
+    },
+    {
+      "pointer": "/copy/growth/chart",
+      "mutation": "remove",
+      "when": "a whole section or part is missing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.growth.chart must be an object",
+      "group": "section"
+    },
+    {
+      "pointer": "/copy/growth/chart/title",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: copy.growth.chart.title must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/copy/growth/chart/unit",
+      "mutation": "remove",
+      "when": "a secondary text is missing; pass an empty string to print nothing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.growth.chart.unit must be a string",
+      "group": "optional-text"
+    },
+    {
+      "pointer": "/copy/margin",
+      "mutation": "remove",
+      "when": "a whole section or part is missing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.margin must be an object",
+      "group": "section"
+    },
+    {
+      "pointer": "/copy/margin/eyebrow",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: copy.margin.eyebrow must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/copy/margin/headline",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: copy.margin.headline must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/copy/margin/body",
+      "mutation": "remove",
+      "when": "a paragraph is missing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.margin.body must be a rich-text array",
+      "group": "paragraph"
+    },
+    {
+      "pointer": "/copy/margin/chart",
+      "mutation": "remove",
+      "when": "a whole section or part is missing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.margin.chart must be an object",
+      "group": "section"
+    },
+    {
+      "pointer": "/copy/margin/chart/title",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: copy.margin.chart.title must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/copy/margin/chart/unit",
+      "mutation": "remove",
+      "when": "a secondary text is missing; pass an empty string to print nothing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.margin.chart.unit must be a string",
+      "group": "optional-text"
+    },
+    {
+      "pointer": "/copy/segments",
+      "mutation": "remove",
+      "when": "a whole section or part is missing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.segments must be an object",
+      "group": "section"
+    },
+    {
+      "pointer": "/copy/segments/divider",
+      "mutation": "remove",
+      "when": "a secondary text is missing; pass an empty string to print nothing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.segments.divider must be a string",
+      "group": "optional-text"
+    },
+    {
+      "pointer": "/copy/segments/eyebrow",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: copy.segments.eyebrow must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/copy/segments/headline",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: copy.segments.headline must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/copy/segments/body",
+      "mutation": "remove",
+      "when": "a paragraph is missing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.segments.body must be a rich-text array",
+      "group": "paragraph"
+    },
+    {
+      "pointer": "/copy/segments/chart",
+      "mutation": "remove",
+      "when": "a whole section or part is missing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.segments.chart must be an object",
+      "group": "section"
+    },
+    {
+      "pointer": "/copy/segments/chart/title",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: copy.segments.chart.title must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/copy/segments/chart/unit",
+      "mutation": "remove",
+      "when": "a secondary text is missing; pass an empty string to print nothing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.segments.chart.unit must be a string",
+      "group": "optional-text"
+    },
+    {
+      "pointer": "/copy/regions",
+      "mutation": "remove",
+      "when": "a whole section or part is missing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.regions must be an object",
+      "group": "section"
+    },
+    {
+      "pointer": "/copy/regions/eyebrow",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: copy.regions.eyebrow must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/copy/regions/headline",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: copy.regions.headline must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/copy/regions/body",
+      "mutation": "remove",
+      "when": "a paragraph is missing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.regions.body must be a rich-text array",
+      "group": "paragraph"
+    },
+    {
+      "pointer": "/copy/regions/chart",
+      "mutation": "remove",
+      "when": "a whole section or part is missing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.regions.chart must be an object",
+      "group": "section"
+    },
+    {
+      "pointer": "/copy/regions/chart/title",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: copy.regions.chart.title must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/copy/regions/chart/unit",
+      "mutation": "remove",
+      "when": "a secondary text is missing; pass an empty string to print nothing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.regions.chart.unit must be a string",
+      "group": "optional-text"
+    },
+    {
+      "pointer": "/copy/cashflow",
+      "mutation": "remove",
+      "when": "a whole section or part is missing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.cashflow must be an object",
+      "group": "section"
+    },
+    {
+      "pointer": "/copy/cashflow/eyebrow",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: copy.cashflow.eyebrow must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/copy/cashflow/headline",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: copy.cashflow.headline must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/copy/cashflow/body",
+      "mutation": "remove",
+      "when": "a paragraph is missing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.cashflow.body must be a rich-text array",
+      "group": "paragraph"
+    },
+    {
+      "pointer": "/copy/cashflow/chart",
+      "mutation": "remove",
+      "when": "a whole section or part is missing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.cashflow.chart must be an object",
+      "group": "section"
+    },
+    {
+      "pointer": "/copy/cashflow/chart/title",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: copy.cashflow.chart.title must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/copy/cashflow/chart/unit",
+      "mutation": "remove",
+      "when": "a secondary text is missing; pass an empty string to print nothing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.cashflow.chart.unit must be a string",
+      "group": "optional-text"
+    },
+    {
+      "pointer": "/copy/summary",
+      "mutation": "remove",
+      "when": "a whole section or part is missing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.summary must be an object",
+      "group": "section"
+    },
+    {
+      "pointer": "/copy/summary/eyebrow",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: copy.summary.eyebrow must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/copy/summary/headline",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: copy.summary.headline must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/copy/summary/head",
+      "mutation": "remove",
+      "when": "the whole member is missing; the same rule as for its content",
+      "error": "TypeError",
+      "message": "assisted-report: copy.summary.head must be an array of 3 or more column labels"
+    },
+    {
+      "pointer": "/copy/summary/rows",
+      "mutation": "remove",
+      "when": "the whole member is missing; the same rule as for its content",
+      "error": "TypeError",
+      "message": "assisted-report: copy.summary.rows must be a non-empty array of rows"
+    },
+    {
+      "pointer": "/copy/aging",
+      "mutation": "remove",
+      "when": "a whole section or part is missing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.aging must be an object",
+      "group": "section"
+    },
+    {
+      "pointer": "/copy/aging/eyebrow",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: copy.aging.eyebrow must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/copy/aging/headline",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: copy.aging.headline must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/copy/aging/body",
+      "mutation": "remove",
+      "when": "a paragraph is missing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.aging.body must be a rich-text array",
+      "group": "paragraph"
+    },
+    {
+      "pointer": "/copy/aging/chart",
+      "mutation": "remove",
+      "when": "a whole section or part is missing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.aging.chart must be an object",
+      "group": "section"
+    },
+    {
+      "pointer": "/copy/aging/chart/title",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: copy.aging.chart.title must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/copy/aging/chart/unit",
+      "mutation": "remove",
+      "when": "a secondary text is missing; pass an empty string to print nothing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.aging.chart.unit must be a string",
+      "group": "optional-text"
+    },
+    {
+      "pointer": "/copy/closing",
+      "mutation": "remove",
+      "when": "a whole section or part is missing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.closing must be an object",
+      "group": "section"
+    },
+    {
+      "pointer": "/copy/closing/orbit",
+      "mutation": "remove",
+      "when": "the whole member is missing; the same rule as for its content",
+      "error": "TypeError",
+      "message": "assisted-report: copy.closing.orbit must be an array of 1 to 6 faces"
+    },
+    {
+      "pointer": "/copy/closing/orbit/0/label",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: copy.closing.orbit[0].label must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/copy/closing/orbit/0/value",
+      "mutation": "remove",
+      "when": "the figure of a face is missing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.closing.orbit[0].value must be a non-empty string or a finite number",
+      "group": "cell"
+    },
+    {
+      "pointer": "/copy/closing/orbit/0/note",
+      "mutation": "remove",
+      "when": "a secondary text is missing; pass an empty string to print nothing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.closing.orbit[0].note must be a string",
+      "group": "optional-text"
+    },
+    {
+      "pointer": "/copy/closing/eyebrow",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: copy.closing.eyebrow must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/copy/closing/headline",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: copy.closing.headline must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/copy/closing/body",
+      "mutation": "remove",
+      "when": "a paragraph is missing",
+      "error": "TypeError",
+      "message": "assisted-report: copy.closing.body must be a rich-text array",
+      "group": "paragraph"
+    },
+    {
+      "pointer": "/copy/closing/cta",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: copy.closing.cta must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/copy/footer",
+      "mutation": "remove",
+      "when": "the whole member is missing; the same rule as for its content",
+      "error": "TypeError",
+      "message": "assisted-report: copy.footer must be an array of strings"
+    },
+    {
+      "pointer": "/briefing",
+      "mutation": "remove",
+      "when": "a whole section or part is missing",
+      "error": "TypeError",
+      "message": "assisted-report: briefing must be an object",
+      "group": "section"
+    },
+    {
+      "pointer": "/briefing/chapters",
+      "mutation": "remove",
+      "when": "a list is missing or empty",
+      "error": "TypeError",
+      "message": "assisted-report: briefing.chapters must be a non-empty array",
+      "group": "list"
+    },
+    {
+      "pointer": "/briefing/chapters/0/title",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: briefing.chapters[0].title must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/briefing/chapters/0/target",
+      "mutation": "remove",
+      "when": "the whole member is missing; the same rule as for its content",
+      "error": "TypeError",
+      "message": "assisted-report: briefing.chapters[0].target must be one of top, chart-revenue, chart-margin, chart-segbars, chart-regions, chart-waterfall, chart-table, chart-aging, closing"
+    },
+    {
+      "pointer": "/briefing/chapters/0/duration",
+      "mutation": "remove",
+      "when": "a length is missing, zero or negative",
+      "error": "TypeError",
+      "message": "assisted-report: briefing.chapters[0].duration must be a positive number of seconds",
+      "group": "seconds"
+    },
+    {
+      "pointer": "/briefing/chapters/0/detailDuration",
+      "mutation": "remove",
+      "when": "a length is missing, zero or negative",
+      "error": "TypeError",
+      "message": "assisted-report: briefing.chapters[0].detailDuration must be a positive number of seconds",
+      "group": "seconds"
+    },
+    {
+      "pointer": "/briefing/chapters/0/text",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: briefing.chapters[0].text must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/briefing/chapters/0/cues",
+      "mutation": "remove",
+      "when": "the list of sentences is missing; an empty one is accepted",
+      "error": "TypeError",
+      "message": "assisted-report: briefing.chapters[0].cues must be an array of { text, t0, t1 }",
+      "group": "cues"
+    },
+    {
+      "pointer": "/briefing/chapters/0/cues/0/text",
+      "mutation": "remove",
+      "when": "a part of a caption sentence is missing",
+      "error": "TypeError",
+      "message": "assisted-report: briefing.chapters[0].cues[0] must be { text, t0 >= 0, t1 >= t0 }",
+      "group": "cue"
+    },
+    {
+      "pointer": "/briefing/chapters/0/cues/0/t0",
+      "mutation": "remove",
+      "when": "a part of a caption sentence is missing",
+      "error": "TypeError",
+      "message": "assisted-report: briefing.chapters[0].cues[0] must be { text, t0 >= 0, t1 >= t0 }",
+      "group": "cue"
+    },
+    {
+      "pointer": "/briefing/chapters/0/cues/0/t1",
+      "mutation": "remove",
+      "when": "a part of a caption sentence is missing",
+      "error": "TypeError",
+      "message": "assisted-report: briefing.chapters[0].cues[0] must be { text, t0 >= 0, t1 >= t0 }",
+      "group": "cue"
+    },
+    {
+      "pointer": "/briefing/chapters/0/detail",
+      "mutation": "remove",
+      "when": "a text the page needs is missing; a blank one throws the same",
+      "error": "TypeError",
+      "message": "assisted-report: briefing.chapters[0].detail must be a non-empty string",
+      "group": "text"
+    },
+    {
+      "pointer": "/briefing/chapters/0/detailCues",
+      "mutation": "remove",
+      "when": "the list of sentences is missing; an empty one is accepted",
+      "error": "TypeError",
+      "message": "assisted-report: briefing.chapters[0].detailCues must be an array of { text, t0, t1 }",
+      "group": "cues"
+    },
+    {
+      "pointer": "/briefing/chapters/0/detailCues/0/text",
+      "mutation": "remove",
+      "when": "a part of a caption sentence is missing",
+      "error": "TypeError",
+      "message": "assisted-report: briefing.chapters[0].detailCues[0] must be { text, t0 >= 0, t1 >= t0 }",
+      "group": "cue"
+    },
+    {
+      "pointer": "/briefing/chapters/0/detailCues/0/t0",
+      "mutation": "remove",
+      "when": "a part of a caption sentence is missing",
+      "error": "TypeError",
+      "message": "assisted-report: briefing.chapters[0].detailCues[0] must be { text, t0 >= 0, t1 >= t0 }",
+      "group": "cue"
+    },
+    {
+      "pointer": "/briefing/chapters/0/detailCues/0/t1",
+      "mutation": "remove",
+      "when": "a part of a caption sentence is missing",
+      "error": "TypeError",
+      "message": "assisted-report: briefing.chapters[0].detailCues[0] must be { text, t0 >= 0, t1 >= t0 }",
+      "group": "cue"
+    },
+    {
+      "pointer": "/briefing/lines",
+      "mutation": "remove",
+      "when": "a whole section or part is missing",
+      "error": "TypeError",
+      "message": "assisted-report: briefing.lines must be an object",
+      "group": "section"
+    },
+    {
+      "pointer": "/briefing/lines/greeting",
+      "mutation": "remove",
+      "when": "a whole section or part is missing",
+      "error": "TypeError",
+      "message": "assisted-report: briefing.lines.greeting must be an object",
+      "group": "section"
+    },
+    {
+      "pointer": "/briefing/lines/greeting/text",
+      "mutation": "remove",
+      "when": "a secondary text is missing; pass an empty string to print nothing",
+      "error": "TypeError",
+      "message": "assisted-report: briefing.lines.greeting.text must be a string",
+      "group": "optional-text"
+    },
+    {
+      "pointer": "/briefing/lines/greeting/duration",
+      "mutation": "remove",
+      "when": "a length is missing, zero or negative",
+      "error": "TypeError",
+      "message": "assisted-report: briefing.lines.greeting.duration must be a positive number of seconds",
+      "group": "seconds"
+    },
+    {
+      "pointer": "/briefing/lines/greeting/cues",
+      "mutation": "remove",
+      "when": "the list of sentences is missing; an empty one is accepted",
+      "error": "TypeError",
+      "message": "assisted-report: briefing.lines.greeting.cues must be an array of { text, t0, t1 }",
+      "group": "cues"
+    },
+    {
+      "pointer": "/briefing/lines/greeting/cues/0/text",
+      "mutation": "remove",
+      "when": "a part of a caption sentence is missing",
+      "error": "TypeError",
+      "message": "assisted-report: briefing.lines.greeting.cues[0] must be { text, t0 >= 0, t1 >= t0 }",
+      "group": "cue"
+    },
+    {
+      "pointer": "/briefing/lines/greeting/cues/0/t0",
+      "mutation": "remove",
+      "when": "a part of a caption sentence is missing",
+      "error": "TypeError",
+      "message": "assisted-report: briefing.lines.greeting.cues[0] must be { text, t0 >= 0, t1 >= t0 }",
+      "group": "cue"
+    },
+    {
+      "pointer": "/briefing/lines/greeting/cues/0/t1",
+      "mutation": "remove",
+      "when": "a part of a caption sentence is missing",
+      "error": "TypeError",
+      "message": "assisted-report: briefing.lines.greeting.cues[0] must be { text, t0 >= 0, t1 >= t0 }",
+      "group": "cue"
+    },
+    {
+      "pointer": "/briefing/lines/anything",
+      "mutation": "remove",
+      "when": "a whole section or part is missing",
+      "error": "TypeError",
+      "message": "assisted-report: briefing.lines.anything must be an object",
+      "group": "section"
+    },
+    {
+      "pointer": "/briefing/lines/anything/text",
+      "mutation": "remove",
+      "when": "a secondary text is missing; pass an empty string to print nothing",
+      "error": "TypeError",
+      "message": "assisted-report: briefing.lines.anything.text must be a string",
+      "group": "optional-text"
+    },
+    {
+      "pointer": "/briefing/lines/anything/duration",
+      "mutation": "remove",
+      "when": "a length is missing, zero or negative",
+      "error": "TypeError",
+      "message": "assisted-report: briefing.lines.anything.duration must be a positive number of seconds",
+      "group": "seconds"
+    },
+    {
+      "pointer": "/briefing/lines/anything/cues",
+      "mutation": "remove",
+      "when": "the list of sentences is missing; an empty one is accepted",
+      "error": "TypeError",
+      "message": "assisted-report: briefing.lines.anything.cues must be an array of { text, t0, t1 }",
+      "group": "cues"
+    },
+    {
+      "pointer": "/briefing/lines/anything/cues/0/text",
+      "mutation": "remove",
+      "when": "a part of a caption sentence is missing",
+      "error": "TypeError",
+      "message": "assisted-report: briefing.lines.anything.cues[0] must be { text, t0 >= 0, t1 >= t0 }",
+      "group": "cue"
+    },
+    {
+      "pointer": "/briefing/lines/anything/cues/0/t0",
+      "mutation": "remove",
+      "when": "a part of a caption sentence is missing",
+      "error": "TypeError",
+      "message": "assisted-report: briefing.lines.anything.cues[0] must be { text, t0 >= 0, t1 >= t0 }",
+      "group": "cue"
+    },
+    {
+      "pointer": "/briefing/lines/anything/cues/0/t1",
+      "mutation": "remove",
+      "when": "a part of a caption sentence is missing",
+      "error": "TypeError",
+      "message": "assisted-report: briefing.lines.anything.cues[0] must be { text, t0 >= 0, t1 >= t0 }",
+      "group": "cue"
+    }
+  ],
+  "x-fallbacks": [
+    {
+      "pointer": "/copy/title",
+      "mutation": "remove",
+      "result": "Nothing changes: this text is not drawn.",
+      "contains": [
+        "On time."
+      ]
+    },
+    {
+      "pointer": "/fin/kpi/onTime/suffix",
+      "mutation": "remove",
+      "result": "The bare number, \"96.4\".",
+      "contains": [
+        "data-suffix=\"\" data-decimals=\"1\">96.4<"
+      ]
+    },
+    {
+      "pointer": "/fin/kpi/revenue/prefix",
+      "mutation": "remove",
+      "result": "\"8.4B\" without the \"$\".",
+      "contains": [
+        "data-prefix=\"\" data-suffix=\"B\" data-decimals=\"1\">8.4B<"
+      ]
+    },
+    {
+      "pointer": "/fin/kpi/onTime/delta",
+      "mutation": "remove",
+      "result": "The line under the figure stays empty.",
+      "contains": [
+        "<span class=\"ar-kpi-delta\"></span>"
+      ]
+    },
+    {
+      "pointer": "/fin/kpi/onTime/decimals",
+      "mutation": {
+        "set": 0
+      },
+      "result": "Rounded: \"96%\".",
+      "contains": [
+        ">96%<"
+      ]
+    },
+    {
+      "pointer": "/copy/kpis/0/chart",
+      "mutation": "remove",
+      "result": "The tile has no sparkline.",
+      "notContains": [
+        "data-chart=\"spark-revenue\""
+      ]
+    },
+    {
+      "pointer": "/copy/closing/orbit/1/tone",
+      "mutation": "remove",
+      "result": "The green look.",
+      "notContains": [
+        "ar-face3d ar-neg"
+      ]
+    },
+    {
+      "pointer": "/copy/hero/cube",
+      "mutation": {
+        "set": [
+          {
+            "label": "Revenue",
+            "value": "$8.4B",
+            "note": ""
+          }
+        ]
+      },
+      "result": "One face: it is hidden during half of each turn.",
+      "contains": [
+        "translateZ(0px)"
+      ]
+    },
+    {
+      "pointer": "/copy/nav/links",
+      "mutation": {
+        "set": []
+      },
+      "result": "A bar with the name and the badge only.",
+      "contains": [
+        "<div class=\"ar-nav-links\">"
+      ]
+    },
+    {
+      "pointer": "/copy/segments/divider",
+      "mutation": {
+        "set": ""
+      },
+      "result": "An empty line in place of the large word.",
+      "contains": [
+        "aria-hidden=\"true\"></h2>"
+      ]
+    },
+    {
+      "pointer": "/copy/hero/tag",
+      "mutation": {
+        "set": ""
+      },
+      "result": "No line after the buttons.",
+      "contains": [
+        "<span class=\"ar-hero-tag\"></span>"
+      ]
+    },
+    {
+      "pointer": "/fin/years",
+      "mutation": {
+        "set": [
+          2024,
+          2025,
+          2026
+        ]
+      },
+      "result": "Numbers are printed as they are; the last one names the year in the text alternatives.",
+      "contains": [
+        "aria-label=\"2026 revenue by segment: "
+      ]
+    },
+    {
+      "pointer": "/fin/waterfall/0/type",
+      "mutation": "remove",
+      "result": "The first bar becomes a step up: green, \"+8.4\".",
+      "contains": [
+        "Revenue +8.4, "
+      ]
+    },
+    {
+      "pointer": "/fin/waterfall/3/value",
+      "mutation": {
+        "set": 3
+      },
+      "result": "A total that is not the running sum: it prints 3.0 above a bar that is 2.1 high.",
+      "contains": [
+        "Adj. EBITDA 3.0, "
+      ]
+    },
+    {
+      "pointer": "/fin/segments/0/growth",
+      "mutation": {
+        "set": -4.5
+      },
+      "result": "A fall, with a minus sign.",
+      "contains": [
+        "−4.5% YoY"
+      ]
+    },
+    {
+      "pointer": "/fin/regions/0/share",
+      "mutation": {
+        "set": 90
+      },
+      "result": "Shares that do not add up to 100: the label and the text alternative print the number given; the slice takes its part of the sum (63.38%).",
+      "contains": [
+        "Inner Sound 90%"
+      ]
+    },
+    {
+      "pointer": "/briefing/chapters/0/cues",
+      "mutation": {
+        "set": []
+      },
+      "result": "The chapter runs without captions; its text stays in the transcript.",
+      "contains": [
+        "This is the year of the Harbourline network."
+      ]
+    },
+    {
+      "pointer": "/copy/hero/display",
+      "mutation": {
+        "set": "<b>Results</b>"
+      },
+      "result": "Markup is printed as text.",
+      "contains": [
+        "&lt;b&gt;Results&lt;/b&gt;"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "fin": {
+        "kpi": {
+          "trips": {
+            "value": 1
+          }
+        },
+        "quarters": [
+          "Q1"
+        ],
+        "revenueByQuarter": [
+          1
+        ],
+        "years": [
+          "FY26"
+        ],
+        "marginByYear": [
+          20
+        ],
+        "segments": [
+          {
+            "name": "Ferries",
+            "revenue": 1,
+            "growth": 0,
+            "margin": 20
+          }
+        ],
+        "regions": [
+          {
+            "name": "North",
+            "share": 50
+          },
+          {
+            "name": "East",
+            "share": 30
+          },
+          {
+            "name": "South",
+            "share": 20
+          }
+        ],
+        "waterfall": [
+          {
+            "name": "Revenue",
+            "value": 1
+          }
+        ],
+        "aging": {
+          "buckets": [
+            "0",
+            "30",
+            "60",
+            "90",
+            "90+"
+          ],
+          "bands": [
+            "All"
+          ],
+          "values": [
+            [
+              1,
+              0,
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      },
+      "copy": {
+        "nav": {
+          "wordmark": "FERRY",
+          "badge": "",
+          "links": []
+        },
+        "hero": {
+          "eyebrow": "Report",
+          "display": "One year.",
+          "lead": [
+            "Text."
+          ],
+          "cta": "Read",
+          "voiceIdle": "Briefing",
+          "voiceLive": "Stop",
+          "tag": "",
+          "scrollCue": "",
+          "cube": [
+            {
+              "label": "Trips",
+              "value": "1",
+              "note": ""
+            }
+          ]
+        },
+        "kpis": [
+          {
+            "key": "trips",
+            "label": "Trips"
+          }
+        ],
+        "growth": {
+          "divider": "",
+          "eyebrow": "Part",
+          "headline": "Headline",
+          "body": [
+            "Text."
+          ],
+          "chart": {
+            "title": "Chart",
+            "unit": ""
+          }
+        },
+        "margin": {
+          "eyebrow": "Part",
+          "headline": "Headline",
+          "body": [
+            "Text."
+          ],
+          "chart": {
+            "title": "Chart",
+            "unit": ""
+          }
+        },
+        "segments": {
+          "divider": "",
+          "eyebrow": "Part",
+          "headline": "Headline",
+          "body": [
+            "Text."
+          ],
+          "chart": {
+            "title": "Chart",
+            "unit": ""
+          }
+        },
+        "regions": {
+          "eyebrow": "Part",
+          "headline": "Headline",
+          "body": [
+            "Text."
+          ],
+          "chart": {
+            "title": "Chart",
+            "unit": ""
+          }
+        },
+        "cashflow": {
+          "eyebrow": "Part",
+          "headline": "Headline",
+          "body": [
+            "Text."
+          ],
+          "chart": {
+            "title": "Chart",
+            "unit": ""
+          }
+        },
+        "summary": {
+          "eyebrow": "Table",
+          "headline": "Years",
+          "head": [
+            "",
+            "FY26",
+            "Change"
+          ],
+          "rows": [
+            [
+              "Trips",
+              "1",
+              ""
+            ]
+          ]
+        },
+        "aging": {
+          "eyebrow": "Part",
+          "headline": "Headline",
+          "body": [
+            "Text."
+          ],
+          "chart": {
+            "title": "Chart",
+            "unit": ""
+          }
+        },
+        "closing": {
+          "eyebrow": "Part",
+          "headline": "Headline",
+          "body": [
+            "Text."
+          ],
+          "orbit": [
+            {
+              "label": "Trips",
+              "value": "1",
+              "note": ""
+            }
+          ],
+          "cta": "Top"
+        },
+        "footer": []
+      },
+      "briefing": {
+        "chapters": [
+          {
+            "title": "Overview",
+            "target": "top",
+            "text": "One.",
+            "detail": "More.",
+            "duration": 1,
+            "cues": [],
+            "detailDuration": 1,
+            "detailCues": []
+          }
+        ],
+        "lines": {
+          "greeting": {
+            "text": "Hello.",
+            "duration": 1,
+            "cues": []
+          },
+          "anything": {
+            "text": "Anything else?",
+            "duration": 1,
+            "cues": []
+          }
+        }
+      }
+    },
+    {
+      "fin": {
+        "kpi": {
+          "revenue": {
+            "value": 8.4,
+            "prefix": "$",
+            "suffix": "B",
+            "delta": "+9.1% on FY25"
+          },
+          "ebitda": {
+            "value": 2.1,
+            "prefix": "$",
+            "suffix": "B",
+            "delta": "25.0% margin"
+          },
+          "onTime": {
+            "value": 96.4,
+            "suffix": "%",
+            "delta": "+1.1 points"
+          }
+        },
+        "revenueMonthly": [
+          0.54,
+          0.55,
+          0.61,
+          0.67,
+          0.73,
+          0.8,
+          0.88,
+          0.87,
+          0.75,
+          0.7,
+          0.66,
+          0.64
+        ],
+        "ebitdaMonthly": [
+          0.09,
+          0.1,
+          0.14,
+          0.17,
+          0.2,
+          0.23,
+          0.28,
+          0.27,
+          0.2,
+          0.16,
+          0.14,
+          0.12
+        ],
+        "quarters": [
+          "Q1 25",
+          "Q2 25",
+          "Q3 25",
+          "Q4 25",
+          "Q1 26",
+          "Q2 26",
+          "Q3 26",
+          "Q4 26"
+        ],
+        "revenueByQuarter": [
+          1.6,
+          2,
+          2.3,
+          1.8,
+          1.7,
+          2.2,
+          2.5,
+          2
+        ],
+        "years": [
+          "FY24",
+          "FY25",
+          "FY26"
+        ],
+        "marginByYear": [
+          22.2,
+          23.4,
+          25
+        ],
+        "segments": [
+          {
+            "name": "Passengers",
+            "revenue": 3.9,
+            "growth": 10.2,
+            "margin": 27.5
+          },
+          {
+            "name": "Vehicle decks",
+            "revenue": 2.7,
+            "growth": 6.4,
+            "margin": 26
+          },
+          {
+            "name": "Freight",
+            "revenue": 1.8,
+            "growth": 10.9,
+            "margin": 18.1
+          }
+        ],
+        "regions": [
+          {
+            "name": "Inner Sound",
+            "share": 48
+          },
+          {
+            "name": "Outer Isles",
+            "share": 33
+          },
+          {
+            "name": "Skerry Coast",
+            "share": 19
+          }
+        ],
+        "waterfall": [
+          {
+            "name": "Revenue",
+            "value": 8.4,
+            "type": "total"
+          },
+          {
+            "name": "Crews",
+            "value": -2.9
+          },
+          {
+            "name": "Fuel and ports",
+            "value": -3.4
+          },
+          {
+            "name": "Adj. EBITDA",
+            "value": 2.1,
+            "type": "total"
+          },
+          {
+            "name": "New ships",
+            "value": -1.6
+          },
+          {
+            "name": "Free cash flow",
+            "value": 0.5,
+            "type": "total"
+          }
+        ],
+        "aging": {
+          "buckets": [
+            "Current",
+            "1-30 days",
+            "31-60 days",
+            "61-90 days",
+            "90+ days"
+          ],
+          "bands": [
+            "> $1M",
+            "$100K - $1M",
+            "< $100K"
+          ],
+          "values": [
+            [
+              210,
+              38,
+              9,
+              3,
+              2
+            ],
+            [
+              95,
+              27,
+              8,
+              4,
+              3
+            ],
+            [
+              31,
+              12,
+              5,
+              2,
+              1
+            ]
+          ]
+        }
+      },
+      "copy": {
+        "title": "Harbourline Ferry Network · FY2026 results",
+        "nav": {
+          "wordmark": "HARBOURLINE",
+          "badge": "FY2026",
+          "links": [
+            [
+              "growth",
+              "Growth"
+            ],
+            [
+              "regions",
+              "Routes"
+            ],
+            [
+              "cashflow",
+              "Cash"
+            ]
+          ]
+        },
+        "hero": {
+          "eyebrow": "FY2026 results",
+          "display": "On time.",
+          "lead": [
+            "Revenue of ",
+            {
+              "strong": "$8.4B"
+            },
+            ", up 9.1% on the year, and 96 of 100 departures on time."
+          ],
+          "cta": "See the results",
+          "voiceIdle": "Guided briefing",
+          "voiceLive": "Stop the briefing",
+          "tag": "Harbourline Ferry Network",
+          "scrollCue": "Scroll",
+          "cube": [
+            {
+              "label": "Revenue",
+              "value": "$8.4B",
+              "note": "+9.1% on FY25"
+            },
+            {
+              "label": "Adj. EBITDA",
+              "value": "$2.1B",
+              "note": "25.0% margin"
+            },
+            {
+              "label": "On time",
+              "value": "96.4%",
+              "note": "+1.1 points"
+            }
+          ]
+        },
+        "kpis": [
+          {
+            "key": "revenue",
+            "label": "Revenue",
+            "chart": "spark-revenue"
+          },
+          {
+            "key": "ebitda",
+            "label": "Adj. EBITDA",
+            "chart": "spark-ebitda"
+          },
+          {
+            "key": "onTime",
+            "label": "On-time departures"
+          }
+        ],
+        "growth": {
+          "divider": "Growth",
+          "eyebrow": "01 · Revenue",
+          "headline": "Every quarter beat the one a year before.",
+          "body": [
+            "Summer carried the year: ",
+            {
+              "hl": "$2.5B in the third quarter"
+            },
+            ", the best the network has had."
+          ],
+          "chart": {
+            "title": "Quarterly revenue",
+            "unit": "USD billions · FY25 and FY26"
+          }
+        },
+        "margin": {
+          "eyebrow": "Margin",
+          "headline": "2.8 points in two years.",
+          "body": [
+            "Longer ships and fuller decks took the margin ",
+            {
+              "hl": "from 22.2% to 25.0%"
+            },
+            "."
+          ],
+          "chart": {
+            "title": "Adj. EBITDA margin",
+            "unit": "Percent of revenue"
+          }
+        },
+        "segments": {
+          "divider": "Services",
+          "eyebrow": "02 · Services",
+          "headline": "Three services, one timetable.",
+          "body": [
+            "Passengers bring in $3.9B and keep ",
+            {
+              "hl": "the best margin at 27.5%"
+            },
+            "; freight grew fastest."
+          ],
+          "chart": {
+            "title": "FY26 revenue by service",
+            "unit": "USD billions"
+          }
+        },
+        "regions": {
+          "eyebrow": "03 · Routes",
+          "headline": "Almost half of revenue comes from the Inner Sound.",
+          "body": [
+            "The Outer Isles follow with ",
+            {
+              "hl": "33% of revenue"
+            },
+            "; the Skerry Coast, opened in FY24, brings 19%."
+          ],
+          "chart": {
+            "title": "Revenue by region",
+            "unit": "Share of FY26 revenue"
+          }
+        },
+        "cashflow": {
+          "eyebrow": "04 · Cash",
+          "headline": "From fares to free cash.",
+          "body": [
+            "$8.4B of revenue leaves ",
+            {
+              "hl": "$0.5B of free cash flow"
+            },
+            " after $1.6B for new ships."
+          ],
+          "chart": {
+            "title": "FY26 financial waterfall",
+            "unit": "USD billions"
+          }
+        },
+        "summary": {
+          "eyebrow": "05 · Three years",
+          "headline": "The network in numbers.",
+          "head": [
+            "USD billions",
+            "FY24",
+            "FY25",
+            "FY26",
+            "2-year change"
+          ],
+          "rows": [
+            [
+              "Revenue",
+              "7.2",
+              "7.7",
+              "8.4",
+              "+16.7%"
+            ],
+            [
+              "Adj. EBITDA",
+              "1.6",
+              "1.8",
+              "2.1",
+              "+31.3%"
+            ],
+            [
+              "On-time departures",
+              "94.1%",
+              "95.3%",
+              "96.4%",
+              "+2.3 points"
+            ]
+          ]
+        },
+        "aging": {
+          "eyebrow": "06 · Receivables",
+          "headline": "Customers pay on time.",
+          "body": [
+            "$450M is owed to the network. ",
+            {
+              "hl": "92% is current or less than 30 days late"
+            },
+            "."
+          ],
+          "chart": {
+            "title": "Receivables by invoice size and days overdue",
+            "unit": "USD millions"
+          }
+        },
+        "closing": {
+          "orbit": [
+            {
+              "label": "Revenue",
+              "value": "$8.4B",
+              "note": "+9.1% on FY25"
+            },
+            {
+              "label": "New ships",
+              "value": "−$1.6B",
+              "note": "two hulls",
+              "tone": "neg"
+            },
+            {
+              "label": "Adj. EBITDA",
+              "value": "$2.1B",
+              "note": "25.0% margin"
+            },
+            {
+              "label": "Free cash flow",
+              "value": "$0.5B",
+              "note": "after new ships"
+            }
+          ],
+          "eyebrow": "FY2027 outlook",
+          "headline": "Two more ships in March.",
+          "body": [
+            "Guidance for FY27: revenue of $8.9B to $9.1B and a margin of 25% or better."
+          ],
+          "cta": "Back to the top"
+        },
+        "footer": [
+          "Harbourline Ferry Network · FY2026 results",
+          "Fictional company. All figures invented."
+        ]
+      },
+      "briefing": {
+        "chapters": [
+          {
+            "title": "Overview",
+            "target": "top",
+            "duration": 6.8,
+            "detailDuration": 8.6,
+            "text": "This is the year of the Harbourline network. Revenue reached eight point four billion, up nine percent.",
+            "cues": [
+              {
+                "text": "This is the year of the Harbourline network.",
+                "t0": 0,
+                "t1": 3
+              },
+              {
+                "text": "Revenue reached eight point four billion, up nine percent.",
+                "t0": 3,
+                "t1": 6.6
+              }
+            ],
+            "detail": "A quarter of revenue stayed as EBITDA. Ninety-six of a hundred ships left on time, one more than the year before.",
+            "detailCues": [
+              {
+                "text": "A quarter of revenue stayed as EBITDA.",
+                "t0": 0,
+                "t1": 2.8
+              },
+              {
+                "text": "Ninety-six of a hundred ships left on time, one more than the year before.",
+                "t0": 2.8,
+                "t1": 8.4
+              }
+            ]
+          },
+          {
+            "title": "Growth",
+            "target": "chart-revenue",
+            "duration": 5.4,
+            "detailDuration": 6.4,
+            "text": "Every quarter beat the same quarter of the year before. Summer was the peak.",
+            "cues": [
+              {
+                "text": "Every quarter beat the same quarter of the year before.",
+                "t0": 0,
+                "t1": 3.8
+              },
+              {
+                "text": "Summer was the peak.",
+                "t0": 3.8,
+                "t1": 5.2
+              }
+            ],
+            "detail": "The third quarter brought two and a half billion. The first is still the quietest, at one point seven.",
+            "detailCues": [
+              {
+                "text": "The third quarter brought two and a half billion.",
+                "t0": 0,
+                "t1": 3
+              },
+              {
+                "text": "The first is still the quietest, at one point seven.",
+                "t0": 3,
+                "t1": 6.2
+              }
+            ]
+          },
+          {
+            "title": "Routes",
+            "target": "chart-regions",
+            "duration": 4.6,
+            "detailDuration": 5.2,
+            "text": "The Inner Sound brings in almost half of all revenue.",
+            "cues": [
+              {
+                "text": "The Inner Sound brings in almost half of all revenue.",
+                "t0": 0,
+                "t1": 4.4
+              }
+            ],
+            "detail": "The Outer Isles follow with a third, and the Skerry Coast with nineteen percent.",
+            "detailCues": [
+              {
+                "text": "The Outer Isles follow with a third, and the Skerry Coast with nineteen percent.",
+                "t0": 0,
+                "t1": 5
+              }
+            ]
+          },
+          {
+            "title": "Outlook",
+            "target": "closing",
+            "duration": 5,
+            "detailDuration": 5.8,
+            "text": "Two more ships join in March. That is the briefing. Thank you.",
+            "cues": [
+              {
+                "text": "Two more ships join in March.",
+                "t0": 0,
+                "t1": 2.6
+              },
+              {
+                "text": "That is the briefing. Thank you.",
+                "t0": 2.6,
+                "t1": 4.8
+              }
+            ],
+            "detail": "We expect revenue of about nine billion, and a margin of twenty-five percent or better.",
+            "detailCues": [
+              {
+                "text": "We expect revenue of about nine billion, and a margin of twenty-five percent or better.",
+                "t0": 0,
+                "t1": 5.6
+              }
+            ]
+          }
+        ],
+        "menuTitle": "What would you like to hear?",
+        "lines": {
+          "greeting": {
+            "text": "Good morning. The full briefing, or one section?",
+            "duration": 3.4,
+            "cues": [
+              {
+                "text": "Good morning.",
+                "t0": 0,
+                "t1": 1
+              },
+              {
+                "text": "The full briefing, or one section?",
+                "t0": 1,
+                "t1": 3.2
+              }
+            ]
+          },
+          "anything": {
+            "text": "Anything else?",
+            "duration": 1.2,
+            "cues": [
+              {
+                "text": "Anything else?",
+                "t0": 0,
+                "t1": 1
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

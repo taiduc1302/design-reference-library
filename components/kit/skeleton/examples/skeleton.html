@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skeleton kit: example</title>
+<link rel="stylesheet" href="../../type/type.css">
+<link rel="stylesheet" href="../kit-skeleton.css">
+<style>
+body { margin: 0; padding: 1.5rem; font: 400 1rem/1.5 'Inter', system-ui, sans-serif; color: #1F2733; background: #EEF1F5; }
+main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; max-width: 60rem; margin: 0 auto 1rem; }
+article { padding: 1rem; background: #FFFFFF; border-radius: 8px; }
+article :is(h2, p) { margin: 0; } article h2 { font-size: 0.875rem; color: #566070; font-weight: 500; } article .big { font-size: 2rem; font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; }
+article svg { display: block; width: 100%; height: 48px; margin: 0.5rem 0; }
+p.bar { max-width: 60rem; margin: 0 auto; } button { min-height: 2.5rem; padding: 0 1rem; border: 1px solid #1F2733; border-radius: 6px; background: #FFFFFF; font: inherit; cursor: pointer; }
+</style>
+</head>
+<body>
+<main></main>
+<p class="bar"><button type="button" id="reload">Load again</button></p>
+<script type="module">
+import { showSkeleton } from '../index.mjs';
+const card = ({ name, days, words }) => `<h2>${name}</h2><p class="big">${days} days</p><svg viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 ${24 - days}L50 18L100 ${days}" fill="none" stroke="#1D4ED8" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><p>${words}</p>`;
+const DATA = [{ name: 'North Quay', days: 23, words: 'Closed when the wind from the east is over 14 m/s; the berth is renewed in April.' }, { name: 'Café Pier', days: 4, words: 'Closed for two storms and the work on the ramp.' }, { name: 'Tidewater', days: 1, words: 'Closed on the day of the harbour festival.' }];
+const LIKE = card({ name: 'Name of quay', days: 10, words: 'Two lines of text about the reason for the closed days last winter.' });
+const main = document.querySelector('main'); const cards = DATA.map(() => main.appendChild(document.createElement('article')));
+window.load = (like) => { const ends = cards.map((c) => showSkeleton(c, like ? { like: LIKE } : {})); return () => ends.forEach((end, i) => end(card(DATA[i]))); };
+const hold = new URLSearchParams(location.search).has('hold');
+await document.fonts.ready; window.finish = window.load(true); if (!hold) setTimeout(window.finish, 900);
+document.querySelector('#reload').addEventListener('click', () => { const end = window.load(false); setTimeout(end, 900); });
+document.documentElement.dataset.ready = '1';
+</script>
+</body>
+</html>

@@ -7,9 +7,16 @@
     "dashboard-page": "A complete dashboard or report page: canvas, frame, navigation and visuals.",
     "page-shell": "Page frame with sidebar, header and page navigator into which visuals are placed.",
     "cover-page": "Welcome or cover page with entry buttons.",
+    "print-document": "Letter, report or one-pager for paper and PDF.",
+    "presentation": "Slides with a player.",
+    "diagram": "Boxes and lines: flow, architecture, sequence, quadrant.",
+    "motion": "Movement on a page, its times and rules.",
+    "loading": "What a page shows without data: loading skeleton, empty state, error.",
+    "map": "Geographic or tile map.",
     "chart-line": "Line or trend chart with axes, markers or call-outs.",
     "chart-bar": "Bar or column chart.",
     "chart-other": "Other chart forms: share ring, waffle, waterfall, donut, combo.",
+    "schedule": "Time spans of tasks: Gantt chart, milestones, critical path.",
     "radar": "Radar (spider) chart.",
     "sparkline": "Word-sized trend line without axes.",
     "delta-pill": "Small pill that shows a change against the previous period.",
@@ -20,9 +27,12 @@
     "filter-panel": "Filter pane or slicers.",
     "navigation": "Page navigator, sidebar navigation or anchor menu.",
     "toggle": "View switch, segmented buttons or metric selector.",
+    "overlay": "Tooltip, menu, dialog, toast or command menu.",
+    "form": "Form with fields, checks and errors.",
+    "website": "Public page of a product, a service, a project or a person.",
     "comparison": "Before/after or with/without comparison of one scenario.",
     "hover-detail": "Explanation overlay revealed on hover, keyboard focus or tap.",
-    "map": "Geographic or tile map.",
+    "timeline": "Events in order of time.",
     "tutorial-overlay": "Guided tutorial overlay on top of a page.",
     "scrollytelling": "Scroll-driven narrative page.",
     "narration": "Timed captions, guided tour or briefing playback.",
@@ -31,8 +41,11 @@
     "color-engine": "Palette generator from brand colours.",
     "light-dark": "Light and dark mode values.",
     "typography": "Font families and type scale.",
+    "icon": "Icons as inline SVG.",
+    "data-file": "Numbers from a CSV file: reading, grouping, measures.",
     "logic-helper": "Logic without a visual of its own (selection, formatting, palette maths).",
     "tooling": "Command-line helper run from a library checkout.",
+    "consumer-check": "For the agent that builds in another project: the skill, the report it fills in and the checks of its page.",
     "uncategorised": "Not classified yet: the item has no entry in catalog/library-index.meta.json."
   },
   "items": {
@@ -148,6 +161,8 @@
         "navigation",
         "filter-panel",
         "notifications",
+        "insight-panel",
+        "table",
         "cover-page",
         "chart-line",
         "chart-bar",
@@ -475,7 +490,7 @@
       "limits": [
         "Put class=\"pbi-theme\" on a container; data-mode=\"dark\" switches mode.",
         "Several default pairs fail WCAG contrast for the example inputs (listed in SOURCE.md N-pbi-2); the engine's wcag-aa mode fixes them when selected.",
-        "8 of 30 presets are not specified upstream and were chosen from the same author's Peaches theme (material deviation D4)."
+        "11 of 30 presets are not specified upstream and were chosen from the same author's Peaches theme (material deviation D4)."
       ]
     },
     "design-system-peaches": {
@@ -547,16 +562,70 @@
       ],
       "limits": []
     },
+    "get-flags": {
+      "title": "Country flags",
+      "use_for": "Load the country flags you name as SVG files, or as one module of data: addresses, from a pinned commit of flag-icons (MIT), with their licence. For the flagUrl fields of the ports and for pages of your own.",
+      "not_for": "Languages: a flag stands for a country. Use from an exported copy: it is a tool of the library checkout and is not exported.",
+      "tags": [
+        "tooling"
+      ],
+      "limits": ["Needs the network, or a copy of the flag-icons repository."]
+    },
+    "consumer-skill": {
+      "title": "Consumer skill",
+      "use_for": "Instructions for an agent in another repository: pick an item, read its usage page and look, export, mount, verify, report. Copied into every export.",
+      "not_for": "Work on the library itself: read AGENTS.md of the library for that.",
+      "tags": [
+        "consumer-check"
+      ],
+      "limits": [
+        "Run on Windows only; the scripts use the Python standard library and no shell, but macOS and Linux were not run."
+      ]
+    },
+    "check-consumer-page": {
+      "title": "Consumer page check",
+      "use_for": "Measure a page built from the library at 1440, 390 and 320 px: overflow, Tab reach, focus mark, requests to other origins, console errors, text alternatives, contrast, placeholder text, reduced motion.",
+      "not_for": "A verdict on loading, empty, error and long-text states, on what a text alternative says, or on other browsers and screen readers.",
+      "tags": [
+        "consumer-check"
+      ],
+      "limits": [
+        "Needs Python Playwright with Chromium; without it every check is NOT_RUN (exit code 3).",
+        "Contrast of text on a canvas or inside a picture file is not measured, nor what appears only after a click; content of a frame is NOT_RUN.",
+        "Click handlers added from JavaScript are found only when the element has a pointer cursor; motion drawn from JavaScript is not seen."
+      ],
+      "not_run": [
+        "macOS and Linux",
+        "Firefox and WebKit"
+      ]
+    },
+    "check-consumer-report": {
+      "title": "Consumer report check",
+      "use_for": "Refuse the PASS/FAIL report of a build when a point is missing, unanswered or copied, says PASS without or against the measurement, rests on results of another page, or a licence file of the export is gone; tell a finished report with open points (exit code 4) from a pass (0).",
+      "not_for": "Checking the page: it reads the report, the page-check results and the export manifest only.",
+      "tags": [
+        "consumer-check"
+      ],
+      "limits": [
+        "It cannot tell whether a written answer is true; it compares with the page-check results, the files of the page and the export manifest."
+      ],
+      "not_run": [
+        "macOS and Linux"
+      ]
+    },
     "kit-charts": {
       "title": "Chart kit",
-      "use_for": "Line, bar and column charts, sparklines and change pills for your own data, in the City scorecard look.",
-      "not_for": "Radar, donut, heatmap or area charts; more than one series in a bar chart.",
+      "use_for": "Line, area, bar and column charts, share bars, sparklines and change pills for your own data, in a neutral look (light and dark, no stylesheet needed) or in the City scorecard, Assisted Report or Peaches look; grouped bars, stacked bars, donut, waterfall, calendar heatmap, bullet and scatter charts, neutral or in the City colours.",
+      "not_for": "Radar, matrix heatmap or stacked areas; stacked bars, donut, waterfall, calendar, bullet or scatter charts in the Assisted Report or Peaches look, or column charts there.",
       "tags": [
         "chart-line",
         "chart-bar",
+        "chart-other",
         "sparkline",
         "delta-pill"
       ],
+      "several_upstreams": true,
+      "design_system": "design-system-city",
       "primary": {
         "render": "renderLineChart",
         "mount": "mountLineChart",
@@ -567,7 +636,7 @@
           {
             "value": {
               "style": "city",
-              "title": "On-time departures, North Quay versus the network average, 2017â€“2024",
+              "title": "On-time departures, North Quay versus the network average, 2017–2024",
               "axis": "smart",
               "format": {
                 "decimals": 1,
@@ -581,7 +650,7 @@
           {
             "value": {
               "style": "city",
-              "title": "On-time departures, North Quay versus the network average, 2017â€“2024",
+              "title": "On-time departures, North Quay versus the network average, 2017–2024",
               "axis": "smart",
               "format": {
                 "decimals": 1,
@@ -593,7 +662,9 @@
       },
       "limits": [
         "Sparkline and pill are SVG images: recolour them with options.colors, not CSS.",
-        "Only the City look exists; the Assisted Report and Peaches chart styles are not built.",
+        "Styles (options.style): plain (every chart; the neutral look of the other kits, no stylesheet needed), city (every chart; the default), city-temporal (line), assisted (line, horizontal bars, sparkline), peaches (one-series line, two-series share bars).",
+        "The assisted plot is laid out from measured label widths: a string render estimates them unless options.measure is given; a mounted chart measures.",
+        "Assisted and Peaches charts are recoloured with options.colors, not CSS custom properties.",
         "No fidelity status: a kit is a generalisation of the ports, not a port."
       ],
       "not_run": [
@@ -607,15 +678,21 @@
     },
     "kit-dashboard": {
       "title": "Dashboard kit",
-      "use_for": "Stat cards, page and chart headers, toggle, tile slicer and a scaling report shell for your own data, in the City scorecard look.",
-      "not_for": "Filter, notification or insight panels with free wording, and tables: not built yet.",
+      "use_for": "Stat cards, page and chart headers, toggle, tile slicer, a filter panel (single and multiple choice, Clear, Apply), a notification panel, an insight panel, a data table (sort, filter, pages, selection, cards on narrow screens), a bar list, status dots, a tracker (one mark per day with its state), a progress ring, a timeline, empty states, loading skeletons of every item, and a scaling report shell for your own data, in the City scorecard look.",
+      "not_for": "A table with a filter per column, grouped rows or graphics in cells. The filter panel reports the choice; it does not filter your data. Notifications that need a button. A generated insight: the insight panel shows the sentence you give it.",
       "tags": [
         "kpi-card",
         "page-shell",
         "navigation",
         "toggle",
         "filter-panel",
-        "hover-detail"
+        "notifications",
+        "hover-detail",
+        "table",
+        "ranking",
+        "insight-panel",
+        "timeline",
+        "loading"
       ],
       "primary": {
         "render": "renderReportShell",
@@ -625,7 +702,9 @@
       },
       "limits": [
         "html slots and overlay of the report shell are trusted markup: never pass raw user input.",
+        "The data table, the bar list, the status dot, the tracker, the progress ring, the timeline, the empty state and the skeleton are original code without a port behind them: there is no source to compare them with.",
         "Type is the source report's: 9-12 px in many places.",
+        "Part of the default text colours is the source report's and below 4.5:1; pass contrast: 'aa' for a page that people read.",
         "No fidelity status: a kit is a generalisation of the ports, not a port."
       ],
       "not_run": [
@@ -635,6 +714,357 @@
         "Real Windows contrast theme",
         "Touch devices",
         "Project-specific adoption QA"
+      ]
+    },
+    "kit-schedule": {
+      "title": "Schedule kit",
+      "use_for": "Gantt chart of whole days: work calendar and holidays, finish-to-start links with lag, float and critical path, progress, baseline and milestones, from JSON or from plain text in Mermaid gantt syntax.",
+      "not_for": "Hours, resources, start-to-start links or negative lag. The contract programme itself: check that in a scheduling tool.",
+      "tags": [
+        "schedule"
+      ],
+      "primary": {
+        "render": "renderSchedule",
+        "mount": "mountSchedule",
+        "fixture": "EXAMPLE_SCHEDULE",
+        "host": "fluid"
+      },
+      "limits": [
+        "At most 400 tasks and 30 years; one calendar for all tasks.",
+        "Below 44rem of container width the link lines give way to words.",
+        "Original code without a port behind it."
+      ],
+      "not_run": [
+        "Owner's visual verdict",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "Real Windows contrast theme",
+        "Touch devices",
+        "Comparison with a scheduling program"
+      ]
+    },
+    "kit-overlays": {
+      "title": "Overlay kit",
+      "use_for": "Tooltip, menu button, modal dialog with an answer, tabs, toasts and a searchable command menu, with the keyboard behaviour of the ARIA Authoring Practices, on the native dialog and popover.",
+      "not_for": "Choosing one value (use a native select), submenus, a guided tour.",
+      "tags": [
+        "overlay",
+        "navigation"
+      ],
+      "primary": {
+        "render": "renderTabs",
+        "mount": "mountTabs",
+        "fixture": "EXAMPLE_TABS",
+        "host": "fluid"
+      },
+      "limits": [
+        "Needs the Popover API and :modal (Chrome and Edge 114, Safari 17, Firefox 125).",
+        "html of a tab and content of a dialog are trusted markup.",
+        "Original code without a port behind it."
+      ],
+      "not_run": [
+        "Owner's visual verdict",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "Real Windows contrast theme",
+        "Touch devices"
+      ]
+    },
+    "kit-print": {
+      "title": "Print kit",
+      "use_for": "A letter, a report with contents and numbered sections, or a one-page decision paper from JSON, for paper and PDF: tables with a repeated heading row, figures, photos side by side, notes, page numbers; A4, Letter, A3 or 11 × 17 in, upright or landscape.",
+      "not_for": "Slides; forms to fill in; a contract that needs PDF/UA or PDF/A.",
+      "tags": [
+        "print-document"
+      ],
+      "primary": {
+        "render": "renderDocument",
+        "fixture": "EXAMPLE_ONE_PAGER",
+        "host": "fluid"
+      },
+      "limits": [
+        "The contents list has no page numbers: browsers cannot give them yet.",
+        "The PDF command (scripts/build_document_pdf.py) runs from a library checkout and needs Playwright.",
+        "Original code without a port behind it."
+      ],
+      "not_run": [
+        "Owner's visual verdict",
+        "Firefox and Safari printing",
+        "PDF/UA check",
+        "Printing on paper"
+      ]
+    },
+    "kit-deck": {
+      "title": "Deck kit",
+      "use_for": "A presentation from JSON in nine layouts (title, section, statement, points, steps, number, compare, figure, table) with a player: keys, overview, notes, address per slide. One HTML file or a PDF; readable on a phone.",
+      "not_for": "A file that others edit in PowerPoint; slide animations.",
+      "tags": [
+        "presentation"
+      ],
+      "primary": {
+        "render": "renderDeck",
+        "mount": "mountDeck",
+        "fixture": "EXAMPLE_DECK",
+        "host": "fluid"
+      },
+      "limits": [
+        "The builder (scripts/build_deck.py) runs from a library checkout and needs Playwright; it refuses a slide whose content does not fit.",
+        "Original code without a port behind it."
+      ],
+      "not_run": [
+        "Owner's visual verdict",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "Real Windows contrast theme",
+        "Touch devices"
+      ]
+    },
+    "kit-diagram": {
+      "title": "Diagram kit",
+      "use_for": "Flow and architecture (with lanes), sequence and quadrant diagrams as SVG from JSON or from the common part of Mermaid. The layout is computed without a browser and checked: no box, line or text covers another. The same content follows as text.",
+      "not_for": "Charts of numbers (chart kit), time spans (schedule kit), drawings placed by hand, more than 60 boxes.",
+      "tags": [
+        "diagram"
+      ],
+      "primary": {
+        "render": "renderDiagram",
+        "mount": "mountDiagram",
+        "fixture": "EXAMPLE_FLOW",
+        "host": "fluid"
+      },
+      "limits": [
+        "A drawing keeps its size, so a wide one scrolls sideways on a phone.",
+        "Mermaid: flowchart, sequenceDiagram and quadrantChart without styles, notes and nested groups; anything else is refused with its line.",
+        "Original code without a port behind it."
+      ],
+      "not_run": [
+        "Owner's visual verdict",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "Real Windows contrast theme"
+      ]
+    },
+    "kit-data": {
+      "title": "Data kit",
+      "use_for": "A CSV file as the source of a page: reads separators, units and dates, sums by month, route or any column, rates as sum over sum, the change against the period before; its results are the input of the charts and the table.",
+      "not_for": "Anything visual, workbooks (.xlsx), more than 200,000 rows, joins of several files.",
+      "tags": [
+        "data-file"
+      ],
+      "limits": [
+        "What can be read in two ways stays text and is named in the warnings: print them.",
+        "Times have no zone; a time counts for the day it is written on.",
+        "Original code without a port behind it."
+      ],
+      "not_run": [
+        "Firefox and Safari"
+      ]
+    },
+    "kit-motion": {
+      "title": "Motion kit",
+      "use_for": "Rules, times and curves for motion, a reveal for parts further down a page, and a list that travels to its new order after a sort or a filter.",
+      "not_for": "Decoration, loops, numbers that count up, page transitions.",
+      "tags": [
+        "motion"
+      ],
+      "limits": [
+        "Uses the Web Animations API; a browser without it changes at once.",
+        "Original code without a port behind it."
+      ],
+      "not_run": [
+        "Owner's visual verdict",
+        "Firefox and Safari rendering",
+        "Real Windows contrast theme",
+        "Touch devices"
+      ]
+    },
+    "kit-skeleton": {
+      "title": "Skeleton kit",
+      "use_for": "Loading states with the geometry of the real component: measured from an example or from what is shown now, or drawn on a server from a saved shape.",
+      "not_for": "Loading shorter than about 300 ms; errors and empty states.",
+      "tags": [
+        "loading"
+      ],
+      "primary": {
+        "render": "renderSkeleton",
+        "fixture": "EXAMPLE_SHAPE",
+        "host": "fluid"
+      },
+      "limits": [
+        "A saved shape holds for one width class: lines that break differently on a phone need a second one.",
+        "Original code without a port behind it."
+      ],
+      "not_run": [
+        "Owner's visual verdict",
+        "Firefox and Safari rendering",
+        "Real Windows contrast theme",
+        "Touch devices"
+      ]
+    },
+    "kit-map": {
+      "title": "Map kit",
+      "use_for": "Places, lines and areas from GeoJSON with drag, zoom, keyboard, scale bar, attribution and a list of the places; also as still HTML with an inline SVG.",
+      "not_for": "Drawings with their own coordinates, routing, address search, more than 500 features.",
+      "tags": [
+        "map"
+      ],
+      "primary": {
+        "render": "renderMap",
+        "mount": "mountMap",
+        "fixture": "EXAMPLE_MAP",
+        "host": "fluid"
+      },
+      "limits": [
+        "Without tiles nothing is loaded; with tiles the reader's browser asks the server you name, and attribution is required.",
+        "Shapes across the 180th meridian are not cut.",
+        "Original code without a port behind it."
+      ],
+      "not_run": [
+        "Owner's visual verdict",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "Real Windows contrast theme",
+        "Touch devices",
+        "A public tile server"
+      ]
+    },
+    "kit-tour": {
+      "title": "Tour kit",
+      "use_for": "Steps that show a page to somebody new: one part is lit, a card beside it explains it; keys, focus and a way out are built in.",
+      "not_for": "Help texts that must be there all the time, long manuals, pages in the look of City or Peaches (use their tutorial ports).",
+      "tags": [
+        "tutorial-overlay"
+      ],
+      "primary": {
+        "render": "renderTourCard",
+        "fixture": "EXAMPLE_STEP",
+        "host": "fluid"
+      },
+      "limits": [
+        "At most 12 steps; startTour needs a browser with the dialog element.",
+        "Original code without a port behind it."
+      ],
+      "not_run": [
+        "Owner's visual verdict",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "Real Windows contrast theme",
+        "Touch devices"
+      ]
+    },
+    "kit-forms": {
+      "title": "Forms kit",
+      "use_for": "Forms from plain JSON: text, numbers with units, dates, choices, files and questions that depend on an answer, with checks, errors and an answer from the server. checkForm runs the same check without a page.",
+      "not_for": "Filters of a dashboard (dashboard kit), forms in several steps, repeating groups, rich text.",
+      "tags": [
+        "form"
+      ],
+      "primary": {
+        "render": "renderForm",
+        "mount": "mountForm",
+        "fixture": "EXAMPLE_FORM",
+        "host": "fluid"
+      },
+      "limits": [
+        "At most 60 fields and 300 options in a choice.",
+        "File types are compared by their ending only.",
+        "Without script, questions that depend on an answer are not shown.",
+        "Original code without a port behind it."
+      ],
+      "not_run": [
+        "Owner's visual verdict",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "Real Windows contrast theme",
+        "Touch devices"
+      ]
+    },
+    "kit-site": {
+      "title": "Site kit",
+      "use_for": "A public page from plain JSON: head, hero, figures, rows with pictures, lists, steps, comparison, questions, call and footer; as a string or as a whole HTML file with title, description and link preview. Works without script.",
+      "not_for": "Dashboards (dashboard kit), documents for paper (print kit), shops, blogs with many pages.",
+      "tags": [
+        "website"
+      ],
+      "primary": {
+        "render": "renderSite",
+        "fixture": "EXAMPLE_SITE",
+        "host": "page"
+      },
+      "limits": [
+        "At most 20 sections and 7 links in the head.",
+        "Forms, maps and charts come from the other kits, into a section of the type \"place\".",
+        "Original code without a port behind it."
+      ],
+      "not_run": [
+        "Owner's visual verdict",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "Real Windows contrast theme",
+        "Touch devices"
+      ]
+    },
+    "kit-icons": {
+      "title": "Icon kit",
+      "use_for": "82 named icons (navigation, actions, status, data, objects) as inline SVG strings in the text colour, with or without a text alternative.",
+      "not_for": "Brand marks and logos, illustrations, country flags (get-flags loads those); a state shown by the icon alone.",
+      "tags": [
+        "icon"
+      ],
+      "primary": {
+        "render": "renderIcon",
+        "mount": "mountIcon",
+        "fixture": "EXAMPLE_ICON",
+        "host": "fluid",
+        "render_args": [
+          "input",
+          {
+            "value": {
+              "size": 48,
+              "label": "Ferry"
+            }
+          }
+        ],
+        "mount_args": [
+          "input",
+          {
+            "value": {
+              "size": 48,
+              "label": "Ferry"
+            }
+          }
+        ]
+      },
+      "limits": [
+        "The drawings are those of one Lucide commit; Lucide has renamed icons since, common older names are kept as aliases."
+      ],
+      "not_run": [
+        "Owner's visual verdict",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "Real Windows contrast theme"
+      ]
+    },
+    "kit-type": {
+      "title": "Type kit",
+      "use_for": "Inter as a vendored default typeface with a six-step scale, tabular figures and a slashed zero, so that text has the same width on every machine.",
+      "not_for": "The ports: their text boxes are measured for Segoe UI, Jost or Instrument Sans. Italic text; scripts other than Latin and Cyrillic; Vietnamese.",
+      "tags": [
+        "typography"
+      ],
+      "primary": {
+        "render": "renderTypeSpecimen",
+        "fixture": "EXAMPLE_SPECIMEN",
+        "host": "fluid"
+      },
+      "limits": [
+        "Weights 400 to 700, roman only."
+      ],
+      "not_run": [
+        "Owner's visual verdict",
+        "Firefox and Safari rendering",
+        "Screen-reader pass",
+        "Real Windows contrast theme"
       ]
     }
   }

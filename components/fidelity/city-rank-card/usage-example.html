@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>City rank card - usage example (fictional data)</title>
+<link rel="stylesheet" href="./city-rank-card.css">
+<style>
+  body { margin: 16px; background: #F3F5F8; }
+  .cards { display: flex; flex-wrap: wrap; gap: 12px; }
+  /* 180 x 184 is the source size. The card is 24 px taller than its host: clip it as the report does. */
+  .cards > div { width: 180px; height: 184px; overflow: hidden; border-radius: 10px; }
+</style>
+</head>
+<body>
+<div class="cards" id="cards"></div>
+<script type="module">
+import { mountRankCard } from './city-rank-card.mjs';
+
+// Fictional: five ports of the Harbourline Ferry Network, 2025 (current) and 2024 (previous). Lantern Rock is selected.
+const input = {
+  dimension: 'transit',
+  city: 'Lantern Rock',
+  year: 2025,
+  cities: [
+    { name: 'Port Maren',
+      current: { livability: 63.4, affordability: 38.9, transit: 74.6, emissions: 47.2, greenSpace: 28.1 },
+      previous: { livability: 63.0, affordability: 39.2, transit: 72.8, emissions: 48.1, greenSpace: 27.8 } },
+    { name: 'Skerry Point',
+      current: { livability: 71.8, affordability: 52.4, transit: 81.3, emissions: 39.5, greenSpace: 33.6 },
+      previous: { livability: 69.9, affordability: 51.7, transit: 70.4, emissions: 41.0, greenSpace: 33.9 } },
+    { name: 'Lantern Rock',
+      current: { livability: 58.6, affordability: 31.5, transit: 66.9, emissions: 52.8, greenSpace: 41.2 },
+      previous: { livability: 59.3, affordability: 33.0, transit: 73.5, emissions: 50.2, greenSpace: 40.4 } },
+    { name: 'Ansel Quay',
+      current: { livability: 66.1, affordability: 44.8, transit: 58.2, emissions: 61.4, greenSpace: 19.7 },
+      previous: { livability: 64.5, affordability: 46.3, transit: 57.7, emissions: 63.9, greenSpace: 19.7 } },
+    { name: 'Brightwater',
+      current: { livability: 69.0, affordability: 36.2, transit: 77.0, emissions: 44.1, greenSpace: 36.8 },
+      previous: { livability: 70.2, affordability: 35.1, transit: 75.1, emissions: 43.6, greenSpace: 35.5 } },
+  ],
+};
+
+// One card per dimension from the same list of cities.
+const views = ['transit', 'livability', 'affordability', 'emissions', 'greenSpace'].map((dimension) => {
+  const host = document.querySelector('#cards').appendChild(document.createElement('div'));
+  return mountRankCard(host, { ...input, dimension });
+});
+// views[0].update(nextInput) re-renders and counts up again; views[0].destroy() stops the count and removes the listeners.
+</script>
+</body>
+</html>

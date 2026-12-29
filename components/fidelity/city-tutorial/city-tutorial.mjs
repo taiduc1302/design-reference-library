@@ -266,13 +266,18 @@ export const SOURCE = Object.freeze({
 });
 
 // ------------------------------------------------------------------ model
+/** The page's tutorial; only own keys count, so "constructor" or "toString" are unknown pages like any other. */
+function tutorialFor(page) {
+  if (typeof page !== 'string' || !Object.hasOwn(TUTORIALS, page)) throw new RangeError(`page must be one of ${Object.keys(TUTORIALS).join(', ')}`);
+  return TUTORIALS[page];
+}
+
 /**
  * @param {{page: keyof TUTORIALS, step?: number}} input  step is 1-based (default 1)
  */
 export function computeTutorialStep(input) {
   if (!input || typeof input !== 'object') throw new TypeError('input must be an object');
-  const t = TUTORIALS[input.page];
-  if (!t) throw new RangeError(`page must be one of ${Object.keys(TUTORIALS).join(', ')}`);
+  const t = tutorialFor(input.page);
   const n = input.step ?? 1;
   if (!Number.isInteger(n) || n < 1 || n > t.count) throw new RangeError(`step must be an integer from 1 to ${t.count}`);
   const s = t.steps[n - 1];
@@ -347,8 +352,9 @@ function renderBlock(b) {
 let counter = 0;
 
 /** One measure's card (the HTML Content visual's content): step label, title, lead, blocks, progress bar. */
-export function renderTutorialCard(measureKey, { idPrefix } = {}) {
-  const def = MEASURE_DEFS[measureKey];
+export function renderTutorialCard(measureKey, options = {}) {
+  const { idPrefix } = options ?? {};
+  const def = Object.hasOwn(MEASURE_DEFS, measureKey) ? MEASURE_DEFS[measureKey] : null;
   if (!def) throw new RangeError(`unknown measure ${measureKey}`);
   const id = idStem(idPrefix, `ctu-${++counter}`);
   return `<div class="ctu-card${def.wide ? ' ctu-card--wide' : ''}" data-measure="${e(measureKey)}">`
@@ -410,7 +416,8 @@ const KEYS_HINT = 'Tutorial dialog. Right and left arrow keys move between steps
  * @param {{page: string, step?: number}} input
  * @param {{idPrefix?: string, layout?: 'canvas' | 'sheet'}} [options]
  */
-export function renderTutorialStep(input, { idPrefix, layout = 'canvas' } = {}) {
+export function renderTutorialStep(input, options = {}) {
+  const { idPrefix, layout = 'canvas' } = options ?? {};
   const m = computeTutorialStep(input);
   if (layout !== 'canvas' && layout !== 'sheet') throw new RangeError('layout must be canvas or sheet');
   const id = idStem(idPrefix, `ctu-${++counter}`);
@@ -427,20 +434,22 @@ export function renderTutorialStep(input, { idPrefix, layout = 'canvas' } = {}) 
 // ------------------------------------------------------------------ behaviour
 const FOCUS_ALIAS = { start: 'next' };
 const mounted = new WeakSet(); // tutorial layers that a live mount owns
+const holding = []; // layers that hold the focus of their document, the last one entered at the end
 
 /**
  * Opens the tutorial of a report page over `target` (an element covering the 1280 x 720 canvas; it is made
  * position: relative if static). At 1000 px visual width and above the steps sit at their report positions,
  * scaled with the target; below, each step is a bottom sheet (SOURCE.md D6).
  * Other content of the target stays; a server-rendered step in it (renderTutorialStep) is replaced.
+ * With `focus: false` the step is shown without taking the focus: keys and focus stay with the page until the reader
+ * enters it. Of several open tutorials the last one entered holds the focus.
  * @param {Element} target
  * @param {{page: string, step?: number, onClose?: Function, onStep?: Function, targetsFor?: Function,
  *          trigger?: Element, layout?: 'auto'|'canvas'|'sheet', idPrefix?: string, focus?: boolean}} options
  */
 export function mountTutorial(target, options = {}) {
   if (!target || typeof target.append !== 'function' || !target.ownerDocument) throw new TypeError('target must be a DOM element');
-  const t = TUTORIALS[options.page];
-  if (!t) throw new RangeError(`page must be one of ${Object.keys(TUTORIALS).join(', ')}`);
+  const t = tutorialFor(options.page);
   const layoutOption = options.layout ?? 'auto';
   if (!['auto', 'canvas', 'sheet'].includes(layoutOption)) throw new RangeError('layout must be auto, canvas or sheet');
   const doc = target.ownerDocument;
@@ -466,6 +475,9 @@ export function mountTutorial(target, options = {}) {
   const status = root.querySelector('.ctu-sr[role="status"]');
   let marked = null;
   let open = true;
+  const leave = () => { const i = holding.indexOf(root); if (i >= 0) holding.splice(i, 1); };
+  const enter = () => { leave(); holding.push(root); dialog.setAttribute('aria-modal', 'true'); };
+  const holds = () => open && holding.filter((layer) => layer.ownerDocument === doc).at(-1) === root;
 
   function fit() {
     const visual = target.getBoundingClientRect().width;
@@ -496,7 +508,7 @@ export function mountTutorial(target, options = {}) {
     if (same) {
       same.focus({ preventScroll: true });
       if (announce) status.textContent = `${model.kicker}: ${model.title}`;
-    } else {
+    } else if (holds()) { // the page may turn the steps of a tutorial that the reader has not entered
       dialog.focus({ preventScroll: true });
     }
     mark(model);
@@ -507,6 +519,7 @@ export function mountTutorial(target, options = {}) {
   function teardown() {
     if (!open) return false;
     open = false;
+    leave();
     ro?.disconnect();
     doc.removeEventListener('keydown', onKey, true);
     doc.removeEventListener('focusin', onFocusIn);
@@ -519,9 +532,10 @@ export function mountTutorial(target, options = {}) {
 
   function close(reason = 'api') {
     const n = index;
+    const held = holds(); // without it the focus is somewhere in the page and stays there
     if (!teardown()) return;
     options.onClose?.({ reason, page: options.page, step: n });
-    if (trigger && trigger.isConnected && typeof trigger.focus === 'function') trigger.focus();
+    if (held && trigger && trigger.isConnected && typeof trigger.focus === 'function') trigger.focus();
   }
 
   const api = {
@@ -542,6 +556,7 @@ export function mountTutorial(target, options = {}) {
   function onClick(event) {
     const btn = event.target.closest?.('.ctu-btn');
     if (!btn || !root.contains(btn)) return;
+    enter(); // Safari does not focus a clicked button
     const { action, kind } = btn.dataset;
     if (action === 'close') close(kind === 'finish' ? 'finish' : 'close');
     else if (action === 'next') api.next({ focusKind: kind, announce: true });
@@ -553,7 +568,7 @@ export function mountTutorial(target, options = {}) {
   }
 
   function onKey(event) {
-    if (!open) return;
+    if (!holds() || event.altKey || event.ctrlKey || event.metaKey) return; // Alt+Left is the browser's way back
     const inside = root.contains(doc.activeElement) || doc.activeElement === doc.body || doc.activeElement == null;
     if (!inside) return;
     const focusKind = doc.activeElement?.dataset?.kind ?? null;
@@ -580,7 +595,9 @@ export function mountTutorial(target, options = {}) {
   }
 
   function onFocusIn(event) {
-    if (open && !root.contains(event.target)) dialog.focus({ preventScroll: true });
+    if (!open) return;
+    if (root.contains(event.target)) enter();
+    else if (holds()) dialog.focus({ preventScroll: true });
   }
 
   const ro = typeof win?.ResizeObserver === 'function' ? new win.ResizeObserver(() => fit()) : null;
@@ -590,7 +607,8 @@ export function mountTutorial(target, options = {}) {
   doc.addEventListener('keydown', onKey, true);
   doc.addEventListener('focusin', onFocusIn);
   const first = computeTutorialStep({ page: options.page, step: index });
-  if (options.focus !== false) dialog.focus({ preventScroll: true });
+  if (options.focus !== false) { enter(); dialog.focus({ preventScroll: true }); }
+  else dialog.setAttribute('aria-modal', 'false'); // until it is entered, screen readers may read the page around it
   mark(first);
   options.onStep?.(first);
   return api;

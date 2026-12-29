@@ -112,6 +112,23 @@ export function ident(value, path, { fallback } = {}) {
   return s;
 }
 
+const stems = new Map();
+/**
+ * Stem of the ids an item writes (`aria-labelledby` and the like): `opts.idPrefix` when given (letters,
+ * digits, "-" and "_", starting with a letter), otherwise `<name>-<n>` with a counter per name, so that two
+ * items on one page never share an id.
+ */
+export function idPrefixOf(opts, name) {
+  const given = opts?.idPrefix;
+  if (given === null || given === undefined) {
+    const n = (stems.get(name) ?? 0) + 1;
+    stems.set(name, n);
+    return `${name}-${n}`;
+  }
+  if (typeof given !== 'string' || !/^[A-Za-z][\w-]{0,63}$/.test(given)) throw new KitInputError('opts.idPrefix', 'an id stem (a letter, then letters, digits, "-" or "_"; at most 64 characters)', given);
+  return given;
+}
+
 // ---------------------------------------------------------------- URLs and colours
 /** Link targets: https:, http:, mailto:, site-relative paths, `#fragment` and `?query`. Anything else → null. */
 export function safeLinkUrl(url) {
@@ -133,14 +150,47 @@ export function color(value, path) {
   throw new KitInputError(path, 'a colour such as "#0066CC" or "rgb(0, 102, 204)"', value);
 }
 
-/** Merge caller colour roles over an item's defaults; unknown roles and invalid colours are rejected. */
-export function palette(defaults, overrides, path = 'opts.palette') {
+// ---------------------------------------------------------------- contrast
+export const CONTRAST_MODES = Object.freeze(['author', 'aa']);
+/**
+ * The `contrast` option: 'author' (default: the source report's colours) or 'aa' (every text reaches 4.5:1 on
+ * the item's own surfaces; colours in kit-contrast.css). Returns the attribute an item's root carries for it.
+ */
+export function contrastAttr(opts) {
+  return oneOf(opts?.contrast, CONTRAST_MODES, 'opts.contrast', 'author') === 'aa' ? " data-kd-contrast='aa'" : '';
+}
+
+/** Red, green, blue (0–255) and alpha of a colour that `color()` accepts. */
+function channels(value) {
+  if (value[0] === '#') {
+    const h = value.length <= 5 ? value.slice(1).replace(/./g, '$&$&') : value.slice(1);
+    const [r, g, b, a = 255] = h.match(/../g).map((x) => parseInt(x, 16));
+    return [r, g, b, a / 255];
+  }
+  const [r, g, b, a = 1] = value.match(/\d*\.?\d+/g).map(Number);
+  return [r, g, b, a];
+}
+const luminance = (rgb) => rgb.map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+/** WCAG contrast ratio (1–21) of two colours; a translucent `text` colour is laid over `background` first. */
+export function contrastRatio(text, background = '#FFFFFF') {
+  const back = channels(color(background, 'background')).slice(0, 3);
+  const [r, g, b, a] = channels(color(text, 'text'));
+  const [x, y] = [luminance([r, g, b].map((v, i) => a * v + (1 - a) * back[i])), luminance(back)];
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+
+/**
+ * Merge caller colour roles over an item's defaults; unknown roles and invalid colours are rejected. With
+ * `contrast: 'aa'` a role of the caller must reach 4.5:1 on white too: the roles colour text, and carry white text.
+ */
+export function palette(defaults, overrides, path = 'opts.palette', opts = {}) {
   if (overrides === null || overrides === undefined) return defaults;
   object(overrides, path);
   const out = { ...defaults };
   for (const [role, value] of Object.entries(overrides)) {
     if (!Object.hasOwn(defaults, role)) throw new KitInputError(`${path}.${role}`, `one of the colour roles ${Object.keys(defaults).join(', ')}`, role);
     out[role] = color(value, `${path}.${role}`);
+    if (opts.contrast === 'aa' && contrastRatio(out[role]) < 4.5) throw new KitInputError(`${path}.${role}`, `at least 4.5:1 on white with contrast 'aa' (it is ${(Math.floor(contrastRatio(out[role]) * 100) / 100).toFixed(2)}:1)`, value);
   }
   return out;
 }
@@ -216,25 +266,33 @@ const px = (v, path) => `${number(v, path, { min: 1, max: 4000 })}px`;
 /**
  * Wrap an item for use outside a report shell: the port's style scope (`.cty`) and a box with the HTML Content
  * visual's defaults (16 px text, line-height 1.5 — MEASURED in the port). `bare: true` returns the fragment
- * for composition inside a shell frame or another kit root.
+ * for composition inside a shell frame or another kit root (which then carries the `contrast` attribute).
  */
 export function host(html, { item, scope = 'cty', bare = false, width, height, boxClass = '' } = {}, opts = {}) {
+  const contrast = contrastAttr(opts);
   if (opts.bare ?? bare) return html;
   const w = opts.width ?? width;
   const h = opts.height ?? height;
   const style = [w == null ? '' : `--kd-w:${px(w, 'opts.width')}`, h == null ? '' : `--kd-h:${px(h, 'opts.height')}`].filter(Boolean).join(';');
-  return `<div class='${scope} kd' data-kd-item='${item}'><div class='kd-box${boxClass ? ` ${boxClass}` : ''}'${style ? ` style='${style}'` : ''}>${html}</div></div>`;
+  return `<div class='${scope} kd' data-kd-item='${item}'${contrast}><div class='kd-box${boxClass ? ` ${boxClass}` : ''}'${style ? ` style='${style}'` : ''}>${html}</div></div>`;
 }
 
 // ---------------------------------------------------------------- mounting
 /** Render into `target` and return `{ update(nextInput), destroy() }`. `wire(target)` may return an unwire function. */
-export function mountItem(target, render, input, opts = {}, wire) {
+export function mountItem(target, render, input, opts = {}, wire, { keepFocus = false } = {}) {
   if (!target || typeof target.replaceChildren !== 'function') throw new TypeError('target must be a DOM element');
   let current = input;
+  let stem = null;
   const paint = () => {
+    // `keepFocus`: controls carry data-kd-focus; after a re-render the same control has the focus again.
+    const active = keepFocus ? target.ownerDocument.activeElement : null;
+    const key = active && target.contains(active) ? active.getAttribute('data-kd-focus') : null;
     const tpl = target.ownerDocument.createElement('template');
-    tpl.innerHTML = render(current, opts); // every caller value is escaped by the render function
+    tpl.innerHTML = render(current, stem === null ? opts : { ...opts, idPrefix: stem }); // every caller value is escaped by the render function
     target.replaceChildren(tpl.content);
+    // The ids of the first paint stay: a later paint must not hand out new ones.
+    if (keepFocus && stem === null) stem = target.querySelector('[data-kd-stem]')?.getAttribute('data-kd-stem') ?? null;
+    if (key !== null) [...target.querySelectorAll('[data-kd-focus]')].find((el) => el.getAttribute('data-kd-focus') === key)?.focus();
   };
   paint();
   const unwire = wire ? wire(target, opts) : null;

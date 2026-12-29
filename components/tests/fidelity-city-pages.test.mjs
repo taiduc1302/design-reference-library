@@ -190,3 +190,143 @@ test('two reports on one page can have their own ids', () => {
     assert.equal(a.replaceAll('a-c', 'c'), renderCityReport(state).replaceAll('a-c', 'c'), `${page}: only the ids change`);
   }
 });
+
+test('two reports on one page share no id: frame, sidebar art, tile art, cover and titles included', () => {
+  const ids = (html) => [...html.matchAll(/\sid=["']([^"']+)["']/g)].map((m) => m[1]);
+  const refs = (html) => [...html.matchAll(/(?:aria-labelledby=["']|=["']url\(#)([^"' )]+)/g)].map((m) => m[1]);
+  let framed = 0;
+  for (const page of REPORT_PAGES) {
+    for (const panel of [null, 'filter', 'notifications']) {
+      const state = { ...REPORT_BASE, page, panel };
+      const plain = renderCityReport(state);
+      const a = renderCityReport(state, { idPrefix: 'a' }); const b = renderCityReport(state, { idPrefix: 'b' });
+      assert.deepEqual(ids(a).filter((id) => ids(b).includes(id)), [], `${page} ${panel}: ids shared by two reports`);
+      assert.deepEqual(ids(a).filter((id) => ids(plain).includes(id)), [], `${page} ${panel}: ids shared with a report without a prefix`);
+      for (const ref of refs(a)) assert.ok(ids(a).includes(ref), `${page} ${panel}: ${ref} points at an id of its own report`);
+      assert.equal(new Set(ids(a)).size, ids(a).length, `${page} ${panel}: an id twice in one report`);
+      assert.equal(a.replaceAll('a-c', 'c'), plain.replaceAll('a-c', 'c'), `${page} ${panel}: only the ids change`);
+      if (ids(plain).includes('cty-sb-field')) framed += 1;
+    }
+  }
+  assert.ok(framed >= 12, 'the pages with a frame were looked at');
+  // Text of the caller is never taken for an id: it cannot hold a quote after escaping.
+  const named = { ...REPORT_BASE, page: 'Performance', city: REPORT_BASE.data.cities[0].city, welcomeText: " id='cty-clip' " };
+  assert.equal(renderCityReport({ ...named, page: 'Welcome' }, { idPrefix: 'a' }).includes("id=&#39;cty-clip&#39;"), renderCityReport({ ...named, page: 'Welcome' }).includes("id=&#39;cty-clip&#39;"));
+});
+
+test('two Executive Summary pages on one page can have their own ids', () => {
+  const ids = (html) => [...html.matchAll(/\sid=["']([^"']+)["']/g)].map((m) => m[1]);
+  const plain = renderExecutiveSummary(BASE);
+  const a = renderExecutiveSummary(BASE, { idPrefix: 'a' });
+  assert.ok(ids(plain).length >= 8);
+  assert.deepEqual(ids(a).filter((id) => ids(plain).includes(id)), []);
+  assert.equal(a.replaceAll('a-cty-', 'cty-'), plain, 'only the ids change');
+  assert.equal(renderExecutiveSummary(BASE, {}), plain, 'no prefix: the markup of before');
+});
+
+test('report: a missing state or data model is named in the error; the Welcome page needs no data', () => {
+  const data = { cities: [{ city: 'Port Maren' }], rows: [{ city: 'Port Maren', year: 2024, LivabilityComposite: 60, HousingAffordabilityIndex: 40, TransitScore: 70, GreenSpacePct: 30, EmissionsIndex: 45 }] };
+  for (const bad of [undefined, null, 'Ranking', 7]) {
+    assert.throws(() => renderCityReport(bad), { name: 'TypeError', message: 'state must be an object' }, String(bad));
+  }
+  for (const page of ['Executive Summary', 'Performance', 'Ranking', 'Temporal Analysis', '10 Year Overview']) {
+    for (const broken of [undefined, null, {}, { cities: data.cities }, { rows: data.rows }, { cities: 'x', rows: [] }]) {
+      assert.throws(() => renderCityReport({ page, data: broken }), { name: 'TypeError', message: 'state.data must have cities and rows arrays' }, `${page} ${JSON.stringify(broken)}`);
+    }
+    assert.equal(typeof renderCityReport({ page, data }, { animate: false }), 'string');
+  }
+  assert.ok(renderCityReport({ page: 'Welcome' }).includes("data-report-page='Welcome'"));
+  assert.ok(renderCityReport({}).includes("data-report-page='Welcome'"), 'no page: Welcome');
+  assert.equal(renderCityReport({ page: 'Welcome', panel: 'filter' }), renderCityReport({ page: 'Welcome' }), 'the Welcome page has no panel');
+  assert.equal(renderCityReport({ page: 'Ranking', data }, null), renderCityReport({ page: 'Ranking', data }), 'null options are no options');
+});
+
+import { computeReportWarnings, mountCityReport } from '../fidelity/city-dashboard/city-report.mjs';
+import { mountExecutiveSummary as mountSummary } from '../fidelity/city-dashboard/city-dashboard.mjs';
+
+const PAGES_WITH_DATA = REPORT_PAGES.filter((p) => p !== 'Welcome');
+const twoPorts = (years, more = {}) => ({ cities: [{ city: 'Port Maren' }, { city: 'Skerry Point' }], rows: years.flatMap((year, i) => ['Port Maren', 'Skerry Point'].map((city, j) => (
+  { city, year, LivabilityComposite: 60 + i + j, HousingAffordabilityIndex: 40 + j, TransitScore: 70 - j, GreenSpacePct: 30, EmissionsIndex: 45 + j }))), ...more });
+const plainHost = () => { const h = { html: '', replaceChildren(c) { h.html = c?.html ?? ''; }, querySelector: () => null, querySelectorAll: () => [], contains: () => false, addEventListener() {}, removeEventListener() {},
+  ownerDocument: { activeElement: null, addEventListener() {}, removeEventListener() {}, defaultView: null, createElement: () => ({ content: {}, set innerHTML(html) { this.content.html = html; } }) } }; return h; };
+
+test('report: every page draws its frame for a city without rows, the 10 Year Overview too (CRP-2)', () => {
+  const data = { ...twoPorts([2015, 2024]), cities: [{ city: 'Port Maren' }, { city: 'Skerry Point' }, { city: 'Lantern Rock' }] };
+  for (const page of PAGES_WITH_DATA) for (const city of ['Lantern Rock', 'Atlantis']) {
+    const html = renderCityReport({ page, data, city });
+    assert.ok(html.includes(`>${city}<`), `${page} ${city}`);
+    assert.doesNotMatch(html, /NaN|undefined/, page);
+  }
+  const table = renderCityReport({ page: '10 Year Overview', data, city: 'Lantern Rock' });
+  assert.match(table, /<th scope='row'[^>]*>2024<\/th>/);
+  const later = renderCityReport({ page: '10 Year Overview', data: twoPorts([2026, 2027]), city: 'Port Maren' });
+  assert.match(later, /<th scope='row'[^>]*>2027<\/th>/, 'years outside the sparkline range: the cells stay empty');
+});
+
+test('report: rows and filters that are plainly wrong throw and name the field (CRP-5)', () => {
+  const good = { page: 'Performance', data: twoPorts([2015, 2024]), city: 'Port Maren', year: 2024 };
+  const row = (more) => ({ ...good, data: { ...good.data, rows: [{ ...good.data.rows[0], ...more }, ...good.data.rows.slice(1)] } });
+  const cases = [[row({ TransitScore: '70' }), 'TypeError', 'state.data.rows[0].TransitScore must be a finite number or null'], [row({ city: ' ' }), 'TypeError', 'state.data.rows[0].city must be a non-empty string'],
+    [row({ year: 2015.5 }), 'TypeError', 'state.data.rows[0].year must be an integer year'], [{ ...good, data: { ...good.data, cities: [null] } }, 'TypeError', 'state.data.cities[0].city must be a non-empty string'],
+    [{ ...good, year: '2024' }, 'TypeError', 'state.year must be an integer year'], [{ ...good, periodYear: '2024' }, 'TypeError', 'state.periodYear must be an integer year'],
+    [{ ...good, metricOrder: 7 }, 'RangeError', 'state.metricOrder must be an integer from 0 to 4']];
+  for (const page of PAGES_WITH_DATA) for (const [state, name, message] of cases) assert.throws(() => renderCityReport({ ...state, page }), { name, message }, `${page}: ${message}`);
+  assert.throws(() => mountCityReport(null, good), { name: 'TypeError', message: 'target must be a DOM element' });
+  const h = plainHost(); const report = mountCityReport(h, good, null); const before = h.html;
+  assert.throws(() => report.update({ year: '2024' }), TypeError);
+  assert.equal(report.state.year, 2024, 'a refused update changes nothing');
+  assert.equal(h.html, before);
+  report.update({ page: 'Ranking' });
+  assert.match(h.html, /data-report-page='Ranking'/);
+});
+
+test('report: computeReportWarnings names what the pages draw without a word (CRP-3, CRP-4, CRP-5)', () => {
+  const data = twoPorts([2015, 2024]);
+  const state = { page: 'Performance', data, city: 'Port Maren', year: 2024 };
+  assert.deepEqual(computeReportWarnings({ page: 'Welcome' }), []);
+  for (const page of PAGES_WITH_DATA) assert.deepEqual(computeReportWarnings({ ...state, page }), [], page);
+  for (const [name, s] of Object.entries(REPORT_STATES)) assert.deepEqual(computeReportWarnings({ ...s, allYearsLabel: 'All' }), [], name);
+  const calendar = /^no year is selected: the scores are the mean of all years, but the header prints the current calendar year, \d{4}\./;
+  for (const page of ['Executive Summary', 'Performance', 'Ranking']) assert.match(computeReportWarnings({ ...state, page, year: null })[0], calendar, page);
+  for (const page of ['Temporal Analysis', '10 Year Overview']) assert.deepEqual(computeReportWarnings({ ...state, page, year: null }), [], `${page} prints the period`);
+  const seven = computeReportWarnings({ ...state, page: 'Temporal Analysis', data: twoPorts([2021, 2022, 2027]) });
+  assert.deepEqual(seven, ['the data runs from 2021 to 2027, but fixed texts and axes say 2015 to 2024 ("Period: 2015-2024", "over 10 years", "of 10 years above avg"), and the change is measured between these two years.']);
+  assert.deepEqual(computeReportWarnings({ ...state, city: 'Atlantis' }), ['city "Atlantis" is not in data.cities: its visuals are empty, and a gap is the average with a minus sign.']);
+  assert.deepEqual(computeReportWarnings({ ...state, year: 2030 }), ['year 2030 has no row in data.rows: the visuals are empty.']);
+  assert.throws(() => computeReportWarnings(null), { name: 'TypeError', message: 'state must be an object' });
+});
+
+test('report: the header of the three yearly pages can print a text for "all years" (CRP-3)', () => {
+  const state = { data: twoPorts([2015, 2024]), city: 'Port Maren' };
+  for (const page of ['Executive Summary', 'Performance', 'Ranking']) {
+    const year = (more) => renderCityReport({ ...state, page, ...more }).match(/Year:<\/span>\s*<span[^>]*>([^<]*)</)[1];
+    assert.equal(year(), String(new Date().getFullYear()), `${page}: source behaviour`);
+    assert.equal(year({ allYearsLabel: 'All years' }), 'All years', page);
+  }
+});
+
+test('report: a report and an Executive Summary mounted on one page share no id (EXS-3)', () => {
+  const ids = (h) => [...h.html.matchAll(/\sid=["']([^"']+)["']/g)].map((m) => m[1]);
+  const state = { page: 'Executive Summary', data: twoPorts([2015, 2024]), city: 'Port Maren', year: 2024 };
+  const a = plainHost(); const b = plainHost();
+  mountSummary(a, state); mountCityReport(b, state);
+  assert.ok(ids(a).length >= 8 && ids(b).length >= 8);
+  assert.deepEqual(ids(a).filter((id) => ids(b).includes(id)), []);
+});
+
+test('report: the cover art is the markup of the page author, and must be a string (CRP-7)', () => {
+  const page = (coverArt) => renderCityReport({ page: 'Welcome' }, { coverArt });
+  assert.ok(page('<svg id="mine"></svg>').includes('<svg id="mine"></svg>'));
+  assert.equal(page(null), page(undefined));
+  for (const bad of [5, {}, ['<svg/>']]) assert.throws(() => page(bad), { name: 'TypeError', message: 'coverArt must be a string of SVG markup' });
+});
+
+import * as reportPages from '../fidelity/city-dashboard/city-report.mjs';
+test('report pages: the exported page functions take null options (OPT-1)', () => {
+  for (const [name, state] of [['Performance', { page: 'Performance' }], ['Ranking', { page: 'Ranking' }], ['Temporal', { page: 'Temporal Analysis' }], ['Overview', { page: '10 Year Overview' }], ['Welcome', { page: 'Welcome' }]]) {
+    const render = reportPages[`render${name}Page`]; const input = { ...REPORT_BASE, ...state }; const plain = (html) => html.replace(/\b(crd|cpk|cnp|cdc|crk)-\d+/g, '$1');
+    assert.equal(plain(render(input, null)), plain(render(input)), name);
+  }
+  const open = { ...REPORT_BASE, page: 'Ranking', panel: 'filter' };
+  assert.equal(reportPages.renderPanel(open, 'Ranking', null), reportPages.renderPanel(open, 'Ranking'));
+});

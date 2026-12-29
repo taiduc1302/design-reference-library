@@ -117,6 +117,72 @@ test('invalid input fails loudly instead of rendering placeholders', () => {
   assert.throws(() => computeKpiRowModel({ ...BASE_INPUT, sourceLabel: undefined }), /sourceLabel/);
 });
 
+test('amounts, counts and years outside their range are refused (KPI-6)', () => {
+  const set = (path, value) => {
+    const copy = structuredClone(BASE_INPUT);
+    const keys = path.split('.');
+    keys.slice(0, -1).reduce((o, k) => o[k], copy)[keys.at(-1)] = value;
+    return copy;
+  };
+  for (const path of ['production.tonnes', 'production.previousTonnes', 'production.leader.tonnes', 'exports.usd', 'exports.previousUsd', 'exports.leader.usd',
+    'imports.usd', 'imports.previousUsd', 'imports.leader.usd', 'tradeVolume.exportTonnes', 'tradeVolume.importTonnes', 'production.producingCountries']) {
+    assert.throws(() => computeKpiRowModel(set(path, -1)), { name: 'RangeError', message: `${path} must not be negative` }, path);
+    assert.doesNotThrow(() => computeKpiRowModel(set(path, 0)), path);
+  }
+  assert.throws(() => computeKpiRowModel(set('production.producingCountries', 8.5)), { name: 'TypeError', message: 'production.producingCountries must be a whole number' });
+  for (const path of ['productionYear', 'tradeYear']) {
+    assert.throws(() => computeKpiRowModel(set(path, 2024.5)), { name: 'TypeError', message: `${path} must be an integer year` });
+    assert.throws(() => computeKpiRowModel(set(path, 0)), { name: 'RangeError', message: `${path} must be 1 or later` });
+    assert.throws(() => computeKpiRowModel(set(path, -2024)), { name: 'RangeError', message: `${path} must be 1 or later` });
+    assert.throws(() => computeKpiRowModel(set(path, '2024')), { name: 'TypeError', message: `${path} must be a finite number` });
+  }
+  // The author's figures and the stress fixtures are inside every range.
+  for (const input of [BASE_INPUT, ...Object.values(STRESS_INPUTS)]) assert.doesNotThrow(() => computeKpiRowModel(input));
+});
+
+test('a second tap closes the explanation although the touch screen leaves :hover and focus on the tile (TCH-1)', async () => {
+  const { toggleExplanation } = await import('../fidelity/peaches-kpi-row/peaches-kpi-row.mjs');
+  assert.equal(typeof toggleExplanation, 'function');
+  const tile = () => ({
+    attrs: {}, getAttribute(n) { return this.attrs[n] ?? null; }, hasAttribute(n) { return n in this.attrs; },
+    setAttribute(n, v) { this.attrs[n] = v; }, removeAttribute(n) { delete this.attrs[n]; },
+  });
+  const [a, b] = [tile(), tile()];
+  const open = () => [a, b].filter((x) => x.attrs['data-explain'] || x.attrs['data-dismissed']);
+  assert.equal(toggleExplanation(open(), a), true); // first tap
+  assert.deepEqual(a.attrs, { 'data-explain': 'true' });
+  assert.equal(toggleExplanation(open(), a), false); // second tap: closed, and :hover / :focus are switched off for this tile
+  assert.deepEqual(a.attrs, { 'data-dismissed': 'true' });
+  assert.equal(toggleExplanation(open(), a), true); // third tap opens it again
+  assert.deepEqual(a.attrs, { 'data-explain': 'true' });
+  toggleExplanation(open(), a);
+  assert.equal(toggleExplanation(open(), b), true); // another tile: the first one is clean again
+  assert.deepEqual([a.attrs, b.attrs], [{}, { 'data-explain': 'true' }]);
+  // The City pages use the same function with their own attribute.
+  const c = tile();
+  toggleExplanation([c], c, 'data-open'); toggleExplanation([c], c, 'data-open');
+  assert.deepEqual(c.attrs, { 'data-dismissed': 'true' });
+
+  // Every stylesheet that reveals on :hover or :focus has the rule that data-dismissed switches them off.
+  const { readFile } = await import('node:fs/promises');
+  const css = async (path) => (await readFile(new URL(`../fidelity/${path}`, import.meta.url), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
+  const kpi = await css('peaches-kpi-row/peaches-kpi-row.css');
+  assert.match(kpi, /\.wop-kpi \.wop-card\[data-dismissed\] \.wop-ov,\s*\.wop-kpi \.wop-hero\[data-dismissed\] \.wop-hov \{ opacity: 0; pointer-events: none; \}/);
+  assert.ok(kpi.indexOf('[data-dismissed]') > kpi.indexOf('.wop-hero[data-explain="true"] .wop-hov'), 'the rule must come after the reveal rules (same specificity)');
+  const tower = await css('peaches-trade-tower/peaches-trade-tower.css');
+  assert.match(tower, /\.wtt \.wtt-row\[data-dismissed\] \.wtt-tip \{ opacity: 0; pointer-events: none; \}/);
+  assert.ok(tower.indexOf('[data-dismissed]') > tower.indexOf('.wtt-row[data-explain="true"] .wtt-tip'));
+  const page = await css('peaches-dashboard/peaches-dashboard.css');
+  for (const [tileSel, panel] of [['.wti-root', '.wti-over'], ['.wmh-card', '.wmh-ov'], ['.wk-card', '.wk-ov'], ['.wf-mini', '.wf-over'], ['.wv-wrap', '.wv-over']]) {
+    assert.ok(page.includes(`.wopd ${tileSel}[data-dismissed] ${panel}`), `${tileSel}: no data-dismissed rule`);
+    assert.ok(page.lastIndexOf(`.wopd ${tileSel}[data-dismissed] ${panel}`) > page.lastIndexOf(`[data-explain='true'] ${panel}`), `${tileSel}: rule before its reveal rule`);
+  }
+  const city = await css('city-dashboard/city-dashboard.css');
+  assert.match(city, /\.cty-card\[data-dismissed\] \.cty-flip:hover \.cty-flip__face[^{]*\{ transform: none; \}/);
+  const report = await css('city-dashboard/city-report.css');
+  assert.ok(report.includes('.cty-disclose[data-dismissed] .cty-ov:hover .cty-ov__tip') && report.includes('.cty-disclose[data-dismissed]:focus-visible .cty-ov__content'));
+});
+
 test('zero previous values follow DIVIDE(...,0) and show 0 change', () => {
   const m = computeKpiRowModel({ ...BASE_INPUT, exports: { ...BASE_INPUT.exports, previousUsd: 0 } });
   assert.equal(m._EDF, '+0.0%');
@@ -129,5 +195,102 @@ test('unique ids per instance keep aria references valid', () => {
   assert.notEqual(id(a), id(b));
   for (const ref of a.matchAll(/aria-(?:labelledby|describedby)="([^"]+)"/g)) {
     assert.ok(a.includes(`id="${ref[1]}"`), `missing target for ${ref[1]}`);
+  }
+});
+
+// ---- 2026-12-25: image paths, label and alias values, null options (KPI-3, KPI-4, KPI-5)
+
+test('safeImageUrl: a path that a browser would read as another host is dropped', () => {
+  // A browser reads "\" as "/" and drops tabs and line breaks inside a URL, so each of these is //evil.example/x.png.
+  for (const url of ['/\\evil.example/x.png', '/\\\\evil.example/x.png', './\\evil.example/x.png', '\\\\evil.example\\x.png',
+    '/\t/evil.example/x.png', '/\n/evil.example/x.png', 'https://good.example\\@evil.example/x.png', 'img\\..\\x.png']) {
+    assert.equal(safeImageUrl(url), null, JSON.stringify(url));
+  }
+  assert.equal(new URL('/\\evil.example/x.png', 'https://site.example/page').host, 'evil.example', 'the reason for the rule');
+});
+
+test('safeImageUrl: a bare relative path is a relative path (KPI-3), and everyday URLs still pass', () => {
+  for (const url of ['img/flag.png', 'flag.png', 'assets/flags/tidewater-union.svg', './img/flag.png', '../img/flag.png', '/img/flag.png',
+    '/x.png?a=b#c', 'https://example.org/a.png', 'data:image/png;base64,AAAA', 'data:image/svg+xml,%3Csvg%3E%3C/svg%3E']) {
+    assert.equal(safeImageUrl(url), url, url);
+  }
+  assert.equal(safeImageUrl('  img/flag.png  '), 'img/flag.png');
+  for (const url of ['javascript:alert(1)', 'JaVaScRiPt:alert(1)', 'vbscript:x', 'http://example.org/a.png', '//host/x.png', 'data:text/html,x',
+    'img/a:b.png', ':x', '', null, undefined, 42, {}]) {
+    assert.equal(safeImageUrl(url), null, JSON.stringify(url));
+  }
+});
+
+test('a leader named like a member of Object.prototype keeps its name', () => {
+  for (const name of ['constructor', 'toString', '__proto__']) {
+    const html = renderPeachesKpiRow({ ...BASE_INPUT, exports: { ...BASE_INPUT.exports, leader: { ...BASE_INPUT.exports.leader, name } } }, { idPrefix: 'p' });
+    assert.ok(html.includes(name));
+    assert.doesNotMatch(html, /native code|\[object/);
+  }
+});
+
+test('labels and aliases: a wrong value is refused with its path, a missing one takes the default (KPI-4)', () => {
+  assert.throws(() => computeKpiRowModel({ ...BASE_INPUT, labels: { hero: 7 } }), { name: 'TypeError', message: /labels\.hero must be a string/ });
+  assert.throws(() => computeKpiRowModel({ ...BASE_INPUT, labels: { volume: { a: 1 } } }), /labels\.volume must be a string/);
+  assert.throws(() => computeKpiRowModel({ ...BASE_INPUT, labels: 'x' }), /labels must be an object/);
+  assert.throws(() => computeKpiRowModel({ ...BASE_INPUT, aliases: { [BASE_INPUT.exports.leader.name]: { a: 1 } } }), /aliases\[.+\] must be a string/);
+  assert.throws(() => computeKpiRowModel({ ...BASE_INPUT, aliases: [] }), /aliases must be an object/);
+  const html = renderPeachesKpiRow({ ...BASE_INPUT, labels: { hero: null, heroUnit: undefined, exports: 'SHIPPED' } }, { idPrefix: 'k4' });
+  assert.ok(!/\bnull\b|undefined|\[object Object\]/.test(html), 'no "null", "undefined" or "[object Object]" in the markup');
+  assert.ok(html.includes('GLOBAL PRODUCTION') && html.includes('TONNES') && html.includes('SHIPPED'));
+  // An empty string is a caller's choice (no text), not a missing value.
+  assert.ok(!renderPeachesKpiRow({ ...BASE_INPUT, labels: { volume: '' } }, { idPrefix: 'k4b' }).includes('>VOLUME<'));
+  assert.equal(renderPeachesKpiRow({ ...BASE_INPUT, labels: {}, aliases: {} }, { idPrefix: 'same' }), renderPeachesKpiRow(BASE_INPUT, { idPrefix: 'same' }));
+});
+
+test('options: null and undefined mean no options (KPI-5)', () => {
+  const strip = (html) => html.replace(/wop-kpi-\d+/g, 'wop-kpi-N');
+  assert.equal(strip(renderPeachesKpiRow(BASE_INPUT, null)), strip(renderPeachesKpiRow(BASE_INPUT)));
+  assert.equal(strip(renderPeachesKpiRow(BASE_INPUT, undefined)), strip(renderPeachesKpiRow(BASE_INPUT, {})));
+  assert.throws(() => renderPeachesKpiRow(BASE_INPUT, { idPrefix: 'a b' }), TypeError);
+});
+
+// ------------------------------------------------------------------ FMT-1: rounding of large numbers
+import * as KPI from '../fidelity/peaches-kpi-row/peaches-kpi-row.mjs';
+
+test('rounding: above ten million the decimal digits decide, and no exponent is printed (FMT-1, CPI-2)', () => {
+  assert.equal(KPI.formatFixed(123456789, '0.0'), '123456789.0'); // was 123456789.1
+  assert.equal(KPI.formatFixed(12345678.25, '0.0'), '12345678.3');
+  assert.equal(KPI.formatFixed(12345678.35, '0.0'), '12345678.4');
+  assert.equal(KPI.formatFixed(-987654321.449, '0.#'), '-987654321.4');
+  assert.equal(KPI.formatFixed(600000000.004, '0.##'), '600000000');
+  assert.equal(KPI.formatFixed(9876543210, '#,##0'), '9,876,543,210');
+  assert.equal(KPI.formatFixed(2 ** 53, '0'), '9007199254740992');
+  assert.deepEqual(['0', '0.0', '0.#', '0.##', '#,##0'].map((p) => KPI.formatFixed(1e21, p)),
+    ['1000000000000000000000', '1000000000000000000000.0', '1000000000000000000000', '1000000000000000000000', '1,000,000,000,000,000,000,000']);
+  // Against integer arithmetic on the printed digits.
+  const digits = (value, decimals) => {
+    const [whole, fraction = ''] = String(value).split('.');
+    const kept = BigInt(whole + fraction.padEnd(decimals, '0').slice(0, decimals)) + ((fraction[decimals] ?? '0') >= '5' ? 1n : 0n);
+    return Number(kept) / 10 ** decimals;
+  };
+  let seed = 7;
+  const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32);
+  for (let i = 0; i < 40000; i += 1) {
+    const value = Number((1e7 + random() * 10 ** (8 + (i % 5))).toFixed(i % 4));
+    const decimals = i % 3;
+    assert.equal(KPI.roundHalfAway(value, decimals), digits(value, decimals), `${value} to ${decimals} decimals`);
+  }
+});
+
+test('rounding: a scaled number above 2 ** 53 keeps its digits (FMT-1)', () => {
+  assert.equal(KPI.formatFixed(8476029729936272, '0.##'), '8476029729936272');
+  assert.equal(KPI.formatFixed(95381923979148.27, '0.##'), '95381923979148.27');
+  assert.equal(KPI.formatFixed(915593250398524.1, '0.0'), '915593250398524.1');
+  assert.equal(KPI.roundHalfAway(1000000000000000.5, 6), 1000000000000000.5);
+  assert.equal(KPI.roundHalfAway(-95381923979148.25, 1), -95381923979148.3);
+  // A number that already has the printed decimals prints as it is, up to 1e15.
+  let seed = 11;
+  const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32);
+  for (let i = 0; i < 30000; i += 1) {
+    const decimals = 1 + (i % 2);
+    const text = String(Number(((1 + 8 * random()) * 10 ** (12 + (i % 3))).toFixed(decimals)));
+    const kept = (text.split('.')[1] ?? '').length;
+    if (kept <= decimals) assert.equal(KPI.formatFixed(Number(text), decimals === 1 ? '0.#' : '0.##'), text);
   }
 });

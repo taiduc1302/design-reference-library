@@ -1,7 +1,404 @@
 {
   "compared_with": "components/fidelity (ports in this repository)",
   "threshold": "max channel difference > 24 counts as a differing pixel",
+  "self_check": [
+    {
+      "check": "overflow: every box that overflows on purpose is reported, a deliberate scroll region is not",
+      "pass": true,
+      "detail": "missed [], wrongly reported []"
+    },
+    {
+      "check": "contrast: known colour pairs are measured as they are",
+      "pass": true,
+      "detail": "{'grey on white': 2.85, 'black on white': 21.0, \"white on the author's red\": 4.14, 'half-transparent white on black': 5.28, 'opacity of an ancestor': 5.28, 'on a sibling drawing': 16.7, 'svg text': 2.85, 'scrolled out of sight': 2.85}"
+    },
+    {
+      "check": "long word: text that runs out of its box is reported, text that is cut or breaks is not",
+      "pass": true,
+      "detail": "['x: text of runs-out 240 px out of its box']"
+    },
+    {
+      "check": "focus: a missing, a pale and a partial mark are told from a visible one",
+      "pass": true,
+      "detail": "{'none': (0.0, 1.0), 'pale': (0.0, 2.79), 'dot': (0.38, 21.0), 'dark': (2.07, 5.57), 'inset': (1.93, 5.57), 'gap': (2.2, 5.57)}"
+    }
+  ],
+  "contrast_aa": [
+    {
+      "page": "items",
+      "width": 1440,
+      "texts": 791,
+      "hovered_controls": 8,
+      "lowest": 4.61,
+      "lowest_text": "base input: Filter rows",
+      "below_4_5": []
+    },
+    {
+      "page": "items",
+      "width": 390,
+      "texts": 879,
+      "hovered_controls": 0,
+      "lowest": 4.61,
+      "lowest_text": "missingAndLong input: Filter rows",
+      "below_4_5": []
+    },
+    {
+      "page": "ferry-dashboard",
+      "width": 1440,
+      "texts": 86,
+      "hovered_controls": 4,
+      "lowest": 5.57,
+      "lowest_text": "card-punctuality strong: Gap:",
+      "below_4_5": []
+    },
+    {
+      "page": "ferry-dashboard",
+      "width": 390,
+      "texts": 80,
+      "hovered_controls": 0,
+      "lowest": 5.2,
+      "lowest_text": "header font-weight: 600; color: #0066CC;: Punctuality",
+      "below_4_5": []
+    },
+    {
+      "page": "ferry-dashboard-filter-pane",
+      "width": 1440,
+      "texts": 23,
+      "hovered_controls": 2,
+      "lowest": 9.61,
+      "lowest_text": "under the pointer: panel kd-check__text: Kestrel Sound",
+      "below_4_5": [],
+      "pane_shades": 0
+    },
+    {
+      "page": "ferry-dashboard-filter-pane",
+      "width": 390,
+      "texts": 23,
+      "hovered_controls": 0,
+      "lowest": 10.67,
+      "lowest_text": "panel font-size:11px;color:rgba(255,255,255,0.65);font-weight:400;: Choose routes and a season",
+      "below_4_5": []
+    },
+    {
+      "page": "ferry-dashboard-notification-pane",
+      "width": 1440,
+      "texts": 27,
+      "hovered_controls": 0,
+      "lowest": 5.01,
+      "lowest_text": "panel cnp-label: Tip",
+      "below_4_5": []
+    },
+    {
+      "page": "ferry-dashboard-notification-pane",
+      "width": 390,
+      "texts": 27,
+      "hovered_controls": 0,
+      "lowest": 5.01,
+      "lowest_text": "panel cnp-label: Tip",
+      "below_4_5": []
+    }
+  ],
+  "focus_aa": [
+    {
+      "page": "items",
+      "width": 1440,
+      "controls": 24,
+      "weakest": 4.33,
+      "weak": []
+    },
+    {
+      "page": "items",
+      "width": 390,
+      "controls": 23,
+      "weakest": 4.33,
+      "weak": []
+    },
+    {
+      "page": "ferry-dashboard",
+      "width": 1440,
+      "controls": 10,
+      "weakest": 3.93,
+      "weak": []
+    },
+    {
+      "page": "ferry-dashboard",
+      "width": 390,
+      "controls": 10,
+      "weakest": 3.48,
+      "weak": []
+    },
+    {
+      "page": "ferry-dashboard-filter-pane",
+      "width": 1440,
+      "controls": 4,
+      "weakest": 5.12,
+      "weak": []
+    },
+    {
+      "page": "ferry-dashboard-filter-pane",
+      "width": 390,
+      "controls": 4,
+      "weakest": 5.12,
+      "weak": []
+    },
+    {
+      "page": "ferry-dashboard-notification-pane",
+      "width": 1440,
+      "controls": 1,
+      "weakest": 6.08,
+      "weak": []
+    },
+    {
+      "page": "ferry-dashboard-notification-pane",
+      "width": 390,
+      "controls": 1,
+      "weakest": 6.08,
+      "weak": []
+    }
+  ],
   "equivalence": [
+    {
+      "case": "insight-panel/performance",
+      "item": "insight-panel",
+      "state": "base",
+      "size": [
+        471,
+        210
+      ],
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
+    {
+      "case": "insight-panel/performance",
+      "item": "insight-panel",
+      "state": "strong",
+      "size": [
+        471,
+        210
+      ],
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
+    {
+      "case": "insight-panel/performance",
+      "item": "insight-panel",
+      "state": "uneven",
+      "size": [
+        471,
+        210
+      ],
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
+    {
+      "case": "insight-panel/performance",
+      "item": "insight-panel",
+      "state": "marrowdale",
+      "size": [
+        471,
+        210
+      ],
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
+    {
+      "case": "insight-panel/performance",
+      "item": "insight-panel",
+      "state": "noCity",
+      "size": [
+        471,
+        210
+      ],
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
+    {
+      "case": "insight-panel/performance",
+      "item": "insight-panel",
+      "state": "longName",
+      "size": [
+        471,
+        210
+      ],
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
+    {
+      "case": "notification-panel/complete",
+      "item": "notification-panel",
+      "state": "base",
+      "size": [
+        280,
+        720
+      ],
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
+    {
+      "case": "notification-panel/complete",
+      "item": "notification-panel",
+      "state": "oneAlert",
+      "size": [
+        280,
+        720
+      ],
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
+    {
+      "case": "notification-panel/complete",
+      "item": "notification-panel",
+      "state": "longNames",
+      "size": [
+        280,
+        720
+      ],
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
+    {
+      "case": "notification-panel/page-2",
+      "item": "notification-panel",
+      "state": "base",
+      "size": [
+        280,
+        720
+      ],
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
+    {
+      "case": "notification-panel/page-2",
+      "item": "notification-panel",
+      "state": "declining",
+      "size": [
+        280,
+        720
+      ],
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
+    {
+      "case": "notification-panel/page-2",
+      "item": "notification-panel",
+      "state": "allCities",
+      "size": [
+        280,
+        720
+      ],
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
+    {
+      "case": "notification-panel/insights",
+      "item": "notification-panel",
+      "state": "base",
+      "size": [
+        280,
+        720
+      ],
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
+    {
+      "case": "notification-panel/insights",
+      "item": "notification-panel",
+      "state": "three",
+      "size": [
+        280,
+        720
+      ],
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
+    {
+      "case": "notification-panel/insights",
+      "item": "notification-panel",
+      "state": "allCities",
+      "size": [
+        280,
+        720
+      ],
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
+    {
+      "case": "notification-panel/insights",
+      "item": "notification-panel",
+      "state": "longName",
+      "size": [
+        280,
+        720
+      ],
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
+    {
+      "case": "notification-panel/city-pane",
+      "item": "notification-panel",
+      "state": "base",
+      "size": [
+        1280,
+        720
+      ],
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
+    {
+      "case": "notification-panel/city-pane",
+      "item": "notification-panel",
+      "state": "allCities",
+      "size": [
+        1280,
+        720
+      ],
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
+    {
+      "case": "filter-panel/city-pane",
+      "item": "filter-panel",
+      "state": "base",
+      "size": [
+        1280,
+        720
+      ],
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
+    {
+      "case": "filter-panel/city-pane",
+      "item": "filter-panel",
+      "state": "base-focus",
+      "size": [
+        1280,
+        720
+      ],
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
+    {
+      "case": "filter-panel/city-pane",
+      "item": "filter-panel",
+      "state": "allCities",
+      "size": [
+        1280,
+        720
+      ],
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
+    {
+      "case": "filter-panel/city-pane",
+      "item": "filter-panel",
+      "state": "longLabels",
+      "size": [
+        1280,
+        720
+      ],
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
     {
       "case": "stat-card/livability",
       "item": "stat-card",
@@ -791,8 +1188,9 @@
       "motion": "no-preference",
       "page_overflow_x": 0,
       "outside_host": [],
-      "ellipsised_spans": 30,
-      "items": 27,
+      "ellipsised_spans": 45,
+      "in_scroll_region": 94,
+      "items": 89,
       "transitions": [
         "0.4s"
       ],
@@ -806,8 +1204,9 @@
       "motion": "reduce",
       "page_overflow_x": 0,
       "outside_host": [],
-      "ellipsised_spans": 30,
-      "items": 27,
+      "ellipsised_spans": 45,
+      "in_scroll_region": 94,
+      "items": 89,
       "transitions": [
         "0s"
       ],
@@ -821,8 +1220,9 @@
       "motion": "no-preference",
       "page_overflow_x": 0,
       "outside_host": [],
-      "ellipsised_spans": 30,
-      "items": 27,
+      "ellipsised_spans": 45,
+      "in_scroll_region": 80,
+      "items": 89,
       "transitions": [
         "0.4s"
       ],
@@ -836,8 +1236,9 @@
       "motion": "reduce",
       "page_overflow_x": 0,
       "outside_host": [],
-      "ellipsised_spans": 30,
-      "items": 27,
+      "ellipsised_spans": 45,
+      "in_scroll_region": 80,
+      "items": 89,
       "transitions": [
         "0s"
       ],
@@ -851,8 +1252,9 @@
       "motion": "no-preference",
       "page_overflow_x": 0,
       "outside_host": [],
-      "ellipsised_spans": 30,
-      "items": 27,
+      "ellipsised_spans": 45,
+      "in_scroll_region": 87,
+      "items": 89,
       "transitions": [
         "0.4s"
       ],
@@ -866,8 +1268,9 @@
       "motion": "reduce",
       "page_overflow_x": 0,
       "outside_host": [],
-      "ellipsised_spans": 30,
-      "items": 27,
+      "ellipsised_spans": 45,
+      "in_scroll_region": 87,
+      "items": 89,
       "transitions": [
         "0s"
       ],
@@ -881,8 +1284,9 @@
       "motion": "no-preference",
       "page_overflow_x": 0,
       "outside_host": [],
-      "ellipsised_spans": 30,
-      "items": 27,
+      "ellipsised_spans": 45,
+      "in_scroll_region": 0,
+      "items": 89,
       "transitions": [
         "0.4s"
       ],
@@ -896,8 +1300,9 @@
       "motion": "reduce",
       "page_overflow_x": 0,
       "outside_host": [],
-      "ellipsised_spans": 30,
-      "items": 27,
+      "ellipsised_spans": 45,
+      "in_scroll_region": 0,
+      "items": 89,
       "transitions": [
         "0s"
       ],
@@ -911,8 +1316,9 @@
       "motion": "no-preference",
       "page_overflow_x": 0,
       "outside_host": [],
-      "ellipsised_spans": 30,
-      "items": 27,
+      "ellipsised_spans": 45,
+      "in_scroll_region": 0,
+      "items": 89,
       "transitions": [
         "0.4s"
       ],
@@ -926,8 +1332,9 @@
       "motion": "reduce",
       "page_overflow_x": 0,
       "outside_host": [],
-      "ellipsised_spans": 30,
-      "items": 27,
+      "ellipsised_spans": 45,
+      "in_scroll_region": 0,
+      "items": 89,
       "transitions": [
         "0s"
       ],
@@ -942,6 +1349,7 @@
       "page_overflow_x": 0,
       "outside_host": [],
       "ellipsised_spans": 8,
+      "in_scroll_region": 0,
       "items": 14,
       "transitions": [
         "0.4s"
@@ -957,6 +1365,7 @@
       "page_overflow_x": 0,
       "outside_host": [],
       "ellipsised_spans": 8,
+      "in_scroll_region": 0,
       "items": 14,
       "transitions": [
         "0s"
@@ -972,6 +1381,7 @@
       "page_overflow_x": 0,
       "outside_host": [],
       "ellipsised_spans": 8,
+      "in_scroll_region": 0,
       "items": 14,
       "transitions": [
         "0.4s"
@@ -987,6 +1397,7 @@
       "page_overflow_x": 0,
       "outside_host": [],
       "ellipsised_spans": 8,
+      "in_scroll_region": 0,
       "items": 14,
       "transitions": [
         "0s"
@@ -1002,6 +1413,7 @@
       "page_overflow_x": 0,
       "outside_host": [],
       "ellipsised_spans": 8,
+      "in_scroll_region": 0,
       "items": 14,
       "transitions": [
         "0.4s"
@@ -1017,6 +1429,7 @@
       "page_overflow_x": 0,
       "outside_host": [],
       "ellipsised_spans": 8,
+      "in_scroll_region": 0,
       "items": 14,
       "transitions": [
         "0s"
@@ -1032,6 +1445,7 @@
       "page_overflow_x": 0,
       "outside_host": [],
       "ellipsised_spans": 8,
+      "in_scroll_region": 0,
       "items": 14,
       "transitions": [
         "0.4s"
@@ -1047,6 +1461,7 @@
       "page_overflow_x": 0,
       "outside_host": [],
       "ellipsised_spans": 8,
+      "in_scroll_region": 0,
       "items": 14,
       "transitions": [
         "0s"
@@ -1062,6 +1477,7 @@
       "page_overflow_x": 0,
       "outside_host": [],
       "ellipsised_spans": 8,
+      "in_scroll_region": 0,
       "items": 14,
       "transitions": [
         "0.4s"
@@ -1077,6 +1493,7 @@
       "page_overflow_x": 0,
       "outside_host": [],
       "ellipsised_spans": 8,
+      "in_scroll_region": 0,
       "items": 14,
       "transitions": [
         "0s"
@@ -1092,6 +1509,7 @@
       "page_overflow_x": 0,
       "outside_host": [],
       "ellipsised_spans": 17,
+      "in_scroll_region": 0,
       "items": 15,
       "transitions": [
         "0.4s"
@@ -1107,6 +1525,7 @@
       "page_overflow_x": 0,
       "outside_host": [],
       "ellipsised_spans": 17,
+      "in_scroll_region": 0,
       "items": 15,
       "transitions": [
         "0s"
@@ -1122,6 +1541,7 @@
       "page_overflow_x": 0,
       "outside_host": [],
       "ellipsised_spans": 17,
+      "in_scroll_region": 0,
       "items": 15,
       "transitions": [
         "0.4s"
@@ -1137,6 +1557,7 @@
       "page_overflow_x": 0,
       "outside_host": [],
       "ellipsised_spans": 17,
+      "in_scroll_region": 0,
       "items": 15,
       "transitions": [
         "0s"
@@ -1152,6 +1573,7 @@
       "page_overflow_x": 0,
       "outside_host": [],
       "ellipsised_spans": 17,
+      "in_scroll_region": 0,
       "items": 15,
       "transitions": [
         "0.4s"
@@ -1167,6 +1589,7 @@
       "page_overflow_x": 0,
       "outside_host": [],
       "ellipsised_spans": 17,
+      "in_scroll_region": 0,
       "items": 15,
       "transitions": [
         "0s"
@@ -1182,6 +1605,7 @@
       "page_overflow_x": 0,
       "outside_host": [],
       "ellipsised_spans": 17,
+      "in_scroll_region": 0,
       "items": 15,
       "transitions": [
         "0.4s"
@@ -1197,6 +1621,7 @@
       "page_overflow_x": 0,
       "outside_host": [],
       "ellipsised_spans": 17,
+      "in_scroll_region": 0,
       "items": 15,
       "transitions": [
         "0s"
@@ -1212,6 +1637,7 @@
       "page_overflow_x": 0,
       "outside_host": [],
       "ellipsised_spans": 17,
+      "in_scroll_region": 0,
       "items": 15,
       "transitions": [
         "0.4s"
@@ -1227,6 +1653,7 @@
       "page_overflow_x": 0,
       "outside_host": [],
       "ellipsised_spans": 17,
+      "in_scroll_region": 0,
       "items": 15,
       "transitions": [
         "0s"
@@ -1242,6 +1669,7 @@
       "page_overflow_x": 0,
       "outside_host": [],
       "ellipsised_spans": 8,
+      "in_scroll_region": 0,
       "items": 12,
       "transitions": [
         "0.4s"
@@ -1257,6 +1685,7 @@
       "page_overflow_x": 0,
       "outside_host": [],
       "ellipsised_spans": 8,
+      "in_scroll_region": 0,
       "items": 12,
       "transitions": [
         "0s"
@@ -1272,6 +1701,7 @@
       "page_overflow_x": 0,
       "outside_host": [],
       "ellipsised_spans": 8,
+      "in_scroll_region": 0,
       "items": 12,
       "transitions": [
         "0.4s"
@@ -1287,6 +1717,7 @@
       "page_overflow_x": 0,
       "outside_host": [],
       "ellipsised_spans": 8,
+      "in_scroll_region": 0,
       "items": 12,
       "transitions": [
         "0s"
@@ -1302,6 +1733,7 @@
       "page_overflow_x": 0,
       "outside_host": [],
       "ellipsised_spans": 8,
+      "in_scroll_region": 0,
       "items": 12,
       "transitions": [
         "0.4s"
@@ -1317,6 +1749,7 @@
       "page_overflow_x": 0,
       "outside_host": [],
       "ellipsised_spans": 8,
+      "in_scroll_region": 0,
       "items": 12,
       "transitions": [
         "0s"
@@ -1332,6 +1765,7 @@
       "page_overflow_x": 0,
       "outside_host": [],
       "ellipsised_spans": 8,
+      "in_scroll_region": 0,
       "items": 12,
       "transitions": [
         "0.4s"
@@ -1347,6 +1781,7 @@
       "page_overflow_x": 0,
       "outside_host": [],
       "ellipsised_spans": 8,
+      "in_scroll_region": 0,
       "items": 12,
       "transitions": [
         "0s"
@@ -1362,6 +1797,7 @@
       "page_overflow_x": 0,
       "outside_host": [],
       "ellipsised_spans": 8,
+      "in_scroll_region": 0,
       "items": 12,
       "transitions": [
         "0.4s"
@@ -1377,12 +1813,353 @@
       "page_overflow_x": 0,
       "outside_host": [],
       "ellipsised_spans": 8,
+      "in_scroll_region": 0,
       "items": 12,
       "transitions": [
         "0s"
       ],
       "errors": [],
       "external_requests": [],
+      "pass": true
+    },
+    {
+      "page": "ferry-dashboard-filter-pane",
+      "width": 1440,
+      "motion": "no-preference",
+      "page_overflow_x": 0,
+      "outside_host": [],
+      "ellipsised_spans": 8,
+      "in_scroll_region": 0,
+      "items": 18,
+      "transitions": [
+        "0.4s"
+      ],
+      "errors": [],
+      "external_requests": [],
+      "pass": true
+    },
+    {
+      "page": "ferry-dashboard-filter-pane",
+      "width": 1440,
+      "motion": "reduce",
+      "page_overflow_x": 0,
+      "outside_host": [],
+      "ellipsised_spans": 8,
+      "in_scroll_region": 0,
+      "items": 18,
+      "transitions": [
+        "0s"
+      ],
+      "errors": [],
+      "external_requests": [],
+      "pass": true
+    },
+    {
+      "page": "ferry-dashboard-filter-pane",
+      "width": 1024,
+      "motion": "no-preference",
+      "page_overflow_x": 0,
+      "outside_host": [],
+      "ellipsised_spans": 8,
+      "in_scroll_region": 0,
+      "items": 18,
+      "transitions": [
+        "0.4s"
+      ],
+      "errors": [],
+      "external_requests": [],
+      "pass": true
+    },
+    {
+      "page": "ferry-dashboard-filter-pane",
+      "width": 1024,
+      "motion": "reduce",
+      "page_overflow_x": 0,
+      "outside_host": [],
+      "ellipsised_spans": 8,
+      "in_scroll_region": 0,
+      "items": 18,
+      "transitions": [
+        "0s"
+      ],
+      "errors": [],
+      "external_requests": [],
+      "pass": true
+    },
+    {
+      "page": "ferry-dashboard-filter-pane",
+      "width": 768,
+      "motion": "no-preference",
+      "page_overflow_x": 0,
+      "outside_host": [],
+      "ellipsised_spans": 8,
+      "in_scroll_region": 0,
+      "items": 18,
+      "transitions": [
+        "0.4s"
+      ],
+      "errors": [],
+      "external_requests": [],
+      "pass": true
+    },
+    {
+      "page": "ferry-dashboard-filter-pane",
+      "width": 768,
+      "motion": "reduce",
+      "page_overflow_x": 0,
+      "outside_host": [],
+      "ellipsised_spans": 8,
+      "in_scroll_region": 0,
+      "items": 18,
+      "transitions": [
+        "0s"
+      ],
+      "errors": [],
+      "external_requests": [],
+      "pass": true
+    },
+    {
+      "page": "ferry-dashboard-filter-pane",
+      "width": 390,
+      "motion": "no-preference",
+      "page_overflow_x": 0,
+      "outside_host": [],
+      "ellipsised_spans": 8,
+      "in_scroll_region": 0,
+      "items": 18,
+      "transitions": [
+        "0.4s"
+      ],
+      "errors": [],
+      "external_requests": [],
+      "pass": true
+    },
+    {
+      "page": "ferry-dashboard-filter-pane",
+      "width": 390,
+      "motion": "reduce",
+      "page_overflow_x": 0,
+      "outside_host": [],
+      "ellipsised_spans": 8,
+      "in_scroll_region": 0,
+      "items": 18,
+      "transitions": [
+        "0s"
+      ],
+      "errors": [],
+      "external_requests": [],
+      "pass": true
+    },
+    {
+      "page": "ferry-dashboard-filter-pane",
+      "width": 320,
+      "motion": "no-preference",
+      "page_overflow_x": 0,
+      "outside_host": [],
+      "ellipsised_spans": 8,
+      "in_scroll_region": 0,
+      "items": 18,
+      "transitions": [
+        "0.4s"
+      ],
+      "errors": [],
+      "external_requests": [],
+      "pass": true
+    },
+    {
+      "page": "ferry-dashboard-filter-pane",
+      "width": 320,
+      "motion": "reduce",
+      "page_overflow_x": 0,
+      "outside_host": [],
+      "ellipsised_spans": 8,
+      "in_scroll_region": 0,
+      "items": 18,
+      "transitions": [
+        "0s"
+      ],
+      "errors": [],
+      "external_requests": [],
+      "pass": true
+    },
+    {
+      "page": "ferry-dashboard-notification-pane",
+      "width": 1440,
+      "motion": "no-preference",
+      "page_overflow_x": 0,
+      "outside_host": [],
+      "ellipsised_spans": 8,
+      "in_scroll_region": 0,
+      "items": 17,
+      "transitions": [
+        "0.4s"
+      ],
+      "errors": [],
+      "external_requests": [],
+      "pass": true
+    },
+    {
+      "page": "ferry-dashboard-notification-pane",
+      "width": 1440,
+      "motion": "reduce",
+      "page_overflow_x": 0,
+      "outside_host": [],
+      "ellipsised_spans": 8,
+      "in_scroll_region": 0,
+      "items": 17,
+      "transitions": [
+        "0s"
+      ],
+      "errors": [],
+      "external_requests": [],
+      "pass": true
+    },
+    {
+      "page": "ferry-dashboard-notification-pane",
+      "width": 1024,
+      "motion": "no-preference",
+      "page_overflow_x": 0,
+      "outside_host": [],
+      "ellipsised_spans": 8,
+      "in_scroll_region": 0,
+      "items": 17,
+      "transitions": [
+        "0.4s"
+      ],
+      "errors": [],
+      "external_requests": [],
+      "pass": true
+    },
+    {
+      "page": "ferry-dashboard-notification-pane",
+      "width": 1024,
+      "motion": "reduce",
+      "page_overflow_x": 0,
+      "outside_host": [],
+      "ellipsised_spans": 8,
+      "in_scroll_region": 0,
+      "items": 17,
+      "transitions": [
+        "0s"
+      ],
+      "errors": [],
+      "external_requests": [],
+      "pass": true
+    },
+    {
+      "page": "ferry-dashboard-notification-pane",
+      "width": 768,
+      "motion": "no-preference",
+      "page_overflow_x": 0,
+      "outside_host": [],
+      "ellipsised_spans": 8,
+      "in_scroll_region": 0,
+      "items": 17,
+      "transitions": [
+        "0.4s"
+      ],
+      "errors": [],
+      "external_requests": [],
+      "pass": true
+    },
+    {
+      "page": "ferry-dashboard-notification-pane",
+      "width": 768,
+      "motion": "reduce",
+      "page_overflow_x": 0,
+      "outside_host": [],
+      "ellipsised_spans": 8,
+      "in_scroll_region": 0,
+      "items": 17,
+      "transitions": [
+        "0s"
+      ],
+      "errors": [],
+      "external_requests": [],
+      "pass": true
+    },
+    {
+      "page": "ferry-dashboard-notification-pane",
+      "width": 390,
+      "motion": "no-preference",
+      "page_overflow_x": 0,
+      "outside_host": [],
+      "ellipsised_spans": 8,
+      "in_scroll_region": 0,
+      "items": 17,
+      "transitions": [
+        "0.4s"
+      ],
+      "errors": [],
+      "external_requests": [],
+      "pass": true
+    },
+    {
+      "page": "ferry-dashboard-notification-pane",
+      "width": 390,
+      "motion": "reduce",
+      "page_overflow_x": 0,
+      "outside_host": [],
+      "ellipsised_spans": 8,
+      "in_scroll_region": 0,
+      "items": 17,
+      "transitions": [
+        "0s"
+      ],
+      "errors": [],
+      "external_requests": [],
+      "pass": true
+    },
+    {
+      "page": "ferry-dashboard-notification-pane",
+      "width": 320,
+      "motion": "no-preference",
+      "page_overflow_x": 0,
+      "outside_host": [],
+      "ellipsised_spans": 8,
+      "in_scroll_region": 0,
+      "items": 17,
+      "transitions": [
+        "0.4s"
+      ],
+      "errors": [],
+      "external_requests": [],
+      "pass": true
+    },
+    {
+      "page": "ferry-dashboard-notification-pane",
+      "width": 320,
+      "motion": "reduce",
+      "page_overflow_x": 0,
+      "outside_host": [],
+      "ellipsised_spans": 8,
+      "in_scroll_region": 0,
+      "items": 17,
+      "transitions": [
+        "0s"
+      ],
+      "errors": [],
+      "external_requests": [],
+      "pass": true
+    },
+    {
+      "page": "one-long-word",
+      "width": 1440,
+      "motion": "reduce",
+      "page_overflow_x": 0,
+      "outside_host": [],
+      "items": 46,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "page": "one-long-word",
+      "width": 320,
+      "motion": "reduce",
+      "page_overflow_x": 0,
+      "outside_host": [],
+      "items": 46,
+      "errors": [],
       "pass": true
     }
   ],
@@ -1433,6 +2210,521 @@
       "detail": ""
     },
     {
+      "check": "stat card without explanation: the same picture as the card at rest with one",
+      "pass": true,
+      "detail": "(0.0, 0)"
+    },
+    {
+      "check": "stat card without explanation: nothing moves under the pointer",
+      "pass": true,
+      "detail": "(0.0, 0)"
+    },
+    {
+      "check": "stat card without explanation: nothing moves on a tap, and it is no Tab stop",
+      "pass": true,
+      "detail": "(0.0, 0)"
+    },
+    {
+      "check": "filter panel: an arrow key on the select changes the choice and reports the values",
+      "pass": true,
+      "detail": "[{'values': {'season': 'winter-2025', 'route': ['kestrel', 'tidewater']}}]"
+    },
+    {
+      "check": "filter panel: the summary follows the select",
+      "pass": true,
+      "detail": "Winter 2025\u201326"
+    },
+    {
+      "check": "filter panel: Tab moves to the first checkbox, which shows a focus ring",
+      "pass": true,
+      "detail": "['checkbox', 'kestrel', True] solid"
+    },
+    {
+      "check": "filter panel: Space clears the checkbox; values, summary and count follow",
+      "pass": true,
+      "detail": "[{'values': {'season': 'winter-2025', 'route': ['tidewater']}}]"
+    },
+    {
+      "check": "filter panel: Clear by keyboard empties every group and says so",
+      "pass": true,
+      "detail": "[{'values': {'season': None, 'route': []}, 'group': None, 'reason': 'clear'}]"
+    },
+    {
+      "check": "filter panel with Apply: a change waits (no values reported, summary unchanged, Apply enabled)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "filter panel with Apply: Apply reports the values and updates the summary",
+      "pass": true,
+      "detail": "[{'values': {'season': None, 'route': ['kestrel', 'skerries', 'gullrock', 'outer']}}]"
+    },
+    {
+      "check": "filter panel with a close button: Esc asks to close",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "filter panel: update() draws the new input",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "filter panel: no console errors",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "check": "report shell 1440: the filter button opens the pane as a dialog and focus moves into it",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "report shell 1440: the pane is inside the window and the page does not scroll sideways",
+      "pass": true,
+      "detail": "[241, 487, 16, 797, 1440, 1440]"
+    },
+    {
+      "check": "report shell 1440: Tab stays inside the pane",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "report shell 1440: a choice reaches onFilter, the page updates and focus stays on the control",
+      "pass": true,
+      "detail": "Filters: {\"season\":null,\"route\":[\"marrow\"]}"
+    },
+    {
+      "check": "report shell 1440: Esc closes the pane and focus returns to the filter button",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "report shell 1440: a click on the dimmed page closes the pane",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "report shell 1440: no console errors, no non-local requests",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "check": "report shell 390: the filter button opens the pane as a dialog and focus moves into it",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "report shell 390: the pane is inside the window and the page does not scroll sideways",
+      "pass": true,
+      "detail": "[28, 252, 16, 726, 390, 390]"
+    },
+    {
+      "check": "report shell 390: Tab stays inside the pane",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "report shell 390: a choice reaches onFilter, the page updates and focus stays on the control",
+      "pass": true,
+      "detail": "Filters: {\"season\":null,\"route\":[\"marrow\"]}"
+    },
+    {
+      "check": "report shell 390: Esc closes the pane and focus returns to the filter button",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "report shell 390: a click on the dimmed page closes the pane",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "report shell 390: no console errors, no non-local requests",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "check": "notification panel: six cards keep their height and the list scrolls",
+      "pass": true,
+      "detail": "[703, 638, 67]"
+    },
+    {
+      "check": "notification panel: the list is a Tab stop and the End key scrolls it",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "notification panel: height auto is as tall as the content",
+      "pass": true,
+      "detail": "[240, 240]"
+    },
+    {
+      "check": "notification panel: no console errors",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "check": "report shell 1440: the bell opens the notification pane as a dialog, inside the window, focus on its close button",
+      "pass": true,
+      "detail": "[1123, 1424, 1440, 1440]"
+    },
+    {
+      "check": "report shell 1440: Tab stays inside the notification pane",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "report shell 1440: Esc closes the notification pane and focus returns to the bell",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "report shell 1440: notification pane without console errors",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "check": "report shell 390: the bell opens the notification pane as a dialog, inside the window, focus on its close button",
+      "pass": true,
+      "detail": "[101, 374, 390, 390]"
+    },
+    {
+      "check": "report shell 390: Tab stays inside the notification pane",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "report shell 390: Esc closes the notification pane and focus returns to the bell",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "report shell 390: notification pane without console errors",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "check": "filter pane 1440: a long title breaks before the close button",
+      "pass": true,
+      "detail": "{'lines': 7, 'space': 11} "
+    },
+    {
+      "check": "filter pane 390: a long title breaks before the close button",
+      "pass": true,
+      "detail": "{'lines': 7, 'space': 10} "
+    },
+    {
+      "check": "notification pane 1440: a long title breaks before the close button",
+      "pass": true,
+      "detail": "{'lines': 6, 'space': 5} "
+    },
+    {
+      "check": "notification pane 390: a long title breaks before the close button",
+      "pass": true,
+      "detail": "{'lines': 6, 'space': 5} "
+    },
+    {
+      "check": "filter panel 390: a long title breaks before the close button",
+      "pass": true,
+      "detail": "{'lines': 5, 'space': 12} "
+    },
+    {
+      "check": "data table: starts sorted as the state says, five rows of nine",
+      "pass": true,
+      "detail": "['saltmarsh', 'marrow', 'kestrel', 'lantern', 'circular'] 2 selected \u00b7 1\u20135 of 9 rows"
+    },
+    {
+      "check": "data table: a click on a header sorts ascending and moves aria-sort",
+      "pass": true,
+      "detail": "['outer', 'gullrock', 'skerries', 'saltmarsh', 'marrow']"
+    },
+    {
+      "check": "data table: Enter on the focused header sorts descending",
+      "pass": true,
+      "detail": "['circular', 'kestrel', 'tidewater', 'lantern', 'marrow']"
+    },
+    {
+      "check": "data table: Space again returns to the original order",
+      "pass": true,
+      "detail": "['kestrel', 'marrow', 'tidewater', 'skerries', 'lantern']"
+    },
+    {
+      "check": "data table: numbers are right-aligned with tabular figures",
+      "pass": true,
+      "detail": "['right', 'tabular-nums']"
+    },
+    {
+      "check": "data table: typing filters the rows, the field keeps the focus and its text",
+      "pass": true,
+      "detail": "2 selected \u00b7 1\u20135 of 5 matching rows (9 in all)"
+    },
+    {
+      "check": "data table: no match shows the empty state with a way out",
+      "pass": true,
+      "detail": "2 selected \u00b7 0 rows"
+    },
+    {
+      "check": "data table: Clear filter brings the rows back and focus goes to the filter field",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "data table: Next by keyboard shows the second page and stays focused",
+      "pass": true,
+      "detail": "2 selected \u00b7 6\u20139 of 9 rows"
+    },
+    {
+      "check": "data table: Space on a row checkbox selects it; the count follows and focus stays",
+      "pass": true,
+      "detail": "3 selected \u00b7 6\u20139 of 9 rows"
+    },
+    {
+      "check": "data table: in the header row the box for the page stands without its words",
+      "pass": true,
+      "detail": "['', 'ROUTE', 'ON TIME', 'CHANGE', 'PASSENGERS', 'VESSEL CLASS']"
+    },
+    {
+      "check": "data table: the header checkbox selects the page",
+      "pass": true,
+      "detail": "5 selected \u00b7 6\u20139 of 9 rows"
+    },
+    {
+      "check": "data table: every change is reported with its reason and the state",
+      "pass": true,
+      "detail": "['sort', 'sort', 'sort', 'filter', 'filter', 'filter', 'filter', 'filter', 'filter', 'page', 'select', 'select']"
+    },
+    {
+      "check": "data table: a wide table scrolls under its first column, and the scrolling region is a Tab stop",
+      "pass": true,
+      "detail": "[True, '0', 0, 300, 'rgb(255, 255, 255)']"
+    },
+    {
+      "check": "data table: update() keeps the reader's sort, and drops it with its column",
+      "pass": true,
+      "detail": "['ba', 'bca', 'ab', None]"
+    },
+    {
+      "check": "data table: no console errors",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "check": "data table 390: every row is a card with labelled values and nothing scrolls sideways",
+      "pass": true,
+      "detail": "{'display': 'block', 'head': ['Select all rows on this page'], 'stacked': True, 'inside': True, 'label': '\"On time\"', 'sideways': 0, 'page': 0, 'sortby': 'flex', 'sticky': 'static'}"
+    },
+    {
+      "check": "data table 390: \"Sort by\" stands in for the hidden header row",
+      "pass": true,
+      "detail": "['circular', 'kestrel', 'tidewater', 'lantern', 'marrow']"
+    },
+    {
+      "check": "data table 390: a card is selected by its checkbox (32 px target) and the count follows",
+      "pass": true,
+      "detail": "[32, 32] 3 selected \u00b7 1\u20135 of 9 rows"
+    },
+    {
+      "check": "data table 390: the box for the whole page stands above the cards, in line with their boxes, and shows that a part is chosen",
+      "pass": true,
+      "detail": "{'indeterminate': True, 'checked': False, 'area': [334, 32], 'above': True, 'inLine': 0, 'rows': 2}"
+    },
+    {
+      "check": "data table 390: a click on its words selects every card of the page",
+      "pass": true,
+      "detail": "{'indeterminate': False, 'checked': True, 'area': [334, 32], 'above': True, 'inLine': 0, 'rows': 5} 6 selected \u00b7 1\u20135 of 9 rows"
+    },
+    {
+      "check": "data table 390: Space clears them again and the focus stays",
+      "pass": true,
+      "detail": "{'indeterminate': False, 'checked': False, 'area': [334, 32], 'above': True, 'inLine': 0, 'rows': 0} 1 selected \u00b7 1\u20135 of 9 rows"
+    },
+    {
+      "check": "data table 390: without a card, and without selection, there is no box for the page",
+      "pass": true,
+      "detail": "[False, False]"
+    },
+    {
+      "check": "data table 390: no console errors",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "check": "bar list 1280: every bar has the length of its value on one common scale (within 0.1 px)",
+      "pass": true,
+      "detail": "[{'name': 'base', 'rows': 9, 'cells': 9, 'widths': [314.9], 'off': 0.02057637571155624, 'order': True}, {'name': 'topThree', 'rows': 3, 'cells': 3, 'widths': [314.9], 'off': 0.02057637571155624, 'order': True}, {'name': 'againstGoal', 'rows': 5, 'cells': 5, 'widths': [322], 'off': 0.015078125000002274, 'order': True}, {'name': 'long', 'rows': 4, 'cells': 4, 'widths': [194.5], 'off': 0.018229166666664298, 'order': True}]"
+    },
+    {
+      "check": "bar list: a name with a link is reached with Tab and shows its focus",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "bar list 1280: no console errors",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "check": "bar list 320: every bar has the length of its value on one common scale (within 0.1 px)",
+      "pass": true,
+      "detail": "[{'name': 'base', 'rows': 9, 'cells': 9, 'widths': [197.5], 'off': 0.011140595351044169, 'order': True}, {'name': 'topThree', 'rows': 3, 'cells': 3, 'widths': [197.5], 'off': 0.009910163662226523, 'order': True}, {'name': 'againstGoal', 'rows': 5, 'cells': 5, 'widths': [204.7], 'off': 0.014218749999997726, 'order': True}, {'name': 'long', 'rows': 4, 'cells': 4, 'widths': [128.8], 'off': 0.015625, 'order': True}]"
+    },
+    {
+      "check": "bar list 320: no console errors",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "check": "status dot: five tones, each with its own shape, its own colour and words",
+      "pass": true,
+      "detail": "{'shapes': 5, 'tones': 5, 'colours': 5, 'words': True, 'pulsing': 1, 'hidden': [['Vessel 1: in service', 'Vessel 1: in service', 1], ['Vessel 2: in service', 'Vessel 2: in service', 1], ['Vessel 3: withdrawn', 'Vessel 3: withdrawn', 1]]}"
+    },
+    {
+      "check": "status dot: hidden words stay for screen readers and as a tooltip",
+      "pass": true,
+      "detail": "[['Vessel 1: in service', 'Vessel 1: in service', 1], ['Vessel 2: in service', 'Vessel 2: in service', 1], ['Vessel 3: withdrawn', 'Vessel 3: withdrawn', 1]]"
+    },
+    {
+      "check": "status dot: a pulse moves",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "status dot: with reduced motion nothing pulses",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "progress ring: the painted arc is the share, the mark stands at the target, the figure fits inside",
+      "pass": true,
+      "detail": "[{'name': 'base', 'painted': 0.9236111111111112, 'want': 0.924, 'target': 0.9499999974866886, 'wantTarget': 0.95, 'text': '92.4%', 'fits': True}, {'name': 'quarter', 'painted': 0.25, 'want': 0.25, 'target': None, 'wantTarget': None, 'text': '6 of 24', 'fits': True}, {'name': 'over', 'painted': 1, 'want': 1, 'target': None, 'wantTarget': None, 'text': '124%', 'fits': True}, {'name': 'almost', 'painted': 0.9972222222222222, 'want': 0.997, 'target': None, 'wantTarget': None, 'text': '>99%', 'fits': True}, {'name': 'zero', 'painted': 0, 'want': 0, 'target': 0.5, 'wantTarget': 0.5, 'text': '0%', 'fits': True}, {'name': 'missing', 'painted': 0, 'want': 0, 'target': None, 'wantTarget': None, 'text': '\u2013', 'fits': True}, {'name': 'long', 'painted': 0.9347222222222222, 'want': 0.934, 'target': None, 'wantTarget': None, 'text': '93%', 'fits': True}]"
+    },
+    {
+      "check": "progress ring: 99.7 of 100 is not called 100%, 124% fills the ring and is still said",
+      "pass": true,
+      "detail": "['92.4%', '6 of 24', '124%', '>99%', '0%', '\u2013', '93%']"
+    },
+    {
+      "check": "timeline 1440: the line joins one mark to the next and ends at the last",
+      "pass": true,
+      "detail": "{'n': 4, 'joined': True, 'last': None, 'above': False, 'beside': True, 'current': [None, None, 'true', None], 'now': 'Now'}"
+    },
+    {
+      "check": "timeline 1440: the time stands beside the event; the current one is marked in words",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "timeline 1440: no console errors",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "check": "timeline 390: the line joins one mark to the next and ends at the last",
+      "pass": true,
+      "detail": "{'n': 4, 'joined': True, 'last': None, 'above': True, 'beside': False, 'current': [None, None, 'true', None], 'now': 'Now'}"
+    },
+    {
+      "check": "timeline 390: the time stands above the event; the current one is marked in words",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "timeline 390: no console errors",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "check": "empty state: both buttons report their id, by keyboard and by mouse; an update keeps the focus; destroy empties the element",
+      "pass": true,
+      "detail": "['clear', 'all'] all"
+    },
+    {
+      "check": "empty state: a filter without a match is announced, an empty list is not",
+      "pass": true,
+      "detail": "['status', None]"
+    },
+    {
+      "check": "empty state: no console errors",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "check": "skeleton: it pulses",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "skeleton: nothing in it takes the focus or the pointer",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "skeleton: assistive technology gets one status and nothing of the drawing",
+      "pass": true,
+      "detail": "- status: Loading"
+    },
+    {
+      "check": "skeleton: a block has the height it is given",
+      "pass": true,
+      "detail": "225"
+    },
+    {
+      "check": "skeleton (no-preference): no console errors",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "check": "skeleton: with reduced motion nothing moves",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "skeleton: as wide and as high as the item with the same content, at 900, 620 and 340 px (within 1 px)",
+      "pass": true,
+      "detail": "{'items': [], 'off': [], 'leaks': [], 'n': 42}"
+    },
+    {
+      "check": "skeleton: no letter or digit of the content is on the page",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "check": "skeleton (reduce): no console errors",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "check": "blocks in a report shell 1440: every block stays inside its frame, the page does not scroll sideways, a button reports through the shell",
+      "pass": true,
+      "detail": "[{'id': 'bars', 'out': 0, 'w': 371, 'h': 295}, {'id': 'line', 'out': 0, 'w': 495, 'h': 304}, {'id': 'ring', 'out': 0, 'w': 248, 'h': 225}, {'id': 'dots', 'out': 0, 'w': 248, 'h': 180}, {'id': 'none', 'out': 0, 'w': 371, 'h': 225}, {'id': 'wait', 'out': 0, 'w': 495, 'h': 293}] []"
+    },
+    {
+      "check": "skeleton in a report shell 1440: its frame has the size the item gets there (within 1 px, the insight panel within one line)",
+      "pass": true,
+      "detail": "{'n': 14, 'off': []}"
+    },
+    {
+      "check": "blocks in a report shell 1440: a frame that is too low scrolls to the last row",
+      "pass": true,
+      "detail": "{'scrolls': True, 'last': True}"
+    },
+    {
+      "check": "blocks in a report shell 390: every block stays inside its frame, the page does not scroll sideways, a button reports through the shell",
+      "pass": true,
+      "detail": "[{'id': 'bars', 'out': 0, 'w': 366, 'h': 260}, {'id': 'line', 'out': 0, 'w': 366, 'h': 287}, {'id': 'ring', 'out': 0, 'w': 366, 'h': 174}, {'id': 'dots', 'out': 0, 'w': 366, 'h': 90}, {'id': 'none', 'out': 0, 'w': 366, 'h': 181}, {'id': 'wait', 'out': 0, 'w': 366, 'h': 221}] []"
+    },
+    {
+      "check": "skeleton in a report shell 390: its frame has the size the item gets there (within 1 px, the insight panel within one line)",
+      "pass": true,
+      "detail": "{'n': 14, 'off': []}"
+    },
+    {
+      "check": "blocks in a report shell 390: stacked, the same block is as high as it needs",
+      "pass": true,
+      "detail": "{'scrolls': False, 'last': True}"
+    },
+    {
       "check": "toggle: click moves aria-pressed",
       "pass": true,
       "detail": ""
@@ -1478,6 +2770,16 @@
       "detail": ""
     },
     {
+      "check": "report shell: the open filter pane covers the page",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "report shell: the close button closes the pane and focus returns to the filter button",
+      "pass": true,
+      "detail": ""
+    },
+    {
       "check": "report shell: sidebar action calls onAction",
       "pass": true,
       "detail": ""
@@ -1494,6 +2796,91 @@
     }
   ],
   "hostile_css": [
+    {
+      "case": "data-table/ferry",
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
+    {
+      "case": "data-table/ferry-cards",
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
+    {
+      "case": "bar-list/ferry",
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
+    {
+      "case": "bar-list/ferry-links",
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
+    {
+      "case": "status-dot/ferry",
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
+    {
+      "case": "progress-ring/ferry",
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
+    {
+      "case": "timeline/ferry",
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
+    {
+      "case": "timeline/ferry-narrow",
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
+    {
+      "case": "empty-state/ferry",
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
+    {
+      "case": "skeleton/table",
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
+    {
+      "case": "skeleton/card",
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
+    {
+      "case": "insight-panel/performance",
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
+    {
+      "case": "notification-panel/complete",
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
+    {
+      "case": "notification-panel/page-2",
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
+    {
+      "case": "notification-panel/insights",
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
+    {
+      "case": "notification-panel/city-pane",
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
+    {
+      "case": "filter-panel/city-pane",
+      "diff_pct": 0.0,
+      "max_channel_diff": 0
+    },
     {
       "case": "stat-card/livability",
       "diff_pct": 0.0,

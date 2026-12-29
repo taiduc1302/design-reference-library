@@ -1,0 +1,174 @@
+/* Dashboard kit — original blocks: bar list, status dot, tracker, progress ring, timeline, empty state, skeleton.
+   Styles of this repository (no port, no third-party code); colours, focus ring and the 15 px panel radius are
+   those of the City look in kit-city.css. Every text reaches 4.5:1 on the block's own surface and on the shell's
+   light grey, without the `contrast` option. */
+.cty :where(section.kd-block, .kd-block :is(h2, h3, h4, h5, h6, time, ol), .kd-status, .kd-statuses, .kd-tl__group, .kd-track :is(ul, li)) {
+  margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; letter-spacing: normal; text-transform: none; list-style: none; text-align: inherit;
+}
+.cty :is(.kd-block, .kd-status, .kd-statuses, .kd-ring), .cty :is(.kd-block, .kd-status, .kd-statuses, .kd-ring) * { box-sizing: border-box; }
+.cty :is(.kd-block, .kd-status, .kd-statuses, .kd-ring) {
+  --kd-ink: #252423; --kd-muted: #605E5C; --kd-line: #E6E4E2; --kd-accent: #0066CC;
+  color: var(--kd-ink); font: 400 13px/1.35 var(--cty-font); text-align: left;
+}
+.cty :is([data-tone='accent'], [data-tone='good'], [data-tone='warning'], [data-tone='bad'], [data-tone='neutral']):is(.kd-bars__row, .kd-status, .kd-ring, .kd-tl__item) { --kd-tone: #0066CC; }
+.cty :is(.kd-bars__row, .kd-status, .kd-ring, .kd-tl__item)[data-tone='good'] { --kd-tone: #047857; }
+.cty :is(.kd-bars__row, .kd-status, .kd-ring, .kd-tl__item)[data-tone='warning'] { --kd-tone: #B45309; }
+.cty :is(.kd-bars__row, .kd-status, .kd-ring, .kd-tl__item)[data-tone='bad'] { --kd-tone: #B91C1C; }
+.cty :is(.kd-bars__row, .kd-status, .kd-ring, .kd-tl__item)[data-tone='neutral'] { --kd-tone: #605E5C; }
+
+.cty :is(.kd-box--block, .kd-box--status, .kd-box--ring, .kd-box--skel) { overflow: visible; }
+.cty .kd-block { padding: 14px 16px 16px; border-radius: 15px; background: #fff; }
+.cty .kd-block .kd-block__title { font: 600 15px/1.3 var(--cty-font-semibold); overflow-wrap: anywhere; }
+.cty .kd-block__none, .cty .kd-block__more { margin: 10px 0 0; color: var(--kd-muted); font-size: 12px; overflow-wrap: anywhere; }
+.cty .kd-block__link { color: inherit; text-decoration: underline; text-decoration-color: #8A8886; text-underline-offset: 2px; }
+.cty .kd-block__link:hover { color: var(--kd-accent); text-decoration-color: currentColor; }
+.cty .kd-block :is(a, button):focus-visible { outline: 2px solid #04A8D1; outline-offset: 2px; border-radius: 3px; }
+/* In a frame of the report shell a block fills the frame; in one that is too low it scrolls instead of losing its last lines. */
+.cty .cty-v > .kd-block { height: 100%; overflow: auto; }
+
+/* ---------------------------------------------------------------- bar list */
+.cty .kd-bars__heads { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(45%); gap: 12px; margin-top: 10px; color: var(--kd-muted); font: 600 11px/1.3 var(--cty-font-semibold); letter-spacing: 0.04em; text-transform: uppercase; }
+.cty .kd-bars__heads > span { letter-spacing: inherit; text-transform: inherit; overflow-wrap: anywhere; }
+.cty .kd-bars__valuehead { grid-column: 2; text-align: right; }
+/* One grid for all rows: the column of the values is as wide as the widest one, so that every bar has the same scale. */
+.cty .kd-block .kd-bars__list { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(45%); gap: 4px 12px; margin-top: 8px; }
+.cty .kd-bars__row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; margin: 0; padding: 0; }
+.cty .kd-bars__cell { position: relative; min-width: 0; padding: 6px 8px; line-height: inherit; }
+.cty .kd-bars__bar { position: absolute; left: 0; top: 0; bottom: 0; min-width: 2px; border-radius: 5px; background: var(--kd-tone); opacity: 0.17; }
+.cty .kd-bars__name { position: relative; display: block; overflow-wrap: anywhere; }
+.cty .kd-bars__note { display: block; color: #4F4D4B; font-size: 11px; }
+.cty .kd-bars__value { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }
+
+/* ---------------------------------------------------------------- status dot */
+.cty .kd-status { position: relative; display: inline-flex; align-items: flex-start; gap: 7px; max-width: 100%; min-height: 18px; }
+.cty .kd-status__mark { position: relative; flex: none; width: 12px; height: 12px; margin-top: 3px; line-height: 0; }
+.cty .kd-status__text { min-width: 0; overflow-wrap: anywhere; }
+.cty .kd-status__mark svg { display: block; width: 12px; height: 12px; overflow: visible; fill: var(--kd-tone); stroke: var(--kd-tone); stroke-width: 0; }
+.cty .kd-status__label { font-weight: 600; }
+.cty .kd-status__detail { margin-left: 3px; color: var(--kd-muted); }
+.cty .kd-statuses { display: flex; flex-direction: column; gap: 6px; }
+.cty .kd-statuses .kd-status { display: flex; }
+.cty .kd-statuses[data-marks] { flex-flow: row wrap; }
+.cty .kd-status[data-pulse] .kd-status__mark::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--kd-tone); animation: kd-pulse 2s ease-out infinite; }
+@keyframes kd-pulse { from { transform: scale(1); opacity: 0.45; } 70%, to { transform: scale(2.1); opacity: 0; } }
+
+/* ---------------------------------------------------------------- tracker
+   Each state has a shape of its own: whole, short, broken, hanging, hollow. The legend draws the same marks. */
+.cty .kd-track__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px; }
+.cty .kd-track__figure { color: var(--kd-muted); font-size: 12px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+/* As many marks in a row as fit; the rest goes on below, in the same order. */
+.cty .kd-block .kd-track__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(6px, 1fr)); gap: 8px 2px; margin-top: 12px; }
+.cty .kd-block .kd-track__cell { --kd-tone: #047857; min-width: 0; height: 28px; border-radius: 2px; background: linear-gradient(var(--kd-tone) 0 0) bottom / 100% 100% no-repeat; print-color-adjust: exact; }
+.cty .kd-block .kd-track__cell[data-tone='warning'] { --kd-tone: #B45309; background-size: 100% 58%; }
+.cty .kd-block .kd-track__cell[data-tone='bad'] { --kd-tone: #B91C1C; background: linear-gradient(var(--kd-tone) 0 0) top / 100% 38% no-repeat, linear-gradient(var(--kd-tone) 0 0) bottom / 100% 38% no-repeat; }
+.cty .kd-block .kd-track__cell[data-tone='accent'] { --kd-tone: #0066CC; background-position: top; background-size: 100% 58%; }
+.cty .kd-block .kd-track__cell[data-tone='neutral'] { background: none; border: 1px solid #7A7876; }
+.cty .kd-track__ends { display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; color: var(--kd-muted); font-size: 11px; }
+.cty .kd-track__ends > span { min-width: 0; overflow-wrap: anywhere; }
+.cty .kd-block .kd-track__legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; font-size: 12px; }
+.cty .kd-block .kd-track__legend > li { display: grid; grid-template-columns: 6px minmax(0, 1fr) auto; align-items: center; gap: 6px; overflow-wrap: anywhere; }
+.cty .kd-block .kd-track__legend .kd-track__cell { height: 14px; }
+.cty .kd-track__legend strong { font-weight: 600; font-variant-numeric: tabular-nums; }
+.cty .kd-track__notes { margin-top: 10px; font-size: 12px; overflow-wrap: anywhere; }
+.cty .kd-track__notes summary { width: fit-content; padding: 4px 0; cursor: pointer; text-decoration: underline; text-decoration-color: #8A8886; text-underline-offset: 2px; }
+.cty .kd-track__notes summary:focus-visible { outline: 2px solid #0066CC; outline-offset: 2px; border-radius: 3px; }
+.cty .kd-block .kd-track__notes li + li { margin-top: 4px; }
+
+/* ---------------------------------------------------------------- progress ring */
+.cty .kd-ring { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.cty .kd-ring[data-layout='row'] { flex-direction: row; gap: 14px; text-align: left; }
+.cty .kd-ring__dial { position: relative; flex: none; width: var(--kd-ring); height: var(--kd-ring); }
+.cty .kd-ring__dial svg { display: block; width: 100%; height: 100%; fill: none; }
+.cty .kd-ring__track { stroke: #E3E6EA; stroke-width: 11; }
+.cty .kd-ring__arc { stroke: var(--kd-tone); stroke-width: 11; }
+/* The target: a dark line across the ring with a light edge, visible on the arc and on the track. */
+.cty .kd-ring__mark { stroke: #252423; stroke-width: 2.4; paint-order: stroke; filter: drop-shadow(0 0 0.8px #fff) drop-shadow(0 0 0.8px #fff); }
+.cty .kd-ring__value { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: calc(var(--kd-ring) * 0.2); line-height: 1; font-variant-numeric: tabular-nums; }
+.cty .kd-ring__value[data-long] { font-size: calc(var(--kd-ring) * 0.115); }
+.cty .kd-ring__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cty .kd-ring__label { font-weight: 600; overflow-wrap: anywhere; }
+.cty :is(.kd-ring__target, .kd-ring__caption) { color: var(--kd-muted); font-size: 12px; overflow-wrap: anywhere; }
+@container (max-width: 260px) {
+  .cty .kd-ring[data-layout='row'] { flex-direction: column; gap: 8px; text-align: center; }
+}
+
+/* ---------------------------------------------------------------- timeline */
+.cty .kd-block .kd-tl__group { margin-top: 14px; padding-bottom: 4px; border-bottom: 1px solid var(--kd-line); color: var(--kd-muted); font: 600 12px/1.3 var(--cty-font-semibold); overflow-wrap: anywhere; }
+.cty .kd-block .kd-tl__list { margin-top: 12px; }
+.cty .kd-tl__item { position: relative; display: grid; grid-template-columns: var(--kd-tl-time) 12px minmax(0, 1fr); gap: 0 12px; margin: 0; padding: 0 0 14px; }
+.cty .kd-tl__item:last-child { padding-bottom: 0; }
+.cty .kd-block .kd-tl__time { color: var(--kd-muted); font-size: 12px; line-height: 18px; font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }
+.cty .kd-tl__mark { position: relative; z-index: 1; width: 10px; height: 10px; margin: 4px 1px 0; border: 2px solid var(--kd-tone); border-radius: 50%; background: #fff; }
+.cty .kd-tl__item:is([data-tone='good'], [data-tone='warning'], [data-tone='bad'], [data-tone='accent']) .kd-tl__mark { background: var(--kd-tone); }
+/* The line runs from mark to mark, not beyond the last event. */
+.cty .kd-tl__item:not(:last-child)::after { content: ''; position: absolute; left: calc(var(--kd-tl-time) + 12px + 5px); top: 9px; bottom: -9px; width: 2px; background: #C8C6C4; }
+.cty .kd-tl__item[aria-current] .kd-tl__mark { box-shadow: 0 0 0 3px color-mix(in srgb, var(--kd-tone) 28%, #fff); }
+.cty .kd-tl__title { font-weight: 600; line-height: 18px; overflow-wrap: anywhere; }
+.cty .kd-tl__text { margin: 2px 0 0; color: #4F4D4B; overflow-wrap: anywhere; }
+.cty .kd-tl__now { display: inline-block; margin-left: 4px; padding: 0 7px; border-radius: 8px; background: #001E3F; color: #fff; font: 600 11px/16px var(--cty-font-semibold); vertical-align: 1px; }
+@container (max-width: 420px) {
+  /* A narrow column: the time stands above the title. */
+  .cty .kd-tl__item { grid-template-columns: 12px minmax(0, 1fr); }
+  .cty .kd-tl__time { grid-column: 2; grid-row: 1; text-align: left; }
+  .cty .kd-block .kd-tl__time { text-align: left; }
+  .cty .kd-tl__mark { grid-column: 1; grid-row: 1; }
+  .cty .kd-tl__body { grid-column: 2; }
+  .cty .kd-tl__item:not(:last-child)::after { left: 5px; }
+}
+
+/* ---------------------------------------------------------------- empty state */
+.cty .kd-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 160px; height: 100%; padding: 24px 20px; text-align: center; }
+.cty .kd-empty .kd-empty__icon { width: 32px; height: 32px; margin-bottom: 4px; overflow: visible; color: var(--kd-muted); }
+.cty .kd-empty[data-kind='error'] .kd-empty__icon { color: #B91C1C; }
+.cty .kd-empty__text { max-width: 46ch; margin: 0; color: var(--kd-muted); overflow-wrap: anywhere; }
+.cty .kd-empty__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 100%; margin-top: 10px; }
+.cty .kd-empty .kd-empty__btn { display: inline-flex; align-items: center; justify-content: center; max-width: 100%; min-height: 32px; overflow-wrap: anywhere; padding: 4px 14px; border: 1px solid #8A8886; border-radius: 6px; background: #fff; color: var(--kd-ink); font: 600 12px/1.3 var(--cty-font-semibold); text-align: center; text-decoration: none; cursor: pointer; }
+.cty .kd-empty .kd-empty__btn:hover { background: #F3F2F1; }
+.cty .kd-empty .kd-empty__btn--main { border-color: #0066CC; background: #0066CC; color: #fff; }
+.cty .kd-empty .kd-empty__btn--main:hover { border-color: #004C99; background: #004C99; }
+
+/* ---------------------------------------------------------------- skeleton
+   The item is drawn by its own function; here its words become bars in their own colour, so that they show on a
+   white card and on the navy panels alike. Icons, chips and coloured parts turn into plain shapes. */
+.cty .kd-skel { position: relative; }
+.cty :is(.kd-skel, .kd-skel__shape)[data-bare], .cty .kd-skel[data-bare] > .kd-skel__shape { height: 100%; }
+.cty .kd-skel__shape { user-select: none; animation: kd-skel 1.8s ease-in-out infinite; }
+@keyframes kd-skel { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+.cty .kd-skel .kd-bone { letter-spacing: -0.025em; border-radius: 4px; background: currentColor; opacity: 0.17; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.cty .kd-skel table .kd-bone { letter-spacing: 0; } /* figures: a figure space is exactly as wide; words are a little narrower */
+.cty .kd-skel__block { border-radius: 15px; background: #E3E6EA; }
+.cty .kd-skel__shape svg:not(.kd-ring__dial svg) { border-radius: 5px; background: currentColor; opacity: 0.15; }
+.cty .kd-skel__shape svg:not(.kd-ring__dial svg) > * { visibility: hidden; }
+.cty .kd-skel__shape :is(.kd-table__arrow, .kd-status__mark::after) { visibility: hidden; }
+.cty .kd-skel__shape .cty-sr { display: none; } /* nobody reads the words of a skeleton: `inert`, hidden from assistive technology */
+.cty .kd-skel__shape .kd-block .kd-track__cell { border: 0; background: #252423; opacity: 0.1; }
+.cty .kd-skel__shape .kd-bars__bar { background: #252423; opacity: 0.07; }
+.cty .kd-skel__shape .cpi .cpi-box { border-left-color: rgba(37, 36, 35, 0.2); }
+.cty .kd-skel__shape [style*='border-radius:14px'] { background: rgba(37, 36, 35, 0.1) !important; color: #252423 !important; box-shadow: none !important; } /* the chart header's pill */
+.cty .kd-skel__shape :is(input, select) { color: transparent; }
+.cty .kd-skel__shape :is(input:not([type='checkbox']), select) { appearance: none; border-color: rgba(128, 128, 128, 0.35); background: none; }
+.cty .kd-skel__shape input[type='checkbox'] { background: none; opacity: 0.45; }
+.cty .kd-skel__shape .kd-tl__mark { border-color: #C8C6C4; }
+.cty .kd-skel__shape .kd-table__sortby .kd-bone { white-space: nowrap; }
+.cty .kd-skel__shape .cty-tile__art { opacity: 1; }
+.cty .kd-skel__shape :is(.cty-tile, .cty-tile__label) { color: #252423; background: none !important; box-shadow: none; } /* white wording on a picture: here there is no picture */
+.cty .kd-skel__shape .kd-table tbody td::before { color: transparent !important; }
+
+@media (pointer: coarse) { .cty .kd-block__link { display: inline-block; padding: 5px 0; margin: -5px 0; } .cty .kd-track__notes summary { padding: 14px 0; } .cty .kd-empty .kd-empty__btn { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) {
+  .cty .kd-status[data-pulse] .kd-status__mark::after { animation: none; opacity: 0; }
+  .cty .kd-skel__shape { animation: none; }
+}
+@media (forced-colors: active) {
+  .cty .kd-block { border: 1px solid CanvasText; }
+  .cty .kd-bars__bar { border: 1px solid CanvasText; background: none; opacity: 1; }
+  .cty .kd-status__mark svg { fill: CanvasText; stroke: CanvasText; }
+  .cty .kd-block .kd-track__cell[data-tone] { --kd-tone: CanvasText; border-color: CanvasText; forced-color-adjust: none; }
+  .cty .kd-ring__track { stroke: GrayText; stroke-width: 3; }
+  .cty .kd-ring__arc { stroke: CanvasText; }
+  .cty .kd-ring__mark { stroke: Highlight; filter: none; }
+  .cty .kd-tl__mark { border-color: CanvasText; forced-color-adjust: none; background: CanvasText; }
+  .cty .kd-tl__item:not(:last-child)::after { background: CanvasText; }
+  .cty .kd-tl__now, .cty .kd-empty .kd-empty__btn { border: 1px solid CanvasText; }
+  .cty .kd-skel .kd-bone, .cty .kd-skel__block { forced-color-adjust: none; background: GrayText; }
+}

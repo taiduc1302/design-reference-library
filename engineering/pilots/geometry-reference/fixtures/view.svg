@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 420">
+  <title>The reference trench as a body, an illustration</title>
+  <path d="M20.0,300.0L141.2,310.0L141.2,370.0ZM20.0,300.0L141.2,370.0L92.7,366.0Z" fill="hsl(28 30% 46%)" stroke="hsl(28 30% 46%)"/>
+  <path d="M89.3,20.0L210.5,30.0L141.2,310.0ZM89.3,20.0L141.2,310.0L20.0,300.0Z" fill="hsl(28 30% 74%)" stroke="hsl(28 30% 74%)"/>
+  <path d="M210.5,30.0L210.5,90.0L141.2,370.0ZM210.5,30.0L141.2,370.0L141.2,310.0Z" fill="hsl(28 30% 62%)" stroke="hsl(28 30% 62%)"/>
+  <text x="20" y="406" font-family="sans-serif" font-size="14">Illustration. Do not measure in this picture.</text>
+</svg>

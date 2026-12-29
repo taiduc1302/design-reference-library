@@ -9,11 +9,12 @@ Before creating or adapting any visual pattern, read [the visual fidelity roadma
 ## First read
 
 1. `README.md`
-2. [`docs/USING_THIS_LIBRARY.md`](docs/USING_THIS_LIBRARY.md): which item fits which need, and the command that copies it into another project. The same list for tools: `catalog/library-index.json`. Kits for your own data: `components/kit/README.md`. No item has the owner's visual verdict yet.
-3. `catalog/references.json`, `catalog/upstreams.json`
-4. `docs/CURATION_RULES.md` and `THIRD_PARTY_NOTICES.md`
-5. `docs/PROJECT_HANDOFF.md`
-6. Only for the old v0.2 components (`LEGACY_GENERIC`): `catalog/components.json`, `components/README.md`, `docs/COMPONENT_PROVENANCE.md`
+2. [`docs/USING_THIS_LIBRARY.md`](docs/USING_THIS_LIBRARY.md): which item fits which need, and the command that copies it into another project. The same list for tools: `catalog/library-index.json`. A whole look in one file: `components/fidelity/design-systems/DESIGN-*.md`. Kits for your own data: `components/kit/README.md`. No item has the owner's visual verdict yet.
+3. To build a page from this library, here or in another project: the skill [`skill/design-reference-library/SKILL.md`](skill/design-reference-library/SKILL.md), from picking an item to the checked report
+4. `catalog/references.json`, `catalog/upstreams.json`
+5. `docs/CURATION_RULES.md` and `THIRD_PARTY_NOTICES.md`
+6. `docs/PROJECT_HANDOFF.md`
+7. Only for the old v0.2 components (`LEGACY_GENERIC`): `catalog/components.json`, `components/README.md`, `docs/COMPONENT_PROVENANCE.md`
 
 ## Engineering references
 
@@ -28,11 +29,20 @@ The research inventory in `catalog/chanmeng666-opportunity-matrix.json` and its 
 - Read the research note and inspect exact upstream source/files/licenses before proposing any integration.
 - Do not install third-party agent skills or packages, run arbitrary hooks, copy artwork/media, or share private data while exploring an opportunity.
 - Test the gallery with `npm test` and `python scripts/validate_chanmeng666_research.py`; browser screenshot testing is optional and must be identified as `NOT_RUN` when unavailable.
+- After a change of a kit, a port or a recipe: `python scripts/visual_regression.py <commit before it>` shows every page that looks different (a few minutes, nothing is kept in Git), `python scripts/qa_touch.py` asks for taps, swipes and sizes on an emulated phone and tablet.
 - Pilot a single isolated feature with synthetic evidence, clear rollback conditions and project-specific QA. Follow target repository coordination rules before editing it.
 
 ### dchantlos source research (not a reusable component)
 
 For GIS, IFC, 4D/5D, geometry-linked timelines and photo review, consult [the full 14-repository source audit](docs/DCHANTLOS_FULL_SOURCE_AUDIT_2026-11-20.md) and [machine-readable DCH-01–DCH-13 candidate matrix](catalog/dchantlos-opportunity-matrix.json) **before** the initial [4D/5D overview](docs/DCHANTLOS_CONSTRUCTION_VISUALIZATION_RESEARCH_2026-11-20.md). The audit contains a dated 2026-11-22 upstream photo-analysis delta. These are **RESEARCH_LEAD** only. Do not copy from repositories lacking verified reuse rights; real photos, model weights and Esri media require separate authorization. Do not infer engineered quantities, actual installed progress, paid amounts, per-object IDS failures, BCF object IDs, or safe work from rendered views or precomputed AI labels. No active priority or permission to install SDKs is created by this reference.
+
+### Apple-inspired design references (source review, not adoption)
+
+Consult [the Apple design system source review](docs/APPLE_DESIGN_SYSTEM_RESEARCH_2026-11-30.md) and the six pinned entries in `catalog/references.json`. Use iOS 27 as the primary web reference, iOS 26 as a comparison and dark-mode regression lesson. Prefer the existing original component kit and semantic tokens. Apple Catalog and Smart Coder have unresolved license evidence and are reference-only; do not copy their code or prose, install their tooling or bundle Apple-owned assets. No source review grants permission to install third-party dependencies or override project approval gates.
+
+### High-star source sweep (research leads, nothing copied)
+
+[`docs/HIGH_STAR_SOURCE_SWEEP_2026-12-25.md`](docs/HIGH_STAR_SOURCE_SWEEP_2026-12-25.md) and [`catalog/high-star-opportunity-matrix.json`](catalog/high-star-opportunity-matrix.json) list 320 public repositories with 10,000 stars or more (pinned commit, licence as far as checked, what to take and what not) and a ranked list of twenty additions the library lacks. Every record is a `RESEARCH_LEAD`. `copy_rule` `IDEAS_ONLY` means write original code; `VERIFY_THEN_ADAPT` still needs the licence and notice files read at the pinned commit before anything is copied. Check: `python scripts/validate_high_star_sweep.py`.
 
 ## Operating contract
 

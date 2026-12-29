@@ -1,0 +1,74 @@
+/* Forms kit. Change the look with the custom properties of .kf. */
+.kf {
+  --kf-text: var(--look-text, #1F2733); --kf-muted: var(--look-muted, #566070); --kf-surface: var(--look-surface, #FFFFFF); --kf-line: var(--look-line, #DEE2E8); --kf-edge: var(--look-edge, #7D8898); --kf-accent: var(--look-accent, #1D4ED8); --kf-on-accent: var(--look-on-accent, #FFFFFF); --kf-wrong: var(--look-bad, #B42318); --kf-wrong-soft: #FEF3F2; --kf-radius: 6px;
+  width: 100%; max-width: 44rem; margin: 0; color: var(--kf-text); color-scheme: light; accent-color: var(--kf-accent); font: 400 1rem/1.5 var(--kf-font, var(--look-font, 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif));
+}
+@media screen { /* on paper a dark form is light: the ground is white there */
+  .kf:where([data-theme='dark']) { --kf-text: var(--look-dark-text, #E8ECF2); --kf-muted: var(--look-dark-muted, #A8B2C0); --kf-surface: var(--look-dark-surface, #1A2029); --kf-line: var(--look-dark-line, #323B48); --kf-edge: var(--look-dark-edge, #7C8899); --kf-accent: var(--look-dark-accent, #9DBDF7); --kf-on-accent: var(--look-dark-on-accent, #10192B); --kf-wrong: var(--look-dark-bad, #FFA197); --kf-wrong-soft: #33201F; color-scheme: dark; }
+}
+@media screen and (prefers-color-scheme: dark) {
+  .kf:where([data-theme='auto']) { --kf-text: var(--look-dark-text, #E8ECF2); --kf-muted: var(--look-dark-muted, #A8B2C0); --kf-surface: var(--look-dark-surface, #1A2029); --kf-line: var(--look-dark-line, #323B48); --kf-edge: var(--look-dark-edge, #7C8899); --kf-accent: var(--look-dark-accent, #9DBDF7); --kf-on-accent: var(--look-dark-on-accent, #10192B); --kf-wrong: var(--look-dark-bad, #FFA197); --kf-wrong-soft: #33201F; color-scheme: dark; }
+}
+.kf, .kf *, .kf *::before { box-sizing: border-box; }
+.kf [hidden] { display: none; }
+.kf :is(h1, h2, h3, h4, h5, h6, p, ul) { margin: 0; font: inherit; }
+.kf .kf-title { font-size: 1.5rem; font-weight: 700; line-height: 1.25; text-wrap: balance; }
+.kf .kf-text { margin-top: 0.25rem; max-width: 42em; color: var(--kf-muted); }
+.kf .kf-section { margin-top: 1.75rem; }
+.kf .kf-section > :is(h2, h3, h4, h5, h6) { font-size: 1.125rem; font-weight: 650; line-height: 1.35; }
+/* Two columns from 34rem of its own width on, never three. No container query: it would take the form's width away where the parent takes its own from the content (flex, a centred grid, a dialog). */
+.kf .kf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(16.25rem, (100% - 1.75rem) / 2)), 1fr)); gap: 1.25rem 1.5rem; margin-top: 1rem; }
+.kf .kf-field { min-width: 0; margin: 0; padding: 0; border: 0; }
+.kf .kf-field:not(.kf-half, .kf-short) { grid-column: 1 / -1; }
+.kf .kf-field > label, .kf legend { display: block; padding: 0; font-weight: 600; overflow-wrap: break-word; }
+.kf .kf-optional { font-weight: 400; color: var(--kf-muted); }
+.kf .kf-hint { font-size: 0.875rem; color: var(--kf-muted); }
+.kf .kf-error { font-size: 0.875rem; font-weight: 600; color: var(--kf-wrong); overflow-wrap: anywhere; }
+.kf .kf-error:empty { display: none; }
+.kf .kf-field[data-wrong] { padding-inline-start: 0.75rem; border-inline-start: 3px solid var(--kf-wrong); }
+.kf :is(input, output, .kf-count, .kf-result) { font-variant-numeric: tabular-nums; }
+
+.kf :is(input:not([type='radio'], [type='checkbox'], [type='file']), select, textarea) { display: block; width: 100%; min-height: 2.75rem; margin-top: 0.375rem; padding: 0.5rem 0.75rem; border: 1px solid var(--kf-edge); border-radius: var(--kf-radius); background: var(--kf-surface); color: inherit; font: inherit; }
+.kf textarea { resize: vertical; line-height: 1.5; }
+.kf input[type='file'] { display: block; width: 100%; margin-top: 0.375rem; font: inherit; font-size: 0.9375rem; }
+.kf input[type='file']::file-selector-button { min-height: 2.75rem; margin-inline-end: 0.75rem; padding: 0 1rem; border: 1px solid var(--kf-edge); border-radius: var(--kf-radius); background: var(--kf-surface); color: var(--kf-text); font: inherit; cursor: pointer; }
+.kf .kf-short :is(input, select, .kf-with) { max-width: 13rem; }
+.kf .kf-short input[type='date'] { width: auto; min-width: min(100%, 13rem); max-width: 100%; } /* a day is read whole, with larger letters too */
+.kf [data-wrong] :is(input, select, textarea) { border-color: var(--kf-wrong); }
+.kf .kf-with { display: flex; align-items: baseline; gap: 0.5rem; }
+.kf .kf-with input { flex: 1; min-width: 0; }
+.kf .kf-with > span { color: var(--kf-muted); white-space: nowrap; }
+.kf .kf-count { margin-top: 0.25rem; font-size: 0.875rem; color: var(--kf-muted); }
+.kf .kf-count[data-over] { font-weight: 600; color: var(--kf-wrong); }
+.kf .kf-choice { display: grid; grid-template-columns: 1.375rem minmax(0, 1fr); column-gap: 0.625rem; align-items: start; }
+.kf .kf-choice input { position: relative; width: 1.375rem; height: 1.375rem; margin: 0.6875rem 0 0; }
+/* The label lies under the button too: the whole line is one target, 44 px high. */
+.kf .kf-choice label { margin-inline-start: -2rem; padding: 0.625rem 0; padding-inline-start: 2rem; font-weight: 400; overflow-wrap: break-word; cursor: pointer; }
+.kf .kf-choice .kf-hint { grid-column: 2; margin-top: -0.625rem; padding-bottom: 0.375rem; }
+.kf :is(input, select, textarea, button, a, .kf-summary):focus-visible { outline: 2px solid var(--kf-accent); outline-offset: 2px; }
+
+.kf .kf-summary { margin-top: 1.25rem; padding: 0.875rem 1rem; border: 1px solid var(--kf-wrong); border-inline-start-width: 4px; border-radius: var(--kf-radius); background: var(--kf-wrong-soft); }
+.kf .kf-summary > :first-child { font-weight: 650; }
+.kf .kf-summary ul { margin-top: 0.25rem; padding-inline-start: 1.25rem; }
+.kf .kf-summary a { color: var(--kf-wrong); text-underline-offset: 0.15em; overflow-wrap: anywhere; }
+@media (pointer: coarse) { .kf .kf-summary a { display: block; padding: 0.625rem 0; } }
+.kf .kf-slide { display: flex; align-items: center; gap: 1rem; min-height: 2.75rem; }
+.kf .kf-slide input { flex: 1; min-width: 0; min-height: 2.75rem; margin: 0; padding: 0; border: 0; background: none; accent-color: var(--kf-accent); }
+.kf .kf-slide output { min-width: 5.5rem; font-weight: 600; }
+.kf .kf-result { display: grid; gap: 0.25rem; margin-top: 1.75rem; padding: 1.125rem 1.25rem; border: 1px solid var(--kf-line); border-radius: var(--kf-radius); background: var(--kf-surface); }
+.kf .kf-result[hidden] { display: none; }
+.kf .kf-result strong { font-size: 2rem; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.kf .kf-result :is(p, dl, dd) { margin: 0; }
+.kf .kf-result :is(.kf-result-label, p, dt) { color: var(--kf-muted); }
+.kf .kf-result dl { display: grid; gap: 0.25rem; margin: 0.625rem 0; max-width: 24rem; }
+.kf .kf-result dl > div { display: flex; justify-content: space-between; gap: 1rem; }
+.kf .kf-end:not(:has(.kf-send, .kf-state:not(:empty))) { margin-top: 0; }
+.kf .kf-end { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: 1.75rem; }
+.kf .kf-send { min-height: 2.75rem; padding: 0 1.25rem; border: 1px solid var(--kf-accent); border-radius: var(--kf-radius); background: var(--kf-accent); color: var(--kf-on-accent); font: inherit; font-weight: 600; cursor: pointer; }
+.kf .kf-send:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.kf .kf-send[aria-disabled='true'] { opacity: 0.65; cursor: progress; }
+.kf .kf-unseen { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Without script the text beside a slider would stay at the first value. */
+@media (scripting: none) { .kf .kf-slide output { display: none; } }
+@media (forced-colors: active) { .kf .kf-field[data-wrong], .kf .kf-summary { border-color: CanvasText; } .kf .kf-send { border: 2px solid ButtonText; } }
+@media print { .kf .kf-send { display: none; } .kf .kf-field, .kf .kf-section > :is(h2, h3, h4) { break-inside: avoid; } }

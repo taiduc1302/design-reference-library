@@ -66,5 +66,6 @@ with RenderSession() as session:                 # one browser for many figures
 
 - HTML and SVG files carry the source, the commit and the licence text as comments; PNG files carry the source as a text field. When you publish a figure, keep the MIT notice of the source report with your project. See [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md).
 - The example data is fictional. Do not publish it as real figures.
-- Kits (`kit-charts`, `kit-dashboard`) and `city-metric-image` have no command-line form.
+- Kits work by the same command: `--id kit-schedule --out plan.png`. Their examples are the states (`--state sequence`); with your own `--input` name the example whose function should draw it by `--variant` (`--id kit-charts --variant bar --input loans.json`). Your data get your options only, by `--options look.json`: give a chart its `title` there. With `--merge` the options of the example stay. A kit is as high as its content unless you give `--height`.
+- `kit-motion` and `city-metric-image` draw nothing and have no command-line form.
 - The three design systems and the pattern pages are demo pages: PNG only, without your data.

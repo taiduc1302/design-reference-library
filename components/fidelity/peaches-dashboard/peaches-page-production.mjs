@@ -27,8 +27,9 @@ function top1(rows, key) {
   if (!t.length) return null;
   return t.reduce((a, b) => (b.name > a.name ? b : a));
 }
-/** CALCULATE(MIN(Year), ALL('Year')) in the filter context. */
-const minYear = (model, ctx) => model.production.filter((r) => !ctx.set || ctx.set.has(r.country)).reduce((m, r) => Math.min(m, r.year), Infinity);
+/** CALCULATE(MIN(Year), ALL('Year')) in the filter context; null (BLANK) without a row. */
+const inContext = (model, ctx) => model.production.filter((r) => !ctx.set || ctx.set.has(r.country));
+const earliestYear = (rows) => rows.reduce((m, r) => (m == null || r.year < m ? r.year : m), null);
 // ORCHARD_ART is an encodeURIComponent()'d SVG; quote it for the measure's single-quoted src='...' attribute.
 export const VOLUME_ART = ORCHARD_ART.replaceAll("'", '%27');
 const VOLUME_CDN = [
@@ -40,7 +41,9 @@ const jsName = (n) => String(n).replaceAll("'", "\\'");
 
 // ================================================================ Page 2 - 000 - KPI Row
 export function productionKpi(model, ctx, metric) {
-  const latest = ctx.year; const prev = latest - 1; const minY = minYear(model, ctx); const N = latest - minY;
+  const latest = ctx.year; const prev = latest - 1;
+  const rows = inContext(model, ctx); const minY = earliestYear(rows); const N = latest - minY;
+  const noRows = !rows.some((r) => r.year === latest); // _LatestYear is BLANK in the source: there is no period to grow over
   const byDisplay = new Map();
   for (const r of perCountry(model, 'p', 'Production', latest, ctx.names)) {
     const k = displayName(r.name);
@@ -52,8 +55,8 @@ export function productionKpi(model, ctx, metric) {
   const areaVal = sum(model, 'p', 'Area harvested', latest, ctx.set);
   const areaPrev = sum(model, 'p', 'Area harvested', prev, ctx.set);
   const startVal = sum(model, 'p', 'Production', minY, ctx.set);
-  const cagr = N > 0 && n0(startVal) > 0 ? Math.pow(n0(divide(prodVal, startVal, 0)), n0(divide(1, N, 0))) - 1 : 0;
-  return { metric, latest, minYear: minY, c1Name: top.name, topVal: top.value, prodVal, prodPrev, areaVal, areaPrev, startVal, cagr };
+  const cagr = !noRows && N > 0 && n0(startVal) > 0 ? Math.pow(n0(divide(prodVal, startVal, 0)), n0(divide(1, N, 0))) - 1 : 0;
+  return { metric, latest, minYear: minY, noRows, c1Name: top.name, topVal: top.value, prodVal, prodPrev, areaVal, areaPrev, startVal, cagr };
 }
 
 const KPI_ICON = {
@@ -77,7 +80,7 @@ export function renderProductionKpi(k) {
   const c2Tip = `Total global peach production in ${fmt(k.latest, '0')}. ${prodDelta >= 0 ? 'Growth' : 'Decline'} of ${fmt(Math.abs(prodDelta) * 100, '0.#')}% vs ${fmt(k.latest - 1, '0')}.`;
   const c3Tip = `Total hectares of peach orchards harvested globally in ${fmt(k.latest, '0')}.`;
   const c4Tip = `Average tonnes per hectare. ${yieldDelta >= 0 ? 'Improvement' : 'Decline'} signals ${yieldDelta >= 0 ? 'better farming techniques.' : 'possible weather challenges.'}`;
-  const c5Tip = `Compound Annual Growth Rate over ${fmt(N, '0')} years, averaging ${fmt(k.cagr * 100, '0.#')}% per year.`;
+  const c5Tip = k.noRows ? `No production rows for this selection in ${fmt(k.latest, '0')}, so there is no growth rate.` : `Compound Annual Growth Rate over ${fmt(N, '0')} years, averaging ${fmt(k.cagr * 100, '0.#')}% per year.`;
   const card = (style, lbl, lblColor, val, valColor, subColor, subHtml, ovBg, ovLbl, tip) =>
     `<div class='wk-card' tabindex='0' data-explain-toggle style='${style}'>
  <div class='wk-lbl' style='color:${lblColor}'>${esc(lbl)}</div>
@@ -92,7 +95,8 @@ ${card('', 'TOP PRODUCER', sub2, k.c1Name, ink, accent, `${KPI_ICON.flag} ${esc(
 ${card(on(isProd), 'TOTAL PRODUCED', isProd ? 'rgba(255,255,255,0.7)' : sub2, big(k.prodVal, 'M t', 'K t'), isProd ? '#fff' : ink, isProd ? 'rgba(255,255,255,0.9)' : prodDelta >= 0 ? green : red, `${arrow(prodDelta)} ${esc(vs(prodDelta))}`, isProd ? '#256B29' : ink, 'TOTAL PRODUCED', c2Tip)}
 ${card(on(isArea), 'AREA HARVESTED', isArea ? 'rgba(255,255,255,0.7)' : sub2, big(k.areaVal, 'M ha', 'K ha'), isArea ? '#fff' : ink, isArea ? 'rgba(255,255,255,0.9)' : areaDelta >= 0 ? green : red, `${arrow(areaDelta)} ${esc(vs(areaDelta))}`, isArea ? '#4E342E' : ink, 'AREA HARVESTED', c3Tip)}
 ${card(on(isYield), 'AVG YIELD', isYield ? 'rgba(255,255,255,0.7)' : sub2, fmt(yieldVal, '0.#') + ' t/ha', isYield ? '#fff' : ink, isYield ? 'rgba(255,255,255,0.9)' : yieldDelta >= 0 ? green : red, `${arrow(yieldDelta)} ${esc(vs(yieldDelta))}`, isYield ? '#00574B' : ink, 'AVG YIELD', c4Tip)}
-${card('', `CAGR ${fmt(k.minYear, '0')}—${fmt(k.latest, '0')}`, sub2, fmt(Math.abs(k.cagr) * 100, '0.#') + '%', ink, green, `${arrow(k.cagr)} ${esc(fmt(N, '0') + '-year growth')}`, ink, 'CAGR', c5Tip)}
+${k.noRows ? card('', 'CAGR', sub2, '–', ink, sub2, 'no production rows', ink, 'CAGR', c5Tip)
+    : card('', `CAGR ${fmt(k.minYear, '0')}—${fmt(k.latest, '0')}`, sub2, fmt(Math.abs(k.cagr) * 100, '0.#') + '%', ink, green, `${arrow(k.cagr)} ${esc(fmt(N, '0') + '-year growth')}`, ink, 'CAGR', c5Tip)}
 </div>`;
 }
 
@@ -601,8 +605,8 @@ export const COVER_MARK = 'data:image/svg+xml;charset=utf-8,' + encodeURICompone
 export const COVER_TEXT = Object.freeze({ tagline: 'A Peach Atlas Report', title: 'Peach & Harvest', subtitle: 'Global Peach Production & Trade Analysis', badge: 'Report template \u00b7 fictional data', badgeNote: '(DEMO)' });
 
 export function coverData(model, s) {
-  const latest = model.production.reduce((m, r) => Math.max(m, r.year), -Infinity);
-  const earliest = model.production.reduce((m, r) => Math.min(m, r.year), Infinity);
+  const earliest = earliestYear(model.production); // null without a row: the range prints as a dash, like the measure's BLANK
+  const latest = model.production.reduce((m, r) => (m == null || r.year > m ? r.year : m), null);
   const ev = sum(model, 't', 'Export value', latest, null); const iv = sum(model, 't', 'Import value', latest, null);
   return {
     latest, earliest,
@@ -659,8 +663,13 @@ export const COVER_LINKS = Object.freeze([
   { label: 'Licence \u00b7 MIT', href: 'https://github.com/gusbavia/the-world-of-peaches/blob/0692068e53acf75550c0290824f0fc0aa6090a8a/LICENSE', icon: DOC_ICON },
 ]);
 const safeHref = (u) => (typeof u === 'string' && /^(https:\/\/|\.{0,2}\/|#)/i.test(u) && !/["'<>\s]/.test(u) ? u : '#');
+// An icon is the inside of a 16 x 16 SVG: plain shapes with single-quoted attributes and no event handlers. Anything else
+// (other elements, scripts, on* attributes, a missing icon) is replaced by the document icon.
+const ICON_SHAPES = /^(?:\s*<(?:path|rect|circle|ellipse|line|polyline|polygon)(?:\s+(?!on)[a-z][a-z0-9-]*='[^'<>&]*')*\s*\/>)+\s*$/i;
+const safeIcon = (icon) => (typeof icon === 'string' && ICON_SHAPES.test(icon) ? icon : DOC_ICON);
 function renderCoverLink(l) {
-  return `<a class='wc-img' href='${esc(safeHref(l.href))}' target='_blank' rel='noopener noreferrer' aria-label='${esc(l.label)}'><span class='wc-img__default'>${linkSvg('#C96A3A', 'rgba(255,255,255,0.85)', l.icon, l.label)}</span><span class='wc-img__hover'>${linkSvg('#A8552E', '#FFFFFF', l.icon, l.label)}</span></a>`;
+  const icon = safeIcon(l.icon);
+  return `<a class='wc-img' href='${esc(safeHref(l.href))}' target='_blank' rel='noopener noreferrer' aria-label='${esc(l.label)}'><span class='wc-img__default'>${linkSvg('#C96A3A', 'rgba(255,255,255,0.85)', icon, l.label)}</span><span class='wc-img__hover'>${linkSvg('#A8552E', '#FFFFFF', icon, l.label)}</span></a>`;
 }
 
 export const WELCOME = {

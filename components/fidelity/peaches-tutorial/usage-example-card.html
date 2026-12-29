@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Peaches tutorial guide - usage example, card (fictional data)</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="./peaches-tutorial.css">
+<style>
+  body { margin: 16px; background: #F5F5F4; font: 14px/1.4 system-ui, sans-serif; color: #3D2F28; }
+  #page { min-height: 560px; padding: 16px; background: #FFFFFF; border-radius: 12px; }
+</style>
+</head>
+<body>
+<button type="button" id="help">How to read this table</button>
+<main id="page">
+  <h1>Harbourline sailings table</h1>
+</main>
+<script type="module">
+import { mountTutorialGuide } from './peaches-tutorial.mjs';
+
+// Fictional guide in the card variant: sections of marked items, rich text, a status legend and a tip.
+const input = {
+  variant: 'card',
+  title: 'Sailings Table Guide',
+  subtitle: 'How to read the weekly sailings table',
+  sections: [
+    { icon: 'search', title: 'Controls', items: [
+      { mark: 'S', tone: 'warm', label: 'Search', description: 'Type a route or a vessel name to filter the rows.' },
+      { mark: 'G', tone: 'accentStrong', label: 'Group by', description: [{ pill: 'Route', tone: 'accent' }, ' groups by route; ', { pill: 'Vessel' }, ' by vessel.'] },
+    ] },
+    { icon: 'alert', title: 'Status', items: [
+      { rag: [
+        { tone: 'green', label: 'On time', text: '● Left within 5 minutes' },
+        { tone: 'amber', label: 'Late', text: '● 5 to 30 minutes late' },
+        { tone: 'red', label: 'Cancelled', text: '● Did not sail' },
+      ] },
+      { description: ['A ', { text: 'red', tone: 'red', weight: 600 }, ' row always has a notice in the last column.'] },
+    ] },
+  ],
+  tip: { text: [{ strong: 'Tip:' }, ' group by ', { strong: 'Vessel' }, ' to compare crews.'] },
+};
+
+const guide = mountTutorialGuide(document.querySelector('#page'), input, {
+  trigger: document.querySelector('#help'), // an existing button of yours opens and closes the guide
+  open: true,
+  closeOnOverlay: true,
+});
+</script>
+</body>
+</html>

@@ -205,6 +205,31 @@ test('accent family and data-colour derivations follow the formulas', () => {
   assert.equal(isWarm(140, 67), false);
 });
 
+test('SOURCE.md D4 names exactly the presets whose values the source does not give', () => {
+  const chosen = (list) => list.filter((p) => p.basis === 'choice').map((p) => p.name);
+  const { presets } = json.systems['pbi-theme'];
+  const shapes = chosen(presets.shapes);
+  const buttons = chosen(presets.buttons);
+  assert.deepEqual([shapes.length, presets.shapes.length, buttons.length, presets.buttons.length], [6, 21, 5, 9]);
+  const d4 = text(join(DIR, 'SOURCE.md')).split('\n').find((l) => l.startsWith('| D4 |'));
+  const [, givenShapes, givenButtons] = /11 of 30 presets are not specified in the docs: 6 of the 21 shapes \(([^)]+)\) and 5 of the 9 buttons \(([^)]+)\)\./.exec(d4);
+  const names = (list) => list.replaceAll('`', '').split(', ').sort();
+  assert.deepEqual(names(givenShapes), shapes.sort());
+  assert.deepEqual(names(givenButtons), buttons.sort());
+});
+
+test('a wrong brand colour is named (PBI-2); a grey primary is reported and its palette is unchanged (PBI-3)', () => {
+  const good = { primary: '#20252e', secondary: '#f5b833', tertiary: '#3b82f6' };
+  for (const name of Object.keys(good)) {
+    assert.throws(() => generatePalette({ ...good, [name]: undefined }), { name: 'TypeError', message: `${name} must be a hex colour such as #c96a3a, got undefined` });
+    assert.throws(() => generatePalette({ ...good, [name]: 'orange' }), { name: 'TypeError', message: `${name} must be a hex colour such as #c96a3a, got orange` });
+  }
+  assert.deepEqual(generatePalette(good).meta.warnings, []);
+  assert.deepEqual(generatePalette({ ...good, secondary: '#808080' }).meta.warnings, []); // its saturation scales the accent family: grey stays grey
+  for (const primary of ['#808080', '#000', '#ffffff']) assert.match(generatePalette({ ...good, primary }).meta.warnings.join(), /^primary #[0-9a-f]{6} has no hue: /);
+  assert.equal(generatePalette({ ...good, primary: '#808080' }).palette.text_black, '#1a1414');
+});
+
 test('clash rule shifts derived hues by +30 until distinct', () => {
   const { palette, meta } = generatePalette({ primary: '#ffeeaa', secondary: '#ff0000', tertiary: '#ff3300' });
   assert.ok(meta.data_hue_shifts.length > 0);
@@ -298,4 +323,11 @@ test('contrast computations: WCAG reference values and catalogued ratios', () =>
   // VF-03 observation N1 reproduced: Peaches accent on the warm overlay = 3.27-3.28:1
   const n1 = peaches.contrast.find((r) => r.fg === 'accent' && r.bg === 'surface-warm-strong');
   assert.ok(n1.ratio >= 3.27 && n1.ratio < 3.29 && !n1.pass);
+});
+
+test('generatePalette names a missing input instead of failing inside the engine', () => {
+  for (const bad of [undefined, null, 'navy', 7]) {
+    assert.throws(() => generatePalette(bad), { name: 'TypeError', message: 'input must be an object with primary, secondary and tertiary' }, String(bad));
+  }
+  assert.equal(generatePalette.length, 1);
 });

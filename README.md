@@ -3,8 +3,22 @@
 A curated, implementation-ready reference library for websites, web applications, dashboards, presentation systems, and future design work. This is a **living design knowledge base**, not a dumping ground of random screenshots and third-party code.
 
 **Maintainer:** [taiduc1302](https://github.com/taiduc1302)  
-**Stage:** v0.3 in progress — visual fidelity redesign ([roadmap](docs/VISUAL_FIDELITY_ROADMAP.md), [issue #12](https://github.com/taiduc1302/design-reference-library/issues/12)). Source-based ports of four MIT reports, two kits for your own data and a [guide to using them in another project](docs/USING_THIS_LIBRARY.md). No item has the owner's visual verdict yet. The v0.2 components and demos are labelled `LEGACY_GENERIC`.  
+**Stage:** v0.3 in progress — visual fidelity redesign ([roadmap](docs/VISUAL_FIDELITY_ROADMAP.md), [issue #12](https://github.com/taiduc1302/design-reference-library/issues/12)). Source-based ports of four MIT reports, 16 kits for your own data, eleven whole pages to start from, and a [guide to using them in another project](docs/USING_THIS_LIBRARY.md). No item has the owner's visual verdict yet. The v0.2 components and demos are labelled `LEGACY_GENERIC`.  
 **Privacy:** only synthetic, public, or explicitly approved content.
+
+## Start here
+
+| You want | Start with |
+|---|---|
+| a whole page today | [`recipes/`](recipes/README.md): dashboard from a CSV file, calendar of documents that are due or missing, queue of items to check, project page, public site, article, comparison, calculator, slides, printed report, pictures for posts. `python scripts/start_page.py --recipe dashboard --out ../my-page` copies one with everything it needs; then change its `data.json` |
+| one part for a page you have: a chart, a table, a schedule, a map, a diagram, a form, a menu | [`components/kit/`](components/kit/README.md), and one command that copies it with its licences: `python scripts/export_component.py --id kit-charts --out ../my-page` |
+| to look before you choose | `python -m http.server 8765`, then the workbench at `http://localhost:8765/gallery/workbench.html`: put your own data in and copy the code |
+| an AI agent to build it for you | [`skill/design-reference-library/SKILL.md`](skill/design-reference-library/SKILL.md), or the block in [`docs/AGENTS_SNIPPET.md`](docs/AGENTS_SNIPPET.md) for the agent's own repository |
+| the look of a published report, close to its source | [`docs/USING_THIS_LIBRARY.md`](docs/USING_THIS_LIBRARY.md), and the [ports](#source-first-visual-library-visual-fidelity-redesign) below |
+
+![The eleven recipes: dashboard, project page, public site, article, comparison, calculator, talk, report, pictures and, larger, the review queue and the document calendar](docs/evidence/recipes/overview.png)
+
+No build step and no package to install for the pages themselves; Python 3 and Node.js 18 run the commands.
 
 ## What belongs here
 
@@ -25,6 +39,8 @@ python -m http.server 8765
 Open `http://localhost:8765/gallery/`. It leads to:
 
 - the kits: [a whole dashboard](components/kit/dashboard/examples/ferry-dashboard.html), [every dashboard part](components/kit/dashboard/examples/items.html) and [every chart](components/kit/charts/examples/gallery.html);
+- the workbench, where every item can be opened, and every one that draws takes your own data and gives you its code: [`gallery/workbench.html`](gallery/workbench.html);
+- whole pages to start from: [`recipes/`](recipes/README.md), copied into your project by `python scripts/start_page.py`;
 - the source-based ports next to their originals: [`gallery/fidelity.html`](gallery/fidelity.html);
 - the old starter demos and [v0.2 components](components/README.md), kept as `LEGACY_GENERIC`.
 
@@ -53,8 +69,10 @@ Records: [`catalog/visual-fidelity/patterns.json`](catalog/visual-fidelity/patte
 
 Start with [`docs/USING_THIS_LIBRARY.md`](docs/USING_THIS_LIBRARY.md): a table from need to item, then one command that copies an item with everything it loads and the licences to keep.
 
-- [`components/kit/`](components/kit/README.md): stat cards, headers, controls, a report shell, line and bar charts, sparklines and change pills for your own data and wording. They draw the same pixels as the source-based ports.
+- [`components/kit/`](components/kit/README.md): 16 kits for your own data and wording. The dashboard and chart kits can draw the same pixels as the source-based ports; the others are original and take the colours of your page.
 - [`catalog/library-index.json`](catalog/library-index.json): the same list for tools and agents.
+- [`skill/design-reference-library/SKILL.md`](skill/design-reference-library/SKILL.md): the skill for an AI agent that builds in another repository (pick, read, export, mount, verify), with a PASS/FAIL report it must fill in and two scripts that check the page and the report. Every export carries it.
+- [`docs/AGENTS_SNIPPET.md`](docs/AGENTS_SNIPPET.md): the block to paste into the `AGENTS.md` or `CLAUDE.md` of a repository that uses the library.
 - [`docs/RENDERING_FIGURES.md`](docs/RENDERING_FIGURES.md): JSON to PNG, HTML or SVG from the command line.
 
 ## Start with an appropriate reference
@@ -66,10 +84,13 @@ Start with [`docs/USING_THIS_LIBRARY.md`](docs/USING_THIS_LIBRARY.md): a table f
 | Guided scrollytelling and executive briefings | [Assisted Report](https://github.com/gusbavia/assisted-report) | Source reviewed |
 | Semantic palettes and Power BI themes | [PBI Theme](https://github.com/gusbavia/pbi-theme) | Source reviewed |
 | KPI row from The World of Peaches (hero + three KPI cards) | [`components/fidelity/peaches-kpi-row/`](components/fidelity/peaches-kpi-row/) | Source adaptation; owner review pending |
-| Modern dashboard shell with states | [`patterns/dashboard/`](patterns/dashboard/) | Original starter demo (`LEGACY_GENERIC`) |
-| Professional product landing page | [`patterns/website/`](patterns/website/) | Original starter demo (`LEGACY_GENERIC`) |
-| Keyboard-controlled HTML presentation | [`patterns/presentations/`](patterns/presentations/) | Original starter demo (`LEGACY_GENERIC`) |
+| Dashboard, product page or presentation for your own data | [`recipes/`](recipes/README.md) | Original; checked in Chromium, Firefox and WebKit, owner review pending |
+| Modern dashboard shell with states | [`patterns/dashboard/`](patterns/dashboard/) | Old starter demo (`LEGACY_GENERIC`); the recipe `dashboard` replaces it |
+| Professional product landing page | [`patterns/website/`](patterns/website/) | Old starter demo (`LEGACY_GENERIC`); the recipe `public-site` replaces it |
+| Keyboard-controlled HTML presentation | [`patterns/presentations/`](patterns/presentations/) | Old starter demo (`LEGACY_GENERIC`); the recipe `talk` replaces it |
 | KPI, status, callout, table, sparkline primitives | [`components/`](components/) | `LEGACY_GENERIC`; isolated Chromium checked; production/browser/CSP QA pending |
+| Apple-inspired web navigation, controls and tokens | [iOS 27 / iOS 26 review](docs/APPLE_DESIGN_SYSTEM_RESEARCH_2026-11-30.md) | Source reviewed; not installed or tested |
+| Apple HIG catalog and fintech/chart inspirations | [License-restricted source review](docs/APPLE_DESIGN_SYSTEM_RESEARCH_2026-11-30.md) | Reference only; no code reuse approved |
 
 Structured metadata: [`catalog/references.json`](catalog/references.json), [`catalog/components.json`](catalog/components.json), and pinned upstream commits in [`catalog/upstreams.json`](catalog/upstreams.json).
 
@@ -95,9 +116,11 @@ These are **research leads**, not checked reusable components. No code, media, e
 
 Browse research-only candidates locally: run `python -m http.server 8765` from the repository root and open [`gallery/opportunities.html`](gallery/opportunities.html). This is a searchable index of **unverified research leads**, not vetted components. [Pilot acceptance specifications](docs/CHANMENG666_PILOT_ACCEPTANCE_2026-11-17.md) document the next three experiments.
 
-Run offline research checks with `npm test` and `python scripts/validate_chanmeng666_research.py`. Optional five-mode real-browser QA: `python scripts/qa_opportunities.py` after installing Playwright + Chromium locally. Do not claim browser QA passed if the browser cannot launch or local HTTP is blocked.
+Run offline research checks with `npm test` and `python scripts/validate_chanmeng666_research.py`. Optional five-mode real-browser QA: `python scripts/qa_opportunities.py` after installing Playwright + Chromium locally. `python scripts/qa_after_mount.py` checks in the same way what a picture does not show: focus, keys, reduced motion and `destroy()` of every port, and the gallery with a broken catalogue entry. `python scripts/visual_regression.py <commit>` draws every item, recipe and main page of that commit and of the working tree at two widths, light and dark, and writes one local page with what looks different; `python scripts/qa_touch.py` uses the kits, the recipes and these gallery pages as a phone and a tablet would (emulated). Do not claim browser QA passed if the browser cannot launch or local HTTP is blocked.
 
 **QA status (PR #1, merged 2026-11-18):** Focused Node tests (23/23), catalog validation, and isolated Chromium checks passed. **Full `npm run check` from a complete checkout, real HTTP/ESM browser testing, and final manual accessibility review were NOT performed.** They are not required to keep the research catalog published; the remaining checks are tracked in [issue #9](https://github.com/taiduc1302/design-reference-library/issues/9). If the gallery is later used as production UI, run these checks first. Evidence and limitations: [opportunity browser QA report](docs/QA_OPPORTUNITIES_2026-11-18.md).
+
+**Since then (27 December 2026):** `npm run check` on a complete checkout and the pages over real HTTP passed, in Chromium, Firefox and WebKit: [record with faults, repairs and limits](docs/QA_HTTP_2026-12-27.md). The accessibility review by a person, a screen reader and a real telephone are still open.
 
 ## How to use this library for a new project
 
@@ -131,10 +154,10 @@ See [`docs/FORKS.md`](docs/FORKS.md) for the four one-click Fork links or manual
 ## Next milestones
 
 1. Create and verify the four real upstream forks (blocked on GitHub Fork permission/UI or CLI).
-2. Complete packaged HTTP/CSP and cross-browser QA; isolated Chromium screenshot and interaction QA now passed five widths. See [`docs/QA_COMPONENTS_2026-11-12.md`](docs/QA_COMPONENTS_2026-11-12.md).
+2. Try the pages under a strict content security policy, in Safari itself and on a real telephone. Real HTTP and three browsers are done: [`docs/QA_HTTP_2026-12-27.md`](docs/QA_HTTP_2026-12-27.md).
 3. Review the [Tender Finder PR #110](https://github.com/taiduc1302/canada-tender-finder/pull/110) and [AI Model Advisor PR #23](https://github.com/taiduc1302/ai-model-advisor/pull/23) UX pilots, then use the patterns in other projects only after their individual safety/visual acceptance gates.
 4. Add more website, presentation and report components only after evaluating reuse demand and license provenance.
-5. Add screenshot visual regressions and accessibility audits as an opt-in local workflow, without GitHub Actions.
+5. Add accessibility audits as an opt-in local workflow, without GitHub Actions. Screenshot comparisons exist: `scripts/visual_regression.py`.
 
 ## License
 

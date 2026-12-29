@@ -23,7 +23,7 @@ for (const c of CASES) {
   const meta = el('p', '');
   const code = el('code', '', `${c.chart} · style "${c.style}"`);
   meta.append(code, c.note ? ` — ${c.note}` : '');
-  const slot = el('div', 'g-slot');
+  const slot = el('div', 'g-slot'); if (c.options?.theme === 'dark') slot.dataset.ground = 'dark';
   card.append(el('h3', '', c.title), meta, slot);
   grid.append(card);
   try {

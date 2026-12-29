@@ -1,0 +1,965 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/taiduc1302/design-reference-library/components/concepts/with-without-toggle/input.schema.json",
+  "title": "With / without toggle input",
+  "description": "Input of normalizeInput, renderWithWithoutToggle and mountWithWithoutToggle (with-without-toggle.mjs): one scenario in two states. Every text is trimmed, must not be blank and may be at most 400 characters long; every number must be finite and not negative. The code ignores unknown members; this schema rejects them to catch typos.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "title",
+    "states"
+  ],
+  "properties": {
+    "eyebrow": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "[^\\s\\uFEFF]",
+      "maxLength": 400,
+      "description": "Small line above the title, shown in capitals. Optional."
+    },
+    "title": {
+      "type": "string",
+      "pattern": "[^\\s\\uFEFF]",
+      "maxLength": 400,
+      "description": "Heading of the component (an h2 unless the headingLevel option says otherwise). It is also the accessible name of the section."
+    },
+    "intro": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "[^\\s\\uFEFF]",
+      "maxLength": 400,
+      "description": "Paragraph under the title. Optional."
+    },
+    "footnote": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "[^\\s\\uFEFF]",
+      "maxLength": 400,
+      "description": "Small line under the panel, for example a source or a caveat. Optional."
+    },
+    "initialState": {
+      "enum": [
+        "without",
+        "with",
+        null
+      ],
+      "default": "with",
+      "description": "The state shown first, and the only one a page without JavaScript shows. null is the same as leaving it out."
+    },
+    "labels": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "description": "Wording of the control and of the small notes. null or left out: every default. Any member may be left out or null and keeps its default; a member that is given must be a non-blank string.",
+      "properties": {
+        "group": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "[^\\s\\uFEFF]",
+          "maxLength": 400,
+          "description": "Name of the two-option control for assistive technology (not visible). Default \"Compare\"."
+        },
+        "without": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "[^\\s\\uFEFF]",
+          "maxLength": 400,
+          "description": "Label of the first option. Default \"Without\"."
+        },
+        "with": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "[^\\s\\uFEFF]",
+          "maxLength": 400,
+          "description": "Label of the second option. Default \"With\"."
+        },
+        "baseline": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "[^\\s\\uFEFF]",
+          "maxLength": 400,
+          "description": "Note under each metric in the \"without\" state. Default \"Baseline\"."
+        },
+        "deltaSuffix": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "[^\\s\\uFEFF]",
+          "maxLength": 400,
+          "description": "End of the change note in the \"with\" state (\"+53 pts vs without\"). Default \"vs without\"."
+        },
+        "noChange": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "[^\\s\\uFEFF]",
+          "maxLength": 400,
+          "description": "Start of the change note when both values are equal. Default \"No change\"."
+        },
+        "dotsOpen": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "[^\\s\\uFEFF]",
+          "maxLength": 400,
+          "description": "Key of the dot figure, filled dot. Default \"Open\"."
+        },
+        "dotsClosed": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "[^\\s\\uFEFF]",
+          "maxLength": 400,
+          "description": "Key of the dot figure, ring. Default \"Closed\"."
+        },
+        "staticNote": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "[^\\s\\uFEFF]",
+          "maxLength": 400,
+          "description": "Line under the control in static markup; \"{state}\" is replaced by the label of the state shown. Default \"Showing: {state}. The comparison switch needs JavaScript.\""
+        }
+      }
+    },
+    "states": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "without",
+        "with"
+      ],
+      "description": "The copy of the two states. Both are required.",
+      "properties": {
+        "without": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "headline"
+          ],
+          "description": "Copy of the \"without\" state.",
+          "properties": {
+            "headline": {
+              "type": "string",
+              "pattern": "[^\\s\\uFEFF]",
+              "maxLength": 400,
+              "description": "Headline of the panel in the \"without\" state (a heading one level below the title)."
+            },
+            "summary": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "[^\\s\\uFEFF]",
+              "maxLength": 400,
+              "description": "Paragraph under the headline. Optional."
+            },
+            "announce": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "[^\\s\\uFEFF]",
+              "maxLength": 400,
+              "description": "Sentence a screen reader hears after the reader switches to this state (interactive mode only). Default: the \"without\" label followed by a full stop. Keep it short."
+            }
+          }
+        },
+        "with": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "headline"
+          ],
+          "description": "Copy of the \"with\" state.",
+          "properties": {
+            "headline": {
+              "type": "string",
+              "pattern": "[^\\s\\uFEFF]",
+              "maxLength": 400,
+              "description": "Headline of the panel in the \"with\" state (a heading one level below the title)."
+            },
+            "summary": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "[^\\s\\uFEFF]",
+              "maxLength": 400,
+              "description": "Paragraph under the headline. Optional."
+            },
+            "announce": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "[^\\s\\uFEFF]",
+              "maxLength": 400,
+              "description": "Sentence a screen reader hears after the reader switches to this state (interactive mode only). Default: the \"with\" label followed by a full stop. Keep it short."
+            }
+          }
+        }
+      }
+    },
+    "metrics": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "maxItems": 4,
+      "description": "Up to four stat tiles; none when missing, null or empty. Two columns from 420 px component width.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "without",
+          "with"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,31}$",
+            "description": "Key of the tile, unique among the metrics: a lower-case letter, then lower-case letters, digits or \"-\", at most 32 characters. Written to the data-metric attribute."
+          },
+          "label": {
+            "type": "string",
+            "pattern": "[^\\s\\uFEFF]",
+            "maxLength": 400,
+            "description": "Name of the metric."
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "[^\\s\\uFEFF]",
+            "maxLength": 400,
+            "description": "Unit after the value. \"%\" is set tight against the number, anything else after a space. Optional; an empty string throws."
+          },
+          "deltaUnit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "[^\\s\\uFEFF]",
+            "maxLength": 400,
+            "description": "Unit of the change note. Default: \"pts\" when the unit is \"%\", otherwise the unit."
+          },
+          "decimals": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 3,
+            "default": 0,
+            "description": "Decimals of the value and of the change. Numbers are grouped the en-US way (1,234.5)."
+          },
+          "without": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Value in the \"without\" state."
+          },
+          "with": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Value in the \"with\" state. The change note is with minus without: \"+\" or \"−\" and the amount, or the noChange text when they are equal after rounding."
+          }
+        }
+      }
+    },
+    "split": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "parts"
+      ],
+      "description": "Optional figure: one horizontal bar split into two or three parts, with a legend that carries the values. The bar is scaled to the larger of the two totals, so the state with the smaller total leaves the end of the bar empty.",
+      "properties": {
+        "label": {
+          "type": "string",
+          "pattern": "[^\\s\\uFEFF]",
+          "maxLength": 400,
+          "description": "Caption of the figure."
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "[^\\s\\uFEFF]",
+          "maxLength": 400,
+          "description": "Unit after each legend value."
+        },
+        "decimals": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 3,
+          "default": 0,
+          "description": "Decimals of the legend values."
+        },
+        "parts": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 3,
+          "description": "The parts, in drawing order; the colours follow the position (amber, indigo, teal).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "without",
+              "with"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,31}$",
+                "description": "Key of the part, unique among the parts; same rule as a metric id."
+              },
+              "label": {
+                "type": "string",
+                "pattern": "[^\\s\\uFEFF]",
+                "maxLength": 400,
+                "description": "Name of the part in the legend."
+              },
+              "without": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Size of the part in the \"without\" state."
+              },
+              "with": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Size of the part in the \"with\" state. At least one state needs a total above 0."
+              }
+            }
+          }
+        }
+      }
+    },
+    "dots": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "without",
+        "with"
+      ],
+      "description": "Optional figure: a row of dots, as many as the larger of the two counts. Open items are filled dots, the rest rings.",
+      "properties": {
+        "label": {
+          "type": "string",
+          "pattern": "[^\\s\\uFEFF]",
+          "maxLength": 400,
+          "description": "Caption of the figure."
+        },
+        "without": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60,
+          "description": "Open items in the \"without\" state."
+        },
+        "with": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60,
+          "description": "Open items in the \"with\" state."
+        }
+      }
+    }
+  },
+  "x-throws": [
+    {
+      "pointer": "",
+      "mutation": {
+        "set": null
+      },
+      "when": "input is not an object",
+      "error": "TypeError",
+      "message": "input must be an object"
+    },
+    {
+      "pointer": "/title",
+      "mutation": "remove",
+      "when": "missing, not a string, empty or blank",
+      "error": "TypeError",
+      "message": "title must be a non-empty string"
+    },
+    {
+      "pointer": "/title",
+      "mutation": {
+        "set": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "when": "any text longer than 400 characters",
+      "error": "RangeError",
+      "message": "title is longer than 400 characters"
+    },
+    {
+      "pointer": "/eyebrow",
+      "mutation": {
+        "set": ""
+      },
+      "when": "an optional text that is given but empty (leave it out or pass null)",
+      "error": "TypeError",
+      "message": "eyebrow must be a non-empty string"
+    },
+    {
+      "pointer": "/initialState",
+      "mutation": {
+        "set": "on"
+      },
+      "when": "not one of the two state names",
+      "error": "RangeError",
+      "message": "initialState must be \"without\" or \"with\""
+    },
+    {
+      "pointer": "/labels",
+      "mutation": {
+        "set": "With"
+      },
+      "when": "not an object (also an array)",
+      "error": "TypeError",
+      "message": "labels must be an object"
+    },
+    {
+      "pointer": "/labels/with",
+      "mutation": {
+        "set": 5
+      },
+      "when": "a label that is given but is not a non-blank string",
+      "error": "TypeError",
+      "message": "labels.with must be a non-empty string"
+    },
+    {
+      "pointer": "/states",
+      "mutation": "remove",
+      "when": "states missing",
+      "error": "TypeError",
+      "message": "states.without is required"
+    },
+    {
+      "pointer": "/states/without",
+      "mutation": "remove",
+      "when": "a state missing or not an object",
+      "error": "TypeError",
+      "message": "states.without is required"
+    },
+    {
+      "pointer": "/states/with",
+      "mutation": "remove",
+      "when": "a state missing or not an object",
+      "error": "TypeError",
+      "message": "states.with is required"
+    },
+    {
+      "pointer": "/states/without/headline",
+      "mutation": "remove",
+      "when": "missing or blank",
+      "error": "TypeError",
+      "message": "states.without.headline must be a non-empty string"
+    },
+    {
+      "pointer": "/states/with/headline",
+      "mutation": "remove",
+      "when": "missing or blank",
+      "error": "TypeError",
+      "message": "states.with.headline must be a non-empty string"
+    },
+    {
+      "pointer": "/metrics",
+      "mutation": {
+        "set": [
+          {
+            "id": "m1",
+            "label": "Metric",
+            "without": 1,
+            "with": 2
+          },
+          {
+            "id": "m2",
+            "label": "Metric",
+            "without": 1,
+            "with": 2
+          },
+          {
+            "id": "m3",
+            "label": "Metric",
+            "without": 1,
+            "with": 2
+          },
+          {
+            "id": "m4",
+            "label": "Metric",
+            "without": 1,
+            "with": 2
+          },
+          {
+            "id": "m5",
+            "label": "Metric",
+            "without": 1,
+            "with": 2
+          }
+        ]
+      },
+      "when": "more than four metrics, or not an array",
+      "error": "RangeError",
+      "message": "metrics must be an array of at most 4"
+    },
+    {
+      "pointer": "/metrics/0/id",
+      "mutation": "remove",
+      "when": "missing, or not a lower-case key (also a row that is null)",
+      "error": "TypeError",
+      "message": "metrics[0].id must match /^[a-z][a-z0-9-]{0,31}$/"
+    },
+    {
+      "pointer": "/metrics/1/id",
+      "mutation": {
+        "set": "on-time"
+      },
+      "schemaValid": true,
+      "when": "the same id twice (a rule JSON Schema cannot express)",
+      "error": "RangeError",
+      "message": "metrics[1].id \"on-time\" is not unique"
+    },
+    {
+      "pointer": "/metrics/0/label",
+      "mutation": "remove",
+      "when": "missing or blank",
+      "error": "TypeError",
+      "message": "metrics[0].label must be a non-empty string"
+    },
+    {
+      "pointer": "/metrics/0/without",
+      "mutation": "remove",
+      "when": "missing, not a number, not finite or negative",
+      "error": "TypeError",
+      "message": "metrics[0].without must be a finite number >= 0"
+    },
+    {
+      "pointer": "/metrics/0/with",
+      "mutation": "remove",
+      "when": "missing, not a number, not finite or negative",
+      "error": "TypeError",
+      "message": "metrics[0].with must be a finite number >= 0"
+    },
+    {
+      "pointer": "/metrics/0/with",
+      "mutation": {
+        "set": -1
+      },
+      "when": "a negative value",
+      "error": "TypeError",
+      "message": "metrics[0].with must be a finite number >= 0"
+    },
+    {
+      "pointer": "/metrics/0/decimals",
+      "mutation": {
+        "set": 4
+      },
+      "when": "not an integer from 0 to 3",
+      "error": "RangeError",
+      "message": "metrics[0].decimals must be an integer from 0 to 3"
+    },
+    {
+      "pointer": "/split/label",
+      "mutation": "remove",
+      "when": "missing or blank",
+      "error": "TypeError",
+      "message": "split.label must be a non-empty string"
+    },
+    {
+      "pointer": "/split/parts",
+      "mutation": "remove",
+      "when": "missing, not an array, fewer than two or more than three parts",
+      "error": "RangeError",
+      "message": "split.parts must have 2 to 3 parts"
+    },
+    {
+      "pointer": "/split/parts/0/id",
+      "mutation": "remove",
+      "when": "missing or not a lower-case key",
+      "error": "TypeError",
+      "message": "split.parts[0].id must match /^[a-z][a-z0-9-]{0,31}$/"
+    },
+    {
+      "pointer": "/split/parts/0/label",
+      "mutation": "remove",
+      "when": "missing or blank",
+      "error": "TypeError",
+      "message": "split.parts[0].label must be a non-empty string"
+    },
+    {
+      "pointer": "/split/parts/0/without",
+      "mutation": "remove",
+      "when": "missing, not a number or negative",
+      "error": "TypeError",
+      "message": "split.parts[0].without must be a finite number >= 0"
+    },
+    {
+      "pointer": "/split/parts/0/with",
+      "mutation": "remove",
+      "when": "missing, not a number or negative",
+      "error": "TypeError",
+      "message": "split.parts[0].with must be a finite number >= 0"
+    },
+    {
+      "pointer": "/split/parts",
+      "mutation": {
+        "set": [
+          {
+            "id": "a",
+            "label": "A",
+            "without": 0,
+            "with": 0
+          },
+          {
+            "id": "b",
+            "label": "B",
+            "without": 0,
+            "with": 0
+          }
+        ]
+      },
+      "schemaValid": true,
+      "when": "both totals are 0 (a rule JSON Schema cannot express)",
+      "error": "RangeError",
+      "message": "split needs a positive total in at least one state"
+    },
+    {
+      "pointer": "/dots/label",
+      "mutation": "remove",
+      "when": "missing or blank",
+      "error": "TypeError",
+      "message": "dots.label must be a non-empty string"
+    },
+    {
+      "pointer": "/dots/without",
+      "mutation": "remove",
+      "when": "missing, not an integer, negative or above 60",
+      "error": "RangeError",
+      "message": "dots.without must be an integer from 0 to 60"
+    },
+    {
+      "pointer": "/dots/with",
+      "mutation": "remove",
+      "when": "missing, not an integer, negative or above 60",
+      "error": "RangeError",
+      "message": "dots.with must be an integer from 0 to 60"
+    },
+    {
+      "pointer": "/dots/with",
+      "mutation": {
+        "set": 61
+      },
+      "when": "more than 60 dots",
+      "error": "RangeError",
+      "message": "dots.with must be an integer from 0 to 60"
+    }
+  ],
+  "x-fallbacks": [
+    {
+      "pointer": "/initialState",
+      "mutation": "remove",
+      "contains": [
+        "data-state=\"with\""
+      ],
+      "result": "The \"with\" state is shown first."
+    },
+    {
+      "pointer": "/initialState",
+      "mutation": {
+        "set": null
+      },
+      "contains": [
+        "data-state=\"with\""
+      ],
+      "result": "null is the same as leaving it out."
+    },
+    {
+      "pointer": "/initialState",
+      "mutation": {
+        "set": "without"
+      },
+      "contains": [
+        "data-state=\"without\""
+      ],
+      "result": "The \"without\" state is shown first; each metric carries the baseline note."
+    },
+    {
+      "pointer": "/labels",
+      "mutation": "remove",
+      "contains": [
+        ">Without<",
+        ">With<",
+        "Showing: With. The comparison switch needs JavaScript.",
+        "vs without"
+      ],
+      "result": "Default wording: \"Without\", \"With\", \"Baseline\", \"vs without\" and the default static note."
+    },
+    {
+      "pointer": "/labels",
+      "mutation": {
+        "set": null
+      },
+      "contains": [
+        ">Without<",
+        ">With<",
+        "Showing: With. The comparison switch needs JavaScript.",
+        "vs without"
+      ],
+      "result": "null is the same as leaving it out."
+    },
+    {
+      "pointer": "/metrics",
+      "mutation": "remove",
+      "notContains": [
+        "wwt-metrics"
+      ],
+      "result": "No stat tiles."
+    },
+    {
+      "pointer": "/metrics",
+      "mutation": {
+        "set": null
+      },
+      "notContains": [
+        "wwt-metrics"
+      ],
+      "result": "null is the same as leaving it out."
+    },
+    {
+      "pointer": "/dots",
+      "mutation": "remove",
+      "contains": [
+        "data-fig=\"split\""
+      ],
+      "notContains": [
+        "data-fig=\"dots\""
+      ],
+      "result": "No dot figure; the bar figure stays."
+    },
+    {
+      "pointer": "/split",
+      "mutation": {
+        "set": null
+      },
+      "contains": [
+        "data-fig=\"dots\""
+      ],
+      "notContains": [
+        "data-fig=\"split\""
+      ],
+      "result": "null is the same as leaving the figure out."
+    },
+    {
+      "pointer": "/metrics/0/with",
+      "mutation": {
+        "set": 64
+      },
+      "contains": [
+        "No change vs walk-up"
+      ],
+      "result": "Equal values: the change note reads \"No change\" and the suffix."
+    },
+    {
+      "pointer": "/metrics/1/unit",
+      "mutation": "remove",
+      "contains": [
+        "−11 vs walk-up"
+      ],
+      "result": "No unit: the number alone, and the change note without a unit."
+    },
+    {
+      "pointer": "/footnote",
+      "mutation": "remove",
+      "notContains": [
+        "wwt-footnote"
+      ],
+      "result": "No line under the panel."
+    }
+  ],
+  "examples": [
+    {
+      "eyebrow": "Fictional scenario",
+      "title": "The same week, two ways",
+      "intro": "A twelve-person studio takes the same orders and the same enquiries. Compare a week where routine admin waits for whoever is free with one where an AI operator handles it and hands anything unusual to a person.",
+      "footnote": "Illustrative numbers for a fictional team. Not a forecast or a measured result.",
+      "initialState": "with",
+      "labels": {
+        "group": "Show the week",
+        "without": "Without an operator",
+        "with": "With an operator",
+        "baseline": "Baseline week",
+        "deltaSuffix": "vs without",
+        "staticNote": "This is the week “{state}”. The comparison switch needs JavaScript."
+      },
+      "states": {
+        "without": {
+          "headline": "Admin fills the gaps between client work",
+          "summary": "Quotes, invoices and follow-ups queue up until someone has a spare hour, so replies slip and small tasks spill into Friday.",
+          "announce": "Without an operator: 12.5 admin hours per person, 14 loose ends."
+        },
+        "with": {
+          "headline": "Routine admin runs in the background",
+          "summary": "The operator drafts quotes, chases invoices and books follow-ups; a person approves anything out of the ordinary. The team gets its afternoons back.",
+          "announce": "With an operator: 4.5 admin hours per person, 3 loose ends."
+        }
+      },
+      "metrics": [
+        {
+          "id": "same-day",
+          "label": "Enquiries answered the same day",
+          "unit": "%",
+          "decimals": 0,
+          "without": 38,
+          "with": 91
+        },
+        {
+          "id": "quote-wait",
+          "label": "Typical wait for a quote",
+          "unit": "days",
+          "decimals": 1,
+          "without": 2.5,
+          "with": 0.5
+        }
+      ],
+      "split": {
+        "label": "Where a 37.5-hour week goes, per person",
+        "unit": "h",
+        "decimals": 1,
+        "parts": [
+          {
+            "id": "admin",
+            "label": "Routine admin",
+            "without": 12.5,
+            "with": 4.5
+          },
+          {
+            "id": "client",
+            "label": "Client work",
+            "without": 25,
+            "with": 33
+          }
+        ]
+      },
+      "dots": {
+        "label": "Loose ends still open on Friday",
+        "without": 14,
+        "with": 3
+      }
+    },
+    {
+      "eyebrow": "Harbourline Ferry Network, Port Maren",
+      "title": "The same Friday sailing, two ways",
+      "intro": "The 17:40 to Skerry Point carries the same cars and foot passengers. Compare walk-up boarding with timed tickets that spread arrivals over the hour before departure.",
+      "footnote": "Invented figures for a fictional ferry operator. Not a forecast or a measured result.",
+      "initialState": "with",
+      "labels": {
+        "group": "Show the sailing",
+        "without": "Walk-up boarding",
+        "with": "With timed tickets",
+        "baseline": "Walk-up baseline",
+        "deltaSuffix": "vs walk-up",
+        "dotsOpen": "Left behind",
+        "dotsClosed": "On board",
+        "staticNote": "This is the sailing “{state}”. The comparison switch needs JavaScript."
+      },
+      "states": {
+        "without": {
+          "headline": "Everyone arrives in the last twenty minutes",
+          "summary": "The queue backs up past the terminal gate, loading starts late and the last cars wait for the next sailing.",
+          "announce": "Walk-up boarding: 64% of sailings leave on time, 9 cars left behind."
+        },
+        "with": {
+          "headline": "Boarding runs to the timetable",
+          "summary": "Ticket slots spread arrivals, the deck crew loads lane by lane and the ramp lifts on the minute.",
+          "announce": "With timed tickets: 91% of sailings leave on time, 1 car left behind."
+        }
+      },
+      "metrics": [
+        {
+          "id": "on-time",
+          "label": "Sailings that leave on time",
+          "unit": "%",
+          "decimals": 0,
+          "without": 64,
+          "with": 91
+        },
+        {
+          "id": "queue",
+          "label": "Longest wait at the gate",
+          "unit": "min",
+          "decimals": 0,
+          "without": 18,
+          "with": 7
+        }
+      ],
+      "split": {
+        "label": "Where the 40 minutes before departure go",
+        "unit": "min",
+        "decimals": 0,
+        "parts": [
+          {
+            "id": "queue",
+            "label": "Queueing",
+            "without": 22,
+            "with": 8
+          },
+          {
+            "id": "loading",
+            "label": "Loading",
+            "without": 14,
+            "with": 14
+          },
+          {
+            "id": "spare",
+            "label": "Spare",
+            "without": 4,
+            "with": 18
+          }
+        ]
+      },
+      "dots": {
+        "label": "Cars left on the quay at departure",
+        "without": 9,
+        "with": 1
+      }
+    }
+  ]
+}

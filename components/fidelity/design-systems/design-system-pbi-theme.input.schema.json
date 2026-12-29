@@ -1,0 +1,258 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/taiduc1302/design-reference-library/components/fidelity/design-systems/design-system-pbi-theme.input.schema.json",
+  "title": "PBI theme engine input",
+  "description": "Input of generatePalette (pbi-theme-engine.mjs): three brand colours, the background mode and an accessibility mode. The function returns { palette, meta }; palette has 39 colours (37 engine slots, focus and on_accent). The code ignores unknown members; this schema rejects them to catch typos.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "primary",
+    "secondary",
+    "tertiary"
+  ],
+  "$defs": {
+    "hex": {
+      "type": "string",
+      "pattern": "^\\s*#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})\\s*$"
+    }
+  },
+  "properties": {
+    "primary": {
+      "$ref": "#/$defs/hex",
+      "description": "Brand colour that gives every neutral its hue: backgrounds, text, borders, shadow, the filter pane. Only its hue is used for those (saturation and lightness are fixed per slot), so a grey, black or white primary counts as hue 0 and tints the neutrals slightly red. Hex with 3 or 6 digits, with or without #, any case, spaces around it allowed. It is also the third data colour when its lightness is inside the band (45 to 65 % light, 55 to 75 % dark); otherwise its lightness is set to 50 % (light) or 55 % (dark) for that slot."
+    },
+    "secondary": {
+      "$ref": "#/$defs/hex",
+      "description": "The accent: accent_500 is this colour unchanged, accent_50 to accent_700 are tints and shades of it, data_1 is this colour, and warn is this colour when it is warm (hue below 70 or from 330, saturation 20 % or more), else #f59e0b. Same hex forms as primary."
+    },
+    "tertiary": {
+      "$ref": "#/$defs/hex",
+      "description": "Second chart colour (data_2) and the second anchor for the five derived chart colours. Same hex forms as primary."
+    },
+    "mode": {
+      "enum": [
+        "light",
+        "dark"
+      ],
+      "default": "light",
+      "description": "Background mode. Light: white is #ffffff. Dark: backgrounds and text are inverted and white becomes a raised dark surface; borders, shadow and the disabled greys keep their light values (the source has no dark formula for them). null is not the default: it throws."
+    },
+    "accessibility": {
+      "enum": [
+        "none",
+        "wcag-aa",
+        "wcag-aaa",
+        "low-vision",
+        "achromatopsia"
+      ],
+      "default": "none",
+      "description": "Changes lightness only, hue and saturation kept, until the targets are met: wcag-aa (text_primary and text_secondary 4.5:1 on bg1, data colours and border_primary 3:1), wcag-aaa (the two text colours 7:1, data colours 4.5:1 on bg1), low-vision (all five text colours 7:1, data colours 4.5:1), achromatopsia (the eight data colours spread evenly from 25 to 75 % lightness). Every change is listed in meta.accessibility_adjustments. With a mode other than none the brand colours in data_1 and data_2 may no longer be exact. protanopia, deuteranopia and tritanopia are named by the source but not implemented: they throw."
+    }
+  },
+  "x-throws": [
+    {
+      "pointer": "",
+      "mutation": {
+        "set": null
+      },
+      "when": "input is not an object (null, a string, a number, no argument)",
+      "error": "TypeError",
+      "message": "input must be an object with primary, secondary and tertiary"
+    },
+    {
+      "pointer": "/primary",
+      "mutation": "remove",
+      "when": "a brand colour is missing",
+      "error": "TypeError",
+      "message": "primary must be a hex colour such as #c96a3a, got undefined"
+    },
+    {
+      "pointer": "/secondary",
+      "mutation": "remove",
+      "when": "a brand colour is missing",
+      "error": "TypeError",
+      "message": "secondary must be a hex colour such as #c96a3a, got undefined"
+    },
+    {
+      "pointer": "/tertiary",
+      "mutation": "remove",
+      "when": "a brand colour is missing",
+      "error": "TypeError",
+      "message": "tertiary must be a hex colour such as #c96a3a, got undefined"
+    },
+    {
+      "pointer": "/secondary",
+      "mutation": {
+        "set": "orange"
+      },
+      "when": "a colour name",
+      "error": "TypeError",
+      "message": "secondary must be a hex colour such as #c96a3a, got orange"
+    },
+    {
+      "pointer": "/secondary",
+      "mutation": {
+        "set": "rgb(232, 131, 58)"
+      },
+      "when": "any CSS colour syntax other than hex",
+      "error": "TypeError",
+      "message": "secondary must be a hex colour such as #c96a3a, got rgb(232, 131, 58)"
+    },
+    {
+      "pointer": "/secondary",
+      "mutation": {
+        "set": "#e8833aff"
+      },
+      "when": "hex with an alpha channel (8 or 4 digits)",
+      "error": "TypeError",
+      "message": "secondary must be a hex colour such as #c96a3a, got #e8833aff"
+    },
+    {
+      "pointer": "/mode",
+      "mutation": {
+        "set": "Dark"
+      },
+      "when": "anything but the two lower-case words",
+      "error": "TypeError",
+      "message": "mode must be light or dark, got Dark"
+    },
+    {
+      "pointer": "/mode",
+      "mutation": {
+        "set": null
+      },
+      "when": "null (only a missing member takes the default)",
+      "error": "TypeError",
+      "message": "mode must be light or dark, got null"
+    },
+    {
+      "pointer": "/accessibility",
+      "mutation": {
+        "set": "protanopia"
+      },
+      "when": "protanopia, deuteranopia or tritanopia",
+      "error": "RangeError",
+      "message": "protanopia: the source gives qualitative guidance only; not implemented (SOURCE.md)"
+    },
+    {
+      "pointer": "/accessibility",
+      "mutation": {
+        "set": "AA"
+      },
+      "when": "an unknown mode",
+      "error": "RangeError",
+      "message": "unknown accessibility mode AA"
+    },
+    {
+      "pointer": "/accessibility",
+      "mutation": {
+        "set": null
+      },
+      "when": "null (only a missing member takes the default)",
+      "error": "RangeError",
+      "message": "unknown accessibility mode null"
+    }
+  ],
+  "x-fallbacks": [
+    {
+      "pointer": "/mode",
+      "mutation": "remove",
+      "result": "Light mode.",
+      "contains": [
+        "\"white\":\"#ffffff\"",
+        "\"bg1\":\"#fcfcfd\""
+      ]
+    },
+    {
+      "pointer": "/mode",
+      "mutation": {
+        "set": "dark"
+      },
+      "result": "Dark backgrounds; the border greys are the same as in light mode; nothing needs a contrast change for this brand.",
+      "contains": [
+        "\"bg1\":\"#131516\"",
+        "\"white\":\"#303336\"",
+        "\"border_subtle\":\"#dddedf\"",
+        "\"accessibility_adjustments\":[]"
+      ]
+    },
+    {
+      "pointer": "/accessibility",
+      "mutation": "remove",
+      "result": "No contrast change: data_1 is the secondary colour exactly and border_primary stays light.",
+      "contains": [
+        "\"data_1\":\"#e8833a\"",
+        "\"border_primary\":\"#cfd1d3\"",
+        "\"accessibility_adjustments\":[]"
+      ]
+    },
+    {
+      "pointer": "/primary",
+      "mutation": {
+        "set": " 12324A "
+      },
+      "result": "No #, upper case and spaces around it: read as #12324a.",
+      "contains": [
+        "\"text_black\":\"#14171a\""
+      ]
+    },
+    {
+      "pointer": "/secondary",
+      "mutation": {
+        "set": "#e83"
+      },
+      "result": "Three digits are doubled: #ee8833.",
+      "contains": [
+        "\"accent_500\":\"#ee8833\""
+      ]
+    },
+    {
+      "pointer": "/primary",
+      "mutation": {
+        "set": 123456
+      },
+      "schemaValid": false,
+      "result": "A number is turned into text and read as hex digits (#123456). The schema asks for a string.",
+      "contains": [
+        "\"filter_text\":\"#1f2429\""
+      ]
+    },
+    {
+      "pointer": "/primary",
+      "mutation": {
+        "set": "#808080"
+      },
+      "result": "A grey primary has no hue; hue 0 is used with the fixed saturations, so the neutrals turn slightly red. meta.warnings says so.",
+      "contains": [
+        "\"text_black\":\"#1a1414\"",
+        "\"bg1\":\"#fdfcfc\"",
+        "\"warnings\":[\"primary #808080 has no hue"
+      ]
+    },
+    {
+      "pointer": "/secondary",
+      "mutation": {
+        "set": "#2a9d8f"
+      },
+      "result": "A secondary that is not warm: warn falls back to amber.",
+      "contains": [
+        "\"warn\":\"#f59e0b\"",
+        "\"warm_secondary\":false"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "primary": "#20252e",
+      "secondary": "#f5b833",
+      "tertiary": "#3b82f6"
+    },
+    {
+      "primary": "#12324a",
+      "secondary": "#e8833a",
+      "tertiary": "#2a9d8f",
+      "mode": "light",
+      "accessibility": "wcag-aa"
+    }
+  ]
+}

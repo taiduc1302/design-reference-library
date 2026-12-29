@@ -1,0 +1,2121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/taiduc1302/design-reference-library/components/fidelity/city-dashboard/city-executive-summary.input.schema.json",
+  "title": "City Executive Summary page input",
+  "description": "Input of renderExecutiveSummary and mountExecutiveSummary (city-dashboard.mjs): the whole data set of the scorecard plus the current selection. The code validates nothing: a wrong shape ends in an engine error or in empty cards, as listed below. This schema is the only check; run it before you render. It rejects unknown members to catch typos.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "data"
+  ],
+  "properties": {
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cities",
+        "rows"
+      ],
+      "description": "The data set, in the column names of the source model.",
+      "properties": {
+        "cities": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Every city of the scorecard. Its length is the \"out of N cities\" of the rank card, and its order is the order of the columns in the Compare view.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "city"
+            ],
+            "properties": {
+              "city": {
+                "type": "string",
+                "pattern": "[^\\s\\uFEFF]",
+                "description": "City name; the key that `rows[].city` and the selected `city` must match exactly."
+              },
+              "state": {
+                "type": "string",
+                "description": "Not used by this page."
+              },
+              "country": {
+                "type": "string",
+                "description": "Not used by this page."
+              },
+              "region": {
+                "type": "string",
+                "description": "Not used by this page."
+              }
+            }
+          }
+        },
+        "rows": {
+          "type": "array",
+          "description": "One row per city and year. The trend sentence compares 2015 with 2024 (fixed), so the page expects those ten years.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "city",
+              "year"
+            ],
+            "properties": {
+              "city": {
+                "type": "string",
+                "description": "City the row belongs to. A city that `cities` does not list counts in the averages of all cities only.",
+                "pattern": "[^\\s\\uFEFF]"
+              },
+              "year": {
+                "type": "integer",
+                "description": "Calendar year."
+              },
+              "LivabilityComposite": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Livability score; higher is better. Drives the first two cards and metric 0. Missing or null: no value for that city and year (the row is skipped in every average); anything else that is no finite number throws."
+              },
+              "HousingAffordabilityIndex": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Housing cost index; lower is better. Metric 1. Missing or null: no value for that city and year (the row is skipped in every average); anything else that is no finite number throws."
+              },
+              "TransitScore": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Transit score; higher is better. Metric 2. Missing or null: no value for that city and year (the row is skipped in every average); anything else that is no finite number throws."
+              },
+              "GreenSpacePct": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Green space in per cent; higher is better. Metric 3 (no tile). Missing or null: no value for that city and year (the row is skipped in every average); anything else that is no finite number throws."
+              },
+              "EmissionsIndex": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Emissions index; lower is better. Metric 4. Missing or null: no value for that city and year (the row is skipped in every average); anything else that is no finite number throws."
+              }
+            }
+          }
+        }
+      }
+    },
+    "city": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null,
+      "description": "The selected city, one of data.cities. null or missing: \"All Cities\" (averages over every city, no rank). A name that is not listed throws; a listed city without a row for the year has empty cards.",
+      "pattern": "[^\\s\\uFEFF]"
+    },
+    "year": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "default": null,
+      "description": "The selected year for the four cards and for the Compare and Ranking views. null or missing: the cards average all years, the views use the latest year of the data, and the header prints the current calendar year (source behaviour) unless allYearsLabel is given. A year without any row throws."
+    },
+    "metricOrder": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 4,
+      "default": 0,
+      "description": "The metric of the tiles and of the Trend, Compare and Ranking views: 0 Livability Index, 1 Housing Affordability, 2 Transit Quality, 3 Green Space, 4 Emissions. Green Space has no tile, so with 3 no tile is marked. The four cards do not depend on it. null or missing: 0. Another value throws."
+    },
+    "view": {
+      "enum": [
+        "Trend",
+        "Compare",
+        "Ranking"
+      ],
+      "default": "Trend",
+      "description": "Which of the three views the right-hand panel shows. Any other value shows Trend."
+    },
+    "tileImages": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Your picture for a metric tile, keyed by metric order. A tile without an entry, or with a URL that is not https, a relative path or an image data URI, keeps the placeholder drawing of this repository.",
+      "properties": {
+        "0": {
+          "type": "string",
+          "description": "Image URL for the tile of metric 0. Shown with an empty text alternative (the tile has a text label)."
+        },
+        "1": {
+          "type": "string",
+          "description": "Image URL for the tile of metric 1. Shown with an empty text alternative (the tile has a text label)."
+        },
+        "2": {
+          "type": "string",
+          "description": "Image URL for the tile of metric 2. Shown with an empty text alternative (the tile has a text label)."
+        },
+        "4": {
+          "type": "string",
+          "description": "Image URL for the tile of metric 4. Shown with an empty text alternative (the tile has a text label)."
+        }
+      }
+    },
+    "decimal": {
+      "type": "string",
+      "default": ".",
+      "description": "Decimal separator of the chart labels, the Compare columns and the Ranking table (the source screenshot uses a comma). The cards and sentences always use a full stop."
+    },
+    "allYearsLabel": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "[^\\s\\uFEFF]",
+      "default": null,
+      "description": "Text for the header after \"Year:\" when no year is selected, for example \"All years\". Without it the header prints the current calendar year, as the source does."
+    }
+  },
+  "x-throws": [
+    {
+      "pointer": "",
+      "mutation": {
+        "set": null
+      },
+      "when": "input is not an object (null, a string, an array)",
+      "error": "TypeError",
+      "message": "input must be an object"
+    },
+    {
+      "pointer": "/data",
+      "mutation": "remove",
+      "when": "no data",
+      "error": "TypeError",
+      "message": "data must have cities and rows arrays"
+    },
+    {
+      "pointer": "/data/rows",
+      "mutation": "remove",
+      "when": "rows missing or not an array (an empty array is a page without data yet)",
+      "error": "TypeError",
+      "message": "data must have cities and rows arrays"
+    },
+    {
+      "pointer": "/data/cities",
+      "mutation": "remove",
+      "when": "cities missing or not an array",
+      "error": "TypeError",
+      "message": "data must have cities and rows arrays"
+    },
+    {
+      "pointer": "/data/cities/0/city",
+      "mutation": "remove",
+      "when": "a city without a name",
+      "error": "TypeError",
+      "message": "data.cities[0].city must be a non-empty string"
+    },
+    {
+      "pointer": "/data/cities/1/city",
+      "mutation": {
+        "set": "Port Maren"
+      },
+      "schemaValid": true,
+      "when": "a city listed twice (a rule JSON Schema cannot express)",
+      "error": "RangeError",
+      "message": "data.cities[1].city \"Port Maren\" is listed twice"
+    },
+    {
+      "pointer": "/data/rows/3",
+      "mutation": {
+        "set": null
+      },
+      "when": "a row that is not an object",
+      "error": "TypeError",
+      "message": "data.rows[3] must be an object"
+    },
+    {
+      "pointer": "/data/rows/0/city",
+      "mutation": "remove",
+      "when": "a row without a city",
+      "error": "TypeError",
+      "message": "data.rows[0].city must be a non-empty string"
+    },
+    {
+      "pointer": "/data/rows/0/year",
+      "mutation": "remove",
+      "when": "a row without an integer year",
+      "error": "TypeError",
+      "message": "data.rows[0].year must be an integer year"
+    },
+    {
+      "pointer": "/data/rows/0/TransitScore",
+      "mutation": {
+        "set": "62.3"
+      },
+      "when": "a score that is neither a finite number nor null",
+      "error": "TypeError",
+      "message": "data.rows[0].TransitScore must be a finite number or null"
+    },
+    {
+      "pointer": "/city",
+      "mutation": {
+        "set": ""
+      },
+      "when": "empty, blank or not a string",
+      "error": "TypeError",
+      "message": "city must be a non-empty string"
+    },
+    {
+      "pointer": "/city",
+      "mutation": {
+        "set": "Nowhere"
+      },
+      "schemaValid": true,
+      "when": "a city that data.cities does not list (a rule JSON Schema cannot express)",
+      "error": "RangeError",
+      "message": "city \"Nowhere\" is not in data.cities"
+    },
+    {
+      "pointer": "/year",
+      "mutation": {
+        "set": "2024"
+      },
+      "when": "a year that is not an integer",
+      "error": "TypeError",
+      "message": "year must be an integer year"
+    },
+    {
+      "pointer": "/year",
+      "mutation": {
+        "set": 2030
+      },
+      "schemaValid": true,
+      "when": "a year without any row (a rule JSON Schema cannot express)",
+      "error": "RangeError",
+      "message": "year 2030 has no row in data.rows"
+    },
+    {
+      "pointer": "/metricOrder",
+      "mutation": {
+        "set": 9
+      },
+      "when": "a number other than 0 to 4",
+      "error": "RangeError",
+      "message": "metricOrder must be an integer from 0 to 4"
+    },
+    {
+      "pointer": "/metricOrder",
+      "mutation": {
+        "set": "1"
+      },
+      "when": "not a number",
+      "error": "TypeError",
+      "message": "metricOrder must be an integer from 0 to 4"
+    },
+    {
+      "pointer": "/allYearsLabel",
+      "mutation": {
+        "set": " "
+      },
+      "when": "empty, blank or not a string",
+      "error": "TypeError",
+      "message": "allYearsLabel must be a non-empty string"
+    },
+    {
+      "pointer": "/tileImages",
+      "mutation": {
+        "set": "./transit.webp"
+      },
+      "when": "tileImages is not an object keyed by metric order (a string, an array)",
+      "error": "TypeError",
+      "message": "tileImages must be an object { metric order: url }"
+    }
+  ],
+  "x-fallbacks": [
+    {
+      "pointer": "/city",
+      "mutation": "remove",
+      "contains": [
+        "All Cities",
+        "65.8",
+        "+0.0"
+      ],
+      "result": "\"All Cities\": averages over all cities (livability 65.8, gap +0.0), and the rank card has no rank."
+    },
+    {
+      "pointer": "/year",
+      "mutation": "remove",
+      "contains": [
+        "60.8",
+        "YoY (2023–2024)"
+      ],
+      "notContains": [
+        "63.4"
+      ],
+      "result": "The cards show the mean of all years (60.8 instead of 63.4); the views still use 2024. The header prints the current calendar year, and computeExecutiveModel(data, state).warnings says so."
+    },
+    {
+      "pointer": "/metricOrder",
+      "mutation": "remove",
+      "contains": [
+        "Livability Index: selected city versus all-cities benchmark, 2015–2024"
+      ],
+      "result": "Livability Index."
+    },
+    {
+      "pointer": "/metricOrder",
+      "mutation": {
+        "set": 3
+      },
+      "contains": [
+        "Green Space: selected city versus all-cities benchmark, 2015–2024"
+      ],
+      "result": "Green Space is charted although it has no tile."
+    },
+    {
+      "pointer": "/view",
+      "mutation": "remove",
+      "contains": [
+        "data-view='Trend'"
+      ],
+      "result": "The Trend view."
+    },
+    {
+      "pointer": "/view",
+      "mutation": {
+        "set": "trend"
+      },
+      "schemaValid": false,
+      "contains": [
+        "data-view='Trend'"
+      ],
+      "result": "Not one of the three names (they start with a capital): the Trend view."
+    },
+    {
+      "pointer": "/view",
+      "mutation": {
+        "set": "Ranking"
+      },
+      "contains": [
+        "data-view='Ranking'",
+        "<th scope='col'>10y Trend</th>",
+        "Biggest YoY gain"
+      ],
+      "result": "The ranking table with its three image columns."
+    },
+    {
+      "pointer": "/view",
+      "mutation": {
+        "set": "Compare"
+      },
+      "contains": [
+        "data-view='Compare'",
+        "Skerry Point leads"
+      ],
+      "result": "The column chart of every city's gap to the benchmark."
+    },
+    {
+      "pointer": "/decimal",
+      "mutation": {
+        "set": ","
+      },
+      "contains": [
+        "62,3",
+        "63.4"
+      ],
+      "result": "Chart labels with a comma; the cards keep the full stop."
+    },
+    {
+      "pointer": "/tileImages",
+      "mutation": {
+        "set": {
+          "2": "./transit.webp"
+        }
+      },
+      "contains": [
+        "<img src='./transit.webp' alt=''>"
+      ],
+      "result": "The Transit tile shows your picture."
+    },
+    {
+      "pointer": "/allYearsLabel",
+      "mutation": {
+        "set": "All years"
+      },
+      "notContains": [
+        "All years"
+      ],
+      "result": "No effect while a year is selected; with `year: null` the header reads \"Year: All years\"."
+    },
+    {
+      "pointer": "/data/rows/0/TransitScore",
+      "mutation": {
+        "set": null
+      },
+      "contains": [
+        "63.4"
+      ],
+      "result": "A blank score for one year (2015 here): skipped in the averages."
+    }
+  ],
+  "examples": [
+    {
+      "data": {
+        "cities": [
+          {
+            "city": "Ashvale",
+            "state": "Region 1",
+            "country": "Fictionland",
+            "region": "North"
+          },
+          {
+            "city": "Brightmere",
+            "state": "Region 2",
+            "country": "Fictionland",
+            "region": "South"
+          },
+          {
+            "city": "Cindervale",
+            "state": "Region 3",
+            "country": "Fictionland",
+            "region": "East"
+          },
+          {
+            "city": "Dawnridge",
+            "state": "Region 4",
+            "country": "Fictionland",
+            "region": "West"
+          },
+          {
+            "city": "Emberfield",
+            "state": "Region 1",
+            "country": "Fictionland",
+            "region": "North"
+          },
+          {
+            "city": "Frostwick",
+            "state": "Region 2",
+            "country": "Fictionland",
+            "region": "South"
+          },
+          {
+            "city": "Glimmerton",
+            "state": "Region 3",
+            "country": "Fictionland",
+            "region": "East"
+          },
+          {
+            "city": "Hollowmere",
+            "state": "Region 4",
+            "country": "Fictionland",
+            "region": "West"
+          },
+          {
+            "city": "Ironreach",
+            "state": "Region 1",
+            "country": "Fictionland",
+            "region": "North"
+          },
+          {
+            "city": "Juniper Cove",
+            "state": "Region 2",
+            "country": "Fictionland",
+            "region": "South"
+          },
+          {
+            "city": "Kestrel Bay",
+            "state": "Region 3",
+            "country": "Fictionland",
+            "region": "East"
+          },
+          {
+            "city": "Copperton",
+            "state": "Region 4",
+            "country": "Fictionland",
+            "region": "West"
+          }
+        ],
+        "rows": [
+          {
+            "city": "Ashvale",
+            "year": 2015,
+            "LivabilityComposite": 64.32,
+            "HousingAffordabilityIndex": 31.24,
+            "TransitScore": 62.34,
+            "GreenSpacePct": 33.85,
+            "EmissionsIndex": 34.65
+          },
+          {
+            "city": "Brightmere",
+            "year": 2015,
+            "LivabilityComposite": 62.97,
+            "HousingAffordabilityIndex": 31.48,
+            "TransitScore": 67.66,
+            "GreenSpacePct": 37.14,
+            "EmissionsIndex": 40.45
+          },
+          {
+            "city": "Cindervale",
+            "year": 2015,
+            "LivabilityComposite": 62.36,
+            "HousingAffordabilityIndex": 33.89,
+            "TransitScore": 75.86,
+            "GreenSpacePct": 43.1,
+            "EmissionsIndex": 42.32
+          },
+          {
+            "city": "Dawnridge",
+            "year": 2015,
+            "LivabilityComposite": 61.34,
+            "HousingAffordabilityIndex": 36.54,
+            "TransitScore": 67.75,
+            "GreenSpacePct": 34.95,
+            "EmissionsIndex": 46.06
+          },
+          {
+            "city": "Emberfield",
+            "year": 2015,
+            "LivabilityComposite": 58.68,
+            "HousingAffordabilityIndex": 37.54,
+            "TransitScore": 73.78,
+            "GreenSpacePct": 40.5,
+            "EmissionsIndex": 38
+          },
+          {
+            "city": "Frostwick",
+            "year": 2015,
+            "LivabilityComposite": 57.37,
+            "HousingAffordabilityIndex": 38.54,
+            "TransitScore": 68.45,
+            "GreenSpacePct": 44.24,
+            "EmissionsIndex": 39.86
+          },
+          {
+            "city": "Glimmerton",
+            "year": 2015,
+            "LivabilityComposite": 56.33,
+            "HousingAffordabilityIndex": 40.22,
+            "TransitScore": 72.84,
+            "GreenSpacePct": 37.24,
+            "EmissionsIndex": 43.82
+          },
+          {
+            "city": "Hollowmere",
+            "year": 2015,
+            "LivabilityComposite": 54.64,
+            "HousingAffordabilityIndex": 43.62,
+            "TransitScore": 67.28,
+            "GreenSpacePct": 41.53,
+            "EmissionsIndex": 46.27
+          },
+          {
+            "city": "Ironreach",
+            "year": 2015,
+            "LivabilityComposite": 54.56,
+            "HousingAffordabilityIndex": 44.64,
+            "TransitScore": 73.04,
+            "GreenSpacePct": 34.42,
+            "EmissionsIndex": 37.43
+          },
+          {
+            "city": "Juniper Cove",
+            "year": 2015,
+            "LivabilityComposite": 53.35,
+            "HousingAffordabilityIndex": 48.22,
+            "TransitScore": 65.38,
+            "GreenSpacePct": 38.76,
+            "EmissionsIndex": 42.49
+          },
+          {
+            "city": "Kestrel Bay",
+            "year": 2015,
+            "LivabilityComposite": 52.58,
+            "HousingAffordabilityIndex": 48.03,
+            "TransitScore": 71.26,
+            "GreenSpacePct": 44.84,
+            "EmissionsIndex": 44.26
+          },
+          {
+            "city": "Copperton",
+            "year": 2015,
+            "LivabilityComposite": 58.7,
+            "HousingAffordabilityIndex": 26.38,
+            "TransitScore": 73.2,
+            "GreenSpacePct": 31.34,
+            "EmissionsIndex": 43
+          },
+          {
+            "city": "Ashvale",
+            "year": 2016,
+            "LivabilityComposite": 44.6,
+            "HousingAffordabilityIndex": 29.02,
+            "TransitScore": 61.8,
+            "GreenSpacePct": 32.36,
+            "EmissionsIndex": 34.51
+          },
+          {
+            "city": "Brightmere",
+            "year": 2016,
+            "LivabilityComposite": 62.71,
+            "HousingAffordabilityIndex": 32.68,
+            "TransitScore": 67.93,
+            "GreenSpacePct": 38.09,
+            "EmissionsIndex": 39.73
+          },
+          {
+            "city": "Cindervale",
+            "year": 2016,
+            "LivabilityComposite": 62.21,
+            "HousingAffordabilityIndex": 33.41,
+            "TransitScore": 75.72,
+            "GreenSpacePct": 43.28,
+            "EmissionsIndex": 42.99
+          },
+          {
+            "city": "Dawnridge",
+            "year": 2016,
+            "LivabilityComposite": 60.91,
+            "HousingAffordabilityIndex": 35.65,
+            "TransitScore": 68.86,
+            "GreenSpacePct": 35.91,
+            "EmissionsIndex": 44.47
+          },
+          {
+            "city": "Emberfield",
+            "year": 2016,
+            "LivabilityComposite": 59.52,
+            "HousingAffordabilityIndex": 36.72,
+            "TransitScore": 74.33,
+            "GreenSpacePct": 40.9,
+            "EmissionsIndex": 37.64
+          },
+          {
+            "city": "Frostwick",
+            "year": 2016,
+            "LivabilityComposite": 57.13,
+            "HousingAffordabilityIndex": 38.16,
+            "TransitScore": 66.38,
+            "GreenSpacePct": 45.65,
+            "EmissionsIndex": 40.78
+          },
+          {
+            "city": "Glimmerton",
+            "year": 2016,
+            "LivabilityComposite": 55.94,
+            "HousingAffordabilityIndex": 41.43,
+            "TransitScore": 74.77,
+            "GreenSpacePct": 36.83,
+            "EmissionsIndex": 42.49
+          },
+          {
+            "city": "Hollowmere",
+            "year": 2016,
+            "LivabilityComposite": 55.06,
+            "HousingAffordabilityIndex": 42.42,
+            "TransitScore": 67.11,
+            "GreenSpacePct": 41.41,
+            "EmissionsIndex": 46.54
+          },
+          {
+            "city": "Ironreach",
+            "year": 2016,
+            "LivabilityComposite": 55.12,
+            "HousingAffordabilityIndex": 45.02,
+            "TransitScore": 72.31,
+            "GreenSpacePct": 34.05,
+            "EmissionsIndex": 37.51
+          },
+          {
+            "city": "Juniper Cove",
+            "year": 2016,
+            "LivabilityComposite": 53.26,
+            "HousingAffordabilityIndex": 46.76,
+            "TransitScore": 64.9,
+            "GreenSpacePct": 39.5,
+            "EmissionsIndex": 42.08
+          },
+          {
+            "city": "Kestrel Bay",
+            "year": 2016,
+            "LivabilityComposite": 53.04,
+            "HousingAffordabilityIndex": 48.19,
+            "TransitScore": 72.56,
+            "GreenSpacePct": 44.17,
+            "EmissionsIndex": 42.73
+          },
+          {
+            "city": "Copperton",
+            "year": 2016,
+            "LivabilityComposite": 58.5,
+            "HousingAffordabilityIndex": 26.18,
+            "TransitScore": 73,
+            "GreenSpacePct": 31.69,
+            "EmissionsIndex": 42.8
+          },
+          {
+            "city": "Ashvale",
+            "year": 2017,
+            "LivabilityComposite": 59.39,
+            "HousingAffordabilityIndex": 30.97,
+            "TransitScore": 62.19,
+            "GreenSpacePct": 33.7,
+            "EmissionsIndex": 34.67
+          },
+          {
+            "city": "Brightmere",
+            "year": 2017,
+            "LivabilityComposite": 62.8,
+            "HousingAffordabilityIndex": 31.71,
+            "TransitScore": 70.49,
+            "GreenSpacePct": 38.82,
+            "EmissionsIndex": 38.09
+          },
+          {
+            "city": "Cindervale",
+            "year": 2017,
+            "LivabilityComposite": 61.25,
+            "HousingAffordabilityIndex": 34.84,
+            "TransitScore": 76.94,
+            "GreenSpacePct": 43.97,
+            "EmissionsIndex": 43.36
+          },
+          {
+            "city": "Dawnridge",
+            "year": 2017,
+            "LivabilityComposite": 60.15,
+            "HousingAffordabilityIndex": 36.85,
+            "TransitScore": 67.22,
+            "GreenSpacePct": 35.96,
+            "EmissionsIndex": 44.22
+          },
+          {
+            "city": "Emberfield",
+            "year": 2017,
+            "LivabilityComposite": 59.58,
+            "HousingAffordabilityIndex": 38.6,
+            "TransitScore": 75.44,
+            "GreenSpacePct": 40.12,
+            "EmissionsIndex": 36.62
+          },
+          {
+            "city": "Frostwick",
+            "year": 2017,
+            "LivabilityComposite": 57.1,
+            "HousingAffordabilityIndex": 38.08,
+            "TransitScore": 65.53,
+            "GreenSpacePct": 44.27,
+            "EmissionsIndex": 40.79
+          },
+          {
+            "city": "Glimmerton",
+            "year": 2017,
+            "LivabilityComposite": 55.74,
+            "HousingAffordabilityIndex": 41,
+            "TransitScore": 73.97,
+            "GreenSpacePct": 37.98,
+            "EmissionsIndex": 42.07
+          },
+          {
+            "city": "Hollowmere",
+            "year": 2017,
+            "LivabilityComposite": 55.39,
+            "HousingAffordabilityIndex": 43.32,
+            "TransitScore": 65.72,
+            "GreenSpacePct": 42.08,
+            "EmissionsIndex": 44.67
+          },
+          {
+            "city": "Ironreach",
+            "year": 2017,
+            "LivabilityComposite": 55.08,
+            "HousingAffordabilityIndex": 44.4,
+            "TransitScore": 72.83,
+            "GreenSpacePct": 33.36,
+            "EmissionsIndex": 38.74
+          },
+          {
+            "city": "Juniper Cove",
+            "year": 2017,
+            "LivabilityComposite": 54.3,
+            "HousingAffordabilityIndex": 46.89,
+            "TransitScore": 63.85,
+            "GreenSpacePct": 39.82,
+            "EmissionsIndex": 39.75
+          },
+          {
+            "city": "Kestrel Bay",
+            "year": 2017,
+            "LivabilityComposite": 52.74,
+            "HousingAffordabilityIndex": 47.96,
+            "TransitScore": 73.04,
+            "GreenSpacePct": 43.75,
+            "EmissionsIndex": 44.42
+          },
+          {
+            "city": "Copperton",
+            "year": 2017,
+            "LivabilityComposite": 59.36,
+            "HousingAffordabilityIndex": 25.98,
+            "TransitScore": 72.8,
+            "GreenSpacePct": 32.04,
+            "EmissionsIndex": 42.6
+          },
+          {
+            "city": "Ashvale",
+            "year": 2018,
+            "LivabilityComposite": 65.69,
+            "HousingAffordabilityIndex": 29.31,
+            "TransitScore": 61.53,
+            "GreenSpacePct": 33.36,
+            "EmissionsIndex": 35.41
+          },
+          {
+            "city": "Brightmere",
+            "year": 2018,
+            "LivabilityComposite": 61.62,
+            "HousingAffordabilityIndex": 32.76,
+            "TransitScore": 69.19,
+            "GreenSpacePct": 38.2,
+            "EmissionsIndex": 39.79
+          },
+          {
+            "city": "Cindervale",
+            "year": 2018,
+            "LivabilityComposite": 61.65,
+            "HousingAffordabilityIndex": 33.16,
+            "TransitScore": 75.11,
+            "GreenSpacePct": 43.91,
+            "EmissionsIndex": 42.87
+          },
+          {
+            "city": "Dawnridge",
+            "year": 2018,
+            "LivabilityComposite": 60.15,
+            "HousingAffordabilityIndex": 35.18,
+            "TransitScore": 68.05,
+            "GreenSpacePct": 34.12,
+            "EmissionsIndex": 45.07
+          },
+          {
+            "city": "Emberfield",
+            "year": 2018,
+            "LivabilityComposite": 59.56,
+            "HousingAffordabilityIndex": 37.38,
+            "TransitScore": 76.26,
+            "GreenSpacePct": 39.02,
+            "EmissionsIndex": 38.47
+          },
+          {
+            "city": "Frostwick",
+            "year": 2018,
+            "LivabilityComposite": 57.19,
+            "HousingAffordabilityIndex": 39.29,
+            "TransitScore": 68.31,
+            "GreenSpacePct": 44.49,
+            "EmissionsIndex": 38.91
+          },
+          {
+            "city": "Glimmerton",
+            "year": 2018,
+            "LivabilityComposite": 57.11,
+            "HousingAffordabilityIndex": 40.31,
+            "TransitScore": 73.49,
+            "GreenSpacePct": 36.07,
+            "EmissionsIndex": 43.12
+          },
+          {
+            "city": "Hollowmere",
+            "year": 2018,
+            "LivabilityComposite": 54.79,
+            "HousingAffordabilityIndex": 43.85,
+            "TransitScore": 67.27,
+            "GreenSpacePct": 41.87,
+            "EmissionsIndex": 44.68
+          },
+          {
+            "city": "Ironreach",
+            "year": 2018,
+            "LivabilityComposite": 55.39,
+            "HousingAffordabilityIndex": 45.06,
+            "TransitScore": 71.55,
+            "GreenSpacePct": 34.03,
+            "EmissionsIndex": 38.73
+          },
+          {
+            "city": "Juniper Cove",
+            "year": 2018,
+            "LivabilityComposite": 53.56,
+            "HousingAffordabilityIndex": 46.79,
+            "TransitScore": 65.21,
+            "GreenSpacePct": 39.72,
+            "EmissionsIndex": 42.42
+          },
+          {
+            "city": "Kestrel Bay",
+            "year": 2018,
+            "LivabilityComposite": 52.8,
+            "HousingAffordabilityIndex": 47.83,
+            "TransitScore": 70.53,
+            "GreenSpacePct": 43.4,
+            "EmissionsIndex": 45.32
+          },
+          {
+            "city": "Copperton",
+            "year": 2018,
+            "LivabilityComposite": 60.69,
+            "HousingAffordabilityIndex": 25.78,
+            "TransitScore": 72.6,
+            "GreenSpacePct": 32.39,
+            "EmissionsIndex": 42.4
+          },
+          {
+            "city": "Ashvale",
+            "year": 2019,
+            "LivabilityComposite": 48.13,
+            "HousingAffordabilityIndex": 30.93,
+            "TransitScore": 62.58,
+            "GreenSpacePct": 33.47,
+            "EmissionsIndex": 34.98
+          },
+          {
+            "city": "Brightmere",
+            "year": 2019,
+            "LivabilityComposite": 62.65,
+            "HousingAffordabilityIndex": 31.08,
+            "TransitScore": 67.66,
+            "GreenSpacePct": 38.81,
+            "EmissionsIndex": 39.17
+          },
+          {
+            "city": "Cindervale",
+            "year": 2019,
+            "LivabilityComposite": 61.39,
+            "HousingAffordabilityIndex": 34.9,
+            "TransitScore": 76.98,
+            "GreenSpacePct": 43.13,
+            "EmissionsIndex": 40.51
+          },
+          {
+            "city": "Dawnridge",
+            "year": 2019,
+            "LivabilityComposite": 60.75,
+            "HousingAffordabilityIndex": 36.7,
+            "TransitScore": 69.23,
+            "GreenSpacePct": 35.57,
+            "EmissionsIndex": 44.36
+          },
+          {
+            "city": "Emberfield",
+            "year": 2019,
+            "LivabilityComposite": 59.66,
+            "HousingAffordabilityIndex": 36.1,
+            "TransitScore": 76.44,
+            "GreenSpacePct": 39.47,
+            "EmissionsIndex": 37.08
+          },
+          {
+            "city": "Frostwick",
+            "year": 2019,
+            "LivabilityComposite": 58.2,
+            "HousingAffordabilityIndex": 39.24,
+            "TransitScore": 67.43,
+            "GreenSpacePct": 45.45,
+            "EmissionsIndex": 41.04
+          },
+          {
+            "city": "Glimmerton",
+            "year": 2019,
+            "LivabilityComposite": 56.37,
+            "HousingAffordabilityIndex": 40.69,
+            "TransitScore": 73.28,
+            "GreenSpacePct": 36.77,
+            "EmissionsIndex": 42.67
+          },
+          {
+            "city": "Hollowmere",
+            "year": 2019,
+            "LivabilityComposite": 55.64,
+            "HousingAffordabilityIndex": 44.32,
+            "TransitScore": 65.73,
+            "GreenSpacePct": 41.24,
+            "EmissionsIndex": 46.67
+          },
+          {
+            "city": "Ironreach",
+            "year": 2019,
+            "LivabilityComposite": 54.67,
+            "HousingAffordabilityIndex": 45.68,
+            "TransitScore": 73.92,
+            "GreenSpacePct": 33.35,
+            "EmissionsIndex": 39.15
+          },
+          {
+            "city": "Juniper Cove",
+            "year": 2019,
+            "LivabilityComposite": 54.32,
+            "HousingAffordabilityIndex": 46.99,
+            "TransitScore": 64.75,
+            "GreenSpacePct": 38.67,
+            "EmissionsIndex": 39.79
+          },
+          {
+            "city": "Kestrel Bay",
+            "year": 2019,
+            "LivabilityComposite": 52.3,
+            "HousingAffordabilityIndex": 48.84,
+            "TransitScore": 71.19,
+            "GreenSpacePct": 44.39,
+            "EmissionsIndex": 42.71
+          },
+          {
+            "city": "Copperton",
+            "year": 2019,
+            "LivabilityComposite": 61,
+            "HousingAffordabilityIndex": 25.58,
+            "TransitScore": 72.4,
+            "GreenSpacePct": 32.74,
+            "EmissionsIndex": 42.2
+          },
+          {
+            "city": "Ashvale",
+            "year": 2020,
+            "LivabilityComposite": 52.66,
+            "HousingAffordabilityIndex": 31.42,
+            "TransitScore": 62.62,
+            "GreenSpacePct": 32.07,
+            "EmissionsIndex": 36.32
+          },
+          {
+            "city": "Brightmere",
+            "year": 2020,
+            "LivabilityComposite": 62.99,
+            "HousingAffordabilityIndex": 30.93,
+            "TransitScore": 69.86,
+            "GreenSpacePct": 37.72,
+            "EmissionsIndex": 38.56
+          },
+          {
+            "city": "Cindervale",
+            "year": 2020,
+            "LivabilityComposite": 61.04,
+            "HousingAffordabilityIndex": 34.72,
+            "TransitScore": 75.59,
+            "GreenSpacePct": 42.03,
+            "EmissionsIndex": 41.75
+          },
+          {
+            "city": "Dawnridge",
+            "year": 2020,
+            "LivabilityComposite": 60.75,
+            "HousingAffordabilityIndex": 35.67,
+            "TransitScore": 69.01,
+            "GreenSpacePct": 34.63,
+            "EmissionsIndex": 45.61
+          },
+          {
+            "city": "Emberfield",
+            "year": 2020,
+            "LivabilityComposite": 58.22,
+            "HousingAffordabilityIndex": 37.78,
+            "TransitScore": 74.93,
+            "GreenSpacePct": 40.2,
+            "EmissionsIndex": 36.08
+          },
+          {
+            "city": "Frostwick",
+            "year": 2020,
+            "LivabilityComposite": 57.18,
+            "HousingAffordabilityIndex": 39.32,
+            "TransitScore": 68.22,
+            "GreenSpacePct": 45.74,
+            "EmissionsIndex": 39.37
+          },
+          {
+            "city": "Glimmerton",
+            "year": 2020,
+            "LivabilityComposite": 56.3,
+            "HousingAffordabilityIndex": 40.45,
+            "TransitScore": 73.25,
+            "GreenSpacePct": 37.37,
+            "EmissionsIndex": 44.05
+          },
+          {
+            "city": "Hollowmere",
+            "year": 2020,
+            "LivabilityComposite": 55.87,
+            "HousingAffordabilityIndex": 44.09,
+            "TransitScore": 67.4,
+            "GreenSpacePct": 41.28,
+            "EmissionsIndex": 46.56
+          },
+          {
+            "city": "Ironreach",
+            "year": 2020,
+            "LivabilityComposite": 55.14,
+            "HousingAffordabilityIndex": 44.8,
+            "TransitScore": 72.11,
+            "GreenSpacePct": 34.46,
+            "EmissionsIndex": 39.31
+          },
+          {
+            "city": "Juniper Cove",
+            "year": 2020,
+            "LivabilityComposite": 53.38,
+            "HousingAffordabilityIndex": 47.06,
+            "TransitScore": 64.22,
+            "GreenSpacePct": 38.81,
+            "EmissionsIndex": 39.63
+          },
+          {
+            "city": "Kestrel Bay",
+            "year": 2020,
+            "LivabilityComposite": 52.32,
+            "HousingAffordabilityIndex": 48.26,
+            "TransitScore": 73.38,
+            "GreenSpacePct": 43.05,
+            "EmissionsIndex": 43.38
+          },
+          {
+            "city": "Copperton",
+            "year": 2020,
+            "LivabilityComposite": 59.83,
+            "HousingAffordabilityIndex": 25.38,
+            "TransitScore": 72.2,
+            "GreenSpacePct": 33.09,
+            "EmissionsIndex": 42
+          },
+          {
+            "city": "Ashvale",
+            "year": 2021,
+            "LivabilityComposite": 93.58,
+            "HousingAffordabilityIndex": 29.93,
+            "TransitScore": 61.66,
+            "GreenSpacePct": 33.2,
+            "EmissionsIndex": 36.85
+          },
+          {
+            "city": "Brightmere",
+            "year": 2021,
+            "LivabilityComposite": 61.9,
+            "HousingAffordabilityIndex": 32.28,
+            "TransitScore": 69.68,
+            "GreenSpacePct": 38.04,
+            "EmissionsIndex": 37.59
+          },
+          {
+            "city": "Cindervale",
+            "year": 2021,
+            "LivabilityComposite": 61,
+            "HousingAffordabilityIndex": 35.1,
+            "TransitScore": 76.69,
+            "GreenSpacePct": 42.26,
+            "EmissionsIndex": 41.75
+          },
+          {
+            "city": "Dawnridge",
+            "year": 2021,
+            "LivabilityComposite": 60.54,
+            "HousingAffordabilityIndex": 36.73,
+            "TransitScore": 69,
+            "GreenSpacePct": 34.04,
+            "EmissionsIndex": 44.28
+          },
+          {
+            "city": "Emberfield",
+            "year": 2021,
+            "LivabilityComposite": 58.56,
+            "HousingAffordabilityIndex": 38.94,
+            "TransitScore": 74.28,
+            "GreenSpacePct": 39.63,
+            "EmissionsIndex": 36.61
+          },
+          {
+            "city": "Frostwick",
+            "year": 2021,
+            "LivabilityComposite": 56.87,
+            "HousingAffordabilityIndex": 39.85,
+            "TransitScore": 67.41,
+            "GreenSpacePct": 44.94,
+            "EmissionsIndex": 41.42
+          },
+          {
+            "city": "Glimmerton",
+            "year": 2021,
+            "LivabilityComposite": 56.23,
+            "HousingAffordabilityIndex": 40.5,
+            "TransitScore": 73.83,
+            "GreenSpacePct": 36.06,
+            "EmissionsIndex": 44.09
+          },
+          {
+            "city": "Hollowmere",
+            "year": 2021,
+            "LivabilityComposite": 55.89,
+            "HousingAffordabilityIndex": 43.23,
+            "TransitScore": 65.42,
+            "GreenSpacePct": 41.31,
+            "EmissionsIndex": 47.37
+          },
+          {
+            "city": "Ironreach",
+            "year": 2021,
+            "LivabilityComposite": 55.39,
+            "HousingAffordabilityIndex": 44.48,
+            "TransitScore": 72.97,
+            "GreenSpacePct": 34.44,
+            "EmissionsIndex": 37.53
+          },
+          {
+            "city": "Juniper Cove",
+            "year": 2021,
+            "LivabilityComposite": 53.88,
+            "HousingAffordabilityIndex": 47.3,
+            "TransitScore": 65.04,
+            "GreenSpacePct": 39.99,
+            "EmissionsIndex": 40.2
+          },
+          {
+            "city": "Kestrel Bay",
+            "year": 2021,
+            "LivabilityComposite": 52.16,
+            "HousingAffordabilityIndex": 49.58,
+            "TransitScore": 73.28,
+            "GreenSpacePct": 43.37,
+            "EmissionsIndex": 44.51
+          },
+          {
+            "city": "Copperton",
+            "year": 2021,
+            "LivabilityComposite": 58.8,
+            "HousingAffordabilityIndex": 25.18,
+            "TransitScore": 72,
+            "GreenSpacePct": 33.44,
+            "EmissionsIndex": 41.8
+          },
+          {
+            "city": "Ashvale",
+            "year": 2022,
+            "LivabilityComposite": 63.09,
+            "HousingAffordabilityIndex": 28.84,
+            "TransitScore": 61.94,
+            "GreenSpacePct": 33.66,
+            "EmissionsIndex": 35.53
+          },
+          {
+            "city": "Brightmere",
+            "year": 2022,
+            "LivabilityComposite": 61.92,
+            "HousingAffordabilityIndex": 30.48,
+            "TransitScore": 69.72,
+            "GreenSpacePct": 38.13,
+            "EmissionsIndex": 37.88
+          },
+          {
+            "city": "Cindervale",
+            "year": 2022,
+            "LivabilityComposite": 61.8,
+            "HousingAffordabilityIndex": 35.08,
+            "TransitScore": 75.05,
+            "GreenSpacePct": 43.7,
+            "EmissionsIndex": 41.69
+          },
+          {
+            "city": "Dawnridge",
+            "year": 2022,
+            "LivabilityComposite": 60.5,
+            "HousingAffordabilityIndex": 35.43,
+            "TransitScore": 68.22,
+            "GreenSpacePct": 35.05,
+            "EmissionsIndex": 45.45
+          },
+          {
+            "city": "Emberfield",
+            "year": 2022,
+            "LivabilityComposite": 58.3,
+            "HousingAffordabilityIndex": 36.7,
+            "TransitScore": 74.63,
+            "GreenSpacePct": 40.42,
+            "EmissionsIndex": 36
+          },
+          {
+            "city": "Frostwick",
+            "year": 2022,
+            "LivabilityComposite": 58.33,
+            "HousingAffordabilityIndex": 39.33,
+            "TransitScore": 65.83,
+            "GreenSpacePct": 45.01,
+            "EmissionsIndex": 39.77
+          },
+          {
+            "city": "Glimmerton",
+            "year": 2022,
+            "LivabilityComposite": 56.73,
+            "HousingAffordabilityIndex": 40.66,
+            "TransitScore": 73.95,
+            "GreenSpacePct": 36.73,
+            "EmissionsIndex": 42.45
+          },
+          {
+            "city": "Hollowmere",
+            "year": 2022,
+            "LivabilityComposite": 55.58,
+            "HousingAffordabilityIndex": 43.83,
+            "TransitScore": 64.83,
+            "GreenSpacePct": 42.61,
+            "EmissionsIndex": 44.76
+          },
+          {
+            "city": "Ironreach",
+            "year": 2022,
+            "LivabilityComposite": 54.24,
+            "HousingAffordabilityIndex": 44.99,
+            "TransitScore": 71.67,
+            "GreenSpacePct": 33.11,
+            "EmissionsIndex": 36.87
+          },
+          {
+            "city": "Juniper Cove",
+            "year": 2022,
+            "LivabilityComposite": 53.25,
+            "HousingAffordabilityIndex": 48.27,
+            "TransitScore": 65.72,
+            "GreenSpacePct": 38.52,
+            "EmissionsIndex": 41.25
+          },
+          {
+            "city": "Kestrel Bay",
+            "year": 2022,
+            "LivabilityComposite": 53.3,
+            "HousingAffordabilityIndex": 48.08,
+            "TransitScore": 71.08,
+            "GreenSpacePct": 44.27,
+            "EmissionsIndex": 42.86
+          },
+          {
+            "city": "Copperton",
+            "year": 2022,
+            "LivabilityComposite": 59.2,
+            "HousingAffordabilityIndex": 24.98,
+            "TransitScore": 71.8,
+            "GreenSpacePct": 33.79,
+            "EmissionsIndex": 41.6
+          },
+          {
+            "city": "Ashvale",
+            "year": 2023,
+            "LivabilityComposite": 68.06,
+            "HousingAffordabilityIndex": 31.33,
+            "TransitScore": 62.36,
+            "GreenSpacePct": 32.04,
+            "EmissionsIndex": 37.48
+          },
+          {
+            "city": "Brightmere",
+            "year": 2023,
+            "LivabilityComposite": 62.15,
+            "HousingAffordabilityIndex": 33.07,
+            "TransitScore": 69.94,
+            "GreenSpacePct": 37.62,
+            "EmissionsIndex": 39.51
+          },
+          {
+            "city": "Cindervale",
+            "year": 2023,
+            "LivabilityComposite": 61.76,
+            "HousingAffordabilityIndex": 34.32,
+            "TransitScore": 77.01,
+            "GreenSpacePct": 44,
+            "EmissionsIndex": 42.62
+          },
+          {
+            "city": "Dawnridge",
+            "year": 2023,
+            "LivabilityComposite": 61.3,
+            "HousingAffordabilityIndex": 35.45,
+            "TransitScore": 66.84,
+            "GreenSpacePct": 34.08,
+            "EmissionsIndex": 43.9
+          },
+          {
+            "city": "Emberfield",
+            "year": 2023,
+            "LivabilityComposite": 59.57,
+            "HousingAffordabilityIndex": 38.81,
+            "TransitScore": 75.69,
+            "GreenSpacePct": 39.97,
+            "EmissionsIndex": 38.19
+          },
+          {
+            "city": "Frostwick",
+            "year": 2023,
+            "LivabilityComposite": 57.71,
+            "HousingAffordabilityIndex": 39.21,
+            "TransitScore": 65.85,
+            "GreenSpacePct": 44.82,
+            "EmissionsIndex": 38.85
+          },
+          {
+            "city": "Glimmerton",
+            "year": 2023,
+            "LivabilityComposite": 56.91,
+            "HousingAffordabilityIndex": 42.26,
+            "TransitScore": 75.33,
+            "GreenSpacePct": 37.89,
+            "EmissionsIndex": 44.37
+          },
+          {
+            "city": "Hollowmere",
+            "year": 2023,
+            "LivabilityComposite": 55.33,
+            "HousingAffordabilityIndex": 43.02,
+            "TransitScore": 66.01,
+            "GreenSpacePct": 42.51,
+            "EmissionsIndex": 44.81
+          },
+          {
+            "city": "Ironreach",
+            "year": 2023,
+            "LivabilityComposite": 54.95,
+            "HousingAffordabilityIndex": 44.62,
+            "TransitScore": 74.13,
+            "GreenSpacePct": 33.36,
+            "EmissionsIndex": 38.61
+          },
+          {
+            "city": "Juniper Cove",
+            "year": 2023,
+            "LivabilityComposite": 54.42,
+            "HousingAffordabilityIndex": 46.55,
+            "TransitScore": 63.71,
+            "GreenSpacePct": 39.32,
+            "EmissionsIndex": 42.49
+          },
+          {
+            "city": "Kestrel Bay",
+            "year": 2023,
+            "LivabilityComposite": 52.94,
+            "HousingAffordabilityIndex": 49.52,
+            "TransitScore": 71.71,
+            "GreenSpacePct": 43.78,
+            "EmissionsIndex": 44.32
+          },
+          {
+            "city": "Copperton",
+            "year": 2023,
+            "LivabilityComposite": 59.9,
+            "HousingAffordabilityIndex": 24.78,
+            "TransitScore": 71.6,
+            "GreenSpacePct": 34.14,
+            "EmissionsIndex": 41.4
+          },
+          {
+            "city": "Ashvale",
+            "year": 2024,
+            "LivabilityComposite": 60.08,
+            "HousingAffordabilityIndex": 25.92,
+            "TransitScore": 64.53,
+            "GreenSpacePct": 37.4,
+            "EmissionsIndex": 46.38
+          },
+          {
+            "city": "Brightmere",
+            "year": 2024,
+            "LivabilityComposite": 62.07,
+            "HousingAffordabilityIndex": 31.09,
+            "TransitScore": 69.71,
+            "GreenSpacePct": 37.46,
+            "EmissionsIndex": 38.69
+          },
+          {
+            "city": "Cindervale",
+            "year": 2024,
+            "LivabilityComposite": 61.86,
+            "HousingAffordabilityIndex": 32.35,
+            "TransitScore": 76.09,
+            "GreenSpacePct": 42.15,
+            "EmissionsIndex": 43.22
+          },
+          {
+            "city": "Dawnridge",
+            "year": 2024,
+            "LivabilityComposite": 61.35,
+            "HousingAffordabilityIndex": 35.44,
+            "TransitScore": 67.46,
+            "GreenSpacePct": 35.09,
+            "EmissionsIndex": 45.96
+          },
+          {
+            "city": "Emberfield",
+            "year": 2024,
+            "LivabilityComposite": 59.67,
+            "HousingAffordabilityIndex": 37.21,
+            "TransitScore": 75.93,
+            "GreenSpacePct": 39.19,
+            "EmissionsIndex": 37.75
+          },
+          {
+            "city": "Frostwick",
+            "year": 2024,
+            "LivabilityComposite": 57.91,
+            "HousingAffordabilityIndex": 40.2,
+            "TransitScore": 66.35,
+            "GreenSpacePct": 45.04,
+            "EmissionsIndex": 40.25
+          },
+          {
+            "city": "Glimmerton",
+            "year": 2024,
+            "LivabilityComposite": 55.71,
+            "HousingAffordabilityIndex": 42.6,
+            "TransitScore": 72.81,
+            "GreenSpacePct": 37.22,
+            "EmissionsIndex": 42.32
+          },
+          {
+            "city": "Hollowmere",
+            "year": 2024,
+            "LivabilityComposite": 55.2,
+            "HousingAffordabilityIndex": 44.35,
+            "TransitScore": 66.11,
+            "GreenSpacePct": 41,
+            "EmissionsIndex": 45.14
+          },
+          {
+            "city": "Ironreach",
+            "year": 2024,
+            "LivabilityComposite": 54.08,
+            "HousingAffordabilityIndex": 45.42,
+            "TransitScore": 74.41,
+            "GreenSpacePct": 34.85,
+            "EmissionsIndex": 38.42
+          },
+          {
+            "city": "Juniper Cove",
+            "year": 2024,
+            "LivabilityComposite": 54.59,
+            "HousingAffordabilityIndex": 45.97,
+            "TransitScore": 63.68,
+            "GreenSpacePct": 39.72,
+            "EmissionsIndex": 39.94
+          },
+          {
+            "city": "Kestrel Bay",
+            "year": 2024,
+            "LivabilityComposite": 52.48,
+            "HousingAffordabilityIndex": 49.43,
+            "TransitScore": 72.72,
+            "GreenSpacePct": 44.27,
+            "EmissionsIndex": 44.73
+          },
+          {
+            "city": "Copperton",
+            "year": 2024,
+            "LivabilityComposite": 59.8,
+            "HousingAffordabilityIndex": 24.58,
+            "TransitScore": 71.4,
+            "GreenSpacePct": 34.49,
+            "EmissionsIndex": 41.2
+          }
+        ]
+      },
+      "city": "Copperton",
+      "year": 2024,
+      "metricOrder": 0,
+      "view": "Trend"
+    },
+    {
+      "city": "Port Maren",
+      "year": 2024,
+      "metricOrder": 2,
+      "view": "Trend",
+      "data": {
+        "cities": [
+          {
+            "city": "Port Maren",
+            "state": "Maren Isles",
+            "region": "North"
+          },
+          {
+            "city": "Skerry Point",
+            "state": "Maren Isles",
+            "region": "North"
+          },
+          {
+            "city": "Lantern Rock",
+            "state": "Tidewater Union",
+            "region": "West"
+          },
+          {
+            "city": "Ansel Quay",
+            "state": "Tidewater Union",
+            "region": "South"
+          },
+          {
+            "city": "Brightwater",
+            "state": "Brightwater Sound",
+            "region": "East"
+          }
+        ],
+        "rows": [
+          {
+            "city": "Port Maren",
+            "year": 2015,
+            "LivabilityComposite": 58.2,
+            "HousingAffordabilityIndex": 44.1,
+            "TransitScore": 62.3,
+            "GreenSpacePct": 24,
+            "EmissionsIndex": 55.4
+          },
+          {
+            "city": "Skerry Point",
+            "year": 2015,
+            "LivabilityComposite": 66.4,
+            "HousingAffordabilityIndex": 51,
+            "TransitScore": 70.2,
+            "GreenSpacePct": 31.5,
+            "EmissionsIndex": 44.8
+          },
+          {
+            "city": "Lantern Rock",
+            "year": 2015,
+            "LivabilityComposite": 61.9,
+            "HousingAffordabilityIndex": 36.4,
+            "TransitScore": 71,
+            "GreenSpacePct": 38.9,
+            "EmissionsIndex": 47.6
+          },
+          {
+            "city": "Ansel Quay",
+            "year": 2015,
+            "LivabilityComposite": 60.3,
+            "HousingAffordabilityIndex": 47.9,
+            "TransitScore": 55.3,
+            "GreenSpacePct": 19.2,
+            "EmissionsIndex": 66
+          },
+          {
+            "city": "Brightwater",
+            "year": 2015,
+            "LivabilityComposite": 65.1,
+            "HousingAffordabilityIndex": 33.8,
+            "TransitScore": 68.4,
+            "GreenSpacePct": 33,
+            "EmissionsIndex": 46.5
+          },
+          {
+            "city": "Port Maren",
+            "year": 2016,
+            "LivabilityComposite": 59.2,
+            "HousingAffordabilityIndex": 43.6,
+            "TransitScore": 64.1,
+            "GreenSpacePct": 24.9,
+            "EmissionsIndex": 54.3
+          },
+          {
+            "city": "Skerry Point",
+            "year": 2016,
+            "LivabilityComposite": 67.4,
+            "HousingAffordabilityIndex": 51.3,
+            "TransitScore": 71.8,
+            "GreenSpacePct": 32.1,
+            "EmissionsIndex": 44
+          },
+          {
+            "city": "Lantern Rock",
+            "year": 2016,
+            "LivabilityComposite": 61.9,
+            "HousingAffordabilityIndex": 36,
+            "TransitScore": 70.9,
+            "GreenSpacePct": 39.6,
+            "EmissionsIndex": 48
+          },
+          {
+            "city": "Ansel Quay",
+            "year": 2016,
+            "LivabilityComposite": 61.3,
+            "HousingAffordabilityIndex": 47.7,
+            "TransitScore": 56,
+            "GreenSpacePct": 19.7,
+            "EmissionsIndex": 65.3
+          },
+          {
+            "city": "Brightwater",
+            "year": 2016,
+            "LivabilityComposite": 65.9,
+            "HousingAffordabilityIndex": 34.2,
+            "TransitScore": 69.8,
+            "GreenSpacePct": 33.8,
+            "EmissionsIndex": 46
+          },
+          {
+            "city": "Port Maren",
+            "year": 2017,
+            "LivabilityComposite": 59.1,
+            "HousingAffordabilityIndex": 42.9,
+            "TransitScore": 64.7,
+            "GreenSpacePct": 24.6,
+            "EmissionsIndex": 53.7
+          },
+          {
+            "city": "Skerry Point",
+            "year": 2017,
+            "LivabilityComposite": 67.3,
+            "HousingAffordabilityIndex": 51.2,
+            "TransitScore": 72.4,
+            "GreenSpacePct": 31.7,
+            "EmissionsIndex": 43.8
+          },
+          {
+            "city": "Lantern Rock",
+            "year": 2017,
+            "LivabilityComposite": 60.9,
+            "HousingAffordabilityIndex": 35.2,
+            "TransitScore": 69.8,
+            "GreenSpacePct": 39.1,
+            "EmissionsIndex": 48.9
+          },
+          {
+            "city": "Ansel Quay",
+            "year": 2017,
+            "LivabilityComposite": 61.3,
+            "HousingAffordabilityIndex": 47.1,
+            "TransitScore": 55.6,
+            "GreenSpacePct": 19,
+            "EmissionsIndex": 65.1
+          },
+          {
+            "city": "Brightwater",
+            "year": 2017,
+            "LivabilityComposite": 65.7,
+            "HousingAffordabilityIndex": 34.2,
+            "TransitScore": 70,
+            "GreenSpacePct": 33.5,
+            "EmissionsIndex": 46.1
+          },
+          {
+            "city": "Port Maren",
+            "year": 2018,
+            "LivabilityComposite": 60.5,
+            "HousingAffordabilityIndex": 42.5,
+            "TransitScore": 67,
+            "GreenSpacePct": 26,
+            "EmissionsIndex": 52.4
+          },
+          {
+            "city": "Skerry Point",
+            "year": 2018,
+            "LivabilityComposite": 68.8,
+            "HousingAffordabilityIndex": 51.7,
+            "TransitScore": 74.5,
+            "GreenSpacePct": 32.8,
+            "EmissionsIndex": 42.7
+          },
+          {
+            "city": "Lantern Rock",
+            "year": 2018,
+            "LivabilityComposite": 61.4,
+            "HousingAffordabilityIndex": 35,
+            "TransitScore": 70.2,
+            "GreenSpacePct": 40.3,
+            "EmissionsIndex": 49
+          },
+          {
+            "city": "Ansel Quay",
+            "year": 2018,
+            "LivabilityComposite": 62.8,
+            "HousingAffordabilityIndex": 47.1,
+            "TransitScore": 56.9,
+            "GreenSpacePct": 20,
+            "EmissionsIndex": 64.2
+          },
+          {
+            "city": "Brightwater",
+            "year": 2018,
+            "LivabilityComposite": 67,
+            "HousingAffordabilityIndex": 34.8,
+            "TransitScore": 71.9,
+            "GreenSpacePct": 34.9,
+            "EmissionsIndex": 45.4
+          },
+          {
+            "city": "Port Maren",
+            "year": 2019,
+            "LivabilityComposite": 61.4,
+            "HousingAffordabilityIndex": 42.1,
+            "TransitScore": 68.7,
+            "GreenSpacePct": 26.7,
+            "EmissionsIndex": 51.3
+          },
+          {
+            "city": "Skerry Point",
+            "year": 2019,
+            "LivabilityComposite": 69.7,
+            "HousingAffordabilityIndex": 51.9,
+            "TransitScore": 76,
+            "GreenSpacePct": 33.3,
+            "EmissionsIndex": 42
+          },
+          {
+            "city": "Lantern Rock",
+            "year": 2019,
+            "LivabilityComposite": 61.3,
+            "HousingAffordabilityIndex": 34.5,
+            "TransitScore": 70.1,
+            "GreenSpacePct": 40.8,
+            "EmissionsIndex": 49.5
+          },
+          {
+            "city": "Ansel Quay",
+            "year": 2019,
+            "LivabilityComposite": 63.8,
+            "HousingAffordabilityIndex": 46.8,
+            "TransitScore": 57.5,
+            "GreenSpacePct": 20.3,
+            "EmissionsIndex": 63.5
+          },
+          {
+            "city": "Brightwater",
+            "year": 2019,
+            "LivabilityComposite": 67.7,
+            "HousingAffordabilityIndex": 35.2,
+            "TransitScore": 73.1,
+            "GreenSpacePct": 35.6,
+            "EmissionsIndex": 45
+          },
+          {
+            "city": "Port Maren",
+            "year": 2020,
+            "LivabilityComposite": 59.3,
+            "HousingAffordabilityIndex": 40.7,
+            "TransitScore": 67.4,
+            "GreenSpacePct": 24.5,
+            "EmissionsIndex": 51.8
+          },
+          {
+            "city": "Skerry Point",
+            "year": 2020,
+            "LivabilityComposite": 67.6,
+            "HousingAffordabilityIndex": 51.3,
+            "TransitScore": 74.6,
+            "GreenSpacePct": 30.9,
+            "EmissionsIndex": 42.7
+          },
+          {
+            "city": "Lantern Rock",
+            "year": 2020,
+            "LivabilityComposite": 58.3,
+            "HousingAffordabilityIndex": 33.2,
+            "TransitScore": 66.9,
+            "GreenSpacePct": 38.4,
+            "EmissionsIndex": 51.4
+          },
+          {
+            "city": "Ansel Quay",
+            "year": 2020,
+            "LivabilityComposite": 61.7,
+            "HousingAffordabilityIndex": 45.7,
+            "TransitScore": 55.1,
+            "GreenSpacePct": 17.7,
+            "EmissionsIndex": 64.4
+          },
+          {
+            "city": "Brightwater",
+            "year": 2020,
+            "LivabilityComposite": 65.5,
+            "HousingAffordabilityIndex": 34.6,
+            "TransitScore": 71.4,
+            "GreenSpacePct": 33.3,
+            "EmissionsIndex": 46.1
+          },
+          {
+            "city": "Port Maren",
+            "year": 2021,
+            "LivabilityComposite": 61.1,
+            "HousingAffordabilityIndex": 40.4,
+            "TransitScore": 69.9,
+            "GreenSpacePct": 26.2,
+            "EmissionsIndex": 50.2
+          },
+          {
+            "city": "Skerry Point",
+            "year": 2021,
+            "LivabilityComposite": 69.4,
+            "HousingAffordabilityIndex": 51.8,
+            "TransitScore": 77,
+            "GreenSpacePct": 32.3,
+            "EmissionsIndex": 41.6
+          },
+          {
+            "city": "Lantern Rock",
+            "year": 2021,
+            "LivabilityComposite": 59.1,
+            "HousingAffordabilityIndex": 33,
+            "TransitScore": 67.6,
+            "GreenSpacePct": 39.9,
+            "EmissionsIndex": 51.4
+          },
+          {
+            "city": "Ansel Quay",
+            "year": 2021,
+            "LivabilityComposite": 63.5,
+            "HousingAffordabilityIndex": 45.7,
+            "TransitScore": 56.6,
+            "GreenSpacePct": 19,
+            "EmissionsIndex": 63.2
+          },
+          {
+            "city": "Brightwater",
+            "year": 2021,
+            "LivabilityComposite": 67.1,
+            "HousingAffordabilityIndex": 35.2,
+            "TransitScore": 73.6,
+            "GreenSpacePct": 34.9,
+            "EmissionsIndex": 45.2
+          },
+          {
+            "city": "Port Maren",
+            "year": 2022,
+            "LivabilityComposite": 62.5,
+            "HousingAffordabilityIndex": 40.1,
+            "TransitScore": 72.1,
+            "GreenSpacePct": 27.4,
+            "EmissionsIndex": 48.9
+          },
+          {
+            "city": "Skerry Point",
+            "year": 2022,
+            "LivabilityComposite": 70.8,
+            "HousingAffordabilityIndex": 52.2,
+            "TransitScore": 79,
+            "GreenSpacePct": 33.3,
+            "EmissionsIndex": 40.6
+          },
+          {
+            "city": "Lantern Rock",
+            "year": 2022,
+            "LivabilityComposite": 59.5,
+            "HousingAffordabilityIndex": 32.7,
+            "TransitScore": 68,
+            "GreenSpacePct": 40.9,
+            "EmissionsIndex": 51.6
+          },
+          {
+            "city": "Ansel Quay",
+            "year": 2022,
+            "LivabilityComposite": 65,
+            "HousingAffordabilityIndex": 45.6,
+            "TransitScore": 57.7,
+            "GreenSpacePct": 19.8,
+            "EmissionsIndex": 62.3
+          },
+          {
+            "city": "Brightwater",
+            "year": 2022,
+            "LivabilityComposite": 68.3,
+            "HousingAffordabilityIndex": 35.8,
+            "TransitScore": 75.3,
+            "GreenSpacePct": 36.1,
+            "EmissionsIndex": 44.5
+          },
+          {
+            "city": "Port Maren",
+            "year": 2023,
+            "LivabilityComposite": 63.3,
+            "HousingAffordabilityIndex": 39.6,
+            "TransitScore": 73.8,
+            "GreenSpacePct": 28.2,
+            "EmissionsIndex": 47.9
+          },
+          {
+            "city": "Skerry Point",
+            "year": 2023,
+            "LivabilityComposite": 71.7,
+            "HousingAffordabilityIndex": 52.4,
+            "TransitScore": 80.5,
+            "GreenSpacePct": 33.8,
+            "EmissionsIndex": 39.8
+          },
+          {
+            "city": "Lantern Rock",
+            "year": 2023,
+            "LivabilityComposite": 59.4,
+            "HousingAffordabilityIndex": 32.2,
+            "TransitScore": 67.8,
+            "GreenSpacePct": 41.5,
+            "EmissionsIndex": 52
+          },
+          {
+            "city": "Ansel Quay",
+            "year": 2023,
+            "LivabilityComposite": 65.9,
+            "HousingAffordabilityIndex": 45.3,
+            "TransitScore": 58.4,
+            "GreenSpacePct": 20.2,
+            "EmissionsIndex": 61.7
+          },
+          {
+            "city": "Brightwater",
+            "year": 2023,
+            "LivabilityComposite": 69,
+            "HousingAffordabilityIndex": 36.1,
+            "TransitScore": 76.6,
+            "GreenSpacePct": 36.9,
+            "EmissionsIndex": 44.1
+          },
+          {
+            "city": "Port Maren",
+            "year": 2024,
+            "LivabilityComposite": 63.4,
+            "HousingAffordabilityIndex": 38.9,
+            "TransitScore": 74.6,
+            "GreenSpacePct": 28.1,
+            "EmissionsIndex": 47.2
+          },
+          {
+            "city": "Skerry Point",
+            "year": 2024,
+            "LivabilityComposite": 71.8,
+            "HousingAffordabilityIndex": 52.4,
+            "TransitScore": 81.3,
+            "GreenSpacePct": 33.6,
+            "EmissionsIndex": 39.5
+          },
+          {
+            "city": "Lantern Rock",
+            "year": 2024,
+            "LivabilityComposite": 58.6,
+            "HousingAffordabilityIndex": 31.5,
+            "TransitScore": 66.9,
+            "GreenSpacePct": 41.2,
+            "EmissionsIndex": 52.8
+          },
+          {
+            "city": "Ansel Quay",
+            "year": 2024,
+            "LivabilityComposite": 66.1,
+            "HousingAffordabilityIndex": 44.8,
+            "TransitScore": 58.2,
+            "GreenSpacePct": 19.7,
+            "EmissionsIndex": 61.4
+          },
+          {
+            "city": "Brightwater",
+            "year": 2024,
+            "LivabilityComposite": 69,
+            "HousingAffordabilityIndex": 36.2,
+            "TransitScore": 77,
+            "GreenSpacePct": 36.8,
+            "EmissionsIndex": 44.1
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -15,13 +15,15 @@
   .demo-grid, .demo-cell, .demo-host { padding: 0 !important; } /* the demo's own wrappers stay put under ?hostile=1 */
   .demo-host { max-width: calc(var(--cell, 240px) * 1.25); background: #fff; border-radius: 12px; }
   .demo-host[data-surface='dark'] { background: #0F1C2E; }
+  .demo-host:has(> :is([data-kd-item='filter-panel'], [data-kd-item='notification-panel'], [data-kd-item='data-table'], [data-kd-item='skeleton'])) { background: none; }
+  .demo-host:has(> :is([data-kd-item='status-dot'], [data-kd-item='progress-ring'])) { box-sizing: border-box; padding: 14px 16px !important; }
   figcaption { font-size: 12px; color: #555; padding: 4px 2px 0; overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
 <header>
   <h1>Dashboard kit — every item with fictional ferry data</h1>
-  <p>"Harbourline Ferry Network" is invented for this repository. Each item is shown in its base state and in stress states (long labels, 2 and 8 items, missing values, negative deltas). Hover, focus or tap a card for its explanation; Esc closes it. Markup and styles come from the City Sustainability Scorecard and The World of Peaches ports (Gus Bavia, MIT).</p>
+  <p>"Harbourline Ferry Network" is invented for this repository. Each item is shown in its base state and in stress states (long labels, 2 and 8 items, missing values, negative deltas). Hover, focus or tap a card for its explanation; Esc closes it. Markup and styles come from the City Sustainability Scorecard and The World of Peaches ports (Gus Bavia, MIT); the data table and everything after it are original code of this repository.</p>
 </header>
 <main id="demos"></main>
 <script type="module" src="items-page.mjs"></script>

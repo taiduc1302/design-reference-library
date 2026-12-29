@@ -117,6 +117,7 @@ A technical companion to the [Design Reference Library](../README.md). This is t
 - [Portfolio inventory and targeted source review (27 repositories)](PORTFOLIO_AUDIT_2026-11-24.md).
 - [Source license triage and unresolved rights](LICENSE_REVIEW_2026-11-24.md).
 - [Original reusable utility prototypes and test scope](modules/README.md).
+- Pilots with invented data: [evidence receipts](pilots/evidence-receipts/README.md) (document versions without silent losses) and [geometry reference](pilots/geometry-reference/README.md) (units, axes, area and volume of a drawing or 3D tool). [Acceptance record](../docs/PILOT_ACCEPTANCE_2026-12-25.md).
 
 ## Source register
 

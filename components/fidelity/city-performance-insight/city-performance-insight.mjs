@@ -7,7 +7,7 @@
  * Performance Analysis" (dax/14-helpers/Page-2---Insight---Performance-Analysis.dax):
  * a two-paragraph narrative with a blue left rule above the radar.
  */
-import { CITY_SOURCE, escapeHtml, formatDax, requireNumber, requireText, replaceWithHtml } from '../city-shared/city-shared.mjs';
+import { CITY_SOURCE, escapeHtml, formatDax, requireInput, requireNumber, requireText, scaleWarnings, replaceWithHtml } from '../city-shared/city-shared.mjs';
 
 export const SOURCE = Object.freeze({
   ...CITY_SOURCE,
@@ -24,10 +24,12 @@ export const WEAK_PHRASES = Object.freeze({ livability: 'livability', affordabil
 /**
  * @param {object} input
  * @param {string|null} [input.city]  SELECTEDVALUE(City, "No City")
- * @param {{livability, affordability, transit, emissions, greenSpace}} input.scores
+ * @param {{livability, affordability, transit, emissions, greenSpace}} input.scores  0 to 100; the measure checks no range
+ * @returns {object} the measure VARs, the formatted strings, and `warnings`: a sentence when a score is outside 0 to 100, which the
+ *   source prints as it is. Never printed.
  */
 export function computePerformanceInsightModel(input) {
-  if (!input || typeof input !== 'object') throw new TypeError('input must be an object');
+  requireInput(input);
   const SelectedCityName = input.city == null ? 'No City' : requireText(input.city, 'city');
   const s = Object.fromEntries(ORDER.map((d) => [d, requireNumber(input.scores?.[d], `scores.${d}`)]));
   const MaxScore = Math.max(...ORDER.map((d) => s[d]));
@@ -43,6 +45,7 @@ export function computePerformanceInsightModel(input) {
     SelectedCityName, MaxScore, MinScore, AvgScore, Variancee, IsBalanced, OverallCategory, DimensionsAboveAvg,
     StrongestDimension: STRONG_PHRASES[strongest], WeakestDimension: WEAK_PHRASES[weakest],
     maxText: formatDax(MaxScore, '0.0'), minText: formatDax(MinScore, '0.0'),
+    warnings: scaleWarnings(ORDER.map((d) => [`scores.${d}`, s[d]])),
   };
 }
 

@@ -9,8 +9,12 @@
  * replaced by the typed input below. See SOURCE.md for deviations.
  *
  * Every caller-supplied value is HTML-escaped. Image URLs are accepted only as
- * https:, relative paths or data:image/(png|jpeg|webp|svg+xml) URLs.
+ * https:, relative paths (`img/a.png`, `./a.png`, `../a.png`, `/a.png`) or
+ * data:image/(png|jpeg|webp|svg+xml) URLs; anything else is dropped.
  */
+import { fixedDigits, roundHalfAway } from './rounding.mjs';
+
+export { roundHalfAway } from './rounding.mjs';
 
 export const SOURCE = Object.freeze({
   repository: 'gusbavia/the-world-of-peaches',
@@ -45,32 +49,17 @@ const DEFAULT_LABELS = Object.freeze({
 
 // ---- Number formatting (DAX FORMAT semantics: round half away from zero) ----
 
-function roundHalfAway(value, decimals) {
-  const factor = 10 ** decimals;
-  const scaled = Math.abs(value) * factor;
-  const rounded = Math.round(scaled + 1e-9 * Math.max(1, scaled)) / factor;
-  return Math.sign(value) * rounded;
-}
-
-/** FORMAT(x, "0.0") / "0" / "0.#" / "0.##" / "#,##0" equivalents. */
+/** FORMAT(x, "0.0") / "0" / "0.#" / "0.##" / "#,##0" equivalents. The rounding is the library's one rule (rounding.mjs). */
 export function formatFixed(value, pattern) {
   if (!Number.isFinite(value)) return '–';
   if (pattern === '#,##0') {
     const r = roundHalfAway(value, 0);
-    return (Object.is(r, -0) || r === 0 ? 0 : r).toLocaleString('en-US', { maximumFractionDigits: 0 });
+    return r === 0 ? '0' : BigInt(r).toLocaleString('en-US');
   }
-  if (pattern === '0.##') {
-    const r2 = roundHalfAway(value, 2);
-    return r2 === 0 ? '0' : String(Number(r2.toFixed(2))); // DAX keeps a trailing "." for whole numbers (D7)
-  }
-  const decimals = pattern === '0' ? 0 : 1;
-  const r = roundHalfAway(value, decimals);
-  if (r === 0) return pattern === '0.0' ? '0.0' : '0';
-  if (pattern === '0.#') {
-    // DAX would print "3." for whole numbers; we drop the trailing separator (deviation D7).
-    return Number.isInteger(r) ? String(r) : r.toFixed(1);
-  }
-  return r.toFixed(decimals);
+  let text = fixedDigits(value, pattern === '0' ? 0 : pattern === '0.##' ? 2 : 1);
+  // DAX would print "3." for whole numbers; the trailing separator is dropped here (deviation D7).
+  if (pattern === '0.#' || pattern === '0.##') text = text.replace(/\.?0+$/, '');
+  return (value < 0 && Number(text) !== 0 ? '-' : '') + text;
 }
 
 /** FORMAT(x, "0.0%") / "0%" equivalents. */
@@ -94,6 +83,40 @@ function requireNumber(value, path) {
   return value;
 }
 
+/** A quantity or a value in money: tonnes and dollars are never below zero. The source measure has no check; it prints "-338% share". */
+function requireAmount(value, path) {
+  if (requireNumber(value, path) < 0) throw new RangeError(`${path} must not be negative`);
+  return value;
+}
+
+function requireCount(value, path) {
+  if (!Number.isInteger(requireAmount(value, path))) throw new TypeError(`${path} must be a whole number`);
+  return value;
+}
+
+/** A calendar year: the row prints it and the year before it ("vs 2024"), so 2024.5 and 0 are refused. */
+function requireCalendarYear(value, path) {
+  if (!Number.isInteger(requireNumber(value, path))) throw new TypeError(`${path} must be an integer year`);
+  if (value < 1) throw new RangeError(`${path} must be 1 or later`);
+  return value;
+}
+
+/**
+ * A map of caller texts (labels, aliases). A missing, null or undefined entry is left out, so the default stays;
+ * any other value that is not a string is refused: it would be printed as "null" or "[object Object]".
+ */
+function textMap(value, path) {
+  if (value === null || value === undefined) return {};
+  if (typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${path} must be an object of strings`);
+  const out = {};
+  for (const [key, text] of Object.entries(value)) {
+    if (text === null || text === undefined) continue;
+    if (typeof text !== 'string') throw new TypeError(`${path === 'labels' ? `labels.${key}` : `${path}[${JSON.stringify(key)}]`} must be a string`);
+    out[key] = text;
+  }
+  return out;
+}
+
 function requireText(value, path) {
   if (typeof value !== 'string' || value.trim() === '') throw new TypeError(`${path} must be a non-empty string`);
   return value;
@@ -104,8 +127,11 @@ export function safeImageUrl(url) {
   if (typeof url !== 'string') return null;
   const trimmed = url.trim();
   if (/^data:image\/(png|jpeg|webp|svg\+xml)[;,]/i.test(trimmed)) return trimmed;
+  // A browser reads "\" as "/" and drops tabs and line breaks inside a URL: `/\host/x` and `/<tab>/host/x` are `//host/x`.
+  if (/[\u0000-\u001f\u007f\\]/.test(trimmed)) return null;
   if (/^https:\/\//i.test(trimmed)) return trimmed;
   if (/^\.{0,2}\/(?!\/)[^:]*$/.test(trimmed)) return trimmed; // `//host/…` names another host: not a path
+  if (/^[\w~-][^:]*$/.test(trimmed)) return trimmed; // bare relative path: `img/flag.png`; no colon, so no scheme
   return null;
 }
 
@@ -127,8 +153,8 @@ export function idStem(idPrefix, fallback) {
  *
  * @param {object} input
  * @param {string} [input.subject='peach'] noun used in the explanatory copy
- * @param {number} input.productionYear
- * @param {number} input.tradeYear
+ * @param {number} input.productionYear  an integer, 1 or later
+ * @param {number} input.tradeYear  an integer, 1 or later
  * @param {'Production'|'Export Value'|'Import Value'|'Trade Balance'} [input.activeMetric='Production']
  * @param {{tonnes:number, previousTonnes:number, producingCountries:number, leader:{name:string, tonnes:number}}} input.production
  * @param {{usd:number, previousUsd:number, leader:{name:string, usd:number, flagUrl?:string}}} input.exports
@@ -138,36 +164,38 @@ export function idStem(idPrefix, fallback) {
  * @param {string} [input.heroImageUrl]
  * @param {object} [input.labels]
  * @param {Record<string,string>} [input.aliases]
+ *
+ * Tonnes, dollars and the country count must not be negative (RangeError); the count is a whole number.
  */
 export function computeKpiRowModel(input) {
   if (!input || typeof input !== 'object') throw new TypeError('input must be an object');
   const subject = input.subject == null ? 'peach' : requireText(input.subject, 'subject');
-  const prodYear = requireNumber(input.productionYear, 'productionYear');
-  const tradeYear = requireNumber(input.tradeYear, 'tradeYear');
+  const prodYear = requireCalendarYear(input.productionYear, 'productionYear');
+  const tradeYear = requireCalendarYear(input.tradeYear, 'tradeYear');
   const active = input.activeMetric ?? 'Production';
   if (!METRICS.includes(active)) throw new RangeError(`activeMetric must be one of ${METRICS.join(', ')}`);
   const p = input.production ?? {};
   const e = input.exports ?? {};
   const i = input.imports ?? {};
   const v = input.tradeVolume ?? {};
-  const aliases = { ...DEFAULT_ALIASES, ...(input.aliases ?? {}) };
-  const shortName = (name) => aliases[name] ?? name;
+  const aliases = { ...DEFAULT_ALIASES, ...textMap(input.aliases, 'aliases') };
+  const shortName = (name) => (Object.hasOwn(aliases, name) ? aliases[name] ?? name : name); // own members only: "constructor" is a name
 
-  const _Prod = requireNumber(p.tonnes, 'production.tonnes');
-  const _ProdPrev = requireNumber(p.previousTonnes, 'production.previousTonnes');
-  const _ProdCnt = requireNumber(p.producingCountries, 'production.producingCountries');
+  const _Prod = requireAmount(p.tonnes, 'production.tonnes');
+  const _ProdPrev = requireAmount(p.previousTonnes, 'production.previousTonnes');
+  const _ProdCnt = requireCount(p.producingCountries, 'production.producingCountries');
   const _TopC = requireText(p.leader?.name, 'production.leader.name');
-  const _TopV = requireNumber(p.leader?.tonnes, 'production.leader.tonnes');
-  const _Exp = requireNumber(e.usd, 'exports.usd');
-  const _ExpP = requireNumber(e.previousUsd, 'exports.previousUsd');
+  const _TopV = requireAmount(p.leader?.tonnes, 'production.leader.tonnes');
+  const _Exp = requireAmount(e.usd, 'exports.usd');
+  const _ExpP = requireAmount(e.previousUsd, 'exports.previousUsd');
   const _TE1R = requireText(e.leader?.name, 'exports.leader.name');
-  const _TE1V = requireNumber(e.leader?.usd, 'exports.leader.usd');
-  const _Imp = requireNumber(i.usd, 'imports.usd');
-  const _ImpP = requireNumber(i.previousUsd, 'imports.previousUsd');
+  const _TE1V = requireAmount(e.leader?.usd, 'exports.leader.usd');
+  const _Imp = requireAmount(i.usd, 'imports.usd');
+  const _ImpP = requireAmount(i.previousUsd, 'imports.previousUsd');
   const _TI1R = requireText(i.leader?.name, 'imports.leader.name');
-  const _TI1V = requireNumber(i.leader?.usd, 'imports.leader.usd');
-  const _EQ = requireNumber(v.exportTonnes, 'tradeVolume.exportTonnes');
-  const _IQ = requireNumber(v.importTonnes, 'tradeVolume.importTonnes');
+  const _TI1V = requireAmount(i.leader?.usd, 'imports.leader.usd');
+  const _EQ = requireAmount(v.exportTonnes, 'tradeVolume.exportTonnes');
+  const _IQ = requireAmount(v.importTonnes, 'tradeVolume.importTonnes');
   const sourceLabel = requireText(input.sourceLabel, 'sourceLabel');
 
   const _ProdD = divide(_Prod - _ProdPrev, _ProdPrev);
@@ -182,7 +210,7 @@ export function computeKpiRowModel(input) {
   return {
     subject,
     activeMetric: active,
-    labels: { ...DEFAULT_LABELS, ...(input.labels ?? {}) },
+    labels: { ...DEFAULT_LABELS, ...textMap(input.labels, 'labels') },
     heroImageUrl: safeImageUrl(input.heroImageUrl),
     _ProdYear: formatFixed(prodYear, '0'),
     _PrevPY: formatFixed(prodYear - 1, '0'),
@@ -267,7 +295,8 @@ function card({ id, label, active, value, valueTone, delta, deltaText, vsYear, b
 let instanceCounter = 0;
 
 /** Render the KPI row as an HTML string (all dynamic values escaped). */
-export function renderPeachesKpiRow(input, { idPrefix } = {}) {
+export function renderPeachesKpiRow(input, options) {
+  const { idPrefix } = options ?? {};
   const m = computeKpiRowModel(input);
   const L = m.labels;
   const id = idStem(idPrefix, `wop-kpi-${++instanceCounter}`);
@@ -324,8 +353,45 @@ ${balanceCard}
 }
 
 /**
+ * A tap on a tile that explains itself: opens it, or closes it when it is open. A touch screen leaves :hover and the
+ * focus on the tile that was tapped, and both show the explanation, so closing also sets `data-dismissed`, which
+ * switches those two rules off in the stylesheets until the tile is opened again, a mouse moves over it or the focus
+ * leaves it (wireDismissReset). Returns true when the tile is now open.
+ * @param {Iterable<Element>} tiles  the tiles that are open or dismissed (they are all cleared)
+ * @param {Element} tile  the tile that was tapped
+ * @param {string} [attribute='data-explain']  the attribute whose value "true" shows the explanation
+ */
+export function toggleExplanation(tiles, tile, attribute = 'data-explain') {
+  const open = tile.getAttribute(attribute) === 'true';
+  for (const other of tiles) {
+    other.removeAttribute(attribute);
+    other.removeAttribute('data-dismissed');
+  }
+  if (open) tile.setAttribute('data-dismissed', 'true');
+  else tile.setAttribute(attribute, 'true');
+  return !open;
+}
+
+/** Takes `data-dismissed` back when a mouse moves over a tile or the focus leaves it. Returns the function that removes the listeners. */
+export function wireDismissReset(target, selector) {
+  const reset = (event) => {
+    if (event.type === 'pointerover' && event.pointerType !== 'mouse') return; // a finger "moves over" the tile with every tap
+    const tile = event.target.closest?.(selector);
+    if (!tile || !target.contains(tile) || !tile.hasAttribute('data-dismissed')) return;
+    if (event.type === 'focusout' && tile.contains(event.relatedTarget)) return;
+    tile.removeAttribute('data-dismissed');
+  };
+  target.addEventListener('pointerover', reset);
+  target.addEventListener('focusout', reset);
+  return () => {
+    target.removeEventListener('pointerover', reset);
+    target.removeEventListener('focusout', reset);
+  };
+}
+
+/**
  * Mount into a DOM element. Returns {update(nextInput), destroy()}.
- * Touch users get the explanation by tapping a card (toggles data-explain);
+ * Touch users get the explanation by tapping a card (toggles data-explain; a second tap closes it);
  * Escape closes it. Hover and keyboard focus work through CSS.
  */
 export function mountPeachesKpiRow(target, input, options = {}) {
@@ -345,16 +411,16 @@ export function mountPeachesKpiRow(target, input, options = {}) {
     if (event.pointerType !== 'touch' && event.pointerType !== 'pen') return; // mouse uses :hover
     const tile = event.target.closest?.('.wop-card, .wop-hero');
     if (!tile || !target.contains(tile)) return;
-    const open = tile.getAttribute('data-explain') === 'true';
-    closeAll();
-    if (!open) tile.setAttribute('data-explain', 'true');
+    toggleExplanation(target.querySelectorAll('[data-explain], [data-dismissed]'), tile);
   };
   render(input);
   target.addEventListener('pointerup', toggle);
   target.addEventListener('keydown', toggle);
+  const unwire = wireDismissReset(target, '.wop-card, .wop-hero');
   return {
     update(next) { render(next); },
     destroy() {
+      unwire();
       target.removeEventListener('pointerup', toggle);
       target.removeEventListener('keydown', toggle);
       target.replaceChildren();

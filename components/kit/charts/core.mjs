@@ -8,6 +8,10 @@
  * around them.
  */
 
+import { fixedDigits, roundHalfAway } from '../../fidelity/peaches-kpi-row/rounding.mjs';
+import { MAGNITUDE, drawable } from './scale.mjs';
+import { plainSheet } from './plain-css.mjs';
+
 export class KitChartError extends TypeError {
   constructor(fn, message) { super(`${fn}: ${message}`); this.name = 'KitChartError'; }
 }
@@ -22,6 +26,8 @@ const show = (v) => (typeof v === 'string' ? `"${v.length > 24 ? v.slice(0, 24) 
 export function pickStyle(fn, options, styles, fallback) {
   const style = options?.style ?? fallback;
   if (!Object.hasOwn(styles, style)) fail(fn, `options.style ${show(style)} is not available for this chart; use one of ${Object.keys(styles).map((s) => `"${s}"`).join(', ')}`);
+  const theme = options?.theme ?? 'light'; // the other styles have one look: on a dark page their words could not be read, and nobody would be told
+  if (style !== 'plain' && theme !== 'light') fail(fn, `options.theme ${show(theme)} needs options.style "plain"; the style "${style}" does not follow a theme${style === 'assisted' ? ', its dark ground is options.surface' : ''}`);
   return style;
 }
 
@@ -35,13 +41,85 @@ export function sizeOption(fn, options, env, def, min) {
   return { width: dim('width', def.width), height: dim('height', def.height) };
 }
 
+/**
+ * Prefix of the element ids a chart writes (gradients, clip paths, patterns). options.id must be safe inside id="…" and
+ * url(#…); without it the prefix is a hash of `seed`. Charts take theirs from markId and sealIds below.
+ */
+export function chartId(fn, options, seed) {
+  const given = options?.id;
+  if (given !== undefined && given !== null) {
+    if (typeof given !== 'string' || !/^[A-Za-z][\w-]{0,63}$/.test(given)) fail(fn, `options.id must start with a letter and hold only letters, digits, "-" and "_" (at most 64 characters; it becomes part of element ids), got ${show(given)}`);
+    return given;
+  }
+  let h = 0x811c9dc5;
+  for (const ch of JSON.stringify(seed)) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193); }
+  return `kc${(h >>> 0).toString(36)}`;
+}
+
+/** Stands for the id prefix in the markup of a string render until sealIds knows the whole drawing. */
+const ID_SLOT = '\u0000id\u0000';
+/**
+ * Id prefix for a drawing: options.id, or in a mounted chart a prefix with the number of the mount (no other mounted chart
+ * has it), or a placeholder that sealIds replaces by a hash of the finished drawing. Two string renders that differ in
+ * anything (data, size, colours, padding, labels) therefore never point at each other's gradient or clip path, and the
+ * same input always gives the same markup.
+ */
+export function markId(fn, options, env, seed) {
+  if (options?.id !== undefined && options.id !== null) return chartId(fn, options, seed);
+  return env?.mounted && env.serial ? `${chartId(fn, options, seed)}-${env.serial}` : ID_SLOT;
+}
+export const sealIds = (fn, markup) => (markup.includes(ID_SLOT) ? markup.replaceAll(ID_SLOT, chartId(fn, {}, markup)) : markup);
+
+/** A CSS colour that is safe inside an attribute: hex, a colour name, rgb() or rgba(). */
+export const COLOR = /^(#[0-9a-f]{3,8}|[a-z]{3,20}|rgba?\([\d\s.,%/]+\))$/i;
+/** options.colors for the styles whose colours are SVG attributes: { role: colour | colour[] } with the roles in `allowed`. */
+export function colorsOption(fn, value, allowed) {
+  if (value === undefined || value === null) return {};
+  if (typeof value !== 'object' || Array.isArray(value)) fail(fn, `options.colors must be an object with ${allowed.join(', ')}, got ${show(value)}`);
+  for (const [k, v] of Object.entries(value)) {
+    if (!allowed.includes(k)) fail(fn, `options.colors.${k} is not a colour role of this chart; use ${allowed.join(', ')}`);
+    for (const c of Array.isArray(v) ? v : [v]) if (typeof c !== 'string' || !COLOR.test(c)) fail(fn, `options.colors.${k} must be a CSS colour such as "#0066CC", got ${show(c)}`);
+  }
+  return value;
+}
+
+/** One of a fixed list of words (options.surface, options.labels …). */
+export function oneOf(fn, name, value, allowed, fallback) {
+  const v = value ?? fallback;
+  if (!allowed.includes(v)) fail(fn, `options.${name} must be ${allowed.map((a) => (typeof a === 'string' ? `"${a}"` : String(a))).join(', ').replace(/, ([^,]*)$/, ' or $1')}, got ${show(v)}`);
+  return v;
+}
+
+/** options.maxLabelChars: how many characters of a category label are printed before it ends in an ellipsis. */
+export function labelChars(fn, options, fallback) {
+  const v = options?.maxLabelChars ?? fallback;
+  if (!Number.isInteger(v) || v < 2) fail(fn, `options.maxLabelChars must be a whole number of 2 or more, got ${show(v)}`);
+  return v;
+}
+
+/** options.highlight names a category: the label it names, or null when it is not set. A name that no row has is refused. */
+export function highlightOption(fn, value, labels) {
+  if (value === undefined || value === null || value === false || !labels.length) return null;
+  const label = String(value);
+  if (!labels.includes(label)) fail(fn, `options.highlight ${show(value)} is not one of data.categories`);
+  return label;
+}
+
+/** options.reference.label, the name of a reference line: a text or a number. null says "no name", as leaving it out does. */
+export function referenceLabel(fn, value) {
+  if (value === undefined || value === null) return '';
+  if (typeof value !== 'string' && typeof value !== 'number') fail(fn, `options.reference.label must be a text, got ${show(value)}`);
+  return String(value);
+}
+
 // ------------------------------------------------------------------ data shapes
 export const ROLES = Object.freeze(['primary', 'benchmark', 'series']);
 const isLabel = (c) => typeof c === 'string' || (typeof c === 'number' && Number.isFinite(c));
 
-function numberOrNull(fn, v, path) {
+export function numberOrNull(fn, v, path) {
   if (v === null || v === undefined || (typeof v === 'number' && Number.isNaN(v))) return null;
   if (typeof v !== 'number' || !Number.isFinite(v)) fail(fn, `${path} must be a finite number or null (missing), got ${show(v)}`);
+  if (!drawable(v)) fail(fn, `${path} is ${v}: the charts draw 0 and sizes from ${MAGNITUDE.min} to ${MAGNITUDE.max}. Give the values in another unit`);
   return v;
 }
 
@@ -104,8 +182,6 @@ export function numberFormat(fn, options = {}, defaults = {}) {
     sep.decimal = options.decimal;
     if (sep.group === sep.decimal) sep.group = sep.decimal === ',' ? '.' : ',';
   }
-  const k = 10 ** f.decimals;
-  const round = (x) => Math.round(x * k + 1e-9) / k;
   return (value) => {
     if (value === null || value === undefined || Number.isNaN(value)) return '';
     let x = Math.abs(value);
@@ -114,10 +190,10 @@ export function numberFormat(fn, options = {}, defaults = {}) {
       // The unit follows the rounded number: 999,960 with one decimal is 1.0M, not 1000.0K.
       let u = UNITS.findIndex(([size]) => x >= size);
       if (u < 0) u = UNITS.length - 1;
-      if (u > 0 && round(x / UNITS[u][0]) >= 1000) u -= 1;
+      if (u > 0 && roundHalfAway(x / UNITS[u][0], f.decimals) >= 1000) u -= 1;
       x /= UNITS[u][0]; unit = UNITS[u][1];
     }
-    let [int, frac] = round(x).toFixed(f.decimals).split('.');
+    let [int, frac] = (x < 1e21 ? fixedDigits(x, f.decimals) : String(x)).split('.'); // from here on an exponent: the digits would not fit any axis
     if (f.grouping) int = int.replace(/\B(?=(\d{3})+(?!\d))/g, sep.group);
     return (value < 0 ? '-' : f.sign ? '+' : '') + f.prefix + int + (frac ? sep.decimal + frac : '') + unit + f.suffix;
   };
@@ -142,6 +218,18 @@ export const approxMeasure = (str, font) => {
   const m = /(\d+(?:\.\d+)?)px/.exec(font ?? '');
   return approxTextWidth(str, m ? Number(m[1]) : 11, /\b([6-9]00|bold)\b/.test(font ?? '') ? 700 : 400);
 };
+/**
+ * Text measurer of a chart: the mounted chart measures with a canvas; a string render uses options.measure
+ * ((text, cssFont) => width in px, for example from a server-side canvas) or, without it, an estimate.
+ * A full-width character measures one em in every case (the Assisted Report layout takes its line height from one).
+ */
+export function measureOption(fn, options, env) {
+  const given = options?.measure;
+  if (given !== undefined && given !== null && typeof given !== 'function') fail(fn, `options.measure must be a function (text, cssFont) => width in CSS pixels, got ${show(given)}`);
+  if (env?.mounted && env.measure) return env.measure;
+  if (given) return (str, font) => { const w = Number(given(String(str), font)); return Number.isFinite(w) && w >= 0 ? w : approxMeasure(str, font); };
+  return (str, font) => (/^[\u3000-\u9fff]$/.test(str) ? Number(/(\d+(?:\.\d+)?)px/.exec(font ?? '')?.[1] ?? 11) : approxMeasure(str, font));
+}
 export const truncate = (label, max) => (label.length > max ? label.slice(0, Math.max(1, max - 1)).trimEnd() + '…' : label);
 
 /** Generated description of a series chart (the text alternative next to role="img"). */
@@ -191,11 +279,15 @@ function setHtml(el, html) {
   el.replaceChildren(template.content);
 }
 
+/** Paper is some 640 px wide between its margins, in the pixels a chart is drawn in. */
+const PAPER = 640;
 const easeCubicOut = (k) => 1 - (1 - k) ** 3;
+let mounts = 0;
 
 /**
- * Mount a chart built by `build(data, options, env)` → { html, canvas, width, height, points, hit, duration }.
- * Adds: pointer and keyboard tooltips (arrow keys, Home/End, Escape), a focus cursor, a polite live region,
+ * Mount a chart built by `build(data, options, env)` → { html, canvas, width, height, points, hit, duration }, and for
+ * some charts pick(x, y) → index of the point there, or -1, and keys: { ArrowRight: 7, … } (points per key press).
+ * Adds: pointer, touch (a tap) and keyboard tooltips (arrow keys, Home/End, Escape), a focus cursor, a polite live region,
  * responsive width (when options.width is not set), the style's entrance motion unless reduced motion is on.
  * Returns { update(data, options?), destroy() }.
  */
@@ -212,8 +304,12 @@ export function mountChart(fn, build, target, data, options = {}) {
   let raf = 0;
   let lastWidth = 0;
   let viaKeyboard = false;
+  let paints = 0;
+  let paper = false;
+  const serial = ++mounts;
   const reduced = () => state.options.animate === false || !!mq?.matches;
-  const env = () => ({ mounted: true, measure, width: target.clientWidth || undefined, reduce: reduced(), progress, hover: active >= 0 && model?.points?.[active] ? model.points[active].hit ?? { index: active } : null });
+  // repaint: this instance has been drawn before (styles whose entrance is a CSS animation play it once, not on every resize)
+  const env = () => ({ mounted: true, serial, measure, face: state.options.style === 'plain' ? win?.getComputedStyle?.(target)?.getPropertyValue?.('--look-font')?.trim() : undefined, width: (paper ? PAPER : target.clientWidth) || undefined, reduce: reduced(), progress, repaint: paints > 0, hover: active >= 0 && model?.points?.[active] ? model.points[active].hit ?? { index: active } : null });
   const q = (sel) => target.querySelector(sel);
 
   function paintCanvas() {
@@ -222,8 +318,10 @@ export function mountChart(fn, build, target, data, options = {}) {
     if (canvas) setHtml(canvas, model.canvas);
   }
   function paint() {
+    if (state.options.style === 'plain') plainSheet(target);
     const hadFocus = doc.activeElement && target.contains(doc.activeElement);
     model = build(state.data, state.options, env());
+    paints += 1;
     setHtml(target, model.html);
     const plot = q('.kc__plot');
     if (plot && model.points?.length) {
@@ -319,6 +417,7 @@ export function mountChart(fn, build, target, data, options = {}) {
     const cr = (canvas.querySelector('svg') ?? canvas).getBoundingClientRect();
     const x = (ev.clientX - cr.left) * (model.width / cr.width);
     const y = (ev.clientY - cr.top) * (model.height / cr.height);
+    if (model.pick) return model.pick(x, y); // marks whose centre says little about their extent (ring segments)
     if (x < -8 || y < -8 || x > model.width + 8 || y > model.height + 8) return -1;
     let best = -1; let bestD = Infinity;
     model.points.forEach((p, i) => {
@@ -329,14 +428,19 @@ export function mountChart(fn, build, target, data, options = {}) {
     return model.hit === 'x' || bestD <= (model.hitRadius ?? 28) ? best : -1;
   }
 
-  const onMove = (ev) => { if (viaKeyboard && ev.movementX === 0 && ev.movementY === 0) return; viaKeyboard = false; const i = nearest(ev); if (i < 0) hide(); else if (i !== active) show(i, false); };
-  const onLeave = () => { if (!viaKeyboard) hide(); };
+  // A finger has no hover: a tap shows the value and leaves it, a tap on the same mark or beside the chart takes it away. A finger that moves is scrolling the page.
+  const onTap = (ev) => { if (ev.pointerType !== 'touch') return; viaKeyboard = false; const i = nearest(ev); if (i < 0 || i === active) hide(); else show(i, true); };
+  const onBeside = (ev) => { if (ev.pointerType === 'touch' && active >= 0 && !target.contains(ev.target)) hide(); };
+  const onMove = (ev) => { if (ev.pointerType === 'touch') return; if (viaKeyboard && ev.movementX === 0 && ev.movementY === 0) return; viaKeyboard = false; const i = nearest(ev); if (i < 0) hide(); else if (i !== active) show(i, false); };
+  const onLeave = (ev) => { if (!viaKeyboard && ev.pointerType !== 'touch') hide(); };
   const onKey = (ev) => {
     const plot = ev.target.closest?.('.kc__plot');
     const n = model?.points?.length ?? 0;
     if (!plot || !n) return;
     let next = null;
-    if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') next = active < 0 ? 0 : Math.min(n - 1, active + 1);
+    const stride = model.keys?.[ev.key]; // points in rows and columns: an arrow key moves by its own step, and stays where that leaves the chart
+    if (stride && active >= 0) next = active + stride >= 0 && active + stride < n ? active + stride : active;
+    else if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') next = active < 0 ? 0 : Math.min(n - 1, active + 1);
     else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') next = active < 0 ? n - 1 : Math.max(0, active - 1);
     else if (ev.key === 'Home') next = 0;
     else if (ev.key === 'End') next = n - 1;
@@ -348,13 +452,28 @@ export function mountChart(fn, build, target, data, options = {}) {
   };
   const onFocusOut = (ev) => { if (!target.contains(ev.relatedTarget)) { viaKeyboard = false; hide(); } };
   const onMotion = () => { paint(); };
+  // A chart drawn for a wide window would be made small on paper, and its words with it. Before the page is printed it is drawn as wide as paper and then fills its place; how wide that is no page is told.
+  const onPrint = (ev) => {
+    const was = paper; paper = ev.type === 'beforeprint' && target.clientWidth > PAPER && typeof state.options.width !== 'number';
+    if (paper || was) paint();
+    if (paper) for (const svg of target.querySelectorAll('.kc__canvas > svg, .kc__canvas > figure > svg')) svg.style.width = '100%';
+  };
+  // Drawn with the widths of a stand-in until the page's typeface has loaded. Safari tells when a face begins to load and never that it is done (no 'loadingdone'), the promise is kept everywhere.
+  let gone = false;
+  // Every face that loads anywhere on the page is told: a chart that would come out the same stays as it is.
+  const onFonts = () => { doc.fonts.ready.then(() => { if (!gone && state.options.style === 'plain' && build(state.data, state.options, env()).canvas !== model.canvas) paint(); }); };
   target.addEventListener('pointermove', onMove);
   target.addEventListener('pointerleave', onLeave);
+  target.addEventListener('pointerup', onTap);
+  doc.addEventListener('pointerdown', onBeside);
   target.addEventListener('keydown', onKey);
   target.addEventListener('focusout', onFocusOut);
   mq?.addEventListener?.('change', onMotion);
+  doc.fonts?.addEventListener?.('loading', onFonts);
+  for (const when of ['beforeprint', 'afterprint']) win?.addEventListener?.(when, onPrint);
   let ro = null;
   paint();
+  if (doc.fonts?.status === 'loading') onFonts();
   animate();
   if (typeof win?.ResizeObserver === 'function') {
     ro = new win.ResizeObserver(() => { if (model?.responsive === false) return; if (Math.abs(target.clientWidth - lastWidth) >= 1) paint(); else if (active >= 0 && model?.points?.[active]) place(model.points[active]); });
@@ -368,8 +487,13 @@ export function mountChart(fn, build, target, data, options = {}) {
       win?.cancelAnimationFrame?.(raf);
       ro?.disconnect();
       mq?.removeEventListener?.('change', onMotion);
+      for (const when of ['beforeprint', 'afterprint']) win?.removeEventListener?.(when, onPrint);
+      gone = true;
+      doc.fonts?.removeEventListener?.('loading', onFonts);
       target.removeEventListener('pointermove', onMove);
       target.removeEventListener('pointerleave', onLeave);
+      target.removeEventListener('pointerup', onTap);
+      doc.removeEventListener('pointerdown', onBeside);
       target.removeEventListener('keydown', onKey);
       target.removeEventListener('focusout', onFocusOut);
       target.replaceChildren();

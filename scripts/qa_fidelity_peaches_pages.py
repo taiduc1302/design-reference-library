@@ -149,6 +149,15 @@ await document.fonts.ready;
 document.body.dataset.ready = '1';
 </script></body></html>"""
 
+# Captures of one page are not always the same picture. Measured on 2026-12-25 with the source page of the cover
+# alone (no port involved): 14 of 477 loads drew the last figure of the stats row about one device pixel to the left,
+# with the same layout (the same getBoundingClientRect values and loaded fonts). Neither awaiting the animations to
+# their own end, nor main-thread animations, nor animations of 1 ms, nor software drawing, nor Playwright's
+# animations='disabled' changed the rate (about 3 % per load). A full run takes a hundred captures, so about one
+# run in three failed on 2 or 3 changed blocks around one figure, on unchanged code. A difference that is real is
+# there in every capture: so a pair that differs only by blocks is captured again (CAPTURES in all), each attempt
+# is printed and counted in the report, and the measure fails only if every attempt differs.
+CAPTURES = 3
 SETTLE = """() => { for (const a of document.getAnimations()) { const t = a.effect.getComputedTiming(); if (t.iterations === Infinity) { a.pause(); a.currentTime = 0; } else { a.finish(); } } }"""
 
 
@@ -228,6 +237,14 @@ def masked_diff(canvas_img, port_path: Path, masks, out: Path | None = None, thr
     return round(100 * changed / total, 2)
 
 
+
+def capture_again(pct: float, blocks: int, limit: float, known: int) -> bool:
+    """True when a pair of pictures is within its pixel limit and differs only by changed blocks: the one case in
+    which the browser's second way of drawing a text run can be the cause. A pair over its limit is a failure at
+    once, and a measure whose limit is above 1 % has no block rule."""
+    return pct <= limit and limit <= 1 and blocks > known
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--upstream', type=Path, required=True)
@@ -295,30 +312,40 @@ def main():
                         print(f'{key:10} {state:13} RECONSTRUCTION FAILED {exc}')
                         continue
                     (OUT / f'upstream-{name}.html').write_text(upstream_page(html, w, h, spec.get('background', 'transparent')), encoding='utf-8')
-                    shots = {}
-                    for side, url in (('upstream', f'{base}/.qa-output/{args.out}/upstream-{name}.html'),
-                                      ('adaptation', f"{base}{harness}?state={state}&page={spec['page'].replace(' ', '+')}&visual={spec.get('layout', key)}")):
-                        page = browser.new_page(viewport={'width': int(w + 0.999), 'height': int(h + 0.999)}, device_scale_factor=2, reduced_motion='no-preference')
-                        block_foreign(page)
-                        page.goto(url, wait_until='networkidle')
-                        if side == 'adaptation':
-                            page.wait_for_selector('body[data-ready="1"]')
-                        page.evaluate('document.fonts.ready')
-                        page.wait_for_timeout(1700)
-                        page.evaluate(SETTLE)
-                        page.wait_for_timeout(100)
-                        shots[side] = OUT / f'{side}-{name}.png'
-                        page.screenshot(path=str(shots[side]))
-                        page.close()
-                    pct, blocks = compare(shots['upstream'], shots['adaptation'], OUT / f'diff-{name}.png')
                     limit = spec.get('limit', {}).get(state, 1.0)
-                    report['measures'].append({'visual': key, 'page': spec['page'], 'state': state, 'dax': spec['dax'], 'size': [w, h], 'diff_pct': pct, 'limit_pct': limit})
-                    print(f'{key:10} {state:13} diff {pct:6.2f} %')
                     known = 4 if key == 'kpi' else 0  # the name of the data source in the hero card
+                    attempts = []
+                    for attempt in range(1, CAPTURES + 1):
+                        shots = {}
+                        for side, url in (('upstream', f'{base}/.qa-output/{args.out}/upstream-{name}.html'),
+                                          ('adaptation', f"{base}{harness}?state={state}&page={spec['page'].replace(' ', '+')}&visual={spec.get('layout', key)}")):
+                            page = browser.new_page(viewport={'width': int(w + 0.999), 'height': int(h + 0.999)}, device_scale_factor=2, reduced_motion='no-preference')
+                            block_foreign(page)
+                            page.goto(url, wait_until='networkidle')
+                            if side == 'adaptation':
+                                page.wait_for_selector('body[data-ready="1"]')
+                            page.evaluate('document.fonts.ready')
+                            page.wait_for_timeout(1700)
+                            page.evaluate(SETTLE)
+                            page.wait_for_timeout(100)
+                            shots[side] = OUT / f'{side}-{name}.png'
+                            page.screenshot(path=str(shots[side]))
+                            page.close()
+                        pct, blocks = compare(shots['upstream'], shots['adaptation'], OUT / f'diff-{name}.png')
+                        attempts.append({'diff_pct': pct, 'changed_blocks': blocks})
+                        # Only a pair that is within its limit and differs by blocks alone is worth another capture.
+                        if not capture_again(pct, blocks, limit, known):
+                            break
+                        print(f'{key:10} {state:13} capture {attempt}: {blocks} blocks differ ({known} are known)'
+                              + (', capturing again' if attempt < CAPTURES else ''))
+                    report['measures'].append({'visual': key, 'page': spec['page'], 'state': state, 'dax': spec['dax'], 'size': [w, h], 'diff_pct': pct, 'limit_pct': limit,
+                                               'captures': len(attempts), **({'attempts': attempts} if len(attempts) > 1 else {})})
+                    report['captures_repeated'] = report.get('captures_repeated', 0) + len(attempts) - 1
+                    print(f'{key:10} {state:13} diff {pct:6.2f} %' + (f'  (capture {len(attempts)} of {CAPTURES})' if len(attempts) > 1 else ''))
                     if pct > limit:
                         fail.append(f'{name}: {pct} % > {limit} %')
                     elif limit <= 1 and blocks > known:
-                        fail.append(f'{name}: {blocks} blocks differ ({known} are known)')
+                        fail.append(f'{name}: {blocks} blocks differ ({known} are known) in each of {len(attempts)} captures')
 
             # ---- 2. page vs the author's screenshot, frame vs page background
             if run('page'):
@@ -393,6 +420,8 @@ def main():
                 im = im.resize((im.width // 2, im.height // 2), Image.LANCZOS)
             im.quantize(colors=256).save(EVIDENCE / name, optimize=True)
         shutil.copy(OUT / 'report.json', EVIDENCE / 'report.json')
+    if report.get('captures_repeated'):
+        print(f"{report['captures_repeated']} capture(s) repeated because only blocks differed (see CAPTURES); every attempt is in report.json")
     print(f'{len(fail)} failure(s)')
     for f in fail:
         print('  -', f)
@@ -448,6 +477,19 @@ def behaviour(browser, base, harness, report, block_foreign):
     page.keyboard.press('Escape')
     page.wait_for_timeout(300)
     check('Esc hides the trend tooltip', page.evaluate("getComputedStyle(document.querySelector('.wt-hovertip')).opacity") == '0')
+    # the first year has no trend to step through: an empty box, and the arrow keys must not fail
+    shown = page.get_attribute("[data-visual='year'] .wopd-dd__opt[aria-selected='true']", 'data-value')
+    def pick_year(value):
+        page.click("[data-visual='year'] .wopd-dd__btn")
+        page.click(f"[data-visual='year'] .wopd-dd__opt[data-value='{value}']")
+    before = len(errors)
+    pick_year(2010)
+    page.focus("[data-visual='trend'] .wt-chart")
+    for key in ('ArrowRight', 'ArrowLeft', 'Home', 'End'):
+        page.keyboard.press(key)
+    check('arrow keys on the empty trend chart of the first year do not fail', len(errors) == before and page.locator("[data-visual='trend'] .wt-hdot").count() == 0, str(errors[before:][:1]))
+    pick_year(shown)
+    page.keyboard.press('Escape')  # keyboard again: after a click a scripted focus does not match :focus-visible
     # KPI card focus reveal
     page.focus("[data-visual='kpi'] .wop-card[data-metric='Import Value']")
     page.wait_for_timeout(450)
@@ -466,6 +508,88 @@ def behaviour(browser, base, harness, report, block_foreign):
     touch.wait_for_timeout(450)
     check('tap toggles the KPI explanation', touch.get_attribute("[data-visual='kpi'] .wop-card[data-metric='Export Value']", 'data-explain') == 'true')
     touch.close()
+    # A touch screen leaves :hover and the focus on the tapped tile: the second tap must still close what the first opened.
+    shown = """([tileSel, panelSel]) => { const tile = document.querySelector(tileSel); return Number(getComputedStyle(tile.querySelector(panelSel)).opacity) > 0.5; }"""
+    for page_name, tile, panel in [('Overview', "[data-visual='kpi'] .wop-card[data-metric='Export Value']", '.wop-ov'), ('Overview', "[data-visual='kpi'] .wop-hero", '.wop-hov'),
+                                   ('Trade', '.wopd .wtt-row', '.wtt-tip'), ('Trade', '.wopd .wti-root', '.wti-over'), ('Trade', '.wopd .wmh-card[data-explain-toggle]', '.wmh-ov'),
+                                   ('Production', '.wopd .wk-card', '.wk-ov'), ('Production', '.wopd .wf-mini', '.wf-over'), ('Production', '.wopd .wv-wrap', '.wv-over')]:
+        touch = browser.new_context(viewport={'width': 1280, 'height': 800}, has_touch=True).new_page()
+        touch.goto(f'{base}{harness}?state=base&page={page_name}', wait_until='networkidle')
+        touch.wait_for_timeout(1200)
+        seen = []
+        for _ in range(3):
+            touch.locator(tile).first.tap()
+            touch.wait_for_timeout(700)
+            seen.append(touch.evaluate(shown, [tile, panel]))
+        check(f'{page_name}: taps 1, 2, 3 on {tile} open, close and open its explanation', seen == [True, False, True], str(seen))
+        touch.context.close()
+
+    # Narrow pages: the year and value labels of the trend chart must not run into each other or under a PEAK / LOW call-out.
+    overlaps = """() => {
+      const svg = document.querySelector("[data-chart='trend'] svg");
+      if (!svg) return ['no trend chart'];
+      if (svg.getBoundingClientRect().width > innerWidth - 20) return ['the chart is not narrow'];
+      const box = (el) => { const r = el.getBoundingClientRect(); return { text: el.textContent, l: r.left, r: r.right, t: r.top, b: r.bottom }; };
+      const texts = [...svg.querySelectorAll('text')];
+      const years = texts.filter((t) => t.classList.contains('wt-yr')).map(box);
+      const values = texts.filter((t) => !t.classList.contains('wt-yr') && !t.closest('.wt-tip-box') && t.getAttribute('font-size') === '10px').map(box);
+      const pills = [...svg.querySelectorAll('.wt-tip-box rect')].map(box);
+      // The changes below the years: a covered sign turns a fall into a rise, so here nothing may touch.
+      const changes = texts.filter((t) => t.getAttribute('font-size') === '7px' && t.getAttribute('font-weight') === '600').map((t) => ({ ...box(t), y: Number(t.getAttribute('y')) }));
+      const hit = (a, b) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > 0.5 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 0.5;
+      const out = [];
+      for (const list of [years, values]) for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) if (hit(list[i], list[j])) out.push(list[i].text + ' on ' + list[j].text);
+      for (let i = 0; i < changes.length; i++) for (let j = i + 1; j < changes.length; j++) if (Math.abs(changes[i].y - changes[j].y) < 6 && Math.min(changes[i].r, changes[j].r) > Math.max(changes[i].l, changes[j].l)) out.push(changes[i].text + ' on ' + changes[j].text);
+      if (changes.length < 2) out.push('no changes below the years found');
+      for (const v of values) for (const p of pills) if ((v.l + v.r) / 2 > p.l && (v.l + v.r) / 2 < p.r && hit(v, p)) out.push(v.text + ' under a call-out');
+      if (!years.length || !pills.length) out.push('no year labels or call-outs found');
+      return out;
+    }"""
+    for width in (430, 390, 360, 320):
+        for metric in (None, 'Export Value', 'Import Value', 'Trade Balance'):
+            pg = browser.new_context(viewport={'width': width, 'height': 900}).new_page()
+            pg.goto(f'{base}{DIR}/demo.html?state=base&page=Overview', wait_until='networkidle')  # the harness holds the page at 1280 px
+            pg.wait_for_timeout(800)
+            if metric:
+                pg.locator(f".wopd-bs__cell[data-value='{metric}']").first.click()
+                pg.wait_for_timeout(800)
+            found = pg.evaluate(overlaps)
+            check(f'trend chart at {width} px, {metric or "Production"}: no label runs into another', not found, '; '.join(found[:4]))
+            pg.context.close()
+        # The cover: the badge must not lie on the three figures. The table of yields: every country has a name that can be read.
+        pg = browser.new_context(viewport={'width': width, 'height': 900}, reduced_motion='reduce').new_page()
+        pg.goto(f'{base}{DIR}/demo.html?state=base&page=Welcome', wait_until='networkidle')
+        found = pg.evaluate("""() => {
+          const box = (el) => el.getBoundingClientRect(), out = [];
+          const words = [...document.querySelectorAll('.wopd .wc-center > *')], stats = [...document.querySelectorAll('.wopd .wc-stat')];
+          for (const w of words) for (const s of stats) { const a = box(w), b = box(s); if (Math.min(a.right, b.right) > Math.max(a.left, b.left) && Math.min(a.bottom, b.bottom) > Math.max(a.top, b.top)) out.push(w.textContent.trim().slice(0, 20) + ' on ' + s.textContent.trim()); }
+          const cover = box(document.querySelector('.wopd .wc-cover')); for (const e of [...words, ...stats]) if (box(e).top < cover.top || box(e).bottom > cover.bottom) out.push(e.textContent.trim().slice(0, 20) + ' is cut');
+          return stats.length === 3 && words.length ? out : ['cover not found'];
+        }""")
+        check(f'cover at {width} px: no word lies on a figure', not found, '; '.join(found[:4]))
+        pg.goto(f'{base}{DIR}/demo.html?state=yieldTable&page=Production', wait_until='networkidle')
+        found = pg.evaluate("""() => {
+          const names = [...document.querySelectorAll('.wopd .wf-tbl-page.active td:nth-child(2)')];
+          const heads = [...document.querySelectorAll('.wopd .wf-tbl th')], cells = [...document.querySelectorAll('.wopd .wf-tbl-page.active tr:first-child td')];
+          if (!names.length || heads.length !== cells.length) return ['no table'];
+          return [...names.filter((n) => n.clientWidth < 40 || n.scrollWidth > n.clientWidth).map((n) => n.textContent.trim() + ' in ' + n.clientWidth + ' px'),
+            ...heads.filter((h, i) => Math.abs(h.getBoundingClientRect().right - cells[i].getBoundingClientRect().right) > 1.5).map((h) => h.textContent + ' is not above its column')];
+        }""")
+        check(f'table of yields at {width} px: the names of the countries can be read, each heading is above its column', not found, '; '.join(found[:4]))
+        pg.context.close()
+    # The dot charts: a country name of 40 letters breaks into several lines and must not be cut at the top of its card, nor the volume at its foot.
+    for width in (560, 521, 390, 320):
+        pg = browser.new_context(viewport={'width': width, 'height': 900}, reduced_motion='reduce').new_page()
+        pg.goto(f'{base}{DIR}/demo.html?state=longLabels&page=Production', wait_until='networkidle')
+        found = pg.evaluate("""() => {
+          const box = (e) => e.getBoundingClientRect(), room = box(document.querySelector('.wopd .wf-carousel'));
+          const minis = [...document.querySelectorAll('.wopd .wf-mini')];
+          if (!minis.some((m) => m.querySelector('.wf-name').textContent.length > 40)) return ['no long name'];
+          return minis.flatMap((m) => ['.wf-name', '.wf-vol', '.wf-ov-rank', '.wf-ov-bar'].map((q) => m.querySelector(q)).filter((e) => box(e).top < room.top - 0.5 || box(e).bottom > room.bottom + 0.5)
+            .map((e) => `${e.className} of ${m.querySelector('.wf-name').textContent}: ${Math.round(box(e).top - room.top)} to ${Math.round(box(e).bottom - room.top)} of ${Math.round(room.height)}`));
+        }""")
+        check(f'dot charts at {width} px: a long country name is whole, on the card and in its explanation', not found, '; '.join(found[:4]))
+        pg.context.close()
 
     for pname in ('Overview', 'Trade', 'Production', 'Tabular View'):
         shots = {}

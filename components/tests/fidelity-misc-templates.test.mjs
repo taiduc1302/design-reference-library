@@ -111,6 +111,37 @@ test('tutorial: how-to-read trigger is a disclosure button with the theme art', 
   assert.ok(!/https?:\/\/(?!www\.w3\.org)/.test(decodeURIComponent(Object.values(BUTTON_ART.trigger).join(''))));
 });
 
+test('tutorial: null options are no options (WPT-1); accessible names fall back or throw (WPT-2)', () => {
+  assert.match(renderTutorialGuide('overview', null), /^<div class="wpt" id="wpt-\d+" data-variant="panel" data-guide="overview" hidden>/);
+  assert.equal(renderHowToReadButton(null), renderHowToReadButton());
+  const names = (labels) => [...renderTutorialGuide('overview', { idPrefix: 'n', labels }).matchAll(/aria-label="([^"]*)"/g)].map((m) => m[1]);
+  assert.deepEqual(names({ close: null, contents: undefined }), ['Close guide', 'Guide contents']);
+  assert.deepEqual(names({ close: 'Fermer' }), ['Fermer', 'Guide contents']);
+  for (const [labels, message] of [
+    [{ contents: 5 }, 'labels.contents must be a non-empty string'], [{ close: '' }, 'labels.close must be a non-empty string'],
+    ['Fermer', 'labels must be an object'], [['Fermer'], 'labels must be an object'],
+  ]) assert.throws(() => names(labels), { name: 'TypeError', message });
+  assert.throws(() => renderHowToReadButton({ label: 5 }), { name: 'TypeError', message: 'label must be a non-empty string' });
+  // The mount checks the names before it touches the host.
+  const host = { append() { throw new Error('touched'); } };
+  assert.throws(() => mountTutorialGuide(host, 'overview', { labels: { trigger: 7 } }), { name: 'TypeError', message: 'labels.trigger must be a non-empty string' });
+});
+
+test('tutorial: the handle tells whether the guide is open, and open() stays a method (WPT-3)', () => {
+  // The smallest host the mount needs; the real behaviour is checked in Chromium by scripts/qa_fidelity_misc_templates.py.
+  const layer = { hidden: true, querySelectorAll: () => [], querySelector: () => null, contains: () => false, remove() {} };
+  const doc = { defaultView: null, activeElement: null, body: null, addEventListener() {}, removeEventListener() {}, createElement: () => ({ content: { firstElementChild: layer } }) };
+  const host = { ownerDocument: doc, children: [], style: {}, append() {}, addEventListener() {}, removeEventListener() {} };
+  const guide = mountTutorialGuide(host, 'overview', null);
+  assert.equal(guide.isOpen, false);
+  assert.equal(typeof guide.open, 'function');
+  guide.open();
+  assert.deepEqual([guide.isOpen, layer.hidden], [true, false]);
+  guide.toggle();
+  assert.deepEqual([guide.isOpen, layer.hidden], [false, true]);
+  guide.destroy();
+});
+
 test('tutorial: mount rejects a missing host', () => {
   assert.throws(() => mountTutorialGuide(null, 'overview'), TypeError);
 });
@@ -217,6 +248,15 @@ test('ranking: <img> cells carry escaped text alternatives; hostile names cannot
   assert.ok(gapCellLabel({ city: evil, cities }).startsWith(evil));
 });
 
+test('ranking: a row city without any row has no year, and its YoY text alternative names none', () => {
+  const cities = { ...RANKING_CITIES, Larkhaven: [] };
+  const m = computeYoyModel({ city: 'Larkhaven', cities });
+  assert.deepEqual([m.CurrentYear, m.PrevYear, m.Change, m.FormattedValue], [null, null, null, '']);
+  // Until 2026-12-25 the text went on with ", among the three largest changes": blanks tie, so the empty cell is blue (CRC-2).
+  assert.match(renderYoyCellImage({ city: 'Larkhaven', cities }), /alt="Larkhaven: no value from – to –"/);
+  assert.deepEqual(m.warnings, ['Larkhaven has no row: the cell has no year and no value.']);
+});
+
 test('ranking: invalid input throws; mount needs an element', () => {
   assert.throws(() => computeGapModel({ city: 'Nowhere', cities: RANKING_CITIES }), RangeError);
   assert.throws(() => computeGapModel({ city: 'A', cities: { A: [{ year: 2024, value: 'x' }] } }), TypeError);
@@ -262,6 +302,24 @@ test('donut: text alternative, escaping and validation', () => {
   assert.throws(() => mountTestDonut(null, DONUT_BASE), TypeError);
 });
 
+test('donut: ids are unique and checked, null options are no options (WTD-1)', () => {
+  const id = (html) => /<title id="([^"]+)">/.exec(html)[1];
+  const seen = [donutSvg(DONUT_BASE), donutSvg(DONUT_BASE), donutSvg(DONUT_BASE, null), renderTestDonut(DONUT_BASE), renderTestDonut(DONUT_BASE, null)].map(id);
+  assert.equal(new Set(seen).size, seen.length, seen.join(' '));
+  for (const s of seen) assert.match(s, /^wtd-\d+-t$/);
+  assert.equal(id(donutSvg(DONUT_BASE, { idPrefix: 'harbour' })), 'harbour-t');
+  for (const idPrefix of ['a b', '1a', '"><b>', 5]) assert.throws(() => donutSvg(DONUT_BASE, { idPrefix }), { name: 'TypeError', message: /^idPrefix must start with a letter/ });
+});
+
+test('donut: a value of the wrong type is a TypeError, an endless sum is refused, an empty caption leaves no gap (WTD-2)', () => {
+  const values = (...list) => ({ ...DONUT_BASE, segments: list.map((value, i) => ({ label: `Part ${i + 1}`, value })) });
+  for (const bad of ['5', null, undefined, NaN, Infinity]) assert.throws(() => computeDonutModel(values(1, bad)), { name: 'TypeError', message: 'segments[1].value must be a finite number' });
+  assert.throws(() => computeDonutModel(values(0)), { name: 'RangeError', message: 'segments[0].value must be a positive number' });
+  assert.throws(() => computeDonutModel(values(1e308, 1e308)), { name: 'RangeError', message: 'segments: the sum of the values is too large' });
+  assert.match(donutSvg({ ...values(1), label: '' }), /<title id="[^"]+">63\.2%\. Part 1 100%<\/title>/);
+  assert.match(donutSvg(values(1)), /<title id="[^"]+">SHARE 63\.2%\. Part 1 100%<\/title>/);
+});
+
 // ================================================================ city-shared/metric-image (Field-Parameter---Icon-URL)
 import { METRIC_PARAMETER_ORDER, METRIC_PLACEHOLDERS, metricForParameterOrder, selectMetricImage } from '../fidelity/city-shared/metric-image.mjs';
 
@@ -279,5 +337,89 @@ test('metric image: placeholders are original inline art; caller images win; uns
   assert.equal(selectMetricImage(3), METRIC_PLACEHOLDERS.greenSpace);
   assert.equal(selectMetricImage(4, { emissions: '/img/smoke.png' }), '/img/smoke.png');
   assert.equal(selectMetricImage(0, { livability: 'javascript:alert(1)' }), null);
-  assert.equal(selectMetricImage(2, {}), null);
+  // Until 2026-12-25 a metric left out of `images` gave null, although `images` is documented as partial (MIM-1).
+  assert.equal(selectMetricImage(2, {}), METRIC_PLACEHOLDERS.transit);
+});
+
+// ------------------------------------------------------------------ City defects closed on 2026-12-25, second pass
+import { mountRankingCell as mountCell, renderSparklineCell as sparkCell, sparklineCellSvg as cellSvg, gapCellLabel as gapLabel, yoyCellLabel as yoyLabel, sparklineCellLabel as trendLabel, computeGapModel as gapModel, computeYoyModel as yoyModel, computeSparklineModel as trendModel, renderGapCellImage as gapImage, renderYoyCellImage as yoyImage, renderSparklineCellImage as trendImage } from '../fidelity/city-ranking-cells/city-ranking-cells.mjs';
+
+const smallTable = (n, more = {}) => ({ city: 'City 1', cities: Object.fromEntries(Array.from({ length: n }, (_, i) => [`City ${i + 1}`, [{ year: 2023, value: 50 + i }, { year: 2024, value: 50 + i * 2 }]])), ...more });
+
+test('ranking: a selected year without a place in the image is not called marked (CRC-1)', () => {
+  const at = (selectedYear) => ({ city: 'Larkhaven', cities: RANKING_CITIES, selectedYear });
+  assert.equal(trendLabel(at(2020)), 'Larkhaven trend 2015–2024; 2020 marked, down from 2019');
+  assert.equal(trendLabel(at(1999)), 'Larkhaven trend 2015–2024');
+  assert.deepEqual(trendModel(at(1999)).warnings, ['selectedYear 1999 is outside 2015 to 2024, the years of the image: no dot marks it.']);
+  // A year inside the axis without a row for the city: BLANK counts as 0, so the dot falls below the image.
+  const gapYear = { ...at(2019), city: 'Tidewick', cities: { ...RANKING_CITIES, Tidewick: RANKING_CITIES.Tidewick.filter((r) => r.year !== 2019) } };
+  assert.ok(trendModel(gapYear).SelectedY > 22);
+  assert.equal(trendLabel(gapYear), 'Tidewick trend 2015–2024');
+  assert.deepEqual(trendModel(gapYear).warnings, ['Tidewick has no row for selectedYear 2019: it counts as 0, so the dot falls outside the image.']);
+  assert.deepEqual(trendModel(at(2020)).warnings, []);
+  assert.deepEqual(trendModel(at(null)).warnings, []);
+});
+
+test('ranking: the models say when the colours stop meaning "top and bottom three" (CRC-2)', () => {
+  for (const model of [gapModel, yoyModel]) {
+    assert.deepEqual(model(smallTable(8)).warnings, [], 'eight cities: some cells stay without colour');
+    assert.deepEqual(model(smallTable(6)).warnings, ['all 6 cities are among the three largest or the three smallest, so every cell is coloured (blue wins when a city is in both).']);
+    assert.deepEqual(model(smallTable(6, { selectedYear: 1999 })).warnings, ['no city has a value for 1999: every cell is empty and blue, because blanks tie.']);
+    for (const row of RANKING_ROWS) assert.deepEqual(model(row).warnings, []);
+  }
+  assert.equal(gapLabel(smallTable(6, { selectedYear: 1999 })), 'City 1 1999: no value vs the all-cities benchmark', 'an empty cell is not "among the three largest"');
+  assert.equal(yoyLabel(smallTable(6, { selectedYear: 1999 })), 'City 1: no value from 1998 to 1999');
+  const late = { ...smallTable(8, { selectedYear: 2024 }) }; late.cities['City 1'] = [{ year: 2023, value: 50 }];
+  assert.deepEqual(gapModel(late).warnings, ['City 1 has no value for 2024: it counts as 0, so the gap is the benchmark with a minus sign.']);
+  assert.deepEqual(yoyModel(late).warnings, ['City 1 has no value for 2024: it counts as 0, so the change is not a real one.']);
+  assert.deepEqual(yoyModel(smallTable(8, { selectedYear: 2023 })).warnings, ['City 1 has no value for 2022: it counts as 0, so the change is not a real one.']);
+});
+
+test('ranking: benchmarks that are not an object by year are refused, null means none; a missing year is reported (CRC-2)', () => {
+  const table = smallTable(8);
+  for (const benchmarks of [[60], 'x', 60, true]) {
+    assert.throws(() => gapModel({ ...table, benchmarks }), { name: 'TypeError', message: 'benchmarks must be an object { year: value }' }, String(benchmarks));
+  }
+  assert.deepEqual(gapModel({ ...table, benchmarks: null }), gapModel(table));
+  assert.deepEqual(yoyModel({ ...table, benchmarks: 'x' }), yoyModel(table), 'the change does not use it');
+  assert.equal(gapModel({ ...table, benchmarks: { 2024: 60 } }).Gap, -10);
+  assert.deepEqual(gapModel({ ...table, benchmarks: { 2024: 60 } }).warnings, []);
+  assert.deepEqual(gapModel({ ...table, benchmarks: { 2019: 60 } }).warnings, ['benchmarks has no entry for 2024: the mean of the cities is used.']);
+});
+
+test('ranking: the sparkline does not look at year and benchmarks, which it does not use (CRC-2)', () => {
+  const table = smallTable(8, { selectedYear: 2024 });
+  assert.equal(cellSvg({ ...table, year: '2020', benchmarks: 'x' }), cellSvg(table));
+  assert.throws(() => gapModel({ ...table, year: '2020' }), /year must be an integer year/);
+});
+
+test('ranking: null options and an array as input (OPT-1, CPI-1)', () => {
+  const row = RANKING_ROWS[0];
+  for (const fn of [gapImage, yoyImage, trendImage, cellSvg, sparkCell, gapLabel, yoyLabel, trendLabel]) assert.equal(fn(row, null), fn(row), fn.name);
+  for (const fn of [gapModel, yoyModel, trendModel]) assert.throws(() => fn([]), { name: 'TypeError', message: 'input must be an object' });
+  const host = { replaceChildren() {}, ownerDocument: { createElement: () => ({ content: null, set innerHTML(html) { host.html = html; } }) } };
+  mountCell(host, 'sparkline', row, null);
+  assert.equal(host.html, trendImage(row));
+});
+
+test('metric image: a metric left out of the images keeps its placeholder, null means no picture (MIM-1, OPT-1)', () => {
+  const images = { emissions: '/img/smoke.png', transit: null, livability: 'http://cdn.example/x.png', greenSpace: undefined };
+  assert.equal(selectMetricImage(4, images), '/img/smoke.png');
+  assert.equal(selectMetricImage(1, images), METRIC_PLACEHOLDERS.affordability, 'left out');
+  assert.equal(selectMetricImage(3, images), METRIC_PLACEHOLDERS.greenSpace, 'undefined is left out');
+  assert.equal(selectMetricImage(2, images), null, 'null: no picture for this metric');
+  assert.equal(selectMetricImage(0, images), null, 'a refused address is not replaced');
+  assert.equal(selectMetricImage(0, null), METRIC_PLACEHOLDERS.livability, 'null images are no images');
+  for (const bad of ['x', 5, ['/a.png']]) assert.throws(() => selectMetricImage(0, bad), { name: 'TypeError', message: 'images must be an object { metric: url }' });
+  assert.equal(selectMetricImage(null, images), null);
+});
+
+test('sparkline cell: a selected year without a row is not called marked, wherever its dot lands (CRC-1)', () => {
+  const values = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const cities = Object.fromEntries(['A', 'B', 'C'].map((city, k) => [city, values.map((value, i) => ({ year: 2015 + i, value: value + k })).filter((r) => city !== 'A' || r.year !== 2018)]));
+  const input = { city: 'A', selectedYear: 2018, cities };
+  const model = trendModel(input);
+  assert.equal(model.dotVisible, true, 'the blank counts as 0, and the dot lies inside the image');
+  assert.equal(trendLabel(input), 'A trend 2015–2024');
+  assert.match(trendLabel({ ...input, selectedYear: 2019 }), /; 2019 marked/);
 });

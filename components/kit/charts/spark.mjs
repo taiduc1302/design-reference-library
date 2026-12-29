@@ -6,6 +6,7 @@
  *   styles  'city'      the scorecard's 84 × 28 sparkline image: grey line, blue gradient area and
  *                       markers 'extremes' (low / peak bullets, "Overall Trend Sparkline") or
  *                       selected: <category> (one dot coloured by its change, "dimension card") + axisLabels
+ *           'assisted'  the Assisted Report's KPI sparkline (assisted.mjs): accent line over a fading area, inline SVG
  * renderDeltaPill(data, options) / mountDeltaPill(target, data, options)
  *   data    { categories, series: [{ name, values }] } with options.at = category (default: the last one),
  *           or the scalar shape { value, previous } / { delta }
@@ -17,7 +18,10 @@
 import { sparklineSvgFromRows } from '../../fidelity/city-trend-sparkline/city-trend-sparkline.mjs';
 import { pillSvg, PILL_COLORS } from '../../fidelity/city-yoy-pill/city-yoy-pill.mjs';
 import { svgDataUri, topnTies } from '../../fidelity/city-shared/city-shared.mjs';
+import { assistedSpark } from './assisted.mjs';
+import { plainPill, plainSpark } from './plain.mjs';
 import { esc, r2, fail, pickStyle, seriesData, numberFormat, shell, mountChart } from './core.mjs';
+import { plus } from './scale.mjs';
 
 const SPARK = 'renderSparkline';
 const PILL = 'renderDeltaPill';
@@ -93,7 +97,7 @@ function pillInput(data, o) {
     const s = norm.series[0];
     const at = o.at === undefined ? norm.categories.length - 1 : norm.categories.indexOf(o.at);
     if (at < 0) fail(PILL, `options.at ${JSON.stringify(o.at)} is not one of data.categories`);
-    const changes = s.values.map((v, i) => (i > 0 && v !== null && s.values[i - 1] !== null ? { i, change: v - s.values[i - 1] } : null)).filter(Boolean);
+    const changes = s.values.map((v, i) => (i > 0 && v !== null && s.values[i - 1] !== null ? { i, change: plus(v, -s.values[i - 1]) } : null)).filter(Boolean);
     return { name: o.title ?? s.name, value: s.values[at], previous: at > 0 ? s.values[at - 1] : null, label: norm.labels[at], previousLabel: at > 0 ? norm.labels[at - 1] : null, at, changes, series: true };
   }
   if (!data || typeof data !== 'object' || Array.isArray(data)) fail(PILL, `data must be { categories, series } (with options.at) or { value, previous } or { delta }, got ${JSON.stringify(data)}`);
@@ -114,7 +118,7 @@ function cityPill(data, o, env) {
   if (!['top3', 'sign', 'none'].includes(highlight)) fail(PILL, `options.highlight must be "top3" (the three largest rises and falls of the series), "sign" or "none", got ${JSON.stringify(highlight)}`);
   if (highlight === 'top3' && !m.series) fail(PILL, 'options.highlight "top3" needs the series shape { categories, series } — a single value has no ranking; use "sign"');
   const has = m.previous !== null;
-  const change = has ? m.value - m.previous : null;
+  const change = has ? plus(m.value, -m.previous) : null;
   let state = 'none';
   if (has) {
     const lower = !!o.lowerIsBetter;
@@ -138,9 +142,9 @@ function cityPill(data, o, env) {
 }
 
 // ------------------------------------------------------------------ public API
-export const SPARKLINE_STYLES = { city: citySpark };
+export const SPARKLINE_STYLES = { city: citySpark, assisted: assistedSpark, plain: plainSpark };
 export const SPARKLINE_LIMITS = Object.freeze({ maxSeries: 1, maxPoints: 500 });
-export const DELTA_PILL_STYLES = { city: cityPill };
+export const DELTA_PILL_STYLES = { city: cityPill, plain: (data, o, env) => plainPill(pillInput(data, o), o, env) };
 
 function buildSpark(data, options = {}, env = {}) {
   const style = pickStyle(SPARK, options, SPARKLINE_STYLES, 'city');

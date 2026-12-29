@@ -67,6 +67,13 @@ function smoothPath(points) {
   return d;
 }
 
+/** Width of a label in Jost, in px: advances per character as parts of the font size (rounded up; only used to thin labels in a narrow chart). */
+const JOST_ADVANCE = { '.': 0.26, ',': 0.26, "'": 0.24, '-': 0.42, '+': 0.6, '$': 0.6, '%': 0.84, M: 0.9, B: 0.66, K: 0.66 };
+const trendTextWidth = (text, size) => [...String(text)].reduce((w, ch) => w + (JOST_ADVANCE[ch] ?? 0.6) * size, 0);
+/** The same for the semibold YoY labels (measured: digits up to 0.662, "+" 0.656, "%" 0.867). */
+const JOST_SEMIBOLD = { '.': 0.32, '-': 0.42, '%': 0.87 };
+const yoyTextWidth = (text) => [...text].reduce((w, ch) => w + (JOST_SEMIBOLD[ch] ?? 0.67) * 7, 0);
+
 /**
  * The chart the measure's script draws into #chart (W x H = the chart element's offset size).
  * Returns { svg, points, meta } - points/meta drive the hover tooltip. Same element order and attribute values.
@@ -89,6 +96,11 @@ export function buildTrendSvg(t, W, H, { idPrefix = 'wt' } = {}) {
   const yPos = (v) => pad.t + ch - (((v - dataMin) / (dataMax - dataMin)) * ch);
   const fv = (v) => trendFmtVal(v, { isProd, isBal });
   const out = [];
+  const tight = cw / (vals.length - 1) < 30; // narrower than the report draws it, see below
+  // What a PEAK / LOW call-out covers: its pill, its caption and the dashed line down to the point.
+  const callouts = [bestIdx, worstIdx].filter((i, k, all) => all.indexOf(i) === k).map((i) => ({ l: xPos(i) - 31, r: xPos(i) + 31, t: yPos(vals[i]) - 49, b: yPos(vals[i]) - 8 }));
+  let zero = null; // where the 0 of the balance axis stands
+  const hit = (a, b) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
   for (let g = 0; g < 4; g++) {
     const gy = pad.t + (ch / 3) * g;
     out.push(`<line x1="${pad.l - 8}" x2="${W - pad.r + 8}" y1="${gy}" y2="${gy}" class="wt-grid"></line>`);
@@ -97,7 +109,8 @@ export function buildTrendSvg(t, W, H, { idPrefix = 'wt' } = {}) {
     const zeroY = yPos(0);
     if (zeroY > pad.t && zeroY < pad.t + ch) {
       out.push(`<line x1="${pad.l - 8}" x2="${W - pad.r + 8}" y1="${zeroY}" y2="${zeroY}" stroke="${c.primary}" stroke-width="0.8" stroke-dasharray="4,3" stroke-opacity="0.35"></line>`);
-      out.push(`<text x="${pad.l - 12}" y="${zeroY + 3}" text-anchor="end" font-family="Jost,sans-serif" font-size="8px" fill="${c.primary}" fill-opacity="0.5">0</text>`);
+      zero = { l: pad.l - 18, r: pad.l - 11, t: zeroY - 4, b: zeroY + 4 };
+      if (!tight || !callouts.some((c2) => hit(c2, zero))) out.push(`<text x="${pad.l - 12}" y="${zeroY + 3}" text-anchor="end" font-family="Jost,sans-serif" font-size="8px" fill="${c.primary}" fill-opacity="0.5">0</text>`);
     }
   }
   const pts = vals.map((v, i) => (v === undefined ? null : { x: xPos(i), y: yPos(v) }));
@@ -115,23 +128,57 @@ export function buildTrendSvg(t, W, H, { idPrefix = 'wt' } = {}) {
   const mks = yoys.length >= 4 ? yoys.slice(0, 2).concat(yoys.slice(-2)) : yoys;
   const usedIdx = { [bestIdx]: 1, [worstIdx]: 1 };
   const yoyMarks = {};
+  const yoyText = (m) => (m.pct >= 0 ? '+' : '') + m.pct.toFixed(1) + '%';
+  // The measure prints the change below the year, all on one line. Where two of them would touch, the later one covers the end of
+  // the other or loses its sign: it goes one line lower (SOURCE.md D19), and is left out if there is no room either. The largest gain
+  // and the largest drop choose first. Nothing moves while nothing touches, as at the report's own size with the author's data.
+  const yoyLine = new Map();
+  const lines = [[], []];
+  for (const m of mks.filter((x) => !usedIdx[x.i]).map((x, k, all) => all[k % 2 ? all.length - (k + 1) / 2 : k / 2])) {
+    const half = yoyTextWidth(yoyText(m)) / 2 + 1; const x = pts[m.i].x;
+    const line = lines.findIndex((taken) => taken.every((p) => x + half <= p.l || x - half >= p.r));
+    if (line >= 0) { lines[line].push({ l: x - half, r: x + half }); yoyLine.set(m.i, line); }
+  }
   for (const m of mks) {
     if (usedIdx[m.i]) continue;
     const isUp = m.pct >= 0; const mc = isUp ? c.best : c.worst; const mx2 = pts[m.i].x; const by = pad.t + ch; const dy = pts[m.i].y;
     yoyMarks[m.i] = { up: isUp, pct: m.pct };
     out.push(`<line x1="${mx2}" x2="${mx2}" y1="${by}" y2="${dy - 18}" stroke="${mc}" stroke-width="1" stroke-opacity="0.2" stroke-linecap="round" stroke-dasharray="3,2"></line>`);
-    out.push(`<text x="${mx2}" y="${by + 29}" text-anchor="middle" font-family="Jost,sans-serif" font-size="7px" font-weight="600" fill="${mc}" fill-opacity="0.75">${(isUp ? '+' : '') + m.pct.toFixed(1)}%</text>`);
+    if (yoyLine.has(m.i)) out.push(`<text x="${mx2}" y="${by + 29 + 8 * yoyLine.get(m.i)}" text-anchor="middle" font-family="Jost,sans-serif" font-size="7px" font-weight="600" fill="${mc}" fill-opacity="0.75">${yoyText(m)}</text>`);
   }
   out.push(`<path d="${curveD}" class="wt-line"></path>`);
+  const isHiAt = (i) => i === bestIdx || (i === worstIdx && worstIdx !== bestIdx);
+  // The measure draws at one size (566 px: 34 px from year to year) and labels every year and value. In a narrow chart
+  // (the stacked layout) the step is smaller than a label and they ran into each other. Below 30 px a label is left out
+  // when it would touch one that is already placed or a PEAK / LOW call-out; the tooltip still gives every year.
+  const keepYear = new Set();
+  const keepValue = new Set();
+  if (tight) {
+    const span = (x, text, size, gap) => ({ l: x - trendTextWidth(text, size) / 2 - gap, r: x + trendTextWidth(text, size) / 2 + gap });
+    const byNeed = [...pts.keys()].sort((a, b) => Number(isHiAt(b)) - Number(isHiAt(a)) || b - a); // best and worst first, then from the latest year back
+    const placedYears = [];
+    for (const i of byNeed) {
+      const box = { ...span(xPos(i), "'" + String(years[i]).slice(2), isHiAt(i) ? 12.4 : 12, 0.5), t: 0, b: 1 };
+      if (placedYears.some((p) => hit(p, box))) continue;
+      placedYears.push(box); keepYear.add(i);
+    }
+    const placed = zero ? [...callouts, zero] : [...callouts]; // the 0 of the axis would cover the sign of the first value
+    for (const i of byNeed) {
+      if (isHiAt(i) || !pts[i]) continue;
+      const box = { ...span(pts[i].x, fv(vals[i]), 10, 1.5), t: pts[i].y - 21, b: pts[i].y - 9 };
+      if (placed.some((p) => hit(p, box))) continue;
+      placed.push(box); keepValue.add(i);
+    }
+  }
   for (let i = 0; i < pts.length; i++) {
-    const isHi = i === bestIdx || (i === worstIdx && worstIdx !== bestIdx);
-    out.push(`<text x="${xPos(i)}" y="${pad.t + ch + 18}" class="wt-yr${isHi ? ' wt-yr-hi' : ''}">${esc("'" + String(years[i]).slice(2))}</text>`);
-    if (!isHi && pts[i]) out.push(`<text x="${pts[i].x}" y="${pts[i].y - 12}" text-anchor="middle" font-family="Jost,sans-serif" font-size="10px" font-weight="400" fill="${c.muted}">${fv(vals[i])}</text>`);
+    const isHi = isHiAt(i);
+    if (!tight || keepYear.has(i)) out.push(`<text x="${xPos(i)}" y="${pad.t + ch + 18}" class="wt-yr${isHi ? ' wt-yr-hi' : ''}">${esc("'" + String(years[i]).slice(2))}</text>`);
+    if (!isHi && pts[i] && (!tight || keepValue.has(i))) out.push(`<text x="${pts[i].x}" y="${pts[i].y - 12}" text-anchor="middle" font-family="Jost,sans-serif" font-size="10px" font-weight="400" fill="${c.muted}">${fv(vals[i])}</text>`);
   }
   const callout = (idx, color, label) => {
     const px = pts[idx].x; const py = pts[idx].y; const pillY = py - 38; const pillW = 58; const pillX = px - pillW / 2;
     return `<g class="wt-tip-box"><line x1="${px}" y1="${pillY + 20}" x2="${px}" y2="${py - 7}" stroke="${color}" stroke-width="0.8" stroke-dasharray="2,2" stroke-opacity="0.3"></line>` +
-      `<text x="${px}" y="${pillY - 4}" text-anchor="middle" fill="${color}" fill-opacity="0.6" font-family="Jost,sans-serif" font-size="7px" font-weight="500" letter-spacing="1.5">${label}</text>` +
+      `<text x="${px}" y="${Math.max(pillY - 4, 5.5)}" text-anchor="middle" fill="${color}" fill-opacity="0.6" font-family="Jost,sans-serif" font-size="7px" font-weight="500" letter-spacing="1.5">${label}</text>` +
       `<rect x="${pillX}" y="${pillY}" width="${pillW}" height="20" rx="10" fill="${color}" fill-opacity="0.12" stroke="${color}" stroke-width="0.8" stroke-opacity="0.25"></rect>` +
       `<text x="${px}" y="${pillY + 13.5}" text-anchor="middle" fill="${color}" font-family="Jost,sans-serif" font-size="10.5px" font-weight="600">${fv(vals[idx])}</text>` +
       `<circle cx="${px}" cy="${py}" r="7" fill="none" stroke="${color}" stroke-width="1.5" class="wt-pulse"></circle>` +

@@ -2,12 +2,13 @@
 /**
  * Node probe used by scripts/build_library_index.py (not a public tool).
  *
- * Reads a JSON spec on stdin: { root, items: [{ id, entrypoint, fixtures, primary: { render, mount, fixture } }] }.
+ * Reads a JSON spec on stdin: { root, items: [{ id, entrypoint, fixtures, kit, primary: { render, mount, fixture } }] }.
  * For every item it imports the entry module and the fixture module in plain Node (no DOM globals, no shims)
  * and reports
  *   - the real export names of the entry module, by kind,
  *   - whether the import succeeded (import-time DOM access fails here),
- *   - for every exported render* function: whether calling it with a fixture returns a non-empty string.
+ *   - for every exported render* function: whether calling it with a fixture returns a non-empty string,
+ *   - for a kit: its parts (mount and render function, arguments, example input, name in the kit's registry).
  * The primary render function uses the curated fixture path when one is given; otherwise, and for every other
  * render* function, candidates from the fixture module are tried in a fixed order and the first that renders wins.
  * Nothing is written and no network is used.
@@ -78,6 +79,49 @@ const kindOf = (name, value) => {
   return 'function';
 };
 
+/** Names of the parameters of a function declaration, without defaults: (target, input, opts = {}) -> [target, input, opts]. One that is taken apart, ({ styles = [] } = {}), is called options. */
+export function parameterNames(fn) {
+  const text = Function.prototype.toString.call(fn);
+  const names = [];
+  let depth = 0;
+  let current = '';
+  for (const char of text.slice(text.indexOf('(') + 1)) {
+    if (depth === 0 && (char === ',' || char === ')')) {
+      const name = /^\s*[{[]/.test(current) ? 'options' : current.split('=')[0].trim();
+      if (name) names.push(name);
+      current = '';
+      if (char === ')') break;
+      continue;
+    }
+    if ('([{'.includes(char)) depth += 1;
+    if (')]}'.includes(char)) depth -= 1;
+    current += char;
+  }
+  return names;
+}
+
+const kebab = (stem) => stem.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+
+/** Every part of a kit: one per mount... function, and one per render... function that has no mount. */
+export function kitParts(entry, fixtures) {
+  const typeOf = new Map(Object.entries(entry.KIT_RENDERERS ?? {}).map(([type, fn]) => [fn, type]));
+  const names = Object.keys(entry).filter((n) => typeof entry[n] === 'function');
+  const stems = [...new Set(names.map((n) => /^(?:mount|render)([A-Z]\w*)$/.exec(n)?.[1]).filter(Boolean))].sort();
+  return stems.map((stem) => {
+    const mount = names.includes(`mount${stem}`) ? `mount${stem}` : null;
+    const render = names.includes(`render${stem}`) ? `render${stem}` : null;
+    const args = mount ? parameterNames(entry[mount]).slice(1) : parameterNames(entry[render]);
+    const constant = `EXAMPLE_${kebab(stem).replaceAll('-', '_').toUpperCase()}`;
+    const example = [constant, constant.replace(/_CHART$/, '')].find((n) => n in (fixtures ?? {})) ?? null;
+    let outcome = { ok: null, error: null };
+    if (example && render) {
+      const value = fixtures[example];
+      outcome = tryRender(entry[render], args[0] === 'data' && 'data' in value ? value.data : value, args[0] === 'data' && 'options' in value ? ['input', { value: value.options }] : null);
+    }
+    return { name: typeOf.get(entry[render]) ?? kebab(stem), mount, render, args, example, example_ok: outcome.ok, example_error: outcome.error ?? null };
+  });
+}
+
 async function probeItem(root, item) {
   const result = { id: item.id, import_ok: null, import_error: null, exports: [], fixtures_ok: null, fixtures_error: null, fixture_exports: [], renders: [], primary: null };
   let entry = null;
@@ -104,6 +148,8 @@ async function probeItem(root, item) {
     }
   }
   if (!entry) return result;
+
+  if (item.kit) result.parts = kitParts(entry, fixtures);
 
   const renderNames = result.exports.filter((e) => e.kind === 'render').map((e) => e.name);
   const mountNames = result.exports.filter((e) => e.kind === 'mount').map((e) => e.name);

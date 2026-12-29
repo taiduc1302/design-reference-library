@@ -10,8 +10,9 @@
  * pause/resume button; menu focus management; keyboard focus on a chart
  * pauses like the pointer does; sparse screen-reader announcements.
  */
-import { createTourEngine, glidePlan, glideDuration, matchSpokenTopic, SCROLL_KEYS, MOVE_WINDOW, voiceBars } from './tour.mjs';
+import { createTourEngine, glidePlan, glideDuration, matchSpokenTopic, spokenExamples, SCROLL_KEYS, MOVE_WINDOW, voiceBars } from './tour.mjs';
 import { rafTween, EASE } from './motion.mjs';
+import { LABELS, fill } from './labels.mjs';
 
 const ARC_LEN = 2 * Math.PI * 37;
 const PANELS = '.ar-chart-panel, .ar-kpi, .ar-seg-card, .ar-fin-table, .ar-cube-stage, .ar-hero-cube-stage';
@@ -27,9 +28,9 @@ function storage(key) {
 
 /**
  * Build the briefing UI inside `root` and return its controller.
- * options: { chapters, lines, idPrefix, reduce, targetOf(index) -> Element, storageKey }
+ * options: { chapters, lines, menuTitle, idPrefix, reduce, targetOf(index) -> Element, storageKey, labels }
  */
-export function mountVoice(root, { chapters, lines, idPrefix, reduce, targetOf, storageKey = 'assisted-report-cc' }) {
+export function mountVoice(root, { chapters, lines, menuTitle = 'How shall I proceed, sir?', idPrefix, reduce, targetOf, storageKey = 'assisted-report-cc', labels = LABELS }) {
   const cleanups = [];
   const on = (t, type, fn, opts) => { t.addEventListener(type, fn, opts); cleanups.push(() => t.removeEventListener(type, fn, opts)); };
   const SR = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
@@ -39,10 +40,10 @@ export function mountVoice(root, { chapters, lines, idPrefix, reduce, targetOf, 
   const vo = document.createElement('div');
   vo.className = 'ar-vo ar-is-idle';
   vo.innerHTML = `
-    <span class="ar-vo-label" aria-hidden="true">Guided tour</span>
-    <button class="ar-vo-cc" type="button" aria-pressed="true" aria-label="Toggle captions">CC</button>
-    <button class="ar-vo-pause" type="button" aria-pressed="false" aria-label="Pause the briefing"><svg viewBox="0 0 10 10" aria-hidden="true"><rect x="1.5" y="1" width="2.4" height="8" rx="0.6"/><rect x="6.1" y="1" width="2.4" height="8" rx="0.6"/></svg></button>
-    <button class="ar-vo-orb" type="button" aria-pressed="false" aria-haspopup="dialog" aria-label="Start the voice-guided tour">
+    <span class="ar-vo-label" aria-hidden="true">${esc(labels.stateIdle)}</span>
+    <button class="ar-vo-cc" type="button" aria-pressed="true" aria-label="${esc(labels.captionsName)}">${esc(labels.captions)}</button>
+    <button class="ar-vo-pause" type="button" aria-pressed="false" aria-label="${esc(labels.pause)}"><svg viewBox="0 0 10 10" aria-hidden="true"><rect x="1.5" y="1" width="2.4" height="8" rx="0.6"/><rect x="6.1" y="1" width="2.4" height="8" rx="0.6"/></svg></button>
+    <button class="ar-vo-orb" type="button" aria-pressed="false" aria-haspopup="dialog" aria-label="${esc(labels.start)}">
       <svg class="ar-vo-arc" viewBox="0 0 78 78" aria-hidden="true">
         <circle class="ar-track" cx="39" cy="39" r="37"/>
         <circle class="ar-prog"  cx="39" cy="39" r="37"/>
@@ -61,14 +62,14 @@ export function mountVoice(root, { chapters, lines, idPrefix, reduce, targetOf, 
   const menu = document.createElement('div');
   menu.className = 'ar-vo-menu';
   menu.innerHTML = `
-    <div class="ar-vo-menu-panel" id="${menuId}" role="dialog" aria-modal="true" aria-labelledby="${menuId}-h">
-      <span class="ar-vo-menu-eyebrow">[ The Briefing ]</span>
-      <h3 id="${menuId}-h">How shall I proceed, sir?</h3>
-      <button class="ar-vo-menu-full" type="button" data-pick="full">Full briefing</button>
+    <div class="ar-vo-menu-panel" id="${menuId}" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="${menuId}-h">
+      <span class="ar-vo-menu-eyebrow">${esc(labels.menu)}</span>
+      <h3 id="${menuId}-h">${esc(menuTitle)}</h3>
+      <button class="ar-vo-menu-full" type="button" data-pick="full">${esc(labels.full)}</button>
       <div class="ar-vo-menu-grid">
         ${chapters.map((c, i) => `<button type="button" data-pick="${i}">${esc(c.title || c.id)}</button>`).join('')}
       </div>
-      ${SR || synth ? `<p class="ar-vo-menu-hint">${SR ? `<span class="ar-dot" aria-hidden="true"></span><button class="ar-vo-optin" type="button" data-optin="listen" aria-pressed="false">Answer by voice</button>` : ''}${synth ? `<button class="ar-vo-optin" type="button" data-optin="speak" aria-pressed="false">Read aloud with the browser voice</button>` : ''}</p>` : ''}
+      ${SR || synth ? `<p class="ar-vo-menu-hint">${SR ? `<span class="ar-dot" aria-hidden="true"></span><button class="ar-vo-optin" type="button" data-optin="listen" aria-pressed="false">${esc(labels.answer)}</button>` : ''}${synth ? `<button class="ar-vo-optin" type="button" data-optin="speak" aria-pressed="false">${esc(labels.readAloud)}</button>` : ''}</p>` : ''}
     </div>`;
   root.append(vo, cap, menu, status);
 
@@ -116,29 +117,42 @@ export function mountVoice(root, { chapters, lines, idPrefix, reduce, targetOf, 
     if (!SR || rec || !listenOn) return;
     try {
       rec = new SR();
-      rec.lang = 'en-US'; rec.continuous = true; rec.interimResults = false;
+      rec.lang = labels.lang; rec.continuous = true; rec.interimResults = false;
       rec.onresult = (e) => {
         const heard = [...e.results].map((r) => r[0].transcript).join(' ');
-        const target = matchSpokenTopic(heard);
+        const target = matchSpokenTopic(heard, chapters, labels);
         if (target && engine.state === 'menu') engine.pick(target);
       };
-      rec.onerror = () => {};
+      const own = rec;
+      rec.onerror = (e) => { if (rec === own && e.error !== 'no-speech') listenFailed(); };
+      rec.onend = () => { if (rec === own) { rec = null; listenStart(); } }; // the browser ends it after a silence
       rec.start();
-    } catch { rec = null; }
+    } catch { listenFailed(); }
+  };
+  /* no permission, no microphone, no service: the button must not go on saying "Listening" */
+  const listenFailed = () => {
+    rec = null; listenOn = false;
+    const button = menu.querySelector('[data-optin="listen"]');
+    button.setAttribute('aria-pressed', 'false');
+    button.textContent = labels.noMicrophone;
   };
   const listenStop = () => { if (rec) { try { rec.stop(); } catch { /* already stopped */ } rec = null; } };
 
+  /* cancel() leaves a paused voice paused, for the whole page: the next text would never be read */
+  const hush = () => { synth.cancel(); synth.resume(); };
+
   /* ---------------- menu ---------------- */
   let returnFocus = null;
+  let sayTimer = 0;
   const focusables = () => [...menu.querySelectorAll('button')];
   const ui = {
     setState(s, text) {
       vo.className = 'ar-vo ' + STATE_CLASS[s];
       label.textContent = text;
       orbBtn.setAttribute('aria-pressed', String(s !== 'idle'));
-      orbBtn.setAttribute('aria-label', s === 'idle' ? 'Start the voice-guided tour' : s === 'paused' ? 'Resume the voice-guided tour' : 'Stop the voice-guided tour');
+      orbBtn.setAttribute('aria-label', s === 'idle' ? labels.start : s === 'paused' ? labels.resume : labels.stop);
       pauseBtn.setAttribute('aria-pressed', String(s === 'paused'));
-      pauseBtn.setAttribute('aria-label', s === 'paused' ? 'Resume the briefing' : 'Pause the briefing');
+      pauseBtn.setAttribute('aria-label', s === 'paused' ? labels.goOn : labels.pause);
       pauseBtn.innerHTML = s === 'paused'
         ? '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2.2 1.2 8.8 5 2.2 8.8Z"/></svg>'
         : '<svg viewBox="0 0 10 10" aria-hidden="true"><rect x="1.5" y="1" width="2.4" height="8" rx="0.6"/><rect x="6.1" y="1" width="2.4" height="8" rx="0.6"/></svg>';
@@ -174,22 +188,22 @@ export function mountVoice(root, { chapters, lines, idPrefix, reduce, targetOf, 
         back.focus({ preventScroll: true });
       }
     },
-    announce(text) { status.textContent = ''; setTimeout(() => { status.textContent = text; }, 30); },
+    announce(text) { status.textContent = ''; clearTimeout(sayTimer); sayTimer = setTimeout(() => { status.textContent = text; }, 30); },
     speechStart(text) {
       if (!speakOn || !synth) return;
-      synth.cancel();
+      hush();
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'en-US';
+      u.lang = labels.lang;
       synth.speak(u);
     },
     speechPause() { if (speakOn && synth) synth.pause(); },
     speechResume() { if (speakOn && synth) synth.resume(); },
-    speechStop() { if (synth && speakOn) synth.cancel(); },
+    speechStop() { if (synth && speakOn) hush(); },
     speechBusy() { return !!(speakOn && synth && synth.speaking && !synth.paused); },
   };
 
   const clock = { now: () => performance.now(), setTimeout: (fn, ms) => setTimeout(fn, ms), clearTimeout: (id) => clearTimeout(id) };
-  const engine = createTourEngine({ chapters, lines, clock, ui });
+  const engine = createTourEngine({ chapters, lines, clock, ui, labels });
 
   on(menu, 'click', (e) => {
     const opt = e.target.closest('[data-optin]');
@@ -197,12 +211,12 @@ export function mountVoice(root, { chapters, lines, idPrefix, reduce, targetOf, 
       if (opt.dataset.optin === 'listen') {
         listenOn = !listenOn;
         opt.setAttribute('aria-pressed', String(listenOn));
-        opt.textContent = listenOn ? 'Listening · say “full briefing”, “segments”, “cash flow”…' : 'Answer by voice';
+        opt.textContent = listenOn ? fill(labels.listening, { examples: [labels.full.toLowerCase(), ...spokenExamples(chapters)].map((t) => fill(labels.example, { text: t })).join(', ') }) : labels.answer;
         if (listenOn) listenStart(); else listenStop();
       } else {
         speakOn = !speakOn;
         opt.setAttribute('aria-pressed', String(speakOn));
-        if (!speakOn && synth) synth.cancel();
+        if (!speakOn && synth) hush();
       }
       return;
     }
@@ -244,6 +258,11 @@ export function mountVoice(root, { chapters, lines, idPrefix, reduce, targetOf, 
     if (performance.now() - lastMove > MOVE_WINDOW) return; // page moved, not the mouse
     if (e.target.closest(PANELS)) engine.attentionEnter();
   });
+  /* The browser sends mouseover before the pointermove it belongs to, so a pointer that enters a panel with the first move
+     after a rest is judged above by the movement before the rest. The movement itself decides then; a finger has no mouseout. */
+  on(root, 'pointermove', (e) => {
+    if (!engine.hovering && e.pointerType !== 'touch' && e.target.closest?.(PANELS)) engine.attentionEnter();
+  }, { passive: true });
   on(root, 'mouseout', (e) => {
     if (!engine.hovering) return;
     const to = e.relatedTarget;
@@ -277,6 +296,7 @@ export function mountVoice(root, { chapters, lines, idPrefix, reduce, targetOf, 
     elements: { vo, orb: orbBtn, cc: ccBtn, pause: pauseBtn, caption: cap, menu, status },
     destroy() {
       engine.stop();
+      clearTimeout(sayTimer);
       cancelAnimationFrame(raf);
       killGlide();
       listenStop();

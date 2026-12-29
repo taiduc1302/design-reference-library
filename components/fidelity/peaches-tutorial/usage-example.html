@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Peaches tutorial guide - usage example, side panel (fictional data)</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="./peaches-tutorial.css">
+<style>
+  body { margin: 16px; background: #F5F5F4; font: 14px/1.4 system-ui, sans-serif; color: #3D2F28; }
+  /* The guide covers this element. It needs a height: the panel is as tall as its host. */
+  #page { min-height: 600px; padding: 16px; background: #FFFFFF; border-radius: 12px; }
+  #how-to { width: 218px; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+<nav id="how-to"></nav>
+<main id="page">
+  <h1>Harbourline fleet page</h1>
+  <p>The visuals the guide explains would be here.</p>
+</main>
+<script type="module">
+import { mountTutorialGuide } from './peaches-tutorial.mjs';
+
+// Fictional guide for a fleet page of the Harbourline Ferry Network.
+const input = {
+  variant: 'panel',
+  badge: 'HOW TO READ',
+  title: 'Fleet Page Guide',
+  subtitle: 'Each visual on this page explained.',
+  items: [
+    { icon: 'gauge', title: 'On-time sailings', description: 'Share of sailings that left within five minutes of the timetable, for the week chosen above.', tip: 'Hover the figure to see last week.' },
+    { icon: 'bars', title: 'Sailings by route', description: 'One bar per route; the darker part is the cancelled sailings.' },
+    { icon: 'pin', title: 'Port map', description: 'Each dot is a port. A ring marks a port with a service notice.', tip: 'Skerry Point is closed in week 23.' },
+  ],
+  note: 'All figures on this page are invented.',
+};
+
+const guide = mountTutorialGuide(document.querySelector('#page'), input, {
+  triggerHost: document.querySelector('#how-to'), // the "How to Read" button is drawn here
+  open: true, // open at once so the example shows the guide; leave it out and the reader opens it
+  onToggle: (isOpen) => console.info(`guide ${isOpen ? 'opened' : 'closed'}`),
+});
+// guide.open(), guide.close(), guide.toggle(), guide.update(nextInput), guide.destroy()
+</script>
+</body>
+</html>

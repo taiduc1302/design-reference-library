@@ -22,10 +22,10 @@ No item has the owner's visual verdict yet, so none is `SOURCE_FAITHFUL`.
 
 | Project | Primary visual problem | Candidate pattern |
 |---|---|---|
-| Canada Tender Finder | Find relevant opportunities and next bid actions fast | Dashboard priority queue + filters + evidence state |
+| Canada Tender Finder | Find relevant opportunities and next bid actions fast | Dashboard priority queue + filters + evidence state: start from the recipe [`review-queue`](../recipes/review-queue/) |
 | AI Model Advisor | Compare price, latency, accuracy and reliability on equal footing | Normalized KPI cards + decision matrix + confidence labels |
-| Statement Calendar | Show due, expected, uploaded and processed document states | Compact status table + calendar timeline |
-| Civil Takeoff QA | Surface scale checks, quantity mismatches and review hold points | Verification queue + evidence/detail side panel |
+| Statement Calendar | Show due, expected, uploaded and processed document states | Compact status table + calendar timeline: recipe [`document-calendar`](../recipes/document-calendar/) |
+| Civil Takeoff QA | Surface scale checks, quantity mismatches and review hold points | Verification queue + evidence/detail side panel: the recipe [`review-queue`](../recipes/review-queue/) |
 | Client proposals / presentations | Tell one evidence-backed story with clear next action | Technical briefing slides / guided narrative |
 
 ## Suggested agent instruction
@@ -45,6 +45,7 @@ No item has the owner's visual verdict yet, so none is `SOURCE_FAITHFUL`.
 - [Provenance](COMPONENT_PROVENANCE.md) — precise source commits and concept notes.
 - [Component manifest](../catalog/components.json) — states and test scope.
 - [Component QA](QA_COMPONENTS_2026-11-12.md) — tested logic and remaining browser limitations.
+- [QA over real HTTP](QA_HTTP_2026-12-27.md) — the pages in Chromium, Firefox and WebKit, a finger, larger text; faults, repairs and what no script can answer.
 
 ## Versioning
 

@@ -6,6 +6,9 @@
 //   { cities: [{ city, state?, country?, region? }],
 //     rows: [{ city, year, HousingAffordabilityIndex, TransitScore, GreenSpacePct, EmissionsIndex, LivabilityComposite }] }
 
+import { fixedDigits } from '../peaches-kpi-row/rounding.mjs';
+import { requireNumber, requireText, requireYear, scaleWarnings } from '../city-shared/city-shared.mjs';
+
 export const METRICS = [
   // Parameter table (src/Model/tables/Parameter.tmdl): name, measure, order. `lowerIsBetter` follows
   // IsNegativeBenefit = MetricOrder = 1 || MetricOrder = 4 in the header measures.
@@ -38,10 +41,8 @@ export function formatDax(value, pattern) {
   const [, prefix, digits, pct, suffix] = m;
   if (pct) v *= 100;
   const decimals = digits.includes('.') ? digits.split('.')[1].length : 0;
-  const factor = 10 ** decimals;
-  const rounded = Math.sign(v) * Math.round(Math.abs(v) * factor + 1e-9) / factor;
   const sign = negative && sections.length === 1 ? '-' : '';
-  return `${prefix}${sign}${Math.abs(rounded).toFixed(decimals)}${pct}${suffix}`;
+  return `${prefix}${sign}${fixedDigits(v, decimals)}${pct}${suffix}`;
 }
 
 /** Implicit DAX number → text conversion (e.g. `[Strongest Dimension Value]` concatenated into HTML). */
@@ -55,6 +56,76 @@ export function daxText(value) {
 export const divide = (a, b, alt = BLANK) => (isBlank(a) ? BLANK : isBlank(b) || b === 0 ? alt : a / b);
 /** DAX subtraction: BLANK behaves as 0 unless both operands are BLANK. */
 export const subtract = (a, b) => (isBlank(a) && isBlank(b) ? BLANK : (isBlank(a) ? 0 : a) - (isBlank(b) ? 0 : b));
+
+// ------------------------------------------------------------------ input
+/**
+ * Checks the state of a City page and names the first field that is wrong, instead of a page with empty cards.
+ * An empty `rows` or `cities` array is a page that has no data yet, not an error.
+ * @param {object} state  { data, city?, year?, periodYear?, metricOrder?, allYearsLabel?, tileImages? }
+ * @param {{prefix?: string, strict?: boolean}} [options]  `prefix` before the field names; `strict` (default): a city that is
+ *   not listed and a year without a row are errors too (the report draws an empty frame for them and warns)
+ */
+export function checkCityState(state, { prefix = '', strict = true } = {}) {
+  const { data } = state;
+  if (!(data && Array.isArray(data.cities) && Array.isArray(data.rows))) throw new TypeError(`${prefix}data must have cities and rows arrays`);
+  const listed = new Set();
+  data.cities.forEach((c, i) => {
+    const name = requireText(c?.city, `${prefix}data.cities[${i}].city`);
+    if (listed.has(name)) throw new RangeError(`${prefix}data.cities[${i}].city "${name}" is listed twice`);
+    listed.add(name);
+  });
+  data.rows.forEach((r, i) => {
+    const path = `${prefix}data.rows[${i}]`;
+    if (!r || typeof r !== 'object' || Array.isArray(r)) throw new TypeError(`${path} must be an object`);
+    requireText(r.city, `${path}.city`);
+    requireYear(r.year, `${path}.year`);
+    for (const { column } of METRICS) {
+      if (r[column] != null && !Number.isFinite(r[column])) throw new TypeError(`${path}.${column} must be a finite number or null`);
+    }
+  });
+  if (state.city != null) requireText(state.city, `${prefix}city`);
+  if (state.year != null) requireYear(state.year, `${prefix}year`);
+  if (state.periodYear != null) requireYear(state.periodYear, `${prefix}periodYear`);
+  if (state.allYearsLabel != null) requireText(state.allYearsLabel, `${prefix}allYearsLabel`);
+  if (state.tileImages != null && (typeof state.tileImages !== 'object' || Array.isArray(state.tileImages))) throw new TypeError(`${prefix}tileImages must be an object { metric order: url }`);
+  const order = state.metricOrder ?? 0;
+  if (typeof order !== 'number' || !METRICS[order]) throw new (typeof order === 'number' ? RangeError : TypeError)(`${prefix}metricOrder must be an integer from 0 to 4`);
+  if (!strict) return;
+  if (state.city != null && listed.size > 0 && !listed.has(state.city)) throw new RangeError(`${prefix}city "${state.city}" is not in ${prefix}data.cities`);
+  if (state.year != null && data.rows.length > 0 && !data.rows.some((r) => r.year === state.year)) throw new RangeError(`${prefix}year ${state.year} has no row in ${prefix}data.rows`);
+}
+
+/**
+ * Sentences about a valid state that is drawn as the source draws it but is probably not meant; empty for ordinary input.
+ * Never printed. `year` is the filter of the page, `printsYear` whether its header names a year (the other pages print the period).
+ */
+export function cityStateWarnings({ data, city = null, year = null, allYearsLabel = null }, { printsYear = true } = {}) {
+  const out = [];
+  const plural = (n, one, many) => (n === 1 ? one : many);
+  const listed = new Set(allCities(data));
+  const allYears = years(data);
+  if (printsYear && year === null && allYearsLabel === null) {
+    out.push(`no year is selected: the scores are the mean of all years, but the header prints the current calendar year, ${new Date().getFullYear()}. Pass allYearsLabel to print a text instead.`);
+  }
+  if (data.rows.length > 0) {
+    if (city !== null && !listed.has(city)) out.push(`city "${city}" is not in data.cities: its visuals are empty, and a gap is the average with a minus sign.`);
+    else if (year !== null && !allYears.includes(year)) out.push(`year ${year} has no row in data.rows: the visuals are empty.`);
+    else if (city !== null && rowsFor(data, { city, year }).length === 0) out.push(`${city} has no row${year === null ? '' : ` for ${year}`}: its visuals are empty, and a gap is the average with a minus sign.`);
+  }
+  const unlisted = [...new Set(data.rows.map((r) => r.city))].filter((c) => !listed.has(c));
+  if (unlisted.length > 0) {
+    out.push(`data.rows has rows of ${unlisted.length} ${plural(unlisted.length, 'city', 'cities')} that data.cities does not list (${unlisted.slice(0, 3).join(', ')}${unlisted.length > 3 ? ', …' : ''}): they count in the averages of all cities only.`);
+  }
+  const seen = new Set();
+  const twice = new Set();
+  for (const r of data.rows) { const key = `${r.city} ${r.year}`; if (seen.has(key)) twice.add(key); seen.add(key); }
+  if (twice.size > 0) out.push(`data.rows has more than one row for ${[...twice][0]}${twice.size > 1 ? ` (and ${twice.size - 1} more)` : ''}: their scores are averaged.`);
+  out.push(...scaleWarnings(data.rows.flatMap((r, i) => METRICS.map(({ column }) => [`data.rows[${i}].${column}`, r[column]]))));
+  if (allYears.length > 0 && (allYears[0] !== PERIOD.first || allYears.at(-1) !== PERIOD.last)) {
+    out.push(`the data runs from ${allYears[0]} to ${allYears.at(-1)}, but fixed texts and axes say ${PERIOD.first} to ${PERIOD.last} ("Period: ${PERIOD.first}-${PERIOD.last}", "over 10 years", "of 10 years above avg"), and the change is measured between these two years.`);
+  }
+  return out;
+}
 
 // ------------------------------------------------------------------ model
 function rowsFor(data, { city = null, year = null } = {}) {

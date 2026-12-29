@@ -75,7 +75,19 @@
       "license_status": "NOT_FILE_LEVEL_VERIFIED",
       "reviewed_on": "2026-11-16",
       "implementation_status": "NOT_IMPLEMENTED",
-      "security_review": "NOT_RUN"
+      "security_review": "NOT_RUN",
+      "pilot": {
+        "path": "engineering/pilots/geometry-reference",
+        "test": "engineering/tests/pilot-geometry-reference.test.mjs",
+        "acceptance": "docs/PILOT_ACCEPTANCE_2026-12-25.md",
+        "recorded_on": "2026-12-25",
+        "local_result": "PASS",
+        "proves": "Hand-typed SVG, DXF and GLB sources agree with a hand-made reference, and so do a plan, a section and a body drawn from one model; flipped Y, wrong units, swapped axes and changed files fail with an explanation",
+        "does_not_prove": "Anything about the upstream project, which was not run; quantities of a real project; curves, terrain or survey datums",
+        "upstream_commit": "de8fece3c70618d61ae25e0b272678a2cb179e63",
+        "upstream_run": "NOT_RUN",
+        "upstream_run_reason": "The code cannot be read before a run: at least 198,779 lines behind the core entry and 40,772 in the 3D package, no built files in the repository, 706 entries in the lock file"
+      }
     },
     {
       "id": "chanmeng666/a11y-loop",
@@ -159,7 +171,19 @@
       "license_status": "NOT_FILE_LEVEL_VERIFIED",
       "reviewed_on": "2026-11-16",
       "implementation_status": "NOT_IMPLEMENTED",
-      "security_review": "NOT_RUN"
+      "security_review": "NOT_RUN",
+      "pilot": {
+        "path": "engineering/pilots/evidence-receipts",
+        "test": "engineering/tests/pilot-evidence-receipts.test.mjs",
+        "acceptance": "docs/PILOT_ACCEPTANCE_2026-12-25.md",
+        "recorded_on": "2026-12-25",
+        "local_result": "PASS",
+        "proves": "No requirement that was read disappears silently between document versions, and an independent audit finds what a report leaves out",
+        "does_not_prove": "That the pages were read correctly, that a person thought about a signed decision, or that a ledger was not cut at the end",
+        "upstream_commit": "41bce33b249e49bdd2f87bdcd3e426d9fa5f138f",
+        "upstream_run": "NOT_RUN",
+        "upstream_run_reason": "Only its document read-state.md was read; the pilot is original code and needs nothing from the project"
+      }
     },
     {
       "id": "chanmeng666/chanmeng-professional-repo-docs",

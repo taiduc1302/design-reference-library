@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/taiduc1302/design-reference-library/components/fidelity/city-notifications-panel/input.schema.json",
   "title": "City notifications panel view",
-  "description": "The view drawn by renderNotificationsPanel (city-notifications-panel.mjs): either a full panel (title, subtitle, badge, cards, footer) or { empty } for the plain-text state. Every string is free text and is HTML-escaped. The three compute*Model functions return objects of this shape (plus vars). The renderer validates only tones and icons; the schema is stricter so that the gaps listed under x-fallbacks are caught before rendering.",
+  "description": "The view drawn by renderNotificationsPanel (city-notifications-panel.mjs): either a full panel (title, subtitle, badge, cards, footer) or { empty } for the plain-text state. Every string is free text and is HTML-escaped. The three compute*Model functions return objects of this shape (plus vars). The renderer checks that every part is present and every text is a string (a TypeError names the first that is not), and that tones and icons are known names.",
   "type": "object",
   "additionalProperties": false,
   "anyOf": [
@@ -215,9 +215,9 @@
     {
       "pointer": "/badge",
       "mutation": "remove",
-      "when": "missing badge: not validated, the JavaScript engine's own error surfaces (V8 wording shown)",
+      "when": "missing badge",
       "error": "TypeError",
-      "message": "Cannot read properties of undefined (reading 'tone')"
+      "message": "badge must be an object"
     },
     {
       "pointer": "/badge/tone",
@@ -238,9 +238,9 @@
     {
       "pointer": "/cards",
       "mutation": "remove",
-      "when": "missing cards: not validated (V8 wording)",
+      "when": "missing cards (pass an empty list for a panel without alert cards)",
       "error": "TypeError",
-      "message": "Cannot read properties of undefined (reading 'map')"
+      "message": "cards must be an array"
     },
     {
       "pointer": "/cards/0/tone",
@@ -268,9 +268,9 @@
     {
       "pointer": "/cards/0/body",
       "mutation": "remove",
-      "when": "card without body: not validated (V8 wording)",
+      "when": "card without body",
       "error": "TypeError",
-      "message": "Cannot read properties of undefined (reading 'map')"
+      "message": "cards[0].body must be an array"
     },
     {
       "pointer": "/cards/0/body",
@@ -279,14 +279,14 @@
       },
       "when": "body given as a string instead of a list of segments",
       "error": "TypeError",
-      "message": "body.map is not a function"
+      "message": "cards[0].body must be an array"
     },
     {
       "pointer": "/footer",
       "mutation": "remove",
-      "when": "missing footer: not validated (V8 wording)",
+      "when": "missing footer",
       "error": "TypeError",
-      "message": "Cannot read properties of undefined (reading 'icon')"
+      "message": "footer must be an object"
     },
     {
       "pointer": "/footer/icon",
@@ -298,9 +298,9 @@
     {
       "pointer": "/footer/body",
       "mutation": "remove",
-      "when": "footer without body: not validated (V8 wording)",
+      "when": "footer without body",
       "error": "TypeError",
-      "message": "Cannot read properties of undefined (reading 'map')"
+      "message": "footer.body must be an array"
     },
     {
       "pointer": "/footer/body/0/tone",
@@ -308,6 +308,89 @@
       "when": "emphasised segment without tone",
       "error": "RangeError",
       "message": "unknown tone undefined"
+    },
+    {
+      "pointer": "/title",
+      "mutation": "remove",
+      "when": "missing text (before 2026-12-25 the panel printed the word \"undefined\")",
+      "error": "TypeError",
+      "message": "title must be a string"
+    },
+    {
+      "pointer": "/subtitle",
+      "mutation": "remove",
+      "when": "missing text (before 2026-12-25 the panel printed the word \"undefined\")",
+      "error": "TypeError",
+      "message": "subtitle must be a string"
+    },
+    {
+      "pointer": "/badge/text",
+      "mutation": "remove",
+      "when": "missing text (before 2026-12-25 the panel printed the word \"undefined\")",
+      "error": "TypeError",
+      "message": "badge.text must be a string"
+    },
+    {
+      "pointer": "/cards/0/label",
+      "mutation": "remove",
+      "when": "missing text (before 2026-12-25 the panel printed the word \"undefined\")",
+      "error": "TypeError",
+      "message": "cards[0].label must be a string"
+    },
+    {
+      "pointer": "/cards/0/meta",
+      "mutation": "remove",
+      "when": "missing text (before 2026-12-25 the panel printed the word \"undefined\")",
+      "error": "TypeError",
+      "message": "cards[0].meta must be a string"
+    },
+    {
+      "pointer": "/cards/0/title",
+      "mutation": "remove",
+      "when": "missing text (before 2026-12-25 the panel printed the word \"undefined\")",
+      "error": "TypeError",
+      "message": "cards[0].title must be a string"
+    },
+    {
+      "pointer": "/footer/label",
+      "mutation": "remove",
+      "when": "missing text (before 2026-12-25 the panel printed the word \"undefined\")",
+      "error": "TypeError",
+      "message": "footer.label must be a string"
+    },
+    {
+      "pointer": "/footer/title",
+      "mutation": "remove",
+      "when": "missing text (before 2026-12-25 the panel printed the word \"undefined\")",
+      "error": "TypeError",
+      "message": "footer.title must be a string"
+    },
+    {
+      "pointer": "/footer/body/0/em",
+      "mutation": "remove",
+      "when": "missing text (before 2026-12-25 the panel printed the word \"undefined\")",
+      "error": "TypeError",
+      "message": "footer.body[0].em must be a string"
+    },
+    {
+      "pointer": "/title",
+      "mutation": {
+        "set": 23
+      },
+      "when": "a text that is not a string (a number, null, an object)",
+      "error": "TypeError",
+      "message": "title must be a string"
+    },
+    {
+      "pointer": "",
+      "mutation": {
+        "set": {
+          "empty": 0
+        }
+      },
+      "when": "empty given but not a string",
+      "error": "TypeError",
+      "message": "empty must be a string"
     }
   ],
   "x-fallbacks": [
@@ -329,87 +412,6 @@
       "result": "A panel with only the light footer card.",
       "contains": [
         "<ul class=\"cnp-cards\" role=\"list\"><li class=\"cnp-card cnp-card--light\">"
-      ]
-    },
-    {
-      "pointer": "/title",
-      "mutation": "remove",
-      "schemaValid": false,
-      "result": "Not validated: the heading reads \"undefined\".",
-      "contains": [
-        ">undefined</h2>"
-      ]
-    },
-    {
-      "pointer": "/subtitle",
-      "mutation": "remove",
-      "schemaValid": false,
-      "result": "Not validated: the context line reads \"undefined\".",
-      "contains": [
-        "<span class=\"cnp-context\">undefined</span>"
-      ]
-    },
-    {
-      "pointer": "/badge/text",
-      "mutation": "remove",
-      "schemaValid": false,
-      "result": "Not validated: the badge reads \"undefined\".",
-      "contains": [
-        "data-tone=\"red\">undefined</span>"
-      ]
-    },
-    {
-      "pointer": "/cards/0/label",
-      "mutation": "remove",
-      "schemaValid": false,
-      "result": "Not validated: the label reads \"undefined\".",
-      "contains": [
-        "<span class=\"cnp-label\">undefined</span>"
-      ]
-    },
-    {
-      "pointer": "/cards/0/meta",
-      "mutation": "remove",
-      "schemaValid": false,
-      "result": "Not validated: the meta text reads \"undefined\".",
-      "contains": [
-        "<span class=\"cnp-meta\">undefined</span>"
-      ]
-    },
-    {
-      "pointer": "/cards/0/title",
-      "mutation": "remove",
-      "schemaValid": false,
-      "result": "Not validated: the card heading reads \"undefined\".",
-      "contains": [
-        "<h3 class=\"cnp-title\">undefined</h3>"
-      ]
-    },
-    {
-      "pointer": "/footer/label",
-      "mutation": "remove",
-      "schemaValid": false,
-      "result": "Not validated: the footer label reads \"undefined\".",
-      "contains": [
-        "<span class=\"cnp-label\">undefined</span>"
-      ]
-    },
-    {
-      "pointer": "/footer/title",
-      "mutation": "remove",
-      "schemaValid": false,
-      "result": "Not validated: the footer heading reads \"undefined\".",
-      "contains": [
-        "<h3 class=\"cnp-title\">undefined</h3>"
-      ]
-    },
-    {
-      "pointer": "/footer/body/0/em",
-      "mutation": "remove",
-      "schemaValid": false,
-      "result": "Not validated: the emphasised text reads \"undefined\".",
-      "contains": [
-        "<span class=\"cnp-em\" data-tone=\"brand\">undefined</span>"
       ]
     },
     {

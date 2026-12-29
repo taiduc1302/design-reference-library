@@ -6,10 +6,17 @@
  *                                            columns grow from a reference line, value labels, grey ramp + highlight
  *         'city' + orientation 'horizontal'  ranking bar chart of the Ranking page: title, subtitle, dotted gridlines,
  *                                            thin bars with value labels, optional reference line
+ *         'assisted'                         horizontal bars of the Assisted Report (assisted.mjs): name, bar, value; one bar accented
+ *         'plain'                            bars and grouped bars (up to 3 series) in the neutral look of the other kits (plain.mjs)
+ *         'peaches'                          share bars of the Peaches report (peaches.mjs): two series, each row splits 100 %
  */
 import { barChartColor } from '../../fidelity/city-dashboard/city-data.mjs';
 import { BAR_CHART, tickStep } from '../../fidelity/city-dashboard/city-report-native.mjs';
-import { esc, r2, fail, pickStyle, sizeOption, seriesData, numberFormat, describeSeries, srTable, shell, mountChart, approxTextWidth, truncate } from './core.mjs';
+import { assistedBars } from './assisted.mjs';
+import { peachesBars } from './peaches.mjs';
+import { plainBars } from './plain.mjs';
+import { esc, r2, fail, pickStyle, sizeOption, seriesData, numberFormat, describeSeries, srTable, shell, mountChart, approxTextWidth, truncate, highlightOption, referenceLabel } from './core.mjs';
+import { ticksBetween } from './scale.mjs';
 
 const FN = 'renderBarChart';
 /** Column chart of the port: visual 557.14 × 212.86, padding left 16 / right 20 (city-native.mjs renderColumnChart). */
@@ -20,11 +27,12 @@ function reference(option) {
   if (option === undefined || option === null) return { value: 0, label: '', given: false };
   if (typeof option === 'number' && Number.isFinite(option)) return { value: option, label: '', given: true };
   if (typeof option !== 'object' || (option.value !== undefined && (typeof option.value !== 'number' || !Number.isFinite(option.value)))) fail(FN, `options.reference must be a number or { value, label }, got ${JSON.stringify(option)}`);
-  return { value: option.value ?? 0, label: option.label === undefined ? '' : String(option.label), given: true };
+  return { value: option.value ?? 0, label: referenceLabel(FN, option.label), given: true };
 }
 
 function rowsOf(norm, o) {
   const s = norm.series[0];
+  highlightOption(FN, o.highlight, norm.labels); // a name that no category has is refused
   let rows = norm.empty ? [] : norm.labels.map((label, i) => ({ label, value: s.values[i], i })).filter((row) => row.value !== null);
   if (o.sort === 'desc') rows = [...rows].sort((a, b) => b.value - a.value || a.label.localeCompare(b.label));
   else if (o.sort === 'asc') rows = [...rows].sort((a, b) => a.value - b.value || a.label.localeCompare(b.label));
@@ -128,8 +136,7 @@ function cityBars(norm, o, env) {
   const step = max > 0 ? tickStep(max, 3) : 0;
   const top = step > 0 ? Math.ceil(max / step) * step || 1 : 1;
   const p = (v) => r2(Math.max(0, v) / top);
-  const ticks = [];
-  for (let v = step; step > 0 && v <= top + 1e-9; v += step) ticks.push(v);
+  const ticks = step > 0 ? ticksBetween(step, top, step) : [];
   const listLabel = o.listLabel ?? `${name}${ref.given && ref.label ? `; reference line: ${ref.label} ${fmt(ref.value)}` : ''}`;
   const figure = `<figure class='cty-bc'${ref.given ? " data-kc-ref='true'" : ''} style='--cat:min(50%, ${cat}px);--gap:${B.labelGap}px;--vl:${valueLabel}px;--inner:${B.innerPadding}'>${head}` +
     "<div class='cty-bc__plot'>" +
@@ -151,13 +158,17 @@ const cityBar = (norm, o, env) => {
   if (!['vertical', 'horizontal'].includes(orientation)) fail(FN, `options.orientation must be "vertical" or "horizontal", got ${JSON.stringify(orientation)}`);
   return orientation === 'vertical' ? cityColumn(norm, o, env) : cityBars(norm, o, env);
 };
-export const BAR_STYLES = { city: cityBar };
+export const BAR_STYLES = { city: cityBar, assisted: assistedBars, peaches: peachesBars, plain: plainBars };
 export const BAR_LIMITS = Object.freeze({ maxSeries: 1, maxPoints: 40 });
+/** Series a style draws: one, except the share bars of "peaches" (two parts of each row) and the grouped bars of "plain". */
+const BAR_SERIES = { peaches: 2, plain: 3 };
 
 function build(data, options = {}, env = {}) {
   const style = pickStyle(FN, options, BAR_STYLES, 'city');
-  if (Array.isArray(data?.series) && data.series.length > 1) fail(FN, `data.series has ${data.series.length} series; the bar chart draws one. Use one chart per series (small multiples) or the line chart to compare series.`);
-  const norm = seriesData(FN, data, BAR_LIMITS);
+  const maxSeries = BAR_SERIES[style] ?? BAR_LIMITS.maxSeries;
+  if (Array.isArray(data?.series) && data.series.length > maxSeries) fail(FN, maxSeries === 1 ? `data.series has ${data.series.length} series; the bar chart draws one. Use one chart per series (small multiples) or the line chart to compare series.`
+    : `data.series has ${data.series.length} series; the "${style}" style draws ${maxSeries}${style === 'peaches' ? ' (the two parts of each row)' : ' side by side; the stacked chart takes 6 parts of a whole'}`);
+  const norm = seriesData(FN, data, { ...BAR_LIMITS, maxSeries });
   return BAR_STYLES[style](norm, options, env);
 }
 

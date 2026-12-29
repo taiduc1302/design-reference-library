@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagram kit: examples</title>
+<link rel="stylesheet" href="../../type/type.css">
+<link rel="stylesheet" href="../kit-diagram.css">
+<style>
+body { margin: 0; padding: clamp(0.5rem, 2vw, 1.5rem); background: #EEF1F5; }
+main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; max-width: 80rem; margin: 0 auto; }
+body[data-theme='dark'] { background: #0B0E13; }
+</style>
+</head>
+<body>
+<main></main>
+<script type="module">
+import { mountDiagram, EXAMPLE_FLOW, EXAMPLE_ARCHITECTURE, EXAMPLE_SEQUENCE, EXAMPLE_QUADRANT } from '../index.mjs';
+const asked = new URLSearchParams(location.search).get('theme'); const theme = ['dark', 'auto'].includes(asked) ? asked : 'light'; document.body.dataset.theme = theme;
+const TEXT = `flowchart TD
+  title Boarding, from plain text
+  gate([Scan the ticket]) --> valid{Valid today?}
+  valid -- yes --> board[Board] --> seat[Take a seat]
+  valid -- no --> desk[Ticket desk] -.-> gate`;
+window.diagrams = [EXAMPLE_FLOW, EXAMPLE_ARCHITECTURE, EXAMPLE_SEQUENCE, EXAMPLE_QUADRANT, TEXT].map((input) => mountDiagram(document.querySelector('main').appendChild(document.createElement('div')), input, { theme }));
+await document.fonts.ready;
+document.documentElement.dataset.ready = '1';
+</script>
+</body>
+</html>

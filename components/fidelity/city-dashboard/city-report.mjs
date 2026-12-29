@@ -7,11 +7,11 @@
 // page backgrounds: src/StaticResources/RegisteredResources/Page_{28484639000939793,307821296436392078,
 //   45182024128923196,6040743503529796055}.svg — vector parts only (no embedded rasters, no event logo).
 // The Executive Summary page is the existing VF-05 port (city-dashboard.mjs), reused unchanged.
-import { renderExecutiveSummary, VIEWS } from './city-dashboard.mjs';
+import { executiveSummaryPage, nextMountPrefix, VIEWS, ownIds } from './city-dashboard.mjs';
 import { renderPageHeader, escapeHtml } from './city-page-html.mjs';
 import { renderPageNavigator, renderNavIcons, renderTutorialButton, FILTER_ICON, BELL_ICON, PAGES } from './city-native.mjs';
 import { SIDEBAR_ART, EMBLEM } from './city-art.mjs';
-import { years as dataYears, isBlank } from './city-data.mjs';
+import { checkCityState, cityStateWarnings, years as dataYears, isBlank } from './city-data.mjs';
 import { temporalMeasures, rankingMeasuresPage, rankCardInput, citySeries, contextScores, historyRows, filterPanelValues, DIM_KEYS } from './city-report-data.mjs';
 import { renderOverallPerformanceCard, renderIconMeasure, renderFilterPanel, renderWelcomeCover } from './city-report-html.mjs';
 import { renderTemporalChart, renderBarChart, renderHistoryTable, renderImageButton, renderBackButton, renderCloseButton, NAV_BUTTON_SVG, LINK_BUTTON_SVG } from './city-report-native.mjs';
@@ -21,7 +21,7 @@ import { renderDimensionCard } from '../city-dimension-card/city-dimension-card.
 import { renderRankCard, countUp } from '../city-rank-card/city-rank-card.mjs';
 import { renderPeakCard } from '../city-peak-card/city-peak-card.mjs';
 import { renderNotificationsComplete, renderPage2Notifications, renderInsightsPanel } from '../city-notifications-panel/city-notifications-panel.mjs';
-import { wireDisclosure } from '../city-shared/city-shared.mjs';
+import { wireDisclosure, toggleExplanation, wireDismissReset } from '../city-shared/city-shared.mjs';
 
 export const REPORT_PAGES = ['Welcome', 'Executive Summary', 'Performance', 'Ranking', 'Temporal Analysis', '10 Year Overview'];
 
@@ -185,7 +185,7 @@ function shell(page, L, state, { hrefFor, headerTitle, headerYear }) {
   return visual('navIcons', L.navIcons, renderNavIcons(activeNav)) +
     visual('nav', L.nav, renderPageNavigator(activeNav, { hrefFor })) +
     (L.tutorial ? visual('tutorial', L.tutorial, renderTutorialButton()) : '') +
-    visual('header', L.header, renderPageHeader({ title: headerTitle, city: state.city, year: headerYear ?? null }), " role='banner'") +
+    visual('header', L.header, renderPageHeader({ title: headerTitle, city: state.city, year: headerYear ?? null, allYearsLabel: state.allYearsLabel }), " role='banner'") +
     (L.filter ? visual('filter', L.filter, `<button type='button' class='cty-ico' data-action='filter' aria-haspopup='dialog' aria-label='Filters: choose a city or year'>${FILTER_ICON}</button>`) : '') +
     (L.bell ? visual('bell', L.bell, `<button type='button' class='cty-ico' data-action='notifications' aria-haspopup='dialog' aria-label='Notifications'>${BELL_ICON}</button>`) : '');
 }
@@ -195,9 +195,10 @@ const wrap = (page, inner, panel = '') => `<div class='cty' data-page='${escapeH
 
 // ---------------------------------------------------------------- pages
 /** Ids of the cards start with `opts.idPrefix`, so two reports on one page do not share them. */
-const idStart = ({ idPrefix } = {}) => (idPrefix ? `${idPrefix}-` : '');
+const idStart = (opts) => (opts?.idPrefix ? `${opts.idPrefix}-` : '');
 
-export function renderPerformancePage(state, opts = {}) {
+export function renderPerformancePage(state, options = {}) {
+  const opts = options ?? {};
   const L = REPORT_LAYOUT.Performance;
   const year = pageYear(state, 'Performance');
   const city = state.city ?? null;
@@ -214,7 +215,8 @@ export function renderPerformancePage(state, opts = {}) {
     visual('navButton', L.navButton, renderImageButton(NAV_BUTTON_SVG, { label: '10-Year Overview', page: '10 Year Overview' }));
 }
 
-export function renderRankingPage(state, opts = {}) {
+export function renderRankingPage(state, options = {}) {
+  const opts = options ?? {};
   const L = REPORT_LAYOUT.Ranking;
   const year = pageYear(state, 'Ranking');
   const ctx = { city: state.city ?? null, year };
@@ -225,7 +227,8 @@ export function renderRankingPage(state, opts = {}) {
       visual(`${c.dim}Rank`, L[`${c.dim}Rank`], ctx.city === null ? '' : safe(() => renderRankCard(rankCardInput(state.data, c.dim, ctx), { idPrefix: `${idStart(opts)}crk-${c.dim}` })))).join('');
 }
 
-export function renderTemporalPage(state, opts = {}) {
+export function renderTemporalPage(state, options = {}) {
+  const opts = options ?? {};
   const L = REPORT_LAYOUT['Temporal Analysis'];
   const t = temporalMeasures(state.data, { city: state.city ?? null, year: pageYear(state, 'Temporal Analysis') });
   return shell('Temporal Analysis', L, state, { ...opts, headerTitle: 'Temporal Analysis' }) +
@@ -234,7 +237,8 @@ export function renderTemporalPage(state, opts = {}) {
     visual('navButton', L.navButton, renderImageButton(NAV_BUTTON_SVG, { label: '10-Year Overview', page: '10 Year Overview' }));
 }
 
-export function renderOverviewPage(state, opts = {}) {
+export function renderOverviewPage(state, options = {}) {
+  const opts = options ?? {};
   const L = REPORT_LAYOUT['10 Year Overview'];
   const year = pageYear(state, '10 Year Overview');
   const city = state.city ?? null;
@@ -254,7 +258,11 @@ function isWebHref(href) {
   return !scheme || /^https?$/i.test(scheme[1]);
 }
 
-export function renderWelcomePage(state, opts = {}) {
+/** `opts.coverArt` replaces the drawing: SVG markup written by the author of the page. It is inserted as it is, scripts included, so
+ *  never pass text that comes from a user or from data. The texts and the link of `state` are escaped and checked. */
+export function renderWelcomePage(state, options = {}) {
+  const opts = options ?? {};
+  if (opts.coverArt != null && typeof opts.coverArt !== 'string') throw new TypeError('coverArt must be a string of SVG markup');
   const L = REPORT_LAYOUT.Welcome;
   const link = state.welcomeLink;
   return visual('cover', L.cover, renderWelcomeCover({ text: state.welcomeText, art: opts.coverArt ?? WELCOME_ART })) +
@@ -286,7 +294,8 @@ function notificationsHtml(state, page, idPrefix) {
   }, "<p class='cnp-empty'>No notifications available</p>");
 }
 
-export function renderPanel(state, page, opts = {}) {
+export function renderPanel(state, page, options = {}) {
+  const opts = options ?? {};
   if (state.panel === 'filter') {
     const P = PANEL_LAYOUT.filter;
     const year = pageYear(state, page);
@@ -323,27 +332,50 @@ const RENDER = {
 
 /**
  * One report page as HTML. `state` = { data, page, city, year, periodYear, metricOrder, view, decimal, axes?,
- * panel?: 'filter'|'notifications', welcomeText?, welcomeLink?: {href,label}, tileImages?, pillHighlight? }.
+ * panel?: 'filter'|'notifications', welcomeText?, welcomeLink?: {href,label}, tileImages?, pillHighlight?, allYearsLabel? }.
+ * `options` = { hrefFor?, animate?, idPrefix?, coverArt? }, or null; `coverArt` is trusted markup, see renderWelcomePage.
  */
-export function renderCityReport(state, opts = {}) {
-  const page = REPORT_PAGES.includes(state.page) ? state.page : 'Welcome';
+export function renderCityReport(state, options = {}) {
+  const opts = options ?? {}; // null like undefined
+  const page = checkedPage(state);
   if (page === 'Executive Summary') {
     // The VF-05 Executive Summary markup, with the open panel added inside its canvas.
-    const html = renderExecutiveSummary({ ...state, view: VIEWS.includes(state.view) ? state.view : 'Trend' }, opts);
+    const html = executiveSummaryPage({ ...state, view: VIEWS.includes(state.view) ? state.view : 'Trend' }, { ...opts, idPrefix: undefined });
     const panel = renderPanel(state, page, opts);
-    return panel ? html.replace(/<\/div><\/div><\/div>$/, `${panel}</div></div></div>`) : html;
+    return ownIds(panel ? html.replace(/<\/div><\/div><\/div>$/, `${panel}</div></div></div>`) : html, opts.idPrefix);
   }
   const inner = page === 'Welcome' ? RENDER.Welcome(state, opts) : pageFrameSvg(page) + RENDER[page](state, opts);
-  return wrap(page, inner, page === 'Welcome' ? '' : renderPanel(state, page, opts));
+  // The frame, the sidebar and cover art and the panel titles carry fixed ids: with a prefix they become this report's own.
+  return ownIds(wrap(page, inner, page === 'Welcome' ? '' : renderPanel(state, page, opts)), opts.idPrefix);
 }
 
-let mounts = 0;
+/** The page a state shows, after the check of the state. The Welcome page draws no data and no panel; every other page reads the
+ *  model. A city that is not listed and a year without rows are no errors: the pages draw their frames without values. */
+function checkedPage(state) {
+  if (!state || typeof state !== 'object') throw new TypeError('state must be an object');
+  const page = REPORT_PAGES.includes(state.page) ? state.page : 'Welcome';
+  if (page !== 'Welcome') checkCityState(state, { prefix: 'state.', strict: false });
+  return page;
+}
+
+/** Sentences about what the page of `state` draws as the source draws it although it is probably not meant.
+ *  They name the calendar year in the header without a year filter, the fixed period 2015 to 2024, a city or year without rows, rows of cities that are not listed, several rows
+ *  for one city and year, scores outside 0 to 100. Empty for ordinary input. Throws like renderCityReport. */
+export function computeReportWarnings(state) {
+  const page = checkedPage(state);
+  if (page === 'Welcome') return [];
+  const printsYear = page !== 'Temporal Analysis' && page !== '10 Year Overview';
+  return cityStateWarnings({ data: state.data, city: state.city, year: pageYear(state, page), allYearsLabel: state.allYearsLabel }, { printsYear });
+}
 
 /** Mounts the report with navigation, filters, panels and the pages' interactions; returns { update, state, destroy }.
- *  The second and later reports on a page get their own ids; `options.idPrefix` sets the prefix yourself. */
+ *  The second and later City pages of a document get their own ids; `options.idPrefix` sets the prefix yourself. */
 export function mountCityReport(target, input, options = {}) {
-  const idPrefix = options.idPrefix ?? (++mounts > 1 ? `cty${mounts}` : '');
+  if (!target || typeof target.replaceChildren !== 'function') throw new TypeError('target must be a DOM element');
+  options = options ?? {}; // null like undefined
   let state = { page: 'Welcome', view: 'Trend', metricOrder: 0, periodYear: null, panel: null, ...input };
+  checkedPage(state);
+  const idPrefix = options.idPrefix ?? nextMountPrefix();
   const win = target.ownerDocument.defaultView;
   const media = win?.matchMedia?.('(prefers-reduced-motion: reduce)');
   const ro = typeof win?.ResizeObserver === 'function' ? new win.ResizeObserver(() => fit()) : null;
@@ -355,10 +387,13 @@ export function mountCityReport(target, input, options = {}) {
     const w = root.clientWidth;
     root.dataset.layout = w >= 1000 ? 'canvas' : 'stack';
     root.style.setProperty('--cty-k', String(Math.min(w / 1280, 1.5)));
+    root.toggleAttribute('data-scaled', w !== 1280); // see city-dashboard.css: SVG text in a scaled canvas
   }
   function set(next, { focus } = {}) {
-    const pageChanged = next.page && next.page !== state.page;
-    state = { ...state, ...next };
+    const merged = { ...state, ...next };
+    checkedPage(merged); // a state that is refused leaves the page as it is
+    const pageChanged = next?.page && next.page !== state.page;
+    state = merged;
     render(focus ?? (pageChanged ? 'page' : null));
     options.onChange?.(state);
   }
@@ -381,8 +416,9 @@ export function mountCityReport(target, input, options = {}) {
     else if (keep) target.querySelector(keep)?.focus();
   }
   function selectorFor(el) {
+    // With the tag: the page root carries data-page and data-view too, and it cannot take the focus.
     for (const attr of ['data-filter', 'data-view', 'data-order', 'data-page', 'data-action']) {
-      if (el.hasAttribute(attr)) return `[${attr}='${el.getAttribute(attr)}']`;
+      if (el.hasAttribute(attr)) return `${el.localName}[${attr}='${el.getAttribute(attr)}']`;
     }
     const v = el.closest('[data-visual]');
     return v ? `[data-visual='${v.dataset.visual}'] [tabindex='0']` : null;
@@ -402,9 +438,8 @@ export function mountCityReport(target, input, options = {}) {
     if (t.dataset.view) { set({ view: t.dataset.view }); return; }
     if (t.dataset.order) { set({ metricOrder: Number(t.dataset.order) }); return; }
     if ((t.classList.contains('cty-card') || t.classList.contains('cty-disclose')) && e.pointerType !== 'mouse') {
-      const open = t.dataset.open === 'true';
-      target.querySelectorAll("[data-open='true']").forEach((c) => { c.dataset.open = 'false'; });
-      t.dataset.open = String(!open);
+      // A second tap closes it although :hover stays on the tapped tile (touch screens).
+      toggleExplanation(target.querySelectorAll('.cty-card[data-open], .cty-card[data-dismissed], .cty-disclose[data-open], .cty-disclose[data-dismissed]'), t, 'data-open');
       return;
     }
     if (t.dataset.action) options.onAction?.(t.dataset.action, state);
@@ -447,7 +482,7 @@ export function mountCityReport(target, input, options = {}) {
   target.addEventListener('change', onChangeEvent);
   target.addEventListener('keydown', onKey);
   media?.addEventListener?.('change', onMotion);
-  const unwire = ['.cdc', '.cpk', '.crk'].map((s) => wireDisclosure(target, s));
+  const unwire = [...['.cdc', '.cpk', '.crk'].map((s) => wireDisclosure(target, s)), wireDismissReset(target, '.cty-card, .cty-disclose')];
   render(null);
   ro?.observe(target);
   return {
